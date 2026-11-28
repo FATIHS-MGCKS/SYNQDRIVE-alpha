@@ -5,7 +5,6 @@
  *   npx jest usr-p3a3-full-appmodule-boot.postgres.integration.spec --runInBand
  */
 import { execFileSync } from 'node:child_process';
-import { createClient } from 'redis';
 import { join } from 'node:path';
 import { NestFactory } from '@nestjs/core';
 import * as request from 'supertest';
@@ -103,12 +102,10 @@ function assertLoopbackRedisEnv(): { host: string; port: number } {
 
   it('Nest AppModule serves GET /api/v1/health and resolves MasterGlobalIdentityService', async () => {
     const { host, port } = assertLoopbackRedisEnv();
-    const redis = createClient({
-      socket: { host, port, connectTimeout: 5_000 },
+    execFileSync('redis-cli', ['-h', host, '-p', String(port), 'ping'], {
+      stdio: 'pipe',
+      timeout: 5_000,
     });
-    await redis.connect();
-    await redis.ping();
-    await redis.quit();
 
     const appModule = await AppModule.forRootAsync();
     const app = await NestFactory.create(appModule, { logger: ['error'] });
