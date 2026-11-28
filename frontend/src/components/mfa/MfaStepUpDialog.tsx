@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ShieldAlert } from 'lucide-react';
 import { api } from '../../lib/api';
@@ -27,6 +27,7 @@ export function MfaStepUpDialog({ open, action, onClose, onSuccess }: MfaStepUpD
   const [useRecovery, setUseRecovery] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const inFlightChallengeRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -42,6 +43,7 @@ export function MfaStepUpDialog({ open, action, onClose, onSuccess }: MfaStepUpD
     setLoading(true);
     try {
       challengeGeneration = beginMfaStepUpChallengeAttempt();
+      inFlightChallengeRef.current = challengeGeneration;
       const result = await api.account.mfa.challenge({
         code: useRecovery ? undefined : code,
         recoveryCode: useRecovery ? recoveryCode : undefined,
@@ -66,8 +68,18 @@ export function MfaStepUpDialog({ open, action, onClose, onSuccess }: MfaStepUpD
       }
       setError(err instanceof Error ? err.message : 'Verification failed');
     } finally {
+      inFlightChallengeRef.current = null;
       setLoading(false);
     }
+  };
+
+  const handleCancel = () => {
+    if (inFlightChallengeRef.current != null) {
+      abortMfaStepUpChallengeAttempt(inFlightChallengeRef.current);
+      inFlightChallengeRef.current = null;
+    }
+    setLoading(false);
+    onClose();
   };
 
   const panel = (
@@ -129,8 +141,7 @@ export function MfaStepUpDialog({ open, action, onClose, onSuccess }: MfaStepUpD
             data-testid="mfa-step-up-cancel"
             variant="outline"
             className="flex-1"
-            onClick={onClose}
-            disabled={loading}
+            onClick={handleCancel}
           >
             Abbrechen
           </Button>

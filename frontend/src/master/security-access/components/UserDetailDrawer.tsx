@@ -69,7 +69,10 @@ export function UserDetailDrawer({
   const clearProfilePendingRef = useRef(identityMutations?.clearPendingIf);
   clearProfilePendingRef.current = identityMutations?.clearPendingIf;
 
+  const prevUserIdRef = useRef<string | null>(null);
   useEffect(() => {
+    const prevUserId = prevUserIdRef.current;
+    prevUserIdRef.current = userId;
     drawerGenerationRef.current += 1;
     setDrawerGeneration(drawerGenerationRef.current);
     setMfaResetOpen(false);
@@ -78,6 +81,12 @@ export function UserDetailDrawer({
     setActionLoading(false);
     if (!userId) {
       clearProfilePendingRef.current?.((op) => op.kind === 'profile');
+      if (prevUserId) {
+        window.dispatchEvent(new CustomEvent('synqdrive:step-up-origin-invalidated'));
+      }
+    } else if (prevUserId && prevUserId !== userId) {
+      clearProfilePendingRef.current?.((op) => op.kind === 'profile');
+      window.dispatchEvent(new CustomEvent('synqdrive:step-up-origin-invalidated'));
     }
   }, [userId]);
 

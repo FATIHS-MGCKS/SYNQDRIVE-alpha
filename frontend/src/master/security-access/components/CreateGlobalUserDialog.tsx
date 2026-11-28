@@ -151,6 +151,10 @@ export function CreateGlobalUserDialog({
     return () => {
       window.removeEventListener('synqdrive:step-up-required', onStepUp);
       window.removeEventListener('synqdrive:step-up-settled', onSettled);
+      clearCreatePendingRef.current?.((op) => op.kind === 'create');
+      if (stepUpGateRef.current) {
+        window.dispatchEvent(new CustomEvent('synqdrive:step-up-origin-invalidated'));
+      }
     };
   }, []);
 

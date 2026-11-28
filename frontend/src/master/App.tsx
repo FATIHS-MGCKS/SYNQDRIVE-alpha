@@ -151,9 +151,22 @@ function MasterAppInner() {
         description: 'Bitte bestätigen Sie die Aktion mit Ihrem Authenticator-Code.',
       });
     };
+    const onOriginInvalidate = () => {
+      setStepUpOpen(false);
+      onMfaStepUpDialogCancelled();
+      clearPending();
+      iamMutations.clearPending();
+      identityMutations.clearPending();
+      clearMasterStepUpRetryOwner();
+      window.dispatchEvent(new CustomEvent('synqdrive:step-up-settled'));
+    };
     window.addEventListener('synqdrive:step-up-required', onStepUp);
-    return () => window.removeEventListener('synqdrive:step-up-required', onStepUp);
-  }, []);
+    window.addEventListener('synqdrive:step-up-origin-invalidated', onOriginInvalidate);
+    return () => {
+      window.removeEventListener('synqdrive:step-up-required', onStepUp);
+      window.removeEventListener('synqdrive:step-up-origin-invalidated', onOriginInvalidate);
+    };
+  }, [clearPending, iamMutations, identityMutations]);
 
   useEffect(() => {
     const load = async () => {
