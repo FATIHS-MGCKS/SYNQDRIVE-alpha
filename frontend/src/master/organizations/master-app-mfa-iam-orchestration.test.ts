@@ -1,98 +1,63 @@
 // @vitest-environment happy-dom
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { runMasterMfaStepUpSuccessRetries } from '../master-mfa-step-up-orchestration';
+import {
+  claimMasterStepUpRetryOwner,
+  clearMasterStepUpRetryOwner,
+  resetMasterStepUpRetryScopeForTests,
+} from '../master-step-up-retry-scope';
 
 /**
- * Regression for F1: Master App must not clear IAM pending before retry when
- * MfaStepUpDialog completes successfully (success path no longer calls onClose).
+ * F1: Master App must not clear IAM pending before retry when MfaStepUpDialog completes successfully.
  */
 describe('Master App MFA + IAM pending orchestration', () => {
-  function buildMasterMfaHandlers() {
+  beforeEach(() => {
+    resetMasterStepUpRetryScopeForTests();
+  });
+
+  it('MFA success retries IAM once without cancel cleanup when IAM owns challenge', async () => {
+    claimMasterStepUpRetryOwner('org-iam');
     const clearOrgPending = vi.fn();
     const clearIamPending = vi.fn();
     const retryOrg = vi.fn().mockResolvedValue(false);
     const retryIam = vi.fn().mockResolvedValue(true);
-    const skipMfaCancelCleanupRef = { current: false };
-    let stepUpOpen = true;
 
-    const onClose = () => {
-      stepUpOpen = false;
-      if (skipMfaCancelCleanupRef.current) {
-        skipMfaCancelCleanupRef.current = false;
-        return;
-      }
-      clearOrgPending();
-      clearIamPending();
-    };
+    const outcome = await runMasterMfaStepUpSuccessRetries({
+      retryOrg: retryOrg,
+      retryIam: retryIam,
+      retryIdentity: vi.fn().mockResolvedValue(false),
+      orgHasPending: () => true,
+      iamHasPending: () => true,
+      identityHasPending: () => false,
+    });
 
-    const orgHasPending = () => true;
-    const iamHasPending = () => true;
-    const onSuccess = () => {
-      skipMfaCancelCleanupRef.current = true;
-      return (async () => {
-        try {
-          if (orgHasPending()) await retryOrg();
-          if (iamHasPending()) await retryIam();
-        } finally {
-          skipMfaCancelCleanupRef.current = false;
-          stepUpOpen = false;
-        }
-      })();
-    };
+    expect(clearIamPending).not.toHaveBeenCalled();
+    expect(clearOrgPending).not.toHaveBeenCalled();
+    expect(outcome.retriedIam).toBe(true);
+    expect(outcome.retriedOrg).toBe(false);
+    expect(retryIam).toHaveBeenCalledTimes(1);
+    expect(retryOrg).not.toHaveBeenCalled();
+    clearMasterStepUpRetryOwner();
+  });
 
-    return {
-      clearOrgPending,
-      clearIamPending,
+  it('exclusive owner prevents cross-domain retry when org patch also pending', async () => {
+    claimMasterStepUpRetryOwner('identity');
+    const retryOrg = vi.fn().mockResolvedValue(true);
+    const retryIam = vi.fn().mockResolvedValue(true);
+    const retryIdentity = vi.fn().mockResolvedValue(true);
+
+    const outcome = await runMasterMfaStepUpSuccessRetries({
       retryOrg,
       retryIam,
-      onClose,
-      onSuccess,
-      get stepUpOpen() {
-        return stepUpOpen;
-      },
-    };
-  }
+      retryIdentity,
+      orgHasPending: () => true,
+      iamHasPending: () => true,
+      identityHasPending: () => true,
+    });
 
-  it('MFA success retries IAM once without cancel cleanup', async () => {
-    const h = buildMasterMfaHandlers();
-    const run = h.onSuccess();
-    expect(h.clearIamPending).not.toHaveBeenCalled();
-    await run;
-    expect(h.retryIam).toHaveBeenCalledTimes(1);
-    expect(h.retryOrg).toHaveBeenCalledTimes(1);
-    expect(h.clearIamPending).not.toHaveBeenCalled();
-    expect(h.stepUpOpen).toBe(false);
-  });
-
-  it('MFA cancel clears pending and does not retry', () => {
-    const h = buildMasterMfaHandlers();
-    h.onClose();
-    expect(h.clearOrgPending).toHaveBeenCalledTimes(1);
-    expect(h.clearIamPending).toHaveBeenCalledTimes(1);
-    expect(h.retryIam).not.toHaveBeenCalled();
-  });
-
-  it('success onClose with skip flag does not clear pending before retry completes', async () => {
-    const skipMfaCancelCleanupRef = { current: true };
-    const clearIamPending = vi.fn();
-    const retryIam = vi.fn().mockResolvedValue(true);
-
-  const onClose = () => {
-    if (skipMfaCancelCleanupRef.current) {
-      skipMfaCancelCleanupRef.current = false;
-      return;
-    }
-    clearIamPending();
-  };
-
-    const run = (async () => {
-      await retryIam();
-      skipMfaCancelCleanupRef.current = false;
-    })();
-
-    onClose();
-    expect(clearIamPending).not.toHaveBeenCalled();
-    await run;
-    expect(retryIam).toHaveBeenCalledTimes(1);
-    expect(clearIamPending).not.toHaveBeenCalled();
+    expect(outcome).toEqual({ retriedOrg: false, retriedIam: false, retriedIdentity: true });
+    expect(retryIdentity).toHaveBeenCalledTimes(1);
+    expect(retryOrg).not.toHaveBeenCalled();
+    expect(retryIam).not.toHaveBeenCalled();
   });
 });

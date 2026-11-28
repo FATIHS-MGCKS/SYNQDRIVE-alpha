@@ -16,27 +16,45 @@ const OPT_IN = 'USR_P3A3_FULL_APPMODULE_BOOT_PG';
 const run = process.env[OPT_IN] === '1';
 
 function assertDisposableDatabaseUrl(): void {
-  const url = process.env.DATABASE_URL ?? '';
-  if (!url.includes('127.0.0.1') && !url.includes('localhost')) {
-    throw new Error('DATABASE_URL must target loopback disposable PostgreSQL');
+  const raw = process.env.DATABASE_URL ?? '';
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    throw new Error('DATABASE_URL must be a valid URL');
   }
-  if (/srv1374778|app\.synqdrive|production/i.test(url)) {
+  const host = parsed.hostname;
+  if (!/^(127\.0\.0\.1|localhost)$/i.test(host)) {
+    throw new Error(`DATABASE_URL must target loopback disposable PostgreSQL (got host ${host})`);
+  }
+  if (/srv1374778|app\.synqdrive|production/i.test(raw)) {
     throw new Error('Refusing production-like DATABASE_URL');
   }
-  const dbName = url.replace(/^.*\//, '').split('?')[0] ?? '';
+  const dbName = decodeURIComponent(parsed.pathname.replace(/^\//, '')).split('?')[0] ?? '';
   if (!/^usr_p2_/i.test(dbName)) {
     throw new Error(`DATABASE_URL database must match usr_p2_* disposable prefix (got ${dbName})`);
   }
 }
 
 function assertLoopbackRedisEnv(): { host: string; port: number } {
-  const host = process.env.REDIS_HOST ?? '127.0.0.1';
-  const port = Number(process.env.REDIS_PORT ?? '56379');
+  const urlRaw = process.env.REDIS_URL;
+  let host = process.env.REDIS_HOST ?? '127.0.0.1';
+  let port = Number(process.env.REDIS_PORT ?? '56379');
+  if (urlRaw) {
+    let parsed: URL;
+    try {
+      parsed = new URL(urlRaw);
+    } catch {
+      throw new Error('REDIS_URL must be a valid URL when set');
+    }
+    host = parsed.hostname;
+    port = Number(parsed.port || '6379');
+    if (!/^(127\.0\.0\.1|localhost)$/i.test(host)) {
+      throw new Error(`REDIS_URL must target loopback (got host ${host})`);
+    }
+  }
   if (!/^(127\.0\.0\.1|localhost)$/i.test(host)) {
     throw new Error(`REDIS_HOST must be loopback (got ${host})`);
-  }
-  if (process.env.REDIS_URL && !/127\.0\.0\.1|localhost/.test(process.env.REDIS_URL)) {
-    throw new Error('REDIS_URL must target loopback when set');
   }
   return { host, port };
 }
@@ -85,7 +103,9 @@ function assertLoopbackRedisEnv(): { host: string; port: number } {
 
   it('Nest AppModule serves GET /api/v1/health and resolves MasterGlobalIdentityService', async () => {
     const { host, port } = assertLoopbackRedisEnv();
-    const redis = createClient({ socket: { host, port } });
+    const redis = createClient({
+      socket: { host, port, connectTimeout: 5_000 },
+    });
     await redis.connect();
     await redis.ping();
     await redis.quit();

@@ -44,6 +44,11 @@ import { normalizeContextForIntelligenceView } from './intelligence/master-intel
 import type { MasterNavLocationState } from './navigation/master-nav.types';
 import { Toaster, toast } from 'sonner';
 import { onMfaStepUpDialogCancelled } from '../lib/mfa-step-up-admission';
+import { runMasterMfaStepUpSuccessRetries } from './master-mfa-step-up-orchestration';
+import {
+  bindMasterStepUpRetryOwnerFromStepUpAction,
+  clearMasterStepUpRetryOwner,
+} from './master-step-up-retry-scope';
 import type { Organization } from './data/platform-data';
 import { api, getErrorMessage } from '../lib/api';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -139,6 +144,7 @@ function MasterAppInner() {
   useEffect(() => {
     const onStepUp = (event: Event) => {
       const detail = (event as CustomEvent<{ action?: string }>).detail;
+      bindMasterStepUpRetryOwnerFromStepUpAction(detail?.action);
       setStepUpAction(detail?.action);
       setStepUpOpen(true);
       toast.message('2FA-Bestätigung erforderlich', {
@@ -400,13 +406,14 @@ function MasterAppInner() {
               clearPending();
               iamMutations.clearPending();
               identityMutations.clearPending();
+              clearMasterStepUpRetryOwner();
               window.dispatchEvent(new CustomEvent('synqdrive:step-up-settled'));
             }}
             onSuccess={() => {
               skipMfaCancelCleanupRef.current = true;
               void (async () => {
                 const retryErrors: string[] = [];
-                const tryRetry = async (runner: () => Promise<boolean>) => {
+                const wrapRetry = async (runner: () => Promise<boolean>) => {
                   try {
                     return await runner();
                   } catch (e: unknown) {
@@ -414,15 +421,15 @@ function MasterAppInner() {
                     return false;
                   }
                 };
-                const retriedOrg = orgPatchHasPending()
-                  ? await tryRetry(retryPendingAfterStepUp)
-                  : false;
-                const retriedIam = iamMutations.hasPending()
-                  ? await tryRetry(() => iamMutations.retryPendingAfterStepUp())
-                  : false;
-                const retriedIdentity = identityMutations.hasPending()
-                  ? await tryRetry(() => identityMutations.retryPendingAfterStepUp())
-                  : false;
+                const { retriedOrg, retriedIam, retriedIdentity } = await runMasterMfaStepUpSuccessRetries({
+                  retryOrg: () => wrapRetry(retryPendingAfterStepUp),
+                  retryIam: () => wrapRetry(() => iamMutations.retryPendingAfterStepUp()),
+                  retryIdentity: () => wrapRetry(() => identityMutations.retryPendingAfterStepUp()),
+                  orgHasPending: orgPatchHasPending,
+                  iamHasPending: () => iamMutations.hasPending(),
+                  identityHasPending: () => identityMutations.hasPending(),
+                });
+                clearMasterStepUpRetryOwner();
                 if (retryErrors.length > 0) {
                   toast.error(
                     t('master.organizations.mfa.retryFailed', {

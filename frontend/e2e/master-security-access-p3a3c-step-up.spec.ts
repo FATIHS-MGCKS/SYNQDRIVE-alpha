@@ -3,10 +3,13 @@ import { expect, test, type Page } from '@playwright/test';
 import { installSecurityAccessMocks } from './security-access-fixtures';
 import { mockMasterSidebarAdmin, seedMasterSidebarAuth } from './master-sidebar-v1-fixtures';
 import { buildSyntheticAccessJwt } from '../src/lib/access-jwt-claims';
+import { SA_FIXTURE_USER_B } from './security-access-fixtures';
 import {
   armCreateStepUpChallenge,
+  armDelayedMfaChallenge,
   armProfileStepUpChallenge,
   disarmProfileStepUpChallenge,
+  getAuthoritativeProfile,
   getRecordedCreateAttempts,
   getRecordedPatchAttempts,
   installSecurityAccessP3a3cMocks,
@@ -286,3 +289,149 @@ for (const vp of viewports) {
     expect(getRecordedPatchAttempts().length).toBeGreaterThanOrEqual(2);
   });
 }
+
+test('P3A.3C profile origin navigation invalidates step-up', async ({ page }) => {
+  resetP3a3cFixtureState();
+  await seedStepUpAuth(page, 'en');
+  await installSecurityAccessMocks(page);
+  await installSecurityAccessP3a3cMocks(page);
+  armProfileStepUpChallenge();
+  await page.goto('/master?view=security-access&securityAccess=users', { waitUntil: 'domcontentloaded' });
+  const drawer = await openProfileDrawer(page);
+  await drawer.getByTestId('profile-first-name').fill('NavigateAway');
+  const firstPatch = page.waitForResponse(
+    (res) => res.url().includes(PROFILE_USER_ID) && res.request().method() === 'PATCH',
+  );
+  await drawer.getByTestId('profile-save').click();
+  await firstPatch;
+  await expect(page.getByTestId('mfa-step-up-dialog')).toBeVisible();
+  await page.goto('/master?view=dashboard', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByTestId('mfa-step-up-dialog')).toBeHidden({ timeout: 10_000 });
+  await page.waitForTimeout(500);
+  expect(getRecordedPatchAttempts()).toHaveLength(1);
+});
+
+test('P3A.3C profile drawer close invalidates step-up', async ({ page }) => {
+  resetP3a3cFixtureState();
+  await seedStepUpAuth(page, 'en');
+  await installSecurityAccessMocks(page);
+  await installSecurityAccessP3a3cMocks(page);
+  armProfileStepUpChallenge();
+  await page.goto('/master?view=security-access&securityAccess=users', { waitUntil: 'domcontentloaded' });
+  const drawer = await openProfileDrawer(page);
+  await drawer.getByTestId('profile-first-name').fill('CloseDrawer');
+  const firstPatch = page.waitForResponse(
+    (res) => res.url().includes(PROFILE_USER_ID) && res.request().method() === 'PATCH',
+  );
+  await drawer.getByTestId('profile-save').click();
+  await firstPatch;
+  await expect(page.getByTestId('mfa-step-up-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('mfa-step-up-dialog')).toBeHidden({ timeout: 10_000 });
+  await page.waitForTimeout(400);
+  expect(getRecordedPatchAttempts()).toHaveLength(1);
+});
+
+test('P3A.3C auth context invalidation during MFA challenge', async ({ page }) => {
+  resetP3a3cFixtureState();
+  await seedStepUpAuth(page, 'en');
+  await installSecurityAccessP3a3cMocks(page);
+  armCreateStepUpChallenge();
+  await page.goto('/master?view=security-access&securityAccess=users', { waitUntil: 'domcontentloaded' });
+  await openCreateForm(page);
+  await page.getByTestId('create-user-email').fill('authinv@fixture.test');
+  await page.getByTestId('create-user-first-name').fill('AuthInv');
+  const firstPost = page.waitForResponse(
+    (res) => res.url().includes('/admin/security/users') && res.request().method() === 'POST',
+  );
+  await page.getByTestId('create-user-submit').click();
+  await firstPost;
+  const dialog = page.getByTestId('mfa-step-up-dialog');
+  await expect(dialog).toBeVisible();
+  await page.evaluate(() => {
+    localStorage.removeItem('synqdrive_token');
+    localStorage.removeItem('synqdrive_refresh_token');
+  });
+  await dialog.getByTestId('mfa-step-up-otp').pressSequentially('123456', { delay: 30 });
+  await dialog.getByTestId('mfa-step-up-confirm').click();
+  await page.waitForTimeout(800);
+  expect(getRecordedCreateAttempts()).toHaveLength(1);
+});
+
+test('P3A.3C delayed MFA response after cancel does not retry', async ({ page }) => {
+  resetP3a3cFixtureState();
+  await seedStepUpAuth(page, 'en');
+  await installSecurityAccessP3a3cMocks(page);
+  armCreateStepUpChallenge();
+  armDelayedMfaChallenge(600);
+  await page.goto('/master?view=security-access&securityAccess=users', { waitUntil: 'domcontentloaded' });
+  await openCreateForm(page);
+  await page.getByTestId('create-user-email').fill('delay@fixture.test');
+  await page.getByTestId('create-user-first-name').fill('Delay');
+  const firstPost = page.waitForResponse(
+    (res) => res.url().includes('/admin/security/users') && res.request().method() === 'POST',
+  );
+  await page.getByTestId('create-user-submit').click();
+  await firstPost;
+  const dialog = page.getByTestId('mfa-step-up-dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByTestId('mfa-step-up-otp').pressSequentially('123456', { delay: 30 });
+  await dialog.getByTestId('mfa-step-up-confirm').click();
+  await dialog.getByTestId('mfa-step-up-cancel').click({ timeout: 2_000 });
+  await expect(dialog).toBeHidden({ timeout: 5_000 });
+  await page.waitForTimeout(1_200);
+  expect(getRecordedCreateAttempts()).toHaveLength(1);
+});
+
+test('P3A.3C profile target-user switch invalidates step-up', async ({ page }) => {
+  resetP3a3cFixtureState();
+  await seedStepUpAuth(page, 'en');
+  await installSecurityAccessMocks(page);
+  await installSecurityAccessP3a3cMocks(page);
+  armProfileStepUpChallenge();
+  await page.goto('/master?view=security-access&securityAccess=users', { waitUntil: 'domcontentloaded' });
+  const drawer = await openProfileDrawer(page);
+  await drawer.getByTestId('profile-first-name').fill('SwitchTarget');
+  const firstPatch = page.waitForResponse(
+    (res) => res.url().includes(PROFILE_USER_ID) && res.request().method() === 'PATCH',
+  );
+  await drawer.getByTestId('profile-save').click();
+  await firstPatch;
+  await expect(page.getByTestId('mfa-step-up-dialog')).toBeVisible();
+  const switchDetail = page.waitForResponse(
+    (res) => res.url().includes(SA_FIXTURE_USER_B.id) && res.request().method() === 'GET' && res.ok(),
+    { timeout: 30_000 },
+  );
+  await page
+    .getByRole('button', { name: new RegExp(SA_FIXTURE_USER_B.name, 'i') })
+    .or(page.getByRole('table').getByText(SA_FIXTURE_USER_B.name))
+    .first()
+    .click();
+  await switchDetail;
+  await expect(page.getByTestId('mfa-step-up-dialog')).toBeHidden({ timeout: 10_000 });
+  await page.waitForTimeout(400);
+  expect(getRecordedPatchAttempts()).toHaveLength(1);
+});
+
+test('P3A.3C profile authoritative reload after successful PATCH', async ({ page }) => {
+  resetP3a3cFixtureState();
+  await seedStepUpAuth(page, 'en');
+  await installSecurityAccessMocks(page);
+  await installSecurityAccessP3a3cMocks(page);
+  armProfileStepUpChallenge();
+  await page.goto('/master?view=security-access&securityAccess=users', { waitUntil: 'domcontentloaded' });
+  const drawer = await openProfileDrawer(page);
+  const originalLast = await drawer.getByTestId('profile-last-name').inputValue();
+  await drawer.getByTestId('profile-first-name').fill('Authoritative');
+  const firstPatch = page.waitForResponse(
+    (res) => res.url().includes(PROFILE_USER_ID) && res.request().method() === 'PATCH',
+  );
+  await drawer.getByTestId('profile-save').click();
+  await firstPatch;
+  await completeMfaTotp(page);
+  await expect.poll(() => getRecordedPatchAttempts().length, { timeout: 20_000 }).toBe(2);
+  const auth = getAuthoritativeProfile();
+  expect(auth.firstName).toBe('Authoritative');
+  await expect(drawer.getByTestId('profile-first-name')).toHaveValue('Authoritative');
+  await expect(drawer.getByTestId('profile-last-name')).toHaveValue(originalLast);
+});

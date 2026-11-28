@@ -118,6 +118,24 @@ describe('useMasterIdentityPrivilegedMutations', () => {
     allows.mockRestore();
   });
 
+  it('does not retain pending when STEP_UP_REQUIRED arrives after admission invalidates', async () => {
+    vi.spyOn(admission, 'executeIdentityPrivilegedMutation').mockRejectedValueOnce(
+      new Error('[STEP_UP_REQUIRED] MFA'),
+    );
+    const assertStillAdmitted = vi.fn().mockReturnValueOnce(true).mockReturnValue(false);
+
+    const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
+
+    await expect(
+      result.current.runWithStepUp({
+        op: baseOp,
+        assertStillAdmitted,
+      }),
+    ).rejects.toThrow('STEP_UP_REQUIRED');
+
+    expect(result.current.hasPending()).toBe(false);
+  });
+
   it('rejects stale admission before API call on retry', async () => {
     const executeSpy = vi
       .spyOn(admission, 'executeIdentityPrivilegedMutation')

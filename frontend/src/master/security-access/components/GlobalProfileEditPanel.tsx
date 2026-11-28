@@ -189,18 +189,18 @@ export function GlobalProfileEditPanel({
       const reloaded = await api.admin.securityAccess.getUser(userId);
       if (!assertStillAdmitted()) return;
       const authoritative = reloaded.globalProfile;
+      const merged = profileDtoToDraft(authoritative);
       const localOverlay =
         draft && submittedPatchRef.current
           ? Object.fromEntries(
               Object.entries(draft).filter(([key, value]) => {
                 const patchKey = key as keyof ProfileDraft;
-                if (!(patchKey in frozenPatch)) return true;
-                return String(value ?? '') !== String(frozenPatch[patchKey as keyof typeof frozenPatch] ?? '');
+                if (patchKey in frozenPatch) return false;
+                return String(value ?? '') !== String(merged[patchKey] ?? '');
               }),
             )
           : {};
       setSnapshot(authoritative);
-      const merged = profileDtoToDraft(authoritative);
       setDraft({ ...merged, ...localOverlay });
       draftDirtyRef.current = Object.keys(localOverlay).length > 0;
       baselineRef.current = authoritative;

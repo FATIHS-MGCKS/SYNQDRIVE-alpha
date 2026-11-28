@@ -1,4 +1,5 @@
 import { useCallback, useRef } from 'react';
+import { claimMasterStepUpRetryOwner } from '../master-step-up-retry-scope';
 import {
   shouldClearPendingIamMutation,
   shouldRetainPendingIamMutation,
@@ -30,6 +31,7 @@ export function useMasterOrganizationIamMutations() {
         if (shouldRetainPendingIamMutation(err)) {
           if (!options?.isStepUpRetry) {
             pendingRef.current = { run, onSuccess: options?.onSuccess };
+            claimMasterStepUpRetryOwner('org-iam');
           }
         } else if (shouldClearPendingIamMutation(err) || !shouldRetainPendingIamMutation(err)) {
           pendingRef.current = null;

@@ -9,6 +9,7 @@ import {
   shouldClearPendingIamMutation,
   shouldRetainPendingIamMutation,
 } from '../organizations/master-organization-iam-mutation';
+import { claimMasterStepUpRetryOwner } from '../master-step-up-retry-scope';
 import {
   cloneIdentityPendingOp,
   executeIdentityPrivilegedMutation,
@@ -95,8 +96,14 @@ export function useMasterIdentityPrivilegedMutations() {
     } catch (err) {
       if (shouldRetainPendingIamMutation(err)) {
         if (!request.isStepUpRetry) {
-          pendingRef.current = stored;
-          touchPending();
+          if (!request.assertStillAdmitted()) {
+            pendingRef.current = null;
+            touchPending();
+          } else {
+            pendingRef.current = stored;
+            touchPending();
+            claimMasterStepUpRetryOwner('identity');
+          }
         }
       } else if (shouldClearPendingIamMutation(err) || !shouldRetainPendingIamMutation(err)) {
         pendingRef.current = null;

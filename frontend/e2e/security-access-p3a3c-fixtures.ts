@@ -16,6 +16,7 @@ const patchAttempts: PatchAttempt[] = [];
 let requireStepUpUntilChallenge = false;
 let requireProfileStepUpUntilChallenge = false;
 let failNextCreateOnce = false;
+let delayMfaChallengeMs = 0;
 let authoritativeProfile: Record<string, unknown> = {
   firstName: 'Fixture',
   lastName: 'User',
@@ -34,6 +35,7 @@ export function resetP3a3cFixtureState() {
   requireStepUpUntilChallenge = false;
   requireProfileStepUpUntilChallenge = false;
   failNextCreateOnce = false;
+  delayMfaChallengeMs = 0;
   authoritativeProfile = {
     firstName: 'Fixture',
     lastName: 'User',
@@ -93,15 +95,20 @@ export async function installSecurityAccessP3a3cMocks(page: Page) {
 
   await page.route('**/api/v1/account/mfa/challenge', async (route) => {
     if (route.request().method() !== 'POST') return route.fallback();
-    return route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        stepUpToken: FIXTURE_STEP_UP_GRANT,
-        accessToken: buildSyntheticAccessJwt(mockMasterSidebarAdmin.id, 'fam-e2e-master', 'stepup'),
-        stepUpExpiresAt: new Date(Date.now() + 60_000).toISOString(),
-      }),
-    });
+    const respond = () =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          stepUpToken: FIXTURE_STEP_UP_GRANT,
+          accessToken: buildSyntheticAccessJwt(mockMasterSidebarAdmin.id, 'fam-e2e-master', 'stepup'),
+          stepUpExpiresAt: new Date(Date.now() + 60_000).toISOString(),
+        }),
+      });
+    if (delayMfaChallengeMs > 0) {
+      await new Promise((r) => setTimeout(r, delayMfaChallengeMs));
+    }
+    return respond();
   });
 
   await page.route('**/api/v1/admin/security/users/**', async (route) => {
@@ -236,6 +243,14 @@ export function disarmProfileStepUpChallenge() {
 
 export function armTransientCreateFailure() {
   failNextCreateOnce = true;
+}
+
+export function armDelayedMfaChallenge(ms: number) {
+  delayMfaChallengeMs = ms;
+}
+
+export function getAuthoritativeProfile() {
+  return { ...authoritativeProfile };
 }
 
 export { PROFILE_USER_ID };
