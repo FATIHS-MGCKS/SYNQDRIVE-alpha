@@ -69,14 +69,17 @@ describe('useMasterIdentityPrivilegedMutations', () => {
       expect.objectContaining({ operationKey: 'op-key-1', payload: expect.objectContaining({ email: 'a@b.test' }) }),
     );
 
-    onMfaStepUpDialogOpened();
+    const dialogGen = onMfaStepUpDialogOpened();
     const challengeGen = beginMfaStepUpChallengeAttempt();
+    const rotated = buildSyntheticAccessJwt('u1', 'fam-test', 'rot');
     admitMfaStepUpChallengeCompletion({
       challengeGeneration: challengeGen,
-      dialogGenerationAtOpen: 1,
+      dialogGenerationAtOpen: dialogGen,
       stepUpToken: 'grant-1',
+      accessToken: rotated,
       user: authUser,
     });
+    setAuth(rotated, authUser);
     await act(async () => {
       const retried = await result.current.retryPendingAfterStepUp();
       expect(retried).toBe(true);

@@ -5,6 +5,7 @@
  *   npx jest usr-p3a3-full-appmodule-boot.postgres.integration.spec --runInBand
  */
 import { execFileSync } from 'node:child_process';
+import { createClient } from 'redis';
 import { join } from 'node:path';
 import { NestFactory } from '@nestjs/core';
 import * as request from 'supertest';
@@ -22,6 +23,22 @@ function assertDisposableDatabaseUrl(): void {
   if (/srv1374778|app\.synqdrive|production/i.test(url)) {
     throw new Error('Refusing production-like DATABASE_URL');
   }
+  const dbName = url.replace(/^.*\//, '').split('?')[0] ?? '';
+  if (!/^usr_p2_/i.test(dbName)) {
+    throw new Error(`DATABASE_URL database must match usr_p2_* disposable prefix (got ${dbName})`);
+  }
+}
+
+function assertLoopbackRedisEnv(): { host: string; port: number } {
+  const host = process.env.REDIS_HOST ?? '127.0.0.1';
+  const port = Number(process.env.REDIS_PORT ?? '56379');
+  if (!/^(127\.0\.0\.1|localhost)$/i.test(host)) {
+    throw new Error(`REDIS_HOST must be loopback (got ${host})`);
+  }
+  if (process.env.REDIS_URL && !/127\.0\.0\.1|localhost/.test(process.env.REDIS_URL)) {
+    throw new Error('REDIS_URL must target loopback when set');
+  }
+  return { host, port };
 }
 
 (run ? describe : describe.skip)('USR-P3A.3C full AppModule boot (PostgreSQL)', () => {
@@ -33,12 +50,11 @@ function assertDisposableDatabaseUrl(): void {
     assertDisposableDatabaseUrl();
     process.env.NODE_ENV = 'test';
     process.env.JWT_SECRET = process.env.JWT_SECRET ?? 'usr-p3a3-full-appmodule-boot-secret';
-    const redisPort = process.env.USR_P3A3_REDIS_PORT ?? '56379';
-    const redisHost = process.env.USR_P3A3_REDIS_HOST ?? '127.0.0.1';
     if (!process.env.REDIS_URL && !process.env.REDIS_HOST) {
-      process.env.REDIS_HOST = redisHost;
-      process.env.REDIS_PORT = redisPort;
+      process.env.REDIS_HOST = process.env.USR_P3A3_REDIS_HOST ?? '127.0.0.1';
+      process.env.REDIS_PORT = process.env.USR_P3A3_REDIS_PORT ?? '56379';
     }
+    assertLoopbackRedisEnv();
     Object.assign(process.env, {
       IAM_MFA_MASTER_ADMIN_ENABLED: 'true',
       IAM_MFA_STEP_UP_ENFORCED: 'true',
@@ -68,15 +84,24 @@ function assertDisposableDatabaseUrl(): void {
   });
 
   it('Nest AppModule serves GET /api/v1/health and resolves MasterGlobalIdentityService', async () => {
+    const { host, port } = assertLoopbackRedisEnv();
+    const redis = createClient({ socket: { host, port } });
+    await redis.connect();
+    await redis.ping();
+    await redis.quit();
+
     const appModule = await AppModule.forRootAsync();
     const app = await NestFactory.create(appModule, { logger: ['error'] });
-    app.setGlobalPrefix('api/v1', {
-      exclude: ['master', 'master/(.*)', 'rental', 'rental/(.*)'],
-    });
-    await app.init();
-    const identity = app.get(MasterGlobalIdentityService);
-    expect(identity).toBeInstanceOf(MasterGlobalIdentityService);
-    await request(app.getHttpServer()).get('/api/v1/health').expect(200);
-    await app.close();
+    try {
+      app.setGlobalPrefix('api/v1', {
+        exclude: ['master', 'master/(.*)', 'rental', 'rental/(.*)'],
+      });
+      await app.init();
+      const identity = app.get(MasterGlobalIdentityService);
+      expect(identity).toBeInstanceOf(MasterGlobalIdentityService);
+      await request(app.getHttpServer()).get('/api/v1/health').expect(200);
+    } finally {
+      await app.close();
+    }
   });
 });

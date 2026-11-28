@@ -114,7 +114,12 @@ function MasterAppInner() {
   const { isDarkMode } = useAppTheme();
   const { t } = useLanguage();
   const { refreshOperationalList } = useOrganizationsOperationalRefresh();
-  const { patchOrganization, retryPendingAfterStepUp, clearPending } = useMasterOrganizationPatch();
+  const {
+    patchOrganization,
+    retryPendingAfterStepUp,
+    clearPending,
+    hasPending: orgPatchHasPending,
+  } = useMasterOrganizationPatch();
   const iamMutations = useMasterOrganizationIamMutations();
   const identityMutations = useMasterIdentityPrivilegedMutations();
   const initialNav = readInitialMasterNavLocation();
@@ -408,9 +413,15 @@ function MasterAppInner() {
                     return false;
                   }
                 };
-                const retriedOrg = await tryRetry(retryPendingAfterStepUp);
-                const retriedIam = await tryRetry(() => iamMutations.retryPendingAfterStepUp());
-                const retriedIdentity = await tryRetry(() => identityMutations.retryPendingAfterStepUp());
+                const retriedOrg = orgPatchHasPending()
+                  ? await tryRetry(retryPendingAfterStepUp)
+                  : false;
+                const retriedIam = iamMutations.hasPending()
+                  ? await tryRetry(() => iamMutations.retryPendingAfterStepUp())
+                  : false;
+                const retriedIdentity = identityMutations.hasPending()
+                  ? await tryRetry(() => identityMutations.retryPendingAfterStepUp())
+                  : false;
                 if (retryErrors.length > 0) {
                   toast.error(
                     t('master.organizations.mfa.retryFailed', {

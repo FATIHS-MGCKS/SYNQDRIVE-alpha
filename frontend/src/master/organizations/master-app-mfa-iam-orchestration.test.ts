@@ -24,12 +24,14 @@ describe('Master App MFA + IAM pending orchestration', () => {
       clearIamPending();
     };
 
+    const orgHasPending = () => true;
+    const iamHasPending = () => true;
     const onSuccess = () => {
       skipMfaCancelCleanupRef.current = true;
       return (async () => {
         try {
-          await retryOrg();
-          await retryIam();
+          if (orgHasPending()) await retryOrg();
+          if (iamHasPending()) await retryIam();
         } finally {
           skipMfaCancelCleanupRef.current = false;
           stepUpOpen = false;

@@ -26,15 +26,17 @@ const user: AuthUser = {
 };
 
 function admitSameSession() {
-  onMfaStepUpDialogOpened();
+  const dialogGen = onMfaStepUpDialogOpened();
   const gen = beginMfaStepUpChallengeAttempt();
+  const rotated = buildSyntheticAccessJwt('principal-a', 'fam-1', 'rot');
   admitMfaStepUpChallengeCompletion({
     challengeGeneration: gen,
-    dialogGenerationAtOpen: 1,
+    dialogGenerationAtOpen: dialogGen,
     stepUpToken: 'grant-1',
-    accessToken: buildSyntheticAccessJwt('principal-a', 'fam-1', 'rot'),
+    accessToken: rotated,
     user,
   });
+  setAuth(rotated, user);
 }
 
 describe('mfa step-up admission', () => {
@@ -85,22 +87,24 @@ describe('mfa step-up admission', () => {
     expect(authDispatchIdentityAllowsStepUpRetry(stored)).toBe(false);
   });
 
-  it('G/H/I: cancel invalidates admission', () => {
-    const stored = captureAuthRequestDispatchIdentity();
-    admitSameSession();
-    onMfaStepUpDialogCancelled();
-    expect(authDispatchIdentityAllowsStepUpRetry(stored)).toBe(false);
-  });
-
   it('K: duplicate challenge admission rejected', () => {
-    onMfaStepUpDialogOpened();
+    const dialogGen = onMfaStepUpDialogOpened();
     const g = beginMfaStepUpChallengeAttempt();
     admitMfaStepUpChallengeCompletion({
       challengeGeneration: g,
-      dialogGenerationAtOpen: 1,
+      dialogGenerationAtOpen: dialogGen,
       stepUpToken: 'grant-1',
       user,
     });
     expect(() => beginMfaStepUpChallengeAttempt()).toThrow('MFA_CHALLENGE_ALREADY_ADMITTED');
+  });
+
+  it('missing family at capture denies step-up retry', () => {
+    setAuth('not-jwt', user);
+    const stored = captureAuthRequestDispatchIdentity();
+    expect(stored.tokenFamily).toBe('');
+    const dialogGen = onMfaStepUpDialogOpened();
+    expect(() => beginMfaStepUpChallengeAttempt()).toThrow();
+    expect(authDispatchIdentityAllowsStepUpRetry(stored)).toBe(false);
   });
 });

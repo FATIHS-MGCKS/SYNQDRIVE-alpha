@@ -15,6 +15,7 @@ import {
   clearAuthSession,
 } from './auth-api-transport';
 import { setStepUpToken } from './mfa';
+import { buildSyntheticAccessJwt } from './access-jwt-claims';
 
 const user: AuthUser = {
   id: 'u1',
@@ -430,8 +431,9 @@ describe('auth API transport (E5.1 / E5A)', () => {
   it('step-up retry identity: denies epoch mismatch and token rotation without admitted grant', () => {
     setStepUpToken(null);
     beginAuthenticatedSession();
+    setAuth(buildSyntheticAccessJwt('u1', 'fam-1'), user, 'refresh-1');
     const stored = captureAuthRequestDispatchIdentity();
-    setAuth('rotated-access', user, 'refresh-1');
+    setAuth(buildSyntheticAccessJwt('u1', 'fam-1', 'rotated'), user, 'refresh-1');
     expect(authDispatchIdentityUnchanged(stored)).toBe(false);
     expect(authDispatchIdentityAllowsStepUpRetry(stored)).toBe(false);
     setStepUpToken('orphan-grant');

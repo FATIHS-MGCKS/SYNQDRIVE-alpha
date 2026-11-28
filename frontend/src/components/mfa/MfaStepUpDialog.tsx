@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ShieldAlert } from 'lucide-react';
 import { api } from '../../lib/api';
@@ -6,7 +6,9 @@ import { getStoredUser } from '../../lib/auth';
 import { newIdempotencyKey } from '../../lib/mfa';
 import {
   admitMfaStepUpChallengeCompletion,
+  abortMfaStepUpChallengeAttempt,
   beginMfaStepUpChallengeAttempt,
+  getActiveDialogGeneration,
   onMfaStepUpDialogOpened,
 } from '../../lib/mfa-step-up-admission';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '../ui/input-otp';
@@ -25,27 +27,29 @@ export function MfaStepUpDialog({ open, action, onClose, onSuccess }: MfaStepUpD
   const [useRecovery, setUseRecovery] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const dialogGenerationRef = useRef(0);
 
   useEffect(() => {
     if (!open) return;
     onMfaStepUpDialogOpened();
-    dialogGenerationRef.current += 1;
   }, [open]);
 
   if (!open) return null;
 
   const submit = async () => {
     setError('');
+    let challengeGeneration: number | null = null;
+    const dialogGenerationAtOpen = getActiveDialogGeneration();
     setLoading(true);
-    const challengeGeneration = beginMfaStepUpChallengeAttempt();
-    const dialogGenerationAtOpen = dialogGenerationRef.current;
     try {
+      challengeGeneration = beginMfaStepUpChallengeAttempt();
       const result = await api.account.mfa.challenge({
         code: useRecovery ? undefined : code,
         recoveryCode: useRecovery ? recoveryCode : undefined,
         idempotencyKey: newIdempotencyKey('mfa-step-up'),
       });
+      if (dialogGenerationAtOpen !== getActiveDialogGeneration()) {
+        throw new Error('MFA_CHALLENGE_DIALOG_STALE');
+      }
       admitMfaStepUpChallengeCompletion({
         challengeGeneration,
         dialogGenerationAtOpen,
@@ -57,6 +61,9 @@ export function MfaStepUpDialog({ open, action, onClose, onSuccess }: MfaStepUpD
       setRecoveryCode('');
       onSuccess();
     } catch (err) {
+      if (challengeGeneration != null) {
+        abortMfaStepUpChallengeAttempt(challengeGeneration);
+      }
       setError(err instanceof Error ? err.message : 'Verification failed');
     } finally {
       setLoading(false);

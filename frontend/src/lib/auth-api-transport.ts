@@ -37,11 +37,13 @@ export function captureAuthRequestDispatchIdentity(): AuthRequestDispatchIdentit
   const accessToken = getToken() ?? '';
   const decoded = accessToken ? readAccessJwtContinuityClaims(accessToken) : null;
   const storedUser = getStoredUser();
+  const principalId = decoded?.sub?.trim() || storedUser?.id?.trim() || '';
+  const tokenFamily = decoded?.tokenFamily?.trim() ?? '';
   return {
     sessionEpoch: getAuthSessionEpoch(),
     accessToken,
-    principalId: decoded?.sub ?? storedUser?.id ?? '',
-    tokenFamily: decoded?.tokenFamily ?? '',
+    principalId,
+    tokenFamily,
   };
 }
 
@@ -67,15 +69,10 @@ export function authDispatchIdentityAllowsStepUpRetry(stored: AuthRequestDispatc
   const grant = getStepUpToken();
   const admittedGrant = getAdmittedStepUpGrantToken();
   if (!grant || !admittedGrant || grant !== admittedGrant) return false;
+  if (!stored.principalId.trim() || !stored.tokenFamily.trim()) return false;
+  if (!current.principalId.trim() || !current.tokenFamily.trim()) return false;
   if (!isMfaStepUpChallengeAdmittedForRetry(stored)) return false;
-  if (current.accessToken === stored.accessToken) return true;
-  if (!stored.principalId && !stored.tokenFamily) {
-    return Boolean(grant);
-  }
-  return (
-    stored.principalId === current.principalId &&
-    (!stored.tokenFamily || stored.tokenFamily === current.tokenFamily)
-  );
+  return stored.principalId === current.principalId && stored.tokenFamily === current.tokenFamily;
 }
 
 /** Paths that must not trigger refresh recovery (prevents recursive auth loops). */

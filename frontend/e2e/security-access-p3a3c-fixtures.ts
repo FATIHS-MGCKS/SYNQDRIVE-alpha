@@ -230,6 +230,10 @@ export function armProfileStepUpChallenge() {
   requireStepUpUntilChallenge = false;
 }
 
+export function disarmProfileStepUpChallenge() {
+  requireProfileStepUpUntilChallenge = false;
+}
+
 export function armTransientCreateFailure() {
   failNextCreateOnce = true;
 }

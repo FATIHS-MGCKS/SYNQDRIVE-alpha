@@ -6,6 +6,7 @@ import { buildSyntheticAccessJwt } from '../src/lib/access-jwt-claims';
 import {
   armCreateStepUpChallenge,
   armProfileStepUpChallenge,
+  disarmProfileStepUpChallenge,
   getRecordedCreateAttempts,
   getRecordedPatchAttempts,
   installSecurityAccessP3a3cMocks,
@@ -119,9 +120,7 @@ for (const vp of viewports) {
       expect(attempts).toHaveLength(2);
       expect(attempts[0]?.headers['x-step-up-token']).toBeFalsy();
       expect(attempts[1]?.headers['x-step-up-token']).toBe('fixture-step-up-grant');
-      expect((attempts[0]?.body as { idempotencyKey?: string }).idempotencyKey).toBe(
-        (attempts[1]?.body as { idempotencyKey?: string }).idempotencyKey,
-      );
+      expect(attempts[0]?.body).toEqual(attempts[1]?.body);
       if (vp.name === 'desktop' && theme === 'light') {
         await page.screenshot({ path: path.join(EVIDENCE_DIR, 'p3a3c-step-up-create-result.png') });
       }
@@ -249,5 +248,37 @@ test('P3A.3C step-up create recovery-code retry (desktop)', async ({ page }) => 
   await completeMfaRecovery(page);
   await expect.poll(() => getRecordedCreateAttempts().length, { timeout: 20_000 }).toBe(2);
   const attempts = getRecordedCreateAttempts();
+  expect(attempts[0]?.body).toEqual(attempts[1]?.body);
   expect(attempts[1]?.headers['x-step-up-token']).toBe('fixture-step-up-grant');
 });
+
+for (const vp of viewports) {
+  test(`P3A.3C step-up profile cancel + editor recovery (${vp.name})`, async ({ page }) => {
+    resetP3a3cFixtureState();
+    await seedStepUpAuth(page, 'en');
+    await installSecurityAccessMocks(page);
+    await installSecurityAccessP3a3cMocks(page);
+    armProfileStepUpChallenge();
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto('/master?view=security-access&securityAccess=users', { waitUntil: 'domcontentloaded' });
+    const drawer = await openProfileDrawer(page);
+    await drawer.getByTestId('profile-first-name').fill('CancelThenRetry');
+    const firstPatch = page.waitForResponse(
+      (res) => res.url().includes(PROFILE_USER_ID) && res.request().method() === 'PATCH',
+    );
+    await drawer.getByTestId('profile-save').click();
+    await firstPatch;
+    await expect(page.getByTestId('mfa-step-up-dialog')).toBeVisible();
+    await page.getByTestId('mfa-step-up-cancel').click();
+    await expect(page.getByTestId('mfa-step-up-dialog')).toBeHidden();
+    expect(getRecordedPatchAttempts()).toHaveLength(1);
+    disarmProfileStepUpChallenge();
+    const okPatch = page.waitForResponse(
+      (res) => res.url().includes(PROFILE_USER_ID) && res.request().method() === 'PATCH' && res.ok(),
+    );
+    await drawer.getByTestId('profile-save').click();
+    await okPatch;
+    await expect(drawer.getByTestId('profile-first-name')).toBeEditable();
+    expect(getRecordedPatchAttempts().length).toBeGreaterThanOrEqual(2);
+  });
+}

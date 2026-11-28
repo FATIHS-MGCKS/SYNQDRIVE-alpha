@@ -107,6 +107,30 @@ export function GlobalProfileEditPanel({
     setDraft(profileDtoToDraft(profile));
   }, [detail.globalProfile, saving, userId, drawerGeneration]);
 
+  const mutationPending =
+    identityMutations?.isPendingFor(
+      (op) => op.kind === 'profile' && op.userId === userId && op.drawerGeneration === drawerGeneration,
+    ) ?? false;
+
+  useEffect(() => {
+  const onStepUpSettled = () => {
+      if (mutationPending) return;
+      submitAdmittedRef.current = false;
+      if (!saving) {
+        submittedPatchRef.current = null;
+      }
+    };
+    window.addEventListener('synqdrive:step-up-settled', onStepUpSettled);
+    return () => window.removeEventListener('synqdrive:step-up-settled', onStepUpSettled);
+  }, [mutationPending, saving, userId, drawerGeneration]);
+
+  useEffect(() => {
+    if (!mutationPending && !saving) {
+      submitAdmittedRef.current = false;
+      submittedPatchRef.current = null;
+    }
+  }, [mutationPending, saving]);
+
   const discardDraft = () => {
     if (!snapshot) return;
     setDraft(profileDtoToDraft(snapshot));
@@ -229,11 +253,7 @@ export function GlobalProfileEditPanel({
   if (!draft) return null;
 
   const noOp = snapshot ? draftsEqualForNoOp(snapshot, draft) : true;
-  const mutationPending =
-    identityMutations?.isPendingFor(
-      (op) => op.kind === 'profile' && op.userId === userId && op.drawerGeneration === drawerGeneration,
-    ) ?? false;
-  const inputsFrozen = saving || mutationPending || Boolean(submittedPatchRef.current);
+  const inputsFrozen = saving || mutationPending;
 
   return (
     <section data-testid="global-profile-edit">
