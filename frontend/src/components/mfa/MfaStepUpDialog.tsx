@@ -1,9 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ShieldAlert } from 'lucide-react';
 import { api } from '../../lib/api';
-import { setAuth, getStoredUser } from '../../lib/auth';
-import { newIdempotencyKey, setStepUpToken } from '../../lib/mfa';
+import { getStoredUser } from '../../lib/auth';
+import { newIdempotencyKey } from '../../lib/mfa';
+import {
+  admitMfaStepUpChallengeCompletion,
+  beginMfaStepUpChallengeAttempt,
+  onMfaStepUpDialogOpened,
+} from '../../lib/mfa-step-up-admission';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '../ui/input-otp';
 import { Button } from '../ui/button';
 
@@ -20,23 +25,34 @@ export function MfaStepUpDialog({ open, action, onClose, onSuccess }: MfaStepUpD
   const [useRecovery, setUseRecovery] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const dialogGenerationRef = useRef(0);
+
+  useEffect(() => {
+    if (!open) return;
+    onMfaStepUpDialogOpened();
+    dialogGenerationRef.current += 1;
+  }, [open]);
 
   if (!open) return null;
 
   const submit = async () => {
     setError('');
     setLoading(true);
+    const challengeGeneration = beginMfaStepUpChallengeAttempt();
+    const dialogGenerationAtOpen = dialogGenerationRef.current;
     try {
       const result = await api.account.mfa.challenge({
         code: useRecovery ? undefined : code,
         recoveryCode: useRecovery ? recoveryCode : undefined,
         idempotencyKey: newIdempotencyKey('mfa-step-up'),
       });
-      setStepUpToken(result.stepUpToken);
-      const user = getStoredUser();
-      if (user && result.accessToken) {
-        setAuth(result.accessToken, user);
-      }
+      admitMfaStepUpChallengeCompletion({
+        challengeGeneration,
+        dialogGenerationAtOpen,
+        stepUpToken: result.stepUpToken,
+        accessToken: result.accessToken,
+        user: getStoredUser(),
+      });
       setCode('');
       setRecoveryCode('');
       onSuccess();

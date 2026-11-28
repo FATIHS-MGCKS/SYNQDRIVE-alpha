@@ -38,6 +38,10 @@ export interface DetailDrawerProps {
   returnFocusRef?: RefObject<HTMLElement | null>;
   /** Fires after the sheet has closed and Radix has released focus (safe to open another modal). */
   onClosed?: () => void;
+  /** Radix modal focus trap; set false when a global MFA overlay is stacked. */
+  modal?: boolean;
+  /** Block dismiss (outside pointer / escape) while privileged step-up is active. */
+  blockDismiss?: boolean;
   children: ReactNode;
   className?: string;
   /** Drawer body surface — solid (L0) or elevated (L1). No glass/liquid. */
@@ -60,6 +64,8 @@ export function DetailDrawer({
   closeLabel = 'Schließen',
   returnFocusRef,
   onClosed,
+  modal = true,
+  blockDismiss = false,
   children,
   className,
   surface = 'solid',
@@ -94,13 +100,27 @@ export function DetailDrawer({
     [onClosed, returnFocusRef],
   );
 
+  const handleOpenChange = (next: boolean) => {
+    if (!next && blockDismiss) return;
+    onOpenChange(next);
+  };
+
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={handleOpenChange} modal={modal}>
       <SheetContent
         side={side}
         showCloseButton={false}
         onOpenAutoFocus={handleOpenAutoFocus}
         onCloseAutoFocus={handleCloseAutoFocus}
+        onPointerDownOutside={(event) => {
+          if (blockDismiss) event.preventDefault();
+        }}
+        onInteractOutside={(event) => {
+          if (blockDismiss) event.preventDefault();
+        }}
+        onEscapeKeyDown={(event) => {
+          if (blockDismiss) event.preventDefault();
+        }}
         className={cn(
           'w-full gap-0 p-0 border-0 bg-transparent shadow-none text-foreground',
           surfaceClassName(surface),
@@ -129,7 +149,7 @@ export function DetailDrawer({
             </div>
             <button
               type="button"
-              onClick={() => onOpenChange(false)}
+              onClick={() => handleOpenChange(false)}
               className="sq-press flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted/50 text-foreground shadow-sm transition-colors hover:bg-muted"
               aria-label={closeLabel}
             >

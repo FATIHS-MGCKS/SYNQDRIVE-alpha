@@ -427,14 +427,14 @@ describe('auth API transport (E5.1 / E5A)', () => {
     expect(getToken()).toBeNull();
   });
 
-  it('step-up retry identity: denies epoch mismatch and token rotation without grant', () => {
+  it('step-up retry identity: denies epoch mismatch and token rotation without admitted grant', () => {
     setStepUpToken(null);
     beginAuthenticatedSession();
     const stored = captureAuthRequestDispatchIdentity();
     setAuth('rotated-access', user, 'refresh-1');
     expect(authDispatchIdentityUnchanged(stored)).toBe(false);
     expect(authDispatchIdentityAllowsStepUpRetry(stored)).toBe(false);
-    setStepUpToken('grant-1');
-    expect(authDispatchIdentityAllowsStepUpRetry(stored)).toBe(true);
+    setStepUpToken('orphan-grant');
+    expect(authDispatchIdentityAllowsStepUpRetry(stored)).toBe(false);
   });
 });

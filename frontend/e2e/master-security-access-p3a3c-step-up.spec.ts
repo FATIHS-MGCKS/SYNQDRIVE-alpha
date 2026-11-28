@@ -1,7 +1,8 @@
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { installSecurityAccessMocks } from './security-access-fixtures';
-import { seedMasterSidebarAuth } from './master-sidebar-v1-fixtures';
+import { mockMasterSidebarAdmin, seedMasterSidebarAuth } from './master-sidebar-v1-fixtures';
+import { buildSyntheticAccessJwt } from '../src/lib/access-jwt-claims';
 import {
   armCreateStepUpChallenge,
   armProfileStepUpChallenge,
@@ -13,6 +14,14 @@ import {
 } from './security-access-p3a3c-fixtures';
 
 const EVIDENCE_DIR = '/opt/cursor/artifacts';
+
+async function seedStepUpAuth(page: Page, locale: 'de' | 'en' = 'en') {
+  const token = buildSyntheticAccessJwt(mockMasterSidebarAdmin.id, 'fam-e2e-master');
+  await seedMasterSidebarAuth(page, locale);
+  await page.addInitScript((accessToken) => {
+    localStorage.setItem('synqdrive_token', accessToken);
+  }, token);
+}
 
 const viewports = [
   { name: 'desktop', width: 1280, height: 800 },
@@ -55,7 +64,16 @@ async function completeMfaRecovery(page: Page) {
 
 async function openProfileDrawer(page: Page) {
   await page.getByTestId('security-access-tab-users').click();
-  await page.getByRole('table').getByText('Fixture User A').click();
+  const userDetail = page.waitForResponse(
+    (res) => res.url().includes(PROFILE_USER_ID) && res.request().method() === 'GET' && res.ok(),
+    { timeout: 30_000 },
+  );
+  const userRow = page
+    .getByRole('button', { name: /Fixture User A/i })
+    .or(page.getByRole('table').getByText('Fixture User A'))
+    .first();
+  await userRow.click();
+  await userDetail;
   const drawer = page.getByRole('dialog').last();
   await expect(drawer.getByTestId('global-profile-edit')).toBeVisible({ timeout: 15_000 });
   return drawer;
@@ -70,7 +88,7 @@ for (const vp of viewports) {
         }
       });
       resetP3a3cFixtureState();
-      await seedMasterSidebarAuth(page, 'en');
+      await seedStepUpAuth(page, 'en');
       await installSecurityAccessP3a3cMocks(page);
       armCreateStepUpChallenge();
       await page.setViewportSize({ width: vp.width, height: vp.height });
@@ -114,7 +132,7 @@ for (const vp of viewports) {
 for (const vp of viewports) {
   test(`P3A.3C step-up cancel denies mutation (${vp.name})`, async ({ page }) => {
     resetP3a3cFixtureState();
-    await seedMasterSidebarAuth(page, 'en');
+    await seedStepUpAuth(page, 'en');
     await installSecurityAccessP3a3cMocks(page);
     armCreateStepUpChallenge();
     await page.setViewportSize({ width: vp.width, height: vp.height });
@@ -136,35 +154,66 @@ for (const vp of viewports) {
   });
 }
 
-test('P3A.3C step-up profile patch with header retry (desktop)', async ({ page }) => {
-  resetP3a3cFixtureState();
-  await seedMasterSidebarAuth(page, 'en');
-  await installSecurityAccessMocks(page);
-  await installSecurityAccessP3a3cMocks(page);
-  armProfileStepUpChallenge();
-  await page.goto('/master?view=security-access&securityAccess=users', { waitUntil: 'domcontentloaded' });
+for (const vp of viewports) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`P3A.3C step-up profile patch TOTP retry (${vp.name} ${theme})`, async ({ page }) => {
+      resetP3a3cFixtureState();
+      await seedStepUpAuth(page, 'en');
+      await installSecurityAccessMocks(page);
+      await installSecurityAccessP3a3cMocks(page);
+      armProfileStepUpChallenge();
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.addInitScript((th) => localStorage.setItem('synqdrive-theme-preference', th), theme);
+      await page.goto('/master?view=security-access&securityAccess=users', { waitUntil: 'domcontentloaded' });
 
-  const drawer = await openProfileDrawer(page);
-  await drawer.getByTestId('profile-first-name').fill('Patched');
-  const firstPatch = page.waitForResponse(
-    (res) => res.url().includes(PROFILE_USER_ID) && res.request().method() === 'PATCH',
-  );
-  await drawer.getByTestId('profile-save').click();
-  expect((await firstPatch).status()).toBe(403);
-  await completeMfaTotp(page);
-  await expect.poll(() => getRecordedPatchAttempts().length, { timeout: 20_000 }).toBe(2);
-  const patches = getRecordedPatchAttempts();
-  expect(patches).toHaveLength(2);
-  expect(patches[1]?.headers['x-step-up-token']).toBe('fixture-step-up-grant');
-  expect((patches[0]?.body as { idempotencyKey?: string }).idempotencyKey).toBe(
-    (patches[1]?.body as { idempotencyKey?: string }).idempotencyKey,
-  );
-  await page.screenshot({ path: path.join(EVIDENCE_DIR, 'p3a3c-step-up-profile.png') });
-});
+      const drawer = await openProfileDrawer(page);
+      await drawer.getByTestId('profile-first-name').fill('Patched');
+      const firstPatch = page.waitForResponse(
+        (res) => res.url().includes(PROFILE_USER_ID) && res.request().method() === 'PATCH',
+      );
+      await drawer.getByTestId('profile-save').click();
+      expect((await firstPatch).status()).toBe(403);
+      await completeMfaTotp(page);
+      await expect.poll(() => getRecordedPatchAttempts().length, { timeout: 20_000 }).toBe(2);
+      const patches = getRecordedPatchAttempts();
+      expect(patches).toHaveLength(2);
+      expect(patches[0]?.headers['x-step-up-token']).toBeFalsy();
+      expect(patches[1]?.headers['x-step-up-token']).toBe('fixture-step-up-grant');
+      expect(patches[0]?.body).toEqual(patches[1]?.body);
+      if (vp.name === 'desktop' && theme === 'light') {
+        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'p3a3c-step-up-profile.png') });
+      }
+    });
+
+    test(`P3A.3C step-up profile patch recovery retry (${vp.name} ${theme})`, async ({ page }) => {
+      resetP3a3cFixtureState();
+      await seedStepUpAuth(page, 'en');
+      await installSecurityAccessMocks(page);
+      await installSecurityAccessP3a3cMocks(page);
+      armProfileStepUpChallenge();
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.addInitScript((th) => localStorage.setItem('synqdrive-theme-preference', th), theme);
+      await page.goto('/master?view=security-access&securityAccess=users', { waitUntil: 'domcontentloaded' });
+
+      const drawer = await openProfileDrawer(page);
+      await drawer.getByTestId('profile-first-name').fill('RecoveryPatch');
+      const firstPatch = page.waitForResponse(
+        (res) => res.url().includes(PROFILE_USER_ID) && res.request().method() === 'PATCH',
+      );
+      await drawer.getByTestId('profile-save').click();
+      expect((await firstPatch).status()).toBe(403);
+      await completeMfaRecovery(page);
+      await expect.poll(() => getRecordedPatchAttempts().length, { timeout: 20_000 }).toBe(2);
+      const patches = getRecordedPatchAttempts();
+      expect(patches[1]?.headers['x-step-up-token']).toBe('fixture-step-up-grant');
+      expect(patches[0]?.body).toEqual(patches[1]?.body);
+    });
+  }
+}
 
 test('P3A.3C create step-up MFA cancel prevents delayed retry', async ({ page }) => {
   resetP3a3cFixtureState();
-  await seedMasterSidebarAuth(page, 'en');
+  await seedStepUpAuth(page, 'en');
   await installSecurityAccessP3a3cMocks(page);
   armCreateStepUpChallenge();
   await page.goto('/master?view=security-access&securityAccess=users', { waitUntil: 'domcontentloaded' });
@@ -185,7 +234,7 @@ test('P3A.3C create step-up MFA cancel prevents delayed retry', async ({ page })
 
 test('P3A.3C step-up create recovery-code retry (desktop)', async ({ page }) => {
   resetP3a3cFixtureState();
-  await seedMasterSidebarAuth(page, 'en');
+  await seedStepUpAuth(page, 'en');
   await installSecurityAccessP3a3cMocks(page);
   armCreateStepUpChallenge();
   await page.goto('/master?view=security-access&securityAccess=users', { waitUntil: 'domcontentloaded' });

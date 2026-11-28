@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   authDispatchIdentityAllowsStepUpRetry,
   authDispatchIdentityUnchanged,
@@ -45,17 +45,25 @@ function assertPreDispatch(pending: StoredPending, mode: 'initial' | 'step-up-re
 export function useMasterIdentityPrivilegedMutations() {
   const pendingRef = useRef<StoredPending | null>(null);
   const inFlightRef = useRef(false);
+  const [pendingRevision, setPendingRevision] = useState(0);
+  const touchPending = useCallback(() => {
+    setPendingRevision((n) => n + 1);
+  }, []);
 
   const clearPending = useCallback(() => {
-    pendingRef.current = null;
-  }, []);
+    if (pendingRef.current) {
+      pendingRef.current = null;
+      touchPending();
+    }
+  }, [touchPending]);
 
   const clearPendingIf = useCallback((predicate: (op: MasterIdentityPendingOp) => boolean) => {
     const pending = pendingRef.current;
     if (pending && predicate(pending.op)) {
       pendingRef.current = null;
+      touchPending();
     }
-  }, []);
+  }, [touchPending]);
 
   const isPendingFor = useCallback(
     (predicate: (op: MasterIdentityPendingOp) => boolean) => {
@@ -82,20 +90,23 @@ export function useMasterIdentityPrivilegedMutations() {
       const result = await executeIdentityPrivilegedMutation(stored.op);
       assertPreDispatch(stored, dispatchMode);
       pendingRef.current = null;
+      touchPending();
       if (request.onSuccess) await request.onSuccess(result);
     } catch (err) {
       if (shouldRetainPendingIamMutation(err)) {
         if (!request.isStepUpRetry) {
           pendingRef.current = stored;
+          touchPending();
         }
       } else if (shouldClearPendingIamMutation(err) || !shouldRetainPendingIamMutation(err)) {
         pendingRef.current = null;
+        touchPending();
       }
       throw err;
     } finally {
       inFlightRef.current = false;
     }
-  }, []);
+  }, [touchPending]);
 
   const hasPending = useCallback(() => Boolean(pendingRef.current), []);
 
@@ -106,6 +117,7 @@ export function useMasterIdentityPrivilegedMutations() {
       assertPreDispatch(pending, 'step-up-retry');
     } catch (err) {
       pendingRef.current = null;
+      touchPending();
       if (err instanceof Error && err.message === 'IDENTITY_AUTH_DISPATCH_CHANGED') {
         throw err;
       }
@@ -118,7 +130,7 @@ export function useMasterIdentityPrivilegedMutations() {
       isStepUpRetry: true,
     });
     return true;
-  }, [runWithStepUp]);
+  }, [runWithStepUp, touchPending]);
 
   return useMemo(
     () => ({
@@ -128,8 +140,17 @@ export function useMasterIdentityPrivilegedMutations() {
       clearPendingIf,
       hasPending,
       isPendingFor,
+      pendingRevision,
     }),
-    [runWithStepUp, retryPendingAfterStepUp, clearPending, clearPendingIf, hasPending, isPendingFor],
+    [
+      runWithStepUp,
+      retryPendingAfterStepUp,
+      clearPending,
+      clearPendingIf,
+      hasPending,
+      isPendingFor,
+      pendingRevision,
+    ],
   );
 }
 

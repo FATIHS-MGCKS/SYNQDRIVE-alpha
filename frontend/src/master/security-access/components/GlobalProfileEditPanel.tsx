@@ -214,8 +214,13 @@ export function GlobalProfileEditPanel({
         toast.error(t('master.securityAccess.userDetail.profile.failed'));
       }
     } finally {
-      if (isMutationTargetCurrent(userId, generationAtStart)) {
-        setSaving(false);
+      if (!isMutationTargetCurrent(userId, generationAtStart)) return;
+      const stillStepUpPending = pendingForRef.current?.(
+        (op) =>
+          op.kind === 'profile' && op.userId === userId && op.drawerGeneration === generationAtStart,
+      );
+      setSaving(false);
+      if (!stillStepUpPending) {
         submitAdmittedRef.current = false;
       }
     }

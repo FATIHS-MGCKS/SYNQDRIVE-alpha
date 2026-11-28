@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
 import { installSecurityAccessMocks } from './security-access-fixtures';
+import { buildSyntheticAccessJwt } from '../src/lib/access-jwt-claims';
+import { mockMasterSidebarAdmin } from './master-sidebar-v1-fixtures';
 
 type CreateAttempt = { headers: Record<string, string>; body: Record<string, unknown> };
 type PatchAttempt = { headers: Record<string, string>; body: Record<string, unknown> };
@@ -7,12 +9,24 @@ type PatchAttempt = { headers: Record<string, string>; body: Record<string, unkn
 import { SA_FIXTURE_USER_A } from './security-access-fixtures';
 
 const PROFILE_USER_ID = SA_FIXTURE_USER_A.id;
+export const FIXTURE_STEP_UP_GRANT = 'fixture-step-up-grant';
 
 const createAttempts: CreateAttempt[] = [];
 const patchAttempts: PatchAttempt[] = [];
 let requireStepUpUntilChallenge = false;
 let requireProfileStepUpUntilChallenge = false;
 let failNextCreateOnce = false;
+let authoritativeProfile: Record<string, unknown> = {
+  firstName: 'Fixture',
+  lastName: 'User',
+  name: 'Fixture User A',
+  phone: null,
+  mobile: null,
+  address: null,
+  language: 'en',
+  timezone: 'Europe/Berlin',
+  dateFormat: 'DD.MM.YYYY',
+};
 
 export function resetP3a3cFixtureState() {
   createAttempts.length = 0;
@@ -20,6 +34,17 @@ export function resetP3a3cFixtureState() {
   requireStepUpUntilChallenge = false;
   requireProfileStepUpUntilChallenge = false;
   failNextCreateOnce = false;
+  authoritativeProfile = {
+    firstName: 'Fixture',
+    lastName: 'User',
+    name: 'Fixture User A',
+    phone: null,
+    mobile: null,
+    address: null,
+    language: 'en',
+    timezone: 'Europe/Berlin',
+    dateFormat: 'DD.MM.YYYY',
+  };
 }
 
 export function getRecordedCreateAttempts() {
@@ -72,8 +97,8 @@ export async function installSecurityAccessP3a3cMocks(page: Page) {
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
-        stepUpToken: 'fixture-step-up-grant',
-        accessToken: 'fixture-step-up-access-token',
+        stepUpToken: FIXTURE_STEP_UP_GRANT,
+        accessToken: buildSyntheticAccessJwt(mockMasterSidebarAdmin.id, 'fam-e2e-master', 'stepup'),
         stepUpExpiresAt: new Date(Date.now() + 60_000).toISOString(),
       }),
     });
@@ -82,27 +107,73 @@ export async function installSecurityAccessP3a3cMocks(page: Page) {
   await page.route('**/api/v1/admin/security/users/**', async (route) => {
     const url = route.request().url();
     const method = route.request().method();
-    if (url.includes(`/admin/security/users/${PROFILE_USER_ID}`) && method === 'PATCH') {
-      const body = route.request().postDataJSON() as Record<string, unknown>;
-      const headers = route.request().headers();
-      patchAttempts.push({ headers, body });
-      if (requireProfileStepUpUntilChallenge && !headers['x-step-up-token']) {
-        return route.fulfill({
-          status: 403,
-          contentType: 'application/json',
-          body: JSON.stringify({
-            code: 'STEP_UP_REQUIRED',
-            message: '[STEP_UP_REQUIRED] MFA confirmation required',
-            action: 'MASTER_USER_MANAGEMENT',
-          }),
-        });
-      }
+    if (url.includes(`/admin/security/users/${PROFILE_USER_ID}`) && method === 'GET' && !url.includes('/sessions')) {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
-          user: { id: PROFILE_USER_ID, email: 'stepup@fixture.test', name: 'Step Patched' },
-          globalProfile: { firstName: body.firstName ?? 'Step', lastName: body.lastName ?? null },
+          id: PROFILE_USER_ID,
+          name: SA_FIXTURE_USER_A.name,
+          email: SA_FIXTURE_USER_A.email,
+          role: 'Member',
+          platformRole: null,
+          accountState: 'ACTIVE',
+          mfaState: 'ENABLED',
+          attentionCodes: [],
+          lastActive: '2024-06-01T00:00:00Z',
+          createdAt: '2024-01-01T00:00:00Z',
+          globalProfile: { ...authoritativeProfile },
+          memberships: [],
+          mfa: {
+            enrolled: true,
+            factorTypes: ['totp'],
+            recoveryCodesRemaining: 2,
+            enrollmentRequired: false,
+            stepUpEnforced: true,
+          },
+          recentPrivilegedActivity: [],
+        }),
+      });
+    }
+    if (url.includes(`/admin/security/users/${PROFILE_USER_ID}`) && method === 'PATCH') {
+      const body = route.request().postDataJSON() as Record<string, unknown>;
+      const headers = route.request().headers();
+      patchAttempts.push({ headers, body });
+      const grant = headers['x-step-up-token'];
+      if (requireProfileStepUpUntilChallenge) {
+        if (!grant) {
+          return route.fulfill({
+            status: 403,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              code: 'STEP_UP_REQUIRED',
+              message: '[STEP_UP_REQUIRED] MFA confirmation required',
+              action: 'MASTER_USER_MANAGEMENT',
+            }),
+          });
+        }
+        if (grant !== FIXTURE_STEP_UP_GRANT) {
+          return route.fulfill({
+            status: 403,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              code: 'STEP_UP_EXPIRED',
+              message: '[STEP_UP_EXPIRED] Invalid step-up grant',
+            }),
+          });
+        }
+      }
+      authoritativeProfile = { ...authoritativeProfile, ...body };
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          user: {
+            id: PROFILE_USER_ID,
+            email: SA_FIXTURE_USER_A.email,
+            name: (authoritativeProfile.name as string) ?? 'Fixture User A',
+          },
+          globalProfile: { ...authoritativeProfile },
         }),
       });
     }
@@ -121,16 +192,29 @@ export async function installSecurityAccessP3a3cMocks(page: Page) {
       failNextCreateOnce = false;
       return route.fulfill({ status: 503, body: 'transient' });
     }
-    if (requireStepUpUntilChallenge && !headers['x-step-up-token']) {
-      return route.fulfill({
-        status: 403,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          code: 'STEP_UP_REQUIRED',
-          message: '[STEP_UP_REQUIRED] MFA confirmation required',
-          action: 'MASTER_USER_MANAGEMENT',
-        }),
-      });
+    if (requireStepUpUntilChallenge) {
+      const grant = headers['x-step-up-token'];
+      if (!grant) {
+        return route.fulfill({
+          status: 403,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            code: 'STEP_UP_REQUIRED',
+            message: '[STEP_UP_REQUIRED] MFA confirmation required',
+            action: 'MASTER_USER_MANAGEMENT',
+          }),
+        });
+      }
+      if (grant !== FIXTURE_STEP_UP_GRANT) {
+        return route.fulfill({
+          status: 403,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            code: 'STEP_UP_EXPIRED',
+            message: '[STEP_UP_EXPIRED] Invalid step-up grant',
+          }),
+        });
+      }
     }
     return fulfillCreate(route, body);
   });

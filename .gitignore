@@ -105,3 +105,4 @@ uploads/
 backend/*-output.txt
 backend/analyze-*.txt
 tmp/
+dump.rdb

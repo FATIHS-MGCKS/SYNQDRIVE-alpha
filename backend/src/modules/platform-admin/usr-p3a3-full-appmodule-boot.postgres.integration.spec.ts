@@ -33,6 +33,12 @@ function assertDisposableDatabaseUrl(): void {
     assertDisposableDatabaseUrl();
     process.env.NODE_ENV = 'test';
     process.env.JWT_SECRET = process.env.JWT_SECRET ?? 'usr-p3a3-full-appmodule-boot-secret';
+    const redisPort = process.env.USR_P3A3_REDIS_PORT ?? '56379';
+    const redisHost = process.env.USR_P3A3_REDIS_HOST ?? '127.0.0.1';
+    if (!process.env.REDIS_URL && !process.env.REDIS_HOST) {
+      process.env.REDIS_HOST = redisHost;
+      process.env.REDIS_PORT = redisPort;
+    }
     Object.assign(process.env, {
       IAM_MFA_MASTER_ADMIN_ENABLED: 'true',
       IAM_MFA_STEP_UP_ENFORCED: 'true',

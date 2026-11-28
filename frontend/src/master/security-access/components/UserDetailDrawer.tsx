@@ -49,6 +49,18 @@ export function UserDetailDrawer({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [revokeAllOpen, setRevokeAllOpen] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  const [stepUpUiOpen, setStepUpUiOpen] = useState(false);
+
+  useEffect(() => {
+    const onStepUp = () => setStepUpUiOpen(true);
+    const onSettled = () => setStepUpUiOpen(false);
+    window.addEventListener('synqdrive:step-up-required', onStepUp);
+    window.addEventListener('synqdrive:step-up-settled', onSettled);
+    return () => {
+      window.removeEventListener('synqdrive:step-up-required', onStepUp);
+      window.removeEventListener('synqdrive:step-up-settled', onSettled);
+    };
+  }, []);
   const targetUserIdRef = useRef<string | null>(userId);
   targetUserIdRef.current = userId;
   const drawerGenerationRef = useRef(0);
@@ -71,6 +83,15 @@ export function UserDetailDrawer({
 
   const isMutationTargetCurrent = (targetId: string, generationAtStart: number) =>
     targetUserIdRef.current === targetId && drawerGenerationRef.current === generationAtStart;
+
+  const profileStepUpStacked =
+    stepUpUiOpen ||
+    (Boolean(userId) &&
+      Boolean(
+        identityMutations?.isPendingFor(
+          (op) => op.kind === 'profile' && op.userId === userId && op.drawerGeneration === drawerGeneration,
+        ),
+      ));
 
   const boundDetail = detail && userId && detail.id === userId ? detail : null;
   const boundSessions = userId && boundDetail ? sessions : [];
@@ -140,6 +161,8 @@ export function UserDetailDrawer({
     <>
       <DetailDrawer
         open={!!userId}
+        modal={!profileStepUpStacked}
+        blockDismiss={profileStepUpStacked}
         onOpenChange={(open) => !open && onClose()}
         eyebrow={contextLabel ?? t('master.securityAccess.userDetail.defaultEyebrow')}
         title={boundDetail?.name ?? t('master.securityAccess.userDetail.defaultTitle')}

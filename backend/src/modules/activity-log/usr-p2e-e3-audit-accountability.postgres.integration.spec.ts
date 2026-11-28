@@ -15,6 +15,7 @@ import {
 import { assertMasterAdminAuditDisposablePostgresPreflight } from './testing/master-admin-audit-disposable-postgres-preflight';
 import { SecurityGovernanceSessionAuditService } from '@modules/platform-admin/security-governance-session-audit.service';
 import { RefreshTokenService } from '@modules/auth/refresh-token.service';
+import { withRaceBarrier } from '@modules/users/testing/usr-p2-deterministic-concurrency.helper';
 
 const OPT_IN = 'USR_P2E_E3_AUDIT_PG';
 const run = process.env[OPT_IN] === '1';
@@ -451,20 +452,30 @@ const run = process.env[OPT_IN] === '1';
     const sessionB = await createSession(targetB.id);
     const operationId = generateMasterAdminSecurityOperationId();
     const sessionAuditB = await buildE3SessionAuditB();
-    const [rA, rB] = await Promise.all([
-      sessionAudit.revokeTargetSessionWithAtomicAudit({
-        req: reqStub(actor.id),
-        targetUserId: targetA.id,
-        sessionId: sessionA.id,
-        securityOperationId: operationId,
-      }),
-      sessionAuditB.revokeTargetSessionWithAtomicAudit({
-        req: reqStub(actor.id),
-        targetUserId: targetB.id,
-        sessionId: sessionB.id,
-        securityOperationId: operationId,
-      }),
-    ]);
+    const raceId = `e3-cross-target-${randomUUID()}`;
+    const [rA, rB] = await withRaceBarrier(prisma, prismaB, raceId, async (barrier) => {
+      const callA = (async () => {
+        await barrier.signal(prisma, 'a_lock_acquired', { target: targetA.id });
+        await barrier.wait(prisma, 'b_started');
+        return sessionAudit.revokeTargetSessionWithAtomicAudit({
+          req: reqStub(actor.id),
+          targetUserId: targetA.id,
+          sessionId: sessionA.id,
+          securityOperationId: operationId,
+        });
+      })();
+      const callB = (async () => {
+        await barrier.wait(prismaB, 'a_lock_acquired');
+        await barrier.signal(prismaB, 'b_started', { target: targetB.id });
+        return sessionAuditB.revokeTargetSessionWithAtomicAudit({
+          req: reqStub(actor.id),
+          targetUserId: targetB.id,
+          sessionId: sessionB.id,
+          securityOperationId: operationId,
+        });
+      })();
+      return Promise.all([callA, callB]);
+    });
     expect([rA.revoked, rB.revoked].filter(Boolean).length).toBe(1);
     const rowA = await prisma.refreshToken.findUnique({ where: { id: sessionA.id } });
     const rowB = await prisma.refreshToken.findUnique({ where: { id: sessionB.id } });

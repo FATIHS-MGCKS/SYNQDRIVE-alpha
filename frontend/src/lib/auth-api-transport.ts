@@ -9,6 +9,11 @@ import {
   type AuthUser,
 } from './auth';
 import { getStepUpToken, setStepUpToken } from './mfa';
+import { readAccessJwtContinuityClaims } from './access-jwt-claims';
+import {
+  getAdmittedStepUpGrantToken,
+  isMfaStepUpChallengeAdmittedForRetry,
+} from './mfa-step-up-admission';
 import {
   bumpAuthSessionEpoch,
   coalescedAuthRefresh,
@@ -24,12 +29,19 @@ const API_V1 = '/api/v1';
 export type AuthRequestDispatchIdentity = {
   sessionEpoch: number;
   accessToken: string;
+  principalId: string;
+  tokenFamily: string;
 };
 
 export function captureAuthRequestDispatchIdentity(): AuthRequestDispatchIdentity {
+  const accessToken = getToken() ?? '';
+  const decoded = accessToken ? readAccessJwtContinuityClaims(accessToken) : null;
+  const storedUser = getStoredUser();
   return {
     sessionEpoch: getAuthSessionEpoch(),
-    accessToken: getToken() ?? '',
+    accessToken,
+    principalId: decoded?.sub ?? storedUser?.id ?? '',
+    tokenFamily: decoded?.tokenFamily ?? '',
   };
 }
 
@@ -46,8 +58,24 @@ export function authDispatchIdentityUnchanged(stored: AuthRequestDispatchIdentit
 export function authDispatchIdentityAllowsStepUpRetry(stored: AuthRequestDispatchIdentity): boolean {
   const current = captureAuthRequestDispatchIdentity();
   if (current.sessionEpoch !== stored.sessionEpoch) return false;
+  if (stored.principalId && current.principalId && stored.principalId !== current.principalId) {
+    return false;
+  }
+  if (stored.tokenFamily && current.tokenFamily && stored.tokenFamily !== current.tokenFamily) {
+    return false;
+  }
+  const grant = getStepUpToken();
+  const admittedGrant = getAdmittedStepUpGrantToken();
+  if (!grant || !admittedGrant || grant !== admittedGrant) return false;
+  if (!isMfaStepUpChallengeAdmittedForRetry(stored)) return false;
   if (current.accessToken === stored.accessToken) return true;
-  return Boolean(getStepUpToken());
+  if (!stored.principalId && !stored.tokenFamily) {
+    return Boolean(grant);
+  }
+  return (
+    stored.principalId === current.principalId &&
+    (!stored.tokenFamily || stored.tokenFamily === current.tokenFamily)
+  );
 }
 
 /** Paths that must not trigger refresh recovery (prevents recursive auth loops). */

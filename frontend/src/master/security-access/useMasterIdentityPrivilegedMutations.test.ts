@@ -6,6 +6,15 @@ import * as admission from './master-identity-privileged-admission';
 import { MASTER_IDENTITY_STEP_UP_ACTION } from './master-identity-privileged-admission';
 import * as transport from '../../lib/auth-api-transport';
 import { setStepUpToken } from '../../lib/mfa';
+import {
+  admitMfaStepUpChallengeCompletion,
+  beginMfaStepUpChallengeAttempt,
+  onMfaStepUpDialogOpened,
+  resetMfaStepUpAdmissionForTests,
+} from '../../lib/mfa-step-up-admission';
+import { buildSyntheticAccessJwt } from '../../lib/access-jwt-claims';
+import { setAuth, type AuthUser } from '../../lib/auth';
+import { beginAuthenticatedSession } from '../../lib/auth-session-refresh';
 import { useMasterIdentityPrivilegedMutations } from './useMasterIdentityPrivilegedMutations';
 
 describe('useMasterIdentityPrivilegedMutations', () => {
@@ -18,8 +27,24 @@ describe('useMasterIdentityPrivilegedMutations', () => {
     payload: { email: 'a@b.test', idempotencyKey: 'op-key-1' },
   };
 
+  const authUser: AuthUser = {
+    id: 'u1',
+    email: 'a@b.test',
+    name: 'User',
+    platformRole: 'MASTER_ADMIN',
+    membershipRole: 'MASTER_ADMIN',
+    organizationId: null,
+    organizationName: null,
+    permissions: null,
+  };
+
   beforeEach(() => {
     vi.restoreAllMocks();
+    localStorage.clear();
+    sessionStorage.clear();
+    resetMfaStepUpAdmissionForTests();
+    beginAuthenticatedSession();
+    setAuth(buildSyntheticAccessJwt('u1', 'fam-test'), authUser);
   });
 
   it('retains pending on STEP_UP_REQUIRED and retries with frozen op', async () => {
@@ -44,6 +69,14 @@ describe('useMasterIdentityPrivilegedMutations', () => {
       expect.objectContaining({ operationKey: 'op-key-1', payload: expect.objectContaining({ email: 'a@b.test' }) }),
     );
 
+    onMfaStepUpDialogOpened();
+    const challengeGen = beginMfaStepUpChallengeAttempt();
+    admitMfaStepUpChallengeCompletion({
+      challengeGeneration: challengeGen,
+      dialogGenerationAtOpen: 1,
+      stepUpToken: 'grant-1',
+      user: authUser,
+    });
     await act(async () => {
       const retried = await result.current.retryPendingAfterStepUp();
       expect(retried).toBe(true);

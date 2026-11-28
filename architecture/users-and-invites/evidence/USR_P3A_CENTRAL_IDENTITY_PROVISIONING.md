@@ -358,11 +358,28 @@
 |----|------------|--------|
 | **RC01** | `UsersModule` imported `AuthApiModule` only; canonical `UserAccessAuthorityService` lives in shared `AuthModule` | Import `forwardRef(() => AuthModule)` — no duplicate provider |
 | **RC02** | Unstable hook return + create/profile init effects depended on `identityMutations` object identity | `useMemo` hook API; open-edge init; bind-key profile init; ref-based pending clears |
-| **RC03** | Unconditional `pending.authIdentity` overwrite before retry | `authDispatchIdentityAllowsStepUpRetry` (same epoch; token rotation only with step-up grant); stored identity immutable |
+| **RC03** | Unconditional `pending.authIdentity` overwrite before retry | Initial repair: epoch + grant presence only — **not fully accepted**. Superseded by **PS02** challenge-bound admission (`mfa-step-up-admission.ts`, principal/family continuity, admitted grant match) |
 | **RC04** | Fixtures allowed mutation after challenge without `x-step-up-token`; TOTP vs recovery conflated | Header-only gate; separate TOTP/recovery Playwright helpers; create TOTP+recovery **PASS** (desktop); profile retry **OPEN** |
 | **RC05** | E3 cross-target concurrent test assumed A always wins | Deterministic A-first / B-first + concurrent winner-split assertions |
 
 **CI on `b32b916` (pre-repair):** USR-P2 PG `46168821103` (E3 line 407); Vehicle Detail + Legal Documents Nest boot (InviteAccept DI). **`FULL_APPMODULE_BOOT`:** prior PASS claim **superseded** until post-RC01 gate completes on repair SHA.
+
+### P3A.3C profile step-up auth continuity seal (PR #2544)
+
+**Operation:** `SYNQDRIVE_MASTER_USERS_P3A3C_PROFILE_STEPUP_AUTH_CONTINUITY_AND_FINAL_SEAL`  
+**Previous HEAD:** `ff57f41f80bc1646ea49fc75ced2b26dca6fcee5`  
+**Evidence commit:** successor SHA on branch `cursor/usr-p3a-central-identity-provisioning-44c2` (see PR #2544).
+
+| Workstream | Result | Notes |
+|------------|--------|-------|
+| **PS01** Profile step-up retry | **PASS** (browser) | Drawer `blockDismiss` while profile MFA pending; `pendingRevision` observable pending; full user-detail fixture; profile TOTP + recovery Playwright across viewports |
+| **PS02** Auth continuity | **PASS** (vitest A–L subset) | Challenge generation fence; JWT `sub`/`tokenFamily` continuity checks; stale dialog/cancel denied |
+| **PS03** Playwright | **IN_PROGRESS → RUN** | `master-security-access-p3a3c-step-up.spec.ts` expanded (profile recovery, full body equality, exact grant); log `/opt/cursor/artifacts/p3a3c-step-up-playwright.log` |
+| **PS04** AppModule boot | **PASS** | Disposable PG + loopback Redis `56379`; `usr-p3a3-full-appmodule-boot` **2/2**; `synqdrive-nest-boot-check-ci.sh` **exit 0** |
+| **PS05** E3 | **PASS** | `usr-p2e-e3-audit-accountability` **14/14** incl. barrier-witnessed cross-target concurrent |
+| **PS06** Full sweep | **PARTIAL** | FE unit (mfa admission, auth transport, identity hook) **PASS**; FE **build PASS**; i18n + registry **PASS**; full `usr-p3a3-postgres-gate.sh` / org IAM matrix **not re-run this seal** |
+
+**DRAWER_DISMISS:** Mitigated via non-modal dismiss block during stacked MFA (runtime profile retry **PASS**); dedicated redacted browser diagnostics not retained as artifact (Playwright evidence primary).
 
 ### P3A.3C residual acceptance seal (PR #2544)
 

@@ -43,6 +43,7 @@ import {
 import { normalizeContextForIntelligenceView } from './intelligence/master-intelligence-context-hygiene.util';
 import type { MasterNavLocationState } from './navigation/master-nav.types';
 import { Toaster, toast } from 'sonner';
+import { onMfaStepUpDialogCancelled } from '../lib/mfa-step-up-admission';
 import type { Organization } from './data/platform-data';
 import { api, getErrorMessage } from '../lib/api';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -390,6 +391,7 @@ function MasterAppInner() {
                 skipMfaCancelCleanupRef.current = false;
                 return;
               }
+              onMfaStepUpDialogCancelled();
               clearPending();
               iamMutations.clearPending();
               identityMutations.clearPending();
