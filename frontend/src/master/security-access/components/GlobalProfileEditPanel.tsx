@@ -237,13 +237,14 @@ export function GlobalProfileEditPanel({
       }
     } finally {
       if (!isMutationTargetCurrent(userId, generationAtStart)) return;
+      setSaving(false);
       const stillStepUpPending = pendingForRef.current?.(
         (op) =>
           op.kind === 'profile' && op.userId === userId && op.drawerGeneration === generationAtStart,
       );
-      setSaving(false);
       if (!stillStepUpPending) {
         submitAdmittedRef.current = false;
+        submittedPatchRef.current = null;
       }
     }
   };

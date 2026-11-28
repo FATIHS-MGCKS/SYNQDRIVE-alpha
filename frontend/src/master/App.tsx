@@ -391,15 +391,16 @@ function MasterAppInner() {
             action={stepUpAction}
             onClose={() => {
               setStepUpOpen(false);
-              window.dispatchEvent(new CustomEvent('synqdrive:step-up-settled'));
               if (skipMfaCancelCleanupRef.current) {
                 skipMfaCancelCleanupRef.current = false;
+                window.dispatchEvent(new CustomEvent('synqdrive:step-up-settled'));
                 return;
               }
               onMfaStepUpDialogCancelled();
               clearPending();
               iamMutations.clearPending();
               identityMutations.clearPending();
+              window.dispatchEvent(new CustomEvent('synqdrive:step-up-settled'));
             }}
             onSuccess={() => {
               skipMfaCancelCleanupRef.current = true;
