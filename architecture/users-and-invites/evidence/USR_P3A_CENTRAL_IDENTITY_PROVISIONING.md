@@ -366,19 +366,21 @@
 
 ### P3A.3C profile step-up auth continuity seal (PR #2544)
 
-**Operation:** `SYNQDRIVE_MASTER_USERS_P3A3C_PS06_FINAL_PRODUCT_ACCEPTANCE`  
-**Previous HEAD:** `763fa5e2971b2a9492d2307bb637918c510211d5`  
-**Tested code SHA (product):** `59140188093a20f9b8f0a249abab1b49c5f9b5b5`  
-**PS06 gate log:** `/opt/cursor/artifacts/ps06-regression-gate.log` (started on `ab4f58e2f`; Playwright re-run on `591401880`).  
-**G01:** `hardcoded-copy-inventory.json` restored to `main` — three-dot diff **0 lines**; `npm run i18n:pr-gate -- --base-sha main` **EXIT 0**.
+**Operation:** `SYNQDRIVE_MASTER_USERS_P3A3C_PS06_EXECUTION_COMPLETION_AND_FINAL_FREEZE`  
+**Previous HEAD:** `29a2fa787bb671202cb4c3dec9ad68add76186c5`  
+**FINAL_PRODUCT_SHA:** `ca289eeb81fad23c76595af2befeb169952e0d83`  
+**PS06 gate log:** `/opt/cursor/artifacts/ps06-final-gate-ca28.log` (`PRODUCT_SHA=ca289eeb8`).  
+**G01:** inventory three-dot diff **0**; `i18n:pr-gate` **EXIT 0** (`e8c2422064309501dc31685ddca4ab16966b3cea` base).
 
 | Stream | Verdict |
 |--------|---------|
-| S01–S02 | Strict principal/family + single `activeDialogGeneration`; deferred vitest **8/8** |
-| S04 | MFA success retries **only** domains with `hasPending()` |
-| S05 | Profile cancel recovery (settled after pending clear); Playwright **33/33** cancel matrix @ `591401880` |
-| S06 browser | Step-up **253/253** @ `763fa5e`; expanded suite + cancel @ `591401880` **IN_PROGRESS** |
-| PS06 PG | `usr-p2-postgres-gate.sh` **RUNNING** @ `ab4f58e2f` (see log) |
+| R01 | Exclusive MFA retry owner (`master-step-up-retry-scope.ts` + `runMasterMfaStepUpSuccessRetries`); orchestration vitest |
+| R02–R03 | Pending invalidation on stale admission; authoritative profile overlay; in-flight MFA cancel |
+| R04 browser | Step-up Playwright **352/352** @ `ca289eeb8` (invalidation + full payload equality) |
+| R05 | AppModule **2/2** inside `usr-p3a3-postgres-gate.sh` (parsed URL + redis-cli preflight) |
+| PG | `usr-p2-postgres-gate.sh` **EXIT 0**; `usr-p3a3-postgres-gate.sh` **EXIT 0**; `nest_boot` **EXIT 0**; E3 **14/14** |
+| FE | vitest PS06 bundle **PASS**; `fe_tsc`/`fe_build`/`be_tsc`/`be_build` **EXIT 0** |
+| PW | step-up **352**; acceptance **88**; P3A2 **66** (logs under `/opt/cursor/artifacts/*-ca28.log`) |
 
 **Operation:** `SYNQDRIVE_MASTER_USERS_P3A3C_PROFILE_STEPUP_AUTH_CONTINUITY_AND_FINAL_SEAL`  
 **Previous HEAD:** `ff57f41f80bc1646ea49fc75ced2b26dca6fcee5`  
