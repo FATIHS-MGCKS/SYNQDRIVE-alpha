@@ -366,9 +366,13 @@
 
 ### P3A.3C profile step-up auth continuity seal (PR #2544)
 
+**Operation:** `SYNQDRIVE_MASTER_USERS_P3A3C_PS06_FINAL_PRODUCT_ACCEPTANCE`  
+**Previous HEAD:** `763fa5e2971b2a9492d2307bb637918c510211d5`  
+**Tested code SHA:** `ab4f58e2f53e204fc46dacf246f24019e6c35a74` (product); evidence appended in same branch PR #2544.
+
 **Operation:** `SYNQDRIVE_MASTER_USERS_P3A3C_PROFILE_STEPUP_AUTH_CONTINUITY_AND_FINAL_SEAL`  
 **Previous HEAD:** `ff57f41f80bc1646ea49fc75ced2b26dca6fcee5`  
-**Evidence commit:** successor SHA on branch `cursor/usr-p3a-central-identity-provisioning-44c2` (see PR #2544).
+**Evidence commit:** `763fa5e2971b2a9492d2307bb637918c510211d5`.
 
 | Workstream | Result | Notes |
 |------------|--------|-------|

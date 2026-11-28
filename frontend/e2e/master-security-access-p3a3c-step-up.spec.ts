@@ -273,6 +273,7 @@ for (const vp of viewports) {
     await expect(page.getByTestId('mfa-step-up-dialog')).toBeHidden();
     expect(getRecordedPatchAttempts()).toHaveLength(1);
     disarmProfileStepUpChallenge();
+    await expect(drawer.getByTestId('profile-save')).toBeEnabled({ timeout: 20_000 });
     const okPatch = page.waitForResponse(
       (res) => res.url().includes(PROFILE_USER_ID) && res.request().method() === 'PATCH' && res.ok(),
     );

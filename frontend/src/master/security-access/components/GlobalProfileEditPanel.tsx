@@ -113,12 +113,10 @@ export function GlobalProfileEditPanel({
     ) ?? false;
 
   useEffect(() => {
-  const onStepUpSettled = () => {
-      if (mutationPending) return;
+    const onStepUpSettled = () => {
       submitAdmittedRef.current = false;
-      if (!saving) {
-        submittedPatchRef.current = null;
-      }
+      submittedPatchRef.current = null;
+      setSaving(false);
     };
     window.addEventListener('synqdrive:step-up-settled', onStepUpSettled);
     return () => window.removeEventListener('synqdrive:step-up-settled', onStepUpSettled);
