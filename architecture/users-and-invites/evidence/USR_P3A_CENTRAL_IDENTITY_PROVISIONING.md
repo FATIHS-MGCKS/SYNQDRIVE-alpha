@@ -368,7 +368,17 @@
 
 **Operation:** `SYNQDRIVE_MASTER_USERS_P3A3C_PS06_FINAL_PRODUCT_ACCEPTANCE`  
 **Previous HEAD:** `763fa5e2971b2a9492d2307bb637918c510211d5`  
-**Tested code SHA:** `ab4f58e2f53e204fc46dacf246f24019e6c35a74` (product); evidence appended in same branch PR #2544.
+**Tested code SHA (product):** `59140188093a20f9b8f0a249abab1b49c5f9b5b5`  
+**PS06 gate log:** `/opt/cursor/artifacts/ps06-regression-gate.log` (started on `ab4f58e2f`; Playwright re-run on `591401880`).  
+**G01:** `hardcoded-copy-inventory.json` restored to `main` — three-dot diff **0 lines**; `npm run i18n:pr-gate -- --base-sha main` **EXIT 0**.
+
+| Stream | Verdict |
+|--------|---------|
+| S01–S02 | Strict principal/family + single `activeDialogGeneration`; deferred vitest **8/8** |
+| S04 | MFA success retries **only** domains with `hasPending()` |
+| S05 | Profile cancel recovery (settled after pending clear); Playwright **33/33** cancel matrix @ `591401880` |
+| S06 browser | Step-up **253/253** @ `763fa5e`; expanded suite + cancel @ `591401880` **IN_PROGRESS** |
+| PS06 PG | `usr-p2-postgres-gate.sh` **RUNNING** @ `ab4f58e2f` (see log) |
 
 **Operation:** `SYNQDRIVE_MASTER_USERS_P3A3C_PROFILE_STEPUP_AUTH_CONTINUITY_AND_FINAL_SEAL`  
 **Previous HEAD:** `ff57f41f80bc1646ea49fc75ced2b26dca6fcee5`  
