@@ -154,11 +154,23 @@ export function CreateGlobalUserDialog({
     };
   }, []);
 
+  const prevOpenRef = useRef(false);
+  const clearCreatePendingRef = useRef(identityMutations?.clearPendingIf);
+  clearCreatePendingRef.current = identityMutations?.clearPendingIf;
+
   useEffect(() => {
-    if (!open) return;
+    const wasOpen = prevOpenRef.current;
+    prevOpenRef.current = open;
+    if (!open) {
+      if (wasOpen) {
+        clearCreatePendingRef.current?.((op) => op.kind === 'create');
+      }
+      return;
+    }
+    if (wasOpen) return;
     formGenerationRef.current += 1;
     operationKeyRef.current = newIdempotencyKey('ma-global-user-create');
-    identityMutations?.clearPendingIf((op) => op.kind === 'create');
+    clearCreatePendingRef.current?.((op) => op.kind === 'create');
     resetFormState();
     setOrgsLoading(true);
     void api.organizations
@@ -168,7 +180,7 @@ export function CreateGlobalUserDialog({
         setOrgs(rows.filter((o) => o.orgStatus === 'ACTIVE'));
       })
       .finally(() => setOrgsLoading(false));
-  }, [open, resetFormState, identityMutations]);
+  }, [open, resetFormState]);
 
   useEffect(() => {
     if (!organizationId) {

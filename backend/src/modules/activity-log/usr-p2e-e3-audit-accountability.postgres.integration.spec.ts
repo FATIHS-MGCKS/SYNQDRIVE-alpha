@@ -368,13 +368,7 @@ const run = process.env[OPT_IN] === '1';
     ).toBe(1);
   });
 
-  it('E3 cross-target operation identity does not mutate unrelated user', async () => {
-    const actor = await createActor();
-    const targetA = await createActor();
-    const targetB = await createActor();
-    const sessionA = await createSession(targetA.id);
-    const sessionB = await createSession(targetB.id);
-    const operationId = generateMasterAdminSecurityOperationId();
+  async function buildE3SessionAuditB() {
     const outboxRepoB = new MasterAdminAuditOutboxRepository(prismaB as never);
     const processorB = new MasterAdminAuditOutboxProcessorService(prismaB as never, outboxRepoB);
     const deliveryB = new MasterAdminAuditDeliveryService(prismaB as never, outboxRepoB, processorB);
@@ -384,12 +378,80 @@ const run = process.env[OPT_IN] === '1';
       { enforceSessionPolicy: jest.fn() } as never,
       { listGrantsForUser: jest.fn().mockResolvedValue([]) } as never,
     );
-    const sessionAuditB = new SecurityGovernanceSessionAuditService(
-      prismaB as never,
-      deliveryB,
-      refreshB,
-    );
-    await Promise.all([
+    return new SecurityGovernanceSessionAuditService(prismaB as never, deliveryB, refreshB);
+  }
+
+  it('E3 cross-target A-first: unrelated target session untouched', async () => {
+    const actor = await createActor();
+    const targetA = await createActor();
+    const targetB = await createActor();
+    const sessionA = await createSession(targetA.id);
+    const sessionB = await createSession(targetB.id);
+    const operationId = generateMasterAdminSecurityOperationId();
+    const sessionAuditB = await buildE3SessionAuditB();
+    const rA = await sessionAudit.revokeTargetSessionWithAtomicAudit({
+      req: reqStub(actor.id),
+      targetUserId: targetA.id,
+      sessionId: sessionA.id,
+      securityOperationId: operationId,
+    });
+    expect(rA.revoked).toBe(true);
+    const rB = await sessionAuditB.revokeTargetSessionWithAtomicAudit({
+      req: reqStub(actor.id),
+      targetUserId: targetB.id,
+      sessionId: sessionB.id,
+      securityOperationId: operationId,
+    });
+    expect(rB.revoked).toBe(false);
+    const rowB = await prisma.refreshToken.findUnique({ where: { id: sessionB.id } });
+    expect(rowB?.revokedAt).toBeNull();
+    expect(
+      await prisma.masterAdminAuditOutbox.count({
+        where: { idempotencyKey: buildMasterAdminSessionRevocationAuditIdempotencyKey(operationId) },
+      }),
+    ).toBe(1);
+  });
+
+  it('E3 cross-target B-first: unrelated target session untouched', async () => {
+    const actor = await createActor();
+    const targetA = await createActor();
+    const targetB = await createActor();
+    const sessionA = await createSession(targetA.id);
+    const sessionB = await createSession(targetB.id);
+    const operationId = generateMasterAdminSecurityOperationId();
+    const sessionAuditB = await buildE3SessionAuditB();
+    const rB = await sessionAuditB.revokeTargetSessionWithAtomicAudit({
+      req: reqStub(actor.id),
+      targetUserId: targetB.id,
+      sessionId: sessionB.id,
+      securityOperationId: operationId,
+    });
+    expect(rB.revoked).toBe(true);
+    const rA = await sessionAudit.revokeTargetSessionWithAtomicAudit({
+      req: reqStub(actor.id),
+      targetUserId: targetA.id,
+      sessionId: sessionA.id,
+      securityOperationId: operationId,
+    });
+    expect(rA.revoked).toBe(false);
+    const rowA = await prisma.refreshToken.findUnique({ where: { id: sessionA.id } });
+    expect(rowA?.revokedAt).toBeNull();
+    expect(
+      await prisma.masterAdminAuditOutbox.count({
+        where: { idempotencyKey: buildMasterAdminSessionRevocationAuditIdempotencyKey(operationId) },
+      }),
+    ).toBe(1);
+  });
+
+  it('E3 cross-target concurrent: exactly one revocation and one audit', async () => {
+    const actor = await createActor();
+    const targetA = await createActor();
+    const targetB = await createActor();
+    const sessionA = await createSession(targetA.id);
+    const sessionB = await createSession(targetB.id);
+    const operationId = generateMasterAdminSecurityOperationId();
+    const sessionAuditB = await buildE3SessionAuditB();
+    const [rA, rB] = await Promise.all([
       sessionAudit.revokeTargetSessionWithAtomicAudit({
         req: reqStub(actor.id),
         targetUserId: targetA.id,
@@ -403,8 +465,16 @@ const run = process.env[OPT_IN] === '1';
         securityOperationId: operationId,
       }),
     ]);
+    expect([rA.revoked, rB.revoked].filter(Boolean).length).toBe(1);
+    const rowA = await prisma.refreshToken.findUnique({ where: { id: sessionA.id } });
     const rowB = await prisma.refreshToken.findUnique({ where: { id: sessionB.id } });
-    expect(rowB?.revokedAt).toBeNull();
+    if (rA.revoked) {
+      expect(rowA?.revokedAt).not.toBeNull();
+      expect(rowB?.revokedAt).toBeNull();
+    } else {
+      expect(rowB?.revokedAt).not.toBeNull();
+      expect(rowA?.revokedAt).toBeNull();
+    }
     expect(
       await prisma.masterAdminAuditOutbox.count({
         where: { idempotencyKey: buildMasterAdminSessionRevocationAuditIdempotencyKey(operationId) },

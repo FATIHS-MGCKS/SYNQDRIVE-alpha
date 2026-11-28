@@ -32,9 +32,14 @@ import { MasterGlobalIdentityService } from './master-global-identity.service';
 import { MasterCredentialSetupDeliveryService } from './master-credential-setup-delivery.service';
 import { IamMfaModule } from '@modules/iam-mfa/iam-mfa.module';
 import { AuthApiModule } from '@modules/auth/auth.module';
+import { AuthModule } from '@shared/auth/auth.module';
 
 @Module({
-  imports: [forwardRef(() => IamMfaModule), forwardRef(() => AuthApiModule)],
+  imports: [
+    forwardRef(() => IamMfaModule),
+    forwardRef(() => AuthApiModule),
+    forwardRef(() => AuthModule),
+  ],
   controllers: [
     UsersController,
     OrganizationInvitesController,

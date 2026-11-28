@@ -1,5 +1,7 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import {
+  authDispatchIdentityAllowsStepUpRetry,
+  authDispatchIdentityUnchanged,
   captureAuthRequestDispatchIdentity,
   type AuthRequestDispatchIdentity,
 } from '../../lib/auth-api-transport';
@@ -8,7 +10,6 @@ import {
   shouldRetainPendingIamMutation,
 } from '../organizations/master-organization-iam-mutation';
 import {
-  authDispatchIdentityMatches,
   cloneIdentityPendingOp,
   executeIdentityPrivilegedMutation,
   type MasterIdentityPendingOp,
@@ -28,11 +29,15 @@ type StoredPending = {
   onSuccess?: (result: unknown) => void | Promise<void>;
 };
 
-function assertPreDispatch(pending: StoredPending): void {
+function assertPreDispatch(pending: StoredPending, mode: 'initial' | 'step-up-retry'): void {
   if (!pending.assertStillAdmitted()) {
     throw new Error('IDENTITY_ADMISSION_STALE');
   }
-  if (!authDispatchIdentityMatches(pending.authIdentity)) {
+  const authOk =
+    mode === 'step-up-retry'
+      ? authDispatchIdentityAllowsStepUpRetry(pending.authIdentity)
+      : authDispatchIdentityUnchanged(pending.authIdentity);
+  if (!authOk) {
     throw new Error('IDENTITY_AUTH_DISPATCH_CHANGED');
   }
 }
@@ -64,6 +69,7 @@ export function useMasterIdentityPrivilegedMutations() {
     if (inFlightRef.current) {
       throw new Error('IDENTITY_MUTATION_IN_FLIGHT');
     }
+    const dispatchMode = request.isStepUpRetry ? 'step-up-retry' : 'initial';
     const stored: StoredPending = {
       op: cloneIdentityPendingOp(request.op),
       authIdentity: captureAuthRequestDispatchIdentity(),
@@ -72,9 +78,9 @@ export function useMasterIdentityPrivilegedMutations() {
     };
     inFlightRef.current = true;
     try {
-      assertPreDispatch(stored);
+      assertPreDispatch(stored, dispatchMode);
       const result = await executeIdentityPrivilegedMutation(stored.op);
-      assertPreDispatch(stored);
+      assertPreDispatch(stored, dispatchMode);
       pendingRef.current = null;
       if (request.onSuccess) await request.onSuccess(result);
     } catch (err) {
@@ -91,14 +97,18 @@ export function useMasterIdentityPrivilegedMutations() {
     }
   }, []);
 
+  const hasPending = useCallback(() => Boolean(pendingRef.current), []);
+
   const retryPendingAfterStepUp = useCallback(async () => {
     const pending = pendingRef.current;
     if (!pending) return false;
-    pending.authIdentity = captureAuthRequestDispatchIdentity();
     try {
-      assertPreDispatch(pending);
-    } catch {
+      assertPreDispatch(pending, 'step-up-retry');
+    } catch (err) {
       pendingRef.current = null;
+      if (err instanceof Error && err.message === 'IDENTITY_AUTH_DISPATCH_CHANGED') {
+        throw err;
+      }
       throw new Error('IDENTITY_ADMISSION_STALE');
     }
     await runWithStepUp({
@@ -110,14 +120,17 @@ export function useMasterIdentityPrivilegedMutations() {
     return true;
   }, [runWithStepUp]);
 
-  return {
-    runWithStepUp,
-    retryPendingAfterStepUp,
-    clearPending,
-    clearPendingIf,
-    hasPending: () => Boolean(pendingRef.current),
-    isPendingFor,
-  };
+  return useMemo(
+    () => ({
+      runWithStepUp,
+      retryPendingAfterStepUp,
+      clearPending,
+      clearPendingIf,
+      hasPending,
+      isPendingFor,
+    }),
+    [runWithStepUp, retryPendingAfterStepUp, clearPending, clearPendingIf, hasPending, isPendingFor],
+  );
 }
 
 export type MasterIdentityPrivilegedMutations = ReturnType<typeof useMasterIdentityPrivilegedMutations>;

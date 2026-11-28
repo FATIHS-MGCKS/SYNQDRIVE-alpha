@@ -349,6 +349,21 @@
 
 **PRODUCT_REPOSITORY_ACCEPTANCE=CONDITIONAL_PASS** — FE-R01/R02 implemented and tested; PG **116/116**; browser step-up auto-retry E2E **NOT_EXECUTED** (skipped; vitest + HTTP MFA). **MERGE_READINESS=BLOCKED_CI_AUTHORITY** (P3A PG not in GitHub CI + full `AppModule` boot not demonstrated).
 
+### P3A.3C targeted root-cause repair (PR #2544)
+
+**Operation:** `SYNQDRIVE_MASTER_USERS_P3A3C_TARGETED_ROOT_CAUSE_REPAIR`  
+**Prior HEAD:** `b32b916b599ac45a109be4066b646a79ecf35811`
+
+| RC | Root cause | Repair |
+|----|------------|--------|
+| **RC01** | `UsersModule` imported `AuthApiModule` only; canonical `UserAccessAuthorityService` lives in shared `AuthModule` | Import `forwardRef(() => AuthModule)` — no duplicate provider |
+| **RC02** | Unstable hook return + create/profile init effects depended on `identityMutations` object identity | `useMemo` hook API; open-edge init; bind-key profile init; ref-based pending clears |
+| **RC03** | Unconditional `pending.authIdentity` overwrite before retry | `authDispatchIdentityAllowsStepUpRetry` (same epoch; token rotation only with step-up grant); stored identity immutable |
+| **RC04** | Fixtures allowed mutation after challenge without `x-step-up-token`; TOTP vs recovery conflated | Header-only gate; separate TOTP/recovery Playwright helpers; create TOTP+recovery **PASS** (desktop); profile retry **OPEN** |
+| **RC05** | E3 cross-target concurrent test assumed A always wins | Deterministic A-first / B-first + concurrent winner-split assertions |
+
+**CI on `b32b916` (pre-repair):** USR-P2 PG `46168821103` (E3 line 407); Vehicle Detail + Legal Documents Nest boot (InviteAccept DI). **`FULL_APPMODULE_BOOT`:** prior PASS claim **superseded** until post-RC01 gate completes on repair SHA.
+
 ### P3A.3C residual acceptance seal (PR #2544)
 
 **Operation:** `SYNQDRIVE_MASTER_USERS_P3A3C_RESIDUAL_ACCEPTANCE_SEAL`  

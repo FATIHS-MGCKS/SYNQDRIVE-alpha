@@ -8,7 +8,12 @@ import {
   markRefreshSessionTerminated,
   resetAuthRefreshCoordinatorForTests,
 } from './auth-session-refresh';
-import { clearAuthSession } from './auth-api-transport';
+import {
+  authDispatchIdentityAllowsStepUpRetry,
+  authDispatchIdentityUnchanged,
+  captureAuthRequestDispatchIdentity,
+  clearAuthSession,
+} from './auth-api-transport';
 import { setStepUpToken } from './mfa';
 
 const user: AuthUser = {
@@ -420,5 +425,16 @@ describe('auth API transport (E5.1 / E5A)', () => {
     expect(res.ok).toBe(false);
     expect(res.status).toBe(401);
     expect(getToken()).toBeNull();
+  });
+
+  it('step-up retry identity: denies epoch mismatch and token rotation without grant', () => {
+    setStepUpToken(null);
+    beginAuthenticatedSession();
+    const stored = captureAuthRequestDispatchIdentity();
+    setAuth('rotated-access', user, 'refresh-1');
+    expect(authDispatchIdentityUnchanged(stored)).toBe(false);
+    expect(authDispatchIdentityAllowsStepUpRetry(stored)).toBe(false);
+    setStepUpToken('grant-1');
+    expect(authDispatchIdentityAllowsStepUpRetry(stored)).toBe(true);
   });
 });

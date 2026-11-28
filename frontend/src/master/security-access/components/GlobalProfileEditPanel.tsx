@@ -62,10 +62,19 @@ export function GlobalProfileEditPanel({
   const [draft, setDraft] = useState<ProfileDraft | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const profileBindKeyRef = useRef('');
+  const clearProfilePendingRef = useRef(identityMutations?.clearPendingIf);
+  const pendingForRef = useRef(identityMutations?.isPendingFor);
+  clearProfilePendingRef.current = identityMutations?.clearPendingIf;
+  pendingForRef.current = identityMutations?.isPendingFor;
+
   useEffect(() => {
+    const bindKey = `${detail.id}:${drawerGeneration}:${userId}`;
+    if (profileBindKeyRef.current === bindKey) return;
+    profileBindKeyRef.current = bindKey;
     bindGenerationRef.current = drawerGeneration;
     saveOperationKeyRef.current = newIdempotencyKey('ma-global-profile');
-    identityMutations?.clearPendingIf(
+    clearProfilePendingRef.current?.(
       (op) => op.kind === 'profile' && (op.userId !== userId || op.drawerGeneration !== drawerGeneration),
     );
     const profile = detail.globalProfile;
@@ -76,7 +85,7 @@ export function GlobalProfileEditPanel({
     setSaving(false);
     submitAdmittedRef.current = false;
     submittedPatchRef.current = null;
-  }, [detail.id, drawerGeneration, userId, identityMutations]);
+  }, [detail.id, drawerGeneration, userId, detail.globalProfile]);
 
   useEffect(() => {
     if (!snapshot || !draft) return;
@@ -88,7 +97,7 @@ export function GlobalProfileEditPanel({
     baselineRef.current = profile;
     if (draftDirtyRef.current || saving || submitAdmittedRef.current) return;
     if (
-      identityMutations?.isPendingFor(
+      pendingForRef.current?.(
         (op) => op.kind === 'profile' && op.userId === userId && op.drawerGeneration === drawerGeneration,
       )
     ) {
@@ -96,7 +105,7 @@ export function GlobalProfileEditPanel({
     }
     setSnapshot(profile);
     setDraft(profileDtoToDraft(profile));
-  }, [detail.globalProfile, saving, userId, drawerGeneration, identityMutations]);
+  }, [detail.globalProfile, saving, userId, drawerGeneration]);
 
   const discardDraft = () => {
     if (!snapshot) return;
@@ -151,7 +160,6 @@ export function GlobalProfileEditPanel({
 
     const assertStillAdmitted = () =>
       isMutationTargetCurrent(userId, generationAtStart) &&
-      bindGenerationRef.current === generationAtStart &&
       saveOperationKeyRef.current === pendingOp.operationKey;
 
     const onSuccess = async () => {
@@ -193,6 +201,9 @@ export function GlobalProfileEditPanel({
       if (!isMutationTargetCurrent(userId, generationAtStart)) return;
       const code = parseHttpErrorCodeFromUnknown(err);
       const status = parseHttpErrorStatusFromUnknown(err);
+      if (code === 'STEP_UP_REQUIRED' || (err instanceof Error && err.message.includes('STEP_UP_REQUIRED'))) {
+        return;
+      }
       if (code === 'OPERATION_IDEMPOTENCY_CONFLICT') {
         toast.error(t('master.securityAccess.userDetail.profile.conflict'));
       } else if (status === 400 || code === 'BAD_REQUEST') {

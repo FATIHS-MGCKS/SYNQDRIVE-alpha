@@ -54,6 +54,9 @@ export function UserDetailDrawer({
   const drawerGenerationRef = useRef(0);
   const [drawerGeneration, setDrawerGeneration] = useState(0);
 
+  const clearProfilePendingRef = useRef(identityMutations?.clearPendingIf);
+  clearProfilePendingRef.current = identityMutations?.clearPendingIf;
+
   useEffect(() => {
     drawerGenerationRef.current += 1;
     setDrawerGeneration(drawerGenerationRef.current);
@@ -62,9 +65,9 @@ export function UserDetailDrawer({
     setRevokeAllOpen(false);
     setActionLoading(false);
     if (!userId) {
-      identityMutations?.clearPendingIf((op) => op.kind === 'profile');
+      clearProfilePendingRef.current?.((op) => op.kind === 'profile');
     }
-  }, [userId, identityMutations]);
+  }, [userId]);
 
   const isMutationTargetCurrent = (targetId: string, generationAtStart: number) =>
     targetUserIdRef.current === targetId && drawerGenerationRef.current === generationAtStart;

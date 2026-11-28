@@ -1,8 +1,4 @@
 import { api } from '../../lib/api';
-import {
-  captureAuthRequestDispatchIdentity,
-  type AuthRequestDispatchIdentity,
-} from '../../lib/auth-api-transport';
 
 export const MASTER_IDENTITY_STEP_UP_ACTION = 'MASTER_USER_MANAGEMENT';
 
@@ -41,10 +37,7 @@ export function cloneIdentityPendingOp(op: MasterIdentityPendingOp): MasterIdent
   };
 }
 
-export function authDispatchIdentityMatches(stored: AuthRequestDispatchIdentity): boolean {
-  const current = captureAuthRequestDispatchIdentity();
-  return current.sessionEpoch === stored.sessionEpoch && current.accessToken === stored.accessToken;
-}
+export { authDispatchIdentityUnchanged as authDispatchIdentityMatches } from '../../lib/auth-api-transport';
 
 export async function executeIdentityPrivilegedMutation(op: MasterIdentityPendingOp): Promise<unknown> {
   if (op.kind === 'create') {

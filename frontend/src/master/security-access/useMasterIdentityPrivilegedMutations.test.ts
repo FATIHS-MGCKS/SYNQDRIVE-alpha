@@ -4,6 +4,8 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderHook } from '../../test/renderHook';
 import * as admission from './master-identity-privileged-admission';
 import { MASTER_IDENTITY_STEP_UP_ACTION } from './master-identity-privileged-admission';
+import * as transport from '../../lib/auth-api-transport';
+import { setStepUpToken } from '../../lib/mfa';
 import { useMasterIdentityPrivilegedMutations } from './useMasterIdentityPrivilegedMutations';
 
 describe('useMasterIdentityPrivilegedMutations', () => {
@@ -50,6 +52,34 @@ describe('useMasterIdentityPrivilegedMutations', () => {
     expect(executeSpy).toHaveBeenCalledTimes(2);
     expect(onSuccess).toHaveBeenCalledTimes(1);
     expect(result.current.hasPending()).toBe(false);
+  });
+
+  it('returns stable hook API identity across parent rerenders', () => {
+    const { result, rerender } = renderHook(() => useMasterIdentityPrivilegedMutations());
+    const first = result.current;
+    rerender();
+    expect(result.current).toBe(first);
+  });
+
+  it('rejects step-up retry when auth dispatch changes without grant', async () => {
+    vi.spyOn(admission, 'executeIdentityPrivilegedMutation').mockRejectedValueOnce(
+      new Error('[STEP_UP_REQUIRED] MFA'),
+    );
+    const allows = vi
+      .spyOn(transport, 'authDispatchIdentityAllowsStepUpRetry')
+      .mockReturnValueOnce(true)
+      .mockReturnValue(false);
+
+    const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
+    await expect(
+      result.current.runWithStepUp({
+        op: baseOp,
+        assertStillAdmitted: () => true,
+      }),
+    ).rejects.toThrow('STEP_UP_REQUIRED');
+
+    await expect(result.current.retryPendingAfterStepUp()).rejects.toThrow('IDENTITY_AUTH_DISPATCH_CHANGED');
+    allows.mockRestore();
   });
 
   it('rejects stale admission before API call on retry', async () => {

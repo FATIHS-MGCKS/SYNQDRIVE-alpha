@@ -12,7 +12,6 @@ const createAttempts: CreateAttempt[] = [];
 const patchAttempts: PatchAttempt[] = [];
 let requireStepUpUntilChallenge = false;
 let requireProfileStepUpUntilChallenge = false;
-let stepUpSatisfied = false;
 let failNextCreateOnce = false;
 
 export function resetP3a3cFixtureState() {
@@ -20,7 +19,6 @@ export function resetP3a3cFixtureState() {
   patchAttempts.length = 0;
   requireStepUpUntilChallenge = false;
   requireProfileStepUpUntilChallenge = false;
-  stepUpSatisfied = false;
   failNextCreateOnce = false;
 }
 
@@ -70,12 +68,12 @@ export async function installSecurityAccessP3a3cMocks(page: Page) {
 
   await page.route('**/api/v1/account/mfa/challenge', async (route) => {
     if (route.request().method() !== 'POST') return route.fallback();
-    stepUpSatisfied = true;
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
         stepUpToken: 'fixture-step-up-grant',
+        accessToken: 'fixture-step-up-access-token',
         stepUpExpiresAt: new Date(Date.now() + 60_000).toISOString(),
       }),
     });
@@ -88,7 +86,7 @@ export async function installSecurityAccessP3a3cMocks(page: Page) {
       const body = route.request().postDataJSON() as Record<string, unknown>;
       const headers = route.request().headers();
       patchAttempts.push({ headers, body });
-      if (requireProfileStepUpUntilChallenge && !stepUpSatisfied && !headers['x-step-up-token']) {
+      if (requireProfileStepUpUntilChallenge && !headers['x-step-up-token']) {
         return route.fulfill({
           status: 403,
           contentType: 'application/json',
@@ -123,7 +121,7 @@ export async function installSecurityAccessP3a3cMocks(page: Page) {
       failNextCreateOnce = false;
       return route.fulfill({ status: 503, body: 'transient' });
     }
-    if (requireStepUpUntilChallenge && !stepUpSatisfied && !headers['x-step-up-token']) {
+    if (requireStepUpUntilChallenge && !headers['x-step-up-token']) {
       return route.fulfill({
         status: 403,
         contentType: 'application/json',
@@ -141,13 +139,11 @@ export async function installSecurityAccessP3a3cMocks(page: Page) {
 export function armCreateStepUpChallenge() {
   requireStepUpUntilChallenge = true;
   requireProfileStepUpUntilChallenge = false;
-  stepUpSatisfied = false;
 }
 
 export function armProfileStepUpChallenge() {
   requireProfileStepUpUntilChallenge = true;
   requireStepUpUntilChallenge = false;
-  stepUpSatisfied = false;
 }
 
 export function armTransientCreateFailure() {

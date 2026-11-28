@@ -8,7 +8,7 @@ import {
   setAuth,
   type AuthUser,
 } from './auth';
-import { setStepUpToken } from './mfa';
+import { getStepUpToken, setStepUpToken } from './mfa';
 import {
   bumpAuthSessionEpoch,
   coalescedAuthRefresh,
@@ -31,6 +31,23 @@ export function captureAuthRequestDispatchIdentity(): AuthRequestDispatchIdentit
     sessionEpoch: getAuthSessionEpoch(),
     accessToken: getToken() ?? '',
   };
+}
+
+/** Initial privileged dispatch: access token and session epoch must match exactly. */
+export function authDispatchIdentityUnchanged(stored: AuthRequestDispatchIdentity): boolean {
+  const current = captureAuthRequestDispatchIdentity();
+  return current.sessionEpoch === stored.sessionEpoch && current.accessToken === stored.accessToken;
+}
+
+/**
+ * Step-up retry after MFA challenge: same session epoch required; access token may rotate
+ * only when a step-up grant is present in session storage (x-step-up-token transport).
+ */
+export function authDispatchIdentityAllowsStepUpRetry(stored: AuthRequestDispatchIdentity): boolean {
+  const current = captureAuthRequestDispatchIdentity();
+  if (current.sessionEpoch !== stored.sessionEpoch) return false;
+  if (current.accessToken === stored.accessToken) return true;
+  return Boolean(getStepUpToken());
 }
 
 /** Paths that must not trigger refresh recovery (prevents recursive auth loops). */
