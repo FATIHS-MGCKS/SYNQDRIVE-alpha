@@ -32,7 +32,10 @@ export function buildMasterSecurityMembershipAuditIdempotencyKey(
 
 export function resolveSecurityOperationId(clientKey?: string | null): string {
   const trimmed = clientKey?.trim();
-  return trimmed && trimmed.length > 0 ? trimmed : randomUUID();
+  if (!trimmed || trimmed.length < 8) {
+    throw new Error('OPERATION_IDEMPOTENCY_KEY_INVALID');
+  }
+  return trimmed;
 }
 
 export function buildMembershipAssignFingerprint(input: {
@@ -40,12 +43,14 @@ export function buildMembershipAssignFingerprint(input: {
   organizationId: string;
   membershipRole: MembershipRole;
   organizationRoleId: string | null;
+  reason?: string | null;
 }): string {
   const payload = {
     targetUserId: input.targetUserId,
     organizationId: input.organizationId,
     membershipRole: input.membershipRole,
     organizationRoleId: input.organizationRoleId,
+    reason: input.reason ?? null,
   };
   return createHash('sha256').update(stableFingerprintJson(payload)).digest('hex');
 }
@@ -55,12 +60,14 @@ export function buildMembershipInviteFingerprint(input: {
   organizationId: string;
   membershipRole: MembershipRole | null;
   organizationRoleId: string | null;
+  reason?: string | null;
 }): string {
   const payload = {
     targetUserId: input.targetUserId,
     organizationId: input.organizationId,
     membershipRole: input.membershipRole,
     organizationRoleId: input.organizationRoleId,
+    reason: input.reason ?? null,
   };
   return createHash('sha256').update(stableFingerprintJson(payload)).digest('hex');
 }
@@ -70,12 +77,14 @@ export function buildMembershipScopedFingerprint(input: {
   membershipId: string;
   organizationId: string;
   action: MasterSecurityMembershipOperationAction;
+  reason?: string | null;
 }): string {
   const payload = {
     targetUserId: input.targetUserId,
     membershipId: input.membershipId,
     organizationId: input.organizationId,
     action: input.action,
+    reason: input.reason ?? null,
   };
   return createHash('sha256').update(stableFingerprintJson(payload)).digest('hex');
 }

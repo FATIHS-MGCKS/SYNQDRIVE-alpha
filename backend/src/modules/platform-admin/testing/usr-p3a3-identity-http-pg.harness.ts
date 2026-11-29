@@ -136,6 +136,7 @@ export async function createUsrP3a3IdentityHttpApp(prisma: PrismaClient): Promis
     p3.inviteService,
     roleService,
     p3.auditDelivery,
+    p3.iamAudit,
   );
 
   const healthService = {

@@ -364,8 +364,6 @@ export class IamMembershipLifecycleService {
     if (!canSuspendMembershipStatus(membership.status)) {
       throw new BadRequestException(`Cannot suspend membership in status ${membership.status}`);
     }
-    await assertNotLastActiveOrgAdmin(this.prisma, input.organizationId, input.userId);
-
     return this.executeLeaver({
       ...input,
       targetStatus: MembershipStatus.SUSPENDED,
@@ -380,8 +378,6 @@ export class IamMembershipLifecycleService {
     if (!canRemoveMembershipStatus(membership.status)) {
       throw new BadRequestException(`Cannot remove membership in status ${membership.status}`);
     }
-    await assertNotLastActiveOrgAdmin(this.prisma, input.organizationId, input.userId);
-
     const user = await this.prisma.user.findUnique({
       where: { id: input.userId },
       select: { email: true },
@@ -413,8 +409,16 @@ export class IamMembershipLifecycleService {
         userIds: [input.userId],
       });
 
+      const fresh = await tx.organizationMembership.findFirst({
+        where: { organizationId: input.organizationId, userId: input.userId },
+      });
+      if (!fresh || !canRemoveMembershipStatus(fresh.status)) {
+        throw new BadRequestException(`Cannot remove membership in status ${fresh?.status}`);
+      }
+      await assertNotLastActiveOrgAdmin(tx, input.organizationId, input.userId);
+
       const row = await tx.organizationMembership.update({
-        where: { id: membership.id },
+        where: { id: fresh.id },
         data: {
           status: MembershipStatus.REMOVED,
           membershipVersion: { increment: 1 },
@@ -624,8 +628,22 @@ export class IamMembershipLifecycleService {
         userIds: [input.userId],
       });
 
+      const fresh = await tx.organizationMembership.findFirst({
+        where: { organizationId: input.organizationId, userId: input.userId },
+      });
+      if (
+        !fresh ||
+        (input.targetStatus === MembershipStatus.SUSPENDED &&
+          !canSuspendMembershipStatus(fresh.status)) ||
+        (input.targetStatus !== MembershipStatus.SUSPENDED &&
+          !canRemoveMembershipStatus(fresh.status))
+      ) {
+        throw new BadRequestException(`Cannot apply leaver from status ${fresh?.status}`);
+      }
+      await assertNotLastActiveOrgAdmin(tx, input.organizationId, input.userId);
+
       const row = await tx.organizationMembership.update({
-        where: { id: membership.id },
+        where: { id: fresh.id },
         data: {
           status: input.targetStatus,
           membershipVersion: { increment: 1 },

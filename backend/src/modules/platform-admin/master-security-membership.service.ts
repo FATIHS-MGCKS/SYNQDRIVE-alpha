@@ -18,10 +18,13 @@ import { MasterAdminAuditScope } from '@prisma/client';
 import { resolveMfaAuditFields } from '@modules/activity-log/master-admin-audit.util';
 import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
 import { acquireSecurityOperationAdmissionLock } from '@modules/auth/refresh-token-session-concurrency';
+import { acquireCanonicalSecurityMutationLocks } from '@modules/auth/iam-security-mutation-concurrency';
 import { IamMembershipLifecycleService } from '@modules/users/iam-membership-lifecycle.service';
 import { OrganizationInviteService } from '@modules/users/organization-invite.service';
 import { OrganizationRoleService } from '@modules/users/organization-role.service';
-import { canJoinMembershipStatus, canReactivateMembershipStatus } from '@modules/users/iam-membership-lifecycle.policy';
+import { IamAuditService } from '@modules/users/iam-audit.service';
+import { canJoinMembershipStatus } from '@modules/users/iam-membership-lifecycle.policy';
+import { normalizeMembershipPermissions } from '@shared/auth/permission.util';
 import {
   buildMasterSecurityMembershipAuditIdempotencyKey,
   buildMembershipAssignFingerprint,
@@ -49,7 +52,7 @@ export type MasterSecurityMembershipAuditRequest = {
 };
 
 export type MasterSecurityMembershipMutationResult = {
-  membershipId: string;
+  membershipId: string | null;
   organizationId: string;
   status: MembershipStatus;
   idempotentReplay: boolean;
@@ -65,6 +68,7 @@ export class MasterSecurityMembershipService {
     private readonly inviteService: OrganizationInviteService,
     private readonly roleService: OrganizationRoleService,
     private readonly auditDelivery: MasterAdminAuditDeliveryService,
+    private readonly iamAudit: IamAuditService,
   ) {}
 
   async assignMembership(
@@ -73,126 +77,98 @@ export class MasterSecurityMembershipService {
     actorUserId: string,
     req: MasterSecurityMembershipAuditRequest,
   ): Promise<MasterSecurityMembershipMutationResult> {
-    await this.assertTargetUser(targetUserId);
-    await this.assertNoPlatformEscalation(targetUserId);
-    const securityOperationId = resolveSecurityOperationId(dto.idempotencyKey);
-    const binding: MasterSecurityMembershipOperationBinding = {
-      domain: MASTER_SECURITY_MEMBERSHIP_OPERATION_DOMAIN,
-      action: 'MEMBERSHIP_ASSIGN',
-      actorUserId,
-      targetUserId,
-      organizationId: dto.organizationId,
-      membershipId: null,
-      payloadFingerprint: buildMembershipAssignFingerprint({
-        targetUserId,
-        organizationId: dto.organizationId,
-        membershipRole: dto.membershipRole,
-        organizationRoleId: dto.organizationRoleId ?? null,
-      }),
-      securityOperationId,
-    };
+    const securityOperationId = this.requireSecurityOperationId(dto.idempotencyKey);
+  await this.assertNoPlatformEscalation(targetUserId);
+    const binding = this.buildAssignBinding(targetUserId, dto, actorUserId, securityOperationId);
 
-    const prior = await this.readIdempotentReplay(binding);
-    if (prior) return prior;
+    const iamOutboxIds: string[] = [];
+    const txn = await this.prisma.$transaction(async (tx) => {
+      const replay = await this.admitOrReplayPrivilegedOperation(tx, binding);
+      if (replay) return replay;
 
-    await this.roleService.ensureDefaultRoles(dto.organizationId, actorUserId);
-    if (dto.organizationRoleId) {
-      await this.assertOrganizationRole(dto.organizationId, dto.organizationRoleId);
-    }
-
-    await this.prisma.$transaction(async (tx) => {
-      await acquireSecurityOperationAdmissionLock(tx, securityOperationId);
-      await this.assertOrganizationActiveForGrantInTx(tx, dto.organizationId);
-    });
-
-    const existing = await this.prisma.organizationMembership.findUnique({
-      where: {
-        userId_organizationId: {
-          userId: targetUserId,
-          organizationId: dto.organizationId,
-        },
-      },
-    });
-
-    if (existing?.status === MembershipStatus.ACTIVE) {
-      throw new ConflictException({
-        code: 'MEMBERSHIP_ALREADY_ACTIVE',
-        message: 'Target user already has an active membership in this organization.',
-        membershipId: existing.id,
+      await acquireCanonicalSecurityMutationLocks(tx, {
+        organizationIds: [dto.organizationId],
+        userIds: [targetUserId, actorUserId],
       });
-    }
+      await this.assertOrganizationActiveForGrantInTx(tx, dto.organizationId);
+      await this.assertTargetUserActiveInTx(tx, targetUserId);
 
-    let membershipId: string;
-    let status: MembershipStatus;
+      await this.roleService.ensureDefaultRoles(dto.organizationId, actorUserId, tx);
 
-    if (!existing) {
-      const joined = await this.lifecycle.join({
+      const orgRole = dto.organizationRoleId
+        ? await this.assertOrganizationRoleInTx(tx, dto.organizationId, dto.organizationRoleId)
+        : null;
+
+      const existing = await tx.organizationMembership.findUnique({
+        where: {
+          userId_organizationId: {
+            userId: targetUserId,
+            organizationId: dto.organizationId,
+          },
+        },
+      });
+
+      if (existing?.status === MembershipStatus.ACTIVE) {
+        throw new ConflictException({
+          code: 'MEMBERSHIP_ALREADY_ACTIVE',
+          message: 'Target user already has an active membership in this organization.',
+          membershipId: existing.id,
+        });
+      }
+
+      if (existing && !canJoinMembershipStatus(existing.status)) {
+        throw new BadRequestException({
+          code: 'MEMBERSHIP_ASSIGN_BLOCKED',
+          message: `Direct assignment not allowed from membership status ${existing.status}. Use the explicit reactivation or invitation flow.`,
+          membershipStatus: existing.status,
+        });
+      }
+
+      const joinInput = {
         organizationId: dto.organizationId,
         userId: targetUserId,
         idempotencyKey: `ma-assign:${securityOperationId}`,
-        role: dto.membershipRole,
-        actor: { userId: actorUserId, route: 'POST /admin/security/users/:userId/memberships/assign' },
+        role: orgRole?.membershipRole ?? dto.membershipRole,
+        organizationRoleId: dto.organizationRoleId ?? null,
+        roleLabel: orgRole?.name ?? null,
+        permissions: orgRole
+          ? normalizeMembershipPermissions(orgRole.permissions)
+          : null,
+        fieldAgentAccess: orgRole?.fieldAgentAccessDefault ?? false,
+        actor: {
+          userId: actorUserId,
+          route: 'POST /admin/security/users/:userId/memberships/assign',
+        },
         reason: dto.reason ?? 'Master Admin direct assignment',
-        source: 'provisioning',
-      });
-      membershipId = joined.membershipId;
-      status = joined.status;
-    } else if (canReactivateMembershipStatus(existing.status)) {
-      const reactivated = await this.lifecycle.reactivate({
-        organizationId: dto.organizationId,
-        userId: targetUserId,
-        idempotencyKey: `ma-assign-reactivate:${securityOperationId}`,
-        actor: { userId: actorUserId, route: 'POST /admin/security/users/:userId/memberships/assign' },
-        role: dto.membershipRole,
-        organizationRoleId: dto.organizationRoleId ?? existing.organizationRoleId,
-        roleLabel: existing.roleLabel,
-        stationScope: existing.stationScope,
-        stationIds: Array.isArray(existing.stationIds)
-          ? (existing.stationIds as string[])
-          : undefined,
-        permissions: null,
-        fieldAgentAccess: existing.fieldAgentAccess,
-        reason: dto.reason ?? 'Master Admin direct assignment (reactivation)',
-      });
-      membershipId = reactivated.membershipId;
-      status = reactivated.status;
-    } else if (canJoinMembershipStatus(existing.status)) {
-      const joined = await this.lifecycle.join({
-        organizationId: dto.organizationId,
-        userId: targetUserId,
-        idempotencyKey: `ma-assign-join:${securityOperationId}`,
-        role: dto.membershipRole,
-        actor: { userId: actorUserId, route: 'POST /admin/security/users/:userId/memberships/assign' },
-        reason: dto.reason ?? 'Master Admin direct assignment',
-        source: 'provisioning',
-      });
-      membershipId = joined.membershipId;
-      status = joined.status;
-    } else {
-      throw new BadRequestException({
-        code: 'MEMBERSHIP_ASSIGN_BLOCKED',
-        message: `Assignment not allowed from membership status ${existing.status}.`,
-      });
-    }
+        source: 'provisioning' as const,
+      };
 
-    if (dto.organizationRoleId && status === MembershipStatus.ACTIVE) {
-      await this.roleService.assignRoleToUser(
-        dto.organizationId,
-        targetUserId,
-        dto.organizationRoleId,
+      const applied = await this.lifecycle.applyJoinInTransaction(tx, joinInput, existing);
+      iamOutboxIds.push(applied.outboxId);
+
+      const result: MasterSecurityMembershipMutationResult = {
+        membershipId: applied.row.id,
+        organizationId: dto.organizationId,
+        status: applied.row.status,
+        idempotentReplay: false,
+        securityOperationId,
+      };
+
+      await this.persistAuthoritativeResultInTransaction(
+        tx,
+        binding,
+        result,
         actorUserId,
+        req,
+        'MEMBERSHIP_ASSIGN',
       );
-    }
+      return result;
+    });
 
-    const result: MasterSecurityMembershipMutationResult = {
-      membershipId,
-      organizationId: dto.organizationId,
-      status,
-      idempotentReplay: false,
-      securityOperationId,
-    };
-    await this.persistOperationAudit(binding, result, actorUserId, req, 'MEMBERSHIP_ASSIGN');
-    return result;
+    if (iamOutboxIds.length > 0) {
+      await this.iamAudit.processOutboxIds(iamOutboxIds);
+    }
+    return txn;
   }
 
   async inviteMembership(
@@ -201,63 +177,89 @@ export class MasterSecurityMembershipService {
     actorUserId: string,
     req: MasterSecurityMembershipAuditRequest,
   ): Promise<MasterSecurityMembershipMutationResult> {
-    const user = await this.assertTargetUser(targetUserId);
+    const securityOperationId = this.requireSecurityOperationId(dto.idempotencyKey);
     await this.assertNoPlatformEscalation(targetUserId);
-    const securityOperationId = resolveSecurityOperationId(dto.idempotencyKey);
     const membershipRole = dto.membershipRole ?? MembershipRole.WORKER;
-    const binding: MasterSecurityMembershipOperationBinding = {
-      domain: MASTER_SECURITY_MEMBERSHIP_OPERATION_DOMAIN,
-      action: 'MEMBERSHIP_INVITE',
-      actorUserId,
+    const binding = this.buildInviteBinding(
       targetUserId,
-      organizationId: dto.organizationId,
-      membershipId: null,
-      payloadFingerprint: buildMembershipInviteFingerprint({
-        targetUserId,
-        organizationId: dto.organizationId,
-        membershipRole,
-        organizationRoleId: dto.organizationRoleId ?? null,
-      }),
-      securityOperationId,
-    };
-
-    const prior = await this.readIdempotentReplay(binding);
-    if (prior) return prior;
-
-    await this.prisma.$transaction(async (tx) => {
-      await acquireSecurityOperationAdmissionLock(tx, securityOperationId);
-      await this.assertOrganizationActiveForGrantInTx(tx, dto.organizationId);
-    });
-
-    const invite = await this.inviteService.createInvite(
-      dto.organizationId,
-      {
-        email: user.email,
-        membershipRole,
-        organizationRoleId: dto.organizationRoleId,
-      },
+      dto,
       actorUserId,
-      { platformRole: 'MASTER_ADMIN', id: actorUserId },
+      securityOperationId,
+      membershipRole,
     );
 
-    const membership = await this.prisma.organizationMembership.findFirst({
-      where: {
-        userId: targetUserId,
+    let iamAuditOutboxId: string | undefined;
+    const result = await this.prisma.$transaction(async (tx) => {
+      const replay = await this.admitOrReplayPrivilegedOperation(tx, binding);
+      if (replay) return replay;
+
+      await acquireCanonicalSecurityMutationLocks(tx, {
+        organizationIds: [dto.organizationId],
+        userIds: [targetUserId, actorUserId],
+      });
+      await this.assertOrganizationActiveForGrantInTx(tx, dto.organizationId);
+      const user = await this.assertTargetUserActiveInTx(tx, targetUserId);
+
+      if (dto.organizationRoleId) {
+        await this.assertOrganizationRoleInTx(tx, dto.organizationId, dto.organizationRoleId);
+      }
+
+      await this.roleService.ensureDefaultRoles(dto.organizationId, actorUserId, tx);
+
+      const invitePersisted = await this.inviteService.persistNewInviteInTransaction(
+        tx,
+        dto.organizationId,
+        {
+          email: user.email,
+          membershipRole,
+          organizationRoleId: dto.organizationRoleId,
+        },
+        actorUserId,
+        { platformRole: 'MASTER_ADMIN', id: actorUserId },
+        { skipManagePermissionCheck: true, provisionedUserId: targetUserId },
+      );
+
+      const membership = await tx.organizationMembership.findFirst({
+        where: {
+          userId: targetUserId,
+          organizationId: dto.organizationId,
+          status: { not: MembershipStatus.REMOVED },
+        },
+        orderBy: { updatedAt: 'desc' },
+      });
+
+      const mutation: MasterSecurityMembershipMutationResult = {
+        membershipId: membership?.id ?? null,
         organizationId: dto.organizationId,
-        status: { not: MembershipStatus.REMOVED },
-      },
-      orderBy: { updatedAt: 'desc' },
+        status: membership?.status ?? MembershipStatus.INVITED,
+        idempotentReplay: false,
+        securityOperationId,
+        inviteId: invitePersisted.inviteId,
+      };
+
+      await this.persistAuthoritativeResultInTransaction(
+        tx,
+        binding,
+        mutation,
+        actorUserId,
+        req,
+        'MEMBERSHIP_INVITE',
+      );
+
+      iamAuditOutboxId = invitePersisted.iamAuditOutboxId;
+      return mutation;
     });
 
-    const result: MasterSecurityMembershipMutationResult = {
-      membershipId: membership?.id ?? invite.inviteId,
-      organizationId: dto.organizationId,
-      status: membership?.status ?? MembershipStatus.INVITED,
-      idempotentReplay: false,
-      securityOperationId,
-      inviteId: invite.inviteId,
-    };
-    await this.persistOperationAudit(binding, result, actorUserId, req, 'MEMBERSHIP_INVITE');
+    if (iamAuditOutboxId) {
+      await this.iamAudit.processOutboxIds([iamAuditOutboxId]);
+    }
+    if (result.inviteId) {
+      await this.inviteService.ensureInviteDeliveryContinuity(
+        dto.organizationId,
+        result.inviteId,
+        actorUserId,
+      );
+    }
     return result;
   }
 
@@ -280,8 +282,11 @@ export class MasterSecurityMembershipService {
         this.lifecycle.suspend({
           organizationId: membership.organizationId,
           userId: targetUserId,
-          idempotencyKey: `ma-suspend:${resolveSecurityOperationId(dto.idempotencyKey)}`,
-          actor: { userId: actorUserId, route: 'POST /admin/security/users/:userId/memberships/:membershipId/suspend' },
+          idempotencyKey: `ma-suspend:${this.requireSecurityOperationId(dto.idempotencyKey)}`,
+          actor: {
+            userId: actorUserId,
+            route: 'POST /admin/security/users/:userId/memberships/:membershipId/suspend',
+          },
           reason: dto.reason ?? 'Master Admin membership suspension',
         }),
     });
@@ -294,17 +299,7 @@ export class MasterSecurityMembershipService {
     actorUserId: string,
     req: MasterSecurityMembershipAuditRequest,
   ): Promise<MasterSecurityMembershipMutationResult> {
-    const user = await this.assertTargetUser(targetUserId);
-    if (user.status !== UserStatus.ACTIVE) {
-      throw new BadRequestException({
-        code: 'GLOBAL_ACCOUNT_NOT_ACTIVE',
-        message: 'Global account must be ACTIVE before membership reactivation.',
-      });
-    }
     const membership = await this.resolveMembershipForUser(targetUserId, membershipId);
-    await this.prisma.$transaction(async (tx) => {
-      await this.assertOrganizationActiveForGrantInTx(tx, membership.organizationId);
-    });
     return this.runScopedLifecycleAction({
       action: 'MEMBERSHIP_REACTIVATE',
       targetUserId,
@@ -312,12 +307,23 @@ export class MasterSecurityMembershipService {
       dto,
       actorUserId,
       req,
+      preGrantAdmission: async (tx) => {
+        await acquireCanonicalSecurityMutationLocks(tx, {
+          organizationIds: [membership.organizationId],
+          userIds: [targetUserId, actorUserId],
+        });
+        await this.assertOrganizationActiveForGrantInTx(tx, membership.organizationId);
+        await this.assertTargetUserActiveInTx(tx, targetUserId);
+      },
       runner: () =>
         this.lifecycle.reactivate({
           organizationId: membership.organizationId,
           userId: targetUserId,
-          idempotencyKey: `ma-reactivate:${resolveSecurityOperationId(dto.idempotencyKey)}`,
-          actor: { userId: actorUserId, route: 'POST /admin/security/users/:userId/memberships/:membershipId/reactivate' },
+          idempotencyKey: `ma-reactivate:${this.requireSecurityOperationId(dto.idempotencyKey)}`,
+          actor: {
+            userId: actorUserId,
+            route: 'POST /admin/security/users/:userId/memberships/:membershipId/reactivate',
+          },
           role: membership.role,
           organizationRoleId: membership.organizationRoleId,
           roleLabel: membership.roleLabel,
@@ -351,8 +357,11 @@ export class MasterSecurityMembershipService {
         this.lifecycle.remove({
           organizationId: membership.organizationId,
           userId: targetUserId,
-          idempotencyKey: `ma-remove:${resolveSecurityOperationId(dto.idempotencyKey)}`,
-          actor: { userId: actorUserId, route: 'POST /admin/security/users/:userId/memberships/:membershipId/remove' },
+          idempotencyKey: `ma-remove:${this.requireSecurityOperationId(dto.idempotencyKey)}`,
+          actor: {
+            userId: actorUserId,
+            route: 'POST /admin/security/users/:userId/memberships/:membershipId/remove',
+          },
           reason: dto.reason ?? 'Master Admin membership removal',
           force: false,
         }),
@@ -376,54 +385,169 @@ export class MasterSecurityMembershipService {
     dto: MasterSecurityMembershipScopedDto;
     actorUserId: string;
     req: MasterSecurityMembershipAuditRequest;
-    runner: () => Promise<{ membershipId: string; status: MembershipStatus }>;
+    preGrantAdmission?: (tx: Prisma.TransactionClient) => Promise<void>;
+    runner: () => Promise<{ membershipId: string; status: MembershipStatus; outboxIds?: string[] }>;
   }): Promise<MasterSecurityMembershipMutationResult> {
-    await this.assertUserExists(input.targetUserId);
-    const securityOperationId = resolveSecurityOperationId(input.dto.idempotencyKey);
-    const binding: MasterSecurityMembershipOperationBinding = {
-      domain: MASTER_SECURITY_MEMBERSHIP_OPERATION_DOMAIN,
-      action: input.action,
-      actorUserId: input.actorUserId,
-      targetUserId: input.targetUserId,
-      organizationId: input.membership.organizationId,
-      membershipId: input.membership.id,
-      payloadFingerprint: buildMembershipScopedFingerprint({
-        targetUserId: input.targetUserId,
-        membershipId: input.membership.id,
-        organizationId: input.membership.organizationId,
-        action: input.action,
-      }),
+    const securityOperationId = this.requireSecurityOperationId(input.dto.idempotencyKey);
+    const binding = this.buildScopedBinding(
+      input.action,
+      input.targetUserId,
+      input.membership,
+      input.dto,
+      input.actorUserId,
       securityOperationId,
-    };
+    );
 
-    const prior = await this.readIdempotentReplay(binding);
-    if (prior) return prior;
+    const admitted = await this.prisma.$transaction(async (tx) => {
+      const replay = await this.admitOrReplayPrivilegedOperation(tx, binding);
+      if (replay) return replay;
+      if (input.preGrantAdmission) {
+        await input.preGrantAdmission(tx);
+      }
+      return null;
+    });
+    if (admitted) return admitted;
 
     const lifecycleResult = await input.runner();
-    const result: MasterSecurityMembershipMutationResult = {
+
+    const mutation: MasterSecurityMembershipMutationResult = {
       membershipId: lifecycleResult.membershipId,
       organizationId: input.membership.organizationId,
       status: lifecycleResult.status,
       idempotentReplay: false,
       securityOperationId,
     };
-    await this.persistOperationAudit(binding, result, input.actorUserId, input.req, input.action);
-    return result;
-  }
 
-  private async assertUserExists(userId: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { id: true, email: true, status: true, platformRole: true },
-    });
-    if (!user) {
-      throw new NotFoundException('User not found');
+    let outboxId: string | undefined;
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        await acquireSecurityOperationAdmissionLock(tx, securityOperationId);
+        outboxId = await this.persistAuthoritativeResultInTransaction(
+          tx,
+          binding,
+          mutation,
+          input.actorUserId,
+          input.req,
+          input.action,
+        );
+      });
+    } catch (err) {
+      const replay = await this.readIdempotentReplay(binding);
+      if (replay) return replay;
+      throw err;
     }
-    return user;
+
+    if (outboxId) {
+      try {
+        await this.auditDelivery.attemptImmediateDelivery(outboxId);
+      } catch {
+        /* durable intent */
+      }
+    }
+
+    return mutation;
   }
 
-  private async assertTargetUser(userId: string) {
-    const user = await this.assertUserExists(userId);
+  private requireSecurityOperationId(clientKey: string): string {
+    try {
+      return resolveSecurityOperationId(clientKey);
+    } catch {
+      throw new BadRequestException({
+        code: 'OPERATION_IDEMPOTENCY_KEY_INVALID',
+        message: 'idempotencyKey must be a non-empty string of at least 8 characters.',
+      });
+    }
+  }
+
+  private buildAssignBinding(
+    targetUserId: string,
+    dto: MasterSecurityMembershipAssignDto,
+    actorUserId: string,
+    securityOperationId: string,
+  ): MasterSecurityMembershipOperationBinding {
+    return {
+      domain: MASTER_SECURITY_MEMBERSHIP_OPERATION_DOMAIN,
+      action: 'MEMBERSHIP_ASSIGN',
+      actorUserId,
+      targetUserId,
+      organizationId: dto.organizationId,
+      membershipId: null,
+      payloadFingerprint: buildMembershipAssignFingerprint({
+        targetUserId,
+        organizationId: dto.organizationId,
+        membershipRole: dto.membershipRole,
+        organizationRoleId: dto.organizationRoleId ?? null,
+        reason: dto.reason ?? null,
+      }),
+      securityOperationId,
+    };
+  }
+
+  private buildInviteBinding(
+    targetUserId: string,
+    dto: MasterSecurityMembershipInviteDto,
+    actorUserId: string,
+    securityOperationId: string,
+    membershipRole: MembershipRole,
+  ): MasterSecurityMembershipOperationBinding {
+    return {
+      domain: MASTER_SECURITY_MEMBERSHIP_OPERATION_DOMAIN,
+      action: 'MEMBERSHIP_INVITE',
+      actorUserId,
+      targetUserId,
+      organizationId: dto.organizationId,
+      membershipId: null,
+      payloadFingerprint: buildMembershipInviteFingerprint({
+        targetUserId,
+        organizationId: dto.organizationId,
+        membershipRole,
+        organizationRoleId: dto.organizationRoleId ?? null,
+        reason: dto.reason ?? null,
+      }),
+      securityOperationId,
+    };
+  }
+
+  private buildScopedBinding(
+    action: MasterSecurityMembershipOperationAction,
+    targetUserId: string,
+    membership: { id: string; organizationId: string },
+    dto: MasterSecurityMembershipScopedDto,
+    actorUserId: string,
+    securityOperationId: string,
+  ): MasterSecurityMembershipOperationBinding {
+    return {
+      domain: MASTER_SECURITY_MEMBERSHIP_OPERATION_DOMAIN,
+      action,
+      actorUserId,
+      targetUserId,
+      organizationId: membership.organizationId,
+      membershipId: membership.id,
+      payloadFingerprint: buildMembershipScopedFingerprint({
+        targetUserId,
+        membershipId: membership.id,
+        organizationId: membership.organizationId,
+        action,
+        reason: dto.reason ?? null,
+      }),
+      securityOperationId,
+    };
+  }
+
+  private async admitOrReplayPrivilegedOperation(
+    tx: Prisma.TransactionClient,
+    binding: MasterSecurityMembershipOperationBinding,
+  ): Promise<MasterSecurityMembershipMutationResult | null> {
+    await acquireSecurityOperationAdmissionLock(tx, binding.securityOperationId);
+    return this.readIdempotentReplayInTx(tx, binding);
+  }
+
+  private async assertTargetUserActiveInTx(tx: Prisma.TransactionClient, userId: string) {
+    const user = await tx.user.findUnique({
+      where: { id: userId },
+      select: { id: true, email: true, status: true },
+    });
+    if (!user) throw new NotFoundException('User not found');
     if (user.status !== UserStatus.ACTIVE) {
       throw new BadRequestException({
         code: 'GLOBAL_ACCOUNT_NOT_ACTIVE',
@@ -438,10 +562,13 @@ export class MasterSecurityMembershipService {
     return;
   }
 
-  private async assertOrganizationRole(organizationId: string, organizationRoleId: string) {
-    const role = await this.prisma.organizationRole.findFirst({
+  private async assertOrganizationRoleInTx(
+    tx: Prisma.TransactionClient,
+    organizationId: string,
+    organizationRoleId: string,
+  ) {
+    const role = await tx.organizationRole.findFirst({
       where: { id: organizationRoleId, organizationId, isActive: true },
-      select: { id: true },
     });
     if (!role) {
       throw new BadRequestException({
@@ -449,6 +576,7 @@ export class MasterSecurityMembershipService {
         message: 'Organization role not found or not assignable.',
       });
     }
+    return role;
   }
 
   private async assertOrganizationActiveForGrantInTx(
@@ -482,11 +610,12 @@ export class MasterSecurityMembershipService {
     return membership;
   }
 
-  private async readIdempotentReplay(
+  private async readIdempotentReplayInTx(
+    tx: Prisma.TransactionClient,
     binding: MasterSecurityMembershipOperationBinding,
   ): Promise<MasterSecurityMembershipMutationResult | null> {
     const auditKey = buildMasterSecurityMembershipAuditIdempotencyKey(binding.securityOperationId);
-    const row = await this.prisma.masterAdminAuditOutbox.findUnique({
+    const row = await tx.masterAdminAuditOutbox.findUnique({
       where: { idempotencyKey: auditKey },
     });
     if (!row) return null;
@@ -497,7 +626,15 @@ export class MasterSecurityMembershipService {
       });
     }
     const parsed = readMembershipResultFromOutbox(row);
-    if (!parsed?.membershipId || !binding.organizationId) {
+    if (!parsed || !binding.organizationId) {
+      throw new ConflictException({
+        code: 'OPERATION_REPLAY_INCOMPLETE',
+        message: 'Prior audit exists without a resolvable operation result.',
+      });
+    }
+    const isInviteOnly =
+      binding.action === 'MEMBERSHIP_INVITE' && !parsed.membershipId && parsed.inviteId;
+    if (!parsed.membershipId && !isInviteOnly) {
       throw new ConflictException({
         code: 'OPERATION_REPLAY_INCOMPLETE',
         message: 'Prior audit exists without a resolvable membership result.',
@@ -513,14 +650,56 @@ export class MasterSecurityMembershipService {
     };
   }
 
-  private async persistOperationAudit(
+  private async readIdempotentReplay(
+    binding: MasterSecurityMembershipOperationBinding,
+  ): Promise<MasterSecurityMembershipMutationResult | null> {
+    const auditKey = buildMasterSecurityMembershipAuditIdempotencyKey(binding.securityOperationId);
+    const row = await this.prisma.masterAdminAuditOutbox.findUnique({
+      where: { idempotencyKey: auditKey },
+    });
+    if (!row) return null;
+    if (!outboxMatchesMembershipOperation(row, binding)) {
+      throw new ConflictException({
+        code: 'OPERATION_IDEMPOTENCY_CONFLICT',
+        message: 'Idempotency key is bound to a different privileged operation.',
+      });
+    }
+    const parsed = readMembershipResultFromOutbox(row);
+    if (!parsed?.membershipId && !(binding.action === 'MEMBERSHIP_INVITE' && parsed?.inviteId)) {
+      return null;
+    }
+    return {
+      membershipId: parsed?.membershipId ?? null,
+      organizationId: binding.organizationId!,
+      status: (parsed?.status as MembershipStatus) ?? MembershipStatus.ACTIVE,
+      idempotentReplay: true,
+      securityOperationId: binding.securityOperationId,
+      inviteId: parsed?.inviteId,
+    };
+  }
+
+  private async persistAuthoritativeResultInTransaction(
+    tx: Prisma.TransactionClient,
     binding: MasterSecurityMembershipOperationBinding,
     result: MasterSecurityMembershipMutationResult,
     actorUserId: string,
     req: MasterSecurityMembershipAuditRequest,
     action: MasterSecurityMembershipOperationAction,
-  ) {
+  ): Promise<string> {
     const auditKey = buildMasterSecurityMembershipAuditIdempotencyKey(binding.securityOperationId);
+    const existing = await tx.masterAdminAuditOutbox.findUnique({
+      where: { idempotencyKey: auditKey },
+    });
+    if (existing) {
+      if (!outboxMatchesMembershipOperation(existing, binding)) {
+        throw new ConflictException({
+          code: 'OPERATION_IDEMPOTENCY_CONFLICT',
+          message: 'Idempotency key is bound to a different privileged operation.',
+        });
+      }
+      return existing.id;
+    }
+
     const mfa = resolveMfaAuditFields(req as never);
     const envelope = {
       auditAction: MasterAdminAuditAction.PRIVILEGED_HTTP_MUTATION,
@@ -528,7 +707,7 @@ export class MasterSecurityMembershipService {
       actorPlatformRole: req.user?.platformRole ?? 'MASTER_ADMIN',
       actorPermissions: req.user?.platformPermissions ?? [],
       targetOrganizationId: result.organizationId,
-      entityId: result.membershipId,
+      entityId: result.membershipId ?? result.inviteId ?? undefined,
       description: `Master Admin ${action} (user ${binding.targetUserId})`,
       correlationId: binding.securityOperationId,
       route: `POST /admin/security/users/${binding.targetUserId}/memberships`,
@@ -548,39 +727,15 @@ export class MasterSecurityMembershipService {
       },
     };
 
-    let outboxId: string | undefined;
-    await this.prisma.$transaction(async (tx) => {
-      await acquireSecurityOperationAdmissionLock(tx, binding.securityOperationId);
-      const existing = await tx.masterAdminAuditOutbox.findUnique({
-        where: { idempotencyKey: auditKey },
-      });
-      if (existing) {
-        if (!outboxMatchesMembershipOperation(existing, binding)) {
-          throw new ConflictException({
-            code: 'OPERATION_IDEMPOTENCY_CONFLICT',
-            message: 'Idempotency key is bound to a different privileged operation.',
-          });
-        }
-        outboxId = existing.id;
-        return;
-      }
-      outboxId = await this.auditDelivery.persistAuthoritativeAuditIntent(
-        envelope,
-        {
-          idempotencyKey: auditKey,
-          occurredAt: new Date(),
-          auditScope: MasterAdminAuditScope.ORGANIZATION_CONTEXT,
-          organizationContextId: result.organizationId,
-        },
-        tx,
-      );
-    });
-    if (outboxId) {
-      try {
-        await this.auditDelivery.attemptImmediateDelivery(outboxId);
-      } catch {
-        /* durable intent committed */
-      }
-    }
+    return this.auditDelivery.persistAuthoritativeAuditIntent(
+      envelope,
+      {
+        idempotencyKey: auditKey,
+        occurredAt: new Date(),
+        auditScope: MasterAdminAuditScope.ORGANIZATION_CONTEXT,
+        organizationContextId: result.organizationId,
+      },
+      tx,
+    );
   }
 }

@@ -91,6 +91,7 @@ async function seedOrgUser(
       stack.inviteService,
       roleService,
       stack.auditDelivery,
+      stack.iamAudit,
     );
   });
 
@@ -183,6 +184,79 @@ async function seedOrgUser(
     ).rejects.toMatchObject({
       response: { code: 'ORGANIZATION_NOT_ACTIVE' },
     });
+  });
+
+  it('R03/M03 — assign blocked for SUSPENDED membership (no silent reactivation)', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    const membership = await prisma.organizationMembership.create({
+      data: {
+        userId: targetId,
+        organizationId: orgId,
+        role: MembershipRole.WORKER,
+        status: MembershipStatus.SUSPENDED,
+      },
+    });
+    await expect(
+      membershipOps.assignMembership(
+        targetId,
+        {
+          idempotencyKey: `r03-suspend-${randomUUID()}`,
+          organizationId: orgId,
+          membershipRole: MembershipRole.WORKER,
+        },
+        actorId,
+        req,
+      ),
+    ).rejects.toMatchObject({
+      response: { code: 'MEMBERSHIP_ASSIGN_BLOCKED' },
+    });
+    const after = await prisma.organizationMembership.findUnique({ where: { id: membership.id } });
+    expect(after?.status).toBe(MembershipStatus.SUSPENDED);
+  });
+
+  it('R02 — invalid idempotency key rejected', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    await expect(
+      membershipOps.assignMembership(
+        targetId,
+        {
+          idempotencyKey: 'short',
+          organizationId: orgId,
+          membershipRole: MembershipRole.WORKER,
+        },
+        actorId,
+        req,
+      ),
+    ).rejects.toMatchObject({
+      response: { code: 'OPERATION_IDEMPOTENCY_KEY_INVALID' },
+    });
+  });
+
+  it('R04/M21 — cannot remove last effective org admin', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    await prisma.organizationMembership.create({
+      data: {
+        userId: targetId,
+        organizationId: orgId,
+        role: MembershipRole.ORG_ADMIN,
+        status: MembershipStatus.ACTIVE,
+      },
+    });
+    const membership = await prisma.organizationMembership.findFirstOrThrow({
+      where: { userId: targetId, organizationId: orgId },
+    });
+    await expect(
+      membershipOps.removeMembership(
+        targetId,
+        membership.id,
+        { idempotencyKey: `r04-last-admin-${randomUUID()}` },
+        actorId,
+        req,
+      ),
+    ).rejects.toThrow();
+    expect(
+      await prisma.organizationMembership.findUnique({ where: { id: membership.id } }),
+    ).toMatchObject({ status: MembershipStatus.ACTIVE });
   });
 
   it('M23 — suspended global admin is not counted as effective org admin', async () => {
