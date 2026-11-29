@@ -8,6 +8,7 @@ import * as request from 'supertest';
 import {
   assertUsrP3b1DisposableDb,
   createUsrP3b1MembershipStack,
+  defaultMaAuditReq,
   seedActiveMembership,
   seedOrgUser,
   USR_P3B1_PG_OPT_IN,
@@ -145,12 +146,12 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     }
   });
 
-  it('M18b — wrong session-family step-up denied', async () => {
+  it('M18b — same MASTER_ADMIN wrong session-family step-up denied', async () => {
     const ctx = await createUsrP3a3IdentityHttpApp(prisma);
-    const masterA = await seedMasterAdminWithTotp(prisma);
-    const masterB = await seedMasterAdminWithTotp(prisma);
-    const sessionA = await issueMasterPrivilegedHttpSession(ctx, masterA);
-    const sessionB = await issueMasterPrivilegedHttpSession(ctx, masterB);
+    const master = await seedMasterAdminWithTotp(prisma);
+    const sessionA = await issueMasterPrivilegedHttpSession(ctx, master);
+    const sessionB = await issueMasterPrivilegedHttpSession(ctx, master);
+    expect(sessionA.family).not.toBe(sessionB.family);
     try {
       const res = await request(ctx.app.getHttpServer())
         .post(membershipAssignPath(randomUUID()))
@@ -162,6 +163,97 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
           membershipRole: MembershipRole.WORKER,
         });
       expect(res.status).toBe(403);
+    } finally {
+      await ctx.app.close();
+    }
+  });
+
+  it('E05 — HTTP invite with step-up', async () => {
+    const { orgId, targetId } = await seedOrgUser(prisma);
+    const ctx = await createUsrP3a3IdentityHttpApp(prisma);
+    const master = await seedMasterAdminWithTotp(prisma);
+    const session = await issueMasterPrivilegedHttpSession(ctx, master);
+    try {
+      const res = await request(ctx.app.getHttpServer())
+        .post(`/api/v1/admin/security/users/${targetId}/memberships/invite`)
+        .set('Authorization', `Bearer ${session.accessToken}`)
+        .set('x-step-up-token', session.stepUpToken)
+        .send({
+          idempotencyKey: `http-invite-${randomUUID()}`,
+          organizationId: orgId,
+          membershipRole: MembershipRole.WORKER,
+        });
+      expect(res.status).toBe(200);
+      expect(res.body.inviteId ?? res.body.data?.inviteId).toBeTruthy();
+    } finally {
+      await ctx.app.close();
+    }
+  });
+
+  it('E05 — HTTP reactivate with step-up', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    const mem = await seedActiveMembership(prisma, orgId, targetId);
+    const { membershipOps } = createUsrP3b1MembershipStack(prisma);
+    await membershipOps.suspendMembership(
+      targetId,
+      mem.id,
+      { idempotencyKey: `pre-sus-${randomUUID()}` },
+      actorId,
+      defaultMaAuditReq,
+    );
+    const ctx = await createUsrP3a3IdentityHttpApp(prisma);
+    const master = await seedMasterAdminWithTotp(prisma);
+    const session = await issueMasterPrivilegedHttpSession(ctx, master);
+    try {
+      await request(ctx.app.getHttpServer())
+        .post(`/api/v1/admin/security/users/${targetId}/memberships/${mem.id}/reactivate`)
+        .set('Authorization', `Bearer ${session.accessToken}`)
+        .set('x-step-up-token', session.stepUpToken)
+        .send({ idempotencyKey: `http-reactivate-${randomUUID()}` })
+        .expect(200);
+    } finally {
+      await ctx.app.close();
+    }
+  });
+
+  it('E05 — HTTP remove with step-up', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    await seedActiveMembership(prisma, orgId, actorId, MembershipRole.ORG_ADMIN);
+    const mem = await seedActiveMembership(prisma, orgId, targetId);
+    const ctx = await createUsrP3a3IdentityHttpApp(prisma);
+    const master = await seedMasterAdminWithTotp(prisma);
+    const session = await issueMasterPrivilegedHttpSession(ctx, master);
+    try {
+      await request(ctx.app.getHttpServer())
+        .post(`/api/v1/admin/security/users/${targetId}/memberships/${mem.id}/remove`)
+        .set('Authorization', `Bearer ${session.accessToken}`)
+        .set('x-step-up-token', session.stepUpToken)
+        .send({ idempotencyKey: `http-remove-${randomUUID()}` })
+        .expect(200);
+    } finally {
+      await ctx.app.close();
+    }
+  });
+
+  it('M18c — invalid DTO platform role escalation denied', async () => {
+    const { orgId, targetId } = await seedOrgUser(prisma);
+    const ctx = await createUsrP3a3IdentityHttpApp(prisma);
+    const master = await seedMasterAdminWithTotp(prisma);
+    const session = await issueMasterPrivilegedHttpSession(ctx, master);
+    const before = await prisma.user.findUniqueOrThrow({ where: { id: targetId } });
+    try {
+      const res = await request(ctx.app.getHttpServer())
+        .post(membershipAssignPath(targetId))
+        .set('Authorization', `Bearer ${session.accessToken}`)
+        .set('x-step-up-token', session.stepUpToken)
+        .send({
+          idempotencyKey: `m18-dto-${randomUUID()}`,
+          organizationId: orgId,
+          membershipRole: 'MASTER_ADMIN' as unknown as MembershipRole,
+        });
+      expect([400, 403, 422]).toContain(res.status);
+      const after = await prisma.user.findUniqueOrThrow({ where: { id: targetId } });
+      expect(after.platformRole).toBe(before.platformRole);
     } finally {
       await ctx.app.close();
     }

@@ -197,6 +197,32 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     ).toMatchObject({ status: MembershipStatus.ACTIVE });
   });
 
+  it('F05 — direct assign canonical join notification after commit (no duplicate on replay)', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    const key = `f05-notif-${randomUUID()}`;
+    await membershipOps.assignMembership(
+      targetId,
+      { idempotencyKey: key, organizationId: orgId, membershipRole: MembershipRole.WORKER },
+      actorId,
+      req,
+    );
+    const before = await prisma.activityLog.count({
+      where: { organizationId: orgId, userId: targetId },
+    });
+    expect(before).toBeGreaterThanOrEqual(1);
+    await membershipOps.assignMembership(
+      targetId,
+      { idempotencyKey: key, organizationId: orgId, membershipRole: MembershipRole.WORKER },
+      actorId,
+      req,
+    );
+    expect(
+      await prisma.activityLog.count({
+        where: { organizationId: orgId, userId: targetId },
+      }),
+    ).toBe(before);
+  });
+
   it('M02 — central invite creates invite + INVITED membership path', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
     const idempotencyKey = `m02-${randomUUID()}`;

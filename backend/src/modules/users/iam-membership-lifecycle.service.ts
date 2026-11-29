@@ -688,7 +688,7 @@ export class IamMembershipLifecycleService {
     notification?: {
       organizationId: string;
       userId: string;
-      event: 'suspended' | 'removed' | 'reactivated';
+      event: 'joined' | 'moved' | 'suspended' | 'removed' | 'reactivated';
       result: LifecycleMutationResult;
       description: string;
       level?: 'WARN' | 'INFO';

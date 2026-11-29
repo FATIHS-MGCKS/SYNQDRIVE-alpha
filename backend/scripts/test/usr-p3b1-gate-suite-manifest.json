@@ -38,6 +38,18 @@
       "heavy": false
     },
     {
+      "id": "p3b1_last_admin_races",
+      "specSuffix": "usr-p3b1-last-admin-race-barriers.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 last-admin race barriers PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b1_org_status_races",
+      "specSuffix": "usr-p3b1-org-status-races.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 org status races PostgreSQL",
+      "heavy": false
+    },
+    {
       "id": "p3b1_membership_http",
       "specSuffix": "usr-p3b1-membership-http-evidence.postgres.integration.spec.ts",
       "logMarker": "USR-P3B.1 membership HTTP evidence PostgreSQL",

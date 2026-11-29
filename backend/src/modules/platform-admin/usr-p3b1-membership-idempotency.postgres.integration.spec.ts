@@ -82,6 +82,26 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     ).rejects.toMatchObject({ response: { code: 'OPERATION_IDEMPOTENCY_CONFLICT' } });
   });
 
+  it('F03 — concurrent cross-target same-key assign (exactly one row each)', async () => {
+    const a = await seedOrgUser(prisma);
+    const b = await seedOrgUser(prisma);
+    const key = `conc-x-${randomUUID()}`;
+    const dtoA = { idempotencyKey: key, organizationId: a.orgId, membershipRole: MembershipRole.WORKER };
+    const results = await Promise.allSettled([
+      membershipOps.assignMembership(a.targetId, dtoA, a.actorId, req),
+      membershipOps.assignMembership(
+        b.targetId,
+        { idempotencyKey: key, organizationId: b.orgId, membershipRole: MembershipRole.WORKER },
+        b.actorId,
+        req,
+      ),
+    ]);
+    expect(results.filter((r) => r.status === 'fulfilled').length).toBe(1);
+    expect(results.filter((r) => r.status === 'rejected').length).toBe(1);
+    const rejected = results.find((r) => r.status === 'rejected') as PromiseRejectedResult;
+    expect(rejected.reason).toMatchObject({ response: { code: 'OPERATION_IDEMPOTENCY_CONFLICT' } });
+  });
+
   it('C05 — cross-target same key rejected', async () => {
     const a = await seedOrgUser(prisma);
     const b = await seedOrgUser(prisma);
@@ -152,17 +172,59 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     expect(auditRows).toBeGreaterThanOrEqual(1);
   });
 
-  it('M27 — lost acknowledgement replay returns authoritative assign result', async () => {
+  it('M27 — lost acknowledgement after committed assign (post-commit outbox processing)', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
     const key = `m27-${randomUUID()}`;
     const dto = { idempotencyKey: key, organizationId: orgId, membershipRole: MembershipRole.WORKER };
-    const spy = jest.spyOn(stack.auditDelivery, 'attemptImmediateDelivery').mockResolvedValue('FAILED');
-    const first = await membershipOps.assignMembership(targetId, dto, actorId, req);
+    const spy = jest.spyOn(stack.iamAudit, 'processOutboxIds').mockRejectedValueOnce(new Error('M27_lost_ack_boundary'));
+    await expect(membershipOps.assignMembership(targetId, dto, actorId, req)).rejects.toThrow('M27_lost_ack_boundary');
     spy.mockRestore();
+    expect(
+      await prisma.organizationMembership.count({ where: { userId: targetId, organizationId: orgId } }),
+    ).toBe(1);
     const replay = await membershipOps.assignMembership(targetId, dto, actorId, req);
     expect(replay.idempotentReplay).toBe(true);
-    expect(replay.membershipId).toBe(first.membershipId);
-    expect(replay.securityOperationId).toBe(first.securityOperationId);
+    expect(
+      await prisma.organizationMembership.count({ where: { userId: targetId, organizationId: orgId } }),
+    ).toBe(1);
+  });
+
+  it('M28b — post-commit audit delivery failure with canonical recovery', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    const m = await seedActiveMembership(prisma, orgId, targetId);
+    const key = `m28b-${randomUUID()}`;
+    let deliveryCalls = 0;
+    jest.spyOn(stack.auditDelivery, 'attemptImmediateDelivery').mockImplementation(async () => {
+      deliveryCalls += 1;
+      return 'FAILED';
+    });
+    const first = await membershipOps.suspendMembership(
+      targetId,
+      m.id,
+      { idempotencyKey: key },
+      actorId,
+      req,
+    );
+    expect(deliveryCalls).toBeGreaterThanOrEqual(1);
+    const outbox = await prisma.masterAdminAuditOutbox.findFirstOrThrow({
+      where: { idempotencyKey: `ma-security-membership-audit:op:${first.securityOperationId}` },
+    });
+    expect(outbox.status).not.toBe('PROCESSED');
+    await stack.auditDelivery.attemptImmediateDelivery(outbox.id);
+    const replay = await membershipOps.suspendMembership(
+      targetId,
+      m.id,
+      { idempotencyKey: key },
+      actorId,
+      req,
+    );
+    expect(replay.idempotentReplay).toBe(true);
+    expect(
+      await prisma.masterAdminAuditOutbox.count({
+        where: { idempotencyKey: `ma-security-membership-audit:op:${first.securityOperationId}` },
+      }),
+    ).toBe(1);
+    jest.restoreAllMocks();
   });
 
   it('M28 — audit persistence failure rolls back assign mutation', async () => {

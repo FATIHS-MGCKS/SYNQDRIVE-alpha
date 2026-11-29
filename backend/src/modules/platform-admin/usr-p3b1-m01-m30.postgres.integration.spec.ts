@@ -344,30 +344,6 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     ).rejects.toThrow();
   });
 
-  it('M22 — concurrent last-admin mutation protection', async () => {
-    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
-    const m = await seedActiveMembership(prisma, orgId, targetId, MembershipRole.ORG_ADMIN);
-    const results = await Promise.allSettled([
-      membershipOps.removeMembership(
-        targetId,
-        m.id,
-        { idempotencyKey: `m22a-${randomUUID()}` },
-        actorId,
-        req,
-      ),
-      membershipOps.removeMembership(
-        targetId,
-        m.id,
-        { idempotencyKey: `m22b-${randomUUID()}` },
-        actorId,
-        req,
-      ),
-    ]);
-    expect(results.filter((r) => r.status === 'fulfilled').length).toBe(0);
-    const row = await prisma.organizationMembership.findUnique({ where: { id: m.id } });
-    expect(row?.status).toBe(MembershipStatus.ACTIVE);
-  });
-
   it('M23 — globally unavailable administrator excluded from effective-admin count', async () => {
     const orgId = randomUUID();
     const suspendedAdminId = randomUUID();
@@ -400,16 +376,23 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     expect(second.securityOperationId).toBe(first.securityOperationId);
   });
 
-  it('M25 — invalid idempotency key rejected', async () => {
+  it('M25 — changed-payload same-key conflict rejected', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    const key = `m25-${randomUUID()}`;
+    await membershipOps.assignMembership(
+      targetId,
+      { idempotencyKey: key, organizationId: orgId, membershipRole: MembershipRole.WORKER, reason: 'a' },
+      actorId,
+      req,
+    );
     await expect(
       membershipOps.assignMembership(
         targetId,
-        { idempotencyKey: 'short', organizationId: orgId, membershipRole: MembershipRole.WORKER },
+        { idempotencyKey: key, organizationId: orgId, membershipRole: MembershipRole.WORKER, reason: 'b' },
         actorId,
         req,
       ),
-    ).rejects.toMatchObject({ response: { code: 'OPERATION_IDEMPOTENCY_KEY_INVALID' } });
+    ).rejects.toMatchObject({ response: { code: 'OPERATION_IDEMPOTENCY_CONFLICT' } });
   });
 
   it('M26 — concurrent duplicate operation single membership row', async () => {
@@ -447,11 +430,4 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     expect(duplicateSemantic).toBe(1);
   });
 
-  it('M30 — P3A identity stack preserved for central membership operations', async () => {
-    const { stack } = createUsrP3b1MembershipStack(prisma);
-    expect(stack.lifecycle).toBeDefined();
-    expect(stack.inviteService).toBeDefined();
-    expect(stack.auditDelivery).toBeDefined();
-    expect(stack.iamAudit).toBeDefined();
-  });
 });

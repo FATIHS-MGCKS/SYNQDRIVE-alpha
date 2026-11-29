@@ -159,7 +159,31 @@ export class MasterSecurityMembershipService {
       return result;
     });
 
-    if (iamOutboxIds.length > 0) {
+    if (iamOutboxIds.length > 0 && !txn.idempotentReplay && txn.membershipId) {
+      const row = await this.prisma.organizationMembership.findUniqueOrThrow({
+        where: { id: txn.membershipId },
+      });
+      await this.lifecycle.commitLifecycleSideEffects({
+        iamOutboxIds,
+        notification: {
+          organizationId: dto.organizationId,
+          userId: targetUserId,
+          event: 'joined',
+          result: {
+            membershipId: row.id,
+            status: row.status,
+            membershipVersion: row.membershipVersion,
+            outboxIds: iamOutboxIds,
+            sessionsRevoked: 0,
+            invitesRevoked: 0,
+            overridesCleared: 0,
+            ownershipConflicts: [],
+            idempotent: false,
+          },
+          description: 'Benutzer ist der Organisation beigetreten',
+        },
+      });
+    } else if (iamOutboxIds.length > 0) {
       await this.iamAudit.processOutboxIds(iamOutboxIds);
     }
     return txn;

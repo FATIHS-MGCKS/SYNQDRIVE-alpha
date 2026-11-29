@@ -95,46 +95,6 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     ).toBe(MembershipStatus.SUSPENDED);
   });
 
-  it('M20 — organization status transaction race denies assign grant', async () => {
-    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
-    const assignPromise = membershipOps.assignMembership(
-      targetId,
-      {
-        idempotencyKey: `race-assign-${randomUUID()}`,
-        organizationId: orgId,
-        membershipRole: MembershipRole.WORKER,
-      },
-      actorId,
-      req,
-    );
-    const orgSuspendPromise = prisma.$transaction(
-      async (tx) => {
-        await acquireCanonicalSecurityMutationLocks(tx, {
-          organizationIds: [orgId],
-          userIds: [targetId, actorId],
-        });
-        await tx.organization.update({
-          where: { id: orgId },
-          data: { status: OrganizationStatus.SUSPENDED },
-        });
-      },
-      { timeout: 60_000, maxWait: 60_000 },
-    );
-    const [assignResult] = await Promise.allSettled([assignPromise, orgSuspendPromise]);
-    expect(orgSuspendPromise).toBeDefined();
-    const org = await prisma.organization.findUnique({ where: { id: orgId } });
-    if (assignResult.status === 'rejected') {
-      expect(assignResult.reason).toMatchObject({ response: { code: 'ORGANIZATION_NOT_ACTIVE' } });
-      expect(org?.status).toBe(OrganizationStatus.SUSPENDED);
-      return;
-    }
-    expect(org?.status).toBe(OrganizationStatus.ACTIVE);
-    const membership = await prisma.organizationMembership.findFirst({
-      where: { userId: targetId, organizationId: orgId },
-    });
-    expect(membership?.status).toBe(MembershipStatus.ACTIVE);
-  });
-
   it('E03 — suspend versus remove on distinct administrators concurrently', async () => {
     const { orgId, actorId, memA, memB } = await seedOrgWithThreeAdmins();
     const [suspendResult, removeResult] = await Promise.allSettled([

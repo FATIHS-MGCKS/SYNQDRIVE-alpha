@@ -74,7 +74,15 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
       membershipId: memA.id,
       membershipVersion: memA.membershipVersion,
     });
+    const sessionB = await issueOrgBoundSession(ctx.p2.refresh, {
+      userId: targetId,
+      email,
+      organizationId: orgB,
+      membershipId: memB.id,
+      membershipVersion: memB.membershipVersion,
+    });
     await ctx.p2.authority.validateAccessJwt(decodeAccessToken(sessionA.accessToken) as never);
+    await ctx.p2.authority.validateAccessJwt(decodeAccessToken(sessionB.accessToken) as never);
 
     await ctx.membershipOps.suspendMembership(
       targetId,
@@ -88,14 +96,6 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
       ctx.p2.authority.validateAccessJwt(decodeAccessToken(sessionA.accessToken) as never),
     ).rejects.toThrow();
     await expect(ctx.p2.refresh.rotate(sessionA.refreshToken)).rejects.toThrow(/no longer valid/i);
-
-    const sessionB = await issueOrgBoundSession(ctx.p2.refresh, {
-      userId: targetId,
-      email,
-      organizationId: orgB,
-      membershipId: memB.id,
-      membershipVersion: memB.membershipVersion,
-    });
     await ctx.p2.authority.validateAccessJwt(decodeAccessToken(sessionB.accessToken) as never);
   });
 
@@ -109,7 +109,15 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
       membershipId: memA.id,
       membershipVersion: memA.membershipVersion,
     });
+    const sessionB = await issueOrgBoundSession(ctx.p2.refresh, {
+      userId: targetId,
+      email,
+      organizationId: orgB,
+      membershipId: memB.id,
+      membershipVersion: memB.membershipVersion,
+    });
     await ctx.p2.authority.validateAccessJwt(decodeAccessToken(sessionA.accessToken) as never);
+    await ctx.p2.authority.validateAccessJwt(decodeAccessToken(sessionB.accessToken) as never);
 
     await ctx.membershipOps.removeMembership(
       targetId,
@@ -123,14 +131,6 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
       ctx.p2.authority.validateAccessJwt(decodeAccessToken(sessionA.accessToken) as never),
     ).rejects.toThrow();
     await expect(ctx.p2.refresh.rotate(sessionA.refreshToken)).rejects.toThrow(/no longer valid/i);
-
-    const sessionB = await issueOrgBoundSession(ctx.p2.refresh, {
-      userId: targetId,
-      email,
-      organizationId: orgB,
-      membershipId: memB.id,
-      membershipVersion: memB.membershipVersion,
-    });
     await ctx.p2.authority.validateAccessJwt(decodeAccessToken(sessionB.accessToken) as never);
   });
 
@@ -164,6 +164,9 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     );
 
     await expect(ctx.p2.refresh.rotate(sessionA.refreshToken)).rejects.toThrow(/no longer valid/i);
+    await expect(
+      ctx.p2.authority.validateAccessJwt(decodeAccessToken(sessionA.accessToken) as never),
+    ).rejects.toThrow();
 
     const afterReactivate = await prisma.organizationMembership.findUniqueOrThrow({ where: { id: memA.id } });
     expect(afterReactivate.status).toBe(MembershipStatus.ACTIVE);
