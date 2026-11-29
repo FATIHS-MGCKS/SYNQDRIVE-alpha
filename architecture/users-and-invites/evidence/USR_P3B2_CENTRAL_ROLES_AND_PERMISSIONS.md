@@ -54,15 +54,14 @@ post-commit: process session intents + IAM outbox
 **Gate (local only):** `backend/scripts/test/usr-p3b2-postgres-gate.sh`  
 **Evidence validator:** `backend/scripts/test/usr-p3b2-postgres-gate-evidence.mjs`  
 **Negative harness:** `backend/scripts/test/usr-p3b2-postgres-gate-evidence-negative-harness.sh`  
-**Manifest:** `backend/scripts/test/usr-p3b2-gate-suite-manifest.json` (**8 suites**)  
-**Product candidate SHA (local gates):** `c9e91ad7bd63abbe02d7b6cee7b188d2c15628ce`  
-**Latest local P3B.2 gate:** `MANIFEST_VERIFIED=YES` — **40/40** tests, **8/8** suites, **0** required skips (log: `/opt/cursor/artifacts/p3b2-gate-c9e91ad.log`)  
-**R01 under-lock races:** `usr-p3b2-role-assignment-evidence.postgres.integration.spec.ts` — role `isActive=false` barrier + pinned version `RETIRED` barrier  
-**Combined P3A+P3B.1 baseline:** `COMBINED_PASSED_TESTS=204`, `COMBINED_REQUIRED_SKIPS=0` at `c9e91ad7b…` (log: `/opt/cursor/artifacts/p3a3-combined-c9e91ad.log`)  
-**USR-P2 gate:** `USR_P2_PG_EXECUTED=1` at `bf378ed63…` (log: `/opt/cursor/artifacts/usr-p2-bf378ed.log`; product delta since then is tests/docs only)
+**Manifest:** `backend/scripts/test/usr-p3b2-gate-suite-manifest.json` (**10 suites**)  
+**Owner CI decision:** **USR-P3B-OWN-CI-02** = **OWNER_APPROVED** (see `decisions/DECISION_REGISTER.md`)  
+**Mandatory product gate:** `backend/scripts/test/usr-p3a3-postgres-gate.sh` child segment **P3B.2** (`USR_P3B2_CENTRAL_ROLES_PG=1` forced by parent — not optional)  
+**Combined validator:** `usr-p3a3-p3b1-combined-gate-evidence.mjs` — **P3A (≥119) + P3B.1 (≥85) + P3B.2 (≥40)** → **≥254** tests, **≥30** suites, **0** required skips  
+**S01 runtime read:** distinguishes `configuredOverrideProjection` vs `runtimeGuardEffective` (`overridesEnforcedByRuntimeAuthority=false`; matches `PermissionsGuard` / `OrganizationMembership.permissions`)  
+**S03 barriers:** `usr-p3b2-role-last-admin-barriers.postgres.integration.spec.ts` (six controlled winner-order cases)
 
-**Mandatory GitHub CI:** **NOT_WIRED** (owner approval required per workstream scope).  
-**Recommended minimal CI integration (proposal):** add optional workflow job or extend combined gate manifest after owner review — do **not** weaken existing 204-test P3A+P3B.1 baseline.
+**Mandatory GitHub CI:** **WIRED** via existing `usr-p3a-postgres-ci.yml` parent gate (no workflow YAML mutation).
 
 ## RP01–RP30 acceptance matrix (binding)
 

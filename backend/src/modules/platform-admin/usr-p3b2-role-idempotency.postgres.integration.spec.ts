@@ -155,6 +155,31 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
     expect(await prisma.masterAdminAuditOutbox.count({ where: { idempotencyKey: auditKey } })).toBe(1);
   });
 
+  it('RP26a — concurrent cross-action suspend vs role same key', async () => {
+    const { orgId, actorId, targetId, mem, req } = await seedP3b2WorkerContext(
+      prisma,
+      roleService,
+      roleVersion,
+    );
+    const adminRole = await findOrgRole(prisma, orgId, MembershipRole.ORG_ADMIN);
+    const key = `rp26cc-${randomUUID()}`;
+    const results = await Promise.allSettled([
+      membershipOps.suspendMembership(targetId, mem.id, { idempotencyKey: key }, actorId, req),
+      roleOps.changeMembershipRole(
+        targetId,
+        mem.id,
+        { idempotencyKey: key, organizationRoleId: adminRole!.id },
+        actorId,
+        req,
+      ),
+    ]);
+    expect(results.filter((r) => r.status === 'fulfilled').length).toBe(1);
+    const rejected = results.find((r) => r.status === 'rejected') as PromiseRejectedResult;
+    expect(String(rejected?.reason?.response?.code ?? rejected?.reason)).toMatch(
+      /OPERATION_CROSS_ACTION_CONFLICT|OPERATION_IDEMPOTENCY/,
+    );
+  });
+
   it('RP26b — cross-action P3B1 assign then P3B2 role same key rejected', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
     await roleService.ensureDefaultRoles(orgId, actorId);

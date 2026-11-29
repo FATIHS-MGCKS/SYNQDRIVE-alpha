@@ -111,6 +111,10 @@ export class OrganizationRoleVersionService {
     });
 
     return this.prisma.$transaction(async (tx) => {
+      await acquireCanonicalSecurityMutationLocks(tx, {
+        organizationIds: [orgId],
+        userIds: actorUserId ? [actorUserId] : [],
+      });
       if (versionNumber > 1) {
         await tx.organizationRoleVersion.updateMany({
           where: {

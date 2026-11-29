@@ -99,19 +99,25 @@ export async function assertPrivilegedMasterAdminActorInTx(
       });
     }
     const admittedSecurity = resolveAdmittedSecurityVersion(admitted);
-    if (
-      admittedSecurity != null &&
-      admittedSecurity !== actor.securityVersion
-    ) {
+    if (admittedSecurity == null) {
+      throw new BadRequestException({
+        code: 'PRIVILEGED_ACTOR_SECURITY_CONTEXT_REQUIRED',
+        message: 'Privileged HTTP mutation requires canonical securityVersion in session claims.',
+      });
+    }
+    if (admitted.sessionVersion == null) {
+      throw new BadRequestException({
+        code: 'PRIVILEGED_ACTOR_SESSION_CONTEXT_REQUIRED',
+        message: 'Privileged HTTP mutation requires sessionVersion in session claims.',
+      });
+    }
+    if (admittedSecurity !== actor.securityVersion) {
       throw new BadRequestException({
         code: 'PRIVILEGED_ACTOR_SECURITY_STALE',
         message: 'Privileged security generation no longer matches authoritative actor state.',
       });
     }
-    if (
-      admitted.sessionVersion != null &&
-      admitted.sessionVersion !== actor.sessionVersion
-    ) {
+    if (admitted.sessionVersion !== actor.sessionVersion) {
       throw new BadRequestException({
         code: 'PRIVILEGED_ACTOR_SESSION_STALE',
         message: 'Privileged session generation no longer matches authoritative actor state.',

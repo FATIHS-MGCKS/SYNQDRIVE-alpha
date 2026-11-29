@@ -41,6 +41,16 @@
       "id": "p3b2_rp30_gate_regression",
       "specSuffix": "usr-p3b2-rp30-gate-regression.postgres.integration.spec.ts",
       "logMarker": "USR-P3B.2 RP30 gate regression suite"
+    },
+    {
+      "id": "p3b2_effective_access_runtime",
+      "specSuffix": "usr-p3b2-effective-access-runtime.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.2 effective access runtime parity suite"
+    },
+    {
+      "id": "p3b2_role_last_admin_barriers",
+      "specSuffix": "usr-p3b2-role-last-admin-barriers.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.2 last-admin barriers suite"
     }
   ]
 }

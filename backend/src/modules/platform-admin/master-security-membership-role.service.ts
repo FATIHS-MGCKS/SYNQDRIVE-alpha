@@ -292,14 +292,33 @@ export class MasterSecurityMembershipRoleService {
         ? normalizeMembershipPermissions(role.permissions)
         : null;
 
-    const runtimeOverrideMap = applyPermissionOverrides(assignedPermissions, activeOverrides, now);
+    const configuredOverrideProjection = applyPermissionOverrides(
+      assignedPermissions,
+      activeOverrides,
+      now,
+    );
 
     const usableAccess =
       org.status === OrganizationStatus.ACTIVE &&
       membership.status === MembershipStatus.ACTIVE &&
       user.status === UserStatus.ACTIVE;
 
-    const effectiveAccess = computeEffectiveAccess({
+    const runtimeGuardAccess = computeEffectiveAccess({
+      platformRole: user.platformRole,
+      membership: {
+        role: membership.role,
+        status: membership.status,
+        organizationId: orgId,
+        organizationRoleId: membership.organizationRoleId,
+        permissions: membership.permissions,
+        stationScope: membership.stationScope,
+        stationIds: membership.stationIds,
+        fieldAgentAccess: membership.fieldAgentAccess,
+      },
+      resourceContext: { organizationId: orgId },
+    });
+
+    const authoritativeAccess = computeEffectiveAccess({
       platformRole: user.platformRole,
       membership: {
         role: membership.role,
@@ -324,7 +343,6 @@ export class MasterSecurityMembershipRoleService {
               effectiveVersion?.fieldAgentAccess ?? role.fieldAgentAccessDefault,
           }
         : null,
-      directPermissionOverrides: runtimeOverrideMap,
       resourceContext: { organizationId: orgId },
     });
 
@@ -367,22 +385,28 @@ export class MasterSecurityMembershipRoleService {
       permissions: {
         configuredAssigned: assignedPermissions,
         roleVersionDerived: versionDerivedPermissions,
-        directOverridesApplied: normalizeMembershipPermissions(runtimeOverrideMap),
+        configuredOverrideProjection:
+          normalizeMembershipPermissions(configuredOverrideProjection),
+        overridesEnforcedByRuntimeAuthority: false,
+        runtimeGuardEffective: runtimeGuardAccess.effectivePermissions,
+        authoritativeEffective: authoritativeAccess.effectivePermissions,
+        effective: authoritativeAccess.effectivePermissions,
+        privilegedCapabilities: authoritativeAccess.privilegedCapabilities,
+        deniedCapabilities: authoritativeAccess.deniedCapabilities,
+        usableAccess,
+        membershipActive: authoritativeAccess.membershipActive,
+        runtimeMembershipActive: runtimeGuardAccess.membershipActive,
+        decisionReasons: authoritativeAccess.decisionReasons,
+        stationScope: authoritativeAccess.stationScope,
+        effectiveStationIds: authoritativeAccess.effectiveStationIds,
+        fieldAgentAccess: authoritativeAccess.fieldAgentAccess,
+        platformBypass: user.platformRole === 'MASTER_ADMIN',
         storedInactiveOverrides: inactiveOverrides.map((o) => ({
           id: o.id,
           moduleKey: o.moduleKey,
           effect: o.effect,
           expiresAt: o.expiresAt,
         })),
-        effective: effectiveAccess.effectivePermissions,
-        privilegedCapabilities: effectiveAccess.privilegedCapabilities,
-        deniedCapabilities: effectiveAccess.deniedCapabilities,
-        usableAccess,
-        membershipActive: effectiveAccess.membershipActive,
-        decisionReasons: effectiveAccess.decisionReasons,
-        stationScope: effectiveAccess.stationScope,
-        effectiveStationIds: effectiveAccess.effectiveStationIds,
-        fieldAgentAccess: effectiveAccess.fieldAgentAccess,
       },
       permissionOverrides: overrides.map((o) => ({
         id: o.id,
