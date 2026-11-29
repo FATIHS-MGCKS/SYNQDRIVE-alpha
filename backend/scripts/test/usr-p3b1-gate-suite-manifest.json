@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "suites": [
+    {
+      "id": "p3b1_central_membership",
+      "specSuffix": "usr-p3b1-central-membership.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 central membership PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b1_concurrency",
+      "specSuffix": "usr-p3b1-membership-concurrency.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 membership concurrency PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b1_idempotency",
+      "specSuffix": "usr-p3b1-membership-idempotency.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 membership idempotency PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b1_acceptance_m01_m30",
+      "specSuffix": "usr-p3b1-m01-m30.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 M01-M30 acceptance matrix PostgreSQL",
+      "heavy": false
+    }
+  ]
+}

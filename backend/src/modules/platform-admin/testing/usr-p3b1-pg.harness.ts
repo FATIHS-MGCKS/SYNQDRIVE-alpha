@@ -1,0 +1,105 @@
+import { randomUUID } from 'node:crypto';
+import {
+  BusinessType,
+  MembershipRole,
+  MembershipStatus,
+  OrganizationStatus,
+  PrismaClient,
+  UserPlatformRole,
+  UserStatus,
+} from '@prisma/client';
+import { MasterSecurityMembershipService } from '../master-security-membership.service';
+import { createUsrP3a3IdentityPgStack } from '@modules/users/testing/usr-p3a3-identity-pg-stack.helper';
+import { OrganizationRoleService } from '@modules/users/organization-role.service';
+import { OrganizationRoleVersionService } from '@modules/users/organization-role-version.service';
+
+export const USR_P3B1_PG_OPT_IN = 'USR_P3B1_CENTRAL_MEMBERSHIP_PG';
+
+export function assertUsrP3b1DisposableDb(): void {
+  const url = process.env.DATABASE_URL ?? '';
+  let host = '';
+  try {
+    host = new URL(url.replace(/^postgres:/, 'postgresql:')).hostname;
+  } catch {
+    throw new Error('DATABASE_URL must be a valid postgres URL');
+  }
+  const dbName = url.split('/').pop()?.split('?')[0] ?? '';
+  if (!['127.0.0.1', 'localhost'].includes(host) || !/^usr_p2_[a-z0-9_]+$/.test(dbName)) {
+    throw new Error('DATABASE_URL must target disposable loopback usr_p2_* test DB');
+  }
+}
+
+export function createUsrP3b1MembershipStack(prisma: PrismaClient) {
+  const stack = createUsrP3a3IdentityPgStack(prisma);
+  const roleService = new OrganizationRoleService(
+    prisma as never,
+    stack.userAudit,
+    new OrganizationRoleVersionService(prisma as never),
+  );
+  const membershipOps = new MasterSecurityMembershipService(
+    prisma as never,
+    stack.lifecycle,
+    stack.inviteService,
+    roleService,
+    stack.auditDelivery,
+    stack.iamAudit,
+  );
+  return { stack, membershipOps, roleService };
+}
+
+export const defaultMaAuditReq = {
+  user: { id: 'actor', platformRole: 'MASTER_ADMIN', platformPermissions: [] as string[] },
+  method: 'POST',
+  ip: '127.0.0.1',
+  headers: { 'user-agent': 'jest' },
+};
+
+export async function seedOrgUser(
+  prisma: PrismaClient,
+  opts?: {
+    orgStatus?: OrganizationStatus;
+    userStatus?: UserStatus;
+    targetPlatformRole?: UserPlatformRole;
+  },
+) {
+  const orgId = randomUUID();
+  const actorId = randomUUID();
+  const targetId = randomUUID();
+  await prisma.organization.create({
+    data: {
+      id: orgId,
+      companyName: `P3B1 ${orgId.slice(0, 8)}`,
+      businessType: BusinessType.RENTAL,
+      status: opts?.orgStatus ?? OrganizationStatus.ACTIVE,
+    },
+  });
+  await prisma.user.createMany({
+    data: [
+      {
+        id: actorId,
+        email: `ma-${actorId.slice(0, 8)}@example.test`,
+        platformRole: UserPlatformRole.MASTER_ADMIN,
+        status: UserStatus.ACTIVE,
+      },
+      {
+        id: targetId,
+        email: `target-${targetId.slice(0, 8)}@example.test`,
+        platformRole: opts?.targetPlatformRole ?? UserPlatformRole.USER,
+        status: opts?.userStatus ?? UserStatus.ACTIVE,
+      },
+    ],
+  });
+  return { orgId, actorId, targetId };
+}
+
+export async function seedActiveMembership(
+  prisma: PrismaClient,
+  orgId: string,
+  userId: string,
+  role: MembershipRole = MembershipRole.WORKER,
+  status: MembershipStatus = MembershipStatus.ACTIVE,
+) {
+  return prisma.organizationMembership.create({
+    data: { userId, organizationId: orgId, role, status },
+  });
+}

@@ -23,7 +23,13 @@ import { IamMembershipLifecycleService } from '@modules/users/iam-membership-lif
 import { OrganizationInviteService } from '@modules/users/organization-invite.service';
 import { OrganizationRoleService } from '@modules/users/organization-role.service';
 import { IamAuditService } from '@modules/users/iam-audit.service';
-import { canJoinMembershipStatus } from '@modules/users/iam-membership-lifecycle.policy';
+import {
+  canReactivateMembershipStatus,
+  canRemoveMembershipStatus,
+  canSuspendMembershipStatus,
+} from '@modules/users/iam-membership-lifecycle.policy';
+import { detectOwnershipConflicts } from '@modules/users/iam-membership-lifecycle.side-effects';
+import { UserAccessAuditAction } from '@modules/users/user-access-audit.service';
 import { normalizeMembershipPermissions } from '@shared/auth/permission.util';
 import {
   buildMasterSecurityMembershipAuditIdempotencyKey,
@@ -108,21 +114,7 @@ export class MasterSecurityMembershipService {
         },
       });
 
-      if (existing?.status === MembershipStatus.ACTIVE) {
-        throw new ConflictException({
-          code: 'MEMBERSHIP_ALREADY_ACTIVE',
-          message: 'Target user already has an active membership in this organization.',
-          membershipId: existing.id,
-        });
-      }
-
-      if (existing && !canJoinMembershipStatus(existing.status)) {
-        throw new BadRequestException({
-          code: 'MEMBERSHIP_ASSIGN_BLOCKED',
-          message: `Direct assignment not allowed from membership status ${existing.status}. Use the explicit reactivation or invitation flow.`,
-          membershipStatus: existing.status,
-        });
-      }
+      this.assertCentralDirectAssignmentAdmission(existing);
 
       const joinInput = {
         organizationId: dto.organizationId,
@@ -278,17 +270,6 @@ export class MasterSecurityMembershipService {
       dto,
       actorUserId,
       req,
-      runner: () =>
-        this.lifecycle.suspend({
-          organizationId: membership.organizationId,
-          userId: targetUserId,
-          idempotencyKey: `ma-suspend:${this.requireSecurityOperationId(dto.idempotencyKey)}`,
-          actor: {
-            userId: actorUserId,
-            route: 'POST /admin/security/users/:userId/memberships/:membershipId/suspend',
-          },
-          reason: dto.reason ?? 'Master Admin membership suspension',
-        }),
     });
   }
 
@@ -307,34 +288,6 @@ export class MasterSecurityMembershipService {
       dto,
       actorUserId,
       req,
-      preGrantAdmission: async (tx) => {
-        await acquireCanonicalSecurityMutationLocks(tx, {
-          organizationIds: [membership.organizationId],
-          userIds: [targetUserId, actorUserId],
-        });
-        await this.assertOrganizationActiveForGrantInTx(tx, membership.organizationId);
-        await this.assertTargetUserActiveInTx(tx, targetUserId);
-      },
-      runner: () =>
-        this.lifecycle.reactivate({
-          organizationId: membership.organizationId,
-          userId: targetUserId,
-          idempotencyKey: `ma-reactivate:${this.requireSecurityOperationId(dto.idempotencyKey)}`,
-          actor: {
-            userId: actorUserId,
-            route: 'POST /admin/security/users/:userId/memberships/:membershipId/reactivate',
-          },
-          role: membership.role,
-          organizationRoleId: membership.organizationRoleId,
-          roleLabel: membership.roleLabel,
-          stationScope: membership.stationScope,
-          stationIds: Array.isArray(membership.stationIds)
-            ? (membership.stationIds as string[])
-            : undefined,
-          permissions: null,
-          fieldAgentAccess: membership.fieldAgentAccess,
-          reason: dto.reason ?? 'Master Admin membership reactivation',
-        }),
     });
   }
 
@@ -346,6 +299,25 @@ export class MasterSecurityMembershipService {
     req: MasterSecurityMembershipAuditRequest,
   ): Promise<MasterSecurityMembershipMutationResult> {
     const membership = await this.resolveMembershipForUser(targetUserId, membershipId);
+    const ownershipConflicts = await detectOwnershipConflicts(
+      this.prisma,
+      membership.organizationId,
+      targetUserId,
+    );
+    if (ownershipConflicts.length > 0) {
+      throw new BadRequestException({
+        code: 'MEMBERSHIP_OWNERSHIP_CONFLICT',
+        message: 'Membership cannot be removed while ownership conflicts exist',
+        conflicts: ownershipConflicts,
+      });
+    }
+    const userEmail =
+      (
+        await this.prisma.user.findUnique({
+          where: { id: targetUserId },
+          select: { email: true },
+        })
+      )?.email ?? '';
     return this.runScopedLifecycleAction({
       action: 'MEMBERSHIP_REMOVE',
       targetUserId,
@@ -353,19 +325,56 @@ export class MasterSecurityMembershipService {
       dto,
       actorUserId,
       req,
-      runner: () =>
-        this.lifecycle.remove({
-          organizationId: membership.organizationId,
-          userId: targetUserId,
-          idempotencyKey: `ma-remove:${this.requireSecurityOperationId(dto.idempotencyKey)}`,
-          actor: {
-            userId: actorUserId,
-            route: 'POST /admin/security/users/:userId/memberships/:membershipId/remove',
-          },
-          reason: dto.reason ?? 'Master Admin membership removal',
-          force: false,
-        }),
+      removeContext: { ownershipConflicts, userEmail },
     });
+  }
+
+  private assertCentralDirectAssignmentAdmission(
+    existing: {
+      id: string;
+      status: MembershipStatus;
+    } | null,
+  ) {
+    if (!existing) return;
+    switch (existing.status) {
+      case MembershipStatus.ACTIVE:
+        throw new ConflictException({
+          code: 'MEMBERSHIP_ALREADY_ACTIVE',
+          message: 'Target user already has an active membership in this organization.',
+          membershipId: existing.id,
+        });
+      case MembershipStatus.INVITED:
+        throw new BadRequestException({
+          code: 'MEMBERSHIP_INVITE_PENDING',
+          message: 'Direct assignment not allowed while an invitation is pending. Use invitation acceptance.',
+          membershipStatus: existing.status,
+        });
+      case MembershipStatus.REACTIVATION_REQUIRED:
+        throw new BadRequestException({
+          code: 'MEMBERSHIP_REACTIVATION_REQUIRED',
+          message: 'Direct assignment not allowed. Use explicit reactivation.',
+          membershipStatus: existing.status,
+        });
+      case MembershipStatus.REMOVED:
+        throw new BadRequestException({
+          code: 'MEMBERSHIP_REMOVED_ISOLATION',
+          message: 'Removed membership isolation must be preserved. Use the designated re-add policy.',
+          membershipStatus: existing.status,
+        });
+      case MembershipStatus.SUSPENDED:
+      case MembershipStatus.OFFBOARDING:
+        throw new BadRequestException({
+          code: 'MEMBERSHIP_ASSIGN_BLOCKED',
+          message: `Direct assignment not allowed from membership status ${existing.status}. Use explicit reactivation or invitation.`,
+          membershipStatus: existing.status,
+        });
+      default:
+        throw new BadRequestException({
+          code: 'MEMBERSHIP_ASSIGN_BLOCKED',
+          message: `Direct assignment not allowed from membership status ${existing.status}.`,
+          membershipStatus: existing.status,
+        });
+    }
   }
 
   private async runScopedLifecycleAction(input: {
@@ -376,17 +385,14 @@ export class MasterSecurityMembershipService {
       organizationId: string;
       role: MembershipRole;
       status: MembershipStatus;
-      organizationRoleId: string | null;
-      roleLabel: string | null;
-      stationScope: string | null;
-      stationIds: unknown;
-      fieldAgentAccess: boolean;
     };
     dto: MasterSecurityMembershipScopedDto;
     actorUserId: string;
     req: MasterSecurityMembershipAuditRequest;
-    preGrantAdmission?: (tx: Prisma.TransactionClient) => Promise<void>;
-    runner: () => Promise<{ membershipId: string; status: MembershipStatus; outboxIds?: string[] }>;
+    removeContext?: {
+      ownershipConflicts: Awaited<ReturnType<typeof detectOwnershipConflicts>>;
+      userEmail: string;
+    };
   }): Promise<MasterSecurityMembershipMutationResult> {
     const securityOperationId = this.requireSecurityOperationId(input.dto.idempotencyKey);
     const binding = this.buildScopedBinding(
@@ -398,31 +404,130 @@ export class MasterSecurityMembershipService {
       securityOperationId,
     );
 
-    const admitted = await this.prisma.$transaction(async (tx) => {
-      const replay = await this.admitOrReplayPrivilegedOperation(tx, binding);
-      if (replay) return replay;
-      if (input.preGrantAdmission) {
-        await input.preGrantAdmission(tx);
-      }
-      return null;
-    });
-    if (admitted) return admitted;
+    const postCommit: {
+      sessionIntentIds: string[];
+      iamOutboxIds: string[];
+      maOutboxId?: string;
+      notification?: Parameters<IamMembershipLifecycleService['commitLifecycleSideEffects']>[0]['notification'];
+    } = { sessionIntentIds: [], iamOutboxIds: [] };
 
-    const lifecycleResult = await input.runner();
-
-    const mutation: MasterSecurityMembershipMutationResult = {
-      membershipId: lifecycleResult.membershipId,
-      organizationId: input.membership.organizationId,
-      status: lifecycleResult.status,
-      idempotentReplay: false,
-      securityOperationId,
-    };
-
-    let outboxId: string | undefined;
+    let result: MasterSecurityMembershipMutationResult;
     try {
-      await this.prisma.$transaction(async (tx) => {
-        await acquireSecurityOperationAdmissionLock(tx, securityOperationId);
-        outboxId = await this.persistAuthoritativeResultInTransaction(
+      result = await this.prisma.$transaction(async (tx) => {
+        const replay = await this.admitOrReplayPrivilegedOperation(tx, binding);
+        if (replay) return replay;
+
+        await acquireCanonicalSecurityMutationLocks(tx, {
+          organizationIds: [input.membership.organizationId],
+          userIds: [input.targetUserId, input.actorUserId],
+        });
+
+        const freshMembership = await tx.organizationMembership.findUnique({
+          where: { id: input.membership.id },
+        });
+        if (!freshMembership || freshMembership.userId !== input.targetUserId) {
+          throw new BadRequestException({
+            code: 'MEMBERSHIP_USER_MISMATCH',
+            message: 'Membership does not belong to the requested user.',
+          });
+        }
+
+        const actor = {
+          userId: input.actorUserId,
+          route: `POST /admin/security/users/${input.targetUserId}/memberships/${input.membership.id}/${input.action === 'MEMBERSHIP_SUSPEND' ? 'suspend' : input.action === 'MEMBERSHIP_REMOVE' ? 'remove' : 'reactivate'}`,
+        };
+        const reason =
+          input.dto.reason ??
+          (input.action === 'MEMBERSHIP_SUSPEND'
+            ? 'Master Admin membership suspension'
+            : input.action === 'MEMBERSHIP_REMOVE'
+              ? 'Master Admin membership removal'
+              : 'Master Admin membership reactivation');
+
+        let lifecycleApplied:
+          | Awaited<ReturnType<IamMembershipLifecycleService['applyLeaverInTransaction']>>
+          | Awaited<ReturnType<IamMembershipLifecycleService['applyReactivateInTransaction']>>;
+
+        if (input.action === 'MEMBERSHIP_SUSPEND') {
+          if (!canSuspendMembershipStatus(freshMembership.status)) {
+            throw new BadRequestException(
+              `Cannot suspend membership in status ${freshMembership.status}`,
+            );
+          }
+          const userEmail =
+            (
+              await tx.user.findUnique({
+                where: { id: input.targetUserId },
+                select: { email: true },
+              })
+            )?.email ?? '';
+          lifecycleApplied = await this.lifecycle.applyLeaverInTransaction(tx, {
+            organizationId: freshMembership.organizationId,
+            userId: input.targetUserId,
+            userEmail,
+            idempotencyKey: `ma-suspend:${securityOperationId}`,
+            actor,
+            reason,
+            targetStatus: MembershipStatus.SUSPENDED,
+            auditAction: UserAccessAuditAction.MEMBERSHIP_SUSPENDED,
+            description: 'Mitgliedschaft suspendiert',
+            skipLockAcquisition: true,
+          });
+        } else if (input.action === 'MEMBERSHIP_REMOVE') {
+          if (!canRemoveMembershipStatus(freshMembership.status)) {
+            throw new BadRequestException(
+              `Cannot remove membership in status ${freshMembership.status}`,
+            );
+          }
+          if (!input.removeContext?.userEmail) {
+            throw new BadRequestException('Remove context required');
+          }
+          lifecycleApplied = await this.lifecycle.applyLeaverInTransaction(tx, {
+            organizationId: freshMembership.organizationId,
+            userId: input.targetUserId,
+            userEmail: input.removeContext.userEmail,
+            idempotencyKey: `ma-remove:${securityOperationId}`,
+            actor,
+            reason,
+            targetStatus: MembershipStatus.REMOVED,
+            auditAction: UserAccessAuditAction.MEMBERSHIP_REMOVED,
+            description: 'Mitgliedschaft entfernt (leaver)',
+            ownershipConflicts: input.removeContext.ownershipConflicts,
+            skipLockAcquisition: true,
+          });
+        } else {
+          await this.assertOrganizationActiveForGrantInTx(tx, freshMembership.organizationId);
+          await this.assertTargetUserActiveInTx(tx, input.targetUserId);
+          if (!canReactivateMembershipStatus(freshMembership.status)) {
+            throw new BadRequestException(
+              `Cannot reactivate membership in status ${freshMembership.status}`,
+            );
+          }
+          lifecycleApplied = await this.lifecycle.applyReactivateInTransaction(tx, {
+            organizationId: freshMembership.organizationId,
+            userId: input.targetUserId,
+            membershipId: freshMembership.id,
+            idempotencyKey: `ma-reactivate:${securityOperationId}`,
+            actor,
+            reason,
+            role: freshMembership.role,
+            preferFreshRoleFields: true,
+            skipLockAcquisition: true,
+          });
+        }
+
+        postCommit.sessionIntentIds = lifecycleApplied.sessionIntentIds;
+        postCommit.iamOutboxIds = lifecycleApplied.iamOutboxIds;
+
+        const mutation: MasterSecurityMembershipMutationResult = {
+          membershipId: lifecycleApplied.membershipId,
+          organizationId: input.membership.organizationId,
+          status: lifecycleApplied.status,
+          idempotentReplay: false,
+          securityOperationId,
+        };
+
+        postCommit.maOutboxId = await this.persistAuthoritativeResultInTransaction(
           tx,
           binding,
           mutation,
@@ -430,6 +535,67 @@ export class MasterSecurityMembershipService {
           input.req,
           input.action,
         );
+
+        if (input.action === 'MEMBERSHIP_SUSPEND') {
+          postCommit.notification = {
+            organizationId: freshMembership.organizationId,
+            userId: input.targetUserId,
+            event: 'suspended',
+            result: {
+              membershipId: lifecycleApplied.membershipId,
+              status: lifecycleApplied.status,
+              membershipVersion: lifecycleApplied.membershipVersion,
+              outboxIds: lifecycleApplied.iamOutboxIds,
+              sessionsRevoked: lifecycleApplied.sessionsRevoked,
+              invitesRevoked: lifecycleApplied.invitesRevoked,
+              overridesCleared: lifecycleApplied.overridesCleared,
+              ownershipConflicts: lifecycleApplied.ownershipConflicts,
+              idempotent: false,
+            },
+            description: 'Mitgliedschaft suspendiert',
+            level: 'WARN',
+          };
+        } else if (input.action === 'MEMBERSHIP_REMOVE') {
+          postCommit.notification = {
+            organizationId: freshMembership.organizationId,
+            userId: input.targetUserId,
+            event: 'removed',
+            result: {
+              membershipId: lifecycleApplied.membershipId,
+              status: lifecycleApplied.status,
+              membershipVersion: lifecycleApplied.membershipVersion,
+              outboxIds: lifecycleApplied.iamOutboxIds,
+              sessionsRevoked: lifecycleApplied.sessionsRevoked,
+              invitesRevoked: lifecycleApplied.invitesRevoked,
+              overridesCleared: lifecycleApplied.overridesCleared,
+              ownershipConflicts: lifecycleApplied.ownershipConflicts,
+              idempotent: false,
+            },
+            description: 'Mitgliedschaft entfernt',
+            level: 'WARN',
+          };
+        } else {
+          postCommit.notification = {
+            organizationId: freshMembership.organizationId,
+            userId: input.targetUserId,
+            event: 'reactivated',
+            result: {
+              membershipId: lifecycleApplied.membershipId,
+              status: lifecycleApplied.status,
+              membershipVersion: lifecycleApplied.membershipVersion,
+              outboxIds: lifecycleApplied.iamOutboxIds,
+              sessionsRevoked: 0,
+              invitesRevoked: 0,
+              overridesCleared: 0,
+              ownershipConflicts: [],
+              idempotent: false,
+            },
+            description: 'Mitgliedschaft reaktiviert',
+            level: 'WARN',
+          };
+        }
+
+        return mutation;
       });
     } catch (err) {
       const replay = await this.readIdempotentReplay(binding);
@@ -437,15 +603,22 @@ export class MasterSecurityMembershipService {
       throw err;
     }
 
-    if (outboxId) {
-      try {
-        await this.auditDelivery.attemptImmediateDelivery(outboxId);
-      } catch {
-        /* durable intent */
+    if (!result.idempotentReplay) {
+      await this.lifecycle.commitLifecycleSideEffects({
+        sessionIntentIds: postCommit.sessionIntentIds,
+        iamOutboxIds: postCommit.iamOutboxIds,
+        notification: postCommit.notification,
+      });
+      if (postCommit.maOutboxId) {
+        try {
+          await this.auditDelivery.attemptImmediateDelivery(postCommit.maOutboxId);
+        } catch {
+          /* durable intent retained */
+        }
       }
     }
 
-    return mutation;
+    return result;
   }
 
   private requireSecurityOperationId(clientKey: string): string {
@@ -640,10 +813,18 @@ export class MasterSecurityMembershipService {
         message: 'Prior audit exists without a resolvable membership result.',
       });
     }
+    let replayStatus = parsed.status as MembershipStatus | null;
+    if (!replayStatus && parsed.membershipId) {
+      const fresh = await tx.organizationMembership.findUnique({
+        where: { id: parsed.membershipId },
+        select: { status: true },
+      });
+      replayStatus = fresh?.status ?? null;
+    }
     return {
       membershipId: parsed.membershipId,
       organizationId: binding.organizationId,
-      status: (parsed.status as MembershipStatus) ?? MembershipStatus.ACTIVE,
+      status: replayStatus ?? MembershipStatus.ACTIVE,
       idempotentReplay: true,
       securityOperationId: binding.securityOperationId,
       inviteId: parsed.inviteId,

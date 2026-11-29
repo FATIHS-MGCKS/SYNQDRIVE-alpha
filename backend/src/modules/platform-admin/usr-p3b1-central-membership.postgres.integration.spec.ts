@@ -14,62 +14,18 @@ import {
   UserPlatformRole,
   UserStatus,
 } from '@prisma/client';
-import { MasterSecurityMembershipService } from './master-security-membership.service';
-import { createUsrP3a3IdentityPgStack } from '@modules/users/testing/usr-p3a3-identity-pg-stack.helper';
 import { countEffectiveOrgAdmins } from '@modules/users/org-admin-protection.util';
-import { OrganizationRoleService } from '@modules/users/organization-role.service';
-import { OrganizationRoleVersionService } from '@modules/users/organization-role-version.service';
+import {
+  assertUsrP3b1DisposableDb,
+  createUsrP3b1MembershipStack,
+  defaultMaAuditReq,
+  seedActiveMembership,
+  seedOrgUser,
+  USR_P3B1_PG_OPT_IN,
+} from './testing/usr-p3b1-pg.harness';
+import type { MasterSecurityMembershipService } from './master-security-membership.service';
 
-const OPT_IN = 'USR_P3B1_CENTRAL_MEMBERSHIP_PG';
-const run = process.env[OPT_IN] === '1';
-
-function assertDisposableDb(): void {
-  const url = process.env.DATABASE_URL ?? '';
-  let host = '';
-  try {
-    host = new URL(url.replace(/^postgres:/, 'postgresql:')).hostname;
-  } catch {
-    throw new Error('DATABASE_URL must be a valid postgres URL');
-  }
-  const dbName = url.split('/').pop()?.split('?')[0] ?? '';
-  if (!['127.0.0.1', 'localhost'].includes(host) || !/^usr_p2_[a-z0-9_]+$/.test(dbName)) {
-    throw new Error('DATABASE_URL must target disposable loopback usr_p2_* test DB');
-  }
-}
-
-async function seedOrgUser(
-  prisma: PrismaClient,
-  opts?: { orgStatus?: OrganizationStatus; userStatus?: UserStatus },
-) {
-  const orgId = randomUUID();
-  const actorId = randomUUID();
-  const targetId = randomUUID();
-  await prisma.organization.create({
-    data: {
-      id: orgId,
-      companyName: `P3B1 ${orgId.slice(0, 8)}`,
-      businessType: BusinessType.RENTAL,
-      status: opts?.orgStatus ?? OrganizationStatus.ACTIVE,
-    },
-  });
-  await prisma.user.createMany({
-    data: [
-      {
-        id: actorId,
-        email: `ma-${actorId.slice(0, 8)}@example.test`,
-        platformRole: UserPlatformRole.MASTER_ADMIN,
-        status: UserStatus.ACTIVE,
-      },
-      {
-        id: targetId,
-        email: `target-${targetId.slice(0, 8)}@example.test`,
-        platformRole: UserPlatformRole.USER,
-        status: opts?.userStatus ?? UserStatus.ACTIVE,
-      },
-    ],
-  });
-  return { orgId, actorId, targetId };
-}
+const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
 
 (run ? describe : describe.skip)('USR-P3B.1 central membership (PostgreSQL)', () => {
   jest.setTimeout(180_000);
@@ -77,34 +33,16 @@ async function seedOrgUser(
   let membershipOps: MasterSecurityMembershipService;
 
   beforeAll(() => {
-    assertDisposableDb();
+    assertUsrP3b1DisposableDb();
     prisma = new PrismaClient();
-    const stack = createUsrP3a3IdentityPgStack(prisma);
-    const roleService = new OrganizationRoleService(
-      prisma as never,
-      stack.userAudit,
-      new OrganizationRoleVersionService(prisma as never),
-    );
-    membershipOps = new MasterSecurityMembershipService(
-      prisma as never,
-      stack.lifecycle,
-      stack.inviteService,
-      roleService,
-      stack.auditDelivery,
-      stack.iamAudit,
-    );
+    ({ membershipOps } = createUsrP3b1MembershipStack(prisma));
   });
 
   afterAll(async () => {
     await prisma?.$disconnect();
   });
 
-  const req = {
-    user: { id: 'actor', platformRole: 'MASTER_ADMIN', platformPermissions: [] },
-    method: 'POST',
-    ip: '127.0.0.1',
-    headers: { 'user-agent': 'jest' },
-  };
+  const req = defaultMaAuditReq;
 
   it('M01 — direct assignment creates ACTIVE membership', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
@@ -257,6 +195,89 @@ async function seedOrgUser(
     expect(
       await prisma.organizationMembership.findUnique({ where: { id: membership.id } }),
     ).toMatchObject({ status: MembershipStatus.ACTIVE });
+  });
+
+  it('M02 — central invite creates invite + INVITED membership path', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    const idempotencyKey = `m02-${randomUUID()}`;
+    const result = await membershipOps.inviteMembership(
+      targetId,
+      { idempotencyKey, organizationId: orgId, membershipRole: MembershipRole.WORKER },
+      actorId,
+      req,
+    );
+    expect(result.inviteId).toBeTruthy();
+    expect(result.status).toBe(MembershipStatus.INVITED);
+  });
+
+  it('C03 — assign denies INVITED bypass', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    await seedActiveMembership(prisma, orgId, targetId, MembershipRole.WORKER, MembershipStatus.INVITED);
+    await expect(
+      membershipOps.assignMembership(
+        targetId,
+        { idempotencyKey: `c03-inv-${randomUUID()}`, organizationId: orgId, membershipRole: MembershipRole.WORKER },
+        actorId,
+        req,
+      ),
+    ).rejects.toMatchObject({ response: { code: 'MEMBERSHIP_INVITE_PENDING' } });
+  });
+
+  it('C03 — assign denies REACTIVATION_REQUIRED bypass', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    await seedActiveMembership(
+      prisma,
+      orgId,
+      targetId,
+      MembershipRole.WORKER,
+      MembershipStatus.REACTIVATION_REQUIRED,
+    );
+    await expect(
+      membershipOps.assignMembership(
+        targetId,
+        { idempotencyKey: `c03-react-${randomUUID()}`, organizationId: orgId, membershipRole: MembershipRole.WORKER },
+        actorId,
+        req,
+      ),
+    ).rejects.toMatchObject({ response: { code: 'MEMBERSHIP_REACTIVATION_REQUIRED' } });
+  });
+
+  it('C03 — assign denies REMOVED isolation', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    await seedActiveMembership(prisma, orgId, targetId, MembershipRole.WORKER, MembershipStatus.REMOVED);
+    await expect(
+      membershipOps.assignMembership(
+        targetId,
+        { idempotencyKey: `c03-removed-${randomUUID()}`, organizationId: orgId, membershipRole: MembershipRole.WORKER },
+        actorId,
+        req,
+      ),
+    ).rejects.toMatchObject({ response: { code: 'MEMBERSHIP_REMOVED_ISOLATION' } });
+  });
+
+  it('suspend and reactivate scoped lifecycle', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    const membership = await seedActiveMembership(prisma, orgId, targetId);
+    const suspendKey = `suspend-${randomUUID()}`;
+    const suspended = await membershipOps.suspendMembership(
+      targetId,
+      membership.id,
+      { idempotencyKey: suspendKey },
+      actorId,
+      req,
+    );
+    expect(suspended.status).toBe(MembershipStatus.SUSPENDED);
+    const reactivateKey = `reactivate-${randomUUID()}`;
+    const active = await membershipOps.reactivateMembership(
+      targetId,
+      membership.id,
+      { idempotencyKey: reactivateKey },
+      actorId,
+      req,
+    );
+    expect(active.status).toBe(MembershipStatus.ACTIVE);
+    const row = await prisma.organizationMembership.findUnique({ where: { id: membership.id } });
+    expect(row?.membershipVersion).toBeGreaterThan(membership.membershipVersion);
   });
 
   it('M23 — suspended global admin is not counted as effective org admin', async () => {
