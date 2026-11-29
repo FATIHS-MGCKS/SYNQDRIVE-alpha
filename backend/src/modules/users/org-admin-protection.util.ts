@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { MembershipRole, MembershipStatus } from '@prisma/client';
+import { MembershipRole, MembershipStatus, UserStatus } from '@prisma/client';
 import { LAST_ORG_ADMIN_MESSAGE } from '@shared/auth/permission.constants';
 import { membershipHasEffectiveAdminPrivileges } from './policies/role-change-impact.policy';
 
@@ -40,6 +40,7 @@ export async function countEffectiveOrgAdmins(
     where: {
       organizationId: orgId,
       status: MembershipStatus.ACTIVE,
+      user: { status: UserStatus.ACTIVE },
       ...(excludeUserId ? { userId: { not: excludeUserId } } : {}),
     },
     select: { role: true, permissions: true },
@@ -91,7 +92,11 @@ export async function listEffectiveOrgAdmins(
   orgId: string,
 ): Promise<Array<{ membershipId: string; userId: string }>> {
   const memberships = await prisma.organizationMembership.findMany({
-    where: { organizationId: orgId, status: MembershipStatus.ACTIVE },
+    where: {
+      organizationId: orgId,
+      status: MembershipStatus.ACTIVE,
+      user: { status: UserStatus.ACTIVE },
+    },
     select: { id: true, userId: true, role: true, permissions: true },
   });
 
