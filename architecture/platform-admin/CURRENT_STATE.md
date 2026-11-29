@@ -6,7 +6,7 @@
 
 ## Executive summary
 
-Platform Admin is a **large NestJS module** exposing ~69 Master Admin HTTP routes, composing operational dashboard JSON from health, queues, billing overview, resilience, connectivity, support, and activity sources. **Six separate overall-status evaluation paths** exist on `main`. PR #2547's R1 branch introduces the approved shared evaluator, moves projection helpers under Platform Operations ownership, and makes Dashboard reuse that evaluation; it remains **not merged**. Master Dashboard and sidebar consume `GET /admin/dashboard/operational` via a module-global frontend cache with a **generic 5-minute stale hint** (R2-deferred and not source-grounded).
+Platform Admin is a **large NestJS module** exposing ~69 Master Admin HTTP routes, composing operational dashboard JSON from health, queues, billing overview, resilience, connectivity, support, and activity sources. **Six separate overall-status evaluation paths** exist on `main`. PR #2547's R1 branch introduces the approved shared evaluator, moves projection helpers under Platform Operations ownership, and makes Dashboard reuse that evaluation; it remains **not merged**. Master Dashboard and sidebar consume `GET /admin/dashboard/operational` via a **session-bound in-memory cache** with canonical client projection (`operational-client-projection.ts`), per-source freshness (OD3 conservative), last-known critical retention, and auth-generation isolation. Observations do not survive full reload (R2 limitation).
 
 **Target architecture:** single evaluator under Platform Operations; package at `shared/platform-operational-status/`; dashboard/sidebar/vehicles as consumers only. The R1 backend path is implemented on PR #2547 but is not merged, deployed, or production-verified.
 

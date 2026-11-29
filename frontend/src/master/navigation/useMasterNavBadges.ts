@@ -7,7 +7,9 @@ import {
   subscribeOperationalDashboard,
   OPERATIONAL_REFRESH_MS,
 } from '../dashboard/operational-cache';
+import { isMasterAdmin } from '../../lib/auth';
 import { operationalToNavBadgeState } from '../dashboard/useMasterDashboardOperational';
+import { projectOperationalDashboardState } from '../dashboard/operational-projection';
 
 export interface MasterNavBadgeState {
   platformHealthy: boolean;
@@ -78,9 +80,12 @@ export function useMasterNavBadges(): MasterNavBadges {
 
     const load = async () => {
       try {
+        const operationalPromise = isMasterAdmin()
+          ? fetchOperationalDashboard().catch(() => null)
+          : Promise.resolve(null);
         const [operational, mfaStatus, securityAttention, integrationAttention, vehiclesOverview, integrationsDirectory] =
           await Promise.all([
-            fetchOperationalDashboard().catch(() => null),
+            operationalPromise,
             api.account.mfa.status().catch(() => null),
             api.admin.securityAccess.attentionSummary().catch(() => null),
             api.admin.platformIntegrations.attentionSummary().catch(() => null),
@@ -90,7 +95,7 @@ export function useMasterNavBadges(): MasterNavBadges {
 
         if (!mounted) return;
 
-        const opsState = operationalToNavBadgeState(operational);
+        const opsState = operationalToNavBadgeState(operational, getCachedOperationalDashboard().projection);
         const hmEntry = integrationsDirectory?.entries?.find(
           (e: { id: string }) => e.id === 'high-mobility',
         );
@@ -126,10 +131,17 @@ export function useMasterNavBadges(): MasterNavBadges {
 
     void load();
     const unsub = subscribeOperationalDashboard(() => {
-      const { data } = getCachedOperationalDashboard();
-      if (!mounted || !data) return;
+      const cached = getCachedOperationalDashboard();
+      if (!mounted || !cached.data) return;
+      const now = Date.now();
+      const projection = projectOperationalDashboardState(cached.data, {
+        evaluationNowMs: now,
+        clientFetchAtMs: cached.fetchedAt,
+        lastAttemptAtMs: cached.lastAttemptAt,
+        evaluationPassActive: now - cached.fetchedAt <= 50,
+      });
       setBadgeState((prev) => {
-        const ops = operationalToNavBadgeState(data);
+        const ops = operationalToNavBadgeState(cached.data, projection);
         return {
           platformHealthy: ops.platformHealthy,
           platformCritical: ops.platformCritical,

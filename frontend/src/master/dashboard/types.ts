@@ -125,13 +125,21 @@ export interface MasterDashboardOperationalDto {
   observations?: {
     snapshotGeneratedAt?: string;
     incidentsEvaluatedAt?: string;
+    platformHealthComposedAt?: string | null;
     platformHealthObservedAt?: string | null;
+    readinessObservedAt?: string | null;
+    monitoringObservedAt?: string | null;
+    alertsObservedAt?: string | null;
     queueObservedAt?: string | null;
+    readinessCollectedInComposition?: boolean;
+    monitoringHistoricalWindowQueriedInComposition?: boolean;
+    alertsLiveCompositionFetch?: boolean;
     clientMustNotTreatGeneratedAtAsSourceObservation?: boolean;
   };
   statusEvaluation?: {
     aggregate: string;
     overall: DashboardOverallStatus;
+    coverage?: string;
     evaluatedAt: string;
   };
   lastKnownCritical?: {

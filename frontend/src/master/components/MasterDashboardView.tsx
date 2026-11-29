@@ -75,16 +75,23 @@ function navigate(
 
 function StatusHero({
   data,
+  effectiveOverallStatus,
+  showLastKnownCritical,
   isStale,
   onRefresh,
   onNavigate,
+  t,
 }: {
   data: MasterDashboardOperationalDto;
+  effectiveOverallStatus: MasterDashboardOperationalDto['overallStatus'];
+  showLastKnownCritical: boolean;
   isStale: boolean;
   onRefresh: () => void;
   onNavigate: (view: string, params?: Record<string, string>) => void;
+  t: MasterDashboardTranslate;
 }) {
-  const { incidentSummary, domainStatus, overallStatus } = data;
+  const { incidentSummary, domainStatus } = data;
+  const overallStatus = effectiveOverallStatus;
   const hasProblems = incidentSummary.count > 0;
 
   return (
@@ -129,6 +136,16 @@ function StatusHero({
           ) : (
             <p className="text-sm text-muted-foreground">Keine aktiven operativen Vorfälle.</p>
           )}
+
+          {showLastKnownCritical && data.lastKnownCritical ? (
+            <p className="text-sm text-[color:var(--status-critical)]">
+              {t('master.dashboard.lastKnownCritical', {
+                component: data.lastKnownCritical.affectedComponent,
+                summary: data.lastKnownCritical.summary,
+                time: formatRelativeDe(data.lastKnownCritical.observedAt),
+              })}
+            </p>
+          ) : null}
 
           {incidentSummary.affectedOrganizationCount > 0 && (
             <p className="text-xs text-muted-foreground">
@@ -678,7 +695,8 @@ function BusinessContextSection({ data }: { data: MasterDashboardOperationalDto[
 
 export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) {
   const { t } = useLanguage();
-  const { data, loading, error, isStale, refresh } = useMasterDashboardOperational();
+  const { data, loading, error, isStale, refresh, effectiveOverallStatus, projection } =
+    useMasterDashboardOperational();
 
   const go = (view: string, params?: Record<string, string>) => navigate(onViewChange, view, params);
 
@@ -724,7 +742,15 @@ export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) 
         }
       />
 
-      <StatusHero data={data} isStale={isStale} onRefresh={() => void refresh()} onNavigate={go} />
+      <StatusHero
+        data={data}
+        effectiveOverallStatus={effectiveOverallStatus}
+        showLastKnownCritical={Boolean(projection?.showLastKnownCritical)}
+        isStale={isStale}
+        onRefresh={() => void refresh()}
+        onNavigate={go}
+        t={t}
+      />
       <IncidentList
         incidents={data.incidents}
         observationAt={incidentsObservationTimestamp(data)}

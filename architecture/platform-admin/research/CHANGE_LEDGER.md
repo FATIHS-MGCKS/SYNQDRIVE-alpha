@@ -9,3 +9,4 @@
 | 2026-11-29 | P2A-R1 runtime finalization: per-source provenance, required monitoring, projection extracted, dashboard reuses canonical eval | PR #2547 |
 | 2026-11-29 | P2A-R1 runtime edge seal: complete queue coverage, OD5 retained-failure separation, historical monitoring freshness, honest source metadata | PR #2547 |
 | 2026-11-29 | P2A-R1 CI-R1 packaging repair: canonical shared status source mirrored under `backend/src/synq` with sync guard; clean Nest output restored to `dist/src` | PR #2547 |
+| 2026-11-29 | P2A-R2 observation/session safety: client projection, last-known retention, auth-boundary cache isolation, billing-only fetch guard | PR #2547 |

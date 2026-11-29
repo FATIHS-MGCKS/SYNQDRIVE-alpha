@@ -8,7 +8,8 @@ import {
   CollapsedNavTooltip,
 } from '../../components/shell';
 import { SynqDriveBrandLogo } from '../../components/brand/SynqDriveBrandLogo';
-import { clearAuth, getStoredUser } from '../../lib/auth';
+import { getStoredUser } from '../../lib/auth';
+import { clearAuthSession } from '../../lib/auth-api-transport';
 import { cn } from '../../components/ui/utils';
 import { useLanguage } from '../../i18n/LanguageContext';
 import {
@@ -560,8 +561,7 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => {
-            clearAuth();
-            window.location.href = '/login';
+            clearAuthSession(true);
           }}
           className={cn(navItemClass(false, collapsed), collapsed && 'relative group')}
         >

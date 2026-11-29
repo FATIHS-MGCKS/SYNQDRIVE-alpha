@@ -5,11 +5,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { waitForHook } from '../../test/renderHook';
 import { LanguageProvider } from '../../i18n/LanguageContext';
 import { MasterDashboardView } from '../components/MasterDashboardView';
+import { api } from '../../lib/api';
 import { productionOperationalDashboardFixture } from './master-dashboard-fixtures';
 import {
   __resetOperationalDashboardForTests,
   __setOperationalDashboardForTests,
 } from './operational-cache';
+import { setAuth, clearAuth, type AuthUser } from '../../lib/auth';
+import { beginAuthenticatedSession } from '../../lib/auth-session-refresh';
+import { buildOperationalDashboardIdentity } from './operational-identity';
 
 vi.mock('../../lib/api', () => ({
   api: {
@@ -19,12 +23,30 @@ vi.mock('../../lib/api', () => ({
   },
 }));
 
+const masterUser: AuthUser = {
+  id: 'render-admin',
+  email: 'render@test.io',
+  name: 'Render Admin',
+  platformRole: 'MASTER_ADMIN',
+  membershipRole: 'MASTER_ADMIN',
+  organizationId: null,
+  organizationName: null,
+  permissions: null,
+};
+
+function seedCache(data = productionOperationalDashboardFixture()) {
+  __setOperationalDashboardForTests(data, Date.now(), buildOperationalDashboardIdentity(masterUser));
+}
+
 describe('MasterDashboardView render regression', () => {
   let container: HTMLDivElement;
   let root: ReturnType<typeof createRoot>;
 
   beforeEach(() => {
     __resetOperationalDashboardForTests();
+    beginAuthenticatedSession();
+    setAuth('render-token', masterUser, 'render-refresh');
+    vi.mocked(api.admin.dashboardOperational).mockResolvedValue(productionOperationalDashboardFixture());
     localStorage.setItem('synqdrive.locale', 'de');
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -37,6 +59,7 @@ describe('MasterDashboardView render regression', () => {
     });
     container.remove();
     __resetOperationalDashboardForTests();
+    clearAuth();
   });
 
   async function renderDashboard() {
@@ -52,7 +75,7 @@ describe('MasterDashboardView render regression', () => {
   }
 
   it('renders full production-shaped operational payload without crashing', async () => {
-    __setOperationalDashboardForTests(productionOperationalDashboardFixture());
+    seedCache();
     await renderDashboard();
     expect(container.textContent).toContain('Plattform-Übersicht');
     expect(container.textContent).toContain('Aktive Vorfälle');
@@ -60,7 +83,7 @@ describe('MasterDashboardView render regression', () => {
   });
 
   it('renders with optional modules null and empty arrays', async () => {
-    __setOperationalDashboardForTests(
+    seedCache(
       productionOperationalDashboardFixture({
         incidents: [],
         incidentSummary: { count: 0, highestSeverity: null, affectedOrganizationCount: 0 },
@@ -82,7 +105,7 @@ describe('MasterDashboardView render regression', () => {
 
   it('renders with missing optional billing fields', async () => {
     const billing = productionOperationalDashboardFixture().billing!;
-    __setOperationalDashboardForTests(
+    seedCache(
       productionOperationalDashboardFixture({
         billing: {
           ...billing,
@@ -97,7 +120,7 @@ describe('MasterDashboardView render regression', () => {
   });
 
   it('renders with unknown overall status and no incidents', async () => {
-    __setOperationalDashboardForTests(
+    seedCache(
       productionOperationalDashboardFixture({
         overallStatus: 'unknown',
         incidents: [],
@@ -114,7 +137,7 @@ describe('MasterDashboardView render regression', () => {
       renderCount += 1;
       return createElement(MasterDashboardView, { onViewChange: vi.fn() });
     }
-    __setOperationalDashboardForTests(productionOperationalDashboardFixture());
+    seedCache();
     await act(async () => {
       root.render(createElement(Probe));
     });

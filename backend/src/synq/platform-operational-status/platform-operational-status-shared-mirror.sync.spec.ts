@@ -6,6 +6,7 @@ const REPOSITORY_ROOT = resolve(__dirname, '../../../..');
 const PLATFORM_OPERATIONAL_STATUS_FILES = [
   'index.ts',
   'operational-status-contract.ts',
+  'operational-client-projection.ts',
   'platform-operational-evaluation.ts',
 ] as const;
 

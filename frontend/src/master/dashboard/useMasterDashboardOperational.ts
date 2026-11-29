@@ -1,21 +1,29 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import {
   fetchOperationalDashboard,
   getOperationalDashboardSnapshot,
-  invalidateOperationalDashboard,
   OPERATIONAL_REFRESH_MS,
-  OPERATIONAL_STALE_MS,
   subscribeOperationalDashboard,
 } from './operational-cache';
 import { mapDashboardOverallToNavState } from './operational-status-contract';
+import { projectOperationalDashboardState, type OperationalClientProjection } from './operational-projection';
 import type { MasterDashboardOperationalDto } from './types';
 
 export interface UseMasterDashboardOperationalResult {
   data: MasterDashboardOperationalDto | null;
+  projection: OperationalClientProjection | null;
+  effectiveOverallStatus: MasterDashboardOperationalDto['overallStatus'];
   loading: boolean;
   error: string | null;
   isStale: boolean;
   refresh: () => Promise<void>;
+}
+
+function presentOverall(
+  data: MasterDashboardOperationalDto | null,
+  projection: OperationalClientProjection | null,
+): MasterDashboardOperationalDto['overallStatus'] {
+  return projection?.effectiveOverallStatus ?? data?.overallStatus ?? 'unknown';
 }
 
 export function useMasterDashboardOperational(): UseMasterDashboardOperationalResult {
@@ -27,36 +35,48 @@ export function useMasterDashboardOperational(): UseMasterDashboardOperationalRe
 
   const [loading, setLoading] = useState(!storeSnapshot.data);
   const [error, setError] = useState<string | null>(null);
-
   const [freshnessTick, setFreshnessTick] = useState(0);
+
   useEffect(() => {
     const id = setInterval(() => setFreshnessTick((n) => n + 1), 30_000);
     return () => clearInterval(id);
   }, []);
 
-  const sourceObservedAt =
-    storeSnapshot.data?.observations?.platformHealthObservedAt ??
-    storeSnapshot.data?.observations?.queueObservedAt ??
-    null;
-  const sourceStale =
-    sourceObservedAt != null &&
-    Date.now() - Date.parse(sourceObservedAt) > OPERATIONAL_STALE_MS;
-  const clientStale =
-    storeSnapshot.data != null && Date.now() - storeSnapshot.fetchedAt > OPERATIONAL_STALE_MS;
-  void freshnessTick;
-  const isStale = Boolean(sourceStale || clientStale);
+  const projection = useMemo(() => {
+    void freshnessTick;
+    if (!storeSnapshot.data) return null;
+    const now = Date.now();
+    return projectOperationalDashboardState(storeSnapshot.data, {
+      evaluationNowMs: now,
+      clientFetchAtMs: storeSnapshot.fetchedAt,
+      lastAttemptAtMs: storeSnapshot.lastAttemptAt,
+      evaluationPassActive: now - storeSnapshot.fetchedAt <= 50,
+    });
+  }, [
+    storeSnapshot.data,
+    storeSnapshot.fetchedAt,
+    storeSnapshot.lastAttemptAt,
+    freshnessTick,
+  ]);
+
+  const effectiveOverallStatus = presentOverall(storeSnapshot.data, projection);
+  const isStale = Boolean(projection?.currentStatusExpired);
 
   const load = useCallback(async (force = false) => {
     setLoading(true);
     setError(null);
     try {
       await fetchOperationalDashboard(force);
+      setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Dashboard konnte nicht geladen werden');
+      const message = e instanceof Error ? e.message : 'Dashboard konnte nicht geladen werden';
+      if (!storeSnapshot.data) {
+        setError(message);
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [storeSnapshot.data]);
 
   useEffect(() => {
     void load();
@@ -65,21 +85,31 @@ export function useMasterDashboardOperational(): UseMasterDashboardOperationalRe
   }, [load]);
 
   const refresh = useCallback(async () => {
-    invalidateOperationalDashboard();
     await load(true);
   }, [load]);
 
+  useEffect(() => {
+    if (storeSnapshot.fetchError && storeSnapshot.data) {
+      setError(null);
+    }
+  }, [storeSnapshot.fetchError, storeSnapshot.data]);
+
   return {
     data: storeSnapshot.data,
+    projection,
+    effectiveOverallStatus,
     loading: loading && !storeSnapshot.data,
-    error,
+    error: storeSnapshot.fetchError && !storeSnapshot.data ? storeSnapshot.fetchError : error,
     isStale,
     refresh,
   };
 }
 
 /** Badge derivation from operational snapshot — shared with sidebar. */
-export function operationalToNavBadgeState(data: MasterDashboardOperationalDto | null) {
+export function operationalToNavBadgeState(
+  data: MasterDashboardOperationalDto | null,
+  projection?: OperationalClientProjection | null,
+) {
   if (!data) {
     return {
       platformHealthy: false,
@@ -101,7 +131,8 @@ export function operationalToNavBadgeState(data: MasterDashboardOperationalDto |
   const hasFleet = (dimo?.dimoTotal ?? 0) > 0;
   const dimoConnected = !hasFleet || (dimo?.dimoConnected ?? 0) > 0;
 
-  const nav = mapDashboardOverallToNavState(data.overallStatus);
+  const overall = projection?.effectiveOverallStatus ?? data.overallStatus;
+  const nav = mapDashboardOverallToNavState(overall);
 
   return {
     platformHealthy: nav.platformHealthy,
