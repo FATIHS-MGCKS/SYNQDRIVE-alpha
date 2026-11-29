@@ -14,7 +14,7 @@
 | Authorization on `/admin/security` | **IMPLEMENTED** — `MASTER_ADMIN`, `MasterAdminMfaGuard`, step-up on privileged | `security-governance.controller.ts` |
 | MFA / sessions | **IMPLEMENTED** (repo) — revoke + reset with audit hooks | controller + `RefreshTokenService` |
 | Platform user create via MA hub | **IMPLEMENTED (repo)** — USR-P3A `POST/PATCH /admin/security/users`; canonical `MasterGlobalIdentityService` | [USR_P3A evidence](evidence/USR_P3A_CENTRAL_IDENTITY_PROVISIONING.md) |
-| Central MA org membership lifecycle | **IMPLEMENTED (repo, P3B.1)** — `POST …/users/:userId/memberships/*` via `MasterSecurityMembershipService` → canonical lifecycle/invite | [USR_P3B1 evidence](evidence/USR_P3B1_CENTRAL_MEMBERSHIP.md) |
+| Central MA org membership lifecycle | **IMPLEMENTED + TESTED (repo, P3B.1 @ `8ffe7882e`)** — five HTTP ops; combined P3A+P3B.1 product gate **202** tests local; GitHub CI **pending** | [USR_P3B1 evidence](evidence/USR_P3B1_CENTRAL_MEMBERSHIP.md) |
 | Invite initial credential (FL-01/FL-02) | **IMPLEMENTED + TESTED (repo, disposable PG)** — provision binding on invite row; atomic first-password CAS; preview/accept parity | USR-P3A.3A security edge (PR #2544) |
 | i18n (Security & Access) | **IMPLEMENTED (repo)** — 9-locale `master.securityAccess.*` (USR-P1B); native review debt non-EN | USR-P1B |
 | Session-audit HTTP security tests | **IMPLEMENTED + TESTED (repo)** — harness + real-guard HTTP specs | USR-P1A closes F-003 |

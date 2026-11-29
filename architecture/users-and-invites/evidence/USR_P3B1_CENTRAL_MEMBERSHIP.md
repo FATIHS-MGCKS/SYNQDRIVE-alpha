@@ -43,12 +43,14 @@ DTO allowlists: `dto/master-security-membership.dto.ts`. Idempotency: client `id
 **Gate:** `backend/scripts/test/usr-p3b1-postgres-gate.sh` (manifest: `usr-p3b1-gate-suite-manifest.json` — **9 suites**)  
 **Disposable DB:** loopback `usr_p2_*` + IAM parity SQL (same preflight as USR-P2/P3A)
 
-**Tested product SHA:** `89352ccabc29c65d3a446e221fdfbff48f198fb1`  
-**Result (FINAL_BOUNDED_CONTRADICTION_CLOSEOUT):** gate **81/81** tests across **9** suites, **0** required skips, exit **0**; 17-case negative harness **PASS**; `REQUIRED_SKIP_VETO=PASS`.
+**Tested product SHA (certification):** `8ffe7882ee9270c679a95a3bdf98469f4ee0cf3d`  
+**Previous tested SHA:** `89352ccabc29c65d3a446e221fdfbff48f198fb1`  
+**Integrated main:** `fed85027a9aed40f8c2a1412bfb5c5f5e7bb2d0e` (merge commit `e5f22f967174816b231691c55c7ae8ee1a1aaa0d`)  
+**Result (FINAL_PRODUCT_AND_CI_CERTIFICATION):** P3B.1 gate **83/83** tests, **9/9** suites, **0** required skips, exit **0**; P3A+P3B.1 combined **202** passed, combined exit **0**; P3B.1 negative harness **17** PASS; combined orchestration negative harness **5/5** PASS.
 
-Evidence log: `/opt/cursor/artifacts/p3b1-gate-2603d58.log`
+Evidence logs: `/opt/cursor/artifacts/p3b1-cert-gate2.log`, `/opt/cursor/artifacts/p3a3-combined-gate.log`, `/opt/cursor/artifacts/usr-p2-gate.log`
 
-**P3A regression @ closeout:** `usr-p3a3-postgres-gate.sh` → **11/11 suites, 119/119**, exit **0** (`/opt/cursor/artifacts/p3a3-gate-closeout.log`).
+**USR-P3B-OWN-CI-01:** `OWNER_APPROVED` (verbatim attestation in `decisions/DECISION_REGISTER.md`).
 
 ## ATOMIC_MEMBERSHIP_SAFETY_SEAL (2026-11-29)
 
@@ -113,9 +115,9 @@ Gate suites: see `usr-p3b1-gate-suite-manifest.json`. Crosswalk maps each M-row 
 | M17 | Missing step-up denied | `usr-p3b1-m01-m30` + `usr-p3b1-membership-http-evidence` | M17 / M17b | **PASS** |
 | M18 | Step-up denial (expired / wrong family / wrong action / DTO) | `usr-p3b1-membership-http-evidence` | M18 / M18b / M18d / M18c | **PASS** |
 | M19 | Non-ACTIVE org grant denied | `usr-p3b1-m01-m30` | M19 | **PASS** |
-| M20 | Organization status + stale actor races | `usr-p3b1-org-status-races` | M20a–M20c, F02 | **PASS** |
+| M20 | Organization status + stale actor/session races | `usr-p3b1-org-status-races` | M20a–M20c, F02, R01, R02 | **PASS** |
 | M21 | Last effective admin protection | `usr-p3b1-m01-m30` | M21 | **PASS** |
-| M22 | Two-admin concurrent last-admin protection | `usr-p3b1-last-admin-race-barriers` | M22 / M22b / M22c | **PASS** |
+| M22 | Two-admin concurrent last-admin protection | `usr-p3b1-last-admin-race-barriers` | M22 / M22b / M22c / R03 | **PASS** |
 | M23 | Unavailable admin excluded from count | `usr-p3b1-m01-m30` | M23 | **PASS** |
 | M24 | Same-key immutable replay | `usr-p3b1-m01-m30` | M24 | **PASS** |
 | M25 | Changed-payload / cross-target replay conflict | `usr-p3b1-m01-m30` + `usr-p3b1-membership-idempotency` | M25 | **PASS** |
@@ -127,18 +129,17 @@ Gate suites: see `usr-p3b1-gate-suite-manifest.json`. Crosswalk maps each M-row 
 
 **Supplementary (not M-rows):** `usr-p3b1-admin-race-barriers` three-admin races; `usr-p3b1-central-membership` F04/F05 HTTP invite accept + delivery recovery; `usr-p3b1-membership-http-evidence` E05 five authorized HTTP mutations.
 
-**E07 regressions (closeout):** USR-P2 PG (in progress / `p2-gate-closeout.log`); USR-P3A **119/119**; backend **build**; registry **PASS**; i18n PR gate **PASS** vs `aa1e105e9d85ddec1077038b60cc5dea843c4d39`.
+## CI01–CI04 (USR-P3B-OWN-CI-01)
+
+| Check | Result |
+|-------|--------|
+| Parent `usr-p3a3-postgres-gate.sh` invokes child `usr-p3b1-postgres-gate.sh` before final attestation | **PASS** (local `@8ffe7882e`) |
+| Combined validator `usr-p3a3-p3b1-combined-gate-evidence.mjs` | **PASS** — P3A **119**, P3B.1 **83**, combined **202**, skips **0** |
+| `USR_P3B1_PG_EXECUTED=1` marker required | **PASS** |
+| Combined orchestration negative harness (5 cases) | **PASS** |
+| Workflow YAML diff | **EMPTY** (not authorized) |
+| GitHub exact-head certification | **PENDING** after push (see governance closeout) |
+
+**Local regressions @ `8ffe7882e`:** USR-P2 PG exit **0**; `nest build` **PASS**; `tsc -p tsconfig.build.json --noEmit` **PASS** (8GB heap); module registry + Users + Platform Admin graph validators **PASS**; i18n PR gate vitest **156/157** (one classifier harness case: `PR_FILE_JSON_PARSE_FAILED` — mock/env; re-verify on GitHub).
 
 **P3B.2–P3B.4:** **NOT IMPLEMENTED** (recorded dependency).
-
-### CI integration recommendation (C09)
-
-**Preferred:** extend `usr-p3a3-postgres-gate.sh` (product gate) after existing 11 suites:
-
-```bash
-log 'USR-P3B.1 central membership PostgreSQL (mandatory)'
-export USR_P3B1_CENTRAL_MEMBERSHIP_PG=1
-bash scripts/test/usr-p3b1-postgres-gate.sh
-```
-
-P3B.1 failure, missing evidence, or required skips must fail the composite gate (**no bypass**). **No workflow YAML change** in this operation — owner-approved script merge only.
