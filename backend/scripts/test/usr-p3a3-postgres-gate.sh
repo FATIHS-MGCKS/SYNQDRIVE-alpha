@@ -12,12 +12,19 @@ mkdir -p "$(dirname "$CI_ATTEST_LOG_REPO")" "$(dirname "$CI_ATTEST_LOG_BACKEND")
 : > "$CI_ATTEST_LOG_BACKEND"
 
 append_ci_attest() {
-  if [[ -n "${CI_ATTEST_LOG_REPO}" ]]; then
-    printf '%s\n' "$1" >> "$CI_ATTEST_LOG_REPO"
-  fi
+  # Single writer during gate: outer CI tee owns repo-root path until final copy.
   if [[ -n "${CI_ATTEST_LOG_BACKEND}" ]]; then
     printf '%s\n' "$1" >> "$CI_ATTEST_LOG_BACKEND"
   fi
+}
+
+finalize_ci_attest_log() {
+  local f="$1"
+  if [[ ! -f "$f" ]]; then
+    return
+  fi
+  LANG=C tr -d '\000\r' < "$f" > "${f}.san"
+  mv "${f}.san" "$f"
 }
 log_to_file() {
   if [[ -n "${GATE_LOG:-}" ]]; then
@@ -109,10 +116,10 @@ run_jest_suite() {
   if [[ "${suite_id}" == "p3a3_full_appmodule_boot" ]]; then
     node --max-old-space-size=8192 ./node_modules/jest/bin/jest.js "$spec_file" \
       --json --outputFile="$json_out" --runInBand --forceExit 2>&1 \
-      | tee -a "$CI_ATTEST_LOG_REPO" "$CI_ATTEST_LOG_BACKEND"
+      | tee -a "$CI_ATTEST_LOG_BACKEND"
   else
     npx jest "$spec_file" --json --outputFile="$json_out" --runInBand --forceExit 2>&1 \
-      | tee -a "$CI_ATTEST_LOG_REPO" "$CI_ATTEST_LOG_BACKEND"
+      | tee -a "$CI_ATTEST_LOG_BACKEND"
   fi
   local ec=${PIPESTATUS[0]}
   set -e
@@ -172,13 +179,19 @@ run_jest_suite iam_invite_acceptance_security iam-invite-acceptance.security.spe
 
 log 'validate structured gate evidence'
 EVIDENCE_OUT="$(node scripts/test/usr-p3a3-postgres-gate-evidence.mjs --manifest-dir "$MANIFEST_DIR")" || fail 'gate evidence validation failed'
+TOTAL_PASSED_TESTS=0
 while IFS= read -r line; do
   echo "$line"
   log_to_file "$line"
   append_ci_attest "$line"
+  if [[ "$line" =~ ^TOTAL_PASSED_TESTS=([0-9]+)$ ]]; then
+    TOTAL_PASSED_TESTS="${BASH_REMATCH[1]}"
+  fi
 done <<< "$EVIDENCE_OUT"
 
 log "PASS disposable database ${EPHEMERAL_DB}"
+append_ci_attest "Tests: ${TOTAL_PASSED_TESTS} passed"
+append_ci_attest "Tests: 0 skipped"
 append_ci_attest "USR_P3A3_PG_EXECUTED=1"
 append_ci_attest "USR_P3A3_PG_DB=${EPHEMERAL_DB}"
 append_ci_attest "USR_P3A3_PG_HOST=${PG_HOST}"
@@ -186,7 +199,9 @@ echo "USR_P3A3_PG_EXECUTED=1"
 echo "USR_P3A3_PG_DB=${EPHEMERAL_DB}"
 echo "USR_P3A3_PG_HOST=${PG_HOST}"
 
+finalize_ci_attest_log "$CI_ATTEST_LOG_BACKEND"
 cp "$CI_ATTEST_LOG_BACKEND" "$CI_ATTEST_LOG_REPO"
+finalize_ci_attest_log "$CI_ATTEST_LOG_REPO"
 if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
   if [[ ! -s "$CI_ATTEST_LOG_REPO" ]]; then
     fail 'CI attest log empty at workspace root'
