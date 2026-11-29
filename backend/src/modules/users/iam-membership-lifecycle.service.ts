@@ -364,8 +364,6 @@ export class IamMembershipLifecycleService {
     if (!canSuspendMembershipStatus(membership.status)) {
       throw new BadRequestException(`Cannot suspend membership in status ${membership.status}`);
     }
-    await assertNotLastActiveOrgAdmin(this.prisma, input.organizationId, input.userId);
-
     return this.executeLeaver({
       ...input,
       targetStatus: MembershipStatus.SUSPENDED,
@@ -380,13 +378,6 @@ export class IamMembershipLifecycleService {
     if (!canRemoveMembershipStatus(membership.status)) {
       throw new BadRequestException(`Cannot remove membership in status ${membership.status}`);
     }
-    await assertNotLastActiveOrgAdmin(this.prisma, input.organizationId, input.userId);
-
-    const user = await this.prisma.user.findUnique({
-      where: { id: input.userId },
-      select: { email: true },
-    });
-    if (!user) throw new NotFoundException('User not found');
 
     const ownershipConflicts = await detectOwnershipConflicts(
       this.prisma,
@@ -401,173 +392,46 @@ export class IamMembershipLifecycleService {
       });
     }
 
-    const outboxIds: string[] = [];
-    const sessionIntentIds: string[] = [];
-    let sessionsRevoked = 0;
-    let invitesRevoked = 0;
-    let overridesCleared = 0;
+    return this.executeLeaver({
+      ...input,
+      targetStatus: MembershipStatus.REMOVED,
+      auditAction: UserAccessAuditAction.MEMBERSHIP_REMOVED,
+      event: 'removed',
+      description: 'Mitgliedschaft entfernt (leaver)',
+      ownershipConflicts,
+    });
+  }
 
-    const updated = await this.prisma.$transaction(async (tx) => {
+  async reactivate(input: ReactivateMembershipInput): Promise<LifecycleMutationResult> {
+    const outboxIds: string[] = [];
+    let applied: Awaited<ReturnType<IamMembershipLifecycleService['applyReactivateInTransaction']>>;
+
+    await this.prisma.$transaction(async (tx) => {
       await acquireCanonicalSecurityMutationLocks(tx, {
         organizationIds: [input.organizationId],
         userIds: [input.userId],
       });
-
-      const row = await tx.organizationMembership.update({
-        where: { id: membership.id },
-        data: {
-          status: MembershipStatus.REMOVED,
-          membershipVersion: { increment: 1 },
-        },
+      const fresh = await tx.organizationMembership.findFirst({
+        where: { organizationId: input.organizationId, userId: input.userId },
       });
-
-      const enqueued = await this.sessionPolicy.enqueueInTransactionWithAuthoritativeInvalidation(tx, {
-        eventType: 'MEMBERSHIP_REMOVED',
-        userId: input.userId,
-        organizationId: input.organizationId,
-        membershipId: row.id,
-        actorUserId: input.actor?.userId,
-        idempotencyKey: `${input.idempotencyKey}:session`,
-        mutationVersion: row.membershipVersion,
+      if (!fresh || !canReactivateMembershipStatus(fresh.status)) {
+        throw new BadRequestException(
+          `Cannot reactivate membership in status ${fresh?.status ?? 'missing'}`,
+        );
+      }
+      applied = await this.applyReactivateInTransaction(tx, {
+        ...input,
+        membershipId: fresh.id,
+        skipLockAcquisition: true,
       });
-      sessionIntentIds.push(...enqueued.intentIds);
-      sessionsRevoked = enqueued.revokedTokenCount;
-      invitesRevoked = await revokePendingInvitesForEmail(
-        tx,
-        input.organizationId,
-        user.email,
-      );
-      overridesCleared = await clearMembershipOverrides(
-        tx,
-        input.organizationId,
-        input.userId,
-      );
-
-      const outbox = await this.iamAudit.enqueueInTransaction(tx, {
-        organizationId: input.organizationId,
-        idempotencyKey: input.idempotencyKey,
-        eventType: UserAccessAuditAction.MEMBERSHIP_REMOVED,
-        actorUserId: input.actor?.userId,
-        subjectUserId: input.userId,
-        membershipId: row.id,
-        description: 'Mitgliedschaft entfernt (leaver)',
-        before: {
-          status: membership.status,
-          role: membership.role,
-          membershipVersion: membership.membershipVersion,
-        },
-        after: {
-          status: row.status,
-          membershipVersion: row.membershipVersion,
-          sessionsRevoked,
-          invitesRevoked,
-          overridesCleared,
-          ownershipConflicts,
-        },
-        reason: input.reason,
-        route: input.actor?.route,
-        ipAddress: input.actor?.ipAddress,
-        userAgent: input.actor?.userAgent,
-        level: 'WARN',
-      });
-      outboxIds.push(outbox.id);
-      return row;
-    });
-
-    if (sessionIntentIds.length > 0) {
-      await this.sessionPolicy.processIntents(sessionIntentIds);
-    }
-    await this.iamAudit.processOutboxIds(outboxIds);
-    const result: LifecycleMutationResult = {
-      membershipId: updated.id,
-      status: updated.status,
-      membershipVersion: updated.membershipVersion,
-      outboxIds,
-      sessionsRevoked,
-      invitesRevoked,
-      overridesCleared,
-      ownershipConflicts,
-      idempotent: false,
-    };
-
-    await this.notifications.notifyAfterCommit({
-      organizationId: input.organizationId,
-      userId: input.userId,
-      event: 'removed',
-      result,
-      description: 'Mitgliedschaft entfernt',
-      level: 'WARN',
-    });
-
-    return result;
-  }
-
-  async reactivate(input: ReactivateMembershipInput): Promise<LifecycleMutationResult> {
-    const membership = await this.findMembershipOrThrow(input.organizationId, input.userId);
-    if (!canReactivateMembershipStatus(membership.status)) {
-      throw new BadRequestException(
-        `Cannot reactivate membership in status ${membership.status}`,
-      );
-    }
-
-    const outboxIds: string[] = [];
-    const mfaRequired =
-      input.mfaRequired ??
-      requiresMfaForRole({ role: input.role, permissions: input.permissions ?? null });
-
-    const updated = await this.prisma.$transaction(async (tx) => {
-      const row = await tx.organizationMembership.update({
-        where: { id: membership.id },
-        data: {
-          role: input.role,
-          organizationRoleId: input.organizationRoleId ?? null,
-          roleLabel: input.roleLabel ?? null,
-          stationScope: input.stationScope ?? null,
-          stationIds: stationIdsToJson(input.stationIds),
-          permissions: input.permissions
-            ? (input.permissions as unknown as Prisma.InputJsonValue)
-            : Prisma.JsonNull,
-          fieldAgentAccess: input.fieldAgentAccess ?? false,
-          status: MembershipStatus.ACTIVE,
-          membershipVersion: { increment: 1 },
-        },
-      });
-
-      const outbox = await this.iamAudit.enqueueInTransaction(tx, {
-        organizationId: input.organizationId,
-        idempotencyKey: input.idempotencyKey,
-        eventType: UserAccessAuditAction.MEMBERSHIP_REACTIVATED,
-        actorUserId: input.actor?.userId,
-        subjectUserId: input.userId,
-        membershipId: row.id,
-        description: 'Mitgliedschaft explizit reaktiviert',
-        before: {
-          status: membership.status,
-          role: membership.role,
-          membershipVersion: membership.membershipVersion,
-        },
-        after: {
-          status: row.status,
-          role: row.role,
-          membershipVersion: row.membershipVersion,
-          mfaRequired,
-          explicitRoleAssignment: true,
-        },
-        reason: input.reason,
-        route: input.actor?.route,
-        ipAddress: input.actor?.ipAddress,
-        userAgent: input.actor?.userAgent,
-        level: 'WARN',
-      });
-      outboxIds.push(outbox.id);
-      return row;
+      outboxIds.push(...applied.iamOutboxIds);
     });
 
     await this.iamAudit.processOutboxIds(outboxIds);
     const result: LifecycleMutationResult = {
-      membershipId: updated.id,
-      status: updated.status,
-      membershipVersion: updated.membershipVersion,
+      membershipId: applied!.membershipId,
+      status: applied!.status,
+      membershipVersion: applied!.membershipVersion,
       outboxIds,
       sessionsRevoked: 0,
       invitesRevoked: 0,
@@ -588,6 +452,259 @@ export class IamMembershipLifecycleService {
     return result;
   }
 
+  /** Transaction-aware leaver mutation (suspend/remove). Caller may already hold canonical locks. */
+  async applyLeaverInTransaction(
+    tx: Prisma.TransactionClient,
+    input: {
+      organizationId: string;
+      userId: string;
+      userEmail: string;
+      idempotencyKey: string;
+      actor?: SuspendMembershipInput['actor'];
+      reason?: string;
+      targetStatus: MembershipStatus;
+      auditAction: (typeof UserAccessAuditAction)[keyof typeof UserAccessAuditAction];
+      description: string;
+      ownershipConflicts?: Awaited<ReturnType<typeof detectOwnershipConflicts>>;
+      skipLockAcquisition?: boolean;
+    },
+  ) {
+    if (!input.skipLockAcquisition) {
+      await acquireCanonicalSecurityMutationLocks(tx, {
+        organizationIds: [input.organizationId],
+        userIds: [input.userId],
+      });
+    }
+
+    const fresh = await tx.organizationMembership.findFirst({
+      where: { organizationId: input.organizationId, userId: input.userId },
+    });
+    if (
+      !fresh ||
+      (input.targetStatus === MembershipStatus.SUSPENDED &&
+        !canSuspendMembershipStatus(fresh.status)) ||
+      (input.targetStatus === MembershipStatus.REMOVED &&
+        !canRemoveMembershipStatus(fresh.status))
+    ) {
+      throw new BadRequestException(`Cannot apply leaver from status ${fresh?.status}`);
+    }
+    await assertNotLastActiveOrgAdmin(tx, input.organizationId, input.userId);
+
+    const row = await tx.organizationMembership.update({
+      where: { id: fresh.id },
+      data: {
+        status: input.targetStatus,
+        membershipVersion: { increment: 1 },
+      },
+    });
+
+    const eventType =
+      input.targetStatus === MembershipStatus.SUSPENDED
+        ? 'MEMBERSHIP_SUSPENDED'
+        : 'MEMBERSHIP_REMOVED';
+    const enqueued = await this.sessionPolicy.enqueueInTransactionWithAuthoritativeInvalidation(
+      tx,
+      {
+        eventType,
+        userId: input.userId,
+        organizationId: input.organizationId,
+        membershipId: row.id,
+        actorUserId: input.actor?.userId,
+        idempotencyKey: `${input.idempotencyKey}:session`,
+        mutationVersion: row.membershipVersion,
+      },
+    );
+    const invitesRevoked = await revokePendingInvitesForEmail(
+      tx,
+      input.organizationId,
+      input.userEmail,
+    );
+    const overridesCleared = await clearMembershipOverrides(
+      tx,
+      input.organizationId,
+      input.userId,
+    );
+    const ownershipConflicts = input.ownershipConflicts ?? [];
+
+    const outbox = await this.iamAudit.enqueueInTransaction(tx, {
+      organizationId: input.organizationId,
+      idempotencyKey: input.idempotencyKey,
+      eventType: input.auditAction,
+      actorUserId: input.actor?.userId,
+      subjectUserId: input.userId,
+      membershipId: row.id,
+      description: input.description,
+      before: {
+        status: fresh.status,
+        role: fresh.role,
+        membershipVersion: fresh.membershipVersion,
+      },
+      after: {
+        status: row.status,
+        membershipVersion: row.membershipVersion,
+        sessionsRevoked: enqueued.revokedTokenCount,
+        invitesRevoked,
+        overridesCleared,
+        ownershipConflicts,
+      },
+      reason: input.reason,
+      route: input.actor?.route,
+      ipAddress: input.actor?.ipAddress,
+      userAgent: input.actor?.userAgent,
+      level: 'WARN',
+    });
+
+    return {
+      membershipId: row.id,
+      status: row.status,
+      membershipVersion: row.membershipVersion,
+      iamOutboxIds: [outbox.id],
+      sessionIntentIds: enqueued.intentIds,
+      sessionsRevoked: enqueued.revokedTokenCount,
+      invitesRevoked,
+      overridesCleared,
+      ownershipConflicts,
+    };
+  }
+
+  /** Transaction-aware explicit reactivation with fresh membership read under lock. */
+  async applyReactivateInTransaction(
+    tx: Prisma.TransactionClient,
+    input: ReactivateMembershipInput & {
+      membershipId: string;
+      skipLockAcquisition?: boolean;
+      preferFreshRoleFields?: boolean;
+    },
+  ) {
+    if (!input.skipLockAcquisition) {
+      await acquireCanonicalSecurityMutationLocks(tx, {
+        organizationIds: [input.organizationId],
+        userIds: [input.userId],
+      });
+    }
+
+    const fresh = await tx.organizationMembership.findUnique({
+      where: { id: input.membershipId },
+    });
+    if (
+      !fresh ||
+      fresh.userId !== input.userId ||
+      fresh.organizationId !== input.organizationId
+    ) {
+      throw new NotFoundException('Membership not found');
+    }
+    if (!canReactivateMembershipStatus(fresh.status)) {
+      throw new BadRequestException(
+        `Cannot reactivate membership in status ${fresh.status}`,
+      );
+    }
+
+    const role = input.preferFreshRoleFields ? fresh.role : input.role;
+    const organizationRoleId = input.preferFreshRoleFields
+      ? fresh.organizationRoleId
+      : (input.organizationRoleId ?? null);
+    const roleLabel = input.preferFreshRoleFields
+      ? fresh.roleLabel
+      : (input.roleLabel ?? null);
+    const stationScope = input.preferFreshRoleFields
+      ? fresh.stationScope
+      : (input.stationScope ?? null);
+    const stationIds = input.preferFreshRoleFields
+      ? Array.isArray(fresh.stationIds)
+        ? (fresh.stationIds as string[])
+        : null
+      : (input.stationIds ?? null);
+    const permissions = input.preferFreshRoleFields
+      ? normalizeMembershipPermissions(fresh.permissions)
+      : (input.permissions ?? null);
+    const fieldAgentAccess = input.preferFreshRoleFields
+      ? fresh.fieldAgentAccess
+      : (input.fieldAgentAccess ?? false);
+
+    const mfaRequired =
+      input.mfaRequired ??
+      requiresMfaForRole({ role, permissions: permissions ?? null });
+
+    const row = await tx.organizationMembership.update({
+      where: { id: fresh.id },
+      data: {
+        role,
+        organizationRoleId,
+        roleLabel,
+        stationScope,
+        stationIds: stationIdsToJson(stationIds),
+        permissions: permissions
+          ? (permissions as unknown as Prisma.InputJsonValue)
+          : Prisma.JsonNull,
+        fieldAgentAccess,
+        status: MembershipStatus.ACTIVE,
+        membershipVersion: { increment: 1 },
+      },
+    });
+
+    const outbox = await this.iamAudit.enqueueInTransaction(tx, {
+      organizationId: input.organizationId,
+      idempotencyKey: input.idempotencyKey,
+      eventType: UserAccessAuditAction.MEMBERSHIP_REACTIVATED,
+      actorUserId: input.actor?.userId,
+      subjectUserId: input.userId,
+      membershipId: row.id,
+      description: 'Mitgliedschaft explizit reaktiviert',
+      before: {
+        status: fresh.status,
+        role: fresh.role,
+        membershipVersion: fresh.membershipVersion,
+      },
+      after: {
+        status: row.status,
+        role: row.role,
+        membershipVersion: row.membershipVersion,
+        mfaRequired,
+        explicitRoleAssignment: !input.preferFreshRoleFields,
+      },
+      reason: input.reason,
+      route: input.actor?.route,
+      ipAddress: input.actor?.ipAddress,
+      userAgent: input.actor?.userAgent,
+      level: 'WARN',
+    });
+
+    return {
+      membershipId: row.id,
+      status: row.status,
+      membershipVersion: row.membershipVersion,
+      iamOutboxIds: [outbox.id],
+      sessionIntentIds: [] as string[],
+      sessionsRevoked: 0,
+      invitesRevoked: 0,
+      overridesCleared: 0,
+      ownershipConflicts: [] as Awaited<ReturnType<typeof detectOwnershipConflicts>>,
+    };
+  }
+
+  async commitLifecycleSideEffects(input: {
+    sessionIntentIds?: string[];
+    iamOutboxIds?: string[];
+    notification?: {
+      organizationId: string;
+      userId: string;
+      event: 'joined' | 'moved' | 'suspended' | 'removed' | 'reactivated';
+      result: LifecycleMutationResult;
+      description: string;
+      level?: 'WARN' | 'INFO';
+    };
+  }) {
+    if (input.sessionIntentIds?.length) {
+      await this.sessionPolicy.processIntents(input.sessionIntentIds);
+    }
+    if (input.iamOutboxIds?.length) {
+      await this.iamAudit.processOutboxIds(input.iamOutboxIds);
+    }
+    if (input.notification) {
+      await this.notifications.notifyAfterCommit(input.notification);
+    }
+  }
+
   private async executeLeaver(input: {
     organizationId: string;
     userId: string;
@@ -598,119 +715,58 @@ export class IamMembershipLifecycleService {
     auditAction: (typeof UserAccessAuditAction)[keyof typeof UserAccessAuditAction];
     event: 'suspended' | 'removed';
     description: string;
+    ownershipConflicts?: Awaited<ReturnType<typeof detectOwnershipConflicts>>;
   }): Promise<LifecycleMutationResult> {
-    const membership = await this.findMembershipOrThrow(input.organizationId, input.userId);
+    await this.findMembershipOrThrow(input.organizationId, input.userId);
     const user = await this.prisma.user.findUnique({
       where: { id: input.userId },
       select: { email: true },
     });
     if (!user) throw new NotFoundException('User not found');
 
-    const ownershipConflicts = await detectOwnershipConflicts(
-      this.prisma,
-      input.organizationId,
-      input.userId,
-    );
+    const ownershipConflicts =
+      input.ownershipConflicts ??
+      (await detectOwnershipConflicts(this.prisma, input.organizationId, input.userId));
 
-    const outboxIds: string[] = [];
-    const sessionIntentIds: string[] = [];
-    let sessionsRevoked = 0;
-    let invitesRevoked = 0;
-    let overridesCleared = 0;
-
-    const updated = await this.prisma.$transaction(async (tx) => {
-      await acquireCanonicalSecurityMutationLocks(tx, {
-        organizationIds: [input.organizationId],
-        userIds: [input.userId],
-      });
-
-      const row = await tx.organizationMembership.update({
-        where: { id: membership.id },
-        data: {
-          status: input.targetStatus,
-          membershipVersion: { increment: 1 },
-        },
-      });
-
-      const eventType =
-        input.targetStatus === MembershipStatus.SUSPENDED
-          ? 'MEMBERSHIP_SUSPENDED'
-          : 'MEMBERSHIP_REMOVED';
-      const enqueued = await this.sessionPolicy.enqueueInTransactionWithAuthoritativeInvalidation(tx, {
-        eventType,
+    let applied: Awaited<ReturnType<IamMembershipLifecycleService['applyLeaverInTransaction']>>;
+    await this.prisma.$transaction(async (tx) => {
+      applied = await this.applyLeaverInTransaction(tx, {
+        organizationId: input.organizationId,
         userId: input.userId,
-        organizationId: input.organizationId,
-        membershipId: row.id,
-        actorUserId: input.actor?.userId,
-        idempotencyKey: `${input.idempotencyKey}:session`,
-        mutationVersion: row.membershipVersion,
-      });
-      sessionIntentIds.push(...enqueued.intentIds);
-      sessionsRevoked = enqueued.revokedTokenCount;
-      invitesRevoked = await revokePendingInvitesForEmail(
-        tx,
-        input.organizationId,
-        user.email,
-      );
-      overridesCleared = await clearMembershipOverrides(
-        tx,
-        input.organizationId,
-        input.userId,
-      );
-
-      const outbox = await this.iamAudit.enqueueInTransaction(tx, {
-        organizationId: input.organizationId,
+        userEmail: user.email,
         idempotencyKey: input.idempotencyKey,
-        eventType: input.auditAction,
-        actorUserId: input.actor?.userId,
-        subjectUserId: input.userId,
-        membershipId: row.id,
-        description: input.description,
-        before: {
-          status: membership.status,
-          membershipVersion: membership.membershipVersion,
-        },
-        after: {
-          status: row.status,
-          membershipVersion: row.membershipVersion,
-          sessionsRevoked,
-          invitesRevoked,
-          overridesCleared,
-          ownershipConflicts,
-        },
+        actor: input.actor,
         reason: input.reason,
-        route: input.actor?.route,
-        ipAddress: input.actor?.ipAddress,
-        userAgent: input.actor?.userAgent,
-        level: 'WARN',
+        targetStatus: input.targetStatus,
+        auditAction: input.auditAction,
+        description: input.description,
+        ownershipConflicts,
       });
-      outboxIds.push(outbox.id);
-      return row;
     });
 
-    if (sessionIntentIds.length > 0) {
-      await this.sessionPolicy.processIntents(sessionIntentIds);
-    }
-    await this.iamAudit.processOutboxIds(outboxIds);
     const result: LifecycleMutationResult = {
-      membershipId: updated.id,
-      status: updated.status,
-      membershipVersion: updated.membershipVersion,
-      outboxIds,
-      sessionsRevoked,
-      invitesRevoked,
-      overridesCleared,
-      ownershipConflicts,
+      membershipId: applied!.membershipId,
+      status: applied!.status,
+      membershipVersion: applied!.membershipVersion,
+      outboxIds: applied!.iamOutboxIds,
+      sessionsRevoked: applied!.sessionsRevoked,
+      invitesRevoked: applied!.invitesRevoked,
+      overridesCleared: applied!.overridesCleared,
+      ownershipConflicts: applied!.ownershipConflicts,
       idempotent: false,
     };
 
-    await this.notifications.notifyAfterCommit({
-      organizationId: input.organizationId,
-      userId: input.userId,
-      event: input.event,
-      result,
-      description: input.description,
-      level: 'WARN',
+    await this.commitLifecycleSideEffects({
+      sessionIntentIds: applied!.sessionIntentIds,
+      iamOutboxIds: applied!.iamOutboxIds,
+      notification: {
+        organizationId: input.organizationId,
+        userId: input.userId,
+        event: input.event,
+        result,
+        description: input.description,
+        level: 'WARN',
+      },
     });
 
     return result;

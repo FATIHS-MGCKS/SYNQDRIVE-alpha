@@ -11,6 +11,8 @@ import { MasterAdminPrivilegedAuditInterceptor } from '@shared/interceptors/mast
 import { GlobalExceptionFilter } from '@shared/filters/global-exception.filter';
 import { RefreshTokenService } from '@modules/auth/refresh-token.service';
 import { SecurityGovernanceController } from './security-governance.controller';
+import { MasterSecurityMembershipService } from './master-security-membership.service';
+import { MasterGlobalIdentityService } from '@modules/users/master-global-identity.service';
 import { SecurityGovernanceService } from './security-governance.service';
 import { SecurityGovernanceSessionAuditService } from './security-governance-session-audit.service';
 import { SecurityGovernancePlatformPermissionAuditService } from './security-governance-platform-permission-audit.service';
@@ -91,6 +93,8 @@ describe('SecurityGovernance session revocation audit — HTTP', () => {
         { provide: RefreshTokenService, useValue: refreshTokens },
         { provide: SecurityGovernanceService, useValue: governance },
         { provide: IamMfaService, useValue: { resetUserMfa: jest.fn() } },
+        { provide: MasterGlobalIdentityService, useValue: {} },
+        { provide: MasterSecurityMembershipService, useValue: {} },
         MasterAdminPrivilegedAuditInterceptor,
         GlobalExceptionFilter,
         { provide: APP_FILTER, useClass: GlobalExceptionFilter },

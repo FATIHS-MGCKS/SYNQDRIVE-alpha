@@ -21,6 +21,8 @@ import { buildMfaClaims } from '@shared/auth/auth-session-claims.types';
 import { MasterAdminAuditService } from '@modules/activity-log/master-admin-audit.service';
 import { MasterAdminAuditDeliveryService } from '@modules/activity-log/master-admin-audit-delivery.service';
 import { SecurityGovernanceController } from './security-governance.controller';
+import { MasterSecurityMembershipService } from './master-security-membership.service';
+import { MasterGlobalIdentityService } from '@modules/users/master-global-identity.service';
 import { SecurityGovernanceService } from './security-governance.service';
 import { SecurityGovernanceSessionAuditService } from './security-governance-session-audit.service';
 import { SecurityGovernancePlatformPermissionAuditService } from './security-governance-platform-permission-audit.service';
@@ -110,6 +112,8 @@ describe('SecurityGovernance — master-billing platform permission HTTP securit
           { provide: SecurityGovernanceService, useValue: governance },
           { provide: RefreshTokenService, useValue: {} },
           { provide: IamMfaService, useValue: {} },
+          { provide: MasterGlobalIdentityService, useValue: {} },
+          { provide: MasterSecurityMembershipService, useValue: {} },
           { provide: APP_GUARD, useValue: createMasterAdminAuthGuard() },
           Reflector,
           MasterAdminMfaGuard,
@@ -188,6 +192,8 @@ describe('SecurityGovernance — master-billing platform permission HTTP securit
           { provide: SecurityGovernanceService, useValue: governance },
           { provide: RefreshTokenService, useValue: {} },
           { provide: IamMfaService, useValue: {} },
+          { provide: MasterGlobalIdentityService, useValue: {} },
+          { provide: MasterSecurityMembershipService, useValue: {} },
         ],
       });
       try {
@@ -256,6 +262,8 @@ describe('SecurityGovernance — master-billing platform permission HTTP securit
           { provide: SecurityGovernanceService, useValue: governance },
           { provide: RefreshTokenService, useValue: {} },
           { provide: IamMfaService, useValue: {} },
+          { provide: MasterGlobalIdentityService, useValue: {} },
+          { provide: MasterSecurityMembershipService, useValue: {} },
           { provide: APP_GUARD, useValue: authGuard },
           Reflector,
           MasterAdminMfaGuard,

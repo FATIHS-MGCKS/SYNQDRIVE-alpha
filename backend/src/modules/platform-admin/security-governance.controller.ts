@@ -33,6 +33,12 @@ import {
   GovernanceCreateGlobalUserDto,
   GovernanceUpdateGlobalProfileDto,
 } from '@modules/users/dto';
+import { MasterSecurityMembershipService } from './master-security-membership.service';
+import {
+  MasterSecurityMembershipAssignDto,
+  MasterSecurityMembershipInviteDto,
+  MasterSecurityMembershipScopedDto,
+} from './dto/master-security-membership.dto';
 
 type AuthedRequest = SessionRevocationAuditRequest;
 
@@ -48,6 +54,7 @@ export class SecurityGovernanceController {
     private readonly platformPermissionAudit: SecurityGovernancePlatformPermissionAuditService,
     private readonly platformPermissions: PlatformPermissionService,
     private readonly globalIdentity: MasterGlobalIdentityService,
+    private readonly membershipOps: MasterSecurityMembershipService,
   ) {}
 
   @Get('attention-summary')
@@ -192,6 +199,79 @@ export class SecurityGovernanceController {
           idempotent: result.idempotent,
         }),
     );
+  }
+
+  @Post('users/:userId/memberships/assign')
+  @RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @UseGuards(StepUpGuard)
+  @RequireStepUp(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @HttpCode(HttpStatus.OK)
+  async assignMembership(
+    @Param('userId') userId: string,
+    @Body() body: MasterSecurityMembershipAssignDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const actorUserId = req.user?.id ?? '';
+    return this.membershipOps.assignMembership(userId, body, actorUserId, req);
+  }
+
+  @Post('users/:userId/memberships/invite')
+  @RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @UseGuards(StepUpGuard)
+  @RequireStepUp(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @HttpCode(HttpStatus.OK)
+  async inviteMembership(
+    @Param('userId') userId: string,
+    @Body() body: MasterSecurityMembershipInviteDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const actorUserId = req.user?.id ?? '';
+    return this.membershipOps.inviteMembership(userId, body, actorUserId, req);
+  }
+
+  @Post('users/:userId/memberships/:membershipId/suspend')
+  @RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @UseGuards(StepUpGuard)
+  @RequireStepUp(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @HttpCode(HttpStatus.OK)
+  async suspendMembership(
+    @Param('userId') userId: string,
+    @Param('membershipId') membershipId: string,
+    @Body() body: MasterSecurityMembershipScopedDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const actorUserId = req.user?.id ?? '';
+    return this.membershipOps.suspendMembership(userId, membershipId, body, actorUserId, req);
+  }
+
+  @Post('users/:userId/memberships/:membershipId/reactivate')
+  @RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @UseGuards(StepUpGuard)
+  @RequireStepUp(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @HttpCode(HttpStatus.OK)
+  async reactivateMembership(
+    @Param('userId') userId: string,
+    @Param('membershipId') membershipId: string,
+    @Body() body: MasterSecurityMembershipScopedDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const actorUserId = req.user?.id ?? '';
+    return this.membershipOps.reactivateMembership(userId, membershipId, body, actorUserId, req);
+  }
+
+  @Post('users/:userId/memberships/:membershipId/remove')
+  @RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @UseGuards(StepUpGuard)
+  @RequireStepUp(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @HttpCode(HttpStatus.OK)
+  async removeMembership(
+    @Param('userId') userId: string,
+    @Param('membershipId') membershipId: string,
+    @Body() body: MasterSecurityMembershipScopedDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const actorUserId = req.user?.id ?? '';
+    return this.membershipOps.removeMembership(userId, membershipId, body, actorUserId, req);
   }
 
   @Get('platform-roles')

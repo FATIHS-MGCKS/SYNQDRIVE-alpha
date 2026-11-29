@@ -6,12 +6,17 @@ import {
 } from '@nestjs/common';
 import {
   MembershipRole,
+  MembershipStatus,
   OrganizationRoleAssignmentMode,
   OrganizationRoleVersionStatus,
   Prisma,
+  UserStatus,
 } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
+import { acquireCanonicalSecurityMutationLocks } from '@modules/auth/iam-security-mutation-concurrency';
 import { normalizeMembershipPermissions } from '@shared/auth/permission.util';
+import { assertNotLastEffectiveOrgAdmin } from './org-admin-protection.util';
+import { membershipHasEffectiveAdminPrivileges } from './policies/role-change-impact.policy';
 import type { PermissionLevel } from '@shared/decorators/require-permission.decorator';
 import {
   assertSameOrganization,
@@ -173,6 +178,14 @@ export class OrganizationRoleVersionService {
     const role = await this.findRoleOrThrow(orgId, roleId);
     const membership = await this.prisma.organizationMembership.findFirst({
       where: { id: membershipId, organizationId: orgId },
+      select: {
+        id: true,
+        userId: true,
+        organizationId: true,
+        role: true,
+        status: true,
+        permissions: true,
+      },
     });
     if (!membership) throw new NotFoundException('Membership not found');
     assertSameOrganization(orgId, membership.organizationId, 'role assignment');
@@ -205,6 +218,43 @@ export class OrganizationRoleVersionService {
     const permissions = normalizeMembershipPermissions(role.permissions);
 
     return this.prisma.$transaction(async (tx) => {
+      await acquireCanonicalSecurityMutationLocks(tx, {
+        organizationIds: [orgId],
+        userIds: [membership.userId, ...(actorUserId ? [actorUserId] : [])],
+      });
+
+      const liveMembership = await tx.organizationMembership.findFirst({
+        where: { id: membershipId, organizationId: orgId },
+        select: {
+          id: true,
+          userId: true,
+          role: true,
+          status: true,
+          permissions: true,
+          user: { select: { status: true } },
+        },
+      });
+      if (!liveMembership) throw new NotFoundException('Membership not found');
+
+      const targetRole = await tx.organizationRole.findFirst({
+        where: { id: roleId, organizationId: orgId },
+        select: { membershipRole: true },
+      });
+      if (!targetRole) throw new NotFoundException('Role not found');
+
+      const demotingEffectiveAdmin =
+        liveMembership.status === MembershipStatus.ACTIVE &&
+        liveMembership.user.status === UserStatus.ACTIVE &&
+        membershipHasEffectiveAdminPrivileges({
+          membershipRole: liveMembership.role,
+          permissions: normalizeMembershipPermissions(liveMembership.permissions),
+        }) &&
+        targetRole.membershipRole !== MembershipRole.ORG_ADMIN;
+
+      if (demotingEffectiveAdmin) {
+        await assertNotLastEffectiveOrgAdmin(tx, orgId, liveMembership.userId);
+      }
+
       await tx.organizationRoleAssignment.updateMany({
         where: { membershipId, isCurrent: true },
         data: { isCurrent: false, endedAt: new Date() },
