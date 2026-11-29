@@ -8,6 +8,8 @@ import {
   OrganizationRoleVersionStatus,
   PrismaClient,
 } from '@prisma/client';
+import { acquireCanonicalSecurityMutationLocks } from '@modules/auth/iam-security-mutation-concurrency';
+import { waitUntilOrgAdvisoryLockWaiters } from '@modules/users/testing/usr-p2-deterministic-concurrency.helper';
 import { countEffectiveOrgAdmins } from '@modules/users/org-admin-protection.util';
 import { membershipHasEffectiveAdminPrivileges } from '@modules/users/policies/role-change-impact.policy';
 import {
@@ -24,6 +26,7 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
 (run ? describe : describe.skip)('USR-P3B.2 role assignment evidence (PostgreSQL)', () => {
   jest.setTimeout(180_000);
   let prisma: PrismaClient;
+  let prismaB: PrismaClient;
   let roleOps: ReturnType<typeof createUsrP3b2Stack>['roleOps'];
   let roleService: ReturnType<typeof createUsrP3b2Stack>['roleService'];
   let roleVersion: ReturnType<typeof createUsrP3b2Stack>['roleVersion'];
@@ -32,6 +35,7 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
     assertUsrP3b2DisposableDb();
     assertUsrP3b1DisposableDb();
     prisma = new PrismaClient();
+    prismaB = new PrismaClient();
     const stack = createUsrP3b2Stack(prisma);
     roleOps = stack.roleOps;
     roleService = stack.roleService;
@@ -39,6 +43,7 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
   });
 
   afterAll(async () => {
+    await prismaB?.$disconnect();
     await prisma?.$disconnect();
   });
 
@@ -238,6 +243,102 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
     );
     const after = await prisma.user.findUniqueOrThrow({ where: { id: targetId } });
     expect(after.platformRole).toBe(before.platformRole);
+  });
+
+  it('R01 — role deactivation barrier denies in-flight central assignment', async () => {
+    const { orgId, actorId, targetId, mem, req } = await seedP3b2WorkerContext(
+      prisma,
+      roleService,
+      roleVersion,
+    );
+    const custom = await roleService.createRole(
+      orgId,
+      {
+        name: `RaceDeact ${randomUUID().slice(0, 6)}`,
+        membershipRole: MembershipRole.WORKER,
+        permissions: { bookings: { read: true, write: true, manage: false } },
+      },
+      actorId,
+    );
+    const roleBefore = await prisma.organizationMembership.findUniqueOrThrow({ where: { id: mem.id } });
+    const assignPromise = roleOps.changeMembershipRole(
+      targetId,
+      mem.id,
+      { idempotencyKey: `r01-deact-${randomUUID()}`, organizationRoleId: custom.id },
+      actorId,
+      req,
+    );
+    await prisma.$transaction(
+      async (tx) => {
+        await acquireCanonicalSecurityMutationLocks(tx, {
+          organizationIds: [orgId],
+          userIds: [targetId, actorId],
+        });
+        await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 90_000 });
+        await tx.organizationRole.update({
+          where: { id: custom.id },
+          data: { isActive: false },
+        });
+      },
+      { timeout: 120_000, maxWait: 120_000 },
+    );
+    await expect(assignPromise).rejects.toThrow(/not active|not found/i);
+    const after = await prisma.organizationMembership.findUniqueOrThrow({ where: { id: mem.id } });
+    expect(after.organizationRoleId).toBe(roleBefore.organizationRoleId);
+    expect(after.membershipVersion).toBe(roleBefore.membershipVersion);
+    const deactivated = await prisma.organizationRole.findUniqueOrThrow({ where: { id: custom.id } });
+    expect(deactivated.isActive).toBe(false);
+  });
+
+  it('R01 — pinned version retirement barrier denies in-flight assignment', async () => {
+    const { orgId, actorId, targetId, mem, req } = await seedP3b2WorkerContext(
+      prisma,
+      roleService,
+      roleVersion,
+    );
+    const custom = await roleService.createRole(
+      orgId,
+      {
+        name: `RaceVer ${randomUUID().slice(0, 6)}`,
+        membershipRole: MembershipRole.WORKER,
+        permissions: { bookings: { read: true, write: false, manage: false } },
+      },
+      actorId,
+    );
+    const v1 = await prisma.organizationRoleVersion.findFirstOrThrow({
+      where: { organizationRoleId: custom.id, version: 1 },
+    });
+    const before = await prisma.organizationMembership.findUniqueOrThrow({ where: { id: mem.id } });
+    const assignPromise = roleOps.changeMembershipRole(
+      targetId,
+      mem.id,
+      {
+        idempotencyKey: `r01-ver-${randomUUID()}`,
+        organizationRoleId: custom.id,
+        assignmentMode: OrganizationRoleAssignmentMode.PINNED_VERSION,
+        pinnedRoleVersionId: v1.id,
+      },
+      actorId,
+      req,
+    );
+    await prisma.$transaction(
+      async (tx) => {
+        await acquireCanonicalSecurityMutationLocks(tx, {
+          organizationIds: [orgId],
+          userIds: [targetId, actorId],
+        });
+        await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 90_000 });
+        await tx.organizationRoleVersion.update({
+          where: { id: v1.id },
+          data: { status: OrganizationRoleVersionStatus.RETIRED },
+        });
+      },
+      { timeout: 120_000, maxWait: 120_000 },
+    );
+    await expect(assignPromise).rejects.toThrow(/retired|not assignable/i);
+    const after = await prisma.organizationMembership.findUniqueOrThrow({ where: { id: mem.id } });
+    expect(after.organizationRoleId).toBe(before.organizationRoleId);
+    expect(after.membershipVersion).toBe(before.membershipVersion);
   });
 
   it('RP20 — custom role with manage permission counts as effective admin', async () => {
