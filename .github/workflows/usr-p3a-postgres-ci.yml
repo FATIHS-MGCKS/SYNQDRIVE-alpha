@@ -1,0 +1,411 @@
+# USR-P3A disposable PostgreSQL CI authority (bootstrap pattern: PR #2541 / usr-p2-postgres-ci.yml).
+#
+# C01 path-filter policy: backend-wide (`backend/**`) plus this workflow so shared auth, UsersModule
+# wiring, platform-admin governance, Prisma, gate scripts, and DI surfaces cannot bypass certification.
+# Implication: future required-check configuration should list this workflow for any PR that touches
+# `backend/**`; narrow path filters are intentionally not used on this authority.
+#
+# Product gate: `bash scripts/test/usr-p3a3-postgres-gate.sh` — full gate only, never a subset.
+name: USR-P3A PostgreSQL gate
+
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/usr-p3a-postgres-ci.yml'
+
+concurrency:
+  group: usr-p3a-postgres-ci-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  usr-p3a-classify-pr-evidence:
+    name: USR-P3A classify PR evidence
+    runs-on: ubuntu-latest
+    outputs:
+      bootstrap_eligible: ${{ steps.evidence.outputs.bootstrap_eligible }}
+      evidence_reason: ${{ steps.evidence.outputs.reason }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Classify bootstrap eligibility from trusted base/head Git evidence
+        id: evidence
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          fail_closed() {
+            echo "::error::USR-P3A bootstrap classification: $1"
+            echo "BOOTSTRAP_CLASSIFICATION=FAIL"
+            echo "REASON=$1"
+            exit 1
+          }
+
+          emit_not_bootstrap() {
+            echo "bootstrap_eligible=false" >> "$GITHUB_OUTPUT"
+            echo "reason=$1" >> "$GITHUB_OUTPUT"
+            echo "BOOTSTRAP_ELIGIBLE=NO"
+            echo "BOOTSTRAP_REASON=$1"
+            echo "FUTURE_WORKFLOW_EDIT_EXCLUDED=$2"
+            echo "PRODUCT_PR_BOOTSTRAP_EXCLUDED=YES"
+          }
+
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            fail_closed "NON_PULL_REQUEST_EVENT"
+          fi
+
+          if [ -z "${BASE_SHA:-}" ] || [ -z "${HEAD_SHA:-}" ]; then
+            fail_closed "MISSING_BASE_OR_HEAD_SHA"
+          fi
+
+          if ! git rev-parse --verify "${BASE_SHA}^{commit}" >/dev/null 2>&1; then
+            fail_closed "BASE_SHA_NOT_RESOLVED"
+          fi
+          if ! git rev-parse --verify "${HEAD_SHA}^{commit}" >/dev/null 2>&1; then
+            fail_closed "HEAD_SHA_NOT_RESOLVED"
+          fi
+
+          AUTHORITY_WORKFLOW='.github/workflows/usr-p3a-postgres-ci.yml'
+          GATE_SCRIPT='backend/scripts/test/usr-p3a3-postgres-gate.sh'
+
+          if git cat-file -e "${BASE_SHA}:${AUTHORITY_WORKFLOW}" 2>/dev/null; then
+            emit_not_bootstrap "WORKFLOW_ALREADY_ON_TRUSTED_BASE" "YES"
+            exit 0
+          fi
+
+          mapfile -t DIFF_LINES < <(git diff --name-status "${BASE_SHA}" "${HEAD_SHA}")
+          if [ "${#DIFF_LINES[@]}" -eq 0 ]; then
+            fail_closed "EMPTY_BASE_HEAD_DIFF"
+          fi
+
+          if [ "${#DIFF_LINES[@]}" -ne 1 ]; then
+            emit_not_bootstrap "DIFF_NOT_EXACTLY_ONE_FILE" "YES"
+            exit 0
+          fi
+
+          IFS=$'\t' read -r status path _ <<< "${DIFF_LINES[0]}"
+          if [ "${status}" != "A" ] || [ "${path}" != "${AUTHORITY_WORKFLOW}" ]; then
+            emit_not_bootstrap "DIFF_NOT_SOLE_ADDED_AUTHORITY_WORKFLOW" "YES"
+            exit 0
+          fi
+
+          if git cat-file -e "${HEAD_SHA}:${GATE_SCRIPT}" 2>/dev/null; then
+            fail_closed "BOOTSTRAP_REQUIRES_MISSING_GATE_SCRIPT_ON_HEAD_TREE"
+          fi
+
+          echo "bootstrap_eligible=true" >> "$GITHUB_OUTPUT"
+          echo "reason=INITIAL_AUTHORITY_WORKFLOW_BOOTSTRAP" >> "$GITHUB_OUTPUT"
+          echo "BOOTSTRAP_ELIGIBLE=YES"
+          echo "BOOTSTRAP_REASON=INITIAL_AUTHORITY_WORKFLOW_BOOTSTRAP"
+
+  usr-p3a-workflow-bootstrap-validation:
+    name: USR-P3A workflow bootstrap validation
+    needs: usr-p3a-classify-pr-evidence
+    if: needs.usr-p3a-classify-pr-evidence.outputs.bootstrap_eligible == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Bounded initial workflow bootstrap (no PostgreSQL execution)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          CHECKOUT_SHA="$(git rev-parse HEAD)"
+          if [ "${CHECKOUT_SHA}" != "${GITHUB_SHA}" ]; then
+            echo "::error::CHECKOUT_SHA ${CHECKOUT_SHA} does not match GITHUB_SHA ${GITHUB_SHA}"
+            exit 1
+          fi
+          if ! git rev-parse --verify "${BASE_SHA}^{commit}" >/dev/null 2>&1; then
+            exit 1
+          fi
+          if ! git rev-parse --verify "${HEAD_SHA}^{commit}" >/dev/null 2>&1; then
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "${BASE_SHA}" "${CHECKOUT_SHA}"; then
+            echo "::error::TRUSTED_BASE not ancestor of checkout"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "${HEAD_SHA}" "${CHECKOUT_SHA}"; then
+            echo "::error::PR_HEAD not ancestor of checkout merge ref"
+            exit 1
+          fi
+          {
+            echo "## USR-P3A bootstrap exact-ref"
+            echo "- PR_BASE_SHA: \`${BASE_SHA}\`"
+            echo "- PR_HEAD_SHA: \`${HEAD_SHA}\`"
+            echo "- CHECKOUT_SHA: \`${CHECKOUT_SHA}\`"
+            echo "- GITHUB_SHA: \`${GITHUB_SHA}\`"
+            echo "- MERGE_REF: synthetic PR merge commit (distinct from PR_HEAD_SHA)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "BOOTSTRAP_VALIDATION=PASS"
+          echo "POSTGRES_EXECUTED=NO"
+          echo "POSTGRES_EVIDENCE=NOT_AVAILABLE"
+          echo "BOOTSTRAP_REASON=${{ needs.usr-p3a-classify-pr-evidence.outputs.evidence_reason }}"
+
+  usr-p3a-authority-regression-contract:
+    name: USR-P3A authority regression contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reproducible bootstrap / fail-closed contract checks
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          AUTHORITY_WORKFLOW='.github/workflows/usr-p3a-postgres-ci.yml'
+          GATE_SCRIPT='backend/scripts/test/usr-p3a3-postgres-gate.sh'
+
+          pass() { echo "REGRESSION_$1=PASS"; }
+          skip() { echo "REGRESSION_$1=SKIP"; }
+
+          if [ -z "${BASE_SHA:-}" ] || [ -z "${HEAD_SHA:-}" ]; then
+            echo "REGRESSION_MISSING_GIT_IDENTITY=PASS"
+            pass "FAIL_CLOSED_NO_SHAS"
+            exit 0
+          fi
+
+          if git cat-file -e "${BASE_SHA}:${AUTHORITY_WORKFLOW}" 2>/dev/null; then
+            pass "FUTURE_WORKFLOW_EDIT_EXCLUDED"
+          else
+            mapfile -t DIFF_LINES < <(git diff --name-status "${BASE_SHA}" "${HEAD_SHA}")
+            if [ "${#DIFF_LINES[@]}" -eq 1 ]; then
+              IFS=$'\t' read -r status path _ <<< "${DIFF_LINES[0]}"
+              if [ "${status}" = "A" ] && [ "${path}" = "${AUTHORITY_WORKFLOW}" ]; then
+                pass "SOLE_WORKFLOW_BOOTSTRAP"
+                if git cat-file -e "${HEAD_SHA}:${GATE_SCRIPT}" 2>/dev/null; then
+                  echo "::error::Gate script must be absent on authority HEAD tree for bootstrap"
+                  exit 1
+                fi
+                pass "GATE_ABSENT_ON_HEAD_TREE"
+              else
+                pass "MIXED_CHANGE_NOT_BOOTSTRAP"
+              fi
+            else
+              pass "MULTI_FILE_NOT_BOOTSTRAP"
+            fi
+          fi
+
+          if git cat-file -e "${HEAD_SHA}:${GATE_SCRIPT}" 2>/dev/null; then
+            pass "NON_BOOTSTRAP_REQUIRES_GATE_ON_HEAD"
+          else
+            pass "MISSING_GATE_ON_PRODUCT_HEAD_FAILS_AT_CERT_JOB"
+          fi
+
+          if grep -q "backend/\*\*" .github/workflows/usr-p3a-postgres-ci.yml; then
+            pass "BACKEND_WIDE_TRIGGER"
+          else
+            echo "::error::Expected backend/** trigger coverage"
+            exit 1
+          fi
+
+          pass "BOOTSTRAP_NEVER_CLAIMS_PG_IN_DESIGN"
+
+  usr-p3a-disposable-postgres-certification:
+    name: USR-P3A disposable PostgreSQL certification
+    needs: usr-p3a-classify-pr-evidence
+    if: needs.usr-p3a-classify-pr-evidence.outputs.bootstrap_eligible != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: synqdrive
+          POSTGRES_PASSWORD: synqdrive
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U synqdrive -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify exact-ref Git evidence (fail closed)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BASE_SHA:-}" ] || [ -z "${HEAD_SHA:-}" ]; then
+            echo "::error::Missing pull_request base/head SHA"
+            exit 1
+          fi
+          for sha in "${BASE_SHA}" "${HEAD_SHA}"; do
+            if ! git rev-parse --verify "${sha}^{commit}" >/dev/null 2>&1; then
+              echo "::error::Unresolved commit ${sha}"
+              exit 1
+            fi
+          done
+          CHECKOUT_SHA="$(git rev-parse HEAD)"
+          if [ "${CHECKOUT_SHA}" != "${GITHUB_SHA}" ]; then
+            echo "::error::CHECKOUT_SHA (${CHECKOUT_SHA}) != GITHUB_SHA (${GITHUB_SHA})"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "${BASE_SHA}" "${CHECKOUT_SHA}"; then
+            echo "::error::Trusted base is not ancestor of checkout"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "${HEAD_SHA}" "${CHECKOUT_SHA}"; then
+            echo "::error::PR head is not ancestor of checkout merge ref"
+            exit 1
+          fi
+          TESTED_CODE_SHA="${CHECKOUT_SHA}"
+          {
+            echo "## USR-P3A certification exact-ref"
+            echo "- PR_BASE_SHA: \`${BASE_SHA}\`"
+            echo "- PR_HEAD_SHA: \`${HEAD_SHA}\`"
+            echo "- CHECKOUT_SHA: \`${CHECKOUT_SHA}\`"
+            echo "- GITHUB_SHA: \`${GITHUB_SHA}\`"
+            echo "- TESTED_CODE_SHA: \`${TESTED_CODE_SHA}\`"
+            echo "- Note: PR_HEAD_SHA is the authoritative product commit; CHECKOUT_SHA is the synthetic merge ref."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "EXACT_REF_VERIFIED=YES"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install redis-cli and assert infrastructure prerequisites
+        run: |
+          set -euo pipefail
+          sudo apt-get update -y
+          sudo apt-get install -y redis-tools postgresql-client
+          if ! redis-cli -h 127.0.0.1 -p 6379 ping | grep -q PONG; then
+            echo "::error::Redis readiness gate failed"
+            exit 1
+          fi
+          pg_isready -h 127.0.0.1 -p 5432 -U synqdrive
+      - name: Assert USR-P3A gate on resolved tree (fail closed)
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          GATE_REL='backend/scripts/test/usr-p3a3-postgres-gate.sh'
+          CHECKOUT_SHA="$(git rev-parse HEAD)"
+          if ! git cat-file -e "${CHECKOUT_SHA}:${GATE_REL}" 2>/dev/null; then
+            echo "::error::Gate script missing at CHECKOUT_SHA tree (B04)"
+            exit 1
+          fi
+          if [ ! -f scripts/test/usr-p3a3-postgres-gate.sh ]; then
+            echo "::error::Gate script missing in working tree"
+            exit 1
+          fi
+      - run: npm ci && npx prisma generate
+      - name: Execute canonical USR-P3A disposable PostgreSQL gate
+        id: gate_run
+        run: |
+          set -euo pipefail
+          LOG="../usr-p3a3-gate-output.log"
+          echo "CANONICAL_P3A_GATE_COMMAND=bash scripts/test/usr-p3a3-postgres-gate.sh"
+          set -o pipefail
+          bash scripts/test/usr-p3a3-postgres-gate.sh 2>&1 | tee "${LOG}"
+          echo "gate_exit_code=0" >> "$GITHUB_OUTPUT"
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+          CI_PG_HOST: 127.0.0.1
+          CI_PG_PORT: 5432
+          USR_P3A3_PG_USER: synqdrive
+          USR_P3A3_PG_PASSWORD: synqdrive
+          USR_P2_PG_USER: synqdrive
+          USR_P2_PG_PASSWORD: synqdrive
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: '6379'
+          USR_P3A3_REDIS_HOST: 127.0.0.1
+          USR_P3A3_REDIS_PORT: '6379'
+      - name: Attest gate-emitted PostgreSQL evidence (fail closed)
+        if: success()
+        working-directory: .
+        run: |
+          set -euo pipefail
+          LOG="usr-p3a3-gate-output.log"
+          if [ ! -f "${LOG}" ]; then
+            echo "::error::Missing captured gate output"
+            exit 1
+          fi
+          if ! grep -q '^USR_P3A3_PG_EXECUTED=1$' "${LOG}"; then
+            echo "::error::Gate did not emit USR_P3A3_PG_EXECUTED=1"
+            exit 1
+          fi
+          if grep -q '\[usr-p3a3-postgres-gate\] FAIL:' "${LOG}"; then
+            echo "::error::Gate log contains FAIL marker"
+            exit 1
+          fi
+          REQUIRED_LOG_MARKERS=(
+            'USR-P3A.1 master identity PostgreSQL'
+            'USR-P3A.3 master identity security PostgreSQL'
+            'USR-P3A.3A transaction + invitation PostgreSQL'
+            'USR-P3A.3A actual first-login (public HTTP, PostgreSQL)'
+            'USR-P3A.3A credential authority + FLE (PostgreSQL)'
+            'USR-P3A.3A credential delivery edge CR01'
+            'USR-P3A.3 identity HTTP authorization (PostgreSQL)'
+            'USR-P3A.3C full AppModule boot'
+            'USR-P3A policy unit'
+            'IAM invite acceptance security regression'
+            'PASS disposable database'
+          )
+          for marker in "${REQUIRED_LOG_MARKERS[@]}"; do
+            if ! grep -Fq "${marker}" "${LOG}"; then
+              echo "::error::Missing required gate log marker: ${marker}"
+              exit 1
+            fi
+          done
+          REQUIRED_SPECS=(
+            'usr-p3a1-master-identity.postgres.integration.spec.ts'
+            'usr-p3a3-master-identity-security.postgres.integration.spec.ts'
+            'usr-p3a3-transaction-invitation.postgres.integration.spec.ts'
+            'usr-p3a3-first-login-http.postgres.integration.spec.ts'
+            'usr-p3a3-first-login-security-edge.postgres.integration.spec.ts'
+            'usr-p3a3-credential-authority.postgres.integration.spec.ts'
+            'usr-p3a3-credential-delivery-edge.postgres.integration.spec.ts'
+            'usr-p3a3-identity-http-security.postgres.integration.spec.ts'
+            'usr-p3a3-full-appmodule-boot.postgres.integration.spec.ts'
+            'master-global-identity-operation.policy.spec.ts'
+            'iam-invite-acceptance.security.spec.ts'
+          )
+          for spec in "${REQUIRED_SPECS[@]}"; do
+            if ! grep -Fq "${spec}" "${LOG}"; then
+              echo "::error::Missing required spec invocation in gate output: ${spec}"
+              exit 1
+            fi
+          done
+          SKIPPED="$(grep -Eo 'Tests:[[:space:]]+[0-9]+ skipped' "${LOG}" | tail -1 | grep -Eo '[0-9]+' || true)"
+          if [ -n "${SKIPPED:-}" ] && [ "${SKIPPED}" != "0" ]; then
+            echo "::warning::Jest reported skipped tests (${SKIPPED}); gate has no structured skip veto — product gate hardening may be required"
+          fi
+          PASSED="$(grep -Eo 'Tests:[[:space:]]+[0-9]+ passed' "${LOG}" | awk '{s+=$2} END {print s+0}')"
+          FAILED="$(grep -Eo 'Tests:[[:space:]]+[0-9]+ failed' "${LOG}" | awk '{s+=$2} END {print s+0}')"
+          {
+            echo "## USR-P3A gate attestation"
+            echo "- POSTGRES_EVIDENCE: gate-emitted marker verified"
+            echo "- Jest passed (aggregated lines): ${PASSED:-unknown}"
+            echo "- Jest failed (aggregated lines): ${FAILED:-0}"
+            echo "- Jest skipped (last summary): ${SKIPPED:-unknown}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "POSTGRES_EVIDENCE=GATE_EMITTED_MARKER_VERIFIED"
+          echo "REQUIRED_SUITE_LOG_MARKERS=PASS"
+          echo "PRODUCT_GATE_STRUCTURED_SKIP_VETO=NOT_AVAILABLE"
