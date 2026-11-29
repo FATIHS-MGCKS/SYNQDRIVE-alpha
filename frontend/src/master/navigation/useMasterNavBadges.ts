@@ -12,6 +12,7 @@ import { operationalToNavBadgeState } from '../dashboard/useMasterDashboardOpera
 export interface MasterNavBadgeState {
   platformHealthy: boolean;
   platformCritical: boolean;
+  platformUnknown: boolean;
   openSupportTickets: number;
   vehicleAttention: number;
   hmIntegrationAttention: boolean;
@@ -26,7 +27,9 @@ export type MasterNavBadges = Partial<Record<MasterNavBadgeType, string | number
 function deriveBadges(state: MasterNavBadgeState): MasterNavBadges {
   const badges: MasterNavBadges = {};
 
-  if (!state.platformHealthy || state.platformCritical) {
+  if (state.platformCritical) {
+    badges['platform-critical'] = true;
+  } else if (!state.platformHealthy && !state.platformUnknown) {
     badges['platform-critical'] = true;
   }
   if (state.openSupportTickets > 0) {
@@ -58,6 +61,7 @@ export function useMasterNavBadges(): MasterNavBadges {
   const [badgeState, setBadgeState] = useState<MasterNavBadgeState>({
     platformHealthy: true,
     platformCritical: false,
+    platformUnknown: false,
     openSupportTickets: 0,
     vehicleAttention: 0,
     hmIntegrationAttention: false,
@@ -92,6 +96,7 @@ export function useMasterNavBadges(): MasterNavBadges {
         setBadgeState({
           platformHealthy: opsState.platformHealthy,
           platformCritical: opsState.platformCritical,
+          platformUnknown: opsState.platformUnknown,
           openSupportTickets: opsState.openSupportTickets,
           billingAnomaly: opsState.billingAnomaly,
           vehicleAttention: vehiclesOverview?.counts?.withAttention ?? 0,
@@ -107,7 +112,12 @@ export function useMasterNavBadges(): MasterNavBadges {
         });
       } catch {
         if (mounted) {
-          setBadgeState((prev) => ({ ...prev, platformHealthy: false, platformCritical: true }));
+          setBadgeState((prev) => ({
+            ...prev,
+            platformHealthy: false,
+            platformCritical: false,
+            platformUnknown: true,
+          }));
         }
       }
     };
@@ -121,6 +131,7 @@ export function useMasterNavBadges(): MasterNavBadges {
         return {
           platformHealthy: ops.platformHealthy,
           platformCritical: ops.platformCritical,
+          platformUnknown: ops.platformUnknown,
           openSupportTickets: ops.openSupportTickets,
           billingAnomaly: ops.billingAnomaly,
           vehicleAttention: prev.vehicleAttention,

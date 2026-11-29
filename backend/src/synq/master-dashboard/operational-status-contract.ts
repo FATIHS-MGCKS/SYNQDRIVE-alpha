@@ -1,0 +1,1 @@
+export * from '../../../../shared/master-dashboard/operational-status-contract';

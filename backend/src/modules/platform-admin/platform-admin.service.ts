@@ -500,7 +500,7 @@ export class PlatformAdminService {
     const now = new Date();
     const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
 
-    const [readiness, monitoring, alerts, queues, dimoCounts] = await Promise.all([
+    const [readiness, monitoring, alerts, queueSnapshot, dimoCounts] = await Promise.all([
       this.healthService.checkReadiness(),
       this.getMonitoringSummary({
         from: oneHourAgo.toISOString(),
@@ -510,7 +510,7 @@ export class PlatformAdminService {
         from: oneHourAgo.toISOString(),
         to: now.toISOString(),
       }),
-      this.queueMonitoring.getAllQueueCounts(),
+      this.queueMonitoring.getMonitoringSnapshot(),
       Promise.all([
         this.prisma.dimoVehicle.count(),
         this.prisma.dimoVehicle.count({ where: { connectionStatus: 'CONNECTED' } }),
@@ -518,10 +518,16 @@ export class PlatformAdminService {
     ]);
 
     const tokenHealth = this.dimoAuth.getHealthSnapshot();
+    const queues = queueSnapshot.queues;
 
     const [dimoTotal, dimoConnected] = dimoCounts;
-    const queueCritical = queues.filter((q: QueueJobCounts) => q.status === 'critical').length;
-    const queueWarning = queues.filter((q: QueueJobCounts) => q.status === 'warning').length;
+    const queuesObserved = queueSnapshot.availability === 'observed';
+    const queueCritical = queuesObserved
+      ? queues.filter((q: QueueJobCounts) => q.status === 'critical').length
+      : 0;
+    const queueWarning = queuesObserved
+      ? queues.filter((q: QueueJobCounts) => q.status === 'warning').length
+      : 0;
 
     let overallStatus: 'healthy' | 'warning' | 'critical' = 'healthy';
     if (
@@ -553,6 +559,12 @@ export class PlatformAdminService {
       monitoring,
       alerts: alerts.slice(0, 10),
       queues,
+      queueMonitoring: {
+        availability: queueSnapshot.availability,
+        observedAt: queueSnapshot.observedAt,
+        scope: queueSnapshot.scope,
+        reason: queueSnapshot.reason,
+      },
       integrations: {
         dimo: {
           total: dimoTotal,

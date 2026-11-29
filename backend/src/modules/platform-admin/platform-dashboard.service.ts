@@ -6,6 +6,7 @@ import { PrismaService } from '@shared/database/prisma.service';
 import { BillingAdminService } from '../billing/billing-admin.service';
 import { SupportService } from '../support/support.service';
 import { PlatformAdminService } from './platform-admin.service';
+import { mapDimoDeveloperTokenStatus } from '../../synq/master-dashboard/operational-status-contract';
 import type {
   DashboardDomainStatusLevel,
   DashboardIncidentDto,
@@ -47,13 +48,22 @@ export class PlatformResilienceStatusService {
       const lastSuccessAt = new Date(pgTs * 1000).toISOString();
       const ageMs = now.getTime() - pgTs * 1000;
       const pgStatus = this.backupAgeStatus(ageMs);
+      const restoreStatus = 'unknown' as const;
+      const overall =
+        pgStatus === 'failed'
+          ? 'critical'
+          : pgStatus === 'stale'
+            ? 'warning'
+            : restoreStatus === 'unknown'
+              ? 'unknown'
+              : 'healthy';
       return {
         generatedAt: now.toISOString(),
-        overall: pgStatus === 'ok' ? 'healthy' : pgStatus === 'stale' ? 'warning' : 'critical',
+        overall,
         postgres: { lastSuccessAt, status: pgStatus },
         clickhouse: { lastSuccessAt: null, status: 'unknown' },
         offsite: { lastSyncAt: null, status: 'unknown' },
-        restoreValidation: { lastRunAt: null, status: 'unknown' },
+        restoreValidation: { lastRunAt: null, status: restoreStatus },
         source: 'prometheus_textfile',
       };
     }
@@ -139,22 +149,36 @@ export function computeDomainStatus(input: {
 
   let worker: DashboardDomainStatusLevel = 'unknown';
   if (platformHealth && !moduleErrors.platformHealth) {
-    const queueCritical =
-      platformHealth.queues?.filter((q) => q.status === 'critical').length ?? 0;
-    const queueWarning =
-      platformHealth.queues?.filter((q) => q.status === 'warning').length ?? 0;
-    if (
-      platformHealth.monitoring?.systemHealth === 'critical' ||
-      queueCritical > 0
-    ) {
-      worker = 'critical';
-    } else if (
-      (platformHealth.monitoring?.unhealthyWorkers ?? 0) > 0 ||
-      queueWarning > 0
-    ) {
-      worker = 'warning';
+    const queueMonitoring = platformHealth.queueMonitoring as
+      | { availability?: string }
+      | undefined;
+    const queuesObserved =
+      queueMonitoring?.availability === 'observed' ||
+      (platformHealth.queues?.some(
+        (q: { observation?: string }) => q.observation === 'observed',
+      ) ??
+        false);
+    if (!queuesObserved) {
+      worker = 'unknown';
     } else {
-      worker = 'ok';
+      const queueCritical =
+        platformHealth.queues?.filter((q: { status: string }) => q.status === 'critical')
+          .length ?? 0;
+      const queueWarning =
+        platformHealth.queues?.filter((q: { status: string }) => q.status === 'warning').length ?? 0;
+      if (
+        platformHealth.monitoring?.systemHealth === 'critical' ||
+        queueCritical > 0
+      ) {
+        worker = 'critical';
+      } else if (
+        (platformHealth.monitoring?.unhealthyWorkers ?? 0) > 0 ||
+        queueWarning > 0
+      ) {
+        worker = 'warning';
+      } else {
+        worker = 'ok';
+      }
     }
   }
 
@@ -162,9 +186,16 @@ export function computeDomainStatus(input: {
   if (platformHealth && !moduleErrors.platformHealth) {
     const dimoIntegration = platformHealth.integrations?.dimo;
     const total = dimoIntegration?.total ?? 0;
-    const token = dimoIntegration?.tokenHealth as { status?: string } | undefined;
+    const token = dimoIntegration?.tokenHealth as
+      | { developer?: { status?: string }; status?: string } }
+      | undefined;
+    const developerStatus = token?.developer?.status ?? token?.status;
     const tokenCritical =
-      token?.status === 'critical' || token?.status === 'error' || token?.status === 'failed';
+      developerStatus === 'ERROR' ||
+      developerStatus === 'EXPIRED' ||
+      developerStatus === 'critical' ||
+      developerStatus === 'error' ||
+      developerStatus === 'failed';
     const disconnected = dimoIntegration?.disconnected ?? 0;
     const errorRate = platformHealth.monitoring?.errorRatePercent ?? 0;
     if (tokenCritical) dimo = 'critical';
@@ -177,8 +208,10 @@ export function computeDomainStatus(input: {
   if (moduleErrors.billing) {
     billingStatus = 'unknown';
   } else if (billing) {
-    if ((billing.failedPayments ?? 0) > 0 || (billing.reconciliationDrifts ?? 0) > 0) {
+    if ((billing.reconciliationDrifts ?? 0) > 0) {
       billingStatus = 'critical';
+    } else if ((billing.failedPayments ?? 0) > 0) {
+      billingStatus = 'warning';
     } else if (
       billing.pastDueSubscriptions > 0 ||
       billing.stripeSyncErrors > 0 ||
@@ -191,7 +224,9 @@ export function computeDomainStatus(input: {
   }
 
   let backup: DashboardDomainStatusLevel = 'unknown';
-  if (resilience.overall === 'critical') backup = 'critical';
+  if (resilience.restoreValidation?.status === 'unknown' && resilience.postgres.status === 'ok') {
+    backup = 'unknown';
+  } else if (resilience.overall === 'critical') backup = 'critical';
   else if (resilience.overall === 'warning') backup = 'warning';
   else if (resilience.overall === 'healthy') backup = 'ok';
   else backup = 'unknown';
@@ -221,6 +256,7 @@ export function buildDashboardIncidents(input: {
   billing: Awaited<ReturnType<BillingAdminService['getOverview']>> | null;
   resilience: ResilienceStatusDto;
   supportCriticalOpen: number;
+  evaluatedAt: string;
 }): DashboardIncidentDto[] {
   const incidents: DashboardIncidentDto[] = [];
   let idx = 0;
@@ -245,29 +281,33 @@ export function buildDashboardIncidents(input: {
     });
   }
 
+  const detectionTime = input.evaluatedAt;
+
   if (input.billing) {
-    if ((input.billing.failedPayments ?? 0) > 0) {
+    const failedPayments = input.billing.failedPayments;
+    if (failedPayments != null && failedPayments > 0) {
       push({
-        severity: 'critical',
-        summary: `${input.billing.failedPayments} fehlgeschlagene Zahlung(en)`,
+        severity: 'warning',
+        summary: `${failedPayments} historische fehlgeschlagene Zahlungsversuche`,
         affectedComponent: 'Billing',
-        impact: 'Zahlungsabwicklung',
-        firstSeen: new Date().toISOString(),
-        lastSeen: new Date().toISOString(),
+        impact: 'Historische Zahlungsversuche',
+        firstSeen: detectionTime,
+        lastSeen: detectionTime,
         organizationIds: [],
         organizationNames: [],
         drilldownView: 'billing',
         drilldownParams: { masterBilling: 'invoices' },
       });
     }
-    if ((input.billing.reconciliationDrifts ?? 0) > 0) {
+    const reconciliationDrifts = input.billing.reconciliationDrifts;
+    if (reconciliationDrifts != null && reconciliationDrifts > 0) {
       push({
         severity: 'critical',
-        summary: `${input.billing.reconciliationDrifts} offene Abgleichsabweichung(en)`,
+        summary: `${reconciliationDrifts} offene Abgleichsabweichung(en)`,
         affectedComponent: 'Billing',
         impact: 'Stripe-Abgleich',
-        firstSeen: new Date().toISOString(),
-        lastSeen: new Date().toISOString(),
+        firstSeen: detectionTime,
+        lastSeen: detectionTime,
         organizationIds: [],
         organizationNames: [],
         drilldownView: 'billing',
@@ -280,21 +320,22 @@ export function buildDashboardIncidents(input: {
         summary: `${input.billing.pastDueSubscriptions} überfällige Verträge`,
         affectedComponent: 'Billing',
         impact: 'Subscriptions Past Due',
-        firstSeen: new Date().toISOString(),
-        lastSeen: new Date().toISOString(),
+        firstSeen: detectionTime,
+        lastSeen: detectionTime,
         organizationIds: [],
         organizationNames: [],
         drilldownView: 'billing',
       });
     }
-    if (input.billing.stripeSyncErrors > 0) {
+    const stripeSyncErrors = input.billing.stripeSyncErrors;
+    if (stripeSyncErrors != null && stripeSyncErrors > 0) {
       push({
         severity: 'warning',
-        summary: `${input.billing.stripeSyncErrors} fehlgeschlagene Stripe-Webhooks`,
+        summary: `${stripeSyncErrors} fehlgeschlagene Stripe-Webhooks`,
         affectedComponent: 'Stripe',
         impact: 'Webhook Sync',
-        firstSeen: new Date().toISOString(),
-        lastSeen: new Date().toISOString(),
+        firstSeen: detectionTime,
+        lastSeen: detectionTime,
         organizationIds: [],
         organizationNames: [],
         drilldownView: 'billing',
@@ -303,8 +344,12 @@ export function buildDashboardIncidents(input: {
     }
   }
 
-  const queueCritical =
-    input.platformHealth?.queues?.filter((q) => q.status === 'critical') ?? [];
+  const queuesObserved =
+    input.platformHealth?.queueMonitoring?.availability === 'observed' ||
+  input.platformHealth?.queues?.some((q: { observation?: string }) => q.observation === 'observed');
+  const queueCritical = queuesObserved
+    ? (input.platformHealth?.queues?.filter((q: { status: string }) => q.status === 'critical') ?? [])
+    : [];
   if (queueCritical.length > 0) {
     const failedSum = queueCritical.reduce((s, q) => s + (q.failed ?? 0), 0);
     push({
@@ -312,8 +357,8 @@ export function buildDashboardIncidents(input: {
       summary: `${queueCritical.length} Queue(s) kritisch · ${failedSum} fehlgeschlagene Jobs`,
       affectedComponent: 'Workers',
       impact: 'BullMQ',
-      firstSeen: new Date().toISOString(),
-      lastSeen: new Date().toISOString(),
+      firstSeen: detectionTime,
+      lastSeen: detectionTime,
       organizationIds: [],
       organizationNames: [],
       drilldownView: 'platform-ops',
@@ -327,8 +372,8 @@ export function buildDashboardIncidents(input: {
       summary: 'Backup- oder Recovery-Status kritisch',
       affectedComponent: 'Backup',
       impact: 'Disaster Recovery',
-      firstSeen: new Date().toISOString(),
-      lastSeen: new Date().toISOString(),
+      firstSeen: detectionTime,
+      lastSeen: detectionTime,
       organizationIds: [],
       organizationNames: [],
       drilldownView: 'platform-ops',
@@ -340,8 +385,24 @@ export function buildDashboardIncidents(input: {
       summary: 'Backup- oder Offsite-Status veraltet',
       affectedComponent: 'Backup',
       impact: 'Resilience',
-      firstSeen: new Date().toISOString(),
-      lastSeen: new Date().toISOString(),
+      firstSeen: detectionTime,
+      lastSeen: detectionTime,
+      organizationIds: [],
+      organizationNames: [],
+      drilldownView: 'platform-ops',
+      drilldownParams: { platformOps: 'resilience' },
+    });
+  } else if (
+    input.resilience.restoreValidation?.status === 'unknown' &&
+    input.resilience.postgres.status === 'ok'
+  ) {
+    push({
+      severity: 'warning',
+      summary: 'Wiederherstellungsvalidierung nicht gemeldet',
+      affectedComponent: 'Backup',
+      impact: 'Restore-Validierung unbekannt',
+      firstSeen: detectionTime,
+      lastSeen: detectionTime,
       organizationIds: [],
       organizationNames: [],
       drilldownView: 'platform-ops',
@@ -355,8 +416,8 @@ export function buildDashboardIncidents(input: {
       summary: `${input.supportCriticalOpen} kritische Support-Tickets offen`,
       affectedComponent: 'Support',
       impact: 'Kunden-Support',
-      firstSeen: new Date().toISOString(),
-      lastSeen: new Date().toISOString(),
+      firstSeen: detectionTime,
+      lastSeen: detectionTime,
       organizationIds: [],
       organizationNames: [],
       drilldownView: 'support',
@@ -415,18 +476,20 @@ export class PlatformConnectivitySummaryService {
     }
 
     const dimo = platformHealth.integrations?.dimo;
-    const tokenHealth = dimo?.tokenHealth as { status?: string } | undefined;
+    const tokenHealth = dimo?.tokenHealth as { developer?: { status?: string } } | undefined;
+    const tokenHealthStatus = mapDimoDeveloperTokenStatus(tokenHealth?.developer?.status);
 
     return {
       generatedAt: new Date(now).toISOString(),
       dimoLinkedVehicles: vehicles.length,
+      providerScope: 'DIMO_LINKED_ONLY' as const,
       freshness,
       platform: {
         dimoTotal: dimo?.total ?? 0,
         dimoConnected: dimo?.connected ?? 0,
         dimoDisconnected: dimo?.disconnected ?? 0,
         pollErrorRatePercent: platformHealth.monitoring?.errorRatePercent ?? null,
-        tokenHealthStatus: tokenHealth?.status ?? 'unknown',
+        tokenHealthStatus,
       },
     };
   }
@@ -532,6 +595,7 @@ export class PlatformDashboardService {
       billing,
       resilience,
       supportCriticalOpen: support?.criticalOpen ?? 0,
+      evaluatedAt: generatedAt,
     });
 
     const affectedOrgIds = new Set<string>();
@@ -555,7 +619,7 @@ export class PlatformDashboardService {
     let overallStatus: import('./platform-dashboard.types').DashboardOverallStatus = 'unknown';
     if (platformHealth) {
       overallStatus = platformHealth.overallStatus;
-      if (resilience.overall === 'critical' || (billing && (billing.failedPayments ?? 0) > 0)) {
+      if (resilience.overall === 'critical') {
         overallStatus = 'critical';
       } else if (
         overallStatus === 'healthy' &&
@@ -589,6 +653,10 @@ export class PlatformDashboardService {
       activity,
       businessContext,
       moduleErrors,
+      observations: {
+        incidentsEvaluatedAt: generatedAt,
+        platformHealthObservedAt: platformHealth?.generatedAt ?? null,
+      },
     };
   }
 

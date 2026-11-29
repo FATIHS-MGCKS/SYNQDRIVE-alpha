@@ -12,7 +12,16 @@ export interface QueueJobCounts {
   failed: number;
   completed: number;
   paused: number;
-  status: 'healthy' | 'warning' | 'critical' | 'idle';
+  status: 'healthy' | 'warning' | 'critical' | 'idle' | 'unavailable';
+  observation: 'observed' | 'unavailable';
+}
+
+export interface QueueMonitoringSnapshot {
+  availability: 'observed' | 'unavailable' | 'workers_not_enabled';
+  observedAt: string;
+  scope: 'replica';
+  queues: QueueJobCounts[];
+  reason?: string;
 }
 
 @Injectable()
@@ -42,21 +51,29 @@ export class QueueMonitoringService implements OnModuleInit, OnModuleDestroy {
     this.queues = [];
   }
 
-  async getAllQueueCounts(): Promise<QueueJobCounts[]> {
-    if (this.queues.length === 0) {
-      return Object.values(QUEUE_NAMES).map((queue) => ({
-        queue,
-        waiting: 0,
-        active: 0,
-        delayed: 0,
-        failed: 0,
-        completed: 0,
-        paused: 0,
-        status: 'idle' as const,
-      }));
+  async getMonitoringSnapshot(): Promise<QueueMonitoringSnapshot> {
+    const observedAt = new Date().toISOString();
+    if (!RuntimeStatusRegistry.getWorkersEnabled() || this.queues.length === 0) {
+      return {
+        availability: 'workers_not_enabled',
+        observedAt,
+        scope: 'replica',
+        reason: 'workers_disabled_on_replica',
+        queues: Object.values(QUEUE_NAMES).map((queue) => ({
+          queue,
+          waiting: 0,
+          active: 0,
+          delayed: 0,
+          failed: 0,
+          completed: 0,
+          paused: 0,
+          status: 'unavailable' as const,
+          observation: 'unavailable' as const,
+        })),
+      };
     }
 
-    return Promise.all(
+    const queues = await Promise.all(
       this.queues.map(async (queue) => {
         try {
           const counts = await queue.getJobCounts(
@@ -88,6 +105,7 @@ export class QueueMonitoringService implements OnModuleInit, OnModuleDestroy {
             completed,
             paused,
             status,
+            observation: 'observed' as const,
           };
         } catch (err: unknown) {
           this.logger.debug(
@@ -101,10 +119,26 @@ export class QueueMonitoringService implements OnModuleInit, OnModuleDestroy {
             failed: 0,
             completed: 0,
             paused: 0,
-            status: 'idle' as const,
+            status: 'unavailable' as const,
+            observation: 'unavailable' as const,
           };
         }
       }),
     );
+
+    const hasObserved = queues.some((q) => q.observation === 'observed');
+    const allUnavailable = queues.every((q) => q.observation === 'unavailable');
+    return {
+      availability: allUnavailable ? 'unavailable' : hasObserved ? 'observed' : 'unavailable',
+      observedAt,
+      scope: 'replica',
+      queues,
+      reason: allUnavailable ? 'redis_or_queue_error' : undefined,
+    };
+  }
+
+  async getAllQueueCounts(): Promise<QueueJobCounts[]> {
+    const snapshot = await this.getMonitoringSnapshot();
+    return snapshot.queues;
   }
 }

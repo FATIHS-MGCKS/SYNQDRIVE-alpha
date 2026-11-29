@@ -11,6 +11,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useLanguage } from '../../i18n/LanguageContext';
 import {
   DataCard,
   EmptyState,
@@ -39,6 +40,15 @@ import {
 } from '../dashboard/dashboard.utils';
 import { applyMasterDrilldownUrl } from '../navigation/master-drilldown';
 import type { MasterView } from '../navigation/master-nav.types';
+import {
+  backupOverallPresentation,
+  billingMetricValue,
+  externalServicesTone,
+  getQueueMonitoringState,
+  incidentsObservationTimestamp,
+  readinessPresentation,
+  sumObservedQueueMetrics,
+} from '../dashboard/master-dashboard-presentation';
 import { useMasterDashboardOperational } from '../dashboard/useMasterDashboardOperational';
 import type {
   DashboardDomainStatusDto,
@@ -50,6 +60,8 @@ import type {
 interface MasterDashboardViewProps {
   onViewChange?: (view: MasterView, settingsTab?: string) => void;
 }
+
+type MasterDashboardTranslate = ReturnType<typeof useLanguage>['t'];
 
 function navigate(
   onViewChange: MasterDashboardViewProps['onViewChange'],
@@ -164,9 +176,13 @@ function StatusHero({
 
 function IncidentList({
   incidents,
+  observationAt,
+  t,
   onNavigate,
 }: {
   incidents: DashboardIncidentDto[];
+  observationAt: string;
+  t: MasterDashboardTranslate;
   onNavigate: (view: string, params?: Record<string, string>) => void;
 }) {
   if (incidents.length === 0) {
@@ -174,7 +190,7 @@ function IncidentList({
       <MasterPageSection title="Aktive Vorfälle">
         <p className="text-sm text-muted-foreground flex items-center gap-2">
           <Shield className="h-4 w-4 text-[color:var(--status-positive)]" aria-hidden />
-          Keine aktiven Vorfälle — letzte Prüfung {formatRelativeDe(new Date().toISOString())}.
+          {t('master.dashboard.incidents.empty', { time: formatRelativeDe(observationAt) })}
         </p>
       </MasterPageSection>
     );
@@ -229,9 +245,11 @@ function IncidentList({
 
 function PlatformStatusCompact({
   data,
+  t,
   onNavigate,
 }: {
   data: MasterDashboardOperationalDto;
+  t: MasterDashboardTranslate;
   onNavigate: (view: string, params?: Record<string, string>) => void;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -240,21 +258,18 @@ function PlatformStatusCompact({
     | undefined;
   const checks = readiness?.checks ?? {};
   const monitoring = data.platformHealth?.monitoring as { errorRatePercent?: number; unhealthyWorkers?: number } | undefined;
-  const queues = (data.platformHealth?.queues as Array<{ status: string; failed: number }>) ?? [];
-  const failedJobs = queues.reduce((s, q) => s + (q.failed ?? 0), 0);
-  const queueCritical = queues.filter((q) => q.status === 'critical').length;
+  const queueState = getQueueMonitoringState(data.platformHealth as Record<string, unknown> | null);
+  const queueMetrics = sumObservedQueueMetrics(queueState.queues);
+  const readinessUi = readinessPresentation(readiness);
+  const externalTone = externalServicesTone(data);
+  const backupUi = backupOverallPresentation(data.resilience);
 
   const groups = [
     {
       id: 'core',
-      label: 'Core Platform',
-      summary:
-        readiness?.status === 'ok'
-          ? 'Bereit'
-          : readiness?.status === 'degraded'
-            ? 'Degradiert'
-            : 'Unbekannt',
-      tone: readiness?.status === 'ok' ? 'success' : 'critical',
+      label: t('master.dashboard.group.core'),
+      summary: t(`master.dashboard.readiness.${readinessUi.summaryKey}`),
+      tone: readinessUi.tone,
       details: Object.entries(checks).map(([name, check]) => (
         <div key={name} className="flex justify-between py-1 text-xs">
           <span className="capitalize">{name}</span>
@@ -264,50 +279,63 @@ function PlatformStatusCompact({
     },
     {
       id: 'processing',
-      label: 'Processing',
-      summary: queueCritical > 0 ? `${queueCritical} Queue(s) kritisch` : `${failedJobs} fehlgeschlagen`,
-      tone: queueCritical > 0 || (monitoring?.unhealthyWorkers ?? 0) > 0 ? 'warning' : 'success',
+      label: t('master.dashboard.group.processing'),
+      summary:
+        queueState.availability !== 'observed'
+          ? t('master.dashboard.processing.unavailable')
+          : (queueMetrics.queueCritical ?? 0) > 0
+            ? t('master.dashboard.processing.criticalQueues', { count: queueMetrics.queueCritical ?? 0 })
+            : t('master.dashboard.processing.failedJobs', { count: queueMetrics.failedJobs ?? 0 }),
+      tone:
+        queueState.availability !== 'observed'
+          ? 'neutral'
+          : (queueMetrics.queueCritical ?? 0) > 0 || (monitoring?.unhealthyWorkers ?? 0) > 0
+            ? 'warning'
+            : 'success',
       details: (
         <div className="space-y-1 text-xs text-muted-foreground">
           <p>Fehlerrate Polls: {monitoring?.errorRatePercent ?? '—'}%</p>
-          <p>Unhealthy Worker: {monitoring?.unhealthyWorkers ?? 0}</p>
-          <p>Fehlgeschlagene Jobs: {failedJobs}</p>
+          <p>Unhealthy Worker: {monitoring?.unhealthyWorkers ?? '—'}</p>
+          <p>
+            Fehlgeschlagene Jobs:{' '}
+            {queueMetrics.failedJobs == null
+              ? t('master.dashboard.billing.metric.unavailable')
+              : queueMetrics.failedJobs}
+          </p>
         </div>
       ),
     },
     {
       id: 'external',
-      label: 'External Services',
-      summary: `DIMO · Stripe · Notifications`,
-      tone: data.domainStatus.dimo === 'critical' || data.domainStatus.billing === 'critical' ? 'warning' : 'success',
+      label: t('master.dashboard.group.external'),
+      summary:
+        externalTone === 'neutral'
+          ? t('master.dashboard.external.summary.unknown')
+          : t('master.dashboard.external.summary.dynamic'),
+      tone: externalTone,
       details: (
         <div className="space-y-1 text-xs text-muted-foreground">
           <p>
             DIMO: {data.connectivity?.platform.dimoConnected ?? '—'} /{' '}
             {data.connectivity?.platform.dimoTotal ?? '—'} verbunden
           </p>
-          <p>Stripe Webhook-Fehler: {data.billing?.stripeSyncErrors ?? 0}</p>
-          <p>Notification DLQ: {data.billing?.failedEmailDeliveries ?? 0}</p>
+          <p>
+            Stripe Webhook-Fehler:{' '}
+            {billingMetricValue(data.billing, 'stripeSyncErrors') ?? t('master.dashboard.billing.metric.unavailable')}
+          </p>
+          <p>
+            Notification DLQ:{' '}
+            {billingMetricValue(data.billing, 'failedEmailDeliveries') ??
+              t('master.dashboard.billing.metric.unavailable')}
+          </p>
         </div>
       ),
     },
     {
       id: 'resilience',
-      label: 'Resilience',
-      summary:
-        data.resilience.overall === 'unknown'
-          ? 'Backup nicht gemeldet'
-          : data.resilience.overall === 'healthy'
-            ? 'Backups OK'
-            : data.resilience.overall,
-      tone:
-        data.resilience.overall === 'critical'
-          ? 'critical'
-          : data.resilience.overall === 'warning'
-            ? 'warning'
-            : data.resilience.overall === 'healthy'
-              ? 'success'
-              : 'neutral',
+      label: t('master.dashboard.group.resilience'),
+      summary: t(backupUi.labelKey as Parameters<MasterDashboardTranslate>[0]),
+      tone: backupUi.tone,
       details: (
         <div className="space-y-1 text-xs text-muted-foreground">
           <p>PostgreSQL: {data.resilience.postgres.status}</p>
@@ -401,21 +429,25 @@ function OrgAttentionList({
 
 function DomainSummaries({
   data,
+  t,
   onNavigate,
 }: {
   data: MasterDashboardOperationalDto;
+  t: MasterDashboardTranslate;
   onNavigate: (view: string, params?: Record<string, string>) => void;
 }) {
   const billing = data.billing;
   const connectivity = data.connectivity;
-  const queues = (data.platformHealth?.queues as Array<{ failed: number; waiting: number; status: string }>) ?? [];
-  const failedJobs = queues.reduce((s, q) => s + q.failed, 0);
-  const waitingJobs = queues.reduce((s, q) => s + q.waiting, 0);
+  const queueState = getQueueMonitoringState(data.platformHealth as Record<string, unknown> | null);
+  const queueMetrics = sumObservedQueueMetrics(queueState.queues);
+  const failedJobs = queueMetrics.failedJobs;
+  const waitingJobs = queueMetrics.waitingJobs;
+  const backupUi = backupOverallPresentation(data.resilience);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
       <DataCard
-        title="Abrechnung"
+        title={t('master.dashboard.domain.billing')}
         description="Kanonische Billing-Signale"
         actions={
           <button type="button" className="text-xs text-[color:var(--brand)] hover:underline" onClick={() => onNavigate('billing')}>
@@ -428,18 +460,39 @@ function DomainSummaries({
             <div><dt className="text-muted-foreground">Aktiv</dt><dd className="font-semibold tabular-nums">{billing.activeSubscriptions}</dd></div>
             <div><dt className="text-muted-foreground">Trial</dt><dd className="font-semibold tabular-nums">{billing.trialingSubscriptions}</dd></div>
             <div><dt className="text-muted-foreground">Past Due</dt><dd className={`font-semibold tabular-nums ${billing.pastDueSubscriptions > 0 ? 'text-[color:var(--status-watch)]' : ''}`}>{billing.pastDueSubscriptions}</dd></div>
-            <div><dt className="text-muted-foreground">Abgleich</dt><dd className={`font-semibold tabular-nums ${(billing.reconciliationDrifts ?? 0) > 0 ? 'text-[color:var(--status-critical)]' : ''}`}>{billing.reconciliationDrifts ?? 0}</dd></div>
-            <div><dt className="text-muted-foreground">Webhooks</dt><dd className="font-semibold tabular-nums">{billing.stripeSyncErrors}</dd></div>
-            <div><dt className="text-muted-foreground">Fehlzahlungen</dt><dd className="font-semibold tabular-nums">{billing.failedPayments ?? 0}</dd></div>
+            <div>
+              <dt className="text-muted-foreground">Abgleich</dt>
+              <dd
+                className={`font-semibold tabular-nums ${
+                  (billingMetricValue(billing, 'reconciliationDrifts') ?? 0) > 0
+                    ? 'text-[color:var(--status-critical)]'
+                    : ''
+                }`}
+              >
+                {billingMetricValue(billing, 'reconciliationDrifts') ?? t('master.dashboard.billing.metric.unavailable')}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Webhooks</dt>
+              <dd className="font-semibold tabular-nums">
+                {billingMetricValue(billing, 'stripeSyncErrors') ?? t('master.dashboard.billing.metric.unavailable')}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Fehlzahlungen</dt>
+              <dd className="font-semibold tabular-nums">
+                {billingMetricValue(billing, 'failedPayments') ?? t('master.dashboard.billing.metric.unavailable')}
+              </dd>
+            </div>
           </dl>
         ) : (
-          <p className="text-xs text-muted-foreground">Billing-Daten nicht verfügbar.</p>
+          <p className="text-xs text-muted-foreground">{t('master.dashboard.billing.unavailable')}</p>
         )}
       </DataCard>
 
       <DataCard
-        title="Fahrzeug-Konnektivität"
-        description="Telemetrie vs. Plattform"
+        title={t('master.dashboard.connectivity.title')}
+        description={t('master.dashboard.connectivity.description')}
         actions={
           <button type="button" className="text-xs text-[color:var(--brand)] hover:underline" onClick={() => onNavigate('vehicles', { cvSection: 'overview' })}>
             Öffnen
@@ -448,6 +501,9 @@ function DomainSummaries({
       >
         {connectivity ? (
           <div className="space-y-2 text-xs">
+            {connectivity.providerScope === 'DIMO_LINKED_ONLY' && (
+              <p className="text-muted-foreground">{t('master.dashboard.connectivity.scopeNote')}</p>
+            )}
             <p className="text-muted-foreground">
               Plattform: Token {connectivity.platform.tokenHealthStatus} · Poll-Fehler{' '}
               {connectivity.platform.pollErrorRatePercent ?? '—'}%
@@ -456,11 +512,11 @@ function DomainSummaries({
               {Object.entries(connectivity.freshness)
                 .filter((entry): entry is [string, number] => typeof entry[1] === 'number' && entry[1] > 0)
                 .map(([k, v]) => `${FRESHNESS_LABELS[k] ?? k} ${v}`)
-                .join(' · ') || 'Keine DIMO-Fahrzeuge'}
+                .join(' · ') || t('master.dashboard.connectivity.noneDimo')}
             </p>
           </div>
         ) : (
-          <p className="text-xs text-muted-foreground">Konnektivitätsdaten nicht verfügbar.</p>
+          <p className="text-xs text-muted-foreground">{t('master.dashboard.connectivity.unavailable')}</p>
         )}
       </DataCard>
 
@@ -473,12 +529,14 @@ function DomainSummaries({
           </button>
         }
       >
-        {failedJobs > 0 || waitingJobs > 100 ? (
+        {queueState.availability !== 'observed' ? (
+          <p className="text-sm text-muted-foreground">{t('master.dashboard.worker.unavailable')}</p>
+        ) : (failedJobs ?? 0) > 0 || (waitingJobs ?? 0) > 100 ? (
           <p className="text-sm font-semibold text-[color:var(--status-critical)]">
-            {failedJobs} fehlgeschlagen · {waitingJobs} wartend
+            {t('master.dashboard.worker.problems', { failed: failedJobs ?? 0, waiting: waitingJobs ?? 0 })}
           </p>
         ) : (
-          <p className="text-sm text-muted-foreground">Worker betriebsbereit · geringe Backlogs</p>
+          <p className="text-sm text-muted-foreground">{t('master.dashboard.worker.ok')}</p>
         )}
       </DataCard>
 
@@ -486,8 +544,8 @@ function DomainSummaries({
         <div className="text-xs space-y-1">
           <p>
             Gesamt:{' '}
-            <StatusChip tone={data.resilience.overall === 'healthy' ? 'success' : data.resilience.overall === 'unknown' ? 'neutral' : 'warning'}>
-              {data.resilience.overall}
+            <StatusChip tone={backupUi.tone}>
+              {t(backupUi.labelKey as Parameters<MasterDashboardTranslate>[0])}
             </StatusChip>
           </p>
           <p className="text-muted-foreground">PostgreSQL: {data.resilience.postgres.status}</p>
@@ -619,6 +677,7 @@ function BusinessContextSection({ data }: { data: MasterDashboardOperationalDto[
 }
 
 export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) {
+  const { t } = useLanguage();
   const { data, loading, error, isStale, refresh } = useMasterDashboardOperational();
 
   const go = (view: string, params?: Record<string, string>) => navigate(onViewChange, view, params);
@@ -666,10 +725,15 @@ export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) 
       />
 
       <StatusHero data={data} isStale={isStale} onRefresh={() => void refresh()} onNavigate={go} />
-      <IncidentList incidents={data.incidents} onNavigate={go} />
-      <PlatformStatusCompact data={data} onNavigate={go} />
+      <IncidentList
+        incidents={data.incidents}
+        observationAt={incidentsObservationTimestamp(data)}
+        t={t}
+        onNavigate={go}
+      />
+      <PlatformStatusCompact data={data} t={t} onNavigate={go} />
       <OrgAttentionList items={data.organizationsAttention} onNavigate={go} />
-      <DomainSummaries data={data} onNavigate={go} />
+      <DomainSummaries data={data} t={t} onNavigate={go} />
       {data.support && data.support.openTickets > 0 && (
         <SupportSection support={data.support} onNavigate={go} />
       )}

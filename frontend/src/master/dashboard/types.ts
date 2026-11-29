@@ -29,6 +29,7 @@ export interface DashboardDomainStatusDto {
 
 export interface ConnectivityPlatformSummaryDto {
   generatedAt: string;
+  providerScope?: 'DIMO_LINKED_ONLY';
   dimoLinkedVehicles: number;
   freshness: {
     live: number;
@@ -121,6 +122,10 @@ export interface AdminBillingOverviewSnapshot {
 
 export interface MasterDashboardOperationalDto {
   generatedAt: string;
+  observations?: {
+    incidentsEvaluatedAt?: string;
+    platformHealthObservedAt?: string | null;
+  };
   overallStatus: DashboardOverallStatus;
   incidentSummary: {
     count: number;

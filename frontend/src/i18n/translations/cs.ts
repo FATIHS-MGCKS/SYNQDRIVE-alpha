@@ -4,6 +4,7 @@ import { tripsMotionMapCS } from './trips-motion-map.cs';
 import { tripsM7aMapCS } from './trips-m7a-map.cs';
 import { rentalTripGpsSpeedEvaluationCs } from './rental.tripGpsSpeedEvaluation.cs';
 import { dimoWebhookHealthCs } from './dimo-webhook-health.cs';
+import { masterDashboardCs } from './master-dashboard.cs';
 import { masterPlatformOpsDiS4Cs } from './master.platformOps.diS4.cs';
 import { batteryV2HvInspectionCS } from './battery-v2-hv-inspection.cs';
 import { tireWearV3Cs } from './tire.wearV3.cs';
@@ -210,6 +211,7 @@ export const cs = {
   ...tripsM7aMapCS,
   ...rentalTripGpsSpeedEvaluationCs,
   ...dimoWebhookHealthCs,
+  ...masterDashboardCs,
   ...masterPlatformOpsDiS4Cs,
   'trips.drivingImpact.quality.partial': 'Omezené pokrytí dat — hodnocení může být neúplné.',
   'trips.drivingImpact.quality.stale': 'Hodnocení může být zastaralé (změnily se data jízdy).',

@@ -7,6 +7,7 @@ import {
   OPERATIONAL_STALE_MS,
   subscribeOperationalDashboard,
 } from './operational-cache';
+import { mapDashboardOverallToNavState } from './operational-status-contract';
 import type { MasterDashboardOperationalDto } from './types';
 
 export interface UseMasterDashboardOperationalResult {
@@ -67,7 +68,8 @@ export function operationalToNavBadgeState(data: MasterDashboardOperationalDto |
   if (!data) {
     return {
       platformHealthy: false,
-      platformCritical: true,
+      platformCritical: false,
+      platformUnknown: true,
       openSupportTickets: 0,
       dimoConnected: true,
       billingAnomaly: false,
@@ -76,18 +78,20 @@ export function operationalToNavBadgeState(data: MasterDashboardOperationalDto |
   const billing = data.billing;
   const billingAnomaly =
     !!billing &&
-    ((billing.failedPayments ?? 0) > 0 ||
-      (billing.reconciliationDrifts ?? 0) > 0 ||
+    ((billing.reconciliationDrifts ?? 0) > 0 ||
       billing.pastDueSubscriptions > 0 ||
-      billing.stripeSyncErrors > 0);
+      (billing.stripeSyncErrors ?? 0) > 0);
 
   const dimo = data.connectivity?.platform;
   const hasFleet = (dimo?.dimoTotal ?? 0) > 0;
   const dimoConnected = !hasFleet || (dimo?.dimoConnected ?? 0) > 0;
 
+  const nav = mapDashboardOverallToNavState(data.overallStatus);
+
   return {
-    platformHealthy: data.overallStatus === 'healthy' || data.overallStatus === 'warning',
-    platformCritical: data.overallStatus === 'critical',
+    platformHealthy: nav.platformHealthy,
+    platformCritical: nav.platformCritical,
+    platformUnknown: nav.platformUnknown,
     openSupportTickets: data.support?.openTickets ?? 0,
     dimoConnected,
     billingAnomaly,

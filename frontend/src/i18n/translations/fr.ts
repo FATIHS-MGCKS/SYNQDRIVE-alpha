@@ -4,6 +4,7 @@ import { tripsMotionMapFR } from './trips-motion-map.fr';
 import { tripsM7aMapFR } from './trips-m7a-map.fr';
 import { rentalTripGpsSpeedEvaluationFr } from './rental.tripGpsSpeedEvaluation.fr';
 import { dimoWebhookHealthFr } from './dimo-webhook-health.fr';
+import { masterDashboardFr } from './master-dashboard.fr';
 import { masterPlatformOpsDiS4Fr } from './master.platformOps.diS4.fr';
 import { batteryV2HvInspectionFR } from './battery-v2-hv-inspection.fr';
 import { tireWearV3Fr } from './tire.wearV3.fr';
@@ -969,6 +970,7 @@ export const fr = {
   ...tripsM7aMapFR,
   ...rentalTripGpsSpeedEvaluationFr,
   ...dimoWebhookHealthFr,
+  ...masterDashboardFr,
   ...masterPlatformOpsDiS4Fr,
   ...masterPhysicalDeviceInventoryFr,
   ...masterIntelligenceFr,
