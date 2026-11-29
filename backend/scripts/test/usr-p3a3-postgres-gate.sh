@@ -5,9 +5,10 @@ set -o pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
-CI_ATTEST_LOG_REPO="${USR_P3A3_GATE_OUTPUT_LOG:-$ROOT/../usr-p3a3-gate-output.log}"
-CI_ATTEST_LOG_BACKEND="$ROOT/usr-p3a3-gate-output.log"
-: > "$CI_ATTEST_LOG_REPO"
+WORKSPACE_ROOT="${GITHUB_WORKSPACE:-$(cd "$ROOT/.." && pwd)}"
+CI_ATTEST_LOG_REPO="${USR_P3A3_GATE_OUTPUT_LOG:-$WORKSPACE_ROOT/usr-p3a3-gate-output.log}"
+CI_ATTEST_LOG_BACKEND="$WORKSPACE_ROOT/backend/usr-p3a3-gate-output.log"
+mkdir -p "$(dirname "$CI_ATTEST_LOG_REPO")" "$(dirname "$CI_ATTEST_LOG_BACKEND")"
 : > "$CI_ATTEST_LOG_BACKEND"
 
 append_ci_attest() {
@@ -184,3 +185,14 @@ append_ci_attest "USR_P3A3_PG_HOST=${PG_HOST}"
 echo "USR_P3A3_PG_EXECUTED=1"
 echo "USR_P3A3_PG_DB=${EPHEMERAL_DB}"
 echo "USR_P3A3_PG_HOST=${PG_HOST}"
+
+cp "$CI_ATTEST_LOG_BACKEND" "$CI_ATTEST_LOG_REPO"
+if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
+  if [[ ! -s "$CI_ATTEST_LOG_REPO" ]]; then
+    fail 'CI attest log empty at workspace root'
+  fi
+  if [[ ! -s "$CI_ATTEST_LOG_BACKEND" ]]; then
+    fail 'CI attest log empty under backend/'
+  fi
+  log "CI attest log ready bytes=$(wc -c < "$CI_ATTEST_LOG_REPO") path=${CI_ATTEST_LOG_REPO}"
+fi
