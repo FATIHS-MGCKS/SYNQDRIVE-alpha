@@ -1,5 +1,7 @@
 export {
+  extractRetainedCriticalSignals,
   mergeOperationalDashboardDto,
+  mergeRetainedCriticalSignals,
   projectOperationalDashboardState,
   type OperationalClientProjection,
   type OperationalClientProjectionContext,

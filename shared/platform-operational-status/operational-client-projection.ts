@@ -63,6 +63,8 @@ export interface OperationalDashboardObservationDto {
     uncertain: boolean;
   } | null;
   moduleErrors?: Partial<Record<string, string>>;
+  /** Prior module failures retained for audit; not merged into current error surface. */
+  historicalModuleErrors?: Partial<Record<string, string>>;
   incidents?: Array<{
     id?: string;
     severity: 'critical' | 'warning' | 'info';
@@ -100,6 +102,8 @@ export interface OperationalClientProjectionContext {
   serverEvaluatedAtMs: number | null;
   clientFetchAtMs: number;
   lastAttemptAtMs: number;
+  /** True only for the commit projection tied to a successful HTTP response receipt. */
+  atResponseReceipt?: boolean;
 }
 
 export interface OperationalClientProjection {
@@ -134,13 +138,9 @@ function coverageFromCanonical(coverage: OperationalCoverageState): OperationalO
   return readCoverage(coverage);
 }
 
-/** Server composition provenance applies only at the client receipt instant — not via anchor equality. */
+/** Server composition provenance applies only on the explicit post-response receipt projection. */
 export function serverCompositionProvenanceActive(ctx: OperationalClientProjectionContext): boolean {
-  return (
-    ctx.serverEvaluatedAtMs != null &&
-    ctx.compositionReceiptMs != null &&
-    ctx.evaluationNowMs === ctx.compositionReceiptMs
-  );
+  return ctx.atResponseReceipt === true && ctx.serverEvaluatedAtMs != null;
 }
 
 function serverEvaluatedAtMsFromDto(dto: OperationalDashboardObservationDto): number | null {
@@ -273,6 +273,7 @@ function severityForSource(
     case 'queue-monitoring': {
       const qm = input.queueMonitoring;
       if (!qm || qm.availability !== 'observed') return 'UNKNOWN';
+      if (input.queueCriticalCount == null && input.queueWarningCount == null) return 'UNKNOWN';
       const crit = input.queueCriticalCount ?? 0;
       const warn = input.queueWarningCount ?? 0;
       if (crit > 0) return 'CRITICAL';
@@ -417,9 +418,15 @@ function signalAuthoritativelyResolved(
   if (signalId.startsWith('incident:')) {
     const id = signalId.slice('incident:'.length);
     const match = incoming.incidents?.find((i) => i.id === id);
-    if (!match) return true;
+    if (!match) return false;
     if (match.severity === 'critical' || match.severity === 'warning') return false;
-    return Boolean(match.lastSeen);
+    if (!match.lastSeen) return false;
+    const freshness = resolveObservationFreshness({
+      observedAtIso: match.lastSeen,
+      evaluationNowMs: ctx.evaluationNowMs,
+      sameEvaluationPass: serverCompositionProvenanceActive(ctx),
+    });
+    return freshness === 'FRESH';
   }
 
   if ((CANONICAL_SOURCE_SIGNAL_IDS as readonly string[]).includes(signalId)) {
@@ -445,7 +452,9 @@ export function mergeRetainedCriticalSignals(
     return previous.map((r) => ({ ...r, uncertain: true }));
   }
 
-  const fresh = extractRetainedCriticalSignals(incoming, ctx);
+  const fresh = opts.platformHealthPartial
+    ? []
+    : extractRetainedCriticalSignals(incoming, ctx);
   const freshById = new Map(fresh.map((f) => [f.signalId, f]));
 
   const merged: RetainedCriticalSignalObservation[] = [];
@@ -472,6 +481,36 @@ export function mergeRetainedCriticalSignals(
   }
 
   return merged;
+}
+
+function mergeModuleErrors(
+  previous: OperationalDashboardObservationDto | null,
+  incoming: OperationalDashboardObservationDto,
+  platformHealthPartial: boolean,
+): { current: Partial<Record<string, string>>; historical: Partial<Record<string, string>> } {
+  const incomingCurrent = { ...(incoming.moduleErrors ?? {}) };
+  const previousHistorical = {
+    ...(previous?.historicalModuleErrors ?? {}),
+  };
+
+  if (platformHealthPartial) {
+    return {
+      current: incomingCurrent,
+      historical: { ...previousHistorical, ...incomingCurrent },
+    };
+  }
+
+  const historical = { ...previousHistorical };
+  for (const [key, value] of Object.entries(incomingCurrent)) {
+    historical[key] = value;
+  }
+  for (const key of Object.keys(historical)) {
+    if (!(key in incomingCurrent)) {
+      delete historical[key];
+    }
+  }
+
+  return { current: incomingCurrent, historical };
 }
 
 export function projectOperationalDashboardState(
@@ -557,16 +596,21 @@ export function mergeOperationalDashboardDto(
     ];
   }
 
+  const errors = mergeModuleErrors(previous, incoming, platformHealthPartial);
+
   const merged: OperationalDashboardObservationDto = {
     ...incoming,
     incidents: incoming.incidents ?? previous?.incidents,
-    moduleErrors: { ...previous?.moduleErrors, ...incoming.moduleErrors },
+    moduleErrors: errors.current,
+    historicalModuleErrors: errors.historical,
   };
 
   if (platformHealthPartial && previous) {
     merged.overallStatus = previous.overallStatus;
     merged.statusEvaluation = previous.statusEvaluation ?? merged.statusEvaluation;
     merged.platformHealth = previous.platformHealth ?? merged.platformHealth;
+    merged.observations = previous.observations ?? merged.observations;
+    merged.generatedAt = previous.generatedAt;
   }
 
   const retained = mergeRetainedCriticalSignals(startRetained, merged, ctx, {

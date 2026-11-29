@@ -12,3 +12,4 @@
 | 2026-11-29 | P2A-R2 observation/session safety: client projection, last-known retention, auth-boundary cache isolation, billing-only fetch guard | PR #2547 |
 | 2026-11-29 | P2A-R2 final safety seal FIX01–FIX06: composition-anchor projection, per-signal retention, session identity digest, single cache projection | PR #2547 |
 | 2026-11-29 | P2A-R2 runtime correction FIX01–FIX05: receipt lifecycle, request isolation, canonical provenance, F05 monitoring freshness gate | PR #2547 |
+| 2026-11-29 | P2A-R2 targeted edge closeout FIX01–FIX04: async receipt, incident id resolution, module error recovery, retained observation provenance | PR #2547 |

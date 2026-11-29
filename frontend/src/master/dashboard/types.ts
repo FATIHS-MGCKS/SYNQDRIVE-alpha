@@ -165,4 +165,5 @@ export interface MasterDashboardOperationalDto {
   activity: DashboardActivityHighlightDto[];
   businessContext: DashboardBusinessContextDto | null;
   moduleErrors: Partial<Record<string, string>>;
+  historicalModuleErrors?: Partial<Record<string, string>>;
 }

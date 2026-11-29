@@ -5,6 +5,7 @@ import { setAuth, clearAuth, type AuthUser } from '../../lib/auth';
 import { beginAuthenticatedSession, bumpAuthSessionEpoch, getAuthSessionEpoch } from '../../lib/auth-session-refresh';
 import { clearAuthSession } from '../../lib/auth-api-transport';
 import {
+  __getOperationalCompositionReceiptMsForTests,
   __resetOperationalDashboardForTests,
   __setOperationalDashboardForTests,
   fetchOperationalDashboard,
@@ -15,6 +16,8 @@ import { buildOperationalDashboardIdentity } from './operational-identity';
 import { fireOperationalAuthReset } from './operational-auth-hook';
 import {
   mergeOperationalDashboardDto,
+  mergeRetainedCriticalSignals,
+  extractRetainedCriticalSignals,
   projectOperationalDashboardState,
   type OperationalClientProjectionContext,
 } from './operational-projection';
@@ -107,6 +110,7 @@ function compositionCtx(
   payload: MasterDashboardOperationalDto,
   evaluationNowMs: number,
   receiptMs = evaluationNowMs,
+  atResponseReceipt = evaluationNowMs === receiptMs,
 ): OperationalClientProjectionContext {
   const serverEval = Date.parse(payload.statusEvaluation?.evaluatedAt ?? '');
   return {
@@ -115,6 +119,7 @@ function compositionCtx(
     serverEvaluatedAtMs: Number.isFinite(serverEval) ? serverEval : null,
     clientFetchAtMs: receiptMs,
     lastAttemptAtMs: receiptMs,
+    atResponseReceipt,
   };
 }
 
@@ -321,8 +326,14 @@ describe('operational projection R2 matrix', () => {
       observations: { queueObservedAt: serverIso, readinessObservedAt: serverIso },
     });
     const receipt = Date.parse(serverIso) + 120;
-    const atReceipt = projectOperationalDashboardState(payload, compositionCtx(payload, receipt, receipt));
-    const afterLatency = projectOperationalDashboardState(payload, compositionCtx(payload, receipt + 500, receipt));
+    const atReceipt = projectOperationalDashboardState(
+      payload,
+      compositionCtx(payload, receipt, receipt, true),
+    );
+    const afterLatency = projectOperationalDashboardState(
+      payload,
+      compositionCtx(payload, receipt + 500, receipt, false),
+    );
     expect(atReceipt.currentStatusExpired).toBe(false);
     expect(afterLatency.currentStatusExpired).toBe(true);
   });
@@ -434,6 +445,116 @@ describe('operational projection R2 matrix', () => {
     const result = await pending;
     expect(result).toBeNull();
     expect(getCachedOperationalDashboard().data?.overallStatus).not.toBe('critical');
+  });
+
+  it('EDGE-01 HTTP response receipt is captured after async resolution', async () => {
+    vi.useFakeTimers();
+    const dispatchAt = new Date('2026-06-01T12:00:00.000Z');
+    const responseAt = new Date('2026-06-01T12:00:02.000Z');
+    vi.setSystemTime(dispatchAt);
+    let resolvePayload!: (value: MasterDashboardOperationalDto) => void;
+    apiMock.dashboardOperational.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolvePayload = resolve;
+      }),
+    );
+    const pending = fetchOperationalDashboard(true);
+    await Promise.resolve();
+    vi.setSystemTime(responseAt);
+    const responseIso = responseAt.toISOString();
+    resolvePayload!(
+      dto({
+        statusEvaluation: {
+          aggregate: 'HEALTHY',
+          overall: 'healthy',
+          coverage: 'COMPLETE',
+          evaluatedAt: responseIso,
+        },
+        observations: {
+          queueObservedAt: responseIso,
+          readinessObservedAt: responseIso,
+          readinessCollectedInComposition: true,
+        },
+      }),
+    );
+    await pending;
+    expect(__getOperationalCompositionReceiptMsForTests()).toBe(responseAt.getTime());
+    expect(getOperationalDashboardSnapshot().projection?.currentStatusExpired).toBe(false);
+    vi.useRealTimers();
+  });
+
+  it('EDGE-02 missing incident id does not authoritatively resolve retained incident signal', () => {
+    const previous = [
+      {
+        signalId: 'incident:worker-outage',
+        severity: 'critical' as const,
+        summary: 'Worker down',
+        affectedComponent: 'Workers',
+        sourceObservedAt: '2026-01-01T00:00:00.000Z',
+        uncertain: false,
+      },
+    ];
+    const incoming = dto({ incidents: [] });
+    const receipt = Date.parse(incoming.statusEvaluation!.evaluatedAt);
+    const retained = mergeRetainedCriticalSignals(previous, incoming, compositionCtx(incoming, receipt, receipt, true), {
+      platformHealthPartial: false,
+      responseSuccessful: true,
+    });
+    expect(retained.some((r) => r.signalId === 'incident:worker-outage')).toBe(true);
+  });
+
+  it('EDGE-03 failure then partial then complete module error lifecycle', () => {
+    const healthy = dto({ moduleErrors: {} });
+    const partial = dto({ moduleErrors: { platformHealth: 'timeout' } });
+    const receipt = Date.parse(healthy.statusEvaluation!.evaluatedAt);
+    const afterPartial = mergeOperationalDashboardDto(healthy, partial, compositionCtx(partial, receipt, receipt, true));
+    expect(afterPartial.dto.moduleErrors?.platformHealth).toBe('timeout');
+    expect(afterPartial.dto.historicalModuleErrors?.platformHealth).toBe('timeout');
+    const complete = dto({ moduleErrors: {} });
+    const afterComplete = mergeOperationalDashboardDto(
+      afterPartial.dto,
+      complete,
+      compositionCtx(complete, receipt, receipt, true),
+      afterPartial.retained,
+    );
+    expect(afterComplete.dto.moduleErrors?.platformHealth).toBeUndefined();
+    expect(afterComplete.dto.historicalModuleErrors?.platformHealth).toBeUndefined();
+  });
+
+  it('EDGE-04 partial platform health retains prior observations metadata', () => {
+    const previous = dto({
+      observations: {
+        queueObservedAt: '2026-01-01T00:00:00.000Z',
+        readinessObservedAt: '2026-01-01T00:00:00.000Z',
+      },
+    });
+    const partial = dto({
+      moduleErrors: { platformHealth: 'timeout' },
+      observations: {
+        queueObservedAt: new Date().toISOString(),
+        readinessObservedAt: new Date().toISOString(),
+      },
+    });
+    const { dto: merged } = mergeOperationalDashboardDto(
+      previous,
+      partial,
+      compositionCtx(partial, Date.now(), Date.now(), true),
+    );
+    expect(merged.observations?.queueObservedAt).toBe('2026-01-01T00:00:00.000Z');
+  });
+
+  it('EDGE-05 queue without counts cannot establish healthy retention', () => {
+    const payload = dto({
+      platformHealth: {
+        generatedAt: new Date().toISOString(),
+        readiness: { status: 'ok' },
+        queueMonitoring: { availability: 'observed', observedAt: new Date().toISOString(), scope: 'replica' },
+        queues: [],
+      },
+    });
+    const receipt = Date.parse(payload.statusEvaluation!.evaluatedAt);
+    const retained = extractRetainedCriticalSignals(payload, compositionCtx(payload, receipt, receipt, true));
+    expect(retained.filter((r) => r.signalId === 'queue-monitoring')).toHaveLength(0);
   });
 
   it('R2-16 billing-only access does not fetch operational payload', async () => {

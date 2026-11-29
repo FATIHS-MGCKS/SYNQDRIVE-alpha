@@ -54,6 +54,8 @@ let lastFetchError: string | null = null;
 let retainedCriticalSignals: RetainedCriticalSignalObservation[] = [];
 let compositionReceiptMs: number | null = null;
 let serverEvaluatedAtMs: number | null = null;
+/** True until the periodic projection tick — preserves post-response receipt provenance on the snapshot. */
+let projectionAtResponseReceipt = false;
 const listeners = new Set<Listener>();
 let projectionTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -79,6 +81,7 @@ function buildProjectionContext(attemptAt: number): {
   serverEvaluatedAtMs: number | null;
   clientFetchAtMs: number;
   lastAttemptAtMs: number;
+  atResponseReceipt: boolean;
 } {
   return {
     evaluationNowMs: Date.now(),
@@ -86,6 +89,7 @@ function buildProjectionContext(attemptAt: number): {
     serverEvaluatedAtMs,
     clientFetchAtMs: cachedAt,
     lastAttemptAtMs: attemptAt,
+    atResponseReceipt: projectionAtResponseReceipt,
   };
 }
 
@@ -98,6 +102,7 @@ function ensureProjectionTimer(): void {
   if (projectionTimer != null) return;
   projectionTimer = setInterval(() => {
     if (!cached) return;
+    projectionAtResponseReceipt = false;
     commitSnapshot();
     notify();
   }, PROJECTION_TICK_MS);
@@ -215,6 +220,7 @@ function commitOperationalDashboard(
     serverEvaluatedAtMs: serverEval,
     clientFetchAtMs: receiptMs,
     lastAttemptAtMs: lastAttemptAt,
+    atResponseReceipt: true,
   };
 
   const { dto, retained } = mergeOperationalDashboardDto(cached, incoming, mergeCtx, retainedCriticalSignals);
@@ -222,6 +228,7 @@ function commitOperationalDashboard(
   cached = dto as MasterDashboardOperationalDto;
   cachedAt = receiptMs;
   lastFetchError = null;
+  projectionAtResponseReceipt = true;
   commitSnapshot();
   ensureProjectionTimer();
   notify();
@@ -260,10 +267,10 @@ export async function fetchOperationalDashboard(
   }
 
   inflightGeneration = requestGen;
-  const receiptMs = Date.now();
   inflight = api.admin
     .dashboardOperational()
     .then((data) => {
+      const responseReceiptMs = Date.now();
       if (requestGen !== requestGeneration || requestGen !== inflightGeneration) {
         return null;
       }
@@ -275,7 +282,7 @@ export async function fetchOperationalDashboard(
       if (activeKey !== boundIdentityKey || activeKey !== dispatchIdentityKey) {
         return null;
       }
-      commitOperationalDashboard(data, currentIdentity, requestGen, dispatchIdentityKey, receiptMs);
+      commitOperationalDashboard(data, currentIdentity, requestGen, dispatchIdentityKey, responseReceiptMs);
       clearInflightIfCurrent(requestGen);
       return cached;
     })
@@ -317,6 +324,7 @@ export function resetOperationalDashboardAuthBoundary(): void {
   retainedCriticalSignals = [];
   compositionReceiptMs = null;
   serverEvaluatedAtMs = null;
+  projectionAtResponseReceipt = false;
   commitSnapshot();
   notify();
 }
@@ -358,18 +366,26 @@ export function __setOperationalDashboardForTests(
       serverEvaluatedAtMs: serverEvaluatedAtMs,
       clientFetchAtMs: fetchedAt,
       lastAttemptAtMs: fetchedAt,
+      atResponseReceipt: serverEvaluatedAtMs != null,
     };
     const { dto, retained } = mergeOperationalDashboardDto(null, data, mergeCtx, retainedCriticalSignals);
     retainedCriticalSignals = retained;
     cached = dto as MasterDashboardOperationalDto;
+    projectionAtResponseReceipt = serverEvaluatedAtMs != null;
   } else {
     retainedCriticalSignals = [];
+    projectionAtResponseReceipt = false;
   }
   commitSnapshot();
   notify();
 }
 
 registerOperationalAuthReset(resetOperationalDashboardAuthBoundary);
+
+/** Test helper — last successful HTTP receipt instant. */
+export function __getOperationalCompositionReceiptMsForTests(): number | null {
+  return compositionReceiptMs;
+}
 
 export function __resetOperationalDashboardForTests(): void {
   cached = null;
@@ -383,6 +399,7 @@ export function __resetOperationalDashboardForTests(): void {
   retainedCriticalSignals = [];
   compositionReceiptMs = null;
   serverEvaluatedAtMs = null;
+  projectionAtResponseReceipt = false;
   if (projectionTimer) {
     clearInterval(projectionTimer);
     projectionTimer = null;
