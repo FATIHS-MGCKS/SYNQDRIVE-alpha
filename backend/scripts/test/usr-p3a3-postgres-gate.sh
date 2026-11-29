@@ -191,6 +191,7 @@ done <<< "$EVIDENCE_OUT"
 
 log "PASS disposable database ${EPHEMERAL_DB}"
 append_ci_attest "Tests: ${TOTAL_PASSED_TESTS} passed"
+append_ci_attest "Tests: 0 failed"
 append_ci_attest "Tests: 0 skipped"
 append_ci_attest "USR_P3A3_PG_EXECUTED=1"
 append_ci_attest "USR_P3A3_PG_DB=${EPHEMERAL_DB}"
