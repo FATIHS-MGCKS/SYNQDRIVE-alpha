@@ -1,0 +1,21 @@
+invariants:
+  - id: PAD-INV-001
+    statement: Master Dashboard operational surfaces are read-only composition; they must not own canonical operational status evaluation.
+    epistemic_status: CONFIRMED
+    source_paths:
+      - architecture/platform-admin/operations/STATUS_CONTRACT.md
+  - id: PAD-INV-002
+    statement: Platform Operations must not depend on dashboard-specific business logic for status (current main violates — recorded as contradiction).
+    epistemic_status: CONTRADICTED
+    source_paths:
+      - backend/src/modules/platform-admin/platform-ops.service.ts
+  - id: PAD-INV-003
+    statement: Commercial billing attention signals must remain separable from technical infrastructure health aggregation.
+    epistemic_status: PROPOSED
+    source_paths:
+      - architecture/platform-admin/decisions/DECISION_REGISTER.md
+  - id: PAD-INV-004
+    statement: No generic five-minute expiry may be adopted as platform-wide source freshness authority without per-signal owner approval.
+    epistemic_status: CONFIRMED
+    source_paths:
+      - architecture/platform-admin/operations/SOURCE_FRESHNESS_AUTHORITY_MATRIX.md
