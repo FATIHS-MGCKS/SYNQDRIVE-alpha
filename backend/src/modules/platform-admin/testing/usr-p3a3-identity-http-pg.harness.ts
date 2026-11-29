@@ -46,6 +46,7 @@ import { SecurityGovernanceService } from '../security-governance.service';
 import { SecurityGovernanceSessionAuditService } from '../security-governance-session-audit.service';
 import { SecurityGovernancePlatformPermissionAuditService } from '../security-governance-platform-permission-audit.service';
 import { MasterSecurityMembershipService } from '../master-security-membership.service';
+import { MasterSecurityMembershipRoleService } from '../master-security-membership-role.service';
 import { UsersController } from '@modules/users/users.controller';
 import { OrganizationRoleService } from '@modules/users/organization-role.service';
 import { OrganizationRoleVersionService } from '@modules/users/organization-role-version.service';
@@ -125,16 +126,24 @@ export async function createUsrP3a3IdentityHttpApp(prisma: PrismaClient): Promis
     p3.auditDelivery,
     p2.refresh,
   );
+  const roleVersionService = new OrganizationRoleVersionService(prisma as never);
   const roleService = new OrganizationRoleService(
     prisma as never,
     p3.userAudit,
-    new OrganizationRoleVersionService(prisma as never),
+    roleVersionService,
   );
   const membershipOps = new MasterSecurityMembershipService(
     prisma as never,
     p3.lifecycle,
     p3.inviteService,
     roleService,
+    p3.auditDelivery,
+    p3.iamAudit,
+  );
+  const membershipRoleOps = new MasterSecurityMembershipRoleService(
+    prisma as never,
+    roleVersionService,
+    p2.sessionPolicy,
     p3.auditDelivery,
     p3.iamAudit,
   );
@@ -168,6 +177,7 @@ export async function createUsrP3a3IdentityHttpApp(prisma: PrismaClient): Promis
       { provide: SecurityGovernanceSessionAuditService, useValue: sessionAudit },
       { provide: HealthService, useValue: healthService },
       { provide: MasterSecurityMembershipService, useValue: membershipOps },
+      { provide: MasterSecurityMembershipRoleService, useValue: membershipRoleOps },
       SecurityGovernanceService,
       SecurityGovernancePlatformPermissionAuditService,
     ],

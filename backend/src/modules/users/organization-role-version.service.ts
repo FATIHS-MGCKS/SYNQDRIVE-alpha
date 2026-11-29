@@ -217,79 +217,140 @@ export class OrganizationRoleVersionService {
 
     const permissions = normalizeMembershipPermissions(role.permissions);
 
-    return this.prisma.$transaction(async (tx) => {
+    return this.prisma.$transaction(async (tx) =>
+      this.assignRoleToMembershipInTransaction(tx, {
+        orgId,
+        membershipId,
+        roleId,
+        actorUserId,
+        input: {
+          ...input,
+          assignmentMode,
+          pinnedRoleVersionId: assignedRoleVersionId ?? undefined,
+        },
+        role,
+        assignedRoleVersionId,
+        permissions,
+      }),
+    );
+  }
+
+  async assignRoleToMembershipInTransaction(
+    tx: Prisma.TransactionClient,
+    params: {
+      orgId: string;
+      membershipId: string;
+      roleId: string;
+      actorUserId?: string;
+      input: AssignRoleVersionInput;
+      role: {
+        id: string;
+        name: string;
+        membershipRole: MembershipRole;
+        fieldAgentAccessDefault: boolean;
+        stationScopeDefault: string | null;
+        defaultStationIds: unknown;
+      };
+      assignedRoleVersionId: string | null;
+      permissions: ReturnType<typeof normalizeMembershipPermissions>;
+      skipLockAcquisition?: boolean;
+    },
+  ) {
+    const {
+      orgId,
+      membershipId,
+      roleId,
+      actorUserId,
+      input,
+      role,
+      assignedRoleVersionId,
+      permissions,
+      skipLockAcquisition = false,
+    } = params;
+
+    if (!skipLockAcquisition) {
+      const liveUserId = (
+        await tx.organizationMembership.findFirst({
+          where: { id: membershipId, organizationId: orgId },
+          select: { userId: true },
+        })
+      )?.userId;
+      if (!liveUserId) throw new NotFoundException('Membership not found');
       await acquireCanonicalSecurityMutationLocks(tx, {
         organizationIds: [orgId],
-        userIds: [membership.userId, ...(actorUserId ? [actorUserId] : [])],
+        userIds: [liveUserId, ...(actorUserId ? [actorUserId] : [])],
       });
+    }
 
-      const liveMembership = await tx.organizationMembership.findFirst({
-        where: { id: membershipId, organizationId: orgId },
-        select: {
-          id: true,
-          userId: true,
-          role: true,
-          status: true,
-          permissions: true,
-          user: { select: { status: true } },
-        },
-      });
-      if (!liveMembership) throw new NotFoundException('Membership not found');
-
-      const targetRole = await tx.organizationRole.findFirst({
-        where: { id: roleId, organizationId: orgId },
-        select: { membershipRole: true },
-      });
-      if (!targetRole) throw new NotFoundException('Role not found');
-
-      const demotingEffectiveAdmin =
-        liveMembership.status === MembershipStatus.ACTIVE &&
-        liveMembership.user.status === UserStatus.ACTIVE &&
-        membershipHasEffectiveAdminPrivileges({
-          membershipRole: liveMembership.role,
-          permissions: normalizeMembershipPermissions(liveMembership.permissions),
-        }) &&
-        targetRole.membershipRole !== MembershipRole.ORG_ADMIN;
-
-      if (demotingEffectiveAdmin) {
-        await assertNotLastEffectiveOrgAdmin(tx, orgId, liveMembership.userId);
-      }
-
-      await tx.organizationRoleAssignment.updateMany({
-        where: { membershipId, isCurrent: true },
-        data: { isCurrent: false, endedAt: new Date() },
-      });
-
-      const assignment = await tx.organizationRoleAssignment.create({
-        data: {
-          organizationId: orgId,
-          membershipId,
-          organizationRoleId: roleId,
-          assignedRoleVersionId,
-          assignmentMode,
-          assignedByUserId: actorUserId ?? null,
-          effectiveFrom: input.effectiveFrom ?? new Date(),
-        },
-      });
-
-      const updatedMembership = await tx.organizationMembership.update({
-        where: { id: membershipId },
-        data: {
-          organizationRoleId: role.id,
-          role: role.membershipRole,
-          roleLabel: role.name,
-          permissions: permissions
-            ? (permissions as unknown as Prisma.InputJsonValue)
-            : Prisma.JsonNull,
-          fieldAgentAccess: role.fieldAgentAccessDefault,
-          stationScope: role.stationScopeDefault,
-          stationIds: role.defaultStationIds ?? Prisma.JsonNull,
-          membershipVersion: { increment: 1 },
-        },
-      });
-
-      return { assignment, membership: updatedMembership };
+    const liveMembership = await tx.organizationMembership.findFirst({
+      where: { id: membershipId, organizationId: orgId },
+      select: {
+        id: true,
+        userId: true,
+        role: true,
+        status: true,
+        permissions: true,
+        user: { select: { status: true } },
+      },
     });
+    if (!liveMembership) throw new NotFoundException('Membership not found');
+
+    const targetRole = await tx.organizationRole.findFirst({
+      where: { id: roleId, organizationId: orgId },
+      select: { membershipRole: true },
+    });
+    if (!targetRole) throw new NotFoundException('Role not found');
+
+    const demotingEffectiveAdmin =
+      liveMembership.status === MembershipStatus.ACTIVE &&
+      liveMembership.user.status === UserStatus.ACTIVE &&
+      membershipHasEffectiveAdminPrivileges({
+        membershipRole: liveMembership.role,
+        permissions: normalizeMembershipPermissions(liveMembership.permissions),
+      }) &&
+      targetRole.membershipRole !== MembershipRole.ORG_ADMIN;
+
+    if (demotingEffectiveAdmin) {
+      await assertNotLastEffectiveOrgAdmin(tx, orgId, liveMembership.userId);
+    }
+
+    const assignmentMode =
+      input.assignmentMode ?? OrganizationRoleAssignmentMode.FOLLOW_LATEST_APPROVED_VERSION;
+
+    await tx.organizationRoleAssignment.updateMany({
+      where: { membershipId, isCurrent: true },
+      data: { isCurrent: false, endedAt: new Date() },
+    });
+
+    const assignment = await tx.organizationRoleAssignment.create({
+      data: {
+        organizationId: orgId,
+        membershipId,
+        organizationRoleId: roleId,
+        assignedRoleVersionId,
+        assignmentMode,
+        assignedByUserId: actorUserId ?? null,
+        effectiveFrom: input.effectiveFrom ?? new Date(),
+      },
+    });
+
+    const updatedMembership = await tx.organizationMembership.update({
+      where: { id: membershipId },
+      data: {
+        organizationRoleId: role.id,
+        role: role.membershipRole,
+        roleLabel: role.name,
+        permissions: permissions
+          ? (permissions as unknown as Prisma.InputJsonValue)
+          : Prisma.JsonNull,
+        fieldAgentAccess: role.fieldAgentAccessDefault,
+        stationScope: role.stationScopeDefault,
+        stationIds: role.defaultStationIds ?? Prisma.JsonNull,
+        membershipVersion: { increment: 1 },
+      },
+    });
+
+    return { assignment, membership: updatedMembership, before: liveMembership };
   }
 
   async createPermissionOverride(

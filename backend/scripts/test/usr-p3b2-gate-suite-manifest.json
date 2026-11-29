@@ -1,0 +1,11 @@
+{
+  "package": "USR_P3B2_CENTRAL_ROLES_AND_PERMISSIONS",
+  "optInEnv": "USR_P3B2_CENTRAL_ROLES_PG",
+  "suites": [
+    {
+      "id": "p3b2_central_roles_pg",
+      "specSuffix": "usr-p3b2-central-roles.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.2 central roles PostgreSQL suite"
+    }
+  ]
+}

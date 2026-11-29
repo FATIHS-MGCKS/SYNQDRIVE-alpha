@@ -31,6 +31,7 @@ import { HighMobilityModule } from '../high-mobility/high-mobility.module';
 import { UsersModule } from '../users/users.module';
 import { ActivityLogModule } from '../activity-log/activity-log.module';
 import { MasterSecurityMembershipService } from './master-security-membership.service';
+import { MasterSecurityMembershipRoleService } from './master-security-membership-role.service';
 import { PlatformIntegrationsController } from './platform-integrations.controller';
 import { PlatformIntegrationsService } from './platform-integrations.service';
 import { BatteryGeneralizedEvidenceModule } from '../vehicle-intelligence/battery-health/generalized-evidence/generalized-evidence.module';
@@ -79,6 +80,7 @@ import { DimoR9WebhookHealthService } from './dimo-r9-webhook-health/dimo-r9-web
     BatteryV2HvBatteryAdminService,
     DimoR9WebhookHealthService,
     MasterSecurityMembershipService,
+    MasterSecurityMembershipRoleService,
   ],
   exports: [PlatformAdminService, PlatformDashboardService, PlatformConnectivitySummaryService],
 })
