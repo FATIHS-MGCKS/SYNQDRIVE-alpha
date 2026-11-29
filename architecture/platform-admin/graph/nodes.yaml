@@ -1,0 +1,91 @@
+nodes:
+  - id: PAD-domain-platform-admin
+    type: domain
+    label: Platform Admin (Core)
+    epistemic_status: CONFIRMED
+    source_paths:
+      - backend/src/modules/platform-admin/platform-admin.module.ts
+
+  - id: PAD-svc-platform-ops
+    type: service
+    label: PlatformOpsService
+    epistemic_status: CONFIRMED
+    source_paths:
+      - backend/src/modules/platform-admin/platform-ops.service.ts
+
+  - id: PAD-svc-dashboard-compose
+    type: service
+    label: PlatformDashboardService (composition)
+    epistemic_status: CONFIRMED
+    source_paths:
+      - backend/src/modules/platform-admin/platform-dashboard.service.ts
+
+  - id: PAD-svc-platform-health
+    type: service
+    label: PlatformAdminService.getPlatformHealth
+    epistemic_status: CONFIRMED
+    source_paths:
+      - backend/src/modules/platform-admin/platform-admin.service.ts
+
+  - id: PAD-svc-health-readiness
+    type: service
+    label: HealthService.checkReadiness
+    epistemic_status: CONFIRMED
+    source_paths:
+      - backend/src/modules/health/health.service.ts
+
+  - id: PAD-svc-queue-monitoring
+    type: service
+    label: QueueMonitoringService
+    epistemic_status: CONFIRMED
+    source_paths:
+      - backend/src/modules/observability/queue-monitoring.service.ts
+
+  - id: PAD-svc-resilience
+    type: service
+    label: PlatformResilienceStatusService
+    epistemic_status: CONFIRMED
+    source_paths:
+      - backend/src/modules/platform-admin/platform-dashboard.service.ts
+
+  - id: PAD-api-admin
+    type: api
+    label: /api/v1/admin/*
+    epistemic_status: CONFIRMED
+    source_paths:
+      - backend/src/modules/platform-admin/platform-admin.controller.ts
+
+  - id: PAD-ui-master-dashboard
+    type: ui
+    label: Master Dashboard operational view
+    epistemic_status: CONFIRMED
+    source_paths:
+      - frontend/src/master/dashboard/useMasterDashboardOperational.ts
+
+  - id: PAD-ui-sidebar-badges
+    type: ui
+    label: Master sidebar platform badges
+    epistemic_status: CONFIRMED
+    source_paths:
+      - frontend/src/master/navigation/useMasterNavBadges.ts
+
+  - id: PAD-ev-repo-p0-audit
+    type: evidence
+    label: P0 module authority audit evidence (chat transcript)
+    epistemic_status: CONFIRMED
+    source_paths:
+      - architecture/platform-admin/evidence/EVIDENCE_INDEX.md
+
+  - id: PAD-ev-production-p1
+    type: evidence
+    label: P1 Production read-only baseline
+    epistemic_status: CONFIRMED
+    source_paths:
+      - architecture/platform-admin/evidence/PRODUCTION_BASELINE.md
+
+  - id: PAD-dec-status-contract-location
+    type: decision
+    label: PAD-DEC-003 proposed status contract package path
+    epistemic_status: CONFIRMED
+    source_paths:
+      - architecture/platform-admin/decisions/DECISION_REGISTER.md

@@ -73,13 +73,14 @@ Canonical overview of known modules. **Every row includes module name, mini desc
 | Invoices | **Rental:** booking invoices, invoice documents, payment-check tasks, rental AR flows (`backend/src/modules/invoices`). **Core:** future platform subscription billing — not claimed as separate implemented service. Owner split 2026-11-20 — [`evidence/POST_P6_PR9_DOMAIN_OWNERSHIP_FINALIZATION_2026-11-20.md`](platform-reorientation/evidence/POST_P6_PR9_DOMAIN_OWNERSHIP_FINALIZATION_2026-11-20.md). | `NOT_STARTED` | N/A — inventory only | — |
 | Master Admin UI/UX | Independent Master Admin (Core) control-plane UI/UX: shell, `?view=` navigation, hubs, page framework, product-specific patterns and findings. Consumes shared design foundation. | `AUDIT_IN_PROGRESS` | Split from FEUX bootstrap · Production UI **NOT_STARTED** | [`architecture/frontend-ui-ux/products/master-admin/`](frontend-ui-ux/products/master-admin/) |
 | Notifications | Multi-channel notification evaluation, preferences, delivery outbox, and in-app notification consumption. | `NOT_STARTED` | N/A — inventory only | — |
+| Observability (platform signals) | Prometheus metrics export, queue monitoring, runtime status registry, dependency gauges consumed by platform health. | `NOT_STARTED` | N/A — inventory only | — |
 | One Auto Provider (Master VIN Lookup) | Master Admin-only paid One Auto provider integration: catalog, quote/confirm/execute jobs, async 202 + full-data callback completion, OEM VIN-lookup suggestions. | `NOT_STARTED` | N/A — inventory only | — |
 | Operator UI/UX | Independent Operator mobile field UI: shell, bottom navigation, touch interactions, operator-specific layouts. Consumes shared design foundation. | `AUDIT_IN_PROGRESS` | Split from FEUX bootstrap · Production UI **NOT_STARTED** | [`architecture/frontend-ui-ux/products/operator/`](frontend-ui-ux/products/operator/) |
 | Organizations & Tenancy | Multi-tenant organization profiles, operational settings, and tenant-scoped configuration. | `AUDIT_IN_PROGRESS` | P6D2 offboarding prepare foundation 2026-11-22 · Production **NOT_STARTED** | [`architecture/organizations/`](organizations/) |
 | Outbound Email | Resend-based outbound email for org, platform, and booking-document delivery. | `NOT_STARTED` | N/A — inventory only | — |
 | Parts & Accessories | Parts procurement integrations including Alzura and eBay marketplace adapters. | `NOT_STARTED` | N/A — inventory only | — |
 | Payments (Rental Collections) | Stripe Connect payment collection for booking and organization payment requests. | `NOT_STARTED` | N/A — inventory only | — |
-| Platform Admin | Master-admin operations dashboard, security governance, and cross-tenant platform controls. | `NOT_STARTED` | N/A — inventory only | — |
+| Platform Admin | Master-admin operations dashboard, Platform Operations hub, operational status composition, and cross-tenant platform admin APIs (`backend/src/modules/platform-admin/`). | `AUDIT_IN_PROGRESS` | P1 authority bootstrap 2026-11-29 · Production **VERIFIED_READ_ONLY** (bounded) | [`architecture/platform-admin/`](platform-admin/) |
 | Pricing & Deposits | Rental tariff pricing rules, publish flow, and deposit resolution for checkout. | `NOT_STARTED` | N/A — inventory only | — |
 | Products (Platform catalog) | Platform product catalog (`ProductSlug`, catalog status) and org product assignments; Alpha central platform (Master Admin + Rental). | `AUDIT_IN_PROGRESS` | P2-PR1 foundation 2026-11-16 · Core extraction **PAUSED** | [`architecture/platform-product-catalog/`](platform-product-catalog/) |
 | Prospects | Pre-customer prospect and lead records for master-admin sales pipeline. | `NOT_STARTED` | N/A — inventory only | — |
@@ -293,6 +294,20 @@ Detailed sections for modules with usable living authorities. See [Module invent
 | **Mandatory entry documents** | [README.md](frontend-ui-ux/README.md) · [AUDIT_MANIFEST.md](frontend-ui-ux/AUDIT_MANIFEST.md) · [CURRENT_STATE.md](frontend-ui-ux/CURRENT_STATE.md) · [AGENT_CONTRACT.md](frontend-ui-ux/AGENT_CONTRACT.md) · [KNOWLEDGE_GRAPH.md](frontend-ui-ux/KNOWLEDGE_GRAPH.md) · [decisions/DECISION_REGISTER.md](frontend-ui-ux/decisions/DECISION_REGISTER.md) · [evidence/EVIDENCE_INDEX.md](frontend-ui-ux/evidence/EVIDENCE_INDEX.md) · [evidence/PRODUCTION_BASELINE.md](frontend-ui-ux/evidence/PRODUCTION_BASELINE.md) |
 | **Governance** | [governance/CROSS_PRODUCT_CHANGE_POLICY.md](frontend-ui-ux/governance/CROSS_PRODUCT_CHANGE_POLICY.md) · [governance/RENTAL_MASTER_COMPARISON.md](frontend-ui-ux/governance/RENTAL_MASTER_COMPARISON.md) |
 | **Validation** | `bash architecture/frontend-ui-ux/scripts/validate-graph.sh` · `bash architecture/scripts/validate-module-registry.sh` |
+
+---
+
+### Platform Admin
+
+| Field | Value |
+|-------|-------|
+| **Registry coverage status** | `AUDIT_IN_PROGRESS` — P1 bootstrap from `NOT_STARTED` (2026-11-29) |
+| **Scope** | Master Admin **platform operations**: `/admin` operational and Platform Ops APIs, `getPlatformHealth` / operational dashboard composition, resilience reader, observability signal **consumption**. Hosts foreign capabilities (security governance, battery admin, R9 webhook health, logbook) — **documented delegations**, not ownership. |
+| **Authority directory** | [`architecture/platform-admin/`](platform-admin/) |
+| **Authority-native status** | Repository audit **COMPLETE** (declared scope) · Production baseline **VERIFIED_READ_ONLY** @ `e8c24220` · **not** `AUTHORITY_ACTIVE` |
+| **Ownership boundary** | **Owns (target)** operational status evaluation contract and Platform Ops hub. **Does not own** IAM security&access (**Users & Invites**), billing workflows, vehicle intelligence, DIMO trip/R9 evaluator internals, Scaling Process algorithms (**consumes** scheduler/worker topology). Master Dashboard UI is **consumer** (**Master Admin UI/UX**). |
+| **Mandatory entry documents** | [README.md](platform-admin/README.md) · [AUDIT_MANIFEST.md](platform-admin/AUDIT_MANIFEST.md) · [CURRENT_STATE.md](platform-admin/CURRENT_STATE.md) · [AGENT_CONTRACT.md](platform-admin/AGENT_CONTRACT.md) · [KNOWLEDGE_GRAPH.md](platform-admin/KNOWLEDGE_GRAPH.md) · [decisions/DECISION_REGISTER.md](platform-admin/decisions/DECISION_REGISTER.md) · [evidence/EVIDENCE_INDEX.md](platform-admin/evidence/EVIDENCE_INDEX.md) · [evidence/PRODUCTION_BASELINE.md](platform-admin/evidence/PRODUCTION_BASELINE.md) · [operations/STATUS_CONTRACT.md](platform-admin/operations/STATUS_CONTRACT.md) |
+| **Validation** | `bash architecture/platform-admin/scripts/validate-graph.sh` · `bash architecture/scripts/validate-module-registry.sh` |
 
 ---
 
