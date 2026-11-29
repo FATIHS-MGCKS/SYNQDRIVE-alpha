@@ -5,6 +5,7 @@ import { setAuth, clearAuth, type AuthUser } from '../../lib/auth';
 import { beginAuthenticatedSession, bumpAuthSessionEpoch, getAuthSessionEpoch } from '../../lib/auth-session-refresh';
 import { clearAuthSession } from '../../lib/auth-api-transport';
 import {
+  __getCompositionVerifiedUntilRefetchForTests,
   __getOperationalCompositionReceiptMsForTests,
   __resetOperationalDashboardForTests,
   __setOperationalDashboardForTests,
@@ -564,5 +565,93 @@ describe('operational projection R2 matrix', () => {
     const result = await fetchOperationalDashboard(true);
     expect(result).toBeNull();
     expect(apiMock.dashboardOperational).not.toHaveBeenCalled();
+  });
+
+  it('SEAL-01 partial platformHealth refresh retains prior composition receipt', async () => {
+    vi.useFakeTimers();
+    const priorAt = new Date('2026-06-01T10:00:00.000Z');
+    const responseAt = new Date('2026-06-01T10:05:00.000Z');
+    vi.setSystemTime(priorAt);
+    const healthy = dto({
+      statusEvaluation: {
+        aggregate: 'HEALTHY',
+        overall: 'healthy',
+        coverage: 'COMPLETE',
+        evaluatedAt: priorAt.toISOString(),
+      },
+    });
+    __setOperationalDashboardForTests(healthy, priorAt.getTime(), buildOperationalDashboardIdentity(masterUser));
+    const priorReceipt = __getOperationalCompositionReceiptMsForTests();
+    vi.setSystemTime(responseAt);
+    let resolvePayload!: (value: MasterDashboardOperationalDto) => void;
+    apiMock.dashboardOperational.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolvePayload = resolve;
+      }),
+    );
+    const pending = fetchOperationalDashboard(true);
+    await Promise.resolve();
+    resolvePayload!(
+      dto({
+        moduleErrors: { platformHealth: 'timeout' },
+        statusEvaluation: {
+          aggregate: 'HEALTHY',
+          overall: 'healthy',
+          coverage: 'COMPLETE',
+          evaluatedAt: responseAt.toISOString(),
+        },
+      }),
+    );
+    await pending;
+    expect(__getOperationalCompositionReceiptMsForTests()).toBe(priorReceipt);
+    expect(__getCompositionVerifiedUntilRefetchForTests()).toBe(false);
+    const projection = getOperationalDashboardSnapshot().projection;
+    expect(projection?.compositionVerifiedAtReceipt).toBe(false);
+    expect(projection?.currentStatusExpired).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it('SEAL-02 failed refresh immediately invalidates composition verification', async () => {
+    const healthy = dto({ overallStatus: 'healthy' });
+    __setOperationalDashboardForTests(healthy, Date.now(), buildOperationalDashboardIdentity(masterUser));
+    expect(__getCompositionVerifiedUntilRefetchForTests()).toBe(true);
+    apiMock.dashboardOperational.mockRejectedValueOnce(new Error('network'));
+    await fetchOperationalDashboard(true);
+    expect(__getCompositionVerifiedUntilRefetchForTests()).toBe(false);
+    const projection = getOperationalDashboardSnapshot().projection;
+    expect(projection?.compositionVerifiedAtReceipt).toBe(false);
+    expect(projection?.currentStatusExpired).toBe(true);
+    const { result } = renderHook(() => useMasterDashboardOperational());
+    expect(result.current.isStale).toBe(true);
+  });
+
+  it('SEAL-03 projection tick does not act as unauthorized composition TTL', async () => {
+    vi.useFakeTimers();
+    const startAt = new Date('2026-06-01T12:00:00.000Z');
+    vi.setSystemTime(startAt);
+    const responseIso = startAt.toISOString();
+    apiMock.dashboardOperational.mockResolvedValueOnce(
+      dto({
+        statusEvaluation: {
+          aggregate: 'HEALTHY',
+          overall: 'healthy',
+          coverage: 'COMPLETE',
+          evaluatedAt: responseIso,
+        },
+        observations: {
+          queueObservedAt: responseIso,
+          readinessObservedAt: responseIso,
+          readinessCollectedInComposition: true,
+        },
+      }),
+    );
+    await fetchOperationalDashboard(true);
+    expect(__getCompositionVerifiedUntilRefetchForTests()).toBe(true);
+    expect(getOperationalDashboardSnapshot().projection?.currentStatusExpired).toBe(false);
+    await vi.advanceTimersByTimeAsync(31_000);
+    expect(__getCompositionVerifiedUntilRefetchForTests()).toBe(true);
+    expect(getOperationalDashboardSnapshot().projection?.currentStatusExpired).toBe(false);
+    expect(getOperationalDashboardSnapshot().projection?.compositionVerifiedAtReceipt).toBe(true);
+    vi.useRealTimers();
   });
 });

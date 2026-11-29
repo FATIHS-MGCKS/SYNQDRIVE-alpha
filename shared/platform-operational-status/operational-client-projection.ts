@@ -117,6 +117,9 @@ export interface OperationalClientProjection {
   retainedCriticalSignals: RetainedCriticalSignalObservation[];
   lastKnownCritical: OperationalDashboardObservationDto['lastKnownCritical'];
   showLastKnownCritical: boolean;
+  /** Server-attested aggregate still verified under composition-receipt projection semantics. */
+  compositionVerifiedAtReceipt: boolean;
+  /** True when currently verified status is not composition-attested (distinct from observation-time display). */
   currentStatusExpired: boolean;
   missingHistoricalEvidence: boolean;
 }
@@ -529,10 +532,11 @@ export function projectOperationalDashboardState(
   const coverage = coverageFromCanonical(evaluation.coverage);
   const effectiveOverallStatus = mapAggregateToDashboardOverall(evaluation.aggregate);
 
-  const atReceipt = serverCompositionProvenanceActive(ctx);
   const evaluationSourceFresh =
     sources.find((s) => s.signalId === 'status-evaluation')?.freshness === 'FRESH';
-  const currentStatusExpired = !atReceipt || !evaluationSourceFresh;
+  const compositionVerifiedAtReceipt =
+    serverCompositionProvenanceActive(ctx) && evaluationSourceFresh;
+  const currentStatusExpired = !compositionVerifiedAtReceipt;
 
   const lastKnownCritical =
     dto.lastKnownCritical ?? pickPrimaryCritical(retainedCriticalSignals);
@@ -557,6 +561,7 @@ export function projectOperationalDashboardState(
     retainedCriticalSignals,
     lastKnownCritical,
     showLastKnownCritical,
+    compositionVerifiedAtReceipt,
     currentStatusExpired,
     missingHistoricalEvidence,
   };
@@ -570,6 +575,7 @@ export function mergeOperationalDashboardDto(
 ): {
   dto: OperationalDashboardObservationDto;
   retained: RetainedCriticalSignalObservation[];
+  compositionReceiptEligible: boolean;
 } {
   const platformHealthPartial = Boolean(incoming.moduleErrors?.platformHealth);
 
@@ -621,5 +627,9 @@ export function mergeOperationalDashboardDto(
   const primary = pickPrimaryCritical(retained);
   merged.lastKnownCritical = primary ?? merged.lastKnownCritical ?? null;
 
-  return { dto: merged, retained };
+  return {
+    dto: merged,
+    retained,
+    compositionReceiptEligible: !platformHealthPartial,
+  };
 }

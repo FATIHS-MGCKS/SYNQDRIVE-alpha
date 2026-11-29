@@ -54,8 +54,11 @@ let lastFetchError: string | null = null;
 let retainedCriticalSignals: RetainedCriticalSignalObservation[] = [];
 let compositionReceiptMs: number | null = null;
 let serverEvaluatedAtMs: number | null = null;
-/** True until the periodic projection tick — preserves post-response receipt provenance on the snapshot. */
-let projectionAtResponseReceipt = false;
+/**
+ * Allows composition-receipt provenance in projection until partial/failure/reset.
+ * Not cleared by the projection tick (FIX03 — no client TTL masquerading as freshness).
+ */
+let compositionVerifiedUntilRefetch = false;
 const listeners = new Set<Listener>();
 let projectionTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -89,7 +92,7 @@ function buildProjectionContext(attemptAt: number): {
     serverEvaluatedAtMs,
     clientFetchAtMs: cachedAt,
     lastAttemptAtMs: attemptAt,
-    atResponseReceipt: projectionAtResponseReceipt,
+    atResponseReceipt: compositionVerifiedUntilRefetch,
   };
 }
 
@@ -102,7 +105,6 @@ function ensureProjectionTimer(): void {
   if (projectionTimer != null) return;
   projectionTimer = setInterval(() => {
     if (!cached) return;
-    projectionAtResponseReceipt = false;
     commitSnapshot();
     notify();
   }, PROJECTION_TICK_MS);
@@ -151,6 +153,7 @@ function assertIdentityBoundary(): OperationalDashboardIdentity | null {
       retainedCriticalSignals = [];
       compositionReceiptMs = null;
       serverEvaluatedAtMs = null;
+      compositionVerifiedUntilRefetch = false;
     }
     boundIdentityKey = key;
     commitSnapshot();
@@ -163,6 +166,7 @@ function assertIdentityBoundary(): OperationalDashboardIdentity | null {
     retainedCriticalSignals = [];
     compositionReceiptMs = null;
     serverEvaluatedAtMs = null;
+    compositionVerifiedUntilRefetch = false;
     boundIdentityKey = null;
     commitSnapshot();
     return null;
@@ -210,25 +214,42 @@ function commitOperationalDashboard(
   if (operationalIdentityKey(identity) !== boundIdentityKey) return;
   if (operationalIdentityKey(identity) !== dispatchIdentityKey) return;
 
-  const serverEval = serverEvaluatedAtFromDto(incoming);
-  serverEvaluatedAtMs = serverEval;
-  compositionReceiptMs = receiptMs;
+  const platformHealthPartial = Boolean(incoming.moduleErrors?.platformHealth);
+  const provenanceReceiptMs = platformHealthPartial ? compositionReceiptMs : receiptMs;
+  const provenanceServerEvalMs = platformHealthPartial
+    ? serverEvaluatedAtMs
+    : serverEvaluatedAtFromDto(incoming);
 
   const mergeCtx = {
     evaluationNowMs: receiptMs,
-    compositionReceiptMs: receiptMs,
-    serverEvaluatedAtMs: serverEval,
-    clientFetchAtMs: receiptMs,
+    compositionReceiptMs: provenanceReceiptMs,
+    serverEvaluatedAtMs: provenanceServerEvalMs,
+    clientFetchAtMs: platformHealthPartial ? cachedAt : receiptMs,
     lastAttemptAtMs: lastAttemptAt,
-    atResponseReceipt: true,
+    atResponseReceipt: !platformHealthPartial,
   };
 
-  const { dto, retained } = mergeOperationalDashboardDto(cached, incoming, mergeCtx, retainedCriticalSignals);
+  const { dto, retained, compositionReceiptEligible } = mergeOperationalDashboardDto(
+    cached,
+    incoming,
+    mergeCtx,
+    retainedCriticalSignals,
+  );
   retainedCriticalSignals = retained;
   cached = dto as MasterDashboardOperationalDto;
-  cachedAt = receiptMs;
   lastFetchError = null;
-  projectionAtResponseReceipt = true;
+
+  const serverEval = serverEvaluatedAtFromDto(cached);
+  if (platformHealthPartial) {
+    compositionVerifiedUntilRefetch = false;
+  } else {
+    compositionReceiptMs = receiptMs;
+    serverEvaluatedAtMs = serverEval;
+    cachedAt = receiptMs;
+    compositionVerifiedUntilRefetch =
+      compositionReceiptEligible && serverEval != null;
+  }
+
   commitSnapshot();
   ensureProjectionTimer();
   notify();
@@ -294,6 +315,7 @@ export async function fetchOperationalDashboard(
         return null;
       }
       lastFetchError = err instanceof Error ? err.message : 'Dashboard konnte nicht geladen werden';
+      compositionVerifiedUntilRefetch = false;
       retainedCriticalSignals = retainedCriticalSignals.map((r) => ({ ...r, uncertain: true }));
       if (cached) {
         const primary = primaryLastKnown(retainedCriticalSignals);
@@ -324,7 +346,7 @@ export function resetOperationalDashboardAuthBoundary(): void {
   retainedCriticalSignals = [];
   compositionReceiptMs = null;
   serverEvaluatedAtMs = null;
-  projectionAtResponseReceipt = false;
+  compositionVerifiedUntilRefetch = false;
   commitSnapshot();
   notify();
 }
@@ -371,10 +393,10 @@ export function __setOperationalDashboardForTests(
     const { dto, retained } = mergeOperationalDashboardDto(null, data, mergeCtx, retainedCriticalSignals);
     retainedCriticalSignals = retained;
     cached = dto as MasterDashboardOperationalDto;
-    projectionAtResponseReceipt = serverEvaluatedAtMs != null;
+    compositionVerifiedUntilRefetch = serverEvaluatedAtMs != null;
   } else {
     retainedCriticalSignals = [];
-    projectionAtResponseReceipt = false;
+    compositionVerifiedUntilRefetch = false;
   }
   commitSnapshot();
   notify();
@@ -385,6 +407,11 @@ registerOperationalAuthReset(resetOperationalDashboardAuthBoundary);
 /** Test helper — last successful HTTP receipt instant. */
 export function __getOperationalCompositionReceiptMsForTests(): number | null {
   return compositionReceiptMs;
+}
+
+/** Test helper — composition receipt provenance active for projection (not cleared by projection tick). */
+export function __getCompositionVerifiedUntilRefetchForTests(): boolean {
+  return compositionVerifiedUntilRefetch;
 }
 
 export function __resetOperationalDashboardForTests(): void {
@@ -399,7 +426,7 @@ export function __resetOperationalDashboardForTests(): void {
   retainedCriticalSignals = [];
   compositionReceiptMs = null;
   serverEvaluatedAtMs = null;
-  projectionAtResponseReceipt = false;
+  compositionVerifiedUntilRefetch = false;
   if (projectionTimer) {
     clearInterval(projectionTimer);
     projectionTimer = null;
