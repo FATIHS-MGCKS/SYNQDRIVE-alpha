@@ -1,5 +1,6 @@
 import { useCallback, useRef } from 'react';
 import { api } from '../../lib/api';
+import { claimMasterStepUpRetryOwner } from '../master-step-up-retry-scope';
 import {
   shouldClearPendingOrgPatch,
   shouldRetainPendingOrgPatch,
@@ -32,6 +33,7 @@ export function useMasterOrganizationPatch() {
         if (shouldRetainPendingOrgPatch(err)) {
           if (!options?.isStepUpRetry) {
             pendingRef.current = { orgId, data, onSuccess: options?.onSuccess };
+            claimMasterStepUpRetryOwner('org-patch');
           }
         } else if (shouldClearPendingOrgPatch(err) || !shouldRetainPendingOrgPatch(err)) {
           pendingRef.current = null;

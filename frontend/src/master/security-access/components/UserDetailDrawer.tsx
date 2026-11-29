@@ -19,6 +19,8 @@ import {
 } from '../security-access.utils';
 import { MasterErrorState } from '../../shell';
 import { PrivilegeActionDialog } from './PrivilegeActionDialog';
+import { GlobalProfileEditPanel } from './GlobalProfileEditPanel';
+import type { MasterIdentityPrivilegedMutations } from '../useMasterIdentityPrivilegedMutations';
 
 interface UserDetailDrawerProps {
   userId: string | null;
@@ -27,6 +29,7 @@ interface UserDetailDrawerProps {
   onOpenAudit?: (auditId: string) => void;
   onOpenOrganization?: (orgId: string) => void;
   onUserDeleted?: () => void;
+  identityMutations?: MasterIdentityPrivilegedMutations;
 }
 
 export function UserDetailDrawer({
@@ -36,6 +39,7 @@ export function UserDetailDrawer({
   onOpenAudit,
   onOpenOrganization,
   onUserDeleted,
+  identityMutations,
 }: UserDetailDrawerProps) {
   const { t, mfaStateLabel, attentionCodeLabel, accountStateLabel, platformRoleLabel, formatRelative, loadError } =
     useSecurityAccessPresentation();
@@ -45,20 +49,58 @@ export function UserDetailDrawer({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [revokeAllOpen, setRevokeAllOpen] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  const [stepUpUiOpen, setStepUpUiOpen] = useState(false);
+
+  useEffect(() => {
+    const onStepUp = () => setStepUpUiOpen(true);
+    const onSettled = () => setStepUpUiOpen(false);
+    window.addEventListener('synqdrive:step-up-required', onStepUp);
+    window.addEventListener('synqdrive:step-up-settled', onSettled);
+    return () => {
+      window.removeEventListener('synqdrive:step-up-required', onStepUp);
+      window.removeEventListener('synqdrive:step-up-settled', onSettled);
+    };
+  }, []);
   const targetUserIdRef = useRef<string | null>(userId);
   targetUserIdRef.current = userId;
   const drawerGenerationRef = useRef(0);
+  const [drawerGeneration, setDrawerGeneration] = useState(0);
 
+  const clearProfilePendingRef = useRef(identityMutations?.clearPendingIf);
+  clearProfilePendingRef.current = identityMutations?.clearPendingIf;
+
+  const prevUserIdRef = useRef<string | null>(null);
   useEffect(() => {
+    const prevUserId = prevUserIdRef.current;
+    prevUserIdRef.current = userId;
     drawerGenerationRef.current += 1;
+    setDrawerGeneration(drawerGenerationRef.current);
     setMfaResetOpen(false);
     setDeleteOpen(false);
     setRevokeAllOpen(false);
     setActionLoading(false);
+    if (!userId) {
+      clearProfilePendingRef.current?.((op) => op.kind === 'profile');
+      if (prevUserId) {
+        window.dispatchEvent(new CustomEvent('synqdrive:step-up-origin-invalidated'));
+      }
+    } else if (prevUserId && prevUserId !== userId) {
+      clearProfilePendingRef.current?.((op) => op.kind === 'profile');
+      window.dispatchEvent(new CustomEvent('synqdrive:step-up-origin-invalidated'));
+    }
   }, [userId]);
 
   const isMutationTargetCurrent = (targetId: string, generationAtStart: number) =>
     targetUserIdRef.current === targetId && drawerGenerationRef.current === generationAtStart;
+
+  const profileStepUpStacked =
+    stepUpUiOpen ||
+    (Boolean(userId) &&
+      Boolean(
+        identityMutations?.isPendingFor(
+          (op) => op.kind === 'profile' && op.userId === userId && op.drawerGeneration === drawerGeneration,
+        ),
+      ));
 
   const boundDetail = detail && userId && detail.id === userId ? detail : null;
   const boundSessions = userId && boundDetail ? sessions : [];
@@ -128,6 +170,8 @@ export function UserDetailDrawer({
     <>
       <DetailDrawer
         open={!!userId}
+        modal={!profileStepUpStacked}
+        blockDismiss={profileStepUpStacked}
         onOpenChange={(open) => !open && onClose()}
         eyebrow={contextLabel ?? t('master.securityAccess.userDetail.defaultEyebrow')}
         title={boundDetail?.name ?? t('master.securityAccess.userDetail.defaultTitle')}
@@ -186,6 +230,17 @@ export function UserDetailDrawer({
           />
         ) : boundDetail ? (
           <div className="space-y-6 text-sm">
+            {boundDetail && userId && (
+              <GlobalProfileEditPanel
+                userId={userId}
+                detail={boundDetail}
+                drawerGeneration={drawerGeneration}
+                onSaved={() => void refresh()}
+                isMutationTargetCurrent={isMutationTargetCurrent}
+                identityMutations={identityMutations}
+              />
+            )}
+
             <section>
               <h3 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
                 {t('master.securityAccess.userDetail.section.identity')}

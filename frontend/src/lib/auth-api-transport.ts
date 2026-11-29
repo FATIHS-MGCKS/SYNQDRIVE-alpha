@@ -8,7 +8,12 @@ import {
   setAuth,
   type AuthUser,
 } from './auth';
-import { setStepUpToken } from './mfa';
+import { getStepUpToken, setStepUpToken } from './mfa';
+import { readAccessJwtContinuityClaims } from './access-jwt-claims';
+import {
+  getAdmittedStepUpGrantToken,
+  isMfaStepUpChallengeAdmittedForRetry,
+} from './mfa-step-up-admission';
 import {
   bumpAuthSessionEpoch,
   coalescedAuthRefresh,
@@ -24,13 +29,50 @@ const API_V1 = '/api/v1';
 export type AuthRequestDispatchIdentity = {
   sessionEpoch: number;
   accessToken: string;
+  principalId: string;
+  tokenFamily: string;
 };
 
 export function captureAuthRequestDispatchIdentity(): AuthRequestDispatchIdentity {
+  const accessToken = getToken() ?? '';
+  const decoded = accessToken ? readAccessJwtContinuityClaims(accessToken) : null;
+  const storedUser = getStoredUser();
+  const principalId = decoded?.sub?.trim() || storedUser?.id?.trim() || '';
+  const tokenFamily = decoded?.tokenFamily?.trim() ?? '';
   return {
     sessionEpoch: getAuthSessionEpoch(),
-    accessToken: getToken() ?? '',
+    accessToken,
+    principalId,
+    tokenFamily,
   };
+}
+
+/** Initial privileged dispatch: access token and session epoch must match exactly. */
+export function authDispatchIdentityUnchanged(stored: AuthRequestDispatchIdentity): boolean {
+  const current = captureAuthRequestDispatchIdentity();
+  return current.sessionEpoch === stored.sessionEpoch && current.accessToken === stored.accessToken;
+}
+
+/**
+ * Step-up retry after MFA challenge: same session epoch required; access token may rotate
+ * only when a step-up grant is present in session storage (x-step-up-token transport).
+ */
+export function authDispatchIdentityAllowsStepUpRetry(stored: AuthRequestDispatchIdentity): boolean {
+  const current = captureAuthRequestDispatchIdentity();
+  if (current.sessionEpoch !== stored.sessionEpoch) return false;
+  if (stored.principalId && current.principalId && stored.principalId !== current.principalId) {
+    return false;
+  }
+  if (stored.tokenFamily && current.tokenFamily && stored.tokenFamily !== current.tokenFamily) {
+    return false;
+  }
+  const grant = getStepUpToken();
+  const admittedGrant = getAdmittedStepUpGrantToken();
+  if (!grant || !admittedGrant || grant !== admittedGrant) return false;
+  if (!stored.principalId.trim() || !stored.tokenFamily.trim()) return false;
+  if (!current.principalId.trim() || !current.tokenFamily.trim()) return false;
+  if (!isMfaStepUpChallengeAdmittedForRetry(stored)) return false;
+  return stored.principalId === current.principalId && stored.tokenFamily === current.tokenFamily;
 }
 
 /** Paths that must not trigger refresh recovery (prevents recursive auth loops). */

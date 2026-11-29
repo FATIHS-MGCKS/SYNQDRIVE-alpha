@@ -43,12 +43,19 @@ import {
 import { normalizeContextForIntelligenceView } from './intelligence/master-intelligence-context-hygiene.util';
 import type { MasterNavLocationState } from './navigation/master-nav.types';
 import { Toaster, toast } from 'sonner';
+import { onMfaStepUpDialogCancelled } from '../lib/mfa-step-up-admission';
+import { runMasterMfaStepUpSuccessRetries } from './master-mfa-step-up-orchestration';
+import {
+  bindMasterStepUpRetryOwnerFromStepUpAction,
+  clearMasterStepUpRetryOwner,
+} from './master-step-up-retry-scope';
 import type { Organization } from './data/platform-data';
 import { api, getErrorMessage } from '../lib/api';
 import { useLanguage } from '../i18n/LanguageContext';
 import { OrganizationsOperationalRefreshProvider, useOrganizationsOperationalRefresh } from './organizations/organizations-operational-refresh';
 import { useMasterOrganizationPatch } from './organizations/useMasterOrganizationPatch';
 import { useMasterOrganizationIamMutations } from './organizations/useMasterOrganizationIamMutations';
+import { useMasterIdentityPrivilegedMutations } from './security-access/useMasterIdentityPrivilegedMutations';
 import { classifyMasterOrgPatchError } from './organizations/master-organization-patch';
 import { classifyCreateOrgRefreshOutcome } from './organizations/organizations-operational-create-outcome';
 import { MasterAdminShell, PageContainer } from './shell';
@@ -112,8 +119,14 @@ function MasterAppInner() {
   const { isDarkMode } = useAppTheme();
   const { t } = useLanguage();
   const { refreshOperationalList } = useOrganizationsOperationalRefresh();
-  const { patchOrganization, retryPendingAfterStepUp, clearPending } = useMasterOrganizationPatch();
+  const {
+    patchOrganization,
+    retryPendingAfterStepUp,
+    clearPending,
+    hasPending: orgPatchHasPending,
+  } = useMasterOrganizationPatch();
   const iamMutations = useMasterOrganizationIamMutations();
+  const identityMutations = useMasterIdentityPrivilegedMutations();
   const initialNav = readInitialMasterNavLocation();
   const [currentView, setCurrentView] = useState<MasterView>(initialNav.view);
   const [settingsTab, setSettingsTab] = useState<string>(initialNav.settingsTab ?? 'general');
@@ -131,15 +144,29 @@ function MasterAppInner() {
   useEffect(() => {
     const onStepUp = (event: Event) => {
       const detail = (event as CustomEvent<{ action?: string }>).detail;
+      bindMasterStepUpRetryOwnerFromStepUpAction(detail?.action);
       setStepUpAction(detail?.action);
       setStepUpOpen(true);
       toast.message('2FA-Bestätigung erforderlich', {
         description: 'Bitte bestätigen Sie die Aktion mit Ihrem Authenticator-Code.',
       });
     };
+    const onOriginInvalidate = () => {
+      setStepUpOpen(false);
+      onMfaStepUpDialogCancelled();
+      clearPending();
+      iamMutations.clearPending();
+      identityMutations.clearPending();
+      clearMasterStepUpRetryOwner();
+      window.dispatchEvent(new CustomEvent('synqdrive:step-up-settled'));
+    };
     window.addEventListener('synqdrive:step-up-required', onStepUp);
-    return () => window.removeEventListener('synqdrive:step-up-required', onStepUp);
-  }, []);
+    window.addEventListener('synqdrive:step-up-origin-invalidated', onOriginInvalidate);
+    return () => {
+      window.removeEventListener('synqdrive:step-up-required', onStepUp);
+      window.removeEventListener('synqdrive:step-up-origin-invalidated', onOriginInvalidate);
+    };
+  }, [clearPending, iamMutations, identityMutations]);
 
   useEffect(() => {
     const load = async () => {
@@ -385,31 +412,52 @@ function MasterAppInner() {
               setStepUpOpen(false);
               if (skipMfaCancelCleanupRef.current) {
                 skipMfaCancelCleanupRef.current = false;
+                window.dispatchEvent(new CustomEvent('synqdrive:step-up-settled'));
                 return;
               }
+              onMfaStepUpDialogCancelled();
               clearPending();
               iamMutations.clearPending();
+              identityMutations.clearPending();
+              clearMasterStepUpRetryOwner();
+              window.dispatchEvent(new CustomEvent('synqdrive:step-up-settled'));
             }}
             onSuccess={() => {
               skipMfaCancelCleanupRef.current = true;
               void (async () => {
-                try {
-                  const retriedOrg = await retryPendingAfterStepUp();
-                  const retriedIam = await iamMutations.retryPendingAfterStepUp();
-                  if (retriedOrg || retriedIam) {
-                    toast.success(t('master.organizations.mfa.stepUpSuccessRetry'));
-                    return;
+                const retryErrors: string[] = [];
+                const wrapRetry = async (runner: () => Promise<boolean>) => {
+                  try {
+                    return await runner();
+                  } catch (e: unknown) {
+                    retryErrors.push(getErrorMessage(e));
+                    return false;
                   }
-                  toast.success(t('master.organizations.mfa.stepUpSuccessManual'));
-                } catch (e: unknown) {
+                };
+                const { retriedOrg, retriedIam, retriedIdentity } = await runMasterMfaStepUpSuccessRetries({
+                  retryOrg: () => wrapRetry(retryPendingAfterStepUp),
+                  retryIam: () => wrapRetry(() => iamMutations.retryPendingAfterStepUp()),
+                  retryIdentity: () => wrapRetry(() => identityMutations.retryPendingAfterStepUp()),
+                  orgHasPending: orgPatchHasPending,
+                  iamHasPending: () => iamMutations.hasPending(),
+                  identityHasPending: () => identityMutations.hasPending(),
+                });
+                clearMasterStepUpRetryOwner();
+                if (retryErrors.length > 0) {
                   toast.error(
                     t('master.organizations.mfa.retryFailed', {
-                      error: getErrorMessage(e),
+                      error: retryErrors[0],
                     }),
                   );
-                } finally {
+                } else if (retriedOrg || retriedIam || retriedIdentity) {
+                  toast.success(t('master.organizations.mfa.stepUpSuccessRetry'));
+                } else {
+                  toast.success(t('master.organizations.mfa.stepUpSuccessManual'));
+                }
+                {
                   skipMfaCancelCleanupRef.current = false;
                   setStepUpOpen(false);
+                  window.dispatchEvent(new CustomEvent('synqdrive:step-up-settled'));
                 }
               })();
             }}
@@ -477,6 +525,7 @@ function MasterAppInner() {
         {currentView === 'security-access' && (
           <PageContainer variant="wide">
             <SecurityAccessHub
+              identityMutations={identityMutations}
               onOpenOrganization={(orgId) => {
                 setDetailOrgId(orgId);
                 pushMasterNavState({ view: 'organizations', orgId });

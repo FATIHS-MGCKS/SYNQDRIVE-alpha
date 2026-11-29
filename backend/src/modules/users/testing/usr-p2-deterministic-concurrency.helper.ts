@@ -38,6 +38,14 @@ export async function ensureRaceBarrierTable(prisma: PrismaClient): Promise<void
       updated_at timestamptz NOT NULL DEFAULT NOW()
     )
   `);
+  await prisma.$executeRawUnsafe(`
+    ALTER TABLE ${USR_P2_RACE_BARRIER_TABLE}
+      ADD COLUMN IF NOT EXISTS meta jsonb NOT NULL DEFAULT '{}'::jsonb
+  `);
+  await prisma.$executeRawUnsafe(`
+    ALTER TABLE ${USR_P2_RACE_BARRIER_TABLE}
+      ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT NOW()
+  `);
 }
 
 export async function resetRaceBarrier(prisma: PrismaClient, raceId: string): Promise<void> {

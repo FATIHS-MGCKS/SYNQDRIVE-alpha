@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "suites": [
+    {
+      "id": "p3a1_master_identity",
+      "specSuffix": "usr-p3a1-master-identity.postgres.integration.spec.ts",
+      "logMarker": "USR-P3A.1 master identity PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3a3_master_identity_security",
+      "specSuffix": "usr-p3a3-master-identity-security.postgres.integration.spec.ts",
+      "logMarker": "USR-P3A.3 master identity security PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3a3_transaction_invitation",
+      "specSuffix": "usr-p3a3-transaction-invitation.postgres.integration.spec.ts",
+      "logMarker": "USR-P3A.3A transaction + invitation PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3a3_first_login_http",
+      "specSuffix": "usr-p3a3-first-login-http.postgres.integration.spec.ts",
+      "logMarker": "USR-P3A.3A actual first-login (public HTTP, PostgreSQL)",
+      "heavy": false
+    },
+    {
+      "id": "p3a3_first_login_security_edge",
+      "specSuffix": "usr-p3a3-first-login-security-edge.postgres.integration.spec.ts",
+      "logMarker": "USR-P3A.3A first-login security edge (PostgreSQL)",
+      "heavy": false
+    },
+    {
+      "id": "p3a3_credential_authority",
+      "specSuffix": "usr-p3a3-credential-authority.postgres.integration.spec.ts",
+      "logMarker": "USR-P3A.3A credential authority + FLE (PostgreSQL)",
+      "heavy": false
+    },
+    {
+      "id": "p3a3_credential_delivery_edge",
+      "specSuffix": "usr-p3a3-credential-delivery-edge.postgres.integration.spec.ts",
+      "logMarker": "USR-P3A.3A credential delivery edge CR01",
+      "heavy": false
+    },
+    {
+      "id": "p3a3_identity_http_security",
+      "specSuffix": "usr-p3a3-identity-http-security.postgres.integration.spec.ts",
+      "logMarker": "USR-P3A.3 identity HTTP authorization (PostgreSQL)",
+      "heavy": false
+    },
+    {
+      "id": "p3a3_full_appmodule_boot",
+      "specSuffix": "usr-p3a3-full-appmodule-boot.postgres.integration.spec.ts",
+      "logMarker": "USR-P3A.3C full AppModule boot",
+      "heavy": true
+    },
+    {
+      "id": "master_global_identity_policy",
+      "specSuffix": "master-global-identity-operation.policy.spec.ts",
+      "logMarker": "USR-P3A policy unit",
+      "heavy": false
+    },
+    {
+      "id": "iam_invite_acceptance_security",
+      "specSuffix": "iam-invite-acceptance.security.spec.ts",
+      "logMarker": "IAM invite acceptance security regression",
+      "heavy": false
+    }
+  ]
+}

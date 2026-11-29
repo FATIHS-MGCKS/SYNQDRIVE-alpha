@@ -28,11 +28,18 @@ import { IamAccessReviewSnapshotService } from './iam-access-review-snapshot.ser
 import { IamTeamService } from './iam-team.service';
 import { IamAccessReviewController } from './iam-access-review.controller';
 import { IamTeamController } from './iam-team.controller';
+import { MasterGlobalIdentityService } from './master-global-identity.service';
+import { MasterCredentialSetupDeliveryService } from './master-credential-setup-delivery.service';
 import { IamMfaModule } from '@modules/iam-mfa/iam-mfa.module';
 import { AuthApiModule } from '@modules/auth/auth.module';
+import { AuthModule } from '@shared/auth/auth.module';
 
 @Module({
-  imports: [forwardRef(() => IamMfaModule), forwardRef(() => AuthApiModule)],
+  imports: [
+    forwardRef(() => IamMfaModule),
+    forwardRef(() => AuthApiModule),
+    forwardRef(() => AuthModule),
+  ],
   controllers: [
     UsersController,
     OrganizationInvitesController,
@@ -65,9 +72,13 @@ import { AuthApiModule } from '@modules/auth/auth.module';
     IamAccessReviewService,
     IamAccessReviewSnapshotService,
     IamTeamService,
+    MasterGlobalIdentityService,
+    MasterCredentialSetupDeliveryService,
   ],
   exports: [
     UsersService,
+    MasterGlobalIdentityService,
+    MasterCredentialSetupDeliveryService,
     OrganizationInviteService,
     OrganizationRoleService,
     CommunicationPermissionBackfillService,
