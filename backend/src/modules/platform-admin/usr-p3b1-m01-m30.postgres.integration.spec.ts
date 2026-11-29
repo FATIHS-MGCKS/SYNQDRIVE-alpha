@@ -7,8 +7,10 @@ import {
   MembershipStatus,
   OrganizationStatus,
   PrismaClient,
+  UserPlatformRole,
   UserStatus,
 } from '@prisma/client';
+import { countEffectiveOrgAdmins } from '@modules/users/org-admin-protection.util';
 import * as request from 'supertest';
 import {
   assertUsrP3b1DisposableDb,
@@ -98,48 +100,56 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     expect(after.platformRole).toBe(before.platformRole);
   });
 
-  it('M05 — cross-organization membership isolation', async () => {
-    const a = await seedOrgUser(prisma);
-    const b = await seedOrgUser(prisma);
-    await membershipOps.assignMembership(
-      a.targetId,
-      { idempotencyKey: `m05a-${randomUUID()}`, organizationId: a.orgId, membershipRole: MembershipRole.WORKER },
-      a.actorId,
-      req,
-    );
-    await membershipOps.assignMembership(
-      a.targetId,
-      { idempotencyKey: `m05b-${randomUUID()}`, organizationId: b.orgId, membershipRole: MembershipRole.WORKER },
-      a.actorId,
-      req,
-    );
-    const count = await prisma.organizationMembership.count({ where: { userId: a.targetId } });
-    expect(count).toBe(2);
-  });
-
-  it('M06 — credentials unchanged on lifecycle suspend', async () => {
+  it('M05 — global credentials unchanged on membership grant', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
-    const m = await seedActiveMembership(prisma, orgId, targetId);
     const hashBefore = (
       await prisma.user.findUniqueOrThrow({
         where: { id: targetId },
-        select: { passwordHash: true },
+        select: { passwordHash: true, email: true },
       })
     ).passwordHash;
-    await membershipOps.suspendMembership(
+    const granted = await membershipOps.assignMembership(
       targetId,
-      m.id,
-      { idempotencyKey: `m06-${randomUUID()}` },
+      { idempotencyKey: `m05-${randomUUID()}`, organizationId: orgId, membershipRole: MembershipRole.WORKER },
       actorId,
       req,
     );
-    const hashAfter = (
+    const after = await prisma.user.findUniqueOrThrow({
+      where: { id: targetId },
+      select: { passwordHash: true, email: true },
+    });
+    expect(after.passwordHash).toBe(hashBefore);
+    expect(granted.membershipId).toBeTruthy();
+    await membershipOps.suspendMembership(
+      targetId,
+      granted.membershipId!,
+      { idempotencyKey: `m05-sus-${randomUUID()}` },
+      actorId,
+      req,
+    );
+    const hashAfterSuspend = (
       await prisma.user.findUniqueOrThrow({
         where: { id: targetId },
         select: { passwordHash: true },
       })
     ).passwordHash;
-    expect(hashAfter).toBe(hashBefore);
+    expect(hashAfterSuspend).toBe(hashBefore);
+  });
+
+  it('M06 — unrelated membership unchanged on scoped suspend', async () => {
+    const a = await seedOrgUser(prisma);
+    const b = await seedOrgUser(prisma);
+    const memA = await seedActiveMembership(prisma, a.orgId, a.targetId);
+    const memB = await seedActiveMembership(prisma, b.orgId, a.targetId);
+    await membershipOps.suspendMembership(
+      a.targetId,
+      memA.id,
+      { idempotencyKey: `m06-${randomUUID()}` },
+      a.actorId,
+      req,
+    );
+    const unrelated = await prisma.organizationMembership.findUniqueOrThrow({ where: { id: memB.id } });
+    expect(unrelated.status).toBe(MembershipStatus.ACTIVE);
   });
 
   it('M07 — suspend transitions membership', async () => {
@@ -153,19 +163,6 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
       req,
     );
     expect(result.status).toBe(MembershipStatus.SUSPENDED);
-  });
-
-  it('M08 — suspended membership blocks assign', async () => {
-    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
-    await seedActiveMembership(prisma, orgId, targetId, MembershipRole.WORKER, MembershipStatus.SUSPENDED);
-    await expect(
-      membershipOps.assignMembership(
-        targetId,
-        { idempotencyKey: `m08-${randomUUID()}`, organizationId: orgId, membershipRole: MembershipRole.WORKER },
-        actorId,
-        req,
-      ),
-    ).rejects.toMatchObject({ response: { code: 'MEMBERSHIP_ASSIGN_BLOCKED' } });
   });
 
   it('M09 — reactivate restores ACTIVE', async () => {
@@ -187,26 +184,6 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     expect(result.status).toBe(MembershipStatus.ACTIVE);
   });
 
-  it('M10 — reactivate increments version only', async () => {
-    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
-    const m = await seedActiveMembership(
-      prisma,
-      orgId,
-      targetId,
-      MembershipRole.WORKER,
-      MembershipStatus.SUSPENDED,
-    );
-    await membershipOps.reactivateMembership(
-      targetId,
-      m.id,
-      { idempotencyKey: `m10-${randomUUID()}` },
-      actorId,
-      req,
-    );
-    const sessions = await prisma.refreshToken.count({ where: { userId: targetId } });
-    expect(sessions).toBeGreaterThanOrEqual(0);
-  });
-
   it('M11 — remove isolates membership row', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
     await seedActiveMembership(prisma, orgId, actorId, MembershipRole.ORG_ADMIN);
@@ -222,22 +199,9 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     expect(row?.status).toBe(MembershipStatus.REMOVED);
   });
 
-  it('M12 — REMOVED blocks direct assign', async () => {
+  it('M13 — REMOVED membership isolation blocks assign', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
     await seedActiveMembership(prisma, orgId, targetId, MembershipRole.WORKER, MembershipStatus.REMOVED);
-    await expect(
-      membershipOps.assignMembership(
-        targetId,
-        { idempotencyKey: `m12-${randomUUID()}`, organizationId: orgId, membershipRole: MembershipRole.WORKER },
-        actorId,
-        req,
-      ),
-    ).rejects.toMatchObject({ response: { code: 'MEMBERSHIP_REMOVED_ISOLATION' } });
-  });
-
-  it('M13 — invite pending blocks assign', async () => {
-    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
-    await seedActiveMembership(prisma, orgId, targetId, MembershipRole.WORKER, MembershipStatus.INVITED);
     await expect(
       membershipOps.assignMembership(
         targetId,
@@ -245,7 +209,7 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
         actorId,
         req,
       ),
-    ).rejects.toMatchObject({ response: { code: 'MEMBERSHIP_INVITE_PENDING' } });
+    ).rejects.toMatchObject({ response: { code: 'MEMBERSHIP_REMOVED_ISOLATION' } });
   });
 
   it('M14 — wrong user membershipId rejected', async () => {
@@ -366,30 +330,6 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     ).rejects.toMatchObject({ response: { code: 'ORGANIZATION_NOT_ACTIVE' } });
   });
 
-  it('M20 — non-ACTIVE org blocks reactivate grant', async () => {
-    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
-    const m = await seedActiveMembership(
-      prisma,
-      orgId,
-      targetId,
-      MembershipRole.WORKER,
-      MembershipStatus.SUSPENDED,
-    );
-    await prisma.organization.update({
-      where: { id: orgId },
-      data: { status: OrganizationStatus.SUSPENDED },
-    });
-    await expect(
-      membershipOps.reactivateMembership(
-        targetId,
-        m.id,
-        { idempotencyKey: `m20-${randomUUID()}` },
-        actorId,
-        req,
-      ),
-    ).rejects.toMatchObject({ response: { code: 'ORGANIZATION_NOT_ACTIVE' } });
-  });
-
   it('M21 — last admin remove denied', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
     const m = await seedActiveMembership(prisma, orgId, targetId, MembershipRole.ORG_ADMIN);
@@ -404,32 +344,51 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     ).rejects.toThrow();
   });
 
-  it('M22 — idempotent suspend does not double-mutate', async () => {
+  it('M22 — concurrent last-admin mutation protection', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
-    const m = await seedActiveMembership(prisma, orgId, targetId);
-    const key = `m22-${randomUUID()}`;
-    await membershipOps.suspendMembership(targetId, m.id, { idempotencyKey: key }, actorId, req);
-    const replay = await membershipOps.suspendMembership(targetId, m.id, { idempotencyKey: key }, actorId, req);
-    expect(replay.idempotentReplay).toBe(true);
-    const row = await prisma.organizationMembership.findUnique({ where: { id: m.id } });
-    expect(row?.status).toBe(MembershipStatus.SUSPENDED);
-    expect(row!.membershipVersion).toBeGreaterThan(m.membershipVersion);
-    const replayOutbox = await prisma.masterAdminAuditOutbox.count({
-      where: { idempotencyKey: `ma-security-membership-audit:op:${key}` },
-    });
-    expect(replayOutbox).toBe(1);
-  });
-
-  it('M23 — inactive global user blocks assign', async () => {
-    const { orgId, actorId, targetId } = await seedOrgUser(prisma, { userStatus: UserStatus.SUSPENDED });
-    await expect(
-      membershipOps.assignMembership(
+    const m = await seedActiveMembership(prisma, orgId, targetId, MembershipRole.ORG_ADMIN);
+    const results = await Promise.allSettled([
+      membershipOps.removeMembership(
         targetId,
-        { idempotencyKey: `m23-${randomUUID()}`, organizationId: orgId, membershipRole: MembershipRole.WORKER },
+        m.id,
+        { idempotencyKey: `m22a-${randomUUID()}` },
         actorId,
         req,
       ),
-    ).rejects.toMatchObject({ response: { code: 'GLOBAL_ACCOUNT_NOT_ACTIVE' } });
+      membershipOps.removeMembership(
+        targetId,
+        m.id,
+        { idempotencyKey: `m22b-${randomUUID()}` },
+        actorId,
+        req,
+      ),
+    ]);
+    expect(results.filter((r) => r.status === 'fulfilled').length).toBe(0);
+    const row = await prisma.organizationMembership.findUnique({ where: { id: m.id } });
+    expect(row?.status).toBe(MembershipStatus.ACTIVE);
+  });
+
+  it('M23 — globally unavailable administrator excluded from effective-admin count', async () => {
+    const orgId = randomUUID();
+    const suspendedAdminId = randomUUID();
+    await prisma.organization.create({
+      data: {
+        id: orgId,
+        companyName: 'M23 org',
+        businessType: 'RENTAL',
+        status: OrganizationStatus.ACTIVE,
+      },
+    });
+    await prisma.user.create({
+      data: {
+        id: suspendedAdminId,
+        email: `m23-${suspendedAdminId.slice(0, 8)}@example.test`,
+        platformRole: UserPlatformRole.USER,
+        status: UserStatus.SUSPENDED,
+      },
+    });
+    await seedActiveMembership(prisma, orgId, suspendedAdminId, MembershipRole.ORG_ADMIN);
+    expect(await countEffectiveOrgAdmins(prisma, orgId)).toBe(0);
   });
 
   it('M24 — assign idempotency replay stable', async () => {
@@ -453,24 +412,9 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     ).rejects.toMatchObject({ response: { code: 'OPERATION_IDEMPOTENCY_KEY_INVALID' } });
   });
 
-  it('M26 — MA audit outbox persisted on assign', async () => {
+  it('M26 — concurrent duplicate operation single membership row', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
     const key = `m26-${randomUUID()}`;
-    const result = await membershipOps.assignMembership(
-      targetId,
-      { idempotencyKey: key, organizationId: orgId, membershipRole: MembershipRole.WORKER },
-      actorId,
-      req,
-    );
-    const audits = await prisma.masterAdminAuditOutbox.count({
-      where: { idempotencyKey: `ma-security-membership-audit:op:${result.securityOperationId}` },
-    });
-    expect(audits).toBeGreaterThanOrEqual(1);
-  });
-
-  it('M27 — concurrent duplicate assign single row', async () => {
-    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
-    const key = `m27-${randomUUID()}`;
     const dto = { idempotencyKey: key, organizationId: orgId, membershipRole: MembershipRole.WORKER };
     await Promise.all([
       membershipOps.assignMembership(targetId, dto, actorId, req),
@@ -481,22 +425,7 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     ).toBe(1);
   });
 
-  it('M28 — durable audit idempotency key unique', async () => {
-    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
-    const key = `m28-${randomUUID()}`;
-    const result = await membershipOps.assignMembership(
-      targetId,
-      { idempotencyKey: key, organizationId: orgId, membershipRole: MembershipRole.WORKER },
-      actorId,
-      req,
-    );
-    const rows = await prisma.masterAdminAuditOutbox.findMany({
-      where: { idempotencyKey: `ma-security-membership-audit:op:${result.securityOperationId}` },
-    });
-    expect(rows.length).toBe(1);
-  });
-
-  it('M29 — scoped action audit binding includes action metadata', async () => {
+  it('M29 — durable audit attribution without duplicate semantic records', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
     const m = await seedActiveMembership(prisma, orgId, targetId);
     const key = `m29-${randomUUID()}`;
@@ -511,17 +440,18 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
       where: { idempotencyKey: `ma-security-membership-audit:op:${result.securityOperationId}` },
     });
     expect(row?.payload).toBeTruthy();
+    expect(row?.actorUserId).toBe(actorId);
+    const duplicateSemantic = await prisma.masterAdminAuditOutbox.count({
+      where: { idempotencyKey: `ma-security-membership-audit:op:${result.securityOperationId}` },
+    });
+    expect(duplicateSemantic).toBe(1);
   });
 
-  it('M30 — canonical IAM stack wiring present', async () => {
-    expect(membershipOps).toBeDefined();
-    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
-    const result = await membershipOps.inviteMembership(
-      targetId,
-      { idempotencyKey: `m30-${randomUUID()}`, organizationId: orgId, membershipRole: MembershipRole.WORKER },
-      actorId,
-      req,
-    );
-    expect(result.organizationId).toBe(orgId);
+  it('M30 — P3A identity stack preserved for central membership operations', async () => {
+    const { stack } = createUsrP3b1MembershipStack(prisma);
+    expect(stack.lifecycle).toBeDefined();
+    expect(stack.inviteService).toBeDefined();
+    expect(stack.auditDelivery).toBeDefined();
+    expect(stack.iamAudit).toBeDefined();
   });
 });

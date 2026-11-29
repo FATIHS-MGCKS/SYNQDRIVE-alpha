@@ -24,6 +24,24 @@
       "specSuffix": "usr-p3b1-m01-m30.postgres.integration.spec.ts",
       "logMarker": "USR-P3B.1 M01-M30 acceptance matrix PostgreSQL",
       "heavy": false
+    },
+    {
+      "id": "p3b1_session_access",
+      "specSuffix": "usr-p3b1-session-access-evidence.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 session access evidence PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b1_admin_race_barriers",
+      "specSuffix": "usr-p3b1-admin-race-barriers.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 admin race barriers PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b1_membership_http",
+      "specSuffix": "usr-p3b1-membership-http-evidence.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 membership HTTP evidence PostgreSQL",
+      "heavy": false
     }
   ]
 }

@@ -19,11 +19,12 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
   jest.setTimeout(180_000);
   let prisma: PrismaClient;
   let membershipOps: MasterSecurityMembershipService;
+  let stack: ReturnType<typeof createUsrP3b1MembershipStack>['stack'];
 
   beforeAll(() => {
     assertUsrP3b1DisposableDb();
     prisma = new PrismaClient();
-    ({ membershipOps } = createUsrP3b1MembershipStack(prisma));
+    ({ membershipOps, stack } = createUsrP3b1MembershipStack(prisma));
   });
 
   afterAll(async () => {
@@ -149,5 +150,38 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
       where: { idempotencyKey: `ma-security-membership-audit:op:${first.securityOperationId}` },
     });
     expect(auditRows).toBeGreaterThanOrEqual(1);
+  });
+
+  it('M27 — lost acknowledgement replay returns authoritative assign result', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    const key = `m27-${randomUUID()}`;
+    const dto = { idempotencyKey: key, organizationId: orgId, membershipRole: MembershipRole.WORKER };
+    const spy = jest.spyOn(stack.auditDelivery, 'attemptImmediateDelivery').mockResolvedValue('FAILED');
+    const first = await membershipOps.assignMembership(targetId, dto, actorId, req);
+    spy.mockRestore();
+    const replay = await membershipOps.assignMembership(targetId, dto, actorId, req);
+    expect(replay.idempotentReplay).toBe(true);
+    expect(replay.membershipId).toBe(first.membershipId);
+    expect(replay.securityOperationId).toBe(first.securityOperationId);
+  });
+
+  it('M28 — audit persistence failure rolls back assign mutation', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    const key = `m28-${randomUUID()}`;
+    jest
+      .spyOn(stack.auditDelivery, 'persistAuthoritativeAuditIntent')
+      .mockRejectedValueOnce(new Error('M28_audit_persist_fail'));
+    await expect(
+      membershipOps.assignMembership(
+        targetId,
+        { idempotencyKey: key, organizationId: orgId, membershipRole: MembershipRole.WORKER },
+        actorId,
+        req,
+      ),
+    ).rejects.toThrow();
+    expect(
+      await prisma.organizationMembership.count({ where: { userId: targetId, organizationId: orgId } }),
+    ).toBe(0);
+    jest.restoreAllMocks();
   });
 });

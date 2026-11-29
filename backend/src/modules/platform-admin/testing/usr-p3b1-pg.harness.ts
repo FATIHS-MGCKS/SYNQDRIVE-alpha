@@ -9,7 +9,9 @@ import {
   UserStatus,
 } from '@prisma/client';
 import { MasterSecurityMembershipService } from '../master-security-membership.service';
+import * as jwt from 'jsonwebtoken';
 import { createUsrP3a3IdentityPgStack } from '@modules/users/testing/usr-p3a3-identity-pg-stack.helper';
+import { createUsrP2PgIamStack } from '@modules/users/testing/usr-p2-pg-iam-stack.helper';
 import { OrganizationRoleService } from '@modules/users/organization-role.service';
 import { OrganizationRoleVersionService } from '@modules/users/organization-role-version.service';
 
@@ -29,6 +31,8 @@ export function assertUsrP3b1DisposableDb(): void {
   }
 }
 
+export const USR_P3B1_JWT_SECRET = 'usr-p3b1-session-evidence-secret';
+
 export function createUsrP3b1MembershipStack(prisma: PrismaClient) {
   const stack = createUsrP3a3IdentityPgStack(prisma);
   const roleService = new OrganizationRoleService(
@@ -45,6 +49,44 @@ export function createUsrP3b1MembershipStack(prisma: PrismaClient) {
     stack.iamAudit,
   );
   return { stack, membershipOps, roleService };
+}
+
+export function createUsrP3b1SessionEvidenceStack(prisma: PrismaClient) {
+  const base = createUsrP3b1MembershipStack(prisma);
+  const p2 = createUsrP2PgIamStack(prisma, USR_P3B1_JWT_SECRET);
+  return { ...base, p2 };
+}
+
+export async function issueOrgBoundSession(
+  refresh: ReturnType<typeof createUsrP2PgIamStack>['refresh'],
+  input: {
+    userId: string;
+    email: string;
+    organizationId: string;
+    membershipId: string;
+    membershipVersion: number;
+    role?: string;
+  },
+) {
+  return refresh.issueTokenPair(
+    {
+      id: input.userId,
+      email: input.email,
+      platformRole: UserPlatformRole.USER,
+      sessionVersion: 0,
+      securityVersion: 0,
+    },
+    {
+      organizationId: input.organizationId,
+      membershipId: input.membershipId,
+      role: input.role ?? 'WORKER',
+      membershipVersion: input.membershipVersion,
+    },
+  );
+}
+
+export function decodeAccessToken(accessToken: string) {
+  return jwt.verify(accessToken, USR_P3B1_JWT_SECRET) as jwt.JwtPayload;
 }
 
 export const defaultMaAuditReq = {

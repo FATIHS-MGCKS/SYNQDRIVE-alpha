@@ -109,18 +109,20 @@ run_jest_suite() {
 }
 
 export USR_P3B1_CENTRAL_MEMBERSHIP_PG=1
+export USR_P3A3_IDENTITY_HTTP_PG=1
 
-log 'USR-P3B.1 central membership PostgreSQL'
-run_jest_suite p3b1_central_membership usr-p3b1-central-membership.postgres.integration.spec.ts
+MANIFEST_JSON="${ROOT}/scripts/test/usr-p3b1-gate-suite-manifest.json"
+while IFS='|' read -r suite_id spec_suffix log_marker; do
+  [ -z "$suite_id" ] && continue
+  log "$log_marker"
+  run_jest_suite "$suite_id" "$spec_suffix"
+done < <(node -e "
+const m=require(process.argv[1]);
+for (const s of m.suites) console.log([s.id, s.specSuffix, s.logMarker].join('|'));
+" "$MANIFEST_JSON")
 
-log 'USR-P3B.1 membership concurrency PostgreSQL'
-run_jest_suite p3b1_concurrency usr-p3b1-membership-concurrency.postgres.integration.spec.ts
-
-log 'USR-P3B.1 membership idempotency PostgreSQL'
-run_jest_suite p3b1_idempotency usr-p3b1-membership-idempotency.postgres.integration.spec.ts
-
-log 'USR-P3B.1 M01-M30 acceptance matrix PostgreSQL'
-run_jest_suite p3b1_acceptance_m01_m30 usr-p3b1-m01-m30.postgres.integration.spec.ts
+log 'USR-P3B.1 gate evidence negative harness'
+bash scripts/test/usr-p3b1-postgres-gate-evidence-negative-harness.sh | tee -a "$GATE_LOG" || fail 'negative harness failed'
 
 EVIDENCE_OUT="$(node scripts/test/usr-p3b1-postgres-gate-evidence.mjs --manifest-dir "$MANIFEST_DIR")" || fail 'gate evidence validation failed'
 log "$EVIDENCE_OUT"

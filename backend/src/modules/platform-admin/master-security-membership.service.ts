@@ -9,6 +9,7 @@ import {
   MembershipStatus,
   OrganizationStatus,
   Prisma,
+  UserPlatformRole,
   UserStatus,
 } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
@@ -96,6 +97,7 @@ export class MasterSecurityMembershipService {
         organizationIds: [dto.organizationId],
         userIds: [targetUserId, actorUserId],
       });
+      await this.assertPrivilegedActorInTx(tx, actorUserId);
       await this.assertOrganizationActiveForGrantInTx(tx, dto.organizationId);
       await this.assertTargetUserActiveInTx(tx, targetUserId);
 
@@ -189,6 +191,7 @@ export class MasterSecurityMembershipService {
         organizationIds: [dto.organizationId],
         userIds: [targetUserId, actorUserId],
       });
+      await this.assertPrivilegedActorInTx(tx, actorUserId);
       await this.assertOrganizationActiveForGrantInTx(tx, dto.organizationId);
       const user = await this.assertTargetUserActiveInTx(tx, targetUserId);
 
@@ -299,18 +302,6 @@ export class MasterSecurityMembershipService {
     req: MasterSecurityMembershipAuditRequest,
   ): Promise<MasterSecurityMembershipMutationResult> {
     const membership = await this.resolveMembershipForUser(targetUserId, membershipId);
-    const ownershipConflicts = await detectOwnershipConflicts(
-      this.prisma,
-      membership.organizationId,
-      targetUserId,
-    );
-    if (ownershipConflicts.length > 0) {
-      throw new BadRequestException({
-        code: 'MEMBERSHIP_OWNERSHIP_CONFLICT',
-        message: 'Membership cannot be removed while ownership conflicts exist',
-        conflicts: ownershipConflicts,
-      });
-    }
     const userEmail =
       (
         await this.prisma.user.findUnique({
@@ -325,8 +316,33 @@ export class MasterSecurityMembershipService {
       dto,
       actorUserId,
       req,
-      removeContext: { ownershipConflicts, userEmail },
+      removeContext: { userEmail },
     });
+  }
+
+  private async assertPrivilegedActorInTx(tx: Prisma.TransactionClient, actorUserId: string) {
+    const actor = await tx.user.findUnique({
+      where: { id: actorUserId },
+      select: { id: true, status: true, platformRole: true },
+    });
+    if (!actor) {
+      throw new BadRequestException({
+        code: 'PRIVILEGED_ACTOR_NOT_FOUND',
+        message: 'Actor user not found.',
+      });
+    }
+    if (actor.status !== UserStatus.ACTIVE) {
+      throw new BadRequestException({
+        code: 'PRIVILEGED_ACTOR_NOT_ACTIVE',
+        message: 'Actor global account must be ACTIVE.',
+      });
+    }
+    if (actor.platformRole !== UserPlatformRole.MASTER_ADMIN) {
+      throw new BadRequestException({
+        code: 'PRIVILEGED_ACTOR_ROLE_DENIED',
+        message: 'Membership management requires MASTER_ADMIN.',
+      });
+    }
   }
 
   private assertCentralDirectAssignmentAdmission(
@@ -390,7 +406,6 @@ export class MasterSecurityMembershipService {
     actorUserId: string;
     req: MasterSecurityMembershipAuditRequest;
     removeContext?: {
-      ownershipConflicts: Awaited<ReturnType<typeof detectOwnershipConflicts>>;
       userEmail: string;
     };
   }): Promise<MasterSecurityMembershipMutationResult> {
@@ -421,6 +436,7 @@ export class MasterSecurityMembershipService {
           organizationIds: [input.membership.organizationId],
           userIds: [input.targetUserId, input.actorUserId],
         });
+        await this.assertPrivilegedActorInTx(tx, input.actorUserId);
 
         const freshMembership = await tx.organizationMembership.findUnique({
           where: { id: input.membership.id },
@@ -482,6 +498,18 @@ export class MasterSecurityMembershipService {
           if (!input.removeContext?.userEmail) {
             throw new BadRequestException('Remove context required');
           }
+          const ownershipConflicts = await detectOwnershipConflicts(
+            tx,
+            freshMembership.organizationId,
+            input.targetUserId,
+          );
+          if (ownershipConflicts.length > 0) {
+            throw new BadRequestException({
+              code: 'MEMBERSHIP_OWNERSHIP_CONFLICT',
+              message: 'Membership cannot be removed while ownership conflicts exist',
+              conflicts: ownershipConflicts,
+            });
+          }
           lifecycleApplied = await this.lifecycle.applyLeaverInTransaction(tx, {
             organizationId: freshMembership.organizationId,
             userId: input.targetUserId,
@@ -492,7 +520,7 @@ export class MasterSecurityMembershipService {
             targetStatus: MembershipStatus.REMOVED,
             auditAction: UserAccessAuditAction.MEMBERSHIP_REMOVED,
             description: 'Mitgliedschaft entfernt (leaver)',
-            ownershipConflicts: input.removeContext.ownershipConflicts,
+            ownershipConflicts,
             skipLockAcquisition: true,
           });
         } else {
