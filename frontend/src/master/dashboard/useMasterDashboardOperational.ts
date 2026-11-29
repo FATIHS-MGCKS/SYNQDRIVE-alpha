@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import {
   fetchOperationalDashboard,
   getOperationalDashboardSnapshot,
@@ -6,7 +6,7 @@ import {
   subscribeOperationalDashboard,
 } from './operational-cache';
 import { mapDashboardOverallToNavState } from './operational-status-contract';
-import { projectOperationalDashboardState, type OperationalClientProjection } from './operational-projection';
+import type { OperationalClientProjection } from './operational-projection';
 import type { MasterDashboardOperationalDto } from './types';
 
 export interface UseMasterDashboardOperationalResult {
@@ -35,30 +35,8 @@ export function useMasterDashboardOperational(): UseMasterDashboardOperationalRe
 
   const [loading, setLoading] = useState(!storeSnapshot.data);
   const [error, setError] = useState<string | null>(null);
-  const [freshnessTick, setFreshnessTick] = useState(0);
 
-  useEffect(() => {
-    const id = setInterval(() => setFreshnessTick((n) => n + 1), 30_000);
-    return () => clearInterval(id);
-  }, []);
-
-  const projection = useMemo(() => {
-    void freshnessTick;
-    if (!storeSnapshot.data) return null;
-    const now = Date.now();
-    return projectOperationalDashboardState(storeSnapshot.data, {
-      evaluationNowMs: now,
-      clientFetchAtMs: storeSnapshot.fetchedAt,
-      lastAttemptAtMs: storeSnapshot.lastAttemptAt,
-      evaluationPassActive: now - storeSnapshot.fetchedAt <= 50,
-    });
-  }, [
-    storeSnapshot.data,
-    storeSnapshot.fetchedAt,
-    storeSnapshot.lastAttemptAt,
-    freshnessTick,
-  ]);
-
+  const projection = storeSnapshot.projection;
   const effectiveOverallStatus = presentOverall(storeSnapshot.data, projection);
   const isStale = Boolean(projection?.currentStatusExpired);
 

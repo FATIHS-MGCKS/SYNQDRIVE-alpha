@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderHook } from '../../test/renderHook';
 import { setAuth, clearAuth, type AuthUser } from '../../lib/auth';
 import { beginAuthenticatedSession, bumpAuthSessionEpoch, getAuthSessionEpoch } from '../../lib/auth-session-refresh';
 import { clearAuthSession } from '../../lib/auth-api-transport';
@@ -9,14 +10,15 @@ import {
   fetchOperationalDashboard,
   getCachedOperationalDashboard,
   getOperationalDashboardSnapshot,
-  resetOperationalDashboardAuthBoundary,
 } from './operational-cache';
 import { buildOperationalDashboardIdentity } from './operational-identity';
 import {
   mergeOperationalDashboardDto,
   projectOperationalDashboardState,
+  type OperationalClientProjectionContext,
 } from './operational-projection';
-import { operationalToNavBadgeState } from './useMasterDashboardOperational';
+import { operationalToNavBadgeState, useMasterDashboardOperational } from './useMasterDashboardOperational';
+import { useMasterNavBadges } from '../navigation/useMasterNavBadges';
 import type { MasterDashboardOperationalDto } from './types';
 
 const masterUser: AuthUser = {
@@ -40,8 +42,9 @@ const billingUser: AuthUser = {
 };
 
 function dto(partial: Partial<MasterDashboardOperationalDto>): MasterDashboardOperationalDto {
+  const nowIso = new Date().toISOString();
   return {
-    generatedAt: new Date().toISOString(),
+    generatedAt: nowIso,
     overallStatus: 'healthy',
     incidentSummary: { count: 0, highestSeverity: null, affectedOrganizationCount: 0 },
     domainStatus: {
@@ -53,12 +56,23 @@ function dto(partial: Partial<MasterDashboardOperationalDto>): MasterDashboardOp
       support: 'ok',
     },
     incidents: [],
-    platformHealth: null,
+    platformHealth: {
+      generatedAt: nowIso,
+      readiness: { status: 'ok' },
+      queueMonitoring: { availability: 'observed', observedAt: nowIso, scope: 'replica' },
+      queues: [],
+      statusEvaluation: {
+        aggregate: 'HEALTHY',
+        overall: 'healthy',
+        coverage: 'COMPLETE',
+        evaluatedAt: nowIso,
+      },
+    },
     billing: null,
     connectivity: null,
     resilience: {
-      generatedAt: new Date().toISOString(),
-      overall: 'unknown',
+      generatedAt: nowIso,
+      overall: 'healthy',
       postgres: { lastSuccessAt: null, status: 'unknown' },
       clickhouse: { lastSuccessAt: null, status: 'unknown' },
       offsite: { lastSyncAt: null, status: 'unknown' },
@@ -74,14 +88,30 @@ function dto(partial: Partial<MasterDashboardOperationalDto>): MasterDashboardOp
       aggregate: 'HEALTHY',
       overall: 'healthy',
       coverage: 'COMPLETE',
-      evaluatedAt: new Date().toISOString(),
+      evaluatedAt: nowIso,
     },
     observations: {
       clientMustNotTreatGeneratedAtAsSourceObservation: true,
-      snapshotGeneratedAt: new Date().toISOString(),
-      queueObservedAt: new Date().toISOString(),
+      snapshotGeneratedAt: nowIso,
+      queueObservedAt: nowIso,
+      readinessCollectedInComposition: true,
+      monitoringHistoricalWindowQueriedInComposition: true,
+      alertsLiveCompositionFetch: true,
     },
     ...partial,
+  };
+}
+
+function compositionCtx(
+  payload: MasterDashboardOperationalDto,
+  evaluationNowMs: number,
+): OperationalClientProjectionContext {
+  const anchor = Date.parse(payload.statusEvaluation?.evaluatedAt ?? '') || evaluationNowMs;
+  return {
+    evaluationNowMs,
+    compositionAnchorMs: anchor,
+    clientFetchAtMs: evaluationNowMs,
+    lastAttemptAtMs: evaluationNowMs,
   };
 }
 
@@ -90,7 +120,18 @@ const apiMock = vi.hoisted(() => ({
 }));
 
 vi.mock('../../lib/api', () => ({
-  api: { admin: { dashboardOperational: apiMock.dashboardOperational } },
+  api: {
+    admin: {
+      dashboardOperational: apiMock.dashboardOperational,
+      securityAccess: { attentionSummary: vi.fn().mockResolvedValue({ total: 0 }) },
+      platformIntegrations: {
+        attentionSummary: vi.fn().mockResolvedValue({ total: 0 }),
+        directory: vi.fn().mockResolvedValue({ entries: [] }),
+      },
+    },
+    account: { mfa: { status: vi.fn().mockResolvedValue({ enrolled: true }) } },
+    vehicles: { operationalOverview: vi.fn().mockResolvedValue({ counts: { withAttention: 0 } }) },
+  },
 }));
 
 describe('operational projection R2 matrix', () => {
@@ -152,14 +193,30 @@ describe('operational projection R2 matrix', () => {
       moduleErrors: { platformHealth: 'timeout' },
       lastKnownCritical: null,
     });
-    const merged = mergeOperationalDashboardDto(previous, partial, {
-      evaluationNowMs: Date.now(),
-      clientFetchAtMs: Date.now(),
-      lastAttemptAtMs: Date.now(),
-      evaluationPassActive: true,
-    });
+    const ctx = compositionCtx(partial, Date.parse(partial.statusEvaluation!.evaluatedAt));
+    const { dto: merged } = mergeOperationalDashboardDto(previous, partial, ctx);
     expect(merged.lastKnownCritical?.summary).toBe('Queue outage');
     expect(merged.lastKnownCritical?.uncertain).toBe(true);
+  });
+
+  it('R2-05 fresh unrelated healthy evidence does not erase critical history', () => {
+    const previous = dto({
+      overallStatus: 'critical',
+      lastKnownCritical: {
+        summary: 'Queue backlog',
+        affectedComponent: 'Workers',
+        observedAt: '2026-01-01T00:00:00.000Z',
+        uncertain: false,
+      },
+    });
+    const incoming = dto({
+      overallStatus: 'healthy',
+      moduleErrors: { billing: 'timeout' },
+      lastKnownCritical: null,
+    });
+    const ctx = compositionCtx(incoming, Date.parse(incoming.statusEvaluation!.evaluatedAt));
+    const { dto: merged } = mergeOperationalDashboardDto(previous, incoming, ctx);
+    expect(merged.lastKnownCritical?.summary).toBe('Queue backlog');
   });
 
   it('R2-06 fresh healthy resolves previous critical evidence', () => {
@@ -173,12 +230,8 @@ describe('operational projection R2 matrix', () => {
       },
     });
     const healthy = dto({ overallStatus: 'healthy', lastKnownCritical: null });
-    const merged = mergeOperationalDashboardDto(previous, healthy, {
-      evaluationNowMs: Date.now(),
-      clientFetchAtMs: Date.now(),
-      lastAttemptAtMs: Date.now(),
-      evaluationPassActive: true,
-    });
+    const ctx = compositionCtx(healthy, Date.parse(healthy.statusEvaluation!.evaluatedAt));
+    const { dto: merged } = mergeOperationalDashboardDto(previous, healthy, ctx);
     expect(merged.lastKnownCritical).toBeNull();
   });
 
@@ -191,67 +244,94 @@ describe('operational projection R2 matrix', () => {
         evaluatedAt: '2020-01-01T00:00:00.000Z',
       },
     });
+    const anchor = Date.parse('2020-01-01T00:00:00.000Z');
     const projection = projectOperationalDashboardState(payload, {
       evaluationNowMs: Date.now(),
+      compositionAnchorMs: anchor,
       clientFetchAtMs: Date.now() - 120_000,
       lastAttemptAtMs: Date.now() - 120_000,
-      evaluationPassActive: false,
     });
     expect(projection.effectiveOverallStatus).toBe('unknown');
     expect(projection.currentStatusExpired).toBe(true);
   });
 
-  it('R2-09 missing invalid and future timestamps cannot establish freshness', () => {
-    const invalid = projectOperationalDashboardState(
-      dto({
-        observations: { queueObservedAt: 'not-a-date' },
-        statusEvaluation: {
-          aggregate: 'HEALTHY',
-          overall: 'healthy',
-          coverage: 'COMPLETE',
-          evaluatedAt: 'also-invalid',
-        },
-      }),
-      {
-        evaluationNowMs: Date.now(),
-        clientFetchAtMs: Date.now(),
-        lastAttemptAtMs: Date.now(),
-        evaluationPassActive: true,
+  it('R2-08 fresh aggregate with stale underlying source yields effective unknown', () => {
+    const payload = dto({
+      statusEvaluation: {
+        aggregate: 'HEALTHY',
+        overall: 'healthy',
+        coverage: 'COMPLETE',
+        evaluatedAt: new Date('2019-01-01T00:00:00.000Z').toISOString(),
       },
+      observations: {
+        queueObservedAt: new Date('2019-01-01T00:00:00.000Z').toISOString(),
+      },
+    });
+    const anchor = Date.parse(payload.statusEvaluation!.evaluatedAt);
+    const projection = projectOperationalDashboardState(payload, {
+      evaluationNowMs: Date.now(),
+      compositionAnchorMs: anchor,
+      clientFetchAtMs: Date.now(),
+      lastAttemptAtMs: Date.now(),
+    });
+    expect(projection.effectiveOverallStatus).toBe('unknown');
+  });
+
+  it('R2-09 missing invalid and future timestamps cannot establish freshness', () => {
+    const invalidPayload = dto({
+      observations: { queueObservedAt: 'not-a-date' },
+      statusEvaluation: {
+        aggregate: 'HEALTHY',
+        overall: 'healthy',
+        coverage: 'COMPLETE',
+        evaluatedAt: 'also-invalid',
+      },
+    });
+    const invalid = projectOperationalDashboardState(
+      invalidPayload,
+      compositionCtx(invalidPayload, Date.now()),
     );
     expect(invalid.effectiveOverallStatus).toBe('unknown');
 
-    const future = projectOperationalDashboardState(
-      dto({
-        observations: { queueObservedAt: new Date(Date.now() + 60_000).toISOString() },
-        statusEvaluation: {
-          aggregate: 'HEALTHY',
-          overall: 'healthy',
-          coverage: 'COMPLETE',
-          evaluatedAt: new Date(Date.now() + 60_000).toISOString(),
-        },
-      }),
-      {
-        evaluationNowMs: Date.now(),
-        clientFetchAtMs: Date.now(),
-        lastAttemptAtMs: Date.now(),
-        evaluationPassActive: true,
+    const futureIso = new Date(Date.now() + 60_000).toISOString();
+    const futurePayload = dto({
+      observations: { queueObservedAt: futureIso },
+      statusEvaluation: {
+        aggregate: 'HEALTHY',
+        overall: 'healthy',
+        coverage: 'COMPLETE',
+        evaluatedAt: futureIso,
       },
+    });
+    const future = projectOperationalDashboardState(
+      futurePayload,
+      compositionCtx(futurePayload, Date.now()),
     );
     expect(future.sources.find((s) => s.signalId === 'queue-monitoring')?.freshness).toBe('UNAVAILABLE');
   });
 
-  it('R2-10 dashboard and sidebar status agreement', () => {
-    const payload = dto({ overallStatus: 'warning' });
-    const projection = projectOperationalDashboardState(payload, {
-      evaluationNowMs: Date.now(),
-      clientFetchAtMs: Date.now(),
-      lastAttemptAtMs: Date.now(),
-      evaluationPassActive: true,
+  it('R2-10 dashboard and sidebar consumers share authoritative snapshot projection', () => {
+    const payload = dto({
+      overallStatus: 'warning',
+      statusEvaluation: {
+        aggregate: 'DEGRADED',
+        overall: 'warning',
+        coverage: 'INCOMPLETE',
+        evaluatedAt: new Date().toISOString(),
+      },
     });
-    const dash = operationalToNavBadgeState(payload, projection);
-    const side = operationalToNavBadgeState(payload, projection);
-    expect(dash).toEqual(side);
+    __setOperationalDashboardForTests(payload, Date.now(), buildOperationalDashboardIdentity(masterUser));
+    const snap = getOperationalDashboardSnapshot();
+
+    const { result: dash } = renderHook(() => useMasterDashboardOperational());
+    expect(dash.current.projection).toBe(snap.projection);
+
+    const dashBadges = operationalToNavBadgeState(dash.current.data, dash.current.projection);
+    const sideBadges = operationalToNavBadgeState(snap.data, snap.projection);
+    expect(dashBadges).toEqual(sideBadges);
+
+    const { result: nav } = renderHook(() => useMasterNavBadges());
+    expect(nav.current['platform-critical'] ?? nav.current['platform-unknown']).toBeDefined();
   });
 
   it('R2-11 logout clears cache', () => {
@@ -268,14 +348,13 @@ describe('operational projection R2 matrix', () => {
     expect(getOperationalDashboardSnapshot().data).toBeNull();
   });
 
-  it('R2-13 authorization downgrade clears master cache', () => {
+  it('R2-13 authorization downgrade clears master cache without manual reset', async () => {
     __setOperationalDashboardForTests(dto({}), Date.now(), buildOperationalDashboardIdentity(masterUser));
     setAuth('token-c', billingUser, 'refresh-c');
     bumpAuthSessionEpoch();
-    resetOperationalDashboardAuthBoundary();
-    const identity = buildOperationalDashboardIdentity(billingUser);
-    __setOperationalDashboardForTests(dto({ overallStatus: 'critical' }), Date.now(), identity);
-    expect(buildOperationalDashboardIdentity(billingUser).masterAdminAuthorized).toBe(false);
+    await fetchOperationalDashboard(true);
+    expect(getOperationalDashboardSnapshot().data).toBeNull();
+    expect(buildOperationalDashboardIdentity(billingUser)!.masterAdminAuthorized).toBe(false);
   });
 
   it('R2-14 rejects late old-session response', async () => {
@@ -286,55 +365,10 @@ describe('operational projection R2 matrix', () => {
     });
     apiMock.dashboardOperational.mockReturnValueOnce(late);
     const inFlight = fetchOperationalDashboard(true);
-  bumpAuthSessionEpoch();
-    resetOperationalDashboardAuthBoundary();
+    bumpAuthSessionEpoch();
     resolveLate!(dto({ overallStatus: 'critical' }));
     await inFlight;
     expect(getCachedOperationalDashboard().data?.overallStatus).not.toBe('critical');
-  });
-
-  it('R2-05 fresh unrelated healthy signal does not erase critical history', () => {
-    const previous = dto({
-      overallStatus: 'critical',
-      lastKnownCritical: {
-        summary: 'Queue backlog',
-        affectedComponent: 'Workers',
-        observedAt: '2026-01-01T00:00:00.000Z',
-        uncertain: false,
-      },
-    });
-    const incoming = dto({
-      overallStatus: 'healthy',
-      moduleErrors: { billing: 'timeout' },
-      lastKnownCritical: null,
-    });
-    const merged = mergeOperationalDashboardDto(previous, incoming, {
-      evaluationNowMs: Date.now(),
-      clientFetchAtMs: Date.now(),
-      lastAttemptAtMs: Date.now(),
-      evaluationPassActive: false,
-    });
-    expect(merged.lastKnownCritical?.summary).toBe('Queue backlog');
-  });
-
-  it('R2-08 fresh aggregate with stale evaluation timestamp yields effective unknown', () => {
-    const projection = projectOperationalDashboardState(
-      dto({
-        statusEvaluation: {
-          aggregate: 'HEALTHY',
-          overall: 'healthy',
-          coverage: 'COMPLETE',
-          evaluatedAt: new Date('2019-01-01T00:00:00.000Z').toISOString(),
-        },
-      }),
-      {
-        evaluationNowMs: Date.now(),
-        clientFetchAtMs: Date.now(),
-        lastAttemptAtMs: Date.now(),
-        evaluationPassActive: false,
-      },
-    );
-    expect(projection.effectiveOverallStatus).toBe('unknown');
   });
 
   it('R2-15 concurrent refresh loses race when identity generation advances', async () => {
@@ -345,7 +379,6 @@ describe('operational projection R2 matrix', () => {
     }));
     const pending = fetchOperationalDashboard(true);
     bumpAuthSessionEpoch();
-    resetOperationalDashboardAuthBoundary();
     resolve!(dto({ overallStatus: 'critical' }));
     await pending;
     expect(getCachedOperationalDashboard().data?.overallStatus).not.toBe('critical');

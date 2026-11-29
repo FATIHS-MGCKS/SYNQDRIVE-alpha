@@ -203,11 +203,12 @@ describe('master dashboard operational scenarios', () => {
         coverage: 'COMPLETE',
       },
     });
+    const anchor = Date.parse(data.statusEvaluation!.evaluatedAt);
     const projection = projectOperationalDashboardState(data, {
       evaluationNowMs: Date.now(),
+      compositionAnchorMs: anchor,
       clientFetchAtMs: Date.now() - 60_000,
       lastAttemptAtMs: Date.now() - 60_000,
-      evaluationPassActive: false,
     });
     expect(projection.effectiveOverallStatus).toBe('unknown');
   });

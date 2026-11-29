@@ -3,13 +3,12 @@ import { api } from '../../lib/api';
 import type { MasterNavBadgeType } from './master-nav.types';
 import {
   fetchOperationalDashboard,
-  getCachedOperationalDashboard,
+  getOperationalDashboardSnapshot,
   subscribeOperationalDashboard,
   OPERATIONAL_REFRESH_MS,
 } from '../dashboard/operational-cache';
 import { isMasterAdmin } from '../../lib/auth';
 import { operationalToNavBadgeState } from '../dashboard/useMasterDashboardOperational';
-import { projectOperationalDashboardState } from '../dashboard/operational-projection';
 
 export interface MasterNavBadgeState {
   platformHealthy: boolean;
@@ -62,10 +61,16 @@ function deriveBadges(state: MasterNavBadgeState): MasterNavBadges {
 }
 
 export function useMasterNavBadges(): MasterNavBadges {
+  const operationalSnapshot = useSyncExternalStore(
+    subscribeOperationalDashboard,
+    getOperationalDashboardSnapshot,
+    getOperationalDashboardSnapshot,
+  );
+
   const [badgeState, setBadgeState] = useState<MasterNavBadgeState>({
-    platformHealthy: true,
+    platformHealthy: false,
     platformCritical: false,
-    platformUnknown: false,
+    platformUnknown: true,
     openSupportTickets: 0,
     vehicleAttention: 0,
     hmIntegrationAttention: false,
@@ -77,6 +82,31 @@ export function useMasterNavBadges(): MasterNavBadges {
 
   useEffect(() => {
     let mounted = true;
+
+    const applyOperationalSnapshot = () => {
+      if (!mounted) return;
+      const snap = getOperationalDashboardSnapshot();
+      if (!snap.data) {
+        setBadgeState((prev) => ({
+          ...prev,
+          platformHealthy: false,
+          platformCritical: false,
+          platformUnknown: true,
+          openSupportTickets: 0,
+          billingAnomaly: false,
+        }));
+        return;
+      }
+      const ops = operationalToNavBadgeState(snap.data, snap.projection);
+      setBadgeState((prev) => ({
+        ...prev,
+        platformHealthy: ops.platformHealthy,
+        platformCritical: ops.platformCritical,
+        platformUnknown: ops.platformUnknown,
+        openSupportTickets: ops.openSupportTickets,
+        billingAnomaly: ops.billingAnomaly,
+      }));
+    };
 
     const load = async () => {
       try {
@@ -95,17 +125,19 @@ export function useMasterNavBadges(): MasterNavBadges {
 
         if (!mounted) return;
 
-        const opsState = operationalToNavBadgeState(operational, getCachedOperationalDashboard().projection);
+        applyOperationalSnapshot();
+        const snap = getOperationalDashboardSnapshot();
+        const opsState = operationalToNavBadgeState(snap.data, snap.projection);
         const hmEntry = integrationsDirectory?.entries?.find(
           (e: { id: string }) => e.id === 'high-mobility',
         );
 
         setBadgeState({
-          platformHealthy: opsState.platformHealthy,
-          platformCritical: opsState.platformCritical,
-          platformUnknown: opsState.platformUnknown,
-          openSupportTickets: opsState.openSupportTickets,
-          billingAnomaly: opsState.billingAnomaly,
+          platformHealthy: snap.data ? opsState.platformHealthy : false,
+          platformCritical: snap.data ? opsState.platformCritical : false,
+          platformUnknown: snap.data ? opsState.platformUnknown : true,
+          openSupportTickets: snap.data ? opsState.openSupportTickets : 0,
+          billingAnomaly: snap.data ? opsState.billingAnomaly : false,
           vehicleAttention: vehiclesOverview?.counts?.withAttention ?? 0,
           hmIntegrationAttention: Boolean(
             hmEntry &&
@@ -117,6 +149,7 @@ export function useMasterNavBadges(): MasterNavBadges {
           securityAttention: securityAttention?.total ?? 0,
           integrationAttention: integrationAttention?.total ?? 0,
         });
+        void operational;
       } catch {
         if (mounted) {
           setBadgeState((prev) => ({
@@ -131,30 +164,7 @@ export function useMasterNavBadges(): MasterNavBadges {
 
     void load();
     const unsub = subscribeOperationalDashboard(() => {
-      const cached = getCachedOperationalDashboard();
-      if (!mounted || !cached.data) return;
-      const now = Date.now();
-      const projection = projectOperationalDashboardState(cached.data, {
-        evaluationNowMs: now,
-        clientFetchAtMs: cached.fetchedAt,
-        lastAttemptAtMs: cached.lastAttemptAt,
-        evaluationPassActive: now - cached.fetchedAt <= 50,
-      });
-      setBadgeState((prev) => {
-        const ops = operationalToNavBadgeState(cached.data, projection);
-        return {
-          platformHealthy: ops.platformHealthy,
-          platformCritical: ops.platformCritical,
-          platformUnknown: ops.platformUnknown,
-          openSupportTickets: ops.openSupportTickets,
-          billingAnomaly: ops.billingAnomaly,
-          vehicleAttention: prev.vehicleAttention,
-          hmIntegrationAttention: prev.hmIntegrationAttention,
-          mfaRequired: prev.mfaRequired,
-          securityAttention: prev.securityAttention,
-          integrationAttention: prev.integrationAttention,
-        };
-      });
+      applyOperationalSnapshot();
     });
     const interval = setInterval(() => void load(), OPERATIONAL_REFRESH_MS);
     return () => {
@@ -162,7 +172,7 @@ export function useMasterNavBadges(): MasterNavBadges {
       unsub();
       clearInterval(interval);
     };
-  }, []);
+  }, [operationalSnapshot.revision]);
 
   return deriveBadges(badgeState);
 }

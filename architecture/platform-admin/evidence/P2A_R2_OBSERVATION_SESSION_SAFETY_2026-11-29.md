@@ -1,6 +1,6 @@
 # P2A-R2 observation lifecycle and session safety — 2026-11-29
 
-Status: **IMPLEMENTED on PR #2547; not merged, deployed, or production-verified**
+Status: **SUPERSEDED for FIX closure by [`P2A_R2_FINAL_SAFETY_SEAL_2026-11-29.md`](P2A_R2_FINAL_SAFETY_SEAL_2026-11-29.md)** — base R2 implementation on PR #2547; not merged, deployed, or production-verified
 
 ## Scope
 

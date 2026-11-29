@@ -7,15 +7,21 @@ export interface OperationalDashboardIdentity {
   platformRole: string;
   organizationId: string | null;
   membershipRole: string | null;
-  tokenFingerprint: string;
+  permissionsKey: string;
   masterAdminAuthorized: boolean;
 }
 
-function tokenFingerprint(): string {
-  if (typeof localStorage === 'undefined') return '';
-  const token = localStorage.getItem('synqdrive_token');
-  if (!token) return '';
-  return token.slice(0, 12);
+function permissionsKey(
+  permissions: AuthUser['permissions'],
+): string {
+  if (!permissions) return '';
+  return Object.keys(permissions)
+    .sort()
+    .map((key) => {
+      const entry = permissions[key];
+      return `${key}:${entry.read ? 1 : 0}:${entry.write ? 1 : 0}:${entry.manage ? 1 : 0}`;
+    })
+    .join('|');
 }
 
 export function readOperationalDashboardIdentity(): OperationalDashboardIdentity | null {
@@ -31,7 +37,7 @@ export function buildOperationalDashboardIdentity(user: AuthUser): OperationalDa
     platformRole: user.platformRole,
     organizationId: user.organizationId,
     membershipRole: user.membershipRole,
-    tokenFingerprint: tokenFingerprint(),
+    permissionsKey: permissionsKey(user.permissions),
     masterAdminAuthorized: isMasterAdmin(),
   };
 }
@@ -43,7 +49,8 @@ export function operationalIdentityKey(identity: OperationalDashboardIdentity): 
     identity.platformRole,
     identity.organizationId ?? '',
     identity.membershipRole ?? '',
-    identity.tokenFingerprint,
+    identity.permissionsKey,
+    identity.masterAdminAuthorized ? '1' : '0',
   ].join(':');
 }
 

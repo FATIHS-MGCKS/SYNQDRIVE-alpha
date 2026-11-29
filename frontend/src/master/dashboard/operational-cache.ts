@@ -3,7 +3,22 @@ import {
   mergeOperationalDashboardDto,
   projectOperationalDashboardState,
   type OperationalClientProjection,
+  type RetainedCriticalSignalObservation,
 } from './operational-projection';
+
+function primaryLastKnown(
+  retained: RetainedCriticalSignalObservation[],
+): MasterDashboardOperationalDto['lastKnownCritical'] {
+  const critical = retained.filter((r) => r.severity === 'critical');
+  const pick = critical[0] ?? retained[0];
+  if (!pick) return null;
+  return {
+    summary: pick.summary,
+    affectedComponent: pick.affectedComponent,
+    observedAt: pick.sourceObservedAt,
+    uncertain: pick.uncertain,
+  };
+}
 import {
   buildOperationalDashboardIdentity,
   canAccessOperationalDashboardCache,
@@ -14,6 +29,7 @@ import {
 import { registerOperationalAuthReset } from './operational-auth-hook';
 
 const REFRESH_MS = 60 * 1000;
+const PROJECTION_TICK_MS = 30_000;
 
 type Listener = () => void;
 
@@ -31,11 +47,13 @@ let cached: MasterDashboardOperationalDto | null = null;
 let cachedAt = 0;
 let lastAttemptAt = 0;
 let inflight: Promise<MasterDashboardOperationalDto | null> | null = null;
-let inflightGeneration = 0;
 let requestGeneration = 0;
 let boundIdentityKey: string | null = null;
 let lastFetchError: string | null = null;
+let retainedCriticalSignals: RetainedCriticalSignalObservation[] = [];
+let compositionAnchorMs: number | null = null;
 const listeners = new Set<Listener>();
+let projectionTimer: ReturnType<typeof setInterval> | null = null;
 
 let snapshot: OperationalDashboardSnapshot = {
   data: null,
@@ -47,20 +65,39 @@ let snapshot: OperationalDashboardSnapshot = {
   identityKey: null,
 };
 
-function buildProjection(
-  data: MasterDashboardOperationalDto | null,
-  fetchedAt: number,
-  attemptAt: number,
-  evaluationPassActive = false,
-): OperationalClientProjection | null {
-  if (!data) return null;
-  const now = Date.now();
-  return projectOperationalDashboardState(data, {
-    evaluationNowMs: now,
-    clientFetchAtMs: fetchedAt,
+function compositionAnchorFromDto(data: MasterDashboardOperationalDto | null): number | null {
+  if (!data?.statusEvaluation?.evaluatedAt) return null;
+  const ms = Date.parse(data.statusEvaluation.evaluatedAt);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+function buildProjectionContext(attemptAt: number): {
+  evaluationNowMs: number;
+  compositionAnchorMs: number | null;
+  clientFetchAtMs: number;
+  lastAttemptAtMs: number;
+} {
+  const anchor = compositionAnchorMs;
+  return {
+    evaluationNowMs: Date.now(),
+    compositionAnchorMs: anchor,
+    clientFetchAtMs: cachedAt,
     lastAttemptAtMs: attemptAt,
-    evaluationPassActive: evaluationPassActive || now - fetchedAt <= 50,
-  });
+  };
+}
+
+function buildProjection(data: MasterDashboardOperationalDto | null, attemptAt: number): OperationalClientProjection | null {
+  if (!data) return null;
+  return projectOperationalDashboardState(data, buildProjectionContext(attemptAt), retainedCriticalSignals);
+}
+
+function ensureProjectionTimer(): void {
+  if (projectionTimer != null) return;
+  projectionTimer = setInterval(() => {
+    if (!cached) return;
+    commitSnapshot();
+    notify();
+  }, PROJECTION_TICK_MS);
 }
 
 function commitSnapshot(): void {
@@ -69,7 +106,7 @@ function commitSnapshot(): void {
     fetchedAt: cachedAt,
     lastAttemptAt,
     revision: snapshot.revision + 1,
-    projection: buildProjection(cached, cachedAt, lastAttemptAt),
+    projection: buildProjection(cached, lastAttemptAt),
     fetchError: lastFetchError,
     identityKey: boundIdentityKey,
   };
@@ -86,16 +123,32 @@ function notify(): void {
 
 function assertIdentityBoundary(): OperationalDashboardIdentity | null {
   const identity = readOperationalDashboardIdentity();
-  const key = identity ? operationalIdentityKey(identity) : null;
+  const key = identity && canAccessOperationalDashboardCache(identity) ? operationalIdentityKey(identity) : null;
+
   if (key !== boundIdentityKey) {
-    if (boundIdentityKey != null) {
+    if (boundIdentityKey != null || cached != null) {
+      requestGeneration += 1;
+      inflight = null;
       cached = null;
       cachedAt = 0;
       lastFetchError = null;
+      retainedCriticalSignals = [];
+      compositionAnchorMs = null;
     }
     boundIdentityKey = key;
     commitSnapshot();
+  } else if (identity && !canAccessOperationalDashboardCache(identity)) {
+    requestGeneration += 1;
+    inflight = null;
+    cached = null;
+    cachedAt = 0;
+    retainedCriticalSignals = [];
+    compositionAnchorMs = null;
+    boundIdentityKey = null;
+    commitSnapshot();
+    return null;
   }
+
   return identity;
 }
 
@@ -131,20 +184,28 @@ function commitOperationalDashboard(
   incoming: MasterDashboardOperationalDto,
   identity: OperationalDashboardIdentity,
   requestGen: number,
+  dispatchIdentityKey: string,
 ): void {
   if (requestGen !== requestGeneration) return;
   if (operationalIdentityKey(identity) !== boundIdentityKey) return;
+  if (operationalIdentityKey(identity) !== dispatchIdentityKey) return;
 
+  const anchor = compositionAnchorFromDto(incoming) ?? Date.now();
+  compositionAnchorMs = anchor;
   const mergeCtx = {
-    evaluationNowMs: Date.now(),
+    evaluationNowMs: anchor,
+    compositionAnchorMs: anchor,
     clientFetchAtMs: Date.now(),
     lastAttemptAtMs: lastAttemptAt,
-    evaluationPassActive: true,
   };
-  cached = mergeOperationalDashboardDto(cached, incoming, mergeCtx) as MasterDashboardOperationalDto;
+
+  const { dto, retained } = mergeOperationalDashboardDto(cached, incoming, mergeCtx, retainedCriticalSignals);
+  retainedCriticalSignals = retained;
+  cached = dto as MasterDashboardOperationalDto;
   cachedAt = Date.now();
   lastFetchError = null;
   commitSnapshot();
+  ensureProjectionTimer();
   notify();
 }
 
@@ -162,11 +223,11 @@ export async function fetchOperationalDashboard(
   if (inflight) return inflight;
 
   const requestGen = ++requestGeneration;
+  const dispatchIdentityKey = operationalIdentityKey(identity);
   const attemptAt = Date.now();
   lastAttemptAt = attemptAt;
 
   const { api } = await import('../../lib/api');
-  inflightGeneration = requestGen;
   inflight = api.admin
     .dashboardOperational()
     .then((data) => {
@@ -178,16 +239,21 @@ export async function fetchOperationalDashboard(
         return null;
       }
       const activeKey = operationalIdentityKey(currentIdentity);
-      if (activeKey !== boundIdentityKey) {
+      if (activeKey !== boundIdentityKey || activeKey !== dispatchIdentityKey) {
         return null;
       }
-      commitOperationalDashboard(data, currentIdentity, requestGen);
+      commitOperationalDashboard(data, currentIdentity, requestGen, dispatchIdentityKey);
       inflight = null;
       return cached;
     })
     .catch((err) => {
-      if (requestGen === requestGeneration) {
+      if (requestGen === requestGeneration && operationalIdentityKey(identity) === boundIdentityKey) {
         lastFetchError = err instanceof Error ? err.message : 'Dashboard konnte nicht geladen werden';
+        retainedCriticalSignals = retainedCriticalSignals.map((r) => ({ ...r, uncertain: true }));
+        if (cached) {
+          const primary = primaryLastKnown(retainedCriticalSignals);
+          cached = { ...cached, lastKnownCritical: primary ?? cached.lastKnownCritical };
+        }
         commitSnapshot();
         notify();
       }
@@ -211,6 +277,8 @@ export function resetOperationalDashboardAuthBoundary(): void {
   lastAttemptAt = 0;
   lastFetchError = null;
   boundIdentityKey = null;
+  retainedCriticalSignals = [];
+  compositionAnchorMs = null;
   commitSnapshot();
   notify();
 }
@@ -245,6 +313,21 @@ export function __setOperationalDashboardForTests(
   cachedAt = fetchedAt;
   lastAttemptAt = fetchedAt;
   lastFetchError = null;
+  compositionAnchorMs = data ? compositionAnchorFromDto(data) : null;
+  if (data) {
+    const anchor = compositionAnchorMs ?? fetchedAt;
+    const mergeCtx = {
+      evaluationNowMs: anchor,
+      compositionAnchorMs: anchor,
+      clientFetchAtMs: fetchedAt,
+      lastAttemptAtMs: fetchedAt,
+    };
+    const { dto, retained } = mergeOperationalDashboardDto(null, data, mergeCtx, retainedCriticalSignals);
+    retainedCriticalSignals = retained;
+    cached = dto as MasterDashboardOperationalDto;
+  } else {
+    retainedCriticalSignals = [];
+  }
   commitSnapshot();
   notify();
 }
@@ -258,9 +341,14 @@ export function __resetOperationalDashboardForTests(): void {
   lastAttemptAt = 0;
   inflight = null;
   requestGeneration = 0;
-  inflightGeneration = 0;
   boundIdentityKey = null;
   lastFetchError = null;
+  retainedCriticalSignals = [];
+  compositionAnchorMs = null;
+  if (projectionTimer) {
+    clearInterval(projectionTimer);
+    projectionTimer = null;
+  }
   snapshot = {
     data: null,
     fetchedAt: 0,
