@@ -5,16 +5,33 @@ set -o pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
+CI_ATTEST_LOG_REPO="${USR_P3A3_GATE_OUTPUT_LOG:-$ROOT/../usr-p3a3-gate-output.log}"
+CI_ATTEST_LOG_BACKEND="$ROOT/usr-p3a3-gate-output.log"
+: > "$CI_ATTEST_LOG_REPO"
+: > "$CI_ATTEST_LOG_BACKEND"
 
+append_ci_attest() {
+  if [[ -n "${CI_ATTEST_LOG_REPO}" ]]; then
+    printf '%s\n' "$1" >> "$CI_ATTEST_LOG_REPO"
+  fi
+  if [[ -n "${CI_ATTEST_LOG_BACKEND}" ]]; then
+    printf '%s\n' "$1" >> "$CI_ATTEST_LOG_BACKEND"
+  fi
+}
 log_to_file() {
   if [[ -n "${GATE_LOG:-}" ]]; then
     printf '[usr-p3a3-postgres-gate] %s\n' "$*" >> "$GATE_LOG"
   fi
 }
-log() { printf '[usr-p3a3-postgres-gate] %s\n' "$*"; log_to_file "$*"; }
+log() {
+  printf '[usr-p3a3-postgres-gate] %s\n' "$*"
+  log_to_file "$*"
+  append_ci_attest "[usr-p3a3-postgres-gate] $*"
+}
 fail() {
   printf '[usr-p3a3-postgres-gate] FAIL: %s\n' "$*" >&2
   log_to_file "FAIL: $*"
+  append_ci_attest "[usr-p3a3-postgres-gate] FAIL: $*"
   exit 1
 }
 
@@ -86,14 +103,17 @@ run_jest_suite() {
   local spec_file="$2"
   local json_out="$MANIFEST_DIR/${suite_id}.json"
   local exit_out="$MANIFEST_DIR/${suite_id}.exit"
+  log "jest suite ${spec_file}"
   set +e
   if [[ "${suite_id}" == "p3a3_full_appmodule_boot" ]]; then
     node --max-old-space-size=8192 ./node_modules/jest/bin/jest.js "$spec_file" \
-      --json --outputFile="$json_out" --runInBand --forceExit
+      --json --outputFile="$json_out" --runInBand --forceExit 2>&1 \
+      | tee -a "$CI_ATTEST_LOG_REPO" "$CI_ATTEST_LOG_BACKEND"
   else
-    npx jest "$spec_file" --json --outputFile="$json_out" --runInBand --forceExit
+    npx jest "$spec_file" --json --outputFile="$json_out" --runInBand --forceExit 2>&1 \
+      | tee -a "$CI_ATTEST_LOG_REPO" "$CI_ATTEST_LOG_BACKEND"
   fi
-  local ec=$?
+  local ec=${PIPESTATUS[0]}
   set -e
   echo "$ec" > "$exit_out"
   if [ "$ec" -ne 0 ]; then
@@ -154,19 +174,13 @@ EVIDENCE_OUT="$(node scripts/test/usr-p3a3-postgres-gate-evidence.mjs --manifest
 while IFS= read -r line; do
   echo "$line"
   log_to_file "$line"
+  append_ci_attest "$line"
 done <<< "$EVIDENCE_OUT"
 
 log "PASS disposable database ${EPHEMERAL_DB}"
+append_ci_attest "USR_P3A3_PG_EXECUTED=1"
+append_ci_attest "USR_P3A3_PG_DB=${EPHEMERAL_DB}"
+append_ci_attest "USR_P3A3_PG_HOST=${PG_HOST}"
 echo "USR_P3A3_PG_EXECUTED=1"
 echo "USR_P3A3_PG_DB=${EPHEMERAL_DB}"
 echo "USR_P3A3_PG_HOST=${PG_HOST}"
-
-# USR-P3A CI: execute step tees to repo root; attestation step uses working-directory `.`
-# under job default `backend` (resolves to backend/). Mirror captured output for fail-closed attestation.
-CI_ATTEST_LOG="$ROOT/usr-p3a3-gate-output.log"
-CI_WORKFLOW_LOG="$ROOT/../usr-p3a3-gate-output.log"
-if [[ -f "$CI_WORKFLOW_LOG" ]]; then
-  cp "$CI_WORKFLOW_LOG" "$CI_ATTEST_LOG"
-elif [[ -f "$GATE_LOG" ]]; then
-  cp "$GATE_LOG" "$CI_ATTEST_LOG"
-fi
