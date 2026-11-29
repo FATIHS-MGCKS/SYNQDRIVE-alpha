@@ -138,7 +138,7 @@ Gate suites: see `usr-p3b1-gate-suite-manifest.json`. Crosswalk maps each M-row 
 | `USR_P3B1_PG_EXECUTED=1` marker required | **PASS** |
 | Combined orchestration negative harness (5 cases) | **PASS** |
 | Workflow YAML diff | **EMPTY** (not authorized) |
-| GitHub exact-head certification | **PENDING** after push (see governance closeout) |
+| GitHub exact-head certification | **PASS** — workflow run [`46293820988`](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/46293820988), job [`141443264467`](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/46293820988/job/141443264467); merge ref `a90d9bc49a17ec02d7f52c8a16725ccf069f3a47` (PR head `362d9ef6c35c5f4a425f4865d6edc9c806133cac`); `USR_P3B1_PG_EXECUTED=1`; combined **202** tests |
 
 **Local regressions @ `8ffe7882e`:** USR-P2 PG exit **0**; `nest build` **PASS**; `tsc -p tsconfig.build.json --noEmit` **PASS** (8GB heap); module registry + Users + Platform Admin graph validators **PASS**; i18n PR gate vitest **156/157** (one classifier harness case: `PR_FILE_JSON_PARSE_FAILED` — mock/env; re-verify on GitHub).
 
