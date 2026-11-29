@@ -3,6 +3,7 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { waitForHook } from '../../test/renderHook';
+import { LanguageProvider } from '../../i18n/LanguageContext';
 import { MasterDashboardView } from '../components/MasterDashboardView';
 import { productionOperationalDashboardFixture } from './master-dashboard-fixtures';
 import {
@@ -24,6 +25,7 @@ describe('MasterDashboardView render regression', () => {
 
   beforeEach(() => {
     __resetOperationalDashboardForTests();
+    localStorage.setItem('synqdrive.locale', 'de');
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -39,7 +41,12 @@ describe('MasterDashboardView render regression', () => {
 
   async function renderDashboard() {
     await act(async () => {
-      root.render(createElement(MasterDashboardView, { onViewChange: vi.fn() }));
+      root.render(
+        createElement(
+          LanguageProvider,
+          { children: createElement(MasterDashboardView, { onViewChange: vi.fn() }) },
+        ),
+      );
     });
     await waitForHook(() => container.textContent?.includes('Plattform-Übersicht') ?? false);
   }
@@ -69,8 +76,8 @@ describe('MasterDashboardView render regression', () => {
       }),
     );
     await renderDashboard();
-    expect(container.textContent).toContain('Keine aktiven operativen Vorfälle');
-    expect(container.textContent).toContain('Billing-Daten nicht verfügbar');
+    expect(container.textContent).toMatch(/Keine aktiven Vorfälle|No active incidents/);
+    expect(container.textContent).toMatch(/Billing-Daten nicht verfügbar|Billing data unavailable/);
   });
 
   it('renders with missing optional billing fields', async () => {

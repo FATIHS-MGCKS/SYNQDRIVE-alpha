@@ -28,8 +28,23 @@ export function useMasterDashboardOperational(): UseMasterDashboardOperationalRe
   const [loading, setLoading] = useState(!storeSnapshot.data);
   const [error, setError] = useState<string | null>(null);
 
-  const isStale =
+  const [freshnessTick, setFreshnessTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setFreshnessTick((n) => n + 1), 30_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const sourceObservedAt =
+    storeSnapshot.data?.observations?.platformHealthObservedAt ??
+    storeSnapshot.data?.observations?.queueObservedAt ??
+    null;
+  const sourceStale =
+    sourceObservedAt != null &&
+    Date.now() - Date.parse(sourceObservedAt) > OPERATIONAL_STALE_MS;
+  const clientStale =
     storeSnapshot.data != null && Date.now() - storeSnapshot.fetchedAt > OPERATIONAL_STALE_MS;
+  void freshnessTick;
+  const isStale = Boolean(sourceStale || clientStale);
 
   const load = useCallback(async (force = false) => {
     setLoading(true);

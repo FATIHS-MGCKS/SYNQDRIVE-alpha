@@ -123,9 +123,23 @@ export interface AdminBillingOverviewSnapshot {
 export interface MasterDashboardOperationalDto {
   generatedAt: string;
   observations?: {
+    snapshotGeneratedAt?: string;
     incidentsEvaluatedAt?: string;
     platformHealthObservedAt?: string | null;
+    queueObservedAt?: string | null;
+    clientMustNotTreatGeneratedAtAsSourceObservation?: boolean;
   };
+  statusEvaluation?: {
+    aggregate: string;
+    overall: DashboardOverallStatus;
+    evaluatedAt: string;
+  };
+  lastKnownCritical?: {
+    summary: string;
+    affectedComponent: string;
+    observedAt: string;
+    uncertain: boolean;
+  } | null;
   overallStatus: DashboardOverallStatus;
   incidentSummary: {
     count: number;

@@ -12,6 +12,9 @@ export interface DashboardIncidentDto {
   impact: string;
   firstSeen: string;
   lastSeen: string;
+  /** When false, firstSeen/lastSeen are evaluation/detection times — not authoritative incident onset. */
+  onsetAuthoritative?: boolean;
+  evaluatedAt?: string;
   organizationIds: string[];
   organizationNames: string[];
   drilldownView: string;
@@ -125,6 +128,24 @@ export interface DashboardSupportSnapshotDto {
 export interface DashboardOperationalDto {
   generatedAt: string;
   overallStatus: DashboardOverallStatus;
+  statusEvaluation?: {
+    aggregate: string;
+    overall: DashboardOverallStatus;
+    evaluatedAt: string;
+  };
+  lastKnownCritical?: {
+    summary: string;
+    affectedComponent: string;
+    observedAt: string;
+    uncertain: boolean;
+  } | null;
+  observations?: {
+    snapshotGeneratedAt?: string;
+    incidentsEvaluatedAt?: string;
+    platformHealthObservedAt?: string | null;
+    queueObservedAt?: string | null;
+    clientMustNotTreatGeneratedAtAsSourceObservation?: boolean;
+  };
   incidentSummary: DashboardIncidentSummaryDto;
   domainStatus: DashboardDomainStatusDto;
   incidents: DashboardIncidentDto[];

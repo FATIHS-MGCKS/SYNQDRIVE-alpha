@@ -6,7 +6,10 @@ import { PrismaService } from '@shared/database/prisma.service';
 import { BillingAdminService } from '../billing/billing-admin.service';
 import { SupportService } from '../support/support.service';
 import { PlatformAdminService } from './platform-admin.service';
-import { mapDimoDeveloperTokenStatus } from '../../synq/master-dashboard/operational-status-contract';
+import {
+  evaluatePlatformOperationalStatus,
+  mapDimoDeveloperTokenStatus,
+} from '../../synq/master-dashboard/operational-status-contract';
 import type {
   DashboardDomainStatusLevel,
   DashboardIncidentDto,
@@ -140,11 +143,17 @@ export function computeDomainStatus(input: {
   if (moduleErrors.platformHealth) {
     runtime = 'unknown';
   } else if (platformHealth) {
-    const checks = platformHealth.readiness?.checks ?? {};
-    const hard = ['postgres', 'redis', 'workers', 'documentExtraction'] as const;
-    const hasError = hard.some((k) => checks[k]?.status === 'error');
-    if (platformHealth.readiness?.status === 'degraded' || hasError) runtime = 'critical';
-    else runtime = 'ok';
+    const readinessStatus = platformHealth.readiness?.status;
+    if (!readinessStatus) {
+      runtime = 'unknown';
+    } else {
+      const checks = platformHealth.readiness?.checks ?? {};
+      const hard = ['postgres', 'redis', 'workers', 'documentExtraction'] as const;
+      const hasError = hard.some((k) => checks[k]?.status === 'error');
+      if (readinessStatus === 'degraded' || hasError) runtime = 'critical';
+      else if (readinessStatus === 'ok') runtime = 'ok';
+      else runtime = 'unknown';
+    }
   }
 
   let worker: DashboardDomainStatusLevel = 'unknown';
@@ -187,7 +196,7 @@ export function computeDomainStatus(input: {
     const dimoIntegration = platformHealth.integrations?.dimo;
     const total = dimoIntegration?.total ?? 0;
     const token = dimoIntegration?.tokenHealth as
-      | { developer?: { status?: string }; status?: string } }
+      | { developer?: { status?: string }; status?: string }
       | undefined;
     const developerStatus = token?.developer?.status ?? token?.status;
     const tokenCritical =
@@ -262,7 +271,12 @@ export function buildDashboardIncidents(input: {
   let idx = 0;
 
   const push = (incident: Omit<DashboardIncidentDto, 'id'>) => {
-    incidents.push({ ...incident, id: `inc-${idx++}` });
+    incidents.push({
+      ...incident,
+      id: `inc-${idx++}`,
+      onsetAuthoritative: incident.onsetAuthoritative ?? false,
+      evaluatedAt: incident.evaluatedAt ?? input.evaluatedAt,
+    });
   };
 
   for (const alert of input.platformHealth?.alerts ?? []) {
@@ -274,6 +288,7 @@ export function buildDashboardIncidents(input: {
       impact: alert.summary ?? '',
       firstSeen: alert.firstSeen,
       lastSeen: alert.lastSeen,
+      onsetAuthoritative: Boolean(alert.firstSeen),
       organizationIds: [],
       organizationNames: [],
       drilldownView: 'platform-ops',
@@ -616,23 +631,49 @@ export class PlatformDashboardService {
           }, null)
         : null;
 
-    let overallStatus: import('./platform-dashboard.types').DashboardOverallStatus = 'unknown';
-    if (platformHealth) {
-      overallStatus = platformHealth.overallStatus;
-      if (resilience.overall === 'critical') {
-        overallStatus = 'critical';
-      } else if (
-        overallStatus === 'healthy' &&
-        (resilience.overall === 'warning' ||
-          incidents.some((i) => i.severity === 'warning'))
-      ) {
-        overallStatus = 'warning';
-      }
-    } else if (incidents.some((i) => i.severity === 'critical')) {
+    const queueCritical =
+      platformHealth?.queues?.filter((q: { status: string }) => q.status === 'critical').length ?? 0;
+    const queueWarning =
+      platformHealth?.queues?.filter((q: { status: string }) => q.status === 'warning').length ?? 0;
+    const qm = platformHealth?.queueMonitoring as
+      | { availability?: string; observedAt?: string; scope?: string }
+      | undefined;
+
+    const evaluation = evaluatePlatformOperationalStatus({
+      readinessStatus: platformHealth?.readiness?.status ?? null,
+      readinessObservedAt: platformHealth?.generatedAt ?? null,
+      queueMonitoring: qm
+        ? {
+            availability: (qm.availability ?? 'unavailable') as
+              | 'observed'
+              | 'unavailable'
+              | 'workers_not_enabled'
+              | 'partial',
+            observedAt: qm.observedAt,
+            scope: (qm.scope as 'replica') ?? 'replica',
+          }
+        : null,
+      queueCriticalCount: queueCritical,
+      queueWarningCount: queueWarning,
+      monitoringSystemHealth: platformHealth?.monitoring?.systemHealth ?? null,
+      resilienceOverall: resilience.overall,
+    });
+
+    let overallStatus: import('./platform-dashboard.types').DashboardOverallStatus = evaluation.overall;
+    if (incidents.some((i) => i.severity === 'critical' && i.onsetAuthoritative === true)) {
       overallStatus = 'critical';
-    } else if (incidents.length > 0) {
+    } else if (
+      incidents.some((i) => i.severity === 'warning') &&
+      overallStatus === 'healthy'
+    ) {
+      overallStatus = 'warning';
+    } else if (!platformHealth && incidents.some((i) => i.severity === 'critical')) {
+      overallStatus = 'critical';
+    } else if (!platformHealth && incidents.length > 0) {
       overallStatus = 'warning';
     }
+
+    const lastKnownCritical = incidents.find((i) => i.severity === 'critical');
 
     return {
       generatedAt,
@@ -654,9 +695,25 @@ export class PlatformDashboardService {
       businessContext,
       moduleErrors,
       observations: {
+        snapshotGeneratedAt: generatedAt,
         incidentsEvaluatedAt: generatedAt,
         platformHealthObservedAt: platformHealth?.generatedAt ?? null,
+        queueObservedAt: qm?.observedAt ?? null,
+        clientMustNotTreatGeneratedAtAsSourceObservation: true,
       },
+      statusEvaluation: {
+        aggregate: evaluation.aggregate,
+        overall: evaluation.overall,
+        evaluatedAt: generatedAt,
+      },
+      lastKnownCritical: lastKnownCritical
+        ? {
+            summary: lastKnownCritical.summary,
+            affectedComponent: lastKnownCritical.affectedComponent,
+            observedAt: lastKnownCritical.evaluatedAt ?? lastKnownCritical.lastSeen,
+            uncertain: overallStatus !== 'critical',
+          }
+        : null,
     };
   }
 

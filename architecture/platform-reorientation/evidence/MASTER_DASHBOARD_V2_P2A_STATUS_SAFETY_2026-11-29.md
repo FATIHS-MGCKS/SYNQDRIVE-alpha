@@ -25,6 +25,14 @@ P3+ read models, Redis cache, Action Center, Business KPI expansion.
 - Frontend `npm run build` — PASS
 - Playwright fixture matrix + responsive screenshots — **NOT_EXECUTED** (MERGE_HOLD until CI + independent audit)
 
+## Remediation pass (same PR)
+
+- Restored `hardcoded-copy-inventory.json` to main baseline (no mass regeneration).
+- `evaluatePlatformOperationalStatus` wired into `getPlatformHealth` and `getOperationalDashboard`.
+- Replica queue scope blocks verified platform HEALTHY; unavailable queues → UNKNOWN aggregate.
+- Runtime unknown readiness; incident `evaluatedAt` / `onsetAuthoritative`; `lastKnownCritical` DTO; sidebar unknown label.
+- Native safety strings for de/en/pl/fr/cs/es + partial nl/it/tr (not linguistic certification).
+
 ## Remaining limitations
 
 - HM external health still incomplete without authoritative source (P0).

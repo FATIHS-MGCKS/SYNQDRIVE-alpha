@@ -10,6 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '@shared/database/prisma.service';
 import { HealthService } from '@modules/health/health.service';
 import { QueueMonitoringService, type QueueJobCounts } from '@modules/observability/queue-monitoring.service';
+import { evaluatePlatformOperationalStatus } from '../../synq/master-dashboard/operational-status-contract';
 import { DimoAuthService } from '../dimo/dimo-auth.service';
 import { platformPruneDisabledException } from './platform-prune.errors';
 
@@ -529,20 +530,28 @@ export class PlatformAdminService {
       ? queues.filter((q: QueueJobCounts) => q.status === 'warning').length
       : 0;
 
-    let overallStatus: 'healthy' | 'warning' | 'critical' = 'healthy';
+    const evaluation = evaluatePlatformOperationalStatus({
+      readinessStatus: readiness.status,
+      readinessObservedAt: now.toISOString(),
+      queueMonitoring: {
+        availability: queueSnapshot.availability,
+        observedAt: queueSnapshot.observedAt,
+        scope: queueSnapshot.scope,
+      },
+      queueCriticalCount: queueCritical,
+      queueWarningCount: queueWarning,
+      monitoringSystemHealth: monitoring.systemHealth,
+      nowMs: now.getTime(),
+    });
+    let overallStatus: 'healthy' | 'warning' | 'critical' | 'unknown' = evaluation.overall;
     if (
-      readiness.status === 'degraded' ||
-      monitoring.systemHealth === 'critical' ||
-      queueCritical > 0
+      alerts.some((a: { severity: string }) => a.severity === 'critical') &&
+      evaluation.aggregate !== 'CRITICAL'
     ) {
       overallStatus = 'critical';
     } else if (
-      monitoring.systemHealth === 'warning' ||
-      queueWarning > 0 ||
-      alerts.some(
-        (a: { severity: string }) =>
-          a.severity === 'warning' || a.severity === 'critical',
-      )
+      alerts.some((a: { severity: string }) => a.severity === 'warning') &&
+      overallStatus === 'healthy'
     ) {
       overallStatus = 'warning';
     }
@@ -564,6 +573,11 @@ export class PlatformAdminService {
         observedAt: queueSnapshot.observedAt,
         scope: queueSnapshot.scope,
         reason: queueSnapshot.reason,
+      },
+      statusEvaluation: {
+        aggregate: evaluation.aggregate,
+        overall: evaluation.overall,
+        evaluatedAt: now.toISOString(),
       },
       integrations: {
         dimo: {

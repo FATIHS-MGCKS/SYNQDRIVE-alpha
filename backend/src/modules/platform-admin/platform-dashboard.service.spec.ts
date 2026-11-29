@@ -4,9 +4,11 @@ import {
 } from './platform-dashboard.service';
 import type { ResilienceStatusDto } from './platform-dashboard.types';
 
+const EVAL_AT = '2026-11-29T12:00:00.000Z';
+
 describe('platform dashboard aggregation', () => {
   const resilienceUnknown: ResilienceStatusDto = {
-    generatedAt: new Date().toISOString(),
+    generatedAt: EVAL_AT,
     overall: 'unknown',
     postgres: { lastSuccessAt: null, status: 'unknown' },
     clickhouse: { lastSuccessAt: null, status: 'unknown' },
@@ -24,7 +26,7 @@ describe('platform dashboard aggregation', () => {
         queues: [],
         integrations: { dimo: { total: 0, connected: 0, disconnected: 0, tokenHealth: {} } },
         alerts: [],
-        generatedAt: new Date().toISOString(),
+        generatedAt: EVAL_AT,
       } as any,
       billing: null,
       resilience: resilienceUnknown,
@@ -34,7 +36,22 @@ describe('platform dashboard aggregation', () => {
     expect(domainStatus.runtime).toBe('critical');
   });
 
-  it('builds billing critical incidents from failed payments', () => {
+  it('marks runtime unknown when readiness status missing', () => {
+    const { domainStatus } = computeDomainStatus({
+      platformHealth: {
+        readiness: { checks: {} },
+        monitoring: {},
+        queues: [],
+      } as any,
+      billing: null,
+      resilience: resilienceUnknown,
+      supportOpenTickets: 0,
+      moduleErrors: {},
+    });
+    expect(domainStatus.runtime).toBe('unknown');
+  });
+
+  it('builds billing warning incidents from historical failed payments', () => {
     const incidents = buildDashboardIncidents({
       platformHealth: null,
       billing: {
@@ -45,23 +62,52 @@ describe('platform dashboard aggregation', () => {
       } as any,
       resilience: resilienceUnknown,
       supportCriticalOpen: 0,
+      evaluatedAt: EVAL_AT,
     });
-    expect(incidents.some((i) => i.affectedComponent === 'Billing' && i.severity === 'critical')).toBe(
-      true,
-    );
+    expect(
+      incidents.some((i) => i.affectedComponent === 'Billing' && i.severity === 'warning'),
+    ).toBe(true);
+    expect(incidents.every((i) => i.onsetAuthoritative === false)).toBe(true);
   });
 
-  it('includes queue critical incident', () => {
+  it('includes queue critical incident only when observed', () => {
     const incidents = buildDashboardIncidents({
       platformHealth: {
-        queues: [{ queue: 'test', status: 'critical', failed: 12, waiting: 0, active: 0, delayed: 0 }],
+        queueMonitoring: { availability: 'observed' },
+        queues: [
+          {
+            queue: 'test',
+            status: 'critical',
+            failed: 12,
+            waiting: 0,
+            active: 0,
+            delayed: 0,
+            observation: 'observed',
+          },
+        ],
         alerts: [],
       } as any,
       billing: null,
       resilience: resilienceUnknown,
       supportCriticalOpen: 0,
+      evaluatedAt: EVAL_AT,
     });
     expect(incidents.some((i) => i.affectedComponent === 'Workers')).toBe(true);
+  });
+
+  it('does not include queue incidents when unobserved', () => {
+    const incidents = buildDashboardIncidents({
+      platformHealth: {
+        queueMonitoring: { availability: 'unavailable' },
+        queues: [{ queue: 'test', status: 'critical', failed: 12, observation: 'unavailable' }],
+        alerts: [],
+      } as any,
+      billing: null,
+      resilience: resilienceUnknown,
+      supportCriticalOpen: 0,
+      evaluatedAt: EVAL_AT,
+    });
+    expect(incidents.some((i) => i.affectedComponent === 'Workers')).toBe(false);
   });
 
   it('returns empty incidents for healthy snapshot', () => {
@@ -75,6 +121,7 @@ describe('platform dashboard aggregation', () => {
       } as any,
       resilience: { ...resilienceUnknown, overall: 'healthy' },
       supportCriticalOpen: 0,
+      evaluatedAt: EVAL_AT,
     });
     expect(incidents).toHaveLength(0);
   });
@@ -114,6 +161,7 @@ describe('platform dashboard aggregation', () => {
       billing: null,
       resilience: { ...resilienceUnknown, overall: 'critical' },
       supportCriticalOpen: 0,
+      evaluatedAt: EVAL_AT,
     });
     expect(incidents.some((i) => i.affectedComponent === 'Backup')).toBe(true);
   });
@@ -129,6 +177,7 @@ describe('platform dashboard aggregation', () => {
       } as any,
       resilience: resilienceUnknown,
       supportCriticalOpen: 0,
+      evaluatedAt: EVAL_AT,
     });
     expect(incidents.some((i) => i.affectedComponent === 'Stripe')).toBe(true);
   });

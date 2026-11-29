@@ -27,7 +27,9 @@ export type MasterNavBadges = Partial<Record<MasterNavBadgeType, string | number
 function deriveBadges(state: MasterNavBadgeState): MasterNavBadges {
   const badges: MasterNavBadges = {};
 
-  if (state.platformCritical) {
+  if (state.platformUnknown && !state.platformCritical) {
+    badges['platform-unknown'] = true;
+  } else if (state.platformCritical) {
     badges['platform-critical'] = true;
   } else if (!state.platformHealthy && !state.platformUnknown) {
     badges['platform-critical'] = true;
@@ -153,6 +155,9 @@ export function useMasterNavBadges(): MasterNavBadges {
   return deriveBadges(badgeState);
 }
 
-export function useMasterPlatformStatusLabel(badges: MasterNavBadges): 'operational' | 'degraded' {
+export function useMasterPlatformStatusLabel(
+  badges: MasterNavBadges,
+): 'operational' | 'degraded' | 'unknown' {
+  if (badges['platform-unknown']) return 'unknown';
   return badges['platform-critical'] ? 'degraded' : 'operational';
 }

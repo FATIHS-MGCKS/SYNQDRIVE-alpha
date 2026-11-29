@@ -66,4 +66,7 @@ export const masterDashboardDe = {
   'master.dashboard.token.error': 'Fehler',
   'master.dashboard.token.never_acquired': 'nie bezogen',
   'master.dashboard.token.unknown': 'unbekannt',
+  'master.nav.systemStatusUnknown': 'Unbekannt',
+  'master.dashboard.lastKnownCritical':
+    'Zuletzt bestätigt kritisch ({component}): {summary} — beobachtet {time}, aktueller Status ungewiss',
 } as const;

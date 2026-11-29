@@ -52,7 +52,10 @@ function NavBadge({ type, value }: { type: MasterNavBadgeType; value?: string | 
   const tone =
     type === 'platform-critical' || type === 'integration-outage'
       ? 'sq-dot-critical'
-      : type === 'mfa-required' || type === 'billing-anomaly' || type === 'connectivity-warning'
+      : type === 'platform-unknown' ||
+          type === 'mfa-required' ||
+          type === 'billing-anomaly' ||
+          type === 'connectivity-warning'
         ? 'sq-dot-watch'
         : 'sq-dot-info';
   return <span className={cn('ml-auto sq-dot shrink-0', tone)} aria-hidden />;
@@ -466,7 +469,14 @@ export function Sidebar({
             )}
           >
             <span
-              className={cn('sq-dot shrink-0', platformLabel === 'degraded' ? 'sq-dot-critical' : 'sq-dot-success')}
+              className={cn(
+                'sq-dot shrink-0',
+                platformLabel === 'degraded'
+                  ? 'sq-dot-critical'
+                  : platformLabel === 'unknown'
+                    ? 'sq-dot-watch'
+                    : 'sq-dot-success',
+              )}
               aria-hidden
             />
             {!collapsed && (
@@ -475,7 +485,9 @@ export function Sidebar({
                 <span className="text-foreground font-semibold">
                   {platformLabel === 'degraded'
                     ? navLabel('master.nav.systemStatusDegraded')
-                    : navLabel('master.nav.systemStatusOperational')}
+                    : platformLabel === 'unknown'
+                      ? navLabel('master.nav.systemStatusUnknown')
+                      : navLabel('master.nav.systemStatusOperational')}
                 </span>
               </span>
             )}
@@ -484,7 +496,9 @@ export function Sidebar({
                 label={`${navLabel('master.nav.systemStatus')}: ${
                   platformLabel === 'degraded'
                     ? navLabel('master.nav.systemStatusDegraded')
-                    : navLabel('master.nav.systemStatusOperational')
+                    : platformLabel === 'unknown'
+                      ? navLabel('master.nav.systemStatusUnknown')
+                      : navLabel('master.nav.systemStatusOperational')
                 }`}
               />
             )}
