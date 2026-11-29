@@ -132,6 +132,7 @@ export interface DashboardOperationalDto {
   statusEvaluation?: {
     aggregate: string;
     overall: DashboardOverallStatus;
+    coverage?: string;
     evaluatedAt: string;
   };
   lastKnownCritical?: {

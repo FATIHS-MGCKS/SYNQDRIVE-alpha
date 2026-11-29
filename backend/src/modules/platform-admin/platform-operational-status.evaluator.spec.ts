@@ -2,55 +2,95 @@ import {
   buildPlatformOperationalEvaluationInput,
   evaluateCanonicalPlatformOperationalStatus,
 } from './platform-operational-status.evaluator';
+import { buildDashboardIncidents, computeDomainStatus } from './platform-operational-status.projection';
 
-describe('platform-operational-status.evaluator (integration-shaped)', () => {
-  it('S01 — canonical evaluator returns non-healthy without queue observation', () => {
+describe('platform-operational-status service-path', () => {
+  it('S01 — composition pass with live alerts can establish fresh critical', () => {
     const input = buildPlatformOperationalEvaluationInput({
       readinessStatus: 'ok',
-      readinessObservedAt: null,
-      queueSnapshot: { availability: 'unavailable', observedAt: new Date().toISOString(), scope: 'replica' },
+      readinessCollectedInComposition: true,
+      queueSnapshot: {
+        availability: 'observed',
+        observedAt: new Date().toISOString(),
+        scope: 'platform' as const,
+      },
+      queueCollectedInComposition: true,
       queueCriticalCount: 0,
       queueWarningCount: 0,
       monitoringSystemHealth: 'healthy',
-      monitoringObservedAt: null,
       monitoringConfigured: true,
-      alerts: [],
+      monitoringCollectedInComposition: true,
+      alerts: [{ severity: 'critical', lastSeen: new Date().toISOString() }],
+      alertsLiveCompositionFetch: true,
       compositionGeneratedAt: new Date().toISOString(),
-      sameEvaluationPass: true,
     });
     const evaluation = evaluateCanonicalPlatformOperationalStatus(input);
-    expect(evaluation.overall).not.toBe('healthy');
+    expect(evaluation.aggregate).toBe('CRITICAL');
   });
 
-  it('FIX04 — does not substitute composition time for readinessObservedAt', () => {
-    const composed = '2026-11-29T12:00:00.000Z';
+  it('monitoring signal is required when configured', () => {
     const input = buildPlatformOperationalEvaluationInput({
       readinessStatus: 'ok',
-      readinessObservedAt: null,
-      queueSnapshot: null,
+      readinessCollectedInComposition: true,
+      queueSnapshot: {
+        availability: 'observed',
+        observedAt: new Date().toISOString(),
+        scope: 'platform' as const,
+      },
+      queueCollectedInComposition: true,
       queueCriticalCount: 0,
       queueWarningCount: 0,
-      compositionGeneratedAt: composed,
-      sameEvaluationPass: false,
+      monitoringSystemHealth: 'healthy',
+      monitoringConfigured: true,
+      monitoringCollectedInComposition: true,
+      alerts: [],
+      alertsLiveCompositionFetch: true,
+      compositionGeneratedAt: new Date().toISOString(),
     });
-    expect(input.readinessObservedAt).toBeNull();
-    expect(input.nowMs).toBe(Date.parse(composed));
+    const evaluation = evaluateCanonicalPlatformOperationalStatus(input);
+    const mon = evaluation.signals.find((s) => s.required === true && s.configured === true && s.state === 'HEALTHY');
+    expect(mon).toBeDefined();
   });
 
-  it('FIX04 — derives alertsObservedAt from critical alert lastSeen only', () => {
-    const input = buildPlatformOperationalEvaluationInput({
-      readinessStatus: 'ok',
-      queueSnapshot: null,
-      queueCriticalCount: 0,
-      queueWarningCount: 0,
-      alerts: [
-        { severity: 'critical', lastSeen: '2026-11-29T10:00:00.000Z' },
-        { severity: 'critical', lastSeen: '2026-11-29T11:00:00.000Z' },
-      ],
-      compositionGeneratedAt: '2026-11-29T12:00:00.000Z',
-      sameEvaluationPass: false,
+  it('projection path builds incidents without observed queue fabricating worker critical', () => {
+    const incidents = buildDashboardIncidents({
+      platformHealth: {
+        queueMonitoring: { availability: 'unavailable' },
+        queues: [{ queue: 'x', status: 'critical', failed: 99, observation: 'unavailable' }],
+        alerts: [],
+      } as any,
+      billing: null,
+      resilience: {
+        generatedAt: new Date().toISOString(),
+        overall: 'unknown',
+        postgres: { lastSuccessAt: null, status: 'unknown' },
+        clickhouse: { lastSuccessAt: null, status: 'unknown' },
+        offsite: { lastSyncAt: null, status: 'unknown' },
+        restoreValidation: { lastRunAt: null, status: 'unknown' },
+        source: 'none',
+      },
+      supportCriticalOpen: 0,
+      evaluatedAt: new Date().toISOString(),
     });
-    expect(input.alertsObservedAt).toBe('2026-11-29T11:00:00.000Z');
-    expect(input.activeCriticalAlerts).toBe(2);
+    expect(incidents.some((i) => i.affectedComponent === 'Workers')).toBe(false);
+  });
+
+  it('computeDomainStatus remains available from projection module', () => {
+    const { domainStatus } = computeDomainStatus({
+      platformHealth: { readiness: { status: 'ok', checks: {} }, queues: [], monitoring: {} } as any,
+      billing: null,
+      resilience: {
+        generatedAt: new Date().toISOString(),
+        overall: 'unknown',
+        postgres: { lastSuccessAt: null, status: 'unknown' },
+        clickhouse: { lastSuccessAt: null, status: 'unknown' },
+        offsite: { lastSyncAt: null, status: 'unknown' },
+        restoreValidation: { lastRunAt: null, status: 'unknown' },
+        source: 'none',
+      },
+      supportOpenTickets: 0,
+      moduleErrors: {},
+    });
+    expect(domainStatus.runtime).toBe('ok');
   });
 });

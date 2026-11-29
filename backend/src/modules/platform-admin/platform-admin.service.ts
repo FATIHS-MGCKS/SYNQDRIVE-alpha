@@ -537,17 +537,19 @@ export class PlatformAdminService {
     const evaluation = evaluateCanonicalPlatformOperationalStatus(
       buildPlatformOperationalEvaluationInput({
         readinessStatus: readiness.status,
-        readinessObservedAt: null,
+        readinessCollectedInComposition: true,
         queueSnapshot: queueSnapshot,
+        queueCollectedInComposition: true,
         queueCriticalCount: queueCritical,
         queueWarningCount: queueWarning,
         monitoringSystemHealth: monitoring.systemHealth,
-        monitoringObservedAt: null,
         monitoringConfigured: true,
+        monitoringCollectedInComposition: true,
+        monitoring,
         alerts,
+        alertsLiveCompositionFetch: true,
         resilience: null,
         compositionGeneratedAt: generatedAt,
-        sameEvaluationPass: true,
       }),
     );
     const overallStatus: 'healthy' | 'warning' | 'critical' | 'unknown' = evaluation.overall;
@@ -573,6 +575,7 @@ export class PlatformAdminService {
       statusEvaluation: {
         aggregate: evaluation.aggregate,
         overall: evaluation.overall,
+        coverage: evaluation.coverage,
         evaluatedAt: generatedAt,
       },
       integrations: {

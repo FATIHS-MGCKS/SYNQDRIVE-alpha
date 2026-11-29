@@ -33,8 +33,17 @@ export interface PlatformEvaluationInput {
   nowMs?: number;
   /** Platform-wide queue coverage required for verified HEALTHY */
   queueCoverageRequired?: boolean;
-  /** When true, treat in-flight observations as FRESH without generic TTL (OD3). */
+  /** @deprecated Use per-source *CollectedInComposition flags. */
   sameEvaluationPass?: boolean;
+  /** Source collected during the same composition request (no synthetic timestamps). */
+  readinessCollectedInComposition?: boolean;
+  queueCollectedInComposition?: boolean;
+  monitoringCollectedInComposition?: boolean;
+  /** Alert list fetched live in this composition (Alertmanager/query path). */
+  alertsLiveCompositionFetch?: boolean;
+  resilienceCollectedInComposition?: boolean;
+  /** Readiness is replica-local unless platform scope is verified. */
+  readinessScope?: 'replica' | 'platform';
 }
 
 function readinessToState(status?: string | null): OperationalHealthState {
@@ -81,7 +90,11 @@ export function evaluatePlatformOperationalStatus(input: PlatformEvaluationInput
   signals: OperationalHealthSignal[];
 } {
   const nowMs = input.nowMs ?? Date.now();
-  const samePass = input.sameEvaluationPass ?? false;
+  const legacyPass = input.sameEvaluationPass === true;
+  const readinessPass = input.readinessCollectedInComposition ?? legacyPass;
+  const queuePass = input.queueCollectedInComposition ?? legacyPass;
+  const monitoringPass = input.monitoringCollectedInComposition ?? legacyPass;
+  const resiliencePass = input.resilienceCollectedInComposition ?? legacyPass;
   const signals: OperationalHealthSignal[] = [];
 
   signals.push({
@@ -92,9 +105,19 @@ export function evaluatePlatformOperationalStatus(input: PlatformEvaluationInput
     freshness: resolveObservationFreshness({
       observedAtIso: input.readinessObservedAt,
       evaluationNowMs: nowMs,
-      sameEvaluationPass: samePass,
+      sameEvaluationPass: readinessPass,
     }),
   });
+
+  if ((input.readinessScope ?? 'replica') === 'replica') {
+    signals.push({
+      state: 'UNKNOWN',
+      applicable: true,
+      required: true,
+      configured: true,
+      freshness: 'UNAVAILABLE',
+    });
+  }
 
   const qm = input.queueMonitoring;
   const queueRequired = input.queueCoverageRequired !== false;
@@ -108,7 +131,7 @@ export function evaluatePlatformOperationalStatus(input: PlatformEvaluationInput
       freshness: resolveObservationFreshness({
         observedAtIso: qm?.observedAt,
         evaluationNowMs: nowMs,
-        sameEvaluationPass: samePass,
+        sameEvaluationPass: queuePass,
       }),
     });
   } else if (qm.availability === 'workers_not_enabled') {
@@ -140,7 +163,7 @@ export function evaluatePlatformOperationalStatus(input: PlatformEvaluationInput
       freshness: resolveObservationFreshness({
         observedAtIso: qm.observedAt,
         evaluationNowMs: nowMs,
-        sameEvaluationPass: samePass,
+        sameEvaluationPass: queuePass,
       }),
     });
     if (qm.scope === 'replica') {
@@ -166,11 +189,19 @@ export function evaluatePlatformOperationalStatus(input: PlatformEvaluationInput
       configured: false,
       freshness: 'UNAVAILABLE',
     });
+  } else if (monitoringRequired && monitoringConfigured && mon == null) {
+    signals.push({
+      state: 'UNKNOWN',
+      applicable: true,
+      required: true,
+      configured: true,
+      freshness: 'UNAVAILABLE',
+    });
   } else if (mon != null && monitoringConfigured) {
     const monFreshness = resolveObservationFreshness({
       observedAtIso: input.monitoringObservedAt,
       evaluationNowMs: nowMs,
-      sameEvaluationPass: samePass,
+      sameEvaluationPass: monitoringPass,
     });
     const effectiveMonState: OperationalHealthState =
       monFreshness === 'FRESH'
@@ -181,7 +212,7 @@ export function evaluatePlatformOperationalStatus(input: PlatformEvaluationInput
     signals.push({
       state: effectiveMonState,
       applicable: true,
-      required: false,
+      required: true,
       configured: true,
       freshness: monFreshness,
     });
@@ -197,26 +228,23 @@ export function evaluatePlatformOperationalStatus(input: PlatformEvaluationInput
       freshness: resolveObservationFreshness({
         observedAtIso: input.resilienceObservedAt,
         evaluationNowMs: nowMs,
-        sameEvaluationPass: samePass,
+        sameEvaluationPass: resiliencePass,
       }),
     });
   }
 
   const alertCount = input.activeCriticalAlerts ?? 0;
   if (input.alertsConfigured) {
+    const alertsLive = input.alertsLiveCompositionFetch === true;
     const alertFreshness = resolveObservationFreshness({
       observedAtIso: input.alertsObservedAt,
       evaluationNowMs: nowMs,
-      sameEvaluationPass: false,
+      sameEvaluationPass: alertsLive,
     });
-    const alertState: OperationalHealthState =
-      alertFreshness === 'FRESH'
-        ? alertCount > 0
-          ? 'CRITICAL'
-          : 'HEALTHY'
-        : alertCount > 0
-          ? 'UNKNOWN'
-          : 'UNKNOWN';
+    let alertState: OperationalHealthState = 'UNKNOWN';
+    if (alertFreshness === 'FRESH' && alertCount > 0) {
+      alertState = 'CRITICAL';
+    }
     signals.push({
       state: alertState,
       applicable: true,

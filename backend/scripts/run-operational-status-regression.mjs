@@ -79,21 +79,66 @@ const {
   );
 }
 
-// FIX04 stale alerts
+// FIX04 stale alerts without live fetch
 {
   const stale = new Date(Date.now() - 3_600_000).toISOString();
   const nowMs = Date.now();
   const r = evaluatePlatformOperationalStatus({
     readinessStatus: 'ok',
-    readinessObservedAt: null,
-    sameEvaluationPass: true,
+    readinessCollectedInComposition: true,
     nowMs,
     queueMonitoring: { availability: 'observed', observedAt: new Date(nowMs).toISOString(), scope: 'platform' },
+    queueCollectedInComposition: true,
+    monitoringSystemHealth: 'healthy',
+    monitoringConfigured: true,
+    monitoringCollectedInComposition: true,
     alertsConfigured: true,
     activeCriticalAlerts: 2,
     alertsObservedAt: stale,
+    alertsLiveCompositionFetch: false,
   });
   assert(r.aggregate !== 'CRITICAL', 'FIX04 stale alerts');
 }
 
-console.log('PASS operational-status regression (FIX01–FIX04 + smoke)');
+// runtime: live alert fetch establishes CRITICAL
+{
+  const nowMs = Date.now();
+  const r = evaluatePlatformOperationalStatus({
+    readinessStatus: 'ok',
+    readinessCollectedInComposition: true,
+    nowMs,
+    queueMonitoring: { availability: 'observed', observedAt: new Date(nowMs).toISOString(), scope: 'platform' },
+    queueCollectedInComposition: true,
+    monitoringSystemHealth: 'healthy',
+    monitoringConfigured: true,
+    monitoringCollectedInComposition: true,
+    alertsConfigured: true,
+    activeCriticalAlerts: 1,
+    alertsLiveCompositionFetch: true,
+  });
+  assert(r.aggregate === 'CRITICAL', 'alerts live composition');
+}
+
+// monitoring required
+{
+  const nowMs = Date.now();
+  const r = evaluatePlatformOperationalStatus({
+    readinessStatus: 'ok',
+    readinessCollectedInComposition: true,
+    nowMs,
+    queueMonitoring: { availability: 'observed', observedAt: new Date(nowMs).toISOString(), scope: 'platform' },
+    queueCollectedInComposition: true,
+    monitoringSystemHealth: 'healthy',
+    monitoringConfigured: true,
+    monitoringCollectedInComposition: true,
+    alertsConfigured: true,
+    activeCriticalAlerts: 0,
+    alertsLiveCompositionFetch: true,
+  });
+  assert(
+    r.signals.some((s) => s.required === true && s.configured === true && s.state === 'HEALTHY'),
+    'monitoring required',
+  );
+}
+
+console.log('PASS operational-status regression (FIX01–FIX04 + runtime smoke)');

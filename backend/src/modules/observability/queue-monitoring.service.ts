@@ -19,7 +19,7 @@ export interface QueueJobCounts {
 export interface QueueMonitoringSnapshot {
   availability: 'observed' | 'unavailable' | 'workers_not_enabled' | 'partial';
   observedAt: string;
-  scope: 'replica';
+  scope: 'replica' | 'platform';
   queues: QueueJobCounts[];
   reason?: string;
 }

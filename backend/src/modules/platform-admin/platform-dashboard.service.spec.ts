@@ -1,7 +1,7 @@
 import {
   buildDashboardIncidents,
   computeDomainStatus,
-} from './platform-dashboard.service';
+} from './platform-operational-status.projection';
 import type { ResilienceStatusDto } from './platform-dashboard.types';
 
 const EVAL_AT = '2026-11-29T12:00:00.000Z';
