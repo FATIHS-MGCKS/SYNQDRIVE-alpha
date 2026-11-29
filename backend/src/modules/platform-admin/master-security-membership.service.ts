@@ -33,6 +33,7 @@ import { detectOwnershipConflicts } from '@modules/users/iam-membership-lifecycl
 import { UserAccessAuditAction } from '@modules/users/user-access-audit.service';
 import { normalizeMembershipPermissions } from '@shared/auth/permission.util';
 import { assertPrivilegedMasterAdminActorInTx } from './policies/master-security-privileged-admission';
+import { assertMasterSecurityCrossActionConflictFree } from './policies/master-security-operation-cross-domain.policy';
 import {
   buildMasterSecurityMembershipAuditIdempotencyKey,
   buildMembershipAssignFingerprint,
@@ -749,6 +750,11 @@ export class MasterSecurityMembershipService {
     binding: MasterSecurityMembershipOperationBinding,
   ): Promise<MasterSecurityMembershipMutationResult | null> {
     await acquireSecurityOperationAdmissionLock(tx, binding.securityOperationId);
+    await assertMasterSecurityCrossActionConflictFree(
+      tx,
+      binding.securityOperationId,
+      MASTER_SECURITY_MEMBERSHIP_OPERATION_DOMAIN,
+    );
     return this.readIdempotentReplayInTx(tx, binding);
   }
 

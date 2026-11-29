@@ -7,7 +7,6 @@ import {
 import {
   MembershipStatus,
   OrganizationRoleAssignmentMode,
-  OrganizationRoleVersionStatus,
   OrganizationStatus,
   Prisma,
   UserStatus,
@@ -25,10 +24,17 @@ import { OrganizationRoleVersionService } from '@modules/users/organization-role
 import { IamAuditService } from '@modules/users/iam-audit.service';
 import { UserAccessAuditAction } from '@modules/users/user-access-audit.service';
 import { computeEffectiveAccess } from '@modules/users/policies/effective-access-engine';
+import {
+  applyPermissionOverrides,
+  isOverrideActive,
+} from '@modules/users/policies/organization-role-version.policy';
 import { normalizeMembershipPermissions } from '@shared/auth/permission.util';
+import type { PermissionLevel } from '@shared/decorators/require-permission.decorator';
 import { resolveMembershipSessionTriggers } from '@modules/users/policies/role-change-impact.policy';
 import type { IamSessionInvalidationTrigger } from '@modules/users/policies/iam-session-invalidation.policy';
 import { resolveSecurityOperationId } from './policies/master-security-membership-operation.policy';
+import { assertMasterSecurityCrossActionConflictFree } from './policies/master-security-operation-cross-domain.policy';
+import { computeStationScopeImpact } from '@modules/users/policies/role-change-impact.policy';
 import {
   assertPrivilegedMasterAdminActorInTx,
   type MasterSecurityPrivilegedAuditRequest,
@@ -75,7 +81,7 @@ export class MasterSecurityMembershipRoleService {
     const membership = await this.resolveMembershipForUser(targetUserId, membershipId);
     const orgId = membership.organizationId;
 
-  const assignmentMode =
+    const assignmentMode =
       dto.assignmentMode ?? OrganizationRoleAssignmentMode.FOLLOW_LATEST_APPROVED_VERSION;
 
     const binding: MasterSecurityRoleOperationBinding = {
@@ -97,51 +103,6 @@ export class MasterSecurityMembershipRoleService {
       securityOperationId,
     };
 
-    const role = await this.prisma.organizationRole.findFirst({
-      where: {
-        id: dto.organizationRoleId,
-        organizationId: orgId,
-        isActive: true,
-      },
-    });
-    if (!role) {
-      throw new BadRequestException({
-        code: 'ORGANIZATION_ROLE_NOT_FOUND',
-        message: 'Organization role not found or not assignable.',
-      });
-    }
-
-    let assignedRoleVersionId: string | null = dto.pinnedRoleVersionId ?? null;
-    if (assignmentMode === OrganizationRoleAssignmentMode.PINNED_VERSION) {
-      if (!assignedRoleVersionId) {
-        throw new BadRequestException({
-          code: 'PINNED_ROLE_VERSION_REQUIRED',
-          message: 'pinnedRoleVersionId is required for PINNED_VERSION',
-        });
-      }
-      const pinned = await this.prisma.organizationRoleVersion.findFirst({
-        where: {
-          id: assignedRoleVersionId,
-          organizationRoleId: dto.organizationRoleId,
-          organizationId: orgId,
-        },
-      });
-      if (!pinned) throw new NotFoundException('Pinned role version not found');
-      if (pinned.status === OrganizationRoleVersionStatus.RETIRED) {
-        throw new BadRequestException({
-          code: 'ROLE_VERSION_RETIRED',
-          message: 'Cannot assign a retired role version',
-        });
-      }
-    } else if (assignmentMode === OrganizationRoleAssignmentMode.FOLLOW_LATEST_APPROVED_VERSION) {
-      const latest = await this.roleVersionService.getLatestApprovedVersion(
-        orgId,
-        dto.organizationRoleId,
-      );
-      assignedRoleVersionId = latest?.id ?? null;
-    }
-
-    const permissions = normalizeMembershipPermissions(role.permissions);
     const sessionIntentIds: string[] = [];
     const iamOutboxIds: string[] = [];
 
@@ -158,34 +119,56 @@ export class MasterSecurityMembershipRoleService {
       await this.assertTargetUserActiveInTx(tx, targetUserId);
       await this.assertCentralRoleChangeAdmissionInTx(tx, targetUserId, membershipId);
 
-      const applied = await this.roleVersionService.assignRoleToMembershipInTransaction(tx, {
-        orgId,
-        membershipId,
-        roleId: dto.organizationRoleId,
-        actorUserId,
-        input: {
-          assignmentMode,
-          pinnedRoleVersionId: dto.pinnedRoleVersionId,
-        },
-        role,
-        assignedRoleVersionId,
-        permissions,
-        skipLockAcquisition: true,
-      });
+      let applied: Awaited<
+        ReturnType<OrganizationRoleVersionService['assignRoleToMembershipInTransaction']>
+      >;
+      try {
+        applied = await this.roleVersionService.assignRoleToMembershipInTransaction(tx, {
+          orgId,
+          membershipId,
+          roleId: dto.organizationRoleId,
+          actorUserId,
+          input: {
+            assignmentMode,
+            pinnedRoleVersionId: dto.pinnedRoleVersionId,
+          },
+          skipLockAcquisition: true,
+        });
+      } catch (err) {
+        if (err instanceof NotFoundException) {
+          throw new BadRequestException({
+            code: 'ORGANIZATION_ROLE_NOT_FOUND',
+            message: 'Organization role not found or not assignable.',
+          });
+        }
+        throw err;
+      }
 
-      const beforePerms = normalizeMembershipPermissions(applied.before.permissions);
-      const afterPerms = permissions;
+      const beforePerms = applied.permissionsBefore;
+      const afterPerms = applied.permissionsAfter;
+      const stationImpact = computeStationScopeImpact(
+        membershipId,
+        applied.before.stationIds,
+        applied.membership.stationIds,
+      );
       const triggers = resolveMembershipSessionTriggers({
         membershipRoleBefore: applied.before.role,
         membershipRoleAfter: applied.membership.role,
         permissionsBefore: beforePerms,
         permissionsAfter: afterPerms,
-        stationReduced: false,
+        stationReduced: stationImpact?.reduced ?? false,
         willReceiveUpdate: true,
       });
 
-      const primaryTrigger: IamSessionInvalidationTrigger =
-        triggers[0] ?? 'ROLE_UPGRADED';
+      const primaryTrigger: IamSessionInvalidationTrigger = triggers.includes(
+        'PERMISSION_REVOKED',
+      )
+        ? 'PERMISSION_REVOKED'
+        : triggers.includes('ROLE_DOWNGRADED')
+          ? 'ROLE_DOWNGRADED'
+          : triggers.includes('STATION_SCOPE_REDUCED')
+            ? 'STATION_SCOPE_REDUCED'
+            : triggers[0] ?? 'ROLE_UPGRADED';
 
       const enqueue = await this.sessionPolicy.enqueueInTransactionWithAuthoritativeInvalidation(
         tx,
@@ -285,10 +268,31 @@ export class MasterSecurityMembershipRoleService {
 
     if (!org || !user) throw new NotFoundException('Membership context not found');
 
-    const configuredPermissions = normalizeMembershipPermissions(membership.permissions);
-    const roleDerivedPermissions = role
-      ? normalizeMembershipPermissions(role.permissions)
-      : null;
+    const now = new Date();
+    const overrideRecords = overrides.map((o) => ({
+      id: o.id,
+      organizationId: orgId,
+      membershipId,
+      moduleKey: o.moduleKey,
+      permissionLevel: o.permissionLevel as PermissionLevel,
+      effect: o.effect,
+      actorUserId: o.actorUserId ?? null,
+      reason: o.reason ?? null,
+      expiresAt: o.expiresAt?.toISOString() ?? null,
+      revokedAt: null,
+      createdAt: o.createdAt.toISOString(),
+    }));
+    const activeOverrides = overrideRecords.filter((o) => isOverrideActive(o, now));
+    const inactiveOverrides = overrideRecords.filter((o) => !isOverrideActive(o, now));
+
+    const assignedPermissions = normalizeMembershipPermissions(membership.permissions);
+    const versionDerivedPermissions = effectiveVersion
+      ? normalizeMembershipPermissions(effectiveVersion.permissions)
+      : role
+        ? normalizeMembershipPermissions(role.permissions)
+        : null;
+
+    const runtimeOverrideMap = applyPermissionOverrides(assignedPermissions, activeOverrides, now);
 
     const usableAccess =
       org.status === OrganizationStatus.ACTIVE &&
@@ -310,13 +314,17 @@ export class MasterSecurityMembershipRoleService {
       organizationRole: role
         ? {
             id: role.id,
-            permissions: role.permissions,
+            permissions: versionDerivedPermissions ?? role.permissions,
             membershipRole: role.membershipRole,
-            stationScopeDefault: role.stationScopeDefault,
-            defaultStationIds: role.defaultStationIds,
-            fieldAgentAccessDefault: role.fieldAgentAccessDefault,
+            stationScopeDefault:
+              effectiveVersion?.defaultStationScope ?? role.stationScopeDefault,
+            defaultStationIds:
+              effectiveVersion?.defaultStationIds ?? role.defaultStationIds,
+            fieldAgentAccessDefault:
+              effectiveVersion?.fieldAgentAccess ?? role.fieldAgentAccessDefault,
           }
         : null,
+      directPermissionOverrides: runtimeOverrideMap,
       resourceContext: { organizationId: orgId },
     });
 
@@ -357,13 +365,24 @@ export class MasterSecurityMembershipRoleService {
       assignmentHistory: assignments,
       effectiveRoleVersion: effectiveVersion,
       permissions: {
-        configured: configuredPermissions,
-        roleDerived: roleDerivedPermissions,
+        configuredAssigned: assignedPermissions,
+        roleVersionDerived: versionDerivedPermissions,
+        directOverridesApplied: normalizeMembershipPermissions(runtimeOverrideMap),
+        storedInactiveOverrides: inactiveOverrides.map((o) => ({
+          id: o.id,
+          moduleKey: o.moduleKey,
+          effect: o.effect,
+          expiresAt: o.expiresAt,
+        })),
         effective: effectiveAccess.effectivePermissions,
         privilegedCapabilities: effectiveAccess.privilegedCapabilities,
+        deniedCapabilities: effectiveAccess.deniedCapabilities,
         usableAccess,
         membershipActive: effectiveAccess.membershipActive,
         decisionReasons: effectiveAccess.decisionReasons,
+        stationScope: effectiveAccess.stationScope,
+        effectiveStationIds: effectiveAccess.effectiveStationIds,
+        fieldAgentAccess: effectiveAccess.fieldAgentAccess,
       },
       permissionOverrides: overrides.map((o) => ({
         id: o.id,
@@ -372,6 +391,17 @@ export class MasterSecurityMembershipRoleService {
         effect: o.effect,
         reason: o.reason,
         expiresAt: o.expiresAt,
+        active: isOverrideActive(
+          {
+            ...o,
+            revokedAt: null,
+            createdAt: o.createdAt.toISOString(),
+            organizationId: orgId,
+            membershipId,
+            actorUserId: o.actorUserId ?? null,
+          } as never,
+          now,
+        ),
       })),
     };
   }
@@ -456,6 +486,11 @@ export class MasterSecurityMembershipRoleService {
     binding: MasterSecurityRoleOperationBinding,
   ): Promise<MasterSecurityMembershipRoleMutationResult | null> {
     await acquireSecurityOperationAdmissionLock(tx, binding.securityOperationId);
+    await assertMasterSecurityCrossActionConflictFree(
+      tx,
+      binding.securityOperationId,
+      MASTER_SECURITY_MEMBERSHIP_ROLE_OPERATION_DOMAIN,
+    );
     const auditKey = buildMasterSecurityRoleAuditIdempotencyKey(binding.securityOperationId);
     const row = await tx.masterAdminAuditOutbox.findUnique({
       where: { idempotencyKey: auditKey },

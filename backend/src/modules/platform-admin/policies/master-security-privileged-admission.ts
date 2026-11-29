@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { Prisma, UserPlatformRole, UserStatus } from '@prisma/client';
+import type { AuthSessionClaims } from '@shared/auth/auth-session-claims.types';
 
 export type MasterSecurityPrivilegedAuditRequest = {
   user?: {
@@ -9,12 +10,28 @@ export type MasterSecurityPrivilegedAuditRequest = {
     securityVersion?: number;
     sessionVersion?: number;
     tokenFamily?: string;
+    sessionClaims?: AuthSessionClaims;
   };
   method?: string;
   ip?: string;
   connection?: { remoteAddress?: string };
   headers?: Record<string, string | string[] | undefined>;
+  /** Trusted in-process callers (unit harness only) — never set on HTTP requests. */
+  trustedInternalExecution?: boolean;
 };
+
+function resolveAdmittedSecurityVersion(
+  admitted: NonNullable<MasterSecurityPrivilegedAuditRequest['user']>,
+): number | undefined {
+  if (admitted.securityVersion != null) return admitted.securityVersion;
+  return admitted.sessionClaims?.securityVersion;
+}
+
+function isPrivilegedHttpMutation(req?: MasterSecurityPrivilegedAuditRequest): boolean {
+  if (req?.trustedInternalExecution) return false;
+  const method = req?.method?.toUpperCase();
+  return method === 'POST' || method === 'PATCH' || method === 'PUT' || method === 'DELETE';
+}
 
 export async function assertPrivilegedMasterAdminActorInTx(
   tx: Prisma.TransactionClient,
@@ -49,7 +66,29 @@ export async function assertPrivilegedMasterAdminActorInTx(
       message: 'Privileged operations require MASTER_ADMIN.',
     });
   }
+
+  if (req?.trustedInternalExecution) {
+    return;
+  }
+
   const admitted = req?.user;
+  const httpMutation = isPrivilegedHttpMutation(req);
+
+  if (httpMutation) {
+    if (!admitted?.id) {
+      throw new BadRequestException({
+        code: 'PRIVILEGED_ACTOR_CONTEXT_REQUIRED',
+        message: 'Privileged HTTP mutation requires authenticated actor binding.',
+      });
+    }
+    if (admitted.id !== actorUserId) {
+      throw new BadRequestException({
+        code: 'PRIVILEGED_ACTOR_IDENTITY_MISMATCH',
+        message: 'Authenticated actor does not match admitted identity.',
+      });
+    }
+  }
+
   if (admitted?.id && admitted.id === actorUserId) {
     const tokenFamily =
       typeof admitted.tokenFamily === 'string' ? admitted.tokenFamily.trim() : '';
@@ -59,9 +98,10 @@ export async function assertPrivilegedMasterAdminActorInTx(
         message: 'Privileged mutation requires admitted token family binding.',
       });
     }
+    const admittedSecurity = resolveAdmittedSecurityVersion(admitted);
     if (
-      admitted.securityVersion != null &&
-      admitted.securityVersion !== actor.securityVersion
+      admittedSecurity != null &&
+      admittedSecurity !== actor.securityVersion
     ) {
       throw new BadRequestException({
         code: 'PRIVILEGED_ACTOR_SECURITY_STALE',
@@ -93,5 +133,10 @@ export async function assertPrivilegedMasterAdminActorInTx(
         message: 'Privileged session family is no longer authorized.',
       });
     }
+  } else if (httpMutation) {
+    throw new BadRequestException({
+      code: 'PRIVILEGED_ACTOR_SESSION_BINDING_REQUIRED',
+      message: 'Privileged HTTP mutation requires admitted token family binding.',
+    });
   }
 }

@@ -84,14 +84,25 @@ fi
 run_jest_suite() {
   local suite_id="$1"
   local spec_file="$2"
+  local json_out="$MANIFEST_DIR/${suite_id}.json"
+  local exit_out="$MANIFEST_DIR/${suite_id}.exit"
   log "jest suite ${spec_file}"
   set +e
-  npx jest "$spec_file" --runInBand --forceExit 2>&1 | tee -a "$GATE_LOG"
+  npx jest "$spec_file" --json --outputFile="$json_out" --runInBand --forceExit 2>&1 | tee -a "$GATE_LOG"
   local ec=${PIPESTATUS[0]}
   set -e
+  echo "$ec" > "$exit_out"
   if [ "$ec" -ne 0 ]; then
     fail "jest failed suite=${suite_id} spec=${spec_file} exit=${ec}"
   fi
+  node -e "
+    const fs=require('fs');
+    const p=process.argv[1];
+    const runId=process.argv[2];
+    const j=JSON.parse(fs.readFileSync(p,'utf8'));
+    j.runId=runId;
+    fs.writeFileSync(p, JSON.stringify(j));
+  " "$json_out" "$GATE_RUN_ID"
 }
 
 export USR_P3B2_CENTRAL_ROLES_PG=1
@@ -106,9 +117,17 @@ const m=require(process.argv[1]);
 for (const s of m.suites) console.log([s.id, s.specSuffix, s.logMarker].join('|'));
 " "$MANIFEST_JSON")
 
+log 'USR-P3B.2 gate evidence negative harness'
+bash scripts/test/usr-p3b2-postgres-gate-evidence-negative-harness.sh | tee -a "$GATE_LOG" || fail 'negative harness failed'
+
+EVIDENCE_OUT="$(node scripts/test/usr-p3b2-postgres-gate-evidence.mjs --manifest-dir "$MANIFEST_DIR")" || fail 'gate evidence validation failed'
+while IFS= read -r line; do
+  log "$line"
+done <<< "$EVIDENCE_OUT"
 log "USR_P3B2_PG_EXECUTED=1"
 log "USR_P3B2_PG_DB=${EPHEMERAL_DB}"
 log "USR_P3B2_TESTED_SHA=${TESTED_CODE_SHA}"
+echo "$EVIDENCE_OUT"
 echo "USR_P3B2_PG_EXECUTED=1"
 echo "USR_P3B2_PG_DB=${EPHEMERAL_DB}"
 echo "USR_P3B2_TESTED_SHA=${TESTED_CODE_SHA}"

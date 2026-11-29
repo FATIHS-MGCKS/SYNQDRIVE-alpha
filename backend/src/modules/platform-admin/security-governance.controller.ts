@@ -302,7 +302,7 @@ export class SecurityGovernanceController {
       membershipId,
       body,
       actorUserId,
-      req,
+      req as import('./policies/master-security-privileged-admission').MasterSecurityPrivilegedAuditRequest,
     );
   }
 

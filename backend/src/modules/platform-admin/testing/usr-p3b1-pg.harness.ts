@@ -94,6 +94,8 @@ export const defaultMaAuditReq = {
   method: 'POST',
   ip: '127.0.0.1',
   headers: { 'user-agent': 'jest' },
+  /** Disposable PG service-layer tests are not HTTP admission contexts. */
+  trustedInternalExecution: true as const,
 };
 
 export function admittedMaAuditReq(

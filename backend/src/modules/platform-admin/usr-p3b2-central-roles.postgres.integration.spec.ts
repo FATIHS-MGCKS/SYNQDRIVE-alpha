@@ -11,14 +11,11 @@ import {
 import {
   assertUsrP3b2DisposableDb,
   createUsrP3b2Stack,
+  findOrgRole,
+  seedP3b2WorkerContext,
   USR_P3B2_PG_OPT_IN,
 } from './testing/usr-p3b2-pg.harness';
-import {
-  assertUsrP3b1DisposableDb,
-  defaultMaAuditReq,
-  seedActiveMembership,
-  seedOrgUser,
-} from './testing/usr-p3b1-pg.harness';
+import { assertUsrP3b1DisposableDb } from './testing/usr-p3b1-pg.harness';
 
 const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
 
@@ -43,30 +40,13 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
     await prisma?.$disconnect();
   });
 
-  const req = defaultMaAuditReq;
-
-  async function seedWorkerWithMembership() {
-    const seed = await seedOrgUser(prisma);
-    await roleService.ensureDefaultRoles(seed.orgId, seed.actorId);
-    let mem = await seedActiveMembership(prisma, seed.orgId, seed.targetId);
-    const workerRole = await prisma.organizationRole.findFirst({
-      where: {
-        organizationId: seed.orgId,
-        membershipRole: MembershipRole.WORKER,
-        isActive: true,
-      },
-    });
-    expect(workerRole).toBeTruthy();
-    await roleVersion.assignRoleToMembership(seed.orgId, mem.id, workerRole!.id, seed.actorId);
-    mem = await prisma.organizationMembership.findUniqueOrThrow({ where: { id: mem.id } });
-    return { ...seed, mem, workerRoleId: workerRole!.id };
-  }
-
   it('RP01 — authorized role change on active membership', async () => {
-    const { orgId, actorId, targetId, mem, workerRoleId } = await seedWorkerWithMembership();
-    const adminRole = await prisma.organizationRole.findFirst({
-      where: { organizationId: orgId, membershipRole: MembershipRole.ORG_ADMIN, isActive: true },
-    });
+    const { orgId, actorId, targetId, mem, req } = await seedP3b2WorkerContext(
+      prisma,
+      roleService,
+      roleVersion,
+    );
+    const adminRole = await findOrgRole(prisma, orgId, MembershipRole.ORG_ADMIN);
     expect(adminRole).toBeTruthy();
     const result = await roleOps.changeMembershipRole(
       targetId,
@@ -87,38 +67,42 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
   });
 
   it('RP02 — authoritative role and effective-permission read', async () => {
-    const { targetId, mem, workerRoleId } = await seedWorkerWithMembership();
+    const { targetId, mem, workerRoleId } = await seedP3b2WorkerContext(
+      prisma,
+      roleService,
+      roleVersion,
+    );
     const view = await roleOps.getMembershipRoleAccess(targetId, mem.id);
     expect(view.membership.status).toBe(MembershipStatus.ACTIVE);
     expect(view.organizationRole?.id).toBe(workerRoleId);
-    expect(view.permissions.configured).toBeTruthy();
-    expect(view.permissions.effective).toBeTruthy();
+    expect(view.permissions.configuredAssigned?.bookings?.read).toBe(true);
+    expect(view.permissions.effective?.bookings?.read).toBe(true);
     expect(view.permissions.usableAccess).toBe(true);
     expect(view.assignmentHistory.length).toBeGreaterThanOrEqual(0);
   });
 
   it('RP07 — cross-user membership substitution denied', async () => {
-    const a = await seedWorkerWithMembership();
-    const b = await seedWorkerWithMembership();
-    const adminRole = await prisma.organizationRole.findFirst({
-      where: { organizationId: a.orgId, membershipRole: MembershipRole.ORG_ADMIN, isActive: true },
-    });
+    const a = await seedP3b2WorkerContext(prisma, roleService, roleVersion);
+    const b = await seedP3b2WorkerContext(prisma, roleService, roleVersion);
+    const adminRole = await findOrgRole(prisma, a.orgId, MembershipRole.ORG_ADMIN);
     await expect(
       roleOps.changeMembershipRole(
         a.targetId,
         b.mem.id,
         { idempotencyKey: `rp07-${randomUUID()}`, organizationRoleId: adminRole!.id },
         a.actorId,
-        req,
+        a.req,
       ),
     ).rejects.toMatchObject({ response: { code: 'MEMBERSHIP_USER_MISMATCH' } });
   });
 
   it('RP08 — non-active membership denied', async () => {
-    const { orgId, actorId, targetId, mem } = await seedWorkerWithMembership();
-    const adminRole = await prisma.organizationRole.findFirst({
-      where: { organizationId: orgId, membershipRole: MembershipRole.ORG_ADMIN, isActive: true },
-    });
+    const { orgId, actorId, targetId, mem, req } = await seedP3b2WorkerContext(
+      prisma,
+      roleService,
+      roleVersion,
+    );
+    const adminRole = await findOrgRole(prisma, orgId, MembershipRole.ORG_ADMIN);
     await prisma.organizationMembership.update({
       where: { id: mem.id },
       data: { status: MembershipStatus.SUSPENDED },
@@ -135,27 +119,27 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
   });
 
   it('RP06 — cross-organization role substitution denied', async () => {
-    const a = await seedWorkerWithMembership();
-    const b = await seedWorkerWithMembership();
-    const foreignAdmin = await prisma.organizationRole.findFirst({
-      where: { organizationId: b.orgId, membershipRole: MembershipRole.ORG_ADMIN, isActive: true },
-    });
+    const a = await seedP3b2WorkerContext(prisma, roleService, roleVersion);
+    const b = await seedP3b2WorkerContext(prisma, roleService, roleVersion);
+    const foreignAdmin = await findOrgRole(prisma, b.orgId, MembershipRole.ORG_ADMIN);
     await expect(
       roleOps.changeMembershipRole(
         a.targetId,
         a.mem.id,
         { idempotencyKey: `rp06-${randomUUID()}`, organizationRoleId: foreignAdmin!.id },
         a.actorId,
-        req,
+        a.req,
       ),
     ).rejects.toMatchObject({ response: { code: 'ORGANIZATION_ROLE_NOT_FOUND' } });
   });
 
   it('RP09 — organization status admission enforced', async () => {
-    const { orgId, actorId, targetId, mem } = await seedWorkerWithMembership();
-    const adminRole = await prisma.organizationRole.findFirst({
-      where: { organizationId: orgId, membershipRole: MembershipRole.ORG_ADMIN, isActive: true },
-    });
+    const { orgId, actorId, targetId, mem, req } = await seedP3b2WorkerContext(
+      prisma,
+      roleService,
+      roleVersion,
+    );
+    const adminRole = await findOrgRole(prisma, orgId, MembershipRole.ORG_ADMIN);
     await prisma.organization.update({
       where: { id: orgId },
       data: { status: OrganizationStatus.ARCHIVED },
@@ -172,13 +156,13 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
   });
 
   it('RP26 — changed-payload idempotency conflict', async () => {
-    const { orgId, actorId, targetId, mem } = await seedWorkerWithMembership();
-    const adminRole = await prisma.organizationRole.findFirst({
-      where: { organizationId: orgId, membershipRole: MembershipRole.ORG_ADMIN, isActive: true },
-    });
-    const workerRole = await prisma.organizationRole.findFirst({
-      where: { organizationId: orgId, membershipRole: MembershipRole.WORKER, isActive: true },
-    });
+    const { orgId, actorId, targetId, mem, req } = await seedP3b2WorkerContext(
+      prisma,
+      roleService,
+      roleVersion,
+    );
+    const adminRole = await findOrgRole(prisma, orgId, MembershipRole.ORG_ADMIN);
+    const workerRole = await findOrgRole(prisma, orgId, MembershipRole.WORKER);
     const key = `rp26-${randomUUID()}`;
     await roleOps.changeMembershipRole(
       targetId,
@@ -199,10 +183,12 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
   });
 
   it('RP25 — immutable idempotent replay', async () => {
-    const { orgId, actorId, targetId, mem } = await seedWorkerWithMembership();
-    const adminRole = await prisma.organizationRole.findFirst({
-      where: { organizationId: orgId, membershipRole: MembershipRole.ORG_ADMIN, isActive: true },
-    });
+    const { orgId, actorId, targetId, mem, req } = await seedP3b2WorkerContext(
+      prisma,
+      roleService,
+      roleVersion,
+    );
+    const adminRole = await findOrgRole(prisma, orgId, MembershipRole.ORG_ADMIN);
     const dto = {
       idempotencyKey: `rp25-${randomUUID()}`,
       organizationRoleId: adminRole!.id,

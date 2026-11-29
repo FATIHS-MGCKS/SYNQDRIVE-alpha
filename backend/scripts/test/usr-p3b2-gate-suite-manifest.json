@@ -6,6 +6,41 @@
       "id": "p3b2_central_roles_pg",
       "specSuffix": "usr-p3b2-central-roles.postgres.integration.spec.ts",
       "logMarker": "USR-P3B.2 central roles PostgreSQL suite"
+    },
+    {
+      "id": "p3b2_role_assignment_evidence",
+      "specSuffix": "usr-p3b2-role-assignment-evidence.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.2 role assignment evidence suite"
+    },
+    {
+      "id": "p3b2_role_http_evidence",
+      "specSuffix": "usr-p3b2-role-http-evidence.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.2 role HTTP evidence suite"
+    },
+    {
+      "id": "p3b2_role_session_access",
+      "specSuffix": "usr-p3b2-role-session-access.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.2 role session access suite"
+    },
+    {
+      "id": "p3b2_role_actor_races",
+      "specSuffix": "usr-p3b2-role-actor-races.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.2 role actor races suite"
+    },
+    {
+      "id": "p3b2_role_last_admin_races",
+      "specSuffix": "usr-p3b2-role-last-admin-races.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.2 role last-admin races suite"
+    },
+    {
+      "id": "p3b2_role_idempotency",
+      "specSuffix": "usr-p3b2-role-idempotency.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.2 role idempotency suite"
+    },
+    {
+      "id": "p3b2_rp30_gate_regression",
+      "specSuffix": "usr-p3b2-rp30-gate-regression.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.2 RP30 gate regression suite"
     }
   ]
 }
