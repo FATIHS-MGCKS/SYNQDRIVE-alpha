@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 require('ts-node/register/transpile-only');
 require('tsconfig-paths/register');
 
-const contract = require('../src/synq/platform-operational-status/operational-status-contract.ts');
+const contract = require('../src/synq/platform-operational-status/index.ts');
 
 function assert(cond, msg) {
   if (!cond) throw new Error(msg);

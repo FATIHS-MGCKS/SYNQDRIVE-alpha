@@ -27,7 +27,7 @@ Platform Admin is a **large NestJS module** exposing ~69 Master Admin HTTP route
 5. `VehiclesOperationalService.loadPlatformDimoContext` (token + errorRate>15)
 6. Frontend `operationalToNavBadgeState` + fetch-failure → critical
 
-**PR #2547 R1 branch:** canonical package is `shared/platform-operational-status/`; Platform Dashboard reuses `getPlatformHealth().statusEvaluation`; projection helpers are Platform Operations-owned. R2 cache/session projection and R3 acceptance remain deferred; **not merged**.
+**PR #2547 R1 branch:** canonical package is `shared/platform-operational-status/`; Platform Dashboard reuses `getPlatformHealth().statusEvaluation`; projection helpers are Platform Operations-owned. The CI-R1 packaging repair mirrors that canonical package under `backend/src/synq/platform-operational-status/` with a text-identity test, so TypeScript again emits the release contract at `dist/src/` rather than `dist/backend/src/`. R2 cache/session projection and R3 acceptance remain deferred; **not merged**.
 
 ## Authorization (CONFIRMED)
 

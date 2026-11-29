@@ -1,3 +1,4 @@
+/** Canonical cross-runtime evaluator implementation (PAD-DEC-003). */
 import {
   aggregateOperationalHealthResult,
   resolveObservationFreshness,

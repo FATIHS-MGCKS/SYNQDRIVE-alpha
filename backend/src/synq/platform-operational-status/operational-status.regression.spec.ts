@@ -4,7 +4,7 @@ import {
   evaluatePlatformOperationalStatus,
   resolveObservationFreshness,
   type OperationalHealthSignal,
-} from './operational-status-contract';
+} from './index';
 
 describe('platform operational status regression (P2A-R1)', () => {
   it('F01 — stale CRITICAL does not establish current CRITICAL', () => {

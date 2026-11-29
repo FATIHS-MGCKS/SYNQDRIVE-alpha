@@ -1,7 +1,7 @@
 import {
   evaluatePlatformOperationalStatus,
   type PlatformEvaluationInput,
-} from '../../synq/platform-operational-status/operational-status-contract';
+} from '../../synq/platform-operational-status';
 import type { QueueMonitoringSnapshot } from '@modules/observability/queue-monitoring.service';
 import type { ResilienceStatusDto } from './platform-dashboard.types';
 

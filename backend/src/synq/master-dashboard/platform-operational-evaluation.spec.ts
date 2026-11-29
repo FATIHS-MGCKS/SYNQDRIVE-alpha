@@ -1,4 +1,4 @@
-import { evaluatePlatformOperationalStatus } from '../platform-operational-status/operational-status-contract';
+import { evaluatePlatformOperationalStatus } from '../platform-operational-status';
 
 describe('evaluatePlatformOperationalStatus (runtime)', () => {
   it('does not return healthy when queue monitoring is unavailable', () => {
