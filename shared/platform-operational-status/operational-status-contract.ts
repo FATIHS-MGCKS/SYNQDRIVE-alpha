@@ -45,66 +45,69 @@ const SEVERITY_RANK: Record<OperationalHealthState, number> = {
   NOT_APPLICABLE: 5,
 };
 
-function participatesInAggregation(signal: OperationalHealthSignal): boolean {
-  if (!signal.applicable || signal.state === 'NOT_APPLICABLE') return false;
-  if (signal.configured === false) return false;
+/** Genuinely out of scope for this deployment (not “missing required monitoring”). */
+function isGenuinelyNonApplicable(signal: OperationalHealthSignal): boolean {
+  return !signal.applicable || signal.state === 'NOT_APPLICABLE';
+}
+
+/** Optional domains left unconfigured must not degrade unrelated signals (OD2 §7). */
+function isOptionalUnconfigured(signal: OperationalHealthSignal): boolean {
+  return signal.required === false && signal.configured === false;
+}
+
+/** Severity pool: required signals always participate; optional only when configured. */
+function participatesInSeverityAggregation(signal: OperationalHealthSignal): boolean {
+  if (isGenuinelyNonApplicable(signal)) return false;
+  if (isOptionalUnconfigured(signal)) return false;
   return true;
 }
 
 /** Fresh confirmed severity for aggregation (F01/F02). Stale critical does not count as current CRITICAL. */
 function freshConfirmedSeverity(signal: OperationalHealthSignal): OperationalHealthState | null {
-  if (!participatesInAggregation(signal)) return null;
+  if (!participatesInSeverityAggregation(signal)) return null;
   if (signal.freshness !== 'FRESH') return null;
   if (signal.state === 'CRITICAL' || signal.state === 'DEGRADED') return signal.state;
   return null;
 }
 
-function requiredApplicable(signals: OperationalHealthSignal[]): OperationalHealthSignal[] {
-  return signals.filter(
-    (s) => participatesInAggregation(s) && s.required !== false,
+/** All required applicable signals — includes required unconfigured (FIX01). */
+function requiredSignalsForCoverage(signals: OperationalHealthSignal[]): OperationalHealthSignal[] {
+  return signals.filter((s) => !isGenuinelyNonApplicable(s) && s.required !== false);
+}
+
+function isRequiredObservationComplete(signal: OperationalHealthSignal): boolean {
+  return (
+    signal.freshness === 'FRESH' &&
+    signal.state !== 'UNKNOWN' &&
+    signal.state !== 'NOT_CONFIGURED'
   );
 }
 
 function negativeEvidenceSignals(signals: OperationalHealthSignal[]): OperationalHealthSignal[] {
-  return signals.filter((s) => {
-    if (!participatesInAggregation(s)) return false;
-    if (s.required !== false) return true;
-    return s.configured === true;
-  });
+  return signals.filter((s) => participatesInSeverityAggregation(s));
 }
 
 export function aggregateOperationalHealthResult(
   signals: OperationalHealthSignal[],
 ): OperationalAggregationResult {
-  const participating = signals.filter(participatesInAggregation);
-  if (participating.length === 0) {
+  const required = requiredSignalsForCoverage(signals);
+  const hasAnyParticipating =
+    signals.some((s) => !isGenuinelyNonApplicable(s)) && signals.length > 0;
+
+  if (!hasAnyParticipating) {
     return { aggregate: 'UNKNOWN', coverage: 'NONE' };
   }
-
-  const negativePool = negativeEvidenceSignals(signals);
-  const freshSeverities = negativePool
-    .map(freshConfirmedSeverity)
-    .filter((s): s is OperationalHealthState => s != null);
-
-  const required = requiredApplicable(signals);
-  const requiredIncomplete = required.some(
-    (s) =>
-      s.freshness !== 'FRESH' ||
-      s.state === 'UNKNOWN' ||
-      s.state === 'NOT_CONFIGURED',
-  );
-  const requiredFreshHealthy =
-    required.length > 0 &&
-    required.every((s) => s.freshness === 'FRESH' && s.state === 'HEALTHY');
 
   const coverage: OperationalCoverageState =
     required.length === 0
       ? 'UNKNOWN'
-      : requiredIncomplete
-        ? 'INCOMPLETE'
-        : requiredFreshHealthy
-          ? 'COMPLETE'
-          : 'INCOMPLETE';
+      : required.every(isRequiredObservationComplete)
+        ? 'COMPLETE'
+        : 'INCOMPLETE';
+
+  const freshSeverities = negativeEvidenceSignals(signals)
+    .map(freshConfirmedSeverity)
+    .filter((s): s is OperationalHealthState => s != null);
 
   if (freshSeverities.includes('CRITICAL')) {
     return { aggregate: 'CRITICAL', coverage };
@@ -113,7 +116,12 @@ export function aggregateOperationalHealthResult(
     return { aggregate: 'DEGRADED', coverage };
   }
 
-  if (requiredFreshHealthy && !requiredIncomplete) {
+  const allRequiredFreshHealthy =
+    required.length > 0 &&
+    coverage === 'COMPLETE' &&
+    required.every((s) => s.freshness === 'FRESH' && s.state === 'HEALTHY');
+
+  if (allRequiredFreshHealthy) {
     return { aggregate: 'HEALTHY', coverage: 'COMPLETE' };
   }
 
@@ -170,7 +178,11 @@ export type QueueMonitoringAvailability =
   | 'workers_not_enabled'
   | 'partial';
 
-/** OD3: no generic TTL; without authoritative staleAfterMs only same-evaluation observations are FRESH. */
+/**
+ * OD3: no generic TTL and no clock-skew tolerance.
+ * Without authoritative staleAfterMs, FRESH requires sameEvaluationPass and a valid source timestamp
+ * (or sameEvaluationPass alone when the source does not emit timestamps but was read in-pass).
+ */
 export function resolveObservationFreshness(input: {
   observedAtIso?: string | null;
   evaluationNowMs: number;
@@ -178,16 +190,26 @@ export function resolveObservationFreshness(input: {
   sameEvaluationPass?: boolean;
 }): OperationalFreshnessState {
   const { observedAtIso, evaluationNowMs, staleAfterMs, sameEvaluationPass } = input;
-  if (!observedAtIso) return 'UNAVAILABLE';
+
+  if (!observedAtIso) {
+    return sameEvaluationPass === true ? 'FRESH' : 'UNAVAILABLE';
+  }
+
   const observedMs = Date.parse(observedAtIso);
-  if (!Number.isFinite(observedMs)) return 'UNAVAILABLE';
+  if (!Number.isFinite(observedMs)) {
+    return 'UNAVAILABLE';
+  }
+
+  if (observedMs > evaluationNowMs) {
+    return 'UNAVAILABLE';
+  }
 
   if (staleAfterMs != null && staleAfterMs > 0) {
     return evaluationNowMs - observedMs <= staleAfterMs ? 'FRESH' : 'STALE';
   }
 
-  if (sameEvaluationPass === true || Math.abs(evaluationNowMs - observedMs) <= 5_000) {
-    return 'FRESH';
+  if (sameEvaluationPass === true) {
+    return observedMs <= evaluationNowMs ? 'FRESH' : 'UNAVAILABLE';
   }
 
   return 'STALE';

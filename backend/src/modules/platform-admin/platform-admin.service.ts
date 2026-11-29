@@ -537,11 +537,13 @@ export class PlatformAdminService {
     const evaluation = evaluateCanonicalPlatformOperationalStatus(
       buildPlatformOperationalEvaluationInput({
         readinessStatus: readiness.status,
-        readinessObservedAt: generatedAt,
+        readinessObservedAt: null,
         queueSnapshot: queueSnapshot,
         queueCriticalCount: queueCritical,
         queueWarningCount: queueWarning,
-        monitoring,
+        monitoringSystemHealth: monitoring.systemHealth,
+        monitoringObservedAt: null,
+        monitoringConfigured: true,
         alerts,
         resilience: null,
         compositionGeneratedAt: generatedAt,

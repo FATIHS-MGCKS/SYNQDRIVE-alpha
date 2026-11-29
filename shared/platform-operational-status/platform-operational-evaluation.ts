@@ -23,6 +23,7 @@ export interface PlatformEvaluationInput {
   monitoringSystemHealth?: 'healthy' | 'warning' | 'critical' | string | null;
   monitoringObservedAt?: string | null;
   monitoringConfigured?: boolean;
+  monitoringRequired?: boolean;
   resilienceOverall?: 'healthy' | 'warning' | 'critical' | 'unknown' | null;
   resilienceObservedAt?: string | null;
   resilienceConfigured?: boolean;
@@ -153,21 +154,36 @@ export function evaluatePlatformOperationalStatus(input: PlatformEvaluationInput
     }
   }
 
+  const monitoringRequired = input.monitoringRequired !== false;
+  const monitoringConfigured = input.monitoringConfigured === true;
   const mon = monitoringToState(input.monitoringSystemHealth ?? null);
-  if (mon) {
-    const configured = input.monitoringConfigured !== false;
+
+  if (monitoringRequired && !monitoringConfigured) {
     signals.push({
-      state: mon,
-      applicable: configured,
+      state: 'NOT_CONFIGURED',
+      applicable: true,
+      required: true,
+      configured: false,
+      freshness: 'UNAVAILABLE',
+    });
+  } else if (mon != null && monitoringConfigured) {
+    const monFreshness = resolveObservationFreshness({
+      observedAtIso: input.monitoringObservedAt,
+      evaluationNowMs: nowMs,
+      sameEvaluationPass: samePass,
+    });
+    const effectiveMonState: OperationalHealthState =
+      monFreshness === 'FRESH'
+        ? mon
+        : mon === 'CRITICAL' || mon === 'DEGRADED'
+          ? 'UNKNOWN'
+          : mon;
+    signals.push({
+      state: effectiveMonState,
+      applicable: true,
       required: false,
-      configured,
-      freshness: configured
-        ? resolveObservationFreshness({
-            observedAtIso: input.monitoringObservedAt,
-            evaluationNowMs: nowMs,
-            sameEvaluationPass: samePass,
-          })
-        : 'UNAVAILABLE',
+      configured: true,
+      freshness: monFreshness,
     });
   }
 
@@ -188,16 +204,25 @@ export function evaluatePlatformOperationalStatus(input: PlatformEvaluationInput
 
   const alertCount = input.activeCriticalAlerts ?? 0;
   if (input.alertsConfigured) {
+    const alertFreshness = resolveObservationFreshness({
+      observedAtIso: input.alertsObservedAt,
+      evaluationNowMs: nowMs,
+      sameEvaluationPass: false,
+    });
+    const alertState: OperationalHealthState =
+      alertFreshness === 'FRESH'
+        ? alertCount > 0
+          ? 'CRITICAL'
+          : 'HEALTHY'
+        : alertCount > 0
+          ? 'UNKNOWN'
+          : 'UNKNOWN';
     signals.push({
-      state: alertCount > 0 ? 'CRITICAL' : 'HEALTHY',
+      state: alertState,
       applicable: true,
       required: false,
       configured: true,
-      freshness: resolveObservationFreshness({
-        observedAtIso: input.alertsObservedAt,
-        evaluationNowMs: nowMs,
-        sameEvaluationPass: samePass,
-      }),
+      freshness: alertFreshness,
     });
   }
 

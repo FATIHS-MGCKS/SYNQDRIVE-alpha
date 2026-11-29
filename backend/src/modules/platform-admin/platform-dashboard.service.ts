@@ -656,7 +656,7 @@ export class PlatformDashboardService {
     const evaluation = evaluateCanonicalPlatformOperationalStatus(
       buildPlatformOperationalEvaluationInput({
         readinessStatus: platformHealth?.readiness?.status ?? null,
-        readinessObservedAt: platformHealth?.generatedAt ?? null,
+        readinessObservedAt: null,
         queueSnapshot: qm
           ? {
               availability: (qm.availability ?? 'unavailable') as
@@ -664,17 +664,20 @@ export class PlatformDashboardService {
                 | 'unavailable'
                 | 'workers_not_enabled'
                 | 'partial',
-              observedAt: qm.observedAt ?? generatedAt,
+              observedAt: qm.observedAt,
               scope: (qm.scope as 'replica') ?? 'replica',
             }
           : null,
         queueCriticalCount: queueCritical,
         queueWarningCount: queueWarning,
-        monitoring: platformHealth?.monitoring ?? null,
+        monitoringSystemHealth: platformHealth?.monitoring?.systemHealth ?? null,
+        monitoringObservedAt: null,
+        monitoringConfigured: Boolean(platformHealth?.monitoring),
         alerts: platformHealth?.alerts ?? null,
         resilience,
+        resilienceObservedAt: resilience.postgres?.lastSuccessAt ?? null,
         compositionGeneratedAt: platformHealth?.generatedAt ?? generatedAt,
-        sameEvaluationPass: Boolean(platformHealth),
+        sameEvaluationPass: false,
       }),
     );
 
