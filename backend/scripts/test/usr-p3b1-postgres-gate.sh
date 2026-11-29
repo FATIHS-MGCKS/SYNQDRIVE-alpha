@@ -125,5 +125,13 @@ log 'USR-P3B.1 gate evidence negative harness'
 bash scripts/test/usr-p3b1-postgres-gate-evidence-negative-harness.sh | tee -a "$GATE_LOG" || fail 'negative harness failed'
 
 EVIDENCE_OUT="$(node scripts/test/usr-p3b1-postgres-gate-evidence.mjs --manifest-dir "$MANIFEST_DIR")" || fail 'gate evidence validation failed'
-log "$EVIDENCE_OUT"
-log "USR_P3B1_PG_EXECUTED=1 manifest_dir=${MANIFEST_DIR}"
+while IFS= read -r line; do
+  log "$line"
+done <<< "$EVIDENCE_OUT"
+log "USR_P3B1_PG_EXECUTED=1"
+log "USR_P3B1_PG_DB=${EPHEMERAL_DB}"
+log "USR_P3B1_PG_HOST=${PG_HOST}"
+echo "$EVIDENCE_OUT"
+echo "USR_P3B1_PG_EXECUTED=1"
+echo "USR_P3B1_PG_DB=${EPHEMERAL_DB}"
+echo "USR_P3B1_PG_HOST=${PG_HOST}"

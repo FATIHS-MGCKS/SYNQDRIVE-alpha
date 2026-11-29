@@ -177,7 +177,34 @@ run_jest_suite master_global_identity_policy master-global-identity-operation.po
 log 'IAM invite acceptance security regression'
 run_jest_suite iam_invite_acceptance_security iam-invite-acceptance.security.spec.ts
 
-log 'validate structured gate evidence'
+log 'USR-P3B.1 central membership PostgreSQL (mandatory child gate)'
+P3B1_CHILD_DIR=$(mktemp -d)
+P3B1_CHILD_LOG="$MANIFEST_DIR/p3b1-child-gate.log"
+: > "$P3B1_CHILD_LOG"
+set +e
+(
+  export USR_P3B1_GATE_EVIDENCE_DIR="$P3B1_CHILD_DIR"
+  export USR_P3B1_GATE_RUN_ID="${GATE_RUN_ID}-p3b1"
+  unset USR_P3B1_PG_DB || true
+  bash scripts/test/usr-p3b1-postgres-gate.sh
+) 2>&1 | tee -a "$P3B1_CHILD_LOG" | tee -a "$CI_ATTEST_LOG_BACKEND"
+P3B1_CHILD_EC=${PIPESTATUS[0]}
+set -e
+if [[ "$P3B1_CHILD_EC" -ne 0 ]]; then
+  fail "P3B.1 child gate exit ${P3B1_CHILD_EC}"
+fi
+if ! grep -q 'USR_P3B1_PG_EXECUTED=1' "$P3B1_CHILD_LOG"; then
+  fail 'missing USR_P3B1_PG_EXECUTED marker from child gate'
+fi
+P3B1_EVIDENCE_OUT="$(node scripts/test/usr-p3b1-postgres-gate-evidence.mjs --manifest-dir "$P3B1_CHILD_DIR")" || fail 'P3B.1 structured evidence validation failed'
+while IFS= read -r line; do
+  log "$line"
+  append_ci_attest "$line"
+done <<< "$P3B1_EVIDENCE_OUT"
+P3B1_MANIFEST_VERIFIED="$(echo "$P3B1_EVIDENCE_OUT" | sed -n 's/^MANIFEST_VERIFIED=//p' | tail -1)"
+append_ci_attest "USR_P3B1_PG_EXECUTED=1"
+
+log 'validate structured gate evidence (P3A segment)'
 EVIDENCE_OUT="$(node scripts/test/usr-p3a3-postgres-gate-evidence.mjs --manifest-dir "$MANIFEST_DIR")" || fail 'gate evidence validation failed'
 TOTAL_PASSED_TESTS=0
 while IFS= read -r line; do
@@ -188,6 +215,22 @@ while IFS= read -r line; do
     TOTAL_PASSED_TESTS="${BASH_REMATCH[1]}"
   fi
 done <<< "$EVIDENCE_OUT"
+
+log 'validate combined P3A + P3B.1 gate attestation'
+COMBINED_OUT="$(node scripts/test/usr-p3a3-p3b1-combined-gate-evidence.mjs \
+  --tested-sha "$TESTED_CODE_SHA" \
+  --p3a-evidence "$EVIDENCE_OUT" \
+  --p3b1-evidence "$P3B1_EVIDENCE_OUT" \
+  --p3b1-marker 1 \
+  --p3b1-manifest "${P3B1_MANIFEST_VERIFIED:-NO}")" || fail 'combined gate evidence validation failed'
+while IFS= read -r line; do
+  echo "$line"
+  log_to_file "$line"
+  append_ci_attest "$line"
+done <<< "$COMBINED_OUT"
+
+log 'combined orchestration negative harness'
+bash scripts/test/usr-p3a3-p3b1-combined-orchestration-negative-harness.sh | tee -a "$CI_ATTEST_LOG_BACKEND" || fail 'combined orchestration negative harness failed'
 
 log "PASS disposable database ${EPHEMERAL_DB}"
 append_ci_attest "Tests: ${TOTAL_PASSED_TESTS} passed"

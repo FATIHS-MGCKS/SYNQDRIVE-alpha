@@ -14,6 +14,7 @@ import { waitUntilOrgAdvisoryLockWaiters } from '@modules/users/testing/usr-p2-d
 import {
   assertUsrP3b1DisposableDb,
   createUsrP3b1MembershipStack,
+  admittedMaAuditReq,
   defaultMaAuditReq,
   seedActiveMembership,
   seedOrgUser,
@@ -60,7 +61,7 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
           organizationIds: [orgId],
           userIds: [targetId, actorId],
         });
-        await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 45_000 });
+        await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 90_000 });
         await tx.organization.update({
           where: { id: orgId },
           data: { status: OrganizationStatus.SUSPENDED },
@@ -99,19 +100,71 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     ).rejects.toMatchObject({ response: { code: 'ORGANIZATION_NOT_ACTIVE' } });
   });
 
-  it('F02 — target global SUSPENDED blocks assign grant', async () => {
-    const { orgId, actorId, targetId } = await seedOrgUser(prisma, { userStatus: UserStatus.SUSPENDED });
-    await expect(
-      membershipOps.assignMembership(
-        targetId,
-        { idempotencyKey: `tgt-st-${randomUUID()}`, organizationId: orgId, membershipRole: MembershipRole.WORKER },
-        actorId,
-        req,
-      ),
-    ).rejects.toMatchObject({ response: { code: 'GLOBAL_ACCOUNT_NOT_ACTIVE' } });
+  it('R01 — target global SUSPENDED commits during assign admission race', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    const admitted = admittedMaAuditReq(actorId, { securityVersion: 0, sessionVersion: 0 });
+    const assignPromise = membershipOps.assignMembership(
+      targetId,
+      {
+        idempotencyKey: `r01-tgt-${randomUUID()}`,
+        organizationId: orgId,
+        membershipRole: MembershipRole.WORKER,
+      },
+      actorId,
+      admitted,
+    );
+    await prisma.$transaction(
+      async (tx) => {
+        await acquireCanonicalSecurityMutationLocks(tx, {
+          organizationIds: [orgId],
+          userIds: [targetId, actorId],
+        });
+        await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 90_000 });
+        await tx.user.update({
+          where: { id: targetId },
+          data: { status: UserStatus.SUSPENDED },
+        });
+      },
+      { timeout: 90_000, maxWait: 90_000 },
+    );
+    await expect(assignPromise).rejects.toMatchObject({ response: { code: 'GLOBAL_ACCOUNT_NOT_ACTIVE' } });
+    const target = await prisma.user.findUniqueOrThrow({ where: { id: targetId } });
+    expect(target.status).toBe(UserStatus.SUSPENDED);
+    expect(await prisma.organizationMembership.count({ where: { userId: targetId, organizationId: orgId } })).toBe(0);
   });
 
-  it('F02 — stale actor authority after concurrent suspension', async () => {
+  it('R02 — stale actor securityVersion after concurrent revocation', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    const admitted = admittedMaAuditReq(actorId, { securityVersion: 0, sessionVersion: 0 });
+    const assignPromise = membershipOps.assignMembership(
+      targetId,
+      {
+        idempotencyKey: `r02-sec-${randomUUID()}`,
+        organizationId: orgId,
+        membershipRole: MembershipRole.WORKER,
+      },
+      actorId,
+      admitted,
+    );
+    await prisma.$transaction(
+      async (tx) => {
+        await acquireCanonicalSecurityMutationLocks(tx, {
+          organizationIds: [orgId],
+          userIds: [targetId, actorId],
+        });
+        await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 90_000 });
+        await tx.user.update({
+          where: { id: actorId },
+          data: { securityVersion: { increment: 1 } },
+        });
+      },
+      { timeout: 90_000, maxWait: 90_000 },
+    );
+    await expect(assignPromise).rejects.toMatchObject({ response: { code: 'PRIVILEGED_ACTOR_SECURITY_STALE' } });
+    expect(await prisma.organizationMembership.count({ where: { userId: targetId, organizationId: orgId } })).toBe(0);
+  });
+
+  it('R02 — stale actor authority after concurrent suspension', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
     const assignPromise = membershipOps.assignMembership(
       targetId,
@@ -129,7 +182,7 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
           organizationIds: [orgId],
           userIds: [targetId, actorId],
         });
-        await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 45_000 });
+        await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 90_000 });
         await tx.user.update({ where: { id: actorId }, data: { status: UserStatus.SUSPENDED } });
       },
       { timeout: 60_000, maxWait: 60_000 },
@@ -152,7 +205,7 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
           organizationIds: [orgId],
           userIds: [targetId, actorId],
         });
-        await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 45_000 });
+        await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 90_000 });
         await tx.organization.update({
           where: { id: orgId },
           data: { status: OrganizationStatus.SUSPENDED },
@@ -161,5 +214,41 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
       { timeout: 60_000, maxWait: 60_000 },
     );
     await expect(invitePromise).rejects.toMatchObject({ response: { code: 'ORGANIZATION_NOT_ACTIVE' } });
+  });
+
+  it('R01 — org suspension before reactivate grant (barrier)', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    const mem = await seedActiveMembership(prisma, orgId, targetId);
+    await membershipOps.suspendMembership(
+      targetId,
+      mem.id,
+      { idempotencyKey: `r01-pre-${randomUUID()}` },
+      actorId,
+      req,
+    );
+    const reactivatePromise = membershipOps.reactivateMembership(
+      targetId,
+      mem.id,
+      { idempotencyKey: `r01-rea-${randomUUID()}` },
+      actorId,
+      req,
+    );
+    await prisma.$transaction(
+      async (tx) => {
+        await acquireCanonicalSecurityMutationLocks(tx, {
+          organizationIds: [orgId],
+          userIds: [targetId, actorId],
+        });
+        await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 90_000 });
+        await tx.organization.update({
+          where: { id: orgId },
+          data: { status: OrganizationStatus.SUSPENDED },
+        });
+      },
+      { timeout: 90_000, maxWait: 90_000 },
+    );
+    await expect(reactivatePromise).rejects.toMatchObject({ response: { code: 'ORGANIZATION_NOT_ACTIVE' } });
+    const row = await prisma.organizationMembership.findUniqueOrThrow({ where: { id: mem.id } });
+    expect(row.status).toBe(MembershipStatus.SUSPENDED);
   });
 });

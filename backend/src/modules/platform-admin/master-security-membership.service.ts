@@ -51,7 +51,14 @@ import type {
 } from './dto/master-security-membership.dto';
 
 export type MasterSecurityMembershipAuditRequest = {
-  user?: { id?: string; platformRole?: string; platformPermissions?: string[] };
+  user?: {
+    id?: string;
+    platformRole?: string;
+    platformPermissions?: string[];
+    /** Admitted security generation from HTTP guards / privileged session (re-checked in-tx). */
+    securityVersion?: number;
+    sessionVersion?: number;
+  };
   method?: string;
   ip?: string;
   connection?: { remoteAddress?: string };
@@ -97,7 +104,7 @@ export class MasterSecurityMembershipService {
         organizationIds: [dto.organizationId],
         userIds: [targetUserId, actorUserId],
       });
-      await this.assertPrivilegedActorInTx(tx, actorUserId);
+      await this.assertPrivilegedActorInTx(tx, actorUserId, req);
       await this.assertOrganizationActiveForGrantInTx(tx, dto.organizationId);
       await this.assertTargetUserActiveInTx(tx, targetUserId);
 
@@ -215,7 +222,7 @@ export class MasterSecurityMembershipService {
         organizationIds: [dto.organizationId],
         userIds: [targetUserId, actorUserId],
       });
-      await this.assertPrivilegedActorInTx(tx, actorUserId);
+      await this.assertPrivilegedActorInTx(tx, actorUserId, req);
       await this.assertOrganizationActiveForGrantInTx(tx, dto.organizationId);
       const user = await this.assertTargetUserActiveInTx(tx, targetUserId);
 
@@ -344,10 +351,20 @@ export class MasterSecurityMembershipService {
     });
   }
 
-  private async assertPrivilegedActorInTx(tx: Prisma.TransactionClient, actorUserId: string) {
+  private async assertPrivilegedActorInTx(
+    tx: Prisma.TransactionClient,
+    actorUserId: string,
+    req?: MasterSecurityMembershipAuditRequest,
+  ) {
     const actor = await tx.user.findUnique({
       where: { id: actorUserId },
-      select: { id: true, status: true, platformRole: true },
+      select: {
+        id: true,
+        status: true,
+        platformRole: true,
+        securityVersion: true,
+        sessionVersion: true,
+      },
     });
     if (!actor) {
       throw new BadRequestException({
@@ -366,6 +383,27 @@ export class MasterSecurityMembershipService {
         code: 'PRIVILEGED_ACTOR_ROLE_DENIED',
         message: 'Membership management requires MASTER_ADMIN.',
       });
+    }
+    const admitted = req?.user;
+    if (admitted?.id && admitted.id === actorUserId) {
+      if (
+        admitted.securityVersion != null &&
+        admitted.securityVersion !== actor.securityVersion
+      ) {
+        throw new BadRequestException({
+          code: 'PRIVILEGED_ACTOR_SECURITY_STALE',
+          message: 'Privileged security generation no longer matches authoritative actor state.',
+        });
+      }
+      if (
+        admitted.sessionVersion != null &&
+        admitted.sessionVersion !== actor.sessionVersion
+      ) {
+        throw new BadRequestException({
+          code: 'PRIVILEGED_ACTOR_SESSION_STALE',
+          message: 'Privileged session generation no longer matches authoritative actor state.',
+        });
+      }
     }
   }
 
@@ -460,7 +498,7 @@ export class MasterSecurityMembershipService {
           organizationIds: [input.membership.organizationId],
           userIds: [input.targetUserId, input.actorUserId],
         });
-        await this.assertPrivilegedActorInTx(tx, input.actorUserId);
+        await this.assertPrivilegedActorInTx(tx, input.actorUserId, input.req);
 
         const freshMembership = await tx.organizationMembership.findUnique({
           where: { id: input.membership.id },

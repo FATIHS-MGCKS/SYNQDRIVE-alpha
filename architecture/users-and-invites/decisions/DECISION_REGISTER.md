@@ -33,4 +33,16 @@
 
 **Implementation evidence:** [USR_P3B1_CENTRAL_MEMBERSHIP.md](../evidence/USR_P3B1_CENTRAL_MEMBERSHIP.md).
 
+## USR-P3B.1 CI product gate (2026-11-29)
+
+| ID | Status | Decision |
+|----|--------|----------|
+| **USR-P3B-OWN-CI-01** | **OWNER_APPROVED** | Bind mandatory P3B.1 PostgreSQL product gate inside `usr-p3a3-postgres-gate.sh` (fail-closed); integrate trusted `main`; complete residual security/evidence repairs; **no workflow YAML**, **no merge/deploy/production** |
+
+**Verbatim owner attestation (2026-11-29):**
+
+> Ich genehmige USR-P3B-OWN-CI-01 ausdrücklich. Die verbindliche P3B.1 Product-Gate-Integration innerhalb von PR #2546, die Integration des aktuellen Main-Stands und die abschließende Behebung der konkret identifizierten Sicherheits- und Evidence-Restpunkte sind autorisiert. Keine Workflow-YAML-Änderung, kein Merge, kein Deployment, keine Produktionsaktivierung und keine Feature-Flag-Aktivierung. Erstelle den finalen Cursor-Prompt.
+
+**Evidence:** [USR_P3B1_CENTRAL_MEMBERSHIP.md](../evidence/USR_P3B1_CENTRAL_MEMBERSHIP.md) § CI01–CI04.
+
 Historical org/IAM decisions remain in `architecture/organizations/` and flat `architecture/IAM_*.md`.

@@ -96,6 +96,21 @@ export const defaultMaAuditReq = {
   headers: { 'user-agent': 'jest' },
 };
 
+export function admittedMaAuditReq(
+  actorId: string,
+  versions: { securityVersion?: number; sessionVersion?: number } = {},
+) {
+  return {
+    ...defaultMaAuditReq,
+    user: {
+      id: actorId,
+      platformRole: 'MASTER_ADMIN',
+      platformPermissions: [] as string[],
+      ...versions,
+    },
+  };
+}
+
 export async function seedOrgUser(
   prisma: PrismaClient,
   opts?: {

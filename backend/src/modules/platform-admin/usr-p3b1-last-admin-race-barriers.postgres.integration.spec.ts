@@ -177,30 +177,28 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     );
   });
 
-  it('F01 — competing ORG_ADMIN role demotion versus remove on same membership row', async () => {
-    const { actorId, memA } = await seedTwoEffectiveAdmins();
-    await roleService.ensureDefaultRoles(memA.organizationId, actorId);
+  it('R03 — demote administrator A then remove B denied (last effective admin)', async () => {
+    const { orgId, actorId, memA, memB } = await seedTwoEffectiveAdmins();
+    await roleService.ensureDefaultRoles(orgId, actorId);
     const workerRole = await prisma.organizationRole.findFirstOrThrow({
-      where: { organizationId: memA.organizationId, membershipRole: MembershipRole.WORKER },
+      where: { organizationId: orgId, membershipRole: MembershipRole.WORKER },
     });
-    const versionBefore = memA.membershipVersion;
-    const results = await Promise.allSettled([
+    const versionB = memB.membershipVersion;
+    await roleService.assignRoleToUser(orgId, memA.userId, workerRole.id, actorId);
+    expect(await countEffectiveOrgAdmins(prisma, orgId)).toBe(1);
+    await expect(
       membershipOps.removeMembership(
-        memA.userId,
-        memA.id,
-        { idempotencyKey: `f01-role-rm-${randomUUID()}` },
+        memB.userId,
+        memB.id,
+        { idempotencyKey: `r03-rm-b-${randomUUID()}` },
         actorId,
         req,
       ),
-      roleService.assignRoleToUser(memA.organizationId, memA.userId, workerRole.id, actorId),
-    ]);
-    const fulfilled = results.filter((r) => r.status === 'fulfilled').length;
-    expect(fulfilled).toBeGreaterThanOrEqual(1);
-    const after = await prisma.organizationMembership.findUniqueOrThrow({ where: { id: memA.id } });
-    expect(after.membershipVersion).toBeGreaterThanOrEqual(versionBefore);
-    expect(
-      [MembershipStatus.REMOVED, MembershipRole.WORKER].some(() => after.status === MembershipStatus.REMOVED || after.role === MembershipRole.WORKER),
-    ).toBe(true);
+    ).rejects.toThrow(new RegExp(LAST_ORG_ADMIN_MESSAGE, 'i'));
+    const afterB = await prisma.organizationMembership.findUniqueOrThrow({ where: { id: memB.id } });
+    expect(afterB.status).toBe(MembershipStatus.ACTIVE);
+    expect(afterB.membershipVersion).toBe(versionB);
+    expect(await countEffectiveOrgAdmins(prisma, orgId)).toBe(1);
   });
 
   it('F01 — barrier ordering: first suspend commits before second suspend admitted', async () => {
