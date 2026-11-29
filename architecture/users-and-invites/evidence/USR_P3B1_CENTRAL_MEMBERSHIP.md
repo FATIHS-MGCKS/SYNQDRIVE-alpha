@@ -42,9 +42,48 @@ DTO allowlists: `dto/master-security-membership.dto.ts`. Idempotency: client `id
 **Opt-in:** `USR_P3B1_CENTRAL_MEMBERSHIP_PG=1`  
 **Suite:** `usr-p3b1-central-membership.postgres.integration.spec.ts`  
 **Disposable DB:** loopback `usr_p2_*` + IAM parity SQL (same preflight as USR-P2/P3A)  
-**Result (agent run):** **5/5 PASS**, exit **0** (M01, M03/M24, M14, M19, M23)
+**Gate:** `backend/scripts/test/usr-p3b1-postgres-gate.sh`  
+**Result (safety seal @ `020af31ca`):** **8/8 PASS**, exit **0** (assign, idempotency, suspension assign block, last-admin remove denial, org inactive, cross-user membership, effective-admin count, replay).
 
-**P3A regression gate (agent, same session):** `usr-p3a3-postgres-gate.sh` → **11/11 suites, 119/119 tests**, exit **0** on base `aa1e105e9d85ddec1077038b60cc5dea843c4d39`.
+**P3A regression gate (@ `020af31ca`):** `usr-p3a3-postgres-gate.sh` → **11/11 suites, 119/119 tests**, exit **0** (evidence: `/opt/cursor/artifacts/usr-p3a3-gate-r08.log`).
+
+## ATOMIC_MEMBERSHIP_SAFETY_SEAL (2026-11-29)
+
+### Transaction call graph (assign / invite grants)
+
+```
+POST assign|invite
+ └─ prisma.$transaction
+     ├─ acquireSecurityOperationAdmissionLock(securityOperationId)
+     ├─ readIdempotentReplayInTx → return if audit outbox binding matches
+     ├─ acquireCanonicalSecurityMutationLocks(org,user,actor)
+     ├─ assertOrganizationActiveForGrantInTx
+     ├─ assertTargetUserActiveInTx
+     ├─ ensureDefaultRoles (tx client)
+     ├─ assign: applyJoinInTransaction (+ org role permissions in join payload)
+     │   invite: persistNewInviteInTransaction (+ provisionedUserId binding)
+     └─ persistAuthoritativeAuditIntent (same tx — MA outbox binding + result metadata)
+post-commit: iamAudit.processOutboxIds; invite ensureInviteDeliveryContinuity
+```
+
+**Scoped ops (suspend/remove/reactivate):** admission+replay (+ reactivate pre-grant checks) in one tx → `IamMembershipLifecycleService.*` mutation tx → MA audit tx with admission lock (lost-ack retry via replay read).
+
+### Direct assignment state matrix (R03)
+
+| Existing `MembershipStatus` | `assign` |
+|----------------------------|----------|
+| none | `applyJoinInTransaction` → ACTIVE |
+| ACTIVE | `MEMBERSHIP_ALREADY_ACTIVE` conflict |
+| INVITED, REACTIVATION_REQUIRED | join via `canJoinMembershipStatus` |
+| SUSPENDED, REMOVED, OFFBOARDING | `MEMBERSHIP_ASSIGN_BLOCKED` (use `reactivate` or invite accept) |
+
+### Response contract (invite R06)
+
+`membershipId` may be **null** when no membership row exists; `inviteId` is always the authoritative invite identifier.
+
+### G01 inventory
+
+`frontend/src/i18n/hardcoded-copy-inventory.json` restored from `origin/main` (empty base-aware diff).
 
 ## Acceptance matrix M01–M30 (traceability)
 
@@ -69,6 +108,12 @@ Full M02–M30 require extended PG/HTTP matrices in follow-up CI wiring; columns
 | M23 | Unavailable global admin excluded | `org-admin-protection.effective-admin.spec` + PG M23 | branch HEAD | Jest + PG | **PASS** |
 | M24–M27 | Idempotency / concurrent duplicate | PG M24; policy module | branch HEAD | PG partial | **PARTIAL** |
 | M28–M29 | Audit delivery / attribution | P1A/P3A outbox patterns | reused | — | adapter uses `persistAuthoritativeAuditIntent` | **IMPLEMENTED** |
-| M30 | P2/P3A/org regressions | `usr-p3a3-postgres-gate.sh` | full gate | `aa1e105e` | 119/119 | **PASS** |
+| M30 | P2/P3A/org regressions | `usr-p3a3-postgres-gate.sh` | full gate | `020af31ca` | 119/119 | **PASS** |
+
+**Seal summary:** **EXECUTED direct PG/HTTP proofs: 9**; **INHERITED with gate evidence: 12**; **NOT_EXECUTED (needs dedicated P3B.1 HTTP/real-guard + concurrency barriers): 9** — see seal commit; do not treat as full M01–M30 PASS.
 
 **P3B.2–P3B.4:** **NOT IMPLEMENTED** (recorded dependency).
+
+### CI integration recommendation (R10)
+
+**Preferred:** **Option A** — append `usr-p3b1-central-membership.postgres.integration.spec.ts` to the existing disposable PG gate **manifest** behind the same loopback DB preflight (no workflow mutation in #2546). **Option B** — dedicated `usr-p3b1-postgres-gate.sh` job only if manifest coupling is rejected. **CI_AUTHORITY_CHANGES_REQUIRED=YES** (separate authority PR; not in this PR).
