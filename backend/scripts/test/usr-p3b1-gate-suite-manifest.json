@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "suites": [
+    {
+      "id": "p3b1_central_membership",
+      "specSuffix": "usr-p3b1-central-membership.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 central membership PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b1_concurrency",
+      "specSuffix": "usr-p3b1-membership-concurrency.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 membership concurrency PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b1_idempotency",
+      "specSuffix": "usr-p3b1-membership-idempotency.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 membership idempotency PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b1_acceptance_m01_m30",
+      "specSuffix": "usr-p3b1-m01-m30.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 M01-M30 acceptance matrix PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b1_session_access",
+      "specSuffix": "usr-p3b1-session-access-evidence.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 session access evidence PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b1_admin_race_barriers",
+      "specSuffix": "usr-p3b1-admin-race-barriers.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 admin race barriers PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b1_last_admin_races",
+      "specSuffix": "usr-p3b1-last-admin-race-barriers.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 last-admin race barriers PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b1_org_status_races",
+      "specSuffix": "usr-p3b1-org-status-races.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 org status races PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b1_membership_http",
+      "specSuffix": "usr-p3b1-membership-http-evidence.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.1 membership HTTP evidence PostgreSQL",
+      "heavy": false
+    }
+  ]
+}

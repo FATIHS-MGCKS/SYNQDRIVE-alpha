@@ -25,3 +25,5 @@
 | 2026-11-28 | USR-P3A.3A credential authority — setup intents + operation-bound reset; FL-R01 live user + session authority; FL-R02 lock order; C01–C11/FLE PG; gate **102/102** |
 | 2026-11-28 | USR-P3A.3A credential delivery edge — CR01–CR03 post-commit reset transport + generation CAS; operation-bound confirm policy; D01–D10 PG; gate **113/113**; backend freeze |
 | 2026-11-28 | USR-P3A.3B frontend seal — FR01–FR05 UI; CR-R01–R03; inventory restore; vitest F-matrix; pg **116/116** |
+| 2026-11-29 | USR-P3B.1 — `MasterSecurityMembershipService`; MA Security Governance membership POST routes; B07 effective-admin global status filter; PG **5/5** opt-in |
+| 2026-11-29 | USR-P3B.1 two-invariant seal — S01 privileged `tokenFamily` in-tx admission + family-only race; S02 last-admin inside `OrganizationRoleVersionService.assignRoleToMembership`; combined negative harness + evidence validator hardening; PG **85/85** |
