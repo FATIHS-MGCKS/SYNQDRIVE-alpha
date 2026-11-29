@@ -18,8 +18,8 @@ export interface PlatformEvaluationInput {
   readinessStatus?: 'ok' | 'degraded' | string | null;
   readinessObservedAt?: string | null;
   queueMonitoring?: QueueMonitoringMeta | null;
-  queueCriticalCount?: number;
-  queueWarningCount?: number;
+  queueCriticalCount?: number | null;
+  queueWarningCount?: number | null;
   monitoringSystemHealth?: 'healthy' | 'warning' | 'critical' | string | null;
   monitoringObservedAt?: string | null;
   monitoringConfigured?: boolean;
@@ -122,7 +122,7 @@ export function evaluatePlatformOperationalStatus(input: PlatformEvaluationInput
   const qm = input.queueMonitoring;
   const queueRequired = input.queueCoverageRequired !== false;
 
-  if (!qm || qm.availability === 'unavailable' || qm.availability === 'partial') {
+  if (!qm || qm.availability === 'unavailable') {
     signals.push({
       state: 'UNKNOWN',
       applicable: true,
@@ -133,6 +133,36 @@ export function evaluatePlatformOperationalStatus(input: PlatformEvaluationInput
         evaluationNowMs: nowMs,
         sameEvaluationPass: queuePass,
       }),
+    });
+  } else if (qm.availability === 'partial') {
+    const partialFreshness = resolveObservationFreshness({
+      observedAtIso: qm.observedAt,
+      evaluationNowMs: nowMs,
+      sameEvaluationPass: queuePass,
+    });
+    const confirmedState: OperationalHealthState =
+      input.queueCriticalCount != null && input.queueCriticalCount > 0
+        ? 'CRITICAL'
+        : input.queueWarningCount != null && input.queueWarningCount > 0
+          ? 'DEGRADED'
+          : 'UNKNOWN';
+
+    if (confirmedState !== 'UNKNOWN') {
+      signals.push({
+        state: partialFreshness === 'FRESH' ? confirmedState : 'UNKNOWN',
+        applicable: true,
+        required: false,
+        configured: true,
+        freshness: partialFreshness,
+      });
+    }
+
+    signals.push({
+      state: 'UNKNOWN',
+      applicable: true,
+      required: queueRequired,
+      configured: true,
+      freshness: 'UNAVAILABLE',
     });
   } else if (qm.availability === 'workers_not_enabled') {
     signals.push({
@@ -150,11 +180,13 @@ export function evaluatePlatformOperationalStatus(input: PlatformEvaluationInput
       freshness: 'UNAVAILABLE',
     });
   } else if (qm.availability === 'observed') {
-    const crit = input.queueCriticalCount ?? 0;
-    const warn = input.queueWarningCount ?? 0;
-    let qState: OperationalHealthState = 'HEALTHY';
-    if (crit > 0) qState = 'CRITICAL';
-    else if (warn > 0) qState = 'DEGRADED';
+    const countsObserved =
+      input.queueCriticalCount != null && input.queueWarningCount != null;
+    const crit = input.queueCriticalCount;
+    const warn = input.queueWarningCount;
+    let qState: OperationalHealthState = countsObserved ? 'HEALTHY' : 'UNKNOWN';
+    if (crit != null && crit > 0) qState = 'CRITICAL';
+    else if (warn != null && warn > 0) qState = 'DEGRADED';
     signals.push({
       state: qState,
       applicable: true,

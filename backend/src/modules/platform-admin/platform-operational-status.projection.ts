@@ -66,15 +66,9 @@ export function computeDomainStatus(input: {
           .length ?? 0;
       const queueWarning =
         platformHealth.queues?.filter((q: { status: string }) => q.status === 'warning').length ?? 0;
-      if (
-        platformHealth.monitoring?.systemHealth === 'critical' ||
-        queueCritical > 0
-      ) {
+      if (queueCritical > 0) {
         worker = 'critical';
-      } else if (
-        (platformHealth.monitoring?.unhealthyWorkers ?? 0) > 0 ||
-        queueWarning > 0
-      ) {
+      } else if (queueWarning > 0) {
         worker = 'warning';
       } else {
         worker = 'ok';
@@ -97,9 +91,8 @@ export function computeDomainStatus(input: {
       developerStatus === 'error' ||
       developerStatus === 'failed';
     const disconnected = dimoIntegration?.disconnected ?? 0;
-    const errorRate = platformHealth.monitoring?.errorRatePercent ?? 0;
     if (tokenCritical) dimo = 'critical';
-    else if (total > 0 && (disconnected > 0 || errorRate > 5)) dimo = 'warning';
+    else if (total > 0 && disconnected > 0) dimo = 'warning';
     else if (total === 0) dimo = 'ok';
     else dimo = 'ok';
   }

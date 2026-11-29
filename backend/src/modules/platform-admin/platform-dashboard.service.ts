@@ -358,8 +358,15 @@ export class PlatformDashboardService {
       observations: {
         snapshotGeneratedAt: generatedAt,
         incidentsEvaluatedAt: generatedAt,
-        platformHealthObservedAt: platformHealth?.generatedAt ?? null,
+        platformHealthComposedAt: platformHealth?.generatedAt ?? null,
+        platformHealthObservedAt: null,
+        readinessObservedAt: null,
+        monitoringObservedAt: null,
+        alertsObservedAt: null,
         queueObservedAt: qm?.observedAt ?? null,
+        readinessCollectedInComposition: platformHealth != null,
+        monitoringHistoricalWindowQueriedInComposition: platformHealth != null,
+        alertsLiveCompositionFetch: platformHealth != null,
         clientMustNotTreatGeneratedAtAsSourceObservation: true,
       },
       statusEvaluation: canonicalEval

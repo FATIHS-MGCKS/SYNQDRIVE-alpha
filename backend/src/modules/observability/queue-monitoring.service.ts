@@ -6,12 +6,13 @@ import { RuntimeStatusRegistry } from './runtime-status.registry';
 
 export interface QueueJobCounts {
   queue: string;
-  waiting: number;
-  active: number;
-  delayed: number;
-  failed: number;
-  completed: number;
-  paused: number;
+  waiting: number | null;
+  active: number | null;
+  delayed: number | null;
+  /** Retained BullMQ history; never current-failure evidence by itself (OD5). */
+  failed: number | null;
+  completed: number | null;
+  paused: number | null;
   status: 'healthy' | 'warning' | 'critical' | 'idle' | 'unavailable';
   observation: 'observed' | 'unavailable';
 }
@@ -61,20 +62,35 @@ export class QueueMonitoringService implements OnModuleInit, OnModuleDestroy {
         reason: 'workers_disabled_on_replica',
         queues: Object.values(QUEUE_NAMES).map((queue) => ({
           queue,
-          waiting: 0,
-          active: 0,
-          delayed: 0,
-          failed: 0,
-          completed: 0,
-          paused: 0,
+          waiting: null,
+          active: null,
+          delayed: null,
+          failed: null,
+          completed: null,
+          paused: null,
           status: 'unavailable' as const,
           observation: 'unavailable' as const,
         })),
       };
     }
 
+    const queuesByName = new Map(this.queues.map((queue) => [queue.name, queue]));
     const queues = await Promise.all(
-      this.queues.map(async (queue) => {
+      Object.values(QUEUE_NAMES).map(async (queueName) => {
+        const queue = queuesByName.get(queueName);
+        if (!queue) {
+          return {
+            queue: queueName,
+            waiting: null,
+            active: null,
+            delayed: null,
+            failed: null,
+            completed: null,
+            paused: null,
+            status: 'unavailable' as const,
+            observation: 'unavailable' as const,
+          };
+        }
         try {
           const counts = await queue.getJobCounts(
             'waiting',
@@ -92,9 +108,9 @@ export class QueueMonitoringService implements OnModuleInit, OnModuleDestroy {
           const paused = counts.paused ?? 0;
 
           let status: QueueJobCounts['status'] = 'healthy';
-          if (failed > 10 || delayed > 50) status = 'critical';
-          else if (failed > 0 || delayed > 10 || waiting > 100) status = 'warning';
-          else if (waiting + active + delayed + failed === 0) status = 'idle';
+          if (delayed > 50) status = 'critical';
+          else if (delayed > 10 || waiting > 100) status = 'warning';
+          else if (waiting + active + delayed === 0) status = 'idle';
 
           return {
             queue: queue.name,
@@ -113,12 +129,12 @@ export class QueueMonitoringService implements OnModuleInit, OnModuleDestroy {
           );
           return {
             queue: queue.name,
-            waiting: 0,
-            active: 0,
-            delayed: 0,
-            failed: 0,
-            completed: 0,
-            paused: 0,
+            waiting: null,
+            active: null,
+            delayed: null,
+            failed: null,
+            completed: null,
+            paused: null,
             status: 'unavailable' as const,
             observation: 'unavailable' as const,
           };
@@ -126,14 +142,18 @@ export class QueueMonitoringService implements OnModuleInit, OnModuleDestroy {
       }),
     );
 
-    const hasObserved = queues.some((q) => q.observation === 'observed');
+    const allObserved = queues.every((q) => q.observation === 'observed');
     const allUnavailable = queues.every((q) => q.observation === 'unavailable');
     return {
-      availability: allUnavailable ? 'unavailable' : hasObserved ? 'observed' : 'unavailable',
+      availability: allObserved ? 'observed' : allUnavailable ? 'unavailable' : 'partial',
       observedAt,
       scope: 'replica',
       queues,
-      reason: allUnavailable ? 'redis_or_queue_error' : undefined,
+      reason: allUnavailable
+        ? 'redis_or_queue_error'
+        : allObserved
+          ? undefined
+          : 'incomplete_expected_queue_coverage',
     };
   }
 

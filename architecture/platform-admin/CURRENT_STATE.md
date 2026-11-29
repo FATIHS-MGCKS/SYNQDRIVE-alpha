@@ -6,9 +6,9 @@
 
 ## Executive summary
 
-Platform Admin is a **large NestJS module** exposing ~69 Master Admin HTTP routes, composing operational dashboard JSON from health, queues, billing overview, resilience, connectivity, support, and activity sources. **Six separate overall-status evaluation paths** exist on `main`; Platform Operations **imports dashboard helpers** (`computeDomainStatus`, `buildDashboardIncidents`), inverting the intended dependency direction. Master Dashboard and sidebar consume `GET /admin/dashboard/operational` via a module-global frontend cache with a **generic 5-minute stale hint** (not source-grounded).
+Platform Admin is a **large NestJS module** exposing ~69 Master Admin HTTP routes, composing operational dashboard JSON from health, queues, billing overview, resilience, connectivity, support, and activity sources. **Six separate overall-status evaluation paths** exist on `main`. PR #2547's R1 branch introduces the approved shared evaluator, moves projection helpers under Platform Operations ownership, and makes Dashboard reuse that evaluation; it remains **not merged**. Master Dashboard and sidebar consume `GET /admin/dashboard/operational` via a module-global frontend cache with a **generic 5-minute stale hint** (R2-deferred and not source-grounded).
 
-**Target architecture (proposed, not implemented):** single evaluator under Platform Operations; package at `shared/platform-operational-status/`; dashboard/sidebar/vehicles as consumers only.
+**Target architecture:** single evaluator under Platform Operations; package at `shared/platform-operational-status/`; dashboard/sidebar/vehicles as consumers only. The R1 backend path is implemented on PR #2547 but is not merged, deployed, or production-verified.
 
 ## Component hierarchy (repository)
 
@@ -27,7 +27,7 @@ Platform Admin is a **large NestJS module** exposing ~69 Master Admin HTTP route
 5. `VehiclesOperationalService.loadPlatformDimoContext` (token + errorRate>15)
 6. Frontend `operationalToNavBadgeState` + fetch-failure → critical
 
-**PR #2547 (proposed):** adds seventh path via `shared/master-dashboard/*` — still bypassed/overridden in places; **not merged**.
+**PR #2547 R1 branch:** canonical package is `shared/platform-operational-status/`; Platform Dashboard reuses `getPlatformHealth().statusEvaluation`; projection helpers are Platform Operations-owned. R2 cache/session projection and R3 acceptance remain deferred; **not merged**.
 
 ## Authorization (CONFIRMED)
 
@@ -50,7 +50,8 @@ Platform Admin is a **large NestJS module** exposing ~69 Master Admin HTTP route
 
 ## Failure and recovery (CONFIRMED behaviors)
 
-- Queue Redis errors → zero counts, `idle` status (false healthy risk)
+- `main`: Queue Redis errors → zero counts, `idle` status (false healthy risk)
+- PR #2547 R1 edge seal: complete expected queue coverage is required for `observed`; mixed reads are `partial`; unavailable counters are `null`; retained failed-job history does not set current severity
 - `getOperationalDashboard` uses `Promise.allSettled`; partial modules → `moduleErrors` + `unknown` domains
 - Sidebar fetch error → `platformCritical: true`
 - Resilience: textfile `synqdrive_backup.prom` or JSON env path; missing → all `unknown`

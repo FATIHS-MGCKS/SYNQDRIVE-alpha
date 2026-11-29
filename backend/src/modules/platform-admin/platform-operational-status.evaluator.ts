@@ -14,8 +14,8 @@ export function buildPlatformOperationalEvaluationInput(args: {
     observedAt?: string;
   } | null;
   queueCollectedInComposition?: boolean;
-  queueCriticalCount: number;
-  queueWarningCount: number;
+  queueCriticalCount: number | null;
+  queueWarningCount: number | null;
   monitoringSystemHealth?: string | null;
   monitoringObservedAt?: string | null;
   monitoringConfigured?: boolean;

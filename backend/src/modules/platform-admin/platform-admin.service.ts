@@ -525,13 +525,18 @@ export class PlatformAdminService {
     const queues = queueSnapshot.queues;
 
     const [dimoTotal, dimoConnected] = dimoCounts;
-    const queuesObserved = queueSnapshot.availability === 'observed';
-    const queueCritical = queuesObserved
-      ? queues.filter((q: QueueJobCounts) => q.status === 'critical').length
-      : 0;
-    const queueWarning = queuesObserved
-      ? queues.filter((q: QueueJobCounts) => q.status === 'warning').length
-      : 0;
+    const queuesAtLeastPartiallyObserved =
+      queueSnapshot.availability === 'observed' ||
+      queueSnapshot.availability === 'partial';
+    const observedQueues = queuesAtLeastPartiallyObserved
+      ? queues.filter((q: QueueJobCounts) => q.observation === 'observed')
+      : [];
+    const queueCritical = queuesAtLeastPartiallyObserved
+      ? observedQueues.filter((q: QueueJobCounts) => q.status === 'critical').length
+      : null;
+    const queueWarning = queuesAtLeastPartiallyObserved
+      ? observedQueues.filter((q: QueueJobCounts) => q.status === 'warning').length
+      : null;
 
     const generatedAt = now.toISOString();
     const evaluation = evaluateCanonicalPlatformOperationalStatus(
@@ -544,7 +549,8 @@ export class PlatformAdminService {
         queueWarningCount: queueWarning,
         monitoringSystemHealth: monitoring.systemHealth,
         monitoringConfigured: true,
-        monitoringCollectedInComposition: true,
+        // A fresh database query does not make the bounded historical aggregate current.
+        monitoringCollectedInComposition: false,
         monitoring,
         alerts,
         alertsLiveCompositionFetch: true,

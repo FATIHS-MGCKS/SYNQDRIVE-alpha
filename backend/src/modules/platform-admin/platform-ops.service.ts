@@ -184,7 +184,6 @@ export class PlatformOpsService {
       const abnormal =
         q.status === 'critical' ||
         q.status === 'warning' ||
-        (q.failed ?? 0) > 0 ||
         (q.delayed ?? 0) > 50;
       return {
         queue: q.queue,
@@ -192,8 +191,8 @@ export class PlatformOpsService {
         active: q.active,
         delayed: q.delayed,
         failed: q.failed,
-        completed: q.completed ?? 0,
-        paused: q.paused ?? 0,
+        completed: q.completed,
+        paused: q.paused,
         stalled: 0,
         status: q.status,
         abnormal,
@@ -205,7 +204,7 @@ export class PlatformOpsService {
       isStale: false,
       queues,
       summary: {
-        failedTotal: queues.reduce((s, q) => s + q.failed, 0),
+        failedTotal: queues.reduce((s, q) => s + (q.failed ?? 0), 0),
         abnormalCount: queues.filter((q) => q.abnormal).length,
         healthyCount: queues.filter((q) => !q.abnormal).length,
       },
@@ -536,15 +535,6 @@ export class PlatformOpsService {
         },
       });
     }
-    if (ctx.platformHealth?.monitoring?.errorRatePercent != null && ctx.platformHealth.monitoring.errorRatePercent > 5) {
-      signals.push({
-        id: 'poll-error-rate',
-        severity: ctx.platformHealth.monitoring.errorRatePercent > 20 ? 'critical' : 'warning',
-        summary: `DIMO Poll-Fehlerrate ${ctx.platformHealth.monitoring.errorRatePercent}%`,
-        component: 'DIMO',
-        drilldown: { platformOps: 'diagnostics', platformOpsTab: 'poll-logs' },
-      });
-    }
     return signals;
   }
 
@@ -616,13 +606,14 @@ export class PlatformOpsService {
       ch?.details?.status === 'disabled' ? 'Optional deaktiviert' : String(ch?.error ?? 'Verfügbarkeit prüfen'),
     );
 
-    const failedQueues = ctx.platformHealth?.queues?.filter((q) => q.status === 'critical' || q.failed > 0) ?? [];
+    const failedQueues =
+      ctx.platformHealth?.queues?.filter((q) => q.status === 'critical') ?? [];
     add(
       'bullmq',
       'BullMQ',
       'processing',
       failedQueues.length > 0 ? 'critical' : 'healthy',
-      `${failedQueues.reduce((s, q) => s + q.failed, 0)} fehlgeschlagen`,
+      `${failedQueues.reduce((s, q) => s + (q.failed ?? 0), 0)} fehlgeschlagen`,
       failedQueues.length > 0 ? `${failedQueues.length} Queue(s) mit Problemen` : 'Queues betriebsbereit',
     );
 
@@ -770,9 +761,15 @@ export class PlatformOpsService {
     if (detail.id === 'bullmq') {
       const queues = ctx.platformHealth?.queues ?? [];
       detail.signals = [
-        { label: 'Fehlgeschlagen', value: String(queues.reduce((s, q) => s + q.failed, 0)) },
+        {
+          label: 'Fehlgeschlagen',
+          value: String(queues.reduce((s, q) => s + (q.failed ?? 0), 0)),
+        },
         { label: 'Kritische Queues', value: String(queues.filter((q) => q.status === 'critical').length) },
-        { label: 'Wartend', value: String(queues.reduce((s, q) => s + q.waiting, 0)) },
+        {
+          label: 'Wartend',
+          value: String(queues.reduce((s, q) => s + (q.waiting ?? 0), 0)),
+        },
       ];
     }
 

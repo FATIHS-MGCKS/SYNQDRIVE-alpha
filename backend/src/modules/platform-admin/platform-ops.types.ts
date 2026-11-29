@@ -118,12 +118,13 @@ export interface PlatformOpsServicesDto {
 
 export interface PlatformOpsQueueDto {
   queue: string;
-  waiting: number;
-  active: number;
-  delayed: number;
-  failed: number;
-  completed: number;
-  paused: number;
+  waiting: number | null;
+  active: number | null;
+  delayed: number | null;
+  /** Retained BullMQ failure history, not current-failure evidence. */
+  failed: number | null;
+  completed: number | null;
+  paused: number | null;
   stalled: number;
   status: 'healthy' | 'warning' | 'critical' | 'idle' | 'unavailable';
   abnormal: boolean;

@@ -144,8 +144,17 @@ export interface DashboardOperationalDto {
   observations?: {
     snapshotGeneratedAt?: string;
     incidentsEvaluatedAt?: string;
+    /** Composition time only; not source-observation evidence. */
+    platformHealthComposedAt?: string | null;
+    /** Reserved for an authoritative source observation; never composition time. */
     platformHealthObservedAt?: string | null;
+    readinessObservedAt?: string | null;
+    monitoringObservedAt?: string | null;
+    alertsObservedAt?: string | null;
     queueObservedAt?: string | null;
+    readinessCollectedInComposition?: boolean;
+    monitoringHistoricalWindowQueriedInComposition?: boolean;
+    alertsLiveCompositionFetch?: boolean;
     clientMustNotTreatGeneratedAtAsSourceObservation?: boolean;
   };
   incidentSummary: DashboardIncidentSummaryDto;
