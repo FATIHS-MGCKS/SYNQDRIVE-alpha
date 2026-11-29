@@ -28,6 +28,9 @@ import {
   USR_P3A3_HTTP_MFA_ENV,
   USR_P3A3_HTTP_JWT_SECRET,
 } from './testing/usr-p3a3-identity-http-pg.harness';
+import { createUsrP3a3IdentityPgStack } from '@modules/users/testing/usr-p3a3-identity-pg-stack.helper';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import type { MasterSecurityMembershipService } from './master-security-membership.service';
 
 const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
@@ -428,6 +431,26 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
       where: { idempotencyKey: `ma-security-membership-audit:op:${result.securityOperationId}` },
     });
     expect(duplicateSemantic).toBe(1);
+  });
+
+  it('M30 — P3A identity + P3B.1 gate regression suites remain wired', async () => {
+    const manifestPath = resolve(
+      process.cwd(),
+      'scripts/test/usr-p3b1-gate-suite-manifest.json',
+    );
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+      suites: Array<{ specSuffix: string }>;
+    };
+    expect(manifest.suites.length).toBeGreaterThanOrEqual(7);
+    for (const suite of manifest.suites) {
+      expect(
+        existsSync(resolve(process.cwd(), `src/modules/platform-admin/${suite.specSuffix}`)),
+      ).toBe(true);
+    }
+    const p3 = createUsrP3a3IdentityPgStack(prisma);
+    expect(p3.authority).toBeDefined();
+    expect(p3.lifecycle).toBeDefined();
+    expect(p3.inviteAccept).toBeDefined();
   });
 
 });

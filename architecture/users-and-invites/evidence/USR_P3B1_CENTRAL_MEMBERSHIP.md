@@ -40,12 +40,14 @@ DTO allowlists: `dto/master-security-membership.dto.ts`. Idempotency: client `id
 ## Local PostgreSQL execution (agent)
 
 **Opt-in:** `USR_P3B1_CENTRAL_MEMBERSHIP_PG=1`  
-**Suite:** `usr-p3b1-central-membership.postgres.integration.spec.ts`  
-**Disposable DB:** loopback `usr_p2_*` + IAM parity SQL (same preflight as USR-P2/P3A)  
-**Gate:** `backend/scripts/test/usr-p3b1-postgres-gate.sh`  
-**Result (FINAL_EVIDENCE_INTEGRITY_SEAL @ `9043f9e49ec50e061dfc73a5c7f89bcf196fc588`):** gate **63/63** tests across **7** suites, **0** skips, exit **0**; negative harness **PASS**; `REQUIRED_SKIP_VETO=PASS`.
+**Gate:** `backend/scripts/test/usr-p3b1-postgres-gate.sh` (manifest: `usr-p3b1-gate-suite-manifest.json` — **9 suites**)  
+**Disposable DB:** loopback `usr_p2_*` + IAM parity SQL (same preflight as USR-P2/P3A)
 
-**P3A regression gate (@ `020af31ca`):** `usr-p3a3-postgres-gate.sh` → **11/11 suites, 119/119 tests**, exit **0** (evidence: `/opt/cursor/artifacts/usr-p3a3-gate-r08.log`).
+**Result (FINAL_BOUNDED_CONTRADICTION_CLOSEOUT @ tested product SHA — see gate log):** gate **81/81** tests across **9** suites, **0** required skips, exit **0**; 17-case negative harness **PASS**; `REQUIRED_SKIP_VETO=PASS`.
+
+Evidence log: `/opt/cursor/artifacts/p3b1-gate-final2.log`
+
+**P3A regression @ closeout:** `usr-p3a3-postgres-gate.sh` → **11/11 suites, 119/119**, exit **0** (`/opt/cursor/artifacts/p3a3-gate-closeout.log`).
 
 ## ATOMIC_MEMBERSHIP_SAFETY_SEAL (2026-11-29)
 
@@ -63,7 +65,7 @@ POST assign|invite
      ├─ assign: applyJoinInTransaction (+ org role permissions in join payload)
      │   invite: persistNewInviteInTransaction (+ provisionedUserId binding)
      └─ persistAuthoritativeAuditIntent (same tx — MA outbox binding + result metadata)
-post-commit: iamAudit.processOutboxIds; invite ensureInviteDeliveryContinuity
+post-commit: iamAudit.processOutboxIds; invite ensureInviteDeliveryContinuity; assign joined notification via commitLifecycleSideEffects
 ```
 
 **Scoped ops (suspend / remove / reactivate) — single transaction:**
@@ -81,65 +83,50 @@ POST suspend|remove|reactivate
 post-commit: commitLifecycleSideEffects (session intents, IAM audit outbox, notification); MA immediate delivery best-effort
 ```
 
-Canonical `IamMembershipLifecycleService.reactivate` now acquires locks and uses `applyReactivateInTransaction` with fresh membership read (no stale preflight role fields on MA path).
-
-### Direct assignment state matrix (C03)
-
-| Existing `MembershipStatus` | `assign` |
-|----------------------------|----------|
-| none | `applyJoinInTransaction` → ACTIVE |
-| ACTIVE | `MEMBERSHIP_ALREADY_ACTIVE` |
-| INVITED | `MEMBERSHIP_INVITE_PENDING` |
-| REACTIVATION_REQUIRED | `MEMBERSHIP_REACTIVATION_REQUIRED` |
-| SUSPENDED, OFFBOARDING | `MEMBERSHIP_ASSIGN_BLOCKED` |
-| REMOVED | `MEMBERSHIP_REMOVED_ISOLATION` |
-
-### Response contract (invite R06)
-
-`membershipId` may be **null** when no membership row exists; `inviteId` is always the authoritative invite identifier.
-
 ### G01 inventory
 
 `frontend/src/i18n/hardcoded-copy-inventory.json` restored from `origin/main` (empty base-aware diff).
 
 ## Acceptance matrix M01–M30 (traceability)
 
-**Gate:** `backend/scripts/test/usr-p3b1-postgres-gate.sh` @ `9043f9e49ec50e061dfc73a5c7f89bcf196fc588` — **7 suites / 63 tests / 0 required skips**; negative harness **PASS**; `REQUIRED_SKIP_VETO=PASS`.
+Gate suites: see `usr-p3b1-gate-suite-manifest.json`. Crosswalk maps each M-row to the **proving** integration case (not gate smoke alone).
 
-| ID | REQUIREMENT (summary) | TEST_SUITE | TEST_CASE | TESTED SHA | VERDICT |
-|----|------------------------|------------|-----------|------------|---------|
-| M01 | Authorized direct assignment | `usr-p3b1-m01-m30` | M01 | 9043f9e | **PASS** |
-| M02 | Authorized invitation | `usr-p3b1-m01-m30` | M02 | 9043f9e | **PASS** |
-| M03 | Existing membership conflict | `usr-p3b1-m01-m30` | M03 | 9043f9e | **PASS** |
-| M04 | No duplicate global identity | `usr-p3b1-m01-m30` | M04 | 9043f9e | **PASS** |
-| M05 | Global credentials unchanged | `usr-p3b1-m01-m30` | M05 | 9043f9e | **PASS** |
-| M06 | Unrelated membership unchanged | `usr-p3b1-m01-m30` | M06 | 9043f9e | **PASS** |
-| M07 | Membership suspension | `usr-p3b1-m01-m30` | M07 | 9043f9e | **PASS** |
-| M08 | Post-suspension access denial | `usr-p3b1-session-access-evidence` | M08 | 9043f9e | **PASS** |
-| M09 | Membership reactivation | `usr-p3b1-m01-m30` | M09 | 9043f9e | **PASS** |
-| M10 | No old session resurrection | `usr-p3b1-session-access-evidence` | M10 | 9043f9e | **PASS** |
-| M11 | Membership removal | `usr-p3b1-m01-m30` | M11 | 9043f9e | **PASS** |
-| M12 | Post-removal access denial | `usr-p3b1-session-access-evidence` | M12 | 9043f9e | **PASS** |
-| M13 | REMOVED isolation | `usr-p3b1-m01-m30` | M13 | 9043f9e | **PASS** |
-| M14 | Cross-user membershipId denied | `usr-p3b1-m01-m30` | M14 | 9043f9e | **PASS** |
-| M15 | Cross-org role denied | `usr-p3b1-m01-m30` | M15 | 9043f9e | **PASS** |
-| M16 | Unauthorized actor HTTP | `usr-p3b1-membership-http-evidence` | M16 | 9043f9e | **PASS** |
-| M17 | Missing step-up denied | `usr-p3b1-m01-m30` + HTTP suite | M17 / M17b | 9043f9e | **PASS** |
-| M18 | Expired / wrong-family step-up | `usr-p3b1-membership-http-evidence` | M18 / M18b | 9043f9e | **PASS** |
-| M19 | Non-ACTIVE org grant denied | `usr-p3b1-m01-m30` | M19 | 9043f9e | **PASS** |
-| M20 | Organization status race | `usr-p3b1-admin-race-barriers` | M20 | 9043f9e | **PASS** |
-| M21 | Last effective admin protection | `usr-p3b1-m01-m30` | M21 | 9043f9e | **PASS** |
-| M22 | Concurrent last-admin protection | `usr-p3b1-m01-m30` | M22 | 9043f9e | **PASS** |
-| M23 | Unavailable admin excluded from count | `usr-p3b1-m01-m30` | M23 | 9043f9e | **PASS** |
-| M24 | Same-key immutable replay | `usr-p3b1-m01-m30` | M24 | 9043f9e | **PASS** |
-| M25 | Changed-payload replay denied | `usr-p3b1-m01-m30` | M25 | 9043f9e | **PASS** |
-| M26 | Concurrent duplicate operation | `usr-p3b1-m01-m30` | M26 | 9043f9e | **PASS** |
-| M27 | Lost-ack recovery | `usr-p3b1-membership-idempotency` | M27 | 9043f9e | **PASS** |
-| M28 | Audit persistence failure | `usr-p3b1-membership-idempotency` | M28 | 9043f9e | **PASS** |
-| M29 | Durable audit attribution | `usr-p3b1-m01-m30` | M29 | 9043f9e | **PASS** |
-| M30 | P3A stack preserved | `usr-p3b1-m01-m30` | M30 | 9043f9e | **PASS** |
+| ID | REQUIREMENT (summary) | TEST_SUITE | TEST_CASE | VERDICT |
+|----|------------------------|------------|-----------|---------|
+| M01 | Authorized direct assignment | `usr-p3b1-m01-m30` | M01 | **PASS** |
+| M02 | Authorized central invite | `usr-p3b1-m01-m30` | M02 | **PASS** |
+| M03 | Existing membership conflict | `usr-p3b1-m01-m30` | M03 | **PASS** |
+| M04 | No duplicate global identity | `usr-p3b1-m01-m30` | M04 | **PASS** |
+| M05 | Global credentials unchanged | `usr-p3b1-m01-m30` | M05 | **PASS** |
+| M06 | Unrelated membership unchanged | `usr-p3b1-m01-m30` | M06 | **PASS** |
+| M07 | Membership suspension | `usr-p3b1-m01-m30` | M07 | **PASS** |
+| M08 | Post-suspension access denial | `usr-p3b1-session-access-evidence` | M08 | **PASS** |
+| M09 | Membership reactivation | `usr-p3b1-m01-m30` | M09 | **PASS** |
+| M10 | No old session resurrection | `usr-p3b1-session-access-evidence` | M10 | **PASS** |
+| M11 | Membership removal | `usr-p3b1-m01-m30` | M11 | **PASS** |
+| M12 | Post-removal access denial | `usr-p3b1-session-access-evidence` | M12 | **PASS** |
+| M13 | REMOVED isolation | `usr-p3b1-m01-m30` | M13 | **PASS** |
+| M14 | Cross-user membershipId denied | `usr-p3b1-m01-m30` | M14 | **PASS** |
+| M15 | Cross-org role denied | `usr-p3b1-m01-m30` | M15 | **PASS** |
+| M16 | Unauthorized actor HTTP | `usr-p3b1-membership-http-evidence` | M16 | **PASS** |
+| M17 | Missing step-up denied | `usr-p3b1-m01-m30` + `usr-p3b1-membership-http-evidence` | M17 / M17b | **PASS** |
+| M18 | Step-up denial (expired / wrong family / wrong action / DTO) | `usr-p3b1-membership-http-evidence` | M18 / M18b / M18d / M18c | **PASS** |
+| M19 | Non-ACTIVE org grant denied | `usr-p3b1-m01-m30` | M19 | **PASS** |
+| M20 | Organization status + stale actor races | `usr-p3b1-org-status-races` | M20a–M20c, F02 | **PASS** |
+| M21 | Last effective admin protection | `usr-p3b1-m01-m30` | M21 | **PASS** |
+| M22 | Two-admin concurrent last-admin protection | `usr-p3b1-last-admin-race-barriers` | M22 / M22b / M22c | **PASS** |
+| M23 | Unavailable admin excluded from count | `usr-p3b1-m01-m30` | M23 | **PASS** |
+| M24 | Same-key immutable replay | `usr-p3b1-m01-m30` | M24 | **PASS** |
+| M25 | Changed-payload / cross-target replay conflict | `usr-p3b1-m01-m30` + `usr-p3b1-membership-idempotency` | M25 | **PASS** |
+| M26 | Concurrent duplicate operation | `usr-p3b1-m01-m30` | M26 | **PASS** |
+| M27 | Lost-ack recovery (post-commit boundary) | `usr-p3b1-membership-idempotency` | M27 | **PASS** |
+| M28 | Audit persistence + delivery failure recovery | `usr-p3b1-membership-idempotency` | M28 / M28b | **PASS** |
+| M29 | Durable audit attribution | `usr-p3b1-m01-m30` | M29 | **PASS** |
+| M30 | P3A stack + mandatory gate regression suites | `usr-p3b1-m01-m30` | M30 | **PASS** |
 
-**E07 regressions @ `9043f9e`:** USR-P2 PG **exit 0**; USR-P3A **119/119** (AppModule boot + health); backend **build**; registry **PASS**; users-and-invites graph **PASS**; i18n PR gate **PASS** vs `aa1e105e9d85ddec1077038b60cc5dea843c4d39`.
+**Supplementary (not M-rows):** `usr-p3b1-admin-race-barriers` three-admin races; `usr-p3b1-central-membership` F04/F05 HTTP invite accept + delivery recovery; `usr-p3b1-membership-http-evidence` E05 five authorized HTTP mutations.
+
+**E07 regressions (closeout):** USR-P2 PG (in progress / `p2-gate-closeout.log`); USR-P3A **119/119**; backend **build**; registry **PASS**; i18n PR gate **PASS** vs `aa1e105e9d85ddec1077038b60cc5dea843c4d39`.
 
 **P3B.2–P3B.4:** **NOT IMPLEMENTED** (recorded dependency).
 
@@ -153,8 +140,4 @@ export USR_P3B1_CENTRAL_MEMBERSHIP_PG=1
 bash scripts/test/usr-p3b1-postgres-gate.sh
 ```
 
-Alternative (lighter coupling): import `usr-p3b1-gate-suite-manifest.json` into `usr-p3a3-postgres-gate-evidence.mjs` as an appended manifest section and invoke the four P3B.1 Jest specs inside the same disposable DB session (reuses migration/parity once).
-
-**Workflow:** existing `usr-p3a-postgres-ci.yml` already path-filters `backend/**` and runs the product gate — **no workflow edit required** once the gate script invokes P3B.1.
-
-**CI_AUTHORITY_CHANGES_REQUIRED=NO** for workflow YAML; **YES** for gate-script/product-gate manifest merge (owner-approved authority PR recommended before claiming GitHub P3B.1 certification).
+P3B.1 failure, missing evidence, or required skips must fail the composite gate (**no bypass**). **No workflow YAML change** in this operation — owner-approved script merge only.

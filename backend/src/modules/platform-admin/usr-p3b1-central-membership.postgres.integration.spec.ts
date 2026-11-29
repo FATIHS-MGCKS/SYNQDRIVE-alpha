@@ -5,16 +5,25 @@
  *   npx jest usr-p3b1-central-membership.postgres.integration.spec --runInBand
  */
 import { randomUUID } from 'node:crypto';
+import * as bcrypt from 'bcrypt';
+import * as request from 'supertest';
 import {
   BusinessType,
   MembershipRole,
   MembershipStatus,
+  InviteEmailOutboxStatus,
   OrganizationStatus,
   PrismaClient,
   UserPlatformRole,
   UserStatus,
 } from '@prisma/client';
 import { countEffectiveOrgAdmins } from '@modules/users/org-admin-protection.util';
+import {
+  createUsrP3a3FirstLoginHttpApp,
+  parseInviteTokenFromUrl,
+  USR_P3A3_FIRST_LOGIN_HTTP_JWT_SECRET,
+} from '@modules/users/testing/usr-p3a3-first-login-http-pg.harness';
+import type { UsrP3a3IdentityPgStack } from '@modules/users/testing/usr-p3a3-identity-pg-stack.helper';
 import {
   assertUsrP3b1DisposableDb,
   createUsrP3b1MembershipStack,
@@ -31,11 +40,14 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
   jest.setTimeout(180_000);
   let prisma: PrismaClient;
   let membershipOps: MasterSecurityMembershipService;
+  let p3Stack: UsrP3a3IdentityPgStack;
 
   beforeAll(() => {
     assertUsrP3b1DisposableDb();
     prisma = new PrismaClient();
-    ({ membershipOps } = createUsrP3b1MembershipStack(prisma));
+    const stack = createUsrP3b1MembershipStack(prisma);
+    p3Stack = stack.stack;
+    membershipOps = stack.membershipOps;
   });
 
   afterAll(async () => {
@@ -234,6 +246,88 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     );
     expect(result.inviteId).toBeTruthy();
     expect(result.status).toBe(MembershipStatus.INVITED);
+  });
+
+  it('F04 — existing identity invite acceptance via canonical HTTP endpoint', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    const email = (await prisma.user.findUniqueOrThrow({ where: { id: targetId } })).email;
+    const password = 'Central-Invite-Keep-Pass!';
+    const hashBefore = await bcrypt.hash(password, 10);
+    await prisma.user.update({ where: { id: targetId }, data: { passwordHash: hashBefore } });
+    const inviteUrls: string[] = [];
+    jest.spyOn(p3Stack.noopMail, 'sendOrganizationInvite').mockImplementation(async (payload) => {
+      if (payload.inviteUrl) inviteUrls.push(payload.inviteUrl);
+      return { sent: true, fallback: false };
+    });
+    const inviteResult = await membershipOps.inviteMembership(
+      targetId,
+      { idempotencyKey: `f04-invite-${randomUUID()}`, organizationId: orgId, membershipRole: MembershipRole.WORKER },
+      actorId,
+      req,
+    );
+    expect(inviteUrls.length).toBeGreaterThan(0);
+    const jwtBackup = process.env.JWT_SECRET;
+    process.env.JWT_SECRET = USR_P3A3_FIRST_LOGIN_HTTP_JWT_SECRET;
+    const loginCtx = await createUsrP3a3FirstLoginHttpApp(prisma);
+    try {
+      const token = parseInviteTokenFromUrl(inviteUrls[inviteUrls.length - 1]!);
+      const login = await request(loginCtx.app.getHttpServer())
+        .post('/api/v1/auth/login')
+        .send({ email, password })
+        .expect(200);
+      await request(loginCtx.app.getHttpServer())
+        .post('/api/v1/invites/accept')
+        .set('Authorization', `Bearer ${login.body.accessToken}`)
+        .send({ token, confirmed: true })
+        .expect(201);
+      const user = await prisma.user.findUniqueOrThrow({ where: { id: targetId } });
+      expect(await bcrypt.compare(password, user.passwordHash!)).toBe(true);
+      expect(user.email).toBe(email);
+      expect(await prisma.user.count({ where: { email } })).toBe(1);
+      const membership = await prisma.organizationMembership.findFirstOrThrow({
+        where: { userId: targetId, organizationId: orgId },
+      });
+      expect(membership.status).toBe(MembershipStatus.ACTIVE);
+      expect(membership.role).toBe(MembershipRole.WORKER);
+      expect(inviteResult.inviteId).toBeTruthy();
+    } finally {
+      await loginCtx.app.close();
+      process.env.JWT_SECRET = jwtBackup;
+      jest.restoreAllMocks();
+    }
+  });
+
+  it('F04 — invite delivery recovery after transport failure', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    let deliveryAttempts = 0;
+    jest.spyOn(p3Stack.noopMail, 'sendOrganizationInvite').mockImplementation(async () => {
+      deliveryAttempts += 1;
+      if (deliveryAttempts === 1) {
+        return { sent: false, fallback: false };
+      }
+      return { sent: true, fallback: false };
+    });
+    const result = await membershipOps.inviteMembership(
+      targetId,
+      { idempotencyKey: `f04-del-${randomUUID()}`, organizationId: orgId, membershipRole: MembershipRole.WORKER },
+      actorId,
+      req,
+    );
+    expect(result.inviteId).toBeTruthy();
+    const outbox = await prisma.inviteEmailOutbox.findFirstOrThrow({ where: { inviteId: result.inviteId! } });
+    expect(outbox.status).not.toBe(InviteEmailOutboxStatus.COMPLETED);
+    await p3Stack.inviteService.ensureInviteDeliveryContinuity(orgId, result.inviteId!, actorId);
+    const recovered = await prisma.inviteEmailOutbox.findFirstOrThrow({ where: { inviteId: result.inviteId! } });
+    expect([InviteEmailOutboxStatus.COMPLETED, InviteEmailOutboxStatus.PROCESSING]).toContain(
+      recovered.status,
+    );
+    if (recovered.status === InviteEmailOutboxStatus.PROCESSING) {
+      await p3Stack.inviteDelivery.processOutboxIds([recovered.id]);
+      const finalized = await prisma.inviteEmailOutbox.findUniqueOrThrow({ where: { id: recovered.id } });
+      expect(finalized.status).toBe(InviteEmailOutboxStatus.COMPLETED);
+    }
+    expect(deliveryAttempts).toBeGreaterThanOrEqual(2);
+    jest.restoreAllMocks();
   });
 
   it('C03 — assign denies INVITED bypass', async () => {

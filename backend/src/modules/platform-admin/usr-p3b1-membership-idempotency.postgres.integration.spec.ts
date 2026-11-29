@@ -210,7 +210,10 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
       where: { idempotencyKey: `ma-security-membership-audit:op:${first.securityOperationId}` },
     });
     expect(outbox.status).not.toBe('PROCESSED');
+    jest.restoreAllMocks();
     await stack.auditDelivery.attemptImmediateDelivery(outbox.id);
+    const afterDelivery = await prisma.masterAdminAuditOutbox.findUniqueOrThrow({ where: { id: outbox.id } });
+    expect(afterDelivery.status).toBe('PROCESSED');
     const replay = await membershipOps.suspendMembership(
       targetId,
       m.id,
@@ -224,7 +227,6 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
         where: { idempotencyKey: `ma-security-membership-audit:op:${first.securityOperationId}` },
       }),
     ).toBe(1);
-    jest.restoreAllMocks();
   });
 
   it('M28 — audit persistence failure rolls back assign mutation', async () => {

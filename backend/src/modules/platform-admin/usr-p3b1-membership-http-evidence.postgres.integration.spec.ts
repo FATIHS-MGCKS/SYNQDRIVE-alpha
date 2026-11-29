@@ -2,7 +2,9 @@
  * USR-P3B.1 — E05 real-guard HTTP for all five membership mutations.
  */
 import { randomUUID } from 'node:crypto';
+import { buildMfaClaims } from '@shared/auth/auth-session-claims.types';
 import { hashStepUpToken } from '@modules/iam-mfa/iam-mfa-crypto.util';
+import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
 import { MembershipRole, PrismaClient } from '@prisma/client';
 import * as request from 'supertest';
 import {
@@ -141,6 +143,39 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
           membershipRole: MembershipRole.WORKER,
         });
       expect(res.status).toBe(403);
+    } finally {
+      await ctx.app.close();
+    }
+  });
+
+  it('M18d — wrong step-up action scope denied', async () => {
+    const { orgId, targetId } = await seedOrgUser(prisma);
+    const ctx = await createUsrP3a3IdentityHttpApp(prisma);
+    const master = await seedMasterAdminWithTotp(prisma);
+    const session = await issueMasterPrivilegedHttpSession(ctx, master);
+    const wrongGrant = await ctx.stepUp.createGrant({
+      userId: master.userId,
+      actionScope: STEP_UP_ACTION.MASTER_ORGANIZATION,
+      claims: buildMfaClaims({ securityVersion: 0 }),
+      binding: session.binding,
+    });
+    const beforeCount = await prisma.organizationMembership.count({
+      where: { userId: targetId, organizationId: orgId },
+    });
+    try {
+      const res = await request(ctx.app.getHttpServer())
+        .post(membershipAssignPath(targetId))
+        .set('Authorization', `Bearer ${session.accessToken}`)
+        .set('x-step-up-token', wrongGrant.stepUpToken)
+        .send({
+          idempotencyKey: `m18-wrong-action-${randomUUID()}`,
+          organizationId: orgId,
+          membershipRole: MembershipRole.WORKER,
+        });
+      expect(res.status).toBe(403);
+      expect(
+        await prisma.organizationMembership.count({ where: { userId: targetId, organizationId: orgId } }),
+      ).toBe(beforeCount);
     } finally {
       await ctx.app.close();
     }

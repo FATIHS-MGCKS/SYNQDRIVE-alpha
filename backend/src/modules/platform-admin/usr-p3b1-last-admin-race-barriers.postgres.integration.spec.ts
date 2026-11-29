@@ -29,12 +29,15 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
   let prisma: PrismaClient;
   let prismaB: PrismaClient;
   let membershipOps: ReturnType<typeof createUsrP3b1MembershipStack>['membershipOps'];
+  let roleService: ReturnType<typeof createUsrP3b1MembershipStack>['roleService'];
 
   beforeAll(() => {
     assertUsrP3b1DisposableDb();
     prisma = new PrismaClient();
     prismaB = new PrismaClient();
-    ({ membershipOps } = createUsrP3b1MembershipStack(prisma));
+    const stack = createUsrP3b1MembershipStack(prisma);
+    membershipOps = stack.membershipOps;
+    roleService = stack.roleService;
   });
 
   afterAll(async () => {
@@ -172,6 +175,32 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
       memA,
       memB,
     );
+  });
+
+  it('F01 — competing ORG_ADMIN role demotion versus remove on same membership row', async () => {
+    const { actorId, memA } = await seedTwoEffectiveAdmins();
+    await roleService.ensureDefaultRoles(memA.organizationId, actorId);
+    const workerRole = await prisma.organizationRole.findFirstOrThrow({
+      where: { organizationId: memA.organizationId, membershipRole: MembershipRole.WORKER },
+    });
+    const versionBefore = memA.membershipVersion;
+    const results = await Promise.allSettled([
+      membershipOps.removeMembership(
+        memA.userId,
+        memA.id,
+        { idempotencyKey: `f01-role-rm-${randomUUID()}` },
+        actorId,
+        req,
+      ),
+      roleService.assignRoleToUser(memA.organizationId, memA.userId, workerRole.id, actorId),
+    ]);
+    const fulfilled = results.filter((r) => r.status === 'fulfilled').length;
+    expect(fulfilled).toBeGreaterThanOrEqual(1);
+    const after = await prisma.organizationMembership.findUniqueOrThrow({ where: { id: memA.id } });
+    expect(after.membershipVersion).toBeGreaterThanOrEqual(versionBefore);
+    expect(
+      [MembershipStatus.REMOVED, MembershipRole.WORKER].some(() => after.status === MembershipStatus.REMOVED || after.role === MembershipRole.WORKER),
+    ).toBe(true);
   });
 
   it('F01 — barrier ordering: first suspend commits before second suspend admitted', async () => {
