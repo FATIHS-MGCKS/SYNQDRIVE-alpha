@@ -6,8 +6,17 @@ set -o pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
-log() { printf '[usr-p3a3-postgres-gate] %s\n' "$*"; }
-fail() { printf '[usr-p3a3-postgres-gate] FAIL: %s\n' "$*" >&2; exit 1; }
+log_to_file() {
+  if [[ -n "${GATE_LOG:-}" ]]; then
+    printf '[usr-p3a3-postgres-gate] %s\n' "$*" >> "$GATE_LOG"
+  fi
+}
+log() { printf '[usr-p3a3-postgres-gate] %s\n' "$*"; log_to_file "$*"; }
+fail() {
+  printf '[usr-p3a3-postgres-gate] FAIL: %s\n' "$*" >&2
+  log_to_file "FAIL: $*"
+  exit 1
+}
 
 if [[ "${DATABASE_URL:-}" == *"app.synqdrive"* || "${DATABASE_URL:-}" == *"production"* ]]; then
   fail 'production-like DATABASE_URL is not permitted'
@@ -47,7 +56,7 @@ MANIFEST_DIR="${USR_P3A3_GATE_EVIDENCE_DIR:-$(mktemp -d)}"
 GATE_RUN_ID="${USR_P3A3_GATE_RUN_ID:-$(openssl rand -hex 12 2>/dev/null || echo "run-$$")}"
 TESTED_CODE_SHA="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unknown)"
 GATE_LOG="$MANIFEST_DIR/gate.log"
-exec > >(tee -a "$GATE_LOG") 2>&1
+: > "$GATE_LOG"
 
 printf '{"runId":"%s","testedCodeSha":"%s","startedAt":"%s"}\n' \
   "$GATE_RUN_ID" "$TESTED_CODE_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$MANIFEST_DIR/run-meta.json"
@@ -144,6 +153,7 @@ log 'validate structured gate evidence'
 EVIDENCE_OUT="$(node scripts/test/usr-p3a3-postgres-gate-evidence.mjs --manifest-dir "$MANIFEST_DIR")" || fail 'gate evidence validation failed'
 while IFS= read -r line; do
   echo "$line"
+  log_to_file "$line"
 done <<< "$EVIDENCE_OUT"
 
 log "PASS disposable database ${EPHEMERAL_DB}"
