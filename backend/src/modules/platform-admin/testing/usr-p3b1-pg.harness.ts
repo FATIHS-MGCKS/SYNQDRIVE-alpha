@@ -98,7 +98,7 @@ export const defaultMaAuditReq = {
 
 export function admittedMaAuditReq(
   actorId: string,
-  versions: { securityVersion?: number; sessionVersion?: number } = {},
+  versions: { securityVersion?: number; sessionVersion?: number; tokenFamily?: string } = {},
 ) {
   return {
     ...defaultMaAuditReq,
@@ -109,6 +109,27 @@ export function admittedMaAuditReq(
       ...versions,
     },
   };
+}
+
+/** Issues an unscoped MASTER_ADMIN refresh family for privileged mutation admission tests. */
+export async function seedMaActorRefreshFamily(
+  refresh: ReturnType<typeof createUsrP2PgIamStack>['refresh'],
+  actor: { id: string; email: string; securityVersion?: number; sessionVersion?: number },
+): Promise<{ tokenFamily: string; accessToken: string }> {
+  const pair = await refresh.issueTokenPair(
+    {
+      id: actor.id,
+      email: actor.email,
+      platformRole: UserPlatformRole.MASTER_ADMIN,
+      sessionVersion: actor.sessionVersion ?? 0,
+      securityVersion: actor.securityVersion ?? 0,
+    },
+    null,
+  );
+  const decoded = decodeAccessToken(pair.accessToken);
+  const tokenFamily = String(decoded.tokenFamily ?? '');
+  if (!tokenFamily) throw new Error('expected tokenFamily on MA session');
+  return { tokenFamily, accessToken: pair.accessToken };
 }
 
 export async function seedOrgUser(
@@ -146,7 +167,8 @@ export async function seedOrgUser(
       },
     ],
   });
-  return { orgId, actorId, targetId };
+  const actorEmail = `ma-${actorId.slice(0, 8)}@example.test`;
+  return { orgId, actorId, targetId, actorEmail };
 }
 
 export async function seedActiveMembership(

@@ -58,6 +58,8 @@ export type MasterSecurityMembershipAuditRequest = {
     /** Admitted security generation from HTTP guards / privileged session (re-checked in-tx). */
     securityVersion?: number;
     sessionVersion?: number;
+    /** Admitted refresh-token family from UserAccessAuthorityService (re-checked in-tx). */
+    tokenFamily?: string;
   };
   method?: string;
   ip?: string;
@@ -386,6 +388,14 @@ export class MasterSecurityMembershipService {
     }
     const admitted = req?.user;
     if (admitted?.id && admitted.id === actorUserId) {
+      const tokenFamily =
+        typeof admitted.tokenFamily === 'string' ? admitted.tokenFamily.trim() : '';
+      if (!tokenFamily) {
+        throw new BadRequestException({
+          code: 'PRIVILEGED_ACTOR_SESSION_BINDING_REQUIRED',
+          message: 'Privileged mutation requires admitted token family binding.',
+        });
+      }
       if (
         admitted.securityVersion != null &&
         admitted.securityVersion !== actor.securityVersion
@@ -402,6 +412,22 @@ export class MasterSecurityMembershipService {
         throw new BadRequestException({
           code: 'PRIVILEGED_ACTOR_SESSION_STALE',
           message: 'Privileged session generation no longer matches authoritative actor state.',
+        });
+      }
+      const activeRefresh = await tx.refreshToken.findFirst({
+        where: {
+          userId: actorUserId,
+          family: tokenFamily,
+          revokedAt: null,
+          expiresAt: { gt: new Date() },
+          replacedBy: null,
+        },
+        select: { id: true },
+      });
+      if (!activeRefresh) {
+        throw new BadRequestException({
+          code: 'PRIVILEGED_ACTOR_TOKEN_FAMILY_REVOKED',
+          message: 'Privileged session family is no longer authorized.',
         });
       }
     }

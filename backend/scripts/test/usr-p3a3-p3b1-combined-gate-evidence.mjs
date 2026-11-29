@@ -41,12 +41,31 @@ export function validateCombinedGateEvidence(input) {
   const p3aExpected = p3aManifest.suites.length;
   const p3b1Expected = p3b1Manifest.suites.length;
 
-  const p3aExecuted = Number(p3a.EXECUTED_SUITE_COUNT ?? p3a.EXPECTED_SUITE_COUNT ?? 0);
-  const p3b1Executed = Number(p3b1.EXECUTED_SUITE_COUNT ?? p3b1.EXPECTED_SUITE_COUNT ?? 0);
-  const p3aPassed = Number(p3a.TOTAL_PASSED_TESTS ?? 0);
-  const p3b1Passed = Number(p3b1.TOTAL_PASSED_TESTS ?? 0);
-  const p3aSkips = Number(p3a.TOTAL_SKIPPED_REQUIRED_TESTS ?? 0);
-  const p3b1Skips = Number(p3b1.TOTAL_SKIPPED_REQUIRED_TESTS ?? 0);
+  if (p3a.EXECUTED_SUITE_COUNT == null || p3a.EXECUTED_SUITE_COUNT === '') {
+    fail('P3A EXECUTED_SUITE_COUNT missing');
+  }
+  if (p3b1.EXECUTED_SUITE_COUNT == null || p3b1.EXECUTED_SUITE_COUNT === '') {
+    fail('P3B.1 EXECUTED_SUITE_COUNT missing');
+  }
+  if (!p3a.TESTED_CODE_SHA) fail('P3A TESTED_CODE_SHA missing');
+  if (!p3b1.TESTED_CODE_SHA) fail('P3B.1 TESTED_CODE_SHA missing');
+  if (p3a.TOTAL_PASSED_TESTS == null || p3a.TOTAL_PASSED_TESTS === '') fail('P3A TOTAL_PASSED_TESTS missing');
+  if (p3b1.TOTAL_PASSED_TESTS == null || p3b1.TOTAL_PASSED_TESTS === '') {
+    fail('P3B.1 TOTAL_PASSED_TESTS missing');
+  }
+  if (p3a.TOTAL_SKIPPED_REQUIRED_TESTS == null || p3a.TOTAL_SKIPPED_REQUIRED_TESTS === '') {
+    fail('P3A TOTAL_SKIPPED_REQUIRED_TESTS missing');
+  }
+  if (p3b1.TOTAL_SKIPPED_REQUIRED_TESTS == null || p3b1.TOTAL_SKIPPED_REQUIRED_TESTS === '') {
+    fail('P3B.1 TOTAL_SKIPPED_REQUIRED_TESTS missing');
+  }
+
+  const p3aExecuted = Number(p3a.EXECUTED_SUITE_COUNT);
+  const p3b1Executed = Number(p3b1.EXECUTED_SUITE_COUNT);
+  const p3aPassed = Number(p3a.TOTAL_PASSED_TESTS);
+  const p3b1Passed = Number(p3b1.TOTAL_PASSED_TESTS);
+  const p3aSkips = Number(p3a.TOTAL_SKIPPED_REQUIRED_TESTS);
+  const p3b1Skips = Number(p3b1.TOTAL_SKIPPED_REQUIRED_TESTS);
 
   if (p3aExecuted < 11 || p3aExpected < 11) fail('P3A suite count below baseline');
   if (p3b1Executed < 9 || p3b1Expected < 9) fail('P3B.1 suite count below baseline');

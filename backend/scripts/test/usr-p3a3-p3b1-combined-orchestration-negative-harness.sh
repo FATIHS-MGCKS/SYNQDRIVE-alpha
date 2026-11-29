@@ -38,6 +38,9 @@ run_expect_fail sha_mismatch \
 run_expect_fail p3b1_skip_veto \
   node "$COMBINED" --tested-sha deadbeef --p3a-evidence "$P3A_OK" --p3b1-evidence "TOTAL_PASSED_TESTS=81\nEXECUTED_SUITE_COUNT=9\nTOTAL_SKIPPED_REQUIRED_TESTS=1\nGATE_EXIT_CODE=0\nREQUIRED_SKIP_VETO=FAIL\nTESTED_CODE_SHA=deadbeef" --p3b1-marker 1 --p3b1-manifest YES
 
+run_expect_fail missing_p3a_executed_suite_count \
+  node "$COMBINED" --tested-sha deadbeef --p3a-evidence "TOTAL_PASSED_TESTS=119\nTOTAL_SKIPPED_REQUIRED_TESTS=0\nGATE_EXIT_CODE=0\nREQUIRED_SKIP_VETO=PASS\nTESTED_CODE_SHA=deadbeef" --p3b1-evidence "$P3B1_OK" --p3b1-marker 1 --p3b1-manifest YES
+
 if [ "$FAILURES" -ne 0 ]; then
   echo "COMBINED_ORCHESTRATION_NEGATIVE_FAILURES=$FAILURES"
   exit 1

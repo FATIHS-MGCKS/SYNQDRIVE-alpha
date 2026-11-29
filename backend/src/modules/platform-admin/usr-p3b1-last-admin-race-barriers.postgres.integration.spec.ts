@@ -177,27 +177,47 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     );
   });
 
-  it('R03 — demote administrator A then remove B denied (last effective admin)', async () => {
+  it('S02 — cross-target demote A versus remove B (concurrent)', async () => {
     const { orgId, actorId, memA, memB } = await seedTwoEffectiveAdmins();
     await roleService.ensureDefaultRoles(orgId, actorId);
     const workerRole = await prisma.organizationRole.findFirstOrThrow({
       where: { organizationId: orgId, membershipRole: MembershipRole.WORKER },
     });
-    const versionB = memB.membershipVersion;
-    await roleService.assignRoleToUser(orgId, memA.userId, workerRole.id, actorId);
+    await runContentionPair(
+      () => roleService.assignRoleToUser(orgId, memA.userId, workerRole.id, actorId),
+      () =>
+        membershipOps.removeMembership(
+          memB.userId,
+          memB.id,
+          { idempotencyKey: `s02-rm-b-${randomUUID()}` },
+          actorId,
+          req,
+        ),
+      memA,
+      memB,
+    );
     expect(await countEffectiveOrgAdmins(prisma, orgId)).toBe(1);
-    await expect(
-      membershipOps.removeMembership(
-        memB.userId,
-        memB.id,
-        { idempotencyKey: `r03-rm-b-${randomUUID()}` },
-        actorId,
-        req,
-      ),
-    ).rejects.toThrow(new RegExp(LAST_ORG_ADMIN_MESSAGE, 'i'));
-    const afterB = await prisma.organizationMembership.findUniqueOrThrow({ where: { id: memB.id } });
-    expect(afterB.status).toBe(MembershipStatus.ACTIVE);
-    expect(afterB.membershipVersion).toBe(versionB);
+  });
+
+  it('S02 — cross-target remove B versus demote A (concurrent, reversed arms)', async () => {
+    const { orgId, actorId, memA, memB } = await seedTwoEffectiveAdmins();
+    await roleService.ensureDefaultRoles(orgId, actorId);
+    const workerRole = await prisma.organizationRole.findFirstOrThrow({
+      where: { organizationId: orgId, membershipRole: MembershipRole.WORKER },
+    });
+    await runContentionPair(
+      () =>
+        membershipOps.removeMembership(
+          memB.userId,
+          memB.id,
+          { idempotencyKey: `s02-rm-b2-${randomUUID()}` },
+          actorId,
+          req,
+        ),
+      () => roleService.assignRoleToUser(orgId, memA.userId, workerRole.id, actorId),
+      memB,
+      memA,
+    );
     expect(await countEffectiveOrgAdmins(prisma, orgId)).toBe(1);
   });
 

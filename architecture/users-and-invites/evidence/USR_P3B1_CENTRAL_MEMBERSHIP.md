@@ -48,6 +48,8 @@ DTO allowlists: `dto/master-security-membership.dto.ts`. Idempotency: client `id
 **Integrated main:** `fed85027a9aed40f8c2a1412bfb5c5f5e7bb2d0e` (merge commit `e5f22f967174816b231691c55c7ae8ee1a1aaa0d`)  
 **Result (FINAL_PRODUCT_AND_CI_CERTIFICATION):** P3B.1 gate **83/83** tests, **9/9** suites, **0** required skips, exit **0**; P3A+P3B.1 combined **202** passed, combined exit **0**; P3B.1 negative harness **17** PASS; combined orchestration negative harness **5/5** PASS.
 
+**Result (FINAL_TWO_INVARIANT_SEAL — local gate, pre-push):** S01 token-family in-tx admission + S01 family-only race; S02 last-effective-admin inside `assignRoleToMembership` + cross-admin concurrent arms. P3B.1 **85/85**, combined **204**, required skips **0**; combined negative harness **6/6** PASS. Log: `/opt/cursor/artifacts/p3b1-two-invariant-full-gates.log`.
+
 Evidence logs: `/opt/cursor/artifacts/p3b1-cert-gate2.log`, `/opt/cursor/artifacts/p3a3-combined-gate.log`, `/opt/cursor/artifacts/usr-p2-gate.log`
 
 **USR-P3B-OWN-CI-01:** `OWNER_APPROVED` (verbatim attestation in `decisions/DECISION_REGISTER.md`).
@@ -115,9 +117,9 @@ Gate suites: see `usr-p3b1-gate-suite-manifest.json`. Crosswalk maps each M-row 
 | M17 | Missing step-up denied | `usr-p3b1-m01-m30` + `usr-p3b1-membership-http-evidence` | M17 / M17b | **PASS** |
 | M18 | Step-up denial (expired / wrong family / wrong action / DTO) | `usr-p3b1-membership-http-evidence` | M18 / M18b / M18d / M18c | **PASS** |
 | M19 | Non-ACTIVE org grant denied | `usr-p3b1-m01-m30` | M19 | **PASS** |
-| M20 | Organization status + stale actor/session races | `usr-p3b1-org-status-races` | M20a–M20c, F02, R01, R02 | **PASS** |
+| M20 | Organization status + stale actor/session races | `usr-p3b1-org-status-races` | M20a–M20c, F02, R01, R02, **S01** | **PASS** |
 | M21 | Last effective admin protection | `usr-p3b1-m01-m30` | M21 | **PASS** |
-| M22 | Two-admin concurrent last-admin protection | `usr-p3b1-last-admin-race-barriers` | M22 / M22b / M22c / R03 | **PASS** |
+| M22 | Two-admin concurrent last-admin protection | `usr-p3b1-last-admin-race-barriers` | M22 / M22b / M22c, **S02** (cross-target contention) | **PASS** |
 | M23 | Unavailable admin excluded from count | `usr-p3b1-m01-m30` | M23 | **PASS** |
 | M24 | Same-key immutable replay | `usr-p3b1-m01-m30` | M24 | **PASS** |
 | M25 | Changed-payload / cross-target replay conflict | `usr-p3b1-m01-m30` + `usr-p3b1-membership-idempotency` | M25 | **PASS** |
@@ -143,3 +145,12 @@ Gate suites: see `usr-p3b1-gate-suite-manifest.json`. Crosswalk maps each M-row 
 **Local regressions @ `8ffe7882e`:** USR-P2 PG exit **0**; `nest build` **PASS**; `tsc -p tsconfig.build.json --noEmit` **PASS** (8GB heap); module registry + Users + Platform Admin graph validators **PASS**; i18n PR gate vitest **156/157** (one classifier harness case: `PR_FILE_JSON_PARSE_FAILED` — mock/env; re-verify on GitHub).
 
 **P3B.2–P3B.4:** **NOT IMPLEMENTED** (recorded dependency).
+
+## TWO_INVARIANT_SEAL (2026-11-29)
+
+| Invariant | Fix | Evidence |
+|-----------|-----|----------|
+| **S01** | `MasterSecurityMembershipService.assertPrivilegedActorInTx` re-validates admitted `tokenFamily` (active refresh row) for HTTP-bound actors; preserves `securityVersion` / `sessionVersion` checks | `usr-p3b1-org-status-races` **S01** — org advisory barrier + canonical `RefreshTokenService.revokeFamily` commits before assign admission; global generations unchanged; unrelated family JWT still valid |
+| **S02** | `OrganizationRoleVersionService.assignRoleToMembership` acquires canonical security locks and runs `assertNotLastEffectiveOrgAdmin` inside the role-assignment transaction | `usr-p3b1-last-admin-race-barriers` **S02** — demote admin A vs suspend/remove admin B (both winner orders) |
+
+Combined gate validator rejects missing mandatory evidence fields (no silent fallbacks); orchestration negative harness case `missing_p3a_executed_suite_count`.

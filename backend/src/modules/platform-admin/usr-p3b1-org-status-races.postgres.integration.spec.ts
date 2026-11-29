@@ -10,13 +10,16 @@ import {
   UserStatus,
 } from '@prisma/client';
 import { acquireCanonicalSecurityMutationLocks } from '@modules/auth/iam-security-mutation-concurrency';
+import { acquireOrgSessionWriteLock } from '@modules/auth/refresh-token-session-concurrency';
 import { waitUntilOrgAdvisoryLockWaiters } from '@modules/users/testing/usr-p2-deterministic-concurrency.helper';
 import {
   assertUsrP3b1DisposableDb,
-  createUsrP3b1MembershipStack,
+  createUsrP3b1SessionEvidenceStack,
   admittedMaAuditReq,
+  decodeAccessToken,
   defaultMaAuditReq,
   seedActiveMembership,
+  seedMaActorRefreshFamily,
   seedOrgUser,
   USR_P3B1_PG_OPT_IN,
 } from './testing/usr-p3b1-pg.harness';
@@ -27,13 +30,18 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
   jest.setTimeout(180_000);
   let prisma: PrismaClient;
   let prismaB: PrismaClient;
-  let membershipOps: ReturnType<typeof createUsrP3b1MembershipStack>['membershipOps'];
+  let membershipOps: ReturnType<typeof createUsrP3b1SessionEvidenceStack>['membershipOps'];
+  let refresh: ReturnType<typeof createUsrP3b1SessionEvidenceStack>['p2']['refresh'];
+  let authority: ReturnType<typeof createUsrP3b1SessionEvidenceStack>['p2']['authority'];
 
   beforeAll(() => {
     assertUsrP3b1DisposableDb();
     prisma = new PrismaClient();
     prismaB = new PrismaClient();
-    ({ membershipOps } = createUsrP3b1MembershipStack(prisma));
+    const stack = createUsrP3b1SessionEvidenceStack(prisma);
+    membershipOps = stack.membershipOps;
+    refresh = stack.p2.refresh;
+    authority = stack.p2.authority;
   });
 
   afterAll(async () => {
@@ -43,17 +51,36 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
 
   const req = defaultMaAuditReq;
 
+  async function admittedActorReq(
+    actorId: string,
+    actorEmail: string,
+    versions: { securityVersion?: number; sessionVersion?: number } = {},
+  ) {
+    const { tokenFamily } = await seedMaActorRefreshFamily(refresh, {
+      id: actorId,
+      email: actorEmail,
+      ...versions,
+    });
+    return admittedMaAuditReq(actorId, { ...versions, tokenFamily });
+  }
+
   it('M20a — org suspension commits before assign admission', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
-    const assignPromise = membershipOps.assignMembership(
-      targetId,
-      {
-        idempotencyKey: `m20a-${randomUUID()}`,
-        organizationId: orgId,
-        membershipRole: MembershipRole.WORKER,
-      },
-      actorId,
-      req,
+    let releaseAssign: () => void = () => undefined;
+    const assignMayStart = new Promise<void>((resolve) => {
+      releaseAssign = resolve;
+    });
+    const assignPromise = assignMayStart.then(() =>
+      membershipOps.assignMembership(
+        targetId,
+        {
+          idempotencyKey: `m20a-${randomUUID()}`,
+          organizationId: orgId,
+          membershipRole: MembershipRole.WORKER,
+        },
+        actorId,
+        req,
+      ),
     );
     await prisma.$transaction(
       async (tx) => {
@@ -61,15 +88,16 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
           organizationIds: [orgId],
           userIds: [targetId, actorId],
         });
+        releaseAssign();
         await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 90_000 });
         await tx.organization.update({
           where: { id: orgId },
           data: { status: OrganizationStatus.SUSPENDED },
         });
       },
-      { timeout: 60_000, maxWait: 60_000 },
+      { timeout: 120_000, maxWait: 120_000 },
     );
-  await expect(assignPromise).rejects.toMatchObject({ response: { code: 'ORGANIZATION_NOT_ACTIVE' } });
+    await expect(assignPromise).rejects.toMatchObject({ response: { code: 'ORGANIZATION_NOT_ACTIVE' } });
     expect(
       (await prisma.organization.findUnique({ where: { id: orgId } }))?.status,
     ).toBe(OrganizationStatus.SUSPENDED);
@@ -101,8 +129,8 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
   });
 
   it('R01 — target global SUSPENDED commits during assign admission race', async () => {
-    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
-    const admitted = admittedMaAuditReq(actorId, { securityVersion: 0, sessionVersion: 0 });
+    const { orgId, actorId, targetId, actorEmail } = await seedOrgUser(prisma);
+    const admitted = await admittedActorReq(actorId, actorEmail, { securityVersion: 0, sessionVersion: 0 });
     const assignPromise = membershipOps.assignMembership(
       targetId,
       {
@@ -134,8 +162,8 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
   });
 
   it('R02 — stale actor securityVersion after concurrent revocation', async () => {
-    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
-    const admitted = admittedMaAuditReq(actorId, { securityVersion: 0, sessionVersion: 0 });
+    const { orgId, actorId, targetId, actorEmail } = await seedOrgUser(prisma);
+    const admitted = await admittedActorReq(actorId, actorEmail, { securityVersion: 0, sessionVersion: 0 });
     const assignPromise = membershipOps.assignMembership(
       targetId,
       {
@@ -164,17 +192,78 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     expect(await prisma.organizationMembership.count({ where: { userId: targetId, organizationId: orgId } })).toBe(0);
   });
 
-  it('R02 — stale actor authority after concurrent suspension', async () => {
-    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+  it('S01 — family-only revocation denies stale privileged assign', async () => {
+    const { orgId, actorId, targetId, actorEmail } = await seedOrgUser(prisma);
+    const actorBefore = await prisma.user.findUniqueOrThrow({
+      where: { id: actorId },
+      select: { securityVersion: true, sessionVersion: true },
+    });
+    const stale = await seedMaActorRefreshFamily(refresh, {
+      id: actorId,
+      email: actorEmail,
+      securityVersion: actorBefore.securityVersion,
+      sessionVersion: actorBefore.sessionVersion,
+    });
+    const other = await seedMaActorRefreshFamily(refresh, {
+      id: actorId,
+      email: actorEmail,
+      securityVersion: actorBefore.securityVersion,
+      sessionVersion: actorBefore.sessionVersion,
+    });
+    const admitted = admittedMaAuditReq(actorId, {
+      securityVersion: actorBefore.securityVersion,
+      sessionVersion: actorBefore.sessionVersion,
+      tokenFamily: stale.tokenFamily,
+    });
     const assignPromise = membershipOps.assignMembership(
       targetId,
       {
-        idempotencyKey: `stale-${randomUUID()}`,
+        idempotencyKey: `s01-fam-${randomUUID()}`,
         organizationId: orgId,
         membershipRole: MembershipRole.WORKER,
       },
       actorId,
-      req,
+      admitted,
+    );
+    await prisma.$transaction(
+      async (tx) => {
+        // Org advisory only — holding actor user session locks here deadlocks canonical revokeFamily().
+        await acquireOrgSessionWriteLock(tx, orgId);
+        await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 90_000 });
+        await refresh.revokeFamily(stale.tokenFamily);
+      },
+      { timeout: 120_000, maxWait: 120_000 },
+    );
+    await expect(assignPromise).rejects.toMatchObject({
+      response: { code: 'PRIVILEGED_ACTOR_TOKEN_FAMILY_REVOKED' },
+    });
+    const actorAfter = await prisma.user.findUniqueOrThrow({
+      where: { id: actorId },
+      select: { securityVersion: true, sessionVersion: true },
+    });
+    expect(actorAfter.securityVersion).toBe(actorBefore.securityVersion);
+    expect(actorAfter.sessionVersion).toBe(actorBefore.sessionVersion);
+    expect(await prisma.organizationMembership.count({ where: { userId: targetId, organizationId: orgId } })).toBe(0);
+    await authority.validateAccessJwt(decodeAccessToken(other.accessToken) as never);
+  });
+
+  it('R02 — stale actor authority after concurrent suspension', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    let releaseAssign: () => void = () => undefined;
+    const assignMayStart = new Promise<void>((resolve) => {
+      releaseAssign = resolve;
+    });
+    const assignPromise = assignMayStart.then(() =>
+      membershipOps.assignMembership(
+        targetId,
+        {
+          idempotencyKey: `stale-${randomUUID()}`,
+          organizationId: orgId,
+          membershipRole: MembershipRole.WORKER,
+        },
+        actorId,
+        req,
+      ),
     );
     await prisma.$transaction(
       async (tx) => {
@@ -182,10 +271,11 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
           organizationIds: [orgId],
           userIds: [targetId, actorId],
         });
+        releaseAssign();
         await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 90_000 });
         await tx.user.update({ where: { id: actorId }, data: { status: UserStatus.SUSPENDED } });
       },
-      { timeout: 60_000, maxWait: 60_000 },
+      { timeout: 120_000, maxWait: 120_000 },
     );
     await expect(assignPromise).rejects.toMatchObject({ response: { code: 'PRIVILEGED_ACTOR_NOT_ACTIVE' } });
     expect(await prisma.organizationMembership.count({ where: { userId: targetId, organizationId: orgId } })).toBe(0);

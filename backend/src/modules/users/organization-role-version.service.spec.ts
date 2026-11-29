@@ -1,8 +1,10 @@
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import {
   MembershipRole,
+  MembershipStatus,
   OrganizationRoleAssignmentMode,
   OrganizationRoleVersionStatus,
+  UserStatus,
 } from '@prisma/client';
 import { OrganizationRoleVersionService } from './organization-role-version.service';
 import { PrismaService } from '@shared/database/prisma.service';
@@ -29,6 +31,8 @@ describe('OrganizationRoleVersionService', () => {
       findFirst: jest.Mock;
     };
     membershipPermissionOverride: { create: jest.Mock };
+    user: { findFirst: jest.Mock };
+    $executeRaw: jest.Mock;
     $transaction: jest.Mock;
   };
   let service: OrganizationRoleVersionService;
@@ -67,6 +71,8 @@ describe('OrganizationRoleVersionService', () => {
         findFirst: jest.fn(),
       },
       membershipPermissionOverride: { create: jest.fn() },
+      user: { findFirst: jest.fn() },
+      $executeRaw: jest.fn().mockResolvedValue(0),
       $transaction: jest.fn(async (fn: (tx: typeof prisma) => Promise<unknown>) => fn(prisma)),
     };
     service = new OrganizationRoleVersionService(prisma as unknown as PrismaService);
@@ -110,11 +116,19 @@ describe('OrganizationRoleVersionService', () => {
   });
 
   it('assigns role with FOLLOW_LATEST mode', async () => {
-    prisma.organizationRole.findFirst.mockResolvedValue(baseRole);
-    prisma.organizationMembership.findFirst.mockResolvedValue({
+    prisma.organizationRole.findFirst
+      .mockResolvedValueOnce(baseRole)
+      .mockResolvedValueOnce({ membershipRole: MembershipRole.WORKER });
+    const liveMembership = {
       id: membershipId,
       organizationId: orgId,
-    });
+      userId: 'user-1',
+      role: MembershipRole.WORKER,
+      status: MembershipStatus.ACTIVE,
+      permissions: null,
+      user: { status: UserStatus.ACTIVE },
+    };
+    prisma.organizationMembership.findFirst.mockResolvedValue(liveMembership);
     prisma.organizationRoleVersion.findFirst.mockResolvedValue({
       id: 'ver-2',
       organizationRoleId: roleId,
@@ -145,11 +159,19 @@ describe('OrganizationRoleVersionService', () => {
   });
 
   it('assigns role with PINNED version', async () => {
-    prisma.organizationRole.findFirst.mockResolvedValue(baseRole);
-    prisma.organizationMembership.findFirst.mockResolvedValue({
+    prisma.organizationRole.findFirst
+      .mockResolvedValueOnce(baseRole)
+      .mockResolvedValueOnce({ membershipRole: MembershipRole.WORKER });
+    const liveMembership = {
       id: membershipId,
       organizationId: orgId,
-    });
+      userId: 'user-1',
+      role: MembershipRole.WORKER,
+      status: MembershipStatus.ACTIVE,
+      permissions: null,
+      user: { status: UserStatus.ACTIVE },
+    };
+    prisma.organizationMembership.findFirst.mockResolvedValue(liveMembership);
     prisma.organizationRoleVersion.findFirst.mockResolvedValue({
       id: 'ver-1',
       organizationRoleId: roleId,
@@ -176,11 +198,19 @@ describe('OrganizationRoleVersionService', () => {
   });
 
   it('rejects assigning retired pinned version', async () => {
-    prisma.organizationRole.findFirst.mockResolvedValue(baseRole);
-    prisma.organizationMembership.findFirst.mockResolvedValue({
+    prisma.organizationRole.findFirst
+      .mockResolvedValueOnce(baseRole)
+      .mockResolvedValueOnce({ membershipRole: MembershipRole.WORKER });
+    const liveMembership = {
       id: membershipId,
       organizationId: orgId,
-    });
+      userId: 'user-1',
+      role: MembershipRole.WORKER,
+      status: MembershipStatus.ACTIVE,
+      permissions: null,
+      user: { status: UserStatus.ACTIVE },
+    };
+    prisma.organizationMembership.findFirst.mockResolvedValue(liveMembership);
     prisma.organizationRoleVersion.findFirst.mockResolvedValue({
       id: 'ver-1',
       status: OrganizationRoleVersionStatus.RETIRED,
