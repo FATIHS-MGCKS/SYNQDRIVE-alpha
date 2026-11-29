@@ -50,6 +50,7 @@ export function GlobalProfileEditPanel({
   const { t } = useSecurityAccessPresentation();
   const bindGenerationRef = useRef(drawerGeneration);
   const baselineRef = useRef<GovernanceGlobalProfileDto | null>(null);
+  const editBaselineRef = useRef<ProfileDraft | null>(null);
   const draftDirtyRef = useRef(false);
   const saveOperationKeyRef = useRef(newIdempotencyKey('ma-global-profile'));
   const submittedPatchRef = useRef<{
@@ -169,6 +170,7 @@ export function GlobalProfileEditPanel({
 
     submitAdmittedRef.current = true;
     setSaving(true);
+    editBaselineRef.current = profileDtoToDraft(snapshot);
 
     const frozenPatch = structuredClone(submittedPatchRef.current!.patch);
     const pendingOp: MasterIdentityProfilePendingOp = {
@@ -190,13 +192,14 @@ export function GlobalProfileEditPanel({
       if (!assertStillAdmitted()) return;
       const authoritative = reloaded.globalProfile;
       const merged = profileDtoToDraft(authoritative);
+      const editBaseline = editBaselineRef.current ?? merged;
       const localOverlay =
         draft && submittedPatchRef.current
           ? Object.fromEntries(
               Object.entries(draft).filter(([key, value]) => {
                 const patchKey = key as keyof ProfileDraft;
                 if (patchKey in frozenPatch) return false;
-                return String(value ?? '') !== String(merged[patchKey] ?? '');
+                return String(value ?? '') !== String(editBaseline[patchKey] ?? '');
               }),
             )
           : {};

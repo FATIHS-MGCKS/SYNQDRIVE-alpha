@@ -10,6 +10,19 @@ export type MasterMfaStepUpRetryOutcome = {
   retriedIdentity: boolean;
 };
 
+function solePendingDomain(input: {
+  orgHasPending: () => boolean;
+  iamHasPending: () => boolean;
+  identityHasPending: () => boolean;
+}): MasterStepUpRetryDomain | null {
+  const pending: MasterStepUpRetryDomain[] = [];
+  if (input.orgHasPending()) pending.push('org-patch');
+  if (input.iamHasPending()) pending.push('org-iam');
+  if (input.identityHasPending()) pending.push('identity');
+  if (pending.length !== 1) return null;
+  return pending[0]!;
+}
+
 export async function runMasterMfaStepUpSuccessRetries(input: {
   retryOrg: () => Promise<boolean>;
   retryIam: () => Promise<boolean>;
@@ -28,16 +41,18 @@ export async function runMasterMfaStepUpSuccessRetries(input: {
     }
   };
 
+  const effectiveOwner = owner ?? solePendingDomain(input);
+
   const retriedOrg =
-    masterStepUpDomainMayRetry('org-patch', owner) && input.orgHasPending()
+    effectiveOwner === 'org-patch' && masterStepUpDomainMayRetry('org-patch', effectiveOwner)
       ? await tryRetry(input.retryOrg)
       : false;
   const retriedIam =
-    masterStepUpDomainMayRetry('org-iam', owner) && input.iamHasPending()
+    effectiveOwner === 'org-iam' && masterStepUpDomainMayRetry('org-iam', effectiveOwner)
       ? await tryRetry(input.retryIam)
       : false;
   const retriedIdentity =
-    masterStepUpDomainMayRetry('identity', owner) && input.identityHasPending()
+    effectiveOwner === 'identity' && masterStepUpDomainMayRetry('identity', effectiveOwner)
       ? await tryRetry(input.retryIdentity)
       : false;
 

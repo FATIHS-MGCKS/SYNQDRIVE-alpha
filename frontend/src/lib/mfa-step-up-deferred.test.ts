@@ -135,6 +135,22 @@ describe('mfa step-up deferred responses', () => {
     expect(authDispatchIdentityAllowsStepUpRetry(stored)).toBe(false);
   });
 
+  it('J: unrelated same-family access token rotation during challenge denied without grant token', () => {
+    const dialogGen = openDialog();
+    const challengeGen = beginMfaStepUpChallengeAttempt();
+    const baseline = captureAuthRequestDispatchIdentity();
+    setAuth(buildSyntheticAccessJwt('principal-a', 'fam-1', 'rotated-in-flight'), user);
+    expect(() =>
+      admitMfaStepUpChallengeCompletion({
+        challengeGeneration: challengeGen,
+        dialogGenerationAtOpen: dialogGen,
+        stepUpToken: 'grant-j',
+        user,
+      }),
+    ).toThrow(/ACCESS_TOKEN/);
+    expect(captureAuthRequestDispatchIdentity().accessToken).not.toBe(baseline.accessToken);
+  });
+
   it('intervening epoch change during in-flight challenge denied', () => {
     openDialog();
     const challengeGen = beginMfaStepUpChallengeAttempt();

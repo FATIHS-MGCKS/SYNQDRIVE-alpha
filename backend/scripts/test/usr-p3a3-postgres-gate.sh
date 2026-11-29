@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# USR-P3A.3 disposable PostgreSQL acceptance gate (local / trusted CI runner — NOT wired in default USR-P2 gate).
+# USR-P3A.3 disposable PostgreSQL acceptance gate (local / trusted CI runner).
 set -euo pipefail
 set -o pipefail
 
@@ -43,6 +43,15 @@ cleanup() {
 }
 trap cleanup EXIT
 
+MANIFEST_DIR="${USR_P3A3_GATE_EVIDENCE_DIR:-$(mktemp -d)}"
+GATE_RUN_ID="${USR_P3A3_GATE_RUN_ID:-$(openssl rand -hex 12 2>/dev/null || echo "run-$$")}"
+TESTED_CODE_SHA="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unknown)"
+GATE_LOG="$MANIFEST_DIR/gate.log"
+exec > >(tee -a "$GATE_LOG") 2>&1
+
+printf '{"runId":"%s","testedCodeSha":"%s","startedAt":"%s"}\n' \
+  "$GATE_RUN_ID" "$TESTED_CODE_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$MANIFEST_DIR/run-meta.json"
+
 log "create disposable database ${EPHEMERAL_DB}"
 psql_admin -c "CREATE DATABASE \"${EPHEMERAL_DB}\";" >/dev/null
 CREATED_BY_GATE=1
@@ -63,53 +72,79 @@ if [[ -f "${ROOT}/scripts/test/usr-p2-iam-schema-preflight.mjs" ]]; then
   node scripts/test/usr-p2-iam-schema-preflight.mjs || fail 'IAM schema preflight failed'
 fi
 
-run_jest() {
-  npx jest "$@" --runInBand --forceExit || fail "jest failed: $*"
-}
-
-run_jest_heavy() {
-  node --max-old-space-size=8192 ./node_modules/jest/bin/jest.js "$@" --runInBand --forceExit \
-    || fail "jest failed: $*"
+run_jest_suite() {
+  local suite_id="$1"
+  local spec_file="$2"
+  local json_out="$MANIFEST_DIR/${suite_id}.json"
+  local exit_out="$MANIFEST_DIR/${suite_id}.exit"
+  set +e
+  if [[ "${suite_id}" == "p3a3_full_appmodule_boot" ]]; then
+    node --max-old-space-size=8192 ./node_modules/jest/bin/jest.js "$spec_file" \
+      --json --outputFile="$json_out" --runInBand --forceExit
+  else
+    npx jest "$spec_file" --json --outputFile="$json_out" --runInBand --forceExit
+  fi
+  local ec=$?
+  set -e
+  echo "$ec" > "$exit_out"
+  if [ "$ec" -ne 0 ]; then
+    fail "jest failed suite=${suite_id} spec=${spec_file} exit=${ec}"
+  fi
+  node -e "
+    const fs=require('fs');
+    const p=process.argv[1];
+    const runId=process.argv[2];
+    const j=JSON.parse(fs.readFileSync(p,'utf8'));
+    j.runId=runId;
+    fs.writeFileSync(p, JSON.stringify(j));
+  " "$json_out" "$GATE_RUN_ID"
 }
 
 log 'USR-P3A.1 master identity PostgreSQL (full disposable suite)'
 export USR_P3A1_MASTER_IDENTITY_PG=1
-run_jest usr-p3a1-master-identity.postgres.integration.spec.ts
+run_jest_suite p3a1_master_identity usr-p3a1-master-identity.postgres.integration.spec.ts
 
 log 'USR-P3A.3 master identity security PostgreSQL'
 export USR_P3A3_MASTER_IDENTITY_PG=1
-run_jest usr-p3a3-master-identity-security.postgres.integration.spec.ts
+run_jest_suite p3a3_master_identity_security usr-p3a3-master-identity-security.postgres.integration.spec.ts
 
 log 'USR-P3A.3A transaction + invitation PostgreSQL'
-run_jest usr-p3a3-transaction-invitation.postgres.integration.spec.ts
+run_jest_suite p3a3_transaction_invitation usr-p3a3-transaction-invitation.postgres.integration.spec.ts
 
 log 'USR-P3A.3A actual first-login (public HTTP, PostgreSQL)'
 export USR_P3A3_FIRST_LOGIN_HTTP_PG=1
 export USR_P3A3_FIRST_LOGIN_SECURITY_EDGE_PG=1
-run_jest usr-p3a3-first-login-http.postgres.integration.spec.ts
-run_jest usr-p3a3-first-login-security-edge.postgres.integration.spec.ts
+run_jest_suite p3a3_first_login_http usr-p3a3-first-login-http.postgres.integration.spec.ts
+log 'USR-P3A.3A first-login security edge (PostgreSQL)'
+run_jest_suite p3a3_first_login_security_edge usr-p3a3-first-login-security-edge.postgres.integration.spec.ts
 
 log 'USR-P3A.3A credential authority + FLE (PostgreSQL)'
 export USR_P3A3_CREDENTIAL_AUTHORITY_PG=1
-run_jest usr-p3a3-credential-authority.postgres.integration.spec.ts
+run_jest_suite p3a3_credential_authority usr-p3a3-credential-authority.postgres.integration.spec.ts
 
 log 'USR-P3A.3A credential delivery edge CR01–CR03 (PostgreSQL)'
 export USR_P3A3_CREDENTIAL_DELIVERY_EDGE_PG=1
-run_jest usr-p3a3-credential-delivery-edge.postgres.integration.spec.ts
+run_jest_suite p3a3_credential_delivery_edge usr-p3a3-credential-delivery-edge.postgres.integration.spec.ts
 
 log 'USR-P3A.3 identity HTTP authorization (PostgreSQL)'
 export USR_P3A3_IDENTITY_HTTP_PG=1
-run_jest usr-p3a3-identity-http-security.postgres.integration.spec.ts
+run_jest_suite p3a3_identity_http_security usr-p3a3-identity-http-security.postgres.integration.spec.ts
 
 log 'USR-P3A.3C full AppModule boot (PostgreSQL + SYNQDRIVE_BOOT_CHECK)'
 export USR_P3A3_FULL_APPMODULE_BOOT_PG=1
-run_jest_heavy usr-p3a3-full-appmodule-boot.postgres.integration.spec.ts
+run_jest_suite p3a3_full_appmodule_boot usr-p3a3-full-appmodule-boot.postgres.integration.spec.ts
 
 log 'USR-P3A policy unit (fingerprint / replay binding)'
-npx jest master-global-identity-operation.policy.spec.ts --runInBand --forceExit
+run_jest_suite master_global_identity_policy master-global-identity-operation.policy.spec.ts
 
 log 'IAM invite acceptance security regression'
-npx jest iam-invite-acceptance.security.spec.ts --runInBand --forceExit
+run_jest_suite iam_invite_acceptance_security iam-invite-acceptance.security.spec.ts
+
+log 'validate structured gate evidence'
+EVIDENCE_OUT="$(node scripts/test/usr-p3a3-postgres-gate-evidence.mjs --manifest-dir "$MANIFEST_DIR")" || fail 'gate evidence validation failed'
+while IFS= read -r line; do
+  echo "$line"
+done <<< "$EVIDENCE_OUT"
 
 log "PASS disposable database ${EPHEMERAL_DB}"
 echo "USR_P3A3_PG_EXECUTED=1"

@@ -33,7 +33,7 @@ describe('runMasterMfaStepUpSuccessRetries', () => {
     clearMasterStepUpRetryOwner();
   });
 
-  it('retries all domains with pending when owner is unset (single-domain legacy)', async () => {
+  it('denies multi-domain retry when owner is unset', async () => {
     const retryOrg = vi.fn().mockResolvedValue(false);
     const retryIam = vi.fn().mockResolvedValue(true);
     const outcome = await runMasterMfaStepUpSuccessRetries({
@@ -44,9 +44,23 @@ describe('runMasterMfaStepUpSuccessRetries', () => {
       iamHasPending: () => true,
       identityHasPending: () => false,
     });
-    expect(outcome.retriedIam).toBe(true);
-    expect(outcome.retriedOrg).toBe(false);
-    expect(retryOrg).toHaveBeenCalledTimes(1);
+    expect(outcome).toEqual({ retriedOrg: false, retriedIam: false, retriedIdentity: false });
+    expect(retryOrg).not.toHaveBeenCalled();
+    expect(retryIam).not.toHaveBeenCalled();
+  });
+
+  it('allows exactly one retry when owner unset but only one domain pending', async () => {
+    const retryIam = vi.fn().mockResolvedValue(true);
+    const outcome = await runMasterMfaStepUpSuccessRetries({
+      retryOrg: vi.fn().mockResolvedValue(false),
+      retryIam,
+      retryIdentity: vi.fn().mockResolvedValue(false),
+      orgHasPending: () => false,
+      iamHasPending: () => true,
+      identityHasPending: () => false,
+    });
+    expect(outcome).toEqual({ retriedOrg: false, retriedIam: true, retriedIdentity: false });
     expect(retryIam).toHaveBeenCalledTimes(1);
   });
+
 });

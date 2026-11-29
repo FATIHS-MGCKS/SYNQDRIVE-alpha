@@ -130,6 +130,12 @@ export function admitMfaStepUpChallengeCompletion(input: {
     throw new Error('MFA_CHALLENGE_MISSING_GRANT');
   }
 
+  if (!input.accessToken?.trim()) {
+    if (currentAtCompletion.accessToken !== baseline.accessToken) {
+      throw new Error('MFA_CHALLENGE_ACCESS_TOKEN_CHANGED');
+    }
+  }
+
   let accessTokenForStore = baseline.accessToken;
   if (input.accessToken != null && input.accessToken.trim() !== '') {
     const replacement = input.accessToken.trim();
@@ -145,6 +151,12 @@ export function admitMfaStepUpChallengeCompletion(input: {
     };
     if (!assertSamePrincipalAndFamily(baseline, merged)) {
       throw new Error('MFA_CHALLENGE_PRINCIPAL_OR_FAMILY_MISMATCH');
+    }
+    if (
+      currentAtCompletion.accessToken !== baseline.accessToken &&
+      currentAtCompletion.accessToken !== replacement
+    ) {
+      throw new Error('MFA_CHALLENGE_ACCESS_TOKEN_INTERVENING_ROTATION');
     }
     accessTokenForStore = replacement;
     admittedReplacementAccessToken = replacement;

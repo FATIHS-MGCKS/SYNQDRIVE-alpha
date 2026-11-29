@@ -29,6 +29,6 @@ export function masterStepUpDomainMayRetry(
   domain: MasterStepUpRetryDomain,
   owner: MasterStepUpRetryDomain | null,
 ): boolean {
-  if (owner == null) return true;
+  if (owner == null) return false;
   return owner === domain;
 }

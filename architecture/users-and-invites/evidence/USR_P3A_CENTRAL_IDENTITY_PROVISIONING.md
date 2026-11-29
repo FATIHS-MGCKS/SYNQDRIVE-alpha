@@ -413,6 +413,24 @@
 
 `usr-p3a3-postgres-gate.sh` is **not** wired into `.github/workflows` (scope freeze). Design: `architecture/users-and-invites/evidence/USR_P3A3_CI_AUTHORITY_PROPOSAL.md`. **NEW_CI_AUTHORITY_REQUIRED=YES** (separate authority PR; not in #2544).
 
+## P3A final product + CI certification (PR #2544)
+
+**Operation:** `SYNQDRIVE_MASTER_USERS_P3A_FINAL_PRODUCT_AND_CI_CERTIFICATION`  
+**Authority merge on main:** `c07f76de769dbab5f20a50f75cb1c4f8257e1e72` (PR #2545)  
+**Main integrated into product branch:** merge commit `7efc38d4c`  
+**Inherited workflow parity:** `git diff origin/main -- .github/workflows/usr-p3a-postgres-ci.yml` empty (no product-side authority edits)
+
+| Stream | Repair | Status |
+|--------|--------|--------|
+| P01/P02 | Structured 11-suite manifest + `usr-p3a3-postgres-gate-evidence.mjs` + negative harness | **IMPLEMENTED** — first green disposable PG + GitHub certification pending push HEAD |
+| P03 | Ownerless multi-domain retry denied; sole-pending-only when unclaimed | **IMPLEMENTED** + vitest |
+| P04 | Access-token continuity on challenge completion | **IMPLEMENTED** + deferred vitest |
+| P05 | Authoritative profile reload via `editBaselineRef` | **IMPLEMENTED** |
+| P06 | A01–A24 / F01–F24 | **RECONCILED** in prior crosswalk + PS06 Playwright 506/506; per-id refresh after this SHA on CI |
+| P07 | GitHub `usr-p3a-postgres-ci.yml` certification | **PENDING** owner-visible CI on post-repair HEAD |
+
+**PRODUCT_REPOSITORY_ACCEPTANCE** and **REPOSITORY_CI_CERTIFICATION** finalize only after P07 GitHub disposable PG job SUCCESS on actual PR HEAD.
+
 ## Remaining matrix (P3A.3B)
 
 Full A01–A24 on disposable PG with real guards, lost-ack replay E2E, org-provision + invite acceptance PG, concurrent recovery scenarios, and CI gate wiring.
