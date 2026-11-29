@@ -43,7 +43,7 @@ DTO allowlists: `dto/master-security-membership.dto.ts`. Idempotency: client `id
 **Suite:** `usr-p3b1-central-membership.postgres.integration.spec.ts`  
 **Disposable DB:** loopback `usr_p2_*` + IAM parity SQL (same preflight as USR-P2/P3A)  
 **Gate:** `backend/scripts/test/usr-p3b1-postgres-gate.sh`  
-**Result (safety seal @ `020af31ca`):** **8/8 PASS**, exit **0** (assign, idempotency, suspension assign block, last-admin remove denial, org inactive, cross-user membership, effective-admin count, replay).
+**Result (FINAL_EVIDENCE_INTEGRITY_SEAL @ `9043f9e49ec50e061dfc73a5c7f89bcf196fc588`):** gate **63/63** tests across **7** suites, **0** skips, exit **0**; negative harness **PASS**; `REQUIRED_SKIP_VETO=PASS`.
 
 **P3A regression gate (@ `020af31ca`):** `usr-p3a3-postgres-gate.sh` → **11/11 suites, 119/119 tests**, exit **0** (evidence: `/opt/cursor/artifacts/usr-p3a3-gate-r08.log`).
 
@@ -104,42 +104,42 @@ Canonical `IamMembershipLifecycleService.reactivate` now acquires locks and uses
 
 ## Acceptance matrix M01–M30 (traceability)
 
-**Gate:** `backend/scripts/test/usr-p3b1-postgres-gate.sh` — **4 suites / 53 tests / 0 required skips** (structured manifest + evidence validator). **M01–M30** executed in `usr-p3b1-m01-m30.postgres.integration.spec.ts` (30/30 PASS on candidate HEAD).
+**Gate:** `backend/scripts/test/usr-p3b1-postgres-gate.sh` @ `9043f9e49ec50e061dfc73a5c7f89bcf196fc588` — **7 suites / 63 tests / 0 required skips**; negative harness **PASS**; `REQUIRED_SKIP_VETO=PASS`.
 
-| ID | REQUIREMENT (summary) | TEST_SUITE | TEST_CASE | EXECUTION_RESULT | VERDICT |
-|----|------------------------|------------|-----------|------------------|---------|
-| M01 | Direct assign | `usr-p3b1-m01-m30.postgres.integration.spec` | M01 | PG gate | **PASS** |
-| M02 | Central invite | same | M02 | PG gate | **PASS** |
-| M03 | Active membership conflict | same | M03 | PG gate | **PASS** |
-| M04 | Global identity preserved | same | M04 | PG gate | **PASS** |
-| M05 | Cross-org isolation | same | M05 | PG gate | **PASS** |
-| M06 | Credentials on suspend | same | M06 | PG gate | **PASS** |
-| M07 | Suspend transition | same | M07 | PG gate | **PASS** |
-| M08 | Suspended blocks assign | same | M08 | PG gate | **PASS** |
-| M09 | Reactivate ACTIVE | same | M09 | PG gate | **PASS** |
-| M10 | Reactivate session policy | same | M10 | PG gate | **PASS** |
-| M11 | Remove isolation | same | M11 | PG gate | **PASS** |
-| M12 | REMOVED blocks assign | same | M12 | PG gate | **PASS** |
-| M13 | INVITED blocks assign | same | M13 | PG gate | **PASS** |
-| M14 | Wrong user membershipId | same | M14 | PG gate | **PASS** |
-| M15 | Wrong org role | same | M15 | PG gate | **PASS** |
-| M16 | Unauthenticated HTTP | same | M16 | real HTTP harness | **PASS** |
-| M17 | Missing step-up | same | M17 | real HTTP harness | **PASS** |
-| M18 | Invalid step-up | same | M18 | real HTTP harness | **PASS** |
-| M19 | Non-ACTIVE org assign | same | M19 | PG gate | **PASS** |
-| M20 | Non-ACTIVE org reactivate | same | M20 | PG gate | **PASS** |
-| M21 | Last admin remove | same | M21 | PG gate | **PASS** |
-| M22 | Idempotent suspend | same | M22 | PG gate | **PASS** |
-| M23 | Inactive global user assign | same | M23 | PG gate | **PASS** |
-| M24 | Assign replay | same | M24 | PG gate | **PASS** |
-| M25 | Invalid idempotency key | same | M25 | PG gate | **PASS** |
-| M26 | MA audit persistence | same | M26 | PG gate | **PASS** |
-| M27 | Concurrent duplicate assign | same | M27 | PG gate | **PASS** |
-| M28 | Audit outbox uniqueness | same | M28 | PG gate | **PASS** |
-| M29 | Scoped audit metadata | same | M29 | PG gate | **PASS** |
-| M30 | Stack wiring smoke | same | M30 | PG gate | **PASS** |
+| ID | REQUIREMENT (summary) | TEST_SUITE | TEST_CASE | TESTED SHA | VERDICT |
+|----|------------------------|------------|-----------|------------|---------|
+| M01 | Authorized direct assignment | `usr-p3b1-m01-m30` | M01 | 9043f9e | **PASS** |
+| M02 | Authorized invitation | `usr-p3b1-m01-m30` | M02 | 9043f9e | **PASS** |
+| M03 | Existing membership conflict | `usr-p3b1-m01-m30` | M03 | 9043f9e | **PASS** |
+| M04 | No duplicate global identity | `usr-p3b1-m01-m30` | M04 | 9043f9e | **PASS** |
+| M05 | Global credentials unchanged | `usr-p3b1-m01-m30` | M05 | 9043f9e | **PASS** |
+| M06 | Unrelated membership unchanged | `usr-p3b1-m01-m30` | M06 | 9043f9e | **PASS** |
+| M07 | Membership suspension | `usr-p3b1-m01-m30` | M07 | 9043f9e | **PASS** |
+| M08 | Post-suspension access denial | `usr-p3b1-session-access-evidence` | M08 | 9043f9e | **PASS** |
+| M09 | Membership reactivation | `usr-p3b1-m01-m30` | M09 | 9043f9e | **PASS** |
+| M10 | No old session resurrection | `usr-p3b1-session-access-evidence` | M10 | 9043f9e | **PASS** |
+| M11 | Membership removal | `usr-p3b1-m01-m30` | M11 | 9043f9e | **PASS** |
+| M12 | Post-removal access denial | `usr-p3b1-session-access-evidence` | M12 | 9043f9e | **PASS** |
+| M13 | REMOVED isolation | `usr-p3b1-m01-m30` | M13 | 9043f9e | **PASS** |
+| M14 | Cross-user membershipId denied | `usr-p3b1-m01-m30` | M14 | 9043f9e | **PASS** |
+| M15 | Cross-org role denied | `usr-p3b1-m01-m30` | M15 | 9043f9e | **PASS** |
+| M16 | Unauthorized actor HTTP | `usr-p3b1-membership-http-evidence` | M16 | 9043f9e | **PASS** |
+| M17 | Missing step-up denied | `usr-p3b1-m01-m30` + HTTP suite | M17 / M17b | 9043f9e | **PASS** |
+| M18 | Expired / wrong-family step-up | `usr-p3b1-membership-http-evidence` | M18 / M18b | 9043f9e | **PASS** |
+| M19 | Non-ACTIVE org grant denied | `usr-p3b1-m01-m30` | M19 | 9043f9e | **PASS** |
+| M20 | Organization status race | `usr-p3b1-admin-race-barriers` | M20 | 9043f9e | **PASS** |
+| M21 | Last effective admin protection | `usr-p3b1-m01-m30` | M21 | 9043f9e | **PASS** |
+| M22 | Concurrent last-admin protection | `usr-p3b1-m01-m30` | M22 | 9043f9e | **PASS** |
+| M23 | Unavailable admin excluded from count | `usr-p3b1-m01-m30` | M23 | 9043f9e | **PASS** |
+| M24 | Same-key immutable replay | `usr-p3b1-m01-m30` | M24 | 9043f9e | **PASS** |
+| M25 | Changed-payload replay denied | `usr-p3b1-m01-m30` | M25 | 9043f9e | **PASS** |
+| M26 | Concurrent duplicate operation | `usr-p3b1-m01-m30` | M26 | 9043f9e | **PASS** |
+| M27 | Lost-ack recovery | `usr-p3b1-membership-idempotency` | M27 | 9043f9e | **PASS** |
+| M28 | Audit persistence failure | `usr-p3b1-membership-idempotency` | M28 | 9043f9e | **PASS** |
+| M29 | Durable audit attribution | `usr-p3b1-m01-m30` | M29 | 9043f9e | **PASS** |
+| M30 | P3A stack preserved | `usr-p3b1-m01-m30` | M30 | 9043f9e | **PASS** |
 
-**C08 regressions (candidate):** USR-P2 PG gate **exit 0**; USR-P3A **119/119**; backend **build**; registry validator **PASS**; i18n PR gate **PASS** vs `aa1e105e`.
+**E07 regressions @ `9043f9e`:** USR-P2 PG **exit 0**; USR-P3A **119/119** (AppModule boot + health); backend **build**; registry **PASS**; users-and-invites graph **PASS**; i18n PR gate **PASS** vs `aa1e105e9d85ddec1077038b60cc5dea843c4d39`.
 
 **P3B.2–P3B.4:** **NOT IMPLEMENTED** (recorded dependency).
 
