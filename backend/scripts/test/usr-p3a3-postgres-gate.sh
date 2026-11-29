@@ -160,3 +160,13 @@ log "PASS disposable database ${EPHEMERAL_DB}"
 echo "USR_P3A3_PG_EXECUTED=1"
 echo "USR_P3A3_PG_DB=${EPHEMERAL_DB}"
 echo "USR_P3A3_PG_HOST=${PG_HOST}"
+
+# USR-P3A CI: execute step tees to repo root; attestation step uses working-directory `.`
+# under job default `backend` (resolves to backend/). Mirror captured output for fail-closed attestation.
+CI_ATTEST_LOG="$ROOT/usr-p3a3-gate-output.log"
+CI_WORKFLOW_LOG="$ROOT/../usr-p3a3-gate-output.log"
+if [[ -f "$CI_WORKFLOW_LOG" ]]; then
+  cp "$CI_WORKFLOW_LOG" "$CI_ATTEST_LOG"
+elif [[ -f "$GATE_LOG" ]]; then
+  cp "$GATE_LOG" "$CI_ATTEST_LOG"
+fi
