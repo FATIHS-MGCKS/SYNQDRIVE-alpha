@@ -4,11 +4,15 @@ import {
   clearMasterStepUpRetryOwner,
   resetMasterStepUpRetryScopeForTests,
 } from './master-step-up-retry-scope';
-import { runMasterMfaStepUpSuccessRetries } from './master-mfa-step-up-orchestration';
+import {
+  resetMasterMfaStepUpSuccessRetryInFlightForTests,
+  runMasterMfaStepUpSuccessRetries,
+} from './master-mfa-step-up-orchestration';
 
 describe('runMasterMfaStepUpSuccessRetries', () => {
   beforeEach(() => {
     resetMasterStepUpRetryScopeForTests();
+    resetMasterMfaStepUpSuccessRetryInFlightForTests();
   });
 
   it('MFA success retries only the bound owner when multiple domains are pending', async () => {
@@ -61,6 +65,25 @@ describe('runMasterMfaStepUpSuccessRetries', () => {
     });
     expect(outcome).toEqual({ retriedOrg: false, retriedIam: true, retriedIdentity: false });
     expect(retryIam).toHaveBeenCalledTimes(1);
+  });
+
+  it('C01: concurrent MFA success dispatch invokes at most one identity retry', async () => {
+    claimMasterStepUpRetryOwner('identity');
+    const retryIdentity = vi.fn().mockResolvedValue(true);
+    const input = {
+      retryOrg: vi.fn().mockResolvedValue(false),
+      retryIam: vi.fn().mockResolvedValue(false),
+      retryIdentity,
+      orgHasPending: () => false,
+      iamHasPending: () => false,
+      identityHasPending: () => true,
+    };
+    await Promise.all([
+      runMasterMfaStepUpSuccessRetries(input),
+      runMasterMfaStepUpSuccessRetries(input),
+    ]);
+    expect(retryIdentity).toHaveBeenCalledTimes(1);
+    clearMasterStepUpRetryOwner();
   });
 
   it('duplicate MFA success dispatch does not retry after pending clears', async () => {

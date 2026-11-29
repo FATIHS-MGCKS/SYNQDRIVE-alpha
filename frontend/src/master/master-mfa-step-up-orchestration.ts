@@ -4,6 +4,12 @@ import {
   type MasterStepUpRetryDomain,
 } from './master-step-up-retry-scope';
 
+let mfaStepUpSuccessRetryInFlight = false;
+
+export function resetMasterMfaStepUpSuccessRetryInFlightForTests(): void {
+  mfaStepUpSuccessRetryInFlight = false;
+}
+
 export type MasterMfaStepUpRetryOutcome = {
   retriedOrg: boolean;
   retriedIam: boolean;
@@ -32,18 +38,23 @@ export async function runMasterMfaStepUpSuccessRetries(input: {
   identityHasPending: () => boolean;
   owner?: MasterStepUpRetryDomain | null;
 }): Promise<MasterMfaStepUpRetryOutcome> {
-  const owner = input.owner ?? getMasterStepUpRetryOwner();
-  const tryRetry = async (runner: () => Promise<boolean>) => {
-    try {
-      return await runner();
-    } catch {
-      return false;
-    }
-  };
+  if (mfaStepUpSuccessRetryInFlight) {
+    return { retriedOrg: false, retriedIam: false, retriedIdentity: false };
+  }
+  mfaStepUpSuccessRetryInFlight = true;
+  try {
+    const owner = input.owner ?? getMasterStepUpRetryOwner();
+    const tryRetry = async (runner: () => Promise<boolean>) => {
+      try {
+        return await runner();
+      } catch {
+        return false;
+      }
+    };
 
-  const effectiveOwner = owner ?? solePendingDomain(input);
+    const effectiveOwner = owner ?? solePendingDomain(input);
 
-  const retriedOrg =
+    const retriedOrg =
     effectiveOwner === 'org-patch' &&
     input.orgHasPending() &&
     masterStepUpDomainMayRetry('org-patch', effectiveOwner)
@@ -55,12 +66,15 @@ export async function runMasterMfaStepUpSuccessRetries(input: {
     masterStepUpDomainMayRetry('org-iam', effectiveOwner)
       ? await tryRetry(input.retryIam)
       : false;
-  const retriedIdentity =
-    effectiveOwner === 'identity' &&
-    input.identityHasPending() &&
-    masterStepUpDomainMayRetry('identity', effectiveOwner)
-      ? await tryRetry(input.retryIdentity)
-      : false;
+    const retriedIdentity =
+      effectiveOwner === 'identity' &&
+      input.identityHasPending() &&
+      masterStepUpDomainMayRetry('identity', effectiveOwner)
+        ? await tryRetry(input.retryIdentity)
+        : false;
 
-  return { retriedOrg, retriedIam, retriedIdentity };
+    return { retriedOrg, retriedIam, retriedIdentity };
+  } finally {
+    mfaStepUpSuccessRetryInFlight = false;
+  }
 }

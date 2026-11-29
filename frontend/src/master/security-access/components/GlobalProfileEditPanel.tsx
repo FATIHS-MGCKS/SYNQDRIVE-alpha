@@ -59,6 +59,7 @@ export function GlobalProfileEditPanel({
     patch: Parameters<typeof api.admin.securityAccess.updateUserProfile>[1];
   } | null>(null);
   const submitAdmittedRef = useRef(false);
+  const submitIntentRetainRef = useRef(false);
 
   const [snapshot, setSnapshot] = useState<GovernanceGlobalProfileDto | null>(null);
   const [draft, setDraft] = useState<ProfileDraft | null>(null);
@@ -87,6 +88,7 @@ export function GlobalProfileEditPanel({
     setSaving(false);
     submitAdmittedRef.current = false;
     submittedPatchRef.current = null;
+    submitIntentRetainRef.current = false;
   }, [detail.id, drawerGeneration, userId, detail.globalProfile]);
 
   useEffect(() => {
@@ -118,6 +120,7 @@ export function GlobalProfileEditPanel({
     const onStepUpSettled = () => {
       submitAdmittedRef.current = false;
       submittedPatchRef.current = null;
+      submitIntentRetainRef.current = false;
       setSaving(false);
     };
     window.addEventListener('synqdrive:step-up-settled', onStepUpSettled);
@@ -125,7 +128,7 @@ export function GlobalProfileEditPanel({
   }, [mutationPending, saving, userId, drawerGeneration]);
 
   useEffect(() => {
-    if (!mutationPending && !saving) {
+    if (!mutationPending && !saving && !submitIntentRetainRef.current) {
       submitAdmittedRef.current = false;
       submittedPatchRef.current = null;
     }
@@ -137,6 +140,7 @@ export function GlobalProfileEditPanel({
     draftDirtyRef.current = false;
     saveOperationKeyRef.current = newIdempotencyKey('ma-global-profile');
     submittedPatchRef.current = null;
+    submitIntentRetainRef.current = false;
   };
 
   const updateDraft = (patch: Partial<ProfileDraft>) => {
@@ -144,7 +148,8 @@ export function GlobalProfileEditPanel({
   };
 
   const handleSave = async () => {
-    if (!snapshot || !draft || saving || submitAdmittedRef.current) return;
+    if (!snapshot || !draft || saving) return;
+    if (submitAdmittedRef.current && !submitIntentRetainRef.current) return;
     const generationAtStart = bindGenerationRef.current;
     if (!isMutationTargetCurrent(userId, generationAtStart)) return;
 
@@ -211,6 +216,7 @@ export function GlobalProfileEditPanel({
       baselineRef.current = authoritative;
       saveOperationKeyRef.current = newIdempotencyKey('ma-global-profile');
       submittedPatchRef.current = null;
+      submitIntentRetainRef.current = false;
       toast.success(t('master.securityAccess.userDetail.profile.success'));
       onSaved();
     };
@@ -238,6 +244,7 @@ export function GlobalProfileEditPanel({
       } else if (status === 400 || code === 'BAD_REQUEST') {
         saveOperationKeyRef.current = newIdempotencyKey('ma-global-profile');
         submittedPatchRef.current = null;
+        submitIntentRetainRef.current = false;
         retainSubmitIntentOnExit = false;
         toast.error(t('master.securityAccess.userDetail.profile.failed'));
       } else {
@@ -250,7 +257,10 @@ export function GlobalProfileEditPanel({
         (op) =>
           op.kind === 'profile' && op.userId === userId && op.drawerGeneration === generationAtStart,
       );
-      if (!stillStepUpPending && !retainSubmitIntentOnExit) {
+      submitIntentRetainRef.current = stillStepUpPending || retainSubmitIntentOnExit;
+      if (stillStepUpPending || retainSubmitIntentOnExit) {
+        submitAdmittedRef.current = false;
+      } else {
         submitAdmittedRef.current = false;
         submittedPatchRef.current = null;
       }

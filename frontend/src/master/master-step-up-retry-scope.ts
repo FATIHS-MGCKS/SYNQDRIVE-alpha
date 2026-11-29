@@ -15,10 +15,12 @@ export function claimMasterStepUpRetryOwner(domain: MasterStepUpRetryDomain): bo
   return true;
 }
 
-export function bindMasterStepUpRetryOwnerFromStepUpAction(action: string | undefined): void {
+/** Step-up UI event — same admission contract as mutation claims (no direct owner overwrite). */
+export function bindMasterStepUpRetryOwnerFromStepUpAction(action: string | undefined): boolean {
   if (action === 'MASTER_USER_MANAGEMENT') {
-    activeRetryDomain = 'identity';
+    return claimMasterStepUpRetryOwner('identity');
   }
+  return true;
 }
 
 export function getMasterStepUpRetryOwner(): MasterStepUpRetryDomain | null {

@@ -111,6 +111,26 @@ printf '{"testResults":[{"name":"usr-p3a1-master-identity.postgres.integration.s
   > "$TMP/p3a1_master_identity.json"
 run_expect_fail missing_runid node "$VALIDATOR" --manifest-dir "$TMP"
 
+RUN_ID=neg-missing-gate-log
+TMP=$(mktemp -d)
+build_valid_manifest "$TMP" "$RUN_ID"
+rm -f "$TMP/gate.log"
+run_expect_fail missing_gate_log node "$VALIDATOR" --manifest-dir "$TMP"
+
+RUN_ID=neg-missing-log-marker
+TMP=$(mktemp -d)
+build_valid_manifest "$TMP" "$RUN_ID"
+: > "$TMP/gate.log"
+run_expect_fail missing_log_marker node "$VALIDATOR" --manifest-dir "$TMP"
+
+RUN_ID=neg-zero-passed
+TMP=$(mktemp -d)
+build_valid_manifest "$TMP" "$RUN_ID"
+printf '{"runId":"%s","testResults":[{"name":"usr-p3a1-master-identity.postgres.integration.spec.ts","assertionResults":[]}]}\n' \
+  "$RUN_ID" > "$TMP/p3a1_master_identity.json"
+echo 0 > "$TMP/p3a1_master_identity.exit"
+run_expect_fail zero_passed node "$VALIDATOR" --manifest-dir "$TMP"
+
 if [ "$FAILURES" -ne 0 ]; then
   echo "MANIFEST_NEGATIVE_REGRESSIONS=FAIL count=$FAILURES"
   exit 1

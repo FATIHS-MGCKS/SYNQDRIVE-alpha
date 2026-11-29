@@ -99,7 +99,7 @@ export function validateGateEvidence({
   suiteManifest,
   runId,
   testedCodeSha,
-  gateLogText = '',
+  gateLogText,
 }) {
   const metaPath = path.join(manifestDir, 'run-meta.json');
   if (!fs.existsSync(metaPath)) fail('missing run-meta.json');
@@ -108,6 +108,14 @@ export function validateGateEvidence({
   if (meta.testedCodeSha && testedCodeSha && meta.testedCodeSha !== testedCodeSha) {
     fail('testedCodeSha mismatch vs run-meta');
   }
+
+  const gateLogPath = path.join(manifestDir, 'gate.log');
+  if (!fs.existsSync(gateLogPath)) fail('missing gate.log');
+  const resolvedGateLog =
+    gateLogText != null && gateLogText !== ''
+      ? gateLogText
+      : fs.readFileSync(gateLogPath, 'utf8');
+  if (!resolvedGateLog.trim()) fail('empty gate.log');
 
   const expected = suiteManifest.suites.length;
   let executedSuites = 0;
@@ -133,7 +141,7 @@ export function validateGateEvidence({
     totalPassed += agg.passed;
     totalFailed += agg.failed;
     totalSkipped += agg.skipped;
-    if (gateLogText && suite.logMarker && !gateLogText.includes(suite.logMarker)) {
+    if (suite.logMarker && !resolvedGateLog.includes(suite.logMarker)) {
       fail(`gate log missing marker for ${suite.id}`);
     }
   }

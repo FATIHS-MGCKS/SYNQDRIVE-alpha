@@ -450,3 +450,21 @@ Full A01–A24 on disposable PG with real guards, lost-ack replay E2E, org-provi
 | **R05** | Dedicated Playwright **506/506**, vitest residual **96/96**, build/tsc/i18n/registry/graph **PASS** | `/opt/cursor/artifacts/r05-playwright-residual-seal-final.log`, `r05-vitest-residual-seal.log` |
 
 **P07:** Re-run USR-P3A PostgreSQL CI on final residual HEAD (required after push; no historical CI substitution).
+
+## P3A final contradiction closeout (PR #2544)
+
+**Operation:** `SYNQDRIVE_MASTER_USERS_P3A_FINAL_CONTRADICTION_CLOSEOUT`  
+**Prior HEAD:** `bcdce932818d0d967f7d353a4dbad006941c51bc`  
+**Supersedes:** pending P07 / stale “first green pending push HEAD” rows in § P3A final product + CI certification (`46249708699`, **119/119**).
+
+| ID | Contradiction | Repair | Evidence |
+|----|---------------|--------|----------|
+| **C01** | `bindMasterStepUpRetryOwnerFromStepUpAction` bypassed `claimMasterStepUpRetryOwner` | Route bind through `claim`; MFA success retry in-flight latch denies concurrent duplicate | `master-step-up-retry-scope.ts`, `master-mfa-step-up-orchestration.ts`, vitest |
+| **C02** | Profile `useEffect` cleared `submittedPatchRef` after ambiguous failure | `submitIntentRetainRef` + unified lifecycle; component vitest with React effect flush | `GlobalProfileEditPanel.tsx`, `GlobalProfileEditPanel.lifecycle.ui.test.tsx` |
+| **C03** | Manifest validator omitted mandatory `gate.log` | Require `gate.log` + all suite `logMarker`s; harness +3 isolated negatives | `usr-p3a3-postgres-gate-evidence.mjs`, negative harness **13** cases + positive |
+
+**A01–A24 (current status):** unchanged disposable PG / HTTP highlights in § A01–A24 crosswalk (lines 324–340); H01–H10 **PASS**; **no expansion** beyond accepted baseline.
+
+**F01–F24 (current status):** Vitest matrix (F03,F05,F07,F09,F16); P3A Playwright dedicated suites on closeout HEAD (**≥506/506**, **0** required skips); profile lifecycle **C02** adds F16 ambiguous-retry component proof.
+
+**CI status supersession:** § “P3A final product + CI certification” **P07=PENDING** is **SUPERSEDED** by residual seal `46249708699` until closeout HEAD receives its own exact-head run (post-push, no substitution).
