@@ -1,0 +1,43 @@
+edges:
+  - from: PAD-domain-platform-admin
+    to: PAD-svc-platform-ops
+    type: owns
+  - from: PAD-domain-platform-admin
+    to: PAD-svc-dashboard-compose
+    type: owns
+  - from: PAD-domain-platform-admin
+    to: PAD-svc-platform-health
+    type: owns
+  - from: PAD-svc-platform-health
+    to: PAD-svc-health-readiness
+    type: invokes
+  - from: PAD-svc-platform-health
+    to: PAD-svc-queue-monitoring
+    type: invokes
+  - from: PAD-svc-dashboard-compose
+    to: PAD-svc-platform-health
+    type: invokes
+  - from: PAD-svc-platform-ops
+    to: PAD-svc-dashboard-compose
+    type: depends_on
+  - from: PAD-svc-platform-ops
+    to: PAD-svc-platform-health
+    type: invokes
+  - from: PAD-api-admin
+    to: PAD-svc-dashboard-compose
+    type: exposes
+  - from: PAD-ui-master-dashboard
+    to: PAD-api-admin
+    type: consumes
+  - from: PAD-ui-sidebar-badges
+    to: PAD-ui-master-dashboard
+    type: consumes
+  - from: PAD-dec-status-contract-location
+    to: PAD-svc-platform-ops
+    type: documents
+  - from: PAD-ev-production-p1
+    to: PAD-svc-platform-health
+    type: documents
+  - from: PAD-ev-repo-p0-audit
+    to: PAD-domain-platform-admin
+    type: documents

@@ -3,11 +3,13 @@ import { ConfigService } from '@nestjs/config';
 import { BillingAdminService } from '../billing/billing-admin.service';
 import { PlatformAdminService } from './platform-admin.service';
 import {
-  buildDashboardIncidents,
-  computeDomainStatus,
   PlatformConnectivitySummaryService,
   PlatformResilienceStatusService,
 } from './platform-dashboard.service';
+import {
+  buildDashboardIncidents,
+  computeDomainStatus,
+} from './platform-operational-status.projection';
 import type { DashboardIncidentDto } from './platform-dashboard.types';
 import { PlatformOpsAlertmanagerService } from './platform-ops-alertmanager.service';
 import { PlatformOpsInfrastructureService } from './platform-ops-infrastructure.service';
@@ -383,17 +385,17 @@ export class PlatformOpsService {
     const moduleErrors: Partial<Record<string, string>> = {};
     const resilience = this.resilienceStatus.getResilienceStatus();
 
-    const [platformHealthResult, billingResult, connectivityResult] = await Promise.allSettled([
-      this.platformAdmin.getPlatformHealth(),
-      this.billingAdmin.getOverview(),
-      this.connectivitySummary.getPlatformSummary(),
-    ]);
-
-    const platformHealth =
-      platformHealthResult.status === 'fulfilled' ? platformHealthResult.value : null;
-    if (platformHealthResult.status === 'rejected') {
-      moduleErrors.platformHealth = String(platformHealthResult.reason?.message ?? platformHealthResult.reason);
+    let platformHealth: Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>> | null = null;
+    try {
+      platformHealth = await this.platformAdmin.getPlatformHealth();
+    } catch (err: unknown) {
+      moduleErrors.platformHealth = String((err as Error)?.message ?? err);
     }
+
+    const [billingResult, connectivityResult] = await Promise.allSettled([
+      this.billingAdmin.getOverview(),
+      this.connectivitySummary.getPlatformSummary(platformHealth),
+    ]);
 
     const billing = billingResult.status === 'fulfilled' ? billingResult.value : null;
     if (billingResult.status === 'rejected') {
@@ -411,6 +413,7 @@ export class PlatformOpsService {
       billing,
       resilience,
       supportCriticalOpen: 0,
+      evaluatedAt: generatedAt,
     });
 
     return {

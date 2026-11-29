@@ -1,8 +1,9 @@
 import {
-  aggregateOperationalHealth,
+  aggregateOperationalHealthResult,
+  resolveObservationFreshness,
+  type OperationalCoverageState,
   type OperationalHealthSignal,
   type OperationalHealthState,
-  type OperationalFreshnessState,
 } from './operational-status-contract';
 
 export type DashboardOverallFromContract = 'healthy' | 'warning' | 'critical' | 'unknown';
@@ -20,25 +21,25 @@ export interface PlatformEvaluationInput {
   queueCriticalCount?: number;
   queueWarningCount?: number;
   monitoringSystemHealth?: 'healthy' | 'warning' | 'critical' | string | null;
+  monitoringObservedAt?: string | null;
+  monitoringConfigured?: boolean;
   resilienceOverall?: 'healthy' | 'warning' | 'critical' | 'unknown' | null;
+  resilienceObservedAt?: string | null;
+  resilienceConfigured?: boolean;
+  activeCriticalAlerts?: number;
+  alertsObservedAt?: string | null;
+  alertsConfigured?: boolean;
   nowMs?: number;
   /** Platform-wide queue coverage required for verified HEALTHY */
   queueCoverageRequired?: boolean;
-}
-
-const DEFAULT_FRESH_MS = 5 * 60 * 1000;
-
-function freshnessFromIso(iso: string | null | undefined, nowMs: number, maxAgeMs = DEFAULT_FRESH_MS): OperationalFreshnessState {
-  if (!iso) return 'UNAVAILABLE';
-  const t = Date.parse(iso);
-  if (!Number.isFinite(t)) return 'UNAVAILABLE';
-  return nowMs - t <= maxAgeMs ? 'FRESH' : 'STALE';
+  /** When true, treat in-flight observations as FRESH without generic TTL (OD3). */
+  sameEvaluationPass?: boolean;
 }
 
 function readinessToState(status?: string | null): OperationalHealthState {
   if (!status) return 'UNKNOWN';
   if (status === 'ok') return 'HEALTHY';
-  if (status === 'degraded') return 'CRITICAL';
+  if (status === 'degraded') return 'DEGRADED';
   return 'UNKNOWN';
 }
 
@@ -71,32 +72,60 @@ export function mapAggregateToDashboardOverall(state: OperationalHealthState): D
   }
 }
 
-/** Build required platform signals and aggregate — canonical runtime semantics for P2A. */
+/** Build required platform signals and aggregate — canonical runtime semantics for P2A-R1. */
 export function evaluatePlatformOperationalStatus(input: PlatformEvaluationInput): {
   aggregate: OperationalHealthState;
   overall: DashboardOverallFromContract;
+  coverage: OperationalCoverageState;
   signals: OperationalHealthSignal[];
 } {
   const nowMs = input.nowMs ?? Date.now();
+  const samePass = input.sameEvaluationPass ?? false;
   const signals: OperationalHealthSignal[] = [];
 
   signals.push({
     state: readinessToState(input.readinessStatus),
     applicable: true,
     required: true,
-    freshness: freshnessFromIso(input.readinessObservedAt, nowMs),
+    configured: true,
+    freshness: resolveObservationFreshness({
+      observedAtIso: input.readinessObservedAt,
+      evaluationNowMs: nowMs,
+      sameEvaluationPass: samePass,
+    }),
   });
 
   const qm = input.queueMonitoring;
   const queueRequired = input.queueCoverageRequired !== false;
-  if (!qm || qm.availability !== 'observed') {
+
+  if (!qm || qm.availability === 'unavailable' || qm.availability === 'partial') {
     signals.push({
-      state: qm?.availability === 'workers_not_enabled' ? 'NOT_APPLICABLE' : 'UNKNOWN',
-      applicable: qm?.availability === 'workers_not_enabled' ? false : true,
+      state: 'UNKNOWN',
+      applicable: true,
       required: queueRequired,
-      freshness: qm?.observedAt ? freshnessFromIso(qm.observedAt, nowMs) : 'UNAVAILABLE',
+      configured: true,
+      freshness: resolveObservationFreshness({
+        observedAtIso: qm?.observedAt,
+        evaluationNowMs: nowMs,
+        sameEvaluationPass: samePass,
+      }),
     });
-  } else {
+  } else if (qm.availability === 'workers_not_enabled') {
+    signals.push({
+      state: 'UNKNOWN',
+      applicable: true,
+      required: queueRequired,
+      configured: true,
+      freshness: 'UNAVAILABLE',
+    });
+    signals.push({
+      state: 'UNKNOWN',
+      applicable: true,
+      required: true,
+      configured: true,
+      freshness: 'UNAVAILABLE',
+    });
+  } else if (qm.availability === 'observed') {
     const crit = input.queueCriticalCount ?? 0;
     const warn = input.queueWarningCount ?? 0;
     let qState: OperationalHealthState = 'HEALTHY';
@@ -106,13 +135,19 @@ export function evaluatePlatformOperationalStatus(input: PlatformEvaluationInput
       state: qState,
       applicable: true,
       required: queueRequired,
-      freshness: freshnessFromIso(qm.observedAt, nowMs),
+      configured: true,
+      freshness: resolveObservationFreshness({
+        observedAtIso: qm.observedAt,
+        evaluationNowMs: nowMs,
+        sameEvaluationPass: samePass,
+      }),
     });
     if (qm.scope === 'replica') {
       signals.push({
         state: 'UNKNOWN',
         applicable: true,
         required: true,
+        configured: true,
         freshness: 'UNAVAILABLE',
       });
     }
@@ -120,28 +155,54 @@ export function evaluatePlatformOperationalStatus(input: PlatformEvaluationInput
 
   const mon = monitoringToState(input.monitoringSystemHealth ?? null);
   if (mon) {
+    const configured = input.monitoringConfigured !== false;
     signals.push({
       state: mon,
-      applicable: true,
+      applicable: configured,
       required: false,
-      freshness: 'FRESH',
+      configured,
+      freshness: configured
+        ? resolveObservationFreshness({
+            observedAtIso: input.monitoringObservedAt,
+            evaluationNowMs: nowMs,
+            sameEvaluationPass: samePass,
+          })
+        : 'UNAVAILABLE',
     });
   }
 
   const res = resilienceToState(input.resilienceOverall ?? null);
-  if (res) {
+  if (res && input.resilienceConfigured !== false) {
     signals.push({
       state: res,
       applicable: true,
       required: false,
-      freshness: 'FRESH',
+      configured: true,
+      freshness: resolveObservationFreshness({
+        observedAtIso: input.resilienceObservedAt,
+        evaluationNowMs: nowMs,
+        sameEvaluationPass: samePass,
+      }),
     });
   }
 
-  const aggregate = aggregateOperationalHealth(signals);
-  let overall = mapAggregateToDashboardOverall(aggregate);
-  if (aggregate === 'CRITICAL') overall = 'critical';
-  else if (aggregate === 'DEGRADED' && overall === 'unknown') overall = 'warning';
+  const alertCount = input.activeCriticalAlerts ?? 0;
+  if (input.alertsConfigured) {
+    signals.push({
+      state: alertCount > 0 ? 'CRITICAL' : 'HEALTHY',
+      applicable: true,
+      required: false,
+      configured: true,
+      freshness: resolveObservationFreshness({
+        observedAtIso: input.alertsObservedAt,
+        evaluationNowMs: nowMs,
+        sameEvaluationPass: samePass,
+      }),
+    });
+  }
 
-  return { aggregate, overall, signals };
+  const { aggregate, coverage } = aggregateOperationalHealthResult(signals);
+  const overall = mapAggregateToDashboardOverall(aggregate);
+
+  return { aggregate, overall, coverage, signals };
 }

@@ -6,10 +6,11 @@ import { PrismaService } from '@shared/database/prisma.service';
 import { BillingAdminService } from '../billing/billing-admin.service';
 import { SupportService } from '../support/support.service';
 import { PlatformAdminService } from './platform-admin.service';
+import { mapDimoDeveloperTokenStatus } from '../../synq/platform-operational-status/operational-status-contract';
 import {
-  evaluatePlatformOperationalStatus,
-  mapDimoDeveloperTokenStatus,
-} from '../../synq/master-dashboard/operational-status-contract';
+  buildPlatformOperationalEvaluationInput,
+  evaluateCanonicalPlatformOperationalStatus,
+} from './platform-operational-status.evaluator';
 import type {
   DashboardDomainStatusLevel,
   DashboardIncidentDto,
@@ -150,7 +151,8 @@ export function computeDomainStatus(input: {
       const checks = platformHealth.readiness?.checks ?? {};
       const hard = ['postgres', 'redis', 'workers', 'documentExtraction'] as const;
       const hasError = hard.some((k) => checks[k]?.status === 'error');
-      if (readinessStatus === 'degraded' || hasError) runtime = 'critical';
+      if (hasError) runtime = 'critical';
+      else if (readinessStatus === 'degraded') runtime = 'warning';
       else if (readinessStatus === 'ok') runtime = 'ok';
       else runtime = 'unknown';
     }
@@ -454,21 +456,27 @@ export class PlatformConnectivitySummaryService {
     private readonly platformAdmin: PlatformAdminService,
   ) {}
 
-  async getPlatformSummary(): Promise<import('./platform-dashboard.types').ConnectivityPlatformSummaryDto> {
+  async getPlatformSummary(
+    platformHealthOverride?: Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>> | null,
+  ): Promise<import('./platform-dashboard.types').ConnectivityPlatformSummaryDto> {
     const now = Date.now();
     const { resolveTelemetryFreshness } = await import(
       '../vehicles/telemetry-freshness.resolver'
     );
 
+    const vehiclesPromise = this.prisma.vehicle.findMany({
+      where: { dimoVehicle: { isNot: null } },
+      select: {
+        latestState: { select: { lastSeenAt: true, updatedAt: true } },
+        dimoVehicle: { select: { lastSignal: true } },
+      },
+    });
+
     const [vehicles, platformHealth] = await Promise.all([
-      this.prisma.vehicle.findMany({
-        where: { dimoVehicle: { isNot: null } },
-        select: {
-          latestState: { select: { lastSeenAt: true, updatedAt: true } },
-          dimoVehicle: { select: { lastSignal: true } },
-        },
-      }),
-      this.platformAdmin.getPlatformHealth(),
+      vehiclesPromise,
+      platformHealthOverride !== undefined
+        ? platformHealthOverride
+        : this.platformAdmin.getPlatformHealth(),
     ]);
 
     const freshness = {
@@ -490,9 +498,16 @@ export class PlatformConnectivitySummaryService {
       freshness[resolved.freshness] += 1;
     }
 
-    const dimo = platformHealth.integrations?.dimo;
+    const dimo = platformHealth?.integrations?.dimo;
     const tokenHealth = dimo?.tokenHealth as { developer?: { status?: string } } | undefined;
-    const tokenHealthStatus = mapDimoDeveloperTokenStatus(tokenHealth?.developer?.status);
+    const tokenHealthStatus = mapDimoDeveloperTokenStatus(
+      tokenHealth?.developer?.status as
+        | 'VALID'
+        | 'EXPIRED'
+        | 'ERROR'
+        | 'NEVER_ACQUIRED'
+        | undefined,
+    );
 
     return {
       generatedAt: new Date(now).toISOString(),
@@ -503,7 +518,7 @@ export class PlatformConnectivitySummaryService {
         dimoTotal: dimo?.total ?? 0,
         dimoConnected: dimo?.connected ?? 0,
         dimoDisconnected: dimo?.disconnected ?? 0,
-        pollErrorRatePercent: platformHealth.monitoring?.errorRatePercent ?? null,
+        pollErrorRatePercent: platformHealth?.monitoring?.errorRatePercent ?? null,
         tokenHealthStatus,
       },
     };
@@ -539,8 +554,14 @@ export class PlatformDashboardService {
 
     const resilience = this.resilienceStatus.getResilienceStatus();
 
+    let platformHealth: Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>> | null = null;
+    try {
+      platformHealth = await this.platformAdmin.getPlatformHealth();
+    } catch (err: unknown) {
+      moduleErrors.platformHealth = String((err as Error)?.message ?? err);
+    }
+
     const [
-      platformHealthResult,
       billingResult,
       connectivityResult,
       supportResult,
@@ -548,20 +569,13 @@ export class PlatformDashboardService {
       businessResult,
       orgAttentionResult,
     ] = await Promise.allSettled([
-      this.platformAdmin.getPlatformHealth(),
       this.billingAdmin.getOverview(),
-      this.connectivitySummary.getPlatformSummary(),
+      this.connectivitySummary.getPlatformSummary(platformHealth),
       this.loadSupportSnapshot(),
       this.loadActivityHighlights(),
       this.loadBusinessContext(),
       this.loadOrganizationsAttention(),
     ]);
-
-    const platformHealth =
-      platformHealthResult.status === 'fulfilled' ? platformHealthResult.value : null;
-    if (platformHealthResult.status === 'rejected') {
-      moduleErrors.platformHealth = String(platformHealthResult.reason?.message ?? platformHealthResult.reason);
-    }
 
     const billing = billingResult.status === 'fulfilled' ? billingResult.value : null;
     if (billingResult.status === 'rejected') {
@@ -639,39 +653,33 @@ export class PlatformDashboardService {
       | { availability?: string; observedAt?: string; scope?: string }
       | undefined;
 
-    const evaluation = evaluatePlatformOperationalStatus({
-      readinessStatus: platformHealth?.readiness?.status ?? null,
-      readinessObservedAt: platformHealth?.generatedAt ?? null,
-      queueMonitoring: qm
-        ? {
-            availability: (qm.availability ?? 'unavailable') as
-              | 'observed'
-              | 'unavailable'
-              | 'workers_not_enabled'
-              | 'partial',
-            observedAt: qm.observedAt,
-            scope: (qm.scope as 'replica') ?? 'replica',
-          }
-        : null,
-      queueCriticalCount: queueCritical,
-      queueWarningCount: queueWarning,
-      monitoringSystemHealth: platformHealth?.monitoring?.systemHealth ?? null,
-      resilienceOverall: resilience.overall,
-    });
+    const evaluation = evaluateCanonicalPlatformOperationalStatus(
+      buildPlatformOperationalEvaluationInput({
+        readinessStatus: platformHealth?.readiness?.status ?? null,
+        readinessObservedAt: platformHealth?.generatedAt ?? null,
+        queueSnapshot: qm
+          ? {
+              availability: (qm.availability ?? 'unavailable') as
+                | 'observed'
+                | 'unavailable'
+                | 'workers_not_enabled'
+                | 'partial',
+              observedAt: qm.observedAt ?? generatedAt,
+              scope: (qm.scope as 'replica') ?? 'replica',
+            }
+          : null,
+        queueCriticalCount: queueCritical,
+        queueWarningCount: queueWarning,
+        monitoring: platformHealth?.monitoring ?? null,
+        alerts: platformHealth?.alerts ?? null,
+        resilience,
+        compositionGeneratedAt: platformHealth?.generatedAt ?? generatedAt,
+        sameEvaluationPass: Boolean(platformHealth),
+      }),
+    );
 
-    let overallStatus: import('./platform-dashboard.types').DashboardOverallStatus = evaluation.overall;
-    if (incidents.some((i) => i.severity === 'critical' && i.onsetAuthoritative === true)) {
-      overallStatus = 'critical';
-    } else if (
-      incidents.some((i) => i.severity === 'warning') &&
-      overallStatus === 'healthy'
-    ) {
-      overallStatus = 'warning';
-    } else if (!platformHealth && incidents.some((i) => i.severity === 'critical')) {
-      overallStatus = 'critical';
-    } else if (!platformHealth && incidents.length > 0) {
-      overallStatus = 'warning';
-    }
+  const overallStatus: import('./platform-dashboard.types').DashboardOverallStatus =
+      evaluation.overall;
 
     const lastKnownCritical = incidents.find((i) => i.severity === 'critical');
 

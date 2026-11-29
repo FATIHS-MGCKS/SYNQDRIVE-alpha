@@ -1,0 +1,31 @@
+# Platform Admin knowledge graph schema (PAD P1 bootstrap)
+node_types:
+  - domain
+  - service
+  - api
+  - ui
+  - data
+  - integration
+  - decision
+  - evidence
+edge_types:
+  - owns
+  - invokes
+  - exposes
+  - consumes
+  - documents
+  - depends_on
+epistemic_status:
+  - CONFIRMED
+  - INFERRED
+  - UNKNOWN
+  - HISTORICAL
+  - CONTRADICTED
+decision_status:
+  - PROPOSED
+  - VALIDATED
+  - REJECTED
+  - SUPERSEDED
+evidence_ref_types:
+  - evidence
+stable_id_prefix: PAD

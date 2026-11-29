@@ -3,7 +3,7 @@ import {
   mapDashboardOverallToNavState,
   mapDimoDeveloperTokenStatus,
   type OperationalHealthSignal,
-} from './operational-status-contract';
+} from '../platform-operational-status/operational-status-contract';
 
 describe('operational-status-contract', () => {
   describe('aggregateOperationalHealth', () => {
@@ -11,10 +11,10 @@ describe('operational-status-contract', () => {
       expect(aggregateOperationalHealth([])).toBe('UNKNOWN');
     });
 
-    it('returns CRITICAL when any required signal is CRITICAL', () => {
+    it('returns CRITICAL when any required signal is fresh CRITICAL', () => {
       const signals: OperationalHealthSignal[] = [
-        { state: 'HEALTHY', applicable: true, required: true },
-        { state: 'CRITICAL', applicable: true, required: true },
+        { state: 'HEALTHY', applicable: true, required: true, freshness: 'FRESH' },
+        { state: 'CRITICAL', applicable: true, required: true, freshness: 'FRESH' },
       ];
       expect(aggregateOperationalHealth(signals)).toBe('CRITICAL');
     });

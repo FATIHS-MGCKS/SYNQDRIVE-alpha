@@ -1,0 +1,7 @@
+# Platform Admin — change ledger (append-only)
+
+| Date | Record | SHA / ref |
+|------|--------|-----------|
+| 2026-11-29 | P1 authority bootstrap created; registry NOT_STARTED → AUDIT_IN_PROGRESS | bootstrap PR on `aa1e105` base |
+| 2026-11-29 | Predecessor P0 read-only audit completed (no repo commit) | operation P0 |
+| 2026-11-29 | P2A-R1 canonical `shared/platform-operational-status/`; evaluator boundary; OD2–OD9 recorded APPROVED variants | PR #2547 branch |

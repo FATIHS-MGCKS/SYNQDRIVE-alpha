@@ -125,7 +125,7 @@ export interface PlatformOpsQueueDto {
   completed: number;
   paused: number;
   stalled: number;
-  status: 'healthy' | 'warning' | 'critical' | 'idle';
+  status: 'healthy' | 'warning' | 'critical' | 'idle' | 'unavailable';
   abnormal: boolean;
 }
 

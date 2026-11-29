@@ -39,6 +39,7 @@ export interface DashboardIncidentSummaryDto {
 export interface ConnectivityPlatformSummaryDto {
   generatedAt: string;
   dimoLinkedVehicles: number;
+  providerScope: 'DIMO_LINKED_ONLY';
   freshness: {
     live: number;
     standby: number;

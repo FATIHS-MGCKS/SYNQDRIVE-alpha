@@ -7,10 +7,10 @@ export {
   type OperationalHealthSignal,
   type OperationalHealthState,
   type QueueMonitoringAvailability,
-} from '../../../../shared/master-dashboard/operational-status-contract';
+} from '../../../../shared/platform-operational-status/index';
 
 export {
   evaluatePlatformOperationalStatus,
   mapAggregateToDashboardOverall,
   type PlatformEvaluationInput,
-} from '../../../../shared/master-dashboard/platform-operational-evaluation';
+} from '../../../../shared/platform-operational-status/index';

@@ -10,7 +10,10 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '@shared/database/prisma.service';
 import { HealthService } from '@modules/health/health.service';
 import { QueueMonitoringService, type QueueJobCounts } from '@modules/observability/queue-monitoring.service';
-import { evaluatePlatformOperationalStatus } from '../../synq/master-dashboard/operational-status-contract';
+import {
+  buildPlatformOperationalEvaluationInput,
+  evaluateCanonicalPlatformOperationalStatus,
+} from './platform-operational-status.evaluator';
 import { DimoAuthService } from '../dimo/dimo-auth.service';
 import { platformPruneDisabledException } from './platform-prune.errors';
 
@@ -530,31 +533,22 @@ export class PlatformAdminService {
       ? queues.filter((q: QueueJobCounts) => q.status === 'warning').length
       : 0;
 
-    const evaluation = evaluatePlatformOperationalStatus({
-      readinessStatus: readiness.status,
-      readinessObservedAt: now.toISOString(),
-      queueMonitoring: {
-        availability: queueSnapshot.availability,
-        observedAt: queueSnapshot.observedAt,
-        scope: queueSnapshot.scope,
-      },
-      queueCriticalCount: queueCritical,
-      queueWarningCount: queueWarning,
-      monitoringSystemHealth: monitoring.systemHealth,
-      nowMs: now.getTime(),
-    });
-    let overallStatus: 'healthy' | 'warning' | 'critical' | 'unknown' = evaluation.overall;
-    if (
-      alerts.some((a: { severity: string }) => a.severity === 'critical') &&
-      evaluation.aggregate !== 'CRITICAL'
-    ) {
-      overallStatus = 'critical';
-    } else if (
-      alerts.some((a: { severity: string }) => a.severity === 'warning') &&
-      overallStatus === 'healthy'
-    ) {
-      overallStatus = 'warning';
-    }
+    const generatedAt = now.toISOString();
+    const evaluation = evaluateCanonicalPlatformOperationalStatus(
+      buildPlatformOperationalEvaluationInput({
+        readinessStatus: readiness.status,
+        readinessObservedAt: generatedAt,
+        queueSnapshot: queueSnapshot,
+        queueCriticalCount: queueCritical,
+        queueWarningCount: queueWarning,
+        monitoring,
+        alerts,
+        resilience: null,
+        compositionGeneratedAt: generatedAt,
+        sameEvaluationPass: true,
+      }),
+    );
+    const overallStatus: 'healthy' | 'warning' | 'critical' | 'unknown' = evaluation.overall;
 
     const grafanaUrl =
       this.config.get<string>('GRAFANA_INTERNAL_URL') ?? 'http://127.0.0.1:3000';
@@ -562,7 +556,7 @@ export class PlatformAdminService {
       this.config.get<string>('PROMETHEUS_INTERNAL_URL') ?? 'http://127.0.0.1:9090';
 
     return {
-      generatedAt: now.toISOString(),
+      generatedAt,
       overallStatus,
       readiness,
       monitoring,
@@ -577,7 +571,7 @@ export class PlatformAdminService {
       statusEvaluation: {
         aggregate: evaluation.aggregate,
         overall: evaluation.overall,
-        evaluatedAt: now.toISOString(),
+        evaluatedAt: generatedAt,
       },
       integrations: {
         dimo: {

@@ -1,2 +1,2 @@
-export * from '../../../../shared/master-dashboard/operational-status-contract';
-export * from '../../../../shared/master-dashboard/platform-operational-evaluation';
+/** @deprecated Import from ../../synq/platform-operational-status */
+export * from '../platform-operational-status/operational-status-contract';
