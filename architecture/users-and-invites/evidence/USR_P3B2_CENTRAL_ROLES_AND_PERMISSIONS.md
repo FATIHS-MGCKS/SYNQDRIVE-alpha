@@ -51,7 +51,8 @@ post-commit: process session intents + IAM outbox
 **Opt-in env:** `USR_P3B2_CENTRAL_ROLES_PG=1`  
 **Gate (local only):** `backend/scripts/test/usr-p3b2-postgres-gate.sh`  
 **Manifest:** `backend/scripts/test/usr-p3b2-gate-suite-manifest.json` (1 suite, 8 cases at first delivery)  
-**Log artifact:** `/opt/cursor/artifacts/p3b2-postgres-gate.log`
+**Tested product SHA:** `7aad51570eaf5db99923d7ebbd481f77a99f87e4`  
+**Log artifacts:** `/opt/cursor/artifacts/p3b2-postgres-gate-7aad515.log`, `/opt/cursor/artifacts/p3b1-regression-after-p3b2-v2.log`
 
 **Mandatory GitHub CI:** **NOT_WIRED** (owner approval required per workstream scope).  
 **Recommended minimal CI integration (proposal):** add optional workflow job or extend combined gate manifest after owner review — do **not** weaken existing 204-test P3A+P3B.1 baseline.
@@ -91,7 +92,7 @@ Statuses: **PASS** | **FAIL** | **NOT_EXECUTED**
 | RP27 | NOT_EXECUTED | concurrent duplicate + lost-ack |
 | RP28 | NOT_EXECUTED | audit delivery failure recovery |
 | RP29 | NOT_EXECUTED | durable audit accountability matrix |
-| RP30 | NOT_EXECUTED | full combined regression gate re-run pending post-commit SHA |
+| RP30 | PARTIAL | P3B.1 gate **85/85** @ harness fix; full P3A+P3B.1 combined **204** not re-run this package |
 
 **Pass count (executed):** 8  
 **Fail count:** 0  
