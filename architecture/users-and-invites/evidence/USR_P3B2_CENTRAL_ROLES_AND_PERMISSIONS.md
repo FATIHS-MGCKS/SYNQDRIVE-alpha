@@ -55,11 +55,11 @@ post-commit: process session intents + IAM outbox
 **Evidence validator:** `backend/scripts/test/usr-p3b2-postgres-gate-evidence.mjs`  
 **Negative harness:** `backend/scripts/test/usr-p3b2-postgres-gate-evidence-negative-harness.sh`  
 **Manifest:** `backend/scripts/test/usr-p3b2-gate-suite-manifest.json` (**8 suites**)  
-**Product candidate SHA (local gates):** `5b6280d57e7ab96747a21a2440400bfaf2cc83ff`  
-**Latest local P3B.2 gate:** `MANIFEST_VERIFIED=YES` — **40/40** tests, **8/8** suites, **0** required skips (log: `/opt/cursor/artifacts/p3b2-gate-5b6280d.log`)  
+**Product candidate SHA (local gates):** `c9e91ad7bd63abbe02d7b6cee7b188d2c15628ce`  
+**Latest local P3B.2 gate:** `MANIFEST_VERIFIED=YES` — **40/40** tests, **8/8** suites, **0** required skips (log: `/opt/cursor/artifacts/p3b2-gate-c9e91ad.log`)  
 **R01 under-lock races:** `usr-p3b2-role-assignment-evidence.postgres.integration.spec.ts` — role `isActive=false` barrier + pinned version `RETIRED` barrier  
-**Combined P3A+P3B.1 baseline:** `COMBINED_PASSED_TESTS=204`, `COMBINED_REQUIRED_SKIPS=0` at `bf378ed63…` (log: `/opt/cursor/artifacts/p3a3-combined-bf378ed.log`; re-run recommended on `5b6280d57…` before merge)  
-**USR-P2 gate:** `USR_P2_PG_EXECUTED=1` at `bf378ed63…` (log: `/opt/cursor/artifacts/usr-p2-bf378ed.log`)
+**Combined P3A+P3B.1 baseline:** `COMBINED_PASSED_TESTS=204`, `COMBINED_REQUIRED_SKIPS=0` at `c9e91ad7b…` (log: `/opt/cursor/artifacts/p3a3-combined-c9e91ad.log`)  
+**USR-P2 gate:** `USR_P2_PG_EXECUTED=1` at `bf378ed63…` (log: `/opt/cursor/artifacts/usr-p2-bf378ed.log`; product delta since then is tests/docs only)
 
 **Mandatory GitHub CI:** **NOT_WIRED** (owner approval required per workstream scope).  
 **Recommended minimal CI integration (proposal):** add optional workflow job or extend combined gate manifest after owner review — do **not** weaken existing 204-test P3A+P3B.1 baseline.
