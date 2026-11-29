@@ -8,7 +8,7 @@ import { countEffectiveOrgAdmins } from '@modules/users/org-admin-protection.uti
 import {
   assertUsrP3b1DisposableDb,
   createUsrP3b1MembershipStack,
-  defaultMaAuditReq,
+  trustedInternalMaAuditReq,
   seedActiveMembership,
   seedOrgUser,
   USR_P3B1_PG_OPT_IN,
@@ -31,7 +31,7 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     await prisma?.$disconnect();
   });
 
-  const req = defaultMaAuditReq;
+  const req = trustedInternalMaAuditReq;
 
   async function seedOrgWithThreeAdmins() {
     const orgId = randomUUID();

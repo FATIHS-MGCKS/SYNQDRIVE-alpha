@@ -11,7 +11,11 @@ import {
   seedP3b2WorkerContext,
   USR_P3B2_PG_OPT_IN,
 } from './testing/usr-p3b2-pg.harness';
-import { assertUsrP3b1DisposableDb } from './testing/usr-p3b1-pg.harness';
+import {
+  assertUsrP3b1DisposableDb,
+  seedOrgUser,
+  trustedInternalMaAuditReq,
+} from './testing/usr-p3b1-pg.harness';
 
 const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
 
@@ -22,12 +26,14 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
   let roleService: ReturnType<typeof createUsrP3b2Stack>['roleService'];
   let roleVersion: ReturnType<typeof createUsrP3b2Stack>['roleVersion'];
   let stack: ReturnType<typeof createUsrP3b2Stack>;
+  let membershipOps: ReturnType<typeof createUsrP3b2Stack>['membershipOps'];
 
   beforeAll(() => {
     assertUsrP3b2DisposableDb();
     assertUsrP3b1DisposableDb();
     prisma = new PrismaClient();
     stack = createUsrP3b2Stack(prisma);
+    membershipOps = stack.membershipOps;
     roleOps = stack.roleOps;
     roleService = stack.roleService;
     roleVersion = stack.roleVersion;
@@ -147,6 +153,52 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
     expect(row?.payload).toBeTruthy();
     expect(row?.actorUserId).toBe(actorId);
     expect(await prisma.masterAdminAuditOutbox.count({ where: { idempotencyKey: auditKey } })).toBe(1);
+  });
+
+  it('RP26b — cross-action P3B1 assign then P3B2 role same key rejected', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    await roleService.ensureDefaultRoles(orgId, actorId);
+    const req = trustedInternalMaAuditReq;
+    const key = `rp26-x-${randomUUID()}`;
+    await membershipOps.assignMembership(
+      targetId,
+      { idempotencyKey: key, organizationId: orgId, membershipRole: MembershipRole.WORKER },
+      actorId,
+      req,
+    );
+    const mem = await prisma.organizationMembership.findFirstOrThrow({
+      where: { userId: targetId, organizationId: orgId },
+    });
+    const adminRole = await findOrgRole(prisma, orgId, MembershipRole.ORG_ADMIN);
+    await expect(
+      roleOps.changeMembershipRole(
+        targetId,
+        mem.id,
+        { idempotencyKey: key, organizationRoleId: adminRole!.id },
+        actorId,
+        req,
+      ),
+    ).rejects.toMatchObject({ response: { code: 'OPERATION_CROSS_ACTION_CONFLICT' } });
+  });
+
+  it('RP26c — cross-action P3B2 role then P3B1 suspend same key rejected', async () => {
+    const { orgId, actorId, targetId, mem, req } = await seedP3b2WorkerContext(
+      prisma,
+      roleService,
+      roleVersion,
+    );
+    const adminRole = await findOrgRole(prisma, orgId, MembershipRole.ORG_ADMIN);
+    const key = `rp26-y-${randomUUID()}`;
+    await roleOps.changeMembershipRole(
+      targetId,
+      mem.id,
+      { idempotencyKey: key, organizationRoleId: adminRole!.id },
+      actorId,
+      req,
+    );
+    await expect(
+      membershipOps.suspendMembership(targetId, mem.id, { idempotencyKey: key }, actorId, req),
+    ).rejects.toMatchObject({ response: { code: 'OPERATION_CROSS_ACTION_CONFLICT' } });
   });
 
   it('RP27b — lost acknowledgement after committed role change', async () => {

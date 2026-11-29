@@ -39,7 +39,9 @@ POST role
      ├─ assertPrivilegedMasterAdminActorInTx
      ├─ assertOrganizationActiveInTx / assertTargetUserActiveInTx
      ├─ assertCentralRoleChangeAdmissionInTx (ACTIVE membership only)
-     ├─ OrganizationRoleVersionService.assignRoleToMembershipInTransaction (skipLockAcquisition)
+     ├─ assertMasterSecurityCrossActionConflictFree (shared operation id across P3B.1/P3B.2)
+     ├─ OrganizationRoleVersionService.assignRoleToMembershipInTransaction
+     │    └─ resolveAssignableRoleAdmissionInTransaction (fresh role/version/permission snapshot under lock)
      ├─ IamSessionPolicyService.enqueueInTransactionWithAuthoritativeInvalidation
      ├─ IamAuditService.enqueueInTransaction (ROLE_ASSIGNED)
      └─ persistAuthoritativeAuditIntent (metadata: operationBinding + roleOperationResult)
@@ -52,8 +54,9 @@ post-commit: process session intents + IAM outbox
 **Gate (local only):** `backend/scripts/test/usr-p3b2-postgres-gate.sh`  
 **Evidence validator:** `backend/scripts/test/usr-p3b2-postgres-gate-evidence.mjs`  
 **Negative harness:** `backend/scripts/test/usr-p3b2-postgres-gate-evidence-negative-harness.sh`  
-**Manifest:** `backend/scripts/test/usr-p3b2-gate-suite-manifest.json` (**8 suites**, **36** cases)  
-**Latest local gate:** `MANIFEST_VERIFIED=YES` — **36/36** @ branch head (see agent artifact `p3b2-postgres-gate-full.log`)
+**Manifest:** `backend/scripts/test/usr-p3b2-gate-suite-manifest.json` (**8 suites**)  
+**Latest local gate:** `MANIFEST_VERIFIED=YES` — **38/38** tests, **0** required skips (logs: `/opt/cursor/artifacts/p3b2-gate-final2.log`)  
+**Combined P3A+P3B.1 baseline:** `COMBINED_PASSED_TESTS=204`, `COMBINED_REQUIRED_SKIPS=0` (log: `/opt/cursor/artifacts/p3a3-combined-gate-post-p3b2.log`)
 
 **Mandatory GitHub CI:** **NOT_WIRED** (owner approval required per workstream scope).  
 **Recommended minimal CI integration (proposal):** add optional workflow job or extend combined gate manifest after owner review — do **not** weaken existing 204-test P3A+P3B.1 baseline.

@@ -7,7 +7,7 @@ import {
   assertUsrP3b1DisposableDb,
   createUsrP3b1SessionEvidenceStack,
   decodeAccessToken,
-  defaultMaAuditReq,
+  trustedInternalMaAuditReq,
   issueOrgBoundSession,
   seedActiveMembership,
   USR_P3B1_PG_OPT_IN,
@@ -30,7 +30,7 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     await prisma?.$disconnect();
   });
 
-  const req = defaultMaAuditReq;
+  const req = trustedInternalMaAuditReq;
 
   async function seedTargetDualOrg() {
     const targetId = randomUUID();

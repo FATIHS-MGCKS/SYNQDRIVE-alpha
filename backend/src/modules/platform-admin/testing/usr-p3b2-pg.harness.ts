@@ -6,7 +6,7 @@ import { createUsrP2PgIamStack } from '@modules/users/testing/usr-p2-pg-iam-stac
 import {
   createUsrP3b1MembershipStack,
   createUsrP3b1SessionEvidenceStack,
-  defaultMaAuditReq,
+  trustedInternalMaAuditReq,
   seedActiveMembership,
   seedOrgUser,
   USR_P3B1_JWT_SECRET,
@@ -75,7 +75,7 @@ export async function seedP3b2WorkerContext(
   if (!workerRole) throw new Error('worker role missing');
   await roleVersion.assignRoleToMembership(seed.orgId, mem.id, workerRole.id, seed.actorId);
   mem = await prisma.organizationMembership.findUniqueOrThrow({ where: { id: mem.id } });
-  return { ...seed, mem, workerRoleId: workerRole.id, req: { ...defaultMaAuditReq, trustedInternalExecution: true as const } };
+    return { ...seed, mem, workerRoleId: workerRole.id, req: trustedInternalMaAuditReq };
 }
 
 export async function findOrgRole(

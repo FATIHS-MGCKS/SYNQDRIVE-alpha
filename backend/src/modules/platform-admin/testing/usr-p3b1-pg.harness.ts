@@ -94,7 +94,11 @@ export const defaultMaAuditReq = {
   method: 'POST',
   ip: '127.0.0.1',
   headers: { 'user-agent': 'jest' },
-  /** Disposable PG service-layer tests are not HTTP admission contexts. */
+};
+
+/** In-process PG harnesses without HTTP session binding (not for family/security fence tests). */
+export const trustedInternalMaAuditReq = {
+  ...defaultMaAuditReq,
   trustedInternalExecution: true as const,
 };
 
@@ -103,7 +107,9 @@ export function admittedMaAuditReq(
   versions: { securityVersion?: number; sessionVersion?: number; tokenFamily?: string } = {},
 ) {
   return {
-    ...defaultMaAuditReq,
+    method: 'POST' as const,
+    ip: '127.0.0.1',
+    headers: { 'user-agent': 'jest' },
     user: {
       id: actorId,
       platformRole: 'MASTER_ADMIN',
