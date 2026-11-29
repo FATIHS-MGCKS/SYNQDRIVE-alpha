@@ -19,13 +19,16 @@ export type DashboardOverallStatus = 'healthy' | 'warning' | 'critical' | 'unkno
 
 export type OperationalObservationCoverage = 'COMPLETE' | 'INCOMPLETE' | 'NONE' | 'UNKNOWN';
 
+export const CANONICAL_SOURCE_SIGNAL_IDS = [
+  'queue-monitoring',
+  'platform-health-readiness',
+  'platform-health-monitoring',
+  'platform-health-alerts',
+] as const;
+
 export type OperationalSourceSignalId =
   | 'status-evaluation'
-  | 'queue-monitoring'
-  | 'platform-health-readiness'
-  | 'platform-health-monitoring'
-  | 'platform-health-alerts'
-  | 'platform-health-resilience';
+  | (typeof CANONICAL_SOURCE_SIGNAL_IDS)[number];
 
 export interface OperationalDashboardObservationDto {
   generatedAt: string;
@@ -89,13 +92,13 @@ export interface OperationalSourceObservationState {
 }
 
 export interface OperationalClientProjectionContext {
-  /** Wall-clock instant used for expiry against source timestamps. */
+  /** Wall-clock instant used for current validity evaluation. */
   evaluationNowMs: number;
-  /** Server composition anchor from `statusEvaluation.evaluatedAt` at receipt. */
-  compositionAnchorMs: number | null;
-  /** Client HTTP receipt — not used for source freshness. */
+  /** Client receipt instant for the composition payload (never fabricated from Date.now() when server evidence missing). */
+  compositionReceiptMs: number | null;
+  /** Server `statusEvaluation.evaluatedAt` only; null when absent or invalid. */
+  serverEvaluatedAtMs: number | null;
   clientFetchAtMs: number;
-  /** Last client fetch attempt (success or failure). */
   lastAttemptAtMs: number;
 }
 
@@ -131,13 +134,17 @@ function coverageFromCanonical(coverage: OperationalCoverageState): OperationalO
   return readCoverage(coverage);
 }
 
-function isAtCompositionInstant(
-  dto: OperationalDashboardObservationDto,
-  ctx: OperationalClientProjectionContext,
-): boolean {
-  const anchor = ctx.compositionAnchorMs ?? parseIsoMs(dto.statusEvaluation?.evaluatedAt);
-  if (anchor == null) return false;
-  return ctx.evaluationNowMs === anchor;
+/** Server composition provenance applies only at the client receipt instant — not via anchor equality. */
+export function serverCompositionProvenanceActive(ctx: OperationalClientProjectionContext): boolean {
+  return (
+    ctx.serverEvaluatedAtMs != null &&
+    ctx.compositionReceiptMs != null &&
+    ctx.evaluationNowMs === ctx.compositionReceiptMs
+  );
+}
+
+function serverEvaluatedAtMsFromDto(dto: OperationalDashboardObservationDto): number | null {
+  return parseIsoMs(dto.statusEvaluation?.evaluatedAt);
 }
 
 function queueCountsFromPlatformHealth(ph: Record<string, unknown> | null | undefined): {
@@ -159,7 +166,7 @@ export function buildClientPlatformEvaluationInput(
 ): PlatformEvaluationInput {
   const ph = dto.platformHealth;
   const obs = dto.observations;
-  const atComposition = isAtCompositionInstant(dto, ctx);
+  const provenance = serverCompositionProvenanceActive(ctx);
 
   const qm = ph?.queueMonitoring as
     | { availability?: string; observedAt?: string; scope?: 'replica' | 'platform' }
@@ -174,40 +181,63 @@ export function buildClientPlatformEvaluationInput(
 
   const activeCriticalAlerts = alerts.filter((a) => a.severity === 'critical').length;
 
+  const queueObservedAt = obs?.queueObservedAt ?? qm?.observedAt ?? null;
+
   return {
     nowMs: ctx.evaluationNowMs,
     readinessStatus: readiness?.status ?? null,
     readinessObservedAt: obs?.readinessObservedAt ?? null,
-    readinessCollectedInComposition: atComposition && obs?.readinessCollectedInComposition === true,
-    readinessScope: qm?.scope === 'platform' ? 'platform' : 'replica',
+    readinessCollectedInComposition: provenance && obs?.readinessCollectedInComposition === true,
+    readinessScope: 'replica',
     queueMonitoring: qm
       ? {
-          availability: (qm.availability ?? 'unavailable') as 'observed' | 'unavailable' | 'workers_not_enabled' | 'partial',
-          observedAt: qm.observedAt ?? obs?.queueObservedAt ?? undefined,
-          scope: qm.scope,
+          availability: (qm.availability ?? 'unavailable') as
+            | 'observed'
+            | 'unavailable'
+            | 'workers_not_enabled'
+            | 'partial',
+          observedAt: queueObservedAt ?? undefined,
+          scope: qm.scope ?? 'replica',
         }
-      : obs?.queueObservedAt
-        ? { availability: 'observed', observedAt: obs.queueObservedAt, scope: 'replica' as const }
+      : queueObservedAt
+        ? { availability: 'observed', observedAt: queueObservedAt, scope: 'replica' as const }
         : null,
-    queueCollectedInComposition:
-      atComposition && (obs?.queueObservedAt != null || qm?.observedAt != null),
+    queueCollectedInComposition: provenance && queueObservedAt != null,
     queueCriticalCount: counts.critical,
     queueWarningCount: counts.warning,
     monitoringSystemHealth: (monitoring?.systemHealth as string | undefined) ?? null,
     monitoringObservedAt: obs?.monitoringObservedAt ?? null,
     monitoringConfigured,
     monitoringRequired: true,
-    monitoringCollectedInComposition:
-      atComposition && obs?.monitoringHistoricalWindowQueriedInComposition === true,
-    resilienceOverall: dto.resilience?.overall ?? null,
-    resilienceObservedAt: dto.resilience?.generatedAt ?? null,
-    resilienceConfigured: dto.resilience != null,
-    resilienceCollectedInComposition: atComposition && dto.resilience != null,
+    monitoringCollectedInComposition: false,
     activeCriticalAlerts,
     alertsObservedAt: obs?.alertsObservedAt ?? null,
     alertsConfigured: alerts.length > 0 || obs?.alertsLiveCompositionFetch === true,
-    alertsLiveCompositionFetch: atComposition && obs?.alertsLiveCompositionFetch === true,
+    alertsLiveCompositionFetch: provenance && obs?.alertsLiveCompositionFetch === true,
   };
+}
+
+function sourceCompositionPass(
+  dto: OperationalDashboardObservationDto,
+  ctx: OperationalClientProjectionContext,
+  signalId: OperationalSourceSignalId,
+): boolean {
+  if (!serverCompositionProvenanceActive(ctx)) return false;
+  const obs = dto.observations;
+  switch (signalId) {
+    case 'status-evaluation':
+      return dto.statusEvaluation?.evaluatedAt != null;
+    case 'queue-monitoring':
+      return obs?.queueObservedAt != null;
+    case 'platform-health-readiness':
+      return obs?.readinessCollectedInComposition === true;
+    case 'platform-health-monitoring':
+      return false;
+    case 'platform-health-alerts':
+      return obs?.alertsLiveCompositionFetch === true;
+    default:
+      return false;
+  }
 }
 
 function sourceObservationAt(
@@ -226,8 +256,47 @@ function sourceObservationAt(
       return obs?.monitoringObservedAt ?? null;
     case 'platform-health-alerts':
       return obs?.alertsObservedAt ?? null;
-    case 'platform-health-resilience':
-      return dto.resilience?.generatedAt ?? null;
+    default:
+      return null;
+  }
+}
+
+function severityForSource(
+  dto: OperationalDashboardObservationDto,
+  ctx: OperationalClientProjectionContext,
+  signalId: OperationalSourceSignalId,
+): OperationalHealthState | null {
+  const evaluation = evaluatePlatformOperationalStatus(buildClientPlatformEvaluationInput(dto, ctx));
+  const input = buildClientPlatformEvaluationInput(dto, ctx);
+
+  switch (signalId) {
+    case 'queue-monitoring': {
+      const qm = input.queueMonitoring;
+      if (!qm || qm.availability !== 'observed') return 'UNKNOWN';
+      const crit = input.queueCriticalCount ?? 0;
+      const warn = input.queueWarningCount ?? 0;
+      if (crit > 0) return 'CRITICAL';
+      if (warn > 0) return 'DEGRADED';
+      return 'HEALTHY';
+    }
+    case 'platform-health-readiness': {
+      const status = input.readinessStatus;
+      if (status === 'ok') return 'HEALTHY';
+      if (status === 'degraded') return 'DEGRADED';
+      return 'UNKNOWN';
+    }
+    case 'platform-health-monitoring': {
+      const health = input.monitoringSystemHealth;
+      if (health === 'critical') return 'CRITICAL';
+      if (health === 'warning') return 'DEGRADED';
+      if (health === 'healthy') return 'HEALTHY';
+      return null;
+    }
+    case 'platform-health-alerts':
+      if ((input.activeCriticalAlerts ?? 0) > 0) return 'CRITICAL';
+      return 'HEALTHY';
+    case 'status-evaluation':
+      return evaluation.aggregate;
     default:
       return null;
   }
@@ -237,14 +306,14 @@ function evaluateSource(
   dto: OperationalDashboardObservationDto,
   signalId: OperationalSourceSignalId,
   ctx: OperationalClientProjectionContext,
-  severity: OperationalHealthState | null,
 ): OperationalSourceObservationState {
   const sourceObservedAt = sourceObservationAt(dto, signalId);
   const freshness = resolveObservationFreshness({
     observedAtIso: sourceObservedAt,
     evaluationNowMs: ctx.evaluationNowMs,
-    sameEvaluationPass: false,
+    sameEvaluationPass: sourceCompositionPass(dto, ctx, signalId),
   });
+  const severity = severityForSource(dto, ctx, signalId);
   const lastSuccessfulObservationAt =
     freshness === 'FRESH' && sourceObservedAt ? sourceObservedAt : sourceObservedAt;
   return {
@@ -258,38 +327,24 @@ function evaluateSource(
   };
 }
 
-function signalsSeverityById(
-  evalSignals: ReturnType<typeof evaluatePlatformOperationalStatus>['signals'],
-): Partial<Record<OperationalSourceSignalId, OperationalHealthState>> {
-  const map: Partial<Record<OperationalSourceSignalId, OperationalHealthState>> = {};
-  let readinessIdx = 0;
-  for (const s of evalSignals) {
-    if (readinessIdx === 0) {
-      map['platform-health-readiness'] = s.state;
-      readinessIdx += 1;
-      continue;
-    }
-    if (s.state === 'UNKNOWN' && s.required && s.freshness === 'UNAVAILABLE') {
-      if (!map['queue-monitoring']) {
-        map['queue-monitoring'] = s.state;
-        continue;
-      }
-    }
-    if (!map['queue-monitoring'] && (s.freshness === 'FRESH' || s.state !== 'UNKNOWN')) {
-      map['queue-monitoring'] = s.state;
-      continue;
-    }
-    if (!map['platform-health-monitoring'] && s.required && s.configured !== false) {
-      map['platform-health-monitoring'] = s.state;
-      continue;
-    }
-    if (!map['platform-health-alerts'] && s.required === false) {
-      map['platform-health-alerts'] = s.state;
-    }
+function incidentSignalId(incident: NonNullable<OperationalDashboardObservationDto['incidents']>[number]): string | null {
+  if (!incident.id) return null;
+  return `incident:${incident.id}`;
+}
+
+function sourceRetentionLabel(signalId: OperationalSourceSignalId): { summary: string; affectedComponent: string } {
+  switch (signalId) {
+    case 'queue-monitoring':
+      return { summary: 'Queue monitoring critical', affectedComponent: 'Workers' };
+    case 'platform-health-readiness':
+      return { summary: 'Readiness degraded', affectedComponent: 'Runtime' };
+    case 'platform-health-monitoring':
+      return { summary: 'Monitoring critical', affectedComponent: 'Observability' };
+    case 'platform-health-alerts':
+      return { summary: 'Active critical alerts', affectedComponent: 'Alerts' };
+    default:
+      return { summary: 'Platform status', affectedComponent: 'Platform' };
   }
-  const aggregate = aggregateOperationalHealthResult(evalSignals);
-  map['status-evaluation'] = aggregate.aggregate;
-  return map;
 }
 
 export function extractRetainedCriticalSignals(
@@ -297,41 +352,39 @@ export function extractRetainedCriticalSignals(
   ctx: OperationalClientProjectionContext,
 ): RetainedCriticalSignalObservation[] {
   const retained: RetainedCriticalSignalObservation[] = [];
-  const evaluation = evaluatePlatformOperationalStatus(buildClientPlatformEvaluationInput(dto, ctx));
-  const compositionMs = ctx.compositionAnchorMs ?? parseIsoMs(dto.statusEvaluation?.evaluatedAt);
+
+  for (const signalId of CANONICAL_SOURCE_SIGNAL_IDS) {
+    const source = evaluateSource(dto, signalId, ctx);
+    if (source.freshness !== 'FRESH' || !source.sourceObservedAt) continue;
+    if (source.severity !== 'CRITICAL' && source.severity !== 'DEGRADED') continue;
+    const label = sourceRetentionLabel(signalId);
+    retained.push({
+      signalId,
+      severity: source.severity === 'CRITICAL' ? 'critical' : 'warning',
+      summary: label.summary,
+      affectedComponent: label.affectedComponent,
+      sourceObservedAt: source.sourceObservedAt,
+      uncertain: !serverCompositionProvenanceActive(ctx),
+    });
+  }
 
   for (const incident of dto.incidents ?? []) {
     if (incident.severity !== 'critical' && incident.severity !== 'warning') continue;
-    const observedAt = incident.lastSeen ?? dto.statusEvaluation?.evaluatedAt ?? dto.generatedAt;
+    const signalId = incidentSignalId(incident);
+    if (!signalId || !incident.lastSeen) continue;
     const freshness = resolveObservationFreshness({
-      observedAtIso: observedAt,
+      observedAtIso: incident.lastSeen,
       evaluationNowMs: ctx.evaluationNowMs,
       sameEvaluationPass: false,
     });
     if (freshness !== 'FRESH') continue;
     retained.push({
-      signalId: `incident:${incident.id ?? incident.summary ?? incident.affectedComponent ?? 'unknown'}`,
+      signalId,
       severity: incident.severity,
       summary: incident.summary ?? 'Incident',
       affectedComponent: incident.affectedComponent ?? 'Platform',
-      sourceObservedAt: observedAt,
-      uncertain: false,
-    });
-  }
-
-  if (evaluation.aggregate === 'CRITICAL' || evaluation.aggregate === 'DEGRADED') {
-    const observedAt =
-      dto.observations?.queueObservedAt ??
-      dto.statusEvaluation?.evaluatedAt ??
-      (compositionMs != null ? new Date(compositionMs).toISOString() : dto.generatedAt);
-    retained.push({
-      signalId: 'signal:platform-evaluation',
-      severity: evaluation.aggregate === 'CRITICAL' ? 'critical' : 'warning',
-      summary:
-        evaluation.aggregate === 'CRITICAL' ? 'Platform critical' : 'Platform degraded',
-      affectedComponent: 'Platform',
-      sourceObservedAt: observedAt ?? dto.generatedAt,
-      uncertain: !isAtCompositionInstant(dto, ctx),
+      sourceObservedAt: incident.lastSeen,
+      uncertain: !serverCompositionProvenanceActive(ctx),
     });
   }
 
@@ -352,41 +405,34 @@ function pickPrimaryCritical(
   };
 }
 
-function freshAuthoritativeHealthyForSignal(
-  dto: OperationalDashboardObservationDto,
+function signalAuthoritativelyResolved(
   signalId: string,
+  incoming: OperationalDashboardObservationDto,
   ctx: OperationalClientProjectionContext,
 ): boolean {
-  if (!isAtCompositionInstant(dto, ctx) || dto.moduleErrors?.platformHealth) {
-    return false;
-  }
-  if (signalId.startsWith('incident:') || signalId.startsWith('retained:')) {
-    return false;
-  }
-  if (signalId !== 'signal:platform-evaluation') {
-    return false;
-  }
-  const evaluation = evaluatePlatformOperationalStatus(buildClientPlatformEvaluationInput(dto, ctx));
-  return evaluation.aggregate === 'HEALTHY' && evaluation.coverage === 'COMPLETE';
-}
+  if (incoming.moduleErrors?.platformHealth) return false;
+  if (Object.keys(incoming.moduleErrors ?? {}).length > 0) return false;
+  if (!serverCompositionProvenanceActive(ctx)) return false;
 
-function explicitAuthoritativeHealthyClear(
-  dto: OperationalDashboardObservationDto,
-  ctx: OperationalClientProjectionContext,
-): boolean {
-  const moduleErrKeys = Object.keys(dto.moduleErrors ?? {});
-  if (moduleErrKeys.length > 0 || dto.moduleErrors?.platformHealth) {
+  if (signalId.startsWith('incident:')) {
+    const id = signalId.slice('incident:'.length);
+    const match = incoming.incidents?.find((i) => i.id === id);
+    if (!match) return true;
+    if (match.severity === 'critical' || match.severity === 'warning') return false;
+    return Boolean(match.lastSeen);
+  }
+
+  if ((CANONICAL_SOURCE_SIGNAL_IDS as readonly string[]).includes(signalId)) {
+    const source = evaluateSource(incoming, signalId as OperationalSourceSignalId, ctx);
+    if (source.freshness !== 'FRESH' || !source.sourceObservedAt) return false;
+    return source.severity === 'HEALTHY';
+  }
+
+  if (signalId.startsWith('legacy-retained:')) {
     return false;
   }
-  if (!isAtCompositionInstant(dto, ctx)) return false;
-  if (dto.lastKnownCritical != null) return false;
-  if (dto.incidents?.some((i) => i.severity === 'critical')) return false;
-  const evaluation = evaluatePlatformOperationalStatus(buildClientPlatformEvaluationInput(dto, ctx));
-  const serverAttested =
-    dto.statusEvaluation?.aggregate === 'HEALTHY' && dto.statusEvaluation?.coverage === 'COMPLETE';
-  return (
-    (evaluation.aggregate === 'HEALTHY' && evaluation.coverage === 'COMPLETE') || serverAttested
-  );
+
+  return false;
 }
 
 export function mergeRetainedCriticalSignals(
@@ -399,52 +445,33 @@ export function mergeRetainedCriticalSignals(
     return previous.map((r) => ({ ...r, uncertain: true }));
   }
 
-  if (explicitAuthoritativeHealthyClear(incoming, ctx)) {
-    return extractRetainedCriticalSignals(incoming, ctx);
-  }
-
   const fresh = extractRetainedCriticalSignals(incoming, ctx);
-  const freshIds = new Set(fresh.map((f) => f.signalId));
+  const freshById = new Map(fresh.map((f) => [f.signalId, f]));
 
   const merged: RetainedCriticalSignalObservation[] = [];
 
   for (const prev of previous) {
-    if (freshAuthoritativeHealthyForSignal(incoming, prev.signalId, ctx)) {
+    if (signalAuthoritativelyResolved(prev.signalId, incoming, ctx)) {
       continue;
     }
-    if (freshIds.has(prev.signalId)) {
+    const updated = freshById.get(prev.signalId);
+    if (updated) {
+      merged.push(updated);
+      freshById.delete(prev.signalId);
       continue;
     }
     if (opts.platformHealthPartial) {
       merged.push({ ...prev, uncertain: true });
       continue;
     }
-    const stillInIncoming =
-      prev.signalId.startsWith('incident:') &&
-      incoming.incidents?.some(
-        (i) =>
-          `incident:${i.id ?? i.summary ?? i.affectedComponent}` === prev.signalId &&
-          (i.severity === 'critical' || i.severity === 'warning'),
-      );
-    if (stillInIncoming) {
-      merged.push({ ...prev, uncertain: false });
-    } else {
-      merged.push({ ...prev, uncertain: true });
-    }
+    merged.push({ ...prev, uncertain: true });
   }
 
-  for (const f of fresh) {
+  for (const f of freshById.values()) {
     merged.push(f);
   }
 
-  const byId = new Map<string, RetainedCriticalSignalObservation>();
-  for (const m of merged) {
-    const existing = byId.get(m.signalId);
-    if (!existing || (m.severity === 'critical' && existing.severity !== 'critical')) {
-      byId.set(m.signalId, m);
-    }
-  }
-  return [...byId.values()];
+  return merged;
 }
 
 export function projectOperationalDashboardState(
@@ -453,26 +480,20 @@ export function projectOperationalDashboardState(
   retainedCriticalSignals: RetainedCriticalSignalObservation[] = [],
 ): OperationalClientProjection {
   const evaluation = evaluatePlatformOperationalStatus(buildClientPlatformEvaluationInput(dto, ctx));
-  const severityById = signalsSeverityById(evaluation.signals);
 
   const sources: OperationalSourceObservationState[] = [
-    evaluateSource(dto, 'status-evaluation', ctx, severityById['status-evaluation'] ?? null),
-    evaluateSource(dto, 'queue-monitoring', ctx, severityById['queue-monitoring'] ?? null),
-    evaluateSource(dto, 'platform-health-readiness', ctx, severityById['platform-health-readiness'] ?? null),
-    evaluateSource(dto, 'platform-health-monitoring', ctx, severityById['platform-health-monitoring'] ?? null),
-    evaluateSource(dto, 'platform-health-alerts', ctx, severityById['platform-health-alerts'] ?? null),
-    evaluateSource(dto, 'platform-health-resilience', ctx, severityById['platform-health-resilience'] ?? null),
+    evaluateSource(dto, 'status-evaluation', ctx),
+    ...CANONICAL_SOURCE_SIGNAL_IDS.map((id) => evaluateSource(dto, id, ctx)),
   ];
 
   const observedOverallStatus = dto.statusEvaluation?.overall ?? dto.overallStatus ?? 'unknown';
   const coverage = coverageFromCanonical(evaluation.coverage);
   const effectiveOverallStatus = mapAggregateToDashboardOverall(evaluation.aggregate);
 
-  const evaluationFresh = sources.every(
-    (s) => s.signalId !== 'status-evaluation' || s.freshness !== 'UNAVAILABLE',
-  );
-  const currentStatusExpired =
-    !isAtCompositionInstant(dto, ctx) || !evaluationFresh || effectiveOverallStatus === 'unknown';
+  const atReceipt = serverCompositionProvenanceActive(ctx);
+  const evaluationSourceFresh =
+    sources.find((s) => s.signalId === 'status-evaluation')?.freshness === 'FRESH';
+  const currentStatusExpired = !atReceipt || !evaluationSourceFresh;
 
   const lastKnownCritical =
     dto.lastKnownCritical ?? pickPrimaryCritical(retainedCriticalSignals);
@@ -515,9 +536,18 @@ export function mergeOperationalDashboardDto(
 
   let startRetained = previousRetained;
   if (startRetained.length === 0 && previous?.lastKnownCritical) {
+    const component = previous.lastKnownCritical.affectedComponent;
+    const stableId =
+      component === 'Workers'
+        ? 'queue-monitoring'
+        : component === 'Runtime'
+          ? 'platform-health-readiness'
+          : component === 'Observability'
+            ? 'platform-health-monitoring'
+            : `legacy-retained:${component}`;
     startRetained = [
       {
-        signalId: `retained:${previous.lastKnownCritical.affectedComponent}:${previous.lastKnownCritical.summary}`,
+        signalId: stableId,
         severity: 'critical',
         summary: previous.lastKnownCritical.summary,
         affectedComponent: previous.lastKnownCritical.affectedComponent,

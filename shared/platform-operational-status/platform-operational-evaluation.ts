@@ -94,7 +94,8 @@ export function evaluatePlatformOperationalStatus(input: PlatformEvaluationInput
   const legacyPass = input.sameEvaluationPass === true;
   const readinessPass = input.readinessCollectedInComposition ?? legacyPass;
   const queuePass = input.queueCollectedInComposition ?? legacyPass;
-  const monitoringPass = input.monitoringCollectedInComposition ?? legacyPass;
+  /** Historical monitoring window is never FRESH from legacy sameEvaluationPass without an observation time (F05). */
+  const monitoringPass = input.monitoringCollectedInComposition === true;
   const resiliencePass = input.resilienceCollectedInComposition ?? legacyPass;
   const signals: OperationalHealthSignal[] = [];
 

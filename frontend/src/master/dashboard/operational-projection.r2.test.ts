@@ -12,6 +12,7 @@ import {
   getOperationalDashboardSnapshot,
 } from './operational-cache';
 import { buildOperationalDashboardIdentity } from './operational-identity';
+import { fireOperationalAuthReset } from './operational-auth-hook';
 import {
   mergeOperationalDashboardDto,
   projectOperationalDashboardState,
@@ -94,8 +95,8 @@ function dto(partial: Partial<MasterDashboardOperationalDto>): MasterDashboardOp
       clientMustNotTreatGeneratedAtAsSourceObservation: true,
       snapshotGeneratedAt: nowIso,
       queueObservedAt: nowIso,
+      readinessObservedAt: nowIso,
       readinessCollectedInComposition: true,
-      monitoringHistoricalWindowQueriedInComposition: true,
       alertsLiveCompositionFetch: true,
     },
     ...partial,
@@ -105,13 +106,15 @@ function dto(partial: Partial<MasterDashboardOperationalDto>): MasterDashboardOp
 function compositionCtx(
   payload: MasterDashboardOperationalDto,
   evaluationNowMs: number,
+  receiptMs = evaluationNowMs,
 ): OperationalClientProjectionContext {
-  const anchor = Date.parse(payload.statusEvaluation?.evaluatedAt ?? '') || evaluationNowMs;
+  const serverEval = Date.parse(payload.statusEvaluation?.evaluatedAt ?? '');
   return {
     evaluationNowMs,
-    compositionAnchorMs: anchor,
-    clientFetchAtMs: evaluationNowMs,
-    lastAttemptAtMs: evaluationNowMs,
+    compositionReceiptMs: receiptMs,
+    serverEvaluatedAtMs: Number.isFinite(serverEval) ? serverEval : null,
+    clientFetchAtMs: receiptMs,
+    lastAttemptAtMs: receiptMs,
   };
 }
 
@@ -230,9 +233,43 @@ describe('operational projection R2 matrix', () => {
       },
     });
     const healthy = dto({ overallStatus: 'healthy', lastKnownCritical: null });
-    const ctx = compositionCtx(healthy, Date.parse(healthy.statusEvaluation!.evaluatedAt));
+    const receipt = Date.parse(healthy.statusEvaluation!.evaluatedAt);
+    const ctx = compositionCtx(healthy, receipt, receipt);
     const { dto: merged } = mergeOperationalDashboardDto(previous, healthy, ctx);
     expect(merged.lastKnownCritical).toBeNull();
+  });
+
+  it('R2-06b independent signal resolution clears only resolved queue signal', () => {
+    const previous = dto({
+      overallStatus: 'critical',
+      lastKnownCritical: {
+        summary: 'Monitoring critical',
+        affectedComponent: 'Observability',
+        observedAt: '2026-06-01T00:00:00.000Z',
+        uncertain: false,
+      },
+    });
+    const nowIso = new Date().toISOString();
+    const incoming = dto({
+      overallStatus: 'warning',
+      observations: {
+        queueObservedAt: nowIso,
+        readinessObservedAt: nowIso,
+        monitoringObservedAt: nowIso,
+        readinessCollectedInComposition: true,
+      },
+      platformHealth: {
+        generatedAt: nowIso,
+        readiness: { status: 'ok' },
+        monitoring: { systemHealth: 'critical' },
+        queueMonitoring: { availability: 'observed', observedAt: nowIso, scope: 'replica' },
+        queues: [],
+      },
+    });
+    const receipt = Date.parse(incoming.statusEvaluation!.evaluatedAt);
+    const { retained } = mergeOperationalDashboardDto(previous, incoming, compositionCtx(incoming, receipt, receipt), []);
+    expect(retained.some((r) => r.signalId === 'queue-monitoring')).toBe(false);
+    expect(retained.some((r) => r.signalId === 'platform-health-monitoring')).toBe(true);
   });
 
   it('R2-07 source expires without successful refresh', () => {
@@ -244,13 +281,11 @@ describe('operational projection R2 matrix', () => {
         evaluatedAt: '2020-01-01T00:00:00.000Z',
       },
     });
-    const anchor = Date.parse('2020-01-01T00:00:00.000Z');
-    const projection = projectOperationalDashboardState(payload, {
-      evaluationNowMs: Date.now(),
-      compositionAnchorMs: anchor,
-      clientFetchAtMs: Date.now() - 120_000,
-      lastAttemptAtMs: Date.now() - 120_000,
-    });
+    const receipt = Date.parse('2020-01-01T00:00:00.000Z');
+    const projection = projectOperationalDashboardState(
+      payload,
+      compositionCtx(payload, Date.now(), receipt),
+    );
     expect(projection.effectiveOverallStatus).toBe('unknown');
     expect(projection.currentStatusExpired).toBe(true);
   });
@@ -267,14 +302,29 @@ describe('operational projection R2 matrix', () => {
         queueObservedAt: new Date('2019-01-01T00:00:00.000Z').toISOString(),
       },
     });
-    const anchor = Date.parse(payload.statusEvaluation!.evaluatedAt);
-    const projection = projectOperationalDashboardState(payload, {
-      evaluationNowMs: Date.now(),
-      compositionAnchorMs: anchor,
-      clientFetchAtMs: Date.now(),
-      lastAttemptAtMs: Date.now(),
-    });
+    const projection = projectOperationalDashboardState(
+      payload,
+      compositionCtx(payload, Date.now(), Date.parse(payload.statusEvaluation!.evaluatedAt)),
+    );
     expect(projection.effectiveOverallStatus).toBe('unknown');
+  });
+
+  it('R2-08b network latency after receipt invalidates provenance-derived current status', () => {
+    const serverIso = new Date().toISOString();
+    const payload = dto({
+      statusEvaluation: {
+        aggregate: 'HEALTHY',
+        overall: 'healthy',
+        coverage: 'COMPLETE',
+        evaluatedAt: serverIso,
+      },
+      observations: { queueObservedAt: serverIso, readinessObservedAt: serverIso },
+    });
+    const receipt = Date.parse(serverIso) + 120;
+    const atReceipt = projectOperationalDashboardState(payload, compositionCtx(payload, receipt, receipt));
+    const afterLatency = projectOperationalDashboardState(payload, compositionCtx(payload, receipt + 500, receipt));
+    expect(atReceipt.currentStatusExpired).toBe(false);
+    expect(afterLatency.currentStatusExpired).toBe(true);
   });
 
   it('R2-09 missing invalid and future timestamps cannot establish freshness', () => {
@@ -367,7 +417,8 @@ describe('operational projection R2 matrix', () => {
     const inFlight = fetchOperationalDashboard(true);
     bumpAuthSessionEpoch();
     resolveLate!(dto({ overallStatus: 'critical' }));
-    await inFlight;
+    const result = await inFlight;
+    expect(result).toBeNull();
     expect(getCachedOperationalDashboard().data?.overallStatus).not.toBe('critical');
   });
 
@@ -380,7 +431,8 @@ describe('operational projection R2 matrix', () => {
     const pending = fetchOperationalDashboard(true);
     bumpAuthSessionEpoch();
     resolve!(dto({ overallStatus: 'critical' }));
-    await pending;
+    const result = await pending;
+    expect(result).toBeNull();
     expect(getCachedOperationalDashboard().data?.overallStatus).not.toBe('critical');
   });
 
