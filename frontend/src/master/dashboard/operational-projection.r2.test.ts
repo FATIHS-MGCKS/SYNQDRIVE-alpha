@@ -5,7 +5,7 @@ import { setAuth, clearAuth, type AuthUser } from '../../lib/auth';
 import { beginAuthenticatedSession, bumpAuthSessionEpoch, getAuthSessionEpoch } from '../../lib/auth-session-refresh';
 import { clearAuthSession } from '../../lib/auth-api-transport';
 import {
-  __getCompositionVerifiedUntilRefetchForTests,
+  __getOperationalVerificationStateForTests,
   __getOperationalCompositionReceiptMsForTests,
   __resetOperationalDashboardForTests,
   __setOperationalDashboardForTests,
@@ -101,7 +101,10 @@ function dto(partial: Partial<MasterDashboardOperationalDto>): MasterDashboardOp
       queueObservedAt: nowIso,
       readinessObservedAt: nowIso,
       readinessCollectedInComposition: true,
+      monitoringCollectedInComposition: false,
+      monitoringHistoricalWindowQueriedInComposition: true,
       alertsLiveCompositionFetch: true,
+      incidentsListComplete: false,
     },
     ...partial,
   };
@@ -111,8 +114,9 @@ function compositionCtx(
   payload: MasterDashboardOperationalDto,
   evaluationNowMs: number,
   receiptMs = evaluationNowMs,
-  atResponseReceipt = evaluationNowMs === receiptMs,
+  atResponseReceipt?: boolean,
 ): OperationalClientProjectionContext {
+  const receiptActive = atResponseReceipt ?? false;
   const serverEval = Date.parse(payload.statusEvaluation?.evaluatedAt ?? '');
   return {
     evaluationNowMs,
@@ -120,7 +124,8 @@ function compositionCtx(
     serverEvaluatedAtMs: Number.isFinite(serverEval) ? serverEval : null,
     clientFetchAtMs: receiptMs,
     lastAttemptAtMs: receiptMs,
-    atResponseReceipt,
+    atResponseReceipt: receiptActive,
+    verificationState: receiptActive ? 'VERIFIED' : 'UNVERIFIED',
   };
 }
 
@@ -238,9 +243,23 @@ describe('operational projection R2 matrix', () => {
         uncertain: true,
       },
     });
-    const healthy = dto({ overallStatus: 'healthy', lastKnownCritical: null });
+    const healthyBase = dto({ overallStatus: 'healthy', lastKnownCritical: null });
+    const healthy = {
+      ...healthyBase,
+      platformHealth: {
+        ...healthyBase.platformHealth!,
+        monitoring: { systemHealth: 'ok' },
+        alerts: [],
+      },
+      observations: {
+        ...healthyBase.observations,
+        monitoringCollectedInComposition: true,
+        monitoringObservedAt: healthyBase.generatedAt,
+        alertsObservedAt: healthyBase.generatedAt,
+      },
+    };
     const receipt = Date.parse(healthy.statusEvaluation!.evaluatedAt);
-    const ctx = compositionCtx(healthy, receipt, receipt);
+    const ctx = compositionCtx(healthy, receipt, receipt, true);
     const { dto: merged } = mergeOperationalDashboardDto(previous, healthy, ctx);
     expect(merged.lastKnownCritical).toBeNull();
   });
@@ -273,7 +292,22 @@ describe('operational projection R2 matrix', () => {
       },
     });
     const receipt = Date.parse(incoming.statusEvaluation!.evaluatedAt);
-    const { retained } = mergeOperationalDashboardDto(previous, incoming, compositionCtx(incoming, receipt, receipt), []);
+    const previousRetained = [
+      {
+        signalId: 'platform-health-monitoring',
+        severity: 'critical' as const,
+        summary: 'Monitoring critical',
+        affectedComponent: 'Observability',
+        sourceObservedAt: '2026-06-01T00:00:00.000Z',
+        uncertain: false,
+      },
+    ];
+    const { retained } = mergeOperationalDashboardDto(
+      previous,
+      incoming,
+      compositionCtx(incoming, receipt, receipt, true),
+      previousRetained,
+    );
     expect(retained.some((r) => r.signalId === 'queue-monitoring')).toBe(false);
     expect(retained.some((r) => r.signalId === 'platform-health-monitoring')).toBe(true);
   });
@@ -495,7 +529,12 @@ describe('operational projection R2 matrix', () => {
         uncertain: false,
       },
     ];
-    const incoming = dto({ incidents: [] });
+    const incoming = dto({
+      incidents: [],
+      observations: {
+        incidentsListComplete: false,
+      },
+    });
     const receipt = Date.parse(incoming.statusEvaluation!.evaluatedAt);
     const retained = mergeRetainedCriticalSignals(previous, incoming, compositionCtx(incoming, receipt, receipt, true), {
       platformHealthPartial: false,
@@ -604,7 +643,7 @@ describe('operational projection R2 matrix', () => {
     );
     await pending;
     expect(__getOperationalCompositionReceiptMsForTests()).toBe(priorReceipt);
-    expect(__getCompositionVerifiedUntilRefetchForTests()).toBe(false);
+    expect(__getOperationalVerificationStateForTests()).toBe('UNVERIFIED');
     const projection = getOperationalDashboardSnapshot().projection;
     expect(projection?.compositionVerifiedAtReceipt).toBe(false);
     expect(projection?.currentStatusExpired).toBe(true);
@@ -614,10 +653,10 @@ describe('operational projection R2 matrix', () => {
   it('SEAL-02 failed refresh immediately invalidates composition verification', async () => {
     const healthy = dto({ overallStatus: 'healthy' });
     __setOperationalDashboardForTests(healthy, Date.now(), buildOperationalDashboardIdentity(masterUser));
-    expect(__getCompositionVerifiedUntilRefetchForTests()).toBe(true);
+    expect(__getOperationalVerificationStateForTests()).toBe('VERIFIED');
     apiMock.dashboardOperational.mockRejectedValueOnce(new Error('network'));
     await fetchOperationalDashboard(true);
-    expect(__getCompositionVerifiedUntilRefetchForTests()).toBe(false);
+    expect(__getOperationalVerificationStateForTests()).toBe('UNVERIFIED');
     const projection = getOperationalDashboardSnapshot().projection;
     expect(projection?.compositionVerifiedAtReceipt).toBe(false);
     expect(projection?.currentStatusExpired).toBe(true);
@@ -646,10 +685,10 @@ describe('operational projection R2 matrix', () => {
       }),
     );
     await fetchOperationalDashboard(true);
-    expect(__getCompositionVerifiedUntilRefetchForTests()).toBe(true);
+    expect(__getOperationalVerificationStateForTests()).toBe('VERIFIED');
     expect(getOperationalDashboardSnapshot().projection?.currentStatusExpired).toBe(false);
     await vi.advanceTimersByTimeAsync(31_000);
-    expect(__getCompositionVerifiedUntilRefetchForTests()).toBe(true);
+    expect(__getOperationalVerificationStateForTests()).toBe('VERIFIED');
     expect(getOperationalDashboardSnapshot().projection?.currentStatusExpired).toBe(false);
     expect(getOperationalDashboardSnapshot().projection?.compositionVerifiedAtReceipt).toBe(true);
     vi.useRealTimers();

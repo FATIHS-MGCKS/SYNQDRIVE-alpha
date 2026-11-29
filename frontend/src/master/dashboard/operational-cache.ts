@@ -3,6 +3,8 @@ import {
   mergeOperationalDashboardDto,
   projectOperationalDashboardState,
   type OperationalClientProjection,
+  type OperationalClientProjectionContext,
+  type OperationalVerificationState,
   type RetainedCriticalSignalObservation,
 } from './operational-projection';
 import {
@@ -54,11 +56,7 @@ let lastFetchError: string | null = null;
 let retainedCriticalSignals: RetainedCriticalSignalObservation[] = [];
 let compositionReceiptMs: number | null = null;
 let serverEvaluatedAtMs: number | null = null;
-/**
- * Allows composition-receipt provenance in projection until partial/failure/reset.
- * Not cleared by the projection tick (FIX03 — no client TTL masquerading as freshness).
- */
-let compositionVerifiedUntilRefetch = false;
+let verificationState: OperationalVerificationState = 'UNVERIFIED';
 const listeners = new Set<Listener>();
 let projectionTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -78,21 +76,15 @@ function serverEvaluatedAtFromDto(data: MasterDashboardOperationalDto | null): n
   return Number.isFinite(ms) ? ms : null;
 }
 
-function buildProjectionContext(attemptAt: number): {
-  evaluationNowMs: number;
-  compositionReceiptMs: number | null;
-  serverEvaluatedAtMs: number | null;
-  clientFetchAtMs: number;
-  lastAttemptAtMs: number;
-  atResponseReceipt: boolean;
-} {
+function buildProjectionContext(attemptAt: number): OperationalClientProjectionContext {
   return {
     evaluationNowMs: Date.now(),
     compositionReceiptMs,
     serverEvaluatedAtMs,
     clientFetchAtMs: cachedAt,
     lastAttemptAtMs: attemptAt,
-    atResponseReceipt: compositionVerifiedUntilRefetch,
+    atResponseReceipt: verificationState === 'VERIFIED',
+    verificationState,
   };
 }
 
@@ -153,7 +145,7 @@ function assertIdentityBoundary(): OperationalDashboardIdentity | null {
       retainedCriticalSignals = [];
       compositionReceiptMs = null;
       serverEvaluatedAtMs = null;
-      compositionVerifiedUntilRefetch = false;
+      verificationState = 'UNVERIFIED';
     }
     boundIdentityKey = key;
     commitSnapshot();
@@ -166,7 +158,7 @@ function assertIdentityBoundary(): OperationalDashboardIdentity | null {
     retainedCriticalSignals = [];
     compositionReceiptMs = null;
     serverEvaluatedAtMs = null;
-    compositionVerifiedUntilRefetch = false;
+    verificationState = 'UNVERIFIED';
     boundIdentityKey = null;
     commitSnapshot();
     return null;
@@ -241,13 +233,13 @@ function commitOperationalDashboard(
 
   const serverEval = serverEvaluatedAtFromDto(cached);
   if (platformHealthPartial) {
-    compositionVerifiedUntilRefetch = false;
+    verificationState = 'UNVERIFIED';
   } else {
     compositionReceiptMs = receiptMs;
     serverEvaluatedAtMs = serverEval;
     cachedAt = receiptMs;
-    compositionVerifiedUntilRefetch =
-      compositionReceiptEligible && serverEval != null;
+    verificationState =
+      compositionReceiptEligible && serverEval != null ? 'VERIFIED' : 'UNVERIFIED';
   }
 
   commitSnapshot();
@@ -266,15 +258,27 @@ export async function fetchOperationalDashboard(
   if (!force && cached && Date.now() - cachedAt < REFRESH_MS) {
     return cached;
   }
-  if (inflight) return inflight;
+  if (inflight && !force) return inflight;
+  if (inflight && force) {
+    inflightGeneration = 0;
+    inflight = null;
+  }
 
   const requestGen = ++requestGeneration;
   const dispatchIdentityKey = operationalIdentityKey(identity);
   const attemptAt = Date.now();
   lastAttemptAt = attemptAt;
+  if (verificationState === 'VERIFIED') {
+    verificationState = 'REFRESHING';
+  } else if (verificationState !== 'REFRESHING') {
+    verificationState = 'REFRESHING';
+  }
+  commitSnapshot();
 
   const { api } = await import('../../lib/api');
   if (requestGen !== requestGeneration) {
+    verificationState = 'UNVERIFIED';
+    commitSnapshot();
     return null;
   }
   const afterImportIdentity = readOperationalDashboardIdentity();
@@ -284,6 +288,8 @@ export async function fetchOperationalDashboard(
     operationalIdentityKey(afterImportIdentity) !== dispatchIdentityKey ||
     operationalIdentityKey(afterImportIdentity) !== boundIdentityKey
   ) {
+    verificationState = 'UNVERIFIED';
+    commitSnapshot();
     return null;
   }
 
@@ -315,7 +321,7 @@ export async function fetchOperationalDashboard(
         return null;
       }
       lastFetchError = err instanceof Error ? err.message : 'Dashboard konnte nicht geladen werden';
-      compositionVerifiedUntilRefetch = false;
+      verificationState = 'UNVERIFIED';
       retainedCriticalSignals = retainedCriticalSignals.map((r) => ({ ...r, uncertain: true }));
       if (cached) {
         const primary = primaryLastKnown(retainedCriticalSignals);
@@ -346,7 +352,7 @@ export function resetOperationalDashboardAuthBoundary(): void {
   retainedCriticalSignals = [];
   compositionReceiptMs = null;
   serverEvaluatedAtMs = null;
-  compositionVerifiedUntilRefetch = false;
+  verificationState = 'UNVERIFIED';
   commitSnapshot();
   notify();
 }
@@ -393,10 +399,10 @@ export function __setOperationalDashboardForTests(
     const { dto, retained } = mergeOperationalDashboardDto(null, data, mergeCtx, retainedCriticalSignals);
     retainedCriticalSignals = retained;
     cached = dto as MasterDashboardOperationalDto;
-    compositionVerifiedUntilRefetch = serverEvaluatedAtMs != null;
+    verificationState = serverEvaluatedAtMs != null ? 'VERIFIED' : 'UNVERIFIED';
   } else {
     retainedCriticalSignals = [];
-    compositionVerifiedUntilRefetch = false;
+    verificationState = 'UNVERIFIED';
   }
   commitSnapshot();
   notify();
@@ -409,9 +415,9 @@ export function __getOperationalCompositionReceiptMsForTests(): number | null {
   return compositionReceiptMs;
 }
 
-/** Test helper — composition receipt provenance active for projection (not cleared by projection tick). */
-export function __getCompositionVerifiedUntilRefetchForTests(): boolean {
-  return compositionVerifiedUntilRefetch;
+/** Test helper — client verification lifecycle state. */
+export function __getOperationalVerificationStateForTests(): OperationalVerificationState {
+  return verificationState;
 }
 
 export function __resetOperationalDashboardForTests(): void {
@@ -426,7 +432,7 @@ export function __resetOperationalDashboardForTests(): void {
   retainedCriticalSignals = [];
   compositionReceiptMs = null;
   serverEvaluatedAtMs = null;
-  compositionVerifiedUntilRefetch = false;
+  verificationState = 'UNVERIFIED';
   if (projectionTimer) {
     clearInterval(projectionTimer);
     projectionTimer = null;

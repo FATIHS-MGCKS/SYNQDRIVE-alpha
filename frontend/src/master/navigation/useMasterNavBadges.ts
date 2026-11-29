@@ -172,7 +172,7 @@ export function useMasterNavBadges(): MasterNavBadges {
       unsub();
       clearInterval(interval);
     };
-  }, [operationalSnapshot.revision]);
+  }, []);
 
   return deriveBadges(badgeState);
 }

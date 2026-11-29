@@ -134,6 +134,8 @@ export interface MasterDashboardOperationalDto {
     readinessCollectedInComposition?: boolean;
     monitoringHistoricalWindowQueriedInComposition?: boolean;
     alertsLiveCompositionFetch?: boolean;
+    monitoringCollectedInComposition?: boolean;
+    incidentsListComplete?: boolean;
     clientMustNotTreatGeneratedAtAsSourceObservation?: boolean;
   };
   statusEvaluation?: {

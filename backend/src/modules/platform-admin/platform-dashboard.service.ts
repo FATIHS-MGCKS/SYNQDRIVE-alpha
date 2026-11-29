@@ -360,13 +360,31 @@ export class PlatformDashboardService {
         incidentsEvaluatedAt: generatedAt,
         platformHealthComposedAt: platformHealth?.generatedAt ?? null,
         platformHealthObservedAt: null,
-        readinessObservedAt: null,
+        readinessObservedAt:
+          platformHealth != null && !moduleErrors.platformHealth
+            ? platformHealth.generatedAt ?? generatedAt
+            : null,
         monitoringObservedAt: null,
-        alertsObservedAt: null,
+        alertsObservedAt:
+          platformHealth != null && !moduleErrors.platformHealth
+            ? (() => {
+                const crit = (platformHealth.alerts as Array<{ lastSeen?: string }> | undefined)?.filter(
+                  (a) => (a as { severity?: string }).severity === 'critical',
+                );
+                if (!crit?.length) return null;
+                const seen = crit
+                  .map((a) => a.lastSeen)
+                  .filter((t): t is string => typeof t === 'string' && t.length > 0);
+                return seen.length ? seen.reduce((max, t) => (t > max ? t : max)) : null;
+              })()
+            : null,
         queueObservedAt: qm?.observedAt ?? null,
-        readinessCollectedInComposition: platformHealth != null,
-        monitoringHistoricalWindowQueriedInComposition: platformHealth != null,
-        alertsLiveCompositionFetch: platformHealth != null,
+        readinessCollectedInComposition: platformHealth != null && !moduleErrors.platformHealth,
+        monitoringHistoricalWindowQueriedInComposition:
+          platformHealth != null && !moduleErrors.platformHealth,
+        monitoringCollectedInComposition: false,
+        alertsLiveCompositionFetch: platformHealth != null && !moduleErrors.platformHealth,
+        incidentsListComplete: incidents.length <= 20,
         clientMustNotTreatGeneratedAtAsSourceObservation: true,
       },
       statusEvaluation: canonicalEval

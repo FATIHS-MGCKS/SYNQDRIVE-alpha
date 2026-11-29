@@ -77,6 +77,7 @@ function StatusHero({
   data,
   effectiveOverallStatus,
   showLastKnownCritical,
+  retainedCriticalSignals,
   isStale,
   onRefresh,
   onNavigate,
@@ -85,6 +86,12 @@ function StatusHero({
   data: MasterDashboardOperationalDto;
   effectiveOverallStatus: MasterDashboardOperationalDto['overallStatus'];
   showLastKnownCritical: boolean;
+  retainedCriticalSignals: Array<{
+    summary: string;
+    affectedComponent: string;
+    sourceObservedAt: string;
+    uncertain: boolean;
+  }>;
   isStale: boolean;
   onRefresh: () => void;
   onNavigate: (view: string, params?: Record<string, string>) => void;
@@ -118,7 +125,7 @@ function StatusHero({
               Stand: {formatGeneratedAt(data.generatedAt)}
             </span>
             {isStale && (
-              <MasterStaleDataHint label="Daten möglicherweise veraltet." onRefresh={onRefresh} />
+              <MasterStaleDataHint label={t('master.dashboard.staleHint')} onRefresh={onRefresh} />
             )}
           </div>
 
@@ -137,15 +144,21 @@ function StatusHero({
             <p className="text-sm text-muted-foreground">Keine aktiven operativen Vorfälle.</p>
           )}
 
-          {showLastKnownCritical && data.lastKnownCritical ? (
-            <p className="text-sm text-[color:var(--status-critical)]">
-              {t('master.dashboard.lastKnownCritical', {
-                component: data.lastKnownCritical.affectedComponent,
-                summary: data.lastKnownCritical.summary,
-                time: formatRelativeDe(data.lastKnownCritical.observedAt),
-              })}
-            </p>
-          ) : null}
+          {showLastKnownCritical
+            ? retainedCriticalSignals.map((signal) => (
+                <p
+                  key={`${signal.affectedComponent}:${signal.sourceObservedAt}`}
+                  className="text-sm text-[color:var(--status-critical)]"
+                >
+                  {t('master.dashboard.lastKnownCritical', {
+                    component: signal.affectedComponent,
+                    summary: signal.summary,
+                    time: formatRelativeDe(signal.sourceObservedAt),
+                  })}
+                  {signal.uncertain ? ` (${t('master.dashboard.staleHint')})` : ''}
+                </p>
+              ))
+            : null}
 
           {incidentSummary.affectedOrganizationCount > 0 && (
             <p className="text-xs text-muted-foreground">
@@ -725,7 +738,7 @@ export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) 
         meta={
           <span className="text-xs text-muted-foreground">
             Stand: {formatGeneratedAt(data.generatedAt)}
-            {isStale ? ' · möglicherweise veraltet' : ''}
+            {isStale ? ` · ${t('master.dashboard.staleHint')}` : ''}
           </span>
         }
         actions={
@@ -746,6 +759,14 @@ export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) 
         data={data}
         effectiveOverallStatus={effectiveOverallStatus}
         showLastKnownCritical={Boolean(projection?.showLastKnownCritical)}
+        retainedCriticalSignals={
+          projection?.retainedCriticalSignals?.map((r) => ({
+            summary: r.summary,
+            affectedComponent: r.affectedComponent,
+            sourceObservedAt: r.sourceObservedAt,
+            uncertain: r.uncertain,
+          })) ?? []
+        }
         isStale={isStale}
         onRefresh={() => void refresh()}
         onNavigate={go}

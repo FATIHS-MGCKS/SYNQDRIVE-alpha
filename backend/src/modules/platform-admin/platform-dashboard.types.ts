@@ -153,8 +153,12 @@ export interface DashboardOperationalDto {
     alertsObservedAt?: string | null;
     queueObservedAt?: string | null;
     readinessCollectedInComposition?: boolean;
+    /** True only when composition included a live monitoring observation (not historical-only). */
+    monitoringCollectedInComposition?: boolean;
     monitoringHistoricalWindowQueriedInComposition?: boolean;
     alertsLiveCompositionFetch?: boolean;
+    /** True when the incident list is authoritative and complete (not truncated). */
+    incidentsListComplete?: boolean;
     clientMustNotTreatGeneratedAtAsSourceObservation?: boolean;
   };
   incidentSummary: DashboardIncidentSummaryDto;

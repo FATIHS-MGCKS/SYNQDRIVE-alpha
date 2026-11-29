@@ -23,7 +23,7 @@ describe('PlatformOpsService', () => {
       postgres: { lastSuccessAt: new Date().toISOString(), status: 'ok' },
       clickhouse: { lastSuccessAt: null, status: 'unknown' },
       offsite: { lastSyncAt: null, status: 'unknown' },
-      restoreValidation: { lastRunAt: null, status: 'unknown' },
+      restoreValidation: { lastRunAt: new Date().toISOString(), status: 'passed' },
       source: 'none',
     }),
   };
@@ -95,9 +95,21 @@ describe('PlatformOpsService', () => {
   });
 
   it('returns healthy overview when platform health is healthy', async () => {
+    const nowIso = new Date().toISOString();
     platformAdmin.getPlatformHealth.mockResolvedValue({
-      generatedAt: new Date().toISOString(),
+      generatedAt: nowIso,
       overallStatus: 'healthy',
+      statusEvaluation: {
+        aggregate: 'HEALTHY',
+        overall: 'healthy',
+        coverage: 'COMPLETE',
+        evaluatedAt: nowIso,
+      },
+      queueMonitoring: {
+        availability: 'observed',
+        observedAt: nowIso,
+        scope: 'platform',
+      },
       readiness: {
         status: 'ok',
         checks: {
@@ -110,7 +122,7 @@ describe('PlatformOpsService', () => {
       },
       monitoring: { systemHealth: 'healthy', unhealthyWorkers: 0, errorRatePercent: 0 },
       alerts: [],
-      queues: [],
+      queues: [{ queue: 'default', status: 'healthy', failed: 0, observation: 'observed' }],
       integrations: { dimo: { total: 0, connected: 0, disconnected: 0, tokenHealth: { status: 'VALID' } } },
     });
     billingAdmin.getOverview.mockResolvedValue({

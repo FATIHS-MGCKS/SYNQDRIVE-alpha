@@ -1,5 +1,6 @@
 export {
   extractRetainedCriticalSignals,
+  type OperationalVerificationState,
   mergeOperationalDashboardDto,
   mergeRetainedCriticalSignals,
   projectOperationalDashboardState,
