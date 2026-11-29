@@ -118,6 +118,24 @@ describe('useMasterIdentityPrivilegedMutations', () => {
     allows.mockRestore();
   });
 
+  it('does not retain pending when STEP_UP_REQUIRED arrives after auth dispatch changes', async () => {
+    vi.spyOn(admission, 'executeIdentityPrivilegedMutation').mockRejectedValueOnce(
+      new Error('[STEP_UP_REQUIRED] MFA'),
+    );
+    vi.spyOn(transport, 'authDispatchIdentityUnchanged').mockReturnValueOnce(true).mockReturnValue(false);
+
+    const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
+
+    await expect(
+      result.current.runWithStepUp({
+        op: baseOp,
+        assertStillAdmitted: () => true,
+      }),
+    ).rejects.toThrow('STEP_UP_REQUIRED');
+
+    expect(result.current.hasPending()).toBe(false);
+  });
+
   it('does not retain pending when STEP_UP_REQUIRED arrives after admission invalidates', async () => {
     vi.spyOn(admission, 'executeIdentityPrivilegedMutation').mockRejectedValueOnce(
       new Error('[STEP_UP_REQUIRED] MFA'),

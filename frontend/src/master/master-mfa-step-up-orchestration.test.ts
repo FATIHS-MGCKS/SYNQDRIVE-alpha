@@ -63,4 +63,25 @@ describe('runMasterMfaStepUpSuccessRetries', () => {
     expect(retryIam).toHaveBeenCalledTimes(1);
   });
 
+  it('duplicate MFA success dispatch does not retry after pending clears', async () => {
+    claimMasterStepUpRetryOwner('identity');
+  let identityPending = true;
+    const retryIdentity = vi.fn().mockImplementation(async () => {
+      identityPending = false;
+      return true;
+    });
+    const input = {
+      retryOrg: vi.fn().mockResolvedValue(false),
+      retryIam: vi.fn().mockResolvedValue(false),
+      retryIdentity,
+      orgHasPending: () => false,
+      iamHasPending: () => false,
+      identityHasPending: () => identityPending,
+    };
+    await runMasterMfaStepUpSuccessRetries(input);
+    await runMasterMfaStepUpSuccessRetries(input);
+    expect(retryIdentity).toHaveBeenCalledTimes(1);
+    clearMasterStepUpRetryOwner();
+  });
+
 });

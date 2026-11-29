@@ -23,6 +23,7 @@ import {
   executeIdentityPrivilegedMutation,
   type MasterIdentityProfilePendingOp,
 } from '../master-identity-privileged-admission';
+import { shouldRetainProfileSubmitIntentOnError } from '../master-profile-patch-submit-lifecycle';
 
 const INPUT =
   'w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm outline-none focus:border-ring';
@@ -170,6 +171,7 @@ export function GlobalProfileEditPanel({
 
     submitAdmittedRef.current = true;
     setSaving(true);
+    let retainSubmitIntentOnExit = false;
     editBaselineRef.current = profileDtoToDraft(snapshot);
 
     const frozenPatch = structuredClone(submittedPatchRef.current!.patch);
@@ -227,13 +229,16 @@ export function GlobalProfileEditPanel({
       const code = parseHttpErrorCodeFromUnknown(err);
       const status = parseHttpErrorStatusFromUnknown(err);
       if (code === 'STEP_UP_REQUIRED' || (err instanceof Error && err.message.includes('STEP_UP_REQUIRED'))) {
+        retainSubmitIntentOnExit = true;
         return;
       }
+      retainSubmitIntentOnExit = shouldRetainProfileSubmitIntentOnError(err);
       if (code === 'OPERATION_IDEMPOTENCY_CONFLICT') {
         toast.error(t('master.securityAccess.userDetail.profile.conflict'));
       } else if (status === 400 || code === 'BAD_REQUEST') {
         saveOperationKeyRef.current = newIdempotencyKey('ma-global-profile');
         submittedPatchRef.current = null;
+        retainSubmitIntentOnExit = false;
         toast.error(t('master.securityAccess.userDetail.profile.failed'));
       } else {
         toast.error(t('master.securityAccess.userDetail.profile.failed'));
@@ -245,7 +250,7 @@ export function GlobalProfileEditPanel({
         (op) =>
           op.kind === 'profile' && op.userId === userId && op.drawerGeneration === generationAtStart,
       );
-      if (!stillStepUpPending) {
+      if (!stillStepUpPending && !retainSubmitIntentOnExit) {
         submitAdmittedRef.current = false;
         submittedPatchRef.current = null;
       }

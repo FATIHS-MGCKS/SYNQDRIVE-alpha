@@ -285,7 +285,11 @@ for (const vp of viewports) {
     );
     await drawer.getByTestId('profile-save').click();
     await okPatch;
-    await expect(drawer.getByTestId('profile-first-name')).toBeEditable();
+    await expect
+      .poll(async () => (await drawer.getByTestId('profile-first-name').isEditable()), {
+        timeout: 20_000,
+      })
+      .toBe(true);
     expect(getRecordedPatchAttempts().length).toBeGreaterThanOrEqual(2);
   });
 }

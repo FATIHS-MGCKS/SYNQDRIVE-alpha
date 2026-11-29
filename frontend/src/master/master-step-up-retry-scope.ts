@@ -7,8 +7,12 @@ export function resetMasterStepUpRetryScopeForTests(): void {
 }
 
 /** Last privileged mutation that retained pending owns the MFA retry. */
-export function claimMasterStepUpRetryOwner(domain: MasterStepUpRetryDomain): void {
+export function claimMasterStepUpRetryOwner(domain: MasterStepUpRetryDomain): boolean {
+  if (activeRetryDomain !== null && activeRetryDomain !== domain) {
+    return false;
+  }
   activeRetryDomain = domain;
+  return true;
 }
 
 export function bindMasterStepUpRetryOwnerFromStepUpAction(action: string | undefined): void {

@@ -99,6 +99,9 @@ export function useMasterIdentityPrivilegedMutations() {
           if (!request.assertStillAdmitted()) {
             pendingRef.current = null;
             touchPending();
+          } else if (!authDispatchIdentityUnchanged(stored.authIdentity)) {
+            pendingRef.current = null;
+            touchPending();
           } else {
             pendingRef.current = stored;
             touchPending();

@@ -27,6 +27,8 @@ function readJson(file) {
   }
 }
 
+const KNOWN_ASSERTION_STATUSES = new Set(['passed', 'failed', 'pending', 'skipped', 'todo']);
+
 function aggregateJestReport(report) {
   if (!report || typeof report !== 'object') fail('report must be object');
   const results = report.testResults;
@@ -43,6 +45,10 @@ function aggregateJestReport(report) {
     const assertionResults = tr.assertionResults ?? [];
     if (assertionResults.length > 0) {
       for (const ar of assertionResults) {
+        const status = ar.status;
+        if (status == null || !KNOWN_ASSERTION_STATUSES.has(String(status))) {
+          fail(`unknown assertion status: ${status}`);
+        }
         if (ar.status === 'pending') pending += 1;
         else if (ar.status === 'skipped') skipped += 1;
         else if (ar.status === 'todo') todo += 1;
@@ -68,14 +74,21 @@ function aggregateJestReport(report) {
 function validateSuiteReport(suite, reportPath, runId) {
   if (!fs.existsSync(reportPath)) fail(`missing suite report: ${suite.id}`);
   const report = readJson(reportPath);
-  if (report.runId != null && String(report.runId) !== String(runId)) {
+  if (report.runId == null || String(report.runId).trim() === '') {
+    fail(`missing runId on ${suite.id}`);
+  }
+  if (String(report.runId) !== String(runId)) {
     fail(`stale runId on ${suite.id}`);
   }
   const agg = aggregateJestReport(report);
   if (agg.executed === 0) fail(`zero executed tests for ${suite.id}`);
+  if (agg.passed === 0) fail(`zero passed tests for ${suite.id}`);
   if (agg.failed > 0) fail(`failed tests in ${suite.id}`);
   if (agg.skipped > 0) fail(`skipped mandatory tests in ${suite.id}`);
   if (agg.pending > 0) fail(`pending mandatory tests in ${suite.id}`);
+  if (agg.todo > 0) fail(`todo mandatory tests in ${suite.id}`);
+  const sum = agg.passed + agg.failed + agg.pending + agg.skipped + agg.todo;
+  if (sum < agg.executed) fail(`invalid test counter aggregation for ${suite.id}`);
   const identity = agg.specPaths.find((p) => p.includes(suite.specSuffix));
   if (!identity) fail(`suite identity mismatch for ${suite.id}: expected ${suite.specSuffix}`);
   return agg;
@@ -108,7 +121,10 @@ export function validateGateEvidence({
     const reportPath = path.join(manifestDir, `${suite.id}.json`);
     const exitPath = path.join(manifestDir, `${suite.id}.exit`);
     if (!fs.existsSync(exitPath)) fail(`missing exit file for ${suite.id}`);
-    const exitCode = Number(fs.readFileSync(exitPath, 'utf8').trim());
+    const exitRaw = fs.readFileSync(exitPath, 'utf8').trim();
+    if (exitRaw === '') fail(`empty exit file for ${suite.id}`);
+    const exitCode = Number(exitRaw);
+    if (!Number.isFinite(exitCode)) fail(`invalid exit file for ${suite.id}`);
     if (exitCode !== 0) fail(`nonzero jest exit for ${suite.id}: ${exitCode}`);
     const agg = validateSuiteReport(suite, reportPath, runId);
     executedSuites += 1;
@@ -123,6 +139,7 @@ export function validateGateEvidence({
   }
 
   if (executedSuites !== expected) fail(`suite count mismatch`);
+  if (totalPassed === 0) fail('aggregate passed test count is zero');
 
   return {
     TESTED_CODE_SHA: testedCodeSha ?? meta.testedCodeSha ?? 'unknown',

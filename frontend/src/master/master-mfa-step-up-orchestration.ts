@@ -44,15 +44,21 @@ export async function runMasterMfaStepUpSuccessRetries(input: {
   const effectiveOwner = owner ?? solePendingDomain(input);
 
   const retriedOrg =
-    effectiveOwner === 'org-patch' && masterStepUpDomainMayRetry('org-patch', effectiveOwner)
+    effectiveOwner === 'org-patch' &&
+    input.orgHasPending() &&
+    masterStepUpDomainMayRetry('org-patch', effectiveOwner)
       ? await tryRetry(input.retryOrg)
       : false;
   const retriedIam =
-    effectiveOwner === 'org-iam' && masterStepUpDomainMayRetry('org-iam', effectiveOwner)
+    effectiveOwner === 'org-iam' &&
+    input.iamHasPending() &&
+    masterStepUpDomainMayRetry('org-iam', effectiveOwner)
       ? await tryRetry(input.retryIam)
       : false;
   const retriedIdentity =
-    effectiveOwner === 'identity' && masterStepUpDomainMayRetry('identity', effectiveOwner)
+    effectiveOwner === 'identity' &&
+    input.identityHasPending() &&
+    masterStepUpDomainMayRetry('identity', effectiveOwner)
       ? await tryRetry(input.retryIdentity)
       : false;
 

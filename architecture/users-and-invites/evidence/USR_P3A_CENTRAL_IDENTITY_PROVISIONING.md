@@ -434,3 +434,19 @@
 ## Remaining matrix (P3A.3B)
 
 Full A01–A24 on disposable PG with real guards, lost-ack replay E2E, org-provision + invite acceptance PG, concurrent recovery scenarios, and CI gate wiring.
+
+## P3A final green CI residual seal (PR #2544)
+
+**Operation:** `SYNQDRIVE_MASTER_USERS_P3A_FINAL_GREEN_CI_RESIDUAL_SEAL`  
+**Prior certified HEAD:** `c60790596f597ce7009516776a9e65c6a33b7717`  
+**GitHub CI (prior):** run `46223961422`, job `141224813015`, merge SHA `b979bc8b226b84e70551330e456dcd93e207f8d0`, **11/11 suites, 119/119 tests**
+
+| Residual | Scope | Evidence (post-repair HEAD) |
+|--------|--------|----------------------------|
+| **R01** | Challenge owner overwrite denied; duplicate MFA retry gated on pending | `master-step-up-retry-scope.ts`, `master-mfa-step-up-orchestration.ts`, vitest |
+| **R02** | Auth continuity at STEP_UP pending retention | `useMasterIdentityPrivilegedMutations.ts`, vitest |
+| **R03** | Ambiguous profile submit retains frozen `submittedPatchRef` | `master-profile-patch-submit-lifecycle.ts`, `GlobalProfileEditPanel.tsx`, vitest |
+| **R04** | Manifest validator + isolated negative harness (10 cases + positive) | `usr-p3a3-postgres-gate-evidence.mjs`, negative harness **PASS** |
+| **R05** | Dedicated Playwright **506/506**, vitest residual **96/96**, build/tsc/i18n/registry/graph **PASS** | `/opt/cursor/artifacts/r05-playwright-residual-seal-final.log`, `r05-vitest-residual-seal.log` |
+
+**P07:** Re-run USR-P3A PostgreSQL CI on final residual HEAD (required after push; no historical CI substitution).
