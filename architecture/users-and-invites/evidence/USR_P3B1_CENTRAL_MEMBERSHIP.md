@@ -43,9 +43,10 @@ DTO allowlists: `dto/master-security-membership.dto.ts`. Idempotency: client `id
 **Gate:** `backend/scripts/test/usr-p3b1-postgres-gate.sh` (manifest: `usr-p3b1-gate-suite-manifest.json` — **9 suites**)  
 **Disposable DB:** loopback `usr_p2_*` + IAM parity SQL (same preflight as USR-P2/P3A)
 
-**Result (FINAL_BOUNDED_CONTRADICTION_CLOSEOUT @ tested product SHA — see gate log):** gate **81/81** tests across **9** suites, **0** required skips, exit **0**; 17-case negative harness **PASS**; `REQUIRED_SKIP_VETO=PASS`.
+**Tested product SHA:** `89352ccabc29c65d3a446e221fdfbff48f198fb1`  
+**Result (FINAL_BOUNDED_CONTRADICTION_CLOSEOUT):** gate **81/81** tests across **9** suites, **0** required skips, exit **0**; 17-case negative harness **PASS**; `REQUIRED_SKIP_VETO=PASS`.
 
-Evidence log: `/opt/cursor/artifacts/p3b1-gate-final2.log`
+Evidence log: `/opt/cursor/artifacts/p3b1-gate-2603d58.log`
 
 **P3A regression @ closeout:** `usr-p3a3-postgres-gate.sh` → **11/11 suites, 119/119**, exit **0** (`/opt/cursor/artifacts/p3a3-gate-closeout.log`).
 
