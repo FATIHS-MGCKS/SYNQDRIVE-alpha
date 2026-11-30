@@ -6,6 +6,10 @@ import {
   MASTER_SECURITY_MEMBERSHIP_ROLE_OPERATION_DOMAIN,
 } from './master-security-role-operation.policy';
 import { MASTER_SECURITY_MEMBERSHIP_OPERATION_DOMAIN } from './master-security-membership-operation.policy';
+import {
+  buildMasterSecurityGlobalAccountAuditIdempotencyKey,
+  MASTER_SECURITY_GLOBAL_ACCOUNT_OPERATION_DOMAIN,
+} from './master-security-global-account-operation.policy';
 
 const DOMAIN_BY_KEY = [
   {
@@ -15,6 +19,10 @@ const DOMAIN_BY_KEY = [
   {
     keyFor: buildMasterSecurityRoleAuditIdempotencyKey,
     domain: MASTER_SECURITY_MEMBERSHIP_ROLE_OPERATION_DOMAIN,
+  },
+  {
+    keyFor: buildMasterSecurityGlobalAccountAuditIdempotencyKey,
+    domain: MASTER_SECURITY_GLOBAL_ACCOUNT_OPERATION_DOMAIN,
   },
 ] as const;
 

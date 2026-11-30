@@ -66,8 +66,17 @@ export interface GovernanceUserMembershipDto {
   status: string;
 }
 
+export interface GovernanceGlobalAccountLifecycleReadModel {
+  globalAccountStatus: string;
+  platformAccessUsable: boolean;
+  allowedActions: Array<'GLOBAL_DEACTIVATE' | 'GLOBAL_SUSPEND' | 'GLOBAL_REACTIVATE'>;
+}
+
 export interface GovernanceUserDetailDto extends GovernanceUserListItemDto {
   createdAt: string;
+  globalAccountStatus: string;
+  platformAccessUsable: boolean;
+  globalAccountLifecycle: GovernanceGlobalAccountLifecycleReadModel;
   globalProfile: GovernanceGlobalProfileDto;
   memberships: GovernanceUserMembershipDto[];
   mfa: {

@@ -14,6 +14,7 @@ import {
   parsePagination,
   type PaginationParams,
 } from '@shared/utils/pagination';
+import { listAllowedGlobalAccountLifecycleActions } from './policies/global-account-lifecycle-transition.policy';
 import { MASTER_ADMIN_AUDIT_DOMAIN } from '@modules/activity-log/master-admin-audit.contract';
 import {
   buildPermissionGroups,
@@ -238,9 +239,19 @@ export class SecurityGovernanceService {
       take: 5,
     });
 
+    const allowedActions = listAllowedGlobalAccountLifecycleActions(user.status);
+    const globalAccountLifecycle = {
+      globalAccountStatus: user.status,
+      platformAccessUsable: user.status === UserStatus.ACTIVE,
+      allowedActions,
+    };
+
     return {
       ...base,
       createdAt: user.createdAt.toISOString(),
+      globalAccountStatus: user.status,
+      platformAccessUsable: user.status === UserStatus.ACTIVE,
+      globalAccountLifecycle,
       globalProfile: {
         name: user.name,
         firstName: user.firstName,
