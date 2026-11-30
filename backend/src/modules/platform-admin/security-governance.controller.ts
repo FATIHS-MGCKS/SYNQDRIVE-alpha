@@ -34,11 +34,13 @@ import {
   GovernanceUpdateGlobalProfileDto,
 } from '@modules/users/dto';
 import { MasterSecurityMembershipService } from './master-security-membership.service';
+import { MasterSecurityMembershipRoleService } from './master-security-membership-role.service';
 import {
   MasterSecurityMembershipAssignDto,
   MasterSecurityMembershipInviteDto,
   MasterSecurityMembershipScopedDto,
 } from './dto/master-security-membership.dto';
+import { MasterSecurityMembershipRoleChangeDto } from './dto/master-security-membership-role.dto';
 
 type AuthedRequest = SessionRevocationAuditRequest;
 
@@ -55,6 +57,7 @@ export class SecurityGovernanceController {
     private readonly platformPermissions: PlatformPermissionService,
     private readonly globalIdentity: MasterGlobalIdentityService,
     private readonly membershipOps: MasterSecurityMembershipService,
+    private readonly membershipRoleOps: MasterSecurityMembershipRoleService,
   ) {}
 
   @Get('attention-summary')
@@ -272,6 +275,35 @@ export class SecurityGovernanceController {
   ) {
     const actorUserId = req.user?.id ?? '';
     return this.membershipOps.removeMembership(userId, membershipId, body, actorUserId, req);
+  }
+
+  @Get('users/:userId/memberships/:membershipId/role-access')
+  getMembershipRoleAccess(
+    @Param('userId') userId: string,
+    @Param('membershipId') membershipId: string,
+  ) {
+    return this.membershipRoleOps.getMembershipRoleAccess(userId, membershipId);
+  }
+
+  @Post('users/:userId/memberships/:membershipId/role')
+  @RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @UseGuards(StepUpGuard)
+  @RequireStepUp(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @HttpCode(HttpStatus.OK)
+  async changeMembershipRole(
+    @Param('userId') userId: string,
+    @Param('membershipId') membershipId: string,
+    @Body() body: MasterSecurityMembershipRoleChangeDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const actorUserId = req.user?.id ?? '';
+    return this.membershipRoleOps.changeMembershipRole(
+      userId,
+      membershipId,
+      body,
+      actorUserId,
+      req as import('./policies/master-security-privileged-admission').MasterSecurityPrivilegedAuditRequest,
+    );
   }
 
   @Get('platform-roles')

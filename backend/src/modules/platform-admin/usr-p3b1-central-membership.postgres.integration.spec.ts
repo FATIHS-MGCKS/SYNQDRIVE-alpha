@@ -27,7 +27,7 @@ import type { UsrP3a3IdentityPgStack } from '@modules/users/testing/usr-p3a3-ide
 import {
   assertUsrP3b1DisposableDb,
   createUsrP3b1MembershipStack,
-  defaultMaAuditReq,
+  trustedInternalMaAuditReq,
   seedActiveMembership,
   seedOrgUser,
   USR_P3B1_PG_OPT_IN,
@@ -54,7 +54,7 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     await prisma?.$disconnect();
   });
 
-  const req = defaultMaAuditReq;
+  const req = trustedInternalMaAuditReq;
 
   it('M01 — direct assignment creates ACTIVE membership', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);

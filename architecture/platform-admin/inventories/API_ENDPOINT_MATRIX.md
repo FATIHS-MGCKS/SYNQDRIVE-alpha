@@ -30,6 +30,8 @@
 | `POST vehicles/:id/battery-capability-refresh` | |
 | `POST trips/backfill-enrichment` | |
 | `POST admin/security/users*` | Step-up user management |
+| `GET admin/security/users/:userId/memberships/:membershipId/role-access` | MFA (read) — P3B.2 |
+| `POST admin/security/users/:userId/memberships/:membershipId/role` | Step-up user management — P3B.2 |
 | `POST admin/security/.../revoke*` | Step-up sessions |
 | `POST admin/security/.../mfa/reset` | Step-up |
 | `POST admin/security/.../master-billing/grant|revoke` | MFA user mgmt |

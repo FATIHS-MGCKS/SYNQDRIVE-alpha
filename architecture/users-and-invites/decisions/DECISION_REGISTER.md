@@ -45,4 +45,16 @@
 
 **Evidence:** [USR_P3B1_CENTRAL_MEMBERSHIP.md](../evidence/USR_P3B1_CENTRAL_MEMBERSHIP.md) § CI01–CI04.
 
+## USR-P3B.2 CI product gate (2026-11-30)
+
+| ID | Status | Decision |
+|----|--------|----------|
+| **USR-P3B-OWN-CI-02** | **OWNER_APPROVED** | Bind mandatory P3B.2 PostgreSQL product gate inside existing `usr-p3a3-postgres-gate.sh` three-segment combined attestation (P3A + P3B.1 + P3B.2); complete S01–S05 residuals on PR #2549; preserve **204** P3A+P3B.1 floor; **no workflow YAML**, **no merge/deploy/production** |
+
+**Verbatim owner attestation (2026-11-30):**
+
+> Ich genehmige USR-P3B-OWN-CI-02 ausdrücklich. Die verpflichtende P3B.2 Product-Gate-Integration innerhalb von PR #2549 sowie die abschließende Behebung der identifizierten Sicherheits- und Evidence-Restpunkte S01–S05 sind autorisiert. Die bestehende 204-Test-Baseline muss erhalten bleiben. Keine neue Berechtigungs-Policy, keine Workflow-YAML-Änderung, kein Merge, kein Deployment, keine Produktionsaktivierung und keine Feature-Flag-Aktivierung. Erstelle den gebündelten finalen Cursor-Prompt.
+
+**Evidence:** [USR_P3B2_CENTRAL_ROLES_AND_PERMISSIONS.md](../evidence/USR_P3B2_CENTRAL_ROLES_AND_PERMISSIONS.md).
+
 Historical org/IAM decisions remain in `architecture/organizations/` and flat `architecture/IAM_*.md`.

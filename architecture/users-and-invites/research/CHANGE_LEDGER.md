@@ -28,3 +28,4 @@
 | 2026-11-28 | USR-P3A.3B frontend seal — FR01–FR05 UI; CR-R01–R03; inventory restore; vitest F-matrix; pg **116/116** |
 | 2026-11-29 | USR-P3B.1 — `MasterSecurityMembershipService`; MA Security Governance membership POST routes; B07 effective-admin global status filter; PG **5/5** opt-in |
 | 2026-11-29 | USR-P3B.1 two-invariant seal — S01 privileged `tokenFamily` in-tx admission + family-only race; S02 last-admin inside `OrganizationRoleVersionService.assignRoleToMembership`; combined negative harness + evidence validator hardening; PG **85/85** |
+| 2026-11-30 | USR-P3B.2 writer + runtime seal (PR #2549) — publication preview contract hash, lock-time impact revalidation, atomic role deactivation, protected HTTP + station scope proof, barrier canonical lifecycle; combined PG **260/32**, P3B.2 **56/12** |

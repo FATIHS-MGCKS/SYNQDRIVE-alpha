@@ -6,7 +6,7 @@ import { MembershipRole, MembershipStatus, OrganizationStatus, PrismaClient } fr
 import {
   assertUsrP3b1DisposableDb,
   createUsrP3b1MembershipStack,
-  defaultMaAuditReq,
+  trustedInternalMaAuditReq,
   seedActiveMembership,
   seedOrgUser,
   USR_P3B1_PG_OPT_IN,
@@ -30,7 +30,7 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     await prisma?.$disconnect();
   });
 
-  const req = defaultMaAuditReq;
+  const req = trustedInternalMaAuditReq;
 
   it('C04 — concurrent suspend versus suspend: exactly one winning mutation', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);

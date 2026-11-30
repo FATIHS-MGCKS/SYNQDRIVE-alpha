@@ -19,14 +19,20 @@ import type { IamSessionInvalidationTrigger } from './policies/iam-session-inval
 import { listEffectiveOrgAdmins } from './org-admin-protection.util';
 import { OrganizationRoleVersionService } from './organization-role-version.service';
 import {
+  assessLastAdminRisk,
+  aggregatePrivilegedDiffs,
   buildRoleChangeImpactPreview,
   computeStationScopeImpact,
   diffPermissionGrants,
   diffPrivilegedCapabilities,
+  detectSegregationOfDutiesConflicts,
   hasStructuralRoleChanges,
   membershipHasEffectiveAdminPrivileges,
   parseStationIds,
+  publicationMembershipContractsEqual,
   resolveMembershipSessionTriggers,
+  resolveStepUpRequirement,
+  type AffectedMembershipImpact,
   type RoleChangeImpactPreview,
 } from './policies/role-change-impact.policy';
 import { UserAccessAuditService, UserAccessAuditAction } from './user-access-audit.service';
@@ -253,18 +259,36 @@ export class OrganizationRoleChangeService {
       });
     }
 
-    const role = await this.findRoleOrThrow(orgId, roleId);
-    const proposedRole = this.mergeProposedRole(role, input.changes);
-    const permissions = normalizeMembershipPermissions(proposedRole.permissions);
-
     const intentIds: string[] = [];
     const result = await this.prisma.$transaction(async (tx) => {
-      const followLatestMemberships = preview.memberships.filter((m) => m.willReceiveUpdate);
-      const affectedUserIds = [...new Set(followLatestMemberships.map((m) => m.userId))].sort();
+      const lockUserIds = [
+        ...new Set([
+          ...(preview.memberships.map((m) => m.userId).filter(Boolean) as string[]),
+          ...(actorUserId ? [actorUserId] : []),
+        ]),
+      ].sort();
       await acquireCanonicalSecurityMutationLocks(tx, {
         organizationIds: [orgId],
-        userIds: affectedUserIds,
+        userIds: lockUserIds,
       });
+
+      const liveRole = await tx.organizationRole.findFirst({
+        where: { id: roleId, organizationId: orgId, isActive: true },
+      });
+      if (!liveRole) throw new NotFoundException('Role not found');
+
+      const proposedRole = this.mergeProposedRole(liveRole, input.changes);
+      const permissions = normalizeMembershipPermissions(proposedRole.permissions);
+
+      const followLatestMemberships = await this.revalidatePublicationImpactsUnderLock(
+        tx,
+        orgId,
+        roleId,
+        liveRole,
+        proposedRole,
+        preview,
+        input,
+      );
 
       const versions = await tx.organizationRoleVersion.findMany({
         where: { organizationRoleId: roleId },
@@ -297,7 +321,7 @@ export class OrganizationRoleChangeService {
           defaultStationScope: proposedRole.stationScopeDefault,
           defaultStationIds: proposedRole.defaultStationIds ?? Prisma.JsonNull,
           fieldAgentAccess: proposedRole.fieldAgentAccessDefault,
-          riskClassification: role.isSystemTemplate ? 'PRIVILEGED' : 'STANDARD',
+          riskClassification: liveRole.isSystemTemplate ? 'PRIVILEGED' : 'STANDARD',
           createdByUserId: actorUserId ?? null,
           changeReason: input.reason,
           status: OrganizationRoleVersionStatus.APPROVED,
@@ -414,6 +438,150 @@ export class OrganizationRoleChangeService {
     });
 
     return result;
+  }
+
+  private async revalidatePublicationImpactsUnderLock(
+    tx: Prisma.TransactionClient,
+    orgId: string,
+    roleId: string,
+    role: {
+      permissions: unknown;
+      membershipRole: MembershipRole;
+      defaultStationIds: unknown;
+      stationScopeDefault: string | null;
+      fieldAgentAccessDefault: boolean;
+    },
+    proposedRole: ReturnType<OrganizationRoleChangeService['mergeProposedRole']>,
+    preview: RoleChangeImpactPreview,
+    input: ApplyRoleChangeInput,
+  ): Promise<AffectedMembershipImpact[]> {
+    const proposedPermissions = normalizeMembershipPermissions(proposedRole.permissions);
+    const assignments = await tx.organizationRoleAssignment.findMany({
+      where: {
+        organizationId: orgId,
+        organizationRoleId: roleId,
+        isCurrent: true,
+        membership: { status: MembershipStatus.ACTIVE },
+      },
+      include: {
+        membership: {
+          select: {
+            id: true,
+            userId: true,
+            role: true,
+            organizationRoleId: true,
+            permissions: true,
+            stationIds: true,
+            stationScope: true,
+          },
+        },
+        assignedRoleVersion: { select: { id: true, version: true } },
+      },
+    });
+
+    const freshImpacts: AffectedMembershipImpact[] = assignments.map((assignment) => {
+      const membership = assignment.membership;
+      const roleBindingIntact = membership.organizationRoleId === roleId;
+      const followsLatest =
+        roleBindingIntact &&
+        (assignment.assignmentMode ===
+          OrganizationRoleAssignmentMode.FOLLOW_LATEST_APPROVED_VERSION ||
+          assignment.assignmentMode === OrganizationRoleAssignmentMode.MIGRATION_LEGACY_SNAPSHOT);
+      const willReceiveUpdate = followsLatest;
+      const permissionsBefore =
+        normalizeMembershipPermissions(membership.permissions) ??
+        normalizeMembershipPermissions(role.permissions);
+      const permissionsAfter = willReceiveUpdate ? proposedPermissions : permissionsBefore;
+      const { gained, lost } = diffPermissionGrants(permissionsBefore, permissionsAfter);
+      const priv = diffPrivilegedCapabilities(
+        permissionsBefore,
+        permissionsAfter,
+        membership.role,
+        proposedRole.membershipRole,
+      );
+      const stationScopeImpact = willReceiveUpdate
+        ? computeStationScopeImpact(
+            membership.id,
+            membership.stationIds ?? role.defaultStationIds,
+            proposedRole.defaultStationIds,
+          )
+        : null;
+      const sessionInvalidationTriggers = resolveMembershipSessionTriggers({
+        membershipRoleBefore: membership.role,
+        membershipRoleAfter: proposedRole.membershipRole,
+        permissionsBefore,
+        permissionsAfter,
+        stationReduced: stationScopeImpact?.reduced ?? false,
+        willReceiveUpdate,
+      });
+      return {
+        membershipId: membership.id,
+        userId: membership.userId,
+        assignmentMode: assignment.assignmentMode,
+        assignmentId: assignment.id,
+        followsLatest,
+        pinnedVersionId: assignment.assignedRoleVersionId,
+        pinnedVersionNumber: assignment.assignedRoleVersion?.version ?? null,
+        willReceiveUpdate,
+        sessionInvalidationTriggers,
+        gainedPermissions: gained,
+        lostPermissions: lost,
+        gainedPrivilegedCapabilities: priv.gained,
+        lostPrivilegedCapabilities: priv.lost,
+        stationScopeImpact,
+        effectiveAdminBefore: membershipHasEffectiveAdminPrivileges({
+          membershipRole: membership.role,
+          permissions: permissionsBefore,
+        }),
+        effectiveAdminAfter: membershipHasEffectiveAdminPrivileges({
+          membershipRole: proposedRole.membershipRole,
+          permissions: permissionsAfter,
+        }),
+      };
+    });
+
+    if (!publicationMembershipContractsEqual(preview.memberships, freshImpacts)) {
+      throw new ConflictException({
+        code: 'STALE_ROLE_PUBLICATION_PREVIEW',
+        message: 'Publication preview is stale; regenerate preview before applying.',
+      });
+    }
+
+    const priv = aggregatePrivilegedDiffs(freshImpacts);
+    const orgEffectiveAdminsBefore = await listEffectiveOrgAdmins(tx, orgId);
+    const segregationOfDutiesConflicts = detectSegregationOfDutiesConflicts(proposedPermissions);
+    const lastAdminRiskFresh = assessLastAdminRisk({
+      orgEffectiveAdminsBefore,
+      memberships: freshImpacts,
+    });
+    const stepUpFresh = resolveStepUpRequirement({
+      gainedPrivilegedCapabilities: priv.gained,
+      lastAdminRisk: lastAdminRiskFresh,
+      segregationConflicts: segregationOfDutiesConflicts,
+    });
+    if (
+      stepUpFresh.required !== preview.stepUp.required ||
+      [...stepUpFresh.reasons].sort().join('|') !== [...preview.stepUp.reasons].sort().join('|')
+    ) {
+      throw new ConflictException({
+        code: 'STALE_ROLE_PUBLICATION_PREVIEW',
+        message: 'Publication security requirements changed; regenerate preview before applying.',
+      });
+    }
+    if (stepUpFresh.required && !input.stepUpConfirmed) {
+      throw new BadRequestException({
+        message: 'Step-up confirmation required before applying this role change',
+        stepUp: stepUpFresh,
+      });
+    }
+
+    if (lastAdminRiskFresh.atRisk) {
+      throw new BadRequestException(
+        'Cannot apply role change that would remove the last effective organization admin',
+      );
+    }
+
+    return freshImpacts.filter((m) => m.willReceiveUpdate);
   }
 
   private mergeProposedRole(

@@ -204,6 +204,35 @@ done <<< "$P3B1_EVIDENCE_OUT"
 P3B1_MANIFEST_VERIFIED="$(echo "$P3B1_EVIDENCE_OUT" | sed -n 's/^MANIFEST_VERIFIED=//p' | tail -1)"
 append_ci_attest "USR_P3B1_PG_EXECUTED=1"
 
+log 'USR-P3B.2 central roles PostgreSQL (mandatory child gate)'
+export USR_P3B2_CENTRAL_ROLES_PG=1
+P3B2_CHILD_DIR=$(mktemp -d)
+P3B2_CHILD_LOG="$MANIFEST_DIR/p3b2-child-gate.log"
+: > "$P3B2_CHILD_LOG"
+set +e
+(
+  export USR_P3B2_GATE_EVIDENCE_DIR="$P3B2_CHILD_DIR"
+  export USR_P3B2_GATE_RUN_ID="${GATE_RUN_ID}-p3b2"
+  export DATABASE_URL
+  unset USR_P3B2_PG_DB || true
+  bash scripts/test/usr-p3b2-postgres-gate.sh
+) 2>&1 | tee -a "$P3B2_CHILD_LOG" | tee -a "$CI_ATTEST_LOG_BACKEND"
+P3B2_CHILD_EC=${PIPESTATUS[0]}
+set -e
+if [[ "$P3B2_CHILD_EC" -ne 0 ]]; then
+  fail "P3B.2 child gate exit ${P3B2_CHILD_EC}"
+fi
+if ! grep -q 'USR_P3B2_PG_EXECUTED=1' "$P3B2_CHILD_LOG"; then
+  fail 'missing USR_P3B2_PG_EXECUTED marker from child gate'
+fi
+P3B2_EVIDENCE_OUT="$(node scripts/test/usr-p3b2-postgres-gate-evidence.mjs --manifest-dir "$P3B2_CHILD_DIR")" || fail 'P3B.2 structured evidence validation failed'
+while IFS= read -r line; do
+  log "$line"
+  append_ci_attest "$line"
+done <<< "$P3B2_EVIDENCE_OUT"
+P3B2_MANIFEST_VERIFIED="$(echo "$P3B2_EVIDENCE_OUT" | sed -n 's/^MANIFEST_VERIFIED=//p' | tail -1)"
+append_ci_attest "USR_P3B2_PG_EXECUTED=1"
+
 log 'validate structured gate evidence (P3A segment)'
 EVIDENCE_OUT="$(node scripts/test/usr-p3a3-postgres-gate-evidence.mjs --manifest-dir "$MANIFEST_DIR")" || fail 'gate evidence validation failed'
 TOTAL_PASSED_TESTS=0
@@ -216,13 +245,16 @@ while IFS= read -r line; do
   fi
 done <<< "$EVIDENCE_OUT"
 
-log 'validate combined P3A + P3B.1 gate attestation'
+log 'validate combined P3A + P3B.1 + P3B.2 gate attestation'
 COMBINED_OUT="$(node scripts/test/usr-p3a3-p3b1-combined-gate-evidence.mjs \
   --tested-sha "$TESTED_CODE_SHA" \
   --p3a-evidence "$EVIDENCE_OUT" \
   --p3b1-evidence "$P3B1_EVIDENCE_OUT" \
   --p3b1-marker 1 \
-  --p3b1-manifest "${P3B1_MANIFEST_VERIFIED:-NO}")" || fail 'combined gate evidence validation failed'
+  --p3b1-manifest "${P3B1_MANIFEST_VERIFIED:-NO}" \
+  --p3b2-evidence "$P3B2_EVIDENCE_OUT" \
+  --p3b2-marker 1 \
+  --p3b2-manifest "${P3B2_MANIFEST_VERIFIED:-NO}")" || fail 'combined gate evidence validation failed'
 while IFS= read -r line; do
   echo "$line"
   log_to_file "$line"

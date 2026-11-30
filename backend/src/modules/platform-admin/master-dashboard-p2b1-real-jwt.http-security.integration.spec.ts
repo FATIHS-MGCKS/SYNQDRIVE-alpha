@@ -253,13 +253,25 @@ describe('P2B.1 — Master Dashboard operational real JWT HTTP security', () => 
       platformRole: UserPlatformRole.MASTER_ADMIN,
     });
     const decoded = jwt.decode(token) as { tokenFamily?: string };
-    if (decoded.tokenFamily) {
-      ctx.harness.revokeHarnessRefreshFamily(userId, decoded.tokenFamily);
-    }
+    expect(decoded.tokenFamily).toEqual(expect.any(String));
+    expect(decoded.tokenFamily!.length).toBeGreaterThan(0);
+
     await request(ctx.app.getHttpServer())
       .get(P2B1_REAL_JWT_ROUTE)
       .set('Authorization', `Bearer ${token}`)
-      .expect(401);
+      .expect(200);
+    expect(ctx.platformDashboardService.getOperationalDashboard).toHaveBeenCalledTimes(1);
+    ctx.platformDashboardService.getOperationalDashboard.mockClear();
+
+    ctx.harness.revokeHarnessRefreshFamily(userId, decoded.tokenFamily!);
+    await request(ctx.app.getHttpServer())
+      .get(P2B1_REAL_JWT_ROUTE)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(401)
+      .expect((res) => {
+        const code = res.body?.code ?? res.body?.message?.code;
+        expect(code).toBe(ACCESS_AUTHORITY_FAILURE_CODES.SESSION_REVOKED);
+      });
     expect(ctx.platformDashboardService.getOperationalDashboard).not.toHaveBeenCalled();
   });
 });

@@ -15,7 +15,7 @@ import * as request from 'supertest';
 import {
   assertUsrP3b1DisposableDb,
   createUsrP3b1MembershipStack,
-  defaultMaAuditReq,
+  trustedInternalMaAuditReq,
   seedActiveMembership,
   seedOrgUser,
   USR_P3B1_PG_OPT_IN,
@@ -52,7 +52,7 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     process.env = envBackup;
   });
 
-  const req = defaultMaAuditReq;
+  const req = trustedInternalMaAuditReq;
 
   it('M01 — authorized direct assignment', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);

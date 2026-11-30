@@ -26,6 +26,7 @@ describe('OrganizationRoleChangeService', () => {
   };
 
   let prisma: {
+    $executeRaw: jest.Mock;
     organizationRole: { findFirst: jest.Mock; update: jest.Mock };
     organizationRoleVersion: {
       findFirst: jest.Mock;
@@ -49,6 +50,7 @@ describe('OrganizationRoleChangeService', () => {
 
   beforeEach(() => {
     prisma = {
+      $executeRaw: jest.fn().mockResolvedValue(0),
       organizationRole: {
         findFirst: jest.fn().mockResolvedValue(baseRole),
         update: jest.fn(),
@@ -69,6 +71,7 @@ describe('OrganizationRoleChangeService', () => {
             membership: {
               id: 'mem-1',
               userId: 'user-1',
+              organizationRoleId: roleId,
               role: MembershipRole.WORKER,
               permissions: { bookings: { read: true, write: false } },
               stationIds: [],
@@ -83,6 +86,7 @@ describe('OrganizationRoleChangeService', () => {
             membership: {
               id: 'mem-2',
               userId: 'user-2',
+              organizationRoleId: roleId,
               role: MembershipRole.WORKER,
               permissions: { bookings: { read: true, write: false } },
               stationIds: ['s-1'],
@@ -92,14 +96,19 @@ describe('OrganizationRoleChangeService', () => {
         ]),
       },
       organizationMembership: {
-        findMany: jest.fn().mockResolvedValue([
-          {
-            id: 'mem-admin',
-            userId: 'admin-1',
-            role: MembershipRole.ORG_ADMIN,
-            permissions: null,
-          },
-        ]),
+        findMany: jest.fn().mockImplementation(async (args) => {
+          if (args?.where?.organizationId) {
+            return [
+              {
+                id: 'mem-admin',
+                userId: 'admin-1',
+                role: MembershipRole.ORG_ADMIN,
+                permissions: null,
+              },
+            ];
+          }
+          return [];
+        }),
         update: jest.fn().mockImplementation(async ({ where }) => ({
           id: where.id,
           userId: where.id === 'mem-1' ? 'user-1' : 'user-2',
@@ -120,6 +129,9 @@ describe('OrganizationRoleChangeService', () => {
 
     sessionPolicy = {
       enqueueInTransaction: jest.fn().mockResolvedValue({ intentIds: ['intent-1'] }),
+      enqueueInTransactionWithAuthoritativeInvalidation: jest
+        .fn()
+        .mockResolvedValue({ intentIds: ['intent-1'] }),
       processIntents: jest.fn().mockResolvedValue([]),
     } as unknown as IamSessionPolicyService;
 
@@ -149,6 +161,64 @@ describe('OrganizationRoleChangeService', () => {
     expect(preview.memberships.find((m) => m.membershipId === 'mem-2')?.willReceiveUpdate).toBe(
       false,
     );
+  });
+
+  it('applyRoleChange rejects stale follow-latest membership set under lock', async () => {
+    const changes = { permissions: { bookings: { read: true, write: true } } };
+    const preview = await service.previewRoleChange(orgId, roleId, changes, actorId);
+    const stableAssignments = [
+      {
+        id: 'assign-follow',
+        assignmentMode: OrganizationRoleAssignmentMode.FOLLOW_LATEST_APPROVED_VERSION,
+        assignedRoleVersionId: null,
+        assignedRoleVersion: null,
+        membership: {
+          id: 'mem-1',
+          userId: 'user-1',
+          organizationRoleId: roleId,
+          role: MembershipRole.WORKER,
+          permissions: { bookings: { read: true, write: false } },
+          stationIds: [],
+          stationScope: null,
+        },
+      },
+      {
+        id: 'assign-pinned',
+        assignmentMode: OrganizationRoleAssignmentMode.PINNED_VERSION,
+        assignedRoleVersionId: 'ver-1',
+        assignedRoleVersion: { id: 'ver-1', version: 1 },
+        membership: {
+          id: 'mem-2',
+          userId: 'user-2',
+          organizationRoleId: roleId,
+          role: MembershipRole.WORKER,
+          permissions: { bookings: { read: true, write: false } },
+          stationIds: ['s-1'],
+          stationScope: null,
+        },
+      },
+    ];
+    let assignmentListCalls = 0;
+    (prisma.organizationRoleAssignment.findMany as jest.Mock).mockImplementation(async () => {
+      assignmentListCalls += 1;
+      if (assignmentListCalls === 1) return stableAssignments;
+      return [];
+    });
+
+    await expect(
+      service.applyRoleChange(
+        orgId,
+        roleId,
+        {
+          previewHash: preview.previewHash,
+          expectedRoleVersion: 1,
+          reason: 'stale-membership-set',
+          idempotencyKey: 'idem-stale-set',
+          changes,
+        },
+        actorId,
+      ),
+    ).rejects.toThrow(/STALE_ROLE_PUBLICATION_PREVIEW|Preview hash mismatch|stale|preview/i);
   });
 
   it('applyRoleChange rejects stale preview hash', async () => {
@@ -245,17 +315,14 @@ describe('OrganizationRoleChangeService', () => {
     ]);
 
     const changes = { permissions: { dashboard: { read: true, write: false } } };
+    const preview = await service.previewRoleChange(orgId, roleId, changes, actorId);
     await expect(
       service.applyRoleChange(
         orgId,
         roleId,
         {
-          previewHash: buildRoleChangePreviewHash({
-            organizationRoleId: roleId,
-            currentVersionNumber: 1,
-            proposedChanges: changes,
-          }),
-          expectedRoleVersion: 1,
+          previewHash: preview.previewHash,
+          expectedRoleVersion: preview.currentVersionNumber,
           reason: 'remove admin',
           idempotencyKey: 'idem-last-admin',
           changes,
