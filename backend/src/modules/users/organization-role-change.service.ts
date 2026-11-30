@@ -20,14 +20,18 @@ import { listEffectiveOrgAdmins } from './org-admin-protection.util';
 import { OrganizationRoleVersionService } from './organization-role-version.service';
 import {
   assessLastAdminRisk,
+  aggregatePrivilegedDiffs,
   buildRoleChangeImpactPreview,
   computeStationScopeImpact,
   diffPermissionGrants,
   diffPrivilegedCapabilities,
+  detectSegregationOfDutiesConflicts,
   hasStructuralRoleChanges,
   membershipHasEffectiveAdminPrivileges,
   parseStationIds,
+  publicationMembershipContractsEqual,
   resolveMembershipSessionTriggers,
+  resolveStepUpRequirement,
   type AffectedMembershipImpact,
   type RoleChangeImpactPreview,
 } from './policies/role-change-impact.policy';
@@ -255,24 +259,27 @@ export class OrganizationRoleChangeService {
       });
     }
 
-    const role = await this.findRoleOrThrow(orgId, roleId);
-    const proposedRole = this.mergeProposedRole(role, input.changes);
-    const permissions = normalizeMembershipPermissions(proposedRole.permissions);
-
     const intentIds: string[] = [];
     const result = await this.prisma.$transaction(async (tx) => {
-      const liveRole = await tx.organizationRole.findFirst({
-        where: { id: roleId, organizationId: orgId, isActive: true },
-      });
-      if (!liveRole) throw new NotFoundException('Role not found');
-
       const lockUserIds = [
-        ...new Set(preview.memberships.map((m) => m.userId).filter(Boolean)),
+        ...new Set([
+          ...(preview.memberships.map((m) => m.userId).filter(Boolean) as string[]),
+          ...(actorUserId ? [actorUserId] : []),
+        ]),
       ].sort();
       await acquireCanonicalSecurityMutationLocks(tx, {
         organizationIds: [orgId],
         userIds: lockUserIds,
       });
+
+      const liveRole = await tx.organizationRole.findFirst({
+        where: { id: roleId, organizationId: orgId, isActive: true },
+      });
+      if (!liveRole) throw new NotFoundException('Role not found');
+
+      const proposedRole = this.mergeProposedRole(liveRole, input.changes);
+      const permissions = normalizeMembershipPermissions(proposedRole.permissions);
+
       const followLatestMemberships = await this.revalidatePublicationImpactsUnderLock(
         tx,
         orgId,
@@ -280,6 +287,7 @@ export class OrganizationRoleChangeService {
         liveRole,
         proposedRole,
         preview,
+        input,
       );
 
       const versions = await tx.organizationRoleVersion.findMany({
@@ -313,7 +321,7 @@ export class OrganizationRoleChangeService {
           defaultStationScope: proposedRole.stationScopeDefault,
           defaultStationIds: proposedRole.defaultStationIds ?? Prisma.JsonNull,
           fieldAgentAccess: proposedRole.fieldAgentAccessDefault,
-          riskClassification: role.isSystemTemplate ? 'PRIVILEGED' : 'STANDARD',
+          riskClassification: liveRole.isSystemTemplate ? 'PRIVILEGED' : 'STANDARD',
           createdByUserId: actorUserId ?? null,
           changeReason: input.reason,
           status: OrganizationRoleVersionStatus.APPROVED,
@@ -445,6 +453,7 @@ export class OrganizationRoleChangeService {
     },
     proposedRole: ReturnType<OrganizationRoleChangeService['mergeProposedRole']>,
     preview: RoleChangeImpactPreview,
+    input: ApplyRoleChangeInput,
   ): Promise<AffectedMembershipImpact[]> {
     const proposedPermissions = normalizeMembershipPermissions(proposedRole.permissions);
     const assignments = await tx.organizationRoleAssignment.findMany({
@@ -531,33 +540,48 @@ export class OrganizationRoleChangeService {
       };
     });
 
-    const previewFollowIds = new Set(
-      preview.memberships.filter((m) => m.willReceiveUpdate).map((m) => m.membershipId),
-    );
-    const freshFollow = freshImpacts.filter((m) => m.willReceiveUpdate);
-    const freshFollowIds = new Set(freshFollow.map((m) => m.membershipId));
-    if (
-      previewFollowIds.size !== freshFollowIds.size ||
-      [...previewFollowIds].some((id) => !freshFollowIds.has(id))
-    ) {
+    if (!publicationMembershipContractsEqual(preview.memberships, freshImpacts)) {
       throw new ConflictException({
         code: 'STALE_ROLE_PUBLICATION_PREVIEW',
         message: 'Publication preview is stale; regenerate preview before applying.',
       });
     }
 
+    const priv = aggregatePrivilegedDiffs(freshImpacts);
     const orgEffectiveAdminsBefore = await listEffectiveOrgAdmins(tx, orgId);
-    const lastAdminRisk = assessLastAdminRisk({
+    const segregationOfDutiesConflicts = detectSegregationOfDutiesConflicts(proposedPermissions);
+    const lastAdminRiskFresh = assessLastAdminRisk({
       orgEffectiveAdminsBefore,
       memberships: freshImpacts,
     });
-    if (lastAdminRisk.atRisk) {
+    const stepUpFresh = resolveStepUpRequirement({
+      gainedPrivilegedCapabilities: priv.gained,
+      lastAdminRisk: lastAdminRiskFresh,
+      segregationConflicts: segregationOfDutiesConflicts,
+    });
+    if (
+      stepUpFresh.required !== preview.stepUp.required ||
+      [...stepUpFresh.reasons].sort().join('|') !== [...preview.stepUp.reasons].sort().join('|')
+    ) {
+      throw new ConflictException({
+        code: 'STALE_ROLE_PUBLICATION_PREVIEW',
+        message: 'Publication security requirements changed; regenerate preview before applying.',
+      });
+    }
+    if (stepUpFresh.required && !input.stepUpConfirmed) {
+      throw new BadRequestException({
+        message: 'Step-up confirmation required before applying this role change',
+        stepUp: stepUpFresh,
+      });
+    }
+
+    if (lastAdminRiskFresh.atRisk) {
       throw new BadRequestException(
         'Cannot apply role change that would remove the last effective organization admin',
       );
     }
 
-    return freshFollow;
+    return freshImpacts.filter((m) => m.willReceiveUpdate);
   }
 
   private mergeProposedRole(
