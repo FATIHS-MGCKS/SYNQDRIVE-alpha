@@ -12,6 +12,9 @@ export interface DashboardIncidentDto {
   impact: string;
   firstSeen: string;
   lastSeen: string;
+  /** When true, firstSeen/lastSeen are source-attested onset times (not composition time). */
+  onsetAuthoritative?: boolean;
+  evaluatedAt?: string;
   organizationIds: string[];
   organizationNames: string[];
   drilldownView: string;
