@@ -177,29 +177,35 @@ describe('operational projection R2 matrix', () => {
   });
 
   it('R2-03 manual refresh failure retains prior CRITICAL last-known evidence', async () => {
+    const nowIso = new Date().toISOString();
     const critical = dto({
       overallStatus: 'critical',
-      lastKnownCritical: {
-        summary: 'Postgres down',
-        affectedComponent: 'Runtime',
-        observedAt: new Date().toISOString(),
-        uncertain: false,
+      platformHealth: {
+        generatedAt: nowIso,
+        readiness: { status: 'degraded' },
+        queueMonitoring: { availability: 'observed', observedAt: nowIso, scope: 'replica' },
+        queues: [{ queue: 'default', status: 'critical', observation: 'observed' }],
       },
     });
     __setOperationalDashboardForTests(critical, Date.now(), buildOperationalDashboardIdentity(masterUser));
     apiMock.dashboardOperational.mockRejectedValueOnce(new Error('network'));
     await fetchOperationalDashboard(true);
-    expect(getCachedOperationalDashboard().data?.lastKnownCritical?.summary).toBe('Postgres down');
+    const retained = getOperationalDashboardSnapshot().projection?.retainedCriticalSignals ?? [];
+    expect(retained.some((r) => r.signalId === 'queue-monitoring' || r.signalId === 'platform-health-readiness')).toBe(
+      true,
+    );
+    expect(retained.every((r) => r.uncertain)).toBe(true);
   });
 
   it('R2-04 partial response preserves prior critical last-known', () => {
+    const nowIso = new Date().toISOString();
     const previous = dto({
       overallStatus: 'critical',
-      lastKnownCritical: {
-        summary: 'Queue outage',
-        affectedComponent: 'Workers',
-        observedAt: '2026-01-01T00:00:00.000Z',
-        uncertain: false,
+      platformHealth: {
+        generatedAt: nowIso,
+        readiness: { status: 'ok' },
+        queueMonitoring: { availability: 'observed', observedAt: nowIso, scope: 'replica' },
+        queues: [{ queue: 'default', status: 'critical', observation: 'observed' }],
       },
     });
     const partial = dto({
@@ -207,72 +213,105 @@ describe('operational projection R2 matrix', () => {
       moduleErrors: { platformHealth: 'timeout' },
       lastKnownCritical: null,
     });
+    const prevEval = Date.parse(previous.statusEvaluation!.evaluatedAt);
+    const prevCtx = compositionCtx(previous, prevEval, prevEval, true);
+    const prevRetained = extractRetainedCriticalSignals(previous, prevCtx);
     const ctx = compositionCtx(partial, Date.parse(partial.statusEvaluation!.evaluatedAt));
-    const { dto: merged } = mergeOperationalDashboardDto(previous, partial, ctx);
-    expect(merged.lastKnownCritical?.summary).toBe('Queue outage');
+    const { dto: merged, retained } = mergeOperationalDashboardDto(previous, partial, ctx, prevRetained);
+    expect(retained.some((r) => r.signalId === 'queue-monitoring')).toBe(true);
     expect(merged.lastKnownCritical?.uncertain).toBe(true);
   });
 
   it('R2-05 fresh unrelated healthy evidence does not erase critical history', () => {
+    const nowIso = new Date().toISOString();
     const previous = dto({
       overallStatus: 'critical',
-      lastKnownCritical: {
-        summary: 'Queue backlog',
-        affectedComponent: 'Workers',
-        observedAt: '2026-01-01T00:00:00.000Z',
-        uncertain: false,
+      platformHealth: {
+        generatedAt: nowIso,
+        readiness: { status: 'ok' },
+        queueMonitoring: { availability: 'observed', observedAt: nowIso, scope: 'replica' },
+        queues: [{ queue: 'default', status: 'critical', observation: 'observed' }],
       },
     });
     const incoming = dto({
       overallStatus: 'healthy',
       moduleErrors: { billing: 'timeout' },
+      observations: {
+        clientMustNotTreatGeneratedAtAsSourceObservation: true,
+        snapshotGeneratedAt: nowIso,
+        readinessObservedAt: nowIso,
+        readinessCollectedInComposition: true,
+        monitoringCollectedInComposition: false,
+        monitoringHistoricalWindowQueriedInComposition: true,
+        alertsLiveCompositionFetch: true,
+        incidentsListComplete: false,
+      },
+      platformHealth: {
+        generatedAt: nowIso,
+        readiness: { status: 'ok' },
+        queueMonitoring: { availability: 'observed', observedAt: nowIso, scope: 'replica' },
+        queues: [],
+      },
       lastKnownCritical: null,
     });
-    const ctx = compositionCtx(incoming, Date.parse(incoming.statusEvaluation!.evaluatedAt));
-    const { dto: merged } = mergeOperationalDashboardDto(previous, incoming, ctx);
-    expect(merged.lastKnownCritical?.summary).toBe('Queue backlog');
+    const prevEval = Date.parse(previous.statusEvaluation!.evaluatedAt);
+    const prevCtx = compositionCtx(previous, prevEval, prevEval, true);
+    const prevRetained = extractRetainedCriticalSignals(previous, prevCtx);
+    const inEval = Date.parse(incoming.statusEvaluation!.evaluatedAt);
+    const ctx = compositionCtx(incoming, inEval, inEval, true);
+    const { retained } = mergeOperationalDashboardDto(previous, incoming, ctx, prevRetained);
+    expect(retained.some((r) => r.signalId === 'queue-monitoring')).toBe(true);
   });
 
-  it('R2-06 fresh healthy resolves previous critical evidence', () => {
+  it('R2-06 same canonical queue signal resolves without unrelated billing error', () => {
+    const nowIso = new Date().toISOString();
     const previous = dto({
       overallStatus: 'critical',
-      lastKnownCritical: {
-        summary: 'old',
-        affectedComponent: 'Runtime',
-        observedAt: '2026-01-01T00:00:00.000Z',
-        uncertain: true,
+      platformHealth: {
+        generatedAt: nowIso,
+        readiness: { status: 'ok' },
+        queueMonitoring: { availability: 'observed', observedAt: nowIso, scope: 'replica' },
+        queues: [{ queue: 'default', status: 'critical', observation: 'observed' }],
       },
     });
-    const healthyBase = dto({ overallStatus: 'healthy', lastKnownCritical: null });
-    const healthy = {
-      ...healthyBase,
+    const healthy = dto({
+      overallStatus: 'healthy',
+      moduleErrors: { billing: 'timeout' },
       platformHealth: {
-        ...healthyBase.platformHealth!,
-        monitoring: { systemHealth: 'ok' },
-        alerts: [],
+        generatedAt: nowIso,
+        readiness: { status: 'ok' },
+        queueMonitoring: { availability: 'observed', observedAt: nowIso, scope: 'replica' },
+        queues: [{ queue: 'default', status: 'healthy', observation: 'observed' }],
       },
-      observations: {
-        ...healthyBase.observations,
-        monitoringCollectedInComposition: true,
-        monitoringObservedAt: healthyBase.generatedAt,
-        alertsObservedAt: healthyBase.generatedAt,
-      },
-    };
+    });
     const receipt = Date.parse(healthy.statusEvaluation!.evaluatedAt);
     const ctx = compositionCtx(healthy, receipt, receipt, true);
-    const { dto: merged } = mergeOperationalDashboardDto(previous, healthy, ctx);
-    expect(merged.lastKnownCritical).toBeNull();
+    const prevRetained = extractRetainedCriticalSignals(previous, ctx);
+    const { retained } = mergeOperationalDashboardDto(previous, healthy, ctx, prevRetained);
+    expect(retained.some((r) => r.signalId === 'queue-monitoring')).toBe(false);
   });
 
   it('R2-06b independent signal resolution clears only resolved queue signal', () => {
+    const prevIso = '2026-06-01T00:00:00.000Z';
     const previous = dto({
       overallStatus: 'critical',
-      lastKnownCritical: {
-        summary: 'Monitoring critical',
-        affectedComponent: 'Observability',
-        observedAt: '2026-06-01T00:00:00.000Z',
-        uncertain: false,
+      platformHealth: {
+        generatedAt: prevIso,
+        readiness: { status: 'ok' },
+        monitoring: { systemHealth: 'critical', observedAt: prevIso },
+        queueMonitoring: { availability: 'observed', observedAt: prevIso, scope: 'replica' },
+        queues: [{ queue: 'default', status: 'critical', observation: 'observed' }],
       },
+      incidents: [
+        {
+          id: 'source:platform-health-monitoring',
+          severity: 'critical',
+          summary: 'Monitoring critical',
+          affectedComponent: 'Observability',
+          lastSeen: prevIso,
+          onsetAuthoritative: true,
+        },
+      ],
     });
     const nowIso = new Date().toISOString();
     const incoming = dto({
@@ -288,20 +327,13 @@ describe('operational projection R2 matrix', () => {
         readiness: { status: 'ok' },
         monitoring: { systemHealth: 'critical' },
         queueMonitoring: { availability: 'observed', observedAt: nowIso, scope: 'replica' },
-        queues: [],
+        queues: [{ queue: 'default', status: 'healthy', observation: 'observed' }],
       },
     });
     const receipt = Date.parse(incoming.statusEvaluation!.evaluatedAt);
-    const previousRetained = [
-      {
-        signalId: 'platform-health-monitoring',
-        severity: 'critical' as const,
-        summary: 'Monitoring critical',
-        affectedComponent: 'Observability',
-        sourceObservedAt: '2026-06-01T00:00:00.000Z',
-        uncertain: false,
-      },
-    ];
+    const prevEval = Date.parse(previous.statusEvaluation!.evaluatedAt);
+    const prevCtx = compositionCtx(previous, prevEval, prevEval, true);
+    const previousRetained = extractRetainedCriticalSignals(previous, prevCtx);
     const { retained } = mergeOperationalDashboardDto(
       previous,
       incoming,
@@ -309,7 +341,7 @@ describe('operational projection R2 matrix', () => {
       previousRetained,
     );
     expect(retained.some((r) => r.signalId === 'queue-monitoring')).toBe(false);
-    expect(retained.some((r) => r.signalId === 'platform-health-monitoring')).toBe(true);
+    expect(retained.some((r) => r.signalId === 'incident:source:platform-health-monitoring')).toBe(true);
   });
 
   it('R2-07 source expires without successful refresh', () => {
@@ -328,6 +360,7 @@ describe('operational projection R2 matrix', () => {
     );
     expect(projection.effectiveOverallStatus).toBe('unknown');
     expect(projection.currentStatusExpired).toBe(true);
+    expect(projection.compositionVerifiedAtReceipt).toBe(false);
   });
 
   it('R2-08 fresh aggregate with stale underlying source yields effective unknown', () => {
@@ -664,7 +697,7 @@ describe('operational projection R2 matrix', () => {
     expect(result.current.isStale).toBe(true);
   });
 
-  it('SEAL-03 projection tick does not act as unauthorized composition TTL', async () => {
+  it('SEAL-03 projection tick expires current verification without new refresh (OD-R2-03)', async () => {
     vi.useFakeTimers();
     const startAt = new Date('2026-06-01T12:00:00.000Z');
     vi.setSystemTime(startAt);
@@ -689,8 +722,52 @@ describe('operational projection R2 matrix', () => {
     expect(getOperationalDashboardSnapshot().projection?.currentStatusExpired).toBe(false);
     await vi.advanceTimersByTimeAsync(31_000);
     expect(__getOperationalVerificationStateForTests()).toBe('VERIFIED');
-    expect(getOperationalDashboardSnapshot().projection?.currentStatusExpired).toBe(false);
-    expect(getOperationalDashboardSnapshot().projection?.compositionVerifiedAtReceipt).toBe(true);
+    expect(getOperationalDashboardSnapshot().projection?.currentStatusExpired).toBe(true);
+    expect(getOperationalDashboardSnapshot().projection?.compositionVerifiedAtReceipt).toBe(false);
     vi.useRealTimers();
+  });
+
+  it('SEAL-04 hanging refresh stays REFRESHING and does not extend verification', async () => {
+    __setOperationalDashboardForTests(dto({ overallStatus: 'healthy' }), Date.now(), buildOperationalDashboardIdentity(masterUser));
+    let resolve!: (value: MasterDashboardOperationalDto) => void;
+    apiMock.dashboardOperational.mockReturnValueOnce(
+      new Promise<MasterDashboardOperationalDto>((r) => {
+        resolve = r;
+      }),
+    );
+    const pending = fetchOperationalDashboard(true);
+    await Promise.resolve();
+    expect(__getOperationalVerificationStateForTests()).toBe('REFRESHING');
+    expect(getOperationalDashboardSnapshot().projection?.currentStatusExpired).toBe(true);
+    resolve(dto({ overallStatus: 'healthy' }));
+    await pending;
+    expect(__getOperationalVerificationStateForTests()).toBe('VERIFIED');
+  });
+
+  it('SEAL-05 stable incident identity survives resorting', () => {
+    const nowIso = new Date().toISOString();
+    const incidentsA = [
+      {
+        id: 'incident:source:billing-reconciliation-drifts',
+        severity: 'critical' as const,
+        summary: 'Billing drift',
+        affectedComponent: 'Billing',
+        lastSeen: nowIso,
+        onsetAuthoritative: true,
+      },
+      {
+        id: 'incident:source:workers-queue-critical',
+        severity: 'critical' as const,
+        summary: 'Queue critical',
+        affectedComponent: 'Workers',
+        lastSeen: nowIso,
+        onsetAuthoritative: true,
+      },
+    ];
+    const incidentsB = [...incidentsA].reverse();
+    const ctx = compositionCtx(dto({ incidents: incidentsA }), Date.now(), Date.now(), true);
+  const a = extractRetainedCriticalSignals(dto({ incidents: incidentsA }), ctx);
+    const b = extractRetainedCriticalSignals(dto({ incidents: incidentsB }), ctx);
+    expect(a.map((r) => r.signalId).sort()).toEqual(b.map((r) => r.signalId).sort());
   });
 });

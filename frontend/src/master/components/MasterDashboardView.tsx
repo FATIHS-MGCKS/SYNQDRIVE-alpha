@@ -35,6 +35,7 @@ import {
   formatDurationSince,
   formatGeneratedAt,
   formatRelativeDe,
+  formatObservationTimeForLocale,
   overallStatusLabel,
   overallStatusTone,
 } from '../dashboard/dashboard.utils';
@@ -82,16 +83,19 @@ function StatusHero({
   onRefresh,
   onNavigate,
   t,
+  locale,
 }: {
   data: MasterDashboardOperationalDto;
   effectiveOverallStatus: MasterDashboardOperationalDto['overallStatus'];
   showLastKnownCritical: boolean;
   retainedCriticalSignals: Array<{
+    presentationKey?: string;
     summary: string;
     affectedComponent: string;
     sourceObservedAt: string;
     uncertain: boolean;
   }>;
+  locale: import('../../i18n/locales').SupportedLocale;
   isStale: boolean;
   onRefresh: () => void;
   onNavigate: (view: string, params?: Record<string, string>) => void;
@@ -145,19 +149,32 @@ function StatusHero({
           )}
 
           {showLastKnownCritical
-            ? retainedCriticalSignals.map((signal) => (
-                <p
-                  key={`${signal.affectedComponent}:${signal.sourceObservedAt}`}
-                  className="text-sm text-[color:var(--status-critical)]"
-                >
-                  {t('master.dashboard.lastKnownCritical', {
-                    component: signal.affectedComponent,
-                    summary: signal.summary,
-                    time: formatRelativeDe(signal.sourceObservedAt),
-                  })}
-                  {signal.uncertain ? ` (${t('master.dashboard.staleHint')})` : ''}
-                </p>
-              ))
+            ? retainedCriticalSignals.map((signal) => {
+                const summaryText = signal.presentationKey
+                  ? t(signal.presentationKey as Parameters<typeof t>[0])
+                  : signal.summary;
+                const timeLabel =
+                  formatObservationTimeForLocale(signal.sourceObservedAt, locale) ||
+                  t('master.dashboard.timeUnavailable');
+                return (
+                  <p
+                    key={`${signal.affectedComponent}:${signal.sourceObservedAt}`}
+                    className="text-sm text-[color:var(--status-critical)]"
+                  >
+                    {t('master.dashboard.lastKnownCritical', {
+                      component: signal.affectedComponent,
+                      summary: summaryText,
+                      time: timeLabel,
+                    })}
+                    {signal.uncertain ? (
+                      <span className="text-muted-foreground">
+                        {' '}
+                        ({t('master.dashboard.retainedUncertain')})
+                      </span>
+                    ) : null}
+                  </p>
+                );
+              })
             : null}
 
           {incidentSummary.affectedOrganizationCount > 0 && (
@@ -707,7 +724,7 @@ function BusinessContextSection({ data }: { data: MasterDashboardOperationalDto[
 }
 
 export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { data, loading, error, isStale, refresh, effectiveOverallStatus, projection } =
     useMasterDashboardOperational();
 
@@ -761,6 +778,7 @@ export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) 
         showLastKnownCritical={Boolean(projection?.showLastKnownCritical)}
         retainedCriticalSignals={
           projection?.retainedCriticalSignals?.map((r) => ({
+            presentationKey: r.presentationKey,
             summary: r.summary,
             affectedComponent: r.affectedComponent,
             sourceObservedAt: r.sourceObservedAt,
@@ -771,6 +789,7 @@ export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) 
         onRefresh={() => void refresh()}
         onNavigate={go}
         t={t}
+        locale={locale}
       />
       <IncidentList
         incidents={data.incidents}

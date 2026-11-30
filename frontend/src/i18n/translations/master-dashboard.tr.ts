@@ -66,6 +66,13 @@ export const masterDashboardTr = {
   'master.dashboard.token.never_acquired': 'nunca obtenido',
   'master.dashboard.token.unknown': 'desconocido',
   'master.nav.systemStatusUnknown': 'Desconocido',
+  'master.dashboard.retainedSignal.queueMonitoring': 'Kuyruk izleme — kritik',
+  'master.dashboard.retainedSignal.readiness': 'Hazırlık — düşük',
+  'master.dashboard.retainedSignal.monitoring': 'İzleme — kritik',
+  'master.dashboard.retainedSignal.alerts': 'Etkin kritik uyarılar',
+  'master.dashboard.retainedUncertain': 'Güncel durum belirsiz',
+  'master.dashboard.timeUnavailable': 'Zaman kullanılamıyor',
+
   'master.dashboard.lastKnownCritical':
     'Último crítico confirmado ({component}): {summary} — observado {time}, estado actual incierto',
 } as const;

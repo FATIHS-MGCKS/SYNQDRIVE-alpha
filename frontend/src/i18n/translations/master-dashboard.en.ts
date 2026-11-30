@@ -67,6 +67,13 @@ export const masterDashboardEn = {
   'master.dashboard.token.never_acquired': 'never acquired',
   'master.dashboard.token.unknown': 'unknown',
   'master.nav.systemStatusUnknown': 'Unknown',
+  'master.dashboard.retainedSignal.queueMonitoring': 'Queue monitoring critical',
+  'master.dashboard.retainedSignal.readiness': 'Readiness degraded',
+  'master.dashboard.retainedSignal.monitoring': 'Monitoring critical',
+  'master.dashboard.retainedSignal.alerts': 'Active critical alerts',
+  'master.dashboard.retainedUncertain': 'Current status uncertain',
+  'master.dashboard.timeUnavailable': 'Time unavailable',
+
   'master.dashboard.lastKnownCritical':
     'Last confirmed critical ({component}): {summary} — observed {time}, current status uncertain',
 } as const;

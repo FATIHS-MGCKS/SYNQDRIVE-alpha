@@ -66,6 +66,13 @@ export const masterDashboardNl = {
   'master.dashboard.token.never_acquired': 'nunca obtenido',
   'master.dashboard.token.unknown': 'desconocido',
   'master.nav.systemStatusUnknown': 'Desconocido',
+  'master.dashboard.retainedSignal.queueMonitoring': 'Wachtrijmonitoring — kritiek',
+  'master.dashboard.retainedSignal.readiness': 'Gereedheid — verlaagd',
+  'master.dashboard.retainedSignal.monitoring': 'Monitoring — kritiek',
+  'master.dashboard.retainedSignal.alerts': 'Actieve kritieke meldingen',
+  'master.dashboard.retainedUncertain': 'Huidige status onzeker',
+  'master.dashboard.timeUnavailable': 'Tijd niet beschikbaar',
+
   'master.dashboard.lastKnownCritical':
     'Último crítico confirmado ({component}): {summary} — observado {time}, estado actual incierto',
 } as const;

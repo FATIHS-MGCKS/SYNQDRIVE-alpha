@@ -99,17 +99,6 @@ describe('PlatformOpsService', () => {
     platformAdmin.getPlatformHealth.mockResolvedValue({
       generatedAt: nowIso,
       overallStatus: 'healthy',
-      statusEvaluation: {
-        aggregate: 'HEALTHY',
-        overall: 'healthy',
-        coverage: 'COMPLETE',
-        evaluatedAt: nowIso,
-      },
-      queueMonitoring: {
-        availability: 'observed',
-        observedAt: nowIso,
-        scope: 'platform',
-      },
       readiness: {
         status: 'ok',
         checks: {

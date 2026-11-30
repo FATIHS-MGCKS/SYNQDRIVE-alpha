@@ -76,21 +76,36 @@ function serverEvaluatedAtFromDto(data: MasterDashboardOperationalDto | null): n
   return Number.isFinite(ms) ? ms : null;
 }
 
-function buildProjectionContext(attemptAt: number): OperationalClientProjectionContext {
+function buildProjectionContext(
+  attemptAt: number,
+  options?: { atResponseReceipt?: boolean; evaluationNowMs?: number },
+): OperationalClientProjectionContext {
   return {
-    evaluationNowMs: Date.now(),
+    evaluationNowMs: options?.evaluationNowMs ?? Date.now(),
     compositionReceiptMs,
     serverEvaluatedAtMs,
     clientFetchAtMs: cachedAt,
     lastAttemptAtMs: attemptAt,
-    atResponseReceipt: verificationState === 'VERIFIED',
+    atResponseReceipt: options?.atResponseReceipt === true,
     verificationState,
   };
 }
 
-function buildProjection(data: MasterDashboardOperationalDto | null, attemptAt: number): OperationalClientProjection | null {
+function buildProjection(
+  data: MasterDashboardOperationalDto | null,
+  attemptAt: number,
+  atResponseReceipt = false,
+): OperationalClientProjection | null {
   if (!data) return null;
-  return projectOperationalDashboardState(data, buildProjectionContext(attemptAt), retainedCriticalSignals);
+  const receiptAnchor = atResponseReceipt && compositionReceiptMs != null ? compositionReceiptMs : undefined;
+  return projectOperationalDashboardState(
+    data,
+    buildProjectionContext(attemptAt, {
+      atResponseReceipt,
+      evaluationNowMs: receiptAnchor,
+    }),
+    retainedCriticalSignals,
+  );
 }
 
 function ensureProjectionTimer(): void {
@@ -102,13 +117,13 @@ function ensureProjectionTimer(): void {
   }, PROJECTION_TICK_MS);
 }
 
-function commitSnapshot(): void {
+function commitSnapshot(options?: { atResponseReceipt?: boolean }): void {
   snapshot = {
     data: cached,
     fetchedAt: cachedAt,
     lastAttemptAt,
     revision: snapshot.revision + 1,
-    projection: buildProjection(cached, lastAttemptAt),
+    projection: buildProjection(cached, lastAttemptAt, options?.atResponseReceipt === true),
     fetchError: lastFetchError,
     identityKey: boundIdentityKey,
   };
@@ -148,8 +163,8 @@ function assertIdentityBoundary(): OperationalDashboardIdentity | null {
       verificationState = 'UNVERIFIED';
     }
     boundIdentityKey = key;
-    commitSnapshot();
-  } else if (identity && !canAccessOperationalDashboardCache(identity)) {
+  commitSnapshot({ atResponseReceipt: serverEvaluatedAtMs != null && verificationState === 'VERIFIED' });
+} else if (identity && !canAccessOperationalDashboardCache(identity)) {
     requestGeneration += 1;
     inflight = null;
     inflightGeneration = 0;
@@ -242,7 +257,7 @@ function commitOperationalDashboard(
       compositionReceiptEligible && serverEval != null ? 'VERIFIED' : 'UNVERIFIED';
   }
 
-  commitSnapshot();
+  commitSnapshot({ atResponseReceipt: compositionReceiptEligible && verificationState === 'VERIFIED' });
   ensureProjectionTimer();
   notify();
 }

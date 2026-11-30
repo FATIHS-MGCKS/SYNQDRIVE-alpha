@@ -65,6 +65,13 @@ export const masterDashboardCs = {
   'master.dashboard.token.never_acquired': 'nikdy nezískán',
   'master.dashboard.token.unknown': 'neznámý',
   'master.nav.systemStatusUnknown': 'Neznámý',
+  'master.dashboard.retainedSignal.queueMonitoring': 'Monitoring front — kritický stav',
+  'master.dashboard.retainedSignal.readiness': 'Připravenost — snížená',
+  'master.dashboard.retainedSignal.monitoring': 'Monitoring — kritický stav',
+  'master.dashboard.retainedSignal.alerts': 'Aktivní kritické výstrahy',
+  'master.dashboard.retainedUncertain': 'Aktuální stav nejistý',
+  'master.dashboard.timeUnavailable': 'Čas nedostupný',
+
   'master.dashboard.lastKnownCritical':
     'Naposledy potvrzeno kritické ({component}): {summary} — pozorováno {time}, aktuální stav nejistý',
 } as const;

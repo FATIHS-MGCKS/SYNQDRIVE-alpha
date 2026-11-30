@@ -152,27 +152,32 @@ export function buildDashboardIncidents(input: {
   evaluatedAt: string;
 }): DashboardIncidentDto[] {
   const incidents: DashboardIncidentDto[] = [];
-  let idx = 0;
+  const detectionTime = input.evaluatedAt;
 
-  const push = (incident: Omit<DashboardIncidentDto, 'id'>) => {
+  const push = (incident: Omit<DashboardIncidentDto, 'id'> & { id: string }) => {
     incidents.push({
       ...incident,
-      id: `inc-${idx++}`,
       onsetAuthoritative: incident.onsetAuthoritative ?? false,
-      evaluatedAt: incident.evaluatedAt ?? input.evaluatedAt,
+      evaluatedAt: incident.evaluatedAt ?? detectionTime,
     });
   };
 
   for (const alert of input.platformHealth?.alerts ?? []) {
     if (alert.severity === 'info') continue;
+    const alertRecord = alert as { alertname?: string; title: string };
+    const alertKey = String(alertRecord.alertname ?? alertRecord.title ?? 'alert').trim() || 'alert';
+    const componentKey = String(alert.affectedComponent ?? 'platform').trim() || 'platform';
+    const stableId = `incident:alert:${alertKey}:${componentKey}`;
+    const authoritativeOnset = Boolean(alert.firstSeen && alert.lastSeen);
     push({
+      id: stableId,
       severity: alert.severity as DashboardIncidentSeverity,
       summary: alert.summary ?? alert.title ?? 'Alert',
       affectedComponent: alert.affectedComponent ?? 'Platform',
       impact: alert.summary ?? '',
-      firstSeen: alert.firstSeen,
-      lastSeen: alert.lastSeen,
-      onsetAuthoritative: Boolean(alert.firstSeen),
+      firstSeen: alert.firstSeen ?? detectionTime,
+      lastSeen: alert.lastSeen ?? detectionTime,
+      onsetAuthoritative: authoritativeOnset,
       organizationIds: [],
       organizationNames: [],
       drilldownView: 'platform-ops',
@@ -180,18 +185,18 @@ export function buildDashboardIncidents(input: {
     });
   }
 
-  const detectionTime = input.evaluatedAt;
-
   if (input.billing) {
     const failedPayments = input.billing.failedPayments;
     if (failedPayments != null && failedPayments > 0) {
       push({
+        id: 'incident:source:billing-failed-payments',
         severity: 'warning',
         summary: `${failedPayments} historische fehlgeschlagene Zahlungsversuche`,
         affectedComponent: 'Billing',
         impact: 'Historische Zahlungsversuche',
         firstSeen: detectionTime,
         lastSeen: detectionTime,
+        onsetAuthoritative: false,
         organizationIds: [],
         organizationNames: [],
         drilldownView: 'billing',
@@ -201,7 +206,9 @@ export function buildDashboardIncidents(input: {
     const reconciliationDrifts = input.billing.reconciliationDrifts;
     if (reconciliationDrifts != null && reconciliationDrifts > 0) {
       push({
+        id: 'incident:source:billing-reconciliation-drifts',
         severity: 'critical',
+        onsetAuthoritative: false,
         summary: `${reconciliationDrifts} offene Abgleichsabweichung(en)`,
         affectedComponent: 'Billing',
         impact: 'Stripe-Abgleich',
@@ -215,7 +222,9 @@ export function buildDashboardIncidents(input: {
     }
     if (input.billing.pastDueSubscriptions > 0) {
       push({
+        id: 'incident:source:billing-past-due-subscriptions',
         severity: 'warning',
+        onsetAuthoritative: false,
         summary: `${input.billing.pastDueSubscriptions} überfällige Verträge`,
         affectedComponent: 'Billing',
         impact: 'Subscriptions Past Due',
@@ -229,7 +238,9 @@ export function buildDashboardIncidents(input: {
     const stripeSyncErrors = input.billing.stripeSyncErrors;
     if (stripeSyncErrors != null && stripeSyncErrors > 0) {
       push({
+        id: 'incident:source:billing-stripe-sync-errors',
         severity: 'warning',
+        onsetAuthoritative: false,
         summary: `${stripeSyncErrors} fehlgeschlagene Stripe-Webhooks`,
         affectedComponent: 'Stripe',
         impact: 'Webhook Sync',
@@ -252,12 +263,14 @@ export function buildDashboardIncidents(input: {
   if (queueCritical.length > 0) {
     const failedSum = queueCritical.reduce((s, q) => s + (q.failed ?? 0), 0);
     push({
+      id: 'incident:source:workers-queue-critical',
       severity: 'critical',
       summary: `${queueCritical.length} Queue(s) kritisch · ${failedSum} fehlgeschlagene Jobs`,
       affectedComponent: 'Workers',
       impact: 'BullMQ',
       firstSeen: detectionTime,
       lastSeen: detectionTime,
+      onsetAuthoritative: false,
       organizationIds: [],
       organizationNames: [],
       drilldownView: 'platform-ops',
@@ -267,7 +280,9 @@ export function buildDashboardIncidents(input: {
 
   if (input.resilience.overall === 'critical') {
     push({
+      id: 'incident:source:resilience-overall-critical',
       severity: 'critical',
+      onsetAuthoritative: false,
       summary: 'Backup- oder Recovery-Status kritisch',
       affectedComponent: 'Backup',
       impact: 'Disaster Recovery',
@@ -280,7 +295,9 @@ export function buildDashboardIncidents(input: {
     });
   } else if (input.resilience.overall === 'warning') {
     push({
+      id: 'incident:source:resilience-overall-warning',
       severity: 'warning',
+      onsetAuthoritative: false,
       summary: 'Backup- oder Offsite-Status veraltet',
       affectedComponent: 'Backup',
       impact: 'Resilience',
@@ -296,7 +313,9 @@ export function buildDashboardIncidents(input: {
     input.resilience.postgres.status === 'ok'
   ) {
     push({
+      id: 'incident:source:resilience-restore-validation-unknown',
       severity: 'warning',
+      onsetAuthoritative: false,
       summary: 'Wiederherstellungsvalidierung nicht gemeldet',
       affectedComponent: 'Backup',
       impact: 'Restore-Validierung unbekannt',
@@ -311,7 +330,9 @@ export function buildDashboardIncidents(input: {
 
   if (input.supportCriticalOpen > 0) {
     push({
+      id: 'incident:source:support-critical-open',
       severity: 'warning',
+      onsetAuthoritative: false,
       summary: `${input.supportCriticalOpen} kritische Support-Tickets offen`,
       affectedComponent: 'Support',
       impact: 'Kunden-Support',

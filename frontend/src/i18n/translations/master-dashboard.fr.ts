@@ -66,6 +66,13 @@ export const masterDashboardFr = {
   'master.dashboard.token.never_acquired': 'jamais acquis',
   'master.dashboard.token.unknown': 'inconnu',
   'master.nav.systemStatusUnknown': 'Inconnu',
+  'master.dashboard.retainedSignal.queueMonitoring': 'Surveillance des files — critique',
+  'master.dashboard.retainedSignal.readiness': 'Disponibilité — dégradée',
+  'master.dashboard.retainedSignal.monitoring': 'Supervision — critique',
+  'master.dashboard.retainedSignal.alerts': 'Alertes critiques actives',
+  'master.dashboard.retainedUncertain': 'État actuel incertain',
+  'master.dashboard.timeUnavailable': 'Heure indisponible',
+
   'master.dashboard.lastKnownCritical':
     'Dernier critique confirmé ({component}) : {summary} — observé {time}, état actuel incertain',
 } as const;

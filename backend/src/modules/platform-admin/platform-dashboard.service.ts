@@ -404,14 +404,18 @@ export class PlatformDashboardService {
             coverage: 'UNKNOWN',
             evaluatedAt: generatedAt,
           },
-      lastKnownCritical: lastKnownCritical
-        ? {
-            summary: lastKnownCritical.summary,
-            affectedComponent: lastKnownCritical.affectedComponent,
-            observedAt: lastKnownCritical.evaluatedAt ?? lastKnownCritical.lastSeen,
-            uncertain: overallStatus !== 'critical',
-          }
-        : null,
+      lastKnownCritical: (() => {
+        if (!lastKnownCritical) return null;
+        if (lastKnownCritical.onsetAuthoritative !== true) return null;
+        const observedAt = lastKnownCritical.lastSeen ?? null;
+        if (!observedAt) return null;
+        return {
+          summary: lastKnownCritical.summary,
+          affectedComponent: lastKnownCritical.affectedComponent,
+          observedAt,
+          uncertain: overallStatus !== 'critical',
+        };
+      })(),
     };
   }
 

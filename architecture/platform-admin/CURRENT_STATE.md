@@ -27,7 +27,7 @@ Platform Admin is a **large NestJS module** exposing ~69 Master Admin HTTP route
 5. `VehiclesOperationalService.loadPlatformDimoContext` (token + errorRate>15)
 6. Frontend `operationalToNavBadgeState` + fetch-failure → critical
 
-**PR #2547 (R1+R2):** canonical package is `shared/platform-operational-status/`; Platform Dashboard reuses `getPlatformHealth().statusEvaluation`; projection helpers are Platform Operations-owned with backend mirror sync guard. **R2 consolidated remediation (2026-11-30):** client `verificationState` lifecycle, canonical DTO observation flags, per-signal retention/resolution, dashboard+sidebar single projection consumer — evidence [`P2A_R2_CONSOLIDATED_REMEDIATION_2026-11-30.md`](evidence/P2A_R2_CONSOLIDATED_REMEDIATION_2026-11-30.md). Prior R2 PASS declarations superseded; independent re-audit pending. R3 not started; **not merged**.
+**PR #2547 (R1+R2):** canonical package is `shared/platform-operational-status/`; Platform Dashboard reuses `getPlatformHealth().statusEvaluation`; projection helpers are Platform Operations-owned with backend mirror sync guard. **R2 owner-approved final remediation (2026-11-30):** OD-R2-01..05 recorded; observation-time verification (OD-R2-03), stable incident IDs (OD-R2-04), same-signal retention/resolution (OD-R2-05), P3 mandatory monitoring/platform coverage (OD-R2-01/02) with explicit temporary HEALTHY waiver — evidence [`P2A_R2_OWNER_APPROVED_FINAL_REMEDIATION_2026-11-30.md`](evidence/P2A_R2_OWNER_APPROVED_FINAL_REMEDIATION_2026-11-30.md). Prior R2 PASS declarations superseded; **independent re-acceptance pending** on updated head. R3 not started; **not merged**.
 
 ## Authorization (CONFIRMED)
 

@@ -15,3 +15,4 @@
 | 2026-11-29 | P2A-R2 targeted edge closeout FIX01–FIX04: async receipt, incident id resolution, module error recovery, retained observation provenance | PR #2547 |
 | 2026-11-29 | P2A-R2 terminal provenance seal FIX01–FIX03: partial/fail provenance isolation, projection tick without client TTL, compositionVerifiedAtReceipt | PR #2547 |
 | 2026-11-30 | P2A-R2 consolidated remediation B1–B7: verification lifecycle, canonical observations DTO, per-signal resolution, display-only retention clear rules; supersedes prior R2 PASS claims | PR #2547 |
+| 2026-11-30 | P2A-R2 owner-approved final remediation: OD-R2-01..05, stable incidents, SEAL-03 removal, multi-signal retention, 9-locale retained presentation; P3 monitoring/coverage mandatory | PR #2547 |
