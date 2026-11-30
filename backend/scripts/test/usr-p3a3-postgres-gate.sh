@@ -286,7 +286,8 @@ COMBINED_OUT="$(node scripts/test/usr-p3a3-p3b1-combined-gate-evidence.mjs \
   --p3b2-manifest "${P3B2_MANIFEST_VERIFIED:-NO}" \
   --p3b3-evidence "$P3B3_EVIDENCE_OUT" \
   --p3b3-marker 1 \
-  --p3b3-manifest "${P3B3_MANIFEST_VERIFIED:-NO}")" || fail 'combined gate evidence validation failed'
+  --p3b3-manifest "${P3B3_MANIFEST_VERIFIED:-NO}" \
+  --mandatory-four-segment 1)" || fail 'combined gate evidence validation failed'
 while IFS= read -r line; do
   echo "$line"
   log_to_file "$line"

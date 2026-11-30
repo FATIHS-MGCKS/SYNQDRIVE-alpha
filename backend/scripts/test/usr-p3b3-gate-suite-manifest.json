@@ -43,6 +43,12 @@
       "specSuffix": "usr-p3b3-global-account-last-admin-race-barriers.postgres.integration.spec.ts",
       "logMarker": "USR-P3B.3 global account last-admin race barriers PostgreSQL",
       "heavy": false
+    },
+    {
+      "id": "p3b3_r01_r06_evidence",
+      "specSuffix": "usr-p3b3-global-account-r01-r06-evidence.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 R01/R06 evidence PostgreSQL",
+      "heavy": false
     }
   ]
 }

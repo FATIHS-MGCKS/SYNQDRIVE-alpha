@@ -2,11 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   ActivityEntity,
   MembershipStatus,
-  OrganizationStatus,
   PlatformPermissionKey,
   UserPlatformRole,
   UserStatus,
 } from '@prisma/client';
+import { canIssueOrganizationSession } from '@shared/auth/organization-lifecycle-access.policy';
 import { PrismaService } from '@shared/database/prisma.service';
 import { RefreshTokenService } from '@modules/auth/refresh-token.service';
 import { IamMfaService } from '@modules/iam-mfa/iam-mfa.service';
@@ -266,7 +266,8 @@ export class SecurityGovernanceService {
       user.memberships.some(
         (m) =>
           m.status === MembershipStatus.ACTIVE &&
-          m.organization?.status !== OrganizationStatus.ARCHIVED,
+          m.organization?.status != null &&
+          canIssueOrganizationSession(m.organization.status),
       );
     const globalAccountLifecycle = {
       globalAccountStatus: user.status,

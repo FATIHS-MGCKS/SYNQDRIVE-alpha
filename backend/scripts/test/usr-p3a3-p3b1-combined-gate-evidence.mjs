@@ -30,6 +30,20 @@ function assertFiniteNonNegInt(value, label) {
   return n;
 }
 
+function requireExecutedSuiteFields(data, segment, mandatoryFourSegment) {
+  if (data.EXECUTED_SUITE_COUNT == null || data.EXECUTED_SUITE_COUNT === '') {
+    fail(`${segment} EXECUTED_SUITE_COUNT missing`);
+  }
+  if (mandatoryFourSegment) {
+    if (data.PASSED_SUITE_COUNT == null || data.PASSED_SUITE_COUNT === '') {
+      fail(`${segment} PASSED_SUITE_COUNT missing`);
+    }
+    if (String(data.PASSED_SUITE_COUNT) !== String(data.EXECUTED_SUITE_COUNT)) {
+      fail(`${segment} PASSED_SUITE_COUNT must equal EXECUTED_SUITE_COUNT`);
+    }
+  }
+}
+
 export function validateCombinedGateEvidence(input) {
   const {
     testedCodeSha,
@@ -43,27 +57,37 @@ export function validateCombinedGateEvidence(input) {
     p3b3EvidenceText,
     p3b3ChildMarkerPresent,
     p3b3ManifestVerified,
+    mandatoryFourSegmentCertification = false,
+    allowThreeSegmentHistoricalValidation = false,
   } = input;
 
   const requireP3b2 = p3b2EvidenceText != null && String(p3b2EvidenceText).trim() !== '';
   const requireP3b3 = p3b3EvidenceText != null && String(p3b3EvidenceText).trim() !== '';
 
+  if (mandatoryFourSegmentCertification) {
+    if (!requireP3b2 || !requireP3b3) {
+      fail('four-segment certification requires P3B.2 and P3B.3 structured evidence');
+    }
+    if (!p3b2ChildMarkerPresent || !p3b3ChildMarkerPresent) {
+      fail('four-segment certification requires P3B.2 and P3B.3 execution markers');
+    }
+    if (p3b2ManifestVerified !== 'YES' || p3b3ManifestVerified !== 'YES') {
+      fail('four-segment certification requires manifest verification for P3B.2 and P3B.3');
+    }
+  }
+
   if (!p3b1ChildMarkerPresent) fail('USR_P3B1_PG_EXECUTED marker missing from child gate');
   if (p3b1ManifestVerified !== 'YES') fail('P3B1_MANIFEST_VERIFIED must be YES');
-  if (requireP3b2 && !p3b2ChildMarkerPresent) {
-    fail('USR_P3B2_PG_EXECUTED marker missing from child gate');
+  if (requireP3b2 || mandatoryFourSegmentCertification) {
+    if (!requireP3b2) fail('P3B.2 structured evidence missing');
+    if (!p3b2ChildMarkerPresent) fail('USR_P3B2_PG_EXECUTED marker missing from child gate');
+    if (p3b2ManifestVerified !== 'YES') fail('P3B2_MANIFEST_VERIFIED must be YES');
   }
-  if (requireP3b2 && p3b2ManifestVerified !== 'YES') {
-    fail('P3B2_MANIFEST_VERIFIED must be YES');
-  }
-  if (requireP3b3 && !requireP3b2) {
-    fail('P3B.3 segment requires P3B.2 evidence');
-  }
-  if (requireP3b3 && !p3b3ChildMarkerPresent) {
-    fail('USR_P3B3_PG_EXECUTED marker missing from child gate');
-  }
-  if (requireP3b3 && p3b3ManifestVerified !== 'YES') {
-    fail('P3B3_MANIFEST_VERIFIED must be YES');
+  if (requireP3b3 || mandatoryFourSegmentCertification) {
+    if (!requireP3b3) fail('P3B.3 structured evidence missing');
+    if (!requireP3b2) fail('P3B.3 segment requires P3B.2 evidence');
+    if (!p3b3ChildMarkerPresent) fail('USR_P3B3_PG_EXECUTED marker missing from child gate');
+    if (p3b3ManifestVerified !== 'YES') fail('P3B3_MANIFEST_VERIFIED must be YES');
   }
 
   const p3a = parseKvLines(p3aEvidenceText);
@@ -88,9 +112,7 @@ export function validateCombinedGateEvidence(input) {
     ['P3A', p3a],
     ['P3B.1', p3b1],
   ]) {
-    if (data.EXECUTED_SUITE_COUNT == null || data.EXECUTED_SUITE_COUNT === '') {
-      fail(`${segment} EXECUTED_SUITE_COUNT missing`);
-    }
+    requireExecutedSuiteFields(data, segment, mandatoryFourSegmentCertification);
     if (!data.TESTED_CODE_SHA) fail(`${segment} TESTED_CODE_SHA missing`);
     if (data.TOTAL_PASSED_TESTS == null || data.TOTAL_PASSED_TESTS === '') {
       fail(`${segment} TOTAL_PASSED_TESTS missing`);
@@ -138,8 +160,9 @@ export function validateCombinedGateEvidence(input) {
       p3b2.TOTAL_SKIPPED_REQUIRED_TESTS,
       'P3B.2 TOTAL_SKIPPED_REQUIRED_TESTS',
     );
-    if (p3b2Executed < 8 || p3b2Expected < 8) fail('P3B.2 suite count below baseline');
-    if (p3b2Passed < 40) fail('P3B.2 passed tests below baseline');
+    requireExecutedSuiteFields(p3b2, 'P3B.2', mandatoryFourSegmentCertification);
+    if (p3b2Executed < 12 || p3b2Expected < 12) fail('P3B.2 suite count below baseline');
+    if (p3b2Passed < 63) fail('P3B.2 passed tests below baseline');
     if (p3b2Skips !== 0) fail('P3B.2 required skip veto');
     p3b2ManifestVerifiedOut = p3b2ManifestVerified ?? 'YES';
   }
@@ -166,8 +189,9 @@ export function validateCombinedGateEvidence(input) {
       p3b3.TOTAL_SKIPPED_REQUIRED_TESTS,
       'P3B.3 TOTAL_SKIPPED_REQUIRED_TESTS',
     );
+    requireExecutedSuiteFields(p3b3, 'P3B.3', mandatoryFourSegmentCertification);
     if (p3b3Executed < 7 || p3b3Expected < 7) fail('P3B.3 suite count below baseline');
-    if (p3b3Passed < 31) fail('P3B.3 passed tests below baseline');
+    if (p3b3Passed < 38) fail('P3B.3 passed tests below baseline');
     if (p3b3Skips !== 0) fail('P3B.3 required skip veto');
     p3b3ManifestVerifiedOut = p3b3ManifestVerified ?? 'YES';
   }
@@ -178,13 +202,13 @@ export function validateCombinedGateEvidence(input) {
   const threeSegmentPassed = p3aPassed + p3b1Passed + p3b2Passed;
   const threeSegmentSuites = p3aExecuted + p3b1Executed + p3b2Executed;
 
-  if (requireP3b2 && !requireP3b3) {
+  if (mandatoryFourSegmentCertification || (requireP3b2 && requireP3b3)) {
+    if (threeSegmentPassed < 267) fail('three-segment passed tests below 267 baseline');
+    if (combinedPassed < 305) fail('four-segment combined passed tests below 305 baseline');
+    if (combinedSuites < 39) fail('four-segment combined suite count below 39 baseline');
+  } else if (allowThreeSegmentHistoricalValidation && requireP3b2 && !requireP3b3) {
     if (threeSegmentPassed < 267) fail('three-segment passed tests below 267 baseline');
     if (threeSegmentSuites < 32) fail('three-segment suite count below 32 baseline');
-  } else if (requireP3b2 && requireP3b3) {
-    if (threeSegmentPassed < 267) fail('three-segment passed tests below 267 baseline');
-    if (combinedPassed < 298) fail('four-segment combined passed tests below 298 baseline');
-    if (combinedSuites < 39) fail('four-segment combined suite count below 39 baseline');
   } else if (combinedPassed < 204) {
     fail('combined passed tests below 204 baseline');
   }
@@ -192,12 +216,16 @@ export function validateCombinedGateEvidence(input) {
   const out = {
     P3A_EXPECTED_SUITE_COUNT: p3aExpected,
     P3A_EXECUTED_SUITE_COUNT: p3aExecuted,
-    P3A_PASSED_SUITE_COUNT: Number(p3a.PASSED_SUITE_COUNT ?? p3aExecuted),
+    P3A_PASSED_SUITE_COUNT: mandatoryFourSegmentCertification
+      ? assertFiniteNonNegInt(p3a.PASSED_SUITE_COUNT, 'P3A PASSED_SUITE_COUNT')
+      : Number(p3a.PASSED_SUITE_COUNT ?? p3aExecuted),
     P3A_PASSED_TESTS: p3aPassed,
     P3A_REQUIRED_SKIPS: p3aSkips,
     P3B1_EXPECTED_SUITE_COUNT: p3b1Expected,
     P3B1_EXECUTED_SUITE_COUNT: p3b1Executed,
-    P3B1_PASSED_SUITE_COUNT: Number(p3b1.PASSED_SUITE_COUNT ?? p3b1Executed),
+    P3B1_PASSED_SUITE_COUNT: mandatoryFourSegmentCertification
+      ? assertFiniteNonNegInt(p3b1.PASSED_SUITE_COUNT, 'P3B.1 PASSED_SUITE_COUNT')
+      : Number(p3b1.PASSED_SUITE_COUNT ?? p3b1Executed),
     P3B1_PASSED_TESTS: p3b1Passed,
     P3B1_REQUIRED_SKIPS: p3b1Skips,
     P3B1_MANIFEST_VERIFIED: p3b1ManifestVerified,
@@ -271,6 +299,8 @@ if (process.argv[1]?.endsWith('usr-p3a3-p3b1-combined-gate-evidence.mjs')) {
       p3b3EvidenceText: getArg('--p3b3-evidence'),
       p3b3ChildMarkerPresent: getArg('--p3b3-marker') === '1',
       p3b3ManifestVerified: getArg('--p3b3-manifest') ?? 'NO',
+      mandatoryFourSegmentCertification: getArg('--mandatory-four-segment') === '1',
+      allowThreeSegmentHistoricalValidation: getArg('--allow-three-segment-historical') === '1',
     });
     for (const [k, v] of Object.entries(summary)) {
       console.log(`${k}=${v}`);
