@@ -43,6 +43,7 @@ export type MasterView =
 
 export type MasterNavBadgeType =
   | 'platform-critical'
+  | 'platform-unknown'
   | 'support-count'
   | 'billing-anomaly'
   | 'integration-attention'

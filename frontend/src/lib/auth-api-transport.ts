@@ -23,6 +23,7 @@ import {
   markRefreshSessionTerminated,
   type RefreshOutcome,
 } from './auth-session-refresh';
+import { resetOperationalDashboardAuthBoundary } from '../master/dashboard/operational-cache';
 
 const API_V1 = '/api/v1';
 
@@ -95,6 +96,7 @@ export function isIdempotentReadMethod(method: string | undefined): boolean {
 export function clearAuthSession(redirectToLogin = false): void {
   bumpAuthSessionEpoch();
   markRefreshSessionTerminated();
+  resetOperationalDashboardAuthBoundary();
   localStorage.removeItem('synqdrive_token');
   localStorage.removeItem('synqdrive_refresh_token');
   localStorage.removeItem('synqdrive_user');

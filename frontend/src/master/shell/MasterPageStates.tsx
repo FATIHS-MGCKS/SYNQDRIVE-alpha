@@ -46,10 +46,11 @@ export function MasterPermissionDenied({
 
 export interface MasterStaleDataHintProps {
   label: string;
+  refreshLabel?: string;
   onRefresh?: () => void;
 }
 
-export function MasterStaleDataHint({ label, onRefresh }: MasterStaleDataHintProps) {
+export function MasterStaleDataHint({ label, refreshLabel = 'Aktualisieren', onRefresh }: MasterStaleDataHintProps) {
   return (
     <p className="text-[12px] text-muted-foreground" aria-live="polite">
       {label}
@@ -57,7 +58,7 @@ export function MasterStaleDataHint({ label, onRefresh }: MasterStaleDataHintPro
         <>
           {' '}
           <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={onRefresh}>
-            Aktualisieren
+            {refreshLabel}
           </button>
         </>
       )}

@@ -68,4 +68,25 @@ describe('operationalToNavBadgeState', () => {
     const state = operationalToNavBadgeState(baseOperational());
     expect(state.openSupportTickets).toBe(2);
   });
+
+  it('does not treat missing snapshot as platform critical', () => {
+    const state = operationalToNavBadgeState(null);
+    expect(state.platformCritical).toBe(false);
+    expect(state.platformUnknown).toBe(true);
+  });
+
+  it('does not flag billing anomaly from historical failed payments alone', () => {
+    const data = baseOperational();
+    data.billing!.failedPayments = 12;
+    expect(operationalToNavBadgeState(data).billingAnomaly).toBe(false);
+  });
+
+  it('maps warning to non-healthy non-critical nav state', () => {
+    const data = baseOperational();
+    data.overallStatus = 'warning';
+    const state = operationalToNavBadgeState(data);
+    expect(state.platformHealthy).toBe(false);
+    expect(state.platformCritical).toBe(false);
+    expect(state.platformUnknown).toBe(false);
+  });
 });

@@ -1,33 +1,139 @@
 import type { MasterDashboardOperationalDto } from './types';
+import {
+  mergeOperationalDashboardDto,
+  projectOperationalDashboardState,
+  type OperationalClientProjection,
+  type OperationalClientProjectionContext,
+  type OperationalVerificationState,
+  type RetainedCriticalSignalObservation,
+} from './operational-projection';
+import {
+  buildOperationalDashboardIdentity,
+  canAccessOperationalDashboardCache,
+  operationalIdentityKey,
+  readOperationalDashboardIdentity,
+  type OperationalDashboardIdentity,
+} from './operational-identity';
+import { registerOperationalAuthReset } from './operational-auth-hook';
 
-const STALE_MS = 5 * 60 * 1000;
+function primaryLastKnown(
+  retained: RetainedCriticalSignalObservation[],
+): MasterDashboardOperationalDto['lastKnownCritical'] {
+  const critical = retained.filter((r) => r.severity === 'critical');
+  const pick = critical[0] ?? retained[0];
+  if (!pick) return null;
+  return {
+    summary: pick.summary,
+    affectedComponent: pick.affectedComponent,
+    observedAt: pick.sourceObservedAt,
+    uncertain: pick.uncertain,
+  };
+}
+
 const REFRESH_MS = 60 * 1000;
+const PROJECTION_TICK_MS = 30_000;
 
 type Listener = () => void;
 
 export interface OperationalDashboardSnapshot {
   data: MasterDashboardOperationalDto | null;
   fetchedAt: number;
+  lastAttemptAt: number;
   revision: number;
+  projection: OperationalClientProjection | null;
+  fetchError: string | null;
+  identityKey: string | null;
 }
 
 let cached: MasterDashboardOperationalDto | null = null;
 let cachedAt = 0;
-let inflight: Promise<MasterDashboardOperationalDto> | null = null;
+let lastAttemptAt = 0;
+let inflightGeneration = 0;
+let inflight: Promise<MasterDashboardOperationalDto | null> | null = null;
+let requestGeneration = 0;
+let boundIdentityKey: string | null = null;
+let lastFetchError: string | null = null;
+let retainedCriticalSignals: RetainedCriticalSignalObservation[] = [];
+let compositionReceiptMs: number | null = null;
+let serverEvaluatedAtMs: number | null = null;
+let verificationState: OperationalVerificationState = 'UNVERIFIED';
 const listeners = new Set<Listener>();
+let projectionTimer: ReturnType<typeof setInterval> | null = null;
 
 let snapshot: OperationalDashboardSnapshot = {
   data: null,
   fetchedAt: 0,
+  lastAttemptAt: 0,
   revision: 0,
+  projection: null,
+  fetchError: null,
+  identityKey: null,
 };
 
-function commitSnapshot(): void {
+function serverEvaluatedAtFromDto(data: MasterDashboardOperationalDto | null): number | null {
+  if (!data?.statusEvaluation?.evaluatedAt) return null;
+  const ms = Date.parse(data.statusEvaluation.evaluatedAt);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+function buildProjectionContext(
+  attemptAt: number,
+  options?: { atResponseReceipt?: boolean; evaluationNowMs?: number },
+): OperationalClientProjectionContext {
+  return {
+    evaluationNowMs: options?.evaluationNowMs ?? Date.now(),
+    compositionReceiptMs,
+    serverEvaluatedAtMs,
+    clientFetchAtMs: cachedAt,
+    lastAttemptAtMs: attemptAt,
+    atResponseReceipt: options?.atResponseReceipt === true,
+    verificationState,
+  };
+}
+
+function buildProjection(
+  data: MasterDashboardOperationalDto | null,
+  attemptAt: number,
+  atResponseReceipt = false,
+): OperationalClientProjection | null {
+  if (!data) return null;
+  const receiptAnchor = atResponseReceipt && compositionReceiptMs != null ? compositionReceiptMs : undefined;
+  return projectOperationalDashboardState(
+    data,
+    buildProjectionContext(attemptAt, {
+      atResponseReceipt,
+      evaluationNowMs: receiptAnchor,
+    }),
+    retainedCriticalSignals,
+  );
+}
+
+function ensureProjectionTimer(): void {
+  if (projectionTimer != null) return;
+  projectionTimer = setInterval(() => {
+    if (!cached) return;
+    commitSnapshot();
+    notify();
+  }, PROJECTION_TICK_MS);
+}
+
+function commitSnapshot(options?: { atResponseReceipt?: boolean }): void {
   snapshot = {
     data: cached,
     fetchedAt: cachedAt,
+    lastAttemptAt,
     revision: snapshot.revision + 1,
+    projection: buildProjection(cached, lastAttemptAt, options?.atResponseReceipt === true),
+    fetchError: lastFetchError,
+    identityKey: boundIdentityKey,
   };
+}
+
+function clearInflightIfCurrent(generation: number): void {
+  if (inflightGeneration === generation) {
+    inflight = null;
+    inflightGeneration = 0;
+  }
 }
 
 export function subscribeOperationalDashboard(listener: Listener): () => void {
@@ -35,77 +141,325 @@ export function subscribeOperationalDashboard(listener: Listener): () => void {
   return () => listeners.delete(listener);
 }
 
-function notify() {
+function notify(): void {
   listeners.forEach((l) => l());
 }
 
-/** Stable snapshot for `useSyncExternalStore` — same reference until the store updates. */
+function assertIdentityBoundary(): OperationalDashboardIdentity | null {
+  const identity = readOperationalDashboardIdentity();
+  const key = identity && canAccessOperationalDashboardCache(identity) ? operationalIdentityKey(identity) : null;
+
+  if (key !== boundIdentityKey) {
+    if (boundIdentityKey != null || cached != null) {
+      requestGeneration += 1;
+      inflight = null;
+      inflightGeneration = 0;
+      cached = null;
+      cachedAt = 0;
+      lastFetchError = null;
+      retainedCriticalSignals = [];
+      compositionReceiptMs = null;
+      serverEvaluatedAtMs = null;
+      verificationState = 'UNVERIFIED';
+    }
+    boundIdentityKey = key;
+  commitSnapshot({ atResponseReceipt: serverEvaluatedAtMs != null && verificationState === 'VERIFIED' });
+} else if (identity && !canAccessOperationalDashboardCache(identity)) {
+    requestGeneration += 1;
+    inflight = null;
+    inflightGeneration = 0;
+    cached = null;
+    cachedAt = 0;
+    retainedCriticalSignals = [];
+    compositionReceiptMs = null;
+    serverEvaluatedAtMs = null;
+    verificationState = 'UNVERIFIED';
+    boundIdentityKey = null;
+    commitSnapshot();
+    return null;
+  }
+
+  return identity;
+}
+
 export function getOperationalDashboardSnapshot(): OperationalDashboardSnapshot {
+  assertIdentityBoundary();
   return snapshot;
 }
 
 export function getCachedOperationalDashboard(): {
   data: MasterDashboardOperationalDto | null;
   fetchedAt: number;
-  isStale: boolean;
+  lastAttemptAt: number;
+  projection: OperationalClientProjection | null;
+  fetchError: string | null;
 } {
+  assertIdentityBoundary();
   return {
     data: snapshot.data,
     fetchedAt: snapshot.fetchedAt,
-    isStale: snapshot.data != null && Date.now() - snapshot.fetchedAt > STALE_MS,
+    lastAttemptAt: snapshot.lastAttemptAt,
+    projection: snapshot.projection,
+    fetchError: snapshot.fetchError,
   };
+}
+
+export function getOperationalClientProjection(): OperationalClientProjection | null {
+  assertIdentityBoundary();
+  return snapshot.projection;
+}
+
+function commitOperationalDashboard(
+  incoming: MasterDashboardOperationalDto,
+  identity: OperationalDashboardIdentity,
+  requestGen: number,
+  dispatchIdentityKey: string,
+  receiptMs: number,
+): void {
+  if (requestGen !== requestGeneration) return;
+  if (requestGen !== inflightGeneration) return;
+  if (operationalIdentityKey(identity) !== boundIdentityKey) return;
+  if (operationalIdentityKey(identity) !== dispatchIdentityKey) return;
+
+  const platformHealthPartial = Boolean(incoming.moduleErrors?.platformHealth);
+  const provenanceReceiptMs = platformHealthPartial ? compositionReceiptMs : receiptMs;
+  const provenanceServerEvalMs = platformHealthPartial
+    ? serverEvaluatedAtMs
+    : serverEvaluatedAtFromDto(incoming);
+
+  const mergeCtx = {
+    evaluationNowMs: receiptMs,
+    compositionReceiptMs: provenanceReceiptMs,
+    serverEvaluatedAtMs: provenanceServerEvalMs,
+    clientFetchAtMs: platformHealthPartial ? cachedAt : receiptMs,
+    lastAttemptAtMs: lastAttemptAt,
+    atResponseReceipt: !platformHealthPartial,
+  };
+
+  const { dto, retained, compositionReceiptEligible } = mergeOperationalDashboardDto(
+    cached,
+    incoming,
+    mergeCtx,
+    retainedCriticalSignals,
+  );
+  retainedCriticalSignals = retained;
+  cached = dto as MasterDashboardOperationalDto;
+  lastFetchError = null;
+
+  const serverEval = serverEvaluatedAtFromDto(cached);
+  if (platformHealthPartial) {
+    verificationState = 'UNVERIFIED';
+  } else {
+    compositionReceiptMs = receiptMs;
+    serverEvaluatedAtMs = serverEval;
+    cachedAt = receiptMs;
+    verificationState =
+      compositionReceiptEligible && serverEval != null ? 'VERIFIED' : 'UNVERIFIED';
+  }
+
+  commitSnapshot({ atResponseReceipt: compositionReceiptEligible && verificationState === 'VERIFIED' });
+  ensureProjectionTimer();
+  notify();
 }
 
 export async function fetchOperationalDashboard(
   force = false,
-): Promise<MasterDashboardOperationalDto> {
+): Promise<MasterDashboardOperationalDto | null> {
+  const identity = assertIdentityBoundary();
+  if (!identity || !canAccessOperationalDashboardCache(identity)) {
+    return null;
+  }
+
   if (!force && cached && Date.now() - cachedAt < REFRESH_MS) {
     return cached;
   }
-  if (inflight) return inflight;
+  if (inflight && !force) return inflight;
+  if (inflight && force) {
+    inflightGeneration = 0;
+    inflight = null;
+  }
+
+  const requestGen = ++requestGeneration;
+  const dispatchIdentityKey = operationalIdentityKey(identity);
+  const attemptAt = Date.now();
+  lastAttemptAt = attemptAt;
+  if (verificationState === 'VERIFIED') {
+    verificationState = 'REFRESHING';
+  } else if (verificationState !== 'REFRESHING') {
+    verificationState = 'REFRESHING';
+  }
+  commitSnapshot();
 
   const { api } = await import('../../lib/api');
-  inflight = api.admin.dashboardOperational().then((data) => {
-    cached = data;
-    cachedAt = Date.now();
+  if (requestGen !== requestGeneration) {
+    verificationState = 'UNVERIFIED';
     commitSnapshot();
-    inflight = null;
-    notify();
-    return data;
-  }).catch((err) => {
-    inflight = null;
-    throw err;
-  });
+    return null;
+  }
+  const afterImportIdentity = readOperationalDashboardIdentity();
+  if (
+    !afterImportIdentity ||
+    !canAccessOperationalDashboardCache(afterImportIdentity) ||
+    operationalIdentityKey(afterImportIdentity) !== dispatchIdentityKey ||
+    operationalIdentityKey(afterImportIdentity) !== boundIdentityKey
+  ) {
+    verificationState = 'UNVERIFIED';
+    commitSnapshot();
+    return null;
+  }
 
-  return inflight;
+  inflightGeneration = requestGen;
+  inflight = api.admin
+    .dashboardOperational()
+    .then((data) => {
+      const responseReceiptMs = Date.now();
+      if (requestGen !== requestGeneration || requestGen !== inflightGeneration) {
+        return null;
+      }
+      const currentIdentity = readOperationalDashboardIdentity();
+      if (!currentIdentity || !canAccessOperationalDashboardCache(currentIdentity)) {
+        return null;
+      }
+      const activeKey = operationalIdentityKey(currentIdentity);
+      if (activeKey !== boundIdentityKey || activeKey !== dispatchIdentityKey) {
+        return null;
+      }
+      commitOperationalDashboard(data, currentIdentity, requestGen, dispatchIdentityKey, responseReceiptMs);
+      clearInflightIfCurrent(requestGen);
+      return cached;
+    })
+    .catch((err) => {
+      if (requestGen !== requestGeneration || requestGen !== inflightGeneration) {
+        return null;
+      }
+      if (operationalIdentityKey(identity) !== boundIdentityKey) {
+        return null;
+      }
+      lastFetchError = err instanceof Error ? err.message : 'Dashboard konnte nicht geladen werden';
+      verificationState = 'UNVERIFIED';
+      retainedCriticalSignals = retainedCriticalSignals.map((r) => ({ ...r, uncertain: true }));
+      if (cached) {
+        const primary = primaryLastKnown(retainedCriticalSignals);
+        cached = { ...cached, lastKnownCritical: primary ?? cached.lastKnownCritical };
+      }
+      commitSnapshot();
+      notify();
+      clearInflightIfCurrent(requestGen);
+      return cached;
+    });
+
+  try {
+    return await inflight;
+  } catch {
+    return null;
+  }
 }
 
-export function invalidateOperationalDashboard() {
+export function resetOperationalDashboardAuthBoundary(): void {
+  requestGeneration += 1;
+  inflight = null;
+  inflightGeneration = 0;
   cached = null;
   cachedAt = 0;
+  lastAttemptAt = 0;
+  lastFetchError = null;
+  boundIdentityKey = null;
+  retainedCriticalSignals = [];
+  compositionReceiptMs = null;
+  serverEvaluatedAtMs = null;
+  verificationState = 'UNVERIFIED';
   commitSnapshot();
   notify();
 }
 
-export const OPERATIONAL_STALE_MS = STALE_MS;
+export function invalidateOperationalDashboard(): void {
+  resetOperationalDashboardAuthBoundary();
+}
+
 export const OPERATIONAL_REFRESH_MS = REFRESH_MS;
 
-/** Test helper — seed cache without network. */
 export function __setOperationalDashboardForTests(
   data: MasterDashboardOperationalDto | null,
   fetchedAt = Date.now(),
+  identity?: OperationalDashboardIdentity,
 ): void {
+  const id =
+    identity ??
+    buildOperationalDashboardIdentity({
+      id: 'test-user',
+      email: 'test@example.com',
+      name: 'Test',
+      platformRole: 'MASTER_ADMIN',
+      membershipRole: 'MASTER_ADMIN',
+      organizationId: null,
+      organizationName: null,
+      permissions: null,
+    });
+  boundIdentityKey = operationalIdentityKey(id);
   cached = data;
   cachedAt = fetchedAt;
+  lastAttemptAt = fetchedAt;
+  lastFetchError = null;
+  serverEvaluatedAtMs = data ? serverEvaluatedAtFromDto(data) : null;
+  compositionReceiptMs = data ? fetchedAt : null;
+  if (data) {
+    const mergeCtx = {
+      evaluationNowMs: fetchedAt,
+      compositionReceiptMs: fetchedAt,
+      serverEvaluatedAtMs: serverEvaluatedAtMs,
+      clientFetchAtMs: fetchedAt,
+      lastAttemptAtMs: fetchedAt,
+      atResponseReceipt: serverEvaluatedAtMs != null,
+    };
+    const { dto, retained } = mergeOperationalDashboardDto(null, data, mergeCtx, retainedCriticalSignals);
+    retainedCriticalSignals = retained;
+    cached = dto as MasterDashboardOperationalDto;
+    verificationState = serverEvaluatedAtMs != null ? 'VERIFIED' : 'UNVERIFIED';
+  } else {
+    retainedCriticalSignals = [];
+    verificationState = 'UNVERIFIED';
+  }
   commitSnapshot();
   notify();
 }
 
-/** Test helper — reset module state. */
+registerOperationalAuthReset(resetOperationalDashboardAuthBoundary);
+
+/** Test helper — last successful HTTP receipt instant. */
+export function __getOperationalCompositionReceiptMsForTests(): number | null {
+  return compositionReceiptMs;
+}
+
+/** Test helper — client verification lifecycle state. */
+export function __getOperationalVerificationStateForTests(): OperationalVerificationState {
+  return verificationState;
+}
+
 export function __resetOperationalDashboardForTests(): void {
   cached = null;
   cachedAt = 0;
+  lastAttemptAt = 0;
   inflight = null;
-  snapshot = { data: null, fetchedAt: 0, revision: 0 };
+  inflightGeneration = 0;
+  requestGeneration = 0;
+  boundIdentityKey = null;
+  lastFetchError = null;
+  retainedCriticalSignals = [];
+  compositionReceiptMs = null;
+  serverEvaluatedAtMs = null;
+  verificationState = 'UNVERIFIED';
+  if (projectionTimer) {
+    clearInterval(projectionTimer);
+    projectionTimer = null;
+  }
+  snapshot = {
+    data: null,
+    fetchedAt: 0,
+    lastAttemptAt: 0,
+    revision: 0,
+    projection: null,
+    fetchError: null,
+    identityKey: null,
+  };
   listeners.clear();
 }

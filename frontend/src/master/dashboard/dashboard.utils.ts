@@ -29,6 +29,16 @@ export function domainLevelTone(level: DashboardDomainStatusLevel): StatusTone {
 }
 
 export { formatRelativeDe } from '../../components/patterns/format-utils';
+import { getFormattingLocale, type SupportedLocale } from '../../i18n/locales';
+
+export function formatObservationTimeForLocale(iso: string, locale: SupportedLocale): string {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return '';
+  return new Date(ms).toLocaleString(getFormattingLocale(locale), {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+}
 
 export function formatDurationSince(iso: string): string {
   const start = new Date(iso).getTime();

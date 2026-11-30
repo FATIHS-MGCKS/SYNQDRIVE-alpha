@@ -1,20 +1,72 @@
 import { QueueMonitoringService } from './queue-monitoring.service';
+import { RuntimeStatusRegistry } from './runtime-status.registry';
+import { QUEUE_NAMES } from '../../workers/queues/queue-names';
 
 describe('QueueMonitoringService', () => {
-  it('returns idle placeholders when workers are disabled', async () => {
-    const prev = process.env.WORKERS_ENABLED;
-    process.env.WORKERS_ENABLED = 'false';
+  afterEach(() => {
+    RuntimeStatusRegistry.setWorkersEnabled(false);
+  });
 
+  function serviceWithQueues(
+    getCounts: (queueName: string) => Promise<Record<string, number>>,
+  ): QueueMonitoringService {
     const svc = new QueueMonitoringService({
       get: () => undefined,
     } as any);
-    svc.onModuleInit();
+    RuntimeStatusRegistry.setWorkersEnabled(true);
+    (svc as any).queues = Object.values(QUEUE_NAMES).map((name) => ({
+      name,
+      getJobCounts: () => getCounts(name),
+    }));
+    return svc;
+  }
 
-    const counts = await svc.getAllQueueCounts();
-    expect(counts.length).toBeGreaterThan(0);
-    expect(counts.every((c) => c.status === 'idle')).toBe(true);
+  it('reports partial coverage and null counters when one expected queue fails', async () => {
+    const failedQueue = Object.values(QUEUE_NAMES)[0];
+    const svc = serviceWithQueues(async (queueName) => {
+      if (queueName === failedQueue) throw new Error('redis unavailable');
+      return {
+        waiting: 0,
+        active: 0,
+        delayed: 51,
+        failed: 0,
+        completed: 1,
+        paused: 0,
+      };
+    });
 
-    if (prev === undefined) delete process.env.WORKERS_ENABLED;
-    else process.env.WORKERS_ENABLED = prev;
+    const snapshot = await svc.getMonitoringSnapshot();
+    expect(snapshot.availability).toBe('partial');
+    expect(snapshot.reason).toBe('incomplete_expected_queue_coverage');
+    expect(
+      snapshot.queues.some(
+        (queue) =>
+          queue.observation === 'observed' && queue.status === 'critical',
+      ),
+    ).toBe(true);
+    const unavailable = snapshot.queues.find(
+      (queue) => queue.queue === failedQueue,
+    );
+    expect(unavailable).toMatchObject({
+      observation: 'unavailable',
+      waiting: null,
+      failed: null,
+    });
+  });
+
+  it('keeps retained failed history without making queue severity current', async () => {
+    const svc = serviceWithQueues(async () => ({
+      waiting: 0,
+      active: 0,
+      delayed: 0,
+      failed: 999,
+      completed: 1,
+      paused: 0,
+    }));
+
+    const snapshot = await svc.getMonitoringSnapshot();
+    expect(snapshot.availability).toBe('observed');
+    expect(snapshot.queues.every((queue) => queue.failed === 999)).toBe(true);
+    expect(snapshot.queues.every((queue) => queue.status === 'idle')).toBe(true);
   });
 });

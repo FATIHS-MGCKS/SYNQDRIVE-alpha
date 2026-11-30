@@ -12,6 +12,9 @@ export interface DashboardIncidentDto {
   impact: string;
   firstSeen: string;
   lastSeen: string;
+  /** When true, firstSeen/lastSeen are source-attested onset times (not composition time). */
+  onsetAuthoritative?: boolean;
+  evaluatedAt?: string;
   organizationIds: string[];
   organizationNames: string[];
   drilldownView: string;
@@ -29,6 +32,7 @@ export interface DashboardDomainStatusDto {
 
 export interface ConnectivityPlatformSummaryDto {
   generatedAt: string;
+  providerScope?: 'DIMO_LINKED_ONLY';
   dimoLinkedVehicles: number;
   freshness: {
     live: number;
@@ -121,6 +125,34 @@ export interface AdminBillingOverviewSnapshot {
 
 export interface MasterDashboardOperationalDto {
   generatedAt: string;
+  observations?: {
+    snapshotGeneratedAt?: string;
+    incidentsEvaluatedAt?: string;
+    platformHealthComposedAt?: string | null;
+    platformHealthObservedAt?: string | null;
+    readinessObservedAt?: string | null;
+    monitoringObservedAt?: string | null;
+    alertsObservedAt?: string | null;
+    queueObservedAt?: string | null;
+    readinessCollectedInComposition?: boolean;
+    monitoringHistoricalWindowQueriedInComposition?: boolean;
+    alertsLiveCompositionFetch?: boolean;
+    monitoringCollectedInComposition?: boolean;
+    incidentsListComplete?: boolean;
+    clientMustNotTreatGeneratedAtAsSourceObservation?: boolean;
+  };
+  statusEvaluation?: {
+    aggregate: string;
+    overall: DashboardOverallStatus;
+    coverage?: string;
+    evaluatedAt: string;
+  };
+  lastKnownCritical?: {
+    summary: string;
+    affectedComponent: string;
+    observedAt: string;
+    uncertain: boolean;
+  } | null;
   overallStatus: DashboardOverallStatus;
   incidentSummary: {
     count: number;
@@ -138,4 +170,5 @@ export interface MasterDashboardOperationalDto {
   activity: DashboardActivityHighlightDto[];
   businessContext: DashboardBusinessContextDto | null;
   moduleErrors: Partial<Record<string, string>>;
+  historicalModuleErrors?: Partial<Record<string, string>>;
 }

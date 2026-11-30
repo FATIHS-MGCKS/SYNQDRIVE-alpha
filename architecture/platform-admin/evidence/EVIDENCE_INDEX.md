@@ -10,7 +10,11 @@
 | PAD-EV-PROD-AM | CONFIRMED | Alertmanager active alerts | :9093 v2 API |
 | PAD-EV-PROD-BACKUP | CONFIRMED | Backup textfile timestamp | `/opt/synqdrive/shared/node-exporter-textfile/synqdrive_backup.prom` |
 | PAD-EV-PROD-DB | CONFIRMED | Bounded SQL aggregates | read-only psql 2026-11-29 |
-| PAD-EV-PR2547 | HISTORICAL | Proposed contract on branch `cursor/master-dashboard-p2a-status-safety-90d9` @ `103dc367` | not canonical |
+| PAD-EV-PR2547 | CONFIRMED_BRANCH | R1 canonical contract and runtime integration on branch `cursor/master-dashboard-p2a-status-safety-90d9`; not merged/deployed | PR #2547 |
+| PAD-EV-P2A-R1-EDGE | CONFIRMED_BRANCH | Queue coverage, OD5 retained-failure separation, monitoring freshness, source metadata, tests, and USR-P3A baseline evidence | [`P2A_R1_RUNTIME_EDGE_SEAL_2026-11-29.md`](P2A_R1_RUNTIME_EDGE_SEAL_2026-11-29.md) |
+| PAD-EV-P2A-R1-PACKAGING | CONFIRMED_BRANCH | Canonical backend `dist/src` packaging restored through a guarded shared-contract backend mirror; clean-build and runtime-asset evidence | [`P2A_R1_BUILD_PACKAGING_REPAIR_2026-11-29.md`](P2A_R1_BUILD_PACKAGING_REPAIR_2026-11-29.md) |
+| PAD-EV-P2A-R2 | CONFIRMED_BRANCH | Client observation projection, last-known retention, session isolation, dashboard/sidebar parity; R2 matrix tests | [`P2A_R2_OBSERVATION_SESSION_SAFETY_2026-11-29.md`](P2A_R2_OBSERVATION_SESSION_SAFETY_2026-11-29.md) |
+| PAD-EV-P2A-R3 | CONFIRMED_BRANCH | R3 traceability matrix, composer contract, nine-locale safety UI, Playwright E01–E16 + axe evidence | [`P2A_R3_FINAL_ACCEPTANCE_CERTIFICATION_2026-11-30.md`](P2A_R3_FINAL_ACCEPTANCE_CERTIFICATION_2026-11-30.md) |
 
 ## Supporting flat memos (non-authoritative)
 

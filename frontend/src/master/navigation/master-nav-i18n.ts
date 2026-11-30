@@ -31,6 +31,7 @@ const DE: Record<string, string> = {
   'master.nav.systemStatus': 'Systemstatus',
   'master.nav.systemStatusOperational': 'Betriebsbereit',
   'master.nav.systemStatusDegraded': 'Eingeschränkt',
+  'master.nav.systemStatusUnknown': 'Unbekannt',
   'master.nav.platformIntegrations': 'Integrationen & APIs',
   'master.nav.serviceClientManagement': 'Service Clients',
   'master.nav.account': 'Mein Konto',

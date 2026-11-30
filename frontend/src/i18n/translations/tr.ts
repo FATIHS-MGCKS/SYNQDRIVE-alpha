@@ -16,6 +16,7 @@ import { tireWearV3Tr } from './tire.wearV3.tr';
 import { serviceIntelligenceTr } from './service-intelligence.tr';
 import { rentalMisuseStressStressGateTr } from './rental.misuseStress.stressGate.i18n';
 import { operatorTodayTr } from './operator.today.tr';
+import { masterDashboardTr } from './master-dashboard.tr';
 
 /**
  * Turkish product-copy dictionary (partial).
@@ -76,4 +77,5 @@ export const tr = {
   'bookings.planner.openBookingAria': 'Rezervasyonu aç {{ref}}',
   'common.back': 'Geri',
   ...operatorTodayTr,
+  ...masterDashboardTr,
 } satisfies PartialTranslationDictionary;
