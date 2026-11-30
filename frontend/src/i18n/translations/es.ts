@@ -4,6 +4,7 @@ import { tripsMotionMapES } from './trips-motion-map.es';
 import { tripsM7aMapES } from './trips-m7a-map.es';
 import { rentalTripGpsSpeedEvaluationEs } from './rental.tripGpsSpeedEvaluation.es';
 import { dimoWebhookHealthEs } from './dimo-webhook-health.es';
+import { masterDashboardEs } from './master-dashboard.es';
 import { masterPlatformOpsDiS4Es } from './master.platformOps.diS4.es';
 import { batteryV2HvInspectionES } from './battery-v2-hv-inspection.es';
 import { tireWearV3Es } from './tire.wearV3.es';
@@ -210,6 +211,7 @@ export const es = {
   ...tripsM7aMapES,
   ...rentalTripGpsSpeedEvaluationEs,
   ...dimoWebhookHealthEs,
+  ...masterDashboardEs,
   ...masterPlatformOpsDiS4Es,
   'trips.drivingImpact.quality.partial': 'Cobertura de datos limitada: la evaluación puede estar incompleta.',
   'trips.drivingImpact.quality.stale': 'La evaluación puede estar desactualizada (cambió la distancia o los datos del viaje).',

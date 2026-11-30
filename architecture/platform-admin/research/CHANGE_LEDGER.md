@@ -4,3 +4,16 @@
 |------|--------|-----------|
 | 2026-11-29 | P1 authority bootstrap created; registry NOT_STARTED → AUDIT_IN_PROGRESS | bootstrap PR on `aa1e105` base |
 | 2026-11-29 | Predecessor P0 read-only audit completed (no repo commit) | operation P0 |
+| 2026-11-29 | P2A-R1 canonical `shared/platform-operational-status/`; evaluator boundary; OD2–OD9 recorded APPROVED variants | PR #2547 branch |
+| 2026-11-29 | P2A-R1-FINAL contract correction FIX01–FIX04 (coverage vs severity, freshness, evaluator timestamps) | PR #2547 |
+| 2026-11-29 | P2A-R1 runtime finalization: per-source provenance, required monitoring, projection extracted, dashboard reuses canonical eval | PR #2547 |
+| 2026-11-29 | P2A-R1 runtime edge seal: complete queue coverage, OD5 retained-failure separation, historical monitoring freshness, honest source metadata | PR #2547 |
+| 2026-11-29 | P2A-R1 CI-R1 packaging repair: canonical shared status source mirrored under `backend/src/synq` with sync guard; clean Nest output restored to `dist/src` | PR #2547 |
+| 2026-11-29 | P2A-R2 observation/session safety: client projection, last-known retention, auth-boundary cache isolation, billing-only fetch guard | PR #2547 |
+| 2026-11-29 | P2A-R2 final safety seal FIX01–FIX06: composition-anchor projection, per-signal retention, session identity digest, single cache projection | PR #2547 |
+| 2026-11-29 | P2A-R2 runtime correction FIX01–FIX05: receipt lifecycle, request isolation, canonical provenance, F05 monitoring freshness gate | PR #2547 |
+| 2026-11-29 | P2A-R2 targeted edge closeout FIX01–FIX04: async receipt, incident id resolution, module error recovery, retained observation provenance | PR #2547 |
+| 2026-11-29 | P2A-R2 terminal provenance seal FIX01–FIX03: partial/fail provenance isolation, projection tick without client TTL, compositionVerifiedAtReceipt | PR #2547 |
+| 2026-11-30 | P2A-R2 consolidated remediation B1–B7: verification lifecycle, canonical observations DTO, per-signal resolution, display-only retention clear rules; supersedes prior R2 PASS claims | PR #2547 |
+| 2026-11-30 | P2A-R2 owner-approved final remediation: OD-R2-01..05, stable incidents, SEAL-03 removal, multi-signal retention, 9-locale retained presentation; P3 monitoring/coverage mandatory | PR #2547 |
+| 2026-11-30 | P2A-R3 final acceptance: S01–S15/AC01–AC22 traceability tests, `getOperationalDashboard` composer contract, SEAL-06 seven-day staleness, Playwright E01–E16 evidence | PR #2547 |

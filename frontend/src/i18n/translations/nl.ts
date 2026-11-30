@@ -4,6 +4,7 @@ import { tripsMotionMapNL } from './trips-motion-map.nl';
 import { tripsM7aMapNL } from './trips-m7a-map.nl';
 import { rentalTripGpsSpeedEvaluationNl } from './rental.tripGpsSpeedEvaluation.nl';
 import { dimoWebhookHealthNl } from './dimo-webhook-health.nl';
+import { masterDashboardNl } from './master-dashboard.nl';
 import { masterPlatformOpsDiS4Nl } from './master.platformOps.diS4.nl';
 import { batteryV2HvInspectionNL } from './battery-v2-hv-inspection.nl';
 import { tireWearV3Nl } from './tire.wearV3.nl';
@@ -211,6 +212,7 @@ export const nl = {
   ...tripsM7aMapNL,
   ...rentalTripGpsSpeedEvaluationNl,
   ...dimoWebhookHealthNl,
+  ...masterDashboardNl,
   ...masterPlatformOpsDiS4Nl,
   'trips.drivingImpact.quality.partial': 'Beperkte datadekking — evaluatie kan onvolledig zijn.',
   'trips.drivingImpact.quality.stale': 'Evaluatie mogelijk verouderd (ritgegevens gewijzigd).',

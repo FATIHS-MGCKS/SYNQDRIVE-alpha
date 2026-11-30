@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OPERATIONAL_STALE_MS } from './operational-cache';
+import { projectOperationalDashboardState } from './operational-projection';
 import type { MasterDashboardOperationalDto } from './types';
 import { operationalToNavBadgeState } from './useMasterDashboardOperational';
 
@@ -193,8 +193,26 @@ describe('master dashboard operational scenarios', () => {
     expect(data.overallStatus).toBe('healthy');
   });
 
-  it('stale data: isStale derived from cache age (contract)', () => {
-    expect(OPERATIONAL_STALE_MS).toBe(5 * 60 * 1000);
+  it('stale data: expired projection yields effective unknown', () => {
+    const data = fixture({
+      overallStatus: 'healthy',
+      statusEvaluation: {
+        aggregate: 'HEALTHY',
+        overall: 'healthy',
+        evaluatedAt: new Date('2020-01-01T00:00:00.000Z').toISOString(),
+        coverage: 'COMPLETE',
+      },
+    });
+    const receipt = Date.now() - 60_000;
+    const serverEval = Date.parse(data.statusEvaluation!.evaluatedAt);
+    const projection = projectOperationalDashboardState(data, {
+      evaluationNowMs: Date.now(),
+      compositionReceiptMs: receipt,
+      serverEvaluatedAtMs: Number.isFinite(serverEval) ? serverEval : null,
+      clientFetchAtMs: receipt,
+      lastAttemptAtMs: receipt,
+    });
+    expect(projection.effectiveOverallStatus).toBe('unknown');
   });
 
   it('no organizations: empty attention list', () => {

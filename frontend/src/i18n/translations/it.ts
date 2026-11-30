@@ -4,6 +4,7 @@ import { tripsMotionMapIT } from './trips-motion-map.it';
 import { tripsM7aMapIT } from './trips-m7a-map.it';
 import { rentalTripGpsSpeedEvaluationIt } from './rental.tripGpsSpeedEvaluation.it';
 import { dimoWebhookHealthIt } from './dimo-webhook-health.it';
+import { masterDashboardIt } from './master-dashboard.it';
 import { masterPlatformOpsDiS4It } from './master.platformOps.diS4.it';
 import { batteryV2HvInspectionIT } from './battery-v2-hv-inspection.it';
 import { tireWearV3It } from './tire.wearV3.it';
@@ -210,6 +211,7 @@ export const it = {
   ...tripsM7aMapIT,
   ...rentalTripGpsSpeedEvaluationIt,
   ...dimoWebhookHealthIt,
+  ...masterDashboardIt,
   ...masterPlatformOpsDiS4It,
   'trips.drivingImpact.quality.partial': 'Copertura dati limitata: la valutazione può essere incompleta.',
   'trips.drivingImpact.quality.stale': 'La valutazione può essere obsoleta (dati del viaggio modificati).',

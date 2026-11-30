@@ -6,9 +6,12 @@ import { PrismaService } from '@shared/database/prisma.service';
 import { BillingAdminService } from '../billing/billing-admin.service';
 import { SupportService } from '../support/support.service';
 import { PlatformAdminService } from './platform-admin.service';
+import { mapDimoDeveloperTokenStatus } from '../../synq/platform-operational-status/operational-status-contract';
+import {
+  buildDashboardIncidents,
+  computeDomainStatus,
+} from './platform-operational-status.projection';
 import type {
-  DashboardDomainStatusLevel,
-  DashboardIncidentDto,
   DashboardIncidentSeverity,
   ResilienceStatusDto,
 } from './platform-dashboard.types';
@@ -47,13 +50,22 @@ export class PlatformResilienceStatusService {
       const lastSuccessAt = new Date(pgTs * 1000).toISOString();
       const ageMs = now.getTime() - pgTs * 1000;
       const pgStatus = this.backupAgeStatus(ageMs);
+      const restoreStatus = 'unknown' as const;
+      const overall =
+        pgStatus === 'failed'
+          ? 'critical'
+          : pgStatus === 'stale'
+            ? 'warning'
+            : restoreStatus === 'unknown'
+              ? 'unknown'
+              : 'healthy';
       return {
         generatedAt: now.toISOString(),
-        overall: pgStatus === 'ok' ? 'healthy' : pgStatus === 'stale' ? 'warning' : 'critical',
+        overall,
         postgres: { lastSuccessAt, status: pgStatus },
         clickhouse: { lastSuccessAt: null, status: 'unknown' },
         offsite: { lastSyncAt: null, status: 'unknown' },
-        restoreValidation: { lastRunAt: null, status: 'unknown' },
+        restoreValidation: { lastRunAt: null, status: restoreStatus },
         source: 'prometheus_textfile',
       };
     }
@@ -108,269 +120,6 @@ export class PlatformResilienceStatusService {
   }
 }
 
-export function computeDomainStatus(input: {
-  platformHealth: Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>> | null;
-  billing: Awaited<ReturnType<BillingAdminService['getOverview']>> | null;
-  resilience: ResilienceStatusDto;
-  supportOpenTickets: number | null;
-  moduleErrors: Partial<Record<string, string>>;
-}): {
-  domainStatus: {
-    runtime: DashboardDomainStatusLevel;
-    worker: DashboardDomainStatusLevel;
-    dimo: DashboardDomainStatusLevel;
-    billing: DashboardDomainStatusLevel;
-    backup: DashboardDomainStatusLevel;
-    support: DashboardDomainStatusLevel;
-  };
-} {
-  const { platformHealth, billing, resilience, supportOpenTickets, moduleErrors } = input;
-
-  let runtime: DashboardDomainStatusLevel = 'unknown';
-  if (moduleErrors.platformHealth) {
-    runtime = 'unknown';
-  } else if (platformHealth) {
-    const checks = platformHealth.readiness?.checks ?? {};
-    const hard = ['postgres', 'redis', 'workers', 'documentExtraction'] as const;
-    const hasError = hard.some((k) => checks[k]?.status === 'error');
-    if (platformHealth.readiness?.status === 'degraded' || hasError) runtime = 'critical';
-    else runtime = 'ok';
-  }
-
-  let worker: DashboardDomainStatusLevel = 'unknown';
-  if (platformHealth && !moduleErrors.platformHealth) {
-    const queueCritical =
-      platformHealth.queues?.filter((q) => q.status === 'critical').length ?? 0;
-    const queueWarning =
-      platformHealth.queues?.filter((q) => q.status === 'warning').length ?? 0;
-    if (
-      platformHealth.monitoring?.systemHealth === 'critical' ||
-      queueCritical > 0
-    ) {
-      worker = 'critical';
-    } else if (
-      (platformHealth.monitoring?.unhealthyWorkers ?? 0) > 0 ||
-      queueWarning > 0
-    ) {
-      worker = 'warning';
-    } else {
-      worker = 'ok';
-    }
-  }
-
-  let dimo: DashboardDomainStatusLevel = 'unknown';
-  if (platformHealth && !moduleErrors.platformHealth) {
-    const dimoIntegration = platformHealth.integrations?.dimo;
-    const total = dimoIntegration?.total ?? 0;
-    const token = dimoIntegration?.tokenHealth as { status?: string } | undefined;
-    const tokenCritical =
-      token?.status === 'critical' || token?.status === 'error' || token?.status === 'failed';
-    const disconnected = dimoIntegration?.disconnected ?? 0;
-    const errorRate = platformHealth.monitoring?.errorRatePercent ?? 0;
-    if (tokenCritical) dimo = 'critical';
-    else if (total > 0 && (disconnected > 0 || errorRate > 5)) dimo = 'warning';
-    else if (total === 0) dimo = 'ok';
-    else dimo = 'ok';
-  }
-
-  let billingStatus: DashboardDomainStatusLevel = 'unknown';
-  if (moduleErrors.billing) {
-    billingStatus = 'unknown';
-  } else if (billing) {
-    if ((billing.failedPayments ?? 0) > 0 || (billing.reconciliationDrifts ?? 0) > 0) {
-      billingStatus = 'critical';
-    } else if (
-      billing.pastDueSubscriptions > 0 ||
-      billing.stripeSyncErrors > 0 ||
-      billing.missingPaymentMethods > 0
-    ) {
-      billingStatus = 'warning';
-    } else {
-      billingStatus = 'ok';
-    }
-  }
-
-  let backup: DashboardDomainStatusLevel = 'unknown';
-  if (resilience.overall === 'critical') backup = 'critical';
-  else if (resilience.overall === 'warning') backup = 'warning';
-  else if (resilience.overall === 'healthy') backup = 'ok';
-  else backup = 'unknown';
-
-  let support: DashboardDomainStatusLevel = 'unknown';
-  if (moduleErrors.support) {
-    support = 'unknown';
-  } else if (supportOpenTickets != null) {
-    if (supportOpenTickets > 5) support = 'warning';
-    else support = 'ok';
-  }
-
-  return {
-    domainStatus: {
-      runtime,
-      worker,
-      dimo,
-      billing: billingStatus,
-      backup,
-      support,
-    },
-  };
-}
-
-export function buildDashboardIncidents(input: {
-  platformHealth: Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>> | null;
-  billing: Awaited<ReturnType<BillingAdminService['getOverview']>> | null;
-  resilience: ResilienceStatusDto;
-  supportCriticalOpen: number;
-}): DashboardIncidentDto[] {
-  const incidents: DashboardIncidentDto[] = [];
-  let idx = 0;
-
-  const push = (incident: Omit<DashboardIncidentDto, 'id'>) => {
-    incidents.push({ ...incident, id: `inc-${idx++}` });
-  };
-
-  for (const alert of input.platformHealth?.alerts ?? []) {
-    if (alert.severity === 'info') continue;
-    push({
-      severity: alert.severity as DashboardIncidentSeverity,
-      summary: alert.summary ?? alert.title ?? 'Alert',
-      affectedComponent: alert.affectedComponent ?? 'Platform',
-      impact: alert.summary ?? '',
-      firstSeen: alert.firstSeen,
-      lastSeen: alert.lastSeen,
-      organizationIds: [],
-      organizationNames: [],
-      drilldownView: 'platform-ops',
-      drilldownParams: { platformOps: 'diagnostics', platformOpsTab: 'alerts' },
-    });
-  }
-
-  if (input.billing) {
-    if ((input.billing.failedPayments ?? 0) > 0) {
-      push({
-        severity: 'critical',
-        summary: `${input.billing.failedPayments} fehlgeschlagene Zahlung(en)`,
-        affectedComponent: 'Billing',
-        impact: 'Zahlungsabwicklung',
-        firstSeen: new Date().toISOString(),
-        lastSeen: new Date().toISOString(),
-        organizationIds: [],
-        organizationNames: [],
-        drilldownView: 'billing',
-        drilldownParams: { masterBilling: 'invoices' },
-      });
-    }
-    if ((input.billing.reconciliationDrifts ?? 0) > 0) {
-      push({
-        severity: 'critical',
-        summary: `${input.billing.reconciliationDrifts} offene Abgleichsabweichung(en)`,
-        affectedComponent: 'Billing',
-        impact: 'Stripe-Abgleich',
-        firstSeen: new Date().toISOString(),
-        lastSeen: new Date().toISOString(),
-        organizationIds: [],
-        organizationNames: [],
-        drilldownView: 'billing',
-        drilldownParams: { masterBilling: 'system-sync' },
-      });
-    }
-    if (input.billing.pastDueSubscriptions > 0) {
-      push({
-        severity: 'warning',
-        summary: `${input.billing.pastDueSubscriptions} überfällige Verträge`,
-        affectedComponent: 'Billing',
-        impact: 'Subscriptions Past Due',
-        firstSeen: new Date().toISOString(),
-        lastSeen: new Date().toISOString(),
-        organizationIds: [],
-        organizationNames: [],
-        drilldownView: 'billing',
-      });
-    }
-    if (input.billing.stripeSyncErrors > 0) {
-      push({
-        severity: 'warning',
-        summary: `${input.billing.stripeSyncErrors} fehlgeschlagene Stripe-Webhooks`,
-        affectedComponent: 'Stripe',
-        impact: 'Webhook Sync',
-        firstSeen: new Date().toISOString(),
-        lastSeen: new Date().toISOString(),
-        organizationIds: [],
-        organizationNames: [],
-        drilldownView: 'billing',
-        drilldownParams: { masterBilling: 'system-sync' },
-      });
-    }
-  }
-
-  const queueCritical =
-    input.platformHealth?.queues?.filter((q) => q.status === 'critical') ?? [];
-  if (queueCritical.length > 0) {
-    const failedSum = queueCritical.reduce((s, q) => s + (q.failed ?? 0), 0);
-    push({
-      severity: 'critical',
-      summary: `${queueCritical.length} Queue(s) kritisch · ${failedSum} fehlgeschlagene Jobs`,
-      affectedComponent: 'Workers',
-      impact: 'BullMQ',
-      firstSeen: new Date().toISOString(),
-      lastSeen: new Date().toISOString(),
-      organizationIds: [],
-      organizationNames: [],
-      drilldownView: 'platform-ops',
-      drilldownParams: { platformOps: 'processing', platformOpsTab: 'queues' },
-    });
-  }
-
-  if (input.resilience.overall === 'critical') {
-    push({
-      severity: 'critical',
-      summary: 'Backup- oder Recovery-Status kritisch',
-      affectedComponent: 'Backup',
-      impact: 'Disaster Recovery',
-      firstSeen: new Date().toISOString(),
-      lastSeen: new Date().toISOString(),
-      organizationIds: [],
-      organizationNames: [],
-      drilldownView: 'platform-ops',
-      drilldownParams: { platformOps: 'resilience' },
-    });
-  } else if (input.resilience.overall === 'warning') {
-    push({
-      severity: 'warning',
-      summary: 'Backup- oder Offsite-Status veraltet',
-      affectedComponent: 'Backup',
-      impact: 'Resilience',
-      firstSeen: new Date().toISOString(),
-      lastSeen: new Date().toISOString(),
-      organizationIds: [],
-      organizationNames: [],
-      drilldownView: 'platform-ops',
-      drilldownParams: { platformOps: 'resilience' },
-    });
-  }
-
-  if (input.supportCriticalOpen > 0) {
-    push({
-      severity: 'warning',
-      summary: `${input.supportCriticalOpen} kritische Support-Tickets offen`,
-      affectedComponent: 'Support',
-      impact: 'Kunden-Support',
-      firstSeen: new Date().toISOString(),
-      lastSeen: new Date().toISOString(),
-      organizationIds: [],
-      organizationNames: [],
-      drilldownView: 'support',
-    });
-  }
-
-  const severityRank: Record<DashboardIncidentSeverity, number> = {
-    critical: 0,
-    warning: 1,
-    info: 2,
-  };
-  return incidents.sort((a, b) => severityRank[a.severity] - severityRank[b.severity]);
-}
-
 @Injectable()
 export class PlatformConnectivitySummaryService {
   constructor(
@@ -378,21 +127,27 @@ export class PlatformConnectivitySummaryService {
     private readonly platformAdmin: PlatformAdminService,
   ) {}
 
-  async getPlatformSummary(): Promise<import('./platform-dashboard.types').ConnectivityPlatformSummaryDto> {
+  async getPlatformSummary(
+    platformHealthOverride?: Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>> | null,
+  ): Promise<import('./platform-dashboard.types').ConnectivityPlatformSummaryDto> {
     const now = Date.now();
     const { resolveTelemetryFreshness } = await import(
       '../vehicles/telemetry-freshness.resolver'
     );
 
+    const vehiclesPromise = this.prisma.vehicle.findMany({
+      where: { dimoVehicle: { isNot: null } },
+      select: {
+        latestState: { select: { lastSeenAt: true, updatedAt: true } },
+        dimoVehicle: { select: { lastSignal: true } },
+      },
+    });
+
     const [vehicles, platformHealth] = await Promise.all([
-      this.prisma.vehicle.findMany({
-        where: { dimoVehicle: { isNot: null } },
-        select: {
-          latestState: { select: { lastSeenAt: true, updatedAt: true } },
-          dimoVehicle: { select: { lastSignal: true } },
-        },
-      }),
-      this.platformAdmin.getPlatformHealth(),
+      vehiclesPromise,
+      platformHealthOverride !== undefined
+        ? platformHealthOverride
+        : this.platformAdmin.getPlatformHealth(),
     ]);
 
     const freshness = {
@@ -414,19 +169,28 @@ export class PlatformConnectivitySummaryService {
       freshness[resolved.freshness] += 1;
     }
 
-    const dimo = platformHealth.integrations?.dimo;
-    const tokenHealth = dimo?.tokenHealth as { status?: string } | undefined;
+    const dimo = platformHealth?.integrations?.dimo;
+    const tokenHealth = dimo?.tokenHealth as { developer?: { status?: string } } | undefined;
+    const tokenHealthStatus = mapDimoDeveloperTokenStatus(
+      tokenHealth?.developer?.status as
+        | 'VALID'
+        | 'EXPIRED'
+        | 'ERROR'
+        | 'NEVER_ACQUIRED'
+        | undefined,
+    );
 
     return {
       generatedAt: new Date(now).toISOString(),
       dimoLinkedVehicles: vehicles.length,
+      providerScope: 'DIMO_LINKED_ONLY' as const,
       freshness,
       platform: {
         dimoTotal: dimo?.total ?? 0,
         dimoConnected: dimo?.connected ?? 0,
         dimoDisconnected: dimo?.disconnected ?? 0,
-        pollErrorRatePercent: platformHealth.monitoring?.errorRatePercent ?? null,
-        tokenHealthStatus: tokenHealth?.status ?? 'unknown',
+        pollErrorRatePercent: platformHealth?.monitoring?.errorRatePercent ?? null,
+        tokenHealthStatus,
       },
     };
   }
@@ -461,8 +225,14 @@ export class PlatformDashboardService {
 
     const resilience = this.resilienceStatus.getResilienceStatus();
 
+    let platformHealth: Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>> | null = null;
+    try {
+      platformHealth = await this.platformAdmin.getPlatformHealth();
+    } catch (err: unknown) {
+      moduleErrors.platformHealth = String((err as Error)?.message ?? err);
+    }
+
     const [
-      platformHealthResult,
       billingResult,
       connectivityResult,
       supportResult,
@@ -470,20 +240,13 @@ export class PlatformDashboardService {
       businessResult,
       orgAttentionResult,
     ] = await Promise.allSettled([
-      this.platformAdmin.getPlatformHealth(),
       this.billingAdmin.getOverview(),
-      this.connectivitySummary.getPlatformSummary(),
+      this.connectivitySummary.getPlatformSummary(platformHealth),
       this.loadSupportSnapshot(),
       this.loadActivityHighlights(),
       this.loadBusinessContext(),
       this.loadOrganizationsAttention(),
     ]);
-
-    const platformHealth =
-      platformHealthResult.status === 'fulfilled' ? platformHealthResult.value : null;
-    if (platformHealthResult.status === 'rejected') {
-      moduleErrors.platformHealth = String(platformHealthResult.reason?.message ?? platformHealthResult.reason);
-    }
 
     const billing = billingResult.status === 'fulfilled' ? billingResult.value : null;
     if (billingResult.status === 'rejected') {
@@ -532,6 +295,7 @@ export class PlatformDashboardService {
       billing,
       resilience,
       supportCriticalOpen: support?.criticalOpen ?? 0,
+      evaluatedAt: generatedAt,
     });
 
     const affectedOrgIds = new Set<string>();
@@ -552,23 +316,25 @@ export class PlatformDashboardService {
           }, null)
         : null;
 
-    let overallStatus: import('./platform-dashboard.types').DashboardOverallStatus = 'unknown';
-    if (platformHealth) {
-      overallStatus = platformHealth.overallStatus;
-      if (resilience.overall === 'critical' || (billing && (billing.failedPayments ?? 0) > 0)) {
-        overallStatus = 'critical';
-      } else if (
-        overallStatus === 'healthy' &&
-        (resilience.overall === 'warning' ||
-          incidents.some((i) => i.severity === 'warning'))
-      ) {
-        overallStatus = 'warning';
-      }
-    } else if (incidents.some((i) => i.severity === 'critical')) {
-      overallStatus = 'critical';
-    } else if (incidents.length > 0) {
-      overallStatus = 'warning';
-    }
+    const qm = platformHealth?.queueMonitoring as
+      | { availability?: string; observedAt?: string; scope?: string }
+      | undefined;
+
+    const canonicalEval = platformHealth?.statusEvaluation as
+      | {
+          aggregate?: string;
+          overall?: import('./platform-dashboard.types').DashboardOverallStatus;
+          coverage?: string;
+          evaluatedAt?: string;
+        }
+      | undefined;
+
+    const overallStatus: import('./platform-dashboard.types').DashboardOverallStatus =
+      platformHealth?.overallStatus ??
+      canonicalEval?.overall ??
+      'unknown';
+
+    const lastKnownCritical = incidents.find((i) => i.severity === 'critical');
 
     return {
       generatedAt,
@@ -589,6 +355,67 @@ export class PlatformDashboardService {
       activity,
       businessContext,
       moduleErrors,
+      observations: {
+        snapshotGeneratedAt: generatedAt,
+        incidentsEvaluatedAt: generatedAt,
+        platformHealthComposedAt: platformHealth?.generatedAt ?? null,
+        platformHealthObservedAt: null,
+        readinessObservedAt:
+          platformHealth != null && !moduleErrors.platformHealth
+            ? platformHealth.generatedAt ?? generatedAt
+            : null,
+        monitoringObservedAt: null,
+        alertsObservedAt:
+          platformHealth != null && !moduleErrors.platformHealth
+            ? (() => {
+                const crit = (platformHealth.alerts as Array<{ lastSeen?: string }> | undefined)?.filter(
+                  (a) => (a as { severity?: string }).severity === 'critical',
+                );
+                if (!crit?.length) return null;
+                const seen = crit
+                  .map((a) => a.lastSeen)
+                  .filter((t): t is string => typeof t === 'string' && t.length > 0);
+                return seen.length ? seen.reduce((max, t) => (t > max ? t : max)) : null;
+              })()
+            : null,
+        queueObservedAt: qm?.observedAt ?? null,
+        readinessCollectedInComposition: platformHealth != null && !moduleErrors.platformHealth,
+        monitoringHistoricalWindowQueriedInComposition:
+          platformHealth != null && !moduleErrors.platformHealth,
+        monitoringCollectedInComposition: false,
+        alertsLiveCompositionFetch: platformHealth != null && !moduleErrors.platformHealth,
+        incidentsListComplete: incidents.length <= 20,
+        clientMustNotTreatGeneratedAtAsSourceObservation: true,
+      },
+      statusEvaluation: canonicalEval
+        ? {
+            aggregate: (canonicalEval.aggregate ?? 'UNKNOWN') as
+              | 'HEALTHY'
+              | 'DEGRADED'
+              | 'CRITICAL'
+              | 'UNKNOWN',
+            overall: overallStatus,
+            coverage: (canonicalEval.coverage ?? 'UNKNOWN') as string,
+            evaluatedAt: canonicalEval.evaluatedAt ?? platformHealth?.generatedAt ?? generatedAt,
+          }
+        : {
+            aggregate: 'UNKNOWN',
+            overall: overallStatus,
+            coverage: 'UNKNOWN',
+            evaluatedAt: generatedAt,
+          },
+      lastKnownCritical: (() => {
+        if (!lastKnownCritical) return null;
+        if (lastKnownCritical.onsetAuthoritative !== true) return null;
+        const observedAt = lastKnownCritical.lastSeen ?? null;
+        if (!observedAt) return null;
+        return {
+          summary: lastKnownCritical.summary,
+          affectedComponent: lastKnownCritical.affectedComponent,
+          observedAt,
+          uncertain: overallStatus !== 'critical',
+        };
+      })(),
     };
   }
 

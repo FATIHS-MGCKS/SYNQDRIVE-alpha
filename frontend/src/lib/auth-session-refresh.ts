@@ -4,6 +4,7 @@
  * allows multiple legitimate rotations within one authentication session.
  */
 import { clearAuth } from './auth';
+import { fireOperationalAuthReset } from '../master/dashboard/operational-auth-hook';
 
 export type RefreshSuccess = {
   ok: true;
@@ -42,6 +43,7 @@ export function beginAuthenticatedSession(): void {
   refreshInFlight = null;
   refreshInFlightCoalesceKey = null;
   refreshTerminated = false;
+  fireOperationalAuthReset();
 }
 
 /** Vitest only — never call in production transitions. */

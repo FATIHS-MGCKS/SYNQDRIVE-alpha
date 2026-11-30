@@ -10,6 +10,10 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '@shared/database/prisma.service';
 import { HealthService } from '@modules/health/health.service';
 import { QueueMonitoringService, type QueueJobCounts } from '@modules/observability/queue-monitoring.service';
+import {
+  buildPlatformOperationalEvaluationInput,
+  evaluateCanonicalPlatformOperationalStatus,
+} from './platform-operational-status.evaluator';
 import { DimoAuthService } from '../dimo/dimo-auth.service';
 import { platformPruneDisabledException } from './platform-prune.errors';
 
@@ -500,7 +504,7 @@ export class PlatformAdminService {
     const now = new Date();
     const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
 
-    const [readiness, monitoring, alerts, queues, dimoCounts] = await Promise.all([
+    const [readiness, monitoring, alerts, queueSnapshot, dimoCounts] = await Promise.all([
       this.healthService.checkReadiness(),
       this.getMonitoringSummary({
         from: oneHourAgo.toISOString(),
@@ -510,7 +514,7 @@ export class PlatformAdminService {
         from: oneHourAgo.toISOString(),
         to: now.toISOString(),
       }),
-      this.queueMonitoring.getAllQueueCounts(),
+      this.queueMonitoring.getMonitoringSnapshot(),
       Promise.all([
         this.prisma.dimoVehicle.count(),
         this.prisma.dimoVehicle.count({ where: { connectionStatus: 'CONNECTED' } }),
@@ -518,28 +522,43 @@ export class PlatformAdminService {
     ]);
 
     const tokenHealth = this.dimoAuth.getHealthSnapshot();
+    const queues = queueSnapshot.queues;
 
     const [dimoTotal, dimoConnected] = dimoCounts;
-    const queueCritical = queues.filter((q: QueueJobCounts) => q.status === 'critical').length;
-    const queueWarning = queues.filter((q: QueueJobCounts) => q.status === 'warning').length;
+    const queuesAtLeastPartiallyObserved =
+      queueSnapshot.availability === 'observed' ||
+      queueSnapshot.availability === 'partial';
+    const observedQueues = queuesAtLeastPartiallyObserved
+      ? queues.filter((q: QueueJobCounts) => q.observation === 'observed')
+      : [];
+    const queueCritical = queuesAtLeastPartiallyObserved
+      ? observedQueues.filter((q: QueueJobCounts) => q.status === 'critical').length
+      : null;
+    const queueWarning = queuesAtLeastPartiallyObserved
+      ? observedQueues.filter((q: QueueJobCounts) => q.status === 'warning').length
+      : null;
 
-    let overallStatus: 'healthy' | 'warning' | 'critical' = 'healthy';
-    if (
-      readiness.status === 'degraded' ||
-      monitoring.systemHealth === 'critical' ||
-      queueCritical > 0
-    ) {
-      overallStatus = 'critical';
-    } else if (
-      monitoring.systemHealth === 'warning' ||
-      queueWarning > 0 ||
-      alerts.some(
-        (a: { severity: string }) =>
-          a.severity === 'warning' || a.severity === 'critical',
-      )
-    ) {
-      overallStatus = 'warning';
-    }
+    const generatedAt = now.toISOString();
+    const evaluation = evaluateCanonicalPlatformOperationalStatus(
+      buildPlatformOperationalEvaluationInput({
+        readinessStatus: readiness.status,
+        readinessCollectedInComposition: true,
+        queueSnapshot: queueSnapshot,
+        queueCollectedInComposition: true,
+        queueCriticalCount: queueCritical,
+        queueWarningCount: queueWarning,
+        monitoringSystemHealth: monitoring.systemHealth,
+        monitoringConfigured: true,
+        // A fresh database query does not make the bounded historical aggregate current.
+        monitoringCollectedInComposition: false,
+        monitoring,
+        alerts,
+        alertsLiveCompositionFetch: true,
+        resilience: null,
+        compositionGeneratedAt: generatedAt,
+      }),
+    );
+    const overallStatus: 'healthy' | 'warning' | 'critical' | 'unknown' = evaluation.overall;
 
     const grafanaUrl =
       this.config.get<string>('GRAFANA_INTERNAL_URL') ?? 'http://127.0.0.1:3000';
@@ -547,12 +566,24 @@ export class PlatformAdminService {
       this.config.get<string>('PROMETHEUS_INTERNAL_URL') ?? 'http://127.0.0.1:9090';
 
     return {
-      generatedAt: now.toISOString(),
+      generatedAt,
       overallStatus,
       readiness,
       monitoring,
       alerts: alerts.slice(0, 10),
       queues,
+      queueMonitoring: {
+        availability: queueSnapshot.availability,
+        observedAt: queueSnapshot.observedAt,
+        scope: queueSnapshot.scope,
+        reason: queueSnapshot.reason,
+      },
+      statusEvaluation: {
+        aggregate: evaluation.aggregate,
+        overall: evaluation.overall,
+        coverage: evaluation.coverage,
+        evaluatedAt: generatedAt,
+      },
       integrations: {
         dimo: {
           total: dimoTotal,

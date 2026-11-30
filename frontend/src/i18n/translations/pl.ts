@@ -4,6 +4,7 @@ import { tripsMotionMapPL } from './trips-motion-map.pl';
 import { tripsM7aMapPL } from './trips-m7a-map.pl';
 import { rentalTripGpsSpeedEvaluationPl } from './rental.tripGpsSpeedEvaluation.pl';
 import { dimoWebhookHealthPl } from './dimo-webhook-health.pl';
+import { masterDashboardPl } from './master-dashboard.pl';
 import { masterPlatformOpsDiS4Pl } from './master.platformOps.diS4.pl';
 import { batteryV2HvInspectionPL } from './battery-v2-hv-inspection.pl';
 import { tireWearV3Pl } from './tire.wearV3.pl';
@@ -210,6 +211,7 @@ export const pl = {
   ...tripsM7aMapPL,
   ...rentalTripGpsSpeedEvaluationPl,
   ...dimoWebhookHealthPl,
+  ...masterDashboardPl,
   ...masterPlatformOpsDiS4Pl,
   'trips.drivingImpact.quality.partial': 'Ograniczony zakres danych — ocena może być niekompletna.',
   'trips.drivingImpact.quality.stale': 'Ocena może być nieaktualna (zmieniły się dane przejazdu).',

@@ -12,6 +12,9 @@ export interface DashboardIncidentDto {
   impact: string;
   firstSeen: string;
   lastSeen: string;
+  /** When false, firstSeen/lastSeen are evaluation/detection times — not authoritative incident onset. */
+  onsetAuthoritative?: boolean;
+  evaluatedAt?: string;
   organizationIds: string[];
   organizationNames: string[];
   drilldownView: string;
@@ -36,6 +39,7 @@ export interface DashboardIncidentSummaryDto {
 export interface ConnectivityPlatformSummaryDto {
   generatedAt: string;
   dimoLinkedVehicles: number;
+  providerScope: 'DIMO_LINKED_ONLY';
   freshness: {
     live: number;
     standby: number;
@@ -125,6 +129,38 @@ export interface DashboardSupportSnapshotDto {
 export interface DashboardOperationalDto {
   generatedAt: string;
   overallStatus: DashboardOverallStatus;
+  statusEvaluation?: {
+    aggregate: string;
+    overall: DashboardOverallStatus;
+    coverage?: string;
+    evaluatedAt: string;
+  };
+  lastKnownCritical?: {
+    summary: string;
+    affectedComponent: string;
+    observedAt: string;
+    uncertain: boolean;
+  } | null;
+  observations?: {
+    snapshotGeneratedAt?: string;
+    incidentsEvaluatedAt?: string;
+    /** Composition time only; not source-observation evidence. */
+    platformHealthComposedAt?: string | null;
+    /** Reserved for an authoritative source observation; never composition time. */
+    platformHealthObservedAt?: string | null;
+    readinessObservedAt?: string | null;
+    monitoringObservedAt?: string | null;
+    alertsObservedAt?: string | null;
+    queueObservedAt?: string | null;
+    readinessCollectedInComposition?: boolean;
+    /** True only when composition included a live monitoring observation (not historical-only). */
+    monitoringCollectedInComposition?: boolean;
+    monitoringHistoricalWindowQueriedInComposition?: boolean;
+    alertsLiveCompositionFetch?: boolean;
+    /** True when the incident list is authoritative and complete (not truncated). */
+    incidentsListComplete?: boolean;
+    clientMustNotTreatGeneratedAtAsSourceObservation?: boolean;
+  };
   incidentSummary: DashboardIncidentSummaryDto;
   domainStatus: DashboardDomainStatusDto;
   incidents: DashboardIncidentDto[];
