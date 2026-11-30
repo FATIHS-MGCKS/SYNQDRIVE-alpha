@@ -10,7 +10,7 @@ import * as request from 'supertest';
 import {
   assertUsrP3b1DisposableDb,
   createUsrP3b1MembershipStack,
-  defaultMaAuditReq,
+  trustedInternalMaAuditReq,
   seedActiveMembership,
   seedOrgUser,
   USR_P3B1_PG_OPT_IN,
@@ -234,7 +234,7 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
       mem.id,
       { idempotencyKey: `pre-sus-${randomUUID()}` },
       actorId,
-      defaultMaAuditReq,
+      trustedInternalMaAuditReq,
     );
     const ctx = await createUsrP3a3IdentityHttpApp(prisma);
     const master = await seedMasterAdminWithTotp(prisma);

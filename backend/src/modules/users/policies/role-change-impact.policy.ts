@@ -283,15 +283,81 @@ export function resolveStepUpRequirement(input: {
   return { required: reasons.length > 0, reasons };
 }
 
+export type PublicationMembershipContractRow = ReturnType<
+  typeof serializePublicationMembershipImpact
+>;
+
+const grantKey = (g: PermissionGrant) => `${g.module}:${g.level}`;
+
+export function serializePublicationMembershipImpact(
+  m: AffectedMembershipImpact,
+): {
+  membershipId: string;
+  assignmentId: string;
+  assignmentMode: string;
+  willReceiveUpdate: boolean;
+  followsLatest: boolean;
+  pinnedVersionId: string | null;
+  pinnedVersionNumber: number | null;
+  gainedPermissions: PermissionGrant[];
+  lostPermissions: PermissionGrant[];
+  gainedPrivilegedCapabilities: string[];
+  lostPrivilegedCapabilities: string[];
+  sessionInvalidationTriggers: IamSessionInvalidationTrigger[];
+  effectiveAdminBefore: boolean;
+  effectiveAdminAfter: boolean;
+} {
+  return {
+    membershipId: m.membershipId,
+    assignmentId: m.assignmentId,
+    assignmentMode: m.assignmentMode,
+    willReceiveUpdate: m.willReceiveUpdate,
+    followsLatest: m.followsLatest,
+    pinnedVersionId: m.pinnedVersionId,
+    pinnedVersionNumber: m.pinnedVersionNumber,
+    gainedPermissions: [...m.gainedPermissions].sort((a, b) =>
+      grantKey(a).localeCompare(grantKey(b)),
+    ),
+    lostPermissions: [...m.lostPermissions].sort((a, b) =>
+      grantKey(a).localeCompare(grantKey(b)),
+    ),
+    gainedPrivilegedCapabilities: [...m.gainedPrivilegedCapabilities].sort(),
+    lostPrivilegedCapabilities: [...m.lostPrivilegedCapabilities].sort(),
+    sessionInvalidationTriggers: [...m.sessionInvalidationTriggers].sort(),
+    effectiveAdminBefore: m.effectiveAdminBefore,
+    effectiveAdminAfter: m.effectiveAdminAfter,
+  };
+}
+
+export function publicationMembershipContractsEqual(
+  preview: AffectedMembershipImpact[],
+  fresh: AffectedMembershipImpact[],
+): boolean {
+  const previewRows = [...preview]
+    .map(serializePublicationMembershipImpact)
+    .sort((a, b) => a.membershipId.localeCompare(b.membershipId));
+  const freshRows = [...fresh]
+    .map(serializePublicationMembershipImpact)
+    .sort((a, b) => a.membershipId.localeCompare(b.membershipId));
+  return JSON.stringify(previewRows) === JSON.stringify(freshRows);
+}
+
 export function buildRoleChangePreviewHash(payload: {
   organizationRoleId: string;
   currentVersionNumber: number;
   proposedChanges: Record<string, unknown>;
+  membershipContract?: PublicationMembershipContractRow[];
 }): string {
+  const membershipContract = payload.membershipContract
+    ? [...payload.membershipContract].sort((a, b) =>
+        a.membershipId.localeCompare(b.membershipId),
+      )
+    : [];
   const stable = JSON.stringify({
     organizationRoleId: payload.organizationRoleId,
     currentVersionNumber: payload.currentVersionNumber,
     proposedChanges: payload.proposedChanges,
+    membershipContract,
   });
   return createHash('sha256').update(stable).digest('hex');
 }
@@ -361,6 +427,7 @@ export function buildRoleChangeImpactPreview(input: {
     organizationRoleId: input.organizationRoleId,
     currentVersionNumber: input.currentVersionNumber,
     proposedChanges: input.proposedChanges,
+    membershipContract: input.memberships.map(serializePublicationMembershipImpact),
   });
 
   return {

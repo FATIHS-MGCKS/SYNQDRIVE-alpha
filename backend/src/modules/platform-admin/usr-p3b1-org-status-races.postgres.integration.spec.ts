@@ -17,7 +17,7 @@ import {
   createUsrP3b1SessionEvidenceStack,
   admittedMaAuditReq,
   decodeAccessToken,
-  defaultMaAuditReq,
+  trustedInternalMaAuditReq,
   seedActiveMembership,
   seedMaActorRefreshFamily,
   seedOrgUser,
@@ -49,7 +49,7 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     await prisma?.$disconnect();
   });
 
-  const req = defaultMaAuditReq;
+  const req = trustedInternalMaAuditReq;
 
   async function admittedActorReq(
     actorId: string,

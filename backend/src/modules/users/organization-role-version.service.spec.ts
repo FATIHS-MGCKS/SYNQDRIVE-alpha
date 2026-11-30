@@ -115,31 +115,42 @@ describe('OrganizationRoleVersionService', () => {
     expect(prisma.organizationRoleVersion.create).toHaveBeenCalled();
   });
 
+  const liveMembership = {
+    id: membershipId,
+    organizationId: orgId,
+    userId: 'user-1',
+    role: MembershipRole.WORKER,
+    status: MembershipStatus.ACTIVE,
+    permissions: null,
+    stationIds: null,
+    stationScope: null,
+    user: { status: UserStatus.ACTIVE },
+  };
+
+  const approvedVersionRow = {
+    id: 'ver-2',
+    organizationRoleId: roleId,
+    organizationId: orgId,
+    version: 2,
+    nameSnapshot: 'Desk Agent',
+    permissions: baseRole.permissions,
+    defaultStationScope: null,
+    defaultStationIds: null,
+    fieldAgentAccess: false,
+    riskClassification: 'STANDARD',
+    status: OrganizationRoleVersionStatus.APPROVED,
+    createdAt: new Date(),
+  };
+
   it('assigns role with FOLLOW_LATEST mode', async () => {
-    prisma.organizationRole.findFirst
-      .mockResolvedValueOnce(baseRole)
-      .mockResolvedValueOnce({ membershipRole: MembershipRole.WORKER });
-    const liveMembership = {
-      id: membershipId,
-      organizationId: orgId,
-      userId: 'user-1',
-      role: MembershipRole.WORKER,
-      status: MembershipStatus.ACTIVE,
-      permissions: null,
-      user: { status: UserStatus.ACTIVE },
-    };
-    prisma.organizationMembership.findFirst.mockResolvedValue(liveMembership);
-    prisma.organizationRoleVersion.findFirst.mockResolvedValue({
-      id: 'ver-2',
-      organizationRoleId: roleId,
-      organizationId: orgId,
-      version: 2,
-      nameSnapshot: 'Desk Agent',
-      fieldAgentAccess: false,
-      riskClassification: 'STANDARD',
-      status: OrganizationRoleVersionStatus.APPROVED,
-      createdAt: new Date(),
+    prisma.organizationMembership.findFirst
+      .mockResolvedValueOnce({ id: membershipId, organizationId: orgId })
+      .mockResolvedValue(liveMembership);
+    prisma.organizationRole.findFirst.mockResolvedValue({
+      ...baseRole,
+      isActive: true,
     });
+    prisma.organizationRoleVersion.findFirst.mockResolvedValue(approvedVersionRow);
     prisma.organizationRoleAssignment.create.mockResolvedValue({
       id: 'assign-1',
       assignmentMode: OrganizationRoleAssignmentMode.FOLLOW_LATEST_APPROVED_VERSION,
@@ -159,25 +170,17 @@ describe('OrganizationRoleVersionService', () => {
   });
 
   it('assigns role with PINNED version', async () => {
-    prisma.organizationRole.findFirst
-      .mockResolvedValueOnce(baseRole)
-      .mockResolvedValueOnce({ membershipRole: MembershipRole.WORKER });
-    const liveMembership = {
-      id: membershipId,
-      organizationId: orgId,
-      userId: 'user-1',
-      role: MembershipRole.WORKER,
-      status: MembershipStatus.ACTIVE,
-      permissions: null,
-      user: { status: UserStatus.ACTIVE },
-    };
-    prisma.organizationMembership.findFirst.mockResolvedValue(liveMembership);
+    prisma.organizationMembership.findFirst
+      .mockResolvedValueOnce({ id: membershipId, organizationId: orgId })
+      .mockResolvedValue(liveMembership);
+    prisma.organizationRole.findFirst.mockResolvedValue({
+      ...baseRole,
+      isActive: true,
+    });
     prisma.organizationRoleVersion.findFirst.mockResolvedValue({
+      ...approvedVersionRow,
       id: 'ver-1',
-      organizationRoleId: roleId,
-      organizationId: orgId,
       version: 1,
-      status: OrganizationRoleVersionStatus.APPROVED,
     });
     prisma.organizationRoleAssignment.create.mockResolvedValue({ id: 'assign-2' });
     prisma.organizationMembership.update.mockResolvedValue({ id: membershipId });
@@ -198,20 +201,15 @@ describe('OrganizationRoleVersionService', () => {
   });
 
   it('rejects assigning retired pinned version', async () => {
-    prisma.organizationRole.findFirst
-      .mockResolvedValueOnce(baseRole)
-      .mockResolvedValueOnce({ membershipRole: MembershipRole.WORKER });
-    const liveMembership = {
-      id: membershipId,
-      organizationId: orgId,
-      userId: 'user-1',
-      role: MembershipRole.WORKER,
-      status: MembershipStatus.ACTIVE,
-      permissions: null,
-      user: { status: UserStatus.ACTIVE },
-    };
-    prisma.organizationMembership.findFirst.mockResolvedValue(liveMembership);
+    prisma.organizationMembership.findFirst
+      .mockResolvedValueOnce({ id: membershipId, organizationId: orgId })
+      .mockResolvedValue(liveMembership);
+    prisma.organizationRole.findFirst.mockResolvedValue({
+      ...baseRole,
+      isActive: true,
+    });
     prisma.organizationRoleVersion.findFirst.mockResolvedValue({
+      ...approvedVersionRow,
       id: 'ver-1',
       status: OrganizationRoleVersionStatus.RETIRED,
     });
@@ -243,7 +241,6 @@ describe('OrganizationRoleVersionService', () => {
   });
 
   it('rejects cross-tenant assignment when membership not in org', async () => {
-    prisma.organizationRole.findFirst.mockResolvedValue(baseRole);
     prisma.organizationMembership.findFirst.mockResolvedValue(null);
 
     await expect(

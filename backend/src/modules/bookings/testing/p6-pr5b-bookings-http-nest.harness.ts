@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { NotFoundException } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import { APP_GUARD, Reflector } from '@nestjs/core';
@@ -72,6 +73,7 @@ export async function createP6Pr5bBookingsHttpApp(
       if (!row) throw new NotFoundException('Booking not found');
       return row;
     },
+    create: jest.fn().mockResolvedValue({ id: randomUUID(), status: 'DRAFT' }),
   };
 
   const moduleRef = await Test.createTestingModule({

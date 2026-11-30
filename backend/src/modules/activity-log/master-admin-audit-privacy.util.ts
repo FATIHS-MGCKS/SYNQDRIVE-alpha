@@ -47,6 +47,8 @@ const ALLOWED_METADATA_KEYS = new Set([
   'auditScope',
   'organizationContextId',
   'securityOperationId',
+  'roleOperationResult',
+  'masterSecurityRoleAction',
 ]);
 
 const FORBIDDEN_VALUE_PATTERNS = [

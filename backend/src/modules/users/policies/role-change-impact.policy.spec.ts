@@ -93,18 +93,89 @@ describe('role-change-impact.policy', () => {
   });
 
   it('builds stable preview hash', () => {
+    const contract = [
+      {
+        membershipId: 'mem-a',
+        assignmentId: 'asg-a',
+        assignmentMode: 'FOLLOW_LATEST_APPROVED_VERSION',
+        willReceiveUpdate: true,
+        followsLatest: true,
+        pinnedVersionId: null,
+        pinnedVersionNumber: null,
+        gainedPermissions: [{ module: 'bookings', level: 'read' as const }],
+        lostPermissions: [],
+        gainedPrivilegedCapabilities: [],
+        lostPrivilegedCapabilities: [],
+        sessionInvalidationTriggers: [],
+        effectiveAdminBefore: false,
+        effectiveAdminAfter: false,
+      },
+    ];
     const hash1 = buildRoleChangePreviewHash({
       organizationRoleId: 'role-1',
       currentVersionNumber: 2,
       proposedChanges: { permissions: { bookings: { read: true } } },
+      membershipContract: contract,
     });
     const hash2 = buildRoleChangePreviewHash({
       organizationRoleId: 'role-1',
       currentVersionNumber: 2,
       proposedChanges: { permissions: { bookings: { read: true } } },
+      membershipContract: contract,
     });
     expect(hash1).toBe(hash2);
     expect(hash1).toHaveLength(64);
+  });
+
+  it('preview hash changes when membership impact contract changes', () => {
+    const base = {
+      organizationRoleId: 'role-1',
+      currentVersionNumber: 2,
+      proposedChanges: { permissions: { bookings: { read: true } } },
+    };
+    const withImpact = buildRoleChangePreviewHash({
+      ...base,
+      membershipContract: [
+        {
+          membershipId: 'mem-a',
+          assignmentId: 'asg-a',
+          assignmentMode: 'FOLLOW_LATEST_APPROVED_VERSION',
+          willReceiveUpdate: true,
+          followsLatest: true,
+          pinnedVersionId: null,
+          pinnedVersionNumber: null,
+          gainedPermissions: [],
+          lostPermissions: [{ module: 'bookings', level: 'write' as const }],
+          gainedPrivilegedCapabilities: [],
+          lostPrivilegedCapabilities: [],
+          sessionInvalidationTriggers: ['PERMISSION_REVOKED'],
+          effectiveAdminBefore: false,
+          effectiveAdminAfter: false,
+        },
+      ],
+    });
+    const withoutImpact = buildRoleChangePreviewHash({
+      ...base,
+      membershipContract: [
+        {
+          membershipId: 'mem-a',
+          assignmentId: 'asg-a',
+          assignmentMode: 'FOLLOW_LATEST_APPROVED_VERSION',
+          willReceiveUpdate: false,
+          followsLatest: true,
+          pinnedVersionId: null,
+          pinnedVersionNumber: null,
+          gainedPermissions: [],
+          lostPermissions: [],
+          gainedPrivilegedCapabilities: [],
+          lostPrivilegedCapabilities: [],
+          sessionInvalidationTriggers: [],
+          effectiveAdminBefore: false,
+          effectiveAdminAfter: false,
+        },
+      ],
+    });
+    expect(withImpact).not.toBe(withoutImpact);
   });
 
   it('identifies structural role changes', () => {

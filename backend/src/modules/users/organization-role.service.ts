@@ -18,6 +18,7 @@ import { hasStructuralRoleChanges } from './policies/role-change-impact.policy';
 import { DEFAULT_ORGANIZATION_ROLE_TEMPLATES } from './defaults/organization-role.defaults';
 import { UserAccessAuditService, UserAccessAuditAction } from './user-access-audit.service';
 import { OrganizationRoleVersionService } from './organization-role-version.service';
+import { acquireCanonicalSecurityMutationLocks } from '@modules/auth/iam-security-mutation-concurrency';
 import type { CreateOrganizationRoleDto, UpdateOrganizationRoleDto } from './dto/organization-role.dto';
 
 const INVITE_EXPIRY_DAYS = 7;
@@ -259,18 +260,32 @@ export class OrganizationRoleService {
       throw new BadRequestException('System role templates cannot be deleted');
     }
 
-    const inUse = await this.prisma.organizationMembership.count({
-      where: { organizationId: orgId, organizationRoleId: roleId },
-    });
-    if (inUse > 0) {
-      throw new BadRequestException(
-        'Role is assigned to users and cannot be deleted',
-      );
-    }
+    const deactivated = await this.prisma.$transaction(async (tx) => {
+      await acquireCanonicalSecurityMutationLocks(tx, {
+        organizationIds: [orgId],
+        userIds: actorUserId ? [actorUserId] : [],
+      });
+      const liveRole = await tx.organizationRole.findFirst({
+        where: { id: roleId, organizationId: orgId, isActive: true },
+      });
+      if (!liveRole) throw new NotFoundException('Role not found');
 
-    await this.prisma.organizationRole.update({
-      where: { id: roleId },
-      data: { isActive: false },
+      const inUse = await tx.organizationMembership.count({
+        where: {
+          organizationId: orgId,
+          organizationRoleId: roleId,
+          status: { not: MembershipStatus.REMOVED },
+        },
+      });
+      if (inUse > 0) {
+        throw new BadRequestException('Role is assigned to users and cannot be deleted');
+      }
+
+      await tx.organizationRole.update({
+        where: { id: roleId },
+        data: { isActive: false },
+      });
+      return liveRole;
     });
 
     void this.userAudit.record({
@@ -279,7 +294,7 @@ export class OrganizationRoleService {
       auditAction: UserAccessAuditAction.ROLE_DELETED,
       targetRoleId: roleId,
       description: `Rolle „${role.name}" deaktiviert`,
-      before: this.mapRole(role),
+      before: this.mapRole(deactivated),
     });
 
     return { deleted: true };

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Fail-closed validator for combined USR-P3A.3 + USR-P3B.1 product gate attestation.
+ * Fail-closed validator for combined USR-P3A.3 + USR-P3B.1 + USR-P3B.2 product gate attestation.
  */
 import { loadSuiteManifest as loadP3aManifest } from './usr-p3a3-postgres-gate-evidence.mjs';
 import { loadSuiteManifest as loadP3b1Manifest } from './usr-p3b1-postgres-gate-evidence.mjs';
+import { loadSuiteManifest as loadP3b2Manifest } from './usr-p3b2-postgres-gate-evidence.mjs';
 
 function fail(msg) {
   const err = new Error(msg);
@@ -20,6 +21,14 @@ function parseKvLines(text) {
   return out;
 }
 
+function assertFiniteNonNegInt(value, label) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0 || Math.floor(n) !== n) {
+    fail(`${label} invalid: ${value}`);
+  }
+  return n;
+}
+
 export function validateCombinedGateEvidence(input) {
   const {
     testedCodeSha,
@@ -27,68 +36,110 @@ export function validateCombinedGateEvidence(input) {
     p3b1EvidenceText,
     p3b1ChildMarkerPresent,
     p3b1ManifestVerified,
+    p3b2EvidenceText,
+    p3b2ChildMarkerPresent,
+    p3b2ManifestVerified,
   } = input;
+
+  const requireP3b2 = p3b2EvidenceText != null && String(p3b2EvidenceText).trim() !== '';
 
   if (!p3b1ChildMarkerPresent) fail('USR_P3B1_PG_EXECUTED marker missing from child gate');
   if (p3b1ManifestVerified !== 'YES') fail('P3B1_MANIFEST_VERIFIED must be YES');
+  if (requireP3b2 && !p3b2ChildMarkerPresent) {
+    fail('USR_P3B2_PG_EXECUTED marker missing from child gate');
+  }
+  if (requireP3b2 && p3b2ManifestVerified !== 'YES') {
+    fail('P3B2_MANIFEST_VERIFIED must be YES');
+  }
 
   const p3a = parseKvLines(p3aEvidenceText);
   const p3b1 = parseKvLines(p3b1EvidenceText);
 
   const p3aManifest = loadP3aManifest();
   const p3b1Manifest = loadP3b1Manifest();
+  const p3b2Manifest = requireP3b2 ? loadP3b2Manifest() : null;
 
   const p3aExpected = p3aManifest.suites.length;
   const p3b1Expected = p3b1Manifest.suites.length;
+  const p3b2Expected = p3b2Manifest?.suites.length ?? 0;
 
-  if (p3a.EXECUTED_SUITE_COUNT == null || p3a.EXECUTED_SUITE_COUNT === '') {
-    fail('P3A EXECUTED_SUITE_COUNT missing');
-  }
-  if (p3b1.EXECUTED_SUITE_COUNT == null || p3b1.EXECUTED_SUITE_COUNT === '') {
-    fail('P3B.1 EXECUTED_SUITE_COUNT missing');
-  }
-  if (!p3a.TESTED_CODE_SHA) fail('P3A TESTED_CODE_SHA missing');
-  if (!p3b1.TESTED_CODE_SHA) fail('P3B.1 TESTED_CODE_SHA missing');
-  if (p3a.TOTAL_PASSED_TESTS == null || p3a.TOTAL_PASSED_TESTS === '') fail('P3A TOTAL_PASSED_TESTS missing');
-  if (p3b1.TOTAL_PASSED_TESTS == null || p3b1.TOTAL_PASSED_TESTS === '') {
-    fail('P3B.1 TOTAL_PASSED_TESTS missing');
-  }
-  if (p3a.TOTAL_SKIPPED_REQUIRED_TESTS == null || p3a.TOTAL_SKIPPED_REQUIRED_TESTS === '') {
-    fail('P3A TOTAL_SKIPPED_REQUIRED_TESTS missing');
-  }
-  if (p3b1.TOTAL_SKIPPED_REQUIRED_TESTS == null || p3b1.TOTAL_SKIPPED_REQUIRED_TESTS === '') {
-    fail('P3B.1 TOTAL_SKIPPED_REQUIRED_TESTS missing');
+  const requiredSha = testedCodeSha?.trim();
+  if (!requiredSha || requiredSha.length !== 40 || !/^[0-9a-f]+$/.test(requiredSha)) {
+    fail('testedCodeSha must be full 40-char hex');
   }
 
-  const p3aExecuted = Number(p3a.EXECUTED_SUITE_COUNT);
-  const p3b1Executed = Number(p3b1.EXECUTED_SUITE_COUNT);
-  const p3aPassed = Number(p3a.TOTAL_PASSED_TESTS);
-  const p3b1Passed = Number(p3b1.TOTAL_PASSED_TESTS);
-  const p3aSkips = Number(p3a.TOTAL_SKIPPED_REQUIRED_TESTS);
-  const p3b1Skips = Number(p3b1.TOTAL_SKIPPED_REQUIRED_TESTS);
+  for (const [segment, data] of [
+    ['P3A', p3a],
+    ['P3B.1', p3b1],
+  ]) {
+    if (data.EXECUTED_SUITE_COUNT == null || data.EXECUTED_SUITE_COUNT === '') {
+      fail(`${segment} EXECUTED_SUITE_COUNT missing`);
+    }
+    if (!data.TESTED_CODE_SHA) fail(`${segment} TESTED_CODE_SHA missing`);
+    if (data.TOTAL_PASSED_TESTS == null || data.TOTAL_PASSED_TESTS === '') {
+      fail(`${segment} TOTAL_PASSED_TESTS missing`);
+    }
+    if (data.TOTAL_SKIPPED_REQUIRED_TESTS == null || data.TOTAL_SKIPPED_REQUIRED_TESTS === '') {
+      fail(`${segment} TOTAL_SKIPPED_REQUIRED_TESTS missing`);
+    }
+    if (data.TESTED_CODE_SHA !== requiredSha) fail(`${segment} testedCodeSha mismatch`);
+    if (Number(data.GATE_EXIT_CODE ?? 1) !== 0) fail(`${segment} gate exit nonzero`);
+    if (data.REQUIRED_SKIP_VETO !== 'PASS') fail(`${segment} REQUIRED_SKIP_VETO`);
+  }
+
+  const p3aExecuted = assertFiniteNonNegInt(p3a.EXECUTED_SUITE_COUNT, 'P3A EXECUTED_SUITE_COUNT');
+  const p3b1Executed = assertFiniteNonNegInt(p3b1.EXECUTED_SUITE_COUNT, 'P3B.1 EXECUTED_SUITE_COUNT');
+  const p3aPassed = assertFiniteNonNegInt(p3a.TOTAL_PASSED_TESTS, 'P3A TOTAL_PASSED_TESTS');
+  const p3b1Passed = assertFiniteNonNegInt(p3b1.TOTAL_PASSED_TESTS, 'P3B.1 TOTAL_PASSED_TESTS');
+  const p3aSkips = assertFiniteNonNegInt(p3a.TOTAL_SKIPPED_REQUIRED_TESTS, 'P3A skips');
+  const p3b1Skips = assertFiniteNonNegInt(p3b1.TOTAL_SKIPPED_REQUIRED_TESTS, 'P3B.1 skips');
 
   if (p3aExecuted < 11 || p3aExpected < 11) fail('P3A suite count below baseline');
   if (p3b1Executed < 9 || p3b1Expected < 9) fail('P3B.1 suite count below baseline');
   if (p3aPassed < 119) fail('P3A passed tests below baseline');
-  if (p3b1Passed < 81) fail('P3B.1 passed tests below baseline');
+  if (p3b1Passed < 85) fail('P3B.1 passed tests below baseline');
   if (p3aSkips !== 0 || p3b1Skips !== 0) fail('required skip veto');
 
-  const p3aSha = p3a.TESTED_CODE_SHA ?? '';
-  const p3b1Sha = p3b1.TESTED_CODE_SHA ?? '';
-  if (testedCodeSha && p3aSha && p3aSha !== testedCodeSha) fail('P3A testedCodeSha mismatch');
-  if (testedCodeSha && p3b1Sha && p3b1Sha !== testedCodeSha) fail('P3B.1 testedCodeSha mismatch');
+  let p3b2Executed = 0;
+  let p3b2Passed = 0;
+  let p3b2Skips = 0;
+  let p3b2ManifestVerifiedOut = 'N/A';
 
-  if (Number(p3a.GATE_EXIT_CODE ?? 1) !== 0) fail('P3A gate exit nonzero');
-  if (Number(p3b1.GATE_EXIT_CODE ?? 1) !== 0) fail('P3B.1 gate exit nonzero');
-  if (p3a.REQUIRED_SKIP_VETO !== 'PASS') fail('P3A REQUIRED_SKIP_VETO');
-  if (p3b1.REQUIRED_SKIP_VETO !== 'PASS') fail('P3B.1 REQUIRED_SKIP_VETO');
+  if (requireP3b2) {
+    const p3b2 = parseKvLines(p3b2EvidenceText);
+    if (p3b2.EXECUTED_SUITE_COUNT == null || p3b2.EXECUTED_SUITE_COUNT === '') {
+      fail('P3B.2 EXECUTED_SUITE_COUNT missing');
+    }
+    if (!p3b2.TESTED_CODE_SHA) fail('P3B.2 TESTED_CODE_SHA missing');
+    if (p3b2.TESTED_CODE_SHA !== requiredSha) fail('P3B.2 testedCodeSha mismatch');
+    if (Number(p3b2.GATE_EXIT_CODE ?? 1) !== 0) fail('P3B.2 gate exit nonzero');
+    if (p3b2.REQUIRED_SKIP_VETO !== 'PASS') fail('P3B.2 REQUIRED_SKIP_VETO');
+    if (p3b2.MANIFEST_VERIFIED !== 'YES') fail('P3B.2 MANIFEST_VERIFIED must be YES');
 
-  const combinedPassed = p3aPassed + p3b1Passed;
-  const combinedSkips = p3aSkips + p3b1Skips;
+    p3b2Executed = assertFiniteNonNegInt(p3b2.EXECUTED_SUITE_COUNT, 'P3B.2 EXECUTED_SUITE_COUNT');
+    p3b2Passed = assertFiniteNonNegInt(p3b2.TOTAL_PASSED_TESTS, 'P3B.2 TOTAL_PASSED_TESTS');
+    p3b2Skips = assertFiniteNonNegInt(
+      p3b2.TOTAL_SKIPPED_REQUIRED_TESTS,
+      'P3B.2 TOTAL_SKIPPED_REQUIRED_TESTS',
+    );
+    if (p3b2Executed < 8 || p3b2Expected < 8) fail('P3B.2 suite count below baseline');
+    if (p3b2Passed < 40) fail('P3B.2 passed tests below baseline');
+    if (p3b2Skips !== 0) fail('P3B.2 required skip veto');
+    p3b2ManifestVerifiedOut = p3b2ManifestVerified ?? 'YES';
+  }
 
-  if (combinedPassed < 200) fail('combined passed tests below baseline');
+  const combinedPassed = p3aPassed + p3b1Passed + p3b2Passed;
+  const combinedSkips = p3aSkips + p3b1Skips + p3b2Skips;
+  const combinedSuites = p3aExecuted + p3b1Executed + p3b2Executed;
 
-  return {
+  if (requireP3b2) {
+    if (combinedPassed < 244) fail('combined passed tests below 244 baseline');
+    if (combinedSuites < 28) fail('combined suite count below 28 baseline');
+  } else if (combinedPassed < 204) {
+    fail('combined passed tests below 204 baseline');
+  }
+
+  const out = {
     P3A_EXPECTED_SUITE_COUNT: p3aExpected,
     P3A_EXECUTED_SUITE_COUNT: p3aExecuted,
     P3A_PASSED_SUITE_COUNT: Number(p3a.PASSED_SUITE_COUNT ?? p3aExecuted),
@@ -102,11 +153,33 @@ export function validateCombinedGateEvidence(input) {
     P3B1_MANIFEST_VERIFIED: p3b1ManifestVerified,
     P3B1_REQUIRED_SKIP_VETO: p3b1.REQUIRED_SKIP_VETO,
     P3B1_GATE_EXIT_CODE: 0,
+    EXISTING_P3A_P3B1_PASSED_TESTS: p3aPassed + p3b1Passed,
+    COMBINED_PASSED_SUITE_COUNT: combinedSuites,
     COMBINED_PASSED_TESTS: combinedPassed,
     COMBINED_REQUIRED_SKIPS: combinedSkips,
     COMBINED_GATE_EXIT_CODE: 0,
-    TESTED_CODE_SHA: testedCodeSha ?? p3aSha,
+    TESTED_CODE_SHA: requiredSha,
   };
+
+  if (requireP3b2) {
+    const p3b2Kv = parseKvLines(p3b2EvidenceText);
+    const p3b2PassedSuite = Number(p3b2Kv.PASSED_SUITE_COUNT ?? p3b2Executed);
+    if (!Number.isFinite(p3b2PassedSuite) || p3b2PassedSuite < 0) {
+      fail('P3B.2 PASSED_SUITE_COUNT invalid');
+    }
+    Object.assign(out, {
+      P3B2_EXPECTED_SUITE_COUNT: p3b2Expected,
+      P3B2_EXECUTED_SUITE_COUNT: p3b2Executed,
+      P3B2_PASSED_SUITE_COUNT: p3b2PassedSuite,
+      P3B2_PASSED_TESTS: p3b2Passed,
+      P3B2_REQUIRED_SKIPS: p3b2Skips,
+      P3B2_MANIFEST_VERIFIED: p3b2ManifestVerifiedOut,
+      P3B2_REQUIRED_SKIP_VETO: 'PASS',
+      P3B2_GATE_EXIT_CODE: 0,
+    });
+  }
+
+  return out;
 }
 
 if (process.argv[1]?.endsWith('usr-p3a3-p3b1-combined-gate-evidence.mjs')) {
@@ -122,6 +195,9 @@ if (process.argv[1]?.endsWith('usr-p3a3-p3b1-combined-gate-evidence.mjs')) {
       p3b1EvidenceText: getArg('--p3b1-evidence') ?? '',
       p3b1ChildMarkerPresent: getArg('--p3b1-marker') === '1',
       p3b1ManifestVerified: getArg('--p3b1-manifest') ?? 'NO',
+      p3b2EvidenceText: getArg('--p3b2-evidence'),
+      p3b2ChildMarkerPresent: getArg('--p3b2-marker') === '1',
+      p3b2ManifestVerified: getArg('--p3b2-manifest') ?? 'NO',
     });
     for (const [k, v] of Object.entries(summary)) {
       console.log(`${k}=${v}`);

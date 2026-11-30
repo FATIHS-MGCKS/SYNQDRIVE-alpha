@@ -17,7 +17,7 @@ import { LAST_ORG_ADMIN_MESSAGE } from '@shared/auth/permission.constants';
 import {
   assertUsrP3b1DisposableDb,
   createUsrP3b1MembershipStack,
-  defaultMaAuditReq,
+  trustedInternalMaAuditReq,
   seedActiveMembership,
   USR_P3B1_PG_OPT_IN,
 } from './testing/usr-p3b1-pg.harness';
@@ -45,7 +45,7 @@ const run = process.env[USR_P3B1_PG_OPT_IN] === '1';
     await prisma?.$disconnect();
   });
 
-  const req = defaultMaAuditReq;
+  const req = trustedInternalMaAuditReq;
 
   async function seedTwoEffectiveAdmins() {
     const orgId = randomUUID();
