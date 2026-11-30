@@ -3,6 +3,7 @@
 **Date:** 2026-11-30  
 **Baseline merge:** `3f93ba937e908b7d659a4c1ee84cc13868adcad4` (P2A #2547)  
 **Scope:** P2B.1 only — no timeout/cache/MFA policy/CI/error-contract implementation  
+**Seal:** real-JWT + fixture harness + billing reads (2026-11-30)
 
 ## Access matrix (confirmed route metadata)
 
@@ -13,31 +14,41 @@
 | `GET /api/v1/admin/platform-health` | same | same | `MASTER_ADMIN` | **403** | **403** |
 | `GET /api/v1/admin/ops/overview` | same | same | `MASTER_ADMIN` | **403** | **403** |
 | `GET /api/v1/admin/billing/overview` | `BillingController` | `RolesGuard`, `PermissionsGuard`, billing MFA guards | `MASTER_ADMIN` | **403** (role gate) | **403** |
+| `GET /api/v1/admin/billing/overview/operational` | same | same | `MASTER_ADMIN` | **403** | **403** |
 
 **MFA (unchanged):** `MasterAdminMfaGuard` does not require step-up on GET dashboard operational reads when MFA flags are enabled (mutations / `MASTER_AUDIT_EXPORT` reads unchanged).
 
-## AUTH01–AUTH16 certification
+## AUTH01–AUTH16 + real JWT traceability
 
-| ID | Scenario | Result | Evidence |
-|----|----------|--------|----------|
-| AUTH01 | Unauthenticated | 401; composer not called | `master-dashboard-p2b1-operational.http-security.integration.spec.ts` |
-| AUTH02 | Invalid identity payload | 401 | same |
-| AUTH03 | MASTER_ADMIN | 200 | same |
-| AUTH04 | MASTER_ADMIN without billing permission | 200 | same |
-| AUTH05 | Billing-only delegate | 403 | same |
-| AUTH06 | ORG_ADMIN membership | 403 | same |
-| AUTH07 | WORKER membership | 403 | same |
-| AUTH08 | DRIVER membership | 403 | same |
-| AUTH09 | Customer-like USER (no org) | 403 | same |
-| AUTH10 | Forged `membershipRole` / platform permission claims | 403 after `RolesGuard` fix | same + `roles.guard.ts` |
-| AUTH11 | Cross-org tenant USER | 403 | same |
-| AUTH12 | Permission downgrade (MA → tenant) | 403; composer not re-invoked | same |
-| AUTH13 | Missing session user at auth gate | 401 | same; full JWT revocation: `UserAccessAuthorityService` + billing real-JWT specs |
-| AUTH14 | MFA flags on; GET operational | 200; no step-up validation | same |
-| AUTH15 | Direct API on dashboard/health/ops | 403 for tenants; 200 MA | same |
-| AUTH16 | Unauthorized → composer | `getOperationalDashboard` never called | same |
+| ID | Scenario | Fixture harness | Real JWT (`AuthGuard` + authority) |
+|----|----------|-----------------|-----------------------------------|
+| AUTH01 | Unauthenticated | **PASS** | **PASS** (JWT-R01) |
+| AUTH02 | Invalid/expired identity | **PARTIAL** (invalid JSON only) | **PASS** invalid sig (R02), expired (R03) |
+| AUTH03 | MASTER_ADMIN | **PASS** | **PASS** (JWT-R06) |
+| AUTH04 | MA without billing permission | **PASS** | covered by R06 (permissions orthogonal) |
+| AUTH05 | Billing delegate | **PASS** | **PASS** (JWT-R07) |
+| AUTH06–09 | Tenant roles | **PASS** | **PASS** worker (JWT-R08); org/customer via fixture |
+| AUTH10 | Forged claims | **PASS** membershipRole | **PASS** platformRole/permissions JWT-R04–R05 |
+| AUTH11 | Cross-org tenant | **PASS** | same as tenant denial |
+| AUTH12 | Permission downgrade | **PARTIAL** (two fixtures) | **PASS** same principal R09 |
+| AUTH13 | Session revocation | **PARTIAL** (no user) | **PASS** R10 + USR-P2 HTTP04 |
+| AUTH14 | MFA unchanged on GET | **PASS** | no MFA flag changes in PR |
+| AUTH15 | Multi-route API | **PASS** | operational + billing reads |
+| AUTH16 | Composer not invoked | **PASS** | **PASS** all deny cases |
 
-## Security defect and correction
+**Fixture file:** `master-dashboard-p2b1-operational.http-security.integration.spec.ts`  
+**Real JWT file:** `master-dashboard-p2b1-real-jwt.http-security.integration.spec.ts`
+
+## Billing HTTP (real JWT)
+
+| Route | MA | Delegate |
+|-------|-----|----------|
+| `GET /api/v1/admin/billing/overview` | 200 | 403 |
+| `GET /api/v1/admin/billing/overview/operational` | 200 | 403 |
+
+## RolesGuard (shared IAM)
+
+**Classification:** `DEFENSIVE_HARDENING_AGAINST_MALFORMED_IDENTITY_CONTEXT` — see [`USR_P2B1_ROLESGUARD_MASTER_ADMIN_PLATFORM_BINDING_2026-11-30.md`](../../users-and-invites/evidence/USR_P2B1_ROLESGUARD_MASTER_ADMIN_PLATFORM_BINDING_2026-11-30.md). **Not** a confirmed production exploit claim.
 
 | ID | Finding | Correction |
 |----|---------|------------|

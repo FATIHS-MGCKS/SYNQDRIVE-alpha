@@ -48,6 +48,10 @@ const operationalPayload = {
   statusEvaluation: { aggregate: 'HEALTHY', overall: 'healthy' },
 };
 
+/**
+ * Fixture-harness certification (real RolesGuard + MasterAdminMfaGuard; TestAuthGuard + x-test-user).
+ * Cryptographic JWT evidence: master-dashboard-p2b1-real-jwt.http-security.integration.spec.ts
+ */
 describe('P2B.1 — Master Dashboard operational HTTP authorization (AUTH01–AUTH16)', () => {
   let platformDashboardService: { getOperationalDashboard: jest.Mock };
   let platformAdminService: {
