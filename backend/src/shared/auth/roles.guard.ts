@@ -1,5 +1,6 @@
 import { CanActivate, ExecutionContext, Injectable, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { UserPlatformRole } from '@prisma/client';
 import { ROLES_KEY } from '../decorators/roles.decorator';
 
 /**
@@ -32,9 +33,12 @@ export class RolesGuard implements CanActivate {
       throw new ForbiddenException('User context not found');
     }
 
-    const hasRole = requiredRoles.some(
-      (role) => user.platformRole === role || user.membershipRole === role,
-    );
+    const hasRole = requiredRoles.some((role) => {
+      if (role === UserPlatformRole.MASTER_ADMIN || role === 'MASTER_ADMIN') {
+        return user.platformRole === UserPlatformRole.MASTER_ADMIN;
+      }
+      return user.platformRole === role || user.membershipRole === role;
+    });
 
     if (!hasRole) {
       throw new ForbiddenException('Insufficient role permissions');

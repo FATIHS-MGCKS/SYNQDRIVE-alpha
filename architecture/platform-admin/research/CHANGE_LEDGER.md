@@ -18,3 +18,5 @@
 | 2026-11-30 | P2A-R2 consolidated remediation B1–B7: verification lifecycle, canonical observations DTO, per-signal resolution, display-only retention clear rules; supersedes prior R2 PASS claims | PR #2547 |
 | 2026-11-30 | P2A-R2 owner-approved final remediation: OD-R2-01..05, stable incidents, SEAL-03 removal, multi-signal retention, 9-locale retained presentation; P3 monitoring/coverage mandatory | PR #2547 |
 | 2026-11-30 | P2A-R3 final acceptance: S01–S15/AC01–AC22 traceability tests, `getOperationalDashboard` composer contract, SEAL-06 seven-day staleness, Playwright E01–E16 evidence | PR #2547 |
+| 2026-11-30 | P2B.1 authorization access boundaries: OD-P2B-01..09 recorded; AUTH01–AUTH16 HTTP integration; `RolesGuard` MASTER_ADMIN platformRole-only; PAD-DEC-016..024 | branch `cursor/master-dashboard-p2b1-auth-boundaries-90d9` |
+| 2026-11-30 | P2B.1 security seal: real-JWT AuthGuard chain, billing read routes, U&I RolesGuard evidence | branch `cursor/master-dashboard-p2b1-auth-boundaries-90d9` |

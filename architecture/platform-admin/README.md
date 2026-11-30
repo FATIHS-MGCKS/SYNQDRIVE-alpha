@@ -6,7 +6,7 @@
 | **Predecessor** | `SYNQDRIVE_PLATFORM_ADMIN_AND_OBSERVABILITY_P0_MODULE_AUTHORITY_AUDIT` (read-only) |
 | **Registry coverage status** | `AUDIT_IN_PROGRESS` (from `NOT_STARTED`, 2026-11-29) |
 | **Authority-native status** | Repository audit **COMPLETE** for declared scope · Production **`VERIFIED_READ_ONLY`** (bounded) |
-| **Related dashboard work** | Master Dashboard V2 P2A · PR #2547 **`MERGE_HOLD`** (not canonical) |
+| **Related dashboard work** | Master Dashboard V2 P2A **merged** @ `3f93ba937` · P2B.1 authorization boundaries in flight |
 
 ## Purpose
 
