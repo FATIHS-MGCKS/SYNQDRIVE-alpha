@@ -17,6 +17,90 @@
 | PAD-DEC-013 | Verification observation-time only (OD-R2-03) | **OWNER_APPROVED** (2026-11-30) | P2A_R2_OWNER_APPROVED_FINAL_REMEDIATION_2026-11-30.md |
 | PAD-DEC-014 | Stable incident/source identities (OD-R2-04) | **OWNER_APPROVED** (2026-11-30) | P2A_R2_OWNER_APPROVED_FINAL_REMEDIATION_2026-11-30.md |
 | PAD-DEC-015 | Same-signal critical resolution (OD-R2-05) | **OWNER_APPROVED** (2026-11-30) | P2A_R2_OWNER_APPROVED_FINAL_REMEDIATION_2026-11-30.md |
+| PAD-DEC-016 | P2B authorization HTTP certification (OD-P2B-01) | **OWNER_APPROVED** — **P2B.1** | P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md |
+| PAD-DEC-017 | MFA policy unchanged (OD-P2B-02) | **OWNER_APPROVED** — governance only | P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md |
+| PAD-DEC-018 | Global R9 cache contract (OD-P2B-03) | **OWNER_APPROVED** — **P2B.3+** | P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md |
+| PAD-DEC-019 | Timeout budgets 5s/8s/12s/15s/60s refresh (OD-P2B-04) | **OWNER_APPROVED_INITIAL_CONFIGURATION** — **P2B.3** | P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md |
+| PAD-DEC-020 | Transport cancellation (OD-P2B-05) | **OWNER_APPROVED** — **P2B.2** | P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md |
+| PAD-DEC-021 | No extra dashboard retries (OD-P2B-06) | **OWNER_APPROVED** — **P2B.1** | P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md |
+| PAD-DEC-022 | No infra/SSH in consumer APIs (OD-P2B-07) | **OWNER_APPROVED** — **P2B.4** | P2B0 architecture audit |
+| PAD-DEC-023 | Canonical safe error contract (OD-P2B-08) | **OWNER_APPROVED** — **P2B.4** | P2B0 architecture audit |
+| PAD-DEC-024 | Playwright P2A/P2B in permanent CI (OD-P2B-09) | **OWNER_APPROVED** — **P2B.5** | P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md |
+
+---
+
+## PAD-DEC-016 — OD-P2B-01 authorization certification
+
+| Field | Value |
+|-------|-------|
+| **CHANGE** | Preserve MASTER_ADMIN dashboard boundaries; certify via real HTTP integration tests AUTH01–AUTH16 |
+| **STATUS** | **OWNER_APPROVED** |
+| **PHASE** | **P2B.1** |
+| **EVIDENCE** | `backend/.../master-dashboard-p2b1-operational.http-security.integration.spec.ts`; P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md |
+
+## PAD-DEC-017 — OD-P2B-02 MFA unchanged
+
+| Field | Value |
+|-------|-------|
+| **CHANGE** | No MFA policy, metadata, enrollment, or feature-flag changes in P2B.1 |
+| **STATUS** | **OWNER_APPROVED** |
+| **PHASE** | governance record only (P2B.1) |
+
+## PAD-DEC-018 — OD-P2B-03 global R9 cache
+
+| Field | Value |
+|-------|-------|
+| **CHANGE** | Global R9 cache only for authorization-independent sanitized observations; no principal-specific payloads in shared entries |
+| **STATUS** | **OWNER_APPROVED** |
+| **PHASE** | **P2B.3+** (not implemented P2B.1) |
+
+## PAD-DEC-019 — OD-P2B-04 timeout budgets
+
+| Field | Value |
+|-------|-------|
+| **CHANGE** | Initial budgets: dependency 5s; platform health 8s; dashboard composition 12s; frontend request 15s; refresh 60s unchanged |
+| **STATUS** | **OWNER_APPROVED_INITIAL_CONFIGURATION** — not production SLAs |
+| **PHASE** | **P2B.3** |
+
+## PAD-DEC-020 — OD-P2B-05 cancellation
+
+| Field | Value |
+|-------|-------|
+| **CHANGE** | Transport cancellation on logout, account switch, downgrade, supersession; preserve request-generation guards |
+| **STATUS** | **OWNER_APPROVED** |
+| **PHASE** | **P2B.2** |
+
+## PAD-DEC-021 — OD-P2B-06 retries
+
+| Field | Value |
+|-------|-------|
+| **CHANGE** | No additional automatic dashboard retries; preserve canonical auth refresh |
+| **STATUS** | **OWNER_APPROVED** |
+| **PHASE** | **P2B.1** (certification only) |
+
+## PAD-DEC-022 — OD-P2B-07 infrastructure disclosure
+
+| Field | Value |
+|-------|-------|
+| **CHANGE** | SSH/internal addresses only in restricted runbooks, not consumer API payloads |
+| **STATUS** | **OWNER_APPROVED** |
+| **PHASE** | **P2B.4** |
+
+## PAD-DEC-023 — OD-P2B-08 error contract
+
+| Field | Value |
+|-------|-------|
+| **CHANGE** | Safe codes, correlation IDs, localized messages; no raw exceptions or secrets |
+| **STATUS** | **OWNER_APPROVED** |
+| **PHASE** | **P2B.4** |
+
+## PAD-DEC-024 — OD-P2B-09 permanent CI Playwright
+
+| Field | Value |
+|-------|-------|
+| **CHANGE** | Dashboard P2A/P2B Playwright security regression in permanent CI |
+| **STATUS** | **OWNER_APPROVED** |
+| **PHASE** | **P2B.5** |
 
 ---
 
