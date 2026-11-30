@@ -36,6 +36,7 @@ Platform Admin is a **large NestJS module** exposing ~69 Master Admin HTTP route
 - `SecurityGovernanceController` adds step-up on user/security mutations; billing grant/revoke MFA without StepUpGuard on route
 - `PlatformIntegrationsController`: MASTER_ADMIN only, no MFA action metadata
 - **P2B.1 (2026-11-30):** HTTP certification AUTH01–AUTH16 on dashboard/health/ops reads; billing delegate denied; `RolesGuard` requires `platformRole` for `MASTER_ADMIN` (not forged `membershipRole`); evidence [`evidence/P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md`](evidence/P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md)
+- **P2B.2 (2026-12-01):** Client operational cache `AbortSignal` transport cancellation on auth reset; CACHE01–CACHE20; R9 global cache authority spec (no principal fields); SEAL-06 renderHook isolation repair; evidence [`evidence/P2B2_CACHE_SESSION_ISOLATION_2026-12-01.md`](evidence/P2B2_CACHE_SESSION_ISOLATION_2026-12-01.md)
 
 ## Production vs repository (reconciled)
 

@@ -3628,7 +3628,10 @@ export const api = {
   },
   admin: {
     dashboard: () => get<any>('/admin/dashboard'),
-    dashboardOperational: () => get<import('../master/dashboard/types').MasterDashboardOperationalDto>('/admin/dashboard/operational'),
+    dashboardOperational: (options?: { signal?: AbortSignal }) =>
+      get<import('../master/dashboard/types').MasterDashboardOperationalDto>('/admin/dashboard/operational', {
+        ...(options?.signal ? { signal: options.signal } : {}),
+      }),
     resilienceStatus: () => get<import('../master/dashboard/types').ResilienceStatusDto>('/admin/ops/resilience-status'),
     connectivityPlatformSummary: () =>
       get<import('../master/dashboard/types').ConnectivityPlatformSummaryDto>('/admin/connectivity/platform-summary'),

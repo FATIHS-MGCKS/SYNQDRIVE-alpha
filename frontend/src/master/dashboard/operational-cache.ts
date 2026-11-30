@@ -1,3 +1,11 @@
+/**
+ * Master operational client cache (OD-P2B-03 principal-bound; OD-P2B-05 transport cancellation).
+ *
+ * Classifications:
+ * - Authorization-independent platform snapshots: server DIMO R9 global cache (backend only).
+ * - Principal/session-bound observations: this module (`boundIdentityKey`, retained critical signals).
+ * - Request-local composition state: React hook loading/error + projection tick context in snapshots.
+ */
 import type { MasterDashboardOperationalDto } from './types';
 import {
   mergeOperationalDashboardDto,
@@ -50,6 +58,7 @@ let cachedAt = 0;
 let lastAttemptAt = 0;
 let inflightGeneration = 0;
 let inflight: Promise<MasterDashboardOperationalDto | null> | null = null;
+let inflightAbort: AbortController | null = null;
 let requestGeneration = 0;
 let boundIdentityKey: string | null = null;
 let lastFetchError: string | null = null;
@@ -133,7 +142,29 @@ function clearInflightIfCurrent(generation: number): void {
   if (inflightGeneration === generation) {
     inflight = null;
     inflightGeneration = 0;
+    inflightAbort = null;
   }
+}
+
+function isAbortError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const name = (err as { name?: string }).name;
+  return name === 'AbortError';
+}
+
+/** Cancel the active operational dashboard HTTP transport without treating it as a fetch failure. */
+function abortInflightOperationalTransport(reason = 'operational-transport-superseded'): void {
+  const active = inflightAbort;
+  if (!active || active.signal.aborted) {
+    inflightAbort = null;
+    return;
+  }
+  try {
+    active.abort(reason);
+  } catch {
+    /* ignore */
+  }
+  inflightAbort = null;
 }
 
 export function subscribeOperationalDashboard(listener: Listener): () => void {
@@ -151,6 +182,7 @@ function assertIdentityBoundary(): OperationalDashboardIdentity | null {
 
   if (key !== boundIdentityKey) {
     if (boundIdentityKey != null || cached != null) {
+      abortInflightOperationalTransport('identity-boundary');
       requestGeneration += 1;
       inflight = null;
       inflightGeneration = 0;
@@ -165,6 +197,7 @@ function assertIdentityBoundary(): OperationalDashboardIdentity | null {
     boundIdentityKey = key;
   commitSnapshot({ atResponseReceipt: serverEvaluatedAtMs != null && verificationState === 'VERIFIED' });
 } else if (identity && !canAccessOperationalDashboardCache(identity)) {
+    abortInflightOperationalTransport('authorization-downgrade');
     requestGeneration += 1;
     inflight = null;
     inflightGeneration = 0;
@@ -275,6 +308,7 @@ export async function fetchOperationalDashboard(
   }
   if (inflight && !force) return inflight;
   if (inflight && force) {
+    abortInflightOperationalTransport('superseded-manual-refresh');
     inflightGeneration = 0;
     inflight = null;
   }
@@ -308,9 +342,12 @@ export async function fetchOperationalDashboard(
     return null;
   }
 
+  abortInflightOperationalTransport('superseded-dispatch');
+  const transportAbort = new AbortController();
+  inflightAbort = transportAbort;
   inflightGeneration = requestGen;
   inflight = api.admin
-    .dashboardOperational()
+    .dashboardOperational({ signal: transportAbort.signal })
     .then((data) => {
       const responseReceiptMs = Date.now();
       if (requestGen !== requestGeneration || requestGen !== inflightGeneration) {
@@ -329,6 +366,10 @@ export async function fetchOperationalDashboard(
       return cached;
     })
     .catch((err) => {
+      if (isAbortError(err)) {
+        clearInflightIfCurrent(requestGen);
+        return null;
+      }
       if (requestGen !== requestGeneration || requestGen !== inflightGeneration) {
         return null;
       }
@@ -356,6 +397,7 @@ export async function fetchOperationalDashboard(
 }
 
 export function resetOperationalDashboardAuthBoundary(): void {
+  abortInflightOperationalTransport('auth-reset');
   requestGeneration += 1;
   inflight = null;
   inflightGeneration = 0;
@@ -435,12 +477,18 @@ export function __getOperationalVerificationStateForTests(): OperationalVerifica
   return verificationState;
 }
 
+export function __getOperationalInflightAbortSignalForTests(): AbortSignal | null {
+  return inflightAbort?.signal ?? null;
+}
+
 export function __resetOperationalDashboardForTests(): void {
+  abortInflightOperationalTransport('test-reset');
   cached = null;
   cachedAt = 0;
   lastAttemptAt = 0;
   inflight = null;
   inflightGeneration = 0;
+  inflightAbort = null;
   requestGeneration = 0;
   boundIdentityKey = null;
   lastFetchError = null;
