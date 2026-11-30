@@ -159,7 +159,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
       where: { idempotencyKey: `ma-security-global-account-audit:op:${key}` },
     });
     expect(row).not.toBeNull();
-    expect(row?.deliveryStatus).toBeDefined();
+    expect(row?.status).toBeDefined();
   });
 
   it('G09 — LAST_ORG_ADMIN blocks global deactivate', async () => {
