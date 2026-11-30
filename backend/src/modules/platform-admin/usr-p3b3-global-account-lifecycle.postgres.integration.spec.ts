@@ -162,35 +162,57 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     expect(row?.status).toBeDefined();
   });
 
-  it('R03 — reactivation restores suspended platform MASTER_ADMIN when peer remains active', async () => {
+  it('R03 — sole remaining ordinary org admin reactivates after global suspension', async () => {
+    const { orgId, actorId } = await seedOrgUser(prisma);
+    const targetId = randomUUID();
+    await prisma.user.create({
+      data: {
+        id: targetId,
+        email: `r03-${targetId.slice(0, 8)}@example.test`,
+        platformRole: UserPlatformRole.USER,
+        status: UserStatus.SUSPENDED,
+      },
+    });
+    await seedActiveMembership(prisma, orgId, targetId, MembershipRole.ORG_ADMIN);
+    const result = await lifecycle.reactivateGlobalAccount(
+      targetId,
+      { idempotencyKey: `r03-${randomUUID()}` },
+      actorId,
+      req,
+    );
+    expect(result.resultingGlobalStatus).toBe(UserStatus.ACTIVE);
+  });
+
+  it('R04 — privileged reactivate denied for SUSPENDED MASTER_ADMIN', async () => {
     const maActor = randomUUID();
     const maTarget = randomUUID();
     await prisma.user.createMany({
       data: [
         {
           id: maActor,
-          email: `r03-a-${maActor.slice(0, 8)}@example.test`,
+          email: `r04a-${maActor.slice(0, 8)}@example.test`,
           platformRole: UserPlatformRole.MASTER_ADMIN,
           status: UserStatus.ACTIVE,
         },
         {
           id: maTarget,
-          email: `r03-t-${maTarget.slice(0, 8)}@example.test`,
+          email: `r04t-${maTarget.slice(0, 8)}@example.test`,
           platformRole: UserPlatformRole.MASTER_ADMIN,
           status: UserStatus.SUSPENDED,
         },
       ],
     });
-    const result = await lifecycle.reactivateGlobalAccount(
-      maTarget,
-      { idempotencyKey: `r03-${randomUUID()}` },
-      maActor,
-      req,
-    );
-    expect(result.resultingGlobalStatus).toBe(UserStatus.ACTIVE);
+    await expect(
+      lifecycle.reactivateGlobalAccount(
+        maTarget,
+        { idempotencyKey: `r04s-${randomUUID()}` },
+        maActor,
+        req,
+      ),
+    ).rejects.toMatchObject({ response: { code: 'PRIVILEGED_TARGET_POLICY_DENY' } });
   });
 
-  it('R04 — privileged reactivate denied for ACTIVE MASTER_ADMIN', async () => {
+  it('R04b — privileged reactivate denied for ACTIVE MASTER_ADMIN (invalid transition)', async () => {
     const maActor = randomUUID();
     const maTarget = randomUUID();
     await prisma.user.createMany({
@@ -216,7 +238,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
         maActor,
         req,
       ),
-    ).rejects.toMatchObject({ response: { code: 'GLOBAL_ACCOUNT_TRANSITION_INVALID' } });
+    ).rejects.toMatchObject({ response: { code: 'PRIVILEGED_TARGET_POLICY_DENY' } });
   });
 
   it('G09 — LAST_ORG_ADMIN blocks global deactivate', async () => {

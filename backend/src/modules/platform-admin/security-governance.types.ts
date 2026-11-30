@@ -68,8 +68,18 @@ export interface GovernanceUserMembershipDto {
 
 export interface GovernanceGlobalAccountLifecycleReadModel {
   globalAccountStatus: string;
+  /** Persisted global status allows product eligibility (ACTIVE only). */
+  globalAccountEligible: boolean;
+  /** Global platform scope currently usable (requires ACTIVE; not an active-session proof). */
   platformAccessUsable: boolean;
+  /** Any configured membership row shows ACTIVE membership status (not current org usability). */
+  hasActiveMembershipRows: boolean;
+  /** Organization product access currently usable (global eligibility + active membership + org not blocked). */
+  organizationAccessUsable: boolean;
+  /** State-machine candidate actions from persisted global status only. */
   allowedActions: Array<'GLOBAL_DEACTIVATE' | 'GLOBAL_SUSPEND' | 'GLOBAL_REACTIVATE'>;
+  /** Lifecycle actions not categorically denied by static privileged-target policy. */
+  lifecycleActionsPermitted: Array<'GLOBAL_DEACTIVATE' | 'GLOBAL_SUSPEND' | 'GLOBAL_REACTIVATE'>;
 }
 
 export interface GovernanceUserDetailDto extends GovernanceUserListItemDto {

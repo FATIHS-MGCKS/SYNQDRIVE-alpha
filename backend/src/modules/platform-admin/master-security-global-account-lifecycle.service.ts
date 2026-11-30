@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import {
   MembershipStatus,
+  PlatformPermissionKey,
   Prisma,
   UserPlatformRole,
   UserStatus,
@@ -84,9 +85,7 @@ export class MasterSecurityGlobalAccountLifecycleService {
     actorUserId: string,
     req: MasterSecurityPrivilegedAuditRequest,
   ): Promise<MasterSecurityGlobalAccountLifecycleResult> {
-    return this.runLifecycleMutation('GLOBAL_REACTIVATE', targetUserId, dto, actorUserId, req, {
-      privilegedTargetAllowed: true,
-    });
+    return this.runLifecycleMutation('GLOBAL_REACTIVATE', targetUserId, dto, actorUserId, req);
   }
 
   private async runLifecycleMutation(
@@ -95,7 +94,6 @@ export class MasterSecurityGlobalAccountLifecycleService {
     dto: MasterSecurityGlobalAccountLifecycleDto,
     actorUserId: string,
     req: MasterSecurityPrivilegedAuditRequest,
-    options?: { privilegedTargetAllowed?: boolean },
   ): Promise<MasterSecurityGlobalAccountLifecycleResult> {
     const securityOperationId = this.requireSecurityOperationId(dto.idempotencyKey);
   const reason = this.resolveReason(action, dto.reason);
@@ -105,80 +103,88 @@ export class MasterSecurityGlobalAccountLifecycleService {
       sessionIntentIds: [],
     };
 
-    let result: MasterSecurityGlobalAccountLifecycleResult;
-    try {
-      result = await this.prisma.$transaction(async (tx) => {
-        const replay = await this.admitOrReplayPrivilegedOperation(tx, binding);
-        if (replay) return replay;
+    const result = await this.prisma.$transaction(async (tx) => {
+      await acquireSecurityOperationAdmissionLock(tx, binding.securityOperationId);
+      await assertMasterSecurityCrossActionConflictFree(
+        tx,
+        binding.securityOperationId,
+        MASTER_SECURITY_GLOBAL_ACCOUNT_OPERATION_DOMAIN,
+      );
 
-        const activeMembershipOrgIds = await this.resolveActiveMembershipOrgIdsInTx(
-          tx,
-          targetUserId,
-        );
-        await acquireCanonicalSecurityMutationLocks(tx, {
-          organizationIds: activeMembershipOrgIds,
-          userIds: [targetUserId, actorUserId],
-        });
-        await assertPrivilegedMasterAdminActorInTx(tx, actorUserId, req);
+      const initialOrgIds = await this.resolveActiveMembershipOrgIdsInTx(tx, targetUserId);
+      await acquireCanonicalSecurityMutationLocks(tx, {
+        organizationIds: initialOrgIds,
+        userIds: [targetUserId, actorUserId],
+      });
+      await assertPrivilegedMasterAdminActorInTx(tx, actorUserId, req);
 
-        const target = await tx.user.findUnique({
-          where: { id: targetUserId },
-          select: {
-            id: true,
-            status: true,
-            platformRole: true,
-            securityVersion: true,
-            sessionVersion: true,
-          },
-        });
-        if (!target) throw new NotFoundException('User not found');
+      const freshOrgIds = await this.resolveActiveMembershipOrgIdsInTx(tx, targetUserId);
+      this.assertLockedOrganizationCoverage(initialOrgIds, freshOrgIds);
 
-        this.assertSelfTargetDenied(actorUserId, targetUserId, action);
-        if (!options?.privilegedTargetAllowed) {
-          this.assertPrivilegedTargetPolicy(target.platformRole, action);
-        }
-        await this.assertPlatformAdminSurvivalInTx(tx, target);
+      const replay = await this.readIdempotentReplayInTx(tx, binding);
+      if (replay) return replay;
+
+      const target = await tx.user.findUnique({
+        where: { id: targetUserId },
+        select: {
+          id: true,
+          status: true,
+          platformRole: true,
+          securityVersion: true,
+          sessionVersion: true,
+        },
+      });
+      if (!target) throw new NotFoundException('User not found');
+
+      this.assertSelfTargetDenied(actorUserId, targetUserId, action);
+      await this.assertPrivilegedTargetPolicyInTx(tx, target, action);
+      await this.assertPlatformAdminSurvivalInTx(tx, target, action);
+      if (this.shouldEvaluateLastOrgAdminProtection(action)) {
         await this.assertOrgAdminSurvivalForTargetInTx(tx, targetUserId);
+      }
 
-        const nextStatus = assertGlobalAccountLifecycleTransition(target.status, action);
-        if (nextStatus === target.status) {
-          throw new BadRequestException({
-            code: 'GLOBAL_ACCOUNT_ALREADY_IN_TARGET_STATE',
-            message: 'Global account is already in the requested state.',
-          });
-        }
-
-        const blockAccount = this.shouldInvalidateSessions(action);
-        const updated = await tx.user.update({
-          where: { id: targetUserId },
-          data: {
-            status: nextStatus,
-            securityVersion: { increment: 1 },
-            ...(blockAccount ? { sessionVersion: { increment: 1 } } : {}),
-          },
-          select: {
-            status: true,
-            securityVersion: true,
-            sessionVersion: true,
-          },
+      const nextStatus = assertGlobalAccountLifecycleTransition(target.status, action);
+      if (nextStatus === target.status) {
+        throw new BadRequestException({
+          code: 'GLOBAL_ACCOUNT_ALREADY_IN_TARGET_STATE',
+          message: 'Global account is already in the requested state.',
         });
+      }
 
-        if (this.shouldInvalidateSessions(action)) {
-          const trigger = this.sessionTriggerForAction(action);
-          const enqueued = await this.sessionPolicy.enqueueInTransaction(tx, {
+      const updated = await tx.user.update({
+        where: { id: targetUserId },
+        data: {
+          status: nextStatus,
+          securityVersion: { increment: 1 },
+        },
+        select: {
+          status: true,
+          securityVersion: true,
+          sessionVersion: true,
+        },
+      });
+
+      if (this.shouldInvalidateSessions(action)) {
+        const trigger = this.sessionTriggerForAction(action);
+        const enqueued = await this.sessionPolicy.enqueueInTransactionWithAuthoritativeInvalidation(
+          tx,
+          {
             eventType: trigger,
             userId: targetUserId,
             actorUserId,
             idempotencyKey: `ma-global-account:${action}:${securityOperationId}`,
-            mutationVersion: updated.sessionVersion,
+            mutationVersion: updated.securityVersion,
             metadata: {
+              source: 'master-security-global-account-lifecycle',
               reason,
               priorStatus: target.status,
               nextStatus,
+              securityOperationId,
             },
-          });
-          postCommit.sessionIntentIds = enqueued.intentIds;
-        }
+          },
+        );
+        postCommit.sessionIntentIds = enqueued.intentIds;
+      }
 
         const mutation: MasterSecurityGlobalAccountLifecycleResult = {
           targetUserId,
@@ -198,13 +204,8 @@ export class MasterSecurityGlobalAccountLifecycleService {
           reason,
         );
 
-        return mutation;
-      });
-    } catch (err) {
-      const replay = await this.readIdempotentReplay(binding);
-      if (replay) return replay;
-      throw err;
-    }
+      return mutation;
+    });
 
     if (!result.idempotentReplay) {
       if (postCommit.sessionIntentIds.length > 0) {
@@ -222,21 +223,55 @@ export class MasterSecurityGlobalAccountLifecycleService {
     return result;
   }
 
+  private assertLockedOrganizationCoverage(lockedOrgIds: string[], freshOrgIds: string[]) {
+    const locked = new Set(lockedOrgIds);
+    const uncovered = freshOrgIds.filter((id) => !locked.has(id));
+    if (uncovered.length > 0) {
+      throw new ConflictException({
+        code: 'CANONICAL_LOCKSET_RETRY',
+        message:
+          'Affected organization set changed during admission; retry the privileged operation.',
+        uncoveredOrganizationIds: uncovered,
+      });
+    }
+  }
+
+  private shouldEvaluateLastOrgAdminProtection(
+    action: MasterSecurityGlobalAccountOperationAction,
+  ): boolean {
+    return action === 'GLOBAL_DEACTIVATE' || action === 'GLOBAL_SUSPEND';
+  }
+
   /**
-   * MASTER_ADMIN targets are denied on deactivate/suspend by default (PRIVILEGED_TARGET_POLICY_DENY).
-   * Reactivation may still be allowed so an owner can restore a suspended platform admin after review.
+   * Non-explicitly authorized privileged target lifecycle remains default-deny (USR-P3B3).
    */
-  private assertPrivilegedTargetPolicy(
-    platformRole: UserPlatformRole,
+  private async assertPrivilegedTargetPolicyInTx(
+    tx: Prisma.TransactionClient,
+    target: { id: string; platformRole: UserPlatformRole },
     action: MasterSecurityGlobalAccountOperationAction,
   ) {
-    if (platformRole !== UserPlatformRole.MASTER_ADMIN) return;
-    if (action === 'GLOBAL_REACTIVATE') return;
-    throw new BadRequestException({
-      code: 'PRIVILEGED_TARGET_POLICY_DENY',
-      message: 'Privileged MASTER_ADMIN targets cannot be deactivated or suspended via this endpoint.',
-      action,
+    if (target.platformRole === UserPlatformRole.MASTER_ADMIN) {
+      throw new BadRequestException({
+        code: 'PRIVILEGED_TARGET_POLICY_DENY',
+        message: 'Privileged MASTER_ADMIN targets are not eligible for this lifecycle action.',
+        action,
+      });
+    }
+    const delegatedBilling = await tx.userPlatformPermissionGrant.findFirst({
+      where: {
+        userId: target.id,
+        permissionKey: PlatformPermissionKey.MASTER_BILLING,
+        revokedAt: null,
+      },
+      select: { id: true },
     });
+    if (delegatedBilling) {
+      throw new BadRequestException({
+        code: 'PRIVILEGED_TARGET_POLICY_DENY',
+        message: 'Delegated MASTER_BILLING targets are not eligible for this lifecycle action.',
+        action,
+      });
+    }
   }
 
   private assertSelfTargetDenied(
@@ -256,7 +291,9 @@ export class MasterSecurityGlobalAccountLifecycleService {
   private async assertPlatformAdminSurvivalInTx(
     tx: Prisma.TransactionClient,
     target: { id: string; platformRole: UserPlatformRole; status: UserStatus },
+    action: MasterSecurityGlobalAccountOperationAction,
   ) {
+    if (!this.shouldEvaluateLastOrgAdminProtection(action)) return;
     if (target.platformRole !== UserPlatformRole.MASTER_ADMIN) return;
     if (target.status !== UserStatus.ACTIVE) return;
     const others = await tx.user.count({
@@ -366,19 +403,6 @@ export class MasterSecurityGlobalAccountLifecycleService {
     };
   }
 
-  private async admitOrReplayPrivilegedOperation(
-    tx: Prisma.TransactionClient,
-    binding: MasterSecurityGlobalAccountOperationBinding,
-  ): Promise<MasterSecurityGlobalAccountLifecycleResult | null> {
-    await acquireSecurityOperationAdmissionLock(tx, binding.securityOperationId);
-    await assertMasterSecurityCrossActionConflictFree(
-      tx,
-      binding.securityOperationId,
-      MASTER_SECURITY_GLOBAL_ACCOUNT_OPERATION_DOMAIN,
-    );
-    return this.readIdempotentReplayInTx(tx, binding);
-  }
-
   private async readIdempotentReplayInTx(
     tx: Prisma.TransactionClient,
     binding: MasterSecurityGlobalAccountOperationBinding,
@@ -396,48 +420,13 @@ export class MasterSecurityGlobalAccountLifecycleService {
         message: 'Idempotency key is bound to a different privileged operation.',
       });
     }
-    let parsed = readGlobalAccountResultFromOutbox(row);
-    if (!parsed?.globalAccountStatus) {
-      const live = await tx.user.findUnique({
-        where: { id: binding.targetUserId },
-        select: { status: true },
-      });
-      if (!live) return null;
-      parsed = {
-        globalAccountStatus: live.status,
-        previousGlobalStatus: live.status,
-        idempotent: true,
-      };
-    }
-    return {
-      targetUserId: binding.targetUserId,
-      previousGlobalStatus:
-        (parsed.previousGlobalStatus as UserStatus | undefined) ?? parsed.globalAccountStatus,
-      resultingGlobalStatus: parsed.globalAccountStatus,
-      lifecycleAction: binding.action,
-      idempotentReplay: true,
-      securityOperationId: binding.securityOperationId,
-    };
-  }
-
-  private async readIdempotentReplay(
-    binding: MasterSecurityGlobalAccountOperationBinding,
-  ): Promise<MasterSecurityGlobalAccountLifecycleResult | null> {
-    const auditKey = buildMasterSecurityGlobalAccountAuditIdempotencyKey(
-      binding.securityOperationId,
-    );
-    const row = await this.prisma.masterAdminAuditOutbox.findUnique({
-      where: { idempotencyKey: auditKey },
-    });
-    if (!row) return null;
-    if (!outboxMatchesGlobalAccountOperation(row, binding)) {
-      throw new ConflictException({
-        code: 'OPERATION_IDEMPOTENCY_CONFLICT',
-        message: 'Idempotency key is bound to a different privileged operation.',
-      });
-    }
     const parsed = readGlobalAccountResultFromOutbox(row);
-    if (!parsed?.globalAccountStatus) return null;
+    if (!parsed?.globalAccountStatus) {
+      throw new ConflictException({
+        code: 'OPERATION_REPLAY_INTEGRITY',
+        message: 'Stored privileged operation result is missing or malformed.',
+      });
+    }
     return {
       targetUserId: binding.targetUserId,
       previousGlobalStatus:

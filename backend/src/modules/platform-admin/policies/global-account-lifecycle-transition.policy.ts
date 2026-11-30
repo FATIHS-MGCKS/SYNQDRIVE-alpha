@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { UserStatus } from '@prisma/client';
+import { UserPlatformRole, UserStatus } from '@prisma/client';
 import type { MasterSecurityGlobalAccountOperationAction } from './master-security-global-account-operation.policy';
 
 const TRANSITIONS: Record<
@@ -59,4 +59,18 @@ export function listAllowedGlobalAccountLifecycleActions(
     }
   }
   return allowed;
+}
+
+/** Static privileged-target default-deny for governance read models (not actor authorization). */
+export function filterStaticPrivilegedDeniedLifecycleActions(
+  actions: MasterSecurityGlobalAccountOperationAction[],
+  input: {
+    platformRole: UserPlatformRole;
+    hasDelegatedMasterBillingGrant: boolean;
+  },
+): MasterSecurityGlobalAccountOperationAction[] {
+  const privileged =
+    input.platformRole === UserPlatformRole.MASTER_ADMIN || input.hasDelegatedMasterBillingGrant;
+  if (!privileged) return [...actions];
+  return [];
 }
