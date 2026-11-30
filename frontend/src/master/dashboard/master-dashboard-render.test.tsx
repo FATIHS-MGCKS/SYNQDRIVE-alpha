@@ -135,7 +135,9 @@ describe('MasterDashboardView render regression', () => {
     let renderCount = 0;
     function Probe() {
       renderCount += 1;
-      return createElement(MasterDashboardView, { onViewChange: vi.fn() });
+      return createElement(LanguageProvider, {
+        children: createElement(MasterDashboardView, { onViewChange: vi.fn() }),
+      });
     }
     seedCache();
     await act(async () => {

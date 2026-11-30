@@ -1,7 +1,9 @@
 export const masterDashboardTr = {
   'master.dashboard.page.title': 'Platform özeti',
-  'master.dashboard.page.description': 'Vista operativa',
-  'master.dashboard.refresh': 'Actualizar panel',
+  'master.dashboard.page.description': 'Operasyonel özet',
+  'master.dashboard.platformChip': 'Platform: {status}',
+  'master.dashboard.generatedAtLabel': 'Durum: {time}',
+  'master.dashboard.refresh': 'Panoyu yenile',
   'master.dashboard.staleHint': 'Los datos pueden estar desactualizados.',
   'master.dashboard.overall.healthy': 'Operativo',
   'master.dashboard.overall.warning': 'Limitado',

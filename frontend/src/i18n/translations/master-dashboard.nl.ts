@@ -1,8 +1,10 @@
 export const masterDashboardNl = {
   'master.dashboard.page.title': 'Platformoverzicht',
-  'master.dashboard.page.description': 'Vista operativa',
-  'master.dashboard.refresh': 'Actualizar panel',
-  'master.dashboard.staleHint': 'Los datos pueden estar desactualizados.',
+  'master.dashboard.page.description': 'Operationeel overzicht',
+  'master.dashboard.platformChip': 'Platform: {status}',
+  'master.dashboard.generatedAtLabel': 'Stand: {time}',
+  'master.dashboard.refresh': 'Dashboard vernieuwen',
+  'master.dashboard.staleHint': 'Gegevens kunnen verouderd zijn.',
   'master.dashboard.overall.healthy': 'Operativo',
   'master.dashboard.overall.warning': 'Limitado',
   'master.dashboard.overall.critical': 'Crítico',

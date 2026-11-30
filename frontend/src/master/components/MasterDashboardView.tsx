@@ -36,7 +36,6 @@ import {
   formatGeneratedAt,
   formatRelativeDe,
   formatObservationTimeForLocale,
-  overallStatusLabel,
   overallStatusTone,
 } from '../dashboard/dashboard.utils';
 import { applyMasterDrilldownUrl } from '../navigation/master-drilldown';
@@ -120,32 +119,52 @@ function StatusHero({
         <div className="space-y-2 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h2 id="dashboard-status-hero" className="sr-only">
-              Plattformstatus
+              {t('master.dashboard.platformStatus.title')}
             </h2>
             <StatusChip tone={overallStatusTone(overallStatus)} dot>
-              Plattform: {overallStatusLabel(overallStatus)}
+              {t('master.dashboard.platformChip', {
+                status: t(`master.dashboard.overall.${overallStatus}`),
+              })}
             </StatusChip>
             <span className="text-xs text-muted-foreground">
-              Stand: {formatGeneratedAt(data.generatedAt)}
+              {t('master.dashboard.generatedAtLabel', {
+                time:
+                  formatObservationTimeForLocale(data.generatedAt, locale) ||
+                  formatGeneratedAt(data.generatedAt),
+              })}
             </span>
             {isStale && (
-              <MasterStaleDataHint label={t('master.dashboard.staleHint')} onRefresh={onRefresh} />
+              <MasterStaleDataHint
+                label={t('master.dashboard.staleHint')}
+                refreshLabel={t('master.dashboard.refresh')}
+                onRefresh={onRefresh}
+              />
             )}
           </div>
 
           {hasProblems ? (
             <p className="text-sm text-foreground">
-              <span className="font-semibold">{incidentSummary.count} aktive Probleme</span>
+              <span className="font-semibold">
+                {t('master.dashboard.incidents.activeProblems', { count: incidentSummary.count })}
+              </span>
               {incidentSummary.highestSeverity && (
                 <>
                   {' '}
-                  · Höchste Priorität:{' '}
-                  <span className="capitalize">{incidentSummary.highestSeverity}</span>
+                  ·{' '}
+                  {t('master.dashboard.incidents.highestSeverity', {
+                    severity: t(
+                      `master.dashboard.severity.${incidentSummary.highestSeverity}` as Parameters<
+                        typeof t
+                      >[0],
+                    ),
+                  })}
                 </>
               )}
             </p>
           ) : (
-            <p className="text-sm text-muted-foreground">Keine aktiven operativen Vorfälle.</p>
+            <p className="text-sm text-muted-foreground">
+              {t('master.dashboard.incidents.noneOperational')}
+            </p>
           )}
 
           {showLastKnownCritical
@@ -179,7 +198,9 @@ function StatusHero({
 
           {incidentSummary.affectedOrganizationCount > 0 && (
             <p className="text-xs text-muted-foreground">
-              {incidentSummary.affectedOrganizationCount} Organisation(en) betroffen
+              {t('master.dashboard.affectedOrgs', {
+                count: incidentSummary.affectedOrganizationCount,
+              })}
             </p>
           )}
         </div>
@@ -188,10 +209,10 @@ function StatusHero({
           type="button"
           onClick={onRefresh}
           className="sq-btn-secondary flex items-center gap-2 rounded-xl px-3 py-2 text-xs"
-          aria-label="Dashboard aktualisieren"
+          aria-label={t('master.dashboard.refresh')}
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          Aktualisieren
+          {t('master.dashboard.refresh')}
         </button>
       </div>
 
@@ -733,7 +754,10 @@ export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) 
   if (loading && !data) {
     return (
       <>
-        <MasterPageHeader title="Plattform-Übersicht" description="Operativer Überblick" />
+        <MasterPageHeader
+          title={t('master.dashboard.page.title')}
+          description={t('master.dashboard.page.description')}
+        />
         <MasterLoadingState variant="card" count={4} />
       </>
     );
@@ -741,7 +765,11 @@ export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) 
 
   if (error && !data) {
     return (
-      <MasterErrorState title="Plattform-Übersicht" error={error} onRetry={() => void refresh()} />
+      <MasterErrorState
+        title={t('master.dashboard.page.title')}
+        error={error}
+        onRetry={() => void refresh()}
+      />
     );
   }
 
@@ -750,11 +778,15 @@ export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) 
   return (
     <>
       <MasterPageHeader
-        title="Plattform-Übersicht"
-        description="Operativer Überblick — Was ist wichtig und wohin als Nächstes?"
+        title={t('master.dashboard.page.title')}
+        description={t('master.dashboard.page.description')}
         meta={
           <span className="text-xs text-muted-foreground">
-            Stand: {formatGeneratedAt(data.generatedAt)}
+            {t('master.dashboard.generatedAtLabel', {
+              time:
+                formatObservationTimeForLocale(data.generatedAt, locale) ||
+                formatGeneratedAt(data.generatedAt),
+            })}
             {isStale ? ` · ${t('master.dashboard.staleHint')}` : ''}
           </span>
         }
@@ -766,7 +798,7 @@ export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) 
               onClick={() => go('platform-ops')}
             >
               <Server className="inline h-4 w-4 mr-1.5" aria-hidden />
-              Plattformstatus
+              {t('master.dashboard.platformStatus.title')}
             </button>
           </div>
         }

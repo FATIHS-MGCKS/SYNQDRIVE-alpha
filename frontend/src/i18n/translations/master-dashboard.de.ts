@@ -1,6 +1,8 @@
 export const masterDashboardDe = {
   'master.dashboard.page.title': 'Plattform-Übersicht',
   'master.dashboard.page.description': 'Operativer Überblick',
+  'master.dashboard.platformChip': 'Plattform: {status}',
+  'master.dashboard.generatedAtLabel': 'Stand: {time}',
   'master.dashboard.refresh': 'Dashboard aktualisieren',
   'master.dashboard.staleHint': 'Daten möglicherweise veraltet.',
   'master.dashboard.overall.healthy': 'Betriebsbereit',

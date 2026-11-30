@@ -744,6 +744,33 @@ describe('operational projection R2 matrix', () => {
     expect(__getOperationalVerificationStateForTests()).toBe('VERIFIED');
   });
 
+  it('SEAL-06 seven simulated days without successful refresh keep verification expired', async () => {
+    vi.useFakeTimers();
+    const startAt = new Date('2026-06-01T12:00:00.000Z');
+    vi.setSystemTime(startAt);
+    const responseIso = startAt.toISOString();
+    apiMock.dashboardOperational.mockResolvedValueOnce(
+      dto({
+        statusEvaluation: {
+          aggregate: 'HEALTHY',
+          overall: 'healthy',
+          coverage: 'COMPLETE',
+          evaluatedAt: responseIso,
+        },
+        observations: {
+          queueObservedAt: responseIso,
+          readinessObservedAt: responseIso,
+          readinessCollectedInComposition: true,
+        },
+      }),
+    );
+    await fetchOperationalDashboard(true);
+    expect(__getOperationalVerificationStateForTests()).toBe('VERIFIED');
+    await vi.advanceTimersByTimeAsync(7 * 24 * 60 * 60 * 1000);
+    expect(getOperationalDashboardSnapshot().projection?.currentStatusExpired).toBe(true);
+    vi.useRealTimers();
+  });
+
   it('SEAL-05 stable incident identity survives resorting', () => {
     const nowIso = new Date().toISOString();
     const incidentsA = [

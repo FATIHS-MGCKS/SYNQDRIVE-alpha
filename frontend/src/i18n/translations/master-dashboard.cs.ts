@@ -1,6 +1,8 @@
 export const masterDashboardCs = {
   'master.dashboard.page.title': 'Přehled platformy',
   'master.dashboard.page.description': 'Provozní přehled',
+  'master.dashboard.platformChip': 'Platforma: {status}',
+  'master.dashboard.generatedAtLabel': 'Stav k {time}',
   'master.dashboard.refresh': 'Obnovit nástěnku',
   'master.dashboard.staleHint': 'Data mohou být zastaralá.',
   'master.dashboard.overall.healthy': 'Provozuschopný',

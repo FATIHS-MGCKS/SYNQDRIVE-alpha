@@ -1,6 +1,8 @@
 export const masterDashboardPl = {
   'master.dashboard.page.title': 'Przegląd platformy',
   'master.dashboard.page.description': 'Przegląd operacyjny',
+  'master.dashboard.platformChip': 'Platforma: {status}',
+  'master.dashboard.generatedAtLabel': 'Stan na: {time}',
   'master.dashboard.refresh': 'Odśwież pulpit',
   'master.dashboard.staleHint': 'Dane mogą być nieaktualne.',
   'master.dashboard.overall.healthy': 'Sprawny',

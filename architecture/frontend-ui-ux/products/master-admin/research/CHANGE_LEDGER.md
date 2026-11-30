@@ -11,3 +11,4 @@
 | 2026-11-23 | Sidebar V1 visual polish + Playwright evidence harness (audit P1/P2/P3 targeted) | MAUX-EVID-UX012-SIDEBAR-V1-VISUAL-POLISH-2026-11-23 |
 | 2026-11-29 | P2A-R2 operational dashboard/session safety: shared client projection, auth-boundary cache, billing-only fetch guard, last-known critical presentation | PAD-EV-P2A-R2 |
 | 2026-11-30 | P2A-R2 owner final remediation: retained-signal i18n (9 locales), locale-aware observation times, dashboard/sidebar shared projection parity (OD-R2-03..05) | PAD-EV-P2A-R2-FINAL-2026-11-30 |
+| 2026-11-30 | P2A-R3 StatusHero + stale refresh localized (9 locales); Playwright dashboard/sidebar certification harness | PAD-EV-P2A-R3 |
