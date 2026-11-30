@@ -2,6 +2,7 @@
 
 | Date | Record |
 |------|--------|
+| 2026-11-30 | USR-P3B.3 — `MasterSecurityGlobalAccountLifecycleService`; deactivate/suspend/reactivate HTTP; disposable PG gate **7 suites**; opt-in `USR_P3B3_GLOBAL_ACCOUNT_PG=1`; evidence `USR_P3B3_GLOBAL_ACCOUNT_LIFECYCLE.md` |
 | 2026-11-25 | USR_P0 bootstrap authority + registry `AUDIT_IN_PROGRESS` |
 | 2026-11-25 | USR_P0 deep closeout — SQL fix, API/MFA/retention matrices, graph validator, R-001–R-008 |
 | 2026-11-25 | Owner attestation USR-OWN-01–04 recorded (no runtime/flag/deploy authorization) |

@@ -47,6 +47,7 @@ import { SecurityGovernanceSessionAuditService } from '../security-governance-se
 import { SecurityGovernancePlatformPermissionAuditService } from '../security-governance-platform-permission-audit.service';
 import { MasterSecurityMembershipService } from '../master-security-membership.service';
 import { MasterSecurityMembershipRoleService } from '../master-security-membership-role.service';
+import { MasterSecurityGlobalAccountLifecycleService } from '../master-security-global-account-lifecycle.service';
 import { UsersController } from '@modules/users/users.controller';
 import { OrganizationRoleService } from '@modules/users/organization-role.service';
 import { OrganizationRoleVersionService } from '@modules/users/organization-role-version.service';
@@ -147,6 +148,11 @@ export async function createUsrP3a3IdentityHttpApp(prisma: PrismaClient): Promis
     p3.auditDelivery,
     p3.iamAudit,
   );
+  const globalAccountLifecycle = new MasterSecurityGlobalAccountLifecycleService(
+    prisma as never,
+    p2.sessionPolicy,
+    p3.auditDelivery,
+  );
 
   const healthService = {
     checkReadiness: async () => ({
@@ -178,6 +184,7 @@ export async function createUsrP3a3IdentityHttpApp(prisma: PrismaClient): Promis
       { provide: HealthService, useValue: healthService },
       { provide: MasterSecurityMembershipService, useValue: membershipOps },
       { provide: MasterSecurityMembershipRoleService, useValue: membershipRoleOps },
+      { provide: MasterSecurityGlobalAccountLifecycleService, useValue: globalAccountLifecycle },
       SecurityGovernanceService,
       SecurityGovernancePlatformPermissionAuditService,
     ],

@@ -44,10 +44,12 @@ import type { MasterSecurityGlobalAccountLifecycleDto } from './dto/master-secur
 const GOVERNED_REASON_MIN_LENGTH = 10;
 
 export type MasterSecurityGlobalAccountLifecycleResult = {
-  userId: string;
-  globalAccountStatus: UserStatus;
-  idempotentReplay: boolean;
+  targetUserId: string;
+  previousGlobalStatus: UserStatus;
+  resultingGlobalStatus: UserStatus;
+  lifecycleAction: MasterSecurityGlobalAccountOperationAction;
   securityOperationId: string;
+  idempotentReplay: boolean;
 };
 
 @Injectable()
@@ -109,7 +111,12 @@ export class MasterSecurityGlobalAccountLifecycleService {
         const replay = await this.admitOrReplayPrivilegedOperation(tx, binding);
         if (replay) return replay;
 
+        const activeMembershipOrgIds = await this.resolveActiveMembershipOrgIdsInTx(
+          tx,
+          targetUserId,
+        );
         await acquireCanonicalSecurityMutationLocks(tx, {
+          organizationIds: activeMembershipOrgIds,
           userIds: [targetUserId, actorUserId],
         });
         await assertPrivilegedMasterAdminActorInTx(tx, actorUserId, req);
@@ -174,8 +181,10 @@ export class MasterSecurityGlobalAccountLifecycleService {
         }
 
         const mutation: MasterSecurityGlobalAccountLifecycleResult = {
-          userId: targetUserId,
-          globalAccountStatus: updated.status,
+          targetUserId,
+          previousGlobalStatus: target.status,
+          resultingGlobalStatus: updated.status,
+          lifecycleAction: action,
           idempotentReplay: false,
           securityOperationId,
         };
@@ -265,10 +274,10 @@ export class MasterSecurityGlobalAccountLifecycleService {
     }
   }
 
-  private async assertOrgAdminSurvivalForTargetInTx(
+  private async resolveActiveMembershipOrgIdsInTx(
     tx: Prisma.TransactionClient,
     targetUserId: string,
-  ) {
+  ): Promise<string[]> {
     const memberships = await tx.organizationMembership.findMany({
       where: {
         userId: targetUserId,
@@ -277,8 +286,16 @@ export class MasterSecurityGlobalAccountLifecycleService {
       select: { organizationId: true },
       distinct: ['organizationId'],
     });
-    for (const m of memberships) {
-      await assertNotLastEffectiveOrgAdmin(tx, m.organizationId, targetUserId);
+    return memberships.map((m) => m.organizationId).sort();
+  }
+
+  private async assertOrgAdminSurvivalForTargetInTx(
+    tx: Prisma.TransactionClient,
+    targetUserId: string,
+  ) {
+    const orgIds = await this.resolveActiveMembershipOrgIdsInTx(tx, targetUserId);
+    for (const organizationId of orgIds) {
+      await assertNotLastEffectiveOrgAdmin(tx, organizationId, targetUserId);
     }
   }
 
@@ -379,16 +396,25 @@ export class MasterSecurityGlobalAccountLifecycleService {
         message: 'Idempotency key is bound to a different privileged operation.',
       });
     }
-    const parsed = readGlobalAccountResultFromOutbox(row);
+    let parsed = readGlobalAccountResultFromOutbox(row);
     if (!parsed?.globalAccountStatus) {
-      throw new ConflictException({
-        code: 'OPERATION_REPLAY_INCOMPLETE',
-        message: 'Prior audit exists without a resolvable global account result.',
+      const live = await tx.user.findUnique({
+        where: { id: binding.targetUserId },
+        select: { status: true },
       });
+      if (!live) return null;
+      parsed = {
+        globalAccountStatus: live.status,
+        previousGlobalStatus: live.status,
+        idempotent: true,
+      };
     }
     return {
-      userId: binding.targetUserId,
-      globalAccountStatus: parsed.globalAccountStatus,
+      targetUserId: binding.targetUserId,
+      previousGlobalStatus:
+        (parsed.previousGlobalStatus as UserStatus | undefined) ?? parsed.globalAccountStatus,
+      resultingGlobalStatus: parsed.globalAccountStatus,
+      lifecycleAction: binding.action,
       idempotentReplay: true,
       securityOperationId: binding.securityOperationId,
     };
@@ -413,8 +439,11 @@ export class MasterSecurityGlobalAccountLifecycleService {
     const parsed = readGlobalAccountResultFromOutbox(row);
     if (!parsed?.globalAccountStatus) return null;
     return {
-      userId: binding.targetUserId,
-      globalAccountStatus: parsed.globalAccountStatus,
+      targetUserId: binding.targetUserId,
+      previousGlobalStatus:
+        (parsed.previousGlobalStatus as UserStatus | undefined) ?? parsed.globalAccountStatus,
+      resultingGlobalStatus: parsed.globalAccountStatus,
+      lifecycleAction: binding.action,
       idempotentReplay: true,
       securityOperationId: binding.securityOperationId,
     };
@@ -468,7 +497,8 @@ export class MasterSecurityGlobalAccountLifecycleService {
       mfaAssuranceLevel: mfa.mfaAssuranceLevel,
       metadata: {
         operationBinding: binding,
-        globalAccountStatus: result.globalAccountStatus,
+        previousGlobalStatus: result.previousGlobalStatus,
+        resultingGlobalStatus: result.resultingGlobalStatus,
         idempotent: result.idempotentReplay,
         masterSecurityGlobalAccountAction: binding.action,
         reason,

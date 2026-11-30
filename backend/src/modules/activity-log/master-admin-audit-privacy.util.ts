@@ -49,6 +49,11 @@ const ALLOWED_METADATA_KEYS = new Set([
   'securityOperationId',
   'roleOperationResult',
   'masterSecurityRoleAction',
+  'membershipStatus',
+  'previousGlobalStatus',
+  'resultingGlobalStatus',
+  'globalAccountStatus',
+  'masterSecurityGlobalAccountAction',
 ]);
 
 const FORBIDDEN_VALUE_PATTERNS = [

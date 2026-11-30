@@ -78,8 +78,13 @@ export function outboxMatchesGlobalAccountOperation(
   );
 }
 
+function parseUserStatus(value: unknown): UserStatus | null {
+  return value === 'ACTIVE' || value === 'INACTIVE' || value === 'SUSPENDED' ? value : null;
+}
+
 export function readGlobalAccountResultFromOutbox(row: MasterAdminAuditOutbox): {
-  globalAccountStatus: UserStatus | null;
+  globalAccountStatus: UserStatus;
+  previousGlobalStatus?: UserStatus | null;
   idempotent: boolean;
 } | null {
   try {
@@ -88,10 +93,15 @@ export function readGlobalAccountResultFromOutbox(row: MasterAdminAuditOutbox): 
     };
     const meta = root.masterAdminAuditEnvelope?.metadata;
     if (!meta || typeof meta !== 'object') return null;
-    const status = meta.globalAccountStatus;
+    const resulting =
+      parseUserStatus(meta.resultingGlobalStatus) ??
+      parseUserStatus(meta.globalAccountStatus);
+    if (!resulting) return null;
+    const previous =
+      parseUserStatus(meta.previousGlobalStatus) ?? parseUserStatus(meta.globalAccountStatus);
     return {
-      globalAccountStatus:
-        status === 'ACTIVE' || status === 'INACTIVE' || status === 'SUSPENDED' ? status : null,
+      globalAccountStatus: resulting,
+      previousGlobalStatus: previous,
       idempotent: meta.idempotent === true,
     };
   } catch {
@@ -100,14 +110,18 @@ export function readGlobalAccountResultFromOutbox(row: MasterAdminAuditOutbox): 
 }
 
 export function serializeGlobalAccountLifecycleResult(input: {
-  userId: string;
-  globalAccountStatus: UserStatus;
+  targetUserId: string;
+  previousGlobalStatus: UserStatus;
+  resultingGlobalStatus: UserStatus;
+  lifecycleAction: MasterSecurityGlobalAccountOperationAction;
   idempotentReplay: boolean;
   securityOperationId: string;
 }) {
   return {
-    userId: input.userId,
-    globalAccountStatus: input.globalAccountStatus,
+    targetUserId: input.targetUserId,
+    previousGlobalStatus: input.previousGlobalStatus,
+    resultingGlobalStatus: input.resultingGlobalStatus,
+    lifecycleAction: input.lifecycleAction,
     idempotentReplay: input.idempotentReplay,
     securityOperationId: input.securityOperationId,
   };
