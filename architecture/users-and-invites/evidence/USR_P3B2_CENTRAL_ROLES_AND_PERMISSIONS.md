@@ -54,12 +54,16 @@ post-commit: process session intents + IAM outbox
 **Gate (local only):** `backend/scripts/test/usr-p3b2-postgres-gate.sh`  
 **Evidence validator:** `backend/scripts/test/usr-p3b2-postgres-gate-evidence.mjs`  
 **Negative harness:** `backend/scripts/test/usr-p3b2-postgres-gate-evidence-negative-harness.sh`  
-**Manifest:** `backend/scripts/test/usr-p3b2-gate-suite-manifest.json` (**10 suites**)  
+**Manifest:** `backend/scripts/test/usr-p3b2-gate-suite-manifest.json` (**12 suites** — incl. `p3b2_protected_http_runtime`, `org_role_publication_fence`)  
 **Owner CI decision:** **USR-P3B-OWN-CI-02** = **OWNER_APPROVED** (see `decisions/DECISION_REGISTER.md`)  
 **Mandatory product gate:** `backend/scripts/test/usr-p3a3-postgres-gate.sh` child segment **P3B.2** (`USR_P3B2_CENTRAL_ROLES_PG=1` forced by parent — not optional)  
 **Combined validator:** `usr-p3a3-p3b1-combined-gate-evidence.mjs` — **P3A (≥119) + P3B.1 (≥85) + P3B.2 (≥40)** → **≥254** tests, **≥30** suites, **0** required skips  
 **S01 runtime read:** distinguishes `configuredOverrideProjection` vs `runtimeGuardEffective` (`overridesEnforcedByRuntimeAuthority=false`; matches `PermissionsGuard` / `OrganizationMembership.permissions`)  
-**S03 barriers:** `usr-p3b2-role-last-admin-barriers.postgres.integration.spec.ts` (six controlled winner-order cases)
+**S03 barriers:** `usr-p3b2-role-last-admin-barriers.postgres.integration.spec.ts` (six controlled winner-order cases; B2/C2 use canonical `suspendMembership` / `removeMembership`)  
+**W01 publication fence:** `organization-role-change-publication-fence.postgres.integration.spec.ts` + `OrganizationRoleChangeService.revalidatePublicationImpactsUnderLock`; preview hash binds membership impact contract  
+**W02 writer admission:** atomic `deleteRole` in-use check + `createApprovedVersion` snapshot under canonical lock  
+**W03 protected HTTP:** `usr-p3b2-protected-http-runtime.postgres.integration.spec.ts` (PermissionsGuard bookings + StationScopeGuard stations + unrelated-org session)  
+**W04 HTTP security:** RP14 missing step-up / wrong-session-family in `usr-p3b2-role-http-evidence.postgres.integration.spec.ts`
 
 **Mandatory GitHub CI:** **WIRED** via existing `usr-p3a-postgres-ci.yml` parent gate (no workflow YAML mutation).
 

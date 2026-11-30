@@ -287,11 +287,23 @@ export function buildRoleChangePreviewHash(payload: {
   organizationRoleId: string;
   currentVersionNumber: number;
   proposedChanges: Record<string, unknown>;
+  membershipContract?: Array<{
+    membershipId: string;
+    assignmentId: string;
+    willReceiveUpdate: boolean;
+    assignmentMode: string;
+  }>;
 }): string {
+  const membershipContract = payload.membershipContract
+    ? [...payload.membershipContract].sort((a, b) =>
+        a.membershipId.localeCompare(b.membershipId),
+      )
+    : [];
   const stable = JSON.stringify({
     organizationRoleId: payload.organizationRoleId,
     currentVersionNumber: payload.currentVersionNumber,
     proposedChanges: payload.proposedChanges,
+    membershipContract,
   });
   return createHash('sha256').update(stable).digest('hex');
 }
@@ -361,6 +373,12 @@ export function buildRoleChangeImpactPreview(input: {
     organizationRoleId: input.organizationRoleId,
     currentVersionNumber: input.currentVersionNumber,
     proposedChanges: input.proposedChanges,
+    membershipContract: input.memberships.map((m) => ({
+      membershipId: m.membershipId,
+      assignmentId: m.assignmentId,
+      willReceiveUpdate: m.willReceiveUpdate,
+      assignmentMode: m.assignmentMode,
+    })),
   });
 
   return {

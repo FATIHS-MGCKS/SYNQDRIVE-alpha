@@ -174,6 +174,55 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
     }
   });
 
+  it('RP14d — missing step-up denied on role POST', async () => {
+    const { targetId, mem } = await seedP3b2WorkerContext(prisma, p3b2.roleService, p3b2.roleVersion);
+    const adminRole = await findOrgRole(prisma, (await prisma.organizationMembership.findUniqueOrThrow({ where: { id: mem.id } })).organizationId, MembershipRole.ORG_ADMIN);
+    const ctx = await createUsrP3a3IdentityHttpApp(prisma);
+    const master = await seedMasterAdminWithTotp(prisma);
+    const session = await issueMasterPrivilegedHttpSession(ctx, master);
+    try {
+      const res = await request(ctx.app.getHttpServer())
+        .post(roleChangePath(targetId, mem.id))
+        .set('Authorization', `Bearer ${session.accessToken}`)
+        .send({
+          idempotencyKey: `rp14-no-step-${randomUUID()}`,
+          organizationRoleId: adminRole!.id,
+        });
+      expect(res.status).toBe(403);
+    } finally {
+      await ctx.app.close();
+    }
+  });
+
+  it('RP14e — same MA user wrong token family denied', async () => {
+    const ctx = await createUsrP3a3IdentityHttpApp(prisma);
+    const master = await seedMasterAdminWithTotp(prisma);
+    const primary = await issueMasterPrivilegedHttpSession(ctx, master);
+    const foreignPair = await ctx.refresh.issueTokenPair(
+      {
+        id: master.userId,
+        email: master.email,
+        platformRole: 'MASTER_ADMIN',
+        securityVersion: 0,
+        sessionVersion: 0,
+      },
+      null,
+    );
+    try {
+      const res = await request(ctx.app.getHttpServer())
+        .post(roleChangePath(randomUUID(), randomUUID()))
+        .set('Authorization', `Bearer ${foreignPair.accessToken}`)
+        .set('x-step-up-token', primary.stepUpToken)
+        .send({
+          idempotencyKey: `rp14-wrong-family-${randomUUID()}`,
+          organizationRoleId: randomUUID(),
+        });
+      expect([401, 403, 400]).toContain(res.status);
+    } finally {
+      await ctx.app.close();
+    }
+  });
+
   it('RP12 HTTP — forbidNonWhitelisted platform escalation field', async () => {
     const { targetId, mem } = await seedP3b2WorkerContext(prisma, p3b2.roleService, p3b2.roleVersion);
     const ctx = await createUsrP3a3IdentityHttpApp(prisma);

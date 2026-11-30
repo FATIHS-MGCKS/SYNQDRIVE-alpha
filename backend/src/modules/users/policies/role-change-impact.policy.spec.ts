@@ -93,18 +93,59 @@ describe('role-change-impact.policy', () => {
   });
 
   it('builds stable preview hash', () => {
+    const contract = [
+      {
+        membershipId: 'mem-a',
+        assignmentId: 'asg-a',
+        willReceiveUpdate: true,
+        assignmentMode: 'FOLLOW_LATEST_APPROVED_VERSION',
+      },
+    ];
     const hash1 = buildRoleChangePreviewHash({
       organizationRoleId: 'role-1',
       currentVersionNumber: 2,
       proposedChanges: { permissions: { bookings: { read: true } } },
+      membershipContract: contract,
     });
     const hash2 = buildRoleChangePreviewHash({
       organizationRoleId: 'role-1',
       currentVersionNumber: 2,
       proposedChanges: { permissions: { bookings: { read: true } } },
+      membershipContract: contract,
     });
     expect(hash1).toBe(hash2);
     expect(hash1).toHaveLength(64);
+  });
+
+  it('preview hash changes when membership impact contract changes', () => {
+    const base = {
+      organizationRoleId: 'role-1',
+      currentVersionNumber: 2,
+      proposedChanges: { permissions: { bookings: { read: true } } },
+    };
+    const withImpact = buildRoleChangePreviewHash({
+      ...base,
+      membershipContract: [
+        {
+          membershipId: 'mem-a',
+          assignmentId: 'asg-a',
+          willReceiveUpdate: true,
+          assignmentMode: 'FOLLOW_LATEST_APPROVED_VERSION',
+        },
+      ],
+    });
+    const withoutImpact = buildRoleChangePreviewHash({
+      ...base,
+      membershipContract: [
+        {
+          membershipId: 'mem-a',
+          assignmentId: 'asg-a',
+          willReceiveUpdate: false,
+          assignmentMode: 'FOLLOW_LATEST_APPROVED_VERSION',
+        },
+      ],
+    });
+    expect(withImpact).not.toBe(withoutImpact);
   });
 
   it('identifies structural role changes', () => {

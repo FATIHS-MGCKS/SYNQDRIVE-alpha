@@ -51,6 +51,16 @@
       "id": "p3b2_role_last_admin_barriers",
       "specSuffix": "usr-p3b2-role-last-admin-barriers.postgres.integration.spec.ts",
       "logMarker": "USR-P3B.2 last-admin barriers suite"
+    },
+    {
+      "id": "p3b2_protected_http_runtime",
+      "specSuffix": "usr-p3b2-protected-http-runtime.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.2 protected HTTP runtime suite"
+    },
+    {
+      "id": "org_role_publication_fence",
+      "specSuffix": "organization-role-change-publication-fence.postgres.integration.spec.ts",
+      "logMarker": "Organization role publication fence suite"
     }
   ]
 }

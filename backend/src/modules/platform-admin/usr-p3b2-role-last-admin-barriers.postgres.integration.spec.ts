@@ -203,14 +203,14 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
   it('S03 B2 — suspend B wins before downgrade A', async () => {
     const { orgId, actorId, memA, memB } = await seedTwoEffectiveAdmins();
     const workerRole = await findOrgRole(prisma, orgId, MembershipRole.WORKER);
-    const loserPromise = roleOps.changeMembershipRole(
-      memA.userId,
-      memA.id,
-      { idempotencyKey: `s03-b2a-${randomUUID()}`, organizationRoleId: workerRole!.id },
+    const versionA = memA.membershipVersion;
+    const suspendPromise = membershipOps.suspendMembership(
+      memB.userId,
+      memB.id,
+      { idempotencyKey: `s03-b2sus-${randomUUID()}` },
       actorId,
       req,
     );
-    const versionA = memA.membershipVersion;
     await prisma.$transaction(
       async (tx) => {
         await acquireCanonicalSecurityMutationLocks(tx, {
@@ -218,14 +218,19 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
           userIds: [memA.userId, memB.userId, actorId],
         });
         await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 90_000 });
-        await tx.organizationMembership.update({
-          where: { id: memB.id },
-          data: { status: MembershipStatus.SUSPENDED, membershipVersion: { increment: 1 } },
-        });
       },
       { timeout: 120_000, maxWait: 120_000 },
     );
-    await expect(loserPromise).rejects.toThrow(new RegExp(LAST_ORG_ADMIN_MESSAGE, 'i'));
+    await suspendPromise;
+    await expect(
+      roleOps.changeMembershipRole(
+        memA.userId,
+        memA.id,
+        { idempotencyKey: `s03-b2a-${randomUUID()}`, organizationRoleId: workerRole!.id },
+        actorId,
+        req,
+      ),
+    ).rejects.toThrow(new RegExp(LAST_ORG_ADMIN_MESSAGE, 'i'));
     const loserA = await prisma.organizationMembership.findUniqueOrThrow({ where: { id: memA.id } });
     expect(loserA.membershipVersion).toBe(versionA);
     expect(await countEffectiveOrgAdmins(prisma, orgId)).toBe(1);
@@ -256,10 +261,11 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
   it('S03 C2 — remove B wins before downgrade A', async () => {
     const { orgId, actorId, memA, memB } = await seedTwoEffectiveAdmins();
     const workerRole = await findOrgRole(prisma, orgId, MembershipRole.WORKER);
-    const loserPromise = roleOps.changeMembershipRole(
-      memA.userId,
-      memA.id,
-      { idempotencyKey: `s03-c2a-${randomUUID()}`, organizationRoleId: workerRole!.id },
+    const versionA = memA.membershipVersion;
+    const removePromise = membershipOps.removeMembership(
+      memB.userId,
+      memB.id,
+      { idempotencyKey: `s03-c2rm-${randomUUID()}` },
       actorId,
       req,
     );
@@ -270,14 +276,21 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
           userIds: [memA.userId, memB.userId, actorId],
         });
         await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 90_000 });
-        await tx.organizationMembership.update({
-          where: { id: memB.id },
-          data: { status: MembershipStatus.REMOVED, membershipVersion: { increment: 1 } },
-        });
       },
       { timeout: 120_000, maxWait: 120_000 },
     );
-    await expect(loserPromise).rejects.toThrow(new RegExp(LAST_ORG_ADMIN_MESSAGE, 'i'));
+    await removePromise;
+    await expect(
+      roleOps.changeMembershipRole(
+        memA.userId,
+        memA.id,
+        { idempotencyKey: `s03-c2a-${randomUUID()}`, organizationRoleId: workerRole!.id },
+        actorId,
+        req,
+      ),
+    ).rejects.toThrow(new RegExp(LAST_ORG_ADMIN_MESSAGE, 'i'));
+    const loserA = await prisma.organizationMembership.findUniqueOrThrow({ where: { id: memA.id } });
+    expect(loserA.membershipVersion).toBe(versionA);
     expect(await countEffectiveOrgAdmins(prisma, orgId)).toBe(1);
   });
 });

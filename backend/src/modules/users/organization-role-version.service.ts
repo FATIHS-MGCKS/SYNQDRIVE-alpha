@@ -97,23 +97,27 @@ export class OrganizationRoleVersionService {
     actorUserId?: string,
     input: CreateRoleVersionInput = {},
   ) {
-    const role = await this.findRoleOrThrow(orgId, roleId);
-    const existing = await this.prisma.organizationRoleVersion.findMany({
-      where: { organizationRoleId: roleId },
-      select: { version: true, status: true },
-      orderBy: { version: 'desc' },
-    });
-
-    const versionNumber = nextRoleVersionNumber(existing);
-    const snapshot = buildVersionSnapshotFromRole(role, versionNumber, {
-      changeReason: input.changeReason,
-      status: input.status ?? 'APPROVED',
-    });
+    await this.findRoleOrThrow(orgId, roleId);
 
     return this.prisma.$transaction(async (tx) => {
       await acquireCanonicalSecurityMutationLocks(tx, {
         organizationIds: [orgId],
         userIds: actorUserId ? [actorUserId] : [],
+      });
+      const role = await tx.organizationRole.findFirst({
+        where: { id: roleId, organizationId: orgId, isActive: true },
+      });
+      if (!role) throw new NotFoundException('Role not found');
+
+      const existing = await tx.organizationRoleVersion.findMany({
+        where: { organizationRoleId: roleId },
+        select: { version: true, status: true },
+        orderBy: { version: 'desc' },
+      });
+      const versionNumber = nextRoleVersionNumber(existing);
+      const snapshot = buildVersionSnapshotFromRole(role, versionNumber, {
+        changeReason: input.changeReason,
+        status: input.status ?? 'APPROVED',
       });
       if (versionNumber > 1) {
         await tx.organizationRoleVersion.updateMany({

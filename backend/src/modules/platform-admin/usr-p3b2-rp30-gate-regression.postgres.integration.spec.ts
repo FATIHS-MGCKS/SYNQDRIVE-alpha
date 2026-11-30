@@ -30,9 +30,11 @@ const run = process.env[USR_P3B2_PG_OPT_IN] === '1';
     ) as { suites: Array<{ specSuffix: string; id: string }> };
     expect(p3b2Manifest.suites.length).toBeGreaterThanOrEqual(8);
     for (const suite of p3b2Manifest.suites) {
-      expect(
-        existsSync(resolve(process.cwd(), `src/modules/platform-admin/${suite.specSuffix}`)),
-      ).toBe(true);
+      const candidates = [
+        resolve(process.cwd(), `src/modules/platform-admin/${suite.specSuffix}`),
+        resolve(process.cwd(), `src/modules/users/${suite.specSuffix}`),
+      ];
+      expect(candidates.some((p) => existsSync(p))).toBe(true);
     }
     expect(existsSync(resolve(process.cwd(), 'scripts/test/usr-p3b2-postgres-gate-evidence.mjs'))).toBe(
       true,

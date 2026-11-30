@@ -390,7 +390,7 @@ export class MasterSecurityMembershipRoleService {
         overridesEnforcedByRuntimeAuthority: false,
         runtimeGuardEffective: runtimeGuardAccess.effectivePermissions,
         authoritativeEffective: authoritativeAccess.effectivePermissions,
-        effective: authoritativeAccess.effectivePermissions,
+        effective: runtimeGuardAccess.effectivePermissions,
         privilegedCapabilities: authoritativeAccess.privilegedCapabilities,
         deniedCapabilities: authoritativeAccess.deniedCapabilities,
         usableAccess,
