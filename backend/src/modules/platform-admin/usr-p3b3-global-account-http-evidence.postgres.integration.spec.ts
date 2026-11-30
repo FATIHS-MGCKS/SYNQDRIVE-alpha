@@ -24,6 +24,7 @@ import {
   USR_P3A3_HTTP_JWT_SECRET,
   USR_P3A3_HTTP_MFA_ENV,
 } from './testing/usr-p3b3-global-account-http-nest.harness';
+import { canonicalPatchPath } from './testing/usr-p3a3-identity-http-pg.harness';
 
 const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
 
@@ -108,6 +109,31 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
         .set('Authorization', `Bearer ${billing.accessToken}`)
         .send({ idempotencyKey: `g17b-${randomUUID()}` })
         .expect(403);
+    } finally {
+      await ctx.app.close();
+    }
+  });
+
+  it('R06 — read HTTP reflects global status after suspend', async () => {
+    const { targetId } = await seedOrgUser(prisma);
+    const ctx = await createUsrP3b3GlobalAccountHttpApp(prisma);
+    const master = await seedMasterAdminWithTotp(prisma);
+    const session = await issueMasterPrivilegedHttpSession(ctx, master);
+    try {
+      await request(ctx.app.getHttpServer())
+        .post(globalAccountSuspendPath(targetId))
+        .set('Authorization', `Bearer ${session.accessToken}`)
+        .set('x-step-up-token', session.stepUpToken)
+        .send({
+          idempotencyKey: `r06-sus-${randomUUID()}`,
+          reason: GOVERNED_SUSPEND_REASON,
+        })
+        .expect(200);
+      const read = await request(ctx.app.getHttpServer())
+        .get(canonicalPatchPath(targetId))
+        .set('Authorization', `Bearer ${session.accessToken}`)
+        .expect(200);
+      expect(read.body?.globalAccountStatus ?? read.body?.user?.status).toBe(UserStatus.SUSPENDED);
     } finally {
       await ctx.app.close();
     }

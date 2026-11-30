@@ -74,6 +74,58 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     return { orgId, actorId, adminA, adminB };
   }
 
+  it('R02 — lockset acquires every active membership organization', async () => {
+    const orgA = randomUUID();
+    const orgB = randomUUID();
+    const actorId = randomUUID();
+    const targetId = randomUUID();
+    await prisma.organization.createMany({
+      data: [
+        { id: orgA, companyName: 'Lockset A', businessType: 'RENTAL', status: OrganizationStatus.ACTIVE },
+        { id: orgB, companyName: 'Lockset B', businessType: 'RENTAL', status: OrganizationStatus.ACTIVE },
+      ],
+    });
+    await prisma.user.createMany({
+      data: [
+        {
+          id: actorId,
+          email: `r02-a-${actorId.slice(0, 8)}@example.test`,
+          platformRole: UserPlatformRole.MASTER_ADMIN,
+          status: UserStatus.ACTIVE,
+        },
+        {
+          id: targetId,
+          email: `r02-t-${targetId.slice(0, 8)}@example.test`,
+          platformRole: UserPlatformRole.USER,
+          status: UserStatus.ACTIVE,
+        },
+      ],
+    });
+    await seedActiveMembership(prisma, orgA, targetId, MembershipRole.WORKER);
+    await seedActiveMembership(prisma, orgB, targetId, MembershipRole.WORKER);
+    const spy = jest.spyOn(
+      await import('@modules/auth/iam-security-mutation-concurrency'),
+      'acquireCanonicalSecurityMutationLocks',
+    );
+    await lifecycle.deactivateGlobalAccount(
+      targetId,
+      { idempotencyKey: `r02-${randomUUID()}`, reason: GOVERNED_DEACTIVATE_REASON },
+      actorId,
+      req,
+    );
+    expect(spy).toHaveBeenCalled();
+    const call = spy.mock.calls.find((c) => {
+      const arg = c[1] as { organizationIds?: string[] };
+      return Array.isArray(arg?.organizationIds) && arg.organizationIds.length >= 2;
+    });
+    expect(call).toBeDefined();
+    const lockArg = call![1] as { organizationIds?: Iterable<string> };
+    const orgIds = Array.from(lockArg.organizationIds ?? []);
+    const expectedOrgs = [orgA, orgB].sort();
+    expect([...orgIds].sort()).toEqual(expectedOrgs);
+    spy.mockRestore();
+  });
+
   it('E03 — concurrent suspend vs deactivate on distinct users succeeds', async () => {
     const { actorId, adminA, adminB } = await seedThreeAdminOrg();
     const results = await Promise.allSettled([

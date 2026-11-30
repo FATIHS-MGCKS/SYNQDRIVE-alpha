@@ -19,12 +19,14 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
   jest.setTimeout(180_000);
   let prisma: PrismaClient;
   let lifecycle: MasterSecurityGlobalAccountLifecycleService;
+  let stack: ReturnType<typeof createUsrP3b3Stack>;
   const req = { method: 'POST' as const, ip: '127.0.0.1', headers: { 'user-agent': 'jest' }, trustedInternalExecution: true as const };
 
   beforeAll(() => {
     assertUsrP3b3DisposableDb();
     prisma = new PrismaClient();
-    ({ globalAccountLifecycle: lifecycle } = createUsrP3b3Stack(prisma));
+    stack = createUsrP3b3Stack(prisma);
+    lifecycle = stack.globalAccountLifecycle;
   });
 
   afterAll(async () => {
@@ -85,5 +87,65 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     const second = await lifecycle.reactivateGlobalAccount(targetId, dto, actorId, req);
     expect(second.idempotentReplay).toBe(true);
     expect(second.resultingGlobalStatus).toBe(first.resultingGlobalStatus);
+  });
+
+  it('R01 — post-commit audit delivery failure retains durable intent', async () => {
+    const { actorId, targetId } = await seedOrgUser(prisma);
+    const key = `r01-${randomUUID()}`;
+    let deliveryCalls = 0;
+    jest.spyOn(stack.stack.auditDelivery, 'attemptImmediateDelivery').mockImplementation(async () => {
+      deliveryCalls += 1;
+      return 'FAILED';
+    });
+    const first = await lifecycle.deactivateGlobalAccount(
+      targetId,
+      { idempotencyKey: key, reason: GOVERNED_DEACTIVATE_REASON },
+      actorId,
+      req,
+    );
+    expect(deliveryCalls).toBeGreaterThanOrEqual(1);
+    const outbox = await prisma.masterAdminAuditOutbox.findFirstOrThrow({
+      where: { idempotencyKey: `ma-security-global-account-audit:op:${first.securityOperationId}` },
+    });
+    expect(outbox.status).not.toBe('PROCESSED');
+    jest.restoreAllMocks();
+    await stack.stack.auditDelivery.attemptImmediateDelivery(outbox.id);
+    const afterDelivery = await prisma.masterAdminAuditOutbox.findUniqueOrThrow({ where: { id: outbox.id } });
+    expect(afterDelivery.status).toBe('PROCESSED');
+    const replay = await lifecycle.deactivateGlobalAccount(
+      targetId,
+      { idempotencyKey: key, reason: GOVERNED_DEACTIVATE_REASON },
+      actorId,
+      req,
+    );
+    expect(replay.idempotentReplay).toBe(true);
+  });
+
+  it('R05 — replay admission after audit persistence rollback', async () => {
+    const { actorId, targetId } = await seedOrgUser(prisma);
+    const key = `r05-${randomUUID()}`;
+    jest
+      .spyOn(stack.stack.auditDelivery, 'persistAuthoritativeAuditIntent')
+      .mockRejectedValueOnce(new Error('R05_audit_persist_fail'));
+    await expect(
+      lifecycle.suspendGlobalAccount(
+        targetId,
+        { idempotencyKey: key, reason: GOVERNED_SUSPEND_REASON },
+        actorId,
+        req,
+      ),
+    ).rejects.toThrow();
+    expect(await prisma.user.findUnique({ where: { id: targetId }, select: { status: true } })).toMatchObject({
+      status: UserStatus.ACTIVE,
+    });
+    jest.restoreAllMocks();
+    const success = await lifecycle.suspendGlobalAccount(
+      targetId,
+      { idempotencyKey: key, reason: GOVERNED_SUSPEND_REASON },
+      actorId,
+      req,
+    );
+    expect(success.idempotentReplay).toBe(false);
+    expect(success.resultingGlobalStatus).toBe(UserStatus.SUSPENDED);
   });
 });

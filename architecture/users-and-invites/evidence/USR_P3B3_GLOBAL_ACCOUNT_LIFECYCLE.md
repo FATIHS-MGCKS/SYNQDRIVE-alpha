@@ -51,6 +51,6 @@ DTO: `dto/master-security-global-account-lifecycle.dto.ts`. Operation domain: `m
 | `p3b3_admin_race_barriers` | `usr-p3b3-global-account-admin-race-barriers.postgres.integration.spec.ts` |
 | `p3b3_last_admin_races` | `usr-p3b3-global-account-last-admin-race-barriers.postgres.integration.spec.ts` |
 
-**USR-P3B3-CI-01:** **NOT_WIRED** (local gate only; no workflow YAML in this workstream).
+**USR-P3B3-CI-01:** **WIRED** as mandatory fourth child segment in `usr-p3a3-postgres-gate.sh` (fail-closed combined validator); **no workflow YAML** in this workstream. Owner attestation: `decisions/DECISION_REGISTER.md` § USR-P3B.3 CI product gate.
 
-**Result (local disposable gate):** P3B.3 **29/29** tests, **7/7** suites, **0** required skips, exit **0**; negative harness **17** PASS; evidence log `/opt/cursor/artifacts/p3b3-gate-pass.log`.
+**Result (local disposable gate):** P3B.3 **37/37** tests, **7/7** suites, **0** required skips, exit **0**; combined four-segment floor **≥298** tests / **≥39** suites; three-segment floor **≥267** preserved; negative harness **14** combined cases PASS; evidence `/opt/cursor/artifacts/p3b3-gate-pass-final.log`.

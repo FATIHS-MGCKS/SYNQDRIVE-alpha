@@ -162,6 +162,63 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     expect(row?.status).toBeDefined();
   });
 
+  it('R03 — reactivation restores suspended platform MASTER_ADMIN when peer remains active', async () => {
+    const maActor = randomUUID();
+    const maTarget = randomUUID();
+    await prisma.user.createMany({
+      data: [
+        {
+          id: maActor,
+          email: `r03-a-${maActor.slice(0, 8)}@example.test`,
+          platformRole: UserPlatformRole.MASTER_ADMIN,
+          status: UserStatus.ACTIVE,
+        },
+        {
+          id: maTarget,
+          email: `r03-t-${maTarget.slice(0, 8)}@example.test`,
+          platformRole: UserPlatformRole.MASTER_ADMIN,
+          status: UserStatus.SUSPENDED,
+        },
+      ],
+    });
+    const result = await lifecycle.reactivateGlobalAccount(
+      maTarget,
+      { idempotencyKey: `r03-${randomUUID()}` },
+      maActor,
+      req,
+    );
+    expect(result.resultingGlobalStatus).toBe(UserStatus.ACTIVE);
+  });
+
+  it('R04 — privileged reactivate denied for ACTIVE MASTER_ADMIN', async () => {
+    const maActor = randomUUID();
+    const maTarget = randomUUID();
+    await prisma.user.createMany({
+      data: [
+        {
+          id: maActor,
+          email: `r04-a-${maActor.slice(0, 8)}@example.test`,
+          platformRole: UserPlatformRole.MASTER_ADMIN,
+          status: UserStatus.ACTIVE,
+        },
+        {
+          id: maTarget,
+          email: `r04-t-${maTarget.slice(0, 8)}@example.test`,
+          platformRole: UserPlatformRole.MASTER_ADMIN,
+          status: UserStatus.ACTIVE,
+        },
+      ],
+    });
+    await expect(
+      lifecycle.reactivateGlobalAccount(
+        maTarget,
+        { idempotencyKey: `r04-${randomUUID()}` },
+        maActor,
+        req,
+      ),
+    ).rejects.toMatchObject({ response: { code: 'GLOBAL_ACCOUNT_TRANSITION_INVALID' } });
+  });
+
   it('G09 — LAST_ORG_ADMIN blocks global deactivate', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
     await seedActiveMembership(prisma, orgId, targetId, MembershipRole.ORG_ADMIN);
