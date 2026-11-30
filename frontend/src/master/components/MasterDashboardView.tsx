@@ -301,7 +301,7 @@ function IncidentList({
       {incidents.length > 5 && (
         <button
           type="button"
-          className="mt-2 text-xs font-semibold text-[color:var(--brand)] hover:underline"
+          className="mt-2 text-xs font-semibold text-[color:var(--brand-ink)] hover:underline"
           onClick={() => onNavigate('platform-ops', { platformOps: 'incidents' })}
         >
           Alle anzeigen ({incidents.length})
@@ -420,7 +420,7 @@ function PlatformStatusCompact({
       actions={
         <button
           type="button"
-          className="text-xs font-semibold text-[color:var(--brand)] hover:underline"
+          className="text-xs font-semibold text-[color:var(--brand-ink)] hover:underline"
           onClick={() => onNavigate('platform-ops', { platformOps: 'overview' })}
         >
           Details <ArrowUpRight className="inline h-3 w-3" />
@@ -518,7 +518,7 @@ function DomainSummaries({
         title={t('master.dashboard.domain.billing')}
         description="Kanonische Billing-Signale"
         actions={
-          <button type="button" className="text-xs text-[color:var(--brand)] hover:underline" onClick={() => onNavigate('billing')}>
+          <button type="button" className="text-xs text-[color:var(--brand-ink)] hover:underline" onClick={() => onNavigate('billing')}>
             Öffnen
           </button>
         }
@@ -562,7 +562,7 @@ function DomainSummaries({
         title={t('master.dashboard.connectivity.title')}
         description={t('master.dashboard.connectivity.description')}
         actions={
-          <button type="button" className="text-xs text-[color:var(--brand)] hover:underline" onClick={() => onNavigate('vehicles', { cvSection: 'overview' })}>
+          <button type="button" className="text-xs text-[color:var(--brand-ink)] hover:underline" onClick={() => onNavigate('vehicles', { cvSection: 'overview' })}>
             Öffnen
           </button>
         }
@@ -592,7 +592,7 @@ function DomainSummaries({
         title="Worker & Queues"
         description="Abweichungen priorisiert"
         actions={
-          <button type="button" className="text-xs text-[color:var(--brand)] hover:underline" onClick={() => onNavigate('platform-ops', { platformOps: 'processing', platformOpsTab: 'workers' })}>
+          <button type="button" className="text-xs text-[color:var(--brand-ink)] hover:underline" onClick={() => onNavigate('platform-ops', { platformOps: 'processing', platformOpsTab: 'workers' })}>
             Öffnen
           </button>
         }
@@ -640,7 +640,7 @@ function SupportSection({
     <MasterPageSection
       title="Offener Support"
       actions={
-        <button type="button" className="text-xs font-semibold text-[color:var(--brand)]" onClick={() => onNavigate('support')}>
+        <button type="button" className="text-xs font-semibold text-[color:var(--brand-ink)]" onClick={() => onNavigate('support')}>
           Inbox öffnen
         </button>
       }
@@ -678,7 +678,7 @@ function ActivitySection({
     <MasterPageSection
       title="Plattform-Aktivität"
       actions={
-        <button type="button" className="text-xs font-semibold text-[color:var(--brand)]" onClick={() => onNavigate('security-access', { securityAccess: 'audit' })}>
+        <button type="button" className="text-xs font-semibold text-[color:var(--brand-ink)]" onClick={() => onNavigate('security-access', { securityAccess: 'audit' })}>
           Alle anzeigen
         </button>
       }

@@ -262,8 +262,45 @@ describe('P2A safety invariants S01–S15 (executable)', () => {
   });
 
   it('S13 dashboard and sidebar remain consistent', () => {
-    const data = dto({ overallStatus: 'critical', incidentSummary: { count: 1, highestSeverity: 'critical', affectedOrganizationCount: 0 } });
-    expect(operationalToNavBadgeState(data).platformCritical).toBe(true);
+    const data = dto({
+      overallStatus: 'critical',
+      incidentSummary: { count: 1, highestSeverity: 'critical', affectedOrganizationCount: 0 },
+      platformHealth: {
+        overallStatus: 'critical',
+        readiness: { status: 'ok', checks: {} },
+        queueMonitoring: { availability: 'observed', observedAt: FRESH_ISO },
+        queues: [{ queue: 'q', status: 'critical', failed: 2, observation: 'observed' }],
+        statusEvaluation: {
+          aggregate: 'CRITICAL',
+          overall: 'critical',
+          coverage: 'COMPLETE',
+          evaluatedAt: FRESH_ISO,
+        },
+      } as MasterDashboardOperationalDto['platformHealth'],
+      statusEvaluation: {
+        aggregate: 'CRITICAL',
+        overall: 'critical',
+        coverage: 'COMPLETE',
+        evaluatedAt: FRESH_ISO,
+      },
+      observations: {
+        queueObservedAt: FRESH_ISO,
+        readinessObservedAt: FRESH_ISO,
+        readinessCollectedInComposition: true,
+      },
+    });
+    const projection = projectOperationalDashboardState(data, {
+      evaluationNowMs: NOW,
+      compositionReceiptMs: NOW,
+      clientFetchAtMs: NOW,
+      lastAttemptAtMs: NOW,
+      verificationState: 'VERIFIED',
+      atResponseReceipt: true,
+      serverEvaluatedAtMs: NOW,
+    });
+    const dash = operationalToNavBadgeState(data, projection);
+    expect(projection.effectiveOverallStatus).toBe('critical');
+    expect(dash.platformCritical).toBe(true);
   });
 
   it('S14 unavailable metrics must not become observed zero', () => {

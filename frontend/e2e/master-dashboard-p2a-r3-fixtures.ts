@@ -38,11 +38,31 @@ export function p2aScenarioFixture(id: P2aScenarioId): MasterDashboardOperationa
           backup: 'ok',
           support: 'ok',
         },
+        platformHealth: {
+          overallStatus: 'healthy',
+          readiness: { status: 'ok', checks: { postgres: { status: 'ok' }, redis: { status: 'ok' } } },
+          monitoring: { systemHealth: 'healthy', errorRatePercent: 0 },
+          queueMonitoring: { availability: 'observed', observedAt: GEN, scope: 'platform' },
+          queues: [{ queue: 'telemetry', status: 'ok', failed: 0, waiting: 0, observation: 'observed' }],
+          statusEvaluation: {
+            aggregate: 'HEALTHY',
+            overall: 'healthy',
+            coverage: 'COMPLETE',
+            evaluatedAt: GEN,
+          },
+        } as MasterDashboardOperationalDto['platformHealth'],
         statusEvaluation: {
           aggregate: 'HEALTHY',
           overall: 'healthy',
           coverage: 'COMPLETE',
           evaluatedAt: GEN,
+        },
+        observations: {
+          snapshotGeneratedAt: GEN,
+          readinessObservedAt: GEN,
+          queueObservedAt: GEN,
+          readinessCollectedInComposition: true,
+          clientMustNotTreatGeneratedAtAsSourceObservation: true,
         },
       });
     case 'E02':
@@ -124,12 +144,33 @@ export function p2aScenarioFixture(id: P2aScenarioId): MasterDashboardOperationa
     case 'E13':
       return productionOperationalDashboardFixture({
         overallStatus: 'unknown',
-        lastKnownCritical: {
-          summary: 'Stale critical',
-          affectedComponent: 'Monitoring',
-          observedAt: '2020-01-01T00:00:00.000Z',
-          uncertain: true,
+        incidentSummary: { count: 1, highestSeverity: 'critical', affectedOrganizationCount: 0 },
+        incidents: [
+          {
+            id: 'incident:source:workers-queue-critical',
+            severity: 'critical',
+            summary: 'Queue monitoring critical',
+            affectedComponent: 'Workers',
+            impact: 'Processing',
+            firstSeen: '2020-01-01T00:00:00.000Z',
+            lastSeen: '2020-01-01T00:00:00.000Z',
+            organizationIds: [],
+            organizationNames: [],
+            drilldownView: 'platform-ops',
+            drilldownParams: { platformOps: 'processing' },
+            onsetAuthoritative: true,
+          },
+        ],
+        statusEvaluation: {
+          aggregate: 'UNKNOWN',
+          overall: 'unknown',
+          coverage: 'INCOMPLETE',
+          evaluatedAt: GEN,
         },
+        platformHealth: {
+          overallStatus: 'critical',
+          queueMonitoring: { availability: 'unavailable' },
+        } as MasterDashboardOperationalDto['platformHealth'],
       });
     case 'E14':
       return productionOperationalDashboardFixture({
