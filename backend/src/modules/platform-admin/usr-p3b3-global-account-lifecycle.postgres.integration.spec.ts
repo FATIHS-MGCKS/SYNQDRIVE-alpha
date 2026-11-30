@@ -146,6 +146,22 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     ).rejects.toMatchObject({ response: { code: 'SELF_TARGET_POLICY_DENY' } });
   });
 
+  it('GL29 — durable MA audit intent persisted on deactivate', async () => {
+    const { actorId, targetId } = await seedOrgUser(prisma);
+    const key = `gl29-${randomUUID()}`;
+    await lifecycle.deactivateGlobalAccount(
+      targetId,
+      { idempotencyKey: key, reason: GOVERNED_DEACTIVATE_REASON },
+      actorId,
+      req,
+    );
+    const row = await prisma.masterAdminAuditOutbox.findUnique({
+      where: { idempotencyKey: `ma-security-global-account-audit:op:${key}` },
+    });
+    expect(row).not.toBeNull();
+    expect(row?.deliveryStatus).toBeDefined();
+  });
+
   it('G09 — LAST_ORG_ADMIN blocks global deactivate', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
     await seedActiveMembership(prisma, orgId, targetId, MembershipRole.ORG_ADMIN);

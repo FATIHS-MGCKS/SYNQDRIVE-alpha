@@ -123,6 +123,27 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     await expect(ctx.p2.refresh.rotate(session.refreshToken)).rejects.toThrow(/no longer valid/i);
   });
 
+  it('GL24 — unrelated user sessions preserved when another account is suspended', async () => {
+    const victim = await seedDualOrgTarget();
+    const bystander = await seedDualOrgTarget();
+    const bystanderSession = await issueOrgBoundSession(ctx.p2.refresh, {
+      userId: bystander.targetId,
+      email: bystander.email,
+      organizationId: bystander.orgA,
+      membershipId: bystander.memA.id,
+      membershipVersion: bystander.memA.membershipVersion,
+    });
+    await ctx.globalAccountLifecycle.suspendGlobalAccount(
+      victim.targetId,
+      { idempotencyKey: `gl24-${randomUUID()}`, reason: GOVERNED_SUSPEND_REASON },
+      victim.actorId,
+      req,
+    );
+    await expect(
+      ctx.p2.authority.validateAccessJwt(decodeAccessToken(bystanderSession.accessToken) as never),
+    ).resolves.toMatchObject({ id: bystander.targetId });
+  });
+
   it('G12 — reactivate does not resurrect pre-block sessions', async () => {
     const { targetId, actorId, orgA, email, memA } = await seedDualOrgTarget();
     const session = await issueOrgBoundSession(ctx.p2.refresh, {
