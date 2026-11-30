@@ -1,6 +1,8 @@
 # Operational status contract (proposed target)
 
 **Status:** PROPOSED — **not implemented** in authority bootstrap PR  
+
+**P2B.1 (2026-11-30):** Authorization boundaries for dashboard operational reads certified separately; timeout/error/cache/MFA implementation deferred per OD-P2B-02..09 — see [`evidence/P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md`](../evidence/P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md).
 **Package (proposed):** `shared/platform-operational-status/`  
 **Evaluator owner (proposed):** Platform Admin → Platform Operations sub-domain (`PlatformOpsService` or dedicated evaluator service called from it)
 

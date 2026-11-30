@@ -15,6 +15,7 @@
 | PAD-EV-P2A-R1-PACKAGING | CONFIRMED_BRANCH | Canonical backend `dist/src` packaging restored through a guarded shared-contract backend mirror; clean-build and runtime-asset evidence | [`P2A_R1_BUILD_PACKAGING_REPAIR_2026-11-29.md`](P2A_R1_BUILD_PACKAGING_REPAIR_2026-11-29.md) |
 | PAD-EV-P2A-R2 | CONFIRMED_BRANCH | Client observation projection, last-known retention, session isolation, dashboard/sidebar parity; R2 matrix tests | [`P2A_R2_OBSERVATION_SESSION_SAFETY_2026-11-29.md`](P2A_R2_OBSERVATION_SESSION_SAFETY_2026-11-29.md) |
 | PAD-EV-P2A-R3 | CONFIRMED_BRANCH | R3 traceability matrix, composer contract, nine-locale safety UI, Playwright E01–E16 + axe evidence | [`P2A_R3_FINAL_ACCEPTANCE_CERTIFICATION_2026-11-30.md`](P2A_R3_FINAL_ACCEPTANCE_CERTIFICATION_2026-11-30.md) |
+| PAD-EV-P2B1 | CONFIRMED_BRANCH | P2B.1 AUTH01–AUTH16 HTTP certification; OD-P2B-01..09; RolesGuard platform MASTER_ADMIN fix | [`P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md`](P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md) |
 
 ## Supporting flat memos (non-authoritative)
 
