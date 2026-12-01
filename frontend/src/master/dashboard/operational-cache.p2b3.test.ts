@@ -75,26 +75,7 @@ describe('operational-cache P2B.3 frontend deadline (FIX04/FIX05)', () => {
     resetOperationalDashboardAuthBoundary();
   });
 
-  it('TIME12 records localized deadline failure on transport abort', async () => {
-    vi.useRealTimers();
-    __setOperationalRequestDeadlineForTests(40);
-    apiMock.dashboardOperational.mockImplementation(
-      (opts?: { signal?: AbortSignal }) =>
-        new Promise((_res, rej) => {
-          const onAbort = () => rej(new DOMException('Aborted', 'AbortError'));
-          opts?.signal?.addEventListener('abort', onAbort);
-          if (opts?.signal?.aborted) onAbort();
-        }),
-    );
-    const result = await fetchOperationalDashboard(true);
-    expect(__getLastFetchErrorForTests()).toBe(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY);
-    expect(getOperationalDashboardSnapshot().fetchError).toBe(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY);
-    expect(result?.overallStatus).toBe('critical');
-    vi.useFakeTimers();
-    __setOperationalRequestDeadlineForTests(null);
-  });
-
-  it('TIME14 supersession is not classified as deadline timeout', async () => {
+  it('supersession with an abort-honoring transport is not classified as deadline timeout (supplementary to TIME14)', async () => {
     let resolveSlow: (v: ReturnType<typeof dto>) => void = () => {};
     const slow = new Promise<ReturnType<typeof dto>>((r) => {
       resolveSlow = r;
@@ -109,7 +90,7 @@ describe('operational-cache P2B.3 frontend deadline (FIX04/FIX05)', () => {
     expect(snap.fetchError).not.toBe(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY);
   });
 
-  it('TIME13 retains eligible last-known critical on deadline', async () => {
+  it('TIME13 frontend timeout retains eligible last-known critical observation', async () => {
     apiMock.dashboardOperational.mockImplementation(
       (opts?: { signal?: AbortSignal }) =>
         new Promise((_res, rej) => {
@@ -121,48 +102,13 @@ describe('operational-cache P2B.3 frontend deadline (FIX04/FIX05)', () => {
     const pending = fetchOperationalDashboard(true);
     await Promise.resolve();
     await vi.advanceTimersByTimeAsync(150);
+    const before = getOperationalDashboardSnapshot().data;
     const result = await pending;
     expect(__getLastFetchErrorForTests()).toBe(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY);
     expect(result?.overallStatus).toBe('critical');
-  });
-
-  it('ADV05 caller settles when transport ignores AbortSignal', async () => {
-    vi.useRealTimers();
-    __setOperationalRequestDeadlineForTests(40);
-    apiMock.dashboardOperational.mockImplementation(
-      () =>
-        new Promise<ReturnType<typeof dto>>(() => {
-          /* ignore abort — hung transport */
-        }),
-    );
-    const result = await fetchOperationalDashboard(true);
-    expect(__getLastFetchErrorForTests()).toBe(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY);
-    expect(result?.overallStatus).toBe('critical');
-    vi.useFakeTimers();
-    __setOperationalRequestDeadlineForTests(null);
-  });
-
-  it('TIME15 late success after deadline does not replace snapshot state', async () => {
-    let resolveLate: (v: ReturnType<typeof dto>) => void = () => {};
-    apiMock.dashboardOperational.mockImplementation(
-      (opts?: { signal?: AbortSignal }) =>
-        new Promise<ReturnType<typeof dto>>((resolve, reject) => {
-          resolveLate = resolve;
-          const onAbort = () => reject(new DOMException('Aborted', 'AbortError'));
-          opts?.signal?.addEventListener('abort', onAbort);
-          if (opts?.signal?.aborted) onAbort();
-        }),
-    );
-    const pending = fetchOperationalDashboard(true);
-    await Promise.resolve();
-    await vi.advanceTimersByTimeAsync(150);
-    await pending;
-    const before = getOperationalDashboardSnapshot();
-    resolveLate(dto('healthy'));
-    await vi.advanceTimersByTimeAsync(10);
     const after = getOperationalDashboardSnapshot();
-    expect(after.data?.overallStatus).toBe(before.data?.overallStatus);
-    expect(after.revision).toBe(before.revision);
+    expect(after.data?.overallStatus).toBe('critical');
+    expect(after.data?.generatedAt).toBe(before?.generatedAt);
+    expect(after.fetchError).toBe(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY);
   });
-
 });

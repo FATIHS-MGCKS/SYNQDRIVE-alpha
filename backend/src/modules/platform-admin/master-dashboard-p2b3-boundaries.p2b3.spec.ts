@@ -286,7 +286,7 @@ describe('Master Dashboard P2B.3 composer runtime boundaries (real composer + re
     }
   });
 
-  it('ADV07 late successful dependency response after timeout cannot alter the completed response', async () => {
+  it('TIME15 late dependency success after timeout cannot modify the completed composer response', async () => {
     const late = deferred<typeof billingObservation>();
     billingAdmin.getOverview.mockImplementationOnce(() => late.promise);
 

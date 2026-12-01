@@ -86,6 +86,24 @@ interface OperationalDispatchLifecycle {
   timeoutFailureApplied: boolean;
   deadlineTimer: ReturnType<typeof setTimeout> | null;
   transportAbort: AbortController;
+  /** Settles the caller independently of the transport, which may ignore its AbortSignal. */
+  releaseCaller: ((value: null) => void) | null;
+}
+
+function releaseIntentionallyCancelledDispatch(
+  lifecycle: OperationalDispatchLifecycle,
+  outcome: 'superseded' | 'auth_reset',
+): void {
+  lifecycle.outcome = outcome;
+  if (lifecycle.callerSettled) return;
+  lifecycle.callerSettled = true;
+  if (lifecycle.deadlineTimer !== null) {
+    clearTimeout(lifecycle.deadlineTimer);
+    lifecycle.deadlineTimer = null;
+  }
+  const release = lifecycle.releaseCaller;
+  lifecycle.releaseCaller = null;
+  release?.(null);
 }
 
 let activeOperationalDispatch: OperationalDispatchLifecycle | null = null;
@@ -298,9 +316,9 @@ function mayCommitOperationalDispatch(lifecycle: OperationalDispatchLifecycle | 
   return true;
 }
 
-function markActiveOperationalDispatchOutcome(outcome: OperationalInflightDispatchReason): void {
+function markActiveOperationalDispatchOutcome(outcome: 'superseded' | 'auth_reset'): void {
   if (activeOperationalDispatch) {
-    activeOperationalDispatch.outcome = outcome;
+    releaseIntentionallyCancelledDispatch(activeOperationalDispatch, outcome);
   }
 }
 
@@ -499,7 +517,7 @@ export async function fetchOperationalDashboard(
   if (inflight && !force) return inflight;
   if (inflight && force) {
     if (activeOperationalDispatch) {
-      activeOperationalDispatch.outcome = 'superseded';
+      releaseIntentionallyCancelledDispatch(activeOperationalDispatch, 'superseded');
     }
     detachPreviousInflightTransportOnly();
     inflightGeneration = 0;
@@ -529,6 +547,7 @@ export async function fetchOperationalDashboard(
     timeoutFailureApplied: false,
     deadlineTimer: null,
     transportAbort: new AbortController(),
+    releaseCaller: null,
   };
   activeOperationalDispatch = lifecycle;
   detachPreviousInflightTransportOnly();
@@ -595,10 +614,12 @@ export async function fetchOperationalDashboard(
 
   const hardCallerDeadline = (): Promise<MasterDashboardOperationalDto | null> =>
     new Promise((resolve) => {
+      lifecycle.releaseCaller = resolve;
       const armMonotonicDeadline = (): void => {
-        if (activeOperationalDispatch !== lifecycle) return;
+        if (activeOperationalDispatch !== lifecycle || lifecycle.callerSettled) return;
         const remainingMs = lifecycle.deadlineAtMonotonicMs - operationalMonotonicNowMs();
         if (remainingMs <= 0) {
+          lifecycle.releaseCaller = null;
           resolve(settleHardCallerDeadline(lifecycle, dispatchIdentityKey));
           return;
         }
@@ -615,6 +636,7 @@ export async function fetchOperationalDashboard(
   const transportPromise = Promise.race([runTransportWork(), hardCallerDeadline()])
     .catch(() => null)
     .finally(() => {
+      lifecycle.releaseCaller = null;
       if (lifecycle.deadlineTimer !== null) {
         clearTimeout(lifecycle.deadlineTimer);
         lifecycle.deadlineTimer = null;
@@ -754,6 +776,7 @@ export function __setOperationalApiImportDelayForTests(ms: number): void {
 }
 
 export function __resetOperationalDashboardForTests(): void {
+  markActiveOperationalDispatchOutcome('auth_reset');
   abortInflightOperationalTransport('test-reset');
   operationalApiImportDelayMs = 0;
   operationalApiModulePromise = null;
