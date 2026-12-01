@@ -26,3 +26,4 @@
 | 2026-12-01 | P2B.3 timeout/failure resilience: OD-P2B-04 budgets; nested caller deadlines; parallel composer; frontend 15s transport deadline | branch `cursor/master-dashboard-p2b3-timeout-resilience-90d9` |
 | 2026-12-01 | P2B.3 runtime architecture remediation: Nest config authority; monotonic clocks; dependency admission; E2E client deadline + i18n; TIME06 HTTP harness; FIX06 partial certification | PR #2553 branch |
 | 2026-12-01 | P2B.3 admission seal: OD-P2B-14 PAD-DEC-025; tryAcquire/release vs caller race; hard frontend caller deadline; protected inventory restored | PR #2553 |
+| 2026-12-01 | P2B.3 execution completion: FIX01 exactly-once admission release; FIX02 composer without composer admission; FIX03 monotonic dispatch lifecycle; TIME/ADV matrices executed | PR #2553 `e6b7a39e6` |
