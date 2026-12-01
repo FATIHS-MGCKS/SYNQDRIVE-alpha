@@ -2,17 +2,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setAuth, type AuthUser } from '../../lib/auth';
 import { beginAuthenticatedSession, resetAuthRefreshCoordinatorForTests } from '../../lib/auth-session-refresh';
-import { MASTER_DASHBOARD_P2B3_BUDGET } from '../../../../shared/master-dashboard/p2b3-deadline-budget.config';
 import {
-  OPERATIONAL_REQUEST_DEADLINE_REASON,
-  OPERATIONAL_REFRESH_MS,
-  __setOperationalDashboardForTests,
+  OPERATIONAL_REQUEST_DEADLINE_I18N_KEY,
+  __getInflightDispatchOutcomeForTests,
+  __getLastFetchErrorForTests,
   __setOperationalRequestDeadlineForTests,
+  __setOperationalDashboardForTests,
   fetchOperationalDashboard,
   getOperationalDashboardSnapshot,
   resetOperationalDashboardAuthBoundary,
 } from './operational-cache';
-import { buildOperationalDashboardIdentity } from './operational-identity';
+import { buildOperationalDashboardIdentity, readOperationalDashboardIdentity } from './operational-identity';
+import { __setFrontendMasterDashboardP2b3BudgetForTests } from './p2b3-frontend-budget';
+import { MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT } from '../../../../shared/master-dashboard/p2b3-deadline-budget.config';
 
 const apiMock = {
   dashboardOperational: vi.fn(),
@@ -36,8 +38,6 @@ const masterUser: AuthUser = {
   permissions: null,
 };
 
-const identity = buildOperationalDashboardIdentity(masterUser);
-
 function dto(overall: 'healthy' | 'critical' = 'healthy') {
   return {
     overallStatus: overall,
@@ -49,64 +49,103 @@ function dto(overall: 'healthy' | 'critical' = 'healthy') {
   };
 }
 
-describe('operational-cache P2B.3 frontend deadline', () => {
+describe('operational-cache P2B.3 frontend deadline (FIX04/FIX05)', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    setAuth(masterUser);
+    setAuth('p2b3-access-token', masterUser, 'p2b3-refresh-token');
     resetAuthRefreshCoordinatorForTests();
     beginAuthenticatedSession(masterUser);
-    resetOperationalDashboardAuthBoundary();
+    const identity = readOperationalDashboardIdentity();
+    if (!identity) {
+      throw new Error('operational identity missing for P2B3 tests');
+    }
+    __setFrontendMasterDashboardP2b3BudgetForTests({
+      ...MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT,
+      FRONTEND_REQUEST_TIMEOUT_MS: 120,
+    });
+    __setOperationalRequestDeadlineForTests(null);
     __setOperationalDashboardForTests(dto('critical'), Date.now(), identity);
     apiMock.dashboardOperational.mockReset();
-    __setOperationalRequestDeadlineForTests(80);
   });
 
   afterEach(() => {
     vi.useRealTimers();
     __setOperationalRequestDeadlineForTests(null);
+    __setFrontendMasterDashboardP2b3BudgetForTests(null);
     resetOperationalDashboardAuthBoundary();
   });
 
-  it('TIME12/TIME22 uses approved 15s request deadline and 60s refresh', () => {
-    expect(MASTER_DASHBOARD_P2B3_BUDGET.FRONTEND_REQUEST_TIMEOUT_MS).toBe(15_000);
-    expect(OPERATIONAL_REFRESH_MS).toBe(60_000);
-  });
-
-
-  it('TIME14 supersession abort is not classified as timeout', async () => {
+  it('TIME12 records localized deadline failure on transport abort', async () => {
     apiMock.dashboardOperational.mockImplementation(
       (opts?: { signal?: AbortSignal }) =>
-        new Promise((_res, _rej) => {
-          opts?.signal?.addEventListener('abort', () => {
-            _rej(new DOMException('Aborted', 'AbortError'));
-          });
+        new Promise((_res, rej) => {
+          const onAbort = () => rej(new DOMException('Aborted', 'AbortError'));
+          opts?.signal?.addEventListener('abort', onAbort);
+          if (opts?.signal?.aborted) onAbort();
         }),
     );
+    const pending = fetchOperationalDashboard(true);
+    await Promise.resolve();
+    await vi.advanceTimersByTimeAsync(150);
+    const result = await pending;
+    expect(__getInflightDispatchOutcomeForTests()).toBe('deadline_exceeded');
+    expect(__getLastFetchErrorForTests()).toBe(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY);
+    expect(result?.overallStatus).toBe('critical');
+  });
+
+  it('TIME14 supersession is not classified as deadline timeout', async () => {
+    let resolveSlow: (v: ReturnType<typeof dto>) => void = () => {};
+    const slow = new Promise<ReturnType<typeof dto>>((r) => {
+      resolveSlow = r;
+    });
+    apiMock.dashboardOperational.mockReturnValue(slow);
     const first = fetchOperationalDashboard(true);
-    const second = fetchOperationalDashboard(true);
+    apiMock.dashboardOperational.mockResolvedValueOnce(dto('healthy'));
+  const second = fetchOperationalDashboard(true);
+    resolveSlow(dto('healthy'));
     await Promise.allSettled([first, second]);
     const snap = getOperationalDashboardSnapshot();
-    expect(snap.fetchError).not.toBe('operational_request_deadline_exceeded');
+    expect(snap.fetchError).not.toBe(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY);
   });
 
   it('TIME13 retains eligible last-known critical on deadline', async () => {
     apiMock.dashboardOperational.mockImplementation(
       (opts?: { signal?: AbortSignal }) =>
-        new Promise((_res, _rej) => {
-          if (opts?.signal) {
-            setTimeout(() => {
-              try {
-                opts.signal?.abort(OPERATIONAL_REQUEST_DEADLINE_REASON);
-              } catch {
-                /* ignore */
-              }
-            }, MASTER_DASHBOARD_P2B3_BUDGET.FRONTEND_REQUEST_TIMEOUT_MS);
-          }
+        new Promise((_res, rej) => {
+          const onAbort = () => rej(new DOMException('Aborted', 'AbortError'));
+          opts?.signal?.addEventListener('abort', onAbort);
+          if (opts?.signal?.aborted) onAbort();
         }),
     );
-    await fetchOperationalDashboard(true);
-    await vi.advanceTimersByTimeAsync(MASTER_DASHBOARD_P2B3_BUDGET.FRONTEND_REQUEST_TIMEOUT_MS + 20);
-    const snap = getOperationalDashboardSnapshot();
-    expect(snap.data?.lastKnownCritical).not.toBeNull();
+    const pending = fetchOperationalDashboard(true);
+    await Promise.resolve();
+    await vi.advanceTimersByTimeAsync(150);
+    const result = await pending;
+    expect(__getLastFetchErrorForTests()).toBe(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY);
+    expect(result?.overallStatus).toBe('critical');
   });
+
+  it('TIME15 late success after deadline does not replace snapshot state', async () => {
+    let resolveLate: (v: ReturnType<typeof dto>) => void = () => {};
+    apiMock.dashboardOperational.mockImplementation(
+      (opts?: { signal?: AbortSignal }) =>
+        new Promise<ReturnType<typeof dto>>((resolve, reject) => {
+          resolveLate = resolve;
+          const onAbort = () => reject(new DOMException('Aborted', 'AbortError'));
+          opts?.signal?.addEventListener('abort', onAbort);
+          if (opts?.signal?.aborted) onAbort();
+        }),
+    );
+    const pending = fetchOperationalDashboard(true);
+    await Promise.resolve();
+    await vi.advanceTimersByTimeAsync(150);
+    await pending;
+    const before = getOperationalDashboardSnapshot();
+    resolveLate(dto('healthy'));
+    await vi.advanceTimersByTimeAsync(10);
+    const after = getOperationalDashboardSnapshot();
+    expect(after.data?.overallStatus).toBe(before.data?.overallStatus);
+    expect(after.revision).toBe(before.revision);
+  });
+
 });

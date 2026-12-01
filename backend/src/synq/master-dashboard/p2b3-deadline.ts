@@ -2,17 +2,16 @@
  * Caller-side deadline enforcement for Master Dashboard composer (P2B.3).
  * Promise.race budgets are not transport cancellation unless callers pass AbortSignal downstream.
  */
+import { monotonicNowMs } from './p2b3-monotonic-clock';
 import {
-  MASTER_DASHBOARD_P2B3_BUDGET,
-  validateMasterDashboardP2b3Budgets,
-} from './p2b3-deadline-budget.config';
-
-const budgetValidation = validateMasterDashboardP2b3Budgets(MASTER_DASHBOARD_P2B3_BUDGET);
-if (!budgetValidation.ok) {
-  throw new Error(`Invalid MASTER_DASHBOARD_P2B3_BUDGET: ${budgetValidation.reason}`);
-}
+  DashboardDependencyAdmission,
+  OperationalDependencyAdmissionError,
+  getDashboardDependencyAdmission,
+} from './p2b3-dependency-admission';
+import type { MasterDashboardP2b3Budget } from './p2b3-deadline-budget.config';
 
 export const P2B3_CALLER_DEADLINE_MARKER = 'timeout' as const;
+export const P2B3_ADMISSION_BUSY_MARKER = 'admission_unavailable' as const;
 
 export class OperationalDependencyDeadlineError extends Error {
   readonly kind = 'caller_deadline' as const;
@@ -29,33 +28,35 @@ export function moduleErrorFromDependencyFailure(err: unknown): string {
   if (err instanceof OperationalDependencyDeadlineError) {
     return P2B3_CALLER_DEADLINE_MARKER;
   }
+  if (err instanceof OperationalDependencyAdmissionError) {
+    return P2B3_ADMISSION_BUSY_MARKER;
+  }
   return String((err as Error)?.message ?? err);
 }
 
 export interface ComposerDeadlineContext {
   readonly startedAtMs: number;
+  readonly deadlineAtMs: number;
   readonly budgetMs: number;
   elapsedMs(): number;
   remainingMs(): number;
   childBudgetMs(requestedMs: number): number;
+  isExhausted(): boolean;
 }
 
-export function createComposerDeadline(
-  budgetMs: number = MASTER_DASHBOARD_P2B3_BUDGET.DASHBOARD_COMPOSER_TIMEOUT_MS,
-): ComposerDeadlineContext {
+export function createComposerDeadline(budgetMs: number): ComposerDeadlineContext {
   const startedAtMs = monotonicNowMs();
+  const deadlineAtMs = startedAtMs + budgetMs;
   return {
     startedAtMs,
+    deadlineAtMs,
     budgetMs,
     elapsedMs: () => Math.max(0, monotonicNowMs() - startedAtMs),
-    remainingMs: () => Math.max(0, budgetMs - Math.max(0, monotonicNowMs() - startedAtMs)),
+    remainingMs: () => Math.max(0, deadlineAtMs - monotonicNowMs()),
     childBudgetMs: (requestedMs: number) =>
-      Math.max(0, Math.min(requestedMs, budgetMs - Math.max(0, monotonicNowMs() - startedAtMs))),
+      Math.max(0, Math.min(requestedMs, deadlineAtMs - monotonicNowMs())),
+    isExhausted: () => deadlineAtMs - monotonicNowMs() <= 0,
   };
-}
-
-function monotonicNowMs(): number {
-  return Date.now();
 }
 
 function swallowLateCompletion<T>(workPromise: Promise<T>): void {
@@ -64,58 +65,78 @@ function swallowLateCompletion<T>(workPromise: Promise<T>): void {
   });
 }
 
+function effectiveBudgetMs(budgetMs: number, composer?: ComposerDeadlineContext): number {
+  if (!composer) return budgetMs;
+  return composer.childBudgetMs(budgetMs);
+}
+
 export async function withCallerDeadline<T>(
   dependency: string,
   budgetMs: number,
   work: () => Promise<T>,
+  options?: { composer?: ComposerDeadlineContext; admission?: DashboardDependencyAdmission },
 ): Promise<T> {
-  if (budgetMs <= 0) {
+  const admission = options?.admission ?? getDashboardDependencyAdmission();
+  const effectiveMs = effectiveBudgetMs(budgetMs, options?.composer);
+  if (effectiveMs <= 0) {
     throw new OperationalDependencyDeadlineError(dependency);
   }
 
-  const workPromise = work();
-  swallowLateCompletion(workPromise);
+  return admission.run(dependency, async () => {
+    const workPromise = work();
+    swallowLateCompletion(workPromise);
 
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadlinePromise = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new OperationalDependencyDeadlineError(dependency)), budgetMs);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let onAbort: (() => void) | undefined;
+    const deadlinePromise = new Promise<never>((_, reject) => {
+      const parentRemaining = options?.composer
+        ? Math.max(0, options.composer.deadlineAtMs - monotonicNowMs())
+        : effectiveMs;
+      const waitMs = Math.min(effectiveMs, parentRemaining);
+      if (waitMs <= 0) {
+        reject(new OperationalDependencyDeadlineError(dependency));
+        return;
+      }
+      timer = setTimeout(() => reject(new OperationalDependencyDeadlineError(dependency)), waitMs);
+    });
+
+    try {
+      return await Promise.race([workPromise, deadlinePromise]);
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+      if (onAbort) {
+        /* reserved for signal-backed deadlines */
+      }
+    }
   });
-
-  try {
-    return await Promise.race([workPromise, deadlinePromise]);
-  } finally {
-    if (timer !== undefined) clearTimeout(timer);
-  }
 }
 
 export async function withCallerDeadlineAndSignal<T>(
   dependency: string,
   budgetMs: number,
   work: (signal: AbortSignal) => Promise<T>,
+  options?: { composer?: ComposerDeadlineContext; admission?: DashboardDependencyAdmission },
 ): Promise<T> {
-  if (budgetMs <= 0) {
+  const effectiveMs = effectiveBudgetMs(budgetMs, options?.composer);
+  if (effectiveMs <= 0) {
     throw new OperationalDependencyDeadlineError(dependency);
   }
 
   const controller = new AbortController();
-  const workPromise = work(controller.signal);
-  swallowLateCompletion(workPromise);
-
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadlinePromise = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => {
+  return withCallerDeadline(
+    dependency,
+    effectiveMs,
+    () => work(controller.signal),
+    options,
+  ).finally(() => {
+    if (!controller.signal.aborted) {
       try {
         controller.abort('caller-deadline');
       } catch {
         /* ignore */
       }
-      reject(new OperationalDependencyDeadlineError(dependency));
-    }, budgetMs);
+    }
   });
-
-  try {
-    return await Promise.race([workPromise, deadlinePromise]);
-  } finally {
-    if (timer !== undefined) clearTimeout(timer);
-  }
 }
+
+export type ResolvedMasterDashboardP2b3Budgets = MasterDashboardP2b3Budget;

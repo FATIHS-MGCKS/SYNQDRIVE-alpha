@@ -217,6 +217,11 @@ describe('P2B2 CACHE acceptance matrix (frontend CACHE01–CACHE20)', () => {
       apiMock.dashboardOperational.mockReturnValueOnce(promise);
       const p1 = fetchOperationalDashboard(true);
       await waitForOperationalInflight();
+      for (let i = 0; i < 200; i += 1) {
+        await Promise.resolve();
+        if (apiMock.dashboardOperational.mock.calls.length > 0) break;
+      }
+      expect(apiMock.dashboardOperational).toHaveBeenCalledTimes(1);
       const p2 = fetchOperationalDashboard(false);
       expect(apiMock.dashboardOperational).toHaveBeenCalledTimes(1);
       resolve(dto('healthy'));

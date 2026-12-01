@@ -1,5 +1,5 @@
 import {
-  MASTER_DASHBOARD_P2B3_BUDGET,
+  MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT,
   validateMasterDashboardP2b3Budgets,
   type MasterDashboardP2b3Budget,
 } from './p2b3-deadline-budget.config';
@@ -8,11 +8,16 @@ import {
   OperationalDependencyDeadlineError,
   withCallerDeadline,
 } from './p2b3-deadline';
+import {
+  __advanceMonotonicClockForTests,
+  __freezeMonotonicClockForTests,
+  __resetMonotonicClockForTests,
+} from './p2b3-monotonic-clock';
 
 describe('P2B3 deadline budgets (TIME22)', () => {
   it('accepts owner-approved OD-P2B-04 defaults', () => {
-    expect(validateMasterDashboardP2b3Budgets(MASTER_DASHBOARD_P2B3_BUDGET)).toEqual({ ok: true });
-    expect(MASTER_DASHBOARD_P2B3_BUDGET).toMatchObject({
+    expect(validateMasterDashboardP2b3Budgets(MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT)).toEqual({ ok: true });
+    expect(MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT).toMatchObject({
       DEPENDENCY_TIMEOUT_MS: 5000,
       PLATFORM_HEALTH_TIMEOUT_MS: 8000,
       DASHBOARD_COMPOSER_TIMEOUT_MS: 12000,
@@ -24,7 +29,7 @@ describe('P2B3 deadline budgets (TIME22)', () => {
   it('rejects invalid nested ordering', () => {
     expect(
       validateMasterDashboardP2b3Budgets({
-        ...MASTER_DASHBOARD_P2B3_BUDGET,
+        ...MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT,
         DASHBOARD_COMPOSER_TIMEOUT_MS: 4000,
       } as MasterDashboardP2b3Budget),
     ).toEqual({ ok: false, reason: 'dependency_exceeds_composer' });
@@ -34,14 +39,25 @@ describe('P2B3 deadline budgets (TIME22)', () => {
 describe('P2B3 caller deadline helper', () => {
   afterEach(() => {
     jest.useRealTimers();
+    __resetMonotonicClockForTests();
   });
 
-  it('TIME07 child budget cannot exceed remaining composer budget', () => {
-    jest.useFakeTimers({ advanceTimers: true });
+  it('TIME07 child budget cannot exceed remaining composer budget (monotonic)', () => {
+    __resetMonotonicClockForTests();
+    __freezeMonotonicClockForTests(0);
     const composer = createComposerDeadline(100);
-    jest.advanceTimersByTime(40);
+    __advanceMonotonicClockForTests(40);
     expect(composer.childBudgetMs(80)).toBe(60);
     expect(composer.childBudgetMs(30)).toBe(30);
+  });
+
+  it('TIME07 wall-clock regression does not expand child budget when monotonic frozen', () => {
+    __freezeMonotonicClockForTests(0);
+    const composer = createComposerDeadline(100);
+    expect(composer.remainingMs()).toBe(100);
+    __advanceMonotonicClockForTests(10);
+    expect(composer.remainingMs()).toBe(90);
+    expect(composer.childBudgetMs(80)).toBe(80);
   });
 
   it('TIME05/TIME06 rejects hung dependency before budget expires', async () => {

@@ -1,3 +1,4 @@
+import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import {
   PlatformConnectivitySummaryService,
@@ -8,7 +9,8 @@ import { PlatformAdminService } from './platform-admin.service';
 import { BillingAdminService } from '../billing/billing-admin.service';
 import { SupportService } from '../support/support.service';
 import { PrismaService } from '../../shared/database/prisma.service';
-import { MASTER_DASHBOARD_P2B3_BUDGET } from '../../synq/master-dashboard/p2b3-deadline-budget.config';
+import { MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT } from '../../synq/master-dashboard/p2b3-deadline-budget.config';
+import { __resetDashboardDependencyAdmissionForTests } from '../../synq/master-dashboard/p2b3-dependency-admission';
 
 const EVAL_AT = '2026-11-30T10:00:00.000Z';
 
@@ -72,6 +74,15 @@ describe('Master Dashboard P2B.3 timeout & failure isolation (TIME01–TIME24)',
     const module = await Test.createTestingModule({
       providers: [
         PlatformDashboardService,
+        {
+          provide: ConfigService,
+          useValue: {
+            get: (key: string) =>
+              key === 'masterDashboardP2b3'
+                ? { budgets: MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT, maxInFlightPerDependency: 1 }
+                : undefined,
+          },
+        },
         { provide: PrismaService, useValue: prisma },
         { provide: PlatformAdminService, useValue: platformAdmin },
         { provide: BillingAdminService, useValue: billingAdmin },
@@ -81,6 +92,8 @@ describe('Master Dashboard P2B.3 timeout & failure isolation (TIME01–TIME24)',
       ],
     }).compile();
     service = module.get(PlatformDashboardService);
+    service.onModuleInit();
+    __resetDashboardDependencyAdmissionForTests();
     jest.clearAllMocks();
     billingAdmin.getOverview.mockResolvedValue({
       mrr: null,
@@ -142,20 +155,38 @@ describe('Master Dashboard P2B.3 timeout & failure isolation (TIME01–TIME24)',
     expect(dto.connectivity).not.toBeNull();
   });
 
-  it('TIME09 confirmed critical evidence survives unrelated platform health timeout', async () => {
-    platformAdmin.getPlatformHealth.mockImplementation(() => hang());
-    billingAdmin.getOverview.mockResolvedValue({
-      mrr: 1000,
-      mrrIncomplete: false,
-      activeSubscriptions: 3,
-      failedPayments: 4,
-      reconciliationDrifts: 0,
-      stripeSyncErrors: 0,
+  it('TIME09 confirmed technical critical evidence survives unrelated billing timeout', async () => {
+    platformAdmin.getPlatformHealth.mockResolvedValue({
+      generatedAt: EVAL_AT,
+      overallStatus: 'critical',
+      readiness: { status: 'error', checks: { postgres: { status: 'error' } } },
+      monitoring: { systemHealth: 'healthy' },
+      alerts: [
+        {
+          severity: 'critical',
+          title: 'PostgresUnavailable',
+          summary: 'Postgres unavailable',
+          affectedComponent: 'Platform',
+          firstSeen: EVAL_AT,
+          lastSeen: EVAL_AT,
+        },
+      ],
+      queues: [],
+      statusEvaluation: {
+        aggregate: 'CRITICAL',
+        overall: 'critical',
+        coverage: 'FULL',
+        evaluatedAt: EVAL_AT,
+      },
     });
+    billingAdmin.getOverview.mockImplementation(() => hang());
     const dto = await service.getOperationalDashboard();
-    const billingIncidents = dto.incidents.filter((i) => i.affectedComponent === 'Billing');
-    expect(billingIncidents.length).toBeGreaterThan(0);
-    expect(dto.moduleErrors.platformHealth).toBe('timeout');
+    expect(dto.moduleErrors.billing).toBe('timeout');
+    const authoritative = dto.incidents.filter(
+      (i) => i.severity === 'critical' && i.onsetAuthoritative === true,
+    );
+    expect(authoritative.length).toBeGreaterThan(0);
+    expect(dto.lastKnownCritical?.observedAt).toBe(EVAL_AT);
   });
 
   it('TIME10 missing platform health prevents verified HEALTHY', async () => {
@@ -169,7 +200,7 @@ describe('Master Dashboard P2B.3 timeout & failure isolation (TIME01–TIME24)',
     const start = Date.now();
     const dto = await service.getOperationalDashboard();
     expect(Date.now() - start).toBeLessThan(
-      MASTER_DASHBOARD_P2B3_BUDGET.DASHBOARD_COMPOSER_TIMEOUT_MS + 3000,
+      MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT.DASHBOARD_COMPOSER_TIMEOUT_MS + 3000,
     );
     expect(dto.moduleErrors.platformHealth).toBe('timeout');
   }, 20_000);

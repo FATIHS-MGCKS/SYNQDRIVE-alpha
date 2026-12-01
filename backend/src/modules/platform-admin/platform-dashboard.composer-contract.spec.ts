@@ -1,4 +1,6 @@
+import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
+import { MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT } from '../../synq/master-dashboard/p2b3-deadline-budget.config';
 import {
   PlatformDashboardService,
   PlatformResilienceStatusService,
@@ -65,6 +67,15 @@ describe('PlatformDashboardService.getOperationalDashboard composer contract', (
     const module = await Test.createTestingModule({
       providers: [
         PlatformDashboardService,
+        {
+          provide: ConfigService,
+          useValue: {
+            get: (key: string) =>
+              key === 'masterDashboardP2b3'
+                ? { budgets: MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT, maxInFlightPerDependency: 1 }
+                : undefined,
+          },
+        },
         { provide: PrismaService, useValue: prisma },
         { provide: PlatformAdminService, useValue: platformAdmin },
         { provide: BillingAdminService, useValue: billingAdmin },
@@ -74,6 +85,7 @@ describe('PlatformDashboardService.getOperationalDashboard composer contract', (
       ],
     }).compile();
     service = module.get(PlatformDashboardService);
+    service.onModuleInit();
     jest.clearAllMocks();
     billingAdmin.getOverview.mockResolvedValue({
       mrr: null,

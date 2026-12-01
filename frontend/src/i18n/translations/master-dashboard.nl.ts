@@ -77,4 +77,6 @@ export const masterDashboardNl = {
 
   'master.dashboard.lastKnownCritical':
     'Último crítico confirmado ({component}): {summary} — observado {time}, estado actual incierto',
+  'master.dashboard.operationalRequestDeadlineExceeded':
+    'Het operationele dashboardverzoek is verlopen voordat het was afgerond.',
 } as const;

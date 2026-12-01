@@ -23,7 +23,17 @@ import {
   type OperationalDashboardIdentity,
 } from './operational-identity';
 import { registerOperationalAuthReset } from './operational-auth-hook';
-import { MASTER_DASHBOARD_P2B3_BUDGET } from '../../../../shared/master-dashboard/p2b3-deadline-budget.config';
+import { MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT } from '../../../../shared/master-dashboard/p2b3-deadline-budget.config';
+import { loadFrontendMasterDashboardP2b3Budget } from './p2b3-frontend-budget';
+
+export const OPERATIONAL_REQUEST_DEADLINE_I18N_KEY =
+  'master.dashboard.operationalRequestDeadlineExceeded' as const;
+
+export type OperationalInflightDispatchReason =
+  | 'active'
+  | 'deadline_exceeded'
+  | 'superseded'
+  | 'auth_reset';
 
 function primaryLastKnown(
   retained: RetainedCriticalSignalObservation[],
@@ -39,10 +49,11 @@ function primaryLastKnown(
   };
 }
 
-const REFRESH_MS = MASTER_DASHBOARD_P2B3_BUDGET.OPERATIONAL_REFRESH_MS;
+const p2b3Budget = () => loadFrontendMasterDashboardP2b3Budget();
+const REFRESH_MS = (): number => p2b3Budget().OPERATIONAL_REFRESH_MS;
 let operationalRequestDeadlineMsOverride: number | null = null;
 const OPERATIONAL_REQUEST_DEADLINE_MS = (): number =>
-  operationalRequestDeadlineMsOverride ?? MASTER_DASHBOARD_P2B3_BUDGET.FRONTEND_REQUEST_TIMEOUT_MS;
+  operationalRequestDeadlineMsOverride ?? p2b3Budget().FRONTEND_REQUEST_TIMEOUT_MS;
 export const OPERATIONAL_REQUEST_DEADLINE_REASON = 'operational-request-deadline' as const;
 const PROJECTION_TICK_MS = 30_000;
 
@@ -64,6 +75,8 @@ let lastAttemptAt = 0;
 let inflightGeneration = 0;
 let inflight: Promise<MasterDashboardOperationalDto | null> | null = null;
 let inflightAbort: AbortController | null = null;
+let inflightDispatchDeadlineAtMs = 0;
+let inflightDispatchOutcome: OperationalInflightDispatchReason = 'active';
 let requestGeneration = 0;
 let boundIdentityKey: string | null = null;
 let lastFetchError: string | null = null;
@@ -189,7 +202,7 @@ function applyOperationalFetchFailure(message: string, dispatchIdentity: Operati
 }
 
 /** Cancel the active operational dashboard HTTP transport without treating it as a fetch failure. */
-function abortInflightOperationalTransport(reason = 'operational-transport-superseded'): void {
+function cancelInflightOperationalTransport(reason = 'operational-transport-superseded'): void {
   const active = inflightAbort;
   if (!active || active.signal.aborted) {
     inflightAbort = null;
@@ -201,6 +214,48 @@ function abortInflightOperationalTransport(reason = 'operational-transport-super
     /* ignore */
   }
   inflightAbort = null;
+}
+
+function abortInflightOperationalTransport(reason = 'operational-transport-superseded'): void {
+  if (
+    reason === 'superseded-manual-refresh' ||
+    reason === 'superseded-dispatch' ||
+    reason === 'operational-transport-superseded'
+  ) {
+    inflightDispatchOutcome = 'superseded';
+  } else if (reason === 'auth-reset' || reason === 'identity-boundary' || reason === 'authorization-downgrade') {
+    inflightDispatchOutcome = 'auth_reset';
+  }
+  const active = inflightAbort;
+  if (!active || active.signal.aborted) {
+    inflightAbort = null;
+    return;
+  }
+  try {
+    active.abort(reason);
+  } catch {
+    /* ignore */
+  }
+  inflightAbort = null;
+}
+
+function beginInflightDispatchDeadline(deadlineMs: number): void {
+  inflightDispatchDeadlineAtMs = Date.now() + deadlineMs;
+  inflightDispatchOutcome = 'active';
+}
+
+function isInflightDispatchDeadlineExpired(): boolean {
+  return Date.now() > inflightDispatchDeadlineAtMs;
+}
+
+function mayCommitInflightOperationalResponse(): boolean {
+  if (inflightDispatchOutcome === 'deadline_exceeded') return false;
+  if (inflightDispatchOutcome === 'superseded' || inflightDispatchOutcome === 'auth_reset') return false;
+  return !isInflightDispatchDeadlineExpired();
+}
+
+function isOperationalRequestDeadlineFailure(): boolean {
+  return inflightDispatchOutcome === 'deadline_exceeded' || isInflightDispatchDeadlineExpired();
 }
 
 export function subscribeOperationalDashboard(listener: Listener): () => void {
@@ -285,6 +340,7 @@ function commitOperationalDashboard(
   dispatchIdentityKey: string,
   receiptMs: number,
 ): void {
+  if (!mayCommitInflightOperationalResponse()) return;
   if (requestGen !== requestGeneration) return;
   if (requestGen !== inflightGeneration) return;
   if (operationalIdentityKey(identity) !== boundIdentityKey) return;
@@ -351,7 +407,7 @@ export async function fetchOperationalDashboard(
     return null;
   }
 
-  if (!force && cached && Date.now() - cachedAt < REFRESH_MS) {
+  if (!force && cached && Date.now() - cachedAt < REFRESH_MS()) {
     return cached;
   }
   if (inflight && !force) return inflight;
@@ -372,59 +428,60 @@ export async function fetchOperationalDashboard(
   commitSnapshot();
 
   const runTransport = async (): Promise<MasterDashboardOperationalDto | null> => {
-    if (operationalApiImportDelayMs > 0) {
-      await new Promise((resolve) => setTimeout(resolve, operationalApiImportDelayMs));
-    }
-    if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) {
-      return null;
-    }
-    const { api } = await loadOperationalApiModule();
-    if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) {
-      return null;
-    }
+    const deadlineMs = OPERATIONAL_REQUEST_DEADLINE_MS();
+    beginInflightDispatchDeadline(deadlineMs);
+  let requestDeadlineTimer: ReturnType<typeof setTimeout> | undefined;
 
-    abortInflightOperationalTransport('superseded-dispatch');
+    cancelInflightOperationalTransport('superseded-dispatch');
     const transportAbort = new AbortController();
     inflightAbort = transportAbort;
-    let requestDeadlineTimer: ReturnType<typeof setTimeout> | undefined;
-    let requestDeadlineFired = false;
+
     requestDeadlineTimer = setTimeout(() => {
       if (transportAbort.signal.aborted) return;
-      requestDeadlineFired = true;
+      inflightDispatchOutcome = 'deadline_exceeded';
       try {
         transportAbort.abort(OPERATIONAL_REQUEST_DEADLINE_REASON);
       } catch {
         /* ignore */
       }
-    }, OPERATIONAL_REQUEST_DEADLINE_MS());
+      if (isStillCurrentDispatch(requestGen, dispatchIdentityKey)) {
+        void applyOperationalFetchFailure(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY, dispatchIdentity);
+      }
+    }, deadlineMs);
 
     try {
+      if (operationalApiImportDelayMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, operationalApiImportDelayMs));
+      }
+      if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) return null;
+      if (isOperationalRequestDeadlineFailure()) {
+        return applyOperationalFetchFailure(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY, dispatchIdentity);
+      }
+      const { api } = await loadOperationalApiModule();
+      if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) return null;
+      if (isOperationalRequestDeadlineFailure()) {
+        return applyOperationalFetchFailure(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY, dispatchIdentity);
+      }
       const data = await api.admin.dashboardOperational({ signal: transportAbort.signal });
       const responseReceiptMs = Date.now();
-      if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) {
+      if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) return null;
+      if (!mayCommitInflightOperationalResponse()) {
+        if (isOperationalRequestDeadlineFailure()) {
+          return applyOperationalFetchFailure(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY, dispatchIdentity);
+        }
         return null;
       }
       commitOperationalDashboard(data, dispatchIdentity, requestGen, dispatchIdentityKey, responseReceiptMs);
       return cached;
     } catch (err) {
       if (isAbortError(err)) {
-        if (
-          requestDeadlineFired ||
-          isOperationalRequestDeadlineAbort(transportAbort.signal)
-        ) {
-          if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) {
-            return null;
-          }
-          return applyOperationalFetchFailure(
-            'operational_request_deadline_exceeded',
-            dispatchIdentity,
-          );
+        if (isOperationalRequestDeadlineFailure() || isOperationalRequestDeadlineAbort(transportAbort.signal)) {
+          if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) return null;
+          return applyOperationalFetchFailure(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY, dispatchIdentity);
         }
         return null;
       }
-      if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) {
-        return null;
-      }
+      if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) return null;
       return applyOperationalFetchFailure(
         err instanceof Error ? err.message : 'Dashboard konnte nicht geladen werden',
         dispatchIdentity,
@@ -459,6 +516,8 @@ export function resetOperationalDashboardAuthBoundary(): void {
   compositionReceiptMs = null;
   serverEvaluatedAtMs = null;
   verificationState = 'UNVERIFIED';
+  inflightDispatchDeadlineAtMs = 0;
+  inflightDispatchOutcome = 'active';
   commitSnapshot();
   notify();
 }
@@ -467,10 +526,19 @@ export function invalidateOperationalDashboard(): void {
   resetOperationalDashboardAuthBoundary();
 }
 
-export const OPERATIONAL_REFRESH_MS = REFRESH_MS;
+/** Default refresh interval; active refresh window uses `loadFrontendMasterDashboardP2b3Budget()`. */
+export const OPERATIONAL_REFRESH_MS = MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT.OPERATIONAL_REFRESH_MS;
 
 export function __setOperationalRequestDeadlineForTests(ms: number | null): void {
   operationalRequestDeadlineMsOverride = ms;
+}
+
+export function __getInflightDispatchOutcomeForTests(): OperationalInflightDispatchReason {
+  return inflightDispatchOutcome;
+}
+
+export function __getLastFetchErrorForTests(): string | null {
+  return lastFetchError;
 }
 
 export function __setOperationalDashboardForTests(
@@ -563,6 +631,8 @@ export function __resetOperationalDashboardForTests(): void {
   compositionReceiptMs = null;
   serverEvaluatedAtMs = null;
   verificationState = 'UNVERIFIED';
+  inflightDispatchDeadlineAtMs = 0;
+  inflightDispatchOutcome = 'active';
   if (projectionTimer) {
     clearInterval(projectionTimer);
     projectionTimer = null;

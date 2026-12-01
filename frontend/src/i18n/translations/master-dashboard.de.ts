@@ -78,4 +78,6 @@ export const masterDashboardDe = {
 
   'master.dashboard.lastKnownCritical':
     'Zuletzt bestätigt kritisch ({component}): {summary} — beobachtet {time}, aktueller Status ungewiss',
+  'master.dashboard.operationalRequestDeadlineExceeded':
+    'Die Betriebs-Dashboard-Anfrage wurde wegen Zeitüberschreitung beendet, bevor die Antwort vollständig war.',
 } as const;

@@ -1,5 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { MasterDashboardP2b3RuntimeConfig } from '@config/master-dashboard-p2b3.config';
 import { BillingStatus, OrganizationStatus } from '@prisma/client';
 import * as fs from 'fs';
 import { PrismaService } from '@shared/database/prisma.service';
@@ -15,13 +16,14 @@ import type {
   DashboardIncidentSeverity,
   ResilienceStatusDto,
 } from './platform-dashboard.types';
-import { MASTER_DASHBOARD_P2B3_BUDGET } from '../../synq/master-dashboard/p2b3-deadline-budget.config';
 import {
   createComposerDeadline,
   moduleErrorFromDependencyFailure,
   withCallerDeadline,
   type ComposerDeadlineContext,
 } from '../../synq/master-dashboard/p2b3-deadline';
+import { configureDashboardDependencyAdmission } from '../../synq/master-dashboard/p2b3-dependency-admission';
+import type { MasterDashboardP2b3Budget } from '../../synq/master-dashboard/p2b3-deadline-budget.config';
 
 const BACKUP_OK_MAX_AGE_MS = 26 * 60 * 60 * 1000;
 const BACKUP_STALE_MAX_AGE_MS = 48 * 60 * 60 * 1000;
@@ -204,8 +206,9 @@ export class PlatformConnectivitySummaryService {
 }
 
 @Injectable()
-export class PlatformDashboardService {
+export class PlatformDashboardService implements OnModuleInit {
   private readonly logger = new Logger(PlatformDashboardService.name);
+  private p2b3: MasterDashboardP2b3RuntimeConfig;
 
   private static readonly HIGH_VALUE_ENTITIES = new Set([
     'ORGANIZATION',
@@ -224,17 +227,42 @@ export class PlatformDashboardService {
     private readonly supportService: SupportService,
     private readonly resilienceStatus: PlatformResilienceStatusService,
     private readonly connectivitySummary: PlatformConnectivitySummaryService,
-  ) {}
+    private readonly config: ConfigService,
+  ) {
+    this.p2b3 = this.config.get<MasterDashboardP2b3RuntimeConfig>('masterDashboardP2b3') ?? {
+      budgets: {
+        DEPENDENCY_TIMEOUT_MS: 5000,
+        PLATFORM_HEALTH_TIMEOUT_MS: 8000,
+        DASHBOARD_COMPOSER_TIMEOUT_MS: 12000,
+        FRONTEND_REQUEST_TIMEOUT_MS: 15000,
+        OPERATIONAL_REFRESH_MS: 60000,
+      },
+      maxInFlightPerDependency: 1,
+    };
+  }
+
+  onModuleInit(): void {
+    configureDashboardDependencyAdmission(this.p2b3.maxInFlightPerDependency);
+  }
+
+  private budgets(): MasterDashboardP2b3Budget {
+    return this.p2b3.budgets;
+  }
 
   async getOperationalDashboard(): Promise<import('./platform-dashboard.types').DashboardOperationalDto> {
-    const composer = createComposerDeadline(
-      MASTER_DASHBOARD_P2B3_BUDGET.DASHBOARD_COMPOSER_TIMEOUT_MS,
+    const budgets = this.budgets();
+    const composer = createComposerDeadline(budgets.DASHBOARD_COMPOSER_TIMEOUT_MS);
+    return withCallerDeadline(
+      'dashboardComposer',
+      budgets.DASHBOARD_COMPOSER_TIMEOUT_MS,
+      () => this.composeOperationalDashboard(composer, budgets),
+      { composer },
     );
-    return this.composeOperationalDashboard(composer);
   }
 
   private async composeOperationalDashboard(
     composer: ComposerDeadlineContext,
+    budgets: MasterDashboardP2b3Budget,
   ): Promise<import('./platform-dashboard.types').DashboardOperationalDto> {
     const generatedAt = new Date().toISOString();
     const moduleErrors: Partial<Record<string, string>> = {};
@@ -244,13 +272,12 @@ export class PlatformDashboardService {
     type PlatformHealthValue = Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>>;
     let platformHealthForComposition: PlatformHealthValue | null = null;
 
-    const platformHealthBudgetMs = composer.childBudgetMs(
-      MASTER_DASHBOARD_P2B3_BUDGET.PLATFORM_HEALTH_TIMEOUT_MS,
-    );
+    const platformHealthBudgetMs = composer.childBudgetMs(budgets.PLATFORM_HEALTH_TIMEOUT_MS);
     const platformHealthPromise: Promise<PlatformHealthValue | null> = withCallerDeadline(
       'platformHealth',
       platformHealthBudgetMs,
       () => this.platformAdmin.getPlatformHealth(),
+      { composer },
     )
       .then((value) => {
         platformHealthForComposition = value;
@@ -262,18 +289,17 @@ export class PlatformDashboardService {
       });
 
     const dependencyCall = <T>(dependency: string, work: () => Promise<T>) =>
-      withCallerDeadline(
-        dependency,
-        composer.childBudgetMs(MASTER_DASHBOARD_P2B3_BUDGET.DEPENDENCY_TIMEOUT_MS),
-        work,
-      );
+      withCallerDeadline(dependency, composer.childBudgetMs(budgets.DEPENDENCY_TIMEOUT_MS), work, {
+        composer,
+      });
 
     const connectivityPromise = (async () => {
       await platformHealthPromise;
       return withCallerDeadline(
         'connectivity',
-        composer.childBudgetMs(MASTER_DASHBOARD_P2B3_BUDGET.DEPENDENCY_TIMEOUT_MS),
+        composer.childBudgetMs(budgets.DEPENDENCY_TIMEOUT_MS),
         () => this.connectivitySummary.getPlatformSummary(platformHealthForComposition),
+        { composer },
       );
     })();
 

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import dimoR9WebhookHealthConfig from '@config/dimo-r9-webhook-health.config';
+import masterDashboardP2b3Config from '@config/master-dashboard-p2b3.config';
 import { RedisModule } from '@shared/redis/redis.module';
 import { IamMfaModule } from '@modules/iam-mfa/iam-mfa.module';
 import { AuthApiModule } from '@modules/auth/auth.module';
@@ -44,6 +45,7 @@ import { DimoR9WebhookHealthService } from './dimo-r9-webhook-health/dimo-r9-web
 @Module({
   imports: [
     ConfigModule.forFeature(dimoR9WebhookHealthConfig),
+    ConfigModule.forFeature(masterDashboardP2b3Config),
     RedisModule,
     AuthApiModule,
     DimoModule,

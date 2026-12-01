@@ -77,4 +77,6 @@ export const masterDashboardFr = {
 
   'master.dashboard.lastKnownCritical':
     'Dernier critique confirmé ({component}) : {summary} — observé {time}, état actuel incertain',
+  'master.dashboard.operationalRequestDeadlineExceeded':
+    'La requête du tableau de bord opérationnel a expiré avant son achèvement.',
 } as const;

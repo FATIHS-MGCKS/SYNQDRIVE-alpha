@@ -14,7 +14,7 @@
 | `FRONTEND_REQUEST_TIMEOUT_MS` | 15000 | same |
 | `OPERATIONAL_REFRESH_MS` | 60000 | same (unchanged product refresh) |
 
-Validated by `validateMasterDashboardP2b3Budgets()` at load (backend `p2b3-deadline.ts`) and unit tests (TIME22).
+Validated by `validateMasterDashboardP2b3Budgets()` at load via `master-dashboard-p2b3.config.ts` (`registerAs('masterDashboardP2b3')`) and unit tests (TIME22 / `master-dashboard-p2b3.config.spec.ts`).
 
 ## Deadline propagation
 
@@ -25,7 +25,7 @@ Validated by `validateMasterDashboardP2b3Budgets()` at load (backend `p2b3-deadl
 
 ## Frontend
 
-- `operational-cache.ts` applies `FRONTEND_REQUEST_TIMEOUT_MS` via AbortController + deterministic `requestDeadlineFired` flag; distinguishes deadline from supersession/auth abort.
+- `operational-cache.ts` applies `FRONTEND_REQUEST_TIMEOUT_MS` from dispatch start (`p2b3-frontend-budget.ts`); `mayCommitInflightOperationalResponse` blocks late HTTP success; localized `master.dashboard.operationalRequestDeadlineExceeded` (9 locales); distinguishes deadline from supersession/auth via `inflightDispatchOutcome` + abort reason.
 
 ## Preserved
 
@@ -40,4 +40,29 @@ Validated by `validateMasterDashboardP2b3Budgets()` at load (backend `p2b3-deadl
 - `frontend/src/master/dashboard/operational-cache.p2b3.test.ts`
 - Mirror: `p2b3-deadline-budget.mirror.sync.spec.ts`
 
-Full regression matrix (P2A, P2B1, P2B2, Playwright 67, CI exact-head) **not re-certified in this change set** — required before independent acceptance merge.
+## Remediation seal (P2B3 runtime architecture — 2026-12-01)
+
+| Fix | Summary |
+|-----|---------|
+| FIX01 | `master-dashboard-p2b3.config.ts` (`registerAs`) + env validation; shared defaults/mirror preserved |
+| FIX02 | `p2b3-monotonic-clock.ts` + absolute `deadlineAtMs` composer budgets |
+| FIX03 | `DashboardDependencyAdmission` — slot held until work completes (`maxInFlight` env, default 1) |
+| FIX04 | End-to-end client deadline from dispatch start; `mayCommitInflightOperationalResponse`; i18n key all 9 locales |
+| FIX05 | Corrected TIME09 (authoritative technical critical), TIME06 HTTP harness, frontend adversarial tests |
+| FIX06 | **Partial** — see certification table below |
+
+**Owner approval note (FIX03):** `MASTER_DASHBOARD_P2B3_MAX_IN_FLIGHT_PER_DEPENDENCY` default `1` is initial configurable admission — not a measured capacity SLA.
+
+### FIX06 certification (agent run — Europe/Berlin 2026-12-01)
+
+| Gate | Result | Notes |
+|------|--------|-------|
+| Backend P2B3 + composer jest (`p2b3`, `platform-dashboard.composer`) | **PASS** | 26/26 |
+| Frontend `operational-cache.p2b3.test.ts` (TIME12–15) | **PASS** | 4/4 |
+| `npm run i18n:check` | **PASS** | new key in 9 locales |
+| Backend `tsc -p tsconfig.build.json` | **PASS** | |
+| Frontend `tsc -b --noEmit` | **PASS** | |
+| P2A / P2B1 30-case / P2B2 CACHE01–20 / Playwright 67 / R2×3 / full CI exact-head | **NOT RUN (this pass)** | mandatory before `INDEPENDENT_ACCEPTANCE_READY=YES` |
+| Inherited IAM 13 + cross-product 21 baselines | **NOT RE-RUN** | documented on P2B.2 evidence — **not waived** |
+
+Full regression matrix remains **required** before independent acceptance merge (`MERGE_HOLD` unchanged).

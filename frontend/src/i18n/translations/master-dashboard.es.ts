@@ -77,4 +77,6 @@ export const masterDashboardEs = {
 
   'master.dashboard.lastKnownCritical':
     'Último crítico confirmado ({component}): {summary} — observado {time}, estado actual incierto',
+  'master.dashboard.operationalRequestDeadlineExceeded':
+    'La solicitud del panel operativo superó el tiempo límite antes de completarse.',
 } as const;
