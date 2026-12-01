@@ -13,19 +13,40 @@ import { MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT } from '../../synq/master-dashboar
 import { __resetDashboardDependencyAdmissionForTests } from '../../synq/master-dashboard/p2b3-dependency-admission';
 
 const EVAL_AT = '2026-11-30T10:00:00.000Z';
+const BUDGETS = MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT;
 
 function hang<T>(): Promise<T> {
   return new Promise(() => {});
 }
 
-describe('Master Dashboard P2B.3 timeout & failure isolation (TIME01–TIME24)', () => {
+const healthyPlatform = {
+  generatedAt: EVAL_AT,
+  overallStatus: 'healthy',
+  readiness: { status: 'ok', checks: {} },
+  monitoring: { systemHealth: 'healthy' },
+  queues: [],
+  statusEvaluation: { aggregate: 'HEALTHY', overall: 'healthy', coverage: 'FULL', evaluatedAt: EVAL_AT },
+};
+
+const connectivityFixture = {
+  generatedAt: EVAL_AT,
+  dimoLinkedVehicles: 17,
+  freshness: { live: 9, standby: 3, signal_delayed: 2, offline: 2, no_signal: 1 },
+  platform: {
+    dimoTotal: 17,
+    dimoConnected: 15,
+    dimoDisconnected: 2,
+    pollErrorRatePercent: 1.25,
+    tokenHealthStatus: 'healthy',
+  },
+};
+
+/** Composer at production default budgets (5s / 8s / 12s). */
+describe('Master Dashboard P2B.3 timeout & failure isolation — composer at production budgets', () => {
   jest.setTimeout(60_000);
   const platformAdmin = { getPlatformHealth: jest.fn() };
   const billingAdmin = { getOverview: jest.fn() };
-  const supportService = {
-    getStats: jest.fn().mockResolvedValue({ totalOpen: 0, criticalOpen: 0 }),
-    getNewest: jest.fn().mockResolvedValue([]),
-  };
+  const supportService = { getStats: jest.fn(), getNewest: jest.fn() };
   const resilienceStatus = {
     getResilienceStatus: jest.fn().mockReturnValue({
       generatedAt: EVAL_AT,
@@ -37,37 +58,17 @@ describe('Master Dashboard P2B.3 timeout & failure isolation (TIME01–TIME24)',
       source: 'none',
     }),
   };
-  const connectivitySummary = {
-    getPlatformSummary: jest.fn().mockResolvedValue({
-      generatedAt: EVAL_AT,
-      dimoLinkedVehicles: 0,
-      freshness: { live: 0, standby: 0, signal_delayed: 0, offline: 0, no_signal: 0 },
-      platform: {
-        dimoTotal: 0,
-        dimoConnected: 0,
-        dimoDisconnected: 0,
-        pollErrorRatePercent: 0,
-        tokenHealthStatus: 'unknown',
-      },
-    }),
-  };
+  const connectivitySummary = { getPlatformSummary: jest.fn() };
   const prisma = {
-    activityLog: { findMany: jest.fn().mockResolvedValue([]) },
-    organization: {
-      count: jest.fn().mockResolvedValue(2),
-      findMany: jest.fn().mockResolvedValue([]),
-    },
-    user: { count: jest.fn().mockResolvedValue(5) },
-    prospect: { count: jest.fn().mockResolvedValue(0) },
-    billingSubscription: { findMany: jest.fn().mockResolvedValue([]) },
-    billingReconciliationDrift: { findMany: jest.fn().mockResolvedValue([]) },
+    activityLog: { findMany: jest.fn() },
+    organization: { count: jest.fn(), findMany: jest.fn() },
+    user: { count: jest.fn() },
+    prospect: { count: jest.fn() },
+    billingSubscription: { findMany: jest.fn() },
+    billingReconciliationDrift: { findMany: jest.fn() },
   };
 
   let service: PlatformDashboardService;
-
-  afterEach(() => {
-    jest.useRealTimers();
-  });
 
   beforeEach(async () => {
     jest.useRealTimers();
@@ -78,9 +79,7 @@ describe('Master Dashboard P2B.3 timeout & failure isolation (TIME01–TIME24)',
           provide: ConfigService,
           useValue: {
             get: (key: string) =>
-              key === 'masterDashboardP2b3'
-                ? { budgets: MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT, maxInFlightPerDependency: 1 }
-                : undefined,
+              key === 'masterDashboardP2b3' ? { budgets: BUDGETS, maxInFlightPerDependency: 1 } : undefined,
           },
         },
         { provide: PrismaService, useValue: prisma },
@@ -94,68 +93,120 @@ describe('Master Dashboard P2B.3 timeout & failure isolation (TIME01–TIME24)',
     service = module.get(PlatformDashboardService);
     service.onModuleInit();
     __resetDashboardDependencyAdmissionForTests();
-    jest.clearAllMocks();
+    for (const mock of [
+      platformAdmin.getPlatformHealth,
+      billingAdmin.getOverview,
+      supportService.getStats,
+      supportService.getNewest,
+      connectivitySummary.getPlatformSummary,
+      ...Object.values(prisma).flatMap((m) => Object.values(m)),
+    ]) {
+      mock.mockReset();
+    }
+    platformAdmin.getPlatformHealth.mockResolvedValue(healthyPlatform);
     billingAdmin.getOverview.mockResolvedValue({
-      mrr: null,
-      mrrIncomplete: true,
-      activeSubscriptions: 0,
+      mrr: 7350,
+      mrrIncomplete: false,
+      activeSubscriptions: 14,
       failedPayments: 0,
+      pastDueSubscriptions: 0,
     });
-    platformAdmin.getPlatformHealth.mockResolvedValue({
-      generatedAt: EVAL_AT,
-      overallStatus: 'healthy',
-      readiness: { status: 'ok', checks: {} },
-      monitoring: { systemHealth: 'healthy' },
-      queues: [],
-      statusEvaluation: {
-        aggregate: 'HEALTHY',
-        overall: 'healthy',
-        coverage: 'FULL',
-        evaluatedAt: EVAL_AT,
-      },
-    });
+    supportService.getStats.mockResolvedValue({ totalOpen: 6, criticalOpen: 0 });
+    supportService.getNewest.mockResolvedValue([]);
+    connectivitySummary.getPlatformSummary.mockResolvedValue(connectivityFixture);
+    prisma.activityLog.findMany.mockResolvedValue([]);
+    prisma.organization.count.mockResolvedValue(8);
+    prisma.organization.findMany.mockResolvedValue([]);
+    prisma.user.count.mockResolvedValue(41);
+    prisma.prospect.count.mockResolvedValue(3);
+    prisma.billingSubscription.findMany.mockResolvedValue([]);
+    prisma.billingReconciliationDrift.findMany.mockResolvedValue([]);
   });
 
-  it('TIME01 completes when dependencies resolve within budgets', async () => {
+  afterEach(() => {
+    __resetDashboardDependencyAdmissionForTests();
+  });
+
+  async function timed() {
+    const started = performance.now();
     const dto = await service.getOperationalDashboard();
+    return { dto, elapsed: performance.now() - started };
+  }
+
+  it('TIME01 all dependencies within budget: complete composition, every observation present, no module errors', async () => {
+    const { dto, elapsed } = await timed();
+    expect(elapsed).toBeLessThan(BUDGETS.DEPENDENCY_TIMEOUT_MS);
     expect(dto.moduleErrors).toEqual({});
-    expect(dto.platformHealth).not.toBeNull();
+    expect(dto.platformHealth).toEqual(expect.objectContaining({ overallStatus: 'healthy' }));
+    expect(dto.billing).toEqual(expect.objectContaining({ mrr: 7350, activeSubscriptions: 14 }));
+    expect(dto.support).toEqual(expect.objectContaining({ openTickets: 6 }));
+    expect(dto.connectivity?.dimoLinkedVehicles).toBe(17);
+    expect(dto.businessContext).toEqual(expect.objectContaining({ activeOrganizations: 8, totalUsers: 41 }));
+    expect(dto.statusEvaluation?.aggregate).toBe('HEALTHY');
   });
 
-  it('TIME02 single dependency timeout is isolated', async () => {
+  it('TIME02 single dependency timeout: only that module is marked; every other observation keeps its real value', async () => {
     billingAdmin.getOverview.mockImplementation(() => hang());
-    const dto = await service.getOperationalDashboard();
+    const { dto, elapsed } = await timed();
+    expect(elapsed).toBeGreaterThanOrEqual(BUDGETS.DEPENDENCY_TIMEOUT_MS - 50);
+    expect(elapsed).toBeLessThan(BUDGETS.DASHBOARD_COMPOSER_TIMEOUT_MS);
     expect(dto.moduleErrors.billing).toBe('timeout');
-    expect(dto.platformHealth).not.toBeNull();
+    expect(dto.billing).toBeNull();
+    expect(dto.moduleErrors.platformHealth).toBeUndefined();
+    expect(dto.moduleErrors.support).toBeUndefined();
+    expect(dto.moduleErrors.connectivity).toBeUndefined();
+    expect(dto.platformHealth).toEqual(expect.objectContaining({ overallStatus: 'healthy' }));
+    expect(dto.support).toEqual(expect.objectContaining({ openTickets: 6 }));
+    expect(dto.connectivity?.dimoLinkedVehicles).toBe(17);
   });
 
-  it('TIME03 multiple dependency timeouts remain independent', async () => {
+  it('TIME03 multiple independent timeouts run concurrently and each is marked independently', async () => {
     billingAdmin.getOverview.mockImplementation(() => hang());
     supportService.getStats.mockImplementation(() => hang());
-    const dto = await service.getOperationalDashboard();
+    const { dto, elapsed } = await timed();
+    // Concurrent: two 5s timeouts settle together, not sequentially (≥10s).
+    expect(elapsed).toBeLessThan(BUDGETS.DEPENDENCY_TIMEOUT_MS * 2 - 500);
     expect(dto.moduleErrors.billing).toBe('timeout');
     expect(dto.moduleErrors.support).toBe('timeout');
-    expect(dto.connectivity).not.toBeNull();
+    expect(dto.billing).toBeNull();
+    expect(dto.support).toBeNull();
+    expect(dto.moduleErrors.platformHealth).toBeUndefined();
+    expect(dto.platformHealth).toEqual(expect.objectContaining({ overallStatus: 'healthy' }));
+    expect(dto.connectivity?.dimoLinkedVehicles).toBe(17);
   });
 
-  it('TIME04 platform health timeout does not synthesize HEALTHY aggregate', async () => {
+  it('TIME04 Platform Health timeout: module marked, aggregate not HEALTHY, runtime domain unknown', async () => {
     platformAdmin.getPlatformHealth.mockImplementation(() => hang());
-    const dto = await service.getOperationalDashboard();
+    const { dto, elapsed } = await timed();
+    expect(elapsed).toBeGreaterThanOrEqual(BUDGETS.PLATFORM_HEALTH_TIMEOUT_MS - 50);
+    expect(elapsed).toBeLessThan(BUDGETS.DASHBOARD_COMPOSER_TIMEOUT_MS);
     expect(dto.moduleErrors.platformHealth).toBe('timeout');
     expect(dto.platformHealth).toBeNull();
     expect(dto.statusEvaluation?.aggregate).not.toBe('HEALTHY');
     expect(dto.domainStatus.runtime).toBe('unknown');
+    expect(dto.billing).toEqual(expect.objectContaining({ mrr: 7350 }));
   });
 
-  it('TIME08 preserves successful observations when billing times out', async () => {
+  it('TIME06 (service level, supplementary to HTTP evidence) hung platform health bounded by the platform-health budget', async () => {
+    platformAdmin.getPlatformHealth.mockImplementation(() => hang());
+    const { dto, elapsed } = await timed();
+    expect(elapsed).toBeLessThan(BUDGETS.DASHBOARD_COMPOSER_TIMEOUT_MS);
+    expect(dto.moduleErrors.platformHealth).toBe('timeout');
+  });
+
+  it('TIME08 successful independent observations are preserved with their exact values when another dependency times out', async () => {
+    const { dto: baseline } = await timed();
+    __resetDashboardDependencyAdmissionForTests();
     billingAdmin.getOverview.mockImplementation(() => hang());
-    const dto = await service.getOperationalDashboard();
+    const { dto } = await timed();
     expect(dto.moduleErrors.billing).toBe('timeout');
-    expect(dto.billing).toBeNull();
-    expect(dto.connectivity).not.toBeNull();
+    expect(dto.platformHealth).toEqual(baseline.platformHealth);
+    expect(dto.support).toEqual(baseline.support);
+    expect(dto.connectivity).toEqual(baseline.connectivity);
+    expect(dto.resilience).toEqual(baseline.resilience);
   });
 
-  it('TIME09 confirmed technical critical evidence survives unrelated billing timeout', async () => {
+  it('TIME09 confirmed critical evidence survives unrelated billing timeout', async () => {
     platformAdmin.getPlatformHealth.mockResolvedValue({
       generatedAt: EVAL_AT,
       overallStatus: 'critical',
@@ -172,49 +223,29 @@ describe('Master Dashboard P2B.3 timeout & failure isolation (TIME01–TIME24)',
         },
       ],
       queues: [],
-      statusEvaluation: {
-        aggregate: 'CRITICAL',
-        overall: 'critical',
-        coverage: 'FULL',
-        evaluatedAt: EVAL_AT,
-      },
+      statusEvaluation: { aggregate: 'CRITICAL', overall: 'critical', coverage: 'FULL', evaluatedAt: EVAL_AT },
     });
     billingAdmin.getOverview.mockImplementation(() => hang());
-    const dto = await service.getOperationalDashboard();
+    const { dto } = await timed();
     expect(dto.moduleErrors.billing).toBe('timeout');
-    const authoritative = dto.incidents.filter(
-      (i) => i.severity === 'critical' && i.onsetAuthoritative === true,
-    );
+    expect(dto.statusEvaluation?.aggregate).toBe('CRITICAL');
+    const authoritative = dto.incidents.filter((i) => i.severity === 'critical' && i.onsetAuthoritative === true);
     expect(authoritative.length).toBeGreaterThan(0);
     expect(dto.lastKnownCritical?.observedAt).toBe(EVAL_AT);
   });
 
-  it('TIME10 missing platform health prevents verified HEALTHY', async () => {
+  it('TIME10 missing required evidence prevents verified HEALTHY (absent and timed-out platform health)', async () => {
     platformAdmin.getPlatformHealth.mockResolvedValue(null);
-    const dto = await service.getOperationalDashboard();
-    expect(dto.statusEvaluation?.aggregate).not.toBe('HEALTHY');
+    const { dto: absent } = await timed();
+    expect(absent.statusEvaluation?.aggregate).not.toBe('HEALTHY');
+
+    __resetDashboardDependencyAdmissionForTests();
+    platformAdmin.getPlatformHealth.mockResolvedValue(healthyPlatform);
+    const { dto: verified } = await timed();
+    expect(verified.statusEvaluation?.aggregate).toBe('HEALTHY');
   });
 
-  it('TIME06 hung platform health cannot block composer indefinitely', async () => {
-    platformAdmin.getPlatformHealth.mockImplementation(() => hang());
-    const start = Date.now();
-    const dto = await service.getOperationalDashboard();
-    expect(Date.now() - start).toBeLessThan(
-      MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT.DASHBOARD_COMPOSER_TIMEOUT_MS + 3000,
-    );
-    expect(dto.moduleErrors.platformHealth).toBe('timeout');
-  }, 20_000);
-
-  it('TIME24 partial module failures preserve independent successful observations', async () => {
-    billingAdmin.getOverview.mockImplementation(() => hang());
-    const dto = await service.getOperationalDashboard();
-    expect(dto.moduleErrors.billing).toBe('timeout');
-    expect(dto.connectivity).not.toBeNull();
-    expect(dto.observations?.clientMustNotTreatGeneratedAtAsSourceObservation).toBe(true);
-    expect(dto.domainStatus).toBeDefined();
-  });
-
-  it('TIME11 queue unavailable does not force worker ok', async () => {
+  it('queue observation unavailable does not force worker domain ok (supplementary)', async () => {
     platformAdmin.getPlatformHealth.mockResolvedValue({
       generatedAt: EVAL_AT,
       overallStatus: 'warning',
@@ -224,7 +255,7 @@ describe('Master Dashboard P2B.3 timeout & failure isolation (TIME01–TIME24)',
       queues: [{ queue: 'telemetry', status: 'unavailable', observation: 'unavailable', failed: 0 }],
       statusEvaluation: { aggregate: 'DEGRADED', overall: 'warning', coverage: 'PARTIAL', evaluatedAt: EVAL_AT },
     });
-    const dto = await service.getOperationalDashboard();
+    const { dto } = await timed();
     expect(dto.domainStatus.worker).not.toBe('ok');
   });
 });

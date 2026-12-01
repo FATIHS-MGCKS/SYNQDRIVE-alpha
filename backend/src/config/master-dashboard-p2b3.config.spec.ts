@@ -5,8 +5,8 @@ import {
 } from './master-dashboard-p2b3.config';
 import { MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT } from '../synq/master-dashboard/p2b3-deadline-budget.config';
 
-describe('masterDashboardP2b3 runtime config (FIX01)', () => {
-  it('TIME23 loads masterDashboardP2b3 Nest configuration from env', () => {
+describe('masterDashboardP2b3 runtime config (FIX01; TIME22 env surface)', () => {
+  it('TIME22 loads owner-approved defaults into Nest configuration when env is unset', () => {
     const cfg = loadMasterDashboardP2b3ConfigFromEnv({});
     expect(cfg.budgets).toMatchObject(MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT);
     expect(cfg.maxInFlightPerDependency).toBe(1);
