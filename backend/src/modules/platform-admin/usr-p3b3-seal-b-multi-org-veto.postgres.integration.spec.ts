@@ -19,6 +19,7 @@ import {
   createUsrP3b3Stack,
   decodeAccessToken,
   GOVERNED_DEACTIVATE_REASON,
+  GOVERNED_SUSPEND_REASON,
   issueOrgBoundSession,
   seedActiveMembership,
   trustedInternalMaAuditReq,
@@ -98,7 +99,16 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     await expect(
       stack.globalAccountLifecycle.deactivateGlobalAccount(
         targetId,
-        { idempotencyKey: `b02-veto-${randomUUID()}`, reason: GOVERNED_DEACTIVATE_REASON },
+        { idempotencyKey: `b02-veto-dea-${randomUUID()}`, reason: GOVERNED_DEACTIVATE_REASON },
+        actorId,
+        req,
+      ),
+    ).rejects.toThrow(new RegExp(LAST_ORG_ADMIN_MESSAGE, 'i'));
+
+    await expect(
+      stack.globalAccountLifecycle.suspendGlobalAccount(
+        targetId,
+        { idempotencyKey: `b02-veto-sus-${randomUUID()}`, reason: GOVERNED_SUSPEND_REASON },
         actorId,
         req,
       ),
