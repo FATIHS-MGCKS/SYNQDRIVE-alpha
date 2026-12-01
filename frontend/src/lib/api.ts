@@ -763,8 +763,11 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
   const dispatchIdentity = captureAuthRequestDispatchIdentity();
   const run = () => executeFetch(path, options);
   let res = await run();
+  if (options?.signal?.aborted) {
+    throw new DOMException('Aborted during request', 'AbortError');
+  }
 
-  if (res.status === 401 && !isExcludedAuthTransportPath(path)) {
+  if (res.status === 401 && !isExcludedAuthTransportPath(path) && !options?.signal?.aborted) {
     try {
       res = await recoverFromUnauthorized({
         path,
@@ -779,19 +782,31 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
     }
   }
 
+  if (options?.signal?.aborted) {
+    throw new DOMException('Aborted during request', 'AbortError');
+  }
+
   if (!res.ok) {
+    if (options?.signal?.aborted) {
+      throw new DOMException('Aborted during request', 'AbortError');
+    }
     const body = await res.json().catch(() => ({}));
+    if (options?.signal?.aborted) {
+      throw new DOMException('Aborted during request', 'AbortError');
+    }
     if (
       res.status === 403 &&
       body &&
       typeof body === 'object' &&
       (body as { code?: string }).code === 'STEP_UP_REQUIRED'
     ) {
-      window.dispatchEvent(
-        new CustomEvent('synqdrive:step-up-required', {
-          detail: body as { code?: string; action?: string },
-        }),
-      );
+      if (!options?.signal?.aborted) {
+        window.dispatchEvent(
+          new CustomEvent('synqdrive:step-up-required', {
+            detail: body as { code?: string; action?: string },
+          }),
+        );
+      }
     }
     throw new Error(formatHttpErrorMessage(body, res.status, path));
   }
@@ -800,7 +815,14 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
     return undefined as T;
   }
 
+  if (options?.signal?.aborted) {
+    throw new DOMException('Aborted during request', 'AbortError');
+  }
+
   const text = await res.text();
+  if (options?.signal?.aborted) {
+    throw new DOMException('Aborted during request', 'AbortError');
+  }
   // 304 Not Modified can surface with an empty body in Safari/fetch while
   // res.ok stays true — treat as a failed read so callers retry/fallback
   // instead of silently showing an empty trip list.
@@ -850,7 +872,11 @@ export async function requestResult<T>(
     return { ok: false, status: 0, errorMessage: e instanceof Error ? e.message : 'Network error' };
   }
 
-  if (res.status === 401 && !isExcludedAuthTransportPath(path)) {
+  if (options?.signal?.aborted) {
+    return { ok: false, status: 0, errorMessage: 'Aborted' };
+  }
+
+  if (res.status === 401 && !isExcludedAuthTransportPath(path) && !options?.signal?.aborted) {
     try {
       res = await recoverFromUnauthorized({
         path,
@@ -871,14 +897,25 @@ export async function requestResult<T>(
     }
   }
 
+  if (options?.signal?.aborted) {
+    return { ok: false, status: 0, errorMessage: 'Aborted' };
+  }
+
   if (!res.ok) {
+    if (options?.signal?.aborted) {
+      return { ok: false, status: 0, errorMessage: 'Aborted' };
+    }
     const body = await res.json().catch(() => ({}));
+    if (options?.signal?.aborted) {
+      return { ok: false, status: 0, errorMessage: 'Aborted' };
+    }
     const normalized =
       body && typeof body === 'object'
         ? (body as { code?: string; message?: string; details?: unknown })
         : {};
     if (
       !meta?.suppressStepUpDispatch &&
+      !options?.signal?.aborted &&
       res.status === 403 &&
       normalized &&
       typeof normalized === 'object' &&
@@ -899,7 +936,13 @@ export async function requestResult<T>(
   }
 
   if (res.status === 204) return { ok: true, status: 204 };
+  if (options?.signal?.aborted) {
+    return { ok: false, status: 0, errorMessage: 'Aborted' };
+  }
   const text = await res.text();
+  if (options?.signal?.aborted) {
+    return { ok: false, status: 0, errorMessage: 'Aborted' };
+  }
   if (!text) return { ok: true, status: res.status };
   return { ok: true, status: res.status, data: JSON.parse(text) as T };
 }

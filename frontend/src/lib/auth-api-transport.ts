@@ -180,10 +180,14 @@ async function retryAfterRefreshWithoutMutation<T>(input: {
   throwIfRequestAborted(input.signal, 'auth-retry');
   if (isIdempotentReadMethod(input.method)) {
     const result = await input.retry();
+    throwIfRequestAborted(input.signal, 'auth-retry-complete');
     const maybeRes = result as Response;
     if (maybeRes instanceof Response && maybeRes.status === 401) {
-      if (getAuthSessionEpoch() === input.originEpoch) {
+      if (!input.signal?.aborted && getAuthSessionEpoch() === input.originEpoch) {
         clearAuthSession(true);
+      }
+      if (input.signal?.aborted) {
+        throw new DOMException('Aborted during auth-retry', 'AbortError');
       }
       throw new Error('Session expired');
     }

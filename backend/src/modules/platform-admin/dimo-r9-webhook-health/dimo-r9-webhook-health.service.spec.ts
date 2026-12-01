@@ -5,6 +5,7 @@ import { RedisDistributedLockService } from '@shared/redis/redis-distributed-loc
 import { RedisService } from '@shared/redis/redis.service';
 import { DimoR9WebhookHealthService } from './dimo-r9-webhook-health.service';
 import { R9_IGNITION_ID, R9_SPEED_ID } from './dimo-r9-webhook-health.evaluator';
+import { providerDiagnosticCode } from './r9-global-cache-sanitizer';
 
 const speedWebhook = {
   id: R9_SPEED_ID,
@@ -169,7 +170,7 @@ describe('DimoR9WebhookHealthService', () => {
     expect(res.ignition.healthy).toBe(false);
     expect(res.speed.state).toBe('HEALTHY');
     expect(res.lastSuccessfulProviderCheckAt).toBeNull();
-    expect(res.lastProviderError?.message).toMatch(/ignition/i);
+    expect(res.lastProviderError?.message).toBe(providerDiagnosticCode('PROVIDER_5XX'));
     expect(res.overall).not.toBe('HEALTHY');
   });
 
@@ -188,7 +189,7 @@ describe('DimoR9WebhookHealthService', () => {
     const res = await service.getHealth({ forceRefresh: true });
     expect(res.providerAccessState).toBe('AUTH_ERROR');
     expect(res.speed.state).toBe('UNKNOWN');
-    expect(res.lastProviderError?.message).toMatch(/speed/i);
+    expect(res.lastProviderError?.message).toBe(providerDiagnosticCode('AUTH_ERROR'));
     expect(res.overall).not.toBe('HEALTHY');
   });
 
@@ -518,5 +519,77 @@ describe('OD-P2B-03 — DimoR9WebhookHealthService global cache authority (CACHE
     const served = await service.getHealth();
     expect(served.servedFromCache).toBe(true);
     expect(JSON.stringify(served)).not.toMatch(/CANARY_R9_TOKEN|canary-user|canary@evil/);
+  });
+
+  it('CACHE16c — fresh response matches memory and redis sanitized projection', async () => {
+    triggers.listWebhooksDetailed.mockResolvedValue({
+      webhooks: [speedWebhook, ignitionWebhook],
+      error: null,
+    });
+    triggers.getWebhookSubscriberEntries.mockResolvedValue({ entries: cohortSubs, error: null });
+
+    const service = await createServiceWithRedis();
+    const fresh = await service.getHealth({ forceRefresh: true });
+    const mem = (service as unknown as { memoryCache: { payload: unknown } }).memoryCache.payload;
+    expect(JSON.stringify(fresh)).toBe(JSON.stringify(mem));
+    expect(redisSetex).toHaveBeenCalled();
+    const redisPayload = JSON.parse(String(redisSetex.mock.calls[0][2]));
+    expect(JSON.stringify(redisPayload)).toBe(JSON.stringify(mem));
+  });
+
+  it('CACHE16d — malformed legacy HEALTHY redis payload is not promoted', async () => {
+    const unsafeHealthy = {
+      generatedAt: new Date().toISOString(),
+      checkedAt: new Date().toISOString(),
+      cacheExpiresAt: new Date().toISOString(),
+      isStale: false,
+      staleReason: null,
+      overall: 'HEALTHY',
+      providerAccessState: 'OK',
+      lastSuccessfulProviderCheckAt: new Date().toISOString(),
+      lastProviderError: null,
+      refreshCadenceMs: 60_000,
+      minManualRefreshIntervalMs: 60_000,
+      rateLimitRetryAfterMs: null,
+      servedFromCache: true,
+      wakePipelineEvidence: 'NOT_EVALUATED',
+      cohort: { expectedTokenIds: [1], excludedTokenIds: [], excludedSubscribedTokenIds: [] },
+      speed: {
+        webhookId: 'not-contract-id',
+        kind: 'speed',
+        state: 'HEALTHY',
+        healthy: true,
+        definition: null,
+        subscriberTokenIds: [1],
+        expectedSubscriberTokenIds: [1],
+        subscriberCount: 1,
+        alerts: [],
+      },
+      ignition: {
+        webhookId: R9_IGNITION_ID,
+        kind: 'ignition',
+        state: 'HEALTHY',
+        healthy: true,
+        definition: null,
+        subscriberTokenIds: [1],
+        expectedSubscriberTokenIds: [1],
+        subscriberCount: 1,
+        alerts: [],
+      },
+      diagnostics: ['Bearer CANARY_R9_TOKEN'],
+    };
+    redisGet.mockImplementation(async (key: string) =>
+      key === baseConfig.redisCacheKey ? JSON.stringify(unsafeHealthy) : null,
+    );
+    const service = await createServiceWithRedis();
+    triggers.listWebhooksDetailed.mockResolvedValue({
+      webhooks: [speedWebhook, ignitionWebhook],
+      error: null,
+    });
+    triggers.getWebhookSubscriberEntries.mockResolvedValue({ entries: cohortSubs, error: null });
+    const served = await service.getHealth({ forceRefresh: true });
+    expect(served.overall).toBe('HEALTHY');
+    expect(served.servedFromCache).toBe(false);
+    expect(JSON.stringify(served)).not.toMatch(/CANARY_R9_TOKEN/);
   });
 });

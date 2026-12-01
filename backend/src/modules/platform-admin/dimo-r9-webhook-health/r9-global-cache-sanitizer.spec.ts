@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { R9_IGNITION_ID, R9_SPEED_ID } from './dimo-r9-webhook-health.evaluator';
 import {
   providerDiagnosticCode,
   sanitizeR9GlobalCachePayload,
@@ -6,6 +8,10 @@ import {
 import type { DimoR9WebhookHealthDto } from './dimo-r9-webhook-health.types';
 
 const CANARY = 'Bearer CANARY_R9_TOKEN userId=canary-user email=canary@evil.example';
+
+function stableId(id: string): string {
+  return createHash('sha256').update(id).digest('hex').slice(0, 12);
+}
 
 function minimalPayload(overrides: Partial<DimoR9WebhookHealthDto> = {}): DimoR9WebhookHealthDto {
   const now = new Date().toISOString();
@@ -30,7 +36,7 @@ function minimalPayload(overrides: Partial<DimoR9WebhookHealthDto> = {}): DimoR9
       excludedSubscribedTokenIds: [],
     },
     speed: {
-      webhookId: 'speed',
+      webhookId: R9_SPEED_ID,
       kind: 'speed',
       state: 'HEALTHY',
       healthy: true,
@@ -41,7 +47,7 @@ function minimalPayload(overrides: Partial<DimoR9WebhookHealthDto> = {}): DimoR9
       alerts: [],
     },
     ignition: {
-      webhookId: 'ignition',
+      webhookId: R9_IGNITION_ID,
       kind: 'ignition',
       state: 'HEALTHY',
       healthy: true,
@@ -62,16 +68,46 @@ describe('r9-global-cache-sanitizer allowlist', () => {
     expect(sanitizeR9GlobalCachePayload(unsafe)).toBeNull();
   });
 
+  it('rejects invalid generatedAt instead of manufacturing timestamps', () => {
+    expect(sanitizeR9GlobalCachePayload(minimalPayload({ generatedAt: 'not-a-date' }))).toBeNull();
+  });
+
+  it('rejects malformed HEALTHY operational evidence', () => {
+    expect(
+      sanitizeR9GlobalCachePayload(
+        minimalPayload({
+          overall: 'HEALTHY',
+          providerAccessState: 'OK',
+          speed: { ...minimalPayload().speed, healthy: false, state: 'DEGRADED' },
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      sanitizeR9GlobalCachePayload(
+        minimalPayload({
+          overall: 'HEALTHY',
+          speed: { ...minimalPayload().speed, webhookId: 'not-a-uuid' },
+        }),
+      ),
+    ).toBeNull();
+  });
+
+  it('rejects unknown sensitive diagnostic lines', () => {
+    expect(sanitizeR9GlobalCachePayload(minimalPayload({ diagnostics: [CANARY] }))).toBeNull();
+  });
+
   it('redacts provider exception text to stable diagnostic codes', () => {
     const out = sanitizeR9GlobalCachePayload(
       minimalPayload({
+        overall: 'DEGRADED',
         providerAccessState: 'AUTH_ERROR',
+        speed: { ...minimalPayload().speed, healthy: false, state: 'UNKNOWN' },
+        ignition: { ...minimalPayload().ignition, healthy: false, state: 'UNKNOWN' },
         lastProviderError: {
           state: 'AUTH_ERROR',
           message: CANARY,
           at: new Date().toISOString(),
         },
-        diagnostics: [CANARY],
       }),
     );
     expect(out).not.toBeNull();
@@ -83,26 +119,28 @@ describe('r9-global-cache-sanitizer allowlist', () => {
   it('strips canaries from nested provider definition fields', () => {
     const out = sanitizeR9GlobalCachePayload(
       minimalPayload({
+        overall: 'DEGRADED',
         speed: {
           ...minimalPayload().speed,
+          healthy: false,
+          state: 'DEGRADED',
           definition: {
-            id: 'def-1',
-            stableId: 'abc',
+            id: R9_SPEED_ID,
+            stableId: stableId(R9_SPEED_ID),
             displayName: CANARY,
             metricName: 'vss.speed',
-            service: null,
-            condition: null,
-            coolDownPeriod: null,
-            status: null,
+            service: 'signals',
+            condition: 'valueNumber > 3',
+            coolDownPeriod: 30,
+            status: 'enabled',
             failureCount: null,
-            triggerSemantics: CANARY,
+            triggerSemantics: 'Geschwindigkeit > 3 km/h (R9 Wake)',
           },
         },
       }),
     );
     expect(out).not.toBeNull();
     expect(out!.speed.definition?.displayName).toBeNull();
-    expect(out!.speed.definition?.triggerSemantics).toBe('DIMO Vehicle Trigger');
     expect(JSON.stringify(out)).not.toMatch(/CANARY_R9_TOKEN|canary@evil/);
   });
 

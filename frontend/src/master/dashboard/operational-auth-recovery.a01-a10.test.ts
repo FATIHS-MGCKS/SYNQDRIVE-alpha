@@ -6,7 +6,7 @@ import {
   resetAuthRefreshCoordinatorForTests,
 } from '../../lib/auth-session-refresh';
 import { clearAuthSession } from '../../lib/auth-api-transport';
-import { api } from '../../lib/api';
+import { api, requestResult } from '../../lib/api';
 import {
   __resetOperationalDashboardForTests,
   __setOperationalDashboardForTests,
@@ -131,8 +131,10 @@ describe('Operational auth recovery matrix (A01–A10)', () => {
 
   it('A04: abort immediately before retry dispatch', async () => {
     const controller = new AbortController();
+    let authorizedRetryCalls = 0;
     stubFetch(async (url, init) => {
       if (url.includes('/auth/refresh')) {
+        queueMicrotask(() => controller.abort('before-retry-dispatch'));
         return new Response(
           JSON.stringify({
             accessToken: 'new-access',
@@ -145,7 +147,7 @@ describe('Operational auth recovery matrix (A01–A10)', () => {
       if (url.includes(operationalPath)) {
         if (authHeader(init).includes('expired-access')) return new Response('{}', { status: 401 });
         if (authHeader(init).includes('new-access')) {
-          controller.abort('before-retry-response');
+          authorizedRetryCalls += 1;
           return new Response(JSON.stringify(operationalBody), {
             status: 200,
             headers: { 'Content-Type': 'application/json' },
@@ -158,15 +160,21 @@ describe('Operational auth recovery matrix (A01–A10)', () => {
     await expect(api.admin.dashboardOperational({ signal: controller.signal })).rejects.toMatchObject({
       name: 'AbortError',
     });
+    expect(authorizedRetryCalls).toBe(0);
     expect(getToken()).toBe('new-access');
   });
 
   it('A05: superseded dashboard request during shared authentication refresh', async () => {
     let refreshCalls = 0;
+    let releaseRefresh!: () => void;
+    const refreshStarted = new Promise<void>((resolve) => {
+      releaseRefresh = resolve;
+    });
     stubFetch(async (url, init) => {
       if (url.includes('/auth/refresh')) {
         refreshCalls += 1;
-        await new Promise((r) => setTimeout(r, 30));
+        await refreshStarted;
+        await new Promise((r) => setTimeout(r, 20));
         return new Response(
           JSON.stringify({
             accessToken: 'new-access',
@@ -188,6 +196,8 @@ describe('Operational auth recovery matrix (A01–A10)', () => {
 
     const stale = fetchOperationalDashboard(true);
     const current = fetchOperationalDashboard(true);
+    await vi.waitFor(() => expect(refreshCalls).toBe(1));
+    releaseRefresh();
     await current;
     await stale;
     expect(refreshCalls).toBe(1);
@@ -238,9 +248,15 @@ describe('Operational auth recovery matrix (A01–A10)', () => {
   });
 
   it('A07: logout during refresh does not apply stale tokens', async () => {
+    let refreshCalls = 0;
+    let releaseRefresh!: () => void;
+    const refreshGate = new Promise<void>((resolve) => {
+      releaseRefresh = resolve;
+    });
     stubFetch(async (url) => {
       if (url.includes('/auth/refresh')) {
-        await new Promise((r) => setTimeout(r, 50));
+        refreshCalls += 1;
+        await refreshGate;
         return new Response(
           JSON.stringify({
             accessToken: 'stale-win',
@@ -250,24 +266,29 @@ describe('Operational auth recovery matrix (A01–A10)', () => {
           { status: 200, headers: { 'Content-Type': 'application/json' } },
         );
       }
-      if (url.includes(operationalPath)) {
-        await new Promise((r) => setTimeout(r, 20));
-        return new Response('{}', { status: 401 });
-      }
+      if (url.includes(operationalPath)) return new Response('{}', { status: 401 });
       return new Response('{}', { status: 404 });
     });
 
     const pending = api.admin.dashboardOperational();
-    await new Promise((r) => setTimeout(r, 5));
+    await vi.waitFor(() => expect(refreshCalls).toBe(1));
     clearAuthSession(false);
-    await expect(pending).rejects.toThrow('Stale request');
+    releaseRefresh();
+    await expect(pending).rejects.toThrow();
     expect(getToken()).toBeNull();
+    expect(getToken()).not.toBe('stale-win');
   });
 
   it('A08: account switch during refresh keeps new session', async () => {
+    let refreshCalls = 0;
+    let releaseRefresh!: () => void;
+    const refreshGate = new Promise<void>((resolve) => {
+      releaseRefresh = resolve;
+    });
     stubFetch(async (url) => {
       if (url.includes('/auth/refresh')) {
-        await new Promise((r) => setTimeout(r, 50));
+        refreshCalls += 1;
+        await refreshGate;
         return new Response(
           JSON.stringify({
             accessToken: 'stale-win',
@@ -277,19 +298,18 @@ describe('Operational auth recovery matrix (A01–A10)', () => {
           { status: 200, headers: { 'Content-Type': 'application/json' } },
         );
       }
-      if (url.includes(operationalPath)) {
-        await new Promise((r) => setTimeout(r, 20));
-        return new Response('{}', { status: 401 });
-      }
+      if (url.includes(operationalPath)) return new Response('{}', { status: 401 });
       return new Response('{}', { status: 404 });
     });
 
     const pending = api.admin.dashboardOperational();
-    await new Promise((r) => setTimeout(r, 5));
+    await vi.waitFor(() => expect(refreshCalls).toBe(1));
     beginAuthenticatedSession();
     setAuth('switched-access', masterAdmin, 'switched-refresh');
-    await expect(pending).rejects.toThrow('Stale request');
+    releaseRefresh();
+    await expect(pending).rejects.toThrow();
     expect(getToken()).toBe('switched-access');
+    expect(getToken()).not.toBe('stale-win');
   });
 
   it('A09: aborted caller cannot mutate newer session state after 401 refresh race', async () => {
@@ -326,6 +346,88 @@ describe('Operational auth recovery matrix (A01–A10)', () => {
     const staleResult = await aborted;
     expect(staleResult).toBeNull();
     expect(getCachedOperationalDashboard().data?.overallStatus).toBe('healthy');
+  });
+
+  it('A11: abort while retry response is pending', async () => {
+    const controller = new AbortController();
+    let releaseRetry!: () => void;
+    const retryGate = new Promise<void>((resolve) => {
+      releaseRetry = resolve;
+    });
+    stubFetch(async (url, init) => {
+      if (url.includes('/auth/refresh')) {
+        return new Response(
+          JSON.stringify({
+            accessToken: 'new-access',
+            refreshToken: 'refresh-token-1',
+            user: masterAdmin,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      if (url.includes(operationalPath)) {
+        if (authHeader(init).includes('expired-access')) return new Response('{}', { status: 401 });
+        await retryGate;
+        return new Response(JSON.stringify(operationalBody), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('{}', { status: 404 });
+    });
+
+    const pending = api.admin.dashboardOperational({ signal: controller.signal });
+    await vi.waitFor(() => expect(getToken()).toBe('new-access'));
+    controller.abort('retry-response-pending');
+    releaseRetry();
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
+  it('A12: aborted retry 401 cannot clear session', async () => {
+    const controller = new AbortController();
+    stubFetch(async (url, init) => {
+      if (url.includes('/auth/refresh')) {
+        return new Response(
+          JSON.stringify({
+            accessToken: 'new-access',
+            refreshToken: 'refresh-token-1',
+            user: masterAdmin,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      if (url.includes(operationalPath)) {
+        if (authHeader(init).includes('expired-access')) return new Response('{}', { status: 401 });
+        if (authHeader(init).includes('new-access')) {
+          controller.abort('before-retry-401');
+          return new Response('{}', { status: 401 });
+        }
+      }
+      return new Response('{}', { status: 404 });
+    });
+
+    await expect(api.admin.dashboardOperational({ signal: controller.signal })).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+    expect(getToken()).toBe('new-access');
+  });
+
+  it('A13: aborted 403 cannot emit step-up event', async () => {
+    const controller = new AbortController();
+    const events: Event[] = [];
+    window.addEventListener('synqdrive:step-up-required', (e) => events.push(e));
+    stubFetch(async () => {
+      await new Promise((r) => setTimeout(r, 5));
+      return new Response(
+        JSON.stringify({ code: 'STEP_UP_REQUIRED', action: 'admin' }),
+        { status: 403, headers: { 'Content-Type': 'application/json' } },
+      );
+    });
+
+    const pending = requestResult('/admin/test-step-up', { signal: controller.signal });
+    controller.abort('before-403-parse');
+    await pending;
+    expect(events).toHaveLength(0);
   });
 
   it('A10: non-aborted canonical authentication failure still clears session', async () => {

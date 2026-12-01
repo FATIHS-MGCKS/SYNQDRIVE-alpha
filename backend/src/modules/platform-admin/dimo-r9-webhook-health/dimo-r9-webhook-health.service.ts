@@ -340,8 +340,14 @@ export class DimoR9WebhookHealthService {
 
     try {
       const snapshot = await this.probeProvider(nowMs);
-      await this.storeCache(snapshot, nowMs);
-      return snapshot;
+      const projected = await this.storeCache(snapshot, nowMs);
+      if (!projected) {
+        throw new ServiceUnavailableException({
+          code: 'R9_CACHE_PROJECTION_REJECTED',
+          message: 'R9 health snapshot failed authorization-independent projection',
+        });
+      }
+      return this.applyFreshnessPolicy(projected, nowMs);
     } finally {
       if (lock.acquired) {
         await this.releaseDistributedFetchLock(lock.handle);
@@ -364,33 +370,38 @@ export class DimoR9WebhookHealthService {
       subscriberCount: 0,
       alerts: [{ code: 'PROVIDER_FETCH_LOCK_CONTENTION', severity: 'HIGH' }],
     });
-    return this.applyFreshnessPolicy(
-      this.buildResponse({
-        generatedAt,
-        checkedAt: null,
-        providerAccessState: 'UNKNOWN',
-        lastProviderError: null,
-        lastSuccessfulProviderCheckAt: null,
-        diagnostics: ['Provider-Abfrage durch andere Replica — keine aktuellen Daten.'],
-        expected,
-        excluded,
-        speed: empty('speed', R9_SPEED_ID),
-        ignition: empty('ignition', R9_IGNITION_ID),
-        nowMs,
-        servedFromCache: false,
-      }),
+    const raw = this.buildResponse({
+      generatedAt,
+      checkedAt: null,
+      providerAccessState: 'UNKNOWN',
+      lastProviderError: null,
+      lastSuccessfulProviderCheckAt: null,
+      diagnostics: ['Provider-Abfrage durch andere Replica — keine aktuellen Daten.'],
+      expected,
+      excluded,
+      speed: empty('speed', R9_SPEED_ID),
+      ignition: empty('ignition', R9_IGNITION_ID),
       nowMs,
-    );
+      servedFromCache: false,
+    });
+    const projected = sanitizeR9GlobalCachePayload(raw);
+    if (!projected) {
+      return this.applyFreshnessPolicy(raw, nowMs);
+    }
+    return this.applyFreshnessPolicy(projected, nowMs);
   }
 
-  private async storeCache(snapshot: DimoR9WebhookHealthDto, nowMs: number): Promise<void> {
+  private async storeCache(
+    snapshot: DimoR9WebhookHealthDto,
+    nowMs: number,
+  ): Promise<DimoR9WebhookHealthDto | null> {
     const sanitized = sanitizeR9GlobalCachePayload(snapshot);
     if (!sanitized) {
       this.logger.warn('dimo_r9_webhook_health_cache_projection_rejected');
-      return;
+      return null;
     }
     this.memoryCache = { payload: sanitized, storedAtMs: nowMs };
-    if (!this.redis) return;
+    if (!this.redis) return sanitized;
     try {
       const ttlSec = Math.max(1, Math.ceil(this.config.cacheTtlMs / 1000));
       await this.redis.setex(this.config.redisCacheKey, ttlSec, JSON.stringify(sanitized));
@@ -400,6 +411,7 @@ export class DimoR9WebhookHealthService {
     } catch (err) {
       this.logger.warn(`dimo_r9_webhook_health_cache_write_failed: ${String(err)}`);
     }
+    return sanitized;
   }
 
   private subscriberFetchError(
