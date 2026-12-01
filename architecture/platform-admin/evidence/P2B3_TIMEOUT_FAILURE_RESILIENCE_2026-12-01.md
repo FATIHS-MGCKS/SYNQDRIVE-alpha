@@ -233,3 +233,20 @@ Machine-readable runner outputs (agent VM artifacts, not committed): backend 10 
 Inherited failure counts above are the measured numbers on this VM; they differ from the earlier "IAM 13 / cross-product 21" labels and are recorded as measured, not reconciled.
 
 Localization: no translation keys added or changed; DIMO count typing change is not user copy.
+
+### Main sync independent audit (2026-12-01 Europe/Berlin)
+
+| Item | Result |
+|------|--------|
+| Certified head (pre-sync) | `91b2ca02c66fdec286076a7665305bdb36768514` |
+| Latest `origin/main` | `45f02ca3340766b272828f2c125fd6ee81c7cac3` |
+| Post-sync HEAD | `dde31a2995a1d2374044447b80e510ef68a61a55` |
+| Merge conflicts | `PROGRESS_LEDGER.md` only — both USR-P3B3-SEAL-C-C06 and P2B3 rows preserved |
+| GitHub `mergeable` | **true** (post-push; was `dirty` / 25 commits behind) |
+| Platform Admin registry | **`AUDIT_IN_PROGRESS`** on main and branch — prior agent report **AUTHORITY_ACTIVE** was **incorrect**; no promotion/downgrade in this PR |
+| Protected `hardcoded-copy-inventory.json` vs `origin/main` | **0 byte diff** (restored after local `i18n:check`) |
+| P2B3 behavioral matrix (36 IDs) | Re-executed post-sync: backend bound **142/142**; frontend bound **48/48**; all **PASS** (traceability spec is not behavioral certification) |
+| Differential security-governance HTTP (5 suites) | Branch and main **identical**: **24 pass / 6 fail** in 2 suites (`session-revoke`, `session-audit` — HTTP 500 on revoke paths); **not introduced by P2B3 diff** (no `security-governance*` files in PR) |
+| Differential full frontend Vitest | **Same 30 failing files** on branch and main; **84** vs **85** failing assertions (main has one extra `i18n-pr-gate` authority-path parity case); none under `src/master/dashboard/` |
+| Legacy labels | **IAM 13** ≈ auth-recovery matrix **A01–A13** (all **PASS** on this branch); **cross-product 21** ≈ unrelated rental/i18n vitest debt — **not waived** |
+| `PR_CAUSED_FAILURES` | **none measured** |
