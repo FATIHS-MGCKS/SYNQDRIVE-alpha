@@ -1,68 +1,62 @@
 /**
- * P2B.3 certification integrity — each TIME/ADV id must have a dedicated executable test
- * whose name starts with the id (Jest/Vitest discovery). This file fails if bindings are missing.
+ * P2B.3 acceptance contract TRACEABILITY check (not behavioral certification).
+ *
+ * Verifies that every TIME/ADV id in the owner contract keeps its original meaning entry and that each
+ * declared binding resolves to an `it('<title>…')` in the named test file. Whether the behavior holds is
+ * established only by executing those bound tests.
  */
 import * as fs from 'fs';
 import * as path from 'path';
 
 const REPO_ROOT = path.resolve(__dirname, '../../../../');
+
+interface Binding {
+  file: string;
+  title: string;
+}
+interface Row {
+  id: string;
+  meaning: string;
+  bindings: Binding[];
+}
+
 const CONTRACT = JSON.parse(
   fs.readFileSync(
     path.join(REPO_ROOT, 'architecture/platform-admin/evidence/P2B3_TIME_ADV_ACCEPTANCE_CONTRACT.json'),
     'utf8',
   ),
-) as {
-  time: { id: string; meaning: string }[];
-  adv: { id: string; meaning: string }[];
-};
+) as { time: Row[]; adv: Row[] };
 
-const BACKEND_SRC = path.join(REPO_ROOT, 'backend/src');
-const FRONTEND_SRC = path.join(REPO_ROOT, 'frontend/src');
+const EXPECTED_IDS = [
+  ...Array.from({ length: 24 }, (_, i) => `TIME${String(i + 1).padStart(2, '0')}`),
+  ...Array.from({ length: 12 }, (_, i) => `ADV${String(i + 1).padStart(2, '0')}`),
+];
 
-function scanRoots(roots: string[]): string {
-  return roots
-    .flatMap((root) => {
-      const out: string[] = [];
-      const walk = (dir: string) => {
-        for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
-          const full = path.join(dir, ent.name);
-          if (ent.isDirectory()) {
-            if (ent.name === 'node_modules') continue;
-            walk(full);
-          } else if (/\.(spec|test)\.[tj]sx?$/.test(ent.name)) {
-            out.push(fs.readFileSync(full, 'utf8'));
-          }
-        }
-      };
-      walk(root);
-      return out;
-    })
-    .join('\n');
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-const CORPUS = scanRoots([BACKEND_SRC, FRONTEND_SRC]);
-
-function hasExecutableTest(id: string): boolean {
-  const patterns = [
-    new RegExp(`\\bit\\(['\`]${id}\\b`),
-    new RegExp(`\\bit\\.\\w+\\(['\`]${id}\\b`),
-    new RegExp(`\\bit\\(\\s*['\`]${id}\\s*[-—]`),
-  ];
-  return patterns.some((re) => re.test(CORPUS));
+function bindingResolves(binding: Binding): boolean {
+  const full = path.join(REPO_ROOT, binding.file);
+  if (!fs.existsSync(full)) return false;
+  const source = fs.readFileSync(full, 'utf8');
+  return new RegExp(`\\bit\\(\\s*['\`]${escapeRegExp(binding.title)}`).test(source);
 }
 
-describe('P2B.3 certification integrity (contract bindings)', () => {
-  it.each(CONTRACT.time.map((row) => [row.id, row.meaning] as const))(
-    '%s has dedicated executable test in repository',
-    (id) => {
-      expect(hasExecutableTest(id)).toBe(true);
-    },
-  );
+describe('P2B.3 acceptance contract traceability (not behavioral certification)', () => {
+  it('contract lists exactly the 36 owner ids, each with a meaning and at least one binding', () => {
+    const rows = [...CONTRACT.time, ...CONTRACT.adv];
+    expect(rows.map((r) => r.id)).toEqual(EXPECTED_IDS);
+    for (const row of rows) {
+      expect(row.meaning.length).toBeGreaterThan(0);
+      expect(row.bindings.length).toBeGreaterThan(0);
+    }
+  });
 
-  it.each(CONTRACT.adv.map((row) => [row.id, row.meaning] as const))(
-    '%s has dedicated executable test in repository',
-    (id) => {
-      expect(hasExecutableTest(id)).toBe(true);
+  it.each([...CONTRACT.time, ...CONTRACT.adv].flatMap((row) => row.bindings.map((b) => [row.id, b] as const)))(
+    '%s binding resolves to a test title',
+    (_id, binding) => {
+      expect(bindingResolves(binding)).toBe(true);
     },
   );
 });

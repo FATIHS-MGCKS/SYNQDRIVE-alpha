@@ -1,44 +1,94 @@
 {
-  "version": 1,
-  "scope": "P2B.3 OD-P2B-04 timeout and failure isolation — owner acceptance IDs (meanings fixed; do not reinterpret).",
+  "version": 2,
+  "scope": "P2B.3 OD-P2B-04 timeout and failure isolation — owner acceptance IDs with their ORIGINAL owner meanings (restored 2026-12-01 targeted evidence closeout; version 1 had reinterpreted several meanings and is superseded).",
+  "traceabilityNote": "Bindings map each ID to executed tests. p2b3-certification-integrity.spec.ts only checks that the bound test titles exist (traceability). Behavioral certification comes from executing the bound tests, not from the integrity check.",
   "time": [
-    { "id": "TIME01", "meaning": "Composer completes when dependencies resolve within budgets." },
-    { "id": "TIME02", "meaning": "Single dependency timeout is isolated in moduleErrors without collapsing unrelated observations." },
-    { "id": "TIME03", "meaning": "Multiple dependency timeouts remain independent." },
-    { "id": "TIME04", "meaning": "Platform health timeout does not synthesize HEALTHY aggregate." },
-    { "id": "TIME05", "meaning": "Hung dependency rejected before caller budget expires." },
-    { "id": "TIME06", "meaning": "Production operational HTTP route returns within composer budget under hung dependency (canonical auth boundary)." },
-    { "id": "TIME07", "meaning": "Nested child budgets cannot exceed remaining composer monotonic budget." },
-    { "id": "TIME08", "meaning": "Successful observations preserved when an unrelated dependency times out." },
-    { "id": "TIME09", "meaning": "Authoritative technical critical evidence survives unrelated billing timeout." },
-    { "id": "TIME10", "meaning": "Missing platform health prevents verified HEALTHY." },
-    { "id": "TIME11", "meaning": "Queue unavailable does not force worker domain ok." },
-    { "id": "TIME12", "meaning": "Frontend records localized deadline failure on transport abort." },
-    { "id": "TIME13", "meaning": "Eligible last-known critical retained on deadline failure." },
-    { "id": "TIME14", "meaning": "Supersession is not classified as deadline timeout." },
-    { "id": "TIME15", "meaning": "Late HTTP success after deadline cannot replace snapshot state." },
-    { "id": "TIME16", "meaning": "Late async rejection after caller deadline does not cause unhandled rejection." },
-    { "id": "TIME17", "meaning": "Repeated non-cancellable dependency timeouts do not accumulate admission resources." },
-    { "id": "TIME18", "meaning": "Fast success clears caller deadline timer." },
-    { "id": "TIME19", "meaning": "Hanging shared authentication refresh beyond frontend deadline does not block dashboard caller settlement." },
-    { "id": "TIME20", "meaning": "Identity transition during inflight fetch prevents stale observation commit." },
-    { "id": "TIME21", "meaning": "Dashboard and sidebar consumer parity under operational projection." },
-    { "id": "TIME22", "meaning": "Owner-approved budget defaults validated." },
-    { "id": "TIME23", "meaning": "Nest masterDashboardP2b3 config registration and validation." },
-    { "id": "TIME24", "meaning": "R9-safe independent observations preserved when other modules timeout (no destructive merge)." }
+    { "id": "TIME01", "meaning": "All dependencies within budget.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-timeout.p2b3.spec.ts", "title": "TIME01 all dependencies within budget" } ] },
+    { "id": "TIME02", "meaning": "Single dependency timeout.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-timeout.p2b3.spec.ts", "title": "TIME02 single dependency timeout" } ] },
+    { "id": "TIME03", "meaning": "Multiple independent timeouts.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-timeout.p2b3.spec.ts", "title": "TIME03 multiple independent timeouts" } ] },
+    { "id": "TIME04", "meaning": "Platform Health timeout.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-timeout.p2b3.spec.ts", "title": "TIME04 Platform Health timeout" } ] },
+    { "id": "TIME05", "meaning": "Entire composer deadline.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-boundaries.p2b3.spec.ts", "title": "TIME05 entire composer deadline" } ] },
+    { "id": "TIME06", "meaning": "Hung dependency cannot block the HTTP response indefinitely.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-operational.http-bounded.integration.spec.ts", "title": "TIME06 hung platform health cannot block the production HTTP response" } ] },
+    { "id": "TIME07", "meaning": "Nested deadline cannot exceed remaining parent budget.", "bindings": [
+      { "file": "backend/src/synq/master-dashboard/p2b3-deadline.spec.ts", "title": "TIME07 child budget cannot exceed remaining composer budget" } ] },
+    { "id": "TIME08", "meaning": "Successful independent observations preserved.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-timeout.p2b3.spec.ts", "title": "TIME08 successful independent observations are preserved" } ] },
+    { "id": "TIME09", "meaning": "Confirmed critical evidence survives unrelated timeout.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-timeout.p2b3.spec.ts", "title": "TIME09 confirmed critical evidence survives unrelated billing timeout" } ] },
+    { "id": "TIME10", "meaning": "Missing required evidence prevents verified HEALTHY.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-timeout.p2b3.spec.ts", "title": "TIME10 missing required evidence prevents verified HEALTHY" } ] },
+    { "id": "TIME11", "meaning": "Unavailable metrics never become zero.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-boundaries.p2b3.spec.ts", "title": "TIME11 unavailable connectivity metrics are null" },
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-boundaries.p2b3.spec.ts", "title": "TIME11 available connectivity metrics carry the real observed values" } ] },
+    { "id": "TIME12", "meaning": "Frontend deadline cancels operational transport.", "bindings": [
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "TIME12 frontend deadline aborts the operational transport signal" } ] },
+    { "id": "TIME13", "meaning": "Frontend timeout retains eligible observations.", "bindings": [
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3.test.ts", "title": "TIME13 frontend timeout retains eligible last-known critical observation" },
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-consumer-parity.test.ts", "title": "TIME21 dependency timeout, retained critical, recovery and auth reset" } ] },
+    { "id": "TIME14", "meaning": "Intentional cancellation is not classified as timeout.", "bindings": [
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "TIME14 intentional supersession with an abort-ignoring transport" },
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "TIME14 intentional logout with an abort-ignoring transport" } ] },
+    { "id": "TIME15", "meaning": "Late success cannot modify completed response.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-boundaries.p2b3.spec.ts", "title": "TIME15 late dependency success after timeout cannot modify the completed composer response" },
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "ADV07 late successful transport response after the deadline" } ] },
+    { "id": "TIME16", "meaning": "Late rejection causes no unhandled rejection.", "bindings": [
+      { "file": "backend/src/synq/master-dashboard/p2b3-deadline.spec.ts", "title": "TIME16 late rejection after caller deadline causes no unhandled rejection" },
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-boundaries.p2b3.spec.ts", "title": "ADV08 late rejection after caller timeout" } ] },
+    { "id": "TIME17", "meaning": "Repeated timeout cycles do not accumulate unbounded work.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-boundaries.p2b3.spec.ts", "title": "TIME17 repeated timeout cycles do not accumulate unbounded work" } ] },
+    { "id": "TIME18", "meaning": "Timers and abort listeners cleaned up.", "bindings": [
+      { "file": "backend/src/synq/master-dashboard/p2b3-deadline.spec.ts", "title": "TIME18 caller timers are cleared and downstream abort signals torn down" },
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "TIME18 / ADV12 every settlement path leaves no pending dispatch timers" } ] },
+    { "id": "TIME19", "meaning": "Shared authentication refresh remains safe.", "bindings": [
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "TIME19 / ADV06 hanging shared auth refresh" } ] },
+    { "id": "TIME20", "meaning": "Logout and identity transitions preserve P2B2 isolation.", "bindings": [
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "ADV09 / TIME20 logout then account switch during the deadline race" } ] },
+    { "id": "TIME21", "meaning": "Dashboard and sidebar remain consistent.", "bindings": [
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-consumer-parity.test.ts", "title": "TIME21 dependency timeout, retained critical, recovery and auth reset" } ] },
+    { "id": "TIME22", "meaning": "Configuration validation and invalid-value rejection.", "bindings": [
+      { "file": "backend/src/synq/master-dashboard/p2b3-deadline.spec.ts", "title": "TIME22 validates owner-approved defaults and rejects invalid values" },
+      { "file": "backend/src/config/master-dashboard-p2b3.config.spec.ts", "title": "TIME22 loads owner-approved defaults into Nest configuration" } ] },
+    { "id": "TIME23", "meaning": "No new retries or freshness thresholds.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-boundaries.p2b3.spec.ts", "title": "TIME23 timeouts add no dependency retries" },
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "TIME23 no automatic retry after the frontend deadline" } ] },
+    { "id": "TIME24", "meaning": "R9 cache, provider state and distributed lock contracts preserved.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/dimo-r9-webhook-health/dimo-r9-webhook-health.service.spec.ts", "title": "TIME24 lock acquire/release with ownership handle" } ] }
   ],
   "adv": [
-    { "id": "ADV01", "meaning": "Repeated caller timeouts cannot accumulate extra admission slots." },
-    { "id": "ADV02", "meaning": "Admission slot remains occupied after caller timeout until work completes." },
-    { "id": "ADV03", "meaning": "Slot becomes available only after actual work completion." },
-    { "id": "ADV04", "meaning": "Independent dependencies remain available while another is saturated." },
-    { "id": "ADV05", "meaning": "Caller settles when transport ignores AbortSignal." },
-    { "id": "ADV06", "meaning": "Hanging authentication refresh cannot block dashboard caller beyond deadline." },
-    { "id": "ADV07", "meaning": "Superseded inflight timer cannot mutate newer request state." },
-    { "id": "ADV08", "meaning": "Async work rejection releases admission slot." },
-    { "id": "ADV09", "meaning": "Auth boundary reset settles inflight promptly." },
-    { "id": "ADV10", "meaning": "Concurrent force refresh requests settle without deadlock." },
-    { "id": "ADV11", "meaning": "Wall-clock changes do not expand monotonic child budgets." },
-    { "id": "ADV12", "meaning": "Dispatch teardown clears inflight handles and deadline timers." }
+    { "id": "ADV01", "meaning": "Never-settling non-cancellable dependency across repeated dashboard requests.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-boundaries.p2b3.spec.ts", "title": "ADV01 never-settling non-cancellable dependency across repeated dashboard requests" } ] },
+    { "id": "ADV02", "meaning": "Admission slot occupied after caller timeout.", "bindings": [
+      { "file": "backend/src/synq/master-dashboard/p2b3-admission-adversarial.spec.ts", "title": "ADV02 admission slot remains occupied after caller timeout" } ] },
+    { "id": "ADV03", "meaning": "Slot available only after actual completion.", "bindings": [
+      { "file": "backend/src/synq/master-dashboard/p2b3-admission-adversarial.spec.ts", "title": "ADV03 slot becomes available only after actual work completion" },
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-operational.http-bounded.integration.spec.ts", "title": "ADV04 concurrent authorized requests" } ] },
+    { "id": "ADV04", "meaning": "Independent dependencies available while another is saturated.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-operational.http-bounded.integration.spec.ts", "title": "ADV04 concurrent authorized requests" },
+      { "file": "backend/src/synq/master-dashboard/p2b3-admission-adversarial.spec.ts", "title": "ADV04 independent dependencies remain available while another is saturated" } ] },
+    { "id": "ADV05", "meaning": "Frontend transport ignores AbortSignal indefinitely.", "bindings": [
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "ADV05 transport that ignores AbortSignal" } ] },
+    { "id": "ADV06", "meaning": "Shared auth refresh pending beyond caller deadline.", "bindings": [
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "TIME19 / ADV06 hanging shared auth refresh" } ] },
+    { "id": "ADV07", "meaning": "Late successful transport response after timeout.", "bindings": [
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "ADV07 late successful transport response after the deadline" } ] },
+    { "id": "ADV08", "meaning": "Late rejection after timeout.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-boundaries.p2b3.spec.ts", "title": "ADV08 late rejection after caller timeout" },
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "ADV08 late transport rejection after the deadline" } ] },
+    { "id": "ADV09", "meaning": "Logout and account switch during deadline race.", "bindings": [
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "ADV09 / TIME20 logout then account switch during the deadline race" } ] },
+    { "id": "ADV10", "meaning": "Concurrent forced refresh cannot mutate newer lifecycle state.", "bindings": [
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "ADV10 concurrent forced refresh" } ] },
+    { "id": "ADV11", "meaning": "Wall-clock changes cannot extend deadlines.", "bindings": [
+      { "file": "backend/src/synq/master-dashboard/p2b3-deadline.spec.ts", "title": "ADV11 wall-clock changes cannot extend child or composer deadlines" },
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "ADV11 wall-clock jumps cannot extend or shorten the frontend deadline" } ] },
+    { "id": "ADV12", "meaning": "Complete timer, listener and admission cleanup.", "bindings": [
+      { "file": "backend/src/modules/platform-admin/master-dashboard-p2b3-boundaries.p2b3.spec.ts", "title": "ADV12 composer settlement leaves no pending caller timers" },
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "TIME18 / ADV12 every settlement path leaves no pending dispatch timers" } ] }
   ]
 }
