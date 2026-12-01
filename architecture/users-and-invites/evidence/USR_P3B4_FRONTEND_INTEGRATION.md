@@ -23,6 +23,25 @@
 
 Four-segment IAM PostgreSQL gate: **369 / 51 / 0 skips** (`usr-p3a3-postgres-gate.sh`).
 
+## Repair pass (USR-P3B.4B implementation repair)
+
+| Item | Outcome |
+|------|---------|
+| **R01 protected inventory** | `hardcoded-copy-inventory.json` restored to `origin/main`; `git diff origin/main --` empty (0 bytes). `i18n:check:ci` read-only: inventory not written. |
+| **R02 nine-locale governance** | Native governance strings in `de/pl/fr/cs/nl/es/tr/it`; EN keys extended for effective-access UI; `master-security-access-governance-locale.runtime.ui.test.tsx`. |
+| **R03 operation identity** | `useConfirmedOperationId` for MFA reset, revoke-all, delete; session revoke map per session; drawer clears all pending on user change. |
+| **R04 ambiguous retry** | `master-security-privileged-retry.ts`; deletion `allowAmbiguousRetry: false`. |
+| **R06 effective access** | Fetch-generation stale guard; module permission flattening; expandable authoritative list. |
+| **R07 membership/roles** | Paginated org load; `admin.securityAccess.listOrgRoles`; stale role fetch generations. |
+| **Frontend vitest** | `src/master/security-access`: **83 tests / 19 files** (local, 2026-12-02 CET). |
+
+### Remaining acceptance gaps (merge hold)
+
+- **R10** dedicated PostgreSQL HTTP evidence for B01 membershipId + session `securityOperationId` matrix (A–L) not fully added in this pass (service unit test only for membershipId).
+- **R11** FA01–FA50 executable crosswalk not complete.
+- **R12** Playwright/browser screenshot acceptance not executed.
+- **Four-segment PostgreSQL gate** not re-certified locally in this VM (run hung; rely on CI).
+
 ## Certification
 
 Local gate execution and PR CI are recorded on the implementation PR branch HEAD — not claimed as merge/deploy/production.
