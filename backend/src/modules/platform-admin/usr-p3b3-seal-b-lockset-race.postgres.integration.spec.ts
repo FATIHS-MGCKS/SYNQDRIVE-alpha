@@ -68,6 +68,10 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
   it('B01 — uncovered org during lock admission yields CANONICAL_LOCKSET_RETRY then succeeds on retry', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
     await seedActiveMembership(prisma, orgId, targetId);
+    const beforeTarget = await prisma.user.findUniqueOrThrow({
+      where: { id: targetId },
+      select: { status: true, securityVersion: true, sessionVersion: true },
+    });
     const orgB = randomUUID();
     await prisma.organization.create({
       data: {
@@ -105,6 +109,13 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
 
     await competitor;
     await expect(globalPromise).rejects.toMatchObject({ response: { code: 'CANONICAL_LOCKSET_RETRY' } });
+
+    const afterRetryFail = await prisma.user.findUniqueOrThrow({
+      where: { id: targetId },
+      select: { status: true, securityVersion: true, sessionVersion: true },
+    });
+    expect(afterRetryFail).toEqual(beforeTarget);
+    expect(afterRetryFail.status).toBe(UserStatus.ACTIVE);
 
     const retry = await stack.globalAccountLifecycle.deactivateGlobalAccount(
       targetId,

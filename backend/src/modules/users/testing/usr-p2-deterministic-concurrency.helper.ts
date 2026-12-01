@@ -7,6 +7,7 @@ import {
   acquireOrgSessionWriteLock,
   acquireUserSessionWriteLock,
   IAM_ORG_SESSION_WRITE_LOCK_CLASS,
+  IAM_SECURITY_OPERATION_ADMISSION_LOCK_CLASS,
   IAM_USER_SESSION_WRITE_LOCK_CLASS,
 } from '@modules/auth/refresh-token-session-concurrency';
 
@@ -173,6 +174,41 @@ export async function countOrgAdvisoryLockWaiters(
       AND objid = hashtext(${organizationId}::text)
   `;
   return Number(rows[0]?.count ?? 0n);
+}
+
+export async function countSecurityOperationAdmissionLockWaiters(
+  observer: PrismaClient,
+  securityOperationId: string,
+): Promise<number> {
+  const rows = await observer.$queryRaw<Array<{ count: bigint }>>`
+    SELECT COUNT(*)::bigint AS count
+    FROM pg_locks
+    WHERE locktype = 'advisory'
+      AND granted = false
+      AND classid = ${IAM_SECURITY_OPERATION_ADMISSION_LOCK_CLASS}
+      AND objid = hashtext(${securityOperationId}::text)
+  `;
+  return Number(rows[0]?.count ?? 0n);
+}
+
+export async function waitUntilSecurityOperationAdmissionLockWaiters(
+  observer: PrismaClient,
+  securityOperationId: string,
+  minWaiters: number,
+  options?: { timeoutMs?: number; pollMs?: number },
+): Promise<void> {
+  const timeoutMs = options?.timeoutMs ?? 45_000;
+  const pollMs = options?.pollMs ?? 10;
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if ((await countSecurityOperationAdmissionLockWaiters(observer, securityOperationId)) >= minWaiters) {
+      return;
+    }
+    await new Promise((r) => setTimeout(r, pollMs));
+  }
+  throw new Error(
+    `security-operation admission waiters for ${securityOperationId} did not reach ${minWaiters} within ${timeoutMs}ms`,
+  );
 }
 
 export async function waitUntilOrgAdvisoryLockWaiters(

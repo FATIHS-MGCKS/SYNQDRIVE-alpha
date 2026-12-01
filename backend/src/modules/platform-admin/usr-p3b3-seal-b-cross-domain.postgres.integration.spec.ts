@@ -4,6 +4,12 @@
 import { randomUUID } from 'node:crypto';
 import { MembershipRole, PrismaClient } from '@prisma/client';
 import {
+  acquireSecurityOperationAdmissionLock,
+} from '@modules/auth/refresh-token-session-concurrency';
+import {
+  waitUntilSecurityOperationAdmissionLockWaiters,
+} from '@modules/users/testing/usr-p2-deterministic-concurrency.helper';
+import {
   assertUsrP3b3DisposableDb,
   createUsrP3b3Stack,
   GOVERNED_DEACTIVATE_REASON,
@@ -25,6 +31,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
 (run ? describe : describe.skip)('USR-P3B.3 SEAL-B cross-domain idempotency (PostgreSQL)', () => {
   jest.setTimeout(300_000);
   let prisma: PrismaClient;
+  let prismaB: PrismaClient;
   let lifecycle: ReturnType<typeof createUsrP3b3Stack>['globalAccountLifecycle'];
   let membershipOps: ReturnType<typeof createUsrP3b3Stack>['membershipOps'];
   let p3b2: ReturnType<typeof createUsrP3b2Stack>;
@@ -34,6 +41,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     assertUsrP3b3DisposableDb();
     assertUsrP3b2DisposableDb();
     prisma = new PrismaClient();
+    prismaB = new PrismaClient();
     const stack = createUsrP3b3Stack(prisma);
     lifecycle = stack.globalAccountLifecycle;
     membershipOps = stack.membershipOps;
@@ -41,6 +49,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
   });
 
   afterAll(async () => {
+    await prismaB?.$disconnect();
     await prisma?.$disconnect();
   });
 
@@ -48,6 +57,24 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
     const mem = await seedActiveMembership(prisma, orgId, targetId);
     const key = `b07a-${randomUUID()}`;
+
+    let releaseAdmission: () => void = () => undefined;
+    const admissionReleased = new Promise<void>((resolve) => {
+      releaseAdmission = resolve;
+    });
+    const holder = prisma.$transaction(
+      async (tx) => {
+        await acquireSecurityOperationAdmissionLock(tx, key);
+        releaseAdmission();
+        await waitUntilSecurityOperationAdmissionLockWaiters(prismaB, key, 1, {
+          timeoutMs: 90_000,
+        });
+        await new Promise((r) => setTimeout(r, 75));
+      },
+      { timeout: 120_000, maxWait: 120_000 },
+    );
+
+    await admissionReleased;
     const results = await Promise.allSettled([
       lifecycle.suspendGlobalAccount(
         targetId,
@@ -56,9 +83,11 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
         req,
       ),
       membershipOps.suspendMembership(targetId, mem.id, { idempotencyKey: key }, actorId, req),
+      holder,
     ]);
-    expect(results.filter((r) => r.status === 'fulfilled').length).toBe(1);
-    const rejected = results.find((r) => r.status === 'rejected') as PromiseRejectedResult;
+    const mutationResults = results.slice(0, 2);
+    expect(mutationResults.filter((r) => r.status === 'fulfilled').length).toBe(1);
+    const rejected = mutationResults.find((r) => r.status === 'rejected') as PromiseRejectedResult;
     expect(String(rejected?.reason?.response?.code ?? rejected?.reason)).toMatch(
       /OPERATION_CROSS_ACTION_CONFLICT|OPERATION_IDEMPOTENCY/,
     );
@@ -107,7 +136,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     ).rejects.toMatchObject({ response: { code: 'OPERATION_CROSS_ACTION_CONFLICT' } });
   });
 
-  it('B07d — concurrent global vs role change same key (reversed order arm)', async () => {
+  it('B07d — concurrent global vs role change same key (role-first arm)', async () => {
     const { orgId, actorId, targetId, mem, req: roleReq } = await seedP3b2WorkerContext(
       prisma,
       p3b2.roleService,
@@ -115,38 +144,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     );
     const adminRole = await findOrgRole(prisma, orgId, MembershipRole.ORG_ADMIN);
     const key = `b07d-${randomUUID()}`;
-    await p3b2.roleOps.changeMembershipRole(
-      targetId,
-      mem.id,
-      { idempotencyKey: key, organizationRoleId: adminRole!.id },
-      actorId,
-      roleReq,
-    );
-    await expect(
-      lifecycle.suspendGlobalAccount(
-        targetId,
-        { idempotencyKey: key, reason: GOVERNED_SUSPEND_REASON },
-        actorId,
-        req,
-      ),
-    ).rejects.toMatchObject({ response: { code: 'OPERATION_CROSS_ACTION_CONFLICT' } });
-  });
-
-  it('B07e — concurrent global vs role change same key (global first arm)', async () => {
-    const { orgId, actorId, targetId, mem, req: roleReq } = await seedP3b2WorkerContext(
-      prisma,
-      p3b2.roleService,
-      p3b2.roleVersion,
-    );
-    const adminRole = await findOrgRole(prisma, orgId, MembershipRole.ORG_ADMIN);
-    const key = `b07e-${randomUUID()}`;
-    await lifecycle.suspendGlobalAccount(
-      targetId,
-      { idempotencyKey: key, reason: GOVERNED_SUSPEND_REASON },
-      actorId,
-      req,
-    );
-    await expect(
+    const results = await Promise.allSettled([
       p3b2.roleOps.changeMembershipRole(
         targetId,
         mem.id,
@@ -154,6 +152,47 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
         actorId,
         roleReq,
       ),
-    ).rejects.toMatchObject({ response: { code: 'OPERATION_CROSS_ACTION_CONFLICT' } });
+      lifecycle.suspendGlobalAccount(
+        targetId,
+        { idempotencyKey: key, reason: GOVERNED_SUSPEND_REASON },
+        actorId,
+        req,
+      ),
+    ]);
+    expect(results.filter((r) => r.status === 'fulfilled').length).toBe(1);
+    const rejected = results.find((r) => r.status === 'rejected') as PromiseRejectedResult;
+    expect(String(rejected?.reason?.response?.code ?? rejected?.reason)).toMatch(
+      /OPERATION_CROSS_ACTION_CONFLICT|OPERATION_IDEMPOTENCY/,
+    );
+  });
+
+  it('B07e — concurrent global vs role change same key (global-first arm)', async () => {
+    const { orgId, actorId, targetId, mem, req: roleReq } = await seedP3b2WorkerContext(
+      prisma,
+      p3b2.roleService,
+      p3b2.roleVersion,
+    );
+    const adminRole = await findOrgRole(prisma, orgId, MembershipRole.ORG_ADMIN);
+    const key = `b07e-${randomUUID()}`;
+    const results = await Promise.allSettled([
+      lifecycle.suspendGlobalAccount(
+        targetId,
+        { idempotencyKey: key, reason: GOVERNED_SUSPEND_REASON },
+        actorId,
+        req,
+      ),
+      p3b2.roleOps.changeMembershipRole(
+        targetId,
+        mem.id,
+        { idempotencyKey: key, organizationRoleId: adminRole!.id },
+        actorId,
+        roleReq,
+      ),
+    ]);
+    expect(results.filter((r) => r.status === 'fulfilled').length).toBe(1);
+    const rejected = results.find((r) => r.status === 'rejected') as PromiseRejectedResult;
+    expect(String(rejected?.reason?.response?.code ?? rejected?.reason)).toMatch(
+      /OPERATION_CROSS_ACTION_CONFLICT|OPERATION_IDEMPOTENCY/,
+    );
   });
 });

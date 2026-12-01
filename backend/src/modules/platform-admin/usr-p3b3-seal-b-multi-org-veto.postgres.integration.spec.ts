@@ -14,6 +14,7 @@ import {
 import { LAST_ORG_ADMIN_MESSAGE } from '@shared/auth/permission.constants';
 import { membershipHasEffectiveAdminPrivileges } from '@modules/users/policies/role-change-impact.policy';
 import { OrganizationRoleVersionService } from '@modules/users/organization-role-version.service';
+import { PlatformPermissionService } from '@modules/users/platform-permissions/platform-permission.service';
 import {
   assertUsrP3b3DisposableDb,
   createUsrP3b3Stack,
@@ -33,6 +34,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
   let prisma: PrismaClient;
   let stack: ReturnType<typeof createUsrP3b3Stack>;
   let roleVersion: OrganizationRoleVersionService;
+  let platformPermissions: PlatformPermissionService;
   const req = trustedInternalMaAuditReq;
 
   beforeAll(() => {
@@ -40,6 +42,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     prisma = new PrismaClient();
     stack = createUsrP3b3Stack(prisma);
     roleVersion = new OrganizationRoleVersionService(prisma as never);
+    platformPermissions = new PlatformPermissionService(prisma as never);
   });
 
   afterAll(async () => {
@@ -198,6 +201,90 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     ).rejects.toThrow(new RegExp(LAST_ORG_ADMIN_MESSAGE, 'i'));
   });
 
+  async function seedAsymmetricLastAdminFixture() {
+    const actorId = randomUUID();
+    const targetId = randomUUID();
+    const spareA = randomUUID();
+    const orgA = randomUUID();
+    const orgB = randomUUID();
+    await prisma.organization.createMany({
+      data: [
+        { id: orgA, companyName: 'B02 asym A', businessType: BusinessType.RENTAL, status: OrganizationStatus.ACTIVE },
+        { id: orgB, companyName: 'B02 asym B', businessType: BusinessType.RENTAL, status: OrganizationStatus.ACTIVE },
+      ],
+    });
+    await prisma.user.createMany({
+      data: [
+        {
+          id: actorId,
+          email: `ma-${actorId.slice(0, 8)}@example.test`,
+          platformRole: UserPlatformRole.MASTER_ADMIN,
+          status: UserStatus.ACTIVE,
+        },
+        {
+          id: targetId,
+          email: `tgt-${targetId.slice(0, 8)}@example.test`,
+          platformRole: UserPlatformRole.USER,
+          status: UserStatus.ACTIVE,
+        },
+        {
+          id: spareA,
+          email: `spare-a-${spareA.slice(0, 8)}@example.test`,
+          platformRole: UserPlatformRole.USER,
+          status: UserStatus.ACTIVE,
+        },
+      ],
+    });
+    const memA = await seedActiveMembership(prisma, orgA, targetId, MembershipRole.ORG_ADMIN);
+    const memB = await seedActiveMembership(prisma, orgB, targetId, MembershipRole.ORG_ADMIN);
+    await seedActiveMembership(prisma, orgA, spareA, MembershipRole.ORG_ADMIN);
+    return { actorId, targetId, orgA, orgB, memA, memB };
+  }
+
+  it('B02d — org A spare admin / org B sole-admin veto snapshots preserved', async () => {
+    const { actorId, targetId, memA, memB } = await seedAsymmetricLastAdminFixture();
+    const userSnap = await prisma.user.findUniqueOrThrow({
+      where: { id: targetId },
+      select: { status: true, securityVersion: true, sessionVersion: true, platformRole: true },
+    });
+    const memASnap = await prisma.organizationMembership.findUniqueOrThrow({
+      where: { id: memA.id },
+      select: { role: true, status: true, membershipVersion: true },
+    });
+    const memBSnap = await prisma.organizationMembership.findUniqueOrThrow({
+      where: { id: memB.id },
+      select: { role: true, status: true, membershipVersion: true },
+    });
+
+    await expect(
+      stack.globalAccountLifecycle.deactivateGlobalAccount(
+        targetId,
+        { idempotencyKey: `b02d-${randomUUID()}`, reason: GOVERNED_DEACTIVATE_REASON },
+        actorId,
+        req,
+      ),
+    ).rejects.toThrow(new RegExp(LAST_ORG_ADMIN_MESSAGE, 'i'));
+
+    expect(
+      await prisma.user.findUniqueOrThrow({
+        where: { id: targetId },
+        select: { status: true, securityVersion: true, sessionVersion: true, platformRole: true },
+      }),
+    ).toEqual(userSnap);
+    expect(
+      await prisma.organizationMembership.findUniqueOrThrow({
+        where: { id: memA.id },
+        select: { role: true, status: true, membershipVersion: true },
+      }),
+    ).toEqual(memASnap);
+    expect(
+      await prisma.organizationMembership.findUniqueOrThrow({
+        where: { id: memB.id },
+        select: { role: true, status: true, membershipVersion: true },
+      }),
+    ).toEqual(memBSnap);
+  });
+
   it('B02c — spare admins in both orgs enable governed global deactivate', async () => {
     const { actorId, targetId, orgA, orgB, memA, memB } = await seedSoleAdminTwoOrgs();
     const spareA = randomUUID();
@@ -226,5 +313,53 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     expect(
       (await prisma.organizationMembership.findUniqueOrThrow({ where: { id: memB.id } })).role,
     ).toBe(MembershipRole.ORG_ADMIN);
+  });
+
+  it('B02e — canonical MASTER_BILLING grant race during global deactivate admission', async () => {
+    const actorId = randomUUID();
+    const delegateId = randomUUID();
+    await prisma.user.createMany({
+      data: [
+        {
+          id: actorId,
+          email: `ma-${actorId.slice(0, 8)}@example.test`,
+          platformRole: UserPlatformRole.MASTER_ADMIN,
+          status: UserStatus.ACTIVE,
+        },
+        {
+          id: delegateId,
+          email: `delegate-${delegateId.slice(0, 8)}@example.test`,
+          platformRole: UserPlatformRole.USER,
+          status: UserStatus.ACTIVE,
+        },
+      ],
+    });
+    const deactivatePromise = stack.globalAccountLifecycle.deactivateGlobalAccount(
+      delegateId,
+      { idempotencyKey: `b02e-dea-${randomUUID()}`, reason: GOVERNED_DEACTIVATE_REASON },
+      actorId,
+      req,
+    );
+    const grantPromise = platformPermissions.grantMasterBilling(delegateId, actorId);
+    const [deaResult, grantResult] = await Promise.allSettled([deactivatePromise, grantPromise]);
+    const fulfilled = [deaResult, grantResult].filter((r) => r.status === 'fulfilled');
+    expect(fulfilled.length).toBeGreaterThanOrEqual(1);
+    if (deaResult.status === 'fulfilled') {
+      expect(deaResult.value.resultingGlobalStatus).toBe(UserStatus.INACTIVE);
+      if (grantResult.status === 'fulfilled') {
+        expect(grantResult.value.granted).toBe(true);
+      }
+    }
+    const grants = await prisma.userPlatformPermissionGrant.count({
+      where: { userId: delegateId, revokedAt: null },
+    });
+    expect(grants).toBeLessThanOrEqual(1);
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { id: delegateId },
+      select: { status: true },
+    });
+    if (user.status === UserStatus.INACTIVE) {
+      expect(await platformPermissions.hasActiveMasterBillingGrant(delegateId)).toBe(false);
+    }
   });
 });
