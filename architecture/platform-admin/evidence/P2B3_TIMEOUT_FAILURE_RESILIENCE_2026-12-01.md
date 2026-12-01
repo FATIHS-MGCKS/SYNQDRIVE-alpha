@@ -147,3 +147,89 @@ Validated by `validateMasterDashboardP2b3Budgets()` at load via `master-dashboar
 **Residual (documented, not waived):** IAM 13-case + cross-product 21 baseline failures on inherited matrices; **TIME21** does not re-run full hook-level CACHE14 render parity (projection helper parity only); concurrent operational HTTP certified under separate non-ID test (ADV04 remains admission dependency saturation).
 
 **P2B3_FINAL_VERDICT:** `MERGE_HOLD` · **INDEPENDENT_ACCEPTANCE_READY:** conditional on exact-head CI for integrity repair SHA (local gates PASS).
+### P2B.3 targeted evidence closeout (2026-12-01 Europe/Berlin — bounded evidence correction)
+
+Mode: `BOUNDED_EVIDENCE_CORRECTION`, `MERGE_HOLD`. Starting head `4c96b8d83c4dcc66943e790896586076c4e25c41`. No architecture rewrite; PAD-DEC-025 (per-dependency admission, fail-fast, slot released only after actual completion) preserved unchanged.
+
+#### Corrections to earlier sections of this document (not rewritten in place)
+
+| Earlier claim | Correction |
+|---------------|------------|
+| "§ certification integrity repair" — TIME06 HTTP evidence on production route | The bound test used a test-local controller / test auth guard. **SUPERSEDED** by `master-dashboard-p2b3-operational.http-bounded.integration.spec.ts` on the P2B.1 real-JWT harness (real `PlatformAdminController`, `AuthGuard` → `RolesGuard` → `MasterAdminMfaGuard`, real `PlatformDashboardService` composer, production 5s/8s/12s budgets). |
+| Contract v1 "meanings fixed; do not reinterpret" | v1 had reinterpreted several owner meanings (e.g. TIME05, TIME11, TIME17, TIME18, TIME22–TIME24, ADV01, ADV06–ADV12). **SUPERSEDED** by contract v2 with the original owner meanings and explicit bindings. |
+| Integrity gate "fails CI if any contract ID lacks executable binding" presented as certification | The integrity spec is **traceability only** (binding titles exist). Behavioral certification = execution of the bound tests (matrix below). |
+| "Residual: TIME21 projection helper parity only" | Closed: TIME21 now renders the real `useMasterDashboardOperational` and `useMasterNavBadges` consumers (CACHE14 harness) across four transitions. |
+| Frontend TIME19/ADV06 and ADV07–ADV12 evidence | Earlier tests mocked `lib/api` (and one ADV06 never reached the refresh path). **SUPERSEDED** by real `api.ts` → `auth-api-transport.ts` → stubbed `fetch` evidence. |
+| Execution completion matrices (TIME01–TIME24 / ADV01–ADV12 PASS) | Several rows asserted only property presence or a re-labelled behavior; not accepted as certification. Replaced by the matrix below. |
+
+#### Runtime defects proven by tests and fixed
+
+| Defect | Proof (failing first) | Fix |
+|--------|----------------------|-----|
+| Outer composer guard could reject the whole composition when the final child consumed the remaining parent budget, discarding completed observations | `master-dashboard-p2b3-boundaries.p2b3.spec.ts` rejected with `dashboardComposer_caller_deadline_exceeded` | `p2b3-deadline.ts`: child deadline = composer deadline − `composerFinalizationReserveMs` (min(50 ms, budget/10)); outer guard uses the remaining composer budget |
+| Unavailable DIMO platform counts fabricated as `0` | TIME11 boundary test (`dimoTotal` was `0` with platform health unavailable) | `platform-dashboard.service.ts` `?? null`; DTO types `number \| null` (backend + frontend; consumers already render `—`) |
+| Superseded / logged-out / identity-switched operational caller never settled when the transport ignores AbortSignal (or the shared refresh stays pending) | `operational-cache.p2b3-real-transport.test.ts` TIME14 supersession/logout, ADV09, TIME18 (hung) | `operational-cache.ts`: lifecycle `releaseCaller`; `releaseIntentionallyCancelledDispatch` settles the caller with `null` (no `fetchError`), clears the deadline tick |
+
+Test hygiene: `master-dashboard-p2b3-timeout.p2b3.spec.ts` leaked a hanging `supportService.getStats` implementation across tests (`clearAllMocks` keeps implementations) — every mock is now reset per test.
+
+#### 36-row behavioral matrix (runner: Jest `--json` + Vitest `--reporter=json`, agent VM, head `0eeea5829` + contract/integrity edits)
+
+| ID | ORIGINAL_REQUIREMENT | EXECUTED_TEST | ASSERTED_BEHAVIOR | RESULT |
+|----|----------------------|---------------|-------------------|--------|
+| TIME01 | All deps within budget | timeout spec › TIME01 | elapsed < 5 s; `moduleErrors` empty; exact billing/support/connectivity/business values; aggregate HEALTHY | PASS |
+| TIME02 | Single dependency timeout | timeout spec › TIME02 | billing `timeout` at ≥5 s and <12 s; other modules unmarked with exact values | PASS |
+| TIME03 | Multiple independent timeouts | timeout spec › TIME03 | billing+support `timeout`; settle concurrently (<9.5 s, not 10 s sequential); platform health + connectivity values intact | PASS |
+| TIME04 | Platform Health timeout | timeout spec › TIME04 | `platformHealth` `timeout` ≥8 s <12 s; aggregate ≠ HEALTHY; runtime `unknown`; billing intact | PASS |
+| TIME05 | Entire composer deadline | boundaries › TIME05 | all deps hang → response < composer budget + slack; every module `timeout` | PASS |
+| TIME06 | Hung dependency cannot block HTTP response | http-bounded › TIME06 (real JWT, real composer, production budgets) | 200 in ≥7.95 s and <12 s; `platformHealth` `timeout`; billing mrr 2500, support 4, business 3/12/1, linked vehicles 2; DIMO counts `null`; no-bearer 401 without composer call | PASS |
+| TIME07 | Nested deadline ≤ remaining parent budget | deadline spec › TIME07 | child budget = remaining − reserve and < remaining (monotonic) | PASS |
+| TIME08 | Successful independent observations preserved | timeout spec › TIME08 | with billing timeout, platformHealth/support/connectivity/resilience deep-equal a fully successful baseline | PASS |
+| TIME09 | Confirmed critical survives unrelated timeout | timeout spec › TIME09 | billing `timeout`; aggregate CRITICAL; authoritative critical incident; `lastKnownCritical.observedAt` | PASS |
+| TIME10 | Missing evidence prevents verified HEALTHY | timeout spec › TIME10 | null platform health → aggregate ≠ HEALTHY; healthy evidence → HEALTHY (discriminating) | PASS |
+| TIME11 | Unavailable metrics never become zero | boundaries › TIME11 (×2) | platform health unavailable → DIMO counts `null`; available → exact 7/6/1 | PASS |
+| TIME12 | Frontend deadline cancels transport | real-transport › TIME12 | transport signal aborted with `operational-request-deadline`; settle at 200 ms (+≤120 ms); deadline i18n key | PASS |
+| TIME13 | Frontend timeout retains eligible observations | p2b3 › TIME13; parity › TIME21 | prior critical snapshot (same `generatedAt`) retained; deadline key set; dashboard error suppressed while data present | PASS |
+| TIME14 | Intentional cancellation ≠ timeout | real-transport › TIME14 supersession, TIME14 logout (abort-ignoring transport) | superseded/logged-out caller settles < 60 ms with `null`; after deadline window `fetchError` stays `null` | PASS |
+| TIME15 | Late success cannot modify completed response | boundaries › TIME15; real-transport › ADV07 | composer JSON snapshot unchanged after late resolve; frontend revision/data/error unchanged after late 200 | PASS |
+| TIME16 | Late rejection: no unhandled rejection | deadline spec › TIME16; boundaries › ADV08 | genuine post-deadline rejection; zero `unhandledRejection`; slot released; next composition succeeds | PASS |
+| TIME17 | Repeated timeout cycles bounded | boundaries › TIME17 | 5 compositions with hung support: work invoked once; markers `timeout` then `admission_unavailable`×4; in-flight 1; no live ref'd timers | PASS |
+| TIME18 | Timers and abort listeners cleaned | deadline spec › TIME18; real-transport › TIME18/ADV12 | caller timers cleared on success/failure/timeout; downstream signals aborted, listeners fired; frontend: no pending dispatch timers, no inflight, no net signal listeners across success/deadline/supersession/logout | PASS |
+| TIME19 | Shared auth refresh remains safe | real-transport › TIME19/ADV06 | barriers: 401 seen → refresh entered & pending → caller settles at deadline (refresh still pending) → other consumer joins same refresh (1 call) and succeeds after release → dashboard signal used for exactly one request, no retry/commit | PASS |
+| TIME20 | Logout/identity transitions keep P2B2 isolation | real-transport › ADV09/TIME20 | logout mid-race settles promptly; late A response ignored; B sees no A data/error; B fetch commits under B identity | PASS |
+| TIME21 | Dashboard and sidebar consistent | parity › TIME21 (real hooks) | for dependency timeout, retained critical after deadline, recovery, auth reset: hook data/projection === store snapshot and sidebar platform/support/billing badges equal dashboard derivation | PASS |
+| TIME22 | Config validation, invalid rejection | deadline spec › TIME22; config spec › TIME22 | defaults 5/8/12/15 s; non-positive, NaN, ordering violations and malformed env rejected with reasons | PASS |
+| TIME23 | No new retries / freshness thresholds | boundaries › TIME23; real-transport › TIME23 | backend dependency call counts with timeouts equal successful baseline (before and after waiting); frontend: one transport call, no new generation after 3× deadline | PASS |
+| TIME24 | R9 cache/provider/lock contracts preserved | R9 spec › TIME24 | lock acquire(`key`, 25 000) + release(handle); redis setex TTL ceil(cacheTtl/1000); memory cache reuse without provider/lock; 401 subscriber → `AUTH_ERROR`; composer constructor does not inject R9/lock/redis | PASS |
+| ADV01 | Never-settling non-cancellable dep across repeated requests | boundaries › ADV01 | 4 compositions each < composer budget; first `timeout`, then fast `admission_unavailable` (< dependency budget); billing/platformHealth intact; work invoked once | PASS |
+| ADV02 | Slot occupied after caller timeout | admission › ADV02 | caller rejects with deadline error; in-flight stays 1 | PASS |
+| ADV03 | Slot available only after actual completion | admission › ADV03; http-bounded › ADV04 | in-flight 1 after caller timeout until work resolves, then 0; HTTP: still `admission_unavailable` after first response, recovers only after hung work resolves | PASS |
+| ADV04 | Independent deps available while another saturated | http-bounded › ADV04; admission › ADV04 | concurrent authorized request: `platformHealth` `admission_unavailable` in < 5 s with no new invocation while billing/support/connectivity values present | PASS |
+| ADV05 | Transport ignores AbortSignal indefinitely | real-transport › ADV05 | caller settles at deadline, signal aborted, deadline key, no inflight | PASS |
+| ADV06 | Shared auth refresh pending beyond caller deadline | real-transport › TIME19/ADV06 | see TIME19 | PASS |
+| ADV07 | Late successful transport response | real-transport › ADV07 | late 200 after deadline: revision, data (`null`), deadline error unchanged | PASS |
+| ADV08 | Late rejection after timeout | boundaries › ADV08; real-transport › ADV08 | no unhandled rejection (process + window); deadline error not overwritten; backend slot released | PASS |
+| ADV09 | Logout and account switch during deadline race | real-transport › ADV09/TIME20 | see TIME20 | PASS |
+| ADV10 | Concurrent forced refresh cannot mutate newer state | real-transport › ADV10 | older late response: older caller `null`, revision/data/generation of newer lifecycle unchanged, no error | PASS |
+| ADV11 | Wall-clock changes cannot extend deadlines | deadline spec › ADV11; real-transport › ADV11 | `Date.now` ±1 h: backend child budget and hung-work rejection unchanged; frontend settles at monotonic deadline both directions | PASS |
+| ADV12 | Timer, listener and admission cleanup | boundaries › ADV12; real-transport › TIME18/ADV12 | no pending ref'd timers after settle; all admission slots 0 after late work; frontend cleanup on all paths | PASS |
+
+Machine-readable runner outputs (agent VM artifacts, not committed): backend 10 suites / 142 tests PASS (`--unhandled-rejections=strict`), frontend 5 files / 48 tests PASS.
+
+#### Regression gates (agent VM)
+
+| Gate | Result |
+|------|--------|
+| Backend `p2b3\|master-dashboard\|platform-dashboard\|dimo-r9\|platform-admin` (strict unhandled rejections) | 33 suites / 267 tests PASS; 5 security-governance suites / 26 tests FAIL — **identical on `origin/main` `92ad08c13`** (Nest DI: `MasterGlobalIdentityService` / `MasterSecurityMembershipRoleService` missing in RootTestModule); untouched by this PR; not waived |
+| P2B1 HTTP security (AUTH01–16 + JWT-R01–R10 + billing routes) after harness refactor | 30/30 PASS |
+| Frontend full Vitest | 711 files pass; 30 files / 84 tests FAIL — **same 30 files fail on `origin/main`** (85 tests there); none in `master/dashboard` or `master/navigation`; not waived |
+| Frontend `master/dashboard` (incl. P2B2 CACHE01–20, A01–A13, P2A, R2) | 16 files / 141 tests PASS; real-transport + parity files 5× repeat PASS |
+| Playwright `master-dashboard-p2a-r3.spec.ts --project=desktop-1440` at `0eeea582914c9efcd88bb3f55b0fe32363ebc1aa` | **67/67 PASS**; screenshot manifest **64/64 PASS** |
+| `tsc --noEmit` backend + frontend; `nest build`; `vite build` | PASS |
+| Nest boot check (`test:nest:boot-check:ci`) | PASS |
+| Shared mirror sync + operational-status regression + service-path | PASS |
+| `i18n:check` | PASS; `hardcoded-copy-inventory.json` restored → **0 diff** vs `origin/main` |
+| `validate-module-registry.sh` | PASS |
+
+Inherited failure counts above are the measured numbers on this VM; they differ from the earlier "IAM 13 / cross-product 21" labels and are recorded as measured, not reconciled.
+
+Localization: no translation keys added or changed; DIMO count typing change is not user copy.
