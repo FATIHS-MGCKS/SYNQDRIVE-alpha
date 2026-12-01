@@ -30,6 +30,17 @@ From differential audit at P2B.1 merge hold review:
 
 ## Acceptance
 
-- `frontend/src/master/dashboard/operational-cache.p2b2.test.ts` — CACHE01–CACHE20 (CACHE15/16 backend spec).
+- `frontend/src/master/dashboard/operational-cache.p2b2.test.ts` — CACHE01–CACHE20 + `CACHE_PRE_TRANSPORT_RACE` (frontend matrix).
+- `backend/.../r9-global-cache-sanitizer.spec.ts` + `dimo-r9-webhook-health.service.spec.ts` — CACHE15/16 (producer memory + Redis, canary sanitization).
+- `operational-api-abort-signal.test.ts` — `fetch` `AbortSignal` propagation on operational GET.
 - SEAL-06 test isolation: renderHook unmount hygiene in `operational-projection.r2.test.ts`.
 - P2B.1 real-JWT + operational HTTP specs unchanged and re-run on HEAD.
+
+## Targeted correction seal (P2B.2)
+
+| Fix | Outcome |
+|-----|---------|
+| FIX01 pre-transport / post-import race | Synchronous inflight registration; per-dispatch `transportPromise` (no shared `await inflight`); generation checks before/after shared `loadOperationalApiModule()` |
+| FIX02 transport abort | Abort-aware deferred mocks; original-signal assertions CACHE04–05; `operational-api-abort-signal` |
+| FIX03 discriminating CACHE tests | Per-ID describes; multi-incident CACHE12; dashboard vs sidebar CACHE14; transport queue pattern for late isolation CACHE06/08/09/PRE |
+| FIX04 R9 authority | `sanitizeR9GlobalCachePayload` on `DimoR9WebhookHealthService` store/read; removed manual-only cache-authority spec |

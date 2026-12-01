@@ -68,6 +68,15 @@ let serverEvaluatedAtMs: number | null = null;
 let verificationState: OperationalVerificationState = 'UNVERIFIED';
 const listeners = new Set<Listener>();
 let projectionTimer: ReturnType<typeof setInterval> | null = null;
+let operationalApiImportDelayMs = 0;
+let operationalApiModulePromise: Promise<typeof import('../../lib/api')> | null = null;
+
+function loadOperationalApiModule(): Promise<typeof import('../../lib/api')> {
+  if (!operationalApiModulePromise) {
+    operationalApiModulePromise = import('../../lib/api');
+  }
+  return operationalApiModulePromise;
+}
 
 let snapshot: OperationalDashboardSnapshot = {
   data: null,
@@ -295,6 +304,18 @@ function commitOperationalDashboard(
   notify();
 }
 
+function isStillCurrentDispatch(requestGen: number, dispatchIdentityKey: string): boolean {
+  if (requestGen !== requestGeneration || requestGen !== inflightGeneration) {
+    return false;
+  }
+  const currentIdentity = readOperationalDashboardIdentity();
+  if (!currentIdentity || !canAccessOperationalDashboardCache(currentIdentity)) {
+    return false;
+  }
+  const activeKey = operationalIdentityKey(currentIdentity);
+  return activeKey === boundIdentityKey && activeKey === dispatchIdentityKey;
+}
+
 export async function fetchOperationalDashboard(
   force = false,
 ): Promise<MasterDashboardOperationalDto | null> {
@@ -315,65 +336,46 @@ export async function fetchOperationalDashboard(
 
   const requestGen = ++requestGeneration;
   const dispatchIdentityKey = operationalIdentityKey(identity);
-  const attemptAt = Date.now();
-  lastAttemptAt = attemptAt;
-  if (verificationState === 'VERIFIED') {
-    verificationState = 'REFRESHING';
-  } else if (verificationState !== 'REFRESHING') {
+  const dispatchIdentity = identity;
+  lastAttemptAt = Date.now();
+
+  if (verificationState === 'VERIFIED' || verificationState !== 'REFRESHING') {
     verificationState = 'REFRESHING';
   }
   commitSnapshot();
 
-  const { api } = await import('../../lib/api');
-  if (requestGen !== requestGeneration) {
-    verificationState = 'UNVERIFIED';
-    commitSnapshot();
-    return null;
-  }
-  const afterImportIdentity = readOperationalDashboardIdentity();
-  if (
-    !afterImportIdentity ||
-    !canAccessOperationalDashboardCache(afterImportIdentity) ||
-    operationalIdentityKey(afterImportIdentity) !== dispatchIdentityKey ||
-    operationalIdentityKey(afterImportIdentity) !== boundIdentityKey
-  ) {
-    verificationState = 'UNVERIFIED';
-    commitSnapshot();
-    return null;
-  }
+  const runTransport = async (): Promise<MasterDashboardOperationalDto | null> => {
+    if (operationalApiImportDelayMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, operationalApiImportDelayMs));
+    }
+    if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) {
+      return null;
+    }
+    const { api } = await loadOperationalApiModule();
+    if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) {
+      return null;
+    }
 
-  abortInflightOperationalTransport('superseded-dispatch');
-  const transportAbort = new AbortController();
-  inflightAbort = transportAbort;
-  inflightGeneration = requestGen;
-  inflight = api.admin
-    .dashboardOperational({ signal: transportAbort.signal })
-    .then((data) => {
+    abortInflightOperationalTransport('superseded-dispatch');
+    const transportAbort = new AbortController();
+    inflightAbort = transportAbort;
+
+    try {
+      const data = await api.admin.dashboardOperational({ signal: transportAbort.signal });
       const responseReceiptMs = Date.now();
-      if (requestGen !== requestGeneration || requestGen !== inflightGeneration) {
+      if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) {
         return null;
       }
-      const currentIdentity = readOperationalDashboardIdentity();
-      if (!currentIdentity || !canAccessOperationalDashboardCache(currentIdentity)) {
-        return null;
-      }
-      const activeKey = operationalIdentityKey(currentIdentity);
-      if (activeKey !== boundIdentityKey || activeKey !== dispatchIdentityKey) {
-        return null;
-      }
-      commitOperationalDashboard(data, currentIdentity, requestGen, dispatchIdentityKey, responseReceiptMs);
-      clearInflightIfCurrent(requestGen);
+      commitOperationalDashboard(data, dispatchIdentity, requestGen, dispatchIdentityKey, responseReceiptMs);
       return cached;
-    })
-    .catch((err) => {
+    } catch (err) {
       if (isAbortError(err)) {
-        clearInflightIfCurrent(requestGen);
         return null;
       }
-      if (requestGen !== requestGeneration || requestGen !== inflightGeneration) {
+      if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) {
         return null;
       }
-      if (operationalIdentityKey(identity) !== boundIdentityKey) {
+      if (operationalIdentityKey(dispatchIdentity) !== boundIdentityKey) {
         return null;
       }
       lastFetchError = err instanceof Error ? err.message : 'Dashboard konnte nicht geladen werden';
@@ -385,12 +387,16 @@ export async function fetchOperationalDashboard(
       }
       commitSnapshot();
       notify();
-      clearInflightIfCurrent(requestGen);
       return cached;
-    });
+    }
+  };
+
+  inflightGeneration = requestGen;
+  const transportPromise = runTransport().finally(() => clearInflightIfCurrent(requestGen));
+  inflight = transportPromise;
 
   try {
-    return await inflight;
+    return await transportPromise;
   } catch {
     return null;
   }
@@ -481,8 +487,22 @@ export function __getOperationalInflightAbortSignalForTests(): AbortSignal | nul
   return inflightAbort?.signal ?? null;
 }
 
+export function __getOperationalRequestGenerationForTests(): number {
+  return requestGeneration;
+}
+
+export function __hasOperationalInflightForTests(): boolean {
+  return inflight != null;
+}
+
+export function __setOperationalApiImportDelayForTests(ms: number): void {
+  operationalApiImportDelayMs = Math.max(0, ms);
+}
+
 export function __resetOperationalDashboardForTests(): void {
   abortInflightOperationalTransport('test-reset');
+  operationalApiImportDelayMs = 0;
+  operationalApiModulePromise = null;
   cached = null;
   cachedAt = 0;
   lastAttemptAt = 0;

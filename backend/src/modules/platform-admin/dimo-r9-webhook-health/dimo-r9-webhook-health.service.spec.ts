@@ -410,3 +410,93 @@ describe('DimoR9WebhookHealthService distributed lock', () => {
     expect(res.diagnostics.some((d) => d.includes('Replica'))).toBe(true);
   });
 });
+
+describe('OD-P2B-03 — DimoR9WebhookHealthService global cache authority (CACHE15/16)', () => {
+  const CANARY = 'Bearer CANARY_R9_TOKEN userId=canary-user email=canary@evil.example';
+
+  let triggers: {
+    listWebhooksDetailed: jest.Mock;
+    getWebhookSubscriberEntries: jest.Mock;
+  };
+  let redisSetex: jest.Mock;
+  let redisGet: jest.Mock;
+
+  beforeEach(() => {
+    triggers = {
+      listWebhooksDetailed: jest.fn(),
+      getWebhookSubscriberEntries: jest.fn(),
+    };
+    redisSetex = jest.fn().mockResolvedValue('OK');
+    redisGet = jest.fn().mockResolvedValue(null);
+  });
+
+  async function createServiceWithRedis() {
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        DimoR9WebhookHealthService,
+        { provide: DimoTriggersService, useValue: triggers },
+        { provide: dimoR9WebhookHealthConfig.KEY, useValue: baseConfig },
+        {
+          provide: RedisService,
+          useValue: {
+            get: redisGet,
+            setex: redisSetex,
+            set: jest.fn(),
+          },
+        },
+        {
+          provide: RedisDistributedLockService,
+          useValue: {
+            acquire: jest.fn().mockResolvedValue({ acquired: true, handle: null }),
+            release: jest.fn(),
+          },
+        },
+      ],
+    }).compile();
+    return moduleRef.get(DimoR9WebhookHealthService);
+  }
+
+  it('CACHE15 — memory cache payload from producer contains no principal fields', async () => {
+    triggers.listWebhooksDetailed.mockResolvedValue({
+      webhooks: [speedWebhook, ignitionWebhook],
+      error: { code: 'DIMO_API_UNAVAILABLE', message: CANARY },
+    });
+    triggers.getWebhookSubscriberEntries.mockResolvedValue({ entries: cohortSubs, error: null });
+
+    const service = await createServiceWithRedis();
+    await service.getHealth({ forceRefresh: true });
+    const mem = (service as unknown as { memoryCache: { payload: unknown } }).memoryCache.payload;
+    const serialized = JSON.stringify(mem);
+    expect(serialized).not.toMatch(/CANARY_R9_TOKEN|canary-user|canary@evil/);
+    expect(serialized).not.toMatch(/userId|organizationId|membershipRole/i);
+  });
+
+  it('CACHE16 — redis round-trip uses sanitized authorization-independent payload', async () => {
+    triggers.listWebhooksDetailed.mockResolvedValue({
+      webhooks: [speedWebhook, ignitionWebhook],
+      error: null,
+    });
+    triggers.getWebhookSubscriberEntries.mockImplementation(async (id: string) => {
+      if (id === R9_SPEED_ID) {
+        return {
+          entries: null,
+          error: { code: 'DIMO_API_UNAVAILABLE', message: CANARY, httpStatus: 503 },
+        };
+      }
+      return { entries: cohortSubs, error: null };
+    });
+
+    const service = await createServiceWithRedis();
+    await service.getHealth({ forceRefresh: true });
+    expect(redisSetex).toHaveBeenCalled();
+    const redisPayload = JSON.parse(String(redisSetex.mock.calls[0][2]));
+    const redisText = JSON.stringify(redisPayload);
+    expect(redisText).not.toMatch(/CANARY_R9_TOKEN|canary-user|canary@evil/);
+    redisGet.mockImplementation(async (key: string) =>
+      key === baseConfig.redisCacheKey ? JSON.stringify(redisPayload) : null,
+    );
+    const served = await service.getHealth();
+    expect(served.servedFromCache).toBe(true);
+    expect(JSON.stringify(served)).not.toMatch(/CANARY_R9_TOKEN|canary-user|canary@evil/);
+  });
+});

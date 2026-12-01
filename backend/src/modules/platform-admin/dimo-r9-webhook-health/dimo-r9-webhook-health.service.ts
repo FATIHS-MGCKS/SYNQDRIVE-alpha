@@ -24,6 +24,7 @@ import type {
   DimoR9WebhookHealthDto,
   DimoR9WebhookOverallState,
 } from './dimo-r9-webhook-health.types';
+import { sanitizeR9GlobalCachePayload } from './r9-global-cache-sanitizer';
 
 interface CachedSnapshot {
   payload: DimoR9WebhookHealthDto;
@@ -247,7 +248,7 @@ export class DimoR9WebhookHealthService {
     try {
       const raw = await this.redis.get(this.config.redisCacheKey);
       if (!raw) return null;
-      const parsed = JSON.parse(raw) as DimoR9WebhookHealthDto;
+      const parsed = sanitizeR9GlobalCachePayload(JSON.parse(raw) as DimoR9WebhookHealthDto);
       const checkedMs = parsed.checkedAt ? Date.parse(parsed.checkedAt) : 0;
       const withinServeTtl =
         checkedMs > 0 && nowMs - checkedMs <= this.config.cacheTtlMs;
@@ -382,11 +383,12 @@ export class DimoR9WebhookHealthService {
   }
 
   private async storeCache(snapshot: DimoR9WebhookHealthDto, nowMs: number): Promise<void> {
-    this.memoryCache = { payload: snapshot, storedAtMs: nowMs };
+    const sanitized = sanitizeR9GlobalCachePayload(snapshot);
+    this.memoryCache = { payload: sanitized, storedAtMs: nowMs };
     if (!this.redis) return;
     try {
       const ttlSec = Math.max(1, Math.ceil(this.config.cacheTtlMs / 1000));
-      await this.redis.setex(this.config.redisCacheKey, ttlSec, JSON.stringify(snapshot));
+      await this.redis.setex(this.config.redisCacheKey, ttlSec, JSON.stringify(sanitized));
       if (snapshot.lastSuccessfulProviderCheckAt) {
         await this.redis.set(this.config.redisLastFetchKey, String(nowMs));
       }
