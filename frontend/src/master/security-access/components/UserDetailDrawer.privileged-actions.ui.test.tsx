@@ -130,7 +130,11 @@ describe('UserDetailDrawer privileged action target proofs', () => {
     });
 
     expect(revokeSession).toHaveBeenCalledTimes(1);
-    expect(revokeSession).toHaveBeenCalledWith('user-a', 'user-a-other');
+    expect(revokeSession).toHaveBeenCalledWith(
+      'user-a',
+      'user-a-other',
+      expect.objectContaining({ securityOperationId: expect.any(String) }),
+    );
   });
 
   it('revokes all other sessions with exact user target', async () => {
@@ -143,7 +147,10 @@ describe('UserDetailDrawer privileged action target proofs', () => {
     confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.userDetail.revokeAll.confirm').text);
 
     expect(revokeAllSessions).toHaveBeenCalledTimes(1);
-    expect(revokeAllSessions).toHaveBeenCalledWith('user-a');
+    expect(revokeAllSessions).toHaveBeenCalledWith(
+      'user-a',
+      expect.objectContaining({ securityOperationId: expect.any(String) }),
+    );
   });
 
   it('resets MFA with reason and idempotency for the displayed user', async () => {
@@ -321,7 +328,10 @@ describe('UserDetailDrawer privileged action target proofs', () => {
       await Promise.resolve();
     });
 
-    expect(revokeAllSessions).toHaveBeenCalledWith('user-a');
+    expect(revokeAllSessions).toHaveBeenCalledWith(
+      'user-a',
+      expect.objectContaining({ securityOperationId: expect.any(String) }),
+    );
     expect(listUserSessions).not.toHaveBeenCalled();
   });
 

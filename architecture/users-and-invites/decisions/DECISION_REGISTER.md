@@ -69,4 +69,15 @@
 
 **Evidence:** [USR_P3B3_GLOBAL_ACCOUNT_LIFECYCLE.md](../evidence/USR_P3B3_GLOBAL_ACCOUNT_LIFECYCLE.md).
 
+## USR-P3B.4 frontend integration (2026-12-01)
+
+| ID | Status | Decision |
+|----|--------|----------|
+| **USR-P3B4-OWN-01** | **OWNER_APPROVED** | `EXISTING_DELETION_SECURITY_PARITY` — retain governed `DELETE /admin/users/:id` via retention module; integrate into canonical privileged orchestration; **no** new comprehensive privacy-management or deletion-assessment dashboard |
+| **USR-P3B4-OWN-02** | **OWNER_APPROVED** | `MASTER_BILLING_OUT_OF_SCOPE` — **no** platform-wide MASTER_BILLING grant/revoke UI in P3B.4; existing backend and authorized surfaces unchanged |
+
+**Verbatim owner attestation (2026-12-01):**
+
+> Ich genehmige USR-P3B4-OWN-01: EXISTING_DELETION_SECURITY_PARITY sowie USR-P3B4-OWN-02: MASTER_BILLING_OUT_OF_SCOPE. Ich autorisiere die vollständige P3B.4B-Implementierung in einem zusammenhängenden PR einschließlich der identifizierten API-Vertragskorrekturen. Keine neue IAM-Architektur, kein Merge, kein Deployment, kein Produktionszugriff und keine Feature-Flag-Aktivierung. Erstelle den vollständigen Cursor-Prompt.
+
 Historical org/IAM decisions remain in `architecture/organizations/` and flat `architecture/IAM_*.md`.

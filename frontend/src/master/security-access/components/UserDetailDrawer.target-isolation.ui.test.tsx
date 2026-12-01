@@ -205,7 +205,10 @@ describe('UserDetailDrawer target identity isolation', () => {
       await Promise.resolve();
     });
 
-    expect(revokeAllSessions).toHaveBeenCalledWith('user-a');
+    expect(revokeAllSessions).toHaveBeenCalledWith(
+      'user-a',
+      expect.objectContaining({ securityOperationId: expect.any(String) }),
+    );
     expect(listUserSessions).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain('Name user-b');
     expect(document.body.textContent).not.toContain('Name user-a');

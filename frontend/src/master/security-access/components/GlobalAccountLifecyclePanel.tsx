@@ -1,0 +1,168 @@
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { StatusChip } from '../../../components/patterns';
+import { Button } from '../../../components/ui/button';
+import { parseHttpErrorCodeFromUnknown } from '../../../lib/http-error-code';
+import { newIdempotencyKey } from '../../../lib/mfa';
+import type { MasterIdentityPrivilegedMutations } from '../useMasterIdentityPrivilegedMutations';
+import type {
+  GovernanceGlobalLifecycleAction,
+  GovernanceUserDetailDto,
+} from '../types';
+import { useSecurityAccessPresentation } from '../useSecurityAccessPresentation';
+import { PrivilegeActionDialog } from './PrivilegeActionDialog';
+
+const ACTION_MAP: Record<
+  GovernanceGlobalLifecycleAction,
+  'deactivate' | 'suspend' | 'reactivate' | null
+> = {
+  GLOBAL_DEACTIVATE: 'deactivate',
+  GLOBAL_SUSPEND: 'suspend',
+  GLOBAL_REACTIVATE: 'reactivate',
+};
+
+type PendingKind = 'deactivate' | 'suspend' | 'reactivate';
+
+interface Props {
+  userId: string;
+  detail: GovernanceUserDetailDto;
+  drawerGeneration: number;
+  identityMutations?: MasterIdentityPrivilegedMutations;
+  isMutationTargetCurrent: (targetId: string, generationAtStart: number) => boolean;
+  onChanged: () => void;
+}
+
+export function GlobalAccountLifecyclePanel({
+  userId,
+  detail,
+  drawerGeneration,
+  identityMutations,
+  isMutationTargetCurrent,
+  onChanged,
+}: Props) {
+  const { t, accountStateLabel } = useSecurityAccessPresentation();
+  const lifecycle = detail.globalAccountLifecycle;
+  const [pending, setPending] = useState<PendingKind | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  if (!lifecycle) {
+    return (
+      <section className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+        {t('master.securityAccess.governance.lifecycleReadError')}
+      </section>
+    );
+  }
+
+  const permitted = lifecycle.lifecycleActionsPermitted ?? [];
+  const globalStatus = lifecycle.globalAccountStatus ?? detail.globalAccountStatus;
+
+  const runMutation = async (kind: PendingKind, reason: string) => {
+    if (!identityMutations) return;
+    const generationAtStart = drawerGeneration;
+    const operationKey = newIdempotencyKey(`global-${kind}`);
+    setLoading(true);
+    try {
+      await identityMutations.runWithStepUp({
+        op: {
+          kind: 'global-lifecycle',
+          action: 'MASTER_USER_MANAGEMENT',
+          drawerGeneration,
+          userId,
+          operationKey,
+          lifecycle: kind,
+          payload: { idempotencyKey: operationKey, reason: reason || undefined },
+        },
+        assertStillAdmitted: () => isMutationTargetCurrent(userId, generationAtStart),
+        onSuccess: () => {
+          if (!isMutationTargetCurrent(userId, generationAtStart)) return;
+          toast.success(t(`master.securityAccess.governance.global.${kind}.success`));
+          setPending(null);
+          onChanged();
+        },
+      });
+    } catch (err) {
+      if (!isMutationTargetCurrent(userId, generationAtStart)) return;
+      const code = parseHttpErrorCodeFromUnknown(err);
+      toast.error(
+        code
+          ? t('master.securityAccess.governance.error.code', { code })
+          : t(`master.securityAccess.governance.global.${kind}.failed`),
+      );
+    } finally {
+      if (isMutationTargetCurrent(userId, generationAtStart)) setLoading(false);
+    }
+  };
+
+  return (
+    <section data-testid="global-account-lifecycle-panel">
+      <h3 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
+        {t('master.securityAccess.governance.section.globalAccount')}
+      </h3>
+      <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
+        <StatusChip tone={globalStatus === 'ACTIVE' ? 'success' : globalStatus === 'SUSPENDED' ? 'warning' : 'neutral'}>
+          {t('master.securityAccess.governance.global.status', {
+            status: accountStateLabel(globalStatus),
+          })}
+        </StatusChip>
+        <span className="text-muted-foreground">
+          {t('master.securityAccess.governance.global.membershipHint')}
+        </span>
+        </div>
+      <motionApproveActions permitted={permitted} t={t} pending={pending} setPending={setPending} />
+      {pending && (
+        <PrivilegeActionDialog
+          open={Boolean(pending)}
+          onOpenChange={(open) => !open && setPending(null)}
+          title={t(`master.securityAccess.governance.global.${pending}.title`)}
+          description={t(`master.securityAccess.governance.global.${pending}.description`)}
+          category={pending === 'reactivate' ? 'sensitive' : 'high-risk'}
+          requireReason={pending !== 'reactivate'}
+          minReasonLength={10}
+          confirmLabel={t(`master.securityAccess.governance.global.${pending}.confirm`)}
+          loading={loading}
+          onConfirm={(reason) => runMutation(pending, reason)}
+        />
+      )}
+    </section>
+  );
+}
+
+function motionApproveActions({
+  permitted,
+  t,
+  pending,
+  setPending,
+}: {
+  permitted: GovernanceGlobalLifecycleAction[];
+  t: ReturnType<typeof useSecurityAccessPresentation>['t'];
+  pending: PendingKind | null;
+  setPending: (k: PendingKind | null) => void;
+}) {
+  const buttons = permitted
+    .map((a) => ACTION_MAP[a])
+    .filter((k): k is PendingKind => k != null);
+
+  if (buttons.length === 0) {
+    return (
+      <p className="text-xs text-muted-foreground">{t('master.securityAccess.governance.global.noActions')}</p>
+    );
+  }
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {buttons.map((kind) => (
+        <Button
+          key={kind}
+          type="button"
+          size="sm"
+          variant={kind === 'reactivate' ? 'default' : 'destructive'}
+          disabled={Boolean(pending)}
+          onClick={() => setPending(kind)}
+          data-testid={`global-lifecycle-${kind}`}
+        >
+          {t(`master.securityAccess.governance.global.${kind}.action`)}
+        </Button>
+      ))}
+    </div>
+  );
+}

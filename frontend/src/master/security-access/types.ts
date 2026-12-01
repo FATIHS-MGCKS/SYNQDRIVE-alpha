@@ -94,9 +94,24 @@ export interface GovernanceGlobalIdentityProvisionResult {
   securityOperationId?: string;
 }
 
+export type GovernanceGlobalLifecycleAction = 'GLOBAL_DEACTIVATE' | 'GLOBAL_SUSPEND' | 'GLOBAL_REACTIVATE';
+
+export interface GovernanceGlobalAccountLifecycleReadModel {
+  globalAccountStatus: string;
+  globalAccountEligible: boolean;
+  platformAccessUsable: boolean;
+  hasActiveMembershipRows: boolean;
+  organizationAccessUsable: boolean;
+  allowedActions: GovernanceGlobalLifecycleAction[];
+  lifecycleActionsPermitted: GovernanceGlobalLifecycleAction[];
+}
+
 export interface GovernanceUserMembershipDto {
+  membershipId: string;
   organizationId: string;
   organizationName: string;
+  organizationStatus: string | null;
+  organizationRoleId: string | null;
   role: string;
   roleLabel: string;
   status: string;
@@ -104,6 +119,9 @@ export interface GovernanceUserMembershipDto {
 
 export interface GovernanceUserDetailDto extends GovernanceUserListItemDto {
   createdAt: string;
+  globalAccountStatus: string;
+  platformAccessUsable: boolean;
+  globalAccountLifecycle: GovernanceGlobalAccountLifecycleReadModel;
   globalProfile: GovernanceGlobalProfileDto;
   memberships: GovernanceUserMembershipDto[];
   mfa: {
@@ -243,4 +261,30 @@ export interface PaginatedMeta {
 export interface PaginatedResponse<T> {
   data: T[];
   meta: PaginatedMeta;
+}
+
+/** Authoritative P3B.2 role-access read model (subset used by UI). */
+export interface GovernanceMembershipRoleAccessDto {
+  targetUserId: string;
+  membershipId: string;
+  organization: { id: string; name: string; status: string };
+  globalIdentity: { id: string; status: string; platformRole: string | null };
+  membership: {
+    id: string;
+    status: string;
+    membershipRole: string;
+  };
+  organizationRole: {
+    id: string;
+    name: string;
+    membershipRole: string;
+  } | null;
+  permissions: {
+    effective: string[];
+    authoritativeEffective: string[];
+    usableAccess: boolean;
+    membershipActive: boolean;
+    privilegedCapabilities: string[];
+    deniedCapabilities: string[];
+  };
 }

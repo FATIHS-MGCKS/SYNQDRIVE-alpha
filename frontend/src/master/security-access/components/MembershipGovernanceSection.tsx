@@ -1,0 +1,487 @@
+import { useEffect, useState } from 'react';
+import { Eye, UserPlus } from 'lucide-react';
+import { toast } from 'sonner';
+import { StatusChip } from '../../../components/patterns';
+import { Button } from '../../../components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../../../components/ui/dialog';
+import { Label } from '../../../components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../../components/ui/select';
+import { api } from '../../../lib/api';
+import { parseHttpErrorCodeFromUnknown } from '../../../lib/http-error-code';
+import { newIdempotencyKey } from '../../../lib/mfa';
+import { MEMBERSHIP_ROLE_OPTIONS } from '../global-profile.constants';
+import type { MasterIdentityPrivilegedMutations } from '../useMasterIdentityPrivilegedMutations';
+import type { GovernanceMembershipRoleAccessDto, GovernanceUserDetailDto, GovernanceUserMembershipDto } from '../types';
+import { useSecurityAccessPresentation } from '../useSecurityAccessPresentation';
+import { PrivilegeActionDialog } from './PrivilegeActionDialog';
+import type { OrganizationOperationalRowDto } from '../../organizations/types';
+import { EffectiveAccessDrawer } from './EffectiveAccessDrawer';
+
+type ScopedKind = 'suspend' | 'reactivate' | 'remove';
+
+interface Props {
+  userId: string;
+  detail: GovernanceUserDetailDto;
+  drawerGeneration: number;
+  identityMutations?: MasterIdentityPrivilegedMutations;
+  isMutationTargetCurrent: (targetId: string, generationAtStart: number) => boolean;
+  onChanged: () => void;
+}
+
+export function MembershipGovernanceSection({
+  userId,
+  detail,
+  drawerGeneration,
+  identityMutations,
+  isMutationTargetCurrent,
+  onChanged,
+}: Props) {
+  const { t } = useSecurityAccessPresentation();
+  const [assignOpen, setAssignOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [scoped, setScoped] = useState<{ kind: ScopedKind; membership: GovernanceUserMembershipDto } | null>(null);
+  const [roleTarget, setRoleTarget] = useState<GovernanceUserMembershipDto | null>(null);
+  const [accessTarget, setAccessTarget] = useState<GovernanceUserMembershipDto | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const runScoped = async (kind: ScopedKind, membership: GovernanceUserMembershipDto, reason: string) => {
+    if (!identityMutations) return;
+    const generationAtStart = drawerGeneration;
+    const operationKey = newIdempotencyKey(`mem-${kind}`);
+    setBusy(true);
+    const opKind =
+      kind === 'suspend' ? 'membership-suspend' : kind === 'reactivate' ? 'membership-reactivate' : 'membership-remove';
+    try {
+      await identityMutations.runWithStepUp({
+        op: {
+          kind: opKind,
+          action: 'MASTER_USER_MANAGEMENT',
+          drawerGeneration,
+          userId,
+          operationKey,
+          membershipId: membership.membershipId,
+          payload: { idempotencyKey: operationKey, reason: reason || undefined },
+        },
+        assertStillAdmitted: () => isMutationTargetCurrent(userId, generationAtStart),
+        onSuccess: () => {
+          if (!isMutationTargetCurrent(userId, generationAtStart)) return;
+          toast.success(t(`master.securityAccess.governance.membership.${kind}.success`));
+          setScoped(null);
+          onChanged();
+        },
+      });
+    } catch (err) {
+      if (!isMutationTargetCurrent(userId, generationAtStart)) return;
+      const code = parseHttpErrorCodeFromUnknown(err);
+      toast.error(
+        code
+          ? t('master.securityAccess.governance.error.code', { code })
+          : t(`master.securityAccess.governance.membership.${kind}.failed`),
+      );
+    } finally {
+      if (isMutationTargetCurrent(userId, generationAtStart)) setBusy(false);
+    }
+  };
+
+  return (
+    <section data-testid="membership-governance-section">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-xs font-semibold uppercase text-muted-foreground">
+          {t('master.securityAccess.userDetail.section.access')}
+        </h3>
+        <div className="flex gap-1">
+          <Button type="button" size="sm" variant="outline" onClick={() => setAssignOpen(true)}>
+            <UserPlus className="mr-1 h-3 w-3" />
+            {t('master.securityAccess.governance.membership.assign.action')}
+          </Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => setInviteOpen(true)}>
+            {t('master.securityAccess.governance.membership.invite.action')}
+          </Button>
+        </div>
+      </div>
+      {detail.memberships.length === 0 ? (
+        <p className="text-xs text-muted-foreground">{t('master.securityAccess.userDetail.noMemberships')}</p>
+      ) : (
+        <ul className="space-y-2">
+          {detail.memberships.map((m) => (
+            <li
+              key={m.membershipId}
+              className="rounded-lg border border-border/60 px-3 py-2 text-xs"
+              data-testid={`membership-row-${m.membershipId}`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="font-semibold">{m.organizationName}</p>
+                  <p className="text-muted-foreground">{m.roleLabel}</p>
+                  <div className="mt-1 flex flex-wrap gap-1">
+                    <StatusChip tone={m.status === 'ACTIVE' ? 'success' : 'neutral'}>
+                      {t('master.securityAccess.governance.membership.statusChip', { status: m.status })}
+                    </StatusChip>
+                    {m.organizationStatus && m.organizationStatus !== 'ACTIVE' && (
+                      <StatusChip tone="warning">
+                        {t('master.securityAccess.governance.orgStatus', { status: m.organizationStatus })}
+                      </StatusChip>
+                    )}
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  <Button type="button" size="sm" variant="ghost" onClick={() => setAccessTarget(m)}>
+                    <Eye className="mr-1 h-3 w-3" />
+                    {t('master.securityAccess.governance.roleAccess.open')}
+                  </Button>
+                  <Button type="button" size="sm" variant="ghost" onClick={() => setRoleTarget(m)}>
+                    {t('master.securityAccess.governance.roleChange.action')}
+                  </Button>
+                  {m.status === 'ACTIVE' && (
+                    <Button type="button" size="sm" variant="outline" onClick={() => setScoped({ kind: 'suspend', membership: m })}>
+                      {t('master.securityAccess.governance.membership.suspend.action')}
+                    </Button>
+                  )}
+                  {m.status === 'SUSPENDED' && (
+                    <Button type="button" size="sm" variant="outline" onClick={() => setScoped({ kind: 'reactivate', membership: m })}>
+                      {t('master.securityAccess.governance.membership.reactivate.action')}
+                    </Button>
+                  )}
+                  {m.status !== 'REMOVED' && (
+                    <Button type="button" size="sm" variant="destructive" onClick={() => setScoped({ kind: 'remove', membership: m })}>
+                      {t('master.securityAccess.governance.membership.remove.action')}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <MembershipAssignInviteDialog
+        mode="assign"
+        open={assignOpen}
+        onOpenChange={setAssignOpen}
+        userId={userId}
+        drawerGeneration={drawerGeneration}
+        identityMutations={identityMutations}
+        isMutationTargetCurrent={isMutationTargetCurrent}
+        onSuccess={onChanged}
+      />
+      <MembershipAssignInviteDialog
+        mode="invite"
+        open={inviteOpen}
+        onOpenChange={setInviteOpen}
+        userId={userId}
+        drawerGeneration={drawerGeneration}
+        identityMutations={identityMutations}
+        isMutationTargetCurrent={isMutationTargetCurrent}
+        onSuccess={onChanged}
+      />
+
+      {scoped && (
+        <PrivilegeActionDialog
+          open
+          onOpenChange={(open) => !open && setScoped(null)}
+          title={t(`master.securityAccess.governance.membership.${scoped.kind}.title`)}
+          description={t(`master.securityAccess.governance.membership.${scoped.kind}.description`, {
+            org: scoped.membership.organizationName,
+          })}
+          category={scoped.kind === 'remove' ? 'destructive' : 'sensitive'}
+          requireReason={scoped.kind !== 'reactivate'}
+          minReasonLength={10}
+          loading={busy}
+          onConfirm={(reason) => runScoped(scoped.kind, scoped.membership, reason)}
+        />
+      )}
+
+      {roleTarget && (
+        <MembershipRoleChangeDialog
+          userId={userId}
+          membership={roleTarget}
+          drawerGeneration={drawerGeneration}
+          open={Boolean(roleTarget)}
+          onOpenChange={(open) => !open && setRoleTarget(null)}
+          identityMutations={identityMutations}
+          isMutationTargetCurrent={isMutationTargetCurrent}
+          onSuccess={() => {
+            setRoleTarget(null);
+            onChanged();
+          }}
+        />
+      )}
+
+      <EffectiveAccessDrawer
+        userId={userId}
+        membership={accessTarget}
+        open={Boolean(accessTarget)}
+        onOpenChange={(open) => !open && setAccessTarget(null)}
+      />
+    </section>
+  );
+}
+
+function MembershipAssignInviteDialog({
+  mode,
+  open,
+  onOpenChange,
+  userId,
+  drawerGeneration,
+  identityMutations,
+  isMutationTargetCurrent,
+  onSuccess,
+}: {
+  mode: 'assign' | 'invite';
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  userId: string;
+  drawerGeneration: number;
+  identityMutations?: MasterIdentityPrivilegedMutations;
+  isMutationTargetCurrent: (targetId: string, generationAtStart: number) => boolean;
+  onSuccess: () => void;
+}) {
+  const { t } = useSecurityAccessPresentation();
+  const [orgs, setOrgs] = useState<OrganizationOperationalRowDto[]>([]);
+  const [orgRoles, setOrgRoles] = useState<Array<{ id: string; name: string }>>([]);
+  const [organizationId, setOrganizationId] = useState('');
+  const [membershipRole, setMembershipRole] = useState('WORKER');
+  const [organizationRoleId, setOrganizationRoleId] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    void api.organizations.listOperational({ page: 1, limit: 200 }).then((res) => {
+      const rows = (res.data ?? []) as OrganizationOperationalRowDto[];
+      setOrgs(rows.filter((o) => o.orgStatus === 'ACTIVE'));
+    });
+  }, [open]);
+
+  useEffect(() => {
+    if (!organizationId) {
+      setOrgRoles([]);
+      setOrganizationRoleId('');
+      return;
+    }
+    void api.organizationRoles.list(organizationId).then((roles) => {
+      setOrgRoles(roles.map((r) => ({ id: r.id, name: r.name })));
+    });
+  }, [organizationId]);
+
+  const submit = async () => {
+    if (!identityMutations || !organizationId) return;
+    const generationAtStart = drawerGeneration;
+    const operationKey = newIdempotencyKey(`mem-${mode}`);
+    setLoading(true);
+    try {
+      const payload =
+        mode === 'assign'
+          ? {
+              idempotencyKey: operationKey,
+              organizationId,
+              membershipRole,
+              organizationRoleId: organizationRoleId || undefined,
+            }
+          : {
+              idempotencyKey: operationKey,
+              organizationId,
+              membershipRole,
+              organizationRoleId: organizationRoleId || undefined,
+            };
+      await identityMutations.runWithStepUp({
+        op: {
+          kind: mode === 'assign' ? 'membership-assign' : 'membership-invite',
+          action: 'MASTER_USER_MANAGEMENT',
+          drawerGeneration,
+          userId,
+          operationKey,
+          payload: payload as never,
+        },
+        assertStillAdmitted: () => isMutationTargetCurrent(userId, generationAtStart),
+        onSuccess: () => {
+          if (!isMutationTargetCurrent(userId, generationAtStart)) return;
+          toast.success(t(`master.securityAccess.governance.membership.${mode}.success`));
+          onOpenChange(false);
+          onSuccess();
+        },
+      });
+    } catch (err) {
+      if (!isMutationTargetCurrent(userId, generationAtStart)) return;
+      const code = parseHttpErrorCodeFromUnknown(err);
+      toast.error(
+        code
+          ? t('master.securityAccess.governance.error.code', { code })
+          : t(`master.securityAccess.governance.membership.${mode}.failed`),
+      );
+    } finally {
+      if (isMutationTargetCurrent(userId, generationAtStart)) setLoading(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t(`master.securityAccess.governance.membership.${mode}.title`)}</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm">
+          <div>
+            <Label>{t('master.securityAccess.governance.membership.field.organization')}</Label>
+            <Select value={organizationId} onValueChange={setOrganizationId}>
+              <SelectTrigger>
+                <SelectValue placeholder={t('master.securityAccess.governance.membership.field.organizationPlaceholder')} />
+              </SelectTrigger>
+              <SelectContent>
+                {orgs.map((o) => (
+                  <SelectItem key={o.id} value={o.id}>
+                    {o.companyName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>{t('master.securityAccess.governance.membership.field.role')}</Label>
+            <Select value={membershipRole} onValueChange={setMembershipRole}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {MEMBERSHIP_ROLE_OPTIONS.map((r) => (
+                  <SelectItem key={r} value={r}>
+                    {r}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          {orgRoles.length > 0 && (
+            <div>
+              <Label>{t('master.securityAccess.governance.membership.field.orgRole')}</Label>
+              <Select value={organizationRoleId} onValueChange={setOrganizationRoleId}>
+                <SelectTrigger>
+                  <SelectValue placeholder={t('master.securityAccess.common.none')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {orgRoles.map((r) => (
+                    <SelectItem key={r.id} value={r.id}>
+                      {r.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+        </div>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            {t('master.securityAccess.common.cancel')}
+          </Button>
+          <Button type="button" disabled={loading || !organizationId} onClick={() => void submit()}>
+            {t('master.securityAccess.common.confirm')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function MembershipRoleChangeDialog({
+  userId,
+  membership,
+  drawerGeneration,
+  open,
+  onOpenChange,
+  identityMutations,
+  isMutationTargetCurrent,
+  onSuccess,
+}: {
+  userId: string;
+  membership: GovernanceUserMembershipDto;
+  drawerGeneration: number;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  identityMutations?: MasterIdentityPrivilegedMutations;
+  isMutationTargetCurrent: (targetId: string, generationAtStart: number) => boolean;
+  onSuccess: () => void;
+}) {
+  const { t } = useSecurityAccessPresentation();
+  const [roles, setRoles] = useState<Array<{ id: string; name: string }>>([]);
+  const [roleId, setRoleId] = useState(membership.organizationRoleId ?? '');
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    void api.organizationRoles.list(membership.organizationId).then((list) => {
+      setRoles(list.map((r) => ({ id: r.id, name: r.name })));
+    });
+  }, [open, membership.organizationId]);
+
+  const submit = async () => {
+    if (!identityMutations || !roleId) return;
+    const generationAtStart = drawerGeneration;
+    const operationKey = newIdempotencyKey('mem-role');
+    setLoading(true);
+    try {
+      await identityMutations.runWithStepUp({
+        op: {
+          kind: 'membership-role',
+          action: 'MASTER_USER_MANAGEMENT',
+          drawerGeneration,
+          userId,
+          operationKey,
+          membershipId: membership.membershipId,
+          payload: { idempotencyKey: operationKey, organizationRoleId: roleId },
+        },
+        assertStillAdmitted: () => isMutationTargetCurrent(userId, generationAtStart),
+        onSuccess: () => {
+          if (!isMutationTargetCurrent(userId, generationAtStart)) return;
+          toast.success(t('master.securityAccess.governance.roleChange.success'));
+          onSuccess();
+        },
+      });
+    } catch (err) {
+      if (!isMutationTargetCurrent(userId, generationAtStart)) return;
+      toast.error(t('master.securityAccess.governance.roleChange.failed'));
+    } finally {
+      if (isMutationTargetCurrent(userId, generationAtStart)) setLoading(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t('master.securityAccess.governance.roleChange.title')}</DialogTitle>
+        </DialogHeader>
+        <Select value={roleId} onValueChange={setRoleId}>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {roles.map((r) => (
+              <SelectItem key={r.id} value={r.id}>
+                {r.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            {t('master.securityAccess.common.cancel')}
+          </Button>
+          <Button disabled={loading || !roleId} onClick={() => void submit()}>
+            {t('master.securityAccess.common.confirm')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

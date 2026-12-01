@@ -10,21 +10,22 @@ import {
   shouldRetainPendingIamMutation,
 } from '../organizations/master-organization-iam-mutation';
 import { claimMasterStepUpRetryOwner } from '../master-step-up-retry-scope';
+import type { MasterIdentityPendingOp } from './master-identity-privileged-admission';
 import {
-  cloneIdentityPendingOp,
-  executeIdentityPrivilegedMutation,
-  type MasterIdentityPendingOp,
-} from './master-identity-privileged-admission';
+  cloneSecurityPrivilegedOp,
+  executeSecurityPrivilegedMutation,
+  type MasterSecurityPrivilegedPendingOp,
+} from './master-security-governance-admission';
 
 export type MasterIdentityPrivilegedRunRequest = {
-  op: MasterIdentityPendingOp;
+  op: MasterSecurityPrivilegedPendingOp;
   assertStillAdmitted: () => boolean;
   onSuccess?: (result: unknown) => void | Promise<void>;
   isStepUpRetry?: boolean;
 };
 
 type StoredPending = {
-  op: MasterIdentityPendingOp;
+  op: MasterSecurityPrivilegedPendingOp;
   authIdentity: AuthRequestDispatchIdentity;
   assertStillAdmitted: () => boolean;
   onSuccess?: (result: unknown) => void | Promise<void>;
@@ -58,7 +59,7 @@ export function useMasterIdentityPrivilegedMutations() {
     }
   }, [touchPending]);
 
-  const clearPendingIf = useCallback((predicate: (op: MasterIdentityPendingOp) => boolean) => {
+  const clearPendingIf = useCallback((predicate: (op: MasterSecurityPrivilegedPendingOp) => boolean) => {
     const pending = pendingRef.current;
     if (pending && predicate(pending.op)) {
       pendingRef.current = null;
@@ -67,7 +68,7 @@ export function useMasterIdentityPrivilegedMutations() {
   }, [touchPending]);
 
   const isPendingFor = useCallback(
-    (predicate: (op: MasterIdentityPendingOp) => boolean) => {
+    (predicate: (op: MasterSecurityPrivilegedPendingOp) => boolean) => {
       const pending = pendingRef.current;
       return Boolean(pending && predicate(pending.op));
     },
@@ -80,7 +81,7 @@ export function useMasterIdentityPrivilegedMutations() {
     }
     const dispatchMode = request.isStepUpRetry ? 'step-up-retry' : 'initial';
     const stored: StoredPending = {
-      op: cloneIdentityPendingOp(request.op),
+      op: cloneSecurityPrivilegedOp(request.op),
       authIdentity: captureAuthRequestDispatchIdentity(),
       assertStillAdmitted: request.assertStillAdmitted,
       onSuccess: request.onSuccess,
@@ -88,7 +89,7 @@ export function useMasterIdentityPrivilegedMutations() {
     inFlightRef.current = true;
     try {
       assertPreDispatch(stored, dispatchMode);
-      const result = await executeIdentityPrivilegedMutation(stored.op);
+      const result = await executeSecurityPrivilegedMutation(stored.op);
       assertPreDispatch(stored, dispatchMode);
       pendingRef.current = null;
       touchPending();
