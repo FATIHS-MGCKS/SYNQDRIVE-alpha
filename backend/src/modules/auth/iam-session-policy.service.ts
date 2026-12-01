@@ -459,19 +459,7 @@ export class IamSessionPolicyService {
           UPDATE users SET session_version = session_version + 1, updated_at = NOW()
           WHERE id = ${ctx.userId}
         `;
-        return (
-          await tx.refreshToken.updateMany({
-            where: {
-              userId: ctx.userId,
-              revokedAt: null,
-              expiresAt: { gt: now },
-            },
-            data: {
-              revokedAt: now,
-              revocationReason: 'USER_ALL_SESSIONS_REVOKED',
-            },
-          })
-        ).count;
+        return await this.refreshTokens.revokeAllActiveForUserInTransaction(tx, ctx.userId);
       case 'ORGANIZATION_MEMBERSHIP_SESSIONS':
         if (ctx.membershipId) {
           await tx.$executeRaw`

@@ -9,6 +9,7 @@ import { RefreshTokenService } from '@modules/auth/refresh-token.service';
 import { IamMfaService } from '@modules/iam-mfa/iam-mfa.service';
 import { MasterGlobalIdentityService } from '@modules/users/master-global-identity.service';
 import { MasterSecurityMembershipService } from './master-security-membership.service';
+import { securityGovernanceControllerHttpStubs } from './testing/security-governance-controller-http.providers';
 import { MembershipRole } from '@prisma/client';
 
 describe('SecurityGovernance membership mutations — HTTP guard security', () => {
@@ -35,6 +36,7 @@ describe('SecurityGovernance membership mutations — HTTP guard security', () =
     { provide: RefreshTokenService, useValue: {} },
     { provide: IamMfaService, useValue: {} },
     { provide: MasterSecurityMembershipService, useValue: membershipOps },
+    ...securityGovernanceControllerHttpStubs,
   ];
 
   installMfaEnforcedEnvForSuite();

@@ -22,6 +22,7 @@ import { MasterAdminAuditService } from '@modules/activity-log/master-admin-audi
 import { MasterAdminAuditDeliveryService } from '@modules/activity-log/master-admin-audit-delivery.service';
 import { SecurityGovernanceController } from './security-governance.controller';
 import { MasterSecurityMembershipService } from './master-security-membership.service';
+import { securityGovernanceControllerHttpStubs } from './testing/security-governance-controller-http.providers';
 import { MasterGlobalIdentityService } from '@modules/users/master-global-identity.service';
 import { SecurityGovernanceService } from './security-governance.service';
 import { SecurityGovernanceSessionAuditService } from './security-governance-session-audit.service';
@@ -109,6 +110,7 @@ describe('SecurityGovernance session revoke — real guard HTTP security', () =>
       { provide: IamMfaService, useValue: {} },
       { provide: MasterGlobalIdentityService, useValue: {} },
       { provide: MasterSecurityMembershipService, useValue: {} },
+      ...securityGovernanceControllerHttpStubs,
     ];
 
     it('denies unauthenticated revoke without session mutation', async () => {

@@ -23,6 +23,7 @@ import { IamMfaService } from '@modules/iam-mfa/iam-mfa.service';
 import { MasterGlobalIdentityService } from '@modules/users/master-global-identity.service';
 import { GovernanceCreateGlobalUserDto } from '@modules/users/dto';
 import { MasterSecurityMembershipService } from './master-security-membership.service';
+import { securityGovernanceControllerHttpStubs } from './testing/security-governance-controller-http.providers';
 
 describe('SecurityGovernance identity provisioning — HTTP guard security', () => {
   const globalIdentity = {
@@ -52,6 +53,7 @@ describe('SecurityGovernance identity provisioning — HTTP guard security', () 
     { provide: RefreshTokenService, useValue: {} },
     { provide: IamMfaService, useValue: {} },
     { provide: MasterSecurityMembershipService, useValue: {} },
+    ...securityGovernanceControllerHttpStubs,
   ];
 
   beforeEach(() => {

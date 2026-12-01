@@ -2,9 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   ActivityEntity,
   MembershipStatus,
+  PlatformPermissionKey,
   UserPlatformRole,
   UserStatus,
 } from '@prisma/client';
+import { canIssueOrganizationSession } from '@shared/auth/organization-lifecycle-access.policy';
 import { PrismaService } from '@shared/database/prisma.service';
 import { RefreshTokenService } from '@modules/auth/refresh-token.service';
 import { IamMfaService } from '@modules/iam-mfa/iam-mfa.service';
@@ -14,6 +16,10 @@ import {
   parsePagination,
   type PaginationParams,
 } from '@shared/utils/pagination';
+import {
+  filterStaticPrivilegedDeniedLifecycleActions,
+  listAllowedGlobalAccountLifecycleActions,
+} from './policies/global-account-lifecycle-transition.policy';
 import { MASTER_ADMIN_AUDIT_DOMAIN } from '@modules/activity-log/master-admin-audit.contract';
 import {
   buildPermissionGroups,
@@ -194,7 +200,7 @@ export class SecurityGovernanceService {
       include: {
         memberships: {
           include: {
-            organization: { select: { id: true, companyName: true } },
+            organization: { select: { id: true, companyName: true, status: true } },
             organizationRole: { select: { id: true, name: true } },
           },
           where: { status: { not: MembershipStatus.REMOVED } },
@@ -238,9 +244,47 @@ export class SecurityGovernanceService {
       take: 5,
     });
 
+    const globalAccountEligible = user.status === UserStatus.ACTIVE;
+    const allowedActions = listAllowedGlobalAccountLifecycleActions(user.status);
+    const billingGrant = await this.prisma.userPlatformPermissionGrant.findFirst({
+      where: {
+        userId: user.id,
+        permissionKey: PlatformPermissionKey.MASTER_BILLING,
+        revokedAt: null,
+      },
+      select: { id: true },
+    });
+    const lifecycleActionsPermitted = filterStaticPrivilegedDeniedLifecycleActions(allowedActions, {
+      platformRole: user.platformRole,
+      hasDelegatedMasterBillingGrant: billingGrant != null,
+    });
+    const hasActiveMembershipRows = user.memberships.some(
+      (m) => m.status === MembershipStatus.ACTIVE,
+    );
+    const organizationAccessUsable =
+      globalAccountEligible &&
+      user.memberships.some(
+        (m) =>
+          m.status === MembershipStatus.ACTIVE &&
+          m.organization?.status != null &&
+          canIssueOrganizationSession(m.organization.status),
+      );
+    const globalAccountLifecycle = {
+      globalAccountStatus: user.status,
+      globalAccountEligible,
+      platformAccessUsable: globalAccountEligible,
+      hasActiveMembershipRows,
+      organizationAccessUsable,
+      allowedActions,
+      lifecycleActionsPermitted,
+    };
+
     return {
       ...base,
       createdAt: user.createdAt.toISOString(),
+      globalAccountStatus: user.status,
+      platformAccessUsable: globalAccountEligible,
+      globalAccountLifecycle,
       globalProfile: {
         name: user.name,
         firstName: user.firstName,
