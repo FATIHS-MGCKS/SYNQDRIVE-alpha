@@ -65,7 +65,9 @@ DTO: `dto/master-security-global-account-lifecycle.dto.ts`. Operation domain: `m
 
 **USR-P3B3-CI-01:** **WIRED** as mandatory fourth child segment in `usr-p3a3-postgres-gate.sh` (`--mandatory-four-segment 1`, fail-closed combined validator); **no workflow YAML** in this workstream.
 
-**Result (local disposable gate, SEAL-B):** **89/89** passed, **19/19** suites, **0** required skips, exit **0** (`7516d9fec`); not full combined/P2 gate; **GL30 remains PARTIAL**.
+**Result (local disposable gate, SEAL-C candidate):** **102/102** passed, **19/19** suites, **0** required skips, exit **0** (`e434a6fd9` child segment); four-segment combined + exact-head GitHub certification tracked separately below.
+
+**Result (local disposable gate, SEAL-B):** **89/89** passed, **19/19** suites, **0** required skips, exit **0** (`7516d9fec`); superseded by SEAL-C child counts; **GL30 remains PARTIAL** until full combined + non–P3B.3-only regression proof.
 
 ### GL01–GL30 crosswalk (ORIGINAL criteria — executable PG evidence)
 
@@ -98,7 +100,7 @@ DTO: `dto/master-security-global-account-lifecycle.dto.ts`. Operation domain: `m
 | GL23 | Suspended membership no access regain | gl-preservation | `GL23 — suspended membership does not regain access after global reactivate` | membership SUSPENDED; issue deny | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
 | GL24 | Unrelated user sessions preserved | session-access | `GL24 — unrelated user sessions preserved` | bystander JWT valid | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
 | GL25 | Multi-organization last-effective-admin safety | last-admin-races | `GL25 — concurrent global deactivate on two-org-admins allows exactly one` | exactly one fulfilled across orgs | (SEAL-A gate tip) | PASS | PASS |
-| GL26 | Lifecycle vs membership lock contention | admin-race-barriers + seal-b-gl26 | `GL26 — global suspend waits on org advisory lock waiters`; `B03 PAIR A–E` | waiter + blocking pid proof; both winner orders | (SEAL-B gate tip) | PASS | PASS |
+| GL26 | Lifecycle vs membership lock contention | seal-b-gl26 | `B03 PAIR A–E` (10 arms) | ordered winner then loser; loser state preserved; one effective admin survivor | e434a6fd9 | PASS | PASS |
 | GL27 | Cross-domain immutable replay | idempotency | `GL27 — immutable replay returns single authoritative operation id` | idempotentReplay; single securityOperationId | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
 | GL28 | Lost ack after commit | idempotency | `GL28 — lost ack after commit retains durable state and idempotent replay` | INACTIVE durable; replay true | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
 | GL29 | Durable attributable audit | lifecycle | `GL29 — durable MA audit intent persisted on deactivate` | outbox row exists | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
