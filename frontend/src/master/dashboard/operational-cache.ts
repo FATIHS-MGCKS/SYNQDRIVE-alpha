@@ -23,6 +23,7 @@ import {
   type OperationalDashboardIdentity,
 } from './operational-identity';
 import { registerOperationalAuthReset } from './operational-auth-hook';
+import { MASTER_DASHBOARD_P2B3_BUDGET } from '../../../../shared/master-dashboard/p2b3-deadline-budget.config';
 
 function primaryLastKnown(
   retained: RetainedCriticalSignalObservation[],
@@ -38,7 +39,11 @@ function primaryLastKnown(
   };
 }
 
-const REFRESH_MS = 60 * 1000;
+const REFRESH_MS = MASTER_DASHBOARD_P2B3_BUDGET.OPERATIONAL_REFRESH_MS;
+let operationalRequestDeadlineMsOverride: number | null = null;
+const OPERATIONAL_REQUEST_DEADLINE_MS = (): number =>
+  operationalRequestDeadlineMsOverride ?? MASTER_DASHBOARD_P2B3_BUDGET.FRONTEND_REQUEST_TIMEOUT_MS;
+export const OPERATIONAL_REQUEST_DEADLINE_REASON = 'operational-request-deadline' as const;
 const PROJECTION_TICK_MS = 30_000;
 
 type Listener = () => void;
@@ -159,6 +164,28 @@ function isAbortError(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false;
   const name = (err as { name?: string }).name;
   return name === 'AbortError';
+}
+
+function isOperationalRequestDeadlineAbort(signal: AbortSignal | undefined): boolean {
+  if (!signal?.aborted) return false;
+  const reason = (signal as AbortSignal & { reason?: unknown }).reason;
+  return reason === OPERATIONAL_REQUEST_DEADLINE_REASON;
+}
+
+function applyOperationalFetchFailure(message: string, dispatchIdentity: OperationalDashboardIdentity): MasterDashboardOperationalDto | null {
+  if (operationalIdentityKey(dispatchIdentity) !== boundIdentityKey) {
+    return null;
+  }
+  lastFetchError = message;
+  verificationState = 'UNVERIFIED';
+  retainedCriticalSignals = retainedCriticalSignals.map((r) => ({ ...r, uncertain: true }));
+  if (cached) {
+    const primary = primaryLastKnown(retainedCriticalSignals);
+    cached = { ...cached, lastKnownCritical: primary ?? cached.lastKnownCritical };
+  }
+  commitSnapshot();
+  notify();
+  return cached;
 }
 
 /** Cancel the active operational dashboard HTTP transport without treating it as a fetch failure. */
@@ -359,6 +386,17 @@ export async function fetchOperationalDashboard(
     abortInflightOperationalTransport('superseded-dispatch');
     const transportAbort = new AbortController();
     inflightAbort = transportAbort;
+    let requestDeadlineTimer: ReturnType<typeof setTimeout> | undefined;
+    let requestDeadlineFired = false;
+    requestDeadlineTimer = setTimeout(() => {
+      if (transportAbort.signal.aborted) return;
+      requestDeadlineFired = true;
+      try {
+        transportAbort.abort(OPERATIONAL_REQUEST_DEADLINE_REASON);
+      } catch {
+        /* ignore */
+      }
+    }, OPERATIONAL_REQUEST_DEADLINE_MS());
 
     try {
       const data = await api.admin.dashboardOperational({ signal: transportAbort.signal });
@@ -370,24 +408,29 @@ export async function fetchOperationalDashboard(
       return cached;
     } catch (err) {
       if (isAbortError(err)) {
+        if (
+          requestDeadlineFired ||
+          isOperationalRequestDeadlineAbort(transportAbort.signal)
+        ) {
+          if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) {
+            return null;
+          }
+          return applyOperationalFetchFailure(
+            'operational_request_deadline_exceeded',
+            dispatchIdentity,
+          );
+        }
         return null;
       }
       if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) {
         return null;
       }
-      if (operationalIdentityKey(dispatchIdentity) !== boundIdentityKey) {
-        return null;
-      }
-      lastFetchError = err instanceof Error ? err.message : 'Dashboard konnte nicht geladen werden';
-      verificationState = 'UNVERIFIED';
-      retainedCriticalSignals = retainedCriticalSignals.map((r) => ({ ...r, uncertain: true }));
-      if (cached) {
-        const primary = primaryLastKnown(retainedCriticalSignals);
-        cached = { ...cached, lastKnownCritical: primary ?? cached.lastKnownCritical };
-      }
-      commitSnapshot();
-      notify();
-      return cached;
+      return applyOperationalFetchFailure(
+        err instanceof Error ? err.message : 'Dashboard konnte nicht geladen werden',
+        dispatchIdentity,
+      );
+    } finally {
+      if (requestDeadlineTimer !== undefined) clearTimeout(requestDeadlineTimer);
     }
   };
 
@@ -425,6 +468,10 @@ export function invalidateOperationalDashboard(): void {
 }
 
 export const OPERATIONAL_REFRESH_MS = REFRESH_MS;
+
+export function __setOperationalRequestDeadlineForTests(ms: number | null): void {
+  operationalRequestDeadlineMsOverride = ms;
+}
 
 export function __setOperationalDashboardForTests(
   data: MasterDashboardOperationalDto | null,

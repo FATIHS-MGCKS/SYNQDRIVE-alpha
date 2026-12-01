@@ -15,6 +15,13 @@ import type {
   DashboardIncidentSeverity,
   ResilienceStatusDto,
 } from './platform-dashboard.types';
+import { MASTER_DASHBOARD_P2B3_BUDGET } from '../../synq/master-dashboard/p2b3-deadline-budget.config';
+import {
+  createComposerDeadline,
+  moduleErrorFromDependencyFailure,
+  withCallerDeadline,
+  type ComposerDeadlineContext,
+} from '../../synq/master-dashboard/p2b3-deadline';
 
 const BACKUP_OK_MAX_AGE_MS = 26 * 60 * 60 * 1000;
 const BACKUP_STALE_MAX_AGE_MS = 48 * 60 * 60 * 1000;
@@ -220,65 +227,105 @@ export class PlatformDashboardService {
   ) {}
 
   async getOperationalDashboard(): Promise<import('./platform-dashboard.types').DashboardOperationalDto> {
+    const composer = createComposerDeadline(
+      MASTER_DASHBOARD_P2B3_BUDGET.DASHBOARD_COMPOSER_TIMEOUT_MS,
+    );
+    return this.composeOperationalDashboard(composer);
+  }
+
+  private async composeOperationalDashboard(
+    composer: ComposerDeadlineContext,
+  ): Promise<import('./platform-dashboard.types').DashboardOperationalDto> {
     const generatedAt = new Date().toISOString();
     const moduleErrors: Partial<Record<string, string>> = {};
 
     const resilience = this.resilienceStatus.getResilienceStatus();
 
-    let platformHealth: Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>> | null = null;
-    try {
-      platformHealth = await this.platformAdmin.getPlatformHealth();
-    } catch (err: unknown) {
-      moduleErrors.platformHealth = String((err as Error)?.message ?? err);
-    }
+    type PlatformHealthValue = Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>>;
+    let platformHealthForComposition: PlatformHealthValue | null = null;
+
+    const platformHealthBudgetMs = composer.childBudgetMs(
+      MASTER_DASHBOARD_P2B3_BUDGET.PLATFORM_HEALTH_TIMEOUT_MS,
+    );
+    const platformHealthPromise: Promise<PlatformHealthValue | null> = withCallerDeadline(
+      'platformHealth',
+      platformHealthBudgetMs,
+      () => this.platformAdmin.getPlatformHealth(),
+    )
+      .then((value) => {
+        platformHealthForComposition = value;
+        return value;
+      })
+      .catch((err: unknown) => {
+        moduleErrors.platformHealth = moduleErrorFromDependencyFailure(err);
+        return null;
+      });
+
+    const dependencyCall = <T>(dependency: string, work: () => Promise<T>) =>
+      withCallerDeadline(
+        dependency,
+        composer.childBudgetMs(MASTER_DASHBOARD_P2B3_BUDGET.DEPENDENCY_TIMEOUT_MS),
+        work,
+      );
+
+    const connectivityPromise = (async () => {
+      await platformHealthPromise;
+      return withCallerDeadline(
+        'connectivity',
+        composer.childBudgetMs(MASTER_DASHBOARD_P2B3_BUDGET.DEPENDENCY_TIMEOUT_MS),
+        () => this.connectivitySummary.getPlatformSummary(platformHealthForComposition),
+      );
+    })();
 
     const [
       billingResult,
-      connectivityResult,
       supportResult,
       activityResult,
       businessResult,
       orgAttentionResult,
+      connectivityResult,
     ] = await Promise.allSettled([
-      this.billingAdmin.getOverview(),
-      this.connectivitySummary.getPlatformSummary(platformHealth),
-      this.loadSupportSnapshot(),
-      this.loadActivityHighlights(),
-      this.loadBusinessContext(),
-      this.loadOrganizationsAttention(),
+      dependencyCall('billing', () => this.billingAdmin.getOverview()),
+      dependencyCall('support', () => this.loadSupportSnapshot()),
+      dependencyCall('activity', () => this.loadActivityHighlights()),
+      dependencyCall('businessContext', () => this.loadBusinessContext()),
+      dependencyCall('organizationsAttention', () => this.loadOrganizationsAttention()),
+      connectivityPromise,
     ]);
+
+    const platformHealth = (await platformHealthPromise) ?? platformHealthForComposition;
 
     const billing = billingResult.status === 'fulfilled' ? billingResult.value : null;
     if (billingResult.status === 'rejected') {
-      moduleErrors.billing = String(billingResult.reason?.message ?? billingResult.reason);
+      moduleErrors.billing = moduleErrorFromDependencyFailure(billingResult.reason);
     }
 
     const connectivity = connectivityResult.status === 'fulfilled' ? connectivityResult.value : null;
     if (connectivityResult.status === 'rejected') {
-      moduleErrors.connectivity = String(connectivityResult.reason?.message ?? connectivityResult.reason);
+      moduleErrors.connectivity = moduleErrorFromDependencyFailure(connectivityResult.reason);
     }
 
     const support = supportResult.status === 'fulfilled' ? supportResult.value : null;
     if (supportResult.status === 'rejected') {
-      moduleErrors.support = String(supportResult.reason?.message ?? supportResult.reason);
+      moduleErrors.support = moduleErrorFromDependencyFailure(supportResult.reason);
     }
 
     const activity = activityResult.status === 'fulfilled' ? activityResult.value : [];
     if (activityResult.status === 'rejected') {
-      moduleErrors.activity = String(activityResult.reason?.message ?? activityResult.reason);
+      moduleErrors.activity = moduleErrorFromDependencyFailure(activityResult.reason);
     }
 
     const businessContext =
       businessResult.status === 'fulfilled' ? businessResult.value : null;
     if (businessResult.status === 'rejected') {
-      moduleErrors.businessContext = String(businessResult.reason?.message ?? businessResult.reason);
+      moduleErrors.businessContext = moduleErrorFromDependencyFailure(businessResult.reason);
     }
 
     const organizationsAttention =
       orgAttentionResult.status === 'fulfilled' ? orgAttentionResult.value : [];
     if (orgAttentionResult.status === 'rejected') {
-      moduleErrors.organizationsAttention = String(
-        orgAttentionResult.reason?.message ?? orgAttentionResult.reason,
+      moduleErrors.organizationsAttention = moduleErrorFromDependencyFailure(
+        orgAttentionResult.reason,
       );
     }
 
