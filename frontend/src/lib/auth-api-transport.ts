@@ -161,11 +161,23 @@ export async function performBackendTokenRefresh(): Promise<RefreshOutcome> {
   };
 }
 
+function throwIfRequestAborted(signal: AbortSignal | undefined, phase: string): void {
+  if (!signal?.aborted) return;
+  throw new DOMException(`Aborted during ${phase}`, 'AbortError');
+}
+
+function isAbortError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  return (err as { name?: string }).name === 'AbortError';
+}
+
 async function retryAfterRefreshWithoutMutation<T>(input: {
   method: string | undefined;
   originEpoch: number;
+  signal?: AbortSignal;
   retry: () => Promise<T>;
 }): Promise<T> {
+  throwIfRequestAborted(input.signal, 'auth-retry');
   if (isIdempotentReadMethod(input.method)) {
     const result = await input.retry();
     const maybeRes = result as Response;
@@ -188,7 +200,10 @@ export async function recoverFromUnauthorized<T>(input: {
   method: string | undefined;
   retry: () => Promise<T>;
   dispatchIdentity: AuthRequestDispatchIdentity;
+  signal?: AbortSignal;
 }): Promise<T> {
+  throwIfRequestAborted(input.signal, 'auth-recovery');
+
   if (isExcludedAuthTransportPath(input.path)) {
     clearAuthSession(true);
     throw new Error('Session expired');
@@ -207,6 +222,7 @@ export async function recoverFromUnauthorized<T>(input: {
     return retryAfterRefreshWithoutMutation({
       method: input.method,
       originEpoch,
+      signal: input.signal,
       retry: input.retry,
     });
   }
@@ -215,14 +231,20 @@ export async function recoverFromUnauthorized<T>(input: {
     return retryAfterRefreshWithoutMutation({
       method: input.method,
       originEpoch,
+      signal: input.signal,
       retry: input.retry,
     });
   }
 
+  throwIfRequestAborted(input.signal, 'auth-refresh');
   const refreshed = await coalescedAuthRefresh(performBackendTokenRefresh, coalesceKey);
+  throwIfRequestAborted(input.signal, 'auth-refresh-complete');
   if (!refreshed.ok) {
-    if (getAuthSessionEpoch() === originEpoch) {
+    if (!input.signal?.aborted && getAuthSessionEpoch() === originEpoch) {
       clearAuthSession(true);
+    }
+    if (input.signal?.aborted) {
+      throw new DOMException('Aborted during auth-refresh', 'AbortError');
     }
     throw new Error('Session expired');
   }
@@ -231,12 +253,17 @@ export async function recoverFromUnauthorized<T>(input: {
     throw new Error('Stale request');
   }
 
+  throwIfRequestAborted(input.signal, 'auth-retry-dispatch');
   if (isIdempotentReadMethod(input.method)) {
     const result = await input.retry();
+    throwIfRequestAborted(input.signal, 'auth-retry-complete');
     const maybeRes = result as Response;
     if (maybeRes instanceof Response && maybeRes.status === 401) {
-      if (getAuthSessionEpoch() === originEpoch) {
+      if (!input.signal?.aborted && getAuthSessionEpoch() === originEpoch) {
         clearAuthSession(true);
+      }
+      if (input.signal?.aborted) {
+        throw new DOMException('Aborted during auth-retry', 'AbortError');
       }
       throw new Error('Session expired');
     }
@@ -244,6 +271,8 @@ export async function recoverFromUnauthorized<T>(input: {
   }
   throw new Error('Session refreshed');
 }
+
+export { isAbortError };
 
 export function buildAuthorizedHeaders(
   extra?: Record<string, string>,

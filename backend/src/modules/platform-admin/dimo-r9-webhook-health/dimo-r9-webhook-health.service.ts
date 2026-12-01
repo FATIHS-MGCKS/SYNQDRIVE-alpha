@@ -248,7 +248,8 @@ export class DimoR9WebhookHealthService {
     try {
       const raw = await this.redis.get(this.config.redisCacheKey);
       if (!raw) return null;
-      const parsed = sanitizeR9GlobalCachePayload(JSON.parse(raw) as DimoR9WebhookHealthDto);
+      const parsed = sanitizeR9GlobalCachePayload(JSON.parse(raw));
+      if (!parsed) return null;
       const checkedMs = parsed.checkedAt ? Date.parse(parsed.checkedAt) : 0;
       const withinServeTtl =
         checkedMs > 0 && nowMs - checkedMs <= this.config.cacheTtlMs;
@@ -384,6 +385,10 @@ export class DimoR9WebhookHealthService {
 
   private async storeCache(snapshot: DimoR9WebhookHealthDto, nowMs: number): Promise<void> {
     const sanitized = sanitizeR9GlobalCachePayload(snapshot);
+    if (!sanitized) {
+      this.logger.warn('dimo_r9_webhook_health_cache_projection_rejected');
+      return;
+    }
     this.memoryCache = { payload: sanitized, storedAtMs: nowMs };
     if (!this.redis) return;
     try {

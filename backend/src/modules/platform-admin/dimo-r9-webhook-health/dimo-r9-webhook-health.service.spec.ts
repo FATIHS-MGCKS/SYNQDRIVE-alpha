@@ -471,6 +471,26 @@ describe('OD-P2B-03 — DimoR9WebhookHealthService global cache authority (CACHE
     expect(serialized).not.toMatch(/userId|organizationId|membershipRole/i);
   });
 
+  it('CACHE16b — legacy unsafe redis payload is rejected before promotion', async () => {
+    const unsafe = {
+      generatedAt: new Date().toISOString(),
+      userId: CANARY,
+      cohort: { expectedTokenIds: [1], excludedTokenIds: [], excludedSubscribedTokenIds: [] },
+    };
+    redisGet.mockImplementation(async (key: string) =>
+      key === baseConfig.redisCacheKey ? JSON.stringify(unsafe) : null,
+    );
+    const service = await createServiceWithRedis();
+    triggers.listWebhooksDetailed.mockResolvedValue({
+      webhooks: [speedWebhook, ignitionWebhook],
+      error: null,
+    });
+    triggers.getWebhookSubscriberEntries.mockResolvedValue({ entries: cohortSubs, error: null });
+    const served = await service.getHealth({ forceRefresh: true });
+    expect(served.servedFromCache).toBe(false);
+    expect(JSON.stringify(served)).not.toMatch(/CANARY_R9_TOKEN|canary-user/);
+  });
+
   it('CACHE16 — redis round-trip uses sanitized authorization-independent payload', async () => {
     triggers.listWebhooksDetailed.mockResolvedValue({
       webhooks: [speedWebhook, ignitionWebhook],

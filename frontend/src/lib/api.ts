@@ -765,12 +765,18 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
   let res = await run();
 
   if (res.status === 401 && !isExcludedAuthTransportPath(path)) {
-    res = await recoverFromUnauthorized({
-      path,
-      method: options?.method,
-      retry: run,
-      dispatchIdentity,
-    });
+    try {
+      res = await recoverFromUnauthorized({
+        path,
+        method: options?.method,
+        retry: run,
+        dispatchIdentity,
+        signal: options?.signal ?? undefined,
+      });
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') throw e;
+      throw e;
+    }
   }
 
   if (!res.ok) {
@@ -851,8 +857,12 @@ export async function requestResult<T>(
         method: options?.method,
         retry: run,
         dispatchIdentity,
+        signal: options?.signal ?? undefined,
       });
     } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') {
+        return { ok: false, status: 0, errorMessage: 'Aborted' };
+      }
       const msg = e instanceof Error ? e.message : 'Session expired';
       if (msg === 'Session refreshed' || msg === 'Stale request') {
         return { ok: false, status: 401, errorMessage: msg };

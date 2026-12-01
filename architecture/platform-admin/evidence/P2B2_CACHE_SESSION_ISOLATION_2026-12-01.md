@@ -44,3 +44,4 @@ From differential audit at P2B.1 merge hold review:
 | FIX02 transport abort | Abort-aware deferred mocks; original-signal assertions CACHE04–05; `operational-api-abort-signal` |
 | FIX03 discriminating CACHE tests | Per-ID describes; multi-incident CACHE12; dashboard vs sidebar CACHE14; transport queue pattern for late isolation CACHE06/08/09/PRE |
 | FIX04 R9 authority | `sanitizeR9GlobalCachePayload` on `DimoR9WebhookHealthService` store/read; removed manual-only cache-authority spec |
+| Runtime security seal | `recoverFromUnauthorized` honors caller `AbortSignal` (pre-refresh, post-refresh, pre-retry); `operational-auth-recovery.a01-a10.test.ts` uses real `api.ts` + `fetch` stub; R9 explicit allowlist projection replaces denylist-only sanitization |
