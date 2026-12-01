@@ -31,3 +31,4 @@
 | 2026-11-29 | USR-P3B.1 — `MasterSecurityMembershipService`; MA Security Governance membership POST routes; B07 effective-admin global status filter; PG **5/5** opt-in |
 | 2026-11-29 | USR-P3B.1 two-invariant seal — S01 privileged `tokenFamily` in-tx admission + family-only race; S02 last-admin inside `OrganizationRoleVersionService.assignRoleToMembership`; combined negative harness + evidence validator hardening; PG **85/85** |
 | 2026-11-30 | USR-P3B.2 writer + runtime seal (PR #2549) — publication preview contract hash, lock-time impact revalidation, atomic role deactivation, protected HTTP + station scope proof, barrier canonical lifecycle; combined PG **260/32**, P3B.2 **56/12** |
+| 2026-12-01 | P2B.2 shared auth transport cross-cut evidence (AbortSignal recovery gates; USR_P2B2_SHARED_AUTH_TRANSPORT_P2B2_CROSSCUT.md) | PR #2552 |

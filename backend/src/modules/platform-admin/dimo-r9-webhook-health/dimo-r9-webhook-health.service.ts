@@ -1,6 +1,5 @@
 import { Inject, Injectable, Logger, Optional, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigType } from '@nestjs/config';
-import { createHash } from 'node:crypto';
 import dimoR9WebhookHealthConfig from '@config/dimo-r9-webhook-health.config';
 import { DimoTriggersService } from '../../dimo/dimo-triggers.service';
 import {
@@ -15,6 +14,7 @@ import {
   classifyDimoApiError,
   evaluateR9DefinitionHealth,
   parseSubscriberList,
+  r9DefinitionStableId,
 } from './dimo-r9-webhook-health.evaluator';
 import type {
   DimoProviderAccessState,
@@ -24,6 +24,7 @@ import type {
   DimoR9WebhookHealthDto,
   DimoR9WebhookOverallState,
 } from './dimo-r9-webhook-health.types';
+import { sanitizeR9GlobalCachePayload } from './r9-global-cache-sanitizer';
 
 interface CachedSnapshot {
   payload: DimoR9WebhookHealthDto;
@@ -42,10 +43,6 @@ const PROVIDER_STATE_RANK: Record<DimoProviderAccessState, number> = {
   NOT_CONFIGURED: 8,
 };
 
-function stableId(id: string): string {
-  return createHash('sha256').update(String(id)).digest('hex').slice(0, 12);
-}
-
 function pickDefinition(raw: Record<string, unknown> | null | undefined): DimoR9WebhookDefinitionDto | null {
   if (!raw || raw.id == null) return null;
   const id = String(raw.id);
@@ -55,7 +52,7 @@ function pickDefinition(raw: Record<string, unknown> | null | undefined): DimoR9
   if (metricName === 'vss.isIgnitionOn') triggerSemantics = 'Zündung AN (R9 Wake)';
   return {
     id,
-    stableId: stableId(id),
+    stableId: r9DefinitionStableId(id),
     displayName: raw.displayName != null ? String(raw.displayName) : null,
     metricName,
     service: raw.service != null ? String(raw.service) : null,
@@ -247,7 +244,8 @@ export class DimoR9WebhookHealthService {
     try {
       const raw = await this.redis.get(this.config.redisCacheKey);
       if (!raw) return null;
-      const parsed = JSON.parse(raw) as DimoR9WebhookHealthDto;
+      const parsed = sanitizeR9GlobalCachePayload(JSON.parse(raw));
+      if (!parsed) return null;
       const checkedMs = parsed.checkedAt ? Date.parse(parsed.checkedAt) : 0;
       const withinServeTtl =
         checkedMs > 0 && nowMs - checkedMs <= this.config.cacheTtlMs;
@@ -338,8 +336,14 @@ export class DimoR9WebhookHealthService {
 
     try {
       const snapshot = await this.probeProvider(nowMs);
-      await this.storeCache(snapshot, nowMs);
-      return snapshot;
+      const projected = await this.storeCache(snapshot, nowMs);
+      if (!projected) {
+        throw new ServiceUnavailableException({
+          code: 'R9_CACHE_PROJECTION_REJECTED',
+          message: 'R9 health snapshot failed authorization-independent projection',
+        });
+      }
+      return this.applyFreshnessPolicy(projected, nowMs);
     } finally {
       if (lock.acquired) {
         await this.releaseDistributedFetchLock(lock.handle);
@@ -362,37 +366,51 @@ export class DimoR9WebhookHealthService {
       subscriberCount: 0,
       alerts: [{ code: 'PROVIDER_FETCH_LOCK_CONTENTION', severity: 'HIGH' }],
     });
-    return this.applyFreshnessPolicy(
-      this.buildResponse({
-        generatedAt,
-        checkedAt: null,
-        providerAccessState: 'UNKNOWN',
-        lastProviderError: null,
-        lastSuccessfulProviderCheckAt: null,
-        diagnostics: ['Provider-Abfrage durch andere Replica — keine aktuellen Daten.'],
-        expected,
-        excluded,
-        speed: empty('speed', R9_SPEED_ID),
-        ignition: empty('ignition', R9_IGNITION_ID),
-        nowMs,
-        servedFromCache: false,
-      }),
+    const raw = this.buildResponse({
+      generatedAt,
+      checkedAt: null,
+      providerAccessState: 'UNKNOWN',
+      lastProviderError: null,
+      lastSuccessfulProviderCheckAt: null,
+      diagnostics: ['Provider-Abfrage durch andere Replica — keine aktuellen Daten.'],
+      expected,
+      excluded,
+      speed: empty('speed', R9_SPEED_ID),
+      ignition: empty('ignition', R9_IGNITION_ID),
       nowMs,
-    );
+      servedFromCache: false,
+    });
+    const projected = sanitizeR9GlobalCachePayload(raw);
+    if (!projected) {
+      throw new ServiceUnavailableException({
+        code: 'R9_CACHE_PROJECTION_REJECTED',
+        message: 'R9 lock-contention snapshot failed authorization-independent projection',
+      });
+    }
+    return this.applyFreshnessPolicy(projected, nowMs);
   }
 
-  private async storeCache(snapshot: DimoR9WebhookHealthDto, nowMs: number): Promise<void> {
-    this.memoryCache = { payload: snapshot, storedAtMs: nowMs };
-    if (!this.redis) return;
+  private async storeCache(
+    snapshot: DimoR9WebhookHealthDto,
+    nowMs: number,
+  ): Promise<DimoR9WebhookHealthDto | null> {
+    const sanitized = sanitizeR9GlobalCachePayload(snapshot);
+    if (!sanitized) {
+      this.logger.warn('dimo_r9_webhook_health_cache_projection_rejected');
+      return null;
+    }
+    this.memoryCache = { payload: sanitized, storedAtMs: nowMs };
+    if (!this.redis) return sanitized;
     try {
       const ttlSec = Math.max(1, Math.ceil(this.config.cacheTtlMs / 1000));
-      await this.redis.setex(this.config.redisCacheKey, ttlSec, JSON.stringify(snapshot));
+      await this.redis.setex(this.config.redisCacheKey, ttlSec, JSON.stringify(sanitized));
       if (snapshot.lastSuccessfulProviderCheckAt) {
         await this.redis.set(this.config.redisLastFetchKey, String(nowMs));
       }
     } catch (err) {
       this.logger.warn(`dimo_r9_webhook_health_cache_write_failed: ${String(err)}`);
     }
+    return sanitized;
   }
 
   private subscriberFetchError(

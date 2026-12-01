@@ -133,6 +133,8 @@ const apiMock = vi.hoisted(() => ({
   dashboardOperational: vi.fn(),
 }));
 
+const activeRenderHookUnmounts: Array<() => void> = [];
+
 vi.mock('../../lib/api', () => ({
   api: {
     admin: {
@@ -157,6 +159,10 @@ describe('operational projection R2 matrix', () => {
   });
 
   afterEach(() => {
+    while (activeRenderHookUnmounts.length > 0) {
+      activeRenderHookUnmounts.pop()!();
+    }
+    vi.useRealTimers();
     __resetOperationalDashboardForTests();
     clearAuth();
     vi.restoreAllMocks();
@@ -452,14 +458,16 @@ describe('operational projection R2 matrix', () => {
     __setOperationalDashboardForTests(payload, Date.now(), buildOperationalDashboardIdentity(masterUser));
     const snap = getOperationalDashboardSnapshot();
 
-    const { result: dash } = renderHook(() => useMasterDashboardOperational());
+    const { result: dash, unmount: unmountDash } = renderHook(() => useMasterDashboardOperational());
+    activeRenderHookUnmounts.push(unmountDash);
     expect(dash.current.projection).toBe(snap.projection);
 
     const dashBadges = operationalToNavBadgeState(dash.current.data, dash.current.projection);
     const sideBadges = operationalToNavBadgeState(snap.data, snap.projection);
     expect(dashBadges).toEqual(sideBadges);
 
-    const { result: nav } = renderHook(() => useMasterNavBadges());
+    const { result: nav, unmount: unmountNav } = renderHook(() => useMasterNavBadges());
+    activeRenderHookUnmounts.push(unmountNav);
     expect(nav.current['platform-critical'] ?? nav.current['platform-unknown']).toBeDefined();
   });
 
@@ -693,7 +701,8 @@ describe('operational projection R2 matrix', () => {
     const projection = getOperationalDashboardSnapshot().projection;
     expect(projection?.compositionVerifiedAtReceipt).toBe(false);
     expect(projection?.currentStatusExpired).toBe(true);
-    const { result } = renderHook(() => useMasterDashboardOperational());
+    const { result, unmount } = renderHook(() => useMasterDashboardOperational());
+    activeRenderHookUnmounts.push(unmount);
     expect(result.current.isStale).toBe(true);
   });
 

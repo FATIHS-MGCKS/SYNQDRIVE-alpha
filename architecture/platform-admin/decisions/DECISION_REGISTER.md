@@ -67,8 +67,9 @@
 | Field | Value |
 |-------|-------|
 | **CHANGE** | Transport cancellation on logout, account switch, downgrade, supersession; preserve request-generation guards |
-| **STATUS** | **OWNER_APPROVED** |
+| **STATUS** | **OWNER_APPROVED** — **IMPLEMENTED** P2B.2 branch |
 | **PHASE** | **P2B.2** |
+| **EVIDENCE** | [`P2B2_CACHE_SESSION_ISOLATION_2026-12-01.md`](../evidence/P2B2_CACHE_SESSION_ISOLATION_2026-12-01.md); `operational-cache.p2b2.test.ts` CACHE01–CACHE20 |
 
 ## PAD-DEC-021 — OD-P2B-06 retries
 
