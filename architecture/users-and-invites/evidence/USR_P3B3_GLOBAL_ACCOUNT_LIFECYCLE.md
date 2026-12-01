@@ -120,3 +120,69 @@ DTO: `dto/master-security-global-account-lifecycle.dto.ts`. Operation domain: `m
 | B08 | Residuals A–F | seal-b-residuals | `B08-A` … `B08-F` | credential/TOTP/processIntents/rollback/lost ack/preservation |
 
 _SEAL-A note: `A02_BLOCKED_CREDENTIAL_SETUP` covered via password-reset confirm denial (dedicated credential-setup mail artifact remains P3A-owned)._
+
+## SEAL-C exact-head CI closeout (`9cb3ccb9c8dc8b5936fb70b80e7cf6ca4165ef95`, PR #2551)
+
+### C06A verification (agent 2026-12-01 UTC)
+
+| Field | Value |
+|-------|-------|
+| Remote PR HEAD | `9cb3ccb9c8dc8b5936fb70b80e7cf6ca4165ef95` |
+| `origin/main` | `92ad08c13a6c888e0b87fa48c2f882391885e7e7` |
+| Merge base | `92ad08c13a6c888e0b87fa48c2f882391885e7e7` |
+| PR mergeable | `true` (`mergeable_state: unstable` — failing check) |
+| Workflow YAML delta vs `main` | none |
+| Protected i18n inventory delta vs `main` | none (authority-protection paths) |
+
+### C06B attempt 1 — Vehicle Detail boundary-repair job (failed)
+
+**Workflow:** Vehicle Detail — Production Readiness CI · [run `46666595063`](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/46666595063) · [failed job `142714171873`](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/46666595063/job/142714171873)
+
+| Step | Conclusion |
+|------|------------|
+| Initialize containers | success |
+| Enable PostGIS extension | success |
+| npm ci / Prisma generate / db push | success |
+| **OSM charging importer tests (pyosmium required)** | **failure** |
+| `npm run test:boundary-repair:postgres` | **skipped** (prior step failure) |
+
+**Corrected failure classification:** `GITHUB_RUNNER_APT_TRANSIENT` — `apt-get install -y -qq python3-pyosmium python3-psycopg2` exited **100** (`Could not wait for server fd - select (11: Resource temporarily unavailable)` fetching `python3-pyosmium` `.deb`). **Not** a demonstrated PostgreSQL bootstrap defect and **not** a demonstrated deterministic product defect. Incidental Postgres log lines (`database "synqdrive" does not exist` during container init) are **not** the demonstrated immediate cause.
+
+**Agent rerun:** `gh run rerun --failed` and `workflow_dispatch` returned **403** (`Resource not accessible by integration`) — owner or privileged token must re-run failed jobs on this HEAD.
+
+**Vehicle Detail CI gate (all critical jobs):** **skipped** on attempt 1 because the boundary-repair job failed ([gate job `142725425359`](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/46666595063/job/142725425359)).
+
+### C06C local four-segment re-certification @ `9cb3ccb9c` (agent VM)
+
+Command: `bash backend/scripts/test/usr-p3a3-postgres-gate.sh --mandatory-four-segment 1`  
+Log: `/opt/cursor/artifacts/combined-four-segment-seal-c-c06c.log`
+
+| Segment | Tests | Suites | Required skips | Exit |
+|---------|------:|-------:|---------------:|-----:|
+| P3A | 119 | 11 | 0 | 0 |
+| P3B1 | 85 | 9 | 0 | 0 |
+| P3B2 | 63 | 12 | 0 | 0 |
+| P3B3 | 102 | 19 | 0 | 0 |
+| **Combined** | **369** | **51** | **0** | **0** |
+| Three-segment historical | 267 | 32 | — | baseline intact |
+
+Combined orchestration negative harness: **17/17 PASS**. Central registry validator: **PASS** (`architecture/scripts/validate-module-registry.sh`).
+
+### C06C GitHub aggregate @ `9cb3ccb9c` (44 checks on HEAD)
+
+| Authority | Representative check | Conclusion |
+|-----------|------------------------|------------|
+| USR-P2 PostgreSQL gate | disposable PostgreSQL certification | success |
+| USR-P3A PostgreSQL gate | disposable PostgreSQL certification + authority regression contract | success |
+| Vehicle Detail PR CI | Backend boundary repair PostgreSQL tests | **failure** |
+| Legal Documents PR CI | CI gate (all critical jobs) | success |
+| Module registry governance | validate-module-registry | success |
+| i18n new debt gate | i18n-new-debt-gate | success |
+| i18n authority protection | i18n-authority-protection | success |
+| S4A PostgreSQL integration | S4A PostgreSQL integration (required) | success |
+
+Legitimate conditional skips: S4 unit/PG suites (no S4 foundation diff), USR-P2/P3A workflow bootstrap validation. **Critical skip (blocking):** Vehicle Detail **CI gate (all critical jobs)**.
+
+### GL30 @ exact head
+
+**GL30 remains PARTIAL** — local four-segment combined gate **PASS** does not satisfy GL30 until **exact-head GitHub** Vehicle Detail critical gate (boundary repair PG + importer precondition) and full applicable non–P3B.3-only CI are **success** on the same HEAD without required-test skipping.
