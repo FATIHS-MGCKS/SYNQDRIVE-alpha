@@ -1,3 +1,11 @@
+/**
+ * Master operational client cache (OD-P2B-03 principal-bound; OD-P2B-05 transport cancellation).
+ *
+ * Classifications:
+ * - Authorization-independent platform snapshots: server DIMO R9 global cache (backend only).
+ * - Principal/session-bound observations: this module (`boundIdentityKey`, retained critical signals).
+ * - Request-local composition state: React hook loading/error + projection tick context in snapshots.
+ */
 import type { MasterDashboardOperationalDto } from './types';
 import {
   mergeOperationalDashboardDto,
@@ -50,6 +58,7 @@ let cachedAt = 0;
 let lastAttemptAt = 0;
 let inflightGeneration = 0;
 let inflight: Promise<MasterDashboardOperationalDto | null> | null = null;
+let inflightAbort: AbortController | null = null;
 let requestGeneration = 0;
 let boundIdentityKey: string | null = null;
 let lastFetchError: string | null = null;
@@ -59,6 +68,15 @@ let serverEvaluatedAtMs: number | null = null;
 let verificationState: OperationalVerificationState = 'UNVERIFIED';
 const listeners = new Set<Listener>();
 let projectionTimer: ReturnType<typeof setInterval> | null = null;
+let operationalApiImportDelayMs = 0;
+let operationalApiModulePromise: Promise<typeof import('../../lib/api')> | null = null;
+
+function loadOperationalApiModule(): Promise<typeof import('../../lib/api')> {
+  if (!operationalApiModulePromise) {
+    operationalApiModulePromise = import('../../lib/api');
+  }
+  return operationalApiModulePromise;
+}
 
 let snapshot: OperationalDashboardSnapshot = {
   data: null,
@@ -133,7 +151,29 @@ function clearInflightIfCurrent(generation: number): void {
   if (inflightGeneration === generation) {
     inflight = null;
     inflightGeneration = 0;
+    inflightAbort = null;
   }
+}
+
+function isAbortError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const name = (err as { name?: string }).name;
+  return name === 'AbortError';
+}
+
+/** Cancel the active operational dashboard HTTP transport without treating it as a fetch failure. */
+function abortInflightOperationalTransport(reason = 'operational-transport-superseded'): void {
+  const active = inflightAbort;
+  if (!active || active.signal.aborted) {
+    inflightAbort = null;
+    return;
+  }
+  try {
+    active.abort(reason);
+  } catch {
+    /* ignore */
+  }
+  inflightAbort = null;
 }
 
 export function subscribeOperationalDashboard(listener: Listener): () => void {
@@ -151,6 +191,7 @@ function assertIdentityBoundary(): OperationalDashboardIdentity | null {
 
   if (key !== boundIdentityKey) {
     if (boundIdentityKey != null || cached != null) {
+      abortInflightOperationalTransport('identity-boundary');
       requestGeneration += 1;
       inflight = null;
       inflightGeneration = 0;
@@ -165,6 +206,7 @@ function assertIdentityBoundary(): OperationalDashboardIdentity | null {
     boundIdentityKey = key;
   commitSnapshot({ atResponseReceipt: serverEvaluatedAtMs != null && verificationState === 'VERIFIED' });
 } else if (identity && !canAccessOperationalDashboardCache(identity)) {
+    abortInflightOperationalTransport('authorization-downgrade');
     requestGeneration += 1;
     inflight = null;
     inflightGeneration = 0;
@@ -262,6 +304,18 @@ function commitOperationalDashboard(
   notify();
 }
 
+function isStillCurrentDispatch(requestGen: number, dispatchIdentityKey: string): boolean {
+  if (requestGen !== requestGeneration || requestGen !== inflightGeneration) {
+    return false;
+  }
+  const currentIdentity = readOperationalDashboardIdentity();
+  if (!currentIdentity || !canAccessOperationalDashboardCache(currentIdentity)) {
+    return false;
+  }
+  const activeKey = operationalIdentityKey(currentIdentity);
+  return activeKey === boundIdentityKey && activeKey === dispatchIdentityKey;
+}
+
 export async function fetchOperationalDashboard(
   force = false,
 ): Promise<MasterDashboardOperationalDto | null> {
@@ -275,64 +329,53 @@ export async function fetchOperationalDashboard(
   }
   if (inflight && !force) return inflight;
   if (inflight && force) {
+    abortInflightOperationalTransport('superseded-manual-refresh');
     inflightGeneration = 0;
     inflight = null;
   }
 
   const requestGen = ++requestGeneration;
   const dispatchIdentityKey = operationalIdentityKey(identity);
-  const attemptAt = Date.now();
-  lastAttemptAt = attemptAt;
-  if (verificationState === 'VERIFIED') {
-    verificationState = 'REFRESHING';
-  } else if (verificationState !== 'REFRESHING') {
+  const dispatchIdentity = identity;
+  lastAttemptAt = Date.now();
+
+  if (verificationState === 'VERIFIED' || verificationState !== 'REFRESHING') {
     verificationState = 'REFRESHING';
   }
   commitSnapshot();
 
-  const { api } = await import('../../lib/api');
-  if (requestGen !== requestGeneration) {
-    verificationState = 'UNVERIFIED';
-    commitSnapshot();
-    return null;
-  }
-  const afterImportIdentity = readOperationalDashboardIdentity();
-  if (
-    !afterImportIdentity ||
-    !canAccessOperationalDashboardCache(afterImportIdentity) ||
-    operationalIdentityKey(afterImportIdentity) !== dispatchIdentityKey ||
-    operationalIdentityKey(afterImportIdentity) !== boundIdentityKey
-  ) {
-    verificationState = 'UNVERIFIED';
-    commitSnapshot();
-    return null;
-  }
+  const runTransport = async (): Promise<MasterDashboardOperationalDto | null> => {
+    if (operationalApiImportDelayMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, operationalApiImportDelayMs));
+    }
+    if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) {
+      return null;
+    }
+    const { api } = await loadOperationalApiModule();
+    if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) {
+      return null;
+    }
 
-  inflightGeneration = requestGen;
-  inflight = api.admin
-    .dashboardOperational()
-    .then((data) => {
+    abortInflightOperationalTransport('superseded-dispatch');
+    const transportAbort = new AbortController();
+    inflightAbort = transportAbort;
+
+    try {
+      const data = await api.admin.dashboardOperational({ signal: transportAbort.signal });
       const responseReceiptMs = Date.now();
-      if (requestGen !== requestGeneration || requestGen !== inflightGeneration) {
+      if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) {
         return null;
       }
-      const currentIdentity = readOperationalDashboardIdentity();
-      if (!currentIdentity || !canAccessOperationalDashboardCache(currentIdentity)) {
-        return null;
-      }
-      const activeKey = operationalIdentityKey(currentIdentity);
-      if (activeKey !== boundIdentityKey || activeKey !== dispatchIdentityKey) {
-        return null;
-      }
-      commitOperationalDashboard(data, currentIdentity, requestGen, dispatchIdentityKey, responseReceiptMs);
-      clearInflightIfCurrent(requestGen);
+      commitOperationalDashboard(data, dispatchIdentity, requestGen, dispatchIdentityKey, responseReceiptMs);
       return cached;
-    })
-    .catch((err) => {
-      if (requestGen !== requestGeneration || requestGen !== inflightGeneration) {
+    } catch (err) {
+      if (isAbortError(err)) {
         return null;
       }
-      if (operationalIdentityKey(identity) !== boundIdentityKey) {
+      if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) {
+        return null;
+      }
+      if (operationalIdentityKey(dispatchIdentity) !== boundIdentityKey) {
         return null;
       }
       lastFetchError = err instanceof Error ? err.message : 'Dashboard konnte nicht geladen werden';
@@ -344,18 +387,23 @@ export async function fetchOperationalDashboard(
       }
       commitSnapshot();
       notify();
-      clearInflightIfCurrent(requestGen);
       return cached;
-    });
+    }
+  };
+
+  inflightGeneration = requestGen;
+  const transportPromise = runTransport().finally(() => clearInflightIfCurrent(requestGen));
+  inflight = transportPromise;
 
   try {
-    return await inflight;
+    return await transportPromise;
   } catch {
     return null;
   }
 }
 
 export function resetOperationalDashboardAuthBoundary(): void {
+  abortInflightOperationalTransport('auth-reset');
   requestGeneration += 1;
   inflight = null;
   inflightGeneration = 0;
@@ -435,12 +483,32 @@ export function __getOperationalVerificationStateForTests(): OperationalVerifica
   return verificationState;
 }
 
+export function __getOperationalInflightAbortSignalForTests(): AbortSignal | null {
+  return inflightAbort?.signal ?? null;
+}
+
+export function __getOperationalRequestGenerationForTests(): number {
+  return requestGeneration;
+}
+
+export function __hasOperationalInflightForTests(): boolean {
+  return inflight != null;
+}
+
+export function __setOperationalApiImportDelayForTests(ms: number): void {
+  operationalApiImportDelayMs = Math.max(0, ms);
+}
+
 export function __resetOperationalDashboardForTests(): void {
+  abortInflightOperationalTransport('test-reset');
+  operationalApiImportDelayMs = 0;
+  operationalApiModulePromise = null;
   cached = null;
   cachedAt = 0;
   lastAttemptAt = 0;
   inflight = null;
   inflightGeneration = 0;
+  inflightAbort = null;
   requestGeneration = 0;
   boundIdentityKey = null;
   lastFetchError = null;

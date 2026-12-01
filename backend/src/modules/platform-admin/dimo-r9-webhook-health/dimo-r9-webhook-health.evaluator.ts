@@ -1,6 +1,7 @@
 /**
  * Aligned with backend/scripts/ops/r9-r25-circuit-monitor.lib.mjs (R9 monitor contracts).
  */
+import { createHash } from 'node:crypto';
 
 export const R9_SPEED_ID = '7a5e81bc-8f48-4b62-877a-9df104c1f42e';
 export const R9_IGNITION_ID = '3a2fcd34-1a74-45db-bee9-75e340f36b00';
@@ -33,6 +34,40 @@ export interface R9WebhookAlert {
   actual?: number[];
   httpStatus?: number;
 }
+
+/** Authoritative stableId derivation for R9 webhook definition ids (producer + cache projection). */
+export function r9DefinitionStableId(definitionId: string): string {
+  return createHash('sha256').update(String(definitionId)).digest('hex').slice(0, 12);
+}
+
+export const R9_ALERT_CONTRACT_FIELDS = new Set([
+  'service',
+  'metricName',
+  'condition',
+  'displayName',
+  'coolDownPeriod',
+]);
+
+export const R9_ALERT_DEFINITION_STATUS_VALUES = new Set(['enabled', 'failed', 'disabled']);
+
+/** Closed alert codes emitted by R9 evaluator + DimoR9WebhookHealthService producer paths. */
+export const R9_AUTHORITATIVE_ALERT_CODES = new Set([
+  'DEFINITION_CONTRACT_DRIFT',
+  'DEFINITION_MISSING',
+  'STATUS_NOT_ENABLED',
+  'FAILURE_COUNT_UNKNOWN',
+  'FAILURE_COUNT_NONZERO',
+  'COHORT_DRIFT',
+  'EXCLUDED_TOKEN_SUBSCRIBED',
+  'PROVIDER_FETCH_LOCK_CONTENTION',
+  'INVALID_COHORT_CONFIG',
+  'SUBSCRIBERS_NOT_ARRAY',
+  'SUBSCRIBER_ENTRY_EMPTY',
+  'SUBSCRIBER_DID_MISSING',
+  'SUBSCRIBER_DID_UNPARSEABLE',
+  'SUBSCRIBERS_FETCH_FAILED',
+  'SUBSCRIBERS_PARSE_FAILED',
+]);
 
 export function uniqueSortedTokenIds(tokenIds: number[]): number[] {
   return [...new Set(tokenIds)].sort((a, b) => a - b);
