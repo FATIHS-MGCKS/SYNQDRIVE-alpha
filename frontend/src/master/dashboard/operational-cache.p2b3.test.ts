@@ -125,6 +125,22 @@ describe('operational-cache P2B.3 frontend deadline (FIX04/FIX05)', () => {
     expect(result?.overallStatus).toBe('critical');
   });
 
+  it('ADV05 caller settles when transport ignores AbortSignal', async () => {
+    apiMock.dashboardOperational.mockImplementation(
+      () =>
+        new Promise<ReturnType<typeof dto>>(() => {
+          /* ignore abort — hung transport */
+        }),
+    );
+    const pending = fetchOperationalDashboard(true);
+    await Promise.resolve();
+    await vi.advanceTimersByTimeAsync(150);
+    const result = await pending;
+    expect(__getInflightDispatchOutcomeForTests()).toBe('deadline_exceeded');
+    expect(__getLastFetchErrorForTests()).toBe(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY);
+    expect(result?.overallStatus).toBe('critical');
+  });
+
   it('TIME15 late success after deadline does not replace snapshot state', async () => {
     let resolveLate: (v: ReturnType<typeof dto>) => void = () => {};
     apiMock.dashboardOperational.mockImplementation(

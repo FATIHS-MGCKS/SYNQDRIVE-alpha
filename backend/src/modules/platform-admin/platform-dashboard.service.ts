@@ -23,7 +23,10 @@ import {
   type ComposerDeadlineContext,
 } from '../../synq/master-dashboard/p2b3-deadline';
 import { configureDashboardDependencyAdmission } from '../../synq/master-dashboard/p2b3-dependency-admission';
-import type { MasterDashboardP2b3Budget } from '../../synq/master-dashboard/p2b3-deadline-budget.config';
+import {
+  assertMasterDashboardP2b3Budgets,
+  type MasterDashboardP2b3Budget,
+} from '../../synq/master-dashboard/p2b3-deadline-budget.config';
 
 const BACKUP_OK_MAX_AGE_MS = 26 * 60 * 60 * 1000;
 const BACKUP_STALE_MAX_AGE_MS = 48 * 60 * 60 * 1000;
@@ -229,16 +232,15 @@ export class PlatformDashboardService implements OnModuleInit {
     private readonly connectivitySummary: PlatformConnectivitySummaryService,
     private readonly config: ConfigService,
   ) {
-    this.p2b3 = this.config.get<MasterDashboardP2b3RuntimeConfig>('masterDashboardP2b3') ?? {
-      budgets: {
-        DEPENDENCY_TIMEOUT_MS: 5000,
-        PLATFORM_HEALTH_TIMEOUT_MS: 8000,
-        DASHBOARD_COMPOSER_TIMEOUT_MS: 12000,
-        FRONTEND_REQUEST_TIMEOUT_MS: 15000,
-        OPERATIONAL_REFRESH_MS: 60000,
-      },
-      maxInFlightPerDependency: 1,
-    };
+    const loaded = this.config.get<MasterDashboardP2b3RuntimeConfig>('masterDashboardP2b3');
+    if (!loaded) {
+      throw new Error('masterDashboardP2b3 Nest configuration is missing (register master-dashboard-p2b3.config)');
+    }
+    assertMasterDashboardP2b3Budgets(loaded.budgets);
+    if (!Number.isFinite(loaded.maxInFlightPerDependency) || loaded.maxInFlightPerDependency < 1) {
+      throw new Error('masterDashboardP2b3 maxInFlightPerDependency must be a positive integer');
+    }
+    this.p2b3 = loaded;
   }
 
   onModuleInit(): void {

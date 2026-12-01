@@ -77,6 +77,52 @@ let inflight: Promise<MasterDashboardOperationalDto | null> | null = null;
 let inflightAbort: AbortController | null = null;
 let inflightDispatchDeadlineAtMs = 0;
 let inflightDispatchOutcome: OperationalInflightDispatchReason = 'active';
+
+interface OperationalDispatchLifecycle {
+  requestGen: number;
+  identityKey: string;
+  identity: OperationalDashboardIdentity;
+  deadlineMs: number;
+  deadlineAtMonotonicMs: number;
+  outcome: OperationalInflightDispatchReason;
+  callerSettled: boolean;
+  timeoutFailureApplied: boolean;
+  deadlineTimer: ReturnType<typeof setTimeout> | null;
+  transportAbort: AbortController;
+}
+
+let activeOperationalDispatch: OperationalDispatchLifecycle | null = null;
+
+function operationalMonotonicNowMs(): number {
+  if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+    return performance.now();
+  }
+  return Date.now();
+}
+
+function syncGlobalDispatchOutcomeFromActive(): void {
+  inflightDispatchOutcome = activeOperationalDispatch?.outcome ?? 'active';
+}
+
+function dispatchLifecycleActive(requestGen: number): OperationalDispatchLifecycle | null {
+  const active = activeOperationalDispatch;
+  if (!active || active.requestGen !== requestGen) return null;
+  return active;
+}
+
+function detachPreviousInflightTransportOnly(): void {
+  const previous = inflightAbort;
+  if (!previous || previous.signal.aborted) {
+    inflightAbort = null;
+    return;
+  }
+  try {
+    previous.abort('superseded-dispatch');
+  } catch {
+    /* ignore */
+  }
+  inflightAbort = null;
+}
 let requestGeneration = 0;
 let boundIdentityKey: string | null = null;
 let lastFetchError: string | null = null;
@@ -199,6 +245,46 @@ function applyOperationalFetchFailure(message: string, dispatchIdentity: Operati
   commitSnapshot();
   notify();
   return cached;
+}
+
+function applyOperationalFetchFailureForDispatch(
+  message: string,
+  lifecycle: OperationalDispatchLifecycle,
+): MasterDashboardOperationalDto | null {
+  if (lifecycle.timeoutFailureApplied) return cached;
+  lifecycle.timeoutFailureApplied = true;
+  return applyOperationalFetchFailure(message, lifecycle.identity);
+}
+
+function settleHardCallerDeadline(
+  lifecycle: OperationalDispatchLifecycle,
+  dispatchIdentityKey: string,
+): MasterDashboardOperationalDto | null {
+  if (lifecycle.callerSettled) return null;
+  lifecycle.outcome = 'deadline_exceeded';
+  syncGlobalDispatchOutcomeFromActive();
+  inflightDispatchDeadlineAtMs = Date.now();
+  try {
+    if (!lifecycle.transportAbort.signal.aborted) {
+      lifecycle.transportAbort.abort(OPERATIONAL_REQUEST_DEADLINE_REASON);
+    }
+  } catch {
+    /* ignore */
+  }
+  if (!isStillCurrentDispatch(lifecycle.requestGen, dispatchIdentityKey)) {
+    lifecycle.callerSettled = true;
+    return null;
+  }
+  lifecycle.callerSettled = true;
+  return applyOperationalFetchFailureForDispatch(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY, lifecycle);
+}
+
+function mayCommitOperationalDispatch(lifecycle: OperationalDispatchLifecycle | null): boolean {
+  if (!lifecycle) return false;
+  if (lifecycle.callerSettled && lifecycle.outcome === 'deadline_exceeded') return false;
+  if (lifecycle.outcome === 'deadline_exceeded') return false;
+  if (lifecycle.outcome === 'superseded' || lifecycle.outcome === 'auth_reset') return false;
+  return operationalMonotonicNowMs() <= lifecycle.deadlineAtMonotonicMs;
 }
 
 /** Cancel the active operational dashboard HTTP transport without treating it as a fetch failure. */
@@ -412,7 +498,11 @@ export async function fetchOperationalDashboard(
   }
   if (inflight && !force) return inflight;
   if (inflight && force) {
-    abortInflightOperationalTransport('superseded-manual-refresh');
+    if (activeOperationalDispatch) {
+      activeOperationalDispatch.outcome = 'superseded';
+      syncGlobalDispatchOutcomeFromActive();
+    }
+    detachPreviousInflightTransportOnly();
     inflightGeneration = 0;
     inflight = null;
   }
@@ -427,72 +517,99 @@ export async function fetchOperationalDashboard(
   }
   commitSnapshot();
 
-  const runTransport = async (): Promise<MasterDashboardOperationalDto | null> => {
-    const deadlineMs = OPERATIONAL_REQUEST_DEADLINE_MS();
-    beginInflightDispatchDeadline(deadlineMs);
-  let requestDeadlineTimer: ReturnType<typeof setTimeout> | undefined;
+  const deadlineMs = OPERATIONAL_REQUEST_DEADLINE_MS();
+  const startedMonotonic = operationalMonotonicNowMs();
+  const lifecycle: OperationalDispatchLifecycle = {
+    requestGen,
+    identityKey: dispatchIdentityKey,
+    identity: dispatchIdentity,
+    deadlineMs,
+    deadlineAtMonotonicMs: startedMonotonic + deadlineMs,
+    outcome: 'active',
+    callerSettled: false,
+    timeoutFailureApplied: false,
+    deadlineTimer: null,
+    transportAbort: new AbortController(),
+  };
+  activeOperationalDispatch = lifecycle;
+  detachPreviousInflightTransportOnly();
+  inflightAbort = lifecycle.transportAbort;
+  inflightDispatchDeadlineAtMs = Date.now() + deadlineMs;
+  inflightDispatchOutcome = 'active';
 
-    cancelInflightOperationalTransport('superseded-dispatch');
-    const transportAbort = new AbortController();
-    inflightAbort = transportAbort;
-
-    requestDeadlineTimer = setTimeout(() => {
-      if (transportAbort.signal.aborted) return;
-      inflightDispatchOutcome = 'deadline_exceeded';
-      try {
-        transportAbort.abort(OPERATIONAL_REQUEST_DEADLINE_REASON);
-      } catch {
-        /* ignore */
-      }
-      if (isStillCurrentDispatch(requestGen, dispatchIdentityKey)) {
-        void applyOperationalFetchFailure(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY, dispatchIdentity);
-      }
-    }, deadlineMs);
-
+  const runTransportWork = async (): Promise<MasterDashboardOperationalDto | null> => {
+    const current = () => dispatchLifecycleActive(requestGen);
     try {
       if (operationalApiImportDelayMs > 0) {
         await new Promise((resolve) => setTimeout(resolve, operationalApiImportDelayMs));
       }
       if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) return null;
-      if (isOperationalRequestDeadlineFailure()) {
-        return applyOperationalFetchFailure(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY, dispatchIdentity);
+      const lc = current();
+      if (!lc || lc.callerSettled) return null;
+      if (!mayCommitOperationalDispatch(lc)) {
+        if (lc.outcome === 'deadline_exceeded') return null;
+        return null;
       }
       const { api } = await loadOperationalApiModule();
       if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) return null;
-      if (isOperationalRequestDeadlineFailure()) {
-        return applyOperationalFetchFailure(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY, dispatchIdentity);
-      }
-      const data = await api.admin.dashboardOperational({ signal: transportAbort.signal });
+      const lc2 = current();
+      if (!lc2 || lc2.callerSettled || !mayCommitOperationalDispatch(lc2)) return null;
+      const data = await api.admin.dashboardOperational({ signal: lifecycle.transportAbort.signal });
       const responseReceiptMs = Date.now();
       if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) return null;
-      if (!mayCommitInflightOperationalResponse()) {
-        if (isOperationalRequestDeadlineFailure()) {
-          return applyOperationalFetchFailure(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY, dispatchIdentity);
+      const lc3 = current();
+      if (!lc3 || lc3.callerSettled || !mayCommitOperationalDispatch(lc3)) {
+        if (lc3?.outcome === 'deadline_exceeded' || operationalMonotonicNowMs() > lifecycle.deadlineAtMonotonicMs) {
+          return null;
         }
         return null;
       }
       commitOperationalDashboard(data, dispatchIdentity, requestGen, dispatchIdentityKey, responseReceiptMs);
       return cached;
     } catch (err) {
+      const lc = current();
+      if (!lc || lc.callerSettled) return null;
       if (isAbortError(err)) {
-        if (isOperationalRequestDeadlineFailure() || isOperationalRequestDeadlineAbort(transportAbort.signal)) {
+        if (isOperationalRequestDeadlineAbort(lifecycle.transportAbort.signal) || lc.outcome === 'deadline_exceeded') {
+          if (lc.callerSettled) return null;
           if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) return null;
-          return applyOperationalFetchFailure(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY, dispatchIdentity);
+          if (!lc.callerSettled) {
+            lc.callerSettled = true;
+            return applyOperationalFetchFailureForDispatch(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY, lc);
+          }
+          return null;
         }
         return null;
       }
       if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) return null;
+      if (lc.callerSettled) return null;
       return applyOperationalFetchFailure(
         err instanceof Error ? err.message : 'Dashboard konnte nicht geladen werden',
         dispatchIdentity,
       );
-    } finally {
-      if (requestDeadlineTimer !== undefined) clearTimeout(requestDeadlineTimer);
     }
   };
 
+  const hardCallerDeadline = (): Promise<MasterDashboardOperationalDto | null> =>
+    new Promise((resolve) => {
+      lifecycle.deadlineTimer = setTimeout(() => {
+        resolve(settleHardCallerDeadline(lifecycle, dispatchIdentityKey));
+      }, lifecycle.deadlineMs);
+    });
+
   inflightGeneration = requestGen;
-  const transportPromise = runTransport().finally(() => clearInflightIfCurrent(requestGen));
+  const transportPromise = Promise.race([runTransportWork(), hardCallerDeadline()])
+    .catch(() => null)
+    .finally(() => {
+      if (lifecycle.deadlineTimer !== null) {
+        clearTimeout(lifecycle.deadlineTimer);
+        lifecycle.deadlineTimer = null;
+      }
+      if (activeOperationalDispatch === lifecycle) {
+        activeOperationalDispatch = null;
+      }
+      clearInflightIfCurrent(requestGen);
+    });
   inflight = transportPromise;
 
   try {
@@ -518,6 +635,7 @@ export function resetOperationalDashboardAuthBoundary(): void {
   verificationState = 'UNVERIFIED';
   inflightDispatchDeadlineAtMs = 0;
   inflightDispatchOutcome = 'active';
+  activeOperationalDispatch = null;
   commitSnapshot();
   notify();
 }
@@ -534,7 +652,7 @@ export function __setOperationalRequestDeadlineForTests(ms: number | null): void
 }
 
 export function __getInflightDispatchOutcomeForTests(): OperationalInflightDispatchReason {
-  return inflightDispatchOutcome;
+  return activeOperationalDispatch?.outcome ?? inflightDispatchOutcome;
 }
 
 export function __getLastFetchErrorForTests(): string | null {
@@ -633,6 +751,7 @@ export function __resetOperationalDashboardForTests(): void {
   verificationState = 'UNVERIFIED';
   inflightDispatchDeadlineAtMs = 0;
   inflightDispatchOutcome = 'active';
+  activeOperationalDispatch = null;
   if (projectionTimer) {
     clearInterval(projectionTimer);
     projectionTimer = null;

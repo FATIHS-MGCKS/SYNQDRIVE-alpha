@@ -22,21 +22,31 @@ export class DashboardDependencyAdmission {
     return this.inFlight.get(dependency) ?? 0;
   }
 
-  async run<T>(dependency: string, work: () => Promise<T>): Promise<T> {
+  /** Fail-fast admission without queueing (OD-P2B-14). */
+  tryAcquire(dependency: string): void {
     const current = this.inFlight.get(dependency) ?? 0;
     if (current >= this.maxInFlightPerDependency) {
       throw new OperationalDependencyAdmissionError(dependency);
     }
     this.inFlight.set(dependency, current + 1);
+  }
+
+  /** Release capacity after genuine work completion — not on caller deadline alone. */
+  release(dependency: string): void {
+    const next = (this.inFlight.get(dependency) ?? 1) - 1;
+    if (next <= 0) {
+      this.inFlight.delete(dependency);
+    } else {
+      this.inFlight.set(dependency, next);
+    }
+  }
+
+  async run<T>(dependency: string, work: () => Promise<T>): Promise<T> {
+    this.tryAcquire(dependency);
     try {
       return await work();
     } finally {
-      const next = (this.inFlight.get(dependency) ?? 1) - 1;
-      if (next <= 0) {
-        this.inFlight.delete(dependency);
-      } else {
-        this.inFlight.set(dependency, next);
-      }
+      this.release(dependency);
     }
   }
 }

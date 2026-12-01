@@ -51,7 +51,16 @@ Validated by `validateMasterDashboardP2b3Budgets()` at load via `master-dashboar
 | FIX05 | Corrected TIME09 (authoritative technical critical), TIME06 HTTP harness, frontend adversarial tests |
 | FIX06 | **Partial** — see certification table below |
 
-**Owner approval note (FIX03):** `MASTER_DASHBOARD_P2B3_MAX_IN_FLIGHT_PER_DEPENDENCY` default `1` is initial configurable admission — not a measured capacity SLA.
+**OD-P2B-14 (PAD-DEC-025, OWNER_APPROVED 2026-12-01):** `MAX_IN_FLIGHT_PER_DEPENDENCY_PER_REPLICA=1`; fail-fast admission; no queue; slot held until actual work completes; rejected observations `admission_unavailable` / unknown; scope dashboard dependencies only — **not** a measured production SLA.
+
+### Configuration ownership (FIX03)
+
+| Surface | Authority | Notes |
+|---------|-----------|--------|
+| Backend runtime | `registerAs('masterDashboardP2b3')` + `ConfigModule` | Env validation at boot |
+| Shared contract | `shared/master-dashboard/p2b3-deadline-budget.config.ts` | Canonical numeric defaults + cross-budget ordering |
+| Backend mirror | `backend/src/synq/master-dashboard/p2b3-deadline-budget.config.ts` | Sync-guarded only |
+| Frontend refresh/deadline | `p2b3-frontend-budget.ts` + `VITE_MASTER_DASHBOARD_P2B3_*` | Build-time Vite env; no Nest duplication in `PlatformDashboardService` constructor |
 
 ### FIX06 certification (agent run — Europe/Berlin 2026-12-01)
 
@@ -65,4 +74,16 @@ Validated by `validateMasterDashboardP2b3Budgets()` at load via `master-dashboar
 | P2A / P2B1 30-case / P2B2 CACHE01–20 / Playwright 67 / R2×3 / full CI exact-head | **NOT RUN (this pass)** | mandatory before `INDEPENDENT_ACCEPTANCE_READY=YES` |
 | Inherited IAM 13 + cross-product 21 baselines | **NOT RE-RUN** | documented on P2B.2 evidence — **not waived** |
 
-Full regression matrix remains **required** before independent acceptance merge (`MERGE_HOLD` unchanged).
+### Admission + deadline seal (2026-12-01)
+
+| Fix | Result |
+|-----|--------|
+| OD-P2B-14 / PAD-DEC-025 | Recorded **OWNER_APPROVED** |
+| FIX01 admission lifecycle | `tryAcquire` + caller `Promise.race`; slot `release` on **work** `finally` only |
+| FIX02 hard caller deadline | `Promise.race([runTransportWork(), hardCallerDeadline()])`; request-local lifecycle |
+| FIX03 config | No constructor budget literals; `ConfigService` required |
+| FIX04 inventory | `hardcoded-copy-inventory.json` restored to `origin/main` |
+| Backend ADV01–04 + p2b3 suite | **27/27** local |
+| Frontend dashboard vitest | **131/131** incl. ADV05 |
+
+Full regression matrix (P2A, P2B1 30, P2B2 CACHE, Playwright 67, R2×3, exact-head CI) **not executed** this pass — `MERGE_HOLD` unchanged.

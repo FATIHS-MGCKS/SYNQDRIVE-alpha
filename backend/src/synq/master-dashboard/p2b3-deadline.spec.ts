@@ -8,6 +8,7 @@ import {
   OperationalDependencyDeadlineError,
   withCallerDeadline,
 } from './p2b3-deadline';
+import { DashboardDependencyAdmission } from './p2b3-dependency-admission';
 import {
   __advanceMonotonicClockForTests,
   __freezeMonotonicClockForTests,
@@ -67,13 +68,17 @@ describe('P2B3 caller deadline helper', () => {
   }, 10_000);
 
   it('TIME16 late rejection does not surface as unhandled', async () => {
-    const late = withCallerDeadline('late', 30, () =>
-      new Promise((_res, rej) => {
-        setTimeout(() => rej(new Error('late fail')), 200);
-      }),
-    );
+    const gate = new DashboardDependencyAdmission(1);
+    let resolveLate: (value: string) => void = () => {};
+    const work = new Promise<string>((resolve) => {
+      resolveLate = resolve;
+    });
+    const late = withCallerDeadline('late', 30, () => work, { admission: gate });
     await expect(late).rejects.toBeInstanceOf(OperationalDependencyDeadlineError);
-    await new Promise((r) => setTimeout(r, 250));
+    expect(gate.getInFlight('late')).toBe(1);
+    setTimeout(() => resolveLate('done'), 10);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(gate.getInFlight('late')).toBe(0);
   }, 10_000);
 
   it('TIME18 clears timer on fast success', async () => {
