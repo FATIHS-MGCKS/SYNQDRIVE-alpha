@@ -35,7 +35,7 @@ DTO: `dto/master-security-global-account-lifecycle.dto.ts`. Operation domain: `m
 
 **Opt-in:** `USR_P3B3_GLOBAL_ACCOUNT_PG=1`  
 **Gate:** `backend/scripts/test/usr-p3b3-postgres-gate.sh`  
-**Manifest:** `backend/scripts/test/usr-p3b3-gate-suite-manifest.json` (**12 suites**)  
+**Manifest:** `backend/scripts/test/usr-p3b3-gate-suite-manifest.json` (**19 suites**)  
 **Harness:** `testing/usr-p3b3-pg.harness.ts`, `testing/usr-p3b3-global-account-http-nest.harness.ts`, `testing/usr-p3a3-first-login-http-pg.harness.ts`  
 **Disposable DB:** loopback `usr_p2_*` + IAM parity SQL (USR-P2/P3A preflight)
 
@@ -55,14 +55,21 @@ DTO: `dto/master-security-global-account-lifecycle.dto.ts`. Operation domain: `m
 | `p3b3_gl_preservation` | `usr-p3b3-gl-preservation.postgres.integration.spec.ts` |
 | `p3b3_gl_completion` | `usr-p3b3-gl-completion.postgres.integration.spec.ts` |
 | `p3b3_seal_a_http` | `usr-p3b3-seal-a-http-evidence.postgres.integration.spec.ts` |
+| `p3b3_seal_b_lockset` | `usr-p3b3-seal-b-lockset-race.postgres.integration.spec.ts` |
+| `p3b3_seal_b_multi_org` | `usr-p3b3-seal-b-multi-org-veto.postgres.integration.spec.ts` |
+| `p3b3_seal_b_gl26` | `usr-p3b3-seal-b-gl26-contention.postgres.integration.spec.ts` |
+| `p3b3_seal_b_session` | `usr-p3b3-seal-b-session-races.postgres.integration.spec.ts` |
+| `p3b3_seal_b_http_actor` | `usr-p3b3-seal-b-http-actor-race.postgres.integration.spec.ts` |
+| `p3b3_seal_b_cross_domain` | `usr-p3b3-seal-b-cross-domain.postgres.integration.spec.ts` |
+| `p3b3_seal_b_residuals` | `usr-p3b3-seal-b-residuals.postgres.integration.spec.ts` |
 
 **USR-P3B3-CI-01:** **WIRED** as mandatory fourth child segment in `usr-p3a3-postgres-gate.sh` (`--mandatory-four-segment 1`, fail-closed combined validator); **no workflow YAML** in this workstream.
 
-**Result (local disposable gate, SEAL-A candidate):** **63/63** passed, **12/12** suites, **0** required skips, exit **0** (see crosswalk; not full combined/P2 gate).
+**Result (local disposable gate, SEAL-B candidate):** see gate summary below after SEAL-B merge tip (not full combined/P2 gate; **GL30 remains PARTIAL**).
 
 ### GL01–GL30 crosswalk (ORIGINAL criteria — executable PG evidence)
 
-**Counts:** SEAL-A strengthened GL06/GL14–GL16/GL19–GL23/GL27–GL28 rows below; **GL26** remains barrier-waiter evidence only (deterministic contention → SEAL-B); **GL30** = executed **P3B.3 child gate only** (not four-segment combined).
+**Counts:** SEAL-A strengthened GL06/GL14–GL16/GL19–GL23/GL27–GL28; SEAL-B adds **B01–B08** deterministic concurrency/residual rows; **GL26** extended with PAIR A–E + `pg_blocking_pids` in `seal-b-gl26-contention`; **GL30** = **P3B.3 child gate only** — **PARTIAL** (not four-segment combined; not GL30 full PASS).
 
 | CRITERION_ID | Requirement (summary) | Suite | Case | Assertion (summary) | SHA | Result | Verdict |
 |--------------|----------------------|-------|------|-------------------|-----|--------|---------|
@@ -91,10 +98,23 @@ DTO: `dto/master-security-global-account-lifecycle.dto.ts`. Operation domain: `m
 | GL23 | Suspended membership no access regain | gl-preservation | `GL23 — suspended membership does not regain access after global reactivate` | membership SUSPENDED; issue deny | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
 | GL24 | Unrelated user sessions preserved | session-access | `GL24 — unrelated user sessions preserved` | bystander JWT valid | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
 | GL25 | Multi-organization last-effective-admin safety | last-admin-races | `GL25 — concurrent global deactivate on two-org-admins allows exactly one` | exactly one fulfilled across orgs | (SEAL-A gate tip) | PASS | PASS |
-| GL26 | Lifecycle vs membership lock contention | admin-race-barriers | `GL26 — global suspend waits on org advisory lock waiters` | `waitUntilOrgAdvisoryLockWaiters`; SUSPENDED | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL26 | Lifecycle vs membership lock contention | admin-race-barriers + seal-b-gl26 | `GL26 — global suspend waits on org advisory lock waiters`; `B03 PAIR A–E` | waiter + blocking pid proof; both winner orders | (SEAL-B gate tip) | PASS | PASS |
 | GL27 | Cross-domain immutable replay | idempotency | `GL27 — immutable replay returns single authoritative operation id` | idempotentReplay; single securityOperationId | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
 | GL28 | Lost ack after commit | idempotency | `GL28 — lost ack after commit retains durable state and idempotent replay` | INACTIVE durable; replay true | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
 | GL29 | Durable attributable audit | lifecycle | `GL29 — durable MA audit intent persisted on deactivate` | outbox row exists | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
-| GL30 | P3B.3 child gate regression (SEAL-A scope) | gate manifest | `usr-p3b3-postgres-gate.sh` (**12** suites) | 63/63; MANIFEST_VERIFIED=YES; not combined/P2 | (SEAL-A gate tip) | PASS | PARTIAL |
+| GL30 | P3B.3 child gate regression | gate manifest | `usr-p3b3-postgres-gate.sh` (**19** suites post–SEAL-B) | MANIFEST_VERIFIED=YES; not combined/P2/full GL30 | (SEAL-B gate tip) | PASS | PARTIAL |
+
+### SEAL-B crosswalk (B01–B08 — deterministic concurrency)
+
+| Case id | Requirement (summary) | Suite | Test name | Assertion (summary) |
+|---------|----------------------|-------|-----------|---------------------|
+| B01 | Uncovered org lockset race + post-block deny | seal-b-lockset | `B01 — …` / `B01b — …` | `CANONICAL_LOCKSET_RETRY`; assign/reactivate `GLOBAL_ACCOUNT_NOT_ACTIVE` |
+| B02 | Multi-org last-admin veto | seal-b-multi-org | `B02 — …` / `B02b` / `B02c` | veto + sessions preserved; custom eff-admin; spare enables success |
+| B03 | GL26 PAIR A–E contention | seal-b-gl26 | `B03 PAIR A–E` | `waitUntilOrgAdvisoryLockWaiters` + `waitUntilBackendBlocked` |
+| B04 | GL17 session/MFA races | seal-b-session | `B04 —` / `B04b` / `B04c` | fail-closed issuance/refresh/MFA vs global block |
+| B05 | HTTP actor family race | seal-b-http-actor | `B05 —` | in-flight HTTP suspend + family revoke → 401/403 |
+| B06 | Protected HTTP contract stability | seal-b-residuals | `B08-G — HTTP protected contract…` | suspend → reactivate → suspend HTTP 200 |
+| B07 | Cross-domain idempotency | seal-b-cross-domain | `B07 —` … `B07e` | `OPERATION_CROSS_ACTION_CONFLICT`; both orders |
+| B08 | Residuals A–F | seal-b-residuals | `B08-A` … `B08-F` | credential/TOTP/processIntents/rollback/lost ack/preservation |
 
 _SEAL-A note: `A02_BLOCKED_CREDENTIAL_SETUP` covered via password-reset confirm denial (dedicated credential-setup mail artifact remains P3A-owned)._
