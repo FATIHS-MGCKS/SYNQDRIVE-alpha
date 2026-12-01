@@ -2,6 +2,9 @@
 
 | Date | Record |
 |------|--------|
+| 2026-12-01 | USR-P3B.3 SEAL-C C06 — corrected exact-head CI failure class (`apt` `python3-pyosmium` transient, job `142714171873`); local four-segment **369/51** @ `9cb3ccb9c`; agent CI rerun **403**; GL30 **PARTIAL** until Vehicle Detail critical gate green |
+| 2026-12-01 | USR-P3B.3 certification continuation — R06 `canIssueOrganizationSession` parity in `SecurityGovernanceService`; mandatory four-segment combined validator; P3B.3 gate **8 suites / 42 tests** (+ `r01-r06-evidence`); negative harness **17** cases; GL crosswalk updated (honest partial) |
+| 2026-11-30 | USR-P3B.3 — `MasterSecurityGlobalAccountLifecycleService`; deactivate/suspend/reactivate HTTP; disposable PG gate **7 suites**; opt-in `USR_P3B3_GLOBAL_ACCOUNT_PG=1`; evidence `USR_P3B3_GLOBAL_ACCOUNT_LIFECYCLE.md` |
 | 2026-11-25 | USR_P0 bootstrap authority + registry `AUDIT_IN_PROGRESS` |
 | 2026-11-25 | USR_P0 deep closeout — SQL fix, API/MFA/retention matrices, graph validator, R-001–R-008 |
 | 2026-11-25 | Owner attestation USR-OWN-01–04 recorded (no runtime/flag/deploy authorization) |

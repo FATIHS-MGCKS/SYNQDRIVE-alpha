@@ -1,0 +1,120 @@
+{
+  "package": "USR_P3B3_GLOBAL_ACCOUNT_LIFECYCLE",
+  "optInEnv": "USR_P3B3_GLOBAL_ACCOUNT_PG",
+  "suites": [
+    {
+      "id": "p3b3_global_account_lifecycle",
+      "specSuffix": "usr-p3b3-global-account-lifecycle.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 global account lifecycle PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_acceptance_m01_m30",
+      "specSuffix": "usr-p3b3-global-account-m01-m30.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 G01-G20 acceptance matrix PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_idempotency",
+      "specSuffix": "usr-p3b3-global-account-idempotency.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 global account idempotency PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_session_access",
+      "specSuffix": "usr-p3b3-global-account-session-access.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 global account session access PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_membership_http",
+      "specSuffix": "usr-p3b3-global-account-http-evidence.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 global account HTTP evidence PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_admin_race_barriers",
+      "specSuffix": "usr-p3b3-global-account-admin-race-barriers.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 global account admin race barriers PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_last_admin_races",
+      "specSuffix": "usr-p3b3-global-account-last-admin-race-barriers.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 global account last-admin race barriers PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_r01_r06_evidence",
+      "specSuffix": "usr-p3b3-global-account-r01-r06-evidence.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 R01/R06 evidence PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_gl_http_acceptance",
+      "specSuffix": "usr-p3b3-gl-http-acceptance.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 GL HTTP acceptance PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_gl_preservation",
+      "specSuffix": "usr-p3b3-gl-preservation.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 GL preservation PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_gl_completion",
+      "specSuffix": "usr-p3b3-gl-completion.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 GL completion PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_seal_a_http",
+      "specSuffix": "usr-p3b3-seal-a-http-evidence.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 SEAL-A HTTP evidence PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_seal_b_lockset",
+      "specSuffix": "usr-p3b3-seal-b-lockset-race.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 SEAL-B lockset race PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_seal_b_multi_org",
+      "specSuffix": "usr-p3b3-seal-b-multi-org-veto.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 SEAL-B multi-org veto PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_seal_b_gl26",
+      "specSuffix": "usr-p3b3-seal-b-gl26-contention.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 SEAL-B GL26 contention PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_seal_b_session",
+      "specSuffix": "usr-p3b3-seal-b-session-races.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 SEAL-B session races PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_seal_b_http_actor",
+      "specSuffix": "usr-p3b3-seal-b-http-actor-race.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 SEAL-B HTTP actor race PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_seal_b_cross_domain",
+      "specSuffix": "usr-p3b3-seal-b-cross-domain.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 SEAL-B cross-domain PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_seal_b_residuals",
+      "specSuffix": "usr-p3b3-seal-b-residuals.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 SEAL-B residuals PostgreSQL",
+      "heavy": false
+    }
+  ]
+}

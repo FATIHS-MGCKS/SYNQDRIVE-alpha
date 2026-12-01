@@ -57,4 +57,16 @@
 
 **Evidence:** [USR_P3B2_CENTRAL_ROLES_AND_PERMISSIONS.md](../evidence/USR_P3B2_CENTRAL_ROLES_AND_PERMISSIONS.md).
 
+## USR-P3B.3 CI product gate (2026-11-30)
+
+| ID | Status | Decision |
+|----|--------|----------|
+| **USR-P3B3-CI-01** | **OWNER_APPROVED** | Bind mandatory P3B.3 PostgreSQL product gate as fourth segment inside `usr-p3a3-postgres-gate.sh` combined attestation (P3A + P3B.1 + P3B.2 + P3B.3); complete R01–R06 residuals on PR #2551; preserve three-segment floor **267** tests / **32** suites; four-segment floor **298** tests / **39** suites; **no workflow YAML**, **no merge/deploy/production** |
+
+**Verbatim owner attestation (2026-11-30):**
+
+> Ich genehmige USR-P3B3-CI-01 ausdrücklich. Die verpflichtende P3B.3 Product-Gate-Integration als viertes Segment innerhalb von PR #2551 in der kombinierten `usr-p3a3-postgres-gate.sh`-Attestierung (P3A + P3B.1 + P3B.2 + P3B.3) sowie die abschließende Behebung der identifizierten Sicherheits- und Evidence-Restpunkte R01–R06 sind autorisiert. Die Drei-Segment-Baseline von 267 Tests und 32 Suites muss erhalten bleiben; die Vier-Segment-Kombination erfordert mindestens 298 Tests und 39 Suites. Keine Workflow-YAML-Änderung, kein Merge, kein Deployment, keine Produktionsaktivierung und keine Feature-Flag-Aktivierung. Erstelle den gebündelten finalen Cursor-Prompt.
+
+**Evidence:** [USR_P3B3_GLOBAL_ACCOUNT_LIFECYCLE.md](../evidence/USR_P3B3_GLOBAL_ACCOUNT_LIFECYCLE.md).
+
 Historical org/IAM decisions remain in `architecture/organizations/` and flat `architecture/IAM_*.md`.

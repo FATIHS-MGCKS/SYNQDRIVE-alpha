@@ -35,12 +35,14 @@ import {
 } from '@modules/users/dto';
 import { MasterSecurityMembershipService } from './master-security-membership.service';
 import { MasterSecurityMembershipRoleService } from './master-security-membership-role.service';
+import { MasterSecurityGlobalAccountLifecycleService } from './master-security-global-account-lifecycle.service';
 import {
   MasterSecurityMembershipAssignDto,
   MasterSecurityMembershipInviteDto,
   MasterSecurityMembershipScopedDto,
 } from './dto/master-security-membership.dto';
 import { MasterSecurityMembershipRoleChangeDto } from './dto/master-security-membership-role.dto';
+import { MasterSecurityGlobalAccountLifecycleDto } from './dto/master-security-global-account-lifecycle.dto';
 
 type AuthedRequest = SessionRevocationAuditRequest;
 
@@ -58,6 +60,7 @@ export class SecurityGovernanceController {
     private readonly globalIdentity: MasterGlobalIdentityService,
     private readonly membershipOps: MasterSecurityMembershipService,
     private readonly membershipRoleOps: MasterSecurityMembershipRoleService,
+    private readonly globalAccountLifecycle: MasterSecurityGlobalAccountLifecycleService,
   ) {}
 
   @Get('attention-summary')
@@ -201,6 +204,63 @@ export class SecurityGovernanceController {
           grantId: result.grantId,
           idempotent: result.idempotent,
         }),
+    );
+  }
+
+  @Post('users/:userId/deactivate')
+  @RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @UseGuards(StepUpGuard)
+  @RequireStepUp(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @HttpCode(HttpStatus.OK)
+  async deactivateGlobalAccount(
+    @Param('userId') userId: string,
+    @Body() body: MasterSecurityGlobalAccountLifecycleDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const actorUserId = req.user?.id ?? '';
+    return this.globalAccountLifecycle.deactivateGlobalAccount(
+      userId,
+      body,
+      actorUserId,
+      req as import('./policies/master-security-privileged-admission').MasterSecurityPrivilegedAuditRequest,
+    );
+  }
+
+  @Post('users/:userId/suspend')
+  @RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @UseGuards(StepUpGuard)
+  @RequireStepUp(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @HttpCode(HttpStatus.OK)
+  async suspendGlobalAccount(
+    @Param('userId') userId: string,
+    @Body() body: MasterSecurityGlobalAccountLifecycleDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const actorUserId = req.user?.id ?? '';
+    return this.globalAccountLifecycle.suspendGlobalAccount(
+      userId,
+      body,
+      actorUserId,
+      req as import('./policies/master-security-privileged-admission').MasterSecurityPrivilegedAuditRequest,
+    );
+  }
+
+  @Post('users/:userId/reactivate')
+  @RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @UseGuards(StepUpGuard)
+  @RequireStepUp(STEP_UP_ACTION.MASTER_USER_MANAGEMENT)
+  @HttpCode(HttpStatus.OK)
+  async reactivateGlobalAccount(
+    @Param('userId') userId: string,
+    @Body() body: MasterSecurityGlobalAccountLifecycleDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const actorUserId = req.user?.id ?? '';
+    return this.globalAccountLifecycle.reactivateGlobalAccount(
+      userId,
+      body,
+      actorUserId,
+      req as import('./policies/master-security-privileged-admission').MasterSecurityPrivilegedAuditRequest,
     );
   }
 
