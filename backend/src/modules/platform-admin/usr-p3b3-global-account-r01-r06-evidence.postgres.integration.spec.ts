@@ -24,7 +24,10 @@ import {
   trustedInternalMaAuditReq,
   USR_P3B3_PG_OPT_IN,
 } from './testing/usr-p3b3-pg.harness';
-import { MFA_ERROR, STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
+import { buildMfaClaims } from '@shared/auth/auth-session-claims.types';
+import { hashStepUpToken } from '@modules/iam-mfa/iam-mfa-crypto.util';
+import { IamMfaStepUpService } from '@modules/iam-mfa/iam-mfa-step-up.service';
+import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
 import { canonicalPatchPath } from './testing/usr-p3a3-identity-http-pg.harness';
 import {
   assertUsrP3a3HttpDisposableDb,
@@ -41,6 +44,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
   jest.setTimeout(300_000);
   let prisma: PrismaClient;
   let ctx: ReturnType<typeof createUsrP3b3SessionEvidenceStack>;
+  let stepUp: IamMfaStepUpService;
   const req = trustedInternalMaAuditReq;
   const envBackup = { ...process.env };
 
@@ -51,6 +55,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     process.env.JWT_SECRET = USR_P3A3_HTTP_JWT_SECRET;
     prisma = new PrismaClient();
     ctx = createUsrP3b3SessionEvidenceStack(prisma);
+    stepUp = new IamMfaStepUpService(prisma as never);
   });
 
   afterAll(async () => {
@@ -58,60 +63,90 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     process.env = envBackup;
   });
 
-  it('GL19 — pre-block step-up grant unusable after global block and reactivation', async () => {
-    const { orgId, targetId } = await seedOrgUser(prisma);
-    await seedActiveMembership(prisma, orgId, targetId);
-    const http = await createUsrP3b3GlobalAccountHttpApp(prisma);
-    const master = await seedMasterAdminWithTotp(prisma);
-    const preBlock = await issueMasterPrivilegedHttpSession(http, master);
-    const preBlockToken = preBlock.stepUpToken;
-    try {
-      await request(http.app.getHttpServer())
-        .post(globalAccountDeactivatePath(targetId))
-        .set('Authorization', `Bearer ${preBlock.accessToken}`)
-        .set('x-step-up-token', preBlockToken)
-        .send({
-          idempotencyKey: `e01-dea-${randomUUID()}`,
-          reason: GOVERNED_DEACTIVATE_REASON,
+  it('GL19 — target-owned unconsumed step-up grant invalidated on global block', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    const mem = await seedActiveMembership(prisma, orgId, targetId);
+    const liveTarget = await prisma.user.findUniqueOrThrow({
+      where: { id: targetId },
+      select: { email: true, sessionVersion: true, securityVersion: true },
+    });
+    const targetPair = await ctx.p2.refresh.issueTokenPair(
+      {
+        id: targetId,
+        email: liveTarget.email!,
+        platformRole: UserPlatformRole.USER,
+        sessionVersion: liveTarget.sessionVersion,
+        securityVersion: liveTarget.securityVersion,
+      },
+      {
+        organizationId: orgId,
+        membershipId: mem.id,
+        role: 'WORKER',
+        membershipVersion: mem.membershipVersion,
+      },
+    );
+    const decoded = decodeAccessToken(targetPair.accessToken);
+    const binding = {
+      tokenFamily: String(decoded.tokenFamily ?? ''),
+      organizationId: orgId,
+      membershipId: mem.id,
+      sessionVersion: liveTarget.sessionVersion,
+      securityVersion: liveTarget.securityVersion,
+      membershipVersion: mem.membershipVersion,
+    };
+    const targetGrant = await stepUp.createGrant({
+      userId: targetId,
+      actionScope: STEP_UP_ACTION.AUDIT_EXPORT,
+      claims: buildMfaClaims({ securityVersion: liveTarget.securityVersion }),
+      binding,
+    });
+    expect(
+      await stepUp.validateGrant(targetId, targetGrant.stepUpToken, STEP_UP_ACTION.AUDIT_EXPORT, binding),
+    ).toBe(true);
+
+    const grantHash = hashStepUpToken(targetGrant.stepUpToken);
+    const preRefresh = await prisma.refreshToken.count({
+      where: { userId: targetId, revokedAt: null },
+    });
+
+    await ctx.globalAccountLifecycle.suspendGlobalAccount(
+      targetId,
+      { idempotencyKey: `gl19-sus-${randomUUID()}`, reason: GOVERNED_SUSPEND_REASON },
+      actorId,
+      req,
+    );
+    await ctx.p2.sessionPolicy.processIntents(
+      (
+        await prisma.iamSessionRevocationIntent.findMany({
+          where: { userId: targetId },
+          select: { id: true },
         })
-        .expect(200);
+      ).map((row) => row.id),
+    );
 
-      const postDeactivate = await issueMasterPrivilegedHttpSession(http, master);
-      await request(http.app.getHttpServer())
-        .post(globalAccountReactivatePath(targetId))
-        .set('Authorization', `Bearer ${postDeactivate.accessToken}`)
-        .set('x-step-up-token', postDeactivate.stepUpToken)
-        .send({ idempotencyKey: `e01-rea-${randomUUID()}` })
-        .expect(200);
+    const survivingGrant = await prisma.userMfaStepUpGrant.count({
+      where: { userId: targetId, tokenHash: grantHash, consumedAt: null },
+    });
+    expect(survivingGrant).toBe(0);
+    expect(
+      await stepUp.validateGrant(targetId, targetGrant.stepUpToken, STEP_UP_ACTION.AUDIT_EXPORT, binding),
+    ).toBe(false);
+    expect(
+      await prisma.refreshToken.count({ where: { userId: targetId, revokedAt: null } }),
+    ).toBeLessThan(preRefresh);
 
-      const reuse = await request(http.app.getHttpServer())
-        .post(globalAccountDeactivatePath(targetId))
-        .set('Authorization', `Bearer ${postDeactivate.accessToken}`)
-        .set('x-step-up-token', preBlockToken)
-        .send({
-          idempotencyKey: `e01-reuse-${randomUUID()}`,
-          reason: GOVERNED_DEACTIVATE_REASON,
-        });
-      expect(reuse.status).toBe(403);
-      expect([MFA_ERROR.STEP_UP_EXPIRED, MFA_ERROR.STEP_UP_REQUIRED]).toContain(reuse.body.code);
-
-      expect(
-        await http.stepUp.validateGrant(
-          master.userId,
-          preBlockToken,
-          STEP_UP_ACTION.MASTER_USER_MANAGEMENT,
-          {
-            tokenFamily: preBlock.binding.tokenFamily,
-            organizationId: null,
-            membershipId: null,
-            sessionVersion: preBlock.binding.sessionVersion,
-            membershipVersion: null,
-          },
-        ),
-      ).toBe(false);
-    } finally {
-      await http.app.close();
-    }
+    await ctx.globalAccountLifecycle.reactivateGlobalAccount(
+      targetId,
+      { idempotencyKey: `gl19-rea-${randomUUID()}` },
+      actorId,
+      req,
+    );
+    expect(
+      await stepUp.validateGrant(targetId, targetGrant.stepUpToken, STEP_UP_ACTION.AUDIT_EXPORT, binding),
+    ).toBe(false);
+    await expect(
+      ctx.p2.refresh.rotate(targetPair.refreshToken, { userAgent: 'jest', ipAddress: '127.0.0.1' }),
+    ).rejects.toThrow();
   });
 
   it('R01-E — delayed session intent processing preserves fresh post-reactivation session', async () => {

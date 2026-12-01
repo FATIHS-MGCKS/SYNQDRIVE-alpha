@@ -67,6 +67,12 @@
       "specSuffix": "usr-p3b3-gl-completion.postgres.integration.spec.ts",
       "logMarker": "USR-P3B.3 GL completion PostgreSQL",
       "heavy": false
+    },
+    {
+      "id": "p3b3_seal_a_http",
+      "specSuffix": "usr-p3b3-seal-a-http-evidence.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 SEAL-A HTTP evidence PostgreSQL",
+      "heavy": false
     }
   ]
 }

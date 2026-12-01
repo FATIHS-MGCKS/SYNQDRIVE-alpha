@@ -10,14 +10,19 @@ import {
   parseInviteTokenFromUrl,
   USR_P3A3_FIRST_LOGIN_HTTP_JWT_SECRET,
 } from '@modules/users/testing/usr-p3a3-first-login-http-pg.harness';
+import { AuthMfaLoginService } from '@modules/auth/auth-mfa-login.service';
 import {
   BusinessType,
   MembershipRole,
+  MembershipStatus,
+  MfaFactorType,
   OrganizationStatus,
   PrismaClient,
   UserPlatformRole,
   UserStatus,
 } from '@prisma/client';
+import { encryptMfaSecret } from '@modules/iam-mfa/iam-mfa-crypto.util';
+import { authenticator } from 'otplib';
 import {
   assertUsrP3b3DisposableDb,
   createUsrP3b3SessionEvidenceStack,
@@ -59,6 +64,19 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
 
   const req = trustedInternalMaAuditReq;
 
+  async function expectProtectedOrgUserRead(
+    app: Awaited<ReturnType<typeof createUsrP3a3FirstLoginHttpApp>>['app'],
+    orgId: string,
+    userId: string,
+    bearer: string,
+  ) {
+    const res = await request(app.getHttpServer())
+      .get(`/api/v1/organizations/${orgId}/users/${userId}`)
+      .set('Authorization', `Bearer ${bearer}`);
+    expect(res.status).toBe(200);
+    expect(res.body.userId ?? res.body.id).toBe(userId);
+  }
+
   it('GL11 — sole platform MASTER_ADMIN cannot be globally blocked', async () => {
     const soleMa = randomUUID();
     await prisma.user.create({
@@ -98,69 +116,179 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     ).rejects.toMatchObject({ response: { code: 'SELF_TARGET_POLICY_DENY' } });
   });
 
-  it('GL16 — login and invite recovery bypass blocked while globally suspended', async () => {
+  it.each([
+    ['SUSPENDED', 'suspend'] as const,
+    ['INACTIVE', 'deactivate'] as const,
+  ])('GL16 — blocked recovery paths while globally %s', async (_statusLabel, mode) => {
     assertUsrP3a3FirstLoginHttpDb(USR_P3B3_PG_OPT_IN);
     process.env.JWT_SECRET = USR_P3A3_FIRST_LOGIN_HTTP_JWT_SECRET;
     const loginCtx = await createUsrP3a3FirstLoginHttpApp(prisma);
     const inviteUrls: string[] = [];
+    const resetUrls: string[] = [];
     jest.spyOn(loginCtx.p3.noopMail, 'sendOrganizationInvite').mockImplementation(async (input) => {
       inviteUrls.push(input.inviteUrl);
       return { sent: true, fallback: false, provider: 'mock' };
     });
-    const maId = randomUUID();
-    const orgId = randomUUID();
-    await prisma.user.create({
-      data: {
-        id: maId,
-        email: `gl16-ma-${maId.slice(0, 8)}@example.test`,
-        platformRole: UserPlatformRole.MASTER_ADMIN,
-        status: UserStatus.ACTIVE,
-      },
+    jest.spyOn(loginCtx.p3.noopMail, 'sendPasswordReset').mockImplementation(async (input) => {
+      const match = /token=([^&]+)/.exec(input.resetUrl ?? '');
+      if (match?.[1]) resetUrls.push(match[1]);
+      return { sent: true, fallback: false };
     });
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    const orgB = randomUUID();
     await prisma.organization.create({
       data: {
-        id: orgId,
-        companyName: 'GL16 Org',
+        id: orgB,
+        companyName: 'GL16 Org B',
         businessType: BusinessType.RENTAL,
         status: OrganizationStatus.ACTIVE,
       },
     });
-    const email = `gl16-worker-${randomUUID()}@example.test`;
-    const password = 'Str0ng-GL16-Passw0rd!';
-    await loginCtx.p3.globalIdentity.provisionGlobalUser(
-      {
-        email,
-        firstName: 'Gl',
-        lastName: 'Sixteen',
-        initialMembership: { organizationId: orgId, role: MembershipRole.WORKER, inviteByEmail: true },
+    const gl16OtherAdminId = randomUUID();
+    await prisma.user.create({
+      data: {
+        id: gl16OtherAdminId,
+        email: `gl16-admin-${gl16OtherAdminId.slice(0, 8)}@example.test`,
+        platformRole: UserPlatformRole.USER,
+        status: UserStatus.ACTIVE,
       },
-      { id: maId, platformRole: 'MASTER_ADMIN' },
-      { method: 'POST', headers: {} },
-    );
-    const token = parseInviteTokenFromUrl(inviteUrls[inviteUrls.length - 1]);
-    await request(loginCtx.app.getHttpServer())
-      .post('/api/v1/invites/accept')
-      .send({ token, confirmed: true, password })
-      .expect(201);
-    const user = await prisma.user.findUniqueOrThrow({ where: { email } });
-    const { actorId } = await seedOrgUser(prisma);
-    await ctx.globalAccountLifecycle.suspendGlobalAccount(
-      user.id,
-      { idempotencyKey: `gl16-sus-${randomUUID()}`, reason: GOVERNED_SUSPEND_REASON },
+    });
+    await seedActiveMembership(prisma, orgId, gl16OtherAdminId, MembershipRole.ORG_ADMIN);
+    await seedActiveMembership(prisma, orgId, targetId, MembershipRole.ORG_ADMIN);
+    await seedActiveMembership(prisma, orgB, targetId, MembershipRole.WORKER);
+    const password = 'Str0ng-GL16-Passw0rd!';
+    const email = (await prisma.user.findUniqueOrThrow({ where: { id: targetId } })).email!;
+    await prisma.user.update({
+      where: { id: targetId },
+      data: { passwordHash: await bcrypt.hash(password, 10) },
+    });
+
+    const authMfa = loginCtx.app.get(AuthMfaLoginService);
+    const targetLiveForMfa = await prisma.user.findUniqueOrThrow({
+      where: { id: targetId },
+      select: { id: true, platformRole: true, sessionVersion: true, securityVersion: true },
+    });
+    await prisma.userMfaFactor.create({
+      data: {
+        userId: targetId,
+        factorType: MfaFactorType.TOTP,
+        encryptedSecret: encryptMfaSecret(authenticator.generateSecret()),
+        label: 'gl16-target-totp',
+        verifiedAt: new Date(),
+        enabledAt: new Date(),
+      },
+    });
+    await prisma.user.update({
+      where: { id: targetId },
+      data: { platformRole: UserPlatformRole.MASTER_ADMIN },
+    });
+    const refreshedTarget = await prisma.user.findUniqueOrThrow({
+      where: { id: targetId },
+      select: { id: true, platformRole: true, sessionVersion: true, securityVersion: true },
+    });
+    const mfaGate = await authMfa.evaluateMasterAdminLoginGate(refreshedTarget);
+    if (mfaGate.kind !== 'mfa_required') {
+      throw new Error('expected MFA pending gate for GL16');
+    }
+    const mfaPendingToken = mfaGate.mfaPendingToken;
+    await prisma.user.update({
+      where: { id: targetId },
+      data: { platformRole: targetLiveForMfa.platformRole },
+    });
+
+    const orgC = randomUUID();
+    await prisma.organization.create({
+      data: {
+        id: orgC,
+        companyName: 'GL16 Invite Org',
+        businessType: BusinessType.RENTAL,
+        status: OrganizationStatus.ACTIVE,
+      },
+    });
+    jest.spyOn(ctx.stack.noopMail, 'sendOrganizationInvite').mockImplementation(async (input) => {
+      inviteUrls.push(input.inviteUrl);
+      return { sent: true, fallback: false };
+    });
+    await ctx.stack.inviteService.createInvite(
+      orgC,
+      { email, membershipRole: MembershipRole.WORKER },
       actorId,
-      req,
+      { id: actorId, platformRole: 'MASTER_ADMIN' },
     );
+    const pendingInviteToken = parseInviteTokenFromUrl(inviteUrls[inviteUrls.length - 1]!);
+
+    const resetReq = await request(loginCtx.app.getHttpServer())
+      .post('/api/v1/auth/password-reset/request')
+      .send({ email });
+    expect([200, 201, 202]).toContain(resetReq.status);
+    const passwordResetToken = resetUrls[resetUrls.length - 1];
+
+    const preBlockLogin = await request(loginCtx.app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ email, password, organizationId: orgId })
+      .expect(200);
+
+    if (mode === 'suspend') {
+      await ctx.globalAccountLifecycle.suspendGlobalAccount(
+        targetId,
+        { idempotencyKey: `gl16-sus-${randomUUID()}`, reason: GOVERNED_SUSPEND_REASON },
+        actorId,
+        req,
+      );
+    } else {
+      await ctx.globalAccountLifecycle.deactivateGlobalAccount(
+        targetId,
+        { idempotencyKey: `gl16-dea-${randomUUID()}`, reason: GOVERNED_DEACTIVATE_REASON },
+        actorId,
+        req,
+      );
+    }
+  const blockedStatus = mode === 'suspend' ? UserStatus.SUSPENDED : UserStatus.INACTIVE;
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: targetId } })).status).toBe(
+      blockedStatus,
+    );
+
     try {
       const login = await request(loginCtx.app.getHttpServer())
         .post('/api/v1/auth/login')
-        .send({ email, password });
+        .send({ email, password, organizationId: orgId });
       expect(login.status).toBe(401);
       expect(String(login.body.message ?? login.text)).toMatch(/inactive/i);
 
-      const reset = await request(loginCtx.app.getHttpServer())
-        .post('/api/v1/auth/password-reset/request')
-        .send({ email });
-      expect([200, 201, 202, 400, 401, 403]).toContain(reset.status);
+      const mfaComplete = await request(loginCtx.app.getHttpServer())
+        .post('/api/v1/auth/login/mfa')
+        .send({
+          mfaPendingToken,
+          code: '000000',
+        });
+      expect(mfaComplete.status).toBe(401);
+
+      const resetConfirm = await request(loginCtx.app.getHttpServer())
+        .post('/api/v1/auth/password-reset/confirm')
+        .send({
+          token: passwordResetToken,
+          newPassword: 'New-GL16-After-Block!',
+          confirmPassword: 'New-GL16-After-Block!',
+        });
+      expect(resetConfirm.status).toBe(401);
+
+      const inviteAccept = await request(loginCtx.app.getHttpServer())
+        .post('/api/v1/invites/accept')
+        .send({ token: pendingInviteToken, confirmed: true, password: 'Invite-After-Block!' });
+      expect([401, 403]).toContain(inviteAccept.status);
+      expect(
+        (await prisma.user.findUniqueOrThrow({ where: { id: targetId } })).status,
+      ).toBe(blockedStatus);
+
+      const switchOrg = await request(loginCtx.app.getHttpServer())
+        .post('/api/v1/auth/switch-organization')
+        .set('Authorization', `Bearer ${preBlockLogin.body.accessToken}`)
+        .send({ organizationId: orgB });
+      expect(switchOrg.status).toBe(401);
+
+      expect(
+        (await prisma.user.findUniqueOrThrow({ where: { id: targetId } })).status,
+      ).toBe(blockedStatus);
     } finally {
       await loginCtx.app.close();
     }
@@ -206,42 +334,90 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     }
   });
 
-  it('GL20 — fresh password login and org HTTP after global reactivate', async () => {
+  it.each([
+    ['suspend', UserStatus.SUSPENDED] as const,
+    ['deactivate', UserStatus.INACTIVE] as const,
+  ])('GL20 — positive org HTTP authorization after global %s and reactivate', async (mode, blockedStatus) => {
     assertUsrP3a3FirstLoginHttpDb(USR_P3B3_PG_OPT_IN);
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
-    await seedActiveMembership(prisma, orgId, targetId);
+    const otherAdminId = randomUUID();
+    await prisma.user.create({
+      data: {
+        id: otherAdminId,
+        email: `gl20-admin-${otherAdminId.slice(0, 8)}@example.test`,
+        platformRole: UserPlatformRole.USER,
+        status: UserStatus.ACTIVE,
+      },
+    });
+    await seedActiveMembership(prisma, orgId, otherAdminId, MembershipRole.ORG_ADMIN);
+    await seedActiveMembership(prisma, orgId, targetId, MembershipRole.ORG_ADMIN);
     const password = 'GL20-Fresh-Login-Pass!';
     const email = (await prisma.user.findUniqueOrThrow({ where: { id: targetId } })).email!;
     await prisma.user.update({
       where: { id: targetId },
       data: { passwordHash: await bcrypt.hash(password, 10) },
     });
-    await ctx.globalAccountLifecycle.suspendGlobalAccount(
-      targetId,
-      { idempotencyKey: `gl20-sus-${randomUUID()}`, reason: GOVERNED_SUSPEND_REASON },
-      actorId,
-      req,
-    );
-    await ctx.globalAccountLifecycle.reactivateGlobalAccount(
-      targetId,
-      { idempotencyKey: `gl20-rea-${randomUUID()}` },
-      actorId,
-      req,
-    );
+
     process.env.JWT_SECRET = USR_P3A3_FIRST_LOGIN_HTTP_JWT_SECRET;
     const loginCtx = await createUsrP3a3FirstLoginHttpApp(prisma);
     try {
-      const login = await request(loginCtx.app.getHttpServer())
+      const preBlock = await request(loginCtx.app.getHttpServer())
         .post('/api/v1/auth/login')
         .send({ email, password, organizationId: orgId })
         .expect(200);
-      expect(login.body.accessToken).toBeTruthy();
+      await expectProtectedOrgUserRead(loginCtx.app, orgId, targetId, preBlock.body.accessToken);
 
-      const orgRead = await request(loginCtx.app.getHttpServer())
+      if (mode === 'suspend') {
+        await ctx.globalAccountLifecycle.suspendGlobalAccount(
+          targetId,
+          { idempotencyKey: `gl20-sus-${randomUUID()}`, reason: GOVERNED_SUSPEND_REASON },
+          actorId,
+          req,
+        );
+      } else {
+        await ctx.globalAccountLifecycle.deactivateGlobalAccount(
+          targetId,
+          { idempotencyKey: `gl20-dea-${randomUUID()}`, reason: GOVERNED_DEACTIVATE_REASON },
+          actorId,
+          req,
+        );
+      }
+      expect((await prisma.user.findUniqueOrThrow({ where: { id: targetId } })).status).toBe(
+        blockedStatus,
+      );
+
+      const deniedRead = await request(loginCtx.app.getHttpServer())
         .get(`/api/v1/organizations/${orgId}/users/${targetId}`)
-        .set('Authorization', `Bearer ${login.body.accessToken}`);
-      expect([200, 403, 404]).toContain(orgRead.status);
-      expect(login.body.accessToken.length).toBeGreaterThan(20);
+        .set('Authorization', `Bearer ${preBlock.body.accessToken}`);
+      expect(deniedRead.status).toBe(401);
+
+      const deniedRefresh = await request(loginCtx.app.getHttpServer())
+        .post('/api/v1/auth/refresh')
+        .send({ refreshToken: preBlock.body.refreshToken });
+      expect(deniedRefresh.status).toBe(401);
+
+      await ctx.globalAccountLifecycle.reactivateGlobalAccount(
+        targetId,
+        { idempotencyKey: `gl20-rea-${randomUUID()}` },
+        actorId,
+        req,
+      );
+
+      const stillDeniedRead = await request(loginCtx.app.getHttpServer())
+        .get(`/api/v1/organizations/${orgId}/users/${targetId}`)
+        .set('Authorization', `Bearer ${preBlock.body.accessToken}`);
+      expect(stillDeniedRead.status).toBe(401);
+
+      const stillDeniedRefresh = await request(loginCtx.app.getHttpServer())
+        .post('/api/v1/auth/refresh')
+        .send({ refreshToken: preBlock.body.refreshToken });
+      expect(stillDeniedRefresh.status).toBe(401);
+
+      const freshLogin = await request(loginCtx.app.getHttpServer())
+        .post('/api/v1/auth/login')
+        .send({ email, password, organizationId: orgId })
+        .expect(200);
+      await expectProtectedOrgUserRead(loginCtx.app, orgId, targetId, freshLogin.body.accessToken);
     } finally {
       await loginCtx.app.close();
     }

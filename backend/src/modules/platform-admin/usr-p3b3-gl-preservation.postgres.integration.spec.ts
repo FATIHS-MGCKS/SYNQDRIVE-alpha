@@ -254,4 +254,143 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     );
     await authority.validateAccessJwt(decodeAccessToken(freshActive.accessToken) as never);
   });
+
+  it('GL21b — all membership states and platform grants preserved across suspend and reactivate', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    const email = (await prisma.user.findUniqueOrThrow({ where: { id: targetId } })).email!;
+    const passwordHash = await bcrypt.hash('GL21b-Preserve!', 10);
+    await prisma.user.update({ where: { id: targetId }, data: { passwordHash } });
+    async function membershipInStatus(status: MembershipStatus, label: string) {
+      const organizationId = randomUUID();
+      await prisma.organization.create({
+        data: {
+          id: organizationId,
+          companyName: `GL21b ${label}`,
+          businessType: 'RENTAL',
+          status: OrganizationStatus.ACTIVE,
+        },
+      });
+      return prisma.organizationMembership.create({
+        data: {
+          userId: targetId,
+          organizationId,
+          role: MembershipRole.WORKER,
+          status,
+        },
+      });
+    }
+
+    const otherAdminId = randomUUID();
+    await prisma.user.create({
+      data: {
+        id: otherAdminId,
+        email: `gl21b-other-admin-${otherAdminId.slice(0, 8)}@example.test`,
+        platformRole: UserPlatformRole.USER,
+        status: UserStatus.ACTIVE,
+      },
+    });
+    await seedActiveMembership(prisma, orgId, otherAdminId, MembershipRole.ORG_ADMIN);
+
+    const memberships = {
+      active: await seedActiveMembership(prisma, orgId, targetId, MembershipRole.ORG_ADMIN),
+      invited: await membershipInStatus(MembershipStatus.INVITED, 'invited'),
+      suspended: await membershipInStatus(MembershipStatus.SUSPENDED, 'suspended'),
+      offboarding: await membershipInStatus(MembershipStatus.OFFBOARDING, 'offboarding'),
+      removed: await membershipInStatus(MembershipStatus.REMOVED, 'removed'),
+      reactivationRequired: await membershipInStatus(
+        MembershipStatus.REACTIVATION_REQUIRED,
+        'reactivation',
+      ),
+    };
+
+    const snap = JSON.parse(JSON.stringify(memberships)) as typeof memberships;
+
+    await lifecycle.suspendGlobalAccount(
+      targetId,
+      { idempotencyKey: `gl21b-sus-${randomUUID()}`, reason: GOVERNED_SUSPEND_REASON },
+      actorId,
+      req,
+    );
+    await lifecycle.reactivateGlobalAccount(
+      targetId,
+      { idempotencyKey: `gl21b-rea-${randomUUID()}` },
+      actorId,
+      req,
+    );
+
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: targetId } })).passwordHash).toBe(
+      passwordHash,
+    );
+    for (const key of Object.keys(snap) as (keyof typeof snap)[]) {
+      const row = await prisma.organizationMembership.findUniqueOrThrow({ where: { id: snap[key].id } });
+      expect(row.status).toBe(snap[key].status);
+      expect(row.role).toBe(snap[key].role);
+    }
+
+    const live = await prisma.user.findUniqueOrThrow({
+      where: { id: targetId },
+      select: { sessionVersion: true, securityVersion: true },
+    });
+    const activeAfter = await prisma.organizationMembership.findUniqueOrThrow({
+      where: { id: memberships.active.id },
+    });
+    const eligible = await refresh.issueTokenPair(
+      {
+        id: targetId,
+        email,
+        platformRole: UserPlatformRole.USER,
+        sessionVersion: live.sessionVersion,
+        securityVersion: live.securityVersion,
+      },
+      {
+        organizationId: orgId,
+        membershipId: memberships.active.id,
+        role: 'ORG_ADMIN',
+        membershipVersion: activeAfter.membershipVersion,
+      },
+    );
+    await authority.validateAccessJwt(decodeAccessToken(eligible.accessToken) as never);
+
+    const removedAfter = await prisma.organizationMembership.findUniqueOrThrow({
+      where: { id: memberships.removed.id },
+    });
+  const offboardingAfter = await prisma.organizationMembership.findUniqueOrThrow({
+      where: { id: memberships.offboarding.id },
+    });
+    await expect(
+      refresh.issueTokenPair(
+        {
+          id: targetId,
+          email,
+          platformRole: UserPlatformRole.USER,
+          sessionVersion: live.sessionVersion,
+          securityVersion: live.securityVersion,
+        },
+        {
+          organizationId: memberships.removed.organizationId,
+          membershipId: memberships.removed.id,
+          role: 'WORKER',
+          membershipVersion: removedAfter.membershipVersion,
+        },
+      ),
+    ).rejects.toThrow();
+
+    await expect(
+      refresh.issueTokenPair(
+        {
+          id: targetId,
+          email,
+          platformRole: UserPlatformRole.USER,
+          sessionVersion: live.sessionVersion,
+          securityVersion: live.securityVersion,
+        },
+        {
+          organizationId: memberships.offboarding.organizationId,
+          membershipId: memberships.offboarding.id,
+          role: 'WORKER',
+          membershipVersion: offboardingAfter.membershipVersion,
+        },
+      ),
+    ).rejects.toThrow();
+  });
 });

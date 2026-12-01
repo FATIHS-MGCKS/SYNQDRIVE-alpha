@@ -135,6 +135,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
           reason: GOVERNED_DEACTIVATE_REASON,
         });
       expect(wrongScope.status).toBe(403);
+      expect(wrongScope.body.code).toBe(MFA_ERROR.STEP_UP_EXPIRED);
 
       const expired = await request(ctx.app.getHttpServer())
         .post(globalAccountDeactivatePath(targetId))
@@ -156,7 +157,8 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
           idempotencyKey: `gl09-family-${randomUUID()}`,
           reason: GOVERNED_DEACTIVATE_REASON,
         });
-      expect([401, 403, 400]).toContain(wrongFamily.status);
+      expect(wrongFamily.status).toBe(403);
+      expect(wrongFamily.body.code).toBe(MFA_ERROR.STEP_UP_EXPIRED);
     } finally {
       await ctx.app.close();
     }

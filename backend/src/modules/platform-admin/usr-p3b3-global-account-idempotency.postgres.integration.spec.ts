@@ -164,6 +164,13 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
   it('R05 — replay admission after audit persistence rollback', async () => {
     const { actorId, targetId } = await seedOrgUser(prisma);
     const key = `r05-${randomUUID()}`;
+    const before = await prisma.user.findUniqueOrThrow({
+      where: { id: targetId },
+      select: { status: true, securityVersion: true, sessionVersion: true },
+    });
+    const refreshBefore = await prisma.refreshToken.count({ where: { userId: targetId } });
+    const grantsBefore = await prisma.userMfaStepUpGrant.count({ where: { userId: targetId } });
+    const intentsBefore = await prisma.iamSessionRevocationIntent.count({ where: { userId: targetId } });
     jest
       .spyOn(stack.stack.auditDelivery, 'persistAuthoritativeAuditIntent')
       .mockRejectedValueOnce(new Error('R05_audit_persist_fail'));
@@ -175,9 +182,16 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
         req,
       ),
     ).rejects.toThrow();
-    expect(await prisma.user.findUnique({ where: { id: targetId }, select: { status: true } })).toMatchObject({
-      status: UserStatus.ACTIVE,
+    const afterRollback = await prisma.user.findUniqueOrThrow({
+      where: { id: targetId },
+      select: { status: true, securityVersion: true, sessionVersion: true },
     });
+    expect(afterRollback).toEqual(before);
+    expect(await prisma.refreshToken.count({ where: { userId: targetId } })).toBe(refreshBefore);
+    expect(await prisma.userMfaStepUpGrant.count({ where: { userId: targetId } })).toBe(grantsBefore);
+    expect(await prisma.iamSessionRevocationIntent.count({ where: { userId: targetId } })).toBe(
+      intentsBefore,
+    );
     jest.restoreAllMocks();
     const success = await lifecycle.suspendGlobalAccount(
       targetId,
