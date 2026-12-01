@@ -65,7 +65,7 @@ DTO: `dto/master-security-global-account-lifecycle.dto.ts`. Operation domain: `m
 
 **USR-P3B3-CI-01:** **WIRED** as mandatory fourth child segment in `usr-p3a3-postgres-gate.sh` (`--mandatory-four-segment 1`, fail-closed combined validator); **no workflow YAML** in this workstream.
 
-**Result (local disposable gate, SEAL-B candidate):** see gate summary below after SEAL-B merge tip (not full combined/P2 gate; **GL30 remains PARTIAL**).
+**Result (local disposable gate, SEAL-B):** **89/89** passed, **19/19** suites, **0** required skips, exit **0** (`7516d9fec`); not full combined/P2 gate; **GL30 remains PARTIAL**.
 
 ### GL01–GL30 crosswalk (ORIGINAL criteria — executable PG evidence)
 
