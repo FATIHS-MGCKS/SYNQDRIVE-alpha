@@ -6,6 +6,7 @@ import { RedisService } from '@shared/redis/redis.service';
 import { DimoR9WebhookHealthService } from './dimo-r9-webhook-health.service';
 import { R9_IGNITION_ID, R9_SPEED_ID } from './dimo-r9-webhook-health.evaluator';
 import { providerDiagnosticCode } from './r9-global-cache-sanitizer';
+import * as r9Sanitizer from './r9-global-cache-sanitizer';
 
 const speedWebhook = {
   id: R9_SPEED_ID,
@@ -535,6 +536,39 @@ describe('OD-P2B-03 — DimoR9WebhookHealthService global cache authority (CACHE
     expect(redisSetex).toHaveBeenCalled();
     const redisPayload = JSON.parse(String(redisSetex.mock.calls[0][2]));
     expect(JSON.stringify(redisPayload)).toBe(JSON.stringify(mem));
+  });
+
+  it('CACHE16e — lock contention fails closed when projection rejected (no raw fallback)', async () => {
+    const lockAcquireLocal = jest.fn().mockResolvedValue({ acquired: false, reason: 'contended' });
+    redisGet.mockResolvedValue(null);
+    const spy = jest.spyOn(r9Sanitizer, 'sanitizeR9GlobalCachePayload').mockReturnValueOnce(null);
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        DimoR9WebhookHealthService,
+        { provide: DimoTriggersService, useValue: triggers },
+        { provide: dimoR9WebhookHealthConfig.KEY, useValue: { ...baseConfig, lockContentionWaitMs: 50 } },
+        {
+          provide: RedisService,
+          useValue: { get: redisGet, setex: redisSetex, set: jest.fn() },
+        },
+        {
+          provide: RedisDistributedLockService,
+          useValue: {
+            acquire: lockAcquireLocal,
+            release: jest.fn(),
+          },
+        },
+      ],
+    }).compile();
+    const service = moduleRef.get(DimoR9WebhookHealthService);
+
+    await expect(service.getHealth({ forceRefresh: true })).rejects.toMatchObject({
+      response: { code: 'R9_CACHE_PROJECTION_REJECTED' },
+    });
+    expect(spy).toHaveBeenCalled();
+    expect(triggers.listWebhooksDetailed).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 
   it('CACHE16d — malformed legacy HEALTHY redis payload is not promoted', async () => {

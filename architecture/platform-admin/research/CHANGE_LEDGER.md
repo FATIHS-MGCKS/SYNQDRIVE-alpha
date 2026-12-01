@@ -22,3 +22,4 @@
 | 2026-11-30 | P2B.1 security seal: real-JWT AuthGuard chain, billing read routes, U&I RolesGuard evidence | branch `cursor/master-dashboard-p2b1-auth-boundaries-90d9` |
 | 2026-12-01 | P2B.2 cache/session isolation: OD-P2B-05 AbortSignal; OD-P2B-03 inventory + R9 authority spec; CACHE01–CACHE20; SEAL-06 renderHook unmount | branch `cursor/master-dashboard-p2b2-cache-session-isolation-90d9` |
 | 2026-12-01 | P2B.2 final boundary F01–F05: R9 fresh/memory/redis parity; strict value validation; auth post-retry abort; A11–A13 | PR #2552 |
+| 2026-12-01 | P2B.2 residual seal: lock contention fail-closed; R9 alert/stableId authority; CACHE16e; USR transport evidence | PR #2552 |

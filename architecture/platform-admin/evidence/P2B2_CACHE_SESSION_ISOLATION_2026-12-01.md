@@ -55,3 +55,13 @@ From differential audit at P2B.1 merge hold review:
 | F03 | Invalid/missing `generatedAt` rejected; malformed `HEALTHY` evidence rejected; no synthetic timestamps |
 | F04 | Post-retry abort gates; `request` / `requestResult` abort before step-up dispatch and response body parse |
 | F05 | A04/A05/A07/A08 deterministic barriers; A11–A13 abort-retry/401/403 side-effect tests; CACHE16c/d parity + legacy HEALTHY rejection |
+
+## Residual seal (post independent audit)
+
+| Item | Outcome |
+|------|---------|
+| Lock contention | Fail-closed `R9_CACHE_PROJECTION_REJECTED` — no raw fallback |
+| Alert projection | Closed `R9_AUTHORITATIVE_ALERT_CODES` + contract field/status enums |
+| stableId | Bound to `r9DefinitionStableId` derivation |
+| IAM cross-cut | [`USR_P2B2_SHARED_AUTH_TRANSPORT_P2B2_CROSSCUT.md`](../../users-and-invites/evidence/USR_P2B2_SHARED_AUTH_TRANSPORT_P2B2_CROSSCUT.md) |
+| Regression | CACHE16e + sanitizer alert/stableId specs |

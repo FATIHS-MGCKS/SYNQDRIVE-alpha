@@ -1,6 +1,5 @@
 import { Inject, Injectable, Logger, Optional, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigType } from '@nestjs/config';
-import { createHash } from 'node:crypto';
 import dimoR9WebhookHealthConfig from '@config/dimo-r9-webhook-health.config';
 import { DimoTriggersService } from '../../dimo/dimo-triggers.service';
 import {
@@ -15,6 +14,7 @@ import {
   classifyDimoApiError,
   evaluateR9DefinitionHealth,
   parseSubscriberList,
+  r9DefinitionStableId,
 } from './dimo-r9-webhook-health.evaluator';
 import type {
   DimoProviderAccessState,
@@ -43,10 +43,6 @@ const PROVIDER_STATE_RANK: Record<DimoProviderAccessState, number> = {
   NOT_CONFIGURED: 8,
 };
 
-function stableId(id: string): string {
-  return createHash('sha256').update(String(id)).digest('hex').slice(0, 12);
-}
-
 function pickDefinition(raw: Record<string, unknown> | null | undefined): DimoR9WebhookDefinitionDto | null {
   if (!raw || raw.id == null) return null;
   const id = String(raw.id);
@@ -56,7 +52,7 @@ function pickDefinition(raw: Record<string, unknown> | null | undefined): DimoR9
   if (metricName === 'vss.isIgnitionOn') triggerSemantics = 'Zündung AN (R9 Wake)';
   return {
     id,
-    stableId: stableId(id),
+    stableId: r9DefinitionStableId(id),
     displayName: raw.displayName != null ? String(raw.displayName) : null,
     metricName,
     service: raw.service != null ? String(raw.service) : null,
@@ -386,7 +382,10 @@ export class DimoR9WebhookHealthService {
     });
     const projected = sanitizeR9GlobalCachePayload(raw);
     if (!projected) {
-      return this.applyFreshnessPolicy(raw, nowMs);
+      throw new ServiceUnavailableException({
+        code: 'R9_CACHE_PROJECTION_REJECTED',
+        message: 'R9 lock-contention snapshot failed authorization-independent projection',
+      });
     }
     return this.applyFreshnessPolicy(projected, nowMs);
   }

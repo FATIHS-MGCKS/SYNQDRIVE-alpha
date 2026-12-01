@@ -1,7 +1,11 @@
 import {
+  R9_ALERT_CONTRACT_FIELDS,
+  R9_ALERT_DEFINITION_STATUS_VALUES,
+  R9_AUTHORITATIVE_ALERT_CODES,
   R9_DEFINITION_CONTRACTS,
   R9_IGNITION_ID,
   R9_SPEED_ID,
+  r9DefinitionStableId,
 } from './dimo-r9-webhook-health.evaluator';
 import type {
   DimoProviderAccessState,
@@ -55,8 +59,6 @@ const PROVIDER_STATES = new Set<DimoProviderAccessState>([
 ]);
 
 const ALERT_SEVERITIES = new Set(['CRITICAL', 'HIGH', 'WARNING', 'UNKNOWN', 'LOW']);
-const SAFE_ALERT_CODE = /^[A-Z0-9_]{1,64}$/;
-const SAFE_ALERT_FIELD = /^[a-zA-Z0-9_.]{1,64}$/;
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const STABLE_ID_RE = /^[a-f0-9]{12}$/;
@@ -125,13 +127,22 @@ function sanitizeTokenIdList(value: unknown): number[] {
 function sanitizeAlert(raw: unknown): DimoR9WebhookAlertDto | null {
   if (!raw || typeof raw !== 'object') return null;
   const src = raw as Record<string, unknown>;
-  const code = typeof src.code === 'string' && SAFE_ALERT_CODE.test(src.code) ? src.code : null;
+  const code =
+    typeof src.code === 'string' && R9_AUTHORITATIVE_ALERT_CODES.has(src.code) ? src.code : null;
   const severity =
     typeof src.severity === 'string' && ALERT_SEVERITIES.has(src.severity) ? src.severity : null;
   if (!code || !severity) return null;
   const out: DimoR9WebhookAlertDto = { code, severity };
-  if (typeof src.field === 'string' && SAFE_ALERT_FIELD.test(src.field)) out.field = src.field;
-  if (typeof src.status === 'string' && SAFE_ALERT_FIELD.test(src.status)) out.status = src.status;
+  if (src.field !== undefined) {
+    if (typeof src.field !== 'string' || !R9_ALERT_CONTRACT_FIELDS.has(src.field)) return null;
+    out.field = src.field;
+  }
+  if (src.status !== undefined) {
+    if (typeof src.status !== 'string' || !R9_ALERT_DEFINITION_STATUS_VALUES.has(src.status)) {
+      return null;
+    }
+    out.status = src.status;
+  }
   const failureCount = asFiniteNumber(src.failureCount);
   if (failureCount != null) out.failureCount = failureCount;
   const tokenId = asFiniteNumber(src.tokenId);
@@ -152,7 +163,7 @@ function sanitizeDefinition(raw: unknown): DimoR9WebhookDefinitionDto | null {
   const id = String(src.id);
   if (!UUID_RE.test(id) || !WEBHOOK_IDS.has(id)) return null;
   const stableIdRaw = src.stableId != null ? String(src.stableId) : '';
-  if (!STABLE_ID_RE.test(stableIdRaw)) return null;
+  if (!STABLE_ID_RE.test(stableIdRaw) || stableIdRaw !== r9DefinitionStableId(id)) return null;
   const metricName =
     src.metricName == null
       ? null
