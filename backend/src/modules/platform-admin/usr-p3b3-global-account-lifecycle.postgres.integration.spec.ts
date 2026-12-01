@@ -33,7 +33,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     await prisma?.$disconnect();
   });
 
-  it('G01 — deactivate ACTIVE → INACTIVE', async () => {
+  it('GL01 — deactivate ACTIVE → INACTIVE', async () => {
     const { actorId, targetId } = await seedOrgUser(prisma);
     const result = await lifecycle.deactivateGlobalAccount(
       targetId,
@@ -48,7 +48,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     expect(row.securityVersion).toBeGreaterThan(0);
   });
 
-  it('G02 — suspend ACTIVE → SUSPENDED', async () => {
+  it('GL02 — suspend ACTIVE → SUSPENDED', async () => {
     const { actorId, targetId } = await seedOrgUser(prisma);
     const result = await lifecycle.suspendGlobalAccount(
       targetId,
@@ -59,7 +59,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     expect(result.resultingGlobalStatus).toBe(UserStatus.SUSPENDED);
   });
 
-  it('G03 — reactivate INACTIVE → ACTIVE', async () => {
+  it('GL03 — reactivate INACTIVE → ACTIVE', async () => {
     const { actorId, targetId } = await seedOrgUser(prisma, { userStatus: UserStatus.INACTIVE });
     const result = await lifecycle.reactivateGlobalAccount(
       targetId,
@@ -70,7 +70,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     expect(result.resultingGlobalStatus).toBe(UserStatus.ACTIVE);
   });
 
-  it('G04 — reactivate SUSPENDED → ACTIVE', async () => {
+  it('GL04 — reactivate SUSPENDED → ACTIVE', async () => {
     const { actorId, targetId } = await seedOrgUser(prisma, { userStatus: UserStatus.SUSPENDED });
     const result = await lifecycle.reactivateGlobalAccount(
       targetId,
@@ -81,7 +81,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     expect(result.resultingGlobalStatus).toBe(UserStatus.ACTIVE);
   });
 
-  it('G05 — GOVERNED_REASON_REQUIRED on suspend', async () => {
+  it('GL05 — GOVERNED_REASON_REQUIRED on suspend', async () => {
     const { actorId, targetId } = await seedOrgUser(prisma);
     await expect(
       lifecycle.suspendGlobalAccount(
@@ -93,7 +93,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     ).rejects.toMatchObject({ response: { code: 'GOVERNED_REASON_REQUIRED' } });
   });
 
-  it('G06 — GLOBAL_ACCOUNT_TRANSITION_BLOCKED (INACTIVE → suspend)', async () => {
+  it('GL06 — GLOBAL_ACCOUNT_TRANSITION_BLOCKED (INACTIVE → suspend)', async () => {
     const { actorId, targetId } = await seedOrgUser(prisma, { userStatus: UserStatus.INACTIVE });
     await expect(
       lifecycle.suspendGlobalAccount(
@@ -105,7 +105,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     ).rejects.toMatchObject({ response: { code: 'GLOBAL_ACCOUNT_TRANSITION_BLOCKED' } });
   });
 
-  it('G07 — PRIVILEGED_TARGET_POLICY_DENY for MASTER_ADMIN deactivate', async () => {
+  it('GL07 — PRIVILEGED_TARGET_POLICY_DENY for MASTER_ADMIN deactivate', async () => {
     const actorId = randomUUID();
     const targetId = randomUUID();
     await prisma.user.createMany({
@@ -134,7 +134,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     ).rejects.toMatchObject({ response: { code: 'PRIVILEGED_TARGET_POLICY_DENY' } });
   });
 
-  it('G08 — SELF_TARGET_POLICY_DENY', async () => {
+  it('GL08 — SELF_TARGET_POLICY_DENY', async () => {
     const { actorId } = await seedOrgUser(prisma);
     await expect(
       lifecycle.deactivateGlobalAccount(

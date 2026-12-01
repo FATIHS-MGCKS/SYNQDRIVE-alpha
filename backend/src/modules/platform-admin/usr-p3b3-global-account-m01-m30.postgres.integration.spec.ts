@@ -38,14 +38,14 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     await prisma?.$disconnect();
   });
 
-  it('G13 — governance read model lists allowed actions for ACTIVE', () => {
+  it('GL13 — governance read model lists allowed actions for ACTIVE', () => {
     const allowed = listAllowedGlobalAccountLifecycleActions(UserStatus.ACTIVE);
     expect(allowed).toContain('GLOBAL_DEACTIVATE');
     expect(allowed).toContain('GLOBAL_SUSPEND');
     expect(allowed).not.toContain('GLOBAL_REACTIVATE');
   });
 
-  it('G14 — membership rows preserved after global suspend', async () => {
+  it('GL14 — membership rows preserved after global suspend', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
     const mem = await seedActiveMembership(prisma, orgId, targetId);
     await lifecycle.suspendGlobalAccount(
@@ -58,7 +58,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     expect(after.status).toBe('ACTIVE');
   });
 
-  it('G15 — GLOBAL_ACCOUNT_ALREADY_IN_TARGET_STATE', async () => {
+  it('GL15 — GLOBAL_ACCOUNT_ALREADY_IN_TARGET_STATE', async () => {
     const { actorId, targetId } = await seedOrgUser(prisma, { userStatus: UserStatus.SUSPENDED });
     await expect(
       lifecycle.suspendGlobalAccount(

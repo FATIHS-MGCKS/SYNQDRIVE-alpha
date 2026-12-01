@@ -49,6 +49,18 @@
       "specSuffix": "usr-p3b3-global-account-r01-r06-evidence.postgres.integration.spec.ts",
       "logMarker": "USR-P3B.3 R01/R06 evidence PostgreSQL",
       "heavy": false
+    },
+    {
+      "id": "p3b3_gl_http_acceptance",
+      "specSuffix": "usr-p3b3-gl-http-acceptance.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 GL HTTP acceptance PostgreSQL",
+      "heavy": false
+    },
+    {
+      "id": "p3b3_gl_preservation",
+      "specSuffix": "usr-p3b3-gl-preservation.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 GL preservation PostgreSQL",
+      "heavy": false
     }
   ]
 }

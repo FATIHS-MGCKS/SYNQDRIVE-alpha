@@ -139,7 +139,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     }
   });
 
-  it('G18 — missing step-up denied on deactivate', async () => {
+  it('GL18 — missing step-up denied on deactivate', async () => {
     const { targetId } = await seedOrgUser(prisma);
     const ctx = await createUsrP3b3GlobalAccountHttpApp(prisma);
     const master = await seedMasterAdminWithTotp(prisma);

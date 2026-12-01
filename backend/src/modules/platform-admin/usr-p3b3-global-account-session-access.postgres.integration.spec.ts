@@ -71,7 +71,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     return { targetId, actorId, orgA, orgB, email, memA, memB };
   }
 
-  it('G10 — suspend invalidates all org-bound sessions', async () => {
+  it('GL10 — suspend invalidates all org-bound sessions', async () => {
     const { targetId, actorId, orgA, orgB, email, memA, memB } = await seedDualOrgTarget();
     const sessionA = await issueOrgBoundSession(ctx.p2.refresh, {
       userId: targetId,
@@ -144,7 +144,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     ).resolves.toMatchObject({ id: bystander.targetId });
   });
 
-  it('G12 — reactivate does not resurrect pre-block sessions', async () => {
+  it('GL12 — reactivate does not resurrect pre-block sessions', async () => {
     const { targetId, actorId, orgA, email, memA } = await seedDualOrgTarget();
     const session = await issueOrgBoundSession(ctx.p2.refresh, {
       userId: targetId,

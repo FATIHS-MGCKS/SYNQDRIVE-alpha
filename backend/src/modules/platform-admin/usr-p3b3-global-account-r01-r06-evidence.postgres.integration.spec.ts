@@ -15,6 +15,8 @@ import {
   assertUsrP3b3DisposableDb,
   createUsrP3b3SessionEvidenceStack,
   decodeAccessToken,
+  globalAccountDeactivatePath,
+  globalAccountReactivatePath,
   GOVERNED_DEACTIVATE_REASON,
   GOVERNED_SUSPEND_REASON,
   seedActiveMembership,
@@ -22,6 +24,7 @@ import {
   trustedInternalMaAuditReq,
   USR_P3B3_PG_OPT_IN,
 } from './testing/usr-p3b3-pg.harness';
+import { MFA_ERROR, STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
 import { canonicalPatchPath } from './testing/usr-p3a3-identity-http-pg.harness';
 import {
   assertUsrP3a3HttpDisposableDb,
@@ -53,6 +56,62 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
   afterAll(async () => {
     await prisma?.$disconnect();
     process.env = envBackup;
+  });
+
+  it('E01 — pre-block step-up grant unusable after global block and reactivation', async () => {
+    const { orgId, targetId } = await seedOrgUser(prisma);
+    await seedActiveMembership(prisma, orgId, targetId);
+    const http = await createUsrP3b3GlobalAccountHttpApp(prisma);
+    const master = await seedMasterAdminWithTotp(prisma);
+    const preBlock = await issueMasterPrivilegedHttpSession(http, master);
+    const preBlockToken = preBlock.stepUpToken;
+    try {
+      await request(http.app.getHttpServer())
+        .post(globalAccountDeactivatePath(targetId))
+        .set('Authorization', `Bearer ${preBlock.accessToken}`)
+        .set('x-step-up-token', preBlockToken)
+        .send({
+          idempotencyKey: `e01-dea-${randomUUID()}`,
+          reason: GOVERNED_DEACTIVATE_REASON,
+        })
+        .expect(200);
+
+      const postDeactivate = await issueMasterPrivilegedHttpSession(http, master);
+      await request(http.app.getHttpServer())
+        .post(globalAccountReactivatePath(targetId))
+        .set('Authorization', `Bearer ${postDeactivate.accessToken}`)
+        .set('x-step-up-token', postDeactivate.stepUpToken)
+        .send({ idempotencyKey: `e01-rea-${randomUUID()}` })
+        .expect(200);
+
+      const reuse = await request(http.app.getHttpServer())
+        .post(globalAccountDeactivatePath(targetId))
+        .set('Authorization', `Bearer ${postDeactivate.accessToken}`)
+        .set('x-step-up-token', preBlockToken)
+        .send({
+          idempotencyKey: `e01-reuse-${randomUUID()}`,
+          reason: GOVERNED_DEACTIVATE_REASON,
+        });
+      expect(reuse.status).toBe(403);
+      expect([MFA_ERROR.STEP_UP_EXPIRED, MFA_ERROR.STEP_UP_REQUIRED]).toContain(reuse.body.code);
+
+      expect(
+        await http.stepUp.validateGrant(
+          master.userId,
+          preBlockToken,
+          STEP_UP_ACTION.MASTER_USER_MANAGEMENT,
+          {
+            tokenFamily: preBlock.binding.tokenFamily,
+            organizationId: null,
+            membershipId: null,
+            sessionVersion: preBlock.binding.sessionVersion,
+            membershipVersion: null,
+          },
+        ),
+      ).toBe(false);
+    } finally {
+      await http.app.close();
+    }
   });
 
   it('R01-E — delayed session intent processing preserves fresh post-reactivation session', async () => {
