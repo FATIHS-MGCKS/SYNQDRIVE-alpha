@@ -53,6 +53,9 @@ export function assertUsrP3a3FirstLoginHttpDb(optIn: string): void {
 export async function createUsrP3a3FirstLoginHttpApp(
   prisma: PrismaClient,
 ): Promise<UsrP3a3FirstLoginHttpCtx> {
+  if (!process.env.JWT_SECRET) {
+    process.env.JWT_SECRET = USR_P3A3_FIRST_LOGIN_HTTP_JWT_SECRET;
+  }
   const p2 = createUsrP2PgIamStack(prisma, USR_P3A3_FIRST_LOGIN_HTTP_JWT_SECRET, {
     legacyUnscopedGrace: true,
     orgBoundRefreshSessions: false,
