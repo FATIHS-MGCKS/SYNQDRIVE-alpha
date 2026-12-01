@@ -121,6 +121,46 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     expect(replay.idempotentReplay).toBe(true);
   });
 
+  it('GL27 — immutable replay returns single authoritative operation id', async () => {
+    const { actorId, targetId } = await seedOrgUser(prisma);
+    const key = `gl27-${randomUUID()}`;
+    const dto = { idempotencyKey: key, reason: GOVERNED_SUSPEND_REASON };
+    const first = await lifecycle.suspendGlobalAccount(targetId, dto, actorId, req);
+    const second = await lifecycle.suspendGlobalAccount(targetId, dto, actorId, req);
+    const third = await lifecycle.suspendGlobalAccount(targetId, dto, actorId, req);
+    expect(second.idempotentReplay).toBe(true);
+    expect(third.idempotentReplay).toBe(true);
+    expect(second.securityOperationId).toBe(first.securityOperationId);
+    expect(
+      await prisma.user.count({ where: { id: targetId, status: UserStatus.SUSPENDED } }),
+    ).toBe(1);
+  });
+
+  it('GL28 — lost ack after commit retains durable state and idempotent replay', async () => {
+    const { actorId, targetId } = await seedOrgUser(prisma);
+    const key = `gl28-${randomUUID()}`;
+    jest.spyOn(stack.stack.auditDelivery, 'attemptImmediateDelivery').mockResolvedValue('FAILED');
+    const committed = await lifecycle.deactivateGlobalAccount(
+      targetId,
+      { idempotencyKey: key, reason: GOVERNED_DEACTIVATE_REASON },
+      actorId,
+      req,
+    );
+    expect(committed.resultingGlobalStatus).toBe(UserStatus.INACTIVE);
+    expect(
+      (await prisma.user.findUniqueOrThrow({ where: { id: targetId } })).status,
+    ).toBe(UserStatus.INACTIVE);
+    const replay = await lifecycle.deactivateGlobalAccount(
+      targetId,
+      { idempotencyKey: key, reason: GOVERNED_DEACTIVATE_REASON },
+      actorId,
+      req,
+    );
+    expect(replay.idempotentReplay).toBe(true);
+    expect(replay.securityOperationId).toBe(committed.securityOperationId);
+    jest.restoreAllMocks();
+  });
+
   it('R05 — replay admission after audit persistence rollback', async () => {
     const { actorId, targetId } = await seedOrgUser(prisma);
     const key = `r05-${randomUUID()}`;

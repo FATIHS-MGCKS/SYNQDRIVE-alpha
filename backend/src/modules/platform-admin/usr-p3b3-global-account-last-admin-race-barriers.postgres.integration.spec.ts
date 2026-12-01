@@ -72,7 +72,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     return { orgId, actorId, adminA, adminB };
   }
 
-  it('GL22 — concurrent global deactivate on two-org-admins allows exactly one', async () => {
+  it('GL25 — concurrent global deactivate on two-org-admins allows exactly one', async () => {
     const { actorId, adminA, adminB } = await seedTwoEffectiveAdmins();
     const results = await Promise.allSettled([
       lifecycle.deactivateGlobalAccount(

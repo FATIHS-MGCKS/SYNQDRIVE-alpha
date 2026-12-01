@@ -58,7 +58,7 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     process.env = envBackup;
   });
 
-  it('E01 — pre-block step-up grant unusable after global block and reactivation', async () => {
+  it('GL19 — pre-block step-up grant unusable after global block and reactivation', async () => {
     const { orgId, targetId } = await seedOrgUser(prisma);
     await seedActiveMembership(prisma, orgId, targetId);
     const http = await createUsrP3b3GlobalAccountHttpApp(prisma);

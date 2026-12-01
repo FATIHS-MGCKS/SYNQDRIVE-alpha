@@ -61,6 +61,12 @@
       "specSuffix": "usr-p3b3-gl-preservation.postgres.integration.spec.ts",
       "logMarker": "USR-P3B.3 GL preservation PostgreSQL",
       "heavy": false
+    },
+    {
+      "id": "p3b3_gl_completion",
+      "specSuffix": "usr-p3b3-gl-completion.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.3 GL completion PostgreSQL",
+      "heavy": false
     }
   ]
 }

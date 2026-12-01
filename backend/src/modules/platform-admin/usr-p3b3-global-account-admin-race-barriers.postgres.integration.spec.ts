@@ -10,12 +10,16 @@ import {
   UserStatus,
 } from '@prisma/client';
 import { countEffectiveOrgAdmins } from '@modules/users/org-admin-protection.util';
+import { acquireOrgSessionWriteLock } from '@modules/auth/refresh-token-session-concurrency';
+import { waitUntilOrgAdvisoryLockWaiters } from '@modules/users/testing/usr-p2-deterministic-concurrency.helper';
 import {
   assertUsrP3b3DisposableDb,
   createUsrP3b3Stack,
   GOVERNED_DEACTIVATE_REASON,
   GOVERNED_SUSPEND_REASON,
   seedActiveMembership,
+  seedOrgUser,
+  trustedInternalMaAuditReq,
   USR_P3B3_PG_OPT_IN,
 } from './testing/usr-p3b3-pg.harness';
 
@@ -24,16 +28,19 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
 (run ? describe : describe.skip)('USR-P3B.3 global account admin race barriers (PostgreSQL)', () => {
   jest.setTimeout(180_000);
   let prisma: PrismaClient;
+  let prismaB: PrismaClient;
   let lifecycle: ReturnType<typeof createUsrP3b3Stack>['globalAccountLifecycle'];
-  const req = { method: 'POST' as const, ip: '127.0.0.1', headers: { 'user-agent': 'jest' }, trustedInternalExecution: true as const };
+  const req = trustedInternalMaAuditReq;
 
   beforeAll(() => {
     assertUsrP3b3DisposableDb();
     prisma = new PrismaClient();
+    prismaB = new PrismaClient();
     ({ globalAccountLifecycle: lifecycle } = createUsrP3b3Stack(prisma));
   });
 
   afterAll(async () => {
+    await prismaB?.$disconnect();
     await prisma?.$disconnect();
   });
 
@@ -148,5 +155,27 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
       select: { status: true },
     });
     expect(statuses.map((s) => s.status).sort()).toEqual([UserStatus.INACTIVE, UserStatus.SUSPENDED].sort());
+  });
+
+  it('GL26 — global suspend waits on org advisory lock waiters', async () => {
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    await seedActiveMembership(prisma, orgId, targetId);
+    const suspendPromise = lifecycle.suspendGlobalAccount(
+      targetId,
+      { idempotencyKey: `gl26-${randomUUID()}`, reason: GOVERNED_SUSPEND_REASON },
+      actorId,
+      req,
+    );
+    const holder = prisma.$transaction(
+      async (tx) => {
+        await acquireOrgSessionWriteLock(tx, orgId);
+        await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 90_000 });
+        await new Promise((r) => setTimeout(r, 100));
+      },
+      { timeout: 120_000, maxWait: 120_000 },
+    );
+    await Promise.all([suspendPromise, holder]);
+    const row = await prisma.user.findUniqueOrThrow({ where: { id: targetId } });
+    expect(row.status).toBe(UserStatus.SUSPENDED);
   });
 });
