@@ -1,5 +1,7 @@
 import 'reflect-metadata';
+import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
+import { MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT } from '../../synq/master-dashboard/p2b3-deadline-budget.config';
 import {
   buildDashboardIncidents,
   computeDomainStatus,
@@ -199,6 +201,15 @@ describe('P2A acceptance criteria AC01–AC22 (producer-backed)', () => {
     const module = await Test.createTestingModule({
       providers: [
         PlatformDashboardService,
+        {
+          provide: ConfigService,
+          useValue: {
+            get: (key: string) =>
+              key === 'masterDashboardP2b3'
+                ? { budgets: MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT, maxInFlightPerDependency: 1 }
+                : undefined,
+          },
+        },
         { provide: PrismaService, useValue: prisma },
         { provide: PlatformAdminService, useValue: platformAdmin },
         { provide: BillingAdminService, useValue: billingAdmin },
@@ -208,6 +219,7 @@ describe('P2A acceptance criteria AC01–AC22 (producer-backed)', () => {
       ],
     }).compile();
     const service = module.get(PlatformDashboardService);
+    service.onModuleInit();
     const dto = await service.getOperationalDashboard();
     expect(dto.generatedAt).toEqual(expect.any(String));
     expect(dto.domainStatus).toEqual(
@@ -247,6 +259,15 @@ describe('P2A acceptance criteria AC01–AC22 (producer-backed)', () => {
     const module = await Test.createTestingModule({
       providers: [
         PlatformDashboardService,
+        {
+          provide: ConfigService,
+          useValue: {
+            get: (key: string) =>
+              key === 'masterDashboardP2b3'
+                ? { budgets: MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT, maxInFlightPerDependency: 1 }
+                : undefined,
+          },
+        },
         { provide: PrismaService, useValue: prisma },
         { provide: PlatformAdminService, useValue: platformAdmin },
         { provide: BillingAdminService, useValue: { getOverview: jest.fn().mockResolvedValue({ mrrIncomplete: true }) } },
@@ -269,7 +290,9 @@ describe('P2A acceptance criteria AC01–AC22 (producer-backed)', () => {
         },
       ],
     }).compile();
-    await module.get(PlatformDashboardService).getOperationalDashboard();
+    const service = module.get(PlatformDashboardService);
+    service.onModuleInit();
+    await service.getOperationalDashboard();
     expect(vehicleMutations).not.toHaveBeenCalled();
   });
 });

@@ -20,6 +20,7 @@ import {
   createComposerDeadline,
   moduleErrorFromDependencyFailure,
   withCallerDeadline,
+  withComposerCallerDeadline,
   type ComposerDeadlineContext,
 } from '../../synq/master-dashboard/p2b3-deadline';
 import { configureDashboardDependencyAdmission } from '../../synq/master-dashboard/p2b3-dependency-admission';
@@ -254,7 +255,7 @@ export class PlatformDashboardService implements OnModuleInit {
   async getOperationalDashboard(): Promise<import('./platform-dashboard.types').DashboardOperationalDto> {
     const budgets = this.budgets();
     const composer = createComposerDeadline(budgets.DASHBOARD_COMPOSER_TIMEOUT_MS);
-    return withCallerDeadline(
+    return withComposerCallerDeadline(
       'dashboardComposer',
       budgets.DASHBOARD_COMPOSER_TIMEOUT_MS,
       () => this.composeOperationalDashboard(composer, budgets),

@@ -61,17 +61,88 @@ export function createComposerDeadline(budgetMs: number): ComposerDeadlineContex
 
 function swallowLateCompletion<T>(workPromise: Promise<T>): void {
   void workPromise.catch(() => {
-    /* late rejection after caller deadline — TIME16 */
+    /* late completion after caller deadline — TIME16 */
   });
-  void workPromise.then(
-    () => undefined,
-    () => undefined,
-  );
 }
 
 function effectiveBudgetMs(budgetMs: number, composer?: ComposerDeadlineContext): number {
   if (!composer) return budgetMs;
   return composer.childBudgetMs(budgetMs);
+}
+
+function releaseAfterWorkSettles<T>(rawWork: Promise<T>, release: () => void): void {
+  void rawWork.then(
+    () => release(),
+    () => release(),
+  );
+}
+
+async function raceCallerDeadline<T>(
+  dependency: string,
+  effectiveMs: number,
+  rawWork: Promise<T>,
+  composer?: ComposerDeadlineContext,
+): Promise<T> {
+  const afterCallerDeadline = { value: false };
+  const racing = new Promise<T>((resolve, reject) => {
+    void rawWork.then(
+      (value) => {
+        if (afterCallerDeadline.value) {
+          swallowLateCompletion(Promise.resolve(value));
+          return;
+        }
+        resolve(value);
+      },
+      (err: unknown) => {
+        if (afterCallerDeadline.value) {
+          swallowLateCompletion(Promise.reject(err));
+          return;
+        }
+        reject(err);
+      },
+    );
+  });
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadlinePromise = new Promise<never>((_, reject) => {
+    const parentRemaining = composer
+      ? Math.max(0, composer.deadlineAtMs - monotonicNowMs())
+      : effectiveMs;
+    const waitMs = Math.min(effectiveMs, parentRemaining);
+    if (waitMs <= 0) {
+      reject(new OperationalDependencyDeadlineError(dependency));
+      return;
+    }
+    timer = setTimeout(() => reject(new OperationalDependencyDeadlineError(dependency)), waitMs);
+  });
+
+  try {
+    return await Promise.race([racing, deadlinePromise]);
+  } finally {
+    afterCallerDeadline.value = true;
+    if (timer !== undefined) clearTimeout(timer);
+    void rawWork.catch(() => undefined);
+  }
+}
+
+/** Composer outer deadline only — no per-replica dependency admission (OD-P2B-14 scope). */
+export async function withComposerCallerDeadline<T>(
+  dependency: string,
+  budgetMs: number,
+  work: () => Promise<T>,
+  options?: { composer?: ComposerDeadlineContext },
+): Promise<T> {
+  const effectiveMs = effectiveBudgetMs(budgetMs, options?.composer);
+  if (effectiveMs <= 0) {
+    throw new OperationalDependencyDeadlineError(dependency);
+  }
+  let rawWork: Promise<T>;
+  try {
+    rawWork = work();
+  } catch (err) {
+    throw err;
+  }
+  return raceCallerDeadline(dependency, effectiveMs, rawWork, options?.composer);
 }
 
 export async function withCallerDeadline<T>(
@@ -87,39 +158,23 @@ export async function withCallerDeadline<T>(
   }
 
   admission.tryAcquire(dependency);
-  const afterCallerDeadline = { value: false };
-  const rawWork = work();
-  void rawWork.catch(() => undefined);
-  void rawWork.finally(() => admission.release(dependency));
-  const racing = new Promise<T>((resolve, reject) => {
-    void rawWork.then(
-      (value) => resolve(value),
-      (err: unknown) => {
-        if (afterCallerDeadline.value) return;
-        reject(err);
-      },
-    );
-  });
+  let released = false;
+  const releaseOnce = () => {
+    if (released) return;
+    released = true;
+    admission.release(dependency);
+  };
 
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadlinePromise = new Promise<never>((_, reject) => {
-    const parentRemaining = options?.composer
-      ? Math.max(0, options.composer.deadlineAtMs - monotonicNowMs())
-      : effectiveMs;
-    const waitMs = Math.min(effectiveMs, parentRemaining);
-    if (waitMs <= 0) {
-      reject(new OperationalDependencyDeadlineError(dependency));
-      return;
-    }
-    timer = setTimeout(() => reject(new OperationalDependencyDeadlineError(dependency)), waitMs);
-  });
-
+  let rawWork: Promise<T>;
   try {
-    return await Promise.race([racing, deadlinePromise]);
-  } finally {
-    afterCallerDeadline.value = true;
-    if (timer !== undefined) clearTimeout(timer);
+    rawWork = work();
+  } catch (syncErr) {
+    releaseOnce();
+    throw syncErr;
   }
+
+  releaseAfterWorkSettles(rawWork, releaseOnce);
+  return raceCallerDeadline(dependency, effectiveMs, rawWork, options?.composer);
 }
 
 export async function withCallerDeadlineAndSignal<T>(

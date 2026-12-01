@@ -81,6 +81,51 @@ describe('P2B3 caller deadline helper', () => {
     expect(gate.getInFlight('late')).toBe(0);
   }, 10_000);
 
+  it('TIME20 sync work failure releases admission slot', async () => {
+    const gate = new DashboardDependencyAdmission(1);
+    await expect(
+      withCallerDeadline(
+        'billing',
+        500,
+        () => {
+          throw new Error('sync-break');
+        },
+        { admission: gate },
+      ),
+    ).rejects.toThrow('sync-break');
+    expect(gate.getInFlight('billing')).toBe(0);
+  });
+
+  it('ADV08 async work rejection releases admission slot', async () => {
+    const gate = new DashboardDependencyAdmission(1);
+    await expect(
+      withCallerDeadline(
+        'billing',
+        500,
+        async () => {
+          throw new Error('async-break');
+        },
+        { admission: gate },
+      ),
+    ).rejects.toThrow('async-break');
+    expect(gate.getInFlight('billing')).toBe(0);
+  });
+
+  it('TIME21 hung work eventual completion releases admission slot', async () => {
+    const gate = new DashboardDependencyAdmission(1);
+    let resolveWork: (v: string) => void = () => {};
+    const work = new Promise<string>((resolve) => {
+      resolveWork = resolve;
+    });
+    const racing = withCallerDeadline('billing', 25, () => work, { admission: gate });
+    await expect(racing).rejects.toBeInstanceOf(OperationalDependencyDeadlineError);
+    expect(gate.getInFlight('billing')).toBe(1);
+    resolveWork('done');
+    await work;
+    await new Promise((r) => setTimeout(r, 5));
+    expect(gate.getInFlight('billing')).toBe(0);
+  }, 10_000);
+
   it('TIME18 clears timer on fast success', async () => {
     const clearSpy = jest.spyOn(global, 'clearTimeout');
     const result = await withCallerDeadline('fast', 500, async () => 'ok');

@@ -25,7 +25,7 @@ Validated by `validateMasterDashboardP2b3Budgets()` at load via `master-dashboar
 
 ## Frontend
 
-- `operational-cache.ts` applies `FRONTEND_REQUEST_TIMEOUT_MS` from dispatch start (`p2b3-frontend-budget.ts`); `mayCommitInflightOperationalResponse` blocks late HTTP success; localized `master.dashboard.operationalRequestDeadlineExceeded` (9 locales); distinguishes deadline from supersession/auth via `inflightDispatchOutcome` + abort reason.
+- `operational-cache.ts` applies `FRONTEND_REQUEST_TIMEOUT_MS` from dispatch start (`p2b3-frontend-budget.ts`); `mayCommitOperationalDispatch` + monotonic `OperationalDispatchLifecycle` block late HTTP success; localized `master.dashboard.operationalRequestDeadlineExceeded` (9 locales); distinguishes deadline from supersession/auth via request-local lifecycle outcome + abort reason.
 
 ## Preserved
 
@@ -79,11 +79,35 @@ Validated by `validateMasterDashboardP2b3Budgets()` at load via `master-dashboar
 | Fix | Result |
 |-----|--------|
 | OD-P2B-14 / PAD-DEC-025 | Recorded **OWNER_APPROVED** |
-| FIX01 admission lifecycle | `tryAcquire` + caller `Promise.race`; slot `release` on **work** `finally` only |
-| FIX02 hard caller deadline | `Promise.race([runTransportWork(), hardCallerDeadline()])`; request-local lifecycle |
-| FIX03 config | No constructor budget literals; `ConfigService` required |
-| FIX04 inventory | `hardcoded-copy-inventory.json` restored to `origin/main` |
-| Backend ADV01–04 + p2b3 suite | **27/27** local |
-| Frontend dashboard vitest | **131/131** incl. ADV05 |
+| FIX01 admission lifecycle | `tryAcquire` → `releaseAfterWorkSettles`; sync throw + async rejection + caller-timeout paths release once |
+| FIX02 composer admission | `withComposerCallerDeadline` on `getOperationalDashboard`; per-dependency admission unchanged |
+| FIX03 frontend lifecycle | Request-local monotonic `OperationalDispatchLifecycle`; `armMonotonicDeadline` polling; obsolete wall-clock globals removed |
+| FIX04 inventory | `hardcoded-copy-inventory.json` **0 diff** vs `origin/main` (post `i18n:check` restore) |
 
-Full regression matrix (P2A, P2B1 30, P2B2 CACHE, Playwright 67, R2×3, exact-head CI) **not executed** this pass — `MERGE_HOLD` unchanged.
+### P2B.3 execution completion certification (2026-12-01 Europe/Berlin — agent VM)
+
+| Gate | Command / artifact | Result |
+|------|---------------------|--------|
+| Backend P2B3 jest | `npm run test -- --testPathPatterns='p2b3\|master-dashboard-p2b3'` | **69/69 PASS** |
+| Unhandled rejections | `NODE_OPTIONS=--unhandled-rejections=strict` + `p2b3-deadline.spec` | **PASS** |
+| TIME01–TIME24 index | `p2b3-time-matrix.attestation.spec.ts` + mapped suites | **24/24 PASS** (executed via mapped tests) |
+| ADV01–ADV12 index | `p2b3-adv-matrix.attestation.spec.ts` + mapped suites | **12/12 PASS** |
+| Frontend dashboard vitest | `src/master/dashboard/` | **137/137 PASS** |
+| P2A AC backend | `p2a-acceptance-criteria-ac01-ac22.spec.ts` | **22/22 PASS** (AC21/AC22 ConfigService harness repaired) |
+| P2A frontend safety/AC | `p2a-safety-invariants-s01-s15.test.ts`, `p2a-acceptance-criteria-ac01-ac22.test.ts` | **executed PASS** |
+| P2B1 security | `master-dashboard-p2b1` jest | **30/30 PASS** |
+| P2B2 CACHE | `operational-cache.p2b2.test.ts` | **20/20 PASS** |
+| Auth recovery | `operational-auth-recovery.a01-a10.test.ts` | **13/13 (A01–A13) PASS** |
+| R9 | `r9-global-cache`, `dimo-r9-webhook-health` | **32/32 PASS** |
+| R2 repeat | `operational-projection.r2.test.ts` ×3 | **3/3 PASS** |
+| Playwright P2A R3 | `playwright test -c e2e/playwright.config.ts e2e/master-dashboard-p2a-r3.spec.ts --project=desktop-1440` | **67/67 PASS**; manifest **64/64** |
+| Typecheck | backend `tsc -p tsconfig.build.json`; frontend `tsc -b --noEmit` | **PASS** |
+| Build | `npm run build` (backend + frontend) | **PASS** |
+| Nest boot | `npm run test:nest:boot-check:ci` | **PASS** |
+| Mirror sync | `p2b3-deadline-budget.mirror.sync`, `platform-operational-status-shared-mirror.sync` | **PASS** |
+| Registry validator | `architecture/scripts/validate-module-registry.sh` | **PASS** |
+| `i18n:check` | `npm run i18n:check` | **PASS** (inventory restored to main) |
+| Release isolation | `di-v0-s4-global-kill-init-production.lib.spec.ts` | **NOT_EXECUTED** — lives under `backend/scripts/ops/…` outside default Jest `roots`; ad-hoc `npx jest` bootstrap failed (Babel) |
+| Exact-head CI (pre-push SHA) | GH checks on `bc783aad…` | **CI gate success**; IAM 13 + cross-product 21 **not waived** (pending re-run on new HEAD after push) |
+
+**MERGE_HOLD** and **INDEPENDENT_ACCEPTANCE_READY=NO** until exact-head CI on post-certification commit and release-isolation runner availability.

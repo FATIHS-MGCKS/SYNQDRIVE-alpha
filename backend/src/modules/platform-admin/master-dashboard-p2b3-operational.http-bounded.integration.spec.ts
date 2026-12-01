@@ -93,4 +93,5 @@ describe('P2B.3 TIME06 — operational HTTP bounded response', () => {
     expect(elapsed).toBeLessThan(MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT.DASHBOARD_COMPOSER_TIMEOUT_MS + 4000);
     expect(res.body?.moduleErrors?.platformHealth).toBe('timeout');
   }, 30_000);
+
 });

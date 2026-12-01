@@ -5,6 +5,7 @@ import {
 import {
   OperationalDependencyDeadlineError,
   withCallerDeadline,
+  withComposerCallerDeadline,
 } from './p2b3-deadline';
 import { __resetDashboardDependencyAdmissionForTests } from './p2b3-dependency-admission';
 
@@ -59,5 +60,15 @@ describe('P2B.3 admission adversarial (ADV01–ADV04)', () => {
     ).resolves.toBe('support-ok');
     expect(gate.getInFlight('billing')).toBe(1);
     expect(gate.getInFlight('support')).toBe(0);
+  }, 10_000);
+
+  it('ADV04b composer deadline path does not acquire dashboardComposer admission', async () => {
+    const gate = new DashboardDependencyAdmission(1);
+    void gate.run('billing', () => new Promise(() => {}));
+    await expect(
+      withComposerCallerDeadline('dashboardComposer', 80, async () => 'composed', { composer: undefined }),
+    ).resolves.toBe('composed');
+    expect(gate.getInFlight('dashboardComposer')).toBe(0);
+    expect(gate.getInFlight('billing')).toBe(1);
   }, 10_000);
 });

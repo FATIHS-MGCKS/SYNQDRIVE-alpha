@@ -75,9 +75,6 @@ let lastAttemptAt = 0;
 let inflightGeneration = 0;
 let inflight: Promise<MasterDashboardOperationalDto | null> | null = null;
 let inflightAbort: AbortController | null = null;
-let inflightDispatchDeadlineAtMs = 0;
-let inflightDispatchOutcome: OperationalInflightDispatchReason = 'active';
-
 interface OperationalDispatchLifecycle {
   requestGen: number;
   identityKey: string;
@@ -98,10 +95,6 @@ function operationalMonotonicNowMs(): number {
     return performance.now();
   }
   return Date.now();
-}
-
-function syncGlobalDispatchOutcomeFromActive(): void {
-  inflightDispatchOutcome = activeOperationalDispatch?.outcome ?? 'active';
 }
 
 function dispatchLifecycleActive(requestGen: number): OperationalDispatchLifecycle | null {
@@ -261,9 +254,8 @@ function settleHardCallerDeadline(
   dispatchIdentityKey: string,
 ): MasterDashboardOperationalDto | null {
   if (lifecycle.callerSettled) return null;
+  if (lifecycle.outcome === 'superseded' || lifecycle.outcome === 'auth_reset') return null;
   lifecycle.outcome = 'deadline_exceeded';
-  syncGlobalDispatchOutcomeFromActive();
-  inflightDispatchDeadlineAtMs = Date.now();
   try {
     if (!lifecycle.transportAbort.signal.aborted) {
       lifecycle.transportAbort.abort(OPERATIONAL_REQUEST_DEADLINE_REASON);
@@ -279,12 +271,37 @@ function settleHardCallerDeadline(
   return applyOperationalFetchFailureForDispatch(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY, lifecycle);
 }
 
+function isDispatchMonotonicDeadlineExpired(lifecycle: OperationalDispatchLifecycle): boolean {
+  return operationalMonotonicNowMs() > lifecycle.deadlineAtMonotonicMs;
+}
+
+function settleDispatchIfMonotonicExpired(
+  lifecycle: OperationalDispatchLifecycle,
+  dispatchIdentityKey: string,
+): MasterDashboardOperationalDto | null {
+  if (!lifecycle.callerSettled && isDispatchMonotonicDeadlineExpired(lifecycle)) {
+    lifecycle.outcome = 'deadline_exceeded';
+    return settleHardCallerDeadline(lifecycle, dispatchIdentityKey);
+  }
+  return null;
+}
+
 function mayCommitOperationalDispatch(lifecycle: OperationalDispatchLifecycle | null): boolean {
   if (!lifecycle) return false;
   if (lifecycle.callerSettled && lifecycle.outcome === 'deadline_exceeded') return false;
   if (lifecycle.outcome === 'deadline_exceeded') return false;
   if (lifecycle.outcome === 'superseded' || lifecycle.outcome === 'auth_reset') return false;
-  return operationalMonotonicNowMs() <= lifecycle.deadlineAtMonotonicMs;
+  if (isDispatchMonotonicDeadlineExpired(lifecycle)) {
+    lifecycle.outcome = 'deadline_exceeded';
+    return false;
+  }
+  return true;
+}
+
+function markActiveOperationalDispatchOutcome(outcome: OperationalInflightDispatchReason): void {
+  if (activeOperationalDispatch) {
+    activeOperationalDispatch.outcome = outcome;
+  }
 }
 
 /** Cancel the active operational dashboard HTTP transport without treating it as a fetch failure. */
@@ -308,9 +325,9 @@ function abortInflightOperationalTransport(reason = 'operational-transport-super
     reason === 'superseded-dispatch' ||
     reason === 'operational-transport-superseded'
   ) {
-    inflightDispatchOutcome = 'superseded';
+    markActiveOperationalDispatchOutcome('superseded');
   } else if (reason === 'auth-reset' || reason === 'identity-boundary' || reason === 'authorization-downgrade') {
-    inflightDispatchOutcome = 'auth_reset';
+    markActiveOperationalDispatchOutcome('auth_reset');
   }
   const active = inflightAbort;
   if (!active || active.signal.aborted) {
@@ -323,25 +340,6 @@ function abortInflightOperationalTransport(reason = 'operational-transport-super
     /* ignore */
   }
   inflightAbort = null;
-}
-
-function beginInflightDispatchDeadline(deadlineMs: number): void {
-  inflightDispatchDeadlineAtMs = Date.now() + deadlineMs;
-  inflightDispatchOutcome = 'active';
-}
-
-function isInflightDispatchDeadlineExpired(): boolean {
-  return Date.now() > inflightDispatchDeadlineAtMs;
-}
-
-function mayCommitInflightOperationalResponse(): boolean {
-  if (inflightDispatchOutcome === 'deadline_exceeded') return false;
-  if (inflightDispatchOutcome === 'superseded' || inflightDispatchOutcome === 'auth_reset') return false;
-  return !isInflightDispatchDeadlineExpired();
-}
-
-function isOperationalRequestDeadlineFailure(): boolean {
-  return inflightDispatchOutcome === 'deadline_exceeded' || isInflightDispatchDeadlineExpired();
 }
 
 export function subscribeOperationalDashboard(listener: Listener): () => void {
@@ -425,8 +423,10 @@ function commitOperationalDashboard(
   requestGen: number,
   dispatchIdentityKey: string,
   receiptMs: number,
+  lifecycle: OperationalDispatchLifecycle,
 ): void {
-  if (!mayCommitInflightOperationalResponse()) return;
+  if (activeOperationalDispatch !== lifecycle) return;
+  if (!mayCommitOperationalDispatch(lifecycle)) return;
   if (requestGen !== requestGeneration) return;
   if (requestGen !== inflightGeneration) return;
   if (operationalIdentityKey(identity) !== boundIdentityKey) return;
@@ -500,7 +500,6 @@ export async function fetchOperationalDashboard(
   if (inflight && force) {
     if (activeOperationalDispatch) {
       activeOperationalDispatch.outcome = 'superseded';
-      syncGlobalDispatchOutcomeFromActive();
     }
     detachPreviousInflightTransportOnly();
     inflightGeneration = 0;
@@ -534,8 +533,6 @@ export async function fetchOperationalDashboard(
   activeOperationalDispatch = lifecycle;
   detachPreviousInflightTransportOnly();
   inflightAbort = lifecycle.transportAbort;
-  inflightDispatchDeadlineAtMs = Date.now() + deadlineMs;
-  inflightDispatchOutcome = 'active';
 
   const runTransportWork = async (): Promise<MasterDashboardOperationalDto | null> => {
     const current = () => dispatchLifecycleActive(requestGen);
@@ -559,12 +556,18 @@ export async function fetchOperationalDashboard(
       if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) return null;
       const lc3 = current();
       if (!lc3 || lc3.callerSettled || !mayCommitOperationalDispatch(lc3)) {
-        if (lc3?.outcome === 'deadline_exceeded' || operationalMonotonicNowMs() > lifecycle.deadlineAtMonotonicMs) {
-          return null;
-        }
+        const settled = settleDispatchIfMonotonicExpired(lifecycle, dispatchIdentityKey);
+        if (settled !== null) return settled;
         return null;
       }
-      commitOperationalDashboard(data, dispatchIdentity, requestGen, dispatchIdentityKey, responseReceiptMs);
+      commitOperationalDashboard(
+        data,
+        dispatchIdentity,
+        requestGen,
+        dispatchIdentityKey,
+        responseReceiptMs,
+        lifecycle,
+      );
       return cached;
     } catch (err) {
       const lc = current();
@@ -592,9 +595,20 @@ export async function fetchOperationalDashboard(
 
   const hardCallerDeadline = (): Promise<MasterDashboardOperationalDto | null> =>
     new Promise((resolve) => {
-      lifecycle.deadlineTimer = setTimeout(() => {
-        resolve(settleHardCallerDeadline(lifecycle, dispatchIdentityKey));
-      }, lifecycle.deadlineMs);
+      const armMonotonicDeadline = (): void => {
+        if (activeOperationalDispatch !== lifecycle) return;
+        const remainingMs = lifecycle.deadlineAtMonotonicMs - operationalMonotonicNowMs();
+        if (remainingMs <= 0) {
+          resolve(settleHardCallerDeadline(lifecycle, dispatchIdentityKey));
+          return;
+        }
+        const tickMs = Math.min(remainingMs, 32);
+        lifecycle.deadlineTimer = setTimeout(() => {
+          lifecycle.deadlineTimer = null;
+          armMonotonicDeadline();
+        }, tickMs);
+      };
+      armMonotonicDeadline();
     });
 
   inflightGeneration = requestGen;
@@ -633,8 +647,6 @@ export function resetOperationalDashboardAuthBoundary(): void {
   compositionReceiptMs = null;
   serverEvaluatedAtMs = null;
   verificationState = 'UNVERIFIED';
-  inflightDispatchDeadlineAtMs = 0;
-  inflightDispatchOutcome = 'active';
   activeOperationalDispatch = null;
   commitSnapshot();
   notify();
@@ -652,7 +664,16 @@ export function __setOperationalRequestDeadlineForTests(ms: number | null): void
 }
 
 export function __getInflightDispatchOutcomeForTests(): OperationalInflightDispatchReason {
-  return activeOperationalDispatch?.outcome ?? inflightDispatchOutcome;
+  return activeOperationalDispatch?.outcome ?? 'active';
+}
+
+/** Test-only: evaluates monotonic deadline commit gate for a lifecycle snapshot. */
+export function __mayCommitOperationalDispatchForTests(lifecycle: {
+  outcome: OperationalInflightDispatchReason;
+  callerSettled: boolean;
+  deadlineAtMonotonicMs: number;
+}): boolean {
+  return mayCommitOperationalDispatch(lifecycle as OperationalDispatchLifecycle);
 }
 
 export function __getLastFetchErrorForTests(): string | null {
@@ -749,8 +770,6 @@ export function __resetOperationalDashboardForTests(): void {
   compositionReceiptMs = null;
   serverEvaluatedAtMs = null;
   verificationState = 'UNVERIFIED';
-  inflightDispatchDeadlineAtMs = 0;
-  inflightDispatchOutcome = 'active';
   activeOperationalDispatch = null;
   if (projectionTimer) {
     clearInterval(projectionTimer);

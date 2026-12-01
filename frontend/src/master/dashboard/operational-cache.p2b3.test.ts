@@ -76,6 +76,8 @@ describe('operational-cache P2B.3 frontend deadline (FIX04/FIX05)', () => {
   });
 
   it('TIME12 records localized deadline failure on transport abort', async () => {
+    vi.useRealTimers();
+    __setOperationalRequestDeadlineForTests(40);
     apiMock.dashboardOperational.mockImplementation(
       (opts?: { signal?: AbortSignal }) =>
         new Promise((_res, rej) => {
@@ -84,13 +86,12 @@ describe('operational-cache P2B.3 frontend deadline (FIX04/FIX05)', () => {
           if (opts?.signal?.aborted) onAbort();
         }),
     );
-    const pending = fetchOperationalDashboard(true);
-    await Promise.resolve();
-    await vi.advanceTimersByTimeAsync(150);
-    const result = await pending;
-    expect(__getInflightDispatchOutcomeForTests()).toBe('deadline_exceeded');
+    const result = await fetchOperationalDashboard(true);
     expect(__getLastFetchErrorForTests()).toBe(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY);
+    expect(getOperationalDashboardSnapshot().fetchError).toBe(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY);
     expect(result?.overallStatus).toBe('critical');
+    vi.useFakeTimers();
+    __setOperationalRequestDeadlineForTests(null);
   });
 
   it('TIME14 supersession is not classified as deadline timeout', async () => {
@@ -126,19 +127,19 @@ describe('operational-cache P2B.3 frontend deadline (FIX04/FIX05)', () => {
   });
 
   it('ADV05 caller settles when transport ignores AbortSignal', async () => {
+    vi.useRealTimers();
+    __setOperationalRequestDeadlineForTests(40);
     apiMock.dashboardOperational.mockImplementation(
       () =>
         new Promise<ReturnType<typeof dto>>(() => {
           /* ignore abort — hung transport */
         }),
     );
-    const pending = fetchOperationalDashboard(true);
-    await Promise.resolve();
-    await vi.advanceTimersByTimeAsync(150);
-    const result = await pending;
-    expect(__getInflightDispatchOutcomeForTests()).toBe('deadline_exceeded');
+    const result = await fetchOperationalDashboard(true);
     expect(__getLastFetchErrorForTests()).toBe(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY);
     expect(result?.overallStatus).toBe('critical');
+    vi.useFakeTimers();
+    __setOperationalRequestDeadlineForTests(null);
   });
 
   it('TIME15 late success after deadline does not replace snapshot state', async () => {
