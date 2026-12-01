@@ -16,7 +16,7 @@ import {
 } from './p2b3-monotonic-clock';
 
 describe('P2B3 deadline budgets (TIME22)', () => {
-  it('accepts owner-approved OD-P2B-04 defaults', () => {
+  it('TIME22 accepts owner-approved OD-P2B-04 defaults', () => {
     expect(validateMasterDashboardP2b3Budgets(MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT)).toEqual({ ok: true });
     expect(MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT).toMatchObject({
       DEPENDENCY_TIMEOUT_MS: 5000,
@@ -52,7 +52,7 @@ describe('P2B3 caller deadline helper', () => {
     expect(composer.childBudgetMs(30)).toBe(30);
   });
 
-  it('TIME07 wall-clock regression does not expand child budget when monotonic frozen', () => {
+  it('ADV11 wall-clock changes do not expand monotonic child budgets', () => {
     __freezeMonotonicClockForTests(0);
     const composer = createComposerDeadline(100);
     expect(composer.remainingMs()).toBe(100);
@@ -61,7 +61,7 @@ describe('P2B3 caller deadline helper', () => {
     expect(composer.childBudgetMs(80)).toBe(80);
   });
 
-  it('TIME05/TIME06 rejects hung dependency before budget expires', async () => {
+  it('TIME05 rejects hung dependency before caller budget expires', async () => {
     await expect(
       withCallerDeadline('stuck', 40, () => new Promise(() => {})),
     ).rejects.toBeInstanceOf(OperationalDependencyDeadlineError);
@@ -81,7 +81,7 @@ describe('P2B3 caller deadline helper', () => {
     expect(gate.getInFlight('late')).toBe(0);
   }, 10_000);
 
-  it('TIME20 sync work failure releases admission slot', async () => {
+  it('sync work failure releases admission slot (FIX01 execution safety)', async () => {
     const gate = new DashboardDependencyAdmission(1);
     await expect(
       withCallerDeadline(
@@ -111,7 +111,7 @@ describe('P2B3 caller deadline helper', () => {
     expect(gate.getInFlight('billing')).toBe(0);
   });
 
-  it('TIME21 hung work eventual completion releases admission slot', async () => {
+  it('hung work eventual completion releases admission slot', async () => {
     const gate = new DashboardDependencyAdmission(1);
     let resolveWork: (v: string) => void = () => {};
     const work = new Promise<string>((resolve) => {

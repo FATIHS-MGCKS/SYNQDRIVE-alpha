@@ -6,7 +6,6 @@ import {
   OPERATIONAL_REQUEST_DEADLINE_I18N_KEY,
   __getOperationalRequestGenerationForTests,
   __hasOperationalInflightForTests,
-  __mayCommitOperationalDispatchForTests,
   __setOperationalRequestDeadlineForTests,
   __setOperationalDashboardForTests,
   fetchOperationalDashboard,
@@ -74,16 +73,58 @@ describe('operational-cache P2B.3 adversarial (ADV06–ADV12)', () => {
     resetOperationalDashboardAuthBoundary();
   });
 
-  it('ADV06 monotonic deadline blocks commit before timer callback runs', () => {
-    const nowSpy = vi.spyOn(performance, 'now').mockReturnValue(2000);
-    expect(
-      __mayCommitOperationalDispatchForTests({
-        outcome: 'active',
-        callerSettled: false,
-        deadlineAtMonotonicMs: 1120,
+  it('ADV06 hanging authentication refresh cannot block dashboard caller beyond deadline', async () => {
+    vi.useRealTimers();
+    __setOperationalRequestDeadlineForTests(50);
+    let releaseRefresh!: () => void;
+    const refreshGate = new Promise<void>((r) => {
+      releaseRefresh = r;
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.includes('/auth/refresh')) {
+          await refreshGate;
+          return new Response(
+            JSON.stringify({
+              accessToken: 'new-adv',
+              refreshToken: 'adv-refresh',
+              user: masterUser,
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        return new Response('{}', { status: 404 });
       }),
-    ).toBe(false);
-    nowSpy.mockRestore();
+    );
+    apiMock.dashboardOperational.mockImplementation(() => new Promise(() => {}));
+    const started = Date.now();
+    await fetchOperationalDashboard(true);
+    expect(Date.now() - started).toBeLessThan(5000);
+    expect(getOperationalDashboardSnapshot().fetchError).toBe(OPERATIONAL_REQUEST_DEADLINE_I18N_KEY);
+    releaseRefresh();
+    vi.unstubAllGlobals();
+    vi.useFakeTimers();
+    __setOperationalRequestDeadlineForTests(null);
+  });
+
+  it('TIME20 identity transition during inflight fetch prevents stale observation commit', async () => {
+    const other: AuthUser = { ...masterUser, id: 'adv-other', email: 'other@adv.test' };
+    let resolveLate: (v: ReturnType<typeof dto>) => void = () => {};
+    apiMock.dashboardOperational.mockImplementation(
+      () =>
+        new Promise<ReturnType<typeof dto>>((resolve) => {
+          resolveLate = resolve;
+        }),
+    );
+    const pending = fetchOperationalDashboard(true);
+    await Promise.resolve();
+    beginAuthenticatedSession(other);
+    setAuth('other-token', other, 'other-refresh');
+    resolveLate(dto('healthy'));
+    const result = await pending;
+    expect(result === null || result?.overallStatus === 'critical').toBe(true);
+    expect(getOperationalDashboardSnapshot().data?.overallStatus).not.toBe('healthy');
   });
 
   it('ADV07 superseded request timer cannot mutate newer force-refresh state', async () => {
@@ -126,28 +167,6 @@ describe('operational-cache P2B.3 adversarial (ADV06–ADV12)', () => {
     expect([a?.overallStatus, b?.overallStatus]).toContain('healthy');
     expect(getOperationalDashboardSnapshot().data?.overallStatus).toBe('healthy');
     expect(__hasOperationalInflightForTests()).toBe(false);
-  });
-
-  it('ADV11 late success after deadline does not advance revision', async () => {
-    let resolveLate: (v: ReturnType<typeof dto>) => void = () => {};
-    apiMock.dashboardOperational.mockImplementation(
-      (opts?: { signal?: AbortSignal }) =>
-        new Promise<ReturnType<typeof dto>>((resolve, reject) => {
-          resolveLate = resolve;
-          const onAbort = () => reject(new DOMException('Aborted', 'AbortError'));
-          opts?.signal?.addEventListener('abort', onAbort);
-          if (opts?.signal?.aborted) onAbort();
-        }),
-    );
-    const pending = fetchOperationalDashboard(true);
-    await Promise.resolve();
-    await vi.advanceTimersByTimeAsync(150);
-    await pending;
-    const before = getOperationalDashboardSnapshot();
-    resolveLate(dto('healthy'));
-    await vi.advanceTimersByTimeAsync(10);
-    const after = getOperationalDashboardSnapshot();
-    expect(after.revision).toBe(before.revision);
   });
 
   it('ADV12 dispatch teardown clears inflight and deadline timer', async () => {

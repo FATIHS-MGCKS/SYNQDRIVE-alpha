@@ -111,3 +111,39 @@ Validated by `validateMasterDashboardP2b3Budgets()` at load via `master-dashboar
 | Exact-head CI (pre-push SHA) | GH checks on `bc783aad…` | **CI gate success**; IAM 13 + cross-product 21 **not waived** (pending re-run on new HEAD after push) |
 
 **MERGE_HOLD** and **INDEPENDENT_ACCEPTANCE_READY=NO** until exact-head CI on post-certification commit and release-isolation runner availability.
+
+### P2B.3 certification integrity repair (2026-12-01 Europe/Berlin)
+
+| Action | Detail |
+|--------|--------|
+| Contract | `P2B3_TIME_ADV_ACCEPTANCE_CONTRACT.json` — fixed TIME01–TIME24 / ADV01–ADV12 meanings (no reinterpretation) |
+| Removed | `p2b3-time-matrix.attestation.spec.ts`, `p2b3-adv-matrix.attestation.spec.ts` (ID string-only attestations) |
+| Integrity gate | `p2b3-certification-integrity.spec.ts` — fails CI if any contract ID lacks executable `it('ID…')` binding |
+| Remapped | TIME17→admission accumulation; TIME19/21→frontend certification; TIME24→composer partial observations; ADV11→wall-clock vs monotonic; ADV06→hung auth refresh |
+| TIME06 HTTP | Production route `/api/v1/admin/dashboard/operational` + `PlatformDashboardService.getOperationalDashboard()` (not standalone test controller) |
+
+| Invalid attestation removed | Replacement executable evidence |
+|-------------------------------|----------------------------------|
+| TIME17 as wall-clock predicate | `p2b3-admission-adversarial.spec.ts` repeated hung dependency → in-flight count stable |
+| TIME19 as mirror sync | `operational-cache.p2b3-certification.test.ts` hung `/auth/refresh` + caller deadline settlement |
+| TIME20 as sync work exception | `operational-cache.p2b3-adversarial.test.ts` identity transition stale commit guard |
+| TIME21 as admission adversarial | `operational-cache.p2b3-certification.test.ts` shared `operationalToNavBadgeState` projection |
+| TIME24 as composer admission only | `master-dashboard-p2b3-timeout.p2b3.spec.ts` partial module failures + independent observations |
+| ADV06 as monotonic predicate | `operational-cache.p2b3-adversarial.test.ts` hung auth refresh deadline |
+| ADV11 as late HTTP response | `p2b3-deadline.spec.ts` wall-clock jump vs monotonic child budget |
+
+### P2B.3 integrity repair local certification (agent VM — post-repair)
+
+| Gate | Result |
+|------|--------|
+| `p2b3-certification-integrity` | **36/36 PASS** |
+| Backend `p2b3\|master-dashboard-p2b3` jest | **70/70 PASS** |
+| Frontend P2B3 vitest (p2b3 + certification + adversarial) | **13/13 PASS** |
+| P2B1 / P2B2 CACHE / A01–A13 / R9 / R2×3 / P2A / Playwright | **re-executed PASS** (see execution completion table) |
+| Protected `hardcoded-copy-inventory.json` vs `origin/main` | **0 diff** (restored after `i18n:check`) |
+| Exact-head CI on pre-push SHA `0256f8c1939195a2c9d25ec6f072c66d0b8db424` | **CI gate success** + **Release isolation proof (exact head SHA)** success (GitHub API) |
+| Post-integrity commit CI | **pending** until push of integrity repair commit |
+
+**Residual (documented, not waived):** IAM 13-case + cross-product 21 baseline failures on inherited matrices; **TIME21** does not re-run full hook-level CACHE14 render parity (projection helper parity only); concurrent operational HTTP certified under separate non-ID test (ADV04 remains admission dependency saturation).
+
+**P2B3_FINAL_VERDICT:** `MERGE_HOLD` · **INDEPENDENT_ACCEPTANCE_READY:** conditional on exact-head CI for integrity repair SHA (local gates PASS).

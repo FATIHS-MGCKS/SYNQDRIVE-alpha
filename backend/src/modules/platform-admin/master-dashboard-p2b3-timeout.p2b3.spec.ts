@@ -205,6 +205,15 @@ describe('Master Dashboard P2B.3 timeout & failure isolation (TIME01–TIME24)',
     expect(dto.moduleErrors.platformHealth).toBe('timeout');
   }, 20_000);
 
+  it('TIME24 partial module failures preserve independent successful observations', async () => {
+    billingAdmin.getOverview.mockImplementation(() => hang());
+    const dto = await service.getOperationalDashboard();
+    expect(dto.moduleErrors.billing).toBe('timeout');
+    expect(dto.connectivity).not.toBeNull();
+    expect(dto.observations?.clientMustNotTreatGeneratedAtAsSourceObservation).toBe(true);
+    expect(dto.domainStatus).toBeDefined();
+  });
+
   it('TIME11 queue unavailable does not force worker ok', async () => {
     platformAdmin.getPlatformHealth.mockResolvedValue({
       generatedAt: EVAL_AT,

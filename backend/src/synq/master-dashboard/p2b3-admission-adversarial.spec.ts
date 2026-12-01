@@ -15,6 +15,19 @@ describe('P2B.3 admission adversarial (ADV01–ADV04)', () => {
     jest.useRealTimers();
   });
 
+  it('TIME17 repeated non-cancellable dependency timeouts do not accumulate admission resources', async () => {
+    const gate = new DashboardDependencyAdmission(1);
+    const hang = new Promise<void>(() => {});
+    void gate.run('billing', () => hang);
+    await expect(
+      withCallerDeadline('billing', 25, () => new Promise(() => {}), { admission: gate }),
+    ).rejects.toBeInstanceOf(OperationalDependencyAdmissionError);
+    await expect(
+      withCallerDeadline('billing', 25, () => new Promise(() => {}), { admission: gate }),
+    ).rejects.toBeInstanceOf(OperationalDependencyAdmissionError);
+    expect(gate.getInFlight('billing')).toBe(1);
+  }, 10_000);
+
   it('ADV01 repeated caller timeouts cannot accumulate extra admission slots', async () => {
     const gate = new DashboardDependencyAdmission(1);
     const hang = new Promise<void>(() => {});
