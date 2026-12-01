@@ -45,6 +45,7 @@ export const masterSecurityAccessV1En = {
   'master.securityAccess.common.refresh': 'Refresh',
   'master.securityAccess.common.system': 'System',
   'master.securityAccess.common.none': 'None',
+  'master.securityAccess.common.loading': 'Loading…',
   'master.securityAccess.common.critical': 'Critical',
   'master.securityAccess.common.emDash': '—',
   'master.securityAccess.pagination.back': 'Back',
@@ -356,6 +357,10 @@ export const masterSecurityAccessV1En = {
   'master.securityAccess.governance.membership.field.organizationPlaceholder': 'Select organization',
   'master.securityAccess.governance.membership.field.role': 'Membership role',
   'master.securityAccess.governance.membership.field.orgRole': 'Organization role',
+  'master.securityAccess.governance.membership.field.organizationSearch': 'Search organizations',
+  'master.securityAccess.governance.membershipRole.ORG_ADMIN': 'Organization admin',
+  'master.securityAccess.governance.membershipRole.SUB_ADMIN': 'Sub-admin',
+  'master.securityAccess.governance.membershipRole.WORKER': 'Worker',
   'master.securityAccess.governance.membership.assign.success': 'Membership assigned',
   'master.securityAccess.governance.membership.assign.failed': 'Assignment failed',
   'master.securityAccess.governance.membership.invite.success': 'Invitation queued',
@@ -387,4 +392,12 @@ export const masterSecurityAccessV1En = {
   'master.securityAccess.governance.roleAccess.usableYes': 'Access currently usable',
   'master.securityAccess.governance.roleAccess.usableNo': 'Access restricted',
   'master.securityAccess.governance.roleAccess.denied': 'Denied capabilities',
+  'master.securityAccess.governance.roleAccess.effectiveVersion': 'Effective role version',
+  'master.securityAccess.governance.roleAccess.authoritativeNote':
+    'Configured authoritative permissions (not necessarily runtime-enforced).',
+  'master.securityAccess.governance.roleAccess.runtimeGuard': 'Runtime guard effective',
+  'master.securityAccess.governance.roleAccess.runtimeGuardNote':
+    'Permissions enforced by runtime guards where they differ from configured projections.',
+  'master.securityAccess.governance.roleAccess.showAll': 'Show all {count} entries',
+  'master.securityAccess.governance.roleAccess.showLess': 'Show fewer',
 } as const;

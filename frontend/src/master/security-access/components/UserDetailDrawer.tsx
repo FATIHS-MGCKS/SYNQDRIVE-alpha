@@ -23,6 +23,7 @@ import { GlobalProfileEditPanel } from './GlobalProfileEditPanel';
 import { GlobalAccountLifecyclePanel } from './GlobalAccountLifecyclePanel';
 import { MembershipGovernanceSection } from './MembershipGovernanceSection';
 import type { MasterIdentityPrivilegedMutations } from '../useMasterIdentityPrivilegedMutations';
+import { useConfirmedOperationId } from '../useConfirmedOperationId';
 import { parseHttpErrorCodeFromUnknown } from '../../../lib/http-error-code';
 
 interface UserDetailDrawerProps {
@@ -32,7 +33,8 @@ interface UserDetailDrawerProps {
   onOpenAudit?: (auditId: string) => void;
   onOpenOrganization?: (orgId: string) => void;
   onUserDeleted?: () => void;
-  identityMutations?: MasterIdentityPrivilegedMutations;
+  identityMutations: MasterIdentityPrivilegedMutations;
+  onUsersListRefresh?: () => void;
 }
 
 export function UserDetailDrawer({
@@ -43,16 +45,18 @@ export function UserDetailDrawer({
   onOpenOrganization,
   onUserDeleted,
   identityMutations,
+  onUsersListRefresh,
 }: UserDetailDrawerProps) {
   const { t, mfaStateLabel, attentionCodeLabel, accountStateLabel, platformRoleLabel, formatRelative, loadError } =
     useSecurityAccessPresentation();
   const { detail, sessions, loading, sessionsLoading, sessionsError, error, refresh, refreshSessions } =
     useSecurityUserDetail(userId, loadError);
   const [mfaResetOpen, setMfaResetOpen] = useState(false);
-  const [mfaResetKey] = useState(() => newIdempotencyKey('mfa-reset'));
+  const mfaResetOperation = useConfirmedOperationId();
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const deleteOperation = useConfirmedOperationId();
   const [revokeAllOpen, setRevokeAllOpen] = useState(false);
-  const [revokeAllOpId] = useState(() => newIdempotencyKey('sess-revoke-all'));
+  const revokeAllOperation = useConfirmedOperationId();
   const [actionLoading, setActionLoading] = useState(false);
   const [stepUpUiOpen, setStepUpUiOpen] = useState(false);
 
@@ -71,8 +75,8 @@ export function UserDetailDrawer({
   const drawerGenerationRef = useRef(0);
   const [drawerGeneration, setDrawerGeneration] = useState(0);
 
-  const clearProfilePendingRef = useRef(identityMutations?.clearPendingIf);
-  clearProfilePendingRef.current = identityMutations?.clearPendingIf;
+  const clearPendingRef = useRef(identityMutations.clearPending);
+  clearPendingRef.current = identityMutations.clearPending;
 
   const prevUserIdRef = useRef<string | null>(null);
   useEffect(() => {
@@ -84,19 +88,39 @@ export function UserDetailDrawer({
     setDeleteOpen(false);
     setRevokeAllOpen(false);
     setActionLoading(false);
+    mfaResetOperation.release();
+    revokeAllOperation.release();
+    deleteOperation.release();
     if (!userId) {
-      clearProfilePendingRef.current?.((op) => op.kind === 'profile');
+      clearPendingRef.current();
       if (prevUserId) {
         window.dispatchEvent(new CustomEvent('synqdrive:step-up-origin-invalidated'));
       }
     } else if (prevUserId && prevUserId !== userId) {
-      clearProfilePendingRef.current?.((op) => op.kind === 'profile');
+      clearPendingRef.current();
       window.dispatchEvent(new CustomEvent('synqdrive:step-up-origin-invalidated'));
     }
   }, [userId]);
 
   const isMutationTargetCurrent = (targetId: string, generationAtStart: number) =>
     targetUserIdRef.current === targetId && drawerGenerationRef.current === generationAtStart;
+
+  useEffect(() => {
+    if (mfaResetOpen) mfaResetOperation.arm('mfa-reset');
+    else if (!actionLoading) mfaResetOperation.release();
+  }, [mfaResetOpen, actionLoading]);
+
+  useEffect(() => {
+    if (revokeAllOpen) revokeAllOperation.arm('sess-revoke-all');
+    else if (!actionLoading) revokeAllOperation.release();
+  }, [revokeAllOpen, actionLoading]);
+
+  useEffect(() => {
+    if (deleteOpen) deleteOperation.arm('user-delete');
+    else if (!actionLoading) deleteOperation.release();
+  }, [deleteOpen, actionLoading]);
+
+  const sessionRevokeIdsRef = useRef<Map<string, string>>(new Map());
 
   const profileStepUpStacked =
     stepUpUiOpen ||
@@ -152,34 +176,30 @@ export function UserDetailDrawer({
                 const generationAtStart = drawerGenerationRef.current;
                 const targetId = targetUserIdRef.current;
                 if (!targetId || !boundDetail || boundDetail.id !== targetId) return;
-                const sessionOpId = newIdempotencyKey('sess-revoke');
+                let sessionOpId = sessionRevokeIdsRef.current.get(s.id);
+                if (!sessionOpId) {
+                  sessionOpId = newIdempotencyKey('sess-revoke');
+                  sessionRevokeIdsRef.current.set(s.id, sessionOpId);
+                }
                 try {
-                  if (identityMutations) {
-                    await identityMutations.runWithStepUp({
-                      op: {
-                        kind: 'session-revoke',
-                        action: 'REVOKE_OTHER_USER_SESSIONS',
-                        drawerGeneration: generationAtStart,
-                        userId: targetId,
-                        operationKey: sessionOpId,
-                        sessionId: s.id,
-                        securityOperationId: sessionOpId,
-                      },
-                      assertStillAdmitted: () => isMutationTargetCurrent(targetId, generationAtStart),
-                      onSuccess: () => {
-                        if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
-                        toast.success(t('master.securityAccess.userDetail.toast.sessionEnded'));
-                        void refreshSessions();
-                      },
-                    });
-                  } else {
-                    await api.admin.securityAccess.revokeSession(targetId, s.id, {
+                  await identityMutations.runWithStepUp({
+                    op: {
+                      kind: 'session-revoke',
+                      action: 'REVOKE_OTHER_USER_SESSIONS',
+                      drawerGeneration: generationAtStart,
+                      userId: targetId,
+                      operationKey: sessionOpId,
+                      sessionId: s.id,
                       securityOperationId: sessionOpId,
-                    });
-                    if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
-                    toast.success(t('master.securityAccess.userDetail.toast.sessionEnded'));
-                    void refreshSessions();
-                  }
+                    },
+                    assertStillAdmitted: () => isMutationTargetCurrent(targetId, generationAtStart),
+                    onSuccess: () => {
+                      if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
+                      sessionRevokeIdsRef.current.delete(s.id);
+                      toast.success(t('master.securityAccess.userDetail.toast.sessionEnded'));
+                      void refreshSessions();
+                    },
+                  });
                 } catch {
                   if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
                   toast.error(t('master.securityAccess.userDetail.toast.sessionEndFailed'));
@@ -269,7 +289,7 @@ export function UserDetailDrawer({
               />
             )}
 
-            {boundDetail.globalAccountLifecycle && (
+            {boundDetail.globalAccountLifecycle && userId && (
               <GlobalAccountLifecyclePanel
                 userId={userId}
                 detail={boundDetail}
@@ -305,7 +325,7 @@ export function UserDetailDrawer({
             </section>
 
             <MembershipGovernanceSection
-              userId={userId}
+              userId={userId!}
               detail={boundDetail}
               drawerGeneration={drawerGeneration}
               identityMutations={identityMutations}
@@ -422,39 +442,28 @@ export function UserDetailDrawer({
           const generationAtStart = drawerGenerationRef.current;
           const targetId = targetUserIdRef.current;
           if (!targetId || !boundDetail || boundDetail.id !== targetId) return;
+          const operationKey = mfaResetOperation.peek() ?? mfaResetOperation.requireArmed('mfa-reset');
+          const confirmedPayload = { reason, idempotencyKey: operationKey };
           setActionLoading(true);
           try {
-            const run = async () => {
-              if (identityMutations) {
-                await identityMutations.runWithStepUp({
-                  op: {
-                    kind: 'mfa-reset',
-                    action: 'MFA_RESET_OTHER_USER',
-                    drawerGeneration: generationAtStart,
-                    userId: targetId,
-                    operationKey: mfaResetKey,
-                    payload: { reason, idempotencyKey: mfaResetKey },
-                  },
-                  assertStillAdmitted: () => isMutationTargetCurrent(targetId, generationAtStart),
-                  onSuccess: () => {
-                    if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
-                    toast.success(t('master.securityAccess.userDetail.mfaReset.success'));
-                    setMfaResetOpen(false);
-                    void refresh();
-                  },
-                });
-              } else {
-                await api.admin.securityAccess.resetUserMfa(targetId, {
-                  reason,
-                  idempotencyKey: mfaResetKey,
-                });
+            await identityMutations.runWithStepUp({
+              op: {
+                kind: 'mfa-reset',
+                action: 'MFA_RESET_OTHER_USER',
+                drawerGeneration: generationAtStart,
+                userId: targetId,
+                operationKey,
+                payload: confirmedPayload,
+              },
+              assertStillAdmitted: () => isMutationTargetCurrent(targetId, generationAtStart),
+              onSuccess: () => {
                 if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
+                mfaResetOperation.release();
                 toast.success(t('master.securityAccess.userDetail.mfaReset.success'));
                 setMfaResetOpen(false);
                 void refresh();
-              }
-            };
-            await run();
+              },
+            });
           } catch {
             if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
             toast.error(t('master.securityAccess.userDetail.mfaReset.failed'));
@@ -479,36 +488,31 @@ export function UserDetailDrawer({
           const generationAtStart = drawerGenerationRef.current;
           const targetId = targetUserIdRef.current;
           if (!targetId || !boundDetail || boundDetail.id !== targetId) return;
+          const operationKey = deleteOperation.peek() ?? deleteOperation.requireArmed('user-delete');
+          const confirmedPayload = { reason };
           setActionLoading(true);
-          const deleteKey = newIdempotencyKey('user-delete');
           try {
-            if (identityMutations) {
-              await identityMutations.runWithStepUp({
-                op: {
-                  kind: 'user-delete',
-                  action: 'PRIVACY_DATA_DELETION',
-                  drawerGeneration: generationAtStart,
-                  userId: targetId,
-                  operationKey: deleteKey,
-                  payload: { reason },
-                },
-                assertStillAdmitted: () => isMutationTargetCurrent(targetId, generationAtStart),
-                onSuccess: () => {
-                  if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
-                  toast.success(t('master.securityAccess.userDetail.delete.success'));
-                  setDeleteOpen(false);
-                  onClose();
-                  onUserDeleted?.();
-                },
-              });
-            } else {
-              await api.users.delete(targetId, reason);
-              if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
-              toast.success(t('master.securityAccess.userDetail.delete.success'));
-              setDeleteOpen(false);
-              onClose();
-              onUserDeleted?.();
-            }
+            await identityMutations.runWithStepUp({
+              op: {
+                kind: 'user-delete',
+                action: 'PRIVACY_DATA_DELETION',
+                drawerGeneration: generationAtStart,
+                userId: targetId,
+                operationKey,
+                payload: confirmedPayload,
+              },
+              allowAmbiguousRetry: false,
+              assertStillAdmitted: () => isMutationTargetCurrent(targetId, generationAtStart),
+              onSuccess: () => {
+                if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
+                deleteOperation.release();
+                toast.success(t('master.securityAccess.userDetail.delete.success'));
+                setDeleteOpen(false);
+                onClose();
+                onUserDeleted?.();
+                onUsersListRefresh?.();
+              },
+            });
           } catch (err) {
             if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
             const code = parseHttpErrorCodeFromUnknown(err);
@@ -536,35 +540,27 @@ export function UserDetailDrawer({
           const generationAtStart = drawerGenerationRef.current;
           const targetId = targetUserIdRef.current;
           if (!targetId || !boundDetail || boundDetail.id !== targetId) return;
+          const operationKey = revokeAllOperation.peek() ?? revokeAllOperation.requireArmed('sess-revoke-all');
           setActionLoading(true);
           try {
-            if (identityMutations) {
-              await identityMutations.runWithStepUp({
-                op: {
-                  kind: 'session-revoke-all',
-                  action: 'REVOKE_OTHER_USER_SESSIONS',
-                  drawerGeneration: generationAtStart,
-                  userId: targetId,
-                  operationKey: revokeAllOpId,
-                  securityOperationId: revokeAllOpId,
-                },
-                assertStillAdmitted: () => isMutationTargetCurrent(targetId, generationAtStart),
-                onSuccess: () => {
-                  if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
-                  toast.success(t('master.securityAccess.userDetail.revokeAll.success'));
-                  setRevokeAllOpen(false);
-                  void refreshSessions();
-                },
-              });
-            } else {
-              await api.admin.securityAccess.revokeAllSessions(targetId, {
-                securityOperationId: revokeAllOpId,
-              });
-              if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
-              toast.success(t('master.securityAccess.userDetail.revokeAll.success'));
-              setRevokeAllOpen(false);
-              void refreshSessions();
-            }
+            await identityMutations.runWithStepUp({
+              op: {
+                kind: 'session-revoke-all',
+                action: 'REVOKE_OTHER_USER_SESSIONS',
+                drawerGeneration: generationAtStart,
+                userId: targetId,
+                operationKey,
+                securityOperationId: operationKey,
+              },
+              assertStillAdmitted: () => isMutationTargetCurrent(targetId, generationAtStart),
+              onSuccess: () => {
+                if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
+                revokeAllOperation.release();
+                toast.success(t('master.securityAccess.userDetail.revokeAll.success'));
+                setRevokeAllOpen(false);
+                void refreshSessions();
+              },
+            });
           } catch {
             if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
             toast.error(t('master.securityAccess.userDetail.revokeAll.failed'));

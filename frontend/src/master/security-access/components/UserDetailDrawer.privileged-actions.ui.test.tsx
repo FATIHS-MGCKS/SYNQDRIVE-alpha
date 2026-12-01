@@ -13,6 +13,7 @@ import {
   userDetailFixture,
   waitForExpect,
 } from './user-detail-drawer.ui-test-utils';
+import { createIdentityMutationsTestDouble } from './identity-mutations-test-double';
 
 const getUser = vi.fn();
 const listUserSessions = vi.fn();
@@ -49,6 +50,7 @@ vi.mock('../../../lib/mfa', () => ({
 
 let activeRoot: Root | null = null;
 const MFA_REASON = 'Security incident 01';
+const identityMutations = createIdentityMutationsTestDouble();
 
 function Harness() {
   const [userId, setUserId] = useState<string | null>('user-a');
@@ -79,6 +81,7 @@ function Harness() {
         setUserId(null);
       },
       onUserDeleted,
+      identityMutations,
     }),
   );
 }
@@ -190,9 +193,9 @@ describe('UserDetailDrawer privileged action target proofs', () => {
 
     await waitForExpect(() => {
       expect(deleteUser).toHaveBeenCalledWith('user-a', MFA_REASON);
+      expect(onClose).toHaveBeenCalled();
+      expect(onUserDeleted).toHaveBeenCalled();
     });
-    expect(onClose).toHaveBeenCalled();
-    expect(onUserDeleted).toHaveBeenCalled();
   });
 
   it('does not authorize user B when MFA confirmation was opened for user A', async () => {

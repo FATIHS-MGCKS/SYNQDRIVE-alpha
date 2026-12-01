@@ -279,12 +279,16 @@ export interface GovernanceMembershipRoleAccessDto {
     name: string;
     membershipRole: string;
   } | null;
+  effectiveRoleVersion?: number | string | null;
   permissions: {
-    effective: string[];
-    authoritativeEffective: string[];
+    effective: Record<string, unknown>;
+    authoritativeEffective: Record<string, unknown>;
+    runtimeGuardEffective?: Record<string, unknown>;
     usableAccess: boolean;
     membershipActive: boolean;
     privilegedCapabilities: string[];
     deniedCapabilities: string[];
+    decisionReasons?: string[];
+    overridesEnforcedByRuntimeAuthority?: boolean;
   };
 }

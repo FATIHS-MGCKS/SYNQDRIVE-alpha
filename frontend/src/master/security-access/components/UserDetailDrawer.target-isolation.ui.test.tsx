@@ -12,6 +12,7 @@ import {
   userDetailFixture,
   waitForExpect,
 } from './user-detail-drawer.ui-test-utils';
+import { createIdentityMutationsTestDouble } from './identity-mutations-test-double';
 
 const getUser = vi.fn();
 const listUserSessions = vi.fn();
@@ -36,6 +37,7 @@ vi.mock('../../../lib/api', () => ({
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 let activeRoot: Root | null = null;
+const identityMutations = createIdentityMutationsTestDouble();
 
 function Harness() {
   const [userId, setUserId] = useState<string | null>('user-a');
@@ -57,7 +59,7 @@ function Harness() {
       { type: 'button', 'data-testid': 'close', onClick: () => setUserId(null) },
       'Close',
     ),
-    createElement(UserDetailDrawer, { userId, onClose: () => setUserId(null) }),
+    createElement(UserDetailDrawer, { userId, onClose: () => setUserId(null), identityMutations }),
   );
 }
 

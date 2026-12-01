@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Eye, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { StatusChip } from '../../../components/patterns';
@@ -28,6 +28,24 @@ import { useSecurityAccessPresentation } from '../useSecurityAccessPresentation'
 import { PrivilegeActionDialog } from './PrivilegeActionDialog';
 import type { OrganizationOperationalRowDto } from '../../organizations/types';
 import { EffectiveAccessDrawer } from './EffectiveAccessDrawer';
+import type {
+  GovernanceMembershipAssignPendingOp,
+  GovernanceMembershipInvitePendingOp,
+} from '../master-security-governance-admission';
+import { Input } from '../../../components/ui/input';
+
+async function fetchAllActiveOperationalOrgs(): Promise<OrganizationOperationalRowDto[]> {
+  const all: OrganizationOperationalRowDto[] = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const res = await api.organizations.listOperational({ page, limit: 100 });
+    all.push(...((res.data ?? []) as OrganizationOperationalRowDto[]));
+    totalPages = res.meta?.totalPages ?? 1;
+    page += 1;
+  } while (page <= totalPages);
+  return all.filter((o) => o.orgStatus === 'ACTIVE');
+}
 
 type ScopedKind = 'suspend' | 'reactivate' | 'remove';
 
@@ -250,60 +268,86 @@ function MembershipAssignInviteDialog({
 }) {
   const { t } = useSecurityAccessPresentation();
   const [orgs, setOrgs] = useState<OrganizationOperationalRowDto[]>([]);
+  const [orgSearch, setOrgSearch] = useState('');
   const [orgRoles, setOrgRoles] = useState<Array<{ id: string; name: string }>>([]);
+  const [orgRolesLoading, setOrgRolesLoading] = useState(false);
+  const [orgRolesError, setOrgRolesError] = useState<string | null>(null);
+  const [orgsLoading, setOrgsLoading] = useState(false);
+  const [orgsError, setOrgsError] = useState<string | null>(null);
   const [organizationId, setOrganizationId] = useState('');
   const [membershipRole, setMembershipRole] = useState('WORKER');
   const [organizationRoleId, setOrganizationRoleId] = useState('');
   const [loading, setLoading] = useState(false);
+  const roleFetchGenRef = useRef(0);
 
   useEffect(() => {
     if (!open) return;
-    void api.organizations.listOperational({ page: 1, limit: 200 }).then((res) => {
-      const rows = (res.data ?? []) as OrganizationOperationalRowDto[];
-      setOrgs(rows.filter((o) => o.orgStatus === 'ACTIVE'));
-    });
+    setOrgsLoading(true);
+    setOrgsError(null);
+    void fetchAllActiveOperationalOrgs()
+      .then(setOrgs)
+      .catch((e) => setOrgsError(e instanceof Error ? e.message : String(e)))
+      .finally(() => setOrgsLoading(false));
   }, [open]);
 
   useEffect(() => {
-    if (!organizationId) {
-      setOrgRoles([]);
-      setOrganizationRoleId('');
-      return;
-    }
-    void api.organizationRoles.list(organizationId).then((roles) => {
-      setOrgRoles(roles.map((r) => ({ id: r.id, name: r.name })));
-    });
+    const generation = ++roleFetchGenRef.current;
+    setOrgRoles([]);
+    setOrganizationRoleId('');
+    setOrgRolesError(null);
+    if (!organizationId) return;
+    setOrgRolesLoading(true);
+    void api.admin.securityAccess
+      .listOrgRoles({ organizationId, limit: 200 })
+      .then((res) => {
+        if (generation !== roleFetchGenRef.current) return;
+        setOrgRoles((res.data ?? []).map((r) => ({ id: r.id, name: r.name })));
+      })
+      .catch((e) => {
+        if (generation !== roleFetchGenRef.current) return;
+        setOrgRolesError(e instanceof Error ? e.message : String(e));
+      })
+      .finally(() => {
+        if (generation === roleFetchGenRef.current) setOrgRolesLoading(false);
+      });
   }, [organizationId]);
 
+  const filteredOrgs = orgSearch.trim()
+    ? orgs.filter((o) => o.companyName.toLowerCase().includes(orgSearch.trim().toLowerCase()))
+    : orgs;
+
   const submit = async () => {
-    if (!identityMutations || !organizationId) return;
+    if (!identityMutations || !organizationId || orgRolesLoading) return;
     const generationAtStart = drawerGeneration;
     const operationKey = newIdempotencyKey(`mem-${mode}`);
     setLoading(true);
     try {
-      const payload =
+      const payload = {
+        idempotencyKey: operationKey,
+        organizationId,
+        membershipRole,
+        organizationRoleId: organizationRoleId || undefined,
+      };
+      const op: GovernanceMembershipAssignPendingOp | GovernanceMembershipInvitePendingOp =
         mode === 'assign'
           ? {
-              idempotencyKey: operationKey,
-              organizationId,
-              membershipRole,
-              organizationRoleId: organizationRoleId || undefined,
+              kind: 'membership-assign',
+              action: 'MASTER_USER_MANAGEMENT',
+              drawerGeneration,
+              userId,
+              operationKey,
+              payload,
             }
           : {
-              idempotencyKey: operationKey,
-              organizationId,
-              membershipRole,
-              organizationRoleId: organizationRoleId || undefined,
+              kind: 'membership-invite',
+              action: 'MASTER_USER_MANAGEMENT',
+              drawerGeneration,
+              userId,
+              operationKey,
+              payload,
             };
       await identityMutations.runWithStepUp({
-        op: {
-          kind: mode === 'assign' ? 'membership-assign' : 'membership-invite',
-          action: 'MASTER_USER_MANAGEMENT',
-          drawerGeneration,
-          userId,
-          operationKey,
-          payload: payload as never,
-        },
+        op,
         assertStillAdmitted: () => isMutationTargetCurrent(userId, generationAtStart),
         onSuccess: () => {
           if (!isMutationTargetCurrent(userId, generationAtStart)) return;
@@ -334,12 +378,24 @@ function MembershipAssignInviteDialog({
         <div className="space-y-3 text-sm">
           <div>
             <Label>{t('master.securityAccess.governance.membership.field.organization')}</Label>
+            <Input
+              value={orgSearch}
+              onChange={(e) => setOrgSearch(e.target.value)}
+              placeholder={t('master.securityAccess.governance.membership.field.organizationSearch')}
+              className="mb-2"
+            />
+            {orgsLoading && (
+              <p className="text-xs text-muted-foreground">{t('master.securityAccess.common.loading')}</p>
+            )}
+            {orgsError && (
+              <p className="text-xs text-destructive">{t('master.securityAccess.errors.orgRoles')}</p>
+            )}
             <Select value={organizationId} onValueChange={setOrganizationId}>
               <SelectTrigger>
                 <SelectValue placeholder={t('master.securityAccess.governance.membership.field.organizationPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
-                {orgs.map((o) => (
+                {filteredOrgs.map((o) => (
                   <SelectItem key={o.id} value={o.id}>
                     {o.companyName}
                   </SelectItem>
@@ -356,12 +412,18 @@ function MembershipAssignInviteDialog({
               <SelectContent>
                 {MEMBERSHIP_ROLE_OPTIONS.map((r) => (
                   <SelectItem key={r} value={r}>
-                    {r}
+                    {t(`master.securityAccess.governance.membershipRole.${r}` as const)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
+          {orgRolesLoading && (
+            <p className="text-xs text-muted-foreground">{t('master.securityAccess.common.loading')}</p>
+          )}
+          {orgRolesError && (
+            <p className="text-xs text-destructive">{t('master.securityAccess.errors.orgRoles')}</p>
+          )}
           {orgRoles.length > 0 && (
             <div>
               <Label>{t('master.securityAccess.governance.membership.field.orgRole')}</Label>
@@ -384,7 +446,11 @@ function MembershipAssignInviteDialog({
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             {t('master.securityAccess.common.cancel')}
           </Button>
-          <Button type="button" disabled={loading || !organizationId} onClick={() => void submit()}>
+          <Button
+            type="button"
+            disabled={loading || !organizationId || orgRolesLoading}
+            onClick={() => void submit()}
+          >
             {t('master.securityAccess.common.confirm')}
           </Button>
         </DialogFooter>
@@ -414,18 +480,36 @@ function MembershipRoleChangeDialog({
 }) {
   const { t } = useSecurityAccessPresentation();
   const [roles, setRoles] = useState<Array<{ id: string; name: string }>>([]);
+  const [rolesLoading, setRolesLoading] = useState(false);
+  const [rolesError, setRolesError] = useState<string | null>(null);
   const [roleId, setRoleId] = useState(membership.organizationRoleId ?? '');
   const [loading, setLoading] = useState(false);
+  const fetchGenRef = useRef(0);
 
   useEffect(() => {
     if (!open) return;
-    void api.organizationRoles.list(membership.organizationId).then((list) => {
-      setRoles(list.map((r) => ({ id: r.id, name: r.name })));
-    });
-  }, [open, membership.organizationId]);
+    const generation = ++fetchGenRef.current;
+    setRoles([]);
+    setRoleId(membership.organizationRoleId ?? '');
+    setRolesLoading(true);
+    setRolesError(null);
+    void api.admin.securityAccess
+      .listOrgRoles({ organizationId: membership.organizationId, limit: 200 })
+      .then((res) => {
+        if (generation !== fetchGenRef.current) return;
+        setRoles((res.data ?? []).map((r) => ({ id: r.id, name: r.name })));
+      })
+      .catch((e) => {
+        if (generation !== fetchGenRef.current) return;
+        setRolesError(e instanceof Error ? e.message : String(e));
+      })
+      .finally(() => {
+        if (generation === fetchGenRef.current) setRolesLoading(false);
+      });
+  }, [open, membership.organizationId, membership.organizationRoleId]);
 
   const submit = async () => {
-    if (!identityMutations || !roleId) return;
+    if (!identityMutations || !roleId || rolesLoading) return;
     const generationAtStart = drawerGeneration;
     const operationKey = newIdempotencyKey('mem-role');
     setLoading(true);
@@ -461,6 +545,12 @@ function MembershipRoleChangeDialog({
         <DialogHeader>
           <DialogTitle>{t('master.securityAccess.governance.roleChange.title')}</DialogTitle>
         </DialogHeader>
+        {rolesLoading && (
+          <p className="text-xs text-muted-foreground">{t('master.securityAccess.common.loading')}</p>
+        )}
+        {rolesError && (
+          <p className="text-xs text-destructive">{t('master.securityAccess.errors.orgRoles')}</p>
+        )}
         <Select value={roleId} onValueChange={setRoleId}>
           <SelectTrigger>
             <SelectValue />

@@ -108,7 +108,7 @@ export function GlobalAccountLifecyclePanel({
           {t('master.securityAccess.governance.global.membershipHint')}
         </span>
         </div>
-      <motionApproveActions permitted={permitted} t={t} pending={pending} setPending={setPending} />
+      <MotionApproveActions permitted={permitted} t={t} pending={pending} setPending={setPending} />
       {pending && (
         <PrivilegeActionDialog
           open={Boolean(pending)}
@@ -127,7 +127,7 @@ export function GlobalAccountLifecyclePanel({
   );
 }
 
-function motionApproveActions({
+function MotionApproveActions({
   permitted,
   t,
   pending,

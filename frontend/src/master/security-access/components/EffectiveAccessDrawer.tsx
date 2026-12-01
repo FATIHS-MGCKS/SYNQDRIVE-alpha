@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DetailDrawer } from '../../../components/patterns/detail-drawer';
 import { SkeletonCard } from '../../../components/patterns/states';
+import { Button } from '../../../components/ui/button';
 import { api } from '../../../lib/api';
 import { MasterErrorState } from '../../shell';
+import { flattenModulePermissionEntries } from '../governance-effective-permissions.util';
 import type { GovernanceMembershipRoleAccessDto, GovernanceUserMembershipDto } from '../types';
 import { useSecurityAccessPresentation } from '../useSecurityAccessPresentation';
 
@@ -18,31 +20,53 @@ export function EffectiveAccessDrawer({ userId, membership, open, onOpenChange }
   const [data, setData] = useState<GovernanceMembershipRoleAccessDto | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const requestKey = membership ? `${userId}:${membership.membershipId}` : '';
+  const [showAllAuthoritative, setShowAllAuthoritative] = useState(false);
+  const fetchGenerationRef = useRef(0);
 
-  useEffect(() => {
-    if (!open || !membership) {
-      setData(null);
-      setError(null);
-      return;
-    }
-    const captured = requestKey;
+  const load = useCallback(() => {
+    if (!open || !membership) return;
+    const generation = ++fetchGenerationRef.current;
+    const targetUserId = userId;
+    const targetMembershipId = membership.membershipId;
     setLoading(true);
     setError(null);
+    setData(null);
+    setShowAllAuthoritative(false);
     void api.admin.securityAccess
-      .getMembershipRoleAccess(userId, membership.membershipId)
+      .getMembershipRoleAccess(targetUserId, targetMembershipId)
       .then((res) => {
-        if (captured !== requestKey) return;
+        if (generation !== fetchGenerationRef.current) return;
         setData(res);
       })
       .catch((e) => {
-        if (captured !== requestKey) return;
+        if (generation !== fetchGenerationRef.current) return;
         setError(e instanceof Error ? e.message : String(e));
       })
       .finally(() => {
-        if (captured === requestKey) setLoading(false);
+        if (generation === fetchGenerationRef.current) setLoading(false);
       });
-  }, [open, membership, requestKey, userId]);
+  }, [open, membership, userId]);
+
+  useEffect(() => {
+    if (!open || !membership) {
+      fetchGenerationRef.current += 1;
+      setData(null);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+    load();
+  }, [open, membership, userId, load]);
+
+  const authoritativeEntries = flattenModulePermissionEntries(
+    data?.permissions.authoritativeEffective as Record<string, unknown> | undefined,
+  );
+  const runtimeEntries = flattenModulePermissionEntries(
+    data?.permissions.effective as Record<string, unknown> | undefined,
+  );
+  const displayedAuthoritative = showAllAuthoritative
+    ? authoritativeEntries
+    : authoritativeEntries.slice(0, 120);
 
   return (
     <DetailDrawer
@@ -57,7 +81,7 @@ export function EffectiveAccessDrawer({ userId, membership, open, onOpenChange }
         <MasterErrorState
           title={t('master.securityAccess.governance.roleAccess.errorTitle')}
           error={error}
-          onRetry={() => onOpenChange(false)}
+          onRetry={load}
         />
       )}
       {data && !loading && (
@@ -68,6 +92,14 @@ export function EffectiveAccessDrawer({ userId, membership, open, onOpenChange }
             </h4>
             <p>{data.organizationRole?.name ?? data.membership.membershipRole}</p>
           </section>
+          {data.effectiveRoleVersion != null && (
+            <section>
+              <h4 className="mb-1 font-semibold uppercase text-muted-foreground">
+                {t('master.securityAccess.governance.roleAccess.effectiveVersion')}
+              </h4>
+              <p>{String(data.effectiveRoleVersion)}</p>
+            </section>
+          )}
           <section>
             <h4 className="mb-1 font-semibold uppercase text-muted-foreground">
               {t('master.securityAccess.governance.roleAccess.effective')}
@@ -77,12 +109,45 @@ export function EffectiveAccessDrawer({ userId, membership, open, onOpenChange }
                 ? t('master.securityAccess.governance.roleAccess.usableYes')
                 : t('master.securityAccess.governance.roleAccess.usableNo')}
             </p>
-            <ul className="max-h-48 list-inside list-disc overflow-y-auto">
-              {data.permissions.authoritativeEffective.slice(0, 80).map((p) => (
+            <p className="mb-1 text-[10px] text-muted-foreground">
+              {t('master.securityAccess.governance.roleAccess.authoritativeNote')}
+            </p>
+            <ul className="max-h-48 list-inside list-disc overflow-y-auto" data-testid="authoritative-effective-list">
+              {displayedAuthoritative.map((p) => (
                 <li key={p}>{p}</li>
               ))}
             </ul>
+            {authoritativeEntries.length > 120 && (
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                className="mt-1 h-auto p-0 text-xs"
+                onClick={() => setShowAllAuthoritative((v) => !v)}
+              >
+                {showAllAuthoritative
+                  ? t('master.securityAccess.governance.roleAccess.showLess')
+                  : t('master.securityAccess.governance.roleAccess.showAll', {
+                      count: authoritativeEntries.length,
+                    })}
+              </Button>
+            )}
           </section>
+          {runtimeEntries.length > 0 && (
+            <section>
+              <h4 className="mb-1 font-semibold uppercase text-muted-foreground">
+                {t('master.securityAccess.governance.roleAccess.runtimeGuard')}
+              </h4>
+              <p className="mb-1 text-[10px] text-muted-foreground">
+                {t('master.securityAccess.governance.roleAccess.runtimeGuardNote')}
+              </p>
+              <ul className="max-h-32 list-inside list-disc overflow-y-auto">
+                {runtimeEntries.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            </section>
+          )}
           {data.permissions.deniedCapabilities.length > 0 && (
             <section>
               <h4 className="mb-1 font-semibold uppercase text-muted-foreground">
