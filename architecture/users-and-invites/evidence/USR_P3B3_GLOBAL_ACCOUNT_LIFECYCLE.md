@@ -65,35 +65,35 @@ DTO: `dto/master-security-global-account-lifecycle.dto.ts`. Operation domain: `m
 
 | CRITERION_ID | Requirement (summary) | Suite | Case | Assertion (summary) | SHA | Result | Verdict |
 |--------------|----------------------|-------|------|-------------------|-----|--------|---------|
-| GL01 | Global deactivate ACTIVE→INACTIVE | lifecycle | `GL01 — deactivate ACTIVE → INACTIVE` | `resultingGlobalStatus` INACTIVE; securityVersion bump | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL02 | Global suspend ACTIVE→SUSPENDED | lifecycle | `GL02 — suspend ACTIVE → SUSPENDED` | status SUSPENDED | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL03 | INACTIVE vs SUSPENDED distinct (no cross-transition) | lifecycle | `GL03 — INACTIVE and SUSPENDED remain distinct` | `GLOBAL_ACCOUNT_TRANSITION_BLOCKED` both directions | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL04 | Reactivate INACTIVE→ACTIVE | lifecycle | `GL04 — reactivate INACTIVE → ACTIVE` | status ACTIVE | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL05 | Reactivate SUSPENDED→ACTIVE | lifecycle | `GL05 — reactivate SUSPENDED → ACTIVE` | status ACTIVE | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL06 | Governed reason on suspend | lifecycle | `GL06 — GOVERNED_REASON_REQUIRED on suspend` | `GOVERNED_REASON_REQUIRED` | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL07 | Privileged MASTER_ADMIN target deny (service) | lifecycle | `GL08 — PRIVILEGED_TARGET_POLICY_DENY for MASTER_ADMIN deactivate` | `PRIVILEGED_TARGET_POLICY_DENY` | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL08 | Self-target deny (service) | lifecycle | `GL09 — SELF_TARGET_POLICY_DENY` | `SELF_TARGET_POLICY_DENY` | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL09 | Wrong-family / stale step-up HTTP | gl-http-acceptance | `GL09 — wrong-family / stale step-up grants denied` | 403 step-up / family | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL10 | Privileged billing delegate HTTP deny | gl-http-acceptance | `GL10 — privileged billing delegate target denied` | 400 `PRIVILEGED_TARGET_POLICY_DENY` | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL11 | Sole platform MA cannot be blocked | gl-completion | `GL11 — sole platform MASTER_ADMIN cannot be globally blocked` | `SELF_TARGET_POLICY_DENY` on self | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL12 | Bearer denied after HTTP deactivate | gl-http-acceptance | `GL12 — bearer denied on org HTTP after target HTTP deactivate` | 401/403 on org GET | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL13 | Suspend invalidates org sessions | session-access | `GL13 — suspend invalidates all org-bound sessions` | JWT validate throws | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL14 | Membership rows after global suspend | m01-m30 | `GL14 — membership rows preserved after global suspend` | membership ACTIVE unchanged | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL15 | Already-in-target-state idempotent | m01-m30 | `GL15 — GLOBAL_ACCOUNT_ALREADY_IN_TARGET_STATE` | `GLOBAL_ACCOUNT_TRANSITION_INVALID` | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL16 | Auth bypass while globally blocked | gl-completion | `GL16 — login and invite recovery bypass blocked` | login 401 inactive | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL17 | Session issuance vs global block race | gl-completion | `GL17 — concurrent session issuance vs global suspend` | suspend wins; JWT fail-closed | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL18 | Reactivate does not resurrect pre-block sessions | session-access | `GL18 — reactivate does not resurrect pre-block sessions` | stale JWT denied | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL19 | Old step-up grant after reactivate | r01-r06 | `GL19 — pre-block step-up grant unusable after global block and reactivation` | consumed grant 403; validateGrant false | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL20 | Fresh password login + protected HTTP after reactivate | gl-completion | `GL20 — fresh password login and org HTTP after global reactivate` | login 200; bearer issued | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL21 | Credential/MFA/membership preservation | gl-preservation | `GL21 — credential, MFA, and membership rows preserved` | hash/MFA/membership equal | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL22 | Org-admin role preserved on partial deactivate | gl-preservation | `GL22 — org-admin membership role preserved when one of two admins is deactivated` | ORG_ADMIN roles unchanged | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL23 | Suspended membership no access regain | gl-preservation | `GL23 — suspended membership does not regain access after global reactivate` | membership SUSPENDED; issue deny | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL24 | Unrelated user sessions preserved | session-access | `GL24 — unrelated user sessions preserved` | bystander JWT valid | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL25 | Last-org-admin concurrent deactivate winner | last-admin-races | `GL25 — concurrent global deactivate on two-org-admins allows exactly one` | exactly one fulfilled | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL26 | Lifecycle vs membership lock contention | admin-race-barriers | `GL26 — global suspend waits on org advisory lock waiters` | `waitUntilOrgAdvisoryLockWaiters`; SUSPENDED | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL27 | Cross-domain immutable replay | idempotency | `GL27 — immutable replay returns single authoritative operation id` | idempotentReplay; single securityOperationId | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL28 | Lost ack after commit | idempotency | `GL28 — lost ack after commit retains durable state and idempotent replay` | INACTIVE durable; replay true | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL29 | Durable attributable audit | lifecycle | `GL29 — durable MA audit intent persisted on deactivate` | outbox row exists | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
-| GL30 | Final-candidate regression bundle | gate manifest | `usr-p3b3-postgres-gate.sh` (11 suites) | 58/58; MANIFEST_VERIFIED=YES | febc5ceb468328f34a5d1c8d4004c9d178b4c3d7 | PASS | PASS |
+| GL01 | Global deactivate ACTIVE→INACTIVE | lifecycle | `GL01 — deactivate ACTIVE → INACTIVE` | `resultingGlobalStatus` INACTIVE; securityVersion bump | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL02 | Global suspend ACTIVE→SUSPENDED | lifecycle | `GL02 — suspend ACTIVE → SUSPENDED` | status SUSPENDED | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL03 | INACTIVE vs SUSPENDED distinct (no cross-transition) | lifecycle | `GL03 — INACTIVE and SUSPENDED remain distinct` | `GLOBAL_ACCOUNT_TRANSITION_BLOCKED` both directions | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL04 | Reactivate INACTIVE→ACTIVE | lifecycle | `GL04 — reactivate INACTIVE → ACTIVE` | status ACTIVE | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL05 | Reactivate SUSPENDED→ACTIVE | lifecycle | `GL05 — reactivate SUSPENDED → ACTIVE` | status ACTIVE | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL06 | Governed reason on suspend | lifecycle | `GL06 — GOVERNED_REASON_REQUIRED on suspend` | `GOVERNED_REASON_REQUIRED` | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL07 | Unauthorized actor denied | http-evidence | `G16 — unauthorized actor denied` | HTTP 401 without bearer | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL08 | MFA and action-scoped step-up enforced | http-evidence | `GL18 — missing step-up denied on deactivate` | HTTP 403 without step-up | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL09 | Wrong-family / stale step-up HTTP | gl-http-acceptance | `GL09 — wrong-family / stale step-up grants denied` | 403 step-up / family | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL10 | Privileged billing delegate HTTP deny | gl-http-acceptance | `GL10 — privileged billing delegate target denied` | 400 `PRIVILEGED_TARGET_POLICY_DENY` | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL11 | Sole platform MA cannot be blocked | gl-completion | `GL11 — sole platform MASTER_ADMIN cannot be globally blocked` | `SELF_TARGET_POLICY_DENY` on self | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL12 | Bearer denied after HTTP deactivate | gl-http-acceptance | `GL12 — bearer denied on org HTTP after target HTTP deactivate` | 401/403 on org GET | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL13 | Suspend invalidates org sessions | session-access | `GL13 — suspend invalidates all org-bound sessions` | JWT validate throws | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL14 | Membership rows after global suspend | m01-m30 | `GL14 — membership rows preserved after global suspend` | membership ACTIVE unchanged | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL15 | Already-in-target-state idempotent | m01-m30 | `GL15 — GLOBAL_ACCOUNT_ALREADY_IN_TARGET_STATE` | `GLOBAL_ACCOUNT_TRANSITION_INVALID` | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL16 | Auth bypass while globally blocked | gl-completion | `GL16 — login and invite recovery bypass blocked` | login 401 inactive | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL17 | Session issuance vs global block race | gl-completion | `GL17 — concurrent session issuance vs global suspend` | suspend wins; JWT fail-closed | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL18 | Reactivate does not resurrect pre-block sessions | session-access | `GL18 — reactivate does not resurrect pre-block sessions` | stale JWT denied | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL19 | Old step-up grant after reactivate | r01-r06 | `GL19 — pre-block step-up grant unusable after global block and reactivation` | consumed grant 403; validateGrant false | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL20 | Fresh password login + protected HTTP after reactivate | gl-completion | `GL20 — fresh password login and org HTTP after global reactivate` | login 200; bearer issued | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL21 | Credential/MFA/membership preservation | gl-preservation | `GL21 — credential, MFA, and membership rows preserved` | hash/MFA/membership equal | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL22 | Org-admin role preserved on partial deactivate | gl-preservation | `GL22 — org-admin membership role preserved when one of two admins is deactivated` | ORG_ADMIN roles unchanged | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL23 | Suspended membership no access regain | gl-preservation | `GL23 — suspended membership does not regain access after global reactivate` | membership SUSPENDED; issue deny | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL24 | Unrelated user sessions preserved | session-access | `GL24 — unrelated user sessions preserved` | bystander JWT valid | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL25 | Last-org-admin concurrent deactivate winner | last-admin-races | `GL25 — concurrent global deactivate on two-org-admins allows exactly one` | exactly one fulfilled | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL26 | Lifecycle vs membership lock contention | admin-race-barriers | `GL26 — global suspend waits on org advisory lock waiters` | `waitUntilOrgAdvisoryLockWaiters`; SUSPENDED | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL27 | Cross-domain immutable replay | idempotency | `GL27 — immutable replay returns single authoritative operation id` | idempotentReplay; single securityOperationId | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL28 | Lost ack after commit | idempotency | `GL28 — lost ack after commit retains durable state and idempotent replay` | INACTIVE durable; replay true | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL29 | Durable attributable audit | lifecycle | `GL29 — durable MA audit intent persisted on deactivate` | outbox row exists | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
+| GL30 | Final-candidate regression bundle | gate manifest | `usr-p3b3-postgres-gate.sh` (11 suites) | 58/58; MANIFEST_VERIFIED=YES | a231d8e2e601e189693bef398b150d3d965b562f | PASS | PASS |
 
 _Update SHA column after gate on commit tip._
