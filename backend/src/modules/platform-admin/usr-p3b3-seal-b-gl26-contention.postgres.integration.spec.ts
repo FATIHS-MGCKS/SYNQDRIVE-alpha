@@ -1,24 +1,27 @@
 /**
- * USR-P3B.3 SEAL-B — B03 GL26 deterministic global lifecycle lock contention (PAIR A–E).
+ * USR-P3B.3 SEAL-B — B03 GL26 canonical global vs membership/role contention (PAIR A–E).
  */
 import { randomUUID } from 'node:crypto';
 import {
   BusinessType,
   MembershipRole,
-  OrganizationStatus,
+  MembershipStatus,
   OrganizationRoleAssignmentMode,
+  OrganizationStatus,
   PrismaClient,
   UserPlatformRole,
   UserStatus,
 } from '@prisma/client';
-import { acquireOrgSessionWriteLock } from '@modules/auth/refresh-token-session-concurrency';
+import { countEffectiveOrgAdmins } from '@modules/users/org-admin-protection.util';
 import { OrganizationRoleChangeService } from '@modules/users/organization-role-change.service';
 import { UserAccessAuditService } from '@modules/users/user-access-audit.service';
 import { createUsrP2PgIamStack } from '@modules/users/testing/usr-p2-pg-iam-stack.helper';
 import { waitUntilOrgAdvisoryLockWaiters } from '@modules/users/testing/usr-p2-deterministic-concurrency.helper';
+import { LAST_ORG_ADMIN_MESSAGE } from '@shared/auth/permission.constants';
 import {
   assertUsrP3b3DisposableDb,
   createUsrP3b3Stack,
+  GOVERNED_DEACTIVATE_REASON,
   GOVERNED_SUSPEND_REASON,
   seedActiveMembership,
   trustedInternalMaAuditReq,
@@ -39,8 +42,9 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
   let lifecycle: ReturnType<typeof createUsrP3b3Stack>['globalAccountLifecycle'];
   let membershipOps: ReturnType<typeof createUsrP3b3Stack>['membershipOps'];
   let roleService: ReturnType<typeof createUsrP3b3Stack>['roleService'];
+  let roleOps: ReturnType<typeof createUsrP3b2Stack>['roleOps'];
+  let roleVersion: ReturnType<typeof createUsrP3b2Stack>['roleVersion'];
   let roleChange: OrganizationRoleChangeService;
-  let p3b2: ReturnType<typeof createUsrP3b2Stack>;
   const req = trustedInternalMaAuditReq;
 
   beforeAll(() => {
@@ -52,32 +56,46 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     lifecycle = stack.globalAccountLifecycle;
     membershipOps = stack.membershipOps;
     roleService = stack.roleService;
-    p3b2 = createUsrP3b2Stack(prisma);
+    const p3b2 = createUsrP3b2Stack(prisma);
+    roleOps = p3b2.roleOps;
+    roleVersion = p3b2.roleVersion;
     const p2 = createUsrP2PgIamStack(prisma, 'usr-p3b3-seal-b-gl26');
     const audit = new UserAccessAuditService(prisma as never);
     roleChange = new OrganizationRoleChangeService(
       prisma as never,
-      p3b2.roleVersion,
+      roleVersion,
       p2.sessionPolicy,
       audit,
     );
-    jest.spyOn(UserAccessAuditService.prototype, 'record').mockImplementation(() => Promise.resolve());
+    jest
+      .spyOn(UserAccessAuditService.prototype, 'record')
+      .mockImplementation(() => Promise.resolve());
   });
 
   afterAll(async () => {
+    jest.restoreAllMocks();
     await prismaB?.$disconnect();
     await prisma?.$disconnect();
-    jest.restoreAllMocks();
   });
 
-  async function seedTargetOrg() {
+  type UserSnap = { status: UserStatus; securityVersion: number; sessionVersion: number };
+  type MemSnap = {
+    id: string;
+    membershipVersion: number;
+    status: MembershipStatus;
+    organizationRoleId: string | null;
+    role: MembershipRole;
+  };
+
+  async function seedTwoEffectiveAdmins() {
     const orgId = randomUUID();
     const actorId = randomUUID();
-    const targetId = randomUUID();
+    const adminA = randomUUID();
+    const adminB = randomUUID();
     await prisma.organization.create({
       data: {
         id: orgId,
-        companyName: 'GL26 contention',
+        companyName: 'GL26 two-admin org',
         businessType: BusinessType.RENTAL,
         status: OrganizationStatus.ACTIVE,
       },
@@ -90,238 +108,314 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
           platformRole: UserPlatformRole.MASTER_ADMIN,
           status: UserStatus.ACTIVE,
         },
-        {
-          id: targetId,
-          email: `tgt-${targetId.slice(0, 8)}@example.test`,
-          platformRole: UserPlatformRole.USER,
-          status: UserStatus.ACTIVE,
-        },
-      ],
-    });
-    const mem = await seedActiveMembership(prisma, orgId, targetId, MembershipRole.WORKER);
-    return { orgId, actorId, targetId, mem };
-  }
-
-  it('B03 PAIR A — org advisory holder blocks global suspend until waiter proof', async () => {
-    const { orgId, actorId, targetId } = await seedTargetOrg();
-    let globalMayStart: () => void = () => undefined;
-    const globalAdmission = new Promise<void>((resolve) => {
-      globalMayStart = resolve;
-    });
-    const holder = prisma.$transaction(
-      async (tx) => {
-        await acquireOrgSessionWriteLock(tx, orgId);
-        globalMayStart();
-        await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 90_000 });
-        await new Promise((r) => setTimeout(r, 100));
-      },
-      { timeout: 120_000, maxWait: 120_000 },
-    );
-    await globalAdmission;
-    const globalPromise = lifecycle.suspendGlobalAccount(
-      targetId,
-      { idempotencyKey: `b03a-global-${randomUUID()}`, reason: GOVERNED_SUSPEND_REASON },
-      actorId,
-      req,
-    );
-    await Promise.all([globalPromise, holder]);
-    expect((await prisma.user.findUniqueOrThrow({ where: { id: targetId } })).status).toBe(
-      UserStatus.SUSPENDED,
-    );
-  });
-
-  it('B03 PAIR B — global suspend commits before membership assign', async () => {
-    const { orgId, actorId, targetId } = await seedTargetOrg();
-    await lifecycle.suspendGlobalAccount(
-      targetId,
-      { idempotencyKey: `b03b-global-${randomUUID()}`, reason: GOVERNED_SUSPEND_REASON },
-      actorId,
-      req,
-    );
-    const orgNew = randomUUID();
-    await prisma.organization.create({
-      data: {
-        id: orgNew,
-        companyName: 'B03 late assign',
-        businessType: BusinessType.RENTAL,
-        status: OrganizationStatus.ACTIVE,
-      },
-    });
-    await expect(
-      membershipOps.assignMembership(
-        targetId,
-        {
-          idempotencyKey: `b03b-assign-${randomUUID()}`,
-          organizationId: orgNew,
-          membershipRole: MembershipRole.WORKER,
-        },
-        actorId,
-        req,
-      ),
-    ).rejects.toMatchObject({ response: { code: 'GLOBAL_ACCOUNT_NOT_ACTIVE' } });
-  });
-
-  it('B03 PAIR C — membership suspend commits before global suspend (reversed winner order)', async () => {
-    const { orgId, actorId, targetId, mem } = await seedTargetOrg();
-    const spareId = randomUUID();
-    await prisma.user.create({
-      data: {
-        id: spareId,
-        email: `sp-${spareId.slice(0, 8)}@example.test`,
-        platformRole: UserPlatformRole.USER,
-        status: UserStatus.ACTIVE,
-      },
-    });
-    await seedActiveMembership(prisma, orgId, spareId, MembershipRole.ORG_ADMIN);
-    await membershipOps.suspendMembership(
-      targetId,
-      mem.id,
-      { idempotencyKey: `b03c-mem-${randomUUID()}` },
-      actorId,
-      req,
-    );
-    await lifecycle.suspendGlobalAccount(
-      targetId,
-      { idempotencyKey: `b03c-global-${randomUUID()}`, reason: GOVERNED_SUSPEND_REASON },
-      actorId,
-      req,
-    );
-    expect((await prisma.user.findUniqueOrThrow({ where: { id: targetId } })).status).toBe(
-      UserStatus.SUSPENDED,
-    );
-    expect(
-      (await prisma.organizationMembership.findUniqueOrThrow({ where: { id: mem.id } })).status,
-    ).toBe('SUSPENDED');
-  });
-
-  it('B03 PAIR D — membership suspend on user A concurrently with global suspend on user B', async () => {
-    const orgId = randomUUID();
-    const actorId = randomUUID();
-    const userA = randomUUID();
-    const userB = randomUUID();
-    await prisma.organization.create({
-      data: {
-        id: orgId,
-        companyName: 'PAIR D',
-        businessType: BusinessType.RENTAL,
-        status: OrganizationStatus.ACTIVE,
-      },
-    });
-    await prisma.user.createMany({
-      data: [
-        {
-          id: actorId,
-          email: `ma-${actorId.slice(0, 8)}@example.test`,
-          platformRole: UserPlatformRole.MASTER_ADMIN,
-          status: UserStatus.ACTIVE,
-        },
-        ...[userA, userB].map((id) => ({
+        ...[adminA, adminB].map((id) => ({
           id,
-          email: `u-${id.slice(0, 8)}@example.test`,
+          email: `adm-${id.slice(0, 8)}@example.test`,
           platformRole: UserPlatformRole.USER,
           status: UserStatus.ACTIVE,
         })),
       ],
     });
-    const spareD = randomUUID();
-    await prisma.user.create({
-      data: {
-        id: spareD,
-        email: `spare-d-${spareD.slice(0, 8)}@example.test`,
-        platformRole: UserPlatformRole.USER,
-        status: UserStatus.ACTIVE,
-      },
-    });
-    await seedActiveMembership(prisma, orgId, spareD, MembershipRole.ORG_ADMIN);
-    const memA = await seedActiveMembership(prisma, orgId, userA, MembershipRole.ORG_ADMIN);
-    const memB = await seedActiveMembership(prisma, orgId, userB, MembershipRole.WORKER);
-
-    await Promise.all([
-      membershipOps.suspendMembership(
-        userA,
-        memA.id,
-        { idempotencyKey: `b03d-mem-${randomUUID()}` },
-        actorId,
-        req,
-      ),
-      lifecycle.suspendGlobalAccount(
-        userB,
-        { idempotencyKey: `b03d-global-${randomUUID()}`, reason: GOVERNED_SUSPEND_REASON },
-        actorId,
-        req,
-      ),
-    ]);
-    expect((await prisma.user.findUniqueOrThrow({ where: { id: userB } })).status).toBe(UserStatus.SUSPENDED);
-    expect(
-      (await prisma.organizationMembership.findUniqueOrThrow({ where: { id: memB.id } })).status,
-    ).toBe('ACTIVE');
-  });
-
-  it('B03 PAIR E — role publication contends with global suspend (P3B2 publication)', async () => {
-    const orgId = randomUUID();
-    const actorId = randomUUID();
-    const targetId = randomUUID();
-    await prisma.organization.create({
-      data: {
-        id: orgId,
-        companyName: 'PAIR E pub',
-        businessType: BusinessType.RENTAL,
-        status: OrganizationStatus.ACTIVE,
-      },
-    });
-    await prisma.user.createMany({
-      data: [
-        {
-          id: actorId,
-          email: `ma-${actorId.slice(0, 8)}@example.test`,
-          platformRole: UserPlatformRole.MASTER_ADMIN,
-          status: UserStatus.ACTIVE,
-        },
-        {
-          id: targetId,
-          email: `u-${targetId.slice(0, 8)}@example.test`,
-          platformRole: UserPlatformRole.USER,
-          status: UserStatus.ACTIVE,
-        },
-      ],
-    });
     await roleService.ensureDefaultRoles(orgId, actorId);
-    const mem = await prisma.organizationMembership.create({
-      data: { userId: targetId, organizationId: orgId, role: MembershipRole.WORKER, status: 'ACTIVE' },
+    const memA = await seedActiveMembership(prisma, orgId, adminA, MembershipRole.ORG_ADMIN);
+    const memB = await seedActiveMembership(prisma, orgId, adminB, MembershipRole.ORG_ADMIN);
+    expect(await countEffectiveOrgAdmins(prisma, orgId)).toBe(2);
+    return { orgId, actorId, adminA, adminB, memA, memB };
+  }
+
+  async function snapUser(userId: string): Promise<UserSnap> {
+    return prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { status: true, securityVersion: true, sessionVersion: true },
     });
-    const custom = await roleService.createRole(
-      orgId,
-      {
-        name: 'SEAL-B desk',
-        membershipRole: MembershipRole.WORKER,
-        permissions: { bookings: { read: true, write: true } },
+  }
+
+  async function snapMem(memId: string): Promise<MemSnap> {
+    return prisma.organizationMembership.findUniqueOrThrow({
+      where: { id: memId },
+      select: {
+        id: true,
+        membershipVersion: true,
+        status: true,
+        organizationRoleId: true,
+        role: true,
       },
-      actorId,
-    );
-    await p3b2.roleVersion.createApprovedVersion(orgId, custom.id, actorId, { changeReason: 'B03E' });
-    await p3b2.roleVersion.assignRoleToMembership(orgId, mem.id, custom.id, actorId, {
-      assignmentMode: OrganizationRoleAssignmentMode.FOLLOW_LATEST_APPROVED_VERSION,
     });
-    const changes = { permissions: { bookings: { read: true, write: false } } };
-    const preview = await roleChange.previewRoleChange(orgId, custom.id, changes, actorId);
-    await lifecycle.suspendGlobalAccount(
-      targetId,
-      { idempotencyKey: `b03e-global-${randomUUID()}`, reason: GOVERNED_SUSPEND_REASON },
-      actorId,
+  }
+
+  function expectLastAdminDenied(err: unknown) {
+    const msg =
+      (err as { message?: string })?.message ??
+      (err as { response?: { message?: string } })?.response?.message ??
+      String(err);
+    expect(msg).toMatch(new RegExp(LAST_ORG_ADMIN_MESSAGE, 'i'));
+  }
+
+  function expectPairEDenied(err: unknown) {
+    const msg =
+      (err as { message?: string })?.message ??
+      (err as { response?: { message?: string } })?.response?.message ??
+      String(err);
+    expect(msg).toMatch(
+      new RegExp(`${LAST_ORG_ADMIN_MESSAGE}|Publication security requirements changed|preview`, 'i'),
+    );
+  }
+
+  async function runConcurrentPair(
+    orgId: string,
+    first: () => Promise<unknown>,
+    second: () => Promise<unknown>,
+    memA: { id: string; membershipVersion: number },
+    memB: { id: string; membershipVersion: number },
+    adminA: string,
+    adminB: string,
+    deny: (err: unknown) => void = expectLastAdminDenied,
+  ) {
+    const beforeAUser = await snapUser(adminA);
+    const beforeBUser = await snapUser(adminB);
+    const beforeAMem = await snapMem(memA.id);
+    const beforeBMem = await snapMem(memB.id);
+    const p1 = first();
+    const p2 = second();
+    await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 90_000 });
+    const results = await Promise.allSettled([p1, p2]);
+    expect(results.filter((r) => r.status === 'fulfilled').length).toBe(1);
+    expect(results.filter((r) => r.status === 'rejected').length).toBe(1);
+    const denied = results.find((r) => r.status === 'rejected') as PromiseRejectedResult;
+    deny(denied.reason);
+    const afterAMem = await snapMem(memA.id);
+    const afterBMem = await snapMem(memB.id);
+    const changed = [
+      afterAMem.membershipVersion > beforeAMem.membershipVersion ||
+        (await snapUser(adminA)).status !== beforeAUser.status,
+      afterBMem.membershipVersion > beforeBMem.membershipVersion ||
+        (await snapUser(adminB)).status !== beforeBUser.status,
+    ].filter(Boolean).length;
+    expect(changed).toBe(1);
+    expect(await countEffectiveOrgAdmins(prisma, orgId)).toBe(1);
+  }
+
+  const suspendA = (ctx: Awaited<ReturnType<typeof seedTwoEffectiveAdmins>>, k: string) => () =>
+    lifecycle.suspendGlobalAccount(
+      ctx.adminA,
+      { idempotencyKey: k, reason: GOVERNED_SUSPEND_REASON },
+      ctx.actorId,
       req,
     );
-    const workerRole = await findOrgRole(prisma, orgId, MembershipRole.WORKER);
-    await expect(
-      p3b2.roleOps.changeMembershipRole(
-        targetId,
-        mem.id,
-        { idempotencyKey: `b03e-role-${randomUUID()}`, organizationRoleId: workerRole!.id },
-        actorId,
-        req,
-      ),
-    ).rejects.toMatchObject({ response: { code: 'GLOBAL_ACCOUNT_NOT_ACTIVE' } });
-    expect((await prisma.user.findUniqueOrThrow({ where: { id: targetId } })).status).toBe(
-      UserStatus.SUSPENDED,
+
+  const deactivateA = (ctx: Awaited<ReturnType<typeof seedTwoEffectiveAdmins>>, k: string) => () =>
+    lifecycle.deactivateGlobalAccount(
+      ctx.adminA,
+      { idempotencyKey: k, reason: GOVERNED_DEACTIVATE_REASON },
+      ctx.actorId,
+      req,
+    );
+
+  const suspendB = (ctx: Awaited<ReturnType<typeof seedTwoEffectiveAdmins>>, k: string) => () =>
+    lifecycle.suspendGlobalAccount(
+      ctx.adminB,
+      { idempotencyKey: k, reason: GOVERNED_SUSPEND_REASON },
+      ctx.actorId,
+      req,
+    );
+
+  const memSuspendB = (ctx: Awaited<ReturnType<typeof seedTwoEffectiveAdmins>>, k: string) => () =>
+    membershipOps.suspendMembership(
+      ctx.adminB,
+      ctx.memB.id,
+      { idempotencyKey: k },
+      ctx.actorId,
+      req,
+    );
+
+  const memRemoveB = (ctx: Awaited<ReturnType<typeof seedTwoEffectiveAdmins>>, k: string) => () =>
+    membershipOps.removeMembership(
+      ctx.adminB,
+      ctx.memB.id,
+      { idempotencyKey: k },
+      ctx.actorId,
+      req,
+    );
+
+  it('B03 PAIR A order 1 — global suspend A vs membership suspend B (global admitted first)', async () => {
+    const ctx = await seedTwoEffectiveAdmins();
+    await runConcurrentPair(
+      ctx.orgId,
+      suspendA(ctx, `b03a-g1-${randomUUID()}`),
+      memSuspendB(ctx, `b03a-m1-${randomUUID()}`),
+      ctx.memA,
+      ctx.memB,
+      ctx.adminA,
+      ctx.adminB,
+    );
+  });
+
+  it('B03 PAIR A order 2 — membership suspend B vs global suspend A (membership admitted first)', async () => {
+    const ctx = await seedTwoEffectiveAdmins();
+    await runConcurrentPair(
+      ctx.orgId,
+      memSuspendB(ctx, `b03a-m2-${randomUUID()}`),
+      suspendA(ctx, `b03a-g2-${randomUUID()}`),
+      ctx.memA,
+      ctx.memB,
+      ctx.adminA,
+      ctx.adminB,
+    );
+  });
+
+  it('B03 PAIR B order 1 — global suspend A vs membership remove B', async () => {
+    const ctx = await seedTwoEffectiveAdmins();
+    await runConcurrentPair(
+      ctx.orgId,
+      suspendA(ctx, `b03b-g1-${randomUUID()}`),
+      memRemoveB(ctx, `b03b-r1-${randomUUID()}`),
+      ctx.memA,
+      ctx.memB,
+      ctx.adminA,
+      ctx.adminB,
+    );
+  });
+
+  it('B03 PAIR B order 2 — membership remove B vs global suspend A', async () => {
+    const ctx = await seedTwoEffectiveAdmins();
+    await runConcurrentPair(
+      ctx.orgId,
+      memRemoveB(ctx, `b03b-r2-${randomUUID()}`),
+      suspendA(ctx, `b03b-g2-${randomUUID()}`),
+      ctx.memA,
+      ctx.memB,
+      ctx.adminA,
+      ctx.adminB,
+    );
+  });
+
+  it('B03 PAIR C order 1 — global suspend A vs role downgrade B', async () => {
+    const ctx = await seedTwoEffectiveAdmins();
+    const workerRole = await findOrgRole(prisma, ctx.orgId, MembershipRole.WORKER);
+    await runConcurrentPair(
+      ctx.orgId,
+      suspendA(ctx, `b03c-g1-${randomUUID()}`),
+      () =>
+        roleOps.changeMembershipRole(
+          ctx.adminB,
+          ctx.memB.id,
+          { idempotencyKey: `b03c-d1-${randomUUID()}`, organizationRoleId: workerRole!.id },
+          ctx.actorId,
+          req,
+        ),
+      ctx.memA,
+      ctx.memB,
+      ctx.adminA,
+      ctx.adminB,
+    );
+  });
+
+  it('B03 PAIR C order 2 — role downgrade B vs global suspend A', async () => {
+    const ctx = await seedTwoEffectiveAdmins();
+    const workerRole = await findOrgRole(prisma, ctx.orgId, MembershipRole.WORKER);
+    await runConcurrentPair(
+      ctx.orgId,
+      () =>
+        roleOps.changeMembershipRole(
+          ctx.adminB,
+          ctx.memB.id,
+          { idempotencyKey: `b03c-d2-${randomUUID()}`, organizationRoleId: workerRole!.id },
+          ctx.actorId,
+          req,
+        ),
+      suspendA(ctx, `b03c-g2-${randomUUID()}`),
+      ctx.memA,
+      ctx.memB,
+      ctx.adminA,
+      ctx.adminB,
+    );
+  });
+
+  it('B03 PAIR D order 1 — global deactivate A vs global suspend B', async () => {
+    const ctx = await seedTwoEffectiveAdmins();
+    await runConcurrentPair(
+      ctx.orgId,
+      deactivateA(ctx, `b03d-g1-${randomUUID()}`),
+      suspendB(ctx, `b03d-g2-${randomUUID()}`),
+      ctx.memA,
+      ctx.memB,
+      ctx.adminA,
+      ctx.adminB,
+    );
+  });
+
+  it('B03 PAIR D order 2 — global suspend B vs global deactivate A', async () => {
+    const ctx = await seedTwoEffectiveAdmins();
+    await runConcurrentPair(
+      ctx.orgId,
+      suspendB(ctx, `b03d-g3-${randomUUID()}`),
+      deactivateA(ctx, `b03d-g4-${randomUUID()}`),
+      ctx.memA,
+      ctx.memB,
+      ctx.adminA,
+      ctx.adminB,
+    );
+  });
+
+  async function seedPairEDesk() {
+    const ctx = await seedTwoEffectiveAdmins();
+    const custom = await roleService.createRole(
+      ctx.orgId,
+      {
+        name: 'PAIR E desk',
+        membershipRole: MembershipRole.WORKER,
+        permissions: { 'users-roles': { read: true, write: true, manage: true } },
+      },
+      ctx.actorId,
+    );
+    await roleVersion.createApprovedVersion(ctx.orgId, custom.id, ctx.actorId, { changeReason: 'B03E' });
+    await roleVersion.assignRoleToMembership(ctx.orgId, ctx.memB.id, custom.id, ctx.actorId, {
+      assignmentMode: OrganizationRoleAssignmentMode.FOLLOW_LATEST_APPROVED_VERSION,
+    });
+    expect(await countEffectiveOrgAdmins(prisma, ctx.orgId)).toBe(2);
+    const changes = { permissions: { 'users-roles': { read: true, write: false, manage: false } } };
+    const preview = await roleChange.previewRoleChange(ctx.orgId, custom.id, changes, ctx.actorId);
+    const apply = (key: string) =>
+      roleChange.applyRoleChange(
+        ctx.orgId,
+        custom.id,
+        {
+          previewHash: preview.previewHash,
+          expectedRoleVersion: preview.currentVersionNumber,
+          reason: 'B03E apply',
+          idempotencyKey: key,
+          changes,
+        },
+        ctx.actorId,
+      );
+    return { ...ctx, apply };
+  }
+
+  it('B03 PAIR E order 1 — global suspend A vs applyRoleChange removing B admin', async () => {
+    const ctx = await seedPairEDesk();
+    await runConcurrentPair(
+      ctx.orgId,
+      suspendA(ctx, `b03e-g1-${randomUUID()}`),
+      () => ctx.apply(`b03e-a1-${randomUUID()}`),
+      ctx.memA,
+      ctx.memB,
+      ctx.adminA,
+      ctx.adminB,
+      expectPairEDenied,
+    );
+  });
+
+  it('B03 PAIR E order 2 — applyRoleChange vs global suspend A', async () => {
+    const ctx = await seedPairEDesk();
+    await runConcurrentPair(
+      ctx.orgId,
+      () => ctx.apply(`b03e-a2-${randomUUID()}`),
+      suspendA(ctx, `b03e-g2-${randomUUID()}`),
+      ctx.memA,
+      ctx.memB,
+      ctx.adminA,
+      ctx.adminB,
+      expectPairEDenied,
     );
   });
 });
