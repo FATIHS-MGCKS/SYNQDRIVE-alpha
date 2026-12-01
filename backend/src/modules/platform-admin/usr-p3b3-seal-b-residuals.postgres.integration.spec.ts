@@ -16,9 +16,14 @@ import {
   UserPlatformRole,
   UserStatus,
 } from '@prisma/client';
-import { encryptMfaSecret } from '@modules/iam-mfa/iam-mfa-crypto.util';
+import { encryptMfaSecret, hashStepUpToken } from '@modules/iam-mfa/iam-mfa-crypto.util';
+import { ASSURANCE_LEVEL_MFA } from '@shared/auth/auth-session-claims.types';
 import { authenticator } from 'otplib';
 import { AuthMfaLoginService } from '@modules/auth/auth-mfa-login.service';
+import { IamMfaStepUpService } from '@modules/iam-mfa/iam-mfa-step-up.service';
+import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
+import { buildMfaClaims } from '@shared/auth/auth-session-claims.types';
+import { decodeAccessToken } from './testing/usr-p3b3-pg.harness';
 import { createUsrP3a3IdentityPgStack } from '@modules/users/testing/usr-p3a3-identity-pg-stack.helper';
 import {
   assertUsrP3a3FirstLoginHttpDb,
@@ -59,6 +64,7 @@ function resetTokenFromLastMail(sendPasswordReset: jest.Mock): string {
   let prisma: PrismaClient;
   let ctx: ReturnType<typeof createUsrP3b3SessionEvidenceStack>;
   let p3a: ReturnType<typeof createUsrP3a3IdentityPgStack>;
+  let stepUp: IamMfaStepUpService;
   const req = trustedInternalMaAuditReq;
   const envBackup = { ...process.env };
 
@@ -78,6 +84,7 @@ function resetTokenFromLastMail(sendPasswordReset: jest.Mock): string {
     prisma = new PrismaClient();
     ctx = createUsrP3b3SessionEvidenceStack(prisma);
     p3a = createUsrP3a3IdentityPgStack(prisma);
+    stepUp = new IamMfaStepUpService(prisma as never);
   });
 
   afterAll(async () => {
@@ -85,7 +92,9 @@ function resetTokenFromLastMail(sendPasswordReset: jest.Mock): string {
     process.env = envBackup;
   });
 
-  it('B08-A — credential setup confirm HTTP denied while globally suspended', async () => {
+  it.each([['SUSPENDED', GOVERNED_SUSPEND_REASON] as const, ['INACTIVE', GOVERNED_DEACTIVATE_REASON] as const])(
+    'B08-A — credential setup confirm HTTP denied while globally %s',
+    async (blockedLabel, reason) => {
     assertUsrP3a3FirstLoginHttpDb(USR_P3B3_PG_OPT_IN);
     process.env.JWT_SECRET = USR_P3A3_FIRST_LOGIN_HTTP_JWT_SECRET;
     const loginCtx = await createUsrP3a3FirstLoginHttpApp(prisma);
@@ -123,12 +132,28 @@ function resetTokenFromLastMail(sendPasswordReset: jest.Mock): string {
           status: UserStatus.ACTIVE,
         },
       });
-      await ctx.globalAccountLifecycle.suspendGlobalAccount(
-        provisioned.user.id,
-        { idempotencyKey: `b08a-sus-${randomUUID()}`, reason: GOVERNED_SUSPEND_REASON },
-        actorId,
-        req,
-      );
+      const blockFn =
+        blockedLabel === 'SUSPENDED'
+          ? () =>
+              ctx.globalAccountLifecycle.suspendGlobalAccount(
+                provisioned.user.id,
+                { idempotencyKey: `b08a-${blockedLabel}-${randomUUID()}`, reason },
+                actorId,
+                req,
+              )
+          : () =>
+              ctx.globalAccountLifecycle.deactivateGlobalAccount(
+                provisioned.user.id,
+                { idempotencyKey: `b08a-${blockedLabel}-${randomUUID()}`, reason },
+                actorId,
+                req,
+              );
+      await blockFn();
+      const blocked = await prisma.user.findUniqueOrThrow({
+        where: { id: provisioned.user.id },
+        select: { status: true, passwordHash: true },
+      });
+      expect(blocked.status).toBe(blockedLabel === 'SUSPENDED' ? UserStatus.SUSPENDED : UserStatus.INACTIVE);
       const confirm = await request(loginCtx.app.getHttpServer())
         .post('/api/v1/auth/password-reset/confirm')
         .send({
@@ -137,18 +162,31 @@ function resetTokenFromLastMail(sendPasswordReset: jest.Mock): string {
           confirmPassword: 'B08a-New-Passw0rd!',
         });
       expect([401, 403]).toContain(confirm.status);
+      const after = await prisma.user.findUniqueOrThrow({
+        where: { id: provisioned.user.id },
+        select: { status: true, passwordHash: true },
+      });
+      expect(after).toEqual(blocked);
     } finally {
       await loginCtx.app.close();
       process.env.JWT_SECRET = USR_P3A3_HTTP_JWT_SECRET;
     }
-  });
+  },
+  );
 
-  it('B08-B — valid TOTP denied after global block; factors preserved on reactivate', async () => {
+  it('B08-B — valid MFA pending + TOTP denied after global block; factors preserved on reactivate', async () => {
     assertUsrP3a3FirstLoginHttpDb(USR_P3B3_PG_OPT_IN);
     process.env.JWT_SECRET = USR_P3A3_FIRST_LOGIN_HTTP_JWT_SECRET;
     const loginCtx = await createUsrP3a3FirstLoginHttpApp(prisma);
-    const { actorId, targetId } = await seedOrgUser(prisma);
+    const { orgId, actorId, targetId } = await seedOrgUser(prisma);
+    await seedActiveMembership(prisma, orgId, targetId);
+    const password = 'B08b-Login-Passw0rd!';
     const secret = authenticator.generateSecret();
+    const email = (await prisma.user.findUniqueOrThrow({ where: { id: targetId } })).email!;
+    await prisma.user.update({
+      where: { id: targetId },
+      data: { passwordHash: await bcrypt.hash(password, 10) },
+    });
     const factor = await prisma.userMfaFactor.create({
       data: {
         userId: targetId,
@@ -161,9 +199,20 @@ function resetTokenFromLastMail(sendPasswordReset: jest.Mock): string {
     });
     try {
       const authMfa: AuthMfaLoginService = loginCtx.app.get(AuthMfaLoginService);
-      const live = await prisma.user.findUniqueOrThrow({
+      const liveBefore = await prisma.user.findUniqueOrThrow({
         where: { id: targetId },
-        select: { sessionVersion: true, securityVersion: true },
+        select: {
+          status: true,
+          securityVersion: true,
+          sessionVersion: true,
+          platformRole: true,
+        },
+      });
+      const pending = authMfa.signMfaPendingToken({
+        userId: targetId,
+        sessionVersion: liveBefore.sessionVersion,
+        securityVersion: liveBefore.securityVersion,
+        platformRole: liveBefore.platformRole,
       });
       await ctx.globalAccountLifecycle.deactivateGlobalAccount(
         targetId,
@@ -171,19 +220,15 @@ function resetTokenFromLastMail(sendPasswordReset: jest.Mock): string {
         actorId,
         req,
       );
+      const liveAfter = await prisma.user.findUniqueOrThrow({
+        where: { id: targetId },
+        select: { status: true, securityVersion: true, sessionVersion: true },
+      });
+      expect(liveAfter.status).toBe(UserStatus.INACTIVE);
+      expect(liveAfter.securityVersion).toBeGreaterThan(liveBefore.securityVersion);
       const code = authenticator.generate(secret);
       expect(authenticator.check(code, secret)).toBe(true);
-      await expect(
-        authMfa.completeLoginMfa({
-          mfaPendingToken: authMfa.signMfaPendingToken({
-            userId: targetId,
-            sessionVersion: live.sessionVersion,
-            securityVersion: live.securityVersion,
-            platformRole: UserPlatformRole.USER,
-          }),
-          code,
-        }),
-      ).rejects.toThrow();
+      await expect(authMfa.completeLoginMfa({ mfaPendingToken: pending, code })).rejects.toThrow();
 
       await ctx.globalAccountLifecycle.reactivateGlobalAccount(
         targetId,
@@ -200,12 +245,12 @@ function resetTokenFromLastMail(sendPasswordReset: jest.Mock): string {
     }
   });
 
-  it('B08-C — paused processIntents leaves durable refresh/grant rows until replay', async () => {
+  it('B08-C — authoritative invalidation before deferred processIntents (refresh + grant)', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
     const mem = await seedActiveMembership(prisma, orgId, targetId);
     const live = await prisma.user.findUniqueOrThrow({
       where: { id: targetId },
-      select: { email: true, sessionVersion: true, securityVersion: true },
+      select: { email: true, sessionVersion: true, securityVersion: true, status: true },
     });
     const session = await ctx.p2.refresh.issueTokenPair(
       {
@@ -222,46 +267,120 @@ function resetTokenFromLastMail(sendPasswordReset: jest.Mock): string {
         membershipVersion: mem.membershipVersion,
       },
     );
-    const refreshBefore = await prisma.refreshToken.count({ where: { userId: targetId } });
-    const grantBefore = await prisma.userMfaStepUpGrant.count({ where: { userId: targetId } });
+    const decoded = decodeAccessToken(session.accessToken);
+    const binding = {
+      tokenFamily: String(decoded.tokenFamily ?? ''),
+      organizationId: orgId,
+      membershipId: mem.id,
+      sessionVersion: live.sessionVersion,
+      securityVersion: live.securityVersion,
+      membershipVersion: mem.membershipVersion,
+    };
+    const grant = await stepUp.createGrant({
+      userId: targetId,
+      actionScope: STEP_UP_ACTION.AUDIT_EXPORT,
+      claims: buildMfaClaims({ securityVersion: live.securityVersion }),
+      binding,
+    });
+    const refreshRow = await prisma.refreshToken.findFirstOrThrow({
+      where: { userId: targetId, revokedAt: null },
+      select: { id: true, family: true, revokedAt: true },
+    });
+    expect(refreshRow.revokedAt).toBeNull();
 
-    const processSpy = jest.spyOn(ctx.p2.sessionPolicy, 'processIntents').mockResolvedValue([]);
-    await ctx.globalAccountLifecycle.suspendGlobalAccount(
+    const origProcess = ctx.p2.sessionPolicy.processIntents.bind(ctx.p2.sessionPolicy);
+    let releaseProcess!: () => void;
+    const processBlocked = new Promise<void>((resolve) => {
+      releaseProcess = resolve;
+    });
+    jest.spyOn(ctx.p2.sessionPolicy, 'processIntents').mockImplementation(async (ids) => {
+      await processBlocked;
+      return origProcess(ids);
+    });
+
+    const suspendPromise = ctx.globalAccountLifecycle.suspendGlobalAccount(
       targetId,
       { idempotencyKey: `b08c-${randomUUID()}`, reason: GOVERNED_SUSPEND_REASON },
       actorId,
       req,
     );
+    const deadline = Date.now() + 30_000;
+    while (Date.now() < deadline) {
+      const st = (await prisma.user.findUniqueOrThrow({ where: { id: targetId }, select: { status: true } }))
+        .status;
+      if (st === UserStatus.SUSPENDED) break;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    expect(
+      (await prisma.user.findUniqueOrThrow({ where: { id: targetId }, select: { status: true } })).status,
+    ).toBe(UserStatus.SUSPENDED);
 
-    expect(await prisma.refreshToken.count({ where: { userId: targetId } })).toBe(refreshBefore);
-    expect(await prisma.userMfaStepUpGrant.count({ where: { userId: targetId } })).toBe(grantBefore);
-    const intents = await prisma.iamSessionRevocationIntent.findMany({
-      where: { userId: targetId },
-      select: { id: true },
+    const midRefresh = await prisma.refreshToken.findUniqueOrThrow({ where: { id: refreshRow.id } });
+    expect(midRefresh.revokedAt).not.toBeNull();
+    const survivingGrant = await prisma.userMfaStepUpGrant.count({
+      where: { userId: targetId, consumedAt: null },
     });
-    expect(intents.length).toBeGreaterThan(0);
+    expect(survivingGrant).toBe(0);
+    expect(
+      await stepUp.validateGrant(targetId, grant.stepUpToken, STEP_UP_ACTION.AUDIT_EXPORT, binding),
+    ).toBe(false);
 
-    processSpy.mockRestore();
-    await ctx.p2.sessionPolicy.processIntents(intents.map((i) => i.id));
+    releaseProcess();
+    await suspendPromise;
+    jest.restoreAllMocks();
     await expect(ctx.p2.refresh.rotate(session.refreshToken)).rejects.toThrow();
-    const done = await prisma.iamSessionRevocationIntent.count({
-      where: {
-        userId: targetId,
-        status: { in: [IamSessionRevocationStatus.COMPLETED] },
-      },
-    });
-    expect(done).toBeGreaterThan(0);
   });
 
   it('B08-D — audit persistence rollback leaves no partial global mutation (nonempty row proof)', async () => {
     const { orgId, actorId, targetId } = await seedOrgUser(prisma);
-    await seedActiveMembership(prisma, orgId, targetId);
+    const mem = await seedActiveMembership(prisma, orgId, targetId);
+    const live = await prisma.user.findUniqueOrThrow({
+      where: { id: targetId },
+      select: { email: true, sessionVersion: true, securityVersion: true, status: true },
+    });
+    await ctx.p2.refresh.issueTokenPair(
+      {
+        id: targetId,
+        email: live.email!,
+        platformRole: UserPlatformRole.USER,
+        sessionVersion: live.sessionVersion,
+        securityVersion: live.securityVersion,
+      },
+      {
+        organizationId: orgId,
+        membershipId: mem.id,
+        role: 'WORKER',
+        membershipVersion: mem.membershipVersion,
+      },
+    );
+    const refreshBefore = await prisma.refreshToken.findMany({
+      where: { userId: targetId },
+      select: { id: true, revokedAt: true, family: true },
+    });
+    expect(refreshBefore.length).toBeGreaterThan(0);
+    const rawGrant = `b08d-grant-${randomUUID()}`;
+    await prisma.userMfaStepUpGrant.create({
+      data: {
+        userId: targetId,
+        tokenHash: hashStepUpToken(rawGrant),
+        actionScope: STEP_UP_ACTION.AUDIT_EXPORT,
+        assuranceLevel: ASSURANCE_LEVEL_MFA,
+        authMethods: ['pwd', 'totp'],
+        authenticatedAt: new Date(),
+        mfaAuthenticatedAt: new Date(),
+        tokenFamily: 'b08d-family',
+        expiresAt: new Date(Date.now() + 60_000),
+      },
+    });
+    const grantsBefore = await prisma.userMfaStepUpGrant.findMany({
+      where: { userId: targetId },
+      select: { id: true, consumedAt: true },
+    });
+    expect(grantsBefore.length).toBeGreaterThan(0);
     const before = await prisma.user.findUniqueOrThrow({
       where: { id: targetId },
       select: { status: true, securityVersion: true, sessionVersion: true },
     });
-    const refreshBefore = await prisma.refreshToken.count({ where: { userId: targetId } });
-    const grantsBefore = await prisma.userMfaStepUpGrant.count({ where: { userId: targetId } });
     const intentsBefore = await prisma.iamSessionRevocationIntent.count({ where: { userId: targetId } });
     const outboxBefore = await prisma.masterAdminAuditOutbox.count({ where: { subjectUserId: targetId } });
 
@@ -283,8 +402,16 @@ function resetTokenFromLastMail(sendPasswordReset: jest.Mock): string {
       select: { status: true, securityVersion: true, sessionVersion: true },
     });
     expect(after).toEqual(before);
-    expect(await prisma.refreshToken.count({ where: { userId: targetId } })).toBe(refreshBefore);
-    expect(await prisma.userMfaStepUpGrant.count({ where: { userId: targetId } })).toBe(grantsBefore);
+    const refreshAfter = await prisma.refreshToken.findMany({
+      where: { userId: targetId },
+      select: { id: true, revokedAt: true, family: true },
+    });
+    expect(refreshAfter).toEqual(refreshBefore);
+    const grantsAfter = await prisma.userMfaStepUpGrant.findMany({
+      where: { userId: targetId },
+      select: { id: true, consumedAt: true },
+    });
+    expect(grantsAfter).toEqual(grantsBefore);
     expect(await prisma.iamSessionRevocationIntent.count({ where: { userId: targetId } })).toBe(
       intentsBefore,
     );
@@ -293,23 +420,31 @@ function resetTokenFromLastMail(sendPasswordReset: jest.Mock): string {
     );
   });
 
-  it('B08-E — post-commit response loss simulation retains durable state', async () => {
+  it('B08-E — post-commit acknowledgement failure after durable commit', async () => {
     const { actorId, targetId } = await seedOrgUser(prisma);
     const key = `b08e-${randomUUID()}`;
-    const deliverySpy = jest
-      .spyOn(ctx.stack.auditDelivery, 'attemptImmediateDelivery')
-      .mockResolvedValue('FAILED');
-    const first = await ctx.globalAccountLifecycle.deactivateGlobalAccount(
-      targetId,
-      { idempotencyKey: key, reason: GOVERNED_DEACTIVATE_REASON },
-      actorId,
-      req,
-    );
-    deliverySpy.mockRestore();
-    expect(first.resultingGlobalStatus).toBe(UserStatus.INACTIVE);
-    expect(
-      (await prisma.user.findUniqueOrThrow({ where: { id: targetId } })).status,
-    ).toBe(UserStatus.INACTIVE);
+    const before = await prisma.user.findUniqueOrThrow({
+      where: { id: targetId },
+      select: { status: true, securityVersion: true },
+    });
+    jest
+      .spyOn(ctx.p2.sessionPolicy, 'processIntents')
+      .mockRejectedValueOnce(new Error('B08e_post_commit_ack_loss'));
+    await expect(
+      ctx.globalAccountLifecycle.deactivateGlobalAccount(
+        targetId,
+        { idempotencyKey: key, reason: GOVERNED_DEACTIVATE_REASON },
+        actorId,
+        req,
+      ),
+    ).rejects.toThrow('B08e_post_commit_ack_loss');
+    jest.restoreAllMocks();
+    const afterCommit = await prisma.user.findUniqueOrThrow({
+      where: { id: targetId },
+      select: { status: true, securityVersion: true },
+    });
+    expect(afterCommit.status).toBe(UserStatus.INACTIVE);
+    expect(afterCommit.securityVersion).toBeGreaterThan(before.securityVersion);
     const replay = await ctx.globalAccountLifecycle.deactivateGlobalAccount(
       targetId,
       { idempotencyKey: key, reason: GOVERNED_DEACTIVATE_REASON },
@@ -317,6 +452,12 @@ function resetTokenFromLastMail(sendPasswordReset: jest.Mock): string {
       req,
     );
     expect(replay.idempotentReplay).toBe(true);
+    expect(replay.previousGlobalStatus).toBe(UserStatus.ACTIVE);
+    expect(replay.resultingGlobalStatus).toBe(UserStatus.INACTIVE);
+    expect(
+      (await prisma.user.findUniqueOrThrow({ where: { id: targetId }, select: { securityVersion: true } }))
+        .securityVersion,
+    ).toBe(afterCommit.securityVersion);
   });
 
   it('B08-F — preservation + historical idempotent replay after global cycle', async () => {

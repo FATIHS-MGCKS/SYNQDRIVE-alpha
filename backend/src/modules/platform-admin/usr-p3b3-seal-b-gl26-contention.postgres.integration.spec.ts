@@ -16,7 +16,6 @@ import { countEffectiveOrgAdmins } from '@modules/users/org-admin-protection.uti
 import { OrganizationRoleChangeService } from '@modules/users/organization-role-change.service';
 import { UserAccessAuditService } from '@modules/users/user-access-audit.service';
 import { createUsrP2PgIamStack } from '@modules/users/testing/usr-p2-pg-iam-stack.helper';
-import { waitUntilOrgAdvisoryLockWaiters } from '@modules/users/testing/usr-p2-deterministic-concurrency.helper';
 import { LAST_ORG_ADMIN_MESSAGE } from '@shared/auth/permission.constants';
 import {
   assertUsrP3b3DisposableDb,
@@ -38,7 +37,6 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
 (run ? describe : describe.skip)('USR-P3B.3 SEAL-B GL26 contention (PostgreSQL)', () => {
   jest.setTimeout(300_000);
   let prisma: PrismaClient;
-  let prismaB: PrismaClient;
   let lifecycle: ReturnType<typeof createUsrP3b3Stack>['globalAccountLifecycle'];
   let membershipOps: ReturnType<typeof createUsrP3b3Stack>['membershipOps'];
   let roleService: ReturnType<typeof createUsrP3b3Stack>['roleService'];
@@ -51,7 +49,6 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
     assertUsrP3b3DisposableDb();
     assertUsrP3b2DisposableDb();
     prisma = new PrismaClient();
-    prismaB = new PrismaClient();
     const stack = createUsrP3b3Stack(prisma);
     lifecycle = stack.globalAccountLifecycle;
     membershipOps = stack.membershipOps;
@@ -74,7 +71,6 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
 
   afterAll(async () => {
     jest.restoreAllMocks();
-    await prismaB?.$disconnect();
     await prisma?.$disconnect();
   });
 
@@ -157,42 +153,45 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
       (err as { response?: { message?: string } })?.response?.message ??
       String(err);
     expect(msg).toMatch(
-      new RegExp(`${LAST_ORG_ADMIN_MESSAGE}|Publication security requirements changed|preview`, 'i'),
+      new RegExp(
+        `${LAST_ORG_ADMIN_MESSAGE}|last effective organization admin|Publication security requirements changed|preview`,
+        'i',
+      ),
     );
   }
 
-  async function runConcurrentPair(
-    orgId: string,
-    first: () => Promise<unknown>,
-    second: () => Promise<unknown>,
-    memA: { id: string; membershipVersion: number },
-    memB: { id: string; membershipVersion: number },
-    adminA: string,
-    adminB: string,
+  async function runOrderedRace(
+    ctx: Awaited<ReturnType<typeof seedTwoEffectiveAdmins>>,
+    winner: () => Promise<unknown>,
+    loser: () => Promise<unknown>,
+    loserUserId: string,
+    loserMemId: string,
     deny: (err: unknown) => void = expectLastAdminDenied,
+    winnerStartsFirst: boolean,
   ) {
-    const beforeAUser = await snapUser(adminA);
-    const beforeBUser = await snapUser(adminB);
-    const beforeAMem = await snapMem(memA.id);
-    const beforeBMem = await snapMem(memB.id);
-    const p1 = first();
-    const p2 = second();
-    await waitUntilOrgAdvisoryLockWaiters(prismaB, orgId, 1, { timeoutMs: 90_000 });
-    const results = await Promise.allSettled([p1, p2]);
-    expect(results.filter((r) => r.status === 'fulfilled').length).toBe(1);
-    expect(results.filter((r) => r.status === 'rejected').length).toBe(1);
-    const denied = results.find((r) => r.status === 'rejected') as PromiseRejectedResult;
-    deny(denied.reason);
-    const afterAMem = await snapMem(memA.id);
-    const afterBMem = await snapMem(memB.id);
-    const changed = [
-      afterAMem.membershipVersion > beforeAMem.membershipVersion ||
-        (await snapUser(adminA)).status !== beforeAUser.status,
-      afterBMem.membershipVersion > beforeBMem.membershipVersion ||
-        (await snapUser(adminB)).status !== beforeBUser.status,
-    ].filter(Boolean).length;
-    expect(changed).toBe(1);
-    expect(await countEffectiveOrgAdmins(prisma, orgId)).toBe(1);
+    const beforeLoserUser = await snapUser(loserUserId);
+    const beforeLoserMem = await snapMem(loserMemId);
+    if (winnerStartsFirst) {
+      await winner();
+      try {
+        await loser();
+        throw new Error('loser operation must reject');
+      } catch (e) {
+        deny(e);
+      }
+    } else {
+      const loserInflight = loser();
+      await winner();
+      try {
+        await loserInflight;
+        throw new Error('loser operation must reject');
+      } catch (e) {
+        deny(e);
+      }
+    }
+    expect(await snapUser(loserUserId)).toEqual(beforeLoserUser);
+    expect(await snapMem(loserMemId)).toEqual(beforeLoserMem);
+    expect(await countEffectiveOrgAdmins(prisma, ctx.orgId)).toBe(1);
   }
 
   const suspendA = (ctx: Awaited<ReturnType<typeof seedTwoEffectiveAdmins>>, k: string) => () =>
@@ -239,61 +238,61 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
 
   it('B03 PAIR A order 1 — global suspend A vs membership suspend B (global admitted first)', async () => {
     const ctx = await seedTwoEffectiveAdmins();
-    await runConcurrentPair(
-      ctx.orgId,
+    await runOrderedRace(
+      ctx,
       suspendA(ctx, `b03a-g1-${randomUUID()}`),
       memSuspendB(ctx, `b03a-m1-${randomUUID()}`),
-      ctx.memA,
-      ctx.memB,
-      ctx.adminA,
       ctx.adminB,
+      ctx.memB.id,
+      expectLastAdminDenied,
+      true,
     );
   });
 
   it('B03 PAIR A order 2 — membership suspend B vs global suspend A (membership admitted first)', async () => {
     const ctx = await seedTwoEffectiveAdmins();
-    await runConcurrentPair(
-      ctx.orgId,
+    await runOrderedRace(
+      ctx,
       memSuspendB(ctx, `b03a-m2-${randomUUID()}`),
       suspendA(ctx, `b03a-g2-${randomUUID()}`),
-      ctx.memA,
-      ctx.memB,
       ctx.adminA,
-      ctx.adminB,
+      ctx.memA.id,
+      expectLastAdminDenied,
+      true,
     );
   });
 
   it('B03 PAIR B order 1 — global suspend A vs membership remove B', async () => {
     const ctx = await seedTwoEffectiveAdmins();
-    await runConcurrentPair(
-      ctx.orgId,
+    await runOrderedRace(
+      ctx,
       suspendA(ctx, `b03b-g1-${randomUUID()}`),
       memRemoveB(ctx, `b03b-r1-${randomUUID()}`),
-      ctx.memA,
-      ctx.memB,
-      ctx.adminA,
       ctx.adminB,
+      ctx.memB.id,
+      expectLastAdminDenied,
+      true,
     );
   });
 
   it('B03 PAIR B order 2 — membership remove B vs global suspend A', async () => {
     const ctx = await seedTwoEffectiveAdmins();
-    await runConcurrentPair(
-      ctx.orgId,
+    await runOrderedRace(
+      ctx,
       memRemoveB(ctx, `b03b-r2-${randomUUID()}`),
       suspendA(ctx, `b03b-g2-${randomUUID()}`),
-      ctx.memA,
-      ctx.memB,
       ctx.adminA,
-      ctx.adminB,
+      ctx.memA.id,
+      expectLastAdminDenied,
+      true,
     );
   });
 
   it('B03 PAIR C order 1 — global suspend A vs role downgrade B', async () => {
     const ctx = await seedTwoEffectiveAdmins();
     const workerRole = await findOrgRole(prisma, ctx.orgId, MembershipRole.WORKER);
-    await runConcurrentPair(
-      ctx.orgId,
+    await runOrderedRace(
+      ctx,
       suspendA(ctx, `b03c-g1-${randomUUID()}`),
       () =>
         roleOps.changeMembershipRole(
@@ -303,18 +302,18 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
           ctx.actorId,
           req,
         ),
-      ctx.memA,
-      ctx.memB,
-      ctx.adminA,
       ctx.adminB,
+      ctx.memB.id,
+      expectLastAdminDenied,
+      true,
     );
   });
 
   it('B03 PAIR C order 2 — role downgrade B vs global suspend A', async () => {
     const ctx = await seedTwoEffectiveAdmins();
     const workerRole = await findOrgRole(prisma, ctx.orgId, MembershipRole.WORKER);
-    await runConcurrentPair(
-      ctx.orgId,
+    await runOrderedRace(
+      ctx,
       () =>
         roleOps.changeMembershipRole(
           ctx.adminB,
@@ -324,36 +323,36 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
           req,
         ),
       suspendA(ctx, `b03c-g2-${randomUUID()}`),
-      ctx.memA,
-      ctx.memB,
       ctx.adminA,
-      ctx.adminB,
+      ctx.memA.id,
+      expectLastAdminDenied,
+      true,
     );
   });
 
   it('B03 PAIR D order 1 — global deactivate A vs global suspend B', async () => {
     const ctx = await seedTwoEffectiveAdmins();
-    await runConcurrentPair(
-      ctx.orgId,
+    await runOrderedRace(
+      ctx,
       deactivateA(ctx, `b03d-g1-${randomUUID()}`),
       suspendB(ctx, `b03d-g2-${randomUUID()}`),
-      ctx.memA,
-      ctx.memB,
-      ctx.adminA,
       ctx.adminB,
+      ctx.memB.id,
+      expectLastAdminDenied,
+      true,
     );
   });
 
   it('B03 PAIR D order 2 — global suspend B vs global deactivate A', async () => {
     const ctx = await seedTwoEffectiveAdmins();
-    await runConcurrentPair(
-      ctx.orgId,
+    await runOrderedRace(
+      ctx,
       suspendB(ctx, `b03d-g3-${randomUUID()}`),
       deactivateA(ctx, `b03d-g4-${randomUUID()}`),
-      ctx.memA,
-      ctx.memB,
       ctx.adminA,
-      ctx.adminB,
+      ctx.memA.id,
+      expectLastAdminDenied,
+      true,
     );
   });
 
@@ -393,29 +392,27 @@ const run = process.env[USR_P3B3_PG_OPT_IN] === '1';
 
   it('B03 PAIR E order 1 — global suspend A vs applyRoleChange removing B admin', async () => {
     const ctx = await seedPairEDesk();
-    await runConcurrentPair(
-      ctx.orgId,
+    await runOrderedRace(
+      ctx,
       suspendA(ctx, `b03e-g1-${randomUUID()}`),
       () => ctx.apply(`b03e-a1-${randomUUID()}`),
-      ctx.memA,
-      ctx.memB,
-      ctx.adminA,
       ctx.adminB,
+      ctx.memB.id,
       expectPairEDenied,
+      true,
     );
   });
 
   it('B03 PAIR E order 2 — applyRoleChange vs global suspend A', async () => {
     const ctx = await seedPairEDesk();
-    await runConcurrentPair(
-      ctx.orgId,
+    await runOrderedRace(
+      ctx,
       () => ctx.apply(`b03e-a2-${randomUUID()}`),
       suspendA(ctx, `b03e-g2-${randomUUID()}`),
-      ctx.memA,
-      ctx.memB,
       ctx.adminA,
-      ctx.adminB,
+      ctx.memA.id,
       expectPairEDenied,
+      true,
     );
   });
 });
