@@ -48,9 +48,9 @@ export interface ConnectivityPlatformSummaryDto {
     no_signal: number;
   };
   platform: {
-    dimoTotal: number;
-    dimoConnected: number;
-    dimoDisconnected: number;
+    dimoTotal: number | null;
+    dimoConnected: number | null;
+    dimoDisconnected: number | null;
     pollErrorRatePercent: number | null;
     tokenHealthStatus: string;
   };

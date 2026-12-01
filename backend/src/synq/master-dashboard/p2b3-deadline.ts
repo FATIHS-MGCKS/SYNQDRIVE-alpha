@@ -37,6 +37,8 @@ export function moduleErrorFromDependencyFailure(err: unknown): string {
 export interface ComposerDeadlineContext {
   readonly startedAtMs: number;
   readonly deadlineAtMs: number;
+  /** Children must settle strictly before the outer composer guard so completed observations are composed. */
+  readonly childDeadlineAtMs: number;
   readonly budgetMs: number;
   elapsedMs(): number;
   remainingMs(): number;
@@ -44,18 +46,26 @@ export interface ComposerDeadlineContext {
   isExhausted(): boolean;
 }
 
+const COMPOSER_FINALIZATION_RESERVE_MAX_MS = 50;
+
+export function composerFinalizationReserveMs(budgetMs: number): number {
+  return Math.min(COMPOSER_FINALIZATION_RESERVE_MAX_MS, Math.floor(budgetMs / 10));
+}
+
 export function createComposerDeadline(budgetMs: number): ComposerDeadlineContext {
   const startedAtMs = monotonicNowMs();
   const deadlineAtMs = startedAtMs + budgetMs;
+  const childDeadlineAtMs = deadlineAtMs - composerFinalizationReserveMs(budgetMs);
   return {
     startedAtMs,
     deadlineAtMs,
+    childDeadlineAtMs,
     budgetMs,
     elapsedMs: () => Math.max(0, monotonicNowMs() - startedAtMs),
     remainingMs: () => Math.max(0, deadlineAtMs - monotonicNowMs()),
     childBudgetMs: (requestedMs: number) =>
-      Math.max(0, Math.min(requestedMs, deadlineAtMs - monotonicNowMs())),
-    isExhausted: () => deadlineAtMs - monotonicNowMs() <= 0,
+      Math.max(0, Math.min(requestedMs, childDeadlineAtMs - monotonicNowMs())),
+    isExhausted: () => childDeadlineAtMs - monotonicNowMs() <= 0,
   };
 }
 
@@ -106,7 +116,7 @@ async function raceCallerDeadline<T>(
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadlinePromise = new Promise<never>((_, reject) => {
     const parentRemaining = composer
-      ? Math.max(0, composer.deadlineAtMs - monotonicNowMs())
+      ? Math.max(0, composer.childDeadlineAtMs - monotonicNowMs())
       : effectiveMs;
     const waitMs = Math.min(effectiveMs, parentRemaining);
     if (waitMs <= 0) {
@@ -132,17 +142,15 @@ export async function withComposerCallerDeadline<T>(
   work: () => Promise<T>,
   options?: { composer?: ComposerDeadlineContext },
 ): Promise<T> {
-  const effectiveMs = effectiveBudgetMs(budgetMs, options?.composer);
+  const composer = options?.composer;
+  const effectiveMs = composer
+    ? Math.max(0, Math.min(budgetMs, composer.deadlineAtMs - monotonicNowMs()))
+    : budgetMs;
   if (effectiveMs <= 0) {
     throw new OperationalDependencyDeadlineError(dependency);
   }
-  let rawWork: Promise<T>;
-  try {
-    rawWork = work();
-  } catch (err) {
-    throw err;
-  }
-  return raceCallerDeadline(dependency, effectiveMs, rawWork, options?.composer);
+  const rawWork = work();
+  return raceCallerDeadline(dependency, effectiveMs, rawWork);
 }
 
 export async function withCallerDeadline<T>(

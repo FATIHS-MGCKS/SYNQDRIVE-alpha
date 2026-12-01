@@ -199,9 +199,9 @@ export class PlatformConnectivitySummaryService {
       providerScope: 'DIMO_LINKED_ONLY' as const,
       freshness,
       platform: {
-        dimoTotal: dimo?.total ?? 0,
-        dimoConnected: dimo?.connected ?? 0,
-        dimoDisconnected: dimo?.disconnected ?? 0,
+        dimoTotal: dimo?.total ?? null,
+        dimoConnected: dimo?.connected ?? null,
+        dimoDisconnected: dimo?.disconnected ?? null,
         pollErrorRatePercent: platformHealth?.monitoring?.errorRatePercent ?? null,
         tokenHealthStatus,
       },
