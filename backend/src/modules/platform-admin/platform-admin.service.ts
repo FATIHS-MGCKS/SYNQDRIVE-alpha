@@ -501,7 +501,7 @@ export class PlatformAdminService {
     return this.queueMonitoring.getAllQueueCounts();
   }
 
-  async getPlatformHealth() {
+  async composePlatformHealthSnapshot() {
     const now = new Date();
     const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
 
@@ -590,12 +590,20 @@ export class PlatformAdminService {
       },
       observability: {
         metricsConfigured: !!this.config.get<string>('METRICS_BEARER_TOKEN'),
+        grafanaConfigured: Boolean(this.config.get<string>('GRAFANA_INTERNAL_URL')),
+        prometheusConfigured: Boolean(this.config.get<string>('PROMETHEUS_INTERNAL_URL')),
+        alertmanagerConfigured: Boolean(this.config.get<string>('ALERTMANAGER_INTERNAL_URL')),
         grafanaUrl: this.config.get<string>('GRAFANA_INTERNAL_URL') ?? 'http://127.0.0.1:3000',
         prometheusUrl: this.config.get<string>('PROMETHEUS_INTERNAL_URL') ?? 'http://127.0.0.1:9090',
+        alertmanagerUrl: this.config.get<string>('ALERTMANAGER_INTERNAL_URL'),
       },
     };
 
-    return projectPlatformHealthForConsumer(rawHealth);
+    return rawHealth;
+  }
+
+  async getPlatformHealth() {
+    return projectPlatformHealthForConsumer(await this.composePlatformHealthSnapshot());
   }
 
   async getChangelogs(module?: string) {

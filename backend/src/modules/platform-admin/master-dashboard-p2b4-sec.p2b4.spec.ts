@@ -23,7 +23,7 @@ const CANARY =
 
 describe('Master Dashboard P2B.4 SEC — operational consumer payloads', () => {
   jest.setTimeout(30_000);
-  const platformAdmin = { getPlatformHealth: jest.fn() };
+  const platformAdmin = { getPlatformHealth: jest.fn(), composePlatformHealthSnapshot: jest.fn() };
   const billingAdmin = { getOverview: jest.fn() };
   const supportService = { getStats: jest.fn(), getNewest: jest.fn() };
   const resilienceStatus = {
@@ -71,20 +71,37 @@ describe('Master Dashboard P2B.4 SEC — operational consumer payloads', () => {
     service = module.get(PlatformDashboardService);
     service.onModuleInit();
     __resetDashboardDependencyAdmissionForTests();
-    platformAdmin.getPlatformHealth.mockResolvedValue({
+    const rawPlatformHealth = {
       generatedAt: EVAL_AT,
       overallStatus: 'healthy',
-      readiness: { status: 'ok' },
-      monitoring: {},
+      readiness: { status: 'ok', checks: {} },
+      monitoring: { errorRatePercent: 0, unhealthyWorkers: 0, systemHealth: 'healthy' },
+      alerts: [],
       queues: [],
+      queueMonitoring: {
+        availability: 'observed',
+        observedAt: EVAL_AT,
+        scope: 'replica',
+      },
+      statusEvaluation: {
+        aggregate: 'HEALTHY',
+        overall: 'healthy',
+        coverage: 'COMPLETE',
+        evaluatedAt: EVAL_AT,
+      },
+      integrations: { dimo: { total: 0, connected: 0, disconnected: 0, tokenHealth: { developer: { status: 'VALID' } } } },
       observability: {
         metricsConfigured: true,
+        grafanaConfigured: true,
+        prometheusConfigured: true,
+        alertmanagerConfigured: false,
         grafanaUrl: 'http://127.0.0.1:3000',
         prometheusUrl: 'http://127.0.0.1:9090',
         grafanaAccessHint: CANARY,
       },
-      statusEvaluation: { aggregate: 'HEALTHY', overall: 'healthy' },
-    });
+    };
+    platformAdmin.composePlatformHealthSnapshot.mockResolvedValue(rawPlatformHealth);
+    platformAdmin.getPlatformHealth.mockResolvedValue(rawPlatformHealth);
     billingAdmin.getOverview.mockResolvedValue({});
     supportService.getStats.mockResolvedValue({ totalOpen: 0, criticalOpen: 0 });
     supportService.getNewest.mockResolvedValue([]);

@@ -24,6 +24,18 @@
 | `backend/src/synq/master-dashboard/p2b4-consumer-safe-error.ts` | Structural projection, classification, sanitized server diagnostics |
 | R9 `r9-global-cache-sanitizer.ts` | **Preserved** — unchanged authority (SEC19) |
 
+## P2B4 semantic security seal (FIX01–FIX07, post `55226ffd`)
+
+| FIX | Outcome |
+|-----|---------|
+| FIX01 | Semantic allowlists in `p2b4-platform-health-consumer-contract.ts` (readiness keys, queue names, alert titles/summaries, monitoring `systemHealth` enum, DIMO developer status) |
+| FIX02 | No epoch fallbacks; invalid alert timestamps dropped; null/absent counts preserved; canonical `VALID`/`EXPIRED` token status without connectivity remap |
+| FIX03 | `composePlatformHealthSnapshot()` (internal) vs single `projectPlatformHealthForConsumer` at HTTP + operational embed; idempotent re-projection |
+| FIX04 | Unique request-scoped `createMasterDashboardCorrelationId()`; admission marker import cycle removed |
+| FIX05 | Fetch-error i18n closed-set; hook catch path never forwards `e.message` |
+| FIX06 | SEC matrix restored to canonical meanings; removed mis-labeled adversarial matrix |
+| FIX07 | Vehicle Detail Typecheck job `143215041729`: **tsc OOM exit 134** at 6144MB heap (logs inspected — not attributed to P2B4 types alone) |
+
 ## P2B4 structural security seal (FIX01–FIX07)
 
 | FIX | Outcome |

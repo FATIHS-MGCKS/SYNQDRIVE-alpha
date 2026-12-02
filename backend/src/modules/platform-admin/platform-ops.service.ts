@@ -376,15 +376,15 @@ export class PlatformOpsService {
     const alertmanagerUrl = this.alertmanager.getAlertmanagerUrl();
     return projectConsumerObservabilityBlock({
       metricsConfigured: !!this.config.get<string>('METRICS_BEARER_TOKEN'),
-      grafanaUrl,
-      prometheusUrl,
-      alertmanagerUrl,
+      grafanaConfigured: Boolean(grafanaUrl),
+      prometheusConfigured: Boolean(prometheusUrl),
+      alertmanagerConfigured: Boolean(alertmanagerUrl),
     });
   }
 
   private async loadContext() {
     const generatedAt = new Date().toISOString();
-    const correlationId = createMasterDashboardCorrelationId(generatedAt);
+    const correlationId = createMasterDashboardCorrelationId();
     const moduleErrors: Partial<Record<string, string>> = {};
     const resilience = this.resilienceStatus.getResilienceStatus();
 

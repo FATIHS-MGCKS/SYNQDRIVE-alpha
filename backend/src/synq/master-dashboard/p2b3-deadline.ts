@@ -13,7 +13,7 @@ import { OperationalDependencyDeadlineError } from './p2b3-caller-deadline-error
 
 export { P2B3_CALLER_DEADLINE_MARKER, OperationalDependencyDeadlineError } from './p2b3-caller-deadline-error';
 
-export const P2B3_ADMISSION_BUSY_MARKER = 'admission_unavailable' as const;
+export { P2B3_ADMISSION_BUSY_MARKER } from './p2b3-dependency-admission';
 
 export interface ComposerDeadlineContext {
   readonly startedAtMs: number;

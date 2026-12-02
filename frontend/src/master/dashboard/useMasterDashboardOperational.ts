@@ -5,7 +5,12 @@ import {
   subscribeOperationalDashboard,
 } from './operational-cache';
 import { loadFrontendMasterDashboardP2b3Budget } from './p2b3-frontend-budget';
+import { OPERATIONAL_FETCH_UNAVAILABLE_I18N_KEY } from './operational-cache';
 import { useLanguage, type TranslationKey } from '../../i18n/LanguageContext';
+import {
+  isMasterDashboardOperationalFetchErrorI18nKey,
+  type MasterDashboardOperationalFetchErrorI18nKey,
+} from '../../../../shared/master-dashboard/consumer-safe-error-contract';
 import { mapDashboardOverallToNavState } from './operational-status-contract';
 import type { OperationalClientProjection } from './operational-projection';
 import type { MasterDashboardOperationalDto } from './types';
@@ -32,8 +37,10 @@ function resolveOperationalFetchErrorMessage(
   translate: (key: TranslationKey, vars?: Record<string, string | number>) => string,
 ): string | null {
   if (!fetchError) return null;
-  if (fetchError.startsWith('master.')) return translate(fetchError as TranslationKey);
-  return translate('master.dashboard.operationalFetchUnavailable');
+  if (isMasterDashboardOperationalFetchErrorI18nKey(fetchError)) {
+    return translate(fetchError as TranslationKey);
+  }
+  return translate(OPERATIONAL_FETCH_UNAVAILABLE_I18N_KEY);
 }
 
 export function useMasterDashboardOperational(): UseMasterDashboardOperationalResult {
@@ -57,15 +64,14 @@ export function useMasterDashboardOperational(): UseMasterDashboardOperationalRe
     try {
       await fetchOperationalDashboard(force);
       setError(null);
-    } catch (e) {
-      const message = e instanceof Error ? e.message : 'Dashboard konnte nicht geladen werden';
+    } catch {
       if (!storeSnapshot.data) {
-        setError(message);
+        setError(translate(OPERATIONAL_FETCH_UNAVAILABLE_I18N_KEY as MasterDashboardOperationalFetchErrorI18nKey));
       }
     } finally {
       setLoading(false);
     }
-  }, [storeSnapshot.data]);
+  }, [storeSnapshot.data, t]);
 
   useEffect(() => {
     void load();

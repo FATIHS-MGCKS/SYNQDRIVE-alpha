@@ -93,3 +93,18 @@ export function legacyMarkerToConsumerCode(
 export function isDashboardComposerDependencyKey(key: string): key is DashboardComposerDependencyKey {
   return (DASHBOARD_COMPOSER_DEPENDENCY_KEYS as readonly string[]).includes(key);
 }
+
+/** Approved operational client fetch error i18n keys (fail-closed resolver). */
+export const MASTER_DASHBOARD_OPERATIONAL_FETCH_ERROR_I18N_KEYS = [
+  'master.dashboard.operationalRequestDeadlineExceeded',
+  'master.dashboard.operationalFetchUnavailable',
+] as const;
+
+export type MasterDashboardOperationalFetchErrorI18nKey =
+  (typeof MASTER_DASHBOARD_OPERATIONAL_FETCH_ERROR_I18N_KEYS)[number];
+
+export function isMasterDashboardOperationalFetchErrorI18nKey(
+  value: string,
+): value is MasterDashboardOperationalFetchErrorI18nKey {
+  return (MASTER_DASHBOARD_OPERATIONAL_FETCH_ERROR_I18N_KEYS as readonly string[]).includes(value);
+}

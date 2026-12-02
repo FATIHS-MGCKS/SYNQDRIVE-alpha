@@ -273,7 +273,7 @@ export class PlatformDashboardService implements OnModuleInit {
     budgets: MasterDashboardP2b3Budget,
   ): Promise<import('./platform-dashboard.types').DashboardOperationalDto> {
     const generatedAt = new Date().toISOString();
-    const correlationId = createMasterDashboardCorrelationId(generatedAt);
+    const correlationId = createMasterDashboardCorrelationId();
     const moduleErrors: Partial<Record<string, string>> = {};
     const recordModuleError = (dependency: string, err: unknown) => {
       moduleErrors[dependency] = moduleErrorFromDependencyFailure(err, {
@@ -292,7 +292,7 @@ export class PlatformDashboardService implements OnModuleInit {
     const platformHealthPromise: Promise<PlatformHealthValue | null> = withCallerDeadline(
       'platformHealth',
       platformHealthBudgetMs,
-      () => this.platformAdmin.getPlatformHealth(),
+      () => this.platformAdmin.composePlatformHealthSnapshot(),
       { composer },
     )
       .then((value) => {

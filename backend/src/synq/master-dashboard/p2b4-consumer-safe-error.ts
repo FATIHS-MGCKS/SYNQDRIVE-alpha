@@ -9,6 +9,7 @@ import {
   CONSUMER_QUEUE_MONITORING_REASONS,
   DASHBOARD_COMPOSER_DEPENDENCY_KEYS,
   MASTER_DASHBOARD_CONSUMER_ERROR_CODES,
+  MASTER_DASHBOARD_CONSUMER_OBSERVABILITY_ACCESS_CLASS,
   MASTER_DASHBOARD_LEGACY_MODULE_ERROR_MARKERS,
   type DashboardComposerDependencyKey,
   type MasterDashboardConsumerErrorCode,
@@ -19,9 +20,16 @@ import {
   legacyMarkerToConsumerCode,
 } from './consumer-safe-error-contract';
 import { P2B3_CALLER_DEADLINE_MARKER, OperationalDependencyDeadlineError } from './p2b3-caller-deadline-error';
-import { P2B3_ADMISSION_BUSY_MARKER } from './p2b3-deadline';
-import { OperationalDependencyAdmissionError } from './p2b3-dependency-admission';
-import { mapDimoDeveloperTokenStatus } from '../platform-operational-status/operational-status-contract';
+import { OperationalDependencyAdmissionError, P2B3_ADMISSION_BUSY_MARKER } from './p2b3-dependency-admission';
+import {
+  CONSUMER_AFFECTED_COMPONENTS,
+  CONSUMER_ALERT_SUMMARY_BY_TITLE,
+  CONSUMER_DIMO_DEVELOPER_TOKEN_STATUS,
+  CONSUMER_MONITORING_SYSTEM_HEALTH,
+  CONSUMER_QUEUE_NAME_SET,
+  CONSUMER_READINESS_CHECK_KEYS,
+  normalizeConsumerAlertTitle,
+} from './p2b4-platform-health-consumer-contract';
 
 const FORBIDDEN_SUBSTRINGS = [
   'password',
@@ -46,12 +54,17 @@ const FORBIDDEN_SUBSTRINGS = [
   'DELETE FROM ',
 ] as const;
 
-const POLL_ALERT_TITLE_PREFIX = 'Poll failure:';
+/** Request-scoped identifier — never derive from composition timestamps (concurrent ms collision). */
+export function createMasterDashboardCorrelationId(): string {
+  const id = randomUUID().replace(/-/g, '').slice(0, 16);
+  if (!isValidMasterDashboardCorrelationId(id)) {
+    throw new Error('invalid_master_dashboard_correlation_id');
+  }
+  return id;
+}
 
-export function createMasterDashboardCorrelationId(seed?: string): string {
-  const id = seed
-    ? createHash('sha256').update(seed).digest('hex').slice(0, 16)
-    : randomUUID().replace(/-/g, '').slice(0, 16);
+export function createMasterDashboardCorrelationIdFromRequestSeed(seed: string): string {
+  const id = createHash('sha256').update(seed).digest('hex').slice(0, 16);
   if (!isValidMasterDashboardCorrelationId(id)) {
     throw new Error('invalid_master_dashboard_correlation_id');
   }
@@ -146,17 +159,28 @@ export function buildConsumerModuleErrorDetails(
 
 export function projectConsumerObservabilityBlock(input: {
   metricsConfigured: boolean;
-  grafanaUrl?: string | null;
-  prometheusUrl?: string | null;
-  alertmanagerUrl?: string | null;
+  grafanaConfigured: boolean;
+  prometheusConfigured: boolean;
+  alertmanagerConfigured: boolean;
 }): MasterDashboardConsumerObservabilityDto {
   return {
     metricsConfigured: Boolean(input.metricsConfigured),
     accessClass: 'restricted_operational_runbook',
-    grafanaConfigured: Boolean(input.grafanaUrl),
-    prometheusConfigured: Boolean(input.prometheusUrl),
-    alertmanagerConfigured: Boolean(input.alertmanagerUrl),
+    grafanaConfigured: Boolean(input.grafanaConfigured),
+    prometheusConfigured: Boolean(input.prometheusConfigured),
+    alertmanagerConfigured: Boolean(input.alertmanagerConfigured),
   };
+}
+
+export function isConsumerProjectedPlatformHealth(health: Record<string, unknown>): boolean {
+  const observability = health.observability;
+  if (!observability || typeof observability !== 'object') return false;
+  const obs = observability as Record<string, unknown>;
+  return (
+    obs.accessClass === MASTER_DASHBOARD_CONSUMER_OBSERVABILITY_ACCESS_CLASS &&
+    !('grafanaUrl' in obs) &&
+    !('prometheusUrl' in obs)
+  );
 }
 
 const OVERALL_STATUS = ['healthy', 'warning', 'critical', 'unknown'] as const;
@@ -189,20 +213,9 @@ function isoTimestampOrNull(value: unknown): string | null {
   return Number.isFinite(Date.parse(value)) ? value : null;
 }
 
-function sanitizeBoundedConsumerString(
-  value: unknown,
-  maxLen: number,
-  fallback: string,
-): string {
-  if (typeof value !== 'string' || !value.trim()) return fallback;
-  const trimmed = value.trim().slice(0, maxLen);
-  if (containsForbiddenConsumerSubstring(trimmed)) {
-    return fallback;
-  }
-  return trimmed;
-}
-
-function projectReadinessForConsumer(readiness: unknown): { status: 'ok' | 'degraded'; checks: Record<string, { status: 'ok' | 'error'; responseMs?: number }> } | null {
+function projectReadinessForConsumer(
+  readiness: unknown,
+): { status: 'ok' | 'degraded'; checks: Record<string, { status: 'ok' | 'error'; responseMs?: number }> } | null {
   if (!readiness || typeof readiness !== 'object') return null;
   const raw = readiness as Record<string, unknown>;
   const status = asMember(raw.status, READINESS_STATUS);
@@ -210,8 +223,8 @@ function projectReadinessForConsumer(readiness: unknown): { status: 'ok' | 'degr
   const checksIn = raw.checks;
   const checks: Record<string, { status: 'ok' | 'error'; responseMs?: number }> = {};
   if (checksIn && typeof checksIn === 'object') {
-    for (const [key, entry] of Object.entries(checksIn as Record<string, unknown>)) {
-      if (!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(key)) continue;
+    for (const key of CONSUMER_READINESS_CHECK_KEYS) {
+      const entry = (checksIn as Record<string, unknown>)[key];
       if (!entry || typeof entry !== 'object') continue;
       const checkStatus = asMember((entry as Record<string, unknown>).status, DEP_CHECK_STATUS);
       if (!checkStatus) continue;
@@ -222,17 +235,15 @@ function projectReadinessForConsumer(readiness: unknown): { status: 'ok' | 'degr
   return { status, checks };
 }
 
-function projectMonitoringForConsumer(monitoring: unknown): Record<string, number | string | null> | null {
+function projectMonitoringForConsumer(monitoring: unknown): Record<string, number | string> | null {
   if (!monitoring || typeof monitoring !== 'object') return null;
   const raw = monitoring as Record<string, unknown>;
-  const out: Record<string, number | string | null> = {};
+  const out: Record<string, number | string> = {};
   const errorRatePercent = finiteNumberOrNull(raw.errorRatePercent);
   if (errorRatePercent != null) out.errorRatePercent = errorRatePercent;
   const unhealthyWorkers = finiteNumberOrNull(raw.unhealthyWorkers);
   if (unhealthyWorkers != null) out.unhealthyWorkers = unhealthyWorkers;
-  const systemHealth = typeof raw.systemHealth === 'string' && !containsForbiddenConsumerSubstring(raw.systemHealth)
-    ? raw.systemHealth.slice(0, 64)
-    : null;
+  const systemHealth = asMember(raw.systemHealth, CONSUMER_MONITORING_SYSTEM_HEALTH);
   if (systemHealth) out.systemHealth = systemHealth;
   return Object.keys(out).length ? out : {};
 }
@@ -240,7 +251,7 @@ function projectMonitoringForConsumer(monitoring: unknown): Record<string, numbe
 function projectQueueRowForConsumer(row: unknown): Record<string, unknown> | null {
   if (!row || typeof row !== 'object') return null;
   const raw = row as Record<string, unknown>;
-  const queue = typeof raw.queue === 'string' && /^[a-zA-Z0-9_-]+$/.test(raw.queue) ? raw.queue : null;
+  const queue = typeof raw.queue === 'string' && CONSUMER_QUEUE_NAME_SET.has(raw.queue) ? raw.queue : null;
   if (!queue) return null;
   const status = asMember(raw.status, QUEUE_ROW_STATUS);
   const observation = asMember(raw.observation, QUEUE_OBSERVATION);
@@ -277,24 +288,30 @@ function projectQueueMonitoringForConsumer(
   return reason ? { availability, observedAt, scope, reason } : { availability, observedAt, scope };
 }
 
-function projectPlatformHealthAlertForConsumer(alert: Record<string, unknown>): Record<string, unknown> {
-  const severity = asMember(alert.severity, CONSUMER_PLATFORM_ALERT_SEVERITIES) ?? 'warning';
-  const title = sanitizeBoundedConsumerString(alert.title, 160, 'Operational alert');
-  let summary = sanitizeBoundedConsumerString(alert.summary, 320, 'Operational alert (details restricted).');
-  if (title.startsWith(POLL_ALERT_TITLE_PREFIX)) {
-    summary = 'A telemetry poll job failed in the selected window.';
-  }
-  const affectedComponent =
-    typeof alert.affectedComponent === 'string' && /^[A-Za-z0-9 _-]+$/.test(alert.affectedComponent)
-      ? alert.affectedComponent.slice(0, 64)
-      : undefined;
-  const firstSeen = isoTimestampOrNull(alert.firstSeen) ?? new Date(0).toISOString();
-  const lastSeen = isoTimestampOrNull(alert.lastSeen) ?? firstSeen;
+function projectPlatformHealthAlertForConsumer(
+  alert: Record<string, unknown>,
+): Record<string, unknown> | null {
+  const severity = asMember(alert.severity, CONSUMER_PLATFORM_ALERT_SEVERITIES);
+  if (!severity) return null;
+  const rawTitle = typeof alert.title === 'string' ? alert.title : '';
+  const normalizedTitle = normalizeConsumerAlertTitle(rawTitle);
+  if (!normalizedTitle) return null;
+  const summary = CONSUMER_ALERT_SUMMARY_BY_TITLE[normalizedTitle];
+  const affectedRaw =
+    typeof alert.affectedComponent === 'string' &&
+    (CONSUMER_AFFECTED_COMPONENTS as readonly string[]).includes(alert.affectedComponent)
+      ? alert.affectedComponent
+      : normalizedTitle === 'Poll failure'
+        ? 'Polling'
+        : undefined;
+  const firstSeen = isoTimestampOrNull(alert.firstSeen);
+  const lastSeen = isoTimestampOrNull(alert.lastSeen);
+  if (!firstSeen || !lastSeen) return null;
   return {
     severity,
-    title,
+    title: normalizedTitle,
     summary,
-    ...(affectedComponent ? { affectedComponent } : {}),
+    ...(affectedRaw ? { affectedComponent: affectedRaw } : {}),
     firstSeen,
     lastSeen,
   };
@@ -321,34 +338,66 @@ function projectDimoIntegrationsForConsumer(integrations: unknown): Record<strin
   const disconnected = finiteNumberOrNull(raw.disconnected);
   const tokenHealth = raw.tokenHealth as Record<string, unknown> | undefined;
   const developer = tokenHealth?.developer as Record<string, unknown> | undefined;
-  const developerStatus = mapDimoDeveloperTokenStatus(
-    developer?.status as 'VALID' | 'EXPIRED' | 'ERROR' | 'NEVER_ACQUIRED' | undefined,
-  );
+  const developerStatus = asMember(developer?.status, CONSUMER_DIMO_DEVELOPER_TOKEN_STATUS);
   return {
     dimo: {
-      total: total ?? 0,
-      connected: connected ?? 0,
-      disconnected: disconnected ?? Math.max(0, (total ?? 0) - (connected ?? 0)),
-      tokenHealth: { developer: { status: developerStatus } },
+      ...(total != null ? { total } : {}),
+      ...(connected != null ? { connected } : {}),
+      ...(disconnected != null ? { disconnected } : {}),
+      ...(developerStatus ? { tokenHealth: { developer: { status: developerStatus } } } : {}),
     },
   };
 }
 
+function resolveObservabilityBooleans(observability: Record<string, unknown> | undefined): {
+  metricsConfigured: boolean;
+  grafanaConfigured: boolean;
+  prometheusConfigured: boolean;
+  alertmanagerConfigured: boolean;
+} {
+  const metricsConfigured = Boolean(observability?.metricsConfigured);
+  if (isConsumerProjectedPlatformHealth({ observability })) {
+    return {
+      metricsConfigured,
+      grafanaConfigured: Boolean(observability?.grafanaConfigured),
+      prometheusConfigured: Boolean(observability?.prometheusConfigured),
+      alertmanagerConfigured: Boolean(observability?.alertmanagerConfigured),
+    };
+  }
+  return {
+    metricsConfigured,
+    grafanaConfigured: Boolean(
+      observability?.grafanaConfigured ?? observability?.grafanaUrl,
+    ),
+    prometheusConfigured: Boolean(
+      observability?.prometheusConfigured ?? observability?.prometheusUrl,
+    ),
+    alertmanagerConfigured: Boolean(
+      observability?.alertmanagerConfigured ?? observability?.alertmanagerUrl,
+    ),
+  };
+}
+
 export function projectPlatformHealthForConsumer<T extends Record<string, unknown>>(health: T): T {
+  if (isConsumerProjectedPlatformHealth(health)) {
+    return health;
+  }
+
   const generatedAt = isoTimestampOrNull(health.generatedAt);
-  const overallStatus = asMember(health.overallStatus, OVERALL_STATUS) ?? 'unknown';
-  const observability = health.observability as Record<string, unknown> | undefined;
-  const projectedObservability = projectConsumerObservabilityBlock({
-    metricsConfigured: Boolean(observability?.metricsConfigured),
-    grafanaUrl: observability?.grafanaUrl as string | undefined,
-    prometheusUrl: observability?.prometheusUrl as string | undefined,
-    alertmanagerUrl: observability?.alertmanagerUrl as string | undefined,
-  });
+  const overallStatus = asMember(health.overallStatus, OVERALL_STATUS);
+  if (!generatedAt || !overallStatus) {
+    throw new Error('consumer_platform_health_incomplete_snapshot');
+  }
+
+  const observabilityRaw = health.observability as Record<string, unknown> | undefined;
+  const projectedObservability = projectConsumerObservabilityBlock(
+    resolveObservabilityBooleans(observabilityRaw),
+  );
 
   const alerts = Array.isArray(health.alerts)
     ? (health.alerts as Array<Record<string, unknown>>)
-        .slice(0, 10)
         .map((alert) => projectPlatformHealthAlertForConsumer(alert))
+        .filter((alert): alert is Record<string, unknown> => alert != null)
     : [];
 
   const queues = Array.isArray(health.queues)
@@ -358,7 +407,7 @@ export function projectPlatformHealthForConsumer<T extends Record<string, unknow
     : [];
 
   const projected: Record<string, unknown> = {
-    generatedAt: generatedAt ?? new Date(0).toISOString(),
+    generatedAt,
     overallStatus,
     readiness: projectReadinessForConsumer(health.readiness),
     monitoring: projectMonitoringForConsumer(health.monitoring),
