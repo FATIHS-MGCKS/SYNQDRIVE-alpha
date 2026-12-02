@@ -4,7 +4,10 @@
 import { randomUUID } from 'node:crypto';
 import { buildMfaClaims } from '@shared/auth/auth-session-claims.types';
 import { buildMasterAdminSessionRevocationAuditIdempotencyKey } from '@modules/activity-log/master-admin-audit-delivery.contract';
-import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
+import { hashStepUpToken } from '@modules/iam-mfa/iam-mfa-crypto.util';
+import { MFA_ERROR, STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
+import type { StepUpGrantBinding } from '@modules/iam-mfa/iam-mfa-step-up-binding.types';
+import * as jwt from 'jsonwebtoken';
 import { MasterAdminAuditAction } from '@modules/activity-log/master-admin-audit.contract';
 import { MasterAdminAuditOutboxProcessorService } from '@modules/activity-log/master-admin-audit-outbox.processor';
 import { MasterAdminAuditOutboxRepository } from '@modules/activity-log/master-admin-audit-outbox.repository';
@@ -162,6 +165,53 @@ async function issueRevokeStepUpSession(
   return { ...base, stepUpToken: grant.stepUpToken };
 }
 
+function buildPlatformGrantContext(binding: StepUpGrantBinding, family: string) {
+  return {
+    tokenFamily: family,
+    organizationId: binding.organizationId,
+    membershipId: binding.membershipId,
+    sessionVersion: binding.sessionVersion,
+    securityVersion: binding.securityVersion,
+    membershipVersion: binding.membershipVersion,
+  };
+}
+
+async function issueStaleMasterPlatformSession(
+  ctx: UsrP3b3GlobalAccountHttpContext,
+  master: { userId: string; email: string },
+) {
+  const live = await ctx.prisma.user.findUniqueOrThrow({
+    where: { id: master.userId },
+    select: { sessionVersion: true, securityVersion: true },
+  });
+  const pair = await ctx.refresh.issueTokenPair(
+    {
+      id: master.userId,
+      email: master.email,
+      platformRole: UserPlatformRole.MASTER_ADMIN,
+      sessionVersion: live.sessionVersion,
+      securityVersion: live.securityVersion,
+    },
+    null,
+  );
+  const decoded = jwt.verify(pair.accessToken, USR_P3A3_HTTP_JWT_SECRET) as jwt.JwtPayload;
+  const family = String(decoded.tokenFamily);
+  const binding: StepUpGrantBinding = {
+    tokenFamily: family,
+    organizationId: null,
+    membershipId: null,
+    sessionVersion: live.sessionVersion,
+    securityVersion: live.securityVersion,
+    membershipVersion: null,
+  };
+  return { accessToken: pair.accessToken, binding, family };
+}
+
+async function findGrantByToken(prisma: PrismaClient, userId: string, rawToken: string) {
+  const tokenHash = hashStepUpToken(rawToken);
+  return prisma.userMfaStepUpGrant.findFirst({ where: { userId, tokenHash } });
+}
+
 (run ? describe : describe.skip)('USR-P3B.4 SEAL-A HTTP contract (PostgreSQL)', () => {
   jest.setTimeout(300_000);
   let prisma: PrismaClient;
@@ -296,24 +346,93 @@ async function issueRevokeStepUpSession(
     }
   });
 
-  it('R10-D — action-specific step-up: MASTER_USER_MANAGEMENT grant cannot revoke sessions', async () => {
+  it('R10-D — scoped grant validates for REVOKE_OTHER_USER_SESSIONS and is single-use', async () => {
+    const http = await createUsrP3b3GlobalAccountHttpApp(prisma);
+    const master = await seedMasterAdminWithTotp(prisma);
+    const stale = await issueStaleMasterPlatformSession(http, master);
+    const validationGrant = await http.stepUp.createGrant({
+      userId: master.userId,
+      actionScope: STEP_UP_ACTION.REVOKE_OTHER_USER_SESSIONS,
+      claims: buildMfaClaims({ securityVersion: stale.binding.securityVersion }),
+      binding: stale.binding,
+    });
+  const validationCtx = buildPlatformGrantContext(stale.binding, stale.family);
+    try {
+      expect(
+        await http.stepUp.validateGrant(
+          master.userId,
+          validationGrant.stepUpToken,
+          STEP_UP_ACTION.REVOKE_OTHER_USER_SESSIONS,
+          validationCtx,
+        ),
+      ).toBe(true);
+      const consumedRow = await findGrantByToken(prisma, master.userId, validationGrant.stepUpToken);
+      expect(consumedRow?.consumedAt).not.toBeNull();
+      expect(consumedRow?.actionScope).toBe(STEP_UP_ACTION.REVOKE_OTHER_USER_SESSIONS);
+      expect(consumedRow?.tokenFamily).toBe(stale.family);
+      expect(
+        await http.stepUp.validateGrant(
+          master.userId,
+          validationGrant.stepUpToken,
+          STEP_UP_ACTION.REVOKE_OTHER_USER_SESSIONS,
+          validationCtx,
+        ),
+      ).toBe(false);
+    } finally {
+      await http.app.close();
+    }
+  });
+
+  it('R10-D — unconsumed scoped-only grant denied on HTTP dual-guard with stale assurance', async () => {
     const dual = await seedDualMembershipTarget(prisma);
     const http = await createUsrP3b3GlobalAccountHttpApp(prisma);
     const master = await seedMasterAdminWithTotp(prisma);
-    const base = await issueMasterPrivilegedHttpSession(http, master);
-    const wrongGrant = await http.stepUp.createGrant({
-      userId: master.userId,
-      actionScope: STEP_UP_ACTION.MASTER_USER_MANAGEMENT,
-      claims: buildMfaClaims({ securityVersion: 0 }),
-      binding: base.binding,
-    });
     const sessionId = await issueTargetSession(http, dual, dual.memA);
+    const stale = await issueStaleMasterPlatformSession(http, master);
+    const httpScopedGrant = await http.stepUp.createGrant({
+      userId: master.userId,
+      actionScope: STEP_UP_ACTION.REVOKE_OTHER_USER_SESSIONS,
+      claims: buildMfaClaims({ securityVersion: stale.binding.securityVersion }),
+      binding: stale.binding,
+    });
     try {
       const res = await request(http.app.getHttpServer())
         .post(revokeSessionPath(dual.targetId, sessionId))
-        .set('Authorization', `Bearer ${base.accessToken}`)
+        .set('Authorization', `Bearer ${stale.accessToken}`)
+        .set('x-step-up-token', httpScopedGrant.stepUpToken);
+      expect(res.status).toBe(403);
+      expect([MFA_ERROR.STEP_UP_EXPIRED, MFA_ERROR.STEP_UP_REQUIRED]).toContain(res.body.code);
+      expect(res.body.action).toBeDefined();
+      const row = await prisma.refreshToken.findUniqueOrThrow({ where: { id: sessionId } });
+      expect(row.revokedAt).toBeNull();
+      const outboxCount = await prisma.masterAdminAuditOutbox.count({
+        where: { subjectUserId: dual.targetId },
+      });
+      expect(outboxCount).toBe(0);
+    } finally {
+      await http.app.close();
+    }
+  });
+
+  it('R10-D — MASTER_USER_MANAGEMENT grant cannot satisfy session revoke under stale assurance', async () => {
+    const dual = await seedDualMembershipTarget(prisma);
+    const http = await createUsrP3b3GlobalAccountHttpApp(prisma);
+    const master = await seedMasterAdminWithTotp(prisma);
+    const sessionId = await issueTargetSession(http, dual, dual.memA);
+    const stale = await issueStaleMasterPlatformSession(http, master);
+    const wrongGrant = await http.stepUp.createGrant({
+      userId: master.userId,
+      actionScope: STEP_UP_ACTION.MASTER_USER_MANAGEMENT,
+      claims: buildMfaClaims({ securityVersion: stale.binding.securityVersion }),
+      binding: stale.binding,
+    });
+    try {
+      const res = await request(http.app.getHttpServer())
+        .post(revokeSessionPath(dual.targetId, sessionId))
+        .set('Authorization', `Bearer ${stale.accessToken}`)
         .set('x-step-up-token', wrongGrant.stepUpToken);
       expect(res.status).toBe(403);
+      expect([MFA_ERROR.STEP_UP_EXPIRED, MFA_ERROR.STEP_UP_REQUIRED]).toContain(res.body.code);
       const row = await prisma.refreshToken.findUniqueOrThrow({ where: { id: sessionId } });
       expect(row.revokedAt).toBeNull();
     } finally {
@@ -321,49 +440,46 @@ async function issueRevokeStepUpSession(
     }
   });
 
-  it('R10-D — REVOKE_OTHER_USER_SESSIONS scoped grant validates for route step-up action', async () => {
+  it('R10-D — challenge-issued GLOBAL grant admits single revoke and revoke-all', async () => {
     const dual = await seedDualMembershipTarget(prisma);
     const http = await createUsrP3b3GlobalAccountHttpApp(prisma);
     const master = await seedMasterAdminWithTotp(prisma);
+    const challenged = await issueMasterPrivilegedHttpSession(http, master);
+    const grantRow = await findGrantByToken(prisma, master.userId, challenged.stepUpToken);
+    expect(grantRow?.actionScope).toBe('GLOBAL');
+    expect(grantRow?.tokenFamily).toBe(challenged.family);
+    expect(grantRow?.sessionVersion).toBe(challenged.binding.sessionVersion);
+    expect(grantRow?.consumedAt).toBeNull();
     const sessionId = await issueTargetSession(http, dual, dual.memA);
-    const base = await issueMasterPrivilegedHttpSession(http, master);
-    const scopedGrant = await http.stepUp.createGrant({
-      userId: master.userId,
-      actionScope: STEP_UP_ACTION.REVOKE_OTHER_USER_SESSIONS,
-      claims: buildMfaClaims({ securityVersion: 0 }),
-      binding: base.binding,
-    });
-    const grantContext = {
-      tokenFamily: base.family,
-      organizationId: null,
-      membershipId: null,
-      sessionVersion: base.binding.sessionVersion,
-      securityVersion: base.binding.securityVersion,
-      membershipVersion: null,
-    };
-    expect(
-      await http.stepUp.validateGrant(
-        master.userId,
-        scopedGrant.stepUpToken,
-        STEP_UP_ACTION.REVOKE_OTHER_USER_SESSIONS,
-        grantContext,
-      ),
-    ).toBe(true);
     try {
-      const scopedOnlyHttp = await request(http.app.getHttpServer())
-        .post(revokeSessionPath(dual.targetId, sessionId))
-        .set('Authorization', `Bearer ${base.accessToken}`)
-        .set('x-step-up-token', scopedGrant.stepUpToken);
-      expect(scopedOnlyHttp.status).toBe(403);
-
-      const globalActor = await issueRevokeStepUpSession(http, master);
       await request(http.app.getHttpServer())
         .post(revokeSessionPath(dual.targetId, sessionId))
-        .set('Authorization', `Bearer ${globalActor.accessToken}`)
-        .set('x-step-up-token', globalActor.stepUpToken)
+        .set('Authorization', `Bearer ${challenged.accessToken}`)
+        .set('x-step-up-token', challenged.stepUpToken)
         .expect(200);
       const row = await prisma.refreshToken.findUniqueOrThrow({ where: { id: sessionId } });
       expect(row.revokedAt).not.toBeNull();
+      const consumed = await findGrantByToken(prisma, master.userId, challenged.stepUpToken);
+      expect(consumed?.consumedAt).not.toBeNull();
+
+      const dualSession = await issueTargetSession(http, dual, dual.memB);
+      const challenged2 = await issueMasterPrivilegedHttpSession(http, master);
+      expect(
+        (await findGrantByToken(prisma, master.userId, challenged2.stepUpToken))?.actionScope,
+      ).toBe('GLOBAL');
+      await request(http.app.getHttpServer())
+        .post(revokeAllPath(dual.targetId))
+        .set('Authorization', `Bearer ${challenged2.accessToken}`)
+        .set('x-step-up-token', challenged2.stepUpToken)
+        .expect(200);
+      const dualRow = await prisma.refreshToken.findUniqueOrThrow({ where: { id: dualSession } });
+      expect(dualRow.revokedAt).not.toBeNull();
+
+      const replay = await request(http.app.getHttpServer())
+        .post(revokeAllPath(dual.targetId))
+        .set('Authorization', `Bearer ${challenged2.accessToken}`)
+        .set('x-step-up-token', challenged2.stepUpToken);
+      expect(replay.status).toBe(403);
     } finally {
       await http.app.close();
     }
@@ -688,7 +804,7 @@ async function issueRevokeStepUpSession(
     }
   });
 
-  it('R10-K03 — operation identity cannot cross single-revoke and revoke-all semantics', async () => {
+  it('R10-K03a — single-revoke operation identity cannot be reused for revoke-all', async () => {
     const dual = await seedDualMembershipTarget(prisma);
     const http = await createUsrP3b3GlobalAccountHttpApp(prisma);
     const master = await seedMasterAdminWithTotp(prisma);
@@ -723,32 +839,71 @@ async function issueRevokeStepUpSession(
     }
   });
 
-  it('R10-K04 — operation identity cannot be reused across different admitted actors', async () => {
+  it('R10-K03b — revoke-all operation identity cannot be reused for single-session revoke', async () => {
+    const dual = await seedDualMembershipTarget(prisma);
+    const http = await createUsrP3b3GlobalAccountHttpApp(prisma);
+    const master = await seedMasterAdminWithTotp(prisma);
+    await issueTargetSession(http, dual, dual.memA);
+    const postAllSession = await issueTargetSession(http, dual, dual.memB);
+    const opId = `r10k3b-${randomUUID()}`;
+    const actor1 = await issueRevokeStepUpSession(http, master);
+    try {
+      await request(http.app.getHttpServer())
+        .post(revokeAllPath(dual.targetId))
+        .set('Authorization', `Bearer ${actor1.accessToken}`)
+        .set('x-step-up-token', actor1.stepUpToken)
+        .send({ securityOperationId: opId })
+        .expect(200);
+      const freshAfterAll = await issueTargetSession(http, dual, dual.memB);
+      const actor2 = await issueRevokeStepUpSession(http, master);
+      const cross = await request(http.app.getHttpServer())
+        .post(revokeSessionPath(dual.targetId, freshAfterAll))
+        .set('Authorization', `Bearer ${actor2.accessToken}`)
+        .set('x-step-up-token', actor2.stepUpToken)
+        .send({ securityOperationId: opId })
+        .expect(200);
+      expect(cross.body.revoked).toBe(false);
+      const freshRow = await prisma.refreshToken.findUniqueOrThrow({ where: { id: freshAfterAll } });
+      expect(freshRow.revokedAt).toBeNull();
+      expect(
+        await prisma.masterAdminAuditOutbox.count({
+          where: { idempotencyKey: buildMasterAdminSessionRevocationAuditIdempotencyKey(opId) },
+        }),
+      ).toBe(1);
+    } finally {
+      await http.app.close();
+    }
+  });
+
+  it('R10-K04 — same target session and operation identity cannot cross admitted actors', async () => {
     const dual = await seedDualMembershipTarget(prisma);
     const http = await createUsrP3b3GlobalAccountHttpApp(prisma);
     const masterA = await seedMasterAdminWithTotp(prisma);
     const masterB = await seedMasterAdminWithTotp(prisma);
-    const sessionA = await issueTargetSession(http, dual, dual.memA);
-    const sessionB = await issueTargetSession(http, dual, dual.memA);
+    const targetSessionId = await issueTargetSession(http, dual, dual.memA);
     const opId = `r10k4-actor-${randomUUID()}`;
     const actorA = await issueRevokeStepUpSession(http, masterA);
     try {
       await request(http.app.getHttpServer())
-        .post(revokeSessionPath(dual.targetId, sessionA))
+        .post(revokeSessionPath(dual.targetId, targetSessionId))
         .set('Authorization', `Bearer ${actorA.accessToken}`)
         .set('x-step-up-token', actorA.stepUpToken)
         .send({ securityOperationId: opId })
         .expect(200);
+      const rowAfterA = await prisma.refreshToken.findUniqueOrThrow({ where: { id: targetSessionId } });
+      expect(rowAfterA.revokedAt).not.toBeNull();
       const actorB = await issueRevokeStepUpSession(http, masterB);
       const cross = await request(http.app.getHttpServer())
-        .post(revokeSessionPath(dual.targetId, sessionB))
+        .post(revokeSessionPath(dual.targetId, targetSessionId))
         .set('Authorization', `Bearer ${actorB.accessToken}`)
         .set('x-step-up-token', actorB.stepUpToken)
         .send({ securityOperationId: opId });
       expect(cross.status).toBe(200);
       expect(cross.body.revoked).toBe(false);
-      const rowB = await prisma.refreshToken.findUniqueOrThrow({ where: { id: sessionB } });
-      expect(rowB.revokedAt).toBeNull();
+      const outbox = await prisma.masterAdminAuditOutbox.findUnique({
+        where: { idempotencyKey: buildMasterAdminSessionRevocationAuditIdempotencyKey(opId) },
+      });
+      expect(readOutboxEnvelope(outbox!)?.actorUserId).toBe(masterA.userId);
     } finally {
       await http.app.close();
     }

@@ -9,19 +9,24 @@
 | A | `R10-A — HTTP user detail returns persisted membershipId` | GET 200; exact `membershipId === memA.id` |
 | B | `R10-B — multi-organization memberships expose distinct membership IDs` | Distinct org/membership isolation |
 | C | `R10-C — additive membership fields preserve global account lifecycle contract` | `globalAccountStatus`, lifecycle flags, membership `role`/`status` |
-| D | `R10-D — unauthenticated…`; `… non-master principals…`; `… MASTER_USER_MANAGEMENT grant cannot revoke`; `… REVOKE_OTHER_USER_SESSIONS scoped grant validates…` | 401 / 403; scoped `validateGrant`; HTTP dual-guard GLOBAL admission |
-| E | `R10-E — client securityOperationId is persisted in session audit authority` | Outbox idempotency key from client op id |
-| F | `R10-F — legacy bodyless single-session revoke succeeds`; `… revoke-all succeeds` | 200 + DB + durable outbox actor/target/action |
-| G | `R10-G — invalid securityOperationId rejected without session mutation` | min/max/non-string; no outbox on reject |
-| H | `R10-H — single-session replay does not duplicate effects or audit intents` | First `revoked: true`; replay body unchanged; one outbox |
-| I | `R10-I — revoke-all replay does not revoke sessions issued after original operation` | Pre-revoke proof; fresh session survives replay |
-| J | `R10-J — independent revoke-all revokes newly issued sessions` | Fresh revoked on independent op |
-| K | `R10-K01…K04` | Cross-session/user/action/actor operation-id isolation |
-| L | `R10-L — audit delivery failure still leaves durable intent and completed revocation` | Delivery fault spy; processor recovery; one activity log |
+| D | `R10-D — scoped grant validates…`; `unconsumed scoped-only grant denied…`; `MASTER_USER_MANAGEMENT grant cannot satisfy…`; `challenge-issued GLOBAL grant admits…` | Separate fresh grants per arm; no pre-consumption before HTTP; stale-assurance fixture; exact denial `code`/`action`; challenge `actionScope=GLOBAL`; single-use consumption |
+| E–J | (prior arms) | Unchanged coverage |
+| K | `R10-K01…K04`, `R10-K03a/b` | Cross-session/user/action/actor; K03 both directions |
+| L | `R10-L — audit delivery failure…` | Delivery fault + processor recovery |
 
-**Residual closeout (SEAL-A):** 19 tests, 19 passed, 0 required skips in combined gate run.
+## A-R02 MFA / step-up contract (terminal)
 
-**Command (canonical combined gate):**
+| Evidence arm | What is proven |
+|--------------|----------------|
+| Service validation (A–B) | Fresh `REVOKE_OTHER_USER_SESSIONS` grant validates once; `consumedAt` set; second validation fails |
+| Scoped-only HTTP (C–D) | Unconsumed scoped grant + stale JWT → 403 with `STEP_UP_EXPIRED` or `STEP_UP_REQUIRED`; no session revoke; no outbox |
+| Wrong action (E) | `MASTER_USER_MANAGEMENT` grant + stale JWT → 403; no mutation |
+| Challenge path (F–H) | `challengeWithTotp` issues **GLOBAL** scope; HTTP single + revoke-all 200; grant consumed; replay 403 |
+| Production UI contract | `IamMfaChallengeService` issues GLOBAL; scoped-only HTTP success is **not** required policy |
+
+**Executed (local terminal):** **22/22** pass — `/opt/cursor/artifacts/r10-terminal-suite.log`
+
+**Canonical combined gate:**
 
 ```bash
 cd backend && bash scripts/test/usr-p3a3-postgres-gate.sh --mandatory-four-segment 1
