@@ -413,6 +413,68 @@ describe('DimoR9WebhookHealthService distributed lock', () => {
   });
 });
 
+describe('P2B.3 TIME24 — R9 cache, provider state and distributed lock contracts preserved', () => {
+  it('TIME24 lock acquire/release with ownership handle, redis+memory cache, provider-state classification; composer does not depend on R9', async () => {
+    const triggers = {
+      listWebhooksDetailed: jest.fn().mockResolvedValue({ webhooks: [speedWebhook, ignitionWebhook], error: null }),
+      getWebhookSubscriberEntries: jest.fn().mockResolvedValue({ entries: cohortSubs, error: null }),
+    };
+    const handle = { key: 'test:lock', token: 'time24-token', acquiredAt: new Date() };
+    const lock = {
+      acquire: jest.fn().mockResolvedValue({ acquired: true, handle }),
+      release: jest.fn().mockResolvedValue(true),
+    };
+    const redis = { get: jest.fn().mockResolvedValue(null), setex: jest.fn().mockResolvedValue('OK'), set: jest.fn() };
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        DimoR9WebhookHealthService,
+        { provide: DimoTriggersService, useValue: triggers },
+        { provide: dimoR9WebhookHealthConfig.KEY, useValue: baseConfig },
+        { provide: RedisService, useValue: redis },
+        { provide: RedisDistributedLockService, useValue: lock },
+      ],
+    }).compile();
+    const service = moduleRef.get(DimoR9WebhookHealthService);
+
+    const fresh = await service.getHealth({ forceRefresh: true });
+    expect(fresh.overall).toBe('HEALTHY');
+    expect(fresh.providerAccessState).toBe('OK');
+    expect(fresh.servedFromCache).toBe(false);
+    expect(lock.acquire).toHaveBeenCalledWith('test:lock', 25_000);
+    expect(lock.release).toHaveBeenCalledWith(handle);
+    const cacheWrite = redis.setex.mock.calls.find((c) => c[0] === 'test:cache');
+    expect(cacheWrite).toBeDefined();
+    expect(cacheWrite?.[1]).toBe(Math.ceil(baseConfig.cacheTtlMs / 1000));
+    expect(JSON.parse(String(cacheWrite?.[2])).overall).toBe('HEALTHY');
+
+    const cached = await service.getHealth();
+    expect(cached.servedFromCache).toBe(true);
+    expect(triggers.listWebhooksDetailed).toHaveBeenCalledTimes(1);
+    expect(lock.acquire).toHaveBeenCalledTimes(1);
+
+    triggers.getWebhookSubscriberEntries.mockResolvedValue({
+      entries: null,
+      error: { code: 'DIMO_API_UNAVAILABLE', message: 'unauthorized', httpStatus: 401 },
+    });
+    const freshModule = await Test.createTestingModule({
+      providers: [
+        DimoR9WebhookHealthService,
+        { provide: DimoTriggersService, useValue: triggers },
+        { provide: dimoR9WebhookHealthConfig.KEY, useValue: baseConfig },
+      ],
+    }).compile();
+    const failed = await freshModule.get(DimoR9WebhookHealthService).getHealth({ forceRefresh: true });
+    expect(failed.providerAccessState).toBe('AUTH_ERROR');
+    expect(failed.overall).not.toBe('HEALTHY');
+
+    const { PlatformDashboardService } = await import('../platform-dashboard.service');
+    const paramtypes: unknown[] = Reflect.getMetadata('design:paramtypes', PlatformDashboardService) ?? [];
+    expect(paramtypes).not.toContain(DimoR9WebhookHealthService);
+    expect(paramtypes).not.toContain(RedisDistributedLockService);
+    expect(paramtypes).not.toContain(RedisService);
+  });
+});
+
 describe('OD-P2B-03 — DimoR9WebhookHealthService global cache authority (CACHE15/16)', () => {
   const CANARY = 'Bearer CANARY_R9_TOKEN userId=canary-user email=canary@evil.example';
 

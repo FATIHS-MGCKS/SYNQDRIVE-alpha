@@ -26,6 +26,25 @@
 | PAD-DEC-022 | No infra/SSH in consumer APIs (OD-P2B-07) | **OWNER_APPROVED** — **P2B.4** | P2B0 architecture audit |
 | PAD-DEC-023 | Canonical safe error contract (OD-P2B-08) | **OWNER_APPROVED** — **P2B.4** | P2B0 architecture audit |
 | PAD-DEC-024 | Playwright P2A/P2B in permanent CI (OD-P2B-09) | **OWNER_APPROVED** — **P2B.5** | P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md |
+| PAD-DEC-025 | Dashboard dependency admission capacity (OD-P2B-14) | **OWNER_APPROVED** (2026-12-01) | P2B3_TIMEOUT_FAILURE_RESILIENCE_2026-12-01.md |
+
+---
+
+## PAD-DEC-025 — OD-P2B-14 dependency admission capacity
+
+| Field | Value |
+|-------|-------|
+| ID | PAD-DEC-025 |
+| Topic | OD-P2B-14 bounded dashboard dependency admission |
+| STATUS | **OWNER_APPROVED** (2026-12-01) |
+| Scope | Dashboard composer dependencies only (not global composer mutex) |
+| MAX_IN_FLIGHT_PER_DEPENDENCY_PER_REPLICA | **1** |
+| CAPACITY_CONFIGURABLE | **YES** (`MASTER_DASHBOARD_P2B3_MAX_IN_FLIGHT_PER_DEPENDENCY`) |
+| ADMISSION_POLICY | **FAIL_FAST** — no waiting queue |
+| SLOT_RELEASE | **ACTUAL_WORK_COMPLETION_ONLY** — caller deadline does not release slot |
+| REJECTED_OBSERVATION | **UNKNOWN_OR_UNAVAILABLE** via `admission_unavailable` |
+| SLA claim | Initial conservative capacity — **not** a measured production SLA |
+| EVIDENCE | [`P2B3_TIMEOUT_FAILURE_RESILIENCE_2026-12-01.md`](../evidence/P2B3_TIMEOUT_FAILURE_RESILIENCE_2026-12-01.md) |
 
 ---
 

@@ -76,4 +76,6 @@ export const masterDashboardCs = {
 
   'master.dashboard.lastKnownCritical':
     'Naposledy potvrzeno kritické ({component}): {summary} — pozorováno {time}, aktuální stav nejistý',
+  'master.dashboard.operationalRequestDeadlineExceeded':
+    'Požadavek na provozní přehled vypršel dříve, než byl dokončen.',
 } as const;

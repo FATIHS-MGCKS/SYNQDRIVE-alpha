@@ -1,5 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { MasterDashboardP2b3RuntimeConfig } from '@config/master-dashboard-p2b3.config';
 import { BillingStatus, OrganizationStatus } from '@prisma/client';
 import * as fs from 'fs';
 import { PrismaService } from '@shared/database/prisma.service';
@@ -15,6 +16,18 @@ import type {
   DashboardIncidentSeverity,
   ResilienceStatusDto,
 } from './platform-dashboard.types';
+import {
+  createComposerDeadline,
+  moduleErrorFromDependencyFailure,
+  withCallerDeadline,
+  withComposerCallerDeadline,
+  type ComposerDeadlineContext,
+} from '../../synq/master-dashboard/p2b3-deadline';
+import { configureDashboardDependencyAdmission } from '../../synq/master-dashboard/p2b3-dependency-admission';
+import {
+  assertMasterDashboardP2b3Budgets,
+  type MasterDashboardP2b3Budget,
+} from '../../synq/master-dashboard/p2b3-deadline-budget.config';
 
 const BACKUP_OK_MAX_AGE_MS = 26 * 60 * 60 * 1000;
 const BACKUP_STALE_MAX_AGE_MS = 48 * 60 * 60 * 1000;
@@ -186,9 +199,9 @@ export class PlatformConnectivitySummaryService {
       providerScope: 'DIMO_LINKED_ONLY' as const,
       freshness,
       platform: {
-        dimoTotal: dimo?.total ?? 0,
-        dimoConnected: dimo?.connected ?? 0,
-        dimoDisconnected: dimo?.disconnected ?? 0,
+        dimoTotal: dimo?.total ?? null,
+        dimoConnected: dimo?.connected ?? null,
+        dimoDisconnected: dimo?.disconnected ?? null,
         pollErrorRatePercent: platformHealth?.monitoring?.errorRatePercent ?? null,
         tokenHealthStatus,
       },
@@ -197,8 +210,9 @@ export class PlatformConnectivitySummaryService {
 }
 
 @Injectable()
-export class PlatformDashboardService {
+export class PlatformDashboardService implements OnModuleInit {
   private readonly logger = new Logger(PlatformDashboardService.name);
+  private p2b3: MasterDashboardP2b3RuntimeConfig;
 
   private static readonly HIGH_VALUE_ENTITIES = new Set([
     'ORGANIZATION',
@@ -217,68 +231,130 @@ export class PlatformDashboardService {
     private readonly supportService: SupportService,
     private readonly resilienceStatus: PlatformResilienceStatusService,
     private readonly connectivitySummary: PlatformConnectivitySummaryService,
-  ) {}
+    private readonly config: ConfigService,
+  ) {
+    const loaded = this.config.get<MasterDashboardP2b3RuntimeConfig>('masterDashboardP2b3');
+    if (!loaded) {
+      throw new Error('masterDashboardP2b3 Nest configuration is missing (register master-dashboard-p2b3.config)');
+    }
+    assertMasterDashboardP2b3Budgets(loaded.budgets);
+    if (!Number.isFinite(loaded.maxInFlightPerDependency) || loaded.maxInFlightPerDependency < 1) {
+      throw new Error('masterDashboardP2b3 maxInFlightPerDependency must be a positive integer');
+    }
+    this.p2b3 = loaded;
+  }
+
+  onModuleInit(): void {
+    configureDashboardDependencyAdmission(this.p2b3.maxInFlightPerDependency);
+  }
+
+  private budgets(): MasterDashboardP2b3Budget {
+    return this.p2b3.budgets;
+  }
 
   async getOperationalDashboard(): Promise<import('./platform-dashboard.types').DashboardOperationalDto> {
+    const budgets = this.budgets();
+    const composer = createComposerDeadline(budgets.DASHBOARD_COMPOSER_TIMEOUT_MS);
+    return withComposerCallerDeadline(
+      'dashboardComposer',
+      budgets.DASHBOARD_COMPOSER_TIMEOUT_MS,
+      () => this.composeOperationalDashboard(composer, budgets),
+      { composer },
+    );
+  }
+
+  private async composeOperationalDashboard(
+    composer: ComposerDeadlineContext,
+    budgets: MasterDashboardP2b3Budget,
+  ): Promise<import('./platform-dashboard.types').DashboardOperationalDto> {
     const generatedAt = new Date().toISOString();
     const moduleErrors: Partial<Record<string, string>> = {};
 
     const resilience = this.resilienceStatus.getResilienceStatus();
 
-    let platformHealth: Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>> | null = null;
-    try {
-      platformHealth = await this.platformAdmin.getPlatformHealth();
-    } catch (err: unknown) {
-      moduleErrors.platformHealth = String((err as Error)?.message ?? err);
-    }
+    type PlatformHealthValue = Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>>;
+    let platformHealthForComposition: PlatformHealthValue | null = null;
+
+    const platformHealthBudgetMs = composer.childBudgetMs(budgets.PLATFORM_HEALTH_TIMEOUT_MS);
+    const platformHealthPromise: Promise<PlatformHealthValue | null> = withCallerDeadline(
+      'platformHealth',
+      platformHealthBudgetMs,
+      () => this.platformAdmin.getPlatformHealth(),
+      { composer },
+    )
+      .then((value) => {
+        platformHealthForComposition = value;
+        return value;
+      })
+      .catch((err: unknown) => {
+        moduleErrors.platformHealth = moduleErrorFromDependencyFailure(err);
+        return null;
+      });
+
+    const dependencyCall = <T>(dependency: string, work: () => Promise<T>) =>
+      withCallerDeadline(dependency, composer.childBudgetMs(budgets.DEPENDENCY_TIMEOUT_MS), work, {
+        composer,
+      });
+
+    const connectivityPromise = (async () => {
+      await platformHealthPromise;
+      return withCallerDeadline(
+        'connectivity',
+        composer.childBudgetMs(budgets.DEPENDENCY_TIMEOUT_MS),
+        () => this.connectivitySummary.getPlatformSummary(platformHealthForComposition),
+        { composer },
+      );
+    })();
 
     const [
       billingResult,
-      connectivityResult,
       supportResult,
       activityResult,
       businessResult,
       orgAttentionResult,
+      connectivityResult,
     ] = await Promise.allSettled([
-      this.billingAdmin.getOverview(),
-      this.connectivitySummary.getPlatformSummary(platformHealth),
-      this.loadSupportSnapshot(),
-      this.loadActivityHighlights(),
-      this.loadBusinessContext(),
-      this.loadOrganizationsAttention(),
+      dependencyCall('billing', () => this.billingAdmin.getOverview()),
+      dependencyCall('support', () => this.loadSupportSnapshot()),
+      dependencyCall('activity', () => this.loadActivityHighlights()),
+      dependencyCall('businessContext', () => this.loadBusinessContext()),
+      dependencyCall('organizationsAttention', () => this.loadOrganizationsAttention()),
+      connectivityPromise,
     ]);
+
+    const platformHealth = (await platformHealthPromise) ?? platformHealthForComposition;
 
     const billing = billingResult.status === 'fulfilled' ? billingResult.value : null;
     if (billingResult.status === 'rejected') {
-      moduleErrors.billing = String(billingResult.reason?.message ?? billingResult.reason);
+      moduleErrors.billing = moduleErrorFromDependencyFailure(billingResult.reason);
     }
 
     const connectivity = connectivityResult.status === 'fulfilled' ? connectivityResult.value : null;
     if (connectivityResult.status === 'rejected') {
-      moduleErrors.connectivity = String(connectivityResult.reason?.message ?? connectivityResult.reason);
+      moduleErrors.connectivity = moduleErrorFromDependencyFailure(connectivityResult.reason);
     }
 
     const support = supportResult.status === 'fulfilled' ? supportResult.value : null;
     if (supportResult.status === 'rejected') {
-      moduleErrors.support = String(supportResult.reason?.message ?? supportResult.reason);
+      moduleErrors.support = moduleErrorFromDependencyFailure(supportResult.reason);
     }
 
     const activity = activityResult.status === 'fulfilled' ? activityResult.value : [];
     if (activityResult.status === 'rejected') {
-      moduleErrors.activity = String(activityResult.reason?.message ?? activityResult.reason);
+      moduleErrors.activity = moduleErrorFromDependencyFailure(activityResult.reason);
     }
 
     const businessContext =
       businessResult.status === 'fulfilled' ? businessResult.value : null;
     if (businessResult.status === 'rejected') {
-      moduleErrors.businessContext = String(businessResult.reason?.message ?? businessResult.reason);
+      moduleErrors.businessContext = moduleErrorFromDependencyFailure(businessResult.reason);
     }
 
     const organizationsAttention =
       orgAttentionResult.status === 'fulfilled' ? orgAttentionResult.value : [];
     if (orgAttentionResult.status === 'rejected') {
-      moduleErrors.organizationsAttention = String(
-        orgAttentionResult.reason?.message ?? orgAttentionResult.reason,
+      moduleErrors.organizationsAttention = moduleErrorFromDependencyFailure(
+        orgAttentionResult.reason,
       );
     }
 
