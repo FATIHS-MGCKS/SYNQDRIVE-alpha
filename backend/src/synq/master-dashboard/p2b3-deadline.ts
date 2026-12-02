@@ -9,6 +9,7 @@ import {
   getDashboardDependencyAdmission,
 } from './p2b3-dependency-admission';
 import type { MasterDashboardP2b3Budget } from './p2b3-deadline-budget.config';
+import { MASTER_DASHBOARD_LEGACY_MODULE_ERROR_MARKERS } from '../../../../shared/master-dashboard/consumer-safe-error-contract';
 
 export const P2B3_CALLER_DEADLINE_MARKER = 'timeout' as const;
 export const P2B3_ADMISSION_BUSY_MARKER = 'admission_unavailable' as const;
@@ -31,7 +32,7 @@ export function moduleErrorFromDependencyFailure(err: unknown): string {
   if (err instanceof OperationalDependencyAdmissionError) {
     return P2B3_ADMISSION_BUSY_MARKER;
   }
-  return String((err as Error)?.message ?? err);
+  return MASTER_DASHBOARD_LEGACY_MODULE_ERROR_MARKERS.DEPENDENCY_UNAVAILABLE;
 }
 
 export interface ComposerDeadlineContext {

@@ -1,4 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import {
+  createMasterDashboardCorrelationId,
+  moduleErrorFromDependencyFailure,
+  projectConsumerObservabilityBlock,
+} from '../../synq/master-dashboard/p2b4-consumer-safe-error';
 import { ConfigService } from '@nestjs/config';
 import { BillingAdminService } from '../billing/billing-admin.service';
 import { PlatformAdminService } from './platform-admin.service';
@@ -51,6 +56,8 @@ const RUNBOOK_URLS: Record<string, string> = {
 
 @Injectable()
 export class PlatformOpsService {
+  private readonly logger = new Logger(PlatformOpsService.name);
+
   constructor(
     private readonly platformAdmin: PlatformAdminService,
     private readonly billingAdmin: BillingAdminService,
@@ -367,20 +374,17 @@ export class PlatformOpsService {
     const grafanaUrl = this.config.get<string>('GRAFANA_INTERNAL_URL') ?? 'http://127.0.0.1:3000';
     const prometheusUrl = this.config.get<string>('PROMETHEUS_INTERNAL_URL') ?? 'http://127.0.0.1:9090';
     const alertmanagerUrl = this.alertmanager.getAlertmanagerUrl();
-    return {
+    return projectConsumerObservabilityBlock({
+      metricsConfigured: !!this.config.get<string>('METRICS_BEARER_TOKEN'),
       grafanaUrl,
       prometheusUrl,
       alertmanagerUrl,
-      metricsConfigured: !!this.config.get<string>('METRICS_BEARER_TOKEN'),
-      grafanaAccessHint:
-        'Grafana, Prometheus und Alertmanager sind auf dem VPS nur via localhost erreichbar.',
-      sshTunnelExample:
-        'ssh -L 3000:127.0.0.1:3000 -L 9090:127.0.0.1:9090 -L 9093:127.0.0.1:9093 root@srv1374778.hstgr.cloud',
-    };
+    });
   }
 
   private async loadContext() {
     const generatedAt = new Date().toISOString();
+    const correlationId = createMasterDashboardCorrelationId(generatedAt);
     const moduleErrors: Partial<Record<string, string>> = {};
     const resilience = this.resilienceStatus.getResilienceStatus();
 
@@ -388,7 +392,11 @@ export class PlatformOpsService {
     try {
       platformHealth = await this.platformAdmin.getPlatformHealth();
     } catch (err: unknown) {
-      moduleErrors.platformHealth = String((err as Error)?.message ?? err);
+      moduleErrors.platformHealth = moduleErrorFromDependencyFailure(err, {
+        dependency: 'platformHealth',
+        correlationId,
+        logger: this.logger,
+      });
     }
 
     const [billingResult, connectivityResult] = await Promise.allSettled([
@@ -398,13 +406,21 @@ export class PlatformOpsService {
 
     const billing = billingResult.status === 'fulfilled' ? billingResult.value : null;
     if (billingResult.status === 'rejected') {
-      moduleErrors.billing = String(billingResult.reason?.message ?? billingResult.reason);
+      moduleErrors.billing = moduleErrorFromDependencyFailure(billingResult.reason, {
+        dependency: 'billing',
+        correlationId,
+        logger: this.logger,
+      });
     }
 
     const connectivity =
       connectivityResult.status === 'fulfilled' ? connectivityResult.value : null;
     if (connectivityResult.status === 'rejected') {
-      moduleErrors.connectivity = String(connectivityResult.reason?.message ?? connectivityResult.reason);
+      moduleErrors.connectivity = moduleErrorFromDependencyFailure(connectivityResult.reason, {
+        dependency: 'connectivity',
+        correlationId,
+        logger: this.logger,
+      });
     }
 
     const incidents = buildDashboardIncidents({

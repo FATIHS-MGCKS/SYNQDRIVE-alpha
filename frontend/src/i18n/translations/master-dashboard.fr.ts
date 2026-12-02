@@ -79,4 +79,14 @@ export const masterDashboardFr = {
     'Dernier critique confirmé ({component}) : {summary} — observé {time}, état actuel incertain',
   'master.dashboard.operationalRequestDeadlineExceeded':
     'La requête du tableau de bord opérationnel a expiré avant son achèvement.',
+  'master.dashboard.error.module.dependency_timeout': 'Délai dépassé pour la dépendance',
+  'master.dashboard.error.module.dependency_admission_unavailable': 'Admission de dépendance indisponible',
+  'master.dashboard.error.module.dependency_unavailable': 'Dépendance indisponible',
+  'master.dashboard.error.module.dependency_cancelled': 'Requête annulée',
+  'master.dashboard.error.module.internal_unavailable': 'Temporairement indisponible',
+  'master.dashboard.correlationRef': 'Référence : {id}',
+  'master.platformOps.tools.restrictedTitle': 'Accès à l’observabilité opérationnelle',
+  'master.platformOps.tools.restrictedDescription':
+    'Grafana, Prometheus et Alertmanager ne sont accessibles que via des runbooks opérationnels autorisés — pas via cette API consommateur.',
+  'master.platformOps.tools.metricsDisabledHint': 'La collecte de métriques hôte n’est pas entièrement configurée.',
 } as const;

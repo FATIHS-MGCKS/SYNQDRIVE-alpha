@@ -80,4 +80,14 @@ export const masterDashboardEn = {
     'Last confirmed critical ({component}): {summary} — observed {time}, current status uncertain',
   'master.dashboard.operationalRequestDeadlineExceeded':
     'Operational dashboard request timed out before completion.',
+  'master.dashboard.error.module.dependency_timeout': 'Dependency timed out',
+  'master.dashboard.error.module.dependency_admission_unavailable': 'Dependency admission unavailable',
+  'master.dashboard.error.module.dependency_unavailable': 'Dependency unavailable',
+  'master.dashboard.error.module.dependency_cancelled': 'Request cancelled',
+  'master.dashboard.error.module.internal_unavailable': 'Temporarily unavailable',
+  'master.dashboard.correlationRef': 'Reference: {id}',
+  'master.platformOps.tools.restrictedTitle': 'Operational observability access',
+  'master.platformOps.tools.restrictedDescription':
+    'Grafana, Prometheus, and Alertmanager are available only through authorized operational runbooks — not via this consumer API.',
+  'master.platformOps.tools.metricsDisabledHint': 'Host metrics collection is not fully configured.',
 } as const;

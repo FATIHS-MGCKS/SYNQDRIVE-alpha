@@ -1,3 +1,5 @@
+import type { MasterDashboardConsumerObservabilityDto } from '../../../../shared/master-dashboard/consumer-safe-error-contract';
+
 export type PlatformOpsState = 'healthy' | 'degraded' | 'critical' | 'unknown' | 'stale';
 
 export type PlatformOpsDomainChip = 'core' | 'processing' | 'edge' | 'external' | 'resilience';
@@ -221,13 +223,13 @@ export interface PlatformOpsAlertsDto {
   groups: PlatformOpsAlertGroupDto[];
 }
 
-export interface PlatformOpsToolsDto {
-  grafanaUrl: string;
-  prometheusUrl: string;
-  alertmanagerUrl: string;
-  metricsConfigured: boolean;
-  grafanaAccessHint: string;
-  sshTunnelExample: string;
+export interface PlatformOpsToolsDto extends MasterDashboardConsumerObservabilityDto {
+  /** @deprecated Legacy field — always empty in consumer payloads (P2B.4). */
+  grafanaUrl?: never;
+  prometheusUrl?: never;
+  alertmanagerUrl?: never;
+  grafanaAccessHint?: never;
+  sshTunnelExample?: never;
 }
 
 export interface PlatformOpsResilienceDto {

@@ -79,4 +79,14 @@ export const masterDashboardTr = {
     'Último crítico confirmado ({component}): {summary} — observado {time}, estado actual incierto',
   'master.dashboard.operationalRequestDeadlineExceeded':
     'Operasyonel pano isteği tamamlanmadan zaman aşımına uğradı.',
+  'master.dashboard.error.module.dependency_timeout': 'Bağımlılık zaman aşımı',
+  'master.dashboard.error.module.dependency_admission_unavailable': 'Bağımlılık kabulü kullanılamıyor',
+  'master.dashboard.error.module.dependency_unavailable': 'Bağımlılık kullanılamıyor',
+  'master.dashboard.error.module.dependency_cancelled': 'İstek iptal edildi',
+  'master.dashboard.error.module.internal_unavailable': 'Geçici olarak kullanılamıyor',
+  'master.dashboard.correlationRef': 'Referans: {id}',
+  'master.platformOps.tools.restrictedTitle': 'Operasyonel gözlemlenebilirlik erişimi',
+  'master.platformOps.tools.restrictedDescription':
+    'Grafana, Prometheus ve Alertmanager yalnızca yetkili operasyonel runbook’lar üzerinden kullanılabilir — bu tüketici API’si üzerinden değil.',
+  'master.platformOps.tools.metricsDisabledHint': 'Sunucu metrikleri tam olarak yapılandırılmamış.',
 } as const;

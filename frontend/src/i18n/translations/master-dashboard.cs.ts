@@ -78,4 +78,14 @@ export const masterDashboardCs = {
     'Naposledy potvrzeno kritické ({component}): {summary} — pozorováno {time}, aktuální stav nejistý',
   'master.dashboard.operationalRequestDeadlineExceeded':
     'Požadavek na provozní přehled vypršel dříve, než byl dokončen.',
+  'master.dashboard.error.module.dependency_timeout': 'Vypršel čas závislosti',
+  'master.dashboard.error.module.dependency_admission_unavailable': 'Závislost není přijata (kapacita)',
+  'master.dashboard.error.module.dependency_unavailable': 'Závislost nedostupná',
+  'master.dashboard.error.module.dependency_cancelled': 'Požadavek zrušen',
+  'master.dashboard.error.module.internal_unavailable': 'Dočasně nedostupné',
+  'master.dashboard.correlationRef': 'Reference: {id}',
+  'master.platformOps.tools.restrictedTitle': 'Přístup k nástrojům observability',
+  'master.platformOps.tools.restrictedDescription':
+    'Grafana, Prometheus a Alertmanager jsou dostupné pouze prostřednictvím autorizovaných provozních runbooků — nikoli přes toto spotřebitelské API.',
+  'master.platformOps.tools.metricsDisabledHint': 'Sběr metrik hostitele není plně nakonfigurován.',
 } as const;
