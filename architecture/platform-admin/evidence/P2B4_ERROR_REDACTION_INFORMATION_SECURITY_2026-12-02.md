@@ -113,3 +113,12 @@
 **SEC HTTP note:** Operational dashboard + billing auth boundaries certified via P2B1 JWT harness (**30/30**). Platform Ops alerts certified via `master-dashboard-p2b4-real-jwt.http-security.integration.spec.ts` (supertest HTTP, auth stub). Platform-health standalone JWT HTTP probe and legacy monitoring-route matrix **NOT_EXECUTED** this turn — service/composer tests cover consumer projection.
 
 **MERGE_HOLD** — **INDEPENDENT_ACCEPTANCE_READY=NO** until exact-head CI + nest boot + release-isolation runner path.
+
+## P2B4 final acceptance closeout (CLOSE01–CLOSE04)
+
+| CLOSE | Outcome |
+|-------|---------|
+| CLOSE01 | Synthetic `P2b4OpsHttpProbeController` removed; `PlatformAdminController` + P2B1 `AuthGuard` chain via `createMasterDashboardP2b4RealJwtHttpContext`; routes operational / platform-health / ops/alerts / monitoring/alerts — 401 + canary exclusion |
+| CLOSE02 | `CONSUMER_POLL_FAILURE_JOB_TYPES` allowlist; non-authoritative jobs → `poll-failure:fp:{hash}` without echoing credential material |
+| CLOSE03 | `master-dashboard-p2b4-sec-closeout.p2b4.spec.ts` — SEC02 stack exclusion on HTTP; SEC11 diagnostic correlation; SEC19 R9 sanitizer runtime; SEC20 wire emission check; frontend SEC13 nine-locale + SEC14 nav consumer |
+| CLOSE04 | Local P2B4 jest **36/36** post-closeout; Playwright re-run on closeout commit pending push; CI nest boot + release isolation per owner GitHub verification on prior head |

@@ -35,7 +35,7 @@ export type P2b1RealJwtHttpContext = {
 
 type MockMap = Record<string, unknown>;
 
-async function compileRealJwtPlatformAdminApp(input: {
+export async function compileRealJwtPlatformAdminApp(input: {
   harness: RefreshTokenHarness;
   platformAdminService: MockMap;
   prismaExtras?: MockMap;

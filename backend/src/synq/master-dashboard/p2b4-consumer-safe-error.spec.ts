@@ -176,6 +176,26 @@ describe('P2B.4 consumer-safe error projection', () => {
     expect(JSON.stringify(group)).not.toContain('postgres');
   });
 
+  it('non-authoritative poll job labels use fingerprint without echoing credential material', () => {
+    const projected = projectPlatformHealthForConsumer(
+      rawHealth({
+        alerts: [
+          {
+            severity: 'critical',
+            title: 'Poll failure: Bearer_sk_live_secret',
+            summary: CANARY,
+            firstSeen: EVAL_AT,
+            lastSeen: EVAL_AT,
+          },
+        ],
+      }),
+    );
+    const key = projected.alerts[0]?.incidentSourceKey ?? '';
+    expect(key).toMatch(/^poll-failure:fp:[a-f0-9]{8}$/);
+    expect(key).not.toContain('Bearer');
+    expect(key).not.toContain('sk_live');
+  });
+
   it('poll-failure variants keep distinct incidentSourceKey values', () => {
     const snap = rawHealth({
       alerts: [
@@ -188,7 +208,7 @@ describe('P2B.4 consumer-safe error projection', () => {
         },
         {
           severity: 'critical',
-          title: 'Poll failure: ENRICH',
+          title: 'Poll failure: TRIP_BEHAVIOR_ENRICHMENT',
           summary: CANARY,
           firstSeen: EVAL_AT,
           lastSeen: EVAL_AT,

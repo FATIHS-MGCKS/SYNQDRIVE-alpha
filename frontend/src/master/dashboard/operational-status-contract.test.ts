@@ -25,4 +25,22 @@ describe('operational-status-contract (shared)', () => {
       platformUnknown: false,
     });
   });
+
+  it('SEC14 — dashboard/sidebar consumer mapping remains stable for healthy and unknown', () => {
+    expect(mapDashboardOverallToNavState('healthy')).toEqual({
+      platformHealthy: true,
+      platformCritical: false,
+      platformUnknown: false,
+    });
+    expect(mapDashboardOverallToNavState('unknown')).toEqual({
+      platformHealthy: false,
+      platformCritical: false,
+      platformUnknown: true,
+    });
+    expect(mapDashboardOverallToNavState('critical')).toEqual({
+      platformHealthy: false,
+      platformCritical: true,
+      platformUnknown: false,
+    });
+  });
 });

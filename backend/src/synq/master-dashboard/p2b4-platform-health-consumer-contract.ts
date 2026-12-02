@@ -41,6 +41,17 @@ export const CONSUMER_ALERT_SUMMARY_BY_TITLE: Record<(typeof CONSUMER_PLATFORM_A
 
 export const CONSUMER_QUEUE_NAME_SET = new Set<string>(Object.values(QUEUE_NAMES));
 
+/** Authoritative DIMO poll job types from platform-admin monitoring composition (not regex-invented). */
+export const CONSUMER_POLL_FAILURE_JOB_TYPES = [
+  'SNAPSHOT',
+  'VEHICLE_SYNC',
+  'DTC_POLL',
+  'TRIP_TRACKING',
+  'TRIP_BEHAVIOR_ENRICHMENT',
+  'TIRE_RECALCULATION',
+  'TIRE_DS4_SHADOW',
+] as const;
+
 export function normalizeConsumerAlertTitle(title: string): (typeof CONSUMER_PLATFORM_ALERT_TITLES)[number] | null {
   if ((CONSUMER_PLATFORM_ALERT_TITLES as readonly string[]).includes(title)) {
     return title as (typeof CONSUMER_PLATFORM_ALERT_TITLES)[number];

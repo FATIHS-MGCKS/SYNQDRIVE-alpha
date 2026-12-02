@@ -26,6 +26,7 @@ import {
   CONSUMER_ALERT_SUMMARY_BY_TITLE,
   CONSUMER_DIMO_DEVELOPER_TOKEN_STATUS,
   CONSUMER_MONITORING_SYSTEM_HEALTH,
+  CONSUMER_POLL_FAILURE_JOB_TYPES,
   CONSUMER_QUEUE_NAME_SET,
   CONSUMER_READINESS_CHECK_KEYS,
   normalizeConsumerAlertTitle,
@@ -306,12 +307,14 @@ export function platformHealthSnapshotForIncidentComposition(
   };
 }
 
-function buildAlertIncidentSourceKey(rawTitle: string, normalizedTitle: string): string {
+export function buildAlertIncidentSourceKey(rawTitle: string, normalizedTitle: string): string {
   if (rawTitle.startsWith('Poll failure:')) {
     const job = rawTitle.slice('Poll failure:'.length).trim();
-    const safeJob =
-      /^[A-Za-z0-9_-]{1,32}$/.test(job) ? job : createHash('sha256').update(job).digest('hex').slice(0, 8);
-    return `poll-failure:${safeJob}`;
+    const fingerprint = createHash('sha256').update(job).digest('hex').slice(0, 8);
+    if ((CONSUMER_POLL_FAILURE_JOB_TYPES as readonly string[]).includes(job)) {
+      return `poll-failure:${job}`;
+    }
+    return `poll-failure:fp:${fingerprint}`;
   }
   if (rawTitle !== normalizedTitle) {
     return `${normalizedTitle}:${createHash('sha256').update(rawTitle).digest('hex').slice(0, 8)}`;

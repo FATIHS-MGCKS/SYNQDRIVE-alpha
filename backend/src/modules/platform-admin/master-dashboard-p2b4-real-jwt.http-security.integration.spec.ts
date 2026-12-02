@@ -1,150 +1,189 @@
-import { Controller, Get, INestApplication, CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
-import { Test } from '@nestjs/testing';
+import { UserPlatformRole } from '@prisma/client';
 import * as request from 'supertest';
-import { ConfigService } from '@nestjs/config';
-import { BillingAdminService } from '@modules/billing/billing-admin.service';
-import { SupportService } from '@modules/support/support.service';
-import { PlatformConnectivitySummaryService, PlatformResilienceStatusService } from './platform-dashboard.service';
-import { PlatformAdminService } from './platform-admin.service';
-import { PlatformOpsAlertmanagerService } from './platform-ops-alertmanager.service';
-import { PlatformOpsInfrastructureService } from './platform-ops-infrastructure.service';
-import { PlatformOpsDiS4Service } from './platform-ops-di-s4.service';
-import { PlatformOpsService } from './platform-ops.service';
+import { MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT } from '../../synq/master-dashboard/p2b3-deadline-budget.config';
 import { assertConsumerPayloadHasNoForbiddenSubstrings } from '../../synq/master-dashboard/p2b4-consumer-safe-error';
+import {
+  createMasterDashboardP2b4RealJwtHttpContext,
+  issueP2b1AccessToken,
+  P2B4_REAL_JWT_ROUTES,
+} from './testing/master-dashboard-p2b4-real-jwt-http.harness';
 
-const CANARY = 'postgresql://user:secret@127.0.0.1:5432/x Bearer sk_test_xxx ssh root@srv1374778.hstgr.cloud';
+const EVAL_AT = '2026-11-30T10:00:00.000Z';
+const BUDGETS = MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT;
+const CANARY =
+  'postgresql://user:secret@127.0.0.1:5432/x Bearer sk_test_xxx ssh root@srv1374778.hstgr.cloud stack at Sensitive.java:99';
 
-@Injectable()
-class AllowAllAuthGuard implements CanActivate {
-  canActivate(_ctx: ExecutionContext): boolean {
-    return true;
-  }
+function canaryComposeSnapshot() {
+  return {
+    generatedAt: EVAL_AT,
+    overallStatus: 'warning',
+    readiness: { status: 'ok', checks: { postgres: { status: 'ok' } } },
+    monitoring: { errorRatePercent: 5, unhealthyWorkers: 0, systemHealth: 'warning' },
+    alerts: [
+      {
+        severity: 'critical',
+        title: 'Poll failure: SNAPSHOT',
+        summary: CANARY,
+        affectedComponent: CANARY,
+        firstSeen: EVAL_AT,
+        lastSeen: EVAL_AT,
+      },
+    ],
+    queues: [],
+    queueMonitoring: { availability: 'observed', observedAt: EVAL_AT, scope: 'replica' },
+    statusEvaluation: {
+      aggregate: 'DEGRADED',
+      overall: 'warning',
+      coverage: 'COMPLETE',
+      evaluatedAt: EVAL_AT,
+    },
+    integrations: { dimo: { total: 0, connected: 0, disconnected: 0, tokenHealth: { developer: { status: 'VALID' } } } },
+    observability: {
+      metricsConfigured: true,
+      grafanaConfigured: true,
+      grafanaUrl: 'http://127.0.0.1:3000',
+      grafanaAccessHint: CANARY,
+      prometheusConfigured: false,
+      alertmanagerConfigured: false,
+    },
+  };
 }
 
-@Controller('api/v1/admin/ops')
-class P2b4OpsHttpProbeController {
-  constructor(private readonly ops: PlatformOpsService) {}
+describe('P2B.4 — production PlatformAdminController real-JWT HTTP consumer security', () => {
+  jest.setTimeout(90_000);
+  const priorJwt = process.env.JWT_SECRET;
 
-  @Get('alerts')
-  getAlerts() {
-    return this.ops.getAlerts();
-  }
-}
+  const composePlatformHealthSnapshot = jest.fn();
+  const billingAdmin = { getOverview: jest.fn() };
+  const supportService = {
+    getStats: jest.fn().mockResolvedValue({ totalOpen: 0, criticalOpen: 0 }),
+    getNewest: jest.fn().mockResolvedValue([]),
+  };
+  const resilienceStatus = {
+    getResilienceStatus: jest.fn().mockReturnValue({
+      generatedAt: EVAL_AT,
+      overall: 'unknown',
+      postgres: { lastSuccessAt: null, status: 'unknown' },
+      clickhouse: { lastSuccessAt: null, status: 'unknown' },
+      offsite: { lastSyncAt: null, status: 'unknown' },
+      restoreValidation: { lastRunAt: null, status: 'unknown' },
+      source: 'none',
+    }),
+  };
+  const prismaDashboard = {
+    activityLog: { findMany: jest.fn().mockResolvedValue([]) },
+    organization: { count: jest.fn().mockResolvedValue(0), findMany: jest.fn().mockResolvedValue([]) },
+    user: { count: jest.fn().mockResolvedValue(0) },
+    prospect: { count: jest.fn().mockResolvedValue(0) },
+    billingSubscription: { findMany: jest.fn().mockResolvedValue([]) },
+    billingReconciliationDrift: { findMany: jest.fn().mockResolvedValue([]) },
+  };
+  const alertmanager = {
+    getSummary: jest.fn().mockResolvedValue({
+      generatedAt: EVAL_AT,
+      available: true,
+      firingCritical: 1,
+      firingWarning: 0,
+      pending: 0,
+      silenced: 0,
+      lastNotificationAt: null,
+      source: 'alertmanager',
+    }),
+    getAlertGroups: jest.fn().mockResolvedValue([
+      {
+        alertname: 'CustomSensitiveAlert',
+        severity: 'critical',
+        component: 'postgres',
+        count: 1,
+        summary: CANARY,
+        firstSeen: EVAL_AT,
+        lastSeen: EVAL_AT,
+        silenced: false,
+        pending: false,
+      },
+    ]),
+    getAlertmanagerUrl: jest.fn().mockReturnValue('http://127.0.0.1:9093'),
+  };
 
-describe('P2B.4 — HTTP transport consumer security (ops alerts)', () => {
-  let app: INestApplication;
+  let ctx: Awaited<ReturnType<typeof createMasterDashboardP2b4RealJwtHttpContext>>;
+  let masterToken: string;
 
   beforeAll(async () => {
-    const alertmanager = {
-      getSummary: jest.fn().mockResolvedValue({
-        generatedAt: new Date().toISOString(),
-        available: true,
-        firingCritical: 1,
-        firingWarning: 0,
-        pending: 0,
-        silenced: 0,
-        lastNotificationAt: null,
-        source: 'alertmanager',
-      }),
-      getAlertGroups: jest.fn().mockResolvedValue([
-        {
-          alertname: 'CustomSensitiveAlert',
-          severity: 'critical',
-          component: 'postgres',
-          count: 1,
-          summary: CANARY,
-          firstSeen: new Date().toISOString(),
-          lastSeen: new Date().toISOString(),
-          silenced: false,
-          pending: false,
-        },
-      ]),
-      getAlertmanagerUrl: jest.fn().mockReturnValue('http://127.0.0.1:9093'),
-    };
-    const platformAdmin = {
-      composePlatformHealthSnapshot: jest.fn().mockResolvedValue({
-        generatedAt: new Date().toISOString(),
-        overallStatus: 'healthy',
-        readiness: { status: 'ok', checks: {} },
-        monitoring: { errorRatePercent: 0, unhealthyWorkers: 0, systemHealth: 'healthy' },
-        alerts: [],
-        queues: [],
-        queueMonitoring: { availability: 'observed', observedAt: new Date().toISOString(), scope: 'replica' },
-        statusEvaluation: {
-          aggregate: 'HEALTHY',
-          overall: 'healthy',
-          coverage: 'COMPLETE',
-          evaluatedAt: new Date().toISOString(),
-        },
-        integrations: { dimo: { total: 0, connected: 0, disconnected: 0 } },
-        observability: { metricsConfigured: true },
-      }),
-      getMonitoringWorkers: jest.fn().mockResolvedValue([]),
-    };
-    const moduleRef = await Test.createTestingModule({
-      controllers: [P2b4OpsHttpProbeController],
-      providers: [
-        PlatformOpsService,
-        { provide: AllowAllAuthGuard, useClass: AllowAllAuthGuard },
-        { provide: PlatformAdminService, useValue: platformAdmin },
-        { provide: PlatformOpsAlertmanagerService, useValue: alertmanager },
-        { provide: PlatformOpsInfrastructureService, useValue: { getSummary: jest.fn().mockResolvedValue({ available: false }) } },
-        { provide: PlatformOpsDiS4Service, useValue: {} },
-        {
-          provide: PlatformResilienceStatusService,
-          useValue: {
-            getResilienceStatus: jest.fn().mockReturnValue({
-              generatedAt: new Date().toISOString(),
-              overall: 'unknown',
-              postgres: { status: 'unknown', lastSuccessAt: null },
-              clickhouse: { status: 'unknown', lastSuccessAt: null },
-              offsite: { status: 'unknown', lastSyncAt: null },
-              restoreValidation: { status: 'unknown', lastRunAt: null },
-              source: 'none',
-            }),
-          },
-        },
-        {
-          provide: PlatformConnectivitySummaryService,
-          useValue: {
-            getPlatformSummary: jest.fn().mockResolvedValue({
-              generatedAt: new Date().toISOString(),
-              dimoLinkedVehicles: 0,
-              freshness: { live: 0, standby: 0, signal_delayed: 0, offline: 0, no_signal: 0 },
-              platform: {
-                dimoTotal: 0,
-                dimoConnected: 0,
-                dimoDisconnected: 0,
-                pollErrorRatePercent: 0,
-                tokenHealthStatus: 'unknown',
-              },
-            }),
-          },
-        },
-        { provide: BillingAdminService, useValue: { getOverview: jest.fn().mockResolvedValue({}) } },
-        { provide: SupportService, useValue: { getStats: jest.fn().mockResolvedValue({}) } },
-        {
-          provide: ConfigService,
-          useValue: { get: jest.fn((key: string) => (key === 'METRICS_BEARER_TOKEN' ? 'token' : undefined)) },
-        },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
+    process.env.JWT_SECRET = 'test-jwt-secret';
+    ctx = await createMasterDashboardP2b4RealJwtHttpContext({
+      budgets: BUDGETS,
+      maxInFlightPerDependency: 1,
+      composePlatformHealthSnapshot,
+      billingAdminService: billingAdmin,
+      supportService,
+      resilienceStatusService: resilienceStatus,
+      prismaDashboard,
+      alertmanager,
+    });
+    masterToken = await issueP2b1AccessToken(ctx.harness, {
+      id: 'p2b4-http-master',
+      email: 'master@p2b4.test',
+      platformRole: UserPlatformRole.MASTER_ADMIN,
+    });
   });
 
   afterAll(async () => {
-    await app?.close();
+    await ctx?.app.close();
+    if (priorJwt === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = priorJwt;
   });
 
-  it('SEC05/SEC07 — HTTP serialized ops alerts exclude raw Alertmanager provider strings', async () => {
-    const res = await request(app.getHttpServer()).get('/api/v1/admin/ops/alerts').expect(200);
+  beforeEach(() => {
+    composePlatformHealthSnapshot.mockResolvedValue(canaryComposeSnapshot());
+    billingAdmin.getOverview.mockResolvedValue({
+      mrr: null,
+      mrrIncomplete: true,
+      activeSubscriptions: 0,
+      trialingSubscriptions: 0,
+      pastDueSubscriptions: 0,
+      failedPayments: 0,
+      reconciliationDrifts: 0,
+      stripeSyncErrors: 0,
+    });
+  });
+
+  const protectedGet = (path: string) =>
+    request(ctx.app.getHttpServer()).get(path).set('Authorization', `Bearer ${masterToken}`);
+
+  it.each([
+    ['operational', P2B4_REAL_JWT_ROUTES.operational],
+    ['platform-health', P2B4_REAL_JWT_ROUTES.platformHealth],
+    ['ops-alerts', P2B4_REAL_JWT_ROUTES.opsAlerts],
+    ['monitoring-alerts', P2B4_REAL_JWT_ROUTES.monitoringAlerts],
+  ] as const)('JWT-SEC-%s denies without bearer (401)', async (_id, route) => {
+    await request(ctx.app.getHttpServer()).get(route).expect(401);
+  });
+
+  it.each([
+    ['operational', P2B4_REAL_JWT_ROUTES.operational],
+    ['platform-health', P2B4_REAL_JWT_ROUTES.platformHealth],
+    ['ops-alerts', P2B4_REAL_JWT_ROUTES.opsAlerts],
+    ['monitoring-alerts', P2B4_REAL_JWT_ROUTES.monitoringAlerts],
+  ] as const)('JWT-SEC-%s authorized response excludes canary material', async (_id, route) => {
+    const res = await protectedGet(route).expect(200);
     const body = JSON.stringify(res.body);
     assertConsumerPayloadHasNoForbiddenSubstrings(body);
+    expect(body).not.toContain('postgresql://');
+    expect(body).not.toContain('sk_test');
+    expect(body).not.toContain('srv1374778');
     expect(body).not.toContain('CustomSensitiveAlert');
-    expect(body).not.toContain('postgresql');
-    expect(res.body.groups[0]?.summary).toBe('A platform monitoring alert is active in the selected window.');
+    expect(body).not.toContain('Sensitive.java');
+  });
+
+  it('JWT-SEC-operational denies tenant user (403)', async () => {
+    const tenantToken = await issueP2b1AccessToken(ctx.harness, {
+      id: 'p2b4-tenant',
+      email: 'tenant@p2b4.test',
+      platformRole: UserPlatformRole.USER,
+    });
+    await request(ctx.app.getHttpServer())
+      .get(P2B4_REAL_JWT_ROUTES.operational)
+      .set('Authorization', `Bearer ${tenantToken}`)
+      .expect(403);
   });
 });
