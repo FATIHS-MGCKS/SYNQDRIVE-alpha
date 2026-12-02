@@ -147,7 +147,10 @@ export class PlatformConnectivitySummaryService {
   ) {}
 
   async getPlatformSummary(
-    platformHealthOverride?: Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>> | null,
+    platformHealthOverride?:
+      | Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>>
+      | Awaited<ReturnType<PlatformAdminService['composePlatformHealthSnapshot']>>
+      | null,
   ): Promise<import('./platform-dashboard.types').ConnectivityPlatformSummaryDto> {
     const now = Date.now();
     const { resolveTelemetryFreshness } = await import(
@@ -208,7 +211,10 @@ export class PlatformConnectivitySummaryService {
         dimoTotal: dimo?.total ?? null,
         dimoConnected: dimo?.connected ?? null,
         dimoDisconnected: dimo?.disconnected ?? null,
-        pollErrorRatePercent: platformHealth?.monitoring?.errorRatePercent ?? null,
+        pollErrorRatePercent:
+          typeof platformHealth?.monitoring?.errorRatePercent === 'number'
+            ? platformHealth.monitoring.errorRatePercent
+            : null,
         tokenHealthStatus,
       },
     };
@@ -286,7 +292,7 @@ export class PlatformDashboardService implements OnModuleInit {
 
     const resilience = this.resilienceStatus.getResilienceStatus();
 
-    type PlatformHealthValue = Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>>;
+    type PlatformHealthValue = Awaited<ReturnType<PlatformAdminService['composePlatformHealthSnapshot']>>;
     let platformHealthForComposition: PlatformHealthValue | null = null;
 
     const platformHealthBudgetMs = composer.childBudgetMs(budgets.PLATFORM_HEALTH_TIMEOUT_MS);
@@ -429,7 +435,7 @@ export class PlatformDashboardService implements OnModuleInit {
     const lastKnownCritical = incidents.find((i) => i.severity === 'critical');
 
     const consumerPlatformHealth = platformHealth
-      ? projectPlatformHealthForConsumer(platformHealth as Record<string, unknown>)
+      ? projectPlatformHealthForConsumer(platformHealth as unknown as Record<string, unknown>)
       : null;
 
     return {
@@ -443,7 +449,7 @@ export class PlatformDashboardService implements OnModuleInit {
       },
       domainStatus,
       incidents: incidents.slice(0, 20),
-      platformHealth: consumerPlatformHealth as typeof platformHealth,
+      platformHealth: consumerPlatformHealth,
       billing,
       connectivity,
       resilience,

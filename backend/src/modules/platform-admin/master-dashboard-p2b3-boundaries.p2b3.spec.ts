@@ -61,7 +61,7 @@ const billingObservation = {
 describe('Master Dashboard P2B.3 composer runtime boundaries (real composer + real connectivity summary)', () => {
   jest.setTimeout(30_000);
 
-  const platformAdmin = { getPlatformHealth: jest.fn() };
+  const platformAdmin = { getPlatformHealth: jest.fn(), composePlatformHealthSnapshot: jest.fn() };
   const billingAdmin = { getOverview: jest.fn() };
   const supportService = { getStats: jest.fn(), getNewest: jest.fn() };
   const resilienceStatus = {
@@ -112,7 +112,7 @@ describe('Master Dashboard P2B.3 composer runtime boundaries (real composer + re
     service.onModuleInit();
     __resetDashboardDependencyAdmissionForTests();
 
-    platformAdmin.getPlatformHealth.mockResolvedValue(healthyPlatform);
+    platformAdmin.composePlatformHealthSnapshot.mockResolvedValue(healthyPlatform);
     billingAdmin.getOverview.mockResolvedValue(billingObservation);
     supportService.getStats.mockResolvedValue({ totalOpen: 3, criticalOpen: 0 });
     supportService.getNewest.mockResolvedValue([]);
@@ -127,7 +127,7 @@ describe('Master Dashboard P2B.3 composer runtime boundaries (real composer + re
   });
 
   it('TIME05 entire composer deadline bounds the response when every dependency hangs', async () => {
-    platformAdmin.getPlatformHealth.mockImplementation(() => hang());
+    platformAdmin.composePlatformHealthSnapshot.mockImplementation(() => hang());
     billingAdmin.getOverview.mockImplementation(() => hang());
     supportService.getStats.mockImplementation(() => hang());
     prisma.activityLog.findMany.mockImplementation(() => hang());
@@ -151,7 +151,7 @@ describe('Master Dashboard P2B.3 composer runtime boundaries (real composer + re
   });
 
   it('composer partial-observation safety: final child consuming the remaining parent budget does not discard completed observations', async () => {
-    platformAdmin.getPlatformHealth.mockImplementation(() => hang());
+    platformAdmin.composePlatformHealthSnapshot.mockImplementation(() => hang());
     prisma.vehicle.findMany.mockImplementation(() => hang());
 
     const dto = await service.getOperationalDashboard();
@@ -208,7 +208,7 @@ describe('Master Dashboard P2B.3 composer runtime boundaries (real composer + re
   });
 
   it('TIME11 unavailable connectivity metrics are null, never fabricated zero, when platform health is unavailable', async () => {
-    platformAdmin.getPlatformHealth.mockImplementation(() => hang());
+    platformAdmin.composePlatformHealthSnapshot.mockImplementation(() => hang());
 
     const dto = await service.getOperationalDashboard();
 
@@ -233,7 +233,7 @@ describe('Master Dashboard P2B.3 composer runtime boundaries (real composer + re
     const countCalls = () => ({
       billing: billingAdmin.getOverview.mock.calls.length,
       supportStats: supportService.getStats.mock.calls.length,
-      platformHealth: platformAdmin.getPlatformHealth.mock.calls.length,
+      platformHealth: platformAdmin.composePlatformHealthSnapshot.mock.calls.length,
       vehicles: prisma.vehicle.findMany.mock.calls.length,
       activity: prisma.activityLog.findMany.mock.calls.length,
     });
@@ -245,7 +245,7 @@ describe('Master Dashboard P2B.3 composer runtime boundaries (real composer + re
 
     billingAdmin.getOverview.mockImplementation(() => hang());
     supportService.getStats.mockImplementation(() => hang());
-    platformAdmin.getPlatformHealth.mockImplementation(() => hang());
+    platformAdmin.composePlatformHealthSnapshot.mockImplementation(() => hang());
     prisma.vehicle.findMany.mockImplementation(() => hang());
     __resetDashboardDependencyAdmissionForTests();
 
@@ -307,7 +307,7 @@ describe('Master Dashboard P2B.3 composer runtime boundaries (real composer + re
     const lateBilling = deferred<typeof billingObservation>();
     const lateHealth = deferred<typeof healthyPlatform>();
     billingAdmin.getOverview.mockImplementationOnce(() => lateBilling.promise);
-    platformAdmin.getPlatformHealth.mockImplementationOnce(() => lateHealth.promise);
+    platformAdmin.composePlatformHealthSnapshot.mockImplementationOnce(() => lateHealth.promise);
 
     const setSpy = jest.spyOn(global, 'setTimeout');
     const clearSpy = jest.spyOn(global, 'clearTimeout');

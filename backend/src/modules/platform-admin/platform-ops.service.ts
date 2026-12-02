@@ -4,6 +4,7 @@ import {
   moduleErrorFromDependencyFailure,
   platformHealthSnapshotForIncidentComposition,
   projectConsumerObservabilityBlock,
+  projectConsumerPlatformOpsAlertGroup,
 } from '../../synq/master-dashboard/p2b4-consumer-safe-error';
 import { ConfigService } from '@nestjs/config';
 import { BillingAdminService } from '../billing/billing-admin.service';
@@ -272,24 +273,44 @@ export class PlatformOpsService {
   async getAlerts(): Promise<PlatformOpsAlertsDto> {
     const ctx = await this.loadContext();
     const amSummary = await this.alertmanager.getSummary();
-    const amGroups = (await this.alertmanager.getAlertGroups()).map((g, idx) => ({
-      id: `am-${idx}`,
-      alertname: g.alertname,
-      severity: g.severity as 'critical' | 'warning' | 'info',
-      component: g.component,
-      count: g.count,
-      affectedResources: `${g.count} Alarm(e)`,
-      firstSeen: g.firstSeen,
-      lastSeen: g.lastSeen,
-      summary: g.summary,
-      source: 'alertmanager' as const,
-      silenced: g.silenced,
-      pending: g.pending,
-      deliveryStatus: null,
-    }));
+    const amGroups = (await this.alertmanager.getAlertGroups())
+      .map((g, idx) =>
+        projectConsumerPlatformOpsAlertGroup({
+          id: `am-${idx}`,
+          sourceAlertname: g.alertname,
+          sourceComponent: g.component,
+          severity: g.severity,
+          count: g.count,
+          affectedResources: `${g.count} Alarm(e)`,
+          firstSeen: g.firstSeen,
+          lastSeen: g.lastSeen,
+          source: 'alertmanager',
+          silenced: g.silenced,
+          pending: g.pending,
+          deliveryStatus: null,
+        }),
+      )
+      .filter((g) => g != null) as PlatformOpsAlertGroupDto[];
 
-    const derived = this.buildAlertGroups(ctx);
-    const groups = [...amGroups, ...derived.filter((d) => !amGroups.some((a) => a.alertname === d.alertname))];
+    const derived = this.buildAlertGroups(ctx)
+      .map((d) =>
+        projectConsumerPlatformOpsAlertGroup({
+          id: d.id,
+          sourceAlertname: d.alertname,
+          sourceComponent: d.component,
+          severity: d.severity,
+          count: d.count,
+          affectedResources: d.affectedResources,
+          firstSeen: d.firstSeen,
+          lastSeen: d.lastSeen,
+          source: d.source,
+          silenced: d.silenced,
+          pending: d.pending,
+          deliveryStatus: d.deliveryStatus ?? null,
+        }),
+      )
+      .filter((g) => g != null) as PlatformOpsAlertGroupDto[];
+    const groups = [...amGroups, ...derived.filter((d) => !amGroups.some((a) => a.id === d.id))];
 
     return {
       generatedAt: ctx.generatedAt,
@@ -389,9 +410,9 @@ export class PlatformOpsService {
     const moduleErrors: Partial<Record<string, string>> = {};
     const resilience = this.resilienceStatus.getResilienceStatus();
 
-    let platformHealth: Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>> | null = null;
+    let platformHealth: Awaited<ReturnType<PlatformAdminService['composePlatformHealthSnapshot']>> | null = null;
     try {
-      platformHealth = await this.platformAdmin.getPlatformHealth();
+      platformHealth = await this.platformAdmin.composePlatformHealthSnapshot();
     } catch (err: unknown) {
       moduleErrors.platformHealth = moduleErrorFromDependencyFailure(err, {
         dependency: 'platformHealth',
@@ -427,7 +448,7 @@ export class PlatformOpsService {
     const incidents = buildDashboardIncidents({
       platformHealth: platformHealthSnapshotForIncidentComposition(
         (platformHealth ?? null) as Record<string, unknown> | null,
-      ) as Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>> | null,
+      ) as Awaited<ReturnType<PlatformAdminService['composePlatformHealthSnapshot']>> | null,
       billing,
       resilience,
       supportCriticalOpen: 0,

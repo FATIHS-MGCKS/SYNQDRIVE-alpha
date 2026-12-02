@@ -349,8 +349,8 @@ export class PlatformIntegrationsService {
   private async buildDimoEntry(): Promise<PlatformIntegrationDirectoryEntryDto> {
     const meta = INTEGRATION_META.dimo;
     const health = await this.platformAdmin.getPlatformHealth();
-    const dimo = health.integrations.dimo;
-    const token = dimo.tokenHealth as { status?: string; lastRefreshAt?: string } | undefined;
+    const dimo = health.integrations?.dimo;
+    const token = dimo?.tokenHealth as { status?: string; lastRefreshAt?: string } | undefined;
     const tokenOk = token?.status === 'ok' || token?.status === 'healthy';
     const clientConfigured = Boolean(
       process.env.DIMO_CLIENT_ID?.trim() && process.env.DIMO_PRIVATE_KEY?.trim(),
@@ -588,8 +588,8 @@ export class PlatformIntegrationsService {
   private async buildDimoDetail(base: PlatformIntegrationDirectoryEntryDto): Promise<PlatformIntegrationDetailDto> {
     const health = await this.platformAdmin.getPlatformHealth();
     const connectivity = await this.connectivity.getPlatformSummary().catch(() => null);
-    const dimo = health.integrations.dimo;
-    const token = dimo.tokenHealth as { status?: string; message?: string } | undefined;
+    const dimo = health.integrations?.dimo;
+    const token = dimo?.tokenHealth as { status?: string; message?: string } | undefined;
 
     return {
       ...this.toDetailFromEntry(base),
@@ -599,7 +599,7 @@ export class PlatformIntegrationsService {
       configurationFields: [
         { key: 'client', label: 'DIMO Client', value: process.env.DIMO_CLIENT_ID?.trim() ? 'Konfiguriert' : 'Nicht konfiguriert', scope: 'platform', secret: true },
         { key: 'privateKey', label: 'Private Key', value: process.env.DIMO_PRIVATE_KEY?.trim() ? 'Konfiguriert' : 'Nicht konfiguriert', scope: 'platform', secret: true },
-        { key: 'vehicles', label: 'Verbundene Fahrzeuge', value: String(dimo.connected ?? 0), scope: 'tenant' },
+        { key: 'vehicles', label: 'Verbundene Fahrzeuge', value: String(dimo?.connected ?? 0), scope: 'tenant' },
       ],
       issues: base.attentionCodes.map((code) => ({
         code,
@@ -607,8 +607,8 @@ export class PlatformIntegrationsService {
         severity: code === 'AUTH_FAILED' ? 'critical' as const : 'warning' as const,
       })),
       tenantImpact: connectivity
-        ? { label: 'Fahrzeuge mit DIMO-Verbindung', count: connectivity.platform.dimoConnected ?? dimo.connected ?? 0 }
-        : { label: 'Fahrzeuge mit DIMO-Verbindung', count: dimo.connected ?? 0 },
+        ? { label: 'Fahrzeuge mit DIMO-Verbindung', count: connectivity.platform.dimoConnected ?? dimo?.connected ?? 0 }
+        : { label: 'Fahrzeuge mit DIMO-Verbindung', count: dimo?.connected ?? 0 },
     };
   }
 

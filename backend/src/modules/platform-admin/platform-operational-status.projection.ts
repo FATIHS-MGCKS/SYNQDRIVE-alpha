@@ -12,7 +12,7 @@ import type {
 } from './platform-dashboard.types';
 
 export function computeDomainStatus(input: {
-  platformHealth: Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>> | null;
+  platformHealth: Awaited<ReturnType<PlatformAdminService['composePlatformHealthSnapshot']>> | null;
   billing: Awaited<ReturnType<BillingAdminService['getOverview']>> | null;
   resilience: ResilienceStatusDto;
   supportOpenTickets: number | null;
@@ -145,7 +145,10 @@ export function computeDomainStatus(input: {
 }
 
 export function buildDashboardIncidents(input: {
-  platformHealth: Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>> | null;
+  platformHealth:
+    | Awaited<ReturnType<PlatformAdminService['composePlatformHealthSnapshot']>>
+    | Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>>
+    | null;
   billing: Awaited<ReturnType<BillingAdminService['getOverview']>> | null;
   resilience: ResilienceStatusDto;
   supportCriticalOpen: number;
@@ -164,8 +167,14 @@ export function buildDashboardIncidents(input: {
 
   for (const alert of input.platformHealth?.alerts ?? []) {
     if (alert.severity === 'info') continue;
-    const alertRecord = alert as { alertname?: string; title: string };
-    const alertKey = String(alertRecord.title ?? alertRecord.alertname ?? 'alert').trim() || 'alert';
+    const alertRecord = alert as {
+      alertname?: string;
+      title: string;
+      incidentSourceKey?: string;
+    };
+    const alertKey =
+      String(alertRecord.incidentSourceKey ?? alertRecord.title ?? alertRecord.alertname ?? 'alert').trim() ||
+      'alert';
     const componentKey =
       alert.affectedComponent &&
       (['Polling', 'Workers', 'Platform'] as readonly string[]).includes(String(alert.affectedComponent))

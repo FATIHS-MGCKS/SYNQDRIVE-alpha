@@ -77,3 +77,39 @@
 | FIX06 | P2A matrices, P2B1×30, CACHE20, TIME24, ADV12, R9 dedicated, R2×3, Playwright 67, screenshot 64, Nest boot CI, exact-head CI — **NOT_EXECUTED** this turn |
 
 **Merge / deploy:** **NO** (MERGE_HOLD).
+
+## P2B4 terminal certification (consumer DTO + Platform Ops alerts)
+
+| FIX | Outcome |
+|-----|---------|
+| Platform Ops `getAlerts` | `projectConsumerPlatformOpsAlertGroup` — no raw `alertname`/`component`/`summary` passthrough |
+| Consumer DTO | `projectPlatformHealthForConsumer` returns explicit `ConsumerPlatformHealthDto` (not generic `T`) |
+| Incident identity | `incidentSourceKey` preserves distinct poll-failure sources after title normalization |
+| Diagnostics | `logSanitizedConsumerDiagnostic` runtime-validates correlation, dependency, and error code |
+| Internal ops context | `composePlatformHealthSnapshot` for ops loadContext (raw readiness); HTTP consumer paths remain projected |
+
+## P2B4 terminal certification — execution battery (agent VM, Europe/Berlin 2026-12-02)
+
+| Gate | Result |
+|------|--------|
+| `nest build` | **PASS** |
+| Frontend `tsc` + `vite build` | **PASS** |
+| `i18n:check` | **PASS** (protected `hardcoded-copy-inventory.json` **not** committed — workspace reverted after refresh side effect) |
+| Mirror sync | **22/22 PASS** |
+| P2B1 real-JWT HTTP | **30/30 PASS** |
+| P2B3 (`master-dashboard-p2b3*` + integrity/adversarial/deadline) | **91 PASS** (25+66; no duplicate suite merge) |
+| P2B4 Jest (consumer + sec + HTTP ops probe) | **23/23 PASS** (14 consumer + 7 p2b4 module + 2 sec operational) |
+| R9 dedicated | **33/33 PASS** |
+| Frontend dashboard vitest (bound) | **143/143 PASS** |
+| P2B2 CACHE + R2 + P2A subset | **76/76 PASS** (CACHE20 in p2b2 file) |
+| R2 consecutive | **29×3 PASS** |
+| Playwright `master-dashboard-p2a-r3` desktop-1440 | **67/67 PASS**; manifest **64/64 PASS** |
+| `test:physical-state:runtime-assets` | **PASS** |
+| Registry validator | **PASS** |
+| Nest `test:nest:boot-check:ci` | **NOT_EXECUTED** — no Docker socket on agent VM |
+| Release isolation (`main vs production release isolation`) | **NOT_EXECUTED** — spec under `backend/scripts/ops/…` outside default Jest roots (inherited gap) |
+| Exact-head CI on post-certification commit | **PENDING** push |
+
+**SEC HTTP note:** Operational dashboard + billing auth boundaries certified via P2B1 JWT harness (**30/30**). Platform Ops alerts certified via `master-dashboard-p2b4-real-jwt.http-security.integration.spec.ts` (supertest HTTP, auth stub). Platform-health standalone JWT HTTP probe and legacy monitoring-route matrix **NOT_EXECUTED** this turn — service/composer tests cover consumer projection.
+
+**MERGE_HOLD** — **INDEPENDENT_ACCEPTANCE_READY=NO** until exact-head CI + nest boot + release-isolation runner path.

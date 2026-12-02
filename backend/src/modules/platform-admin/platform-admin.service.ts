@@ -16,7 +16,10 @@ import {
 } from './platform-operational-status.evaluator';
 import { DimoAuthService } from '../dimo/dimo-auth.service';
 import { platformPruneDisabledException } from './platform-prune.errors';
-import { projectPlatformHealthForConsumer } from '../../synq/master-dashboard/p2b4-consumer-safe-error';
+import {
+  type ConsumerPlatformHealthDto,
+  projectPlatformHealthForConsumer,
+} from '../../synq/master-dashboard/p2b4-consumer-safe-error';
 
 export interface ActivityLogEntry {
   id: string;
@@ -602,8 +605,10 @@ export class PlatformAdminService {
     return rawHealth;
   }
 
-  async getPlatformHealth() {
-    return projectPlatformHealthForConsumer(await this.composePlatformHealthSnapshot());
+  async getPlatformHealth(): Promise<ConsumerPlatformHealthDto> {
+    return projectPlatformHealthForConsumer(
+      (await this.composePlatformHealthSnapshot()) as Record<string, unknown>,
+    );
   }
 
   async getChangelogs(module?: string) {

@@ -12,6 +12,8 @@ import {
   createMasterDashboardCorrelationId,
   moduleErrorFromDependencyFailure,
   platformHealthSnapshotForIncidentComposition,
+  logSanitizedConsumerDiagnostic,
+  projectConsumerPlatformOpsAlertGroup,
   projectPlatformHealthForConsumer,
 } from './p2b4-consumer-safe-error';
 
@@ -156,5 +158,59 @@ describe('P2B.4 consumer-safe error projection', () => {
     const dimo = (projected.integrations as { dimo: Record<string, unknown> }).dimo;
     expect(dimo.total).toBeUndefined();
     expect((dimo.tokenHealth as { developer: { status: string } }).developer.status).toBe('EXPIRED');
+  });
+
+  it('platform ops alert groups never passthrough raw Alertmanager summary', () => {
+    const group = projectConsumerPlatformOpsAlertGroup({
+      id: 'am-0',
+      sourceAlertname: 'CustomLeakAlert',
+      sourceComponent: 'postgres',
+      severity: 'critical',
+      count: 2,
+      affectedResources: '2 Alarm(e)',
+      firstSeen: EVAL_AT,
+      lastSeen: EVAL_AT,
+      source: 'alertmanager',
+    });
+    expect(group?.summary).not.toContain('postgresql');
+    expect(JSON.stringify(group)).not.toContain('postgres');
+  });
+
+  it('poll-failure variants keep distinct incidentSourceKey values', () => {
+    const snap = rawHealth({
+      alerts: [
+        {
+          severity: 'critical',
+          title: 'Poll failure: SNAPSHOT',
+          summary: CANARY,
+          firstSeen: EVAL_AT,
+          lastSeen: EVAL_AT,
+        },
+        {
+          severity: 'critical',
+          title: 'Poll failure: ENRICH',
+          summary: CANARY,
+          firstSeen: EVAL_AT,
+          lastSeen: EVAL_AT,
+        },
+      ],
+    });
+    const projected = projectPlatformHealthForConsumer(snap);
+    const keys = projected.alerts.map((a) => a.incidentSourceKey);
+    expect(new Set(keys).size).toBe(2);
+  });
+
+  it('sanitized diagnostics reject forged correlation identifiers at runtime', () => {
+    const logger = new Logger('p2b4-test');
+    const spy = jest.spyOn(logger, 'warn').mockImplementation();
+    expect(() =>
+      logSanitizedConsumerDiagnostic(logger, {
+        correlationId: 'not-valid',
+        dependency: 'platformHealth',
+        code: 'dependency_unavailable',
+      }),
+    ).toThrow('invalid_master_dashboard_correlation_id');
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 });

@@ -30,6 +30,11 @@ import {
   CONSUMER_READINESS_CHECK_KEYS,
   normalizeConsumerAlertTitle,
 } from './p2b4-platform-health-consumer-contract';
+import {
+  CONSUMER_PLATFORM_OPS_SEVERITIES,
+  mapConsumerOpsComponent,
+  resolveConsumerOpsAlertIdentity,
+} from './p2b4-platform-ops-consumer-contract';
 
 const FORBIDDEN_SUBSTRINGS = [
   'password',
@@ -127,6 +132,13 @@ export interface SanitizedConsumerDiagnosticLog {
 }
 
 export function logSanitizedConsumerDiagnostic(logger: Logger, entry: SanitizedConsumerDiagnosticLog): void {
+  if (!isValidMasterDashboardCorrelationId(entry.correlationId)) {
+    throw new Error('invalid_master_dashboard_correlation_id');
+  }
+  if (!isDashboardComposerDependencyKey(entry.dependency)) {
+    throw new Error('invalid_dashboard_composer_dependency_key');
+  }
+  assertConsumerErrorCodeAllowed(entry.code);
   logger.warn(
     JSON.stringify({
       event: 'master_dashboard_consumer_diagnostic',
@@ -237,7 +249,7 @@ function projectMonitoringForConsumer(monitoring: unknown): Record<string, numbe
   return Object.keys(out).length ? out : {};
 }
 
-function projectQueueRowForConsumer(row: unknown): Record<string, unknown> | null {
+function projectQueueRowForConsumer(row: unknown): ConsumerPlatformHealthQueueDto | null {
   if (!row || typeof row !== 'object') return null;
   const raw = row as Record<string, unknown>;
   const queue = typeof raw.queue === 'string' && CONSUMER_QUEUE_NAME_SET.has(raw.queue) ? raw.queue : null;
@@ -277,11 +289,11 @@ function projectQueueMonitoringForConsumer(
   return reason ? { availability, observedAt, scope, reason } : { availability, observedAt, scope };
 }
 
-export function projectConsumerPlatformHealthAlerts(alerts: unknown): Array<Record<string, unknown>> {
+export function projectConsumerPlatformHealthAlerts(alerts: unknown): ConsumerPlatformHealthAlertDto[] {
   if (!Array.isArray(alerts)) return [];
   return (alerts as Array<Record<string, unknown>>)
     .map((alert) => projectPlatformHealthAlertForConsumer(alert))
-    .filter((alert): alert is Record<string, unknown> => alert != null);
+    .filter((alert): alert is ConsumerPlatformHealthAlertDto => alert != null);
 }
 
 export function platformHealthSnapshotForIncidentComposition(
@@ -294,15 +306,29 @@ export function platformHealthSnapshotForIncidentComposition(
   };
 }
 
+function buildAlertIncidentSourceKey(rawTitle: string, normalizedTitle: string): string {
+  if (rawTitle.startsWith('Poll failure:')) {
+    const job = rawTitle.slice('Poll failure:'.length).trim();
+    const safeJob =
+      /^[A-Za-z0-9_-]{1,32}$/.test(job) ? job : createHash('sha256').update(job).digest('hex').slice(0, 8);
+    return `poll-failure:${safeJob}`;
+  }
+  if (rawTitle !== normalizedTitle) {
+    return `${normalizedTitle}:${createHash('sha256').update(rawTitle).digest('hex').slice(0, 8)}`;
+  }
+  return normalizedTitle;
+}
+
 function projectPlatformHealthAlertForConsumer(
   alert: Record<string, unknown>,
-): Record<string, unknown> | null {
+): ConsumerPlatformHealthAlertDto | null {
   const severity = asMember(alert.severity, CONSUMER_PLATFORM_ALERT_SEVERITIES);
   if (!severity) return null;
   const rawTitle = typeof alert.title === 'string' ? alert.title : '';
   const normalizedTitle = normalizeConsumerAlertTitle(rawTitle);
   if (!normalizedTitle) return null;
   const summary = CONSUMER_ALERT_SUMMARY_BY_TITLE[normalizedTitle];
+  const incidentSourceKey = buildAlertIncidentSourceKey(rawTitle, normalizedTitle);
   const affectedRaw =
     typeof alert.affectedComponent === 'string' &&
     (CONSUMER_AFFECTED_COMPONENTS as readonly string[]).includes(alert.affectedComponent)
@@ -317,10 +343,48 @@ function projectPlatformHealthAlertForConsumer(
     severity,
     title: normalizedTitle,
     summary,
+    incidentSourceKey,
     ...(affectedRaw ? { affectedComponent: affectedRaw } : {}),
     firstSeen,
     lastSeen,
   };
+}
+
+export function projectConsumerPlatformOpsAlertGroup(input: {
+  id: string;
+  sourceAlertname: string;
+  sourceComponent: string;
+  severity: string;
+  count: number;
+  affectedResources: string;
+  firstSeen: string;
+  lastSeen: string;
+  source: 'alertmanager' | 'derived';
+  silenced?: boolean;
+  pending?: boolean;
+  deliveryStatus?: string | null;
+}) {
+  const severity = asMember(input.severity.toLowerCase(), CONSUMER_PLATFORM_OPS_SEVERITIES);
+  if (!severity) return null;
+  const identity = resolveConsumerOpsAlertIdentity(input.sourceAlertname);
+  const component = identity.component ?? mapConsumerOpsComponent(input.sourceComponent);
+  const group = {
+    id: input.id,
+    alertname: identity.alertname,
+    severity,
+    component,
+    count: input.count,
+    affectedResources: input.affectedResources,
+    firstSeen: input.firstSeen,
+    lastSeen: input.lastSeen,
+    summary: identity.summary,
+    source: input.source,
+    silenced: input.silenced,
+    pending: input.pending,
+    deliveryStatus: input.deliveryStatus ?? null,
+  };
+  assertConsumerPayloadHasNoForbiddenSubstrings(JSON.stringify(group));
+  return group;
 }
 
 function projectStatusEvaluationForConsumer(statusEvaluation: unknown): Record<string, unknown> | null {
@@ -409,7 +473,49 @@ export type ConsumerPlatformHealthAlertRow = {
   lastSeen: string;
 };
 
-export function projectPlatformHealthForConsumer<T extends Record<string, unknown>>(health: T): T {
+export interface ConsumerPlatformHealthAlertDto {
+  severity: string;
+  title: string;
+  summary: string;
+  incidentSourceKey: string;
+  affectedComponent?: string;
+  firstSeen: string;
+  lastSeen: string;
+}
+
+export interface ConsumerPlatformHealthQueueDto {
+  queue: string;
+  waiting: number | null;
+  active: number | null;
+  delayed: number | null;
+  failed: number | null;
+  completed: number | null;
+  paused: number | null;
+  status: string;
+  observation: string;
+}
+
+export interface ConsumerPlatformHealthDto {
+  generatedAt: string;
+  overallStatus: string;
+  readiness: ReturnType<typeof projectReadinessForConsumer>;
+  monitoring: Record<string, unknown> | null;
+  alerts: ConsumerPlatformHealthAlertDto[];
+  queues: ConsumerPlatformHealthQueueDto[];
+  queueMonitoring: ReturnType<typeof projectQueueMonitoringForConsumer>;
+  statusEvaluation: ReturnType<typeof projectStatusEvaluationForConsumer>;
+  integrations: {
+    dimo?: {
+      total?: number | null;
+      connected?: number | null;
+      disconnected?: number | null;
+      tokenHealth?: { developer?: { status: string } };
+    };
+  } | null;
+  observability: MasterDashboardConsumerObservabilityDto;
+}
+
+export function projectPlatformHealthForConsumer(health: Record<string, unknown>): ConsumerPlatformHealthDto {
   const generatedAt = isoTimestampOrNull(health.generatedAt);
   const overallStatus = asMember(health.overallStatus, OVERALL_STATUS);
   if (!generatedAt || !overallStatus) {
@@ -424,16 +530,16 @@ export function projectPlatformHealthForConsumer<T extends Record<string, unknow
   const alerts = Array.isArray(health.alerts)
     ? (health.alerts as Array<Record<string, unknown>>)
         .map((alert) => projectPlatformHealthAlertForConsumer(alert))
-        .filter((alert): alert is Record<string, unknown> => alert != null)
+        .filter((alert): alert is ConsumerPlatformHealthAlertDto => alert != null)
     : [];
 
   const queues = Array.isArray(health.queues)
     ? (health.queues as unknown[])
         .map((row) => projectQueueRowForConsumer(row))
-        .filter((row): row is Record<string, unknown> => row != null)
+        .filter((row): row is ConsumerPlatformHealthQueueDto => row != null)
     : [];
 
-  const projected: Record<string, unknown> = {
+  return {
     generatedAt,
     overallStatus,
     readiness: projectReadinessForConsumer(health.readiness),
@@ -445,8 +551,6 @@ export function projectPlatformHealthForConsumer<T extends Record<string, unknow
     integrations: projectDimoIntegrationsForConsumer(health.integrations),
     observability: projectedObservability,
   };
-
-  return projected as T;
 }
 
 export function containsForbiddenConsumerSubstring(value: string): boolean {
