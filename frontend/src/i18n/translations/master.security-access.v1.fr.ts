@@ -403,7 +403,16 @@ export const masterSecurityAccessV1Fr = {
   'master.securityAccess.governance.error.lastEffectiveAdmin': 'Der letzte wirksame Administrator für diesen Bereich kann nicht entfernt werden.',
   'master.securityAccess.governance.error.operationConflict': 'Diese Operation kollidiert mit einer anderen laufenden Änderung.',
   'master.securityAccess.governance.error.reasonRequired': 'Ein governed Grund ist erforderlich.',
-  'master.securityAccess.governance.error.ambiguousOutcome': 'Das Ergebnis ist ungewiss. Sie können bei Bedarf mit derselben Bestätigung erneut versuchen.',
+  'master.securityAccess.governance.error.ambiguousOutcome':
+    'Le résultat est incertain. Vous pouvez réessayer avec la même confirmation si nécessaire.',
+  'master.securityAccess.governance.global.orgAccessUsableYes': 'Accès organisation utilisable',
+  'master.securityAccess.governance.global.orgAccessUsableNo': 'Accès organisation restreint',
+  'master.securityAccess.governance.privileged.ambiguousRetry': 'Réessayer avec la même confirmation',
+  'master.securityAccess.governance.privileged.refreshFailed':
+    'Échec de l’actualisation après la modification. Actualisez manuellement — la modification n’a pas été répétée.',
+  'master.securityAccess.userDetail.delete.unknownOutcome':
+    'Résultat de suppression inconnu. Réconciliez en lecture seule avant une nouvelle tentative.',
+  'master.securityAccess.userDetail.delete.reconcile': 'Réconcilier (lecture seule)',
   'master.securityAccess.governance.global.accessUsableNo': 'Plattformzugriff eingeschränkt',
   'master.securityAccess.governance.global.accessUsableYes': 'Plattformzugriff nutzbar',
   'master.securityAccess.governance.global.activeMembershipNo': 'Keine aktive Mitgliedschaft',

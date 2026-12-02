@@ -99,9 +99,27 @@ describe('useMasterIdentityPrivilegedMutations governance lifecycle (C01)', () =
       }),
     ).rejects.toThrow('API error 503');
 
-    await result.current.retryPendingAfterStepUp();
+    await result.current.retryPendingAfterAmbiguousTransport();
     expect(execute).toHaveBeenLastCalledWith(
       expect.objectContaining({ operationKey: 'op-a', payload: expect.objectContaining({ idempotencyKey: 'op-a' }) }),
     );
+  });
+
+  it('does not ambiguous-retry via step-up continuation', async () => {
+    vi.spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation').mockRejectedValueOnce(
+      new Error('API error 503'),
+    );
+    const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
+
+    await expect(
+      result.current.runWithStepUp({
+        op: baseGovOp,
+        assertStillAdmitted: () => true,
+      }),
+    ).rejects.toThrow('API error 503');
+
+    const stepUpRetried = await result.current.retryPendingAfterStepUp();
+    expect(stepUpRetried).toBe(false);
+    expect(result.current.hasPending()).toBe(true);
   });
 });

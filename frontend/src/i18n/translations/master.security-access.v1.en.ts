@@ -343,6 +343,14 @@ export const masterSecurityAccessV1En = {
   'master.securityAccess.governance.error.operationConflict': 'This operation conflicts with another in-flight change.',
   'master.securityAccess.governance.error.reasonRequired': 'A governed reason is required.',
   'master.securityAccess.governance.error.ambiguousOutcome': 'The outcome is uncertain. You may retry with the same confirmation if appropriate.',
+  'master.securityAccess.governance.global.orgAccessUsableYes': 'Organization access usable',
+  'master.securityAccess.governance.global.orgAccessUsableNo': 'Organization access restricted',
+  'master.securityAccess.governance.privileged.ambiguousRetry': 'Retry with same confirmation',
+  'master.securityAccess.governance.privileged.refreshFailed':
+    'Refresh after the change failed. Use refresh to reconcile — the change was not repeated.',
+  'master.securityAccess.userDetail.delete.unknownOutcome':
+    'Deletion outcome is unknown. Reconcile read-only before attempting another deletion.',
+  'master.securityAccess.userDetail.delete.reconcile': 'Reconcile (read-only)',
   'master.securityAccess.governance.global.noActions': 'No lifecycle actions are permitted for this account.',
   'master.securityAccess.governance.global.deactivate.action': 'Deactivate account',
   'master.securityAccess.governance.global.deactivate.title': 'Deactivate global account',

@@ -49,6 +49,26 @@ Four-segment IAM PostgreSQL gate: **369 / 51 / 0 skips** (`usr-p3a3-postgres-gat
 - R10: `usr-p3b4-http-contract.postgres.integration.spec.ts` added to P3B.3 gate manifest (A,B,D,F,G).
 - Frontend: **87 tests / 20 files** in `src/master/security-access` (local vitest).
 
+### SEAL-A acceptance (owner CI rerun, frozen HEAD `7978d5335`)
+
+- Vehicle Detail Typecheck + critical aggregate **SUCCESS** on attempt 2 (run `46822564307`); `USR-P3B4-CI-01` not applied.
+- Combined PostgreSQL exact-HEAD: **391/52/0** (CI job `143259788723`).
+- SEAL-A product certification **accepted**; no R10 scope reopen.
+
+### SEAL-B bounded product completion (this pass)
+
+| Area | Evidence |
+|------|----------|
+| B01 executor | `retryPendingAfterStepUp` (STEP_UP only) + `retryPendingAfterAmbiguousTransport`; `PrivilegedOperationRecoveryBanner`; governance lifecycle vitest |
+| B02 global lifecycle | Hooks-order fix; `organizationAccessUsable` chip; confirm-time operation IDs; `GlobalAccountLifecyclePanel.ui.test.tsx` |
+| B03 membership | Paginated `fetchAllOrgRolesForOrganization`; scoped `useConfirmedOperationId`; org util test |
+| B04 effective access | `formatEffectiveRoleVersionLabel` (no `[object Object]`) |
+| B06 deletion | Unknown outcome banner + read-only reconcile; ambiguous delete test in `UserDetailDrawer.privileged-actions.ui.test.tsx` |
+| B07 refresh | `SecurityAccessHub` → user list generation + attention summary; refresh failure toast (no mutation replay) |
+| i18n | 6 new keys × 9 locales; `npm run i18n:check:ci` PASS |
+
+- Frontend vitest `src/master/security-access`: **93 tests / 23 files** (local, 2026-12-02 CET).
+
 ### Remaining acceptance gaps (merge hold)
 
 - **R10** dedicated PostgreSQL HTTP evidence for B01 membershipId + session `securityOperationId` matrix (A–L) not fully added in this pass (service unit test only for membershipId).

@@ -331,6 +331,14 @@ export const masterSecurityAccessV1De = {
   'master.securityAccess.governance.error.operationConflict': 'Diese Operation kollidiert mit einer anderen laufenden Änderung.',
   'master.securityAccess.governance.error.reasonRequired': 'Ein governed Grund ist erforderlich.',
   'master.securityAccess.governance.error.ambiguousOutcome': 'Das Ergebnis ist ungewiss. Sie können bei Bedarf mit derselben Bestätigung erneut versuchen.',
+  'master.securityAccess.governance.global.orgAccessUsableYes': 'Organisationszugriff nutzbar',
+  'master.securityAccess.governance.global.orgAccessUsableNo': 'Organisationszugriff eingeschränkt',
+  'master.securityAccess.governance.privileged.ambiguousRetry': 'Mit derselben Bestätigung erneut versuchen',
+  'master.securityAccess.governance.privileged.refreshFailed':
+    'Aktualisierung nach der Änderung fehlgeschlagen. Bitte manuell aktualisieren — die Änderung wurde nicht wiederholt.',
+  'master.securityAccess.userDetail.delete.unknownOutcome':
+    'Löschergebnis unbekannt. Nur lesend abgleichen, bevor ein erneuter Löschversuch erfolgt.',
+  'master.securityAccess.userDetail.delete.reconcile': 'Abgleichen (nur lesen)',
   'master.securityAccess.governance.global.noActions': 'Für dieses Konto sind keine Lebenszyklusaktionen zulässig.',
   'master.securityAccess.governance.global.deactivate.action': 'Konto deaktivieren',
   'master.securityAccess.governance.global.deactivate.title': 'Globales Konto deaktivieren',

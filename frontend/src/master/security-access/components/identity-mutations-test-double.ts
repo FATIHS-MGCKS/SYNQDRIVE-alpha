@@ -11,10 +11,12 @@ export function createIdentityMutationsTestDouble(): MasterIdentityPrivilegedMut
   return {
     runWithStepUp,
     retryPendingAfterStepUp: vi.fn(async () => false),
+    retryPendingAfterAmbiguousTransport: vi.fn(async () => false),
     clearPending: vi.fn(),
     clearPendingIf: vi.fn(),
     hasPending: vi.fn(() => false),
     isPendingFor: vi.fn(() => false),
+    getPendingRetentionKind: vi.fn(() => null),
     pendingRevision: 0,
   };
 }

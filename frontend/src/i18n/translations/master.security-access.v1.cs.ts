@@ -401,7 +401,16 @@ export const masterSecurityAccessV1Cs = {
   'master.securityAccess.governance.error.lastEffectiveAdmin': 'Der letzte wirksame Administrator für diesen Bereich kann nicht entfernt werden.',
   'master.securityAccess.governance.error.operationConflict': 'Diese Operation kollidiert mit einer anderen laufenden Änderung.',
   'master.securityAccess.governance.error.reasonRequired': 'Ein governed Grund ist erforderlich.',
-  'master.securityAccess.governance.error.ambiguousOutcome': 'Das Ergebnis ist ungewiss. Sie können bei Bedarf mit derselben Bestätigung erneut versuchen.',
+  'master.securityAccess.governance.error.ambiguousOutcome':
+    'Výsledek je nejistý. V případě potřeby můžete zkusit znovu se stejným potvrzením.',
+  'master.securityAccess.governance.global.orgAccessUsableYes': 'Přístup k organizaci použitelný',
+  'master.securityAccess.governance.global.orgAccessUsableNo': 'Přístup k organizaci omezený',
+  'master.securityAccess.governance.privileged.ambiguousRetry': 'Zkusit znovu se stejným potvrzením',
+  'master.securityAccess.governance.privileged.refreshFailed':
+    'Obnovení po změně selhalo. Obnovte ručně — změna nebyla opakována.',
+  'master.securityAccess.userDetail.delete.unknownOutcome':
+    'Výsledek smazání neznámý. Nejprve sladit jen pro čtení, než zkusíte znovu.',
+  'master.securityAccess.userDetail.delete.reconcile': 'Sladit (jen čtení)',
   'master.securityAccess.governance.global.accessUsableNo': 'Plattformzugriff eingeschränkt',
   'master.securityAccess.governance.global.accessUsableYes': 'Plattformzugriff nutzbar',
   'master.securityAccess.governance.global.activeMembershipNo': 'Keine aktive Mitgliedschaft',

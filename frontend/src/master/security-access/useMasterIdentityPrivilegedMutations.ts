@@ -148,49 +148,69 @@ export function useMasterIdentityPrivilegedMutations() {
 
   const hasPending = useCallback(() => Boolean(pendingRef.current), []);
 
-  const retryPendingAfterStepUp = useCallback(async () => {
-    const pending = pendingRef.current;
-    if (!pending) return false;
-    const preMode = pending.retentionKind === 'STEP_UP' ? 'step-up-retry' : 'ambiguous-retry';
-    try {
-      assertPreDispatch(pending, preMode);
-    } catch (err) {
-      pendingRef.current = null;
-      touchPending();
-      if (err instanceof Error && err.message === 'IDENTITY_AUTH_DISPATCH_CHANGED') {
-        throw err;
+  const retryPendingForRetention = useCallback(
+    async (expected: 'STEP_UP' | 'AMBIGUOUS_TRANSPORT') => {
+      const pending = pendingRef.current;
+      if (!pending || pending.retentionKind !== expected) return false;
+      const preMode = expected === 'STEP_UP' ? 'step-up-retry' : 'ambiguous-retry';
+      try {
+        assertPreDispatch(pending, preMode);
+      } catch (err) {
+        pendingRef.current = null;
+        touchPending();
+        if (err instanceof Error && err.message === 'IDENTITY_AUTH_DISPATCH_CHANGED') {
+          throw err;
+        }
+        throw new Error('IDENTITY_ADMISSION_STALE');
       }
-      throw new Error('IDENTITY_ADMISSION_STALE');
-    }
-    const isStepUp = pending.retentionKind === 'STEP_UP';
-    await runWithStepUp({
-      op: pending.op,
-      assertStillAdmitted: pending.assertStillAdmitted,
-      onSuccess: pending.onSuccess,
-      allowAmbiguousRetry: pending.allowAmbiguousRetry,
-      isStepUpRetry: isStepUp,
-      isAmbiguousRetry: !isStepUp,
-    });
-    return true;
-  }, [runWithStepUp, touchPending]);
+      await runWithStepUp({
+        op: pending.op,
+        assertStillAdmitted: pending.assertStillAdmitted,
+        onSuccess: pending.onSuccess,
+        allowAmbiguousRetry: pending.allowAmbiguousRetry,
+        isStepUpRetry: expected === 'STEP_UP',
+        isAmbiguousRetry: expected === 'AMBIGUOUS_TRANSPORT',
+      });
+      return true;
+    },
+    [runWithStepUp, touchPending],
+  );
+
+  const retryPendingAfterStepUp = useCallback(
+    () => retryPendingForRetention('STEP_UP'),
+    [retryPendingForRetention],
+  );
+
+  const retryPendingAfterAmbiguousTransport = useCallback(
+    () => retryPendingForRetention('AMBIGUOUS_TRANSPORT'),
+    [retryPendingForRetention],
+  );
+
+  const getPendingRetentionKind = useCallback((): PrivilegedMutationFailureKind | null => {
+    return pendingRef.current?.retentionKind ?? null;
+  }, []);
 
   return useMemo(
     () => ({
       runWithStepUp,
       retryPendingAfterStepUp,
+      retryPendingAfterAmbiguousTransport,
       clearPending,
       clearPendingIf,
       hasPending,
       isPendingFor,
+      getPendingRetentionKind,
       pendingRevision,
     }),
     [
       runWithStepUp,
       retryPendingAfterStepUp,
+      retryPendingAfterAmbiguousTransport,
       clearPending,
       clearPendingIf,
       hasPending,
       isPendingFor,
+      getPendingRetentionKind,
       pendingRevision,
     ],
   );

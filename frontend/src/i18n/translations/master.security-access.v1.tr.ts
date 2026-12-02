@@ -402,7 +402,16 @@ export const masterSecurityAccessV1Tr = {
   'master.securityAccess.governance.error.lastEffectiveAdmin': 'Der letzte wirksame Administrator für diesen Bereich kann nicht entfernt werden.',
   'master.securityAccess.governance.error.operationConflict': 'Diese Operation kollidiert mit einer anderen laufenden Änderung.',
   'master.securityAccess.governance.error.reasonRequired': 'Ein governed Grund ist erforderlich.',
-  'master.securityAccess.governance.error.ambiguousOutcome': 'Das Ergebnis ist ungewiss. Sie können bei Bedarf mit derselben Bestätigung erneut versuchen.',
+  'master.securityAccess.governance.error.ambiguousOutcome':
+    'Sonuç belirsiz. Gerekirse aynı onayla yeniden deneyebilirsiniz.',
+  'master.securityAccess.governance.global.orgAccessUsableYes': 'Kuruluş erişimi kullanılabilir',
+  'master.securityAccess.governance.global.orgAccessUsableNo': 'Kuruluş erişimi kısıtlı',
+  'master.securityAccess.governance.privileged.ambiguousRetry': 'Aynı onayla yeniden dene',
+  'master.securityAccess.governance.privileged.refreshFailed':
+    'Değişiklikten sonra yenileme başarısız. Manuel yenileyin — değişiklik tekrarlanmadı.',
+  'master.securityAccess.userDetail.delete.unknownOutcome':
+    'Silme sonucu bilinmiyor. Yeniden denemeden önce salt okunur uzlaştırma yapın.',
+  'master.securityAccess.userDetail.delete.reconcile': 'Uzlaştır (salt okunur)',
   'master.securityAccess.governance.global.accessUsableNo': 'Plattformzugriff eingeschränkt',
   'master.securityAccess.governance.global.accessUsableYes': 'Plattformzugriff nutzbar',
   'master.securityAccess.governance.global.activeMembershipNo': 'Keine aktive Mitgliedschaft',

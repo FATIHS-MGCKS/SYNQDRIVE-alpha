@@ -9,12 +9,12 @@ Restored binding requirement IDs exactly (A06). Verdicts reflect evidence as of 
 | FA03 | Deep-linked user detail opens correct target | UserDetailDrawer.target-isolation.ui.test.tsx | target isolation | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
 | FA04 | User creation and initial invitation | master-security-access-p3a3b-f-matrix.ui.test.tsx | create user matrix | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
 | FA05 | Global profile edit + P3A step-up preserved | master-security-access-p3a3b-f-matrix.ui.test.tsx | profile flows | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
-| FA06 | ACTIVE account exposes authoritative actions | GlobalAccountLifecyclePanel (manual) | - | - | NOT_EXECUTED | - | NOT_EXECUTED |
+| FA06 | ACTIVE account exposes authoritative actions | GlobalAccountLifecyclePanel.ui.test.tsx | renders organization access usability | cd frontend && npx vitest run GlobalAccountLifecyclePanel.ui.test.tsx | PASS | frontend | PARTIAL |
 | FA07 | Global deactivate canonical endpoint | usr-p3b3-global-account-lifecycle.postgres.integration.spec.ts | HTTP deactivate | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
 | FA08 | Global suspend canonical endpoint | same | HTTP suspend | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
 | FA09 | Global reactivate canonical endpoint | usr-p3b3-gl-http-acceptance.postgres.integration.spec.ts | reactivate route | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
 | FA10 | INACTIVE vs SUSPENDED distinct | GlobalAccountLifecyclePanel | - | browser | NOT_EXECUTED | - | NOT_EXECUTED |
-| FA11 | Invalid lifecycle read model fails closed | GlobalAccountLifecyclePanel | - | vitest | NOT_EXECUTED | - | NOT_EXECUTED |
+| FA11 | Invalid lifecycle read model fails closed | GlobalAccountLifecyclePanel.ui.test.tsx | fails closed when lifecycle read model is missing | vitest GlobalAccountLifecyclePanel.ui.test.tsx | PASS | frontend | PARTIAL |
 | FA12 | Privileged-target denial / lifecycle errors | usr-p3b3-gl-http-acceptance.postgres.integration.spec.ts | GL07 deny | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
 | FA13 | Global lifecycle does not fabricate membership changes | usr-p3b3-gl-preservation.postgres.integration.spec.ts | (membership preserved) | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
 | FA14 | Multiple memberships render distinct membership IDs | usr-p3b4-http-contract.postgres.integration.spec.ts (HTTP read only) | R10-B | USR_P3B3 gate | BACKEND_HTTP_ONLY | USR_P3B4_R10_HTTP_CROSSWALK.md | PARTIAL |
@@ -28,7 +28,7 @@ Restored binding requirement IDs exactly (A06). Verdicts reflect evidence as of 
 | FA22 | Last-effective-admin rejection surfaced | usr-p3b2-role-last-admin-races.postgres.integration.spec.ts | last admin | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
 | FA23 | Unsupported transition not successful | - | - | - | NOT_EXECUTED | - | NOT_EXECUTED |
 | FA24 | REMOVED membership backend semantics | usr-p3b3-gl-preservation.postgres.integration.spec.ts | removed mem | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
-| FA25 | Organization-scoped role selection | MembershipGovernanceSection | - | vitest | NOT_EXECUTED | - | NOT_EXECUTED |
+| FA25 | Organization-scoped role selection | security-access-org-roles.util.test.ts | paginates until all org role pages are loaded | vitest security-access-org-roles.util.test.ts | PASS | frontend | PARTIAL |
 | FA26 | Membership role change exact targets | usr-p3b2-role-http-evidence.postgres.integration.spec.ts | role POST | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
 | FA27 | Effective-access read exact membership ID | usr-p3b4-http-contract.postgres.integration.spec.ts (HTTP read only) | R10-A | USR_P3B3 gate | BACKEND_HTTP_ONLY | USR_P3B4_R10_HTTP_CROSSWALK.md | PARTIAL |
 | FA28 | Effective permissions from backend | usr-p3b2-effective-access-runtime.postgres.integration.spec.ts | runtime parity | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
@@ -37,7 +37,7 @@ Restored binding requirement IDs exactly (A06). Verdicts reflect evidence as of 
 | FA31 | Step-up cancellation does not mutate | useMasterIdentityPrivilegedMutations.test.ts | stale admission | vitest | PARTIAL | frontend | PARTIAL |
 | FA32 | Immutable payload across step-up | useMasterIdentityPrivilegedMutations.test.ts | retains pending on STEP_UP | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
 | FA33 | Duplicate click suppression | useMasterIdentityPrivilegedMutations.governance-lifecycle.test.ts | pending unresolved | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
-| FA34 | Lost-ack retry reuses operation identity | useMasterIdentityPrivilegedMutations.governance-lifecycle.test.ts | ambiguous retry key | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
+| FA34 | Lost-ack retry reuses operation identity | useMasterIdentityPrivilegedMutations.governance-lifecycle.test.ts | ambiguous retry key; step-up does not ambiguous-retry | vitest governance-lifecycle | PASS | frontend | PARTIAL |
 | FA35 | Definitive vs ambiguous failure distinct | master-security-privileged-retry.test.ts | classify | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
 | FA36 | Operation conflict no uncontrolled retry | - | - | - | NOT_EXECUTED | - | NOT_EXECUTED |
 | FA37 | User/membership switch cannot retarget pending | UserDetailDrawer.target-isolation.ui.test.tsx | generation | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
@@ -46,7 +46,7 @@ Restored binding requirement IDs exactly (A06). Verdicts reflect evidence as of 
 | FA40 | Individual session revoke stable operation ID | usr-p3b4-http-contract.postgres.integration.spec.ts (no frontend vitest) | R10-E/F/H/K | USR_P3B3 gate | BACKEND_HTTP_ONLY | USR_P3B4_R10_HTTP_CROSSWALK.md | PARTIAL |
 | FA41 | All-session revoke stable operation ID | usr-p3b4-http-contract.postgres.integration.spec.ts (no frontend vitest) | R10-F/I/J/K03 | USR_P3B3 gate | BACKEND_HTTP_ONLY | USR_P3B4_R10_HTTP_CROSSWALK.md | PARTIAL |
 | FA42 | MFA reset reason + retry identity | UserDetailDrawer.privileged-actions.ui.test.tsx | mfa reset | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
-| FA43 | Deletion target/reason/PRIVACY_DATA_DELETION step-up | UserDetailDrawer.privileged-actions.ui.test.tsx | delete | vitest | PARTIAL | frontend | PARTIAL |
+| FA43 | Deletion target/reason/PRIVACY_DATA_DELETION step-up | UserDetailDrawer.privileged-actions.ui.test.tsx | delete + unknown outcome 503 | vitest privileged-actions | PASS | frontend | PARTIAL |
 | FA44 | Ambiguous deletion no automatic replay | useMasterIdentityPrivilegedMutations.governance-lifecycle.test.ts | USER_DELETION_BLOCKED | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
 | FA45 | Governed deletion blockers represented | UserDetailDrawer.privileged-actions.ui.test.tsx | blocked delete | vitest | PARTIAL | frontend | PARTIAL |
 | FA46 | Audit navigation authoritative links | - | - | - | NOT_EXECUTED | - | NOT_EXECUTED |

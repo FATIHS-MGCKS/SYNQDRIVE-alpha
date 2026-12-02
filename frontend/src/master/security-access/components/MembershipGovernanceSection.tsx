@@ -20,8 +20,9 @@ import {
 } from '../../../components/ui/select';
 import { api } from '../../../lib/api';
 import { parseHttpErrorCodeFromUnknown } from '../../../lib/http-error-code';
-import { newIdempotencyKey } from '../../../lib/mfa';
 import { MEMBERSHIP_ROLE_OPTIONS } from '../global-profile.constants';
+import { useConfirmedOperationId } from '../useConfirmedOperationId';
+import { fetchAllOrgRolesForOrganization } from '../security-access-org-roles.util';
 import type { MasterIdentityPrivilegedMutations } from '../useMasterIdentityPrivilegedMutations';
 import type { GovernanceMembershipRoleAccessDto, GovernanceUserDetailDto, GovernanceUserMembershipDto } from '../types';
 import { useSecurityAccessPresentation } from '../useSecurityAccessPresentation';
@@ -55,8 +56,11 @@ interface Props {
   drawerGeneration: number;
   identityMutations?: MasterIdentityPrivilegedMutations;
   isMutationTargetCurrent: (targetId: string, generationAtStart: number) => boolean;
-  onChanged: () => void;
+  onChanged: () => void | Promise<void>;
+  onRefreshFailed?: () => void;
 }
+
+export type MembershipGovernanceOnChanged = Props['onChanged'];
 
 export function MembershipGovernanceSection({
   userId,
@@ -65,8 +69,10 @@ export function MembershipGovernanceSection({
   identityMutations,
   isMutationTargetCurrent,
   onChanged,
+  onRefreshFailed,
 }: Props) {
   const { t } = useSecurityAccessPresentation();
+  const scopedOperation = useConfirmedOperationId();
   const [assignOpen, setAssignOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [scoped, setScoped] = useState<{ kind: ScopedKind; membership: GovernanceUserMembershipDto } | null>(null);
@@ -74,10 +80,15 @@ export function MembershipGovernanceSection({
   const [accessTarget, setAccessTarget] = useState<GovernanceUserMembershipDto | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const openScoped = (kind: ScopedKind, membership: GovernanceUserMembershipDto) => {
+    scopedOperation.arm(`mem-${kind}`);
+    setScoped({ kind, membership });
+  };
+
   const runScoped = async (kind: ScopedKind, membership: GovernanceUserMembershipDto, reason: string) => {
     if (!identityMutations) return;
     const generationAtStart = drawerGeneration;
-    const operationKey = newIdempotencyKey(`mem-${kind}`);
+    const operationKey = scopedOperation.peek() ?? scopedOperation.requireArmed(`mem-${kind}`);
     setBusy(true);
     const opKind =
       kind === 'suspend' ? 'membership-suspend' : kind === 'reactivate' ? 'membership-reactivate' : 'membership-remove';
@@ -93,11 +104,16 @@ export function MembershipGovernanceSection({
           payload: { idempotencyKey: operationKey, reason: reason || undefined },
         },
         assertStillAdmitted: () => isMutationTargetCurrent(userId, generationAtStart),
-        onSuccess: () => {
+        onSuccess: async () => {
           if (!isMutationTargetCurrent(userId, generationAtStart)) return;
+          scopedOperation.release();
           toast.success(t(`master.securityAccess.governance.membership.${kind}.success`));
           setScoped(null);
-          onChanged();
+          try {
+            await onChanged();
+          } catch {
+            onRefreshFailed?.();
+          }
         },
       });
     } catch (err) {
@@ -163,17 +179,17 @@ export function MembershipGovernanceSection({
                     {t('master.securityAccess.governance.roleChange.action')}
                   </Button>
                   {m.status === 'ACTIVE' && (
-                    <Button type="button" size="sm" variant="outline" onClick={() => setScoped({ kind: 'suspend', membership: m })}>
+                    <Button type="button" size="sm" variant="outline" onClick={() => openScoped('suspend', m)}>
                       {t('master.securityAccess.governance.membership.suspend.action')}
                     </Button>
                   )}
                   {m.status === 'SUSPENDED' && (
-                    <Button type="button" size="sm" variant="outline" onClick={() => setScoped({ kind: 'reactivate', membership: m })}>
+                    <Button type="button" size="sm" variant="outline" onClick={() => openScoped('reactivate', m)}>
                       {t('master.securityAccess.governance.membership.reactivate.action')}
                     </Button>
                   )}
                   {m.status !== 'REMOVED' && (
-                    <Button type="button" size="sm" variant="destructive" onClick={() => setScoped({ kind: 'remove', membership: m })}>
+                    <Button type="button" size="sm" variant="destructive" onClick={() => openScoped('remove', m)}>
                       {t('master.securityAccess.governance.membership.remove.action')}
                     </Button>
                   )}
@@ -193,6 +209,7 @@ export function MembershipGovernanceSection({
         identityMutations={identityMutations}
         isMutationTargetCurrent={isMutationTargetCurrent}
         onSuccess={onChanged}
+        onRefreshFailed={onRefreshFailed}
       />
       <MembershipAssignInviteDialog
         mode="invite"
@@ -203,12 +220,18 @@ export function MembershipGovernanceSection({
         identityMutations={identityMutations}
         isMutationTargetCurrent={isMutationTargetCurrent}
         onSuccess={onChanged}
+        onRefreshFailed={onRefreshFailed}
       />
 
       {scoped && (
         <PrivilegeActionDialog
           open
-          onOpenChange={(open) => !open && setScoped(null)}
+          onOpenChange={(open) => {
+            if (!open) {
+              setScoped(null);
+              if (!busy) scopedOperation.release();
+            }
+          }}
           title={t(`master.securityAccess.governance.membership.${scoped.kind}.title`)}
           description={t(`master.securityAccess.governance.membership.${scoped.kind}.description`, {
             org: scoped.membership.organizationName,
@@ -230,10 +253,15 @@ export function MembershipGovernanceSection({
           onOpenChange={(open) => !open && setRoleTarget(null)}
           identityMutations={identityMutations}
           isMutationTargetCurrent={isMutationTargetCurrent}
-          onSuccess={() => {
+          onSuccess={async () => {
             setRoleTarget(null);
-            onChanged();
+            try {
+              await onChanged();
+            } catch {
+              onRefreshFailed?.();
+            }
           }}
+          onRefreshFailed={onRefreshFailed}
         />
       )}
 
@@ -256,6 +284,7 @@ function MembershipAssignInviteDialog({
   identityMutations,
   isMutationTargetCurrent,
   onSuccess,
+  onRefreshFailed,
 }: {
   mode: 'assign' | 'invite';
   open: boolean;
@@ -264,9 +293,11 @@ function MembershipAssignInviteDialog({
   drawerGeneration: number;
   identityMutations?: MasterIdentityPrivilegedMutations;
   isMutationTargetCurrent: (targetId: string, generationAtStart: number) => boolean;
-  onSuccess: () => void;
+  onSuccess: () => void | Promise<void>;
+  onRefreshFailed?: () => void;
 }) {
   const { t } = useSecurityAccessPresentation();
+  const operation = useConfirmedOperationId();
   const [orgs, setOrgs] = useState<OrganizationOperationalRowDto[]>([]);
   const [orgSearch, setOrgSearch] = useState('');
   const [orgRoles, setOrgRoles] = useState<Array<{ id: string; name: string }>>([]);
@@ -279,6 +310,11 @@ function MembershipAssignInviteDialog({
   const [organizationRoleId, setOrganizationRoleId] = useState('');
   const [loading, setLoading] = useState(false);
   const roleFetchGenRef = useRef(0);
+
+  useEffect(() => {
+    if (open) operation.arm(`mem-${mode}`);
+    else if (!loading) operation.release();
+  }, [open, mode, loading, operation]);
 
   useEffect(() => {
     if (!open) return;
@@ -297,11 +333,10 @@ function MembershipAssignInviteDialog({
     setOrgRolesError(null);
     if (!organizationId) return;
     setOrgRolesLoading(true);
-    void api.admin.securityAccess
-      .listOrgRoles({ organizationId, limit: 200 })
-      .then((res) => {
+    void fetchAllOrgRolesForOrganization(organizationId)
+      .then((rows) => {
         if (generation !== roleFetchGenRef.current) return;
-        setOrgRoles((res.data ?? []).map((r) => ({ id: r.id, name: r.name })));
+        setOrgRoles(rows.map((r) => ({ id: r.id, name: r.name })));
       })
       .catch((e) => {
         if (generation !== roleFetchGenRef.current) return;
@@ -319,7 +354,7 @@ function MembershipAssignInviteDialog({
   const submit = async () => {
     if (!identityMutations || !organizationId || orgRolesLoading) return;
     const generationAtStart = drawerGeneration;
-    const operationKey = newIdempotencyKey(`mem-${mode}`);
+    const operationKey = operation.peek() ?? operation.requireArmed(`mem-${mode}`);
     setLoading(true);
     try {
       const payload = {
@@ -349,11 +384,16 @@ function MembershipAssignInviteDialog({
       await identityMutations.runWithStepUp({
         op,
         assertStillAdmitted: () => isMutationTargetCurrent(userId, generationAtStart),
-        onSuccess: () => {
+        onSuccess: async () => {
           if (!isMutationTargetCurrent(userId, generationAtStart)) return;
+          operation.release();
           toast.success(t(`master.securityAccess.governance.membership.${mode}.success`));
           onOpenChange(false);
-          onSuccess();
+          try {
+            await onSuccess();
+          } catch {
+            onRefreshFailed?.();
+          }
         },
       });
     } catch (err) {
@@ -468,6 +508,7 @@ function MembershipRoleChangeDialog({
   identityMutations,
   isMutationTargetCurrent,
   onSuccess,
+  onRefreshFailed,
 }: {
   userId: string;
   membership: GovernanceUserMembershipDto;
@@ -476,9 +517,11 @@ function MembershipRoleChangeDialog({
   onOpenChange: (open: boolean) => void;
   identityMutations?: MasterIdentityPrivilegedMutations;
   isMutationTargetCurrent: (targetId: string, generationAtStart: number) => boolean;
-  onSuccess: () => void;
+  onSuccess: () => void | Promise<void>;
+  onRefreshFailed?: () => void;
 }) {
   const { t } = useSecurityAccessPresentation();
+  const operation = useConfirmedOperationId();
   const [roles, setRoles] = useState<Array<{ id: string; name: string }>>([]);
   const [rolesLoading, setRolesLoading] = useState(false);
   const [rolesError, setRolesError] = useState<string | null>(null);
@@ -487,17 +530,21 @@ function MembershipRoleChangeDialog({
   const fetchGenRef = useRef(0);
 
   useEffect(() => {
+    if (open) operation.arm('mem-role');
+    else if (!loading) operation.release();
+  }, [open, loading, operation]);
+
+  useEffect(() => {
     if (!open) return;
     const generation = ++fetchGenRef.current;
     setRoles([]);
     setRoleId(membership.organizationRoleId ?? '');
     setRolesLoading(true);
     setRolesError(null);
-    void api.admin.securityAccess
-      .listOrgRoles({ organizationId: membership.organizationId, limit: 200 })
-      .then((res) => {
+    void fetchAllOrgRolesForOrganization(membership.organizationId)
+      .then((rows) => {
         if (generation !== fetchGenRef.current) return;
-        setRoles((res.data ?? []).map((r) => ({ id: r.id, name: r.name })));
+        setRoles(rows.map((r) => ({ id: r.id, name: r.name })));
       })
       .catch((e) => {
         if (generation !== fetchGenRef.current) return;
@@ -511,7 +558,7 @@ function MembershipRoleChangeDialog({
   const submit = async () => {
     if (!identityMutations || !roleId || rolesLoading) return;
     const generationAtStart = drawerGeneration;
-    const operationKey = newIdempotencyKey('mem-role');
+    const operationKey = operation.peek() ?? operation.requireArmed('mem-role');
     setLoading(true);
     try {
       await identityMutations.runWithStepUp({
@@ -525,10 +572,15 @@ function MembershipRoleChangeDialog({
           payload: { idempotencyKey: operationKey, organizationRoleId: roleId },
         },
         assertStillAdmitted: () => isMutationTargetCurrent(userId, generationAtStart),
-        onSuccess: () => {
+        onSuccess: async () => {
           if (!isMutationTargetCurrent(userId, generationAtStart)) return;
+          operation.release();
           toast.success(t('master.securityAccess.governance.roleChange.success'));
-          onSuccess();
+          try {
+            await onSuccess();
+          } catch {
+            onRefreshFailed?.();
+          }
         },
       });
     } catch (err) {

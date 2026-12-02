@@ -4,7 +4,10 @@ import { SkeletonCard } from '../../../components/patterns/states';
 import { Button } from '../../../components/ui/button';
 import { api } from '../../../lib/api';
 import { MasterErrorState } from '../../shell';
-import { flattenModulePermissionEntries } from '../governance-effective-permissions.util';
+import {
+  flattenModulePermissionEntries,
+  formatEffectiveRoleVersionLabel,
+} from '../governance-effective-permissions.util';
 import type { GovernanceMembershipRoleAccessDto, GovernanceUserMembershipDto } from '../types';
 import { useSecurityAccessPresentation } from '../useSecurityAccessPresentation';
 
@@ -98,7 +101,7 @@ export function EffectiveAccessDrawer({ userId, membership, open, onOpenChange }
               <h4 className="mb-1 font-semibold uppercase text-muted-foreground">
                 {t('master.securityAccess.governance.roleAccess.effectiveVersion')}
               </h4>
-              <p>{String(data.effectiveRoleVersion)}</p>
+              <p>{formatEffectiveRoleVersionLabel(data.effectiveRoleVersion)}</p>
             </section>
           )}
           <section>

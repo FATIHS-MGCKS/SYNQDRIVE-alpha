@@ -25,6 +25,8 @@ import { MembershipGovernanceSection } from './MembershipGovernanceSection';
 import type { MasterIdentityPrivilegedMutations } from '../useMasterIdentityPrivilegedMutations';
 import { useConfirmedOperationId } from '../useConfirmedOperationId';
 import { parseHttpErrorCodeFromUnknown } from '../../../lib/http-error-code';
+import { isAmbiguousPrivilegedTransportFailure } from '../master-security-privileged-retry';
+import { PrivilegedOperationRecoveryBanner } from './PrivilegedOperationRecoveryBanner';
 
 interface UserDetailDrawerProps {
   userId: string | null;
@@ -35,6 +37,7 @@ interface UserDetailDrawerProps {
   onUserDeleted?: () => void;
   identityMutations: MasterIdentityPrivilegedMutations;
   onUsersListRefresh?: () => void;
+  onAuthoritativeChanged?: () => void;
 }
 
 export function UserDetailDrawer({
@@ -46,6 +49,7 @@ export function UserDetailDrawer({
   onUserDeleted,
   identityMutations,
   onUsersListRefresh,
+  onAuthoritativeChanged,
 }: UserDetailDrawerProps) {
   const { t, mfaStateLabel, attentionCodeLabel, accountStateLabel, platformRoleLabel, formatRelative, loadError } =
     useSecurityAccessPresentation();
@@ -59,6 +63,7 @@ export function UserDetailDrawer({
   const revokeAllOperation = useConfirmedOperationId();
   const [actionLoading, setActionLoading] = useState(false);
   const [stepUpUiOpen, setStepUpUiOpen] = useState(false);
+  const [deleteUnknownOutcome, setDeleteUnknownOutcome] = useState(false);
 
   useEffect(() => {
     const onStepUp = () => setStepUpUiOpen(true);
@@ -86,6 +91,7 @@ export function UserDetailDrawer({
     setDrawerGeneration(drawerGenerationRef.current);
     setMfaResetOpen(false);
     setDeleteOpen(false);
+    setDeleteUnknownOutcome(false);
     setRevokeAllOpen(false);
     setActionLoading(false);
     mfaResetOperation.release();
@@ -104,6 +110,36 @@ export function UserDetailDrawer({
 
   const isMutationTargetCurrent = (targetId: string, generationAtStart: number) =>
     targetUserIdRef.current === targetId && drawerGenerationRef.current === generationAtStart;
+
+  const notifyRefreshFailed = () => {
+    toast.error(t('master.securityAccess.governance.privileged.refreshFailed'));
+  };
+
+  const runAuthoritativeRefresh = async () => {
+    await refresh();
+    await refreshSessions();
+    onUsersListRefresh?.();
+    onAuthoritativeChanged?.();
+  };
+
+  const handleGovernanceChanged = async () => {
+    try {
+      await runAuthoritativeRefresh();
+    } catch {
+      notifyRefreshFailed();
+    }
+  };
+
+  const reconcileDeletionOutcome = async () => {
+    try {
+      await refresh();
+      onUsersListRefresh?.();
+      onAuthoritativeChanged?.();
+      setDeleteUnknownOutcome(false);
+    } catch {
+      notifyRefreshFailed();
+    }
+  };
 
   useEffect(() => {
     if (mfaResetOpen) mfaResetOperation.arm('mfa-reset');
@@ -278,6 +314,25 @@ export function UserDetailDrawer({
           />
         ) : boundDetail ? (
           <div className="space-y-6 text-sm">
+            <PrivilegedOperationRecoveryBanner identityMutations={identityMutations} />
+            {deleteUnknownOutcome && (
+              <section
+                className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs"
+                data-testid="deletion-unknown-outcome"
+              >
+                <p>{t('master.securityAccess.userDetail.delete.unknownOutcome')}</p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="mt-2"
+                  data-testid="deletion-reconcile-refresh"
+                  onClick={() => void reconcileDeletionOutcome()}
+                >
+                  {t('master.securityAccess.userDetail.delete.reconcile')}
+                </Button>
+              </section>
+            )}
             {boundDetail && userId && (
               <GlobalProfileEditPanel
                 userId={userId}
@@ -296,7 +351,8 @@ export function UserDetailDrawer({
                 drawerGeneration={drawerGeneration}
                 identityMutations={identityMutations}
                 isMutationTargetCurrent={isMutationTargetCurrent}
-                onChanged={() => void refresh()}
+                onChanged={handleGovernanceChanged}
+                onRefreshFailed={notifyRefreshFailed}
               />
             )}
 
@@ -330,7 +386,8 @@ export function UserDetailDrawer({
               drawerGeneration={drawerGeneration}
               identityMutations={identityMutations}
               isMutationTargetCurrent={isMutationTargetCurrent}
-              onChanged={() => void refresh()}
+              onChanged={handleGovernanceChanged}
+              onRefreshFailed={notifyRefreshFailed}
             />
 
             <section>
@@ -516,6 +573,11 @@ export function UserDetailDrawer({
           } catch (err) {
             if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
             const code = parseHttpErrorCodeFromUnknown(err);
+            if (isAmbiguousPrivilegedTransportFailure(err)) {
+              setDeleteUnknownOutcome(true);
+              toast.error(t('master.securityAccess.userDetail.delete.unknownOutcome'));
+              return;
+            }
             toast.error(
               code === 'USER_DELETION_BLOCKED'
                 ? t('master.securityAccess.userDetail.delete.blocked')
