@@ -78,6 +78,8 @@ export const masterDashboardCs = {
     'Naposledy potvrzeno kritické ({component}): {summary} — pozorováno {time}, aktuální stav nejistý',
   'master.dashboard.operationalRequestDeadlineExceeded':
     'Požadavek na provozní přehled vypršel dříve, než byl dokončen.',
+  'master.dashboard.operationalFetchUnavailable':
+    'Provozní přehled se nepodařilo načíst. Zkuste to prosím znovu.',
   'master.dashboard.error.module.dependency_timeout': 'Vypršel čas závislosti',
   'master.dashboard.error.module.dependency_admission_unavailable': 'Závislost není přijata (kapacita)',
   'master.dashboard.error.module.dependency_unavailable': 'Závislost nedostupná',

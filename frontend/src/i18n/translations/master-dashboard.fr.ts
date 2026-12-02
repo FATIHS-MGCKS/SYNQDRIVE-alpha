@@ -79,6 +79,8 @@ export const masterDashboardFr = {
     'Dernier critique confirmé ({component}) : {summary} — observé {time}, état actuel incertain',
   'master.dashboard.operationalRequestDeadlineExceeded':
     'La requête du tableau de bord opérationnel a expiré avant son achèvement.',
+  'master.dashboard.operationalFetchUnavailable':
+    'Le tableau de bord opérationnel n’a pas pu être chargé. Veuillez réessayer.',
   'master.dashboard.error.module.dependency_timeout': 'Délai dépassé pour la dépendance',
   'master.dashboard.error.module.dependency_admission_unavailable': 'Admission de dépendance indisponible',
   'master.dashboard.error.module.dependency_unavailable': 'Dépendance indisponible',

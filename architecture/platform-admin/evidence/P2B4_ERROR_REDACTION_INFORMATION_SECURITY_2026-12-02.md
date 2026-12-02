@@ -24,16 +24,31 @@
 | `backend/src/synq/master-dashboard/p2b4-consumer-safe-error.ts` | Structural projection, classification, sanitized server diagnostics |
 | R9 `r9-global-cache-sanitizer.ts` | **Preserved** — unchanged authority (SEC19) |
 
+## P2B4 structural security seal (FIX01–FIX07)
+
+| FIX | Outcome |
+|-----|---------|
+| FIX01 | Backend imports `consumer-safe-error-contract` only via `backend/src/synq/master-dashboard/` mirror; `consumer-safe-error-contract.mirror.sync.spec.ts`; **no** `shared/` path in `dist/` |
+| FIX02 | Server diagnostics: JSON log with `event`, `correlationId`, `dependency`, `code` only — **no** raw `Error.message`, **no** arbitrary `errorName` |
+| FIX03 | `projectPlatformHealthForConsumer` rebuilt with explicit field allowlists (readiness checks, monitoring subset, alerts, queues, queue reason enum, DIMO token status map); no object spread pass-through |
+| FIX04 | Single classification authority in `p2b4-consumer-safe-error.ts`; `OperationalDependencyDeadlineError` isolated in `p2b3-caller-deadline-error.ts`; validated correlation IDs + composer dependency keys |
+| FIX05 | Operational fetch failures → `master.dashboard.operationalFetchUnavailable` (9 locales); hook never renders raw non-`master.*` fetch strings |
+
 ## Acceptance (executable)
 
 | IDs | Evidence |
 |-----|----------|
-| SEC01–SEC12 | `p2b4-consumer-safe-error.spec.ts`, `master-dashboard-p2b4-sec.p2b4.spec.ts`, TSX smoke on agent VM |
-| SEC13 | Nine-locale `master.dashboard.error.module.*` keys + `module-error-presentation.test.ts` |
+| SEC01–SEC20 (independent) | `master-dashboard-p2b4-sec-adversarial-matrix.p2b4.spec.ts` (20 cases) |
+| SEC01–SEC12 (integration) | `p2b4-consumer-safe-error.spec.ts`, `master-dashboard-p2b4-sec.p2b4.spec.ts` |
+| SEC13 | Nine-locale `master.dashboard.error.module.*` + `master.dashboard.operationalFetchUnavailable` + `module-error-presentation.test.ts` |
 | SEC14 | Dashboard partial-unavailable uses i18n; ops tools tab uses restricted description |
 | SEC09–SEC10 | P2B.3 timeout/admission markers unchanged |
-| SEC19 | R9 sanitizer tests untouched |
+| SEC19 (R9) | R9 `r9-global-cache-sanitizer.ts` untouched |
 
-**Inherited debt:** Full-repo Vitest/Jest suites and security-governance HTTP debt on `main` — documented, not waived.
+**Agent VM (post-seal):** `nest build` PASS; P2B4 Jest 21 tests PASS; mirror + P2B3 deadline 11 PASS; `i18n:check` PASS; vitest module-error 2/2 PASS.
+
+**Inherited CI (pre-push head `e16912ce…`):** USR-P3A / Legal Documents / Vehicle Detail workflows — Jest/Nest boot **OOM exit 134** on `main`-class heavy suites (not attributed to P2B4 contract path).
+
+**Inherited debt:** Full-repo Vitest/Jest matrices, Playwright 67, screenshot 64, R2×3, complete exact-head CI — **pending post-push** on this seal commit.
 
 **Registry:** Platform Admin remains `AUDIT_IN_PROGRESS`.

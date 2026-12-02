@@ -79,6 +79,8 @@ export const masterDashboardTr = {
     'Último crítico confirmado ({component}): {summary} — observado {time}, estado actual incierto',
   'master.dashboard.operationalRequestDeadlineExceeded':
     'Operasyonel pano isteği tamamlanmadan zaman aşımına uğradı.',
+  'master.dashboard.operationalFetchUnavailable':
+    'Operasyonel pano yüklenemedi. Lütfen tekrar deneyin.',
   'master.dashboard.error.module.dependency_timeout': 'Bağımlılık zaman aşımı',
   'master.dashboard.error.module.dependency_admission_unavailable': 'Bağımlılık kabulü kullanılamıyor',
   'master.dashboard.error.module.dependency_unavailable': 'Bağımlılık kullanılamıyor',

@@ -80,6 +80,8 @@ export const masterDashboardEn = {
     'Last confirmed critical ({component}): {summary} — observed {time}, current status uncertain',
   'master.dashboard.operationalRequestDeadlineExceeded':
     'Operational dashboard request timed out before completion.',
+  'master.dashboard.operationalFetchUnavailable':
+    'The operational dashboard could not be loaded. Please try again.',
   'master.dashboard.error.module.dependency_timeout': 'Dependency timed out',
   'master.dashboard.error.module.dependency_admission_unavailable': 'Dependency admission unavailable',
   'master.dashboard.error.module.dependency_unavailable': 'Dependency unavailable',

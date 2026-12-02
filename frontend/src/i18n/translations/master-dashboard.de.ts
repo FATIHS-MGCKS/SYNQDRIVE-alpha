@@ -80,6 +80,8 @@ export const masterDashboardDe = {
     'Zuletzt bestätigt kritisch ({component}): {summary} — beobachtet {time}, aktueller Status ungewiss',
   'master.dashboard.operationalRequestDeadlineExceeded':
     'Die Betriebs-Dashboard-Anfrage wurde wegen Zeitüberschreitung beendet, bevor die Antwort vollständig war.',
+  'master.dashboard.operationalFetchUnavailable':
+    'Das Betriebs-Dashboard konnte nicht geladen werden. Bitte versuchen Sie es erneut.',
   'master.dashboard.error.module.dependency_timeout': 'Abhängigkeit hat das Zeitlimit überschritten',
   'master.dashboard.error.module.dependency_admission_unavailable': 'Abhängigkeit derzeit nicht zugelassen',
   'master.dashboard.error.module.dependency_unavailable': 'Abhängigkeit nicht verfügbar',

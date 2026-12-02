@@ -79,6 +79,8 @@ export const masterDashboardIt = {
     'Último crítico confirmado ({component}): {summary} — observado {time}, estado actual incierto',
   'master.dashboard.operationalRequestDeadlineExceeded':
     'La richiesta della dashboard operativa è scaduta prima del completamento.',
+  'master.dashboard.operationalFetchUnavailable':
+    'Impossibile caricare la dashboard operativa. Riprova.',
   'master.dashboard.error.module.dependency_timeout': 'Timeout della dipendenza',
   'master.dashboard.error.module.dependency_admission_unavailable': 'Ammissione dipendenza non disponibile',
   'master.dashboard.error.module.dependency_unavailable': 'Dipendenza non disponibile',

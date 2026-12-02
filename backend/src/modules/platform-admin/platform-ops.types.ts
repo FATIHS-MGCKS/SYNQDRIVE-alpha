@@ -1,4 +1,4 @@
-import type { MasterDashboardConsumerObservabilityDto } from '../../../../shared/master-dashboard/consumer-safe-error-contract';
+import type { MasterDashboardConsumerObservabilityDto } from '../../synq/master-dashboard/consumer-safe-error-contract';
 
 export type PlatformOpsState = 'healthy' | 'degraded' | 'critical' | 'unknown' | 'stale';
 

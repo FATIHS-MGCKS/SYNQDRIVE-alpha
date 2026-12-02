@@ -24,10 +24,37 @@ export const MASTER_DASHBOARD_CONSUMER_ERROR_CODES = [
 export type MasterDashboardConsumerErrorCode =
   (typeof MASTER_DASHBOARD_CONSUMER_ERROR_CODES)[number];
 
+export const DASHBOARD_COMPOSER_DEPENDENCY_KEYS = [
+  'platformHealth',
+  'billing',
+  'support',
+  'activity',
+  'businessContext',
+  'organizationsAttention',
+  'connectivity',
+  'dashboardComposer',
+] as const;
+
+export type DashboardComposerDependencyKey = (typeof DASHBOARD_COMPOSER_DEPENDENCY_KEYS)[number];
+
+export const CONSUMER_QUEUE_MONITORING_REASONS = [
+  'workers_disabled_on_replica',
+  'redis_or_queue_error',
+  'incomplete_expected_queue_coverage',
+] as const;
+
+export const CONSUMER_PLATFORM_ALERT_SEVERITIES = ['info', 'warning', 'critical'] as const;
+
+export const MASTER_DASHBOARD_CORRELATION_ID_PATTERN = /^[a-f0-9]{16}$/;
+
+export function isValidMasterDashboardCorrelationId(value: string): boolean {
+  return MASTER_DASHBOARD_CORRELATION_ID_PATTERN.test(value);
+}
+
 export interface MasterDashboardConsumerModuleErrorDto {
   code: MasterDashboardConsumerErrorCode;
   correlationId: string;
-  dependency: string;
+  dependency: DashboardComposerDependencyKey;
 }
 
 export const MASTER_DASHBOARD_CONSUMER_OBSERVABILITY_ACCESS_CLASS = 'restricted_operational_runbook' as const;
@@ -61,4 +88,8 @@ export function legacyMarkerToConsumerCode(
     default:
       return 'internal_unavailable';
   }
+}
+
+export function isDashboardComposerDependencyKey(key: string): key is DashboardComposerDependencyKey {
+  return (DASHBOARD_COMPOSER_DEPENDENCY_KEYS as readonly string[]).includes(key);
 }

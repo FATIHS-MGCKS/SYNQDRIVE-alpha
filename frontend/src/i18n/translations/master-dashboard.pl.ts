@@ -79,6 +79,8 @@ export const masterDashboardPl = {
     'Ostatnio potwierdzone krytyczne ({component}): {summary} — obserwacja {time}, bieżący status niepewny',
   'master.dashboard.operationalRequestDeadlineExceeded':
     'Żądanie pulpitu operacyjnego przekroczyło limit czasu przed zakończeniem.',
+  'master.dashboard.operationalFetchUnavailable':
+    'Nie udało się załadować pulpitu operacyjnego. Spróbuj ponownie.',
   'master.dashboard.error.module.dependency_timeout': 'Przekroczono limit czasu zależności',
   'master.dashboard.error.module.dependency_admission_unavailable': 'Zależność chwilowo niedostępna (dopuszczenie)',
   'master.dashboard.error.module.dependency_unavailable': 'Zależność niedostępna',

@@ -126,7 +126,7 @@ export interface DashboardSupportSnapshotDto {
   }>;
 }
 
-import type { MasterDashboardConsumerModuleErrorDto } from '../../../../shared/master-dashboard/consumer-safe-error-contract';
+import type { MasterDashboardConsumerModuleErrorDto } from '../../synq/master-dashboard/consumer-safe-error-contract';
 
 export interface DashboardOperationalDto {
   generatedAt: string;

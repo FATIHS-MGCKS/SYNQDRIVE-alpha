@@ -33,7 +33,7 @@ function resolveOperationalFetchErrorMessage(
 ): string | null {
   if (!fetchError) return null;
   if (fetchError.startsWith('master.')) return translate(fetchError as TranslationKey);
-  return fetchError;
+  return translate('master.dashboard.operationalFetchUnavailable');
 }
 
 export function useMasterDashboardOperational(): UseMasterDashboardOperationalResult {

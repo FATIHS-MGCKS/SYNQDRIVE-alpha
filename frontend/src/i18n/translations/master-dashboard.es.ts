@@ -79,6 +79,8 @@ export const masterDashboardEs = {
     'Último crítico confirmado ({component}): {summary} — observado {time}, estado actual incierto',
   'master.dashboard.operationalRequestDeadlineExceeded':
     'La solicitud del panel operativo superó el tiempo límite antes de completarse.',
+  'master.dashboard.operationalFetchUnavailable':
+    'No se pudo cargar el panel operativo. Inténtelo de nuevo.',
   'master.dashboard.error.module.dependency_timeout': 'Tiempo de espera de la dependencia agotado',
   'master.dashboard.error.module.dependency_admission_unavailable': 'Admisión de dependencia no disponible',
   'master.dashboard.error.module.dependency_unavailable': 'Dependencia no disponible',

@@ -79,6 +79,8 @@ export const masterDashboardNl = {
     'Último crítico confirmado ({component}): {summary} — observado {time}, estado actual incierto',
   'master.dashboard.operationalRequestDeadlineExceeded':
     'Het operationele dashboardverzoek is verlopen voordat het was afgerond.',
+  'master.dashboard.operationalFetchUnavailable':
+    'Het operationele dashboard kon niet worden geladen. Probeer het opnieuw.',
   'master.dashboard.error.module.dependency_timeout': 'Time-out voor afhankelijkheid',
   'master.dashboard.error.module.dependency_admission_unavailable': 'Afhankelijkheidstoegang niet beschikbaar',
   'master.dashboard.error.module.dependency_unavailable': 'Afhankelijkheid niet beschikbaar',
