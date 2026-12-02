@@ -35,6 +35,13 @@ Four-segment IAM PostgreSQL gate: **369 / 51 / 0 skips** (`usr-p3a3-postgres-gat
 | **R07 membership/roles** | Paginated org load; `admin.securityAccess.listOrgRoles`; stale role fetch generations. |
 | **Frontend vitest** | `src/master/security-access`: **83 tests / 19 files** (local, 2026-12-02 CET). |
 
+### C01–C04 closure pass (2026-12-02)
+
+- Privileged executor: pending overwrite guard, step-up vs ambiguous retention split, ambiguous retry preflight, refresh-after-success isolation.
+- Global lifecycle: confirmed operation IDs, eligibility/access chips, mapped governance errors.
+- R10: `usr-p3b4-http-contract.postgres.integration.spec.ts` added to P3B.3 gate manifest (A,B,D,F,G).
+- Frontend: **87 tests / 20 files** in `src/master/security-access` (local vitest).
+
 ### Remaining acceptance gaps (merge hold)
 
 - **R10** dedicated PostgreSQL HTTP evidence for B01 membershipId + session `securityOperationId` matrix (A–L) not fully added in this pass (service unit test only for membershipId).

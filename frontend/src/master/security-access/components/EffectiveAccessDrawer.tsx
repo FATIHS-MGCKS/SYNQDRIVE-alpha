@@ -36,6 +36,7 @@ export function EffectiveAccessDrawer({ userId, membership, open, onOpenChange }
       .getMembershipRoleAccess(targetUserId, targetMembershipId)
       .then((res) => {
         if (generation !== fetchGenerationRef.current) return;
+        if (res.targetUserId !== targetUserId || res.membershipId !== targetMembershipId) return;
         setData(res);
       })
       .catch((e) => {

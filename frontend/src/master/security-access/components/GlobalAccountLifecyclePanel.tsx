@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { StatusChip } from '../../../components/patterns';
 import { Button } from '../../../components/ui/button';
 import { parseHttpErrorCodeFromUnknown } from '../../../lib/http-error-code';
-import { newIdempotencyKey } from '../../../lib/mfa';
 import type { MasterIdentityPrivilegedMutations } from '../useMasterIdentityPrivilegedMutations';
+import { useConfirmedOperationId } from '../useConfirmedOperationId';
+import { governanceErrorTranslationKey } from '../governance-error-presentation';
 import type {
   GovernanceGlobalLifecycleAction,
   GovernanceUserDetailDto,
@@ -44,6 +45,7 @@ export function GlobalAccountLifecyclePanel({
   const lifecycle = detail.globalAccountLifecycle;
   const [pending, setPending] = useState<PendingKind | null>(null);
   const [loading, setLoading] = useState(false);
+  const operation = useConfirmedOperationId();
 
   if (!lifecycle) {
     return (
@@ -56,10 +58,15 @@ export function GlobalAccountLifecyclePanel({
   const permitted = lifecycle.lifecycleActionsPermitted ?? [];
   const globalStatus = lifecycle.globalAccountStatus ?? detail.globalAccountStatus;
 
+  useEffect(() => {
+    if (pending) operation.arm(`global-${pending}`);
+    else if (!loading) operation.release();
+  }, [pending, loading]);
+
   const runMutation = async (kind: PendingKind, reason: string) => {
     if (!identityMutations) return;
     const generationAtStart = drawerGeneration;
-    const operationKey = newIdempotencyKey(`global-${kind}`);
+    const operationKey = operation.peek() ?? operation.requireArmed(`global-${kind}`);
     setLoading(true);
     try {
       await identityMutations.runWithStepUp({
@@ -75,6 +82,7 @@ export function GlobalAccountLifecyclePanel({
         assertStillAdmitted: () => isMutationTargetCurrent(userId, generationAtStart),
         onSuccess: () => {
           if (!isMutationTargetCurrent(userId, generationAtStart)) return;
+          operation.release();
           toast.success(t(`master.securityAccess.governance.global.${kind}.success`));
           setPending(null);
           onChanged();
@@ -83,15 +91,21 @@ export function GlobalAccountLifecyclePanel({
     } catch (err) {
       if (!isMutationTargetCurrent(userId, generationAtStart)) return;
       const code = parseHttpErrorCodeFromUnknown(err);
+      const msgKey = governanceErrorTranslationKey(code);
+      if (code && classifyDefinitive(code)) {
+        operation.release();
+      }
       toast.error(
-        code
-          ? t('master.securityAccess.governance.error.code', { code })
-          : t(`master.securityAccess.governance.global.${kind}.failed`),
+        msgKey ? t(msgKey) : t(`master.securityAccess.governance.global.${kind}.failed`),
       );
     } finally {
       if (isMutationTargetCurrent(userId, generationAtStart)) setLoading(false);
     }
   };
+
+  function classifyDefinitive(code: string): boolean {
+    return !['STEP_UP_REQUIRED'].includes(code);
+  }
 
   return (
     <section data-testid="global-account-lifecycle-panel">
@@ -104,6 +118,21 @@ export function GlobalAccountLifecyclePanel({
             status: accountStateLabel(globalStatus),
           })}
         </StatusChip>
+        <StatusChip tone={lifecycle.globalAccountEligible ? 'success' : 'neutral'}>
+          {lifecycle.globalAccountEligible
+            ? t('master.securityAccess.governance.global.eligibleYes')
+            : t('master.securityAccess.governance.global.eligibleNo')}
+        </StatusChip>
+        <StatusChip tone={lifecycle.platformAccessUsable ? 'success' : 'warning'}>
+          {lifecycle.platformAccessUsable
+            ? t('master.securityAccess.governance.global.accessUsableYes')
+            : t('master.securityAccess.governance.global.accessUsableNo')}
+        </StatusChip>
+        <StatusChip tone={lifecycle.hasActiveMembershipRows ? 'success' : 'neutral'}>
+          {lifecycle.hasActiveMembershipRows
+            ? t('master.securityAccess.governance.global.activeMembershipYes')
+            : t('master.securityAccess.governance.global.activeMembershipNo')}
+        </StatusChip>
         <span className="text-muted-foreground">
           {t('master.securityAccess.governance.global.membershipHint')}
         </span>
@@ -112,7 +141,12 @@ export function GlobalAccountLifecyclePanel({
       {pending && (
         <PrivilegeActionDialog
           open={Boolean(pending)}
-          onOpenChange={(open) => !open && setPending(null)}
+          onOpenChange={(open) => {
+            if (!open) {
+              setPending(null);
+              operation.release();
+            }
+          }}
           title={t(`master.securityAccess.governance.global.${pending}.title`)}
           description={t(`master.securityAccess.governance.global.${pending}.description`)}
           category={pending === 'reactivate' ? 'sensitive' : 'high-risk'}

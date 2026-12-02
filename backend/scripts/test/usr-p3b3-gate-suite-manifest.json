@@ -57,6 +57,12 @@
       "heavy": false
     },
     {
+      "id": "p3b4_http_contract",
+      "specSuffix": "usr-p3b4-http-contract.postgres.integration.spec.ts",
+      "logMarker": "USR-P3B.4 R10 HTTP contract PostgreSQL",
+      "heavy": false
+    },
+    {
       "id": "p3b3_gl_preservation",
       "specSuffix": "usr-p3b3-gl-preservation.postgres.integration.spec.ts",
       "logMarker": "USR-P3B.3 GL preservation PostgreSQL",

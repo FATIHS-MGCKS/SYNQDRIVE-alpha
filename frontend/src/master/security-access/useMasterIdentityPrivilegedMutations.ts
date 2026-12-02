@@ -6,8 +6,9 @@ import {
   type AuthRequestDispatchIdentity,
 } from '../../lib/auth-api-transport';
 import {
+  classifyPrivilegedMutationFailure,
   shouldClearPrivilegedMutation,
-  shouldRetainPrivilegedMutation,
+  type PrivilegedMutationFailureKind,
 } from './master-security-privileged-retry';
 import { claimMasterStepUpRetryOwner } from '../master-step-up-retry-scope';
 import type { MasterIdentityPendingOp } from './master-identity-privileged-admission';
@@ -24,6 +25,7 @@ export type MasterIdentityPrivilegedRunRequest = {
   isStepUpRetry?: boolean;
   /** When false, ambiguous transport failures do not retain pending (e.g. deletion). */
   allowAmbiguousRetry?: boolean;
+  isAmbiguousRetry?: boolean;
 };
 
 type StoredPending = {
@@ -31,9 +33,14 @@ type StoredPending = {
   authIdentity: AuthRequestDispatchIdentity;
   assertStillAdmitted: () => boolean;
   onSuccess?: (result: unknown) => void | Promise<void>;
+  allowAmbiguousRetry: boolean;
+  retentionKind?: PrivilegedMutationFailureKind;
 };
 
-function assertPreDispatch(pending: StoredPending, mode: 'initial' | 'step-up-retry'): void {
+function assertPreDispatch(
+  pending: StoredPending,
+  mode: 'initial' | 'step-up-retry' | 'ambiguous-retry',
+): void {
   if (!pending.assertStillAdmitted()) {
     throw new Error('IDENTITY_ADMISSION_STALE');
   }
@@ -81,12 +88,21 @@ export function useMasterIdentityPrivilegedMutations() {
     if (inFlightRef.current) {
       throw new Error('IDENTITY_MUTATION_IN_FLIGHT');
     }
-    const dispatchMode = request.isStepUpRetry ? 'step-up-retry' : 'initial';
+  const allowAmbiguous = request.allowAmbiguousRetry ?? request.op.kind !== 'user-delete';
+    if (!request.isStepUpRetry && !request.isAmbiguousRetry && pendingRef.current) {
+      throw new Error('IDENTITY_MUTATION_PENDING_UNRESOLVED');
+    }
+    const dispatchMode = request.isStepUpRetry
+      ? 'step-up-retry'
+      : request.isAmbiguousRetry
+        ? 'ambiguous-retry'
+        : 'initial';
     const stored: StoredPending = {
       op: cloneSecurityPrivilegedOp(request.op),
       authIdentity: captureAuthRequestDispatchIdentity(),
       assertStillAdmitted: request.assertStillAdmitted,
       onSuccess: request.onSuccess,
+      allowAmbiguousRetry: allowAmbiguous,
     };
     inFlightRef.current = true;
     try {
@@ -95,31 +111,31 @@ export function useMasterIdentityPrivilegedMutations() {
       assertPreDispatch(stored, dispatchMode);
       pendingRef.current = null;
       touchPending();
-      if (request.onSuccess) await request.onSuccess(result);
+      if (request.onSuccess) {
+        try {
+          await request.onSuccess(result);
+        } catch {
+          /* Refresh failure after authoritative mutation success — do not retain or replay mutation. */
+        }
+      }
     } catch (err) {
-      if (
-        shouldRetainPrivilegedMutation(err, {
-          allowAmbiguousRetry: request.allowAmbiguousRetry ?? stored.op.kind !== 'user-delete',
-        })
-      ) {
-        if (!request.isStepUpRetry) {
-          if (!request.assertStillAdmitted()) {
-            pendingRef.current = null;
-            touchPending();
-          } else if (!authDispatchIdentityUnchanged(stored.authIdentity)) {
-            pendingRef.current = null;
-            touchPending();
-          } else {
-            pendingRef.current = stored;
-            touchPending();
+      const failureKind = classifyPrivilegedMutationFailure(err, { allowAmbiguousRetry: allowAmbiguous });
+      const retaining = failureKind === 'STEP_UP' || failureKind === 'AMBIGUOUS_TRANSPORT';
+      if (retaining && !request.isStepUpRetry && !request.isAmbiguousRetry) {
+        if (!request.assertStillAdmitted() || !authDispatchIdentityUnchanged(stored.authIdentity)) {
+          pendingRef.current = null;
+          touchPending();
+        } else {
+          pendingRef.current = { ...stored, retentionKind: failureKind };
+          touchPending();
+          if (failureKind === 'STEP_UP') {
             claimMasterStepUpRetryOwner('identity');
           }
         }
       } else if (
         shouldClearPrivilegedMutation(err) ||
-        !shouldRetainPrivilegedMutation(err, {
-          allowAmbiguousRetry: request.allowAmbiguousRetry ?? stored.op.kind !== 'user-delete',
-        })
+        failureKind === 'DEFINITIVE' ||
+        failureKind === 'CLEAR_ENROLLMENT'
       ) {
         pendingRef.current = null;
         touchPending();
@@ -135,8 +151,9 @@ export function useMasterIdentityPrivilegedMutations() {
   const retryPendingAfterStepUp = useCallback(async () => {
     const pending = pendingRef.current;
     if (!pending) return false;
+    const preMode = pending.retentionKind === 'STEP_UP' ? 'step-up-retry' : 'ambiguous-retry';
     try {
-      assertPreDispatch(pending, 'step-up-retry');
+      assertPreDispatch(pending, preMode);
     } catch (err) {
       pendingRef.current = null;
       touchPending();
@@ -145,11 +162,14 @@ export function useMasterIdentityPrivilegedMutations() {
       }
       throw new Error('IDENTITY_ADMISSION_STALE');
     }
+    const isStepUp = pending.retentionKind === 'STEP_UP';
     await runWithStepUp({
       op: pending.op,
       assertStillAdmitted: pending.assertStillAdmitted,
       onSuccess: pending.onSuccess,
-      isStepUpRetry: true,
+      allowAmbiguousRetry: pending.allowAmbiguousRetry,
+      isStepUpRetry: isStepUp,
+      isAmbiguousRetry: !isStepUp,
     });
     return true;
   }, [runWithStepUp, touchPending]);

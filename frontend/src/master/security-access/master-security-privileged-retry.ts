@@ -26,21 +26,36 @@ export function isAmbiguousPrivilegedTransportFailure(err: unknown): boolean {
   return status === 408 || status === 429 || status >= 500;
 }
 
+export type PrivilegedMutationFailureKind =
+  | 'STEP_UP'
+  | 'AMBIGUOUS_TRANSPORT'
+  | 'DEFINITIVE'
+  | 'CLEAR_ENROLLMENT';
+
+export function classifyPrivilegedMutationFailure(
+  err: unknown,
+  options?: { allowAmbiguousRetry?: boolean },
+): PrivilegedMutationFailureKind {
+  if (shouldClearPendingIamMutation(err)) return 'CLEAR_ENROLLMENT';
+  if (shouldRetainPendingIamMutation(err)) return 'STEP_UP';
+  const code = parseHttpErrorCodeFromUnknown(err);
+  const status = parseHttpErrorStatusFromUnknown(err);
+  if (code && DEFINITIVE_CLIENT_CODES.has(code)) return 'DEFINITIVE';
+  if (status === 400 || status === 403 || status === 404 || status === 409) {
+    if (code === 'STEP_UP_REQUIRED') return 'STEP_UP';
+    return 'DEFINITIVE';
+  }
+  const allowAmbiguous = options?.allowAmbiguousRetry !== false;
+  if (allowAmbiguous && isAmbiguousPrivilegedTransportFailure(err)) return 'AMBIGUOUS_TRANSPORT';
+  return 'DEFINITIVE';
+}
+
 export function shouldRetainPrivilegedMutation(
   err: unknown,
   options?: { allowAmbiguousRetry?: boolean },
 ): boolean {
-  if (shouldRetainPendingIamMutation(err)) return true;
-  const code = parseHttpErrorCodeFromUnknown(err);
-  const status = parseHttpErrorStatusFromUnknown(err);
-  if (code && DEFINITIVE_CLIENT_CODES.has(code)) return false;
-  if (status === 400 || status === 403 || status === 404 || status === 409) {
-    if (code === 'STEP_UP_REQUIRED') return true;
-    if (status === 409 && code?.includes('CONFLICT')) return false;
-    return false;
-  }
-  const allowAmbiguous = options?.allowAmbiguousRetry !== false;
-  return allowAmbiguous && isAmbiguousPrivilegedTransportFailure(err);
+  const kind = classifyPrivilegedMutationFailure(err, options);
+  return kind === 'STEP_UP' || kind === 'AMBIGUOUS_TRANSPORT';
 }
 
 export function shouldClearPrivilegedMutation(err: unknown): boolean {
