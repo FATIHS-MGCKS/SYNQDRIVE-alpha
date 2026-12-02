@@ -172,17 +172,6 @@ export function projectConsumerObservabilityBlock(input: {
   };
 }
 
-export function isConsumerProjectedPlatformHealth(health: Record<string, unknown>): boolean {
-  const observability = health.observability;
-  if (!observability || typeof observability !== 'object') return false;
-  const obs = observability as Record<string, unknown>;
-  return (
-    obs.accessClass === MASTER_DASHBOARD_CONSUMER_OBSERVABILITY_ACCESS_CLASS &&
-    !('grafanaUrl' in obs) &&
-    !('prometheusUrl' in obs)
-  );
-}
-
 const OVERALL_STATUS = ['healthy', 'warning', 'critical', 'unknown'] as const;
 const QUEUE_AVAILABILITY = ['observed', 'unavailable', 'workers_not_enabled', 'partial'] as const;
 const QUEUE_SCOPE = ['replica', 'platform'] as const;
@@ -288,6 +277,23 @@ function projectQueueMonitoringForConsumer(
   return reason ? { availability, observedAt, scope, reason } : { availability, observedAt, scope };
 }
 
+export function projectConsumerPlatformHealthAlerts(alerts: unknown): Array<Record<string, unknown>> {
+  if (!Array.isArray(alerts)) return [];
+  return (alerts as Array<Record<string, unknown>>)
+    .map((alert) => projectPlatformHealthAlertForConsumer(alert))
+    .filter((alert): alert is Record<string, unknown> => alert != null);
+}
+
+export function platformHealthSnapshotForIncidentComposition(
+  snapshot: Record<string, unknown> | null,
+): Record<string, unknown> | null {
+  if (!snapshot) return null;
+  return {
+    ...snapshot,
+    alerts: projectConsumerPlatformHealthAlerts(snapshot.alerts),
+  };
+}
+
 function projectPlatformHealthAlertForConsumer(
   alert: Record<string, unknown>,
 ): Record<string, unknown> | null {
@@ -355,34 +361,55 @@ function resolveObservabilityBooleans(observability: Record<string, unknown> | u
   prometheusConfigured: boolean;
   alertmanagerConfigured: boolean;
 } {
-  const metricsConfigured = Boolean(observability?.metricsConfigured);
-  if (isConsumerProjectedPlatformHealth({ observability })) {
+  if (!observability) {
     return {
-      metricsConfigured,
-      grafanaConfigured: Boolean(observability?.grafanaConfigured),
-      prometheusConfigured: Boolean(observability?.prometheusConfigured),
-      alertmanagerConfigured: Boolean(observability?.alertmanagerConfigured),
+      metricsConfigured: false,
+      grafanaConfigured: false,
+      prometheusConfigured: false,
+      alertmanagerConfigured: false,
     };
   }
-  return {
-    metricsConfigured,
-    grafanaConfigured: Boolean(
-      observability?.grafanaConfigured ?? observability?.grafanaUrl,
-    ),
-    prometheusConfigured: Boolean(
-      observability?.prometheusConfigured ?? observability?.prometheusUrl,
-    ),
-    alertmanagerConfigured: Boolean(
-      observability?.alertmanagerConfigured ?? observability?.alertmanagerUrl,
-    ),
-  };
+  const metricsConfigured = Boolean(observability.metricsConfigured);
+  const grafanaConfigured = Boolean(
+    typeof observability.grafanaConfigured === 'boolean'
+      ? observability.grafanaConfigured
+      : observability.grafanaUrl,
+  );
+  const prometheusConfigured = Boolean(
+    typeof observability.prometheusConfigured === 'boolean'
+      ? observability.prometheusConfigured
+      : observability.prometheusUrl,
+  );
+  const alertmanagerConfigured = Boolean(
+    typeof observability.alertmanagerConfigured === 'boolean'
+      ? observability.alertmanagerConfigured
+      : observability.alertmanagerUrl,
+  );
+  return { metricsConfigured, grafanaConfigured, prometheusConfigured, alertmanagerConfigured };
 }
 
-export function projectPlatformHealthForConsumer<T extends Record<string, unknown>>(health: T): T {
-  if (isConsumerProjectedPlatformHealth(health)) {
-    return health;
-  }
+export type ConsumerPlatformHealthQueueRow = {
+  queue: string;
+  waiting: number | null;
+  active: number | null;
+  delayed: number | null;
+  failed: number | null;
+  completed: number | null;
+  paused: number | null;
+  status: string;
+  observation: string;
+};
 
+export type ConsumerPlatformHealthAlertRow = {
+  severity: string;
+  title: string;
+  summary: string;
+  affectedComponent?: string;
+  firstSeen: string;
+  lastSeen: string;
+};
+
+export function projectPlatformHealthForConsumer<T extends Record<string, unknown>>(health: T): T {
   const generatedAt = isoTimestampOrNull(health.generatedAt);
   const overallStatus = asMember(health.overallStatus, OVERALL_STATUS);
   if (!generatedAt || !overallStatus) {

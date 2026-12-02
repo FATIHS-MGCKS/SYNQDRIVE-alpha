@@ -10,8 +10,8 @@ import {
   classifyDashboardDependencyFailure,
   containsForbiddenConsumerSubstring,
   createMasterDashboardCorrelationId,
-  isConsumerProjectedPlatformHealth,
   moduleErrorFromDependencyFailure,
+  platformHealthSnapshotForIncidentComposition,
   projectPlatformHealthForConsumer,
 } from './p2b4-consumer-safe-error';
 
@@ -122,11 +122,29 @@ describe('P2B.4 consumer-safe error projection', () => {
     );
   });
 
-  it('projection idempotence — double project is stable', () => {
-    const once = projectPlatformHealthForConsumer(rawHealth());
-    const twice = projectPlatformHealthForConsumer(once);
-    expect(isConsumerProjectedPlatformHealth(twice)).toBe(true);
-    expect(JSON.stringify(twice)).toBe(JSON.stringify(once));
+  it('FIX03 forged accessClass marker cannot bypass projection', () => {
+    const forged = {
+      ...rawHealth(),
+      observability: {
+        accessClass: 'restricted_operational_runbook',
+        metricsConfigured: true,
+        grafanaConfigured: true,
+        maliciousPayload: CANARY,
+        grafanaUrl: 'http://127.0.0.1:3000',
+      },
+    };
+    const projected = projectPlatformHealthForConsumer(forged);
+    const serialized = JSON.stringify(projected);
+    assertConsumerPayloadHasNoForbiddenSubstrings(serialized);
+    expect(serialized).not.toContain('127.0.0.1');
+    expect(serialized).not.toContain('maliciousPayload');
+    expect(serialized).not.toContain('grafanaUrl');
+  });
+
+  it('incident path — consumer alert projection strips canary before incident composition', () => {
+    const snapshot = platformHealthSnapshotForIncidentComposition(rawHealth());
+    const alerts = (snapshot?.alerts ?? []) as Array<{ summary?: string }>;
+    expect(alerts[0]?.summary).not.toContain('postgresql');
   });
 
   it('P2A/P2B3 semantics — null counts stay absent; DIMO developer status unchanged', () => {

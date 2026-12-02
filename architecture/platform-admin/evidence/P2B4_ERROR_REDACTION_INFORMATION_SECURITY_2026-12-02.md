@@ -64,3 +64,16 @@
 **Inherited debt:** Full-repo Vitest/Jest matrices, Playwright 67, screenshot 64, R2×3, complete exact-head CI — **pending post-push** on this seal commit.
 
 **Registry:** Platform Admin remains `AUDIT_IN_PROGRESS`.
+
+## P2B4 final boundary seal (FIX01–FIX06, execution closeout)
+
+| FIX | Outcome |
+|-----|---------|
+| FIX01 | `useMasterDashboardOperational.ts` catch uses `t()` (not undefined `translate`); `npx tsc --noEmit` + `npm run build` PASS |
+| FIX02 | `platformHealthSnapshotForIncidentComposition()` + `projectConsumerPlatformHealthAlerts()` before `buildDashboardIncidents` (dashboard + platform-ops); incident `affectedComponent` allowlist tightened |
+| FIX03 | Removed `isConsumerProjectedPlatformHealth()` trust shortcut; `projectPlatformHealthForConsumer` always re-projects |
+| FIX04 | Platform-ops incident path uses same alert projection boundary (raw queue/readiness fields retained for domain chips) |
+| FIX05 | P2B4 Jest 17/17 on agent VM (`p2b4-consumer-safe-error`, `master-dashboard-p2b4-sec*`); SEC01–20 full JWT/HTTP behavioral matrix **NOT_CERTIFIED** (inherited P2B1/P2B3 harness expansion still pending) |
+| FIX06 | P2A matrices, P2B1×30, CACHE20, TIME24, ADV12, R9 dedicated, R2×3, Playwright 67, screenshot 64, Nest boot CI, exact-head CI — **NOT_EXECUTED** this turn |
+
+**Merge / deploy:** **NO** (MERGE_HOLD).

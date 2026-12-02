@@ -124,4 +124,47 @@ describe('Master Dashboard P2B.4 SEC — operational consumer payloads', () => {
     expect(serialized).not.toContain('grafanaUrl');
     expect(serialized).not.toContain('127.0.0.1');
   });
+
+  it('FIX02 — malicious raw platform alerts do not reach incidents or HTTP JSON', async () => {
+    platformAdmin.composePlatformHealthSnapshot.mockResolvedValueOnce({
+      generatedAt: EVAL_AT,
+      overallStatus: 'warning',
+      readiness: { status: 'ok', checks: { postgres: { status: 'ok' } } },
+      monitoring: { errorRatePercent: 5, unhealthyWorkers: 0, systemHealth: 'warning' },
+      alerts: [
+        {
+          severity: 'critical',
+          title: 'Poll failure: SNAPSHOT',
+          summary: CANARY,
+          affectedComponent: CANARY,
+          firstSeen: EVAL_AT,
+          lastSeen: EVAL_AT,
+        },
+      ],
+      queues: [],
+      queueMonitoring: { availability: 'observed', observedAt: EVAL_AT, scope: 'replica' },
+      statusEvaluation: {
+        aggregate: 'DEGRADED',
+        overall: 'warning',
+        coverage: 'COMPLETE',
+        evaluatedAt: EVAL_AT,
+      },
+      integrations: { dimo: { total: 0, connected: 0, disconnected: 0, tokenHealth: { developer: { status: 'VALID' } } } },
+      observability: {
+        metricsConfigured: true,
+        grafanaConfigured: true,
+        prometheusConfigured: false,
+        alertmanagerConfigured: false,
+      },
+    });
+    const dto = await service.getOperationalDashboard();
+    const serialized = JSON.stringify(dto);
+    assertConsumerPayloadHasNoForbiddenSubstrings(serialized);
+    expect(serialized).not.toContain('postgresql://');
+    const inc = dto.incidents.find((i) => i.id.startsWith('incident:alert:'));
+    expect(inc).toBeDefined();
+    expect(inc?.summary).not.toContain('postgresql');
+    expect(inc?.impact).not.toContain('postgresql');
+    expect(inc?.affectedComponent).toBe('Polling');
+  });
 });

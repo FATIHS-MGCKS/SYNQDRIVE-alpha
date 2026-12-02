@@ -66,7 +66,7 @@ export function useMasterDashboardOperational(): UseMasterDashboardOperationalRe
       setError(null);
     } catch {
       if (!storeSnapshot.data) {
-        setError(translate(OPERATIONAL_FETCH_UNAVAILABLE_I18N_KEY as MasterDashboardOperationalFetchErrorI18nKey));
+        setError(t(OPERATIONAL_FETCH_UNAVAILABLE_I18N_KEY as MasterDashboardOperationalFetchErrorI18nKey));
       }
     } finally {
       setLoading(false);

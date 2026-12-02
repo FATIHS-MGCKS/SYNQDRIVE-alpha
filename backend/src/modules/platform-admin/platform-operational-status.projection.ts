@@ -165,16 +165,20 @@ export function buildDashboardIncidents(input: {
   for (const alert of input.platformHealth?.alerts ?? []) {
     if (alert.severity === 'info') continue;
     const alertRecord = alert as { alertname?: string; title: string };
-    const alertKey = String(alertRecord.alertname ?? alertRecord.title ?? 'alert').trim() || 'alert';
-    const componentKey = String(alert.affectedComponent ?? 'platform').trim() || 'platform';
+    const alertKey = String(alertRecord.title ?? alertRecord.alertname ?? 'alert').trim() || 'alert';
+    const componentKey =
+      alert.affectedComponent &&
+      (['Polling', 'Workers', 'Platform'] as readonly string[]).includes(String(alert.affectedComponent))
+        ? String(alert.affectedComponent)
+        : 'Platform';
     const stableId = `incident:alert:${alertKey}:${componentKey}`;
     const authoritativeOnset = Boolean(alert.firstSeen && alert.lastSeen);
     push({
       id: stableId,
       severity: alert.severity as DashboardIncidentSeverity,
       summary: alert.summary ?? alert.title ?? 'Alert',
-      affectedComponent: alert.affectedComponent ?? 'Platform',
-      impact: alert.summary ?? '',
+      affectedComponent: componentKey,
+      impact: alert.summary ?? alert.title ?? '',
       firstSeen: alert.firstSeen ?? detectionTime,
       lastSeen: alert.lastSeen ?? detectionTime,
       onsetAuthoritative: authoritativeOnset,
@@ -261,7 +265,10 @@ export function buildDashboardIncidents(input: {
     ? (input.platformHealth?.queues?.filter((q: { status: string }) => q.status === 'critical') ?? [])
     : [];
   if (queueCritical.length > 0) {
-    const failedSum = queueCritical.reduce((s, q) => s + (q.failed ?? 0), 0);
+    const failedSum = queueCritical.reduce(
+      (s: number, q: { failed?: number | null }) => s + (q.failed ?? 0),
+      0,
+    );
     push({
       id: 'incident:source:workers-queue-critical',
       severity: 'critical',

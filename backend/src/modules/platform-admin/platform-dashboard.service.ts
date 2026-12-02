@@ -26,6 +26,7 @@ import {
   buildConsumerModuleErrorDetails,
   createMasterDashboardCorrelationId,
   moduleErrorFromDependencyFailure,
+  platformHealthSnapshotForIncidentComposition,
   projectPlatformHealthForConsumer,
 } from '../../synq/master-dashboard/p2b4-consumer-safe-error';
 import { configureDashboardDependencyAdmission } from '../../synq/master-dashboard/p2b3-dependency-admission';
@@ -369,6 +370,10 @@ export class PlatformDashboardService implements OnModuleInit {
       recordModuleError('organizationsAttention', orgAttentionResult.reason);
     }
 
+    const platformHealthForIncidents = platformHealthSnapshotForIncidentComposition(
+      platformHealth as Record<string, unknown> | null,
+    );
+
     const { domainStatus } = computeDomainStatus({
       platformHealth,
       billing,
@@ -378,7 +383,7 @@ export class PlatformDashboardService implements OnModuleInit {
     });
 
     const incidents = buildDashboardIncidents({
-      platformHealth,
+      platformHealth: platformHealthForIncidents as PlatformHealthValue | null,
       billing,
       resilience,
       supportCriticalOpen: support?.criticalOpen ?? 0,

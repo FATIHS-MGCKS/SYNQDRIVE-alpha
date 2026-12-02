@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import {
   createMasterDashboardCorrelationId,
   moduleErrorFromDependencyFailure,
+  platformHealthSnapshotForIncidentComposition,
   projectConsumerObservabilityBlock,
 } from '../../synq/master-dashboard/p2b4-consumer-safe-error';
 import { ConfigService } from '@nestjs/config';
@@ -424,7 +425,9 @@ export class PlatformOpsService {
     }
 
     const incidents = buildDashboardIncidents({
-      platformHealth,
+      platformHealth: platformHealthSnapshotForIncidentComposition(
+        (platformHealth ?? null) as Record<string, unknown> | null,
+      ) as Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>> | null,
       billing,
       resilience,
       supportCriticalOpen: 0,
