@@ -1,4 +1,13 @@
 export { default as appConfig } from './app.config';
+export {
+  default as masterDashboardP2b3Config,
+  loadMasterDashboardP2b3ConfigFromEnv,
+  MASTER_DASHBOARD_P2B3_DEPENDENCY_TIMEOUT_MS_ENV,
+  MASTER_DASHBOARD_P2B3_PLATFORM_HEALTH_TIMEOUT_MS_ENV,
+  MASTER_DASHBOARD_P2B3_DASHBOARD_COMPOSER_TIMEOUT_MS_ENV,
+  MASTER_DASHBOARD_P2B3_MAX_IN_FLIGHT_PER_DEPENDENCY_ENV,
+} from './master-dashboard-p2b3.config';
+export type { MasterDashboardP2b3RuntimeConfig } from './master-dashboard-p2b3.config';
 export { default as databaseConfig } from './database.config';
 export { default as redisConfig } from './redis.config';
 export { default as dimoConfig } from './dimo.config';

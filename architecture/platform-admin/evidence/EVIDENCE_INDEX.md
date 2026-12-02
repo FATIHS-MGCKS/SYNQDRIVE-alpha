@@ -17,6 +17,7 @@
 | PAD-EV-P2A-R3 | CONFIRMED_BRANCH | R3 traceability matrix, composer contract, nine-locale safety UI, Playwright E01–E16 + axe evidence | [`P2A_R3_FINAL_ACCEPTANCE_CERTIFICATION_2026-11-30.md`](P2A_R3_FINAL_ACCEPTANCE_CERTIFICATION_2026-11-30.md) |
 | PAD-EV-P2B1 | CONFIRMED | P2B.1 AUTH01–AUTH16 HTTP certification; OD-P2B-01..09; RolesGuard platform MASTER_ADMIN fix; merged #2550 | [`P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md`](P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md) |
 | PAD-EV-P2B2 | CONFIRMED_BRANCH | P2B.2 CACHE01–CACHE20; AbortSignal transport; R9 cache authority spec; SEAL-06 test isolation | [`P2B2_CACHE_SESSION_ISOLATION_2026-12-01.md`](P2B2_CACHE_SESSION_ISOLATION_2026-12-01.md) |
+| PAD-EV-P2B3 | CONFIRMED_BRANCH | P2B.3 OD-P2B-04 budgets; caller deadlines; failure isolation; TIME01–TIME24 / ADV01–ADV12 behavioral matrix (targeted evidence closeout) | [`P2B3_TIMEOUT_FAILURE_RESILIENCE_2026-12-01.md`](P2B3_TIMEOUT_FAILURE_RESILIENCE_2026-12-01.md) |
 
 ## Supporting flat memos (non-authoritative)
 

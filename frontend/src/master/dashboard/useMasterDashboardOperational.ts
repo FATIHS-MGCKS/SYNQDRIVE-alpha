@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import {
   fetchOperationalDashboard,
   getOperationalDashboardSnapshot,
-  OPERATIONAL_REFRESH_MS,
   subscribeOperationalDashboard,
 } from './operational-cache';
+import { loadFrontendMasterDashboardP2b3Budget } from './p2b3-frontend-budget';
+import { useLanguage, type TranslationKey } from '../../i18n/LanguageContext';
 import { mapDashboardOverallToNavState } from './operational-status-contract';
 import type { OperationalClientProjection } from './operational-projection';
 import type { MasterDashboardOperationalDto } from './types';
@@ -26,7 +27,17 @@ function presentOverall(
   return projection?.effectiveOverallStatus ?? data?.overallStatus ?? 'unknown';
 }
 
+function resolveOperationalFetchErrorMessage(
+  fetchError: string | null,
+  translate: (key: TranslationKey, vars?: Record<string, string | number>) => string,
+): string | null {
+  if (!fetchError) return null;
+  if (fetchError.startsWith('master.')) return translate(fetchError as TranslationKey);
+  return fetchError;
+}
+
 export function useMasterDashboardOperational(): UseMasterDashboardOperationalResult {
+  const { t } = useLanguage();
   const storeSnapshot = useSyncExternalStore(
     subscribeOperationalDashboard,
     getOperationalDashboardSnapshot,
@@ -58,7 +69,10 @@ export function useMasterDashboardOperational(): UseMasterDashboardOperationalRe
 
   useEffect(() => {
     void load();
-    const interval = setInterval(() => void load(true), OPERATIONAL_REFRESH_MS);
+    const interval = setInterval(
+      () => void load(true),
+      loadFrontendMasterDashboardP2b3Budget().OPERATIONAL_REFRESH_MS,
+    );
     return () => clearInterval(interval);
   }, [load]);
 
@@ -77,7 +91,10 @@ export function useMasterDashboardOperational(): UseMasterDashboardOperationalRe
     projection,
     effectiveOverallStatus,
     loading: loading && !storeSnapshot.data,
-    error: storeSnapshot.fetchError && !storeSnapshot.data ? storeSnapshot.fetchError : error,
+    error:
+      storeSnapshot.fetchError && !storeSnapshot.data
+        ? resolveOperationalFetchErrorMessage(storeSnapshot.fetchError, t)
+        : error,
     isStale,
     refresh,
   };

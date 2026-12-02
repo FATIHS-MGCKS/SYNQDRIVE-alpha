@@ -78,4 +78,6 @@ export const masterDashboardEn = {
 
   'master.dashboard.lastKnownCritical':
     'Last confirmed critical ({component}): {summary} — observed {time}, current status uncertain',
+  'master.dashboard.operationalRequestDeadlineExceeded':
+    'Operational dashboard request timed out before completion.',
 } as const;
