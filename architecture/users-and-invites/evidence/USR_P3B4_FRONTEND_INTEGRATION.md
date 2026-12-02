@@ -35,6 +35,12 @@ Four-segment IAM PostgreSQL gate: **369 / 51 / 0 skips** (`usr-p3a3-postgres-gat
 | **R07 membership/roles** | Paginated org load; `admin.securityAccess.listOrgRoles`; stale role fetch generations. |
 | **Frontend vitest** | `src/master/security-access`: **83 tests / 19 files** (local, 2026-12-02 CET). |
 
+### SEAL-A HTTP contract repair (2026-12-02)
+
+- Repaired `usr-p3b4-http-contract.postgres.integration.spec.ts`: explicit dual membership seed, canonical target session issuance, no early-return false passes, authenticated 403 matrix, action-specific step-up negative proof, DTO min/max validation, R10 A–L (15 HTTP tests).
+- Evidence: `USR_P3B4_R10_HTTP_CROSSWALK.md`; restored `USR_P3B4_FA01_FA50_CROSSWALK.md` (50 original FA rows).
+- CI note: run `46781400009` on predecessor `66caaa659` failed when P3B4 suite contained invalid fixtures (addressed in this repair).
+
 ### C01–C04 closure pass (2026-12-02)
 
 - Privileged executor: pending overwrite guard, step-up vs ambiguous retention split, ambiguous retry preflight, refresh-after-success isolation.
