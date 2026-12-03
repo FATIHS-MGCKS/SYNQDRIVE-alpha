@@ -334,6 +334,131 @@ describe('Harness A — real executor + governance router (API boundary only)', 
     expect(deleteUser).toHaveBeenCalledTimes(1);
   });
 
+  it('R05: concurrent step-up retries execute at most one API dispatch', async () => {
+    resetUserMfa.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
+    let releaseRetry!: () => void;
+    resetUserMfa.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          releaseRetry = () => reject(new Error('[STEP_UP_REQUIRED] MFA'));
+        }),
+    );
+    const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
+    await expect(
+      result.current.runWithStepUp({ op: baseOp, assertStillAdmitted: () => true }),
+    ).rejects.toThrow('STEP_UP_REQUIRED');
+    completeFreshMfaChallenge();
+    await act(async () => {
+      const first = result.current.retryPendingAfterStepUp();
+      await Promise.resolve();
+      await expect(result.current.retryPendingAfterStepUp()).rejects.toThrow('IDENTITY_MUTATION_IN_FLIGHT');
+      releaseRetry();
+      await expect(first).rejects.toThrow('STEP_UP_REQUIRED');
+    });
+    expect(resetUserMfa).toHaveBeenCalledTimes(2);
+    expect(result.current.getPendingRetentionKind()).toBe('STEP_UP');
+  });
+
+  it('R05: concurrent ambiguous retries execute at most one in-flight API dispatch', async () => {
+    resetUserMfa.mockRejectedValueOnce(new Error('API error 503'));
+    let releaseRetry!: () => void;
+    resetUserMfa.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          releaseRetry = () => reject(new Error('API error 502'));
+        }),
+    );
+    const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
+    await expect(
+      result.current.runWithStepUp({ op: baseOp, assertStillAdmitted: () => true }),
+    ).rejects.toThrow('API error 503');
+    await act(async () => {
+      const first = result.current.retryPendingAfterAmbiguousTransport();
+      await Promise.resolve();
+      await expect(result.current.retryPendingAfterAmbiguousTransport()).rejects.toThrow(
+        'IDENTITY_MUTATION_IN_FLIGHT',
+      );
+      releaseRetry();
+      await expect(first).rejects.toThrow('API error 502');
+    });
+    expect(resetUserMfa).toHaveBeenCalledTimes(2);
+    expect(result.current.getPendingRetentionKind()).toBe('AMBIGUOUS_TRANSPORT');
+  });
+
+  it('R06: stale step-up continuation retires pending so a new confirmation dispatches fresh identity', async () => {
+    resetUserMfa
+      .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'))
+      .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
+  const freshOp = {
+    ...baseOp,
+    operationKey: 'op-harness-a-fresh',
+    payload: { reason: 'Fresh op', idempotencyKey: 'op-harness-a-fresh' },
+  };
+    const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
+    let admit = true;
+    await expect(
+      result.current.runWithStepUp({ op: baseOp, assertStillAdmitted: () => admit }),
+    ).rejects.toThrow('STEP_UP_REQUIRED');
+    admit = false;
+    await expect(result.current.retryPendingAfterStepUp()).rejects.toThrow('IDENTITY_ADMISSION_STALE');
+    expect(result.current.hasPending()).toBe(false);
+    admit = true;
+    await expect(
+      result.current.runWithStepUp({ op: freshOp, assertStillAdmitted: () => admit }),
+    ).rejects.toThrow('STEP_UP_REQUIRED');
+    expect(resetUserMfa).toHaveBeenCalledTimes(2);
+    expect(resetUserMfa.mock.calls[1][1]).toEqual(freshOp.payload);
+  });
+
+  it('R06: ambiguous-to-STEP_UP lineage keeps protected outcome on stale step-up retry', async () => {
+    resetUserMfa
+      .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'))
+      .mockRejectedValueOnce(new Error('API error 503'))
+      .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
+    const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
+    let admit = true;
+    await expect(
+      result.current.runWithStepUp({ op: baseOp, assertStillAdmitted: () => admit }),
+    ).rejects.toThrow('STEP_UP_REQUIRED');
+    completeFreshMfaChallenge();
+    await act(async () => {
+      await expect(result.current.retryPendingAfterStepUp()).rejects.toThrow('API error 503');
+    });
+    expect(result.current.getPendingRetentionKind()).toBe('AMBIGUOUS_TRANSPORT');
+    await act(async () => {
+      await expect(result.current.retryPendingAfterAmbiguousTransport()).rejects.toThrow('STEP_UP_REQUIRED');
+    });
+    expect(result.current.getPendingRetentionKind()).toBe('STEP_UP');
+    admit = false;
+    await expect(result.current.retryPendingAfterStepUp()).rejects.toThrow('IDENTITY_ADMISSION_STALE');
+    expect(resetUserMfa).toHaveBeenCalledTimes(3);
+    expect(result.current.hasPending()).toBe(true);
+    expect(result.current.getPendingOp()?.operationKey).toBe('op-harness-a');
+  });
+
+  it('R06: late ambiguous failure after origin closure remains protected', async () => {
+    let admit = true;
+    let releaseApi!: () => void;
+    resetUserMfa.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          releaseApi = () => reject(new Error('API error 503'));
+        }),
+    );
+    const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
+    const runPromise = result.current.runWithStepUp({
+      op: baseOp,
+      assertStillAdmitted: () => admit,
+    });
+    admit = false;
+    releaseApi();
+    await expect(runPromise).rejects.toThrow('API error 503');
+    expect(result.current.getPendingRetentionKind()).toBe('AMBIGUOUS_TRANSPORT');
+    expect(resetUserMfa).toHaveBeenCalledTimes(1);
+    applyMasterStepUpOriginInvalidated();
+    expect(result.current.hasPending()).toBe(true);
+  });
+
   it('membership-role STEP_UP_REQUIRED retains pending via real router', async () => {
     changeMembershipRole.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
     const roleOp = {

@@ -858,9 +858,15 @@ describe('Harness B — real UserDetailDrawer + identity executor (API boundary 
       await expect(identityMutationsRef!.retryPendingAfterStepUp()).rejects.toThrow('IDENTITY_ADMISSION_STALE');
     });
     expect(changeMembershipRole).toHaveBeenCalledTimes(1);
+    expect(identityMutationsRef!.hasPending()).toBe(false);
+    changeMembershipRole.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
+    await pickSelectOption(0, 'Admin');
     clickButtonContaining(confirmLabel);
+    await waitForExpect(() => expect(changeMembershipRole).toHaveBeenCalledTimes(2));
     await flushPromises();
-    expect(changeMembershipRole).toHaveBeenCalledTimes(1);
+    expect(changeMembershipRole.mock.calls[1][1]).toBe('mem-b');
+    expect(changeMembershipRole.mock.calls[0][1]).toBe('mem-a');
+    expect(identityMutationsRef!.getPendingRetentionKind()).toBe('STEP_UP');
     activeRoot?.unmount();
     activeRoot = null;
   });

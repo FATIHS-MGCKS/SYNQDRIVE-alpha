@@ -45,6 +45,10 @@ type StoredPending = {
   onSuccess?: (result: unknown) => void | Promise<void>;
   allowAmbiguousRetry: boolean;
   retentionKind?: PrivilegedMutationFailureKind;
+  /** True once executeSecurityPrivilegedMutation was invoked for this operation lineage. */
+  apiDispatchAttempted?: boolean;
+  /** Ambiguous transport outcome must survive stale admission / STEP_UP retention changes. */
+  ambiguousOutcomeProtected?: boolean;
 };
 
 type DispatchMode = 'initial' | 'step-up-retry' | 'ambiguous-retry';
@@ -156,6 +160,8 @@ export function useMasterIdentityPrivilegedMutations() {
         ...base,
         op: cloneSecurityPrivilegedOp(base.op),
         retentionKind: failureKind,
+        ambiguousOutcomeProtected:
+          failureKind === 'AMBIGUOUS_TRANSPORT' || Boolean(base.ambiguousOutcomeProtected),
       };
       touchPending();
       if (failureKind === 'AMBIGUOUS_TRANSPORT' && previousKind === 'STEP_UP') {
@@ -167,17 +173,27 @@ export function useMasterIdentityPrivilegedMutations() {
 
   const dispatchStoredEnvelope = useCallback(
     async (envelope: StoredPending, dispatchMode: DispatchMode) => {
+      if (inFlightRef.current) {
+        throw new Error('IDENTITY_MUTATION_IN_FLIGHT');
+      }
       inFlightRef.current = true;
+      let apiDispatchAttempted = false;
+      const lineageEnvelope: StoredPending = {
+        ...envelope,
+        apiDispatchAttempted: envelope.apiDispatchAttempted,
+        ambiguousOutcomeProtected: envelope.ambiguousOutcomeProtected,
+      };
       try {
-        assertPreDispatch(envelope, dispatchMode);
-        const result = await executeSecurityPrivilegedMutation(envelope.op);
-        assertPreDispatch(envelope, dispatchMode);
+        assertPreDispatch(lineageEnvelope, dispatchMode);
+        apiDispatchAttempted = true;
+        const result = await executeSecurityPrivilegedMutation(lineageEnvelope.op);
+        assertPreDispatch(lineageEnvelope, dispatchMode);
         pendingRef.current = null;
         releaseIdentityStepUpOwner();
         touchPending();
-        if (envelope.onSuccess) {
+        if (lineageEnvelope.onSuccess) {
           try {
-            await envelope.onSuccess(result);
+            await lineageEnvelope.onSuccess(result);
           } catch {
             /* Refresh failure after authoritative mutation success — do not retain or replay mutation. */
           }
@@ -185,10 +201,10 @@ export function useMasterIdentityPrivilegedMutations() {
         return result;
       } catch (err) {
         if (
-          envelope.op.kind === 'user-delete' &&
+          lineageEnvelope.op.kind === 'user-delete' &&
           isAmbiguousPrivilegedTransportFailure(err)
         ) {
-          recordDeletionUncertainFromEnvelope(envelope.op, envelope.authIdentity);
+          recordDeletionUncertainFromEnvelope(lineageEnvelope.op, lineageEnvelope.authIdentity);
           pendingRef.current = null;
           releaseIdentityStepUpOwner();
           touchPending();
@@ -196,27 +212,29 @@ export function useMasterIdentityPrivilegedMutations() {
         }
 
         const failureKind = classifyPrivilegedMutationFailure(err, {
-          allowAmbiguousRetry: envelope.allowAmbiguousRetry,
+          allowAmbiguousRetry: lineageEnvelope.allowAmbiguousRetry,
         });
         const retaining = failureKind === 'STEP_UP' || failureKind === 'AMBIGUOUS_TRANSPORT';
         const dispatchAlreadyAttempted =
-          dispatchMode === 'initial' ||
-          dispatchMode === 'step-up-retry' ||
-          dispatchMode === 'ambiguous-retry';
+          apiDispatchAttempted || Boolean(lineageEnvelope.apiDispatchAttempted);
 
         if (retaining) {
-          const admissionOk = envelope.assertStillAdmitted();
-          const authOk = authAllowsPendingRetain(envelope, dispatchMode, failureKind);
+          const admissionOk = lineageEnvelope.assertStillAdmitted();
+          const authOk = authAllowsPendingRetain(lineageEnvelope, dispatchMode, failureKind);
           const retainDespiteStaleOrigin =
             dispatchAlreadyAttempted &&
             (failureKind === 'AMBIGUOUS_TRANSPORT' || failureKind === 'STEP_UP');
+          const baseForRetain: StoredPending = {
+            ...lineageEnvelope,
+            apiDispatchAttempted: dispatchAlreadyAttempted,
+          };
           if ((!admissionOk && !retainDespiteStaleOrigin) || !authOk) {
             pendingRef.current = null;
             releaseIdentityStepUpOwner();
             touchPending();
           } else {
             try {
-              retainPending(envelope, failureKind);
+              retainPending(baseForRetain, failureKind);
             } catch (ownerErr) {
               pendingRef.current = null;
               releaseIdentityStepUpOwner();
@@ -284,6 +302,13 @@ export function useMasterIdentityPrivilegedMutations() {
         assertPreDispatch(pending, preMode);
       } catch (err) {
         if (err instanceof Error && err.message === 'IDENTITY_ADMISSION_STALE') {
+          const protectedAmbiguous =
+            pending.retentionKind === 'AMBIGUOUS_TRANSPORT' || pending.ambiguousOutcomeProtected;
+          if (!protectedAmbiguous && pending.retentionKind === 'STEP_UP') {
+            pendingRef.current = null;
+            releaseIdentityStepUpOwner();
+            touchPending();
+          }
           throw err;
         }
         pendingRef.current = null;
@@ -300,6 +325,8 @@ export function useMasterIdentityPrivilegedMutations() {
         assertStillAdmitted: pending.assertStillAdmitted,
         onSuccess: pending.onSuccess,
         allowAmbiguousRetry: pending.allowAmbiguousRetry,
+        apiDispatchAttempted: pending.apiDispatchAttempted,
+        ambiguousOutcomeProtected: pending.ambiguousOutcomeProtected,
       };
       const dispatchMode: DispatchMode = expected === 'STEP_UP' ? 'step-up-retry' : 'ambiguous-retry';
       await dispatchStoredEnvelope(envelope, dispatchMode);

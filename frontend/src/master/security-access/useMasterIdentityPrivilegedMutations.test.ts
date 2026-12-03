@@ -176,6 +176,6 @@ describe('useMasterIdentityPrivilegedMutations', () => {
     await expect(result.current.retryPendingAfterStepUp()).rejects.toThrow('IDENTITY_ADMISSION_STALE');
     expect(executeSpy).toHaveBeenCalledTimes(1);
     expect(onSuccess).not.toHaveBeenCalled();
-    expect(result.current.hasPending()).toBe(true);
+    expect(result.current.hasPending()).toBe(false);
   });
 });

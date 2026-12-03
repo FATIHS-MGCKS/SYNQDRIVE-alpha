@@ -9,7 +9,7 @@
 cd frontend && npx vitest run src/master/security-access src/lib/auth-api-transport.continuity.test.ts src/master/master-mfa-step-up-orchestration.test.ts src/master/master-step-up-retry-scope.test.ts src/master/master-app-mfa-lifecycle.integration.test.ts
 ```
 
-**Observed (2026-12-03 CET, agent micro-closeout):** 40 files, **187 passed**, 0 failed, 0 skipped.
+**Observed (2026-12-03 CET, executor edge-fix):** 40 files, **192 passed**, 0 failed, 0 skipped.
 
 **Security & Access scope only:**
 
@@ -17,7 +17,7 @@ cd frontend && npx vitest run src/master/security-access src/lib/auth-api-transp
 cd frontend && npx vitest run src/master/security-access
 ```
 
-**Observed:** 36 files, **169 passed**, 0 failed, 0 skipped.
+**Observed:** 36 files, **174 passed**, 0 failed, 0 skipped.
 
 **Supplemental (not certifying 44 alone):** `seal-b1-dialog-origin-acceptance.test.ts`, `seal-b1-identity-acceptance.test.ts`, `seal-b1-app-orchestration.acceptance.test.ts` — unit/admission simulations; do not replace rendered workflow evidence.
 
@@ -46,7 +46,7 @@ cd frontend && npx vitest run src/master/security-access
 | I09 | Competing confirm clicks → one admitted dispatch | `seal-b1-harness-b-real-components.integration.test.tsx` | `I09: competing confirm clicks dispatch revoke-all API at most once` | `revokeAllSessions` call count ≤ 1 | pass | PASS |
 | O01 | Cancel lifecycle dialog during step-up; no further dispatch | `seal-b1-harness-b-real-components.integration.test.tsx` | `O01: cancel global lifecycle dialog after step-up pending prevents second dispatch` | `deactivateGlobalAccount` ×1 | pass | PASS |
 | O02 | Cancel membership assignment/invite during step-up; no further dispatch | same | `O02 assign cancel: STEP_UP pending cleared; retry dispatches zero additional API calls`; `O02 invite cancel: …` (suspend regression: `O02: cancel membership suspend dialog…`) | STEP_UP pending before cancel; `retryPendingAfterStepUp()` false; API ×1 | pass | PASS |
-| O03 | Switch role-change target; old continuation denied; no retarget dispatch | same | `O03: switching membership role-change target denies old continuation and blocks retarget dispatch` | `retryPendingAfterStepUp()` → `IDENTITY_ADMISSION_STALE`; `changeMembershipRole` ×1 | pass | PASS |
+| O03 | Switch role-change target; old continuation denied; new valid confirmation | same | `O03: switching membership role-change target denies old continuation and blocks retarget dispatch` | stale retry retires STEP_UP pending; `changeMembershipRole` mem-a then mem-b; old continuation no second dispatch | pass | PASS |
 | O04 | Cancel MFA-reset confirmation; no stale continuation | same | `O04: cancel MFA reset dialog after step-up pending prevents second dispatch` | `resetUserMfa` ×1 | pass | PASS |
 | O05 | Cancel revoke-all confirmation; no stale continuation | same | `O05: cancel revoke-all dialog after step-up pending prevents second dispatch` | `revokeAllSessions` ×1 | pass | PASS |
 | O06 | Close drawer during pending step-up; no stale dispatch | same | `O06: close drawer after step-up pending prevents stale dispatch on reopen` | no second dispatch on reopen | pass | PASS |
@@ -76,11 +76,15 @@ cd frontend && npx vitest run src/master/security-access
 
 **R04 immutable retry envelope (Harness A):** `seal-b1-harness-a.executor.integration.test.ts` — substitution denied for target/payload/action/callback/retry policy; A01 repeated ambiguous before independent step-up; stale-origin ambiguous/STEP_UP retain.
 
+**R05 shared dispatch lock (Harness A):** `R05: concurrent step-up retries execute at most one API dispatch`; `R05: concurrent ambiguous retries execute at most one in-flight API dispatch` — deferred API; competing retry → `IDENTITY_MUTATION_IN_FLIGHT`; exactly one in-flight API call.
+
+**R06 stale step-up retirement (Harness A + B):** `R06: stale step-up continuation retires pending…`; `R06: ambiguous-to-STEP_UP lineage keeps protected outcome…`; `R06: late ambiguous failure after origin closure remains protected`; O03 mem-b confirmation after stale denial — `apiDispatchAttempted` / `ambiguousOutcomeProtected` lineage; retain only after actual API dispatch.
+
 **Harness summary**
 
 | Harness | Evidence |
 |---------|----------|
-| A | `seal-b1-harness-a.executor.integration.test.ts` — real hook + `executeSecurityPrivilegedMutation` + API mocks (A01–A07, R04) |
+| A | `seal-b1-harness-a.executor.integration.test.ts` — real hook + `executeSecurityPrivilegedMutation` + API mocks (A01–A07, R04–R06) |
 | B | `seal-b1-harness-b-real-components.integration.test.tsx` — real drawer/lifecycle/membership + API mocks (I08, O02/O03, D05 sequence) |
 | C | `master-app-mfa-lifecycle.integration.test.ts` — production handlers from `master-app-mfa-lifecycle.ts` |
 
