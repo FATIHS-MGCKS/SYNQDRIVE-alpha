@@ -136,7 +136,7 @@ describe('useMasterIdentityPrivilegedMutations', () => {
     expect(result.current.hasPending()).toBe(false);
   });
 
-  it('does not retain pending when STEP_UP_REQUIRED arrives after admission invalidates', async () => {
+  it('retains STEP_UP pending after dispatch when admission invalidates before retain decision', async () => {
     vi.spyOn(admission, 'executeIdentityPrivilegedMutation').mockRejectedValueOnce(
       new Error('[STEP_UP_REQUIRED] MFA'),
     );
@@ -151,7 +151,8 @@ describe('useMasterIdentityPrivilegedMutations', () => {
       }),
     ).rejects.toThrow('STEP_UP_REQUIRED');
 
-    expect(result.current.hasPending()).toBe(false);
+    expect(result.current.hasPending()).toBe(true);
+    expect(result.current.getPendingRetentionKind()).toBe('STEP_UP');
   });
 
   it('rejects stale admission before API call on retry', async () => {
@@ -175,6 +176,6 @@ describe('useMasterIdentityPrivilegedMutations', () => {
     await expect(result.current.retryPendingAfterStepUp()).rejects.toThrow('IDENTITY_ADMISSION_STALE');
     expect(executeSpy).toHaveBeenCalledTimes(1);
     expect(onSuccess).not.toHaveBeenCalled();
-    expect(result.current.hasPending()).toBe(false);
+    expect(result.current.hasPending()).toBe(true);
   });
 });

@@ -9,7 +9,7 @@
 cd frontend && npx vitest run src/master/security-access src/lib/auth-api-transport.continuity.test.ts src/master/master-mfa-step-up-orchestration.test.ts src/master/master-step-up-retry-scope.test.ts src/master/master-app-mfa-lifecycle.integration.test.ts
 ```
 
-**Observed (2026-03-27 CET):** 40 files, **178 passed**, 0 failed, 0 skipped.
+**Observed (2026-12-03 CET, agent micro-closeout):** 40 files, **187 passed**, 0 failed, 0 skipped.
 
 **Security & Access scope only:**
 
@@ -17,7 +17,7 @@ cd frontend && npx vitest run src/master/security-access src/lib/auth-api-transp
 cd frontend && npx vitest run src/master/security-access
 ```
 
-**Observed:** 37 files, **165 passed**, 0 failed.
+**Observed:** 36 files, **169 passed**, 0 failed, 0 skipped.
 
 **Supplemental (not certifying 44 alone):** `seal-b1-dialog-origin-acceptance.test.ts`, `seal-b1-identity-acceptance.test.ts`, `seal-b1-app-orchestration.acceptance.test.ts` — unit/admission simulations; do not replace rendered workflow evidence.
 
@@ -42,11 +42,11 @@ cd frontend && npx vitest run src/master/security-access
 | I05 | Two independent revoke-all `securityOperationId` values | `seal-b1-harness-b-real-components.integration.test.tsx` | `I05: two successful revoke-all confirmations dispatch distinct securityOperationId values` | two calls; distinct `securityOperationId` | pass | PASS |
 | I06 | Two independent MFA-reset idempotency keys | same | `I06: two successful MFA resets dispatch distinct idempotencyKey values` | two calls; distinct keys | pass | PASS |
 | I07 | Fresh id after terminal failure then corrected confirm | same | `I07: definitive MFA reset failure then corrected confirmation uses fresh idempotencyKey` | distinct keys across failure/success | pass | PASS |
-| I08 | Pending membership confirmation retains identity through step-up | `seal-b1-harness-a.executor.integration.test.ts` + `useConfirmedOperationId.seal-b1-identity.test.ts` | `membership-role STEP_UP_REQUIRED retains pending via real router` + `I08: requireArmed does not rotate id while operation remains armed` | API router pending `operationKey`; armed id stable | pass | PARTIAL |
+| I08 | Rendered membership assign/invite/role step-up pending + MFA retry same payload | `seal-b1-harness-b-real-components.integration.test.tsx` | `I08 assign: step-up pending survives loading then MFA retry dispatches same payload`; `I08 invite: …`; `I08 role change: …` | `assignMembership` / `inviteMembership` / `changeMembershipRole` ×2 same payload; `getPendingRetentionKind() === 'STEP_UP'` after confirm + `flushPromises` | pass | PASS |
 | I09 | Competing confirm clicks → one admitted dispatch | `seal-b1-harness-b-real-components.integration.test.tsx` | `I09: competing confirm clicks dispatch revoke-all API at most once` | `revokeAllSessions` call count ≤ 1 | pass | PASS |
 | O01 | Cancel lifecycle dialog during step-up; no further dispatch | `seal-b1-harness-b-real-components.integration.test.tsx` | `O01: cancel global lifecycle dialog after step-up pending prevents second dispatch` | `deactivateGlobalAccount` ×1 | pass | PASS |
-| O02 | Cancel membership assignment/invite during step-up; no further dispatch | same | `O02: cancel membership suspend dialog after step-up pending prevents second dispatch` | `suspendMembership` ×1 after cancel | pass | PASS |
-| O03 | Switch role-change target; no retargeted dispatch | same | `O03: switching membership role-change target does not retarget pending dispatch` | `changeMembershipRole` ×1; mem-a binding | pass | PASS |
+| O02 | Cancel membership assignment/invite during step-up; no further dispatch | same | `O02 assign cancel: STEP_UP pending cleared; retry dispatches zero additional API calls`; `O02 invite cancel: …` (suspend regression: `O02: cancel membership suspend dialog…`) | STEP_UP pending before cancel; `retryPendingAfterStepUp()` false; API ×1 | pass | PASS |
+| O03 | Switch role-change target; old continuation denied; no retarget dispatch | same | `O03: switching membership role-change target denies old continuation and blocks retarget dispatch` | `retryPendingAfterStepUp()` → `IDENTITY_ADMISSION_STALE`; `changeMembershipRole` ×1 | pass | PASS |
 | O04 | Cancel MFA-reset confirmation; no stale continuation | same | `O04: cancel MFA reset dialog after step-up pending prevents second dispatch` | `resetUserMfa` ×1 | pass | PASS |
 | O05 | Cancel revoke-all confirmation; no stale continuation | same | `O05: cancel revoke-all dialog after step-up pending prevents second dispatch` | `revokeAllSessions` ×1 | pass | PASS |
 | O06 | Close drawer during pending step-up; no stale dispatch | same | `O06: close drawer after step-up pending prevents stale dispatch on reopen` | no second dispatch on reopen | pass | PASS |
@@ -57,7 +57,7 @@ cd frontend && npx vitest run src/master/security-access
 | D02 | Ambiguous delete blocks second dispatch | same | `D01/D02/D14: delete API invoked once then ambiguous outcome blocks second dispatch` | second dispatch blocked | pass | PASS |
 | D03 | Failed reconciliation preserves unknown | same | `D03: failed reconciliation read preserves unknown outcome` | unresolved retained | pass | PASS |
 | D04 | Inconclusive success read preserves unknown | same | `D04: successful reconciliation read does not clear unresolved unknown outcome` | unresolved retained | pass | PASS |
-| D05 | Stale reconciliation cannot clear other target | same | `D05: stale reconciliation cannot release another target unresolved state` | cross-target isolation | pass | PASS |
+| D05 | Deferred reconciliation for A cannot affect B | same | `D05: deferred reconciliation for user A cannot affect user B when stale response arrives` | reconcile deferred `getUser`; switch B; release A response; B unaffected; reopen A protected | pass | PASS |
 | D06 | Close/reopen retains unresolved protection | same | `D06: close/reopen same user retains unresolved protection` | protection survives | pass | PASS |
 | D07 | Cross-user unresolved isolation | same | `D07: unresolved protection is isolated per user` | per-user gate | pass | PASS |
 | D08 | Unrelated MFA cannot replay ambiguous deletion | `master-app-mfa-lifecycle.integration.test.ts` | `D08: production MFA success orchestration does not replay ambiguous deletion` | `deleteUser` ×1; unresolved store | pass | PASS |
@@ -72,16 +72,16 @@ cd frontend && npx vitest run src/master/security-access
 
 | T | I | O | D | Total | PASS | PARTIAL | FAIL | NOT_EXECUTED |
 |---|---|---|---|-------|------|---------|------|--------------|
-| 12 | 9 | 9 | 14 | **44** | **43** | **1** | **0** | **0** |
+| 12 | 9 | 9 | 14 | **44** | **44** | **0** | **0** | **0** |
 
-**I08 PARTIAL note:** Router + `useConfirmedOperationId` evidence is PASS; full rendered assign/invite role-dialog step-up pending retention remains gaps for assign/invite radix dialogs (tracked for B2).
+**R04 immutable retry envelope (Harness A):** `seal-b1-harness-a.executor.integration.test.ts` — substitution denied for target/payload/action/callback/retry policy; A01 repeated ambiguous before independent step-up; stale-origin ambiguous/STEP_UP retain.
 
 **Harness summary**
 
 | Harness | Evidence |
 |---------|----------|
-| A | `seal-b1-harness-a.executor.integration.test.ts` — real hook + `executeSecurityPrivilegedMutation` + API mocks (A01–A07) |
-| B | `seal-b1-harness-b-real-components.integration.test.tsx` — real drawer/lifecycle/membership + API mocks |
+| A | `seal-b1-harness-a.executor.integration.test.ts` — real hook + `executeSecurityPrivilegedMutation` + API mocks (A01–A07, R04) |
+| B | `seal-b1-harness-b-real-components.integration.test.tsx` — real drawer/lifecycle/membership + API mocks (I08, O02/O03, D05 sequence) |
 | C | `master-app-mfa-lifecycle.integration.test.ts` — production handlers from `master-app-mfa-lifecycle.ts` |
 
-**Product repairs (bounded):** `clearPendingIf` STEP_UP-only; immutable retry envelope; live dialog admission getters; MFA lifecycle extraction; membership dialog admission refs.
+**Product repairs (bounded, micro-closeout):** membership harness in-tree identity hook; `flushPromises` after async confirm; frozen role-dialog admission origin at submit; STEP_UP retain on stale step-up retry (explicit cancel clears); assign dialog live origin on each open; immutable retry envelope (prior commits).

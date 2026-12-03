@@ -7,7 +7,8 @@ export type PrivilegedDialogOrigin = {
 };
 
 export function createPrivilegedDialogAdmission(input: {
-  origin: PrivilegedDialogOrigin | null;
+  origin?: PrivilegedDialogOrigin | null;
+  getOrigin?: () => PrivilegedDialogOrigin | null;
   isDialogOpen: boolean | (() => boolean);
   getCurrentUserId: () => string | null;
   getCurrentDrawerGeneration: () => number;
@@ -17,8 +18,9 @@ export function createPrivilegedDialogAdmission(input: {
   return () => {
     const dialogOpen =
       typeof input.isDialogOpen === 'function' ? input.isDialogOpen() : input.isDialogOpen;
-    if (!dialogOpen || !input.origin) return false;
-    const { userId, drawerGeneration, dialogGeneration, scopeKey } = input.origin;
+    const origin = input.getOrigin ? input.getOrigin() : input.origin ?? null;
+    if (!dialogOpen || !origin) return false;
+    const { userId, drawerGeneration, dialogGeneration, scopeKey } = origin;
     if (input.getCurrentUserId() !== userId) return false;
     if (input.getCurrentDrawerGeneration() !== drawerGeneration) return false;
     if (scopeKey !== undefined && input.getCurrentScopeKey?.() !== scopeKey) return false;

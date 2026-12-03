@@ -165,42 +165,8 @@ export function useMasterIdentityPrivilegedMutations() {
     [touchPending],
   );
 
-  const runWithStepUp = useCallback(
-    async (request: MasterIdentityPrivilegedRunRequest) => {
-      if (inFlightRef.current) {
-        throw new Error('IDENTITY_MUTATION_IN_FLIGHT');
-      }
-      const allowAmbiguous = request.allowAmbiguousRetry ?? request.op.kind !== 'user-delete';
-      if (request.op.kind === 'user-delete') {
-        assertGovernedDeletionDispatchAllowed(request.op.userId);
-      }
-      const isRetry = Boolean(request.isStepUpRetry || request.isAmbiguousRetry);
-      if (!isRetry && pendingRef.current) {
-        throw new Error('IDENTITY_MUTATION_PENDING_UNRESOLVED');
-      }
-      if (isRetry && !pendingRef.current) {
-        throw new Error('IDENTITY_MUTATION_PENDING_UNRESOLVED');
-      }
-
-      const dispatchMode: DispatchMode = request.isStepUpRetry
-        ? 'step-up-retry'
-        : request.isAmbiguousRetry
-          ? 'ambiguous-retry'
-          : 'initial';
-
-      const envelope = isRetry
-        ? {
-            ...pendingRef.current!,
-            onSuccess: request.onSuccess ?? pendingRef.current!.onSuccess,
-          }
-        : {
-            op: cloneSecurityPrivilegedOp(request.op),
-            authIdentity: captureAuthRequestDispatchIdentity(),
-            assertStillAdmitted: request.assertStillAdmitted,
-            onSuccess: request.onSuccess,
-            allowAmbiguousRetry: allowAmbiguous,
-          };
-
+  const dispatchStoredEnvelope = useCallback(
+    async (envelope: StoredPending, dispatchMode: DispatchMode) => {
       inFlightRef.current = true;
       try {
         assertPreDispatch(envelope, dispatchMode);
@@ -209,16 +175,17 @@ export function useMasterIdentityPrivilegedMutations() {
         pendingRef.current = null;
         releaseIdentityStepUpOwner();
         touchPending();
-        if (request.onSuccess) {
+        if (envelope.onSuccess) {
           try {
-            await request.onSuccess(result);
+            await envelope.onSuccess(result);
           } catch {
             /* Refresh failure after authoritative mutation success — do not retain or replay mutation. */
           }
         }
+        return result;
       } catch (err) {
         if (
-          request.op.kind === 'user-delete' &&
+          envelope.op.kind === 'user-delete' &&
           isAmbiguousPrivilegedTransportFailure(err)
         ) {
           recordDeletionUncertainFromEnvelope(envelope.op, envelope.authIdentity);
@@ -229,14 +196,21 @@ export function useMasterIdentityPrivilegedMutations() {
         }
 
         const failureKind = classifyPrivilegedMutationFailure(err, {
-          allowAmbiguousRetry: allowAmbiguous,
+          allowAmbiguousRetry: envelope.allowAmbiguousRetry,
         });
         const retaining = failureKind === 'STEP_UP' || failureKind === 'AMBIGUOUS_TRANSPORT';
+        const dispatchAlreadyAttempted =
+          dispatchMode === 'initial' ||
+          dispatchMode === 'step-up-retry' ||
+          dispatchMode === 'ambiguous-retry';
 
         if (retaining) {
           const admissionOk = envelope.assertStillAdmitted();
           const authOk = authAllowsPendingRetain(envelope, dispatchMode, failureKind);
-          if (!admissionOk || !authOk) {
+          const retainDespiteStaleOrigin =
+            dispatchAlreadyAttempted &&
+            (failureKind === 'AMBIGUOUS_TRANSPORT' || failureKind === 'STEP_UP');
+          if ((!admissionOk && !retainDespiteStaleOrigin) || !authOk) {
             pendingRef.current = null;
             releaseIdentityStepUpOwner();
             touchPending();
@@ -267,6 +241,35 @@ export function useMasterIdentityPrivilegedMutations() {
     [retainPending, touchPending],
   );
 
+  const runWithStepUp = useCallback(
+    async (request: MasterIdentityPrivilegedRunRequest) => {
+      if (inFlightRef.current) {
+        throw new Error('IDENTITY_MUTATION_IN_FLIGHT');
+      }
+      if (request.isStepUpRetry || request.isAmbiguousRetry) {
+        throw new Error('IDENTITY_RETRY_USE_PENDING_METHOD');
+      }
+      if (pendingRef.current) {
+        throw new Error('IDENTITY_MUTATION_PENDING_UNRESOLVED');
+      }
+      const allowAmbiguous = request.allowAmbiguousRetry ?? request.op.kind !== 'user-delete';
+      if (request.op.kind === 'user-delete') {
+        assertGovernedDeletionDispatchAllowed(request.op.userId);
+      }
+
+      const envelope: StoredPending = {
+        op: cloneSecurityPrivilegedOp(request.op),
+        authIdentity: captureAuthRequestDispatchIdentity(),
+        assertStillAdmitted: request.assertStillAdmitted,
+        onSuccess: request.onSuccess,
+        allowAmbiguousRetry: allowAmbiguous,
+      };
+
+      await dispatchStoredEnvelope(envelope, 'initial');
+    },
+    [dispatchStoredEnvelope],
+  );
+
   const hasPending = useCallback(() => Boolean(pendingRef.current), []);
 
   const retryPendingForRetention = useCallback(
@@ -280,6 +283,9 @@ export function useMasterIdentityPrivilegedMutations() {
       try {
         assertPreDispatch(pending, preMode);
       } catch (err) {
+        if (err instanceof Error && err.message === 'IDENTITY_ADMISSION_STALE') {
+          throw err;
+        }
         pendingRef.current = null;
         releaseIdentityStepUpOwner();
         touchPending();
@@ -288,17 +294,18 @@ export function useMasterIdentityPrivilegedMutations() {
         }
         throw new Error('IDENTITY_ADMISSION_STALE');
       }
-      await runWithStepUp({
-        op: pending.op,
+      const envelope: StoredPending = {
+        op: cloneSecurityPrivilegedOp(pending.op),
+        authIdentity: pending.authIdentity,
         assertStillAdmitted: pending.assertStillAdmitted,
         onSuccess: pending.onSuccess,
         allowAmbiguousRetry: pending.allowAmbiguousRetry,
-        isStepUpRetry: expected === 'STEP_UP',
-        isAmbiguousRetry: expected === 'AMBIGUOUS_TRANSPORT',
-      });
+      };
+      const dispatchMode: DispatchMode = expected === 'STEP_UP' ? 'step-up-retry' : 'ambiguous-retry';
+      await dispatchStoredEnvelope(envelope, dispatchMode);
       return true;
     },
-    [runWithStepUp, touchPending],
+    [dispatchStoredEnvelope, touchPending],
   );
 
   const retryPendingAfterStepUp = useCallback(

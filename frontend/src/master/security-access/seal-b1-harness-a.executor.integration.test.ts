@@ -17,6 +17,7 @@ import { setStepUpToken } from '../../lib/mfa';
 import { useMasterIdentityPrivilegedMutations } from './useMasterIdentityPrivilegedMutations';
 import {
   assertGovernedDeletionDispatchAllowed,
+  getUnresolvedGovernedDeletion,
   resetGovernedDeletionUnresolvedStoreForTests,
 } from './governed-deletion-unresolved-store';
 import { applyMasterStepUpOriginInvalidated } from '../master-app-mfa-lifecycle';
@@ -132,6 +133,7 @@ describe('Harness A — real executor + governance router (API boundary only)', 
     resetUserMfa
       .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'))
       .mockRejectedValueOnce(new Error('API error 503'))
+      .mockRejectedValueOnce(new Error('API error 502'))
       .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'))
       .mockResolvedValueOnce({ ok: true });
 
@@ -147,6 +149,12 @@ describe('Harness A — real executor + governance router (API boundary only)', 
     expect(result.current.getPendingRetentionKind()).toBe('AMBIGUOUS_TRANSPORT');
 
     await act(async () => {
+      await expect(result.current.retryPendingAfterAmbiguousTransport()).rejects.toThrow('API error 502');
+    });
+    expect(result.current.getPendingRetentionKind()).toBe('AMBIGUOUS_TRANSPORT');
+    expect(result.current.getPendingOp()?.operationKey).toBe('op-harness-a');
+
+    await act(async () => {
       await expect(result.current.retryPendingAfterAmbiguousTransport()).rejects.toThrow('STEP_UP_REQUIRED');
     });
     completeFreshMfaChallenge();
@@ -154,7 +162,7 @@ describe('Harness A — real executor + governance router (API boundary only)', 
       expect(await result.current.retryPendingAfterStepUp()).toBe(true);
     });
 
-    expect(resetUserMfa).toHaveBeenCalledTimes(4);
+    expect(resetUserMfa).toHaveBeenCalledTimes(5);
     expect(resetUserMfa.mock.calls[3][0]).toBe('user-target');
     expect(resetUserMfa.mock.calls[3][1]).toEqual(baseOp.payload);
     expect(result.current.hasPending()).toBe(false);
@@ -196,7 +204,30 @@ describe('Harness A — real executor + governance router (API boundary only)', 
     expect(resetUserMfa).toHaveBeenCalledTimes(1);
   });
 
-  it('A05: step-up retry ignores substituted op in retry request', async () => {
+  it('A05: step-up retry ignores substituted op via direct runWithStepUp', async () => {
+    resetUserMfa.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
+    const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
+    await expect(
+      result.current.runWithStepUp({ op: baseOp, assertStillAdmitted: () => true }),
+    ).rejects.toThrow('STEP_UP_REQUIRED');
+    await act(async () => {
+      await expect(
+        result.current.runWithStepUp({
+          op: {
+            ...baseOp,
+            userId: 'wrong-user',
+            operationKey: 'wrong-key',
+            payload: { reason: 'wrong', idempotencyKey: 'wrong' },
+          },
+          assertStillAdmitted: () => true,
+          isStepUpRetry: true,
+        }),
+      ).rejects.toThrow('IDENTITY_RETRY_USE_PENDING_METHOD');
+    });
+    expect(resetUserMfa).toHaveBeenCalledTimes(1);
+  });
+
+  it('A05b: step-up retry dispatches only stored envelope target and payload', async () => {
     resetUserMfa
       .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'))
       .mockResolvedValueOnce({ ok: true });
@@ -206,18 +237,61 @@ describe('Harness A — real executor + governance router (API boundary only)', 
     ).rejects.toThrow('STEP_UP_REQUIRED');
     completeFreshMfaChallenge();
     await act(async () => {
-      await result.current.runWithStepUp({
-        op: {
-          ...baseOp,
-          userId: 'wrong-user',
-          operationKey: 'wrong-key',
-          payload: { reason: 'wrong', idempotencyKey: 'wrong' },
-        },
-        assertStillAdmitted: () => true,
-        isStepUpRetry: true,
-      });
+      await result.current.retryPendingAfterStepUp();
     });
     expect(resetUserMfa).toHaveBeenLastCalledWith('user-target', baseOp.payload);
+  });
+
+  it('A05c: retry success runs original onSuccess callback only', async () => {
+    const originalOnSuccess = vi.fn().mockResolvedValue(undefined);
+    const substituteOnSuccess = vi.fn();
+    resetUserMfa
+      .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'))
+      .mockResolvedValueOnce({ ok: true });
+    const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
+    await expect(
+      result.current.runWithStepUp({
+        op: baseOp,
+        assertStillAdmitted: () => true,
+        onSuccess: originalOnSuccess,
+      }),
+    ).rejects.toThrow('STEP_UP_REQUIRED');
+    completeFreshMfaChallenge();
+    await act(async () => {
+      await result.current.retryPendingAfterStepUp();
+    });
+    expect(originalOnSuccess).toHaveBeenCalledTimes(1);
+    expect(substituteOnSuccess).not.toHaveBeenCalled();
+  });
+
+  it('A05d: deletion ambiguous cannot be retried via substituted allowAmbiguousRetry flag', async () => {
+    deleteUser.mockRejectedValueOnce(new Error('API error 503'));
+    const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
+    await expect(
+      result.current.runWithStepUp({
+        op: deleteOp,
+        assertStillAdmitted: () => true,
+        allowAmbiguousRetry: false,
+      }),
+    ).rejects.toThrow('API error 503');
+    expect(await result.current.retryPendingAfterAmbiguousTransport()).toBe(false);
+    expect(deleteUser).toHaveBeenCalledTimes(1);
+    expect(getUnresolvedGovernedDeletion('user-del')).toBeTruthy();
+  });
+
+  it('A05e: ambiguous pending survives stale origin after in-flight transport failure', async () => {
+    let admit = true;
+    resetUserMfa.mockRejectedValueOnce(new Error('API error 503'));
+    const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
+    await expect(
+      result.current.runWithStepUp({
+        op: baseOp,
+        assertStillAdmitted: () => admit,
+      }),
+    ).rejects.toThrow('API error 503');
+    admit = false;
+    expect(result.current.getPendingRetentionKind()).toBe('AMBIGUOUS_TRANSPORT');
+    expect(resetUserMfa).toHaveBeenCalledTimes(1);
   });
 
   it('A06: direct second deletion blocked while ambiguous unresolved', async () => {

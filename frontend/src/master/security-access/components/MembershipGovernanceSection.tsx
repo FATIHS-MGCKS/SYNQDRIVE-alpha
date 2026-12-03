@@ -107,7 +107,7 @@ export function MembershipGovernanceSection({
     const generationAtStart = drawerGeneration;
     const operationKey = scopedOperation.peek() ?? scopedOperation.requireArmed(`mem-${kind}`);
     const admitDialog = createPrivilegedDialogAdmission({
-      origin: scopedDialogOriginRef.current,
+      getOrigin: () => scopedDialogOriginRef.current,
       isDialogOpen: () => scopedOpenRef.current,
       getCurrentUserId: () => userId,
       getCurrentDrawerGeneration: () => drawerGeneration,
@@ -350,19 +350,19 @@ function MembershipAssignInviteDialog({
   const roleFetchGenRef = useRef(0);
   const dialogGenRef = useRef(0);
   const dialogOriginRef = useRef<PrivilegedDialogOrigin | null>(null);
+  const openRef = useRef(open);
+  openRef.current = open;
   const identityMutationsRef = useRef(identityMutations);
   identityMutationsRef.current = identityMutations;
 
   useEffect(() => {
     if (open) {
-      if (!dialogOriginRef.current) {
-        dialogGenRef.current += 1;
-        dialogOriginRef.current = {
-          userId,
-          drawerGeneration,
-          dialogGeneration: dialogGenRef.current,
-        };
-      }
+      dialogGenRef.current += 1;
+      dialogOriginRef.current = {
+        userId,
+        drawerGeneration,
+        dialogGeneration: dialogGenRef.current,
+      };
     } else {
       identityMutationsRef.current?.clearPendingIf(
         (op) => op.kind === 'membership-assign' || op.kind === 'membership-invite',
@@ -412,8 +412,8 @@ function MembershipAssignInviteDialog({
     const generationAtStart = drawerGeneration;
     const operationKey = operation.peek() ?? operation.requireArmed(`mem-${mode}`);
     const admitDialog = createPrivilegedDialogAdmission({
-      origin: dialogOriginRef.current,
-      isDialogOpen: () => open,
+      getOrigin: () => dialogOriginRef.current,
+      isDialogOpen: () => openRef.current,
       getCurrentUserId: () => userId,
       getCurrentDrawerGeneration: () => drawerGeneration,
       getCurrentDialogGeneration: () => dialogGenRef.current,
@@ -596,20 +596,20 @@ function MembershipRoleChangeDialog({
   const dialogOriginRef = useRef<PrivilegedDialogOrigin | null>(null);
   const membershipIdRef = useRef(membership.membershipId);
   membershipIdRef.current = membership.membershipId;
+  const openRef = useRef(open);
+  openRef.current = open;
   const identityMutationsRef = useRef(identityMutations);
   identityMutationsRef.current = identityMutations;
 
   useEffect(() => {
     if (open) {
-      if (!dialogOriginRef.current) {
-        dialogGenRef.current += 1;
-        dialogOriginRef.current = {
-          userId,
-          drawerGeneration,
-          dialogGeneration: dialogGenRef.current,
-          scopeKey: membership.membershipId,
-        };
-      }
+      dialogGenRef.current += 1;
+      dialogOriginRef.current = {
+        userId,
+        drawerGeneration,
+        dialogGeneration: dialogGenRef.current,
+        scopeKey: membership.membershipId,
+      };
     } else {
       identityMutationsRef.current?.clearPendingIf((op) => op.kind === 'membership-role');
       operation.release();
@@ -642,14 +642,17 @@ function MembershipRoleChangeDialog({
     if (!identityMutations || !roleId || rolesLoading) return;
     const generationAtStart = drawerGeneration;
     const operationKey = operation.peek() ?? operation.requireArmed('mem-role');
+    const originAtSubmit = dialogOriginRef.current ? { ...dialogOriginRef.current } : null;
     const admitDialog = createPrivilegedDialogAdmission({
-      origin: dialogOriginRef.current,
-      isDialogOpen: () => open,
+      origin: originAtSubmit,
+      isDialogOpen: () => openRef.current,
       getCurrentUserId: () => userId,
       getCurrentDrawerGeneration: () => drawerGeneration,
       getCurrentDialogGeneration: () => dialogGenRef.current,
       getCurrentScopeKey: () => membershipIdRef.current,
     });
+    const assertStillAdmitted = () =>
+      isMutationTargetCurrent(userId, generationAtStart) && admitDialog();
     setLoading(true);
     try {
       await identityMutations.runWithStepUp({
@@ -662,10 +665,9 @@ function MembershipRoleChangeDialog({
           membershipId: membership.membershipId,
           payload: { idempotencyKey: operationKey, organizationRoleId: roleId },
         },
-        assertStillAdmitted: () =>
-          isMutationTargetCurrent(userId, generationAtStart) && admitDialog(),
+        assertStillAdmitted,
         onSuccess: async () => {
-          if (!isMutationTargetCurrent(userId, generationAtStart)) return;
+          if (!assertStillAdmitted()) return;
           operation.release();
           toast.success(t('master.securityAccess.governance.roleChange.success'));
           try {

@@ -246,7 +246,7 @@ describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
     expect(deleteUser).toHaveBeenCalledTimes(1);
   });
 
-  it('stale admission on step-up retry clears pending without second dispatch', async () => {
+  it('stale admission on step-up retry rejects without second dispatch and retains pending until cancel', async () => {
     resetUserMfa.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
     const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
     let admit = true;
@@ -259,6 +259,8 @@ describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
     admit = false;
     await expect(result.current.retryPendingAfterStepUp()).rejects.toThrow('IDENTITY_ADMISSION_STALE');
     expect(resetUserMfa).toHaveBeenCalledTimes(1);
+    expect(result.current.hasPending()).toBe(true);
+    result.current.clearPending();
     expect(result.current.hasPending()).toBe(false);
   });
 });

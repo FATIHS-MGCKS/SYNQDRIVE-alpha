@@ -25,6 +25,16 @@ import { useMasterIdentityPrivilegedMutations } from './useMasterIdentityPrivile
 import { resetGovernedDeletionUnresolvedStoreForTests } from './governed-deletion-unresolved-store';
 import * as transport from '../../lib/auth-api-transport';
 import * as stepUpScope from '../master-step-up-retry-scope';
+import { buildSyntheticAccessJwt } from '../../lib/access-jwt-claims';
+import { setAuth, type AuthUser } from '../../lib/auth';
+import { beginAuthenticatedSession } from '../../lib/auth-session-refresh';
+import {
+  admitMfaStepUpChallengeCompletion,
+  beginMfaStepUpChallengeAttempt,
+  onMfaStepUpDialogOpened,
+  resetMfaStepUpAdmissionForTests,
+} from '../../lib/mfa-step-up-admission';
+import { setStepUpToken } from '../../lib/mfa';
 
 const getUser = vi.hoisted(() => vi.fn());
 const listUserSessions = vi.hoisted(() => vi.fn());
@@ -179,7 +189,7 @@ function detailWithMemberships(memberships: GovernanceUserMembershipDto[]): Gove
   return { ...userDetailFixture('user-a', 'Display user-a'), memberships };
 }
 
-function MembershipOnlyHarness({ memberships }: { memberships: GovernanceUserMembershipDto[] }) {
+function MembershipHarnessRoot({ memberships }: { memberships: GovernanceUserMembershipDto[] }) {
   const identityMutations = useMasterIdentityPrivilegedMutations();
   identityMutationsRef = identityMutations;
   const detail = detailWithMemberships(memberships);
@@ -203,18 +213,72 @@ async function renderMembershipHarness(memberships: GovernanceUserMembershipDto[
       createElement(
         AppThemeProvider,
         null,
-        createElement(
-          LanguageProvider,
-          null,
-          createElement(MembershipOnlyHarness, { memberships }),
-        ),
+        createElement(LanguageProvider, null, createElement(MembershipHarnessRoot, { memberships })),
       ),
     );
   });
   await waitForExpect(() => {
     expect(document.querySelector('[data-testid="membership-governance-section"]')).toBeTruthy();
+    expect(identityMutationsRef).toBeTruthy();
   });
   return activeRoot;
+}
+
+const mfaAuthUser: AuthUser = {
+  id: 'admin-1',
+  email: 'a@b.test',
+  name: 'Admin',
+  platformRole: 'MASTER_ADMIN',
+  membershipRole: 'MASTER_ADMIN',
+  organizationId: null,
+  organizationName: null,
+  permissions: null,
+};
+
+function setupMembershipMfaAuth(): void {
+  resetMfaStepUpAdmissionForTests();
+  stepUpScope.resetMasterStepUpRetryScopeForTests();
+  localStorage.clear();
+  beginAuthenticatedSession();
+  setAuth(buildSyntheticAccessJwt('admin-1', 'fam-a', 't0'), mfaAuthUser);
+  vi.spyOn(transport, 'captureAuthRequestDispatchIdentity').mockImplementation(() => ({
+    sessionEpoch: 1,
+    accessToken: localStorage.getItem('synqdrive_access_token') ?? 'access-token',
+    principalId: 'admin-1',
+    tokenFamily: 'fam-a',
+  }));
+  vi.spyOn(transport, 'authDispatchIdentityAllowsStepUpRetry').mockImplementation((stored) => {
+    const current = transport.captureAuthRequestDispatchIdentity();
+    return (
+      stored.sessionEpoch === current.sessionEpoch &&
+      stored.principalId === current.principalId &&
+      stored.tokenFamily === current.tokenFamily
+    );
+  });
+  vi.spyOn(transport, 'authDispatchIdentityAllowsAmbiguousRetry').mockImplementation((stored) => {
+    const current = transport.captureAuthRequestDispatchIdentity();
+    return (
+      stored.sessionEpoch === current.sessionEpoch &&
+      stored.principalId === current.principalId &&
+      stored.tokenFamily === current.tokenFamily
+    );
+  });
+}
+
+function completeMfaForIdentityRetry(): void {
+  stepUpScope.claimMasterStepUpRetryOwner('identity');
+  const dialogGen = onMfaStepUpDialogOpened();
+  const challengeGen = beginMfaStepUpChallengeAttempt();
+  const rotated = buildSyntheticAccessJwt('admin-1', 'fam-a', `mfa-${Date.now()}`);
+  admitMfaStepUpChallengeCompletion({
+    challengeGeneration: challengeGen,
+    dialogGenerationAtOpen: dialogGen,
+    stepUpToken: 'grant',
+    accessToken: rotated,
+    user: mfaAuthUser,
+  });
+  setAuth(rotated, mfaAuthUser);
+  setStepUpToken('grant');
 }
 
 async function pickSelectOption(comboboxIndex: number, optionText: string) {
@@ -584,6 +648,159 @@ describe('Harness B — real UserDetailDrawer + identity executor (API boundary 
     expect(document.body.textContent).toContain('Display user-b');
   });
 
+  it('I08 assign: step-up pending survives loading then MFA retry dispatches same payload', async () => {
+    setupMembershipMfaAuth();
+    assignMembership.mockReset();
+    assignMembership.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA')).mockResolvedValueOnce({ ok: true });
+    const assignAction = translateKey('en', 'master.securityAccess.governance.membership.assign.action').text;
+    const confirmLabel = translateKey('en', 'master.securityAccess.common.confirm').text;
+    let resolveRoles!: () => void;
+    listOrgRoles.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveRoles = () =>
+            resolve({
+              data: [{ id: 'role-1', name: 'Admin', organizationId: 'org-1' }],
+              meta: { totalPages: 1 },
+            });
+        }),
+    );
+    await renderMembershipHarness([]);
+    clickButtonContaining(assignAction);
+    await waitForExpect(() => expect(listOperational).toHaveBeenCalled());
+    await pickSelectOption(0, 'Org One');
+    await act(async () => {
+      resolveRoles();
+      await Promise.resolve();
+    });
+    clickButtonContaining(confirmLabel);
+    await waitForExpect(() => expect(assignMembership).toHaveBeenCalledTimes(1));
+    await flushPromises();
+    const idKey = assignMembership.mock.calls[0][1]?.idempotencyKey;
+    expect(idKey).toBeTruthy();
+    expect(identityMutationsRef!.getPendingRetentionKind()).toBe('STEP_UP');
+    await flushPromises();
+    expect(identityMutationsRef!.getPendingOp()?.operationKey).toBe(idKey);
+    completeMfaForIdentityRetry();
+    await act(async () => {
+      await identityMutationsRef!.retryPendingAfterStepUp();
+    });
+    expect(assignMembership).toHaveBeenCalledTimes(2);
+    expect(assignMembership.mock.calls[1][1]).toEqual(assignMembership.mock.calls[0][1]);
+    expect(identityMutationsRef!.hasPending()).toBe(false);
+    activeRoot?.unmount();
+    activeRoot = null;
+  });
+
+  it('I08 invite: step-up then MFA retry keeps invite payload identity', async () => {
+    setupMembershipMfaAuth();
+    inviteMembership.mockReset();
+    inviteMembership.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA')).mockResolvedValueOnce({ ok: true });
+    const inviteAction = translateKey('en', 'master.securityAccess.governance.membership.invite.action').text;
+    const confirmLabel = translateKey('en', 'master.securityAccess.common.confirm').text;
+    await renderMembershipHarness([]);
+    clickButtonContaining(inviteAction);
+    await waitForExpect(() => expect(listOperational).toHaveBeenCalled());
+    await pickSelectOption(0, 'Org One');
+    await waitForExpect(() => expect(listOrgRoles).toHaveBeenCalled());
+    clickButtonContaining(confirmLabel);
+    await waitForExpect(() => expect(inviteMembership).toHaveBeenCalledTimes(1));
+    await flushPromises();
+    const payload = inviteMembership.mock.calls[0][1];
+    expect(identityMutationsRef!.getPendingRetentionKind()).toBe('STEP_UP');
+    completeMfaForIdentityRetry();
+    await act(async () => {
+      await identityMutationsRef!.retryPendingAfterStepUp();
+    });
+    expect(inviteMembership).toHaveBeenCalledTimes(2);
+    expect(inviteMembership.mock.calls[1][1]).toEqual(payload);
+    activeRoot?.unmount();
+    activeRoot = null;
+  });
+
+  it('I08 role change: step-up then MFA retry keeps membership target and role payload', async () => {
+    setupMembershipMfaAuth();
+    changeMembershipRole.mockReset();
+    changeMembershipRole
+      .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'))
+      .mockResolvedValueOnce({ ok: true });
+    const roleAction = translateKey('en', 'master.securityAccess.governance.roleChange.action').text;
+    const confirmLabel = translateKey('en', 'master.securityAccess.common.confirm').text;
+    await renderMembershipHarness([govMembership('mem-a', 'org-a', 'Org A')]);
+    const row = document.querySelector('[data-testid="membership-row-mem-a"]')!;
+    act(() =>
+      Array.from(row.querySelectorAll('button'))
+        .find((b) => (b.textContent ?? '').includes(roleAction))!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true })),
+    );
+    await waitForExpect(() => expect(listOrgRoles).toHaveBeenCalled());
+    await pickSelectOption(0, 'Admin');
+    clickButtonContaining(confirmLabel);
+    await waitForExpect(() => expect(changeMembershipRole).toHaveBeenCalledTimes(1));
+    await flushPromises();
+    expect(changeMembershipRole.mock.calls[0][1]).toBe('mem-a');
+    const payload = changeMembershipRole.mock.calls[0][2];
+    expect(identityMutationsRef!.getPendingRetentionKind()).toBe('STEP_UP');
+    completeMfaForIdentityRetry();
+    await act(async () => {
+      await identityMutationsRef!.retryPendingAfterStepUp();
+    });
+    expect(changeMembershipRole).toHaveBeenCalledTimes(2);
+    expect(changeMembershipRole.mock.calls[1][1]).toBe('mem-a');
+    expect(changeMembershipRole.mock.calls[1][2]).toEqual(payload);
+    activeRoot?.unmount();
+    activeRoot = null;
+  });
+
+  it('O02 assign cancel: STEP_UP pending cleared; retry dispatches zero additional API calls', async () => {
+    setupMembershipMfaAuth();
+    assignMembership.mockReset();
+    assignMembership.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
+    const assignAction = translateKey('en', 'master.securityAccess.governance.membership.assign.action').text;
+    const confirmLabel = translateKey('en', 'master.securityAccess.common.confirm').text;
+    await renderMembershipHarness([]);
+    clickButtonContaining(assignAction);
+    await waitForExpect(() => document.body.querySelectorAll('[role="combobox"]').length >= 1);
+    await pickSelectOption(0, 'Org One');
+    await waitForExpect(() => expect(listOrgRoles).toHaveBeenCalled());
+    clickButtonContaining(confirmLabel);
+    await waitForExpect(() => expect(assignMembership).toHaveBeenCalledTimes(1));
+    await flushPromises();
+    expect(identityMutationsRef!.getPendingRetentionKind()).toBe('STEP_UP');
+    clickButtonContaining(translateKey('en', 'master.securityAccess.common.cancel').text);
+    await flushPromises();
+    expect(assignMembership).toHaveBeenCalledTimes(1);
+    completeMfaForIdentityRetry();
+    const retried = await identityMutationsRef!.retryPendingAfterStepUp();
+    expect(retried).toBe(false);
+    expect(assignMembership).toHaveBeenCalledTimes(1);
+    activeRoot?.unmount();
+    activeRoot = null;
+  });
+
+  it('O02 invite cancel: STEP_UP pending cleared; continuation dispatches zero additional API calls', async () => {
+    setupMembershipMfaAuth();
+    inviteMembership.mockReset();
+    inviteMembership.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
+    const inviteAction = translateKey('en', 'master.securityAccess.governance.membership.invite.action').text;
+    const confirmLabel = translateKey('en', 'master.securityAccess.common.confirm').text;
+    await renderMembershipHarness([]);
+    clickButtonContaining(inviteAction);
+    await pickSelectOption(0, 'Org One');
+    await waitForExpect(() => expect(listOrgRoles).toHaveBeenCalled());
+    clickButtonContaining(confirmLabel);
+    await waitForExpect(() => expect(inviteMembership).toHaveBeenCalledTimes(1));
+    await flushPromises();
+    expect(identityMutationsRef!.getPendingRetentionKind()).toBe('STEP_UP');
+    clickButtonContaining(translateKey('en', 'master.securityAccess.common.cancel').text);
+    await flushPromises();
+    completeMfaForIdentityRetry();
+    expect(await identityMutationsRef!.retryPendingAfterStepUp()).toBe(false);
+    expect(inviteMembership).toHaveBeenCalledTimes(1);
+    activeRoot?.unmount();
+    activeRoot = null;
+  });
+
   it('O02: cancel membership suspend dialog after step-up pending prevents second dispatch', async () => {
     suspendMembership.mockReset();
     suspendMembership.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
@@ -605,10 +822,10 @@ describe('Harness B — real UserDetailDrawer + identity executor (API boundary 
     activeRoot = null;
   });
 
-  it('O03: switching membership role-change target does not retarget pending dispatch', async () => {
+  it('O03: switching membership role-change target denies old continuation and blocks retarget dispatch', async () => {
+    setupMembershipMfaAuth();
     changeMembershipRole.mockReset();
-    changeMembershipRole.mockReset();
-    changeMembershipRole.mockImplementation(() => Promise.reject(new Error('[STEP_UP_REQUIRED] MFA')));
+    changeMembershipRole.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
     const roleAction = translateKey('en', 'master.securityAccess.governance.roleChange.action').text;
     const confirmLabel = translateKey('en', 'master.securityAccess.common.confirm').text;
     const memberships = [
@@ -627,13 +844,20 @@ describe('Harness B — real UserDetailDrawer + identity executor (API boundary 
     await pickSelectOption(0, 'Admin');
     clickButtonContaining(confirmLabel);
     await waitForExpect(() => expect(changeMembershipRole).toHaveBeenCalledTimes(1));
+    await flushPromises();
     expect(changeMembershipRole.mock.calls[0][1]).toBe('mem-a');
+    expect(identityMutationsRef!.getPendingRetentionKind()).toBe('STEP_UP');
     const rowB = document.querySelector('[data-testid="membership-row-mem-b"]')!;
     const buttonsB = Array.from(rowB.querySelectorAll('button')).find((b) =>
       (b.textContent ?? '').includes(roleAction),
     );
     act(() => buttonsB!.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-    await flushPromises();
+    await waitForExpect(() => document.body.querySelectorAll('[role="combobox"]').length >= 1);
+    completeMfaForIdentityRetry();
+    await act(async () => {
+      await expect(identityMutationsRef!.retryPendingAfterStepUp()).rejects.toThrow('IDENTITY_ADMISSION_STALE');
+    });
+    expect(changeMembershipRole).toHaveBeenCalledTimes(1);
     clickButtonContaining(confirmLabel);
     await flushPromises();
     expect(changeMembershipRole).toHaveBeenCalledTimes(1);
