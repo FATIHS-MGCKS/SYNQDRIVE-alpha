@@ -105,6 +105,8 @@ export function UserDetailDrawer({
 
   const clearPendingRef = useRef(identityMutations.clearPending);
   clearPendingRef.current = identityMutations.clearPending;
+  const getPendingKindRef = useRef(identityMutations.getPendingRetentionKind);
+  getPendingKindRef.current = identityMutations.getPendingRetentionKind;
 
   const prevUserIdRef = useRef<string | null>(null);
   useEffect(() => {
@@ -122,13 +124,18 @@ export function UserDetailDrawer({
     mfaDialogOriginRef.current = null;
     deleteDialogOriginRef.current = null;
     revokeAllDialogOriginRef.current = null;
+    const clearStepUpPendingOnly = () => {
+      if (getPendingKindRef.current() === 'STEP_UP') {
+        clearPendingRef.current();
+      }
+    };
     if (!userId) {
-      clearPendingRef.current();
+      clearStepUpPendingOnly();
       if (prevUserId) {
         window.dispatchEvent(new CustomEvent('synqdrive:step-up-origin-invalidated'));
       }
     } else if (prevUserId && prevUserId !== userId) {
-      clearPendingRef.current();
+      clearStepUpPendingOnly();
       window.dispatchEvent(new CustomEvent('synqdrive:step-up-origin-invalidated'));
     }
   }, [userId]);

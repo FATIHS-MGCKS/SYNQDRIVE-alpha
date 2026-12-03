@@ -70,11 +70,17 @@ function authAllowsPendingRetain(
   failureKind: PrivilegedMutationFailureKind,
 ): boolean {
   if (failureKind === 'STEP_UP') {
+    if (dispatchMode === 'step-up-retry' || dispatchMode === 'ambiguous-retry') {
+      return authDispatchIdentityAllowsAmbiguousRetry(envelope.authIdentity);
+    }
     return authDispatchIdentityUnchanged(envelope.authIdentity);
   }
   if (failureKind === 'AMBIGUOUS_TRANSPORT') {
     if (dispatchMode === 'step-up-retry') {
       return authDispatchIdentityAllowsStepUpRetry(envelope.authIdentity);
+    }
+    if (dispatchMode === 'ambiguous-retry') {
+      return authDispatchIdentityAllowsAmbiguousRetry(envelope.authIdentity);
     }
     return authDispatchIdentityUnchanged(envelope.authIdentity);
   }

@@ -107,9 +107,11 @@ Four-segment IAM PostgreSQL gate: **369 / 51 / 0 skips** (`usr-p3a3-postgres-gat
 | **F29** | Dialog origins decoupled from `identityMutations` / `pendingRevision`; global lifecycle + membership admission wiring |
 | **F30** | Actor-scoped unresolved store (no access tokens); original dispatch actor binding |
 
-**Executable crosswalk:** `USR_P3B4_SEAL_B1_EXECUTABLE_CROSSWALK.md` (44-row matrix; O01–O09 component isolation **PARTIAL**).
+**Executable crosswalk:** `USR_P3B4_SEAL_B1_EXECUTABLE_CROSSWALK.md` — **44/44 PASS** (2026-12-03 CET final bounded B1 acceptance).
 
-**Frontend vitest** `src/master/security-access` + `auth-api-transport.continuity.test.ts`: see exact-HEAD commit (recorded post-push).
+**Frontend vitest (SEAL-B1 mandatory):** 153 tests / 37 files (security-access + continuity + MFA orchestration + step-up scope). **Security-access-only:** 140 tests / 34 files.
+
+**R01–R05:** token-rotation integration test, scoped App origin invalidation, dialog-origin O01–O09 unit matrix, real-router deletion integration, 44-row crosswalk restored.
 
 ## Certification
 

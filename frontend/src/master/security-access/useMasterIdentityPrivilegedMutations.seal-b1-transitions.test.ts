@@ -230,7 +230,7 @@ describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
     void execute;
   });
 
-  it('T11: stale admission on retry clears pending without dispatch', async () => {
+  it('stale admission on step-up retry clears pending without second dispatch', async () => {
     const execute = vi
       .spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation')
       .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));

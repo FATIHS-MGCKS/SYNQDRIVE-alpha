@@ -4,9 +4,13 @@ import { act } from 'react';
 import { renderHook } from '../../test/renderHook';
 import { useConfirmedOperationId } from './useConfirmedOperationId';
 
-vi.mock('../../lib/mfa', () => {
+vi.mock('../../lib/mfa', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../lib/mfa')>();
   let n = 0;
-  return { newIdempotencyKey: (prefix: string) => `${prefix}-${++n}` };
+  return {
+    ...actual,
+    newIdempotencyKey: (prefix: string) => `${prefix}-${++n}`,
+  };
 });
 
 describe('useConfirmedOperationId SEAL-B1 identity (I01–I02)', () => {
@@ -22,6 +26,28 @@ describe('useConfirmedOperationId SEAL-B1 identity (I01–I02)', () => {
     expect(result.current.peek()).toBe(id);
     act(() => {
       expect(result.current.arm('mfa-reset')).toBe(id);
+    });
+  });
+
+  it('I07: after release, a new arm yields a fresh operation id', () => {
+    const { result } = renderHook(() => useConfirmedOperationId());
+    let first = '';
+    let second = '';
+    act(() => {
+      first = result.current.arm('mfa-reset');
+      result.current.release();
+      second = result.current.arm('mfa-reset');
+    });
+    expect(first).not.toBe(second);
+  });
+
+  it('I08: requireArmed does not rotate id while operation remains armed', () => {
+    const { result } = renderHook(() => useConfirmedOperationId());
+    let id = '';
+    act(() => {
+      id = result.current.arm('membership-role');
+      expect(result.current.requireArmed('membership-role')).toBe(id);
+      expect(result.current.requireArmed('membership-role')).toBe(id);
     });
   });
 

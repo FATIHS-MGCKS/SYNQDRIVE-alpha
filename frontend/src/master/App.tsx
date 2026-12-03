@@ -48,6 +48,7 @@ import { runMasterMfaStepUpSuccessRetries } from './master-mfa-step-up-orchestra
 import {
   bindMasterStepUpRetryOwnerFromStepUpAction,
   clearMasterStepUpRetryOwner,
+  getMasterStepUpRetryOwner,
 } from './master-step-up-retry-scope';
 import type { Organization } from './data/platform-data';
 import { api, getErrorMessage } from '../lib/api';
@@ -154,10 +155,7 @@ function MasterAppInner() {
     const onOriginInvalidate = () => {
       setStepUpOpen(false);
       onMfaStepUpDialogCancelled();
-      clearPending();
-      iamMutations.clearPending();
-      identityMutations.clearPending();
-      clearMasterStepUpRetryOwner();
+      // Emitting surfaces scope pending/origin cleanup; preserve cross-domain and ambiguous state here.
       window.dispatchEvent(new CustomEvent('synqdrive:step-up-settled'));
     };
     window.addEventListener('synqdrive:step-up-required', onStepUp);
@@ -416,10 +414,19 @@ function MasterAppInner() {
                 return;
               }
               onMfaStepUpDialogCancelled();
-              clearPending();
-              iamMutations.clearPending();
-              identityMutations.clearPending();
-              clearMasterStepUpRetryOwner();
+              const cancelOwner = getMasterStepUpRetryOwner();
+              if (cancelOwner === 'org-patch') {
+                clearPending();
+                clearMasterStepUpRetryOwner();
+              } else if (cancelOwner === 'org-iam') {
+                iamMutations.clearPending();
+                clearMasterStepUpRetryOwner();
+              } else if (cancelOwner === 'identity') {
+                if (identityMutations.getPendingRetentionKind() === 'STEP_UP') {
+                  identityMutations.clearPending();
+                }
+                clearMasterStepUpRetryOwner();
+              }
               window.dispatchEvent(new CustomEvent('synqdrive:step-up-settled'));
             }}
             onSuccess={() => {
@@ -442,7 +449,10 @@ function MasterAppInner() {
                   iamHasPending: () => iamMutations.hasPending(),
                   identityHasPending: () => identityMutations.hasPending(),
                 });
-                clearMasterStepUpRetryOwner();
+                const ownerAfterRetry = getMasterStepUpRetryOwner();
+                if (retriedOrg && ownerAfterRetry === 'org-patch') clearMasterStepUpRetryOwner();
+                else if (retriedIam && ownerAfterRetry === 'org-iam') clearMasterStepUpRetryOwner();
+                else if (retriedIdentity && ownerAfterRetry === 'identity') clearMasterStepUpRetryOwner();
                 if (retryErrors.length > 0) {
                   toast.error(
                     t('master.organizations.mfa.retryFailed', {

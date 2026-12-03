@@ -83,8 +83,19 @@ export function MembershipGovernanceSection({
   const [roleTarget, setRoleTarget] = useState<GovernanceUserMembershipDto | null>(null);
   const [accessTarget, setAccessTarget] = useState<GovernanceUserMembershipDto | null>(null);
   const [busy, setBusy] = useState(false);
+  const scopedDialogGenRef = useRef(0);
+  const scopedDialogOriginRef = useRef<PrivilegedDialogOrigin | null>(null);
+  const identityMutationsRef = useRef(identityMutations);
+  identityMutationsRef.current = identityMutations;
 
   const openScoped = (kind: ScopedKind, membership: GovernanceUserMembershipDto) => {
+    scopedDialogGenRef.current += 1;
+    scopedDialogOriginRef.current = {
+      userId,
+      drawerGeneration,
+      dialogGeneration: scopedDialogGenRef.current,
+      scopeKey: membership.membershipId,
+    };
     scopedOperation.arm(`mem-${kind}`);
     setScoped({ kind, membership });
   };
@@ -93,6 +104,14 @@ export function MembershipGovernanceSection({
     if (!identityMutations) return;
     const generationAtStart = drawerGeneration;
     const operationKey = scopedOperation.peek() ?? scopedOperation.requireArmed(`mem-${kind}`);
+    const admitDialog = createPrivilegedDialogAdmission({
+      origin: scopedDialogOriginRef.current,
+      isDialogOpen: Boolean(scoped),
+      getCurrentUserId: () => userId,
+      getCurrentDrawerGeneration: () => drawerGeneration,
+      getCurrentDialogGeneration: () => scopedDialogGenRef.current,
+      getCurrentScopeKey: () => membership.membershipId,
+    });
     setBusy(true);
     const opKind =
       kind === 'suspend' ? 'membership-suspend' : kind === 'reactivate' ? 'membership-reactivate' : 'membership-remove';
@@ -107,7 +126,8 @@ export function MembershipGovernanceSection({
           membershipId: membership.membershipId,
           payload: { idempotencyKey: operationKey, reason: reason || undefined },
         },
-        assertStillAdmitted: () => isMutationTargetCurrent(userId, generationAtStart),
+        assertStillAdmitted: () =>
+          isMutationTargetCurrent(userId, generationAtStart) && admitDialog(),
         onSuccess: async () => {
           if (!isMutationTargetCurrent(userId, generationAtStart)) return;
           scopedOperation.release();
@@ -232,8 +252,20 @@ export function MembershipGovernanceSection({
           open
           onOpenChange={(open) => {
             if (!open) {
+              const membershipId = scoped?.membership.membershipId;
+              if (membershipId) {
+                identityMutationsRef.current?.clearPendingIf(
+                  (op) =>
+                    (op.kind === 'membership-suspend' ||
+                      op.kind === 'membership-reactivate' ||
+                      op.kind === 'membership-remove') &&
+                    'membershipId' in op &&
+                    op.membershipId === membershipId,
+                );
+              }
               setScoped(null);
               if (!busy) scopedOperation.release();
+              scopedDialogOriginRef.current = null;
             }
           }}
           title={t(`master.securityAccess.governance.membership.${scoped.kind}.title`)}

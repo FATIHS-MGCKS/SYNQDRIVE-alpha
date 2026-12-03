@@ -65,6 +65,11 @@ function Harness() {
       { type: 'button', 'data-testid': 'go-a', onClick: () => setUserId('user-a') },
       'Go A',
     ),
+    createElement(
+      'button',
+      { type: 'button', 'data-testid': 'close-drawer', onClick: () => setUserId(null) },
+      'Close',
+    ),
     createElement(UserDetailDrawer, {
       userId,
       onClose,
@@ -172,6 +177,62 @@ describe('SEAL-B1 governed deletion (D01–D14 subset)', () => {
       await Promise.resolve();
     });
     await waitForExpect(() => expect(getUnresolvedGovernedDeletion('user-a')).toBeTruthy());
+  });
+
+  it('D06: close/reopen same user retains unresolved protection', async () => {
+    await renderHarness();
+    act(() => (document.querySelector('[data-testid="user-detail-delete"]') as HTMLButtonElement).click());
+    setControlledTextarea('privilege-reason', MFA_REASON);
+    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.userDetail.delete.confirm').text);
+    await waitForExpect(() => expect(getUnresolvedGovernedDeletion('user-a')).toBeTruthy());
+    await act(async () => {
+      document.body.querySelector('[data-testid="close-drawer"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await Promise.resolve();
+    });
+    await act(async () => {
+      document.body.querySelector('[data-testid="go-a"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await Promise.resolve();
+    });
+    await waitForExpect(() => expect(document.body.textContent).toContain('Display user-a'));
+    expect((document.querySelector('[data-testid="user-detail-delete"]') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('D05: stale reconciliation cannot release another target unresolved state', async () => {
+    await renderHarness();
+    act(() => (document.querySelector('[data-testid="user-detail-delete"]') as HTMLButtonElement).click());
+    setControlledTextarea('privilege-reason', MFA_REASON);
+    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.userDetail.delete.confirm').text);
+    await waitForExpect(() => expect(getUnresolvedGovernedDeletion('user-a')).toBeTruthy());
+    let resolveB!: (v: unknown) => void;
+    getUser.mockImplementation((uid: string) => {
+      if (uid === 'user-b') {
+        return new Promise((resolve) => {
+          resolveB = resolve;
+        });
+      }
+      return Promise.resolve(userDetailFixture(uid, `Display ${uid}`));
+    });
+    await act(async () => {
+      document.body.querySelector('[data-testid="go-b"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await Promise.resolve();
+    });
+    await act(async () => {
+      document.body.querySelector('[data-testid="go-a"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await Promise.resolve();
+    });
+  resolveB(userDetailFixture('user-b', 'Display user-b'));
+    await Promise.resolve();
+    await waitForExpect(() => expect(getUnresolvedGovernedDeletion('user-a')).toBeTruthy());
+  });
+
+  it('D10: unresolved governed deletion disables delete affordance', async () => {
+    await renderHarness();
+    act(() => (document.querySelector('[data-testid="user-detail-delete"]') as HTMLButtonElement).click());
+    setControlledTextarea('privilege-reason', MFA_REASON);
+    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.userDetail.delete.confirm').text);
+    await waitForExpect(() => expect(getUnresolvedGovernedDeletion('user-a')).toBeTruthy());
+    const deleteBtn = document.querySelector('[data-testid="user-detail-delete"]') as HTMLButtonElement;
+    expect(deleteBtn.disabled).toBe(true);
   });
 
   it('D07: unresolved protection is isolated per user', async () => {

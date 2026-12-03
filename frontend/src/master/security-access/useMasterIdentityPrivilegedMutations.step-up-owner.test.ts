@@ -21,7 +21,7 @@ describe('F28 step-up owner isolation', () => {
     stepUpScope.resetMasterStepUpRetryScopeForTests();
   });
 
-  it('F28: refused identity owner claim does not retain competing step-up pending', async () => {
+  it('T11/F28: refused identity owner claim does not retain competing step-up pending', async () => {
     stepUpScope.claimMasterStepUpRetryOwner('org-iam');
     vi.spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation').mockRejectedValueOnce(
       new Error('[STEP_UP_REQUIRED] MFA'),

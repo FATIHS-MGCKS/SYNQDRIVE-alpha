@@ -188,6 +188,19 @@ describe('useSecurityAccess stale concurrency (USR-P1B)', () => {
     expect(result.current.sessionsError).toBe('err-users');
   });
 
+  it('D12: not_found authoritative read is distinct from proven deletion', async () => {
+    getUser.mockRejectedValue(new Error('API error 404'));
+    listUserSessions.mockResolvedValue([]);
+    const { result } = renderHook(() => useSecurityUserDetail('user-missing', loadError));
+    await waitForHook(() => result.current.error != null);
+    let refreshResult: Awaited<ReturnType<typeof result.current.refreshAuthoritative>> | undefined;
+    await act(async () => {
+      refreshResult = await result.current.refreshAuthoritative({ preserveDetailOnError: true });
+    });
+    expect(refreshResult?.status).toBe('not_found');
+    expect(refreshResult?.targetUserId).toBe('user-missing');
+  });
+
   it('B1-06: refreshAuthoritative reports failed read distinctly from success', async () => {
     const detail = {
       id: 'u1',
