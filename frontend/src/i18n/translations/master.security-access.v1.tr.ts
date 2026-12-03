@@ -412,6 +412,8 @@ export const masterSecurityAccessV1Tr = {
   'master.securityAccess.userDetail.delete.unknownOutcome':
     'Silme sonucu bilinmiyor. Yeniden denemeden önce salt okunur uzlaştırma yapın.',
   'master.securityAccess.userDetail.delete.reconcile': 'Uzlaştır (salt okunur)',
+  'master.securityAccess.userDetail.delete.reconcileInconclusive':
+    'Salt okunur uzlaştırma güvenli yeni bir silmeyi doğrulamadı. Belirsiz sonuç engelli kalır.',
   'master.securityAccess.governance.global.accessUsableNo': 'Plattformzugriff eingeschränkt',
   'master.securityAccess.governance.global.accessUsableYes': 'Plattformzugriff nutzbar',
   'master.securityAccess.governance.global.activeMembershipNo': 'Keine aktive Mitgliedschaft',

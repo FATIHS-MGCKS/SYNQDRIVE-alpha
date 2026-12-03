@@ -17,6 +17,7 @@ export function createIdentityMutationsTestDouble(): MasterIdentityPrivilegedMut
     hasPending: vi.fn(() => false),
     isPendingFor: vi.fn(() => false),
     getPendingRetentionKind: vi.fn(() => null),
+    getPendingOp: vi.fn(() => null),
     pendingRevision: 0,
   };
 }

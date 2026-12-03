@@ -10,8 +10,10 @@ interface Props {
 export function PrivilegedOperationRecoveryBanner({ identityMutations }: Props) {
   const { t } = useSecurityAccessPresentation();
   const kind = identityMutations.getPendingRetentionKind();
+  const pendingOp = identityMutations.getPendingOp?.();
 
   if (kind !== 'AMBIGUOUS_TRANSPORT') return null;
+  if (pendingOp?.kind === 'user-delete') return null;
 
   return (
     <div

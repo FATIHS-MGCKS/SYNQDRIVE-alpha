@@ -27,6 +27,14 @@ import { useConfirmedOperationId } from '../useConfirmedOperationId';
 import { parseHttpErrorCodeFromUnknown } from '../../../lib/http-error-code';
 import { isAmbiguousPrivilegedTransportFailure } from '../master-security-privileged-retry';
 import { PrivilegedOperationRecoveryBanner } from './PrivilegedOperationRecoveryBanner';
+import {
+  clearGovernedDeletionUnresolved,
+  getUnresolvedGovernedDeletion,
+} from '../governed-deletion-unresolved-store';
+import {
+  createPrivilegedDialogAdmission,
+  type PrivilegedDialogOrigin,
+} from '../master-security-dialog-admission';
 
 interface UserDetailDrawerProps {
   userId: string | null;
@@ -53,8 +61,17 @@ export function UserDetailDrawer({
 }: UserDetailDrawerProps) {
   const { t, mfaStateLabel, attentionCodeLabel, accountStateLabel, platformRoleLabel, formatRelative, loadError } =
     useSecurityAccessPresentation();
-  const { detail, sessions, loading, sessionsLoading, sessionsError, error, refresh, refreshSessions } =
-    useSecurityUserDetail(userId, loadError);
+  const {
+    detail,
+    sessions,
+    loading,
+    sessionsLoading,
+    sessionsError,
+    error,
+    refresh,
+    refreshAuthoritative,
+    refreshSessions,
+  } = useSecurityUserDetail(userId, loadError);
   const [mfaResetOpen, setMfaResetOpen] = useState(false);
   const mfaResetOperation = useConfirmedOperationId();
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -63,7 +80,13 @@ export function UserDetailDrawer({
   const revokeAllOperation = useConfirmedOperationId();
   const [actionLoading, setActionLoading] = useState(false);
   const [stepUpUiOpen, setStepUpUiOpen] = useState(false);
-  const [deleteUnknownOutcome, setDeleteUnknownOutcome] = useState(false);
+  const [unresolvedDeleteRevision, setUnresolvedDeleteRevision] = useState(0);
+  const mfaDialogOriginRef = useRef<PrivilegedDialogOrigin | null>(null);
+  const deleteDialogOriginRef = useRef<PrivilegedDialogOrigin | null>(null);
+  const revokeAllDialogOriginRef = useRef<PrivilegedDialogOrigin | null>(null);
+  const mfaDialogGenRef = useRef(0);
+  const deleteDialogGenRef = useRef(0);
+  const revokeAllDialogGenRef = useRef(0);
 
   useEffect(() => {
     const onStepUp = () => setStepUpUiOpen(true);
@@ -91,12 +114,14 @@ export function UserDetailDrawer({
     setDrawerGeneration(drawerGenerationRef.current);
     setMfaResetOpen(false);
     setDeleteOpen(false);
-    setDeleteUnknownOutcome(false);
     setRevokeAllOpen(false);
     setActionLoading(false);
     mfaResetOperation.release();
     revokeAllOperation.release();
     deleteOperation.release();
+    mfaDialogOriginRef.current = null;
+    deleteDialogOriginRef.current = null;
+    revokeAllDialogOriginRef.current = null;
     if (!userId) {
       clearPendingRef.current();
       if (prevUserId) {
@@ -131,30 +156,21 @@ export function UserDetailDrawer({
   };
 
   const reconcileDeletionOutcome = async () => {
-    try {
-      await refresh();
-      onUsersListRefresh?.();
-      onAuthoritativeChanged?.();
-      setDeleteUnknownOutcome(false);
-    } catch {
+    if (!userId) return;
+    const targetUserId = userId;
+    const result = await refreshAuthoritative({ preserveDetailOnError: true });
+    if (result.status === 'stale' || result.targetUserId !== targetUserId) return;
+    if (result.status === 'failed') {
       notifyRefreshFailed();
+      return;
     }
+    toast.info(t('master.securityAccess.userDetail.delete.reconcileInconclusive'));
+    setUnresolvedDeleteRevision((n) => n + 1);
   };
 
-  useEffect(() => {
-    if (mfaResetOpen) mfaResetOperation.arm('mfa-reset');
-    else if (!actionLoading) mfaResetOperation.release();
-  }, [mfaResetOpen, actionLoading]);
-
-  useEffect(() => {
-    if (revokeAllOpen) revokeAllOperation.arm('sess-revoke-all');
-    else if (!actionLoading) revokeAllOperation.release();
-  }, [revokeAllOpen, actionLoading]);
-
-  useEffect(() => {
-    if (deleteOpen) deleteOperation.arm('user-delete');
-    else if (!actionLoading) deleteOperation.release();
-  }, [deleteOpen, actionLoading]);
+  const unresolvedDeletion = userId ? getUnresolvedGovernedDeletion(userId) : null;
+  const deleteOutcomeUnresolved = Boolean(unresolvedDeletion);
+  void unresolvedDeleteRevision;
 
   const sessionRevokeIdsRef = useRef<Map<string, string>>(new Map());
 
@@ -286,7 +302,21 @@ export function UserDetailDrawer({
                 {t('master.securityAccess.userDetail.refresh')}
               </Button>
               {boundDetail.mfa.enrolled && (
-                <Button type="button" variant="destructive" size="sm" onClick={() => setMfaResetOpen(true)}>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => {
+                    if (!userId) return;
+                    mfaDialogGenRef.current += 1;
+                    mfaDialogOriginRef.current = {
+                      userId,
+                      drawerGeneration: drawerGenerationRef.current,
+                      dialogGeneration: mfaDialogGenRef.current,
+                    };
+                    setMfaResetOpen(true);
+                  }}
+                >
                   {t('master.securityAccess.userDetail.resetMfa')}
                 </Button>
               )}
@@ -295,7 +325,17 @@ export function UserDetailDrawer({
                 variant="destructive"
                 size="sm"
                 data-testid="user-detail-delete"
-                onClick={() => setDeleteOpen(true)}
+                disabled={deleteOutcomeUnresolved}
+                onClick={() => {
+                  if (!userId) return;
+                  deleteDialogGenRef.current += 1;
+                  deleteDialogOriginRef.current = {
+                    userId,
+                    drawerGeneration: drawerGenerationRef.current,
+                    dialogGeneration: deleteDialogGenRef.current,
+                  };
+                  setDeleteOpen(true);
+                }}
               >
                 <Trash2 className="mr-1.5 h-3.5 w-3.5" />
                 {t('master.securityAccess.userDetail.deleteUser')}
@@ -315,7 +355,7 @@ export function UserDetailDrawer({
         ) : boundDetail ? (
           <div className="space-y-6 text-sm">
             <PrivilegedOperationRecoveryBanner identityMutations={identityMutations} />
-            {deleteUnknownOutcome && (
+            {deleteOutcomeUnresolved && (
               <section
                 className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs"
                 data-testid="deletion-unknown-outcome"
@@ -416,7 +456,21 @@ export function UserDetailDrawer({
                   {t('master.securityAccess.userDetail.section.sessions')}
                 </h3>
                 {boundSessions.length > 1 && (
-                  <Button type="button" variant="outline" size="sm" onClick={() => setRevokeAllOpen(true)}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      if (!userId) return;
+                      revokeAllDialogGenRef.current += 1;
+                      revokeAllDialogOriginRef.current = {
+                        userId,
+                        drawerGeneration: drawerGenerationRef.current,
+                        dialogGeneration: revokeAllDialogGenRef.current,
+                      };
+                      setRevokeAllOpen(true);
+                    }}
+                  >
                     {t('master.securityAccess.userDetail.revokeOtherSessions')}
                   </Button>
                 )}
@@ -479,7 +533,14 @@ export function UserDetailDrawer({
       <PrivilegeActionDialog
         key={`mfa-reset-${userId ?? 'closed'}`}
         open={mfaResetOpen && targetReady}
-        onOpenChange={setMfaResetOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            identityMutations.clearPendingIf((op) => op.kind === 'mfa-reset');
+            mfaResetOperation.release();
+            mfaDialogOriginRef.current = null;
+          }
+          setMfaResetOpen(open);
+        }}
         title={t('master.securityAccess.userDetail.mfaReset.title')}
         description={t('master.securityAccess.userDetail.mfaReset.description')}
         category="high-risk"
@@ -499,8 +560,15 @@ export function UserDetailDrawer({
           const generationAtStart = drawerGenerationRef.current;
           const targetId = targetUserIdRef.current;
           if (!targetId || !boundDetail || boundDetail.id !== targetId) return;
-          const operationKey = mfaResetOperation.peek() ?? mfaResetOperation.requireArmed('mfa-reset');
+          const operationKey = mfaResetOperation.requireArmed('mfa-reset');
           const confirmedPayload = { reason, idempotencyKey: operationKey };
+          const admitMfa = createPrivilegedDialogAdmission({
+            origin: mfaDialogOriginRef.current,
+            isDialogOpen: mfaResetOpen,
+            getCurrentUserId: () => targetUserIdRef.current,
+            getCurrentDrawerGeneration: () => drawerGenerationRef.current,
+            getCurrentDialogGeneration: () => mfaDialogGenRef.current,
+          });
           setActionLoading(true);
           try {
             await identityMutations.runWithStepUp({
@@ -512,7 +580,8 @@ export function UserDetailDrawer({
                 operationKey,
                 payload: confirmedPayload,
               },
-              assertStillAdmitted: () => isMutationTargetCurrent(targetId, generationAtStart),
+              assertStillAdmitted: () =>
+                isMutationTargetCurrent(targetId, generationAtStart) && admitMfa(),
               onSuccess: () => {
                 if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
                 mfaResetOperation.release();
@@ -533,7 +602,14 @@ export function UserDetailDrawer({
       <PrivilegeActionDialog
         key={`delete-${userId ?? 'closed'}`}
         open={deleteOpen && targetReady}
-        onOpenChange={setDeleteOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            identityMutations.clearPendingIf((op) => op.kind === 'user-delete');
+            deleteOperation.release();
+            deleteDialogOriginRef.current = null;
+          }
+          setDeleteOpen(open);
+        }}
         title={t('master.securityAccess.userDetail.delete.title')}
         description={t('master.securityAccess.userDetail.delete.description')}
         category="destructive"
@@ -545,8 +621,15 @@ export function UserDetailDrawer({
           const generationAtStart = drawerGenerationRef.current;
           const targetId = targetUserIdRef.current;
           if (!targetId || !boundDetail || boundDetail.id !== targetId) return;
-          const operationKey = deleteOperation.peek() ?? deleteOperation.requireArmed('user-delete');
+          const operationKey = deleteOperation.requireArmed('user-delete');
           const confirmedPayload = { reason };
+          const admitDelete = createPrivilegedDialogAdmission({
+            origin: deleteDialogOriginRef.current,
+            isDialogOpen: deleteOpen,
+            getCurrentUserId: () => targetUserIdRef.current,
+            getCurrentDrawerGeneration: () => drawerGenerationRef.current,
+            getCurrentDialogGeneration: () => deleteDialogGenRef.current,
+          });
           setActionLoading(true);
           try {
             await identityMutations.runWithStepUp({
@@ -559,10 +642,12 @@ export function UserDetailDrawer({
                 payload: confirmedPayload,
               },
               allowAmbiguousRetry: false,
-              assertStillAdmitted: () => isMutationTargetCurrent(targetId, generationAtStart),
+              assertStillAdmitted: () =>
+                isMutationTargetCurrent(targetId, generationAtStart) && admitDelete(),
               onSuccess: () => {
                 if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
                 deleteOperation.release();
+                clearGovernedDeletionUnresolved(targetId);
                 toast.success(t('master.securityAccess.userDetail.delete.success'));
                 setDeleteOpen(false);
                 onClose();
@@ -573,8 +658,11 @@ export function UserDetailDrawer({
           } catch (err) {
             if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
             const code = parseHttpErrorCodeFromUnknown(err);
-            if (isAmbiguousPrivilegedTransportFailure(err)) {
-              setDeleteUnknownOutcome(true);
+            if (
+              isAmbiguousPrivilegedTransportFailure(err) ||
+              (err instanceof Error && err.message === 'USER_DELETION_OUTCOME_UNRESOLVED')
+            ) {
+              setUnresolvedDeleteRevision((n) => n + 1);
               toast.error(t('master.securityAccess.userDetail.delete.unknownOutcome'));
               return;
             }
@@ -592,7 +680,14 @@ export function UserDetailDrawer({
       <PrivilegeActionDialog
         key={`revoke-all-${userId ?? 'closed'}`}
         open={revokeAllOpen && targetReady}
-        onOpenChange={setRevokeAllOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            identityMutations.clearPendingIf((op) => op.kind === 'session-revoke-all');
+            revokeAllOperation.release();
+            revokeAllDialogOriginRef.current = null;
+          }
+          setRevokeAllOpen(open);
+        }}
         title={t('master.securityAccess.userDetail.revokeAll.title')}
         description={t('master.securityAccess.userDetail.revokeAll.description')}
         category="sensitive"
@@ -602,7 +697,14 @@ export function UserDetailDrawer({
           const generationAtStart = drawerGenerationRef.current;
           const targetId = targetUserIdRef.current;
           if (!targetId || !boundDetail || boundDetail.id !== targetId) return;
-          const operationKey = revokeAllOperation.peek() ?? revokeAllOperation.requireArmed('sess-revoke-all');
+          const operationKey = revokeAllOperation.requireArmed('sess-revoke-all');
+          const admitRevokeAll = createPrivilegedDialogAdmission({
+            origin: revokeAllDialogOriginRef.current,
+            isDialogOpen: revokeAllOpen,
+            getCurrentUserId: () => targetUserIdRef.current,
+            getCurrentDrawerGeneration: () => drawerGenerationRef.current,
+            getCurrentDialogGeneration: () => revokeAllDialogGenRef.current,
+          });
           setActionLoading(true);
           try {
             await identityMutations.runWithStepUp({
@@ -614,7 +716,8 @@ export function UserDetailDrawer({
                 operationKey,
                 securityOperationId: operationKey,
               },
-              assertStillAdmitted: () => isMutationTargetCurrent(targetId, generationAtStart),
+              assertStillAdmitted: () =>
+                isMutationTargetCurrent(targetId, generationAtStart) && admitRevokeAll(),
               onSuccess: () => {
                 if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
                 revokeAllOperation.release();

@@ -69,12 +69,33 @@ Four-segment IAM PostgreSQL gate: **369 / 51 / 0 skips** (`usr-p3a3-postgres-gat
 
 - Frontend vitest `src/master/security-access`: **93 tests / 23 files** (local, 2026-12-02 CET).
 
-### Remaining acceptance gaps (merge hold)
+### Remaining acceptance gaps (merge hold) — **superseded for R10/gate status (2026-12-03 CET)**
 
-- **R10** dedicated PostgreSQL HTTP evidence for B01 membershipId + session `securityOperationId` matrix (A–L) not fully added in this pass (service unit test only for membershipId).
+> **Authoritative (post–SEAL-A):** R10 HTTP contract PostgreSQL evidence is **complete** on frozen SEAL-A HEAD `7978d5335` (22 tests; crosswalk `USR_P3B4_R10_HTTP_CROSSWALK.md`). Combined four-segment PostgreSQL gate **391/52/0** is **certified** on SEAL-A exact-HEAD CI job `143259788723`. The bullets below remain historically accurate for the original SEAL-B attempt only.
+
+- **R10** dedicated PostgreSQL HTTP evidence for B01 membershipId + session `securityOperationId` matrix (A–L) not fully added in this pass (service unit test only for membershipId). *(Historical — superseded by SEAL-A acceptance.)*
 - **R11** FA01–FA50 executable crosswalk not complete.
 - **R12** Playwright/browser screenshot acceptance not executed.
-- **Four-segment PostgreSQL gate** not re-certified locally in this VM (run hung; rely on CI).
+- **Four-segment PostgreSQL gate** not re-certified locally in this VM (run hung; rely on CI). *(Historical — superseded; see SEAL-B1 gate attestation below.)*
+
+### SEAL-B1 bounded privileged-operation safety repair (2026-12-03 CET)
+
+**Branch HEAD (pre-push baseline):** `af19532b5` → superseded by SEAL-B1 commit on PR **#2554** (`cursor/usr-p3b4-frontend-implementation-44c2`).
+
+| B1 area | Repair |
+|---------|--------|
+| B1-01 | Canonical executor retains `retentionKind` across step-up ↔ ambiguous transitions; immutable pending envelope; deletion ambiguous → `governed-deletion-unresolved-store` (no generic ambiguous replay) |
+| B1-02 | `useConfirmedOperationId` stable return + arm-once; dialog confirm-time IDs |
+| B1-03 | `master-security-dialog-admission` (dialog generation + optional membership scope); membership assign/invite/role + user drawer MFA/delete/revoke-all |
+| B1-04 | Unresolved deletion blocks dispatch admission; UI banner persists; reconcile uses `refreshAuthoritative({ preserveDetailOnError: true })`; does not auto-clear unknown |
+| B1-06 | `refreshAuthoritative` explicit `success` \| `not_found` \| `failed` \| `stale` |
+| i18n | `userDetail.delete.reconcileInconclusive` × 9 locales |
+
+**Frontend vitest** `src/master/security-access`: **110 tests / 28 files** (local, 2026-12-03 CET).
+
+**PostgreSQL four-segment gate** (exact-HEAD after SEAL-B1 commit): local `usr-p3a3-postgres-gate.sh --mandatory-four-segment 1` **PASS** (`COMBINED_GATE_EXIT_CODE=0`).
+
+**SEAL-B1 scope explicitly not delivered:** membership UI completeness, effective-access presentation, full cross-surface refresh (SEAL-B2), FA01–FA50 browser acceptance, merge/deploy.
 
 ## Certification
 

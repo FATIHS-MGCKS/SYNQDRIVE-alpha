@@ -413,6 +413,8 @@ export const masterSecurityAccessV1Es = {
   'master.securityAccess.userDetail.delete.unknownOutcome':
     'Resultado de eliminación desconocido. Concilie en solo lectura antes de otro intento.',
   'master.securityAccess.userDetail.delete.reconcile': 'Conciliar (solo lectura)',
+  'master.securityAccess.userDetail.delete.reconcileInconclusive':
+    'La conciliación de solo lectura no confirmó un borrado seguro. El resultado no resuelto sigue bloqueado.',
   'master.securityAccess.governance.global.accessUsableNo': 'Plattformzugriff eingeschränkt',
   'master.securityAccess.governance.global.accessUsableYes': 'Plattformzugriff nutzbar',
   'master.securityAccess.governance.global.activeMembershipNo': 'Keine aktive Mitgliedschaft',

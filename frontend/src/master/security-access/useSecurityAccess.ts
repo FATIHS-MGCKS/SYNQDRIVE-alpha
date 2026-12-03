@@ -13,6 +13,8 @@ import type {
   PlatformRoleSummaryDto,
   SecurityAttentionSummaryDto,
 } from './types';
+import type { AuthoritativeUserDetailReadResult } from './security-access-read-result';
+import { parseHttpErrorStatusFromUnknown } from '../../lib/http-error-code';
 
 type LoadErrorKey = 'attention' | 'users' | 'userDetail' | 'platformRoles' | 'orgRoles' | 'auditLog' | 'own';
 
@@ -114,6 +116,48 @@ export function useSecurityUserDetail(userId: string | null, loadError: (k: Load
     setSessionsLoading(!!userId);
   }, [userId]);
 
+  const refreshAuthoritative = useCallback(
+    async (options?: { preserveDetailOnError?: boolean }): Promise<AuthoritativeUserDetailReadResult> => {
+    if (!userId) {
+      return { status: 'stale', targetUserId: '' };
+    }
+    const targetUserId = userId;
+    const requestId = ++detailRequestRef.current;
+    setLoading(true);
+    if (!options?.preserveDetailOnError) setError(null);
+    try {
+      const res = await api.admin.securityAccess.getUser(targetUserId);
+      if (requestId !== detailRequestRef.current) {
+        return { status: 'stale', targetUserId };
+      }
+      setDetail(res);
+      setError(null);
+      return { status: 'success', targetUserId, detail: res };
+    } catch (e: unknown) {
+      if (requestId !== detailRequestRef.current) {
+        return { status: 'stale', targetUserId };
+      }
+      const status = parseHttpErrorStatusFromUnknown(e);
+      const message = getErrorMessage(e, loadError('userDetail'));
+      if (status === 404) {
+        if (!options?.preserveDetailOnError) {
+          setError(message);
+          setDetail(null);
+        }
+        return { status: 'not_found', targetUserId };
+      }
+      if (!options?.preserveDetailOnError) {
+        setError(message);
+        setDetail(null);
+      }
+      return { status: 'failed', targetUserId, error: message };
+    } finally {
+      if (requestId === detailRequestRef.current) setLoading(false);
+    }
+  },
+  [userId, loadError],
+  );
+
   const load = useCallback(async () => {
     if (!userId) {
       setDetail(null);
@@ -123,21 +167,8 @@ export function useSecurityUserDetail(userId: string | null, loadError: (k: Load
       setSessionsLoading(false);
       return;
     }
-    const requestId = ++detailRequestRef.current;
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await api.admin.securityAccess.getUser(userId);
-      if (requestId !== detailRequestRef.current) return;
-      setDetail(res);
-    } catch (e: unknown) {
-      if (requestId !== detailRequestRef.current) return;
-      setError(getErrorMessage(e, loadError('userDetail')));
-      setDetail(null);
-    } finally {
-      if (requestId === detailRequestRef.current) setLoading(false);
-    }
-  }, [userId, loadError]);
+    await refreshAuthoritative();
+  }, [userId, refreshAuthoritative]);
 
   const loadSessions = useCallback(async () => {
     if (!userId) return;
@@ -173,6 +204,7 @@ export function useSecurityUserDetail(userId: string | null, loadError: (k: Load
     error,
     sessionsError,
     refresh: load,
+    refreshAuthoritative,
     refreshSessions: loadSessions,
   };
 }

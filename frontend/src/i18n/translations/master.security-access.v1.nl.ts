@@ -413,6 +413,8 @@ export const masterSecurityAccessV1Nl = {
   'master.securityAccess.userDetail.delete.unknownOutcome':
     'Verwijderingsuitkomst onbekend. Eerst alleen-lezen afstemmen vóór een nieuwe poging.',
   'master.securityAccess.userDetail.delete.reconcile': 'Afstemmen (alleen lezen)',
+  'master.securityAccess.userDetail.delete.reconcileInconclusive':
+    'Alleen-lezen afstemming bevestigde geen veilige nieuwe verwijdering. De onduidelijke uitkomst blijft geblokkeerd.',
   'master.securityAccess.governance.global.accessUsableNo': 'Plattformzugriff eingeschränkt',
   'master.securityAccess.governance.global.accessUsableYes': 'Plattformzugriff nutzbar',
   'master.securityAccess.governance.global.activeMembershipNo': 'Keine aktive Mitgliedschaft',

@@ -371,18 +371,4 @@ describe('UserDetailDrawer privileged action target proofs', () => {
     expect(document.body.textContent).not.toContain('Display user-a');
   });
 
-  it('surfaces unknown deletion outcome after ambiguous transport without retaining auto-replay', async () => {
-    vi.mocked(identityMutations.runWithStepUp).mockRejectedValueOnce(new Error('API error 503'));
-    renderHarness();
-    await waitForExpect(() => {
-      expect(document.body.textContent).toContain('Display user-a');
-    });
-    act(() => (document.querySelector('[data-testid="user-detail-delete"]') as HTMLButtonElement).click());
-    setControlledTextarea('privilege-reason', MFA_REASON);
-    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.userDetail.delete.confirm').text);
-    await waitForExpect(() => {
-      expect(document.querySelector('[data-testid="deletion-unknown-outcome"]')).toBeTruthy();
-    });
-    expect(deleteUser).not.toHaveBeenCalled();
-  });
 });

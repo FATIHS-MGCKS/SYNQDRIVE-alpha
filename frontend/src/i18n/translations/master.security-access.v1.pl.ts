@@ -413,6 +413,8 @@ export const masterSecurityAccessV1Pl = {
   'master.securityAccess.userDetail.delete.unknownOutcome':
     'Wynik usunięcia nieznany. Najpierw uzgodnij tylko do odczytu, zanim spróbujesz ponownie.',
   'master.securityAccess.userDetail.delete.reconcile': 'Uzgodnij (tylko odczyt)',
+  'master.securityAccess.userDetail.delete.reconcileInconclusive':
+    'Uzgodnienie tylko do odczytu nie potwierdziło bezpiecznego nowego usunięcia. Nierozstrzygnięty wynik pozostaje zablokowany.',
   'master.securityAccess.governance.global.accessUsableNo': 'Plattformzugriff eingeschränkt',
   'master.securityAccess.governance.global.accessUsableYes': 'Plattformzugriff nutzbar',
   'master.securityAccess.governance.global.activeMembershipNo': 'Keine aktive Mitgliedschaft',

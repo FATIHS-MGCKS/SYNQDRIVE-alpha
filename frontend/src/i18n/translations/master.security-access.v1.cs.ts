@@ -411,6 +411,8 @@ export const masterSecurityAccessV1Cs = {
   'master.securityAccess.userDetail.delete.unknownOutcome':
     'Výsledek smazání neznámý. Nejprve sladit jen pro čtení, než zkusíte znovu.',
   'master.securityAccess.userDetail.delete.reconcile': 'Sladit (jen čtení)',
+  'master.securityAccess.userDetail.delete.reconcileInconclusive':
+    'Sladění jen pro čtení nepotvrdilo bezpečné nové smazání. Nevyřešený výsledek zůstává blokovaný.',
   'master.securityAccess.governance.global.accessUsableNo': 'Plattformzugriff eingeschränkt',
   'master.securityAccess.governance.global.accessUsableYes': 'Plattformzugriff nutzbar',
   'master.securityAccess.governance.global.activeMembershipNo': 'Keine aktive Mitgliedschaft',

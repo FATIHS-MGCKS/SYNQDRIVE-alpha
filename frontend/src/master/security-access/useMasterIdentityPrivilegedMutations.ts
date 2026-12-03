@@ -7,16 +7,20 @@ import {
 } from '../../lib/auth-api-transport';
 import {
   classifyPrivilegedMutationFailure,
+  isAmbiguousPrivilegedTransportFailure,
   shouldClearPrivilegedMutation,
   type PrivilegedMutationFailureKind,
 } from './master-security-privileged-retry';
-import { claimMasterStepUpRetryOwner } from '../master-step-up-retry-scope';
-import type { MasterIdentityPendingOp } from './master-identity-privileged-admission';
+import { claimMasterStepUpRetryOwner, clearMasterStepUpRetryOwner } from '../master-step-up-retry-scope';
 import {
   cloneSecurityPrivilegedOp,
   executeSecurityPrivilegedMutation,
   type MasterSecurityPrivilegedPendingOp,
 } from './master-security-governance-admission';
+import {
+  assertGovernedDeletionDispatchAllowed,
+  recordGovernedDeletionUncertainOutcome,
+} from './governed-deletion-unresolved-store';
 
 export type MasterIdentityPrivilegedRunRequest = {
   op: MasterSecurityPrivilegedPendingOp;
@@ -53,6 +57,10 @@ function assertPreDispatch(
   }
 }
 
+function releaseIdentityStepUpOwner(): void {
+  clearMasterStepUpRetryOwner();
+}
+
 export function useMasterIdentityPrivilegedMutations() {
   const pendingRef = useRef<StoredPending | null>(null);
   const inFlightRef = useRef(false);
@@ -64,87 +72,147 @@ export function useMasterIdentityPrivilegedMutations() {
   const clearPending = useCallback(() => {
     if (pendingRef.current) {
       pendingRef.current = null;
+      releaseIdentityStepUpOwner();
       touchPending();
     }
   }, [touchPending]);
 
-  const clearPendingIf = useCallback((predicate: (op: MasterSecurityPrivilegedPendingOp) => boolean) => {
-    const pending = pendingRef.current;
-    if (pending && predicate(pending.op)) {
-      pendingRef.current = null;
-      touchPending();
-    }
-  }, [touchPending]);
-
-  const isPendingFor = useCallback(
+  const clearPendingIf = useCallback(
     (predicate: (op: MasterSecurityPrivilegedPendingOp) => boolean) => {
       const pending = pendingRef.current;
-      return Boolean(pending && predicate(pending.op));
-    },
-    [],
-  );
-
-  const runWithStepUp = useCallback(async (request: MasterIdentityPrivilegedRunRequest) => {
-    if (inFlightRef.current) {
-      throw new Error('IDENTITY_MUTATION_IN_FLIGHT');
-    }
-  const allowAmbiguous = request.allowAmbiguousRetry ?? request.op.kind !== 'user-delete';
-    if (!request.isStepUpRetry && !request.isAmbiguousRetry && pendingRef.current) {
-      throw new Error('IDENTITY_MUTATION_PENDING_UNRESOLVED');
-    }
-    const dispatchMode = request.isStepUpRetry
-      ? 'step-up-retry'
-      : request.isAmbiguousRetry
-        ? 'ambiguous-retry'
-        : 'initial';
-    const stored: StoredPending = {
-      op: cloneSecurityPrivilegedOp(request.op),
-      authIdentity: captureAuthRequestDispatchIdentity(),
-      assertStillAdmitted: request.assertStillAdmitted,
-      onSuccess: request.onSuccess,
-      allowAmbiguousRetry: allowAmbiguous,
-    };
-    inFlightRef.current = true;
-    try {
-      assertPreDispatch(stored, dispatchMode);
-      const result = await executeSecurityPrivilegedMutation(stored.op);
-      assertPreDispatch(stored, dispatchMode);
-      pendingRef.current = null;
-      touchPending();
-      if (request.onSuccess) {
-        try {
-          await request.onSuccess(result);
-        } catch {
-          /* Refresh failure after authoritative mutation success — do not retain or replay mutation. */
-        }
-      }
-    } catch (err) {
-      const failureKind = classifyPrivilegedMutationFailure(err, { allowAmbiguousRetry: allowAmbiguous });
-      const retaining = failureKind === 'STEP_UP' || failureKind === 'AMBIGUOUS_TRANSPORT';
-      if (retaining && !request.isStepUpRetry && !request.isAmbiguousRetry) {
-        if (!request.assertStillAdmitted() || !authDispatchIdentityUnchanged(stored.authIdentity)) {
-          pendingRef.current = null;
-          touchPending();
-        } else {
-          pendingRef.current = { ...stored, retentionKind: failureKind };
-          touchPending();
-          if (failureKind === 'STEP_UP') {
-            claimMasterStepUpRetryOwner('identity');
-          }
-        }
-      } else if (
-        shouldClearPrivilegedMutation(err) ||
-        failureKind === 'DEFINITIVE' ||
-        failureKind === 'CLEAR_ENROLLMENT'
-      ) {
+      if (pending && predicate(pending.op)) {
         pendingRef.current = null;
+        releaseIdentityStepUpOwner();
         touchPending();
       }
-      throw err;
-    } finally {
-      inFlightRef.current = false;
-    }
-  }, [touchPending]);
+    },
+    [touchPending],
+  );
+
+  const isPendingFor = useCallback((predicate: (op: MasterSecurityPrivilegedPendingOp) => boolean) => {
+    const pending = pendingRef.current;
+    return Boolean(pending && predicate(pending.op));
+  }, []);
+
+  const retainPending = useCallback(
+    (base: StoredPending, failureKind: PrivilegedMutationFailureKind) => {
+      const previousKind = pendingRef.current?.retentionKind;
+      pendingRef.current = {
+        ...base,
+        op: cloneSecurityPrivilegedOp(base.op),
+        retentionKind: failureKind,
+      };
+      touchPending();
+      if (failureKind === 'STEP_UP') {
+        claimMasterStepUpRetryOwner('identity');
+      }
+      if (failureKind === 'AMBIGUOUS_TRANSPORT' && previousKind === 'STEP_UP') {
+        releaseIdentityStepUpOwner();
+      }
+    },
+    [touchPending],
+  );
+
+  const runWithStepUp = useCallback(
+    async (request: MasterIdentityPrivilegedRunRequest) => {
+      if (inFlightRef.current) {
+        throw new Error('IDENTITY_MUTATION_IN_FLIGHT');
+      }
+      const allowAmbiguous = request.allowAmbiguousRetry ?? request.op.kind !== 'user-delete';
+      if (request.op.kind === 'user-delete') {
+        assertGovernedDeletionDispatchAllowed(request.op.userId);
+      }
+      const isRetry = Boolean(request.isStepUpRetry || request.isAmbiguousRetry);
+      if (!isRetry && pendingRef.current) {
+        throw new Error('IDENTITY_MUTATION_PENDING_UNRESOLVED');
+      }
+      if (isRetry && !pendingRef.current) {
+        throw new Error('IDENTITY_MUTATION_PENDING_UNRESOLVED');
+      }
+
+      const dispatchMode = request.isStepUpRetry
+        ? 'step-up-retry'
+        : request.isAmbiguousRetry
+          ? 'ambiguous-retry'
+          : 'initial';
+
+      const envelope = isRetry
+        ? {
+            ...pendingRef.current!,
+            op: cloneSecurityPrivilegedOp(request.op),
+            onSuccess: request.onSuccess ?? pendingRef.current!.onSuccess,
+          }
+        : {
+            op: cloneSecurityPrivilegedOp(request.op),
+            authIdentity: captureAuthRequestDispatchIdentity(),
+            assertStillAdmitted: request.assertStillAdmitted,
+            onSuccess: request.onSuccess,
+            allowAmbiguousRetry: allowAmbiguous,
+          };
+
+      inFlightRef.current = true;
+      try {
+        assertPreDispatch(envelope, dispatchMode);
+        const result = await executeSecurityPrivilegedMutation(envelope.op);
+        assertPreDispatch(envelope, dispatchMode);
+        pendingRef.current = null;
+        releaseIdentityStepUpOwner();
+        touchPending();
+        if (request.onSuccess) {
+          try {
+            await request.onSuccess(result);
+          } catch {
+            /* Refresh failure after authoritative mutation success — do not retain or replay mutation. */
+          }
+        }
+      } catch (err) {
+        if (
+          request.op.kind === 'user-delete' &&
+          isAmbiguousPrivilegedTransportFailure(err)
+        ) {
+          const reason = request.op.payload.reason ?? '';
+          recordGovernedDeletionUncertainOutcome({
+            userId: request.op.userId,
+            operationKey: request.op.operationKey,
+            reason,
+          });
+          pendingRef.current = null;
+          releaseIdentityStepUpOwner();
+          touchPending();
+          throw err;
+        }
+
+        const failureKind = classifyPrivilegedMutationFailure(err, {
+          allowAmbiguousRetry: allowAmbiguous,
+        });
+        const retaining = failureKind === 'STEP_UP' || failureKind === 'AMBIGUOUS_TRANSPORT';
+
+        if (retaining) {
+          const admissionOk = envelope.assertStillAdmitted();
+          const authOk = authDispatchIdentityUnchanged(envelope.authIdentity);
+          if (!admissionOk || !authOk) {
+            pendingRef.current = null;
+            releaseIdentityStepUpOwner();
+            touchPending();
+          } else {
+            retainPending(envelope, failureKind);
+          }
+        } else if (
+          shouldClearPrivilegedMutation(err) ||
+          failureKind === 'DEFINITIVE' ||
+          failureKind === 'CLEAR_ENROLLMENT'
+        ) {
+          pendingRef.current = null;
+          releaseIdentityStepUpOwner();
+          touchPending();
+        }
+        throw err;
+      } finally {
+        inFlightRef.current = false;
+      }
+    },
+    [retainPending, touchPending],
+  );
 
   const hasPending = useCallback(() => Boolean(pendingRef.current), []);
 
@@ -152,11 +220,13 @@ export function useMasterIdentityPrivilegedMutations() {
     async (expected: 'STEP_UP' | 'AMBIGUOUS_TRANSPORT') => {
       const pending = pendingRef.current;
       if (!pending || pending.retentionKind !== expected) return false;
+      if (pending.op.kind === 'user-delete') return false;
       const preMode = expected === 'STEP_UP' ? 'step-up-retry' : 'ambiguous-retry';
       try {
         assertPreDispatch(pending, preMode);
       } catch (err) {
         pendingRef.current = null;
+        releaseIdentityStepUpOwner();
         touchPending();
         if (err instanceof Error && err.message === 'IDENTITY_AUTH_DISPATCH_CHANGED') {
           throw err;
@@ -190,6 +260,10 @@ export function useMasterIdentityPrivilegedMutations() {
     return pendingRef.current?.retentionKind ?? null;
   }, []);
 
+  const getPendingOp = useCallback((): MasterSecurityPrivilegedPendingOp | null => {
+    return pendingRef.current ? cloneSecurityPrivilegedOp(pendingRef.current.op) : null;
+  }, []);
+
   return useMemo(
     () => ({
       runWithStepUp,
@@ -200,6 +274,7 @@ export function useMasterIdentityPrivilegedMutations() {
       hasPending,
       isPendingFor,
       getPendingRetentionKind,
+      getPendingOp,
       pendingRevision,
     }),
     [
@@ -211,6 +286,7 @@ export function useMasterIdentityPrivilegedMutations() {
       hasPending,
       isPendingFor,
       getPendingRetentionKind,
+      getPendingOp,
       pendingRevision,
     ],
   );

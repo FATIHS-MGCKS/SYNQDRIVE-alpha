@@ -22,6 +22,10 @@ import { api } from '../../../lib/api';
 import { parseHttpErrorCodeFromUnknown } from '../../../lib/http-error-code';
 import { MEMBERSHIP_ROLE_OPTIONS } from '../global-profile.constants';
 import { useConfirmedOperationId } from '../useConfirmedOperationId';
+import {
+  createPrivilegedDialogAdmission,
+  type PrivilegedDialogOrigin,
+} from '../master-security-dialog-admission';
 import { fetchAllOrgRolesForOrganization } from '../security-access-org-roles.util';
 import type { MasterIdentityPrivilegedMutations } from '../useMasterIdentityPrivilegedMutations';
 import type { GovernanceMembershipRoleAccessDto, GovernanceUserDetailDto, GovernanceUserMembershipDto } from '../types';
@@ -310,11 +314,25 @@ function MembershipAssignInviteDialog({
   const [organizationRoleId, setOrganizationRoleId] = useState('');
   const [loading, setLoading] = useState(false);
   const roleFetchGenRef = useRef(0);
+  const dialogGenRef = useRef(0);
+  const dialogOriginRef = useRef<PrivilegedDialogOrigin | null>(null);
 
   useEffect(() => {
-    if (open) operation.arm(`mem-${mode}`);
-    else if (!loading) operation.release();
-  }, [open, mode, loading, operation]);
+    if (open) {
+      dialogGenRef.current += 1;
+      dialogOriginRef.current = {
+        userId,
+        drawerGeneration,
+        dialogGeneration: dialogGenRef.current,
+      };
+    } else {
+      identityMutations?.clearPendingIf(
+        (op) => op.kind === 'membership-assign' || op.kind === 'membership-invite',
+      );
+      operation.release();
+      dialogOriginRef.current = null;
+    }
+  }, [open, userId, drawerGeneration, identityMutations, operation]);
 
   useEffect(() => {
     if (!open) return;
@@ -355,6 +373,13 @@ function MembershipAssignInviteDialog({
     if (!identityMutations || !organizationId || orgRolesLoading) return;
     const generationAtStart = drawerGeneration;
     const operationKey = operation.peek() ?? operation.requireArmed(`mem-${mode}`);
+    const admitDialog = createPrivilegedDialogAdmission({
+      origin: dialogOriginRef.current,
+      isDialogOpen: open,
+      getCurrentUserId: () => userId,
+      getCurrentDrawerGeneration: () => drawerGeneration,
+      getCurrentDialogGeneration: () => dialogGenRef.current,
+    });
     setLoading(true);
     try {
       const payload = {
@@ -383,7 +408,8 @@ function MembershipAssignInviteDialog({
             };
       await identityMutations.runWithStepUp({
         op,
-        assertStillAdmitted: () => isMutationTargetCurrent(userId, generationAtStart),
+        assertStillAdmitted: () =>
+          isMutationTargetCurrent(userId, generationAtStart) && admitDialog(),
         onSuccess: async () => {
           if (!isMutationTargetCurrent(userId, generationAtStart)) return;
           operation.release();
@@ -528,11 +554,26 @@ function MembershipRoleChangeDialog({
   const [roleId, setRoleId] = useState(membership.organizationRoleId ?? '');
   const [loading, setLoading] = useState(false);
   const fetchGenRef = useRef(0);
+  const dialogGenRef = useRef(0);
+  const dialogOriginRef = useRef<PrivilegedDialogOrigin | null>(null);
+  const membershipIdRef = useRef(membership.membershipId);
+  membershipIdRef.current = membership.membershipId;
 
   useEffect(() => {
-    if (open) operation.arm('mem-role');
-    else if (!loading) operation.release();
-  }, [open, loading, operation]);
+    if (open) {
+      dialogGenRef.current += 1;
+      dialogOriginRef.current = {
+        userId,
+        drawerGeneration,
+        dialogGeneration: dialogGenRef.current,
+        scopeKey: membership.membershipId,
+      };
+    } else {
+      identityMutations?.clearPendingIf((op) => op.kind === 'membership-role');
+      operation.release();
+      dialogOriginRef.current = null;
+    }
+  }, [open, userId, drawerGeneration, membership.membershipId, identityMutations, operation]);
 
   useEffect(() => {
     if (!open) return;
@@ -559,6 +600,14 @@ function MembershipRoleChangeDialog({
     if (!identityMutations || !roleId || rolesLoading) return;
     const generationAtStart = drawerGeneration;
     const operationKey = operation.peek() ?? operation.requireArmed('mem-role');
+    const admitDialog = createPrivilegedDialogAdmission({
+      origin: dialogOriginRef.current,
+      isDialogOpen: open,
+      getCurrentUserId: () => userId,
+      getCurrentDrawerGeneration: () => drawerGeneration,
+      getCurrentDialogGeneration: () => dialogGenRef.current,
+      getCurrentScopeKey: () => membershipIdRef.current,
+    });
     setLoading(true);
     try {
       await identityMutations.runWithStepUp({
@@ -571,7 +620,8 @@ function MembershipRoleChangeDialog({
           membershipId: membership.membershipId,
           payload: { idempotencyKey: operationKey, organizationRoleId: roleId },
         },
-        assertStillAdmitted: () => isMutationTargetCurrent(userId, generationAtStart),
+        assertStillAdmitted: () =>
+          isMutationTargetCurrent(userId, generationAtStart) && admitDialog(),
         onSuccess: async () => {
           if (!isMutationTargetCurrent(userId, generationAtStart)) return;
           operation.release();

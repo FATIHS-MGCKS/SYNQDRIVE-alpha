@@ -339,6 +339,8 @@ export const masterSecurityAccessV1De = {
   'master.securityAccess.userDetail.delete.unknownOutcome':
     'Löschergebnis unbekannt. Nur lesend abgleichen, bevor ein erneuter Löschversuch erfolgt.',
   'master.securityAccess.userDetail.delete.reconcile': 'Abgleichen (nur lesen)',
+  'master.securityAccess.userDetail.delete.reconcileInconclusive':
+    'Der schreibgeschützte Abgleich hat keine sichere neue Löschung bestätigt. Der ungeklärte Vorgang bleibt gesperrt.',
   'master.securityAccess.governance.global.noActions': 'Für dieses Konto sind keine Lebenszyklusaktionen zulässig.',
   'master.securityAccess.governance.global.deactivate.action': 'Konto deaktivieren',
   'master.securityAccess.governance.global.deactivate.title': 'Globales Konto deaktivieren',

@@ -351,6 +351,8 @@ export const masterSecurityAccessV1En = {
   'master.securityAccess.userDetail.delete.unknownOutcome':
     'Deletion outcome is unknown. Reconcile read-only before attempting another deletion.',
   'master.securityAccess.userDetail.delete.reconcile': 'Reconcile (read-only)',
+  'master.securityAccess.userDetail.delete.reconcileInconclusive':
+    'Read-only reconciliation did not establish a safe new deletion. The unresolved outcome remains blocked.',
   'master.securityAccess.governance.global.noActions': 'No lifecycle actions are permitted for this account.',
   'master.securityAccess.governance.global.deactivate.action': 'Deactivate account',
   'master.securityAccess.governance.global.deactivate.title': 'Deactivate global account',
