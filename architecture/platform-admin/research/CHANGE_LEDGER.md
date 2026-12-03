@@ -32,3 +32,4 @@
 | 2026-12-01 | P2B.3 execution completion: FIX01 exactly-once admission release; FIX02 composer without composer admission; FIX03 monotonic dispatch lifecycle; TIME/ADV matrices executed | PR #2553 `e6b7a39e6` |
 | 2026-12-01 | P2B.3 certification integrity repair: remove string-only attestation specs; `P2B3_TIME_ADV_ACCEPTANCE_CONTRACT.json`; executable ID remap; production HTTP TIME06 | PR #2553 (integrity commit) |
 | 2026-12-01 | P2B.3 targeted evidence closeout: contract v2 (original TIME/ADV meanings, traceability-only integrity); real-JWT HTTP TIME06/ADV04; composer finalization reserve; DIMO counts null-not-zero; cancelled operational caller release; real-transport + hook-parity frontend evidence | PR #2553 |
+| 2026-12-03 | P2B.4 nested-projection identity correction: true `project(project(raw))`; closed canonical poll-source key carry-forward; forged identifier rejection; 22/22 focused tests | PR #2555 branch |

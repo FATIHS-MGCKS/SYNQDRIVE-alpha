@@ -40,7 +40,7 @@ describe('P2B.4 SEC closeout — bounded evidence (CLOSE02/CLOSE03)', () => {
       expect(key).not.toContain('sk_live');
     });
 
-    it('projection idempotence and stable incidentSourceKey across repeated projection', () => {
+    it('projection idempotence and stable incidentSourceKey across nested projection', () => {
       const snap = {
         generatedAt: EVAL_AT,
         overallStatus: 'healthy',
@@ -55,7 +55,7 @@ describe('P2B.4 SEC closeout — bounded evidence (CLOSE02/CLOSE03)', () => {
         ],
       };
       const once = projectPlatformHealthForConsumer(snap);
-      const twice = projectPlatformHealthForConsumer(snap);
+      const twice = projectPlatformHealthForConsumer(once as unknown as Record<string, unknown>);
       expect(once).toEqual(twice);
       expect(once.alerts[0]?.incidentSourceKey).toBe('poll-failure:SNAPSHOT');
     });

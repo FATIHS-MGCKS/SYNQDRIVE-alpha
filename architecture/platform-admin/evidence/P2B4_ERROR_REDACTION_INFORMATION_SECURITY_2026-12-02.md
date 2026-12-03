@@ -122,3 +122,13 @@
 | CLOSE02 | `CONSUMER_POLL_FAILURE_JOB_TYPES` allowlist; non-authoritative jobs → `poll-failure:fp:{hash}` without echoing credential material |
 | CLOSE03 | `master-dashboard-p2b4-sec-closeout.p2b4.spec.ts` — SEC02 stack exclusion on HTTP; SEC11 diagnostic correlation; SEC19 R9 sanitizer runtime; SEC20 wire emission check; frontend SEC13 nine-locale + SEC14 nav consumer |
 | CLOSE04 | Local P2B4 jest **36/36** post-closeout; Playwright re-run on closeout commit pending push; CI nest boot + release isolation per owner GitHub verification on prior head |
+
+## P2B4 nested-projection identity correction
+
+| Item | Outcome |
+|------|---------|
+| Defect | True `project(project(raw))` normalized poll titles and previously collapsed `incidentSourceKey` to `Poll failure`; the prior test projected `raw` twice. |
+| Fix | Detailed raw poll titles remain authoritative. Re-projected normalized poll alerts preserve only the closed canonical forms `poll-failure:<allowlisted-job>` and `poll-failure:fp:<8 lowercase hex>`; arbitrary incoming identifiers remain untrusted. |
+| Recovery safety | Distinct poll sources retain distinct stable identities, so same-signal critical recovery cannot collapse unrelated poll jobs through re-projection. |
+| Credential safety | Unknown raw labels remain opaque fingerprints; forged credential-bearing incoming keys are rejected and never emitted. |
+| Verification | Focused Jest: `p2b4-consumer-safe-error.spec.ts` + `master-dashboard-p2b4-sec-closeout.p2b4.spec.ts` — **22/22 PASS** after instrumentation cleanup. |

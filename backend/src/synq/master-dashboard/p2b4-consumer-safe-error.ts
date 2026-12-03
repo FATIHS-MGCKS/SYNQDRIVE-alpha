@@ -322,6 +322,30 @@ export function buildAlertIncidentSourceKey(rawTitle: string, normalizedTitle: s
   return normalizedTitle;
 }
 
+function canonicalProjectedPollFailureSourceKey(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const knownJob = (CONSUMER_POLL_FAILURE_JOB_TYPES as readonly string[]).find(
+    (job) => value === `poll-failure:${job}`,
+  );
+  if (knownJob) return value;
+  return /^poll-failure:fp:[a-f0-9]{8}$/.test(value) ? value : null;
+}
+
+function resolveAlertIncidentSourceKey(
+  alert: Record<string, unknown>,
+  rawTitle: string,
+  normalizedTitle: string,
+): string {
+  if (rawTitle.startsWith('Poll failure:')) {
+    return buildAlertIncidentSourceKey(rawTitle, normalizedTitle);
+  }
+  if (normalizedTitle === 'Poll failure') {
+    const projectedKey = canonicalProjectedPollFailureSourceKey(alert.incidentSourceKey);
+    if (projectedKey) return projectedKey;
+  }
+  return buildAlertIncidentSourceKey(rawTitle, normalizedTitle);
+}
+
 function projectPlatformHealthAlertForConsumer(
   alert: Record<string, unknown>,
 ): ConsumerPlatformHealthAlertDto | null {
@@ -331,7 +355,7 @@ function projectPlatformHealthAlertForConsumer(
   const normalizedTitle = normalizeConsumerAlertTitle(rawTitle);
   if (!normalizedTitle) return null;
   const summary = CONSUMER_ALERT_SUMMARY_BY_TITLE[normalizedTitle];
-  const incidentSourceKey = buildAlertIncidentSourceKey(rawTitle, normalizedTitle);
+  const incidentSourceKey = resolveAlertIncidentSourceKey(alert, rawTitle, normalizedTitle);
   const affectedRaw =
     typeof alert.affectedComponent === 'string' &&
     (CONSUMER_AFFECTED_COMPONENTS as readonly string[]).includes(alert.affectedComponent)

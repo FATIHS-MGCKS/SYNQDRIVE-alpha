@@ -177,7 +177,7 @@ describe('P2B.4 consumer-safe error projection', () => {
   });
 
   it('non-authoritative poll job labels use fingerprint without echoing credential material', () => {
-    const projected = projectPlatformHealthForConsumer(
+    const once = projectPlatformHealthForConsumer(
       rawHealth({
         alerts: [
           {
@@ -190,6 +190,8 @@ describe('P2B.4 consumer-safe error projection', () => {
         ],
       }),
     );
+    const projected = projectPlatformHealthForConsumer(once as unknown as Record<string, unknown>);
+    expect(projected).toEqual(once);
     const key = projected.alerts[0]?.incidentSourceKey ?? '';
     expect(key).toMatch(/^poll-failure:fp:[a-f0-9]{8}$/);
     expect(key).not.toContain('Bearer');
@@ -215,9 +217,29 @@ describe('P2B.4 consumer-safe error projection', () => {
         },
       ],
     });
-    const projected = projectPlatformHealthForConsumer(snap);
+    const once = projectPlatformHealthForConsumer(snap);
+    const projected = projectPlatformHealthForConsumer(once as unknown as Record<string, unknown>);
+    expect(projected).toEqual(once);
     const keys = projected.alerts.map((a) => a.incidentSourceKey);
     expect(new Set(keys).size).toBe(2);
+  });
+
+  it('normalized alerts reject arbitrary incoming incidentSourceKey values', () => {
+    const projected = projectPlatformHealthForConsumer(
+      rawHealth({
+        alerts: [
+          {
+            severity: 'critical',
+            title: 'Poll failure',
+            incidentSourceKey: 'poll-failure:Bearer_sk_live_secret',
+            firstSeen: EVAL_AT,
+            lastSeen: EVAL_AT,
+          },
+        ],
+      }),
+    );
+    expect(projected.alerts[0]?.incidentSourceKey).toBe('Poll failure');
+    expect(JSON.stringify(projected)).not.toContain('Bearer_sk_live_secret');
   });
 
   it('sanitized diagnostics reject forged correlation identifiers at runtime', () => {
