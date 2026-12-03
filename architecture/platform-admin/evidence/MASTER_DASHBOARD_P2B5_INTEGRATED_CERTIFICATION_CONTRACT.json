@@ -82,8 +82,8 @@
       "meaning": "Account switch isolates cached and in-flight observations",
       "bindings": [
         {
-          "file": "frontend/src/master/dashboard/operational-cache.p2b2.test.ts",
-          "title": "account switch aborts previous transport via AbortSignal"
+          "file": "frontend/src/master/dashboard/master-dashboard-p2b5-integrated-adversarial.frontend.p2b5.test.ts",
+          "title": "INT02 — account switch isolates cached and in-flight observations"
         }
       ]
     },
@@ -92,8 +92,8 @@
       "meaning": "Logout aborts transport without generating false incidents",
       "bindings": [
         {
-          "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts",
-          "title": "TIME14 intentional logout with an abort-ignoring transport settles promptly, not as timeout"
+          "file": "frontend/src/master/dashboard/master-dashboard-p2b5-integrated-adversarial.frontend.p2b5.test.ts",
+          "title": "INT03 — logout aborts transport without generating false incidents"
         }
       ]
     },
@@ -102,7 +102,7 @@
       "meaning": "Dependency timeout preserves unrelated successful observations",
       "bindings": [
         {
-          "file": "backend/src/modules/platform-admin/master-dashboard-p2b5-integrated-adversarial.p2b5.spec.ts",
+          "file": "backend/src/modules/platform-admin/master-dashboard-p2b5-integrated-adversarial-harness.p2b5.spec.ts",
           "title": "INT04 — dependency timeout preserves unrelated successful observations"
         }
       ]
@@ -122,7 +122,7 @@
       "meaning": "Confirmed critical evidence survives unrelated dependency failure",
       "bindings": [
         {
-          "file": "backend/src/modules/platform-admin/master-dashboard-p2b5-integrated-adversarial.p2b5.spec.ts",
+          "file": "backend/src/modules/platform-admin/master-dashboard-p2b5-integrated-adversarial-harness.p2b5.spec.ts",
           "title": "INT06 — confirmed critical evidence survives unrelated dependency failure"
         }
       ]
@@ -132,8 +132,8 @@
       "meaning": "Missing observations never become healthy or zero",
       "bindings": [
         {
-          "file": "backend/src/modules/platform-admin/p2a-acceptance-criteria-ac01-ac22.spec.ts",
-          "title": "AC01 missing queues cannot render healthy worker domain"
+          "file": "backend/src/modules/platform-admin/master-dashboard-p2b5-integrated-adversarial.p2b5.spec.ts",
+          "title": "INT07 — missing observations do not fabricate healthy worker domain or zero metrics"
         }
       ]
     },
@@ -152,7 +152,7 @@
       "meaning": "Retained critical observations resolve only through authoritative same-signal evidence",
       "bindings": [
         {
-          "file": "backend/src/modules/platform-admin/master-dashboard-p2b5-integrated-adversarial.p2b5.spec.ts",
+          "file": "frontend/src/master/dashboard/master-dashboard-p2b5-integrated-adversarial.frontend.p2b5.test.ts",
           "title": "INT09 — retained critical observations resolve only through authoritative same-signal evidence"
         }
       ]
@@ -162,8 +162,8 @@
       "meaning": "Dashboard and sidebar remain consistent throughout failure and recovery",
       "bindings": [
         {
-          "file": "frontend/src/master/dashboard/operational-cache.p2b3-consumer-parity.test.ts",
-          "title": "TIME21 / SEC14 dependency timeout, retained critical, recovery and auth reset keep real dashboard and sidebar consumers consistent"
+          "file": "frontend/src/master/dashboard/master-dashboard-p2b5-integrated-adversarial.frontend.p2b5.test.ts",
+          "title": "INT10 — dashboard and sidebar remain consistent throughout failure and recovery"
         }
       ]
     },
@@ -182,8 +182,8 @@
       "meaning": "R9 global cache remains sanitized and principal-independent",
       "bindings": [
         {
-          "file": "backend/src/modules/platform-admin/master-dashboard-p2b4-sec-closeout.p2b4.spec.ts",
-          "title": "SEC19 — R9 runtime sanitizer rejects credential material in cache payload"
+          "file": "backend/src/modules/platform-admin/master-dashboard-p2b5-integrated-adversarial.p2b5.spec.ts",
+          "title": "INT12 — R9 global cache sanitizer is principal-independent"
         }
       ]
     },
@@ -192,8 +192,8 @@
       "meaning": "Localized error presentation preserves security semantics",
       "bindings": [
         {
-          "file": "frontend/src/master/dashboard/master-dashboard-sec13-nine-locale.test.ts",
-          "title": "every supported locale defines P2B4 module error keys with non-empty copy"
+          "file": "frontend/src/master/dashboard/master-dashboard-p2b5-integrated-adversarial.frontend.p2b5.test.ts",
+          "title": "INT13 — localized error presentation preserves security semantics in rendered UI"
         }
       ]
     },
@@ -202,8 +202,8 @@
       "meaning": "Legacy consumers remain compatible",
       "bindings": [
         {
-          "file": "frontend/src/master/dashboard/module-error-presentation.test.ts",
-          "title": "SEC13 — maps legacy timeout marker to localized i18n key"
+          "file": "frontend/src/master/dashboard/master-dashboard-p2b5-integrated-adversarial.frontend.p2b5.test.ts",
+          "title": "INT14 — legacy consumers remain compatible with moduleErrors markers"
         }
       ]
     },
@@ -212,8 +212,8 @@
       "meaning": "CI certification fails closed when any mandatory behavioral gate fails",
       "bindings": [
         {
-          "file": "backend/src/synq/master-dashboard/p2b5-certification-integrity.spec.ts",
-          "title": "P2B5 gate manifest is fail-closed with no skippable mandatory gates"
+          "file": "backend/src/synq/master-dashboard/master-dashboard-p2b5-fail-closed-negative.p2b5.spec.ts",
+          "title": "INT15 — rejects empty mandatory gate manifest"
         }
       ]
     }

@@ -9,22 +9,80 @@ import {
 import {
   DashboardDependencyAdmission,
   __resetDashboardDependencyAdmissionForTests,
+  OperationalDependencyAdmissionError,
 } from '../../synq/master-dashboard/p2b3-dependency-admission';
 import { withCallerDeadline } from '../../synq/master-dashboard/p2b3-deadline';
 import { OperationalDependencyDeadlineError } from '../../synq/master-dashboard/p2b3-caller-deadline-error';
 import {
-  OperationalDependencyAdmissionError,
-} from '../../synq/master-dashboard/p2b3-dependency-admission';
-import {
   assertConsumerPayloadHasNoForbiddenSubstrings,
   moduleErrorFromDependencyFailure,
-  platformHealthSnapshotForIncidentComposition,
-  projectConsumerPlatformOpsAlertGroup,
+  projectPlatformHealthForConsumer,
 } from '../../synq/master-dashboard/p2b4-consumer-safe-error';
+import { computeDomainStatus } from './platform-operational-status.projection';
+import {
+  providerDiagnosticCode,
+  sanitizeR9GlobalCachePayload,
+} from './dimo-r9-webhook-health/r9-global-cache-sanitizer';
+import { R9_IGNITION_ID, R9_SPEED_ID } from './dimo-r9-webhook-health/dimo-r9-webhook-health.evaluator';
 
-const CANARY = 'Bearer sk_live_leak postgresql://secret@prod';
+const CANARY = 'Bearer sk_live_leak postgresql://secret@prod userId=principal-a';
 
-describe('P2B.5 — integrated adversarial certification (INT01–INT09 backend)', () => {
+const resilienceUnknown = {
+  generatedAt: '2026-11-30T12:00:00.000Z',
+  overall: 'unknown' as const,
+  postgres: { lastSuccessAt: null, status: 'unknown' as const },
+  clickhouse: { lastSuccessAt: null, status: 'unknown' as const },
+  offsite: { lastSyncAt: null, status: 'unknown' as const },
+  restoreValidation: { lastRunAt: null, status: 'unknown' as const },
+  source: 'none' as const,
+};
+
+function minimalR9Payload(overrides: Record<string, unknown> = {}) {
+  const now = new Date().toISOString();
+  return {
+    generatedAt: now,
+    checkedAt: now,
+    cacheExpiresAt: now,
+    isStale: false,
+    staleReason: null,
+    overall: 'DEGRADED',
+    providerAccessState: 'AUTH_ERROR',
+    lastSuccessfulProviderCheckAt: now,
+    lastProviderError: { state: 'AUTH_ERROR', message: 'masked', at: now },
+    refreshCadenceMs: 60_000,
+    minManualRefreshIntervalMs: 60_000,
+    rateLimitRetryAfterMs: null,
+    servedFromCache: false,
+    wakePipelineEvidence: 'NOT_EVALUATED',
+    cohort: { expectedTokenIds: [1, 2], excludedTokenIds: [], excludedSubscribedTokenIds: [] },
+    speed: {
+      webhookId: R9_SPEED_ID,
+      kind: 'speed',
+      state: 'UNKNOWN',
+      healthy: false,
+      definition: null,
+      subscriberTokenIds: [1],
+      expectedSubscriberTokenIds: [1],
+      subscriberCount: 1,
+      alerts: [],
+    },
+    ignition: {
+      webhookId: R9_IGNITION_ID,
+      kind: 'ignition',
+      state: 'UNKNOWN',
+      healthy: false,
+      definition: null,
+      subscriberTokenIds: [1],
+      expectedSubscriberTokenIds: [1],
+      subscriberCount: 1,
+      alerts: [],
+    },
+    diagnostics: [],
+    ...overrides,
+  };
+}
+
+describe('P2B.5 — integrated adversarial certification (INT01, INT05, INT07–INT09, INT12)', () => {
   afterEach(() => {
     __resetDashboardDependencyAdmissionForTests();
     jest.useRealTimers();
@@ -52,18 +110,6 @@ describe('P2B.5 — integrated adversarial certification (INT01–INT09 backend)
     process.env.JWT_SECRET = priorJwt;
   });
 
-  it('INT04 — dependency timeout preserves unrelated successful observations', async () => {
-    const gate = new DashboardDependencyAdmission(1);
-    const hang = new Promise<void>(() => {});
-    void gate.run('billing', () => hang);
-    await expect(
-      withCallerDeadline('billing', 25, () => new Promise(() => {}), { admission: gate }),
-    ).rejects.toBeDefined();
-    await expect(
-      withCallerDeadline('support', 80, async () => 'support-ok', { admission: gate }),
-    ).resolves.toBe('support-ok');
-  }, 10_000);
-
   it('INT05 — admission saturation remains bounded across repeated requests', async () => {
     const gate = new DashboardDependencyAdmission(1);
     const hang = new Promise<void>(() => {});
@@ -77,79 +123,87 @@ describe('P2B.5 — integrated adversarial certification (INT01–INT09 backend)
     expect(gate.getInFlight('billing')).toBe(1);
   }, 10_000);
 
-  it('INT06 — confirmed critical evidence survives unrelated dependency failure', () => {
-    const snap = platformHealthSnapshotForIncidentComposition({
-      generatedAt: '2026-11-30T10:00:00.000Z',
-      overallStatus: 'critical',
-      alerts: [
-        {
-          severity: 'critical',
-          title: 'Poll failure: SNAPSHOT',
-          summary: 'authoritative',
-          firstSeen: '2026-11-30T09:00:00.000Z',
-          lastSeen: '2026-11-30T10:00:00.000Z',
-        },
-      ],
-      moduleErrors: { billing: 'timeout' },
+  it('INT07 — missing observations do not fabricate healthy worker domain or zero metrics', () => {
+    const { domainStatus } = computeDomainStatus({
+      platformHealth: {
+        readiness: { status: 'ok', checks: {} },
+        queues: [],
+        queueMonitoring: { availability: 'unknown' },
+        integrations: { dimo: { total: 0, connected: 0, disconnected: 0 } },
+      } as never,
+      billing: null,
+      resilience: resilienceUnknown,
+      supportOpenTickets: 0,
+      moduleErrors: {},
     });
-    expect(snap?.overallStatus).toBe('critical');
-    const alerts = (snap?.alerts ?? []) as Array<{ summary?: string }>;
-    expect(alerts[0]?.summary).toBeTruthy();
-    expect((snap as { moduleErrors?: Record<string, string> }).moduleErrors?.billing).toBe('timeout');
+    expect(domainStatus.worker).not.toBe('ok');
+    const consumer = projectPlatformHealthForConsumer({
+      generatedAt: '2026-11-30T10:00:00.000Z',
+      overallStatus: 'healthy',
+      readiness: { status: 'ok', checks: {} },
+      integrations: { dimo: { total: null, connected: null, disconnected: null } },
+      queueMonitoring: { availability: 'unknown' },
+      queues: [],
+    });
+    const dimo = (consumer as { integrations?: { dimo?: Record<string, unknown> } }).integrations
+      ?.dimo as Record<string, unknown> | undefined;
+    expect(dimo?.total).toBeUndefined();
+    expect(dimo?.connected).toBeUndefined();
+    expect(dimo?.disconnected).toBeUndefined();
+    expect(Object.keys(dimo ?? {})).toHaveLength(0);
   });
 
   it('INT08 — sensitive provider errors remain excluded during timeout and recovery', () => {
-    const moduleError = moduleErrorFromDependencyFailure(new OperationalDependencyDeadlineError('platformHealth'));
-    const projected = projectConsumerPlatformOpsAlertGroup({
-      id: 'am-0',
-      sourceAlertname: 'CustomLeakAlert',
-      sourceComponent: 'postgres',
-      severity: 'critical',
-      count: 2,
-      affectedResources: 'replica-a',
-      firstSeen: '2026-11-30T10:00:00.000Z',
-      lastSeen: '2026-11-30T10:00:00.000Z',
-      source: 'alertmanager',
-    });
-    expect(moduleError).toBe('timeout');
-    expect(JSON.stringify(projected)).not.toContain('sk_live');
-    assertConsumerPayloadHasNoForbiddenSubstrings(
-      JSON.stringify({ moduleErrors: { platformHealth: moduleError }, projected }),
+    const timeoutMarker = moduleErrorFromDependencyFailure(
+      new OperationalDependencyDeadlineError('platformHealth'),
     );
+    expect(timeoutMarker).toBe('timeout');
+    const raw = {
+      generatedAt: '2026-11-30T10:00:00.000Z',
+      overallStatus: 'warning',
+      readiness: { status: 'ok', checks: { postgres: { status: 'ok', detail: CANARY } } },
+      monitoring: { errorRatePercent: 1, systemHealth: 'healthy', detail: CANARY },
+      alerts: [{ severity: 'warning', title: 'Poll failure: SNAPSHOT', summary: CANARY }],
+      queues: [],
+    };
+    const projected = projectPlatformHealthForConsumer(raw);
+    const serialized = JSON.stringify(projected);
+    assertConsumerPayloadHasNoForbiddenSubstrings(serialized);
+    expect(serialized).not.toContain('sk_live');
+    const recovered = projectPlatformHealthForConsumer({
+      ...raw,
+      alerts: [{ severity: 'info', title: 'All systems operational', summary: 'ok' }],
+      monitoring: { errorRatePercent: 0.1, systemHealth: 'healthy' },
+    });
+    const recoveredSerialized = JSON.stringify(recovered);
+    assertConsumerPayloadHasNoForbiddenSubstrings(recoveredSerialized);
+    expect(recoveredSerialized).not.toContain('postgresql://');
   });
 
-  it('INT09 — retained critical observations resolve only through authoritative same-signal evidence', () => {
-    const before = platformHealthSnapshotForIncidentComposition({
-      generatedAt: '2026-11-30T10:00:00.000Z',
-      overallStatus: 'critical',
-      alerts: [
-        {
-          severity: 'critical',
-          title: 'Poll failure: SNAPSHOT',
-          summary: 'stale',
-          firstSeen: '2026-11-30T09:00:00.000Z',
-          lastSeen: '2026-11-30T10:00:00.000Z',
-        },
-      ],
+  it('INT12 — R9 global cache sanitizer is principal-independent', () => {
+    const now = new Date().toISOString();
+    const base = minimalR9Payload();
+    const a = sanitizeR9GlobalCachePayload({
+      ...base,
+      lastProviderError: {
+        state: 'AUTH_ERROR',
+        message: `${CANARY} userId=principal-a`,
+        at: now,
+      },
     });
-    const unrelatedRecovery = platformHealthSnapshotForIncidentComposition({
-      generatedAt: '2026-11-30T10:01:00.000Z',
-      overallStatus: 'healthy',
-      alerts: [
-        {
-          severity: 'warning',
-          title: 'Poll failure: VEHICLE_SYNC',
-          summary: 'different',
-          firstSeen: '2026-11-30T10:01:00.000Z',
-          lastSeen: '2026-11-30T10:01:00.000Z',
-        },
-      ],
+    const b = sanitizeR9GlobalCachePayload({
+      ...base,
+      lastProviderError: {
+        state: 'AUTH_ERROR',
+        message: `${CANARY} userId=principal-b`,
+        at: now,
+      },
     });
-    const beforeAlerts = (before?.alerts ?? []) as Array<{ incidentSourceKey?: string }>;
-    const afterAlerts = (unrelatedRecovery?.alerts ?? []) as Array<{ incidentSourceKey?: string }>;
-    expect(beforeAlerts[0]?.incidentSourceKey).toBe('poll-failure:SNAPSHOT');
-    expect(unrelatedRecovery?.overallStatus).toBe('healthy');
-    expect(afterAlerts[0]?.incidentSourceKey).toBe('poll-failure:VEHICLE_SYNC');
-    expect(afterAlerts[0]?.incidentSourceKey).not.toBe(beforeAlerts[0]?.incidentSourceKey);
+    expect(a).not.toBeNull();
+    expect(b).not.toBeNull();
+    expect(a!.lastProviderError?.message).toBe(providerDiagnosticCode('AUTH_ERROR'));
+    expect(b!.lastProviderError?.message).toBe(providerDiagnosticCode('AUTH_ERROR'));
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+    expect(JSON.stringify(a)).not.toContain('sk_live');
   });
 });

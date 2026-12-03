@@ -31,8 +31,18 @@ const CONTRACT = JSON.parse(
 const GATE_MANIFEST = JSON.parse(
   fs.readFileSync(path.join(REPO_ROOT, 'backend/scripts/test/master-dashboard-p2b5-gate-suite-manifest.json'), 'utf8'),
 ) as {
+  schemaVersion?: number;
   failClosed: boolean;
-  mandatoryGates: Array<{ id: string; continueOnError?: boolean; allowSkip?: boolean; npmScript?: string; shell?: string }>;
+  expectedPlaywrightCases?: number;
+  expectedScreenshotManifest?: number;
+  mandatoryGates: Array<{
+    id: string;
+    continueOnError?: boolean;
+    allowSkip?: boolean;
+    npmScript?: string;
+    shell?: string;
+    workingDirectory?: string;
+  }>;
 };
 
 const BACKEND_PKG = JSON.parse(
@@ -59,14 +69,16 @@ function bindingResolves(binding: Binding): boolean {
 }
 
 describe('P2B.5 integrated certification traceability (not behavioral certification)', () => {
-  it('P2B5 gate manifest is fail-closed with no skippable mandatory gates', () => {
-    expect(GATE_MANIFEST.failClosed).toBe(true);
+  it('P2B5 gate manifest schema v2 lists mandatory gates without skip flags', () => {
+    expect(GATE_MANIFEST.schemaVersion).toBe(2);
     expect(GATE_MANIFEST.mandatoryGates.length).toBeGreaterThan(0);
     for (const gate of GATE_MANIFEST.mandatoryGates) {
       expect(gate.continueOnError).not.toBe(true);
       expect(gate.allowSkip).not.toBe(true);
       expect(Boolean(gate.npmScript) || Boolean(gate.shell)).toBe(true);
     }
+    expect(GATE_MANIFEST.expectedPlaywrightCases).toBe(67);
+    expect(GATE_MANIFEST.expectedScreenshotManifest).toBe(64);
   });
 
   it('executable entrypoint and permanent CI workflow paths exist', () => {
@@ -102,6 +114,13 @@ describe('P2B.5 integrated certification traceability (not behavioral certificat
       'INT14',
       'INT15',
     ]);
+  });
+
+  it('INT15 fail-closed bindings include negative-path spec', () => {
+    const row = CONTRACT.integratedAdversarial.find((r) => r.id === 'INT15');
+    expect(
+      row?.bindings.some((b) => b.file.includes('master-dashboard-p2b5-fail-closed-negative.p2b5.spec.ts')),
+    ).toBe(true);
   });
 
   it.each(CONTRACT.integratedAdversarial.flatMap((row) => row.bindings.map((b) => [row.id, b] as const)))(

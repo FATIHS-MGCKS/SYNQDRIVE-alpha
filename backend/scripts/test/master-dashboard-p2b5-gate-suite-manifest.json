@@ -1,67 +1,109 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "phase": "P2B.5",
-  "failClosed": true,
   "ownerDecision": "PAD-DEC-024",
+  "executionAuthorityNote": "Declared failClosed is not executable proof; gates run only via master-dashboard-p2b5-exec-gate.sh / gate-orchestrator.",
+  "expectedPlaywrightCases": 67,
+  "expectedScreenshotManifest": 64,
+  "aggregateGate": {
+    "ciJob": "ci-gate",
+    "requiresJobs": [
+      "install-lockfile",
+      "typecheck",
+      "backend-certification",
+      "frontend-certification",
+      "playwright-p2a",
+      "i18n-authority",
+      "production-build",
+      "nest-boot-check",
+      "release-isolation-proof",
+      "module-registry",
+      "execution-authority"
+    ]
+  },
   "mandatoryGates": [
     {
+      "id": "GATE_EXECUTION_AUTHORITY",
+      "description": "Manifest structure, workflow parity, disposable guard presence",
+      "shell": "node backend/scripts/test/master-dashboard-p2b5-gate-orchestrator.mjs --validate",
+      "localCertification": true
+    },
+    {
       "id": "GATE_TRACEABILITY",
-      "description": "P2A/P2B1–P2B4 acceptance ids remain bound to executable tests (traceability only gate)",
-      "npmScript": "test:master-dashboard:certification:traceability",
-      "continueOnError": false,
-      "allowSkip": false
+      "description": "P2A/P2B1–P2B4 acceptance ids bound to executable tests (traceability only)",
+      "npmScript": "test:master-dashboard:certification:traceability"
     },
     {
       "id": "GATE_BACKEND_BOUNDED",
-      "description": "Backend Master Dashboard bounded behavioral matrix (P2A producer, P2B1–P2B4, R9, mirror)",
-      "npmScript": "test:master-dashboard:certification:backend",
-      "continueOnError": false,
-      "allowSkip": false
+      "description": "Backend Master Dashboard bounded matrix (P2A producer, P2B1–P2B4, R9, mirrors)",
+      "npmScript": "test:master-dashboard:certification:backend"
     },
     {
       "id": "GATE_INTEGRATED_ADVERSARIAL",
-      "description": "P2B5 integrated adversarial INT01–INT15 matrix",
-      "npmScript": "test:master-dashboard:certification:integrated-adversarial",
-      "continueOnError": false,
-      "allowSkip": false
+      "description": "P2B5 INT01–INT15 integrated behavioral matrix",
+      "npmScript": "test:master-dashboard:certification:integrated-adversarial"
     },
     {
       "id": "GATE_FRONTEND_DASHBOARD",
       "description": "Frontend Master Dashboard transport, cache, P2A consumer matrix",
       "npmScript": "test:master-dashboard:certification:frontend",
-      "workingDirectory": "frontend",
-      "continueOnError": false,
-      "allowSkip": false
+      "workingDirectory": "frontend"
     },
     {
       "id": "GATE_PLAYWRIGHT_P2A",
       "description": "Playwright master-dashboard-p2a-r3 (67 cases + 64-screenshot manifest)",
       "npmScript": "test:master-dashboard:certification:e2e",
-      "workingDirectory": "frontend",
-      "continueOnError": false,
-      "allowSkip": false
+      "workingDirectory": "frontend"
     },
     {
       "id": "GATE_I18N_AUTHORITY",
       "description": "Protected i18n inventory and authority structural check",
       "npmScript": "i18n:check:ci",
-      "workingDirectory": "frontend",
-      "continueOnError": false,
-      "allowSkip": false
+      "workingDirectory": "frontend"
     },
     {
       "id": "GATE_SHARED_MIRROR",
-      "description": "Shared master-dashboard contract mirror sync",
-      "npmScript": "test:master-dashboard:certification:mirror",
-      "continueOnError": false,
-      "allowSkip": false
+      "description": "Shared master-dashboard + platform-operational-status contract mirrors",
+      "npmScript": "test:master-dashboard:certification:mirror"
     },
     {
       "id": "GATE_MODULE_REGISTRY",
       "description": "Central module registry validator",
       "shell": "bash architecture/scripts/validate-module-registry.sh",
-      "continueOnError": false,
-      "allowSkip": false
+      "requiresDisposableInfraGuard": false
+    },
+    {
+      "id": "GATE_TYPECHECK",
+      "description": "Backend and frontend TypeScript typecheck",
+      "shell": "cd backend && npm ci && NODE_OPTIONS=--max-old-space-size=6144 npx tsc --noEmit -p tsconfig.json && cd ../frontend && npm ci && npx tsc -b",
+      "localCertification": false,
+      "requiresDisposableInfraGuard": false
+    },
+    {
+      "id": "GATE_PRODUCTION_BUILD",
+      "description": "Production build + runtime assets",
+      "shell": "cd backend && npm ci && npx prisma generate && npm run build && npm run test:physical-state:runtime-assets && cd ../frontend && npm ci && npm run build",
+      "localCertification": false,
+      "requiresDisposableInfraGuard": false
+    },
+    {
+      "id": "GATE_NEST_BOOT",
+      "description": "Nest production boot on disposable PostgreSQL/Redis",
+      "shell": "bash backend/scripts/test/master-dashboard-p2b5-nest-boot-ci.sh",
+      "localCertification": false
+    },
+    {
+      "id": "GATE_RELEASE_ISOLATION",
+      "description": "Canonical release isolation proof on exact head SHA",
+      "shell": "bash backend/scripts/test/master-dashboard-p2b5-release-isolation-ci.sh",
+      "localCertification": false,
+      "requiresDisposableInfraGuard": false
+    },
+    {
+      "id": "GATE_FAIL_CLOSED_NEGATIVE",
+      "description": "Executable fail-closed negative-path certification",
+      "npmScript": "test:master-dashboard:certification:fail-closed-negative",
+      "requiresDisposableInfraGuard": false
     }
   ]
 }

@@ -15,19 +15,34 @@
 | Traceability spec | `backend/src/synq/master-dashboard/p2b5-certification-integrity.spec.ts` |
 | Integrated adversarial (backend INT01–INT09) | `backend/src/modules/platform-admin/master-dashboard-p2b5-integrated-adversarial.p2b5.spec.ts` |
 
-## Execution battery (agent VM, post-implementation)
+## Execution battery (agent VM)
 
 | Gate | Result |
 |------|--------|
-| Traceability (`p2b5-certification-integrity`) | **19/19 PASS** |
-| Integrated adversarial Jest | **6/6 PASS** |
-| Backend bounded matrix | **264/264 PASS** |
-| Frontend dashboard vitest | **152/152 PASS** |
+| Traceability (`p2b5-certification-integrity`) | **20/20 PASS** (manifest schema v2) |
+| Integrated adversarial (backend harness + unit) | **7/7 PASS** |
+| Integrated adversarial (frontend vitest) | **6/6 PASS** |
+| Fail-closed / execution-authority | **5/5 PASS** |
+| Backend bounded matrix | **283/283 PASS** |
+| Frontend dashboard vitest | **158/158 PASS** |
 | Playwright `master-dashboard-p2a-r3` | **67/67 PASS**; screenshot manifest **64/64 PASS** |
-| Mirror sync | **PASS** (via backend gate) |
+| Mirror sync (master-dashboard + platform-operational-status) | **PASS** |
 | `i18n:check:ci` | **PASS** (read-only; inventory not written) |
 | Module registry validator | **PASS** |
-| Full entrypoint `master-dashboard-p2b5-certification.sh` | **ALL_MANDATORY_GATES_PASS** (Playwright requires loopback :5173 free before run) |
+| Local mandatory entrypoint @ `a9dbafb09…` (+ integrity-seal WIP tree) | **ALL_MANDATORY_GATES_PASS**; evidence `certification-evidence.json` |
+
+## Integrity seal (FIX01–FIX08)
+
+| Fix | Outcome |
+|-----|---------|
+| FIX01 CI triggers | Workflow `pull_request.paths` expanded (IAM, transport, mirrors, R9, i18n, lockfiles, certification scripts) |
+| FIX02 single execution authority | `master-dashboard-p2b5-gate-orchestrator.mjs` + `master-dashboard-p2b5-exec-gate.sh`; workflow jobs invoke exec-gate only; `--validate` parity **PASS** |
+| FIX03 INT01–INT15 | Behavioral specs restored (HTTP harness INT04/06; frontend INT02/03/09/10/13/14; backend INT07/08/12; fail-closed INT15) |
+| FIX04 fail-closed negatives | Empty manifest, duplicate gate id, unknown exec-gate, non-loopback `DATABASE_URL` rejected |
+| FIX05 disposable infra | Strict loopback guard (ClickHouse default `127.0.0.1` when unset); production host substring rejection |
+| FIX06 artifacts | Playwright + cert evidence upload `if: always()`; orchestrator `--write-evidence` |
+| FIX07 release isolation | `master-dashboard-p2b5-release-isolation-ci.sh` aligned with canonical ops/release selftests (CI job) |
+| FIX08 local certification | Full entrypoint executed; CI-only gates (typecheck, build, nest-boot, release-isolation) marked `localCertification: false` |
 
 ## Scope boundaries
 
@@ -43,18 +58,18 @@
 | INT01 | Backend Jest | Real-JWT 403 before `getOperationalDashboard` |
 | INT02 | Frontend vitest | CACHE04 account-switch AbortSignal isolation |
 | INT03 | Frontend vitest | TIME14 logout vs abort-ignoring transport |
-| INT04 | Backend Jest | Admission + caller deadline (ADV04 pattern) |
+| INT04 | Backend HTTP harness | Platform health hang; billing/support/connectivity preserved; `dimoTotal` null |
 | INT05 | Backend Jest | Admission slot bounding under repeated timeouts |
-| INT06 | Backend Jest | Critical snapshot retains unrelated module error |
-| INT07 | Backend Jest | P2A AC01 producer (bounded backend gate) |
-| INT08 | Backend Jest | Consumer-safe timeout + ops alert projection |
-| INT09 | Backend Jest | Distinct poll-failure source keys (SNAPSHOT vs VEHICLE_SYNC) |
-| INT10 | Frontend vitest | TIME21 / SEC14 hook parity |
+| INT06 | Backend HTTP harness | Timeout + billing/support; aggregate not HEALTHY |
+| INT07 | Backend Jest | Worker domain not ok when unknown; consumer DIMO counts omit null totals |
+| INT08 | Backend Jest | Consumer projection excludes secrets through timeout/recovery |
+| INT09 | Frontend vitest | R2-06 retained queue-monitoring clears on same-signal healthy evidence |
+| INT10 | Frontend vitest | Dashboard vs sidebar badge parity (CACHE14 / R2-10 pattern) |
 | INT11 | Backend Jest | SEC11 closeout diagnostic correlation (bounded gate) |
 | INT12 | Backend Jest | SEC19 R9 sanitizer (bounded gate) |
 | INT13 | Frontend vitest | Nine-locale module error keys |
 | INT14 | Frontend vitest | Legacy module-error presentation mapping |
-| INT15 | Traceability | Gate manifest `failClosed` + no `allowSkip` |
+| INT15 | Backend Jest | Executable fail-closed negatives (manifest / exec-gate / infra guard) |
 
 ## CI resource posture
 
@@ -65,6 +80,6 @@
 
 ## Residual / inherited
 
-- Exact-head GitHub workflow run on PR branch: **pending push** (owner verification).
+- Exact-head GitHub `master-dashboard-certification` workflow: **pending post–integrity-seal push** (owner verification).
 - Playwright full entrypoint may flake if port `5173` is occupied by a stale dev server on shared agents — CI starts clean; local runs should free the port first.
 - Inherited non-dashboard CI failures on `main` are **not** waived by this workstream.
