@@ -1,25 +1,56 @@
-import { captureAuthRequestDispatchIdentity, type AuthRequestDispatchIdentity } from '../../lib/auth-api-transport';
+import {
+  captureAuthRequestDispatchIdentity,
+  type AuthRequestDispatchIdentity,
+} from '../../lib/auth-api-transport';
+
+/** Minimal actor binding — no access tokens persisted (SEAL-B1 F30). */
+export type GovernedDeletionActorBinding = {
+  principalId: string;
+  tokenFamily: string;
+  sessionEpoch: number;
+};
 
 export type UnresolvedGovernedDeletion = {
   userId: string;
   operationKey: string;
   reason: string;
-  authIdentity: AuthRequestDispatchIdentity;
+  actorBinding: GovernedDeletionActorBinding;
   recordedAtMs: number;
 };
 
-const unresolvedByUserId = new Map<string, UnresolvedGovernedDeletion>();
+const unresolvedByKey = new Map<string, UnresolvedGovernedDeletion>();
 
-export function resetGovernedDeletionUnresolvedStoreForTests(): void {
-  unresolvedByUserId.clear();
+export function actorBindingFromDispatchIdentity(auth: AuthRequestDispatchIdentity): GovernedDeletionActorBinding {
+  return {
+    principalId: auth.principalId,
+    tokenFamily: auth.tokenFamily,
+    sessionEpoch: auth.sessionEpoch,
+  };
 }
 
+function storeKey(actor: GovernedDeletionActorBinding, userId: string): string {
+  return `${actor.principalId}\0${actor.tokenFamily}\0${actor.sessionEpoch}\0${userId}`;
+}
+
+function currentActorBinding(): GovernedDeletionActorBinding | null {
+  const live = captureAuthRequestDispatchIdentity();
+  if (!live.principalId.trim() || !live.tokenFamily.trim()) return null;
+  return actorBindingFromDispatchIdentity(live);
+}
+
+export function resetGovernedDeletionUnresolvedStoreForTests(): void {
+  unresolvedByKey.clear();
+}
+
+/** Returns unresolved state for the current authenticated principal only. */
 export function getUnresolvedGovernedDeletion(userId: string): UnresolvedGovernedDeletion | null {
-  return unresolvedByUserId.get(userId) ?? null;
+  const actor = currentActorBinding();
+  if (!actor) return null;
+  return unresolvedByKey.get(storeKey(actor, userId)) ?? null;
 }
 
 export function hasUnresolvedGovernedDeletion(userId: string): boolean {
-  return unresolvedByUserId.has(userId);
+  return getUnresolvedGovernedDeletion(userId) != null;
 }
 
 /** After ambiguous transport following an attempted delete dispatch — replay unsafe. */
@@ -27,12 +58,13 @@ export function recordGovernedDeletionUncertainOutcome(input: {
   userId: string;
   operationKey: string;
   reason: string;
+  actorBinding: GovernedDeletionActorBinding;
 }): void {
-  unresolvedByUserId.set(input.userId, {
+  unresolvedByKey.set(storeKey(input.actorBinding, input.userId), {
     userId: input.userId,
     operationKey: input.operationKey,
     reason: input.reason,
-    authIdentity: captureAuthRequestDispatchIdentity(),
+    actorBinding: input.actorBinding,
     recordedAtMs: Date.now(),
   });
 }
@@ -45,5 +77,13 @@ export function assertGovernedDeletionDispatchAllowed(userId: string): void {
 
 /** Only when authoritative reconciliation establishes it is safe to attempt a new independent operation. */
 export function clearGovernedDeletionUnresolved(userId: string): void {
-  unresolvedByUserId.delete(userId);
+  const actor = currentActorBinding();
+  if (!actor) return;
+  unresolvedByKey.delete(storeKey(actor, userId));
 }
+
+/**
+ * In-memory unresolved deletion state is scoped to the browser session and authenticated principal.
+ * Full page reload or auth logout drops unresolved records without backend persistence.
+ */
+export const GOVERNED_DELETION_UNRESOLVED_IN_MEMORY_ONLY = true;

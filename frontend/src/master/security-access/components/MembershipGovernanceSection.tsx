@@ -316,23 +316,27 @@ function MembershipAssignInviteDialog({
   const roleFetchGenRef = useRef(0);
   const dialogGenRef = useRef(0);
   const dialogOriginRef = useRef<PrivilegedDialogOrigin | null>(null);
+  const identityMutationsRef = useRef(identityMutations);
+  identityMutationsRef.current = identityMutations;
 
   useEffect(() => {
     if (open) {
-      dialogGenRef.current += 1;
-      dialogOriginRef.current = {
-        userId,
-        drawerGeneration,
-        dialogGeneration: dialogGenRef.current,
-      };
+      if (!dialogOriginRef.current) {
+        dialogGenRef.current += 1;
+        dialogOriginRef.current = {
+          userId,
+          drawerGeneration,
+          dialogGeneration: dialogGenRef.current,
+        };
+      }
     } else {
-      identityMutations?.clearPendingIf(
+      identityMutationsRef.current?.clearPendingIf(
         (op) => op.kind === 'membership-assign' || op.kind === 'membership-invite',
       );
       operation.release();
       dialogOriginRef.current = null;
     }
-  }, [open, userId, drawerGeneration, identityMutations, operation]);
+  }, [open, userId, drawerGeneration, operation]);
 
   useEffect(() => {
     if (!open) return;
@@ -558,22 +562,26 @@ function MembershipRoleChangeDialog({
   const dialogOriginRef = useRef<PrivilegedDialogOrigin | null>(null);
   const membershipIdRef = useRef(membership.membershipId);
   membershipIdRef.current = membership.membershipId;
+  const identityMutationsRef = useRef(identityMutations);
+  identityMutationsRef.current = identityMutations;
 
   useEffect(() => {
     if (open) {
-      dialogGenRef.current += 1;
-      dialogOriginRef.current = {
-        userId,
-        drawerGeneration,
-        dialogGeneration: dialogGenRef.current,
-        scopeKey: membership.membershipId,
-      };
+      if (!dialogOriginRef.current) {
+        dialogGenRef.current += 1;
+        dialogOriginRef.current = {
+          userId,
+          drawerGeneration,
+          dialogGeneration: dialogGenRef.current,
+          scopeKey: membership.membershipId,
+        };
+      }
     } else {
-      identityMutations?.clearPendingIf((op) => op.kind === 'membership-role');
+      identityMutationsRef.current?.clearPendingIf((op) => op.kind === 'membership-role');
       operation.release();
       dialogOriginRef.current = null;
     }
-  }, [open, userId, drawerGeneration, membership.membershipId, identityMutations, operation]);
+  }, [open, userId, drawerGeneration, membership.membershipId, operation]);
 
   useEffect(() => {
     if (!open) return;

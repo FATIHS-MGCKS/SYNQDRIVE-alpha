@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
+  authDispatchIdentityAllowsAmbiguousRetry,
   authDispatchIdentityAllowsStepUpRetry,
   authDispatchIdentityUnchanged,
   captureAuthRequestDispatchIdentity,
@@ -11,13 +12,18 @@ import {
   shouldClearPrivilegedMutation,
   type PrivilegedMutationFailureKind,
 } from './master-security-privileged-retry';
-import { claimMasterStepUpRetryOwner, clearMasterStepUpRetryOwner } from '../master-step-up-retry-scope';
+import {
+  claimMasterStepUpRetryOwner,
+  clearMasterStepUpRetryOwner,
+  getMasterStepUpRetryOwner,
+} from '../master-step-up-retry-scope';
 import {
   cloneSecurityPrivilegedOp,
   executeSecurityPrivilegedMutation,
   type MasterSecurityPrivilegedPendingOp,
 } from './master-security-governance-admission';
 import {
+  actorBindingFromDispatchIdentity,
   assertGovernedDeletionDispatchAllowed,
   recordGovernedDeletionUncertainOutcome,
 } from './governed-deletion-unresolved-store';
@@ -41,24 +47,57 @@ type StoredPending = {
   retentionKind?: PrivilegedMutationFailureKind;
 };
 
-function assertPreDispatch(
-  pending: StoredPending,
-  mode: 'initial' | 'step-up-retry' | 'ambiguous-retry',
-): void {
+type DispatchMode = 'initial' | 'step-up-retry' | 'ambiguous-retry';
+
+function assertPreDispatch(pending: StoredPending, mode: DispatchMode): void {
   if (!pending.assertStillAdmitted()) {
     throw new Error('IDENTITY_ADMISSION_STALE');
   }
   const authOk =
     mode === 'step-up-retry'
       ? authDispatchIdentityAllowsStepUpRetry(pending.authIdentity)
-      : authDispatchIdentityUnchanged(pending.authIdentity);
+      : mode === 'ambiguous-retry'
+        ? authDispatchIdentityAllowsAmbiguousRetry(pending.authIdentity)
+        : authDispatchIdentityUnchanged(pending.authIdentity);
   if (!authOk) {
     throw new Error('IDENTITY_AUTH_DISPATCH_CHANGED');
   }
 }
 
+function authAllowsPendingRetain(
+  envelope: StoredPending,
+  dispatchMode: DispatchMode,
+  failureKind: PrivilegedMutationFailureKind,
+): boolean {
+  if (failureKind === 'STEP_UP') {
+    return authDispatchIdentityUnchanged(envelope.authIdentity);
+  }
+  if (failureKind === 'AMBIGUOUS_TRANSPORT') {
+    if (dispatchMode === 'step-up-retry') {
+      return authDispatchIdentityAllowsStepUpRetry(envelope.authIdentity);
+    }
+    return authDispatchIdentityUnchanged(envelope.authIdentity);
+  }
+  return authDispatchIdentityUnchanged(envelope.authIdentity);
+}
+
 function releaseIdentityStepUpOwner(): void {
-  clearMasterStepUpRetryOwner();
+  if (getMasterStepUpRetryOwner() === 'identity') {
+    clearMasterStepUpRetryOwner();
+  }
+}
+
+function recordDeletionUncertainFromEnvelope(
+  op: MasterSecurityPrivilegedPendingOp,
+  authIdentity: AuthRequestDispatchIdentity,
+): void {
+  if (op.kind !== 'user-delete') return;
+  recordGovernedDeletionUncertainOutcome({
+    userId: op.userId,
+    operationKey: op.operationKey,
+    reason: op.payload.reason ?? '',
+    actorBinding: actorBindingFromDispatchIdentity(authIdentity),
+  });
 }
 
 export function useMasterIdentityPrivilegedMutations() {
@@ -97,15 +136,18 @@ export function useMasterIdentityPrivilegedMutations() {
   const retainPending = useCallback(
     (base: StoredPending, failureKind: PrivilegedMutationFailureKind) => {
       const previousKind = pendingRef.current?.retentionKind;
+      if (failureKind === 'STEP_UP') {
+        const claimed = claimMasterStepUpRetryOwner('identity');
+        if (!claimed) {
+          throw new Error('IDENTITY_STEP_UP_OWNER_CONFLICT');
+        }
+      }
       pendingRef.current = {
         ...base,
         op: cloneSecurityPrivilegedOp(base.op),
         retentionKind: failureKind,
       };
       touchPending();
-      if (failureKind === 'STEP_UP') {
-        claimMasterStepUpRetryOwner('identity');
-      }
       if (failureKind === 'AMBIGUOUS_TRANSPORT' && previousKind === 'STEP_UP') {
         releaseIdentityStepUpOwner();
       }
@@ -130,7 +172,7 @@ export function useMasterIdentityPrivilegedMutations() {
         throw new Error('IDENTITY_MUTATION_PENDING_UNRESOLVED');
       }
 
-      const dispatchMode = request.isStepUpRetry
+      const dispatchMode: DispatchMode = request.isStepUpRetry
         ? 'step-up-retry'
         : request.isAmbiguousRetry
           ? 'ambiguous-retry'
@@ -170,12 +212,7 @@ export function useMasterIdentityPrivilegedMutations() {
           request.op.kind === 'user-delete' &&
           isAmbiguousPrivilegedTransportFailure(err)
         ) {
-          const reason = request.op.payload.reason ?? '';
-          recordGovernedDeletionUncertainOutcome({
-            userId: request.op.userId,
-            operationKey: request.op.operationKey,
-            reason,
-          });
+          recordDeletionUncertainFromEnvelope(envelope.op, envelope.authIdentity);
           pendingRef.current = null;
           releaseIdentityStepUpOwner();
           touchPending();
@@ -189,13 +226,20 @@ export function useMasterIdentityPrivilegedMutations() {
 
         if (retaining) {
           const admissionOk = envelope.assertStillAdmitted();
-          const authOk = authDispatchIdentityUnchanged(envelope.authIdentity);
+          const authOk = authAllowsPendingRetain(envelope, dispatchMode, failureKind);
           if (!admissionOk || !authOk) {
             pendingRef.current = null;
             releaseIdentityStepUpOwner();
             touchPending();
           } else {
-            retainPending(envelope, failureKind);
+            try {
+              retainPending(envelope, failureKind);
+            } catch (ownerErr) {
+              pendingRef.current = null;
+              releaseIdentityStepUpOwner();
+              touchPending();
+              throw ownerErr;
+            }
           }
         } else if (
           shouldClearPrivilegedMutation(err) ||
@@ -220,8 +264,10 @@ export function useMasterIdentityPrivilegedMutations() {
     async (expected: 'STEP_UP' | 'AMBIGUOUS_TRANSPORT') => {
       const pending = pendingRef.current;
       if (!pending || pending.retentionKind !== expected) return false;
-      if (pending.op.kind === 'user-delete') return false;
-      const preMode = expected === 'STEP_UP' ? 'step-up-retry' : 'ambiguous-retry';
+      if (pending.op.kind === 'user-delete' && expected === 'AMBIGUOUS_TRANSPORT') {
+        return false;
+      }
+      const preMode: DispatchMode = expected === 'STEP_UP' ? 'step-up-retry' : 'ambiguous-retry';
       try {
         assertPreDispatch(pending, preMode);
       } catch (err) {

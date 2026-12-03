@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { StatusChip } from '../../../components/patterns';
 import { Button } from '../../../components/ui/button';
@@ -12,6 +12,10 @@ import type {
 } from '../types';
 import { useSecurityAccessPresentation } from '../useSecurityAccessPresentation';
 import { PrivilegeActionDialog } from './PrivilegeActionDialog';
+import {
+  createPrivilegedDialogAdmission,
+  type PrivilegedDialogOrigin,
+} from '../master-security-dialog-admission';
 
 const ACTION_MAP: Record<
   GovernanceGlobalLifecycleAction,
@@ -48,10 +52,20 @@ export function GlobalAccountLifecyclePanel({
   const [pending, setPending] = useState<PendingKind | null>(null);
   const [loading, setLoading] = useState(false);
   const operation = useConfirmedOperationId();
+  const dialogGenRef = useRef(0);
+  const dialogOriginRef = useRef<PrivilegedDialogOrigin | null>(null);
+  const identityMutationsRef = useRef(identityMutations);
+  identityMutationsRef.current = identityMutations;
 
   const globalStatus = lifecycle?.globalAccountStatus ?? detail.globalAccountStatus;
 
   const beginPending = (kind: PendingKind) => {
+    dialogGenRef.current += 1;
+    dialogOriginRef.current = {
+      userId,
+      drawerGeneration,
+      dialogGeneration: dialogGenRef.current,
+    };
     operation.arm(`global-${kind}`);
     setPending(kind);
   };
@@ -60,6 +74,13 @@ export function GlobalAccountLifecyclePanel({
     if (!identityMutations) return;
     const generationAtStart = drawerGeneration;
     const operationKey = operation.peek() ?? operation.requireArmed(`global-${kind}`);
+    const admitDialog = createPrivilegedDialogAdmission({
+      origin: dialogOriginRef.current,
+      isDialogOpen: Boolean(pending),
+      getCurrentUserId: () => userId,
+      getCurrentDrawerGeneration: () => drawerGeneration,
+      getCurrentDialogGeneration: () => dialogGenRef.current,
+    });
     setLoading(true);
     try {
       await identityMutations.runWithStepUp({
@@ -72,7 +93,8 @@ export function GlobalAccountLifecyclePanel({
           lifecycle: kind,
           payload: { idempotencyKey: operationKey, reason: reason || undefined },
         },
-        assertStillAdmitted: () => isMutationTargetCurrent(userId, generationAtStart),
+        assertStillAdmitted: () =>
+          isMutationTargetCurrent(userId, generationAtStart) && admitDialog(),
         onSuccess: async () => {
           if (!isMutationTargetCurrent(userId, generationAtStart)) return;
           operation.release();
@@ -154,8 +176,10 @@ export function GlobalAccountLifecyclePanel({
           open={Boolean(pending)}
           onOpenChange={(open) => {
             if (!open) {
+              identityMutationsRef.current?.clearPendingIf((op) => op.kind === 'global-lifecycle');
               setPending(null);
               if (!loading) operation.release();
+              dialogOriginRef.current = null;
             }
           }}
           title={t(`master.securityAccess.governance.global.${pending}.title`)}

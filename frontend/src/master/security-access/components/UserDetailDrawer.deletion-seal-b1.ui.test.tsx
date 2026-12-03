@@ -19,7 +19,6 @@ vi.mock('../../../lib/mfa', () => ({
 }));
 import { renderHook } from '../../../test/renderHook';
 import { useMasterIdentityPrivilegedMutations } from '../useMasterIdentityPrivilegedMutations';
-import * as governanceAdmission from '../master-security-governance-admission';
 import {
   getUnresolvedGovernedDeletion,
   resetGovernedDeletionUnresolvedStoreForTests,
@@ -97,11 +96,11 @@ beforeEach(() => {
   resetGovernedDeletionUnresolvedStoreForTests();
   vi.spyOn(transport, 'authDispatchIdentityUnchanged').mockReturnValue(true);
   vi.spyOn(transport, 'authDispatchIdentityAllowsStepUpRetry').mockReturnValue(true);
-  vi.spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation').mockImplementation(async (op) => {
-    if (op.kind === 'user-delete') {
-      await deleteUser(op.userId, op.payload.reason);
-    }
-    return {};
+  vi.spyOn(transport, 'captureAuthRequestDispatchIdentity').mockReturnValue({
+    sessionEpoch: 1,
+    accessToken: 'test-access',
+    principalId: 'test-admin',
+    tokenFamily: 'test-family',
   });
   const hook = renderHook(() => useMasterIdentityPrivilegedMutations());
   identityMutations = hook.result.current;

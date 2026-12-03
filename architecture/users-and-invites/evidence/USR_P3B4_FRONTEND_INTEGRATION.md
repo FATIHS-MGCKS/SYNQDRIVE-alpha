@@ -97,6 +97,20 @@ Four-segment IAM PostgreSQL gate: **369 / 51 / 0 skips** (`usr-p3a3-postgres-gat
 
 **SEAL-B1 scope explicitly not delivered:** membership UI completeness, effective-access presentation, full cross-surface refresh (SEAL-B2), FA01–FA50 browser acceptance, merge/deploy.
 
+### SEAL-B1 terminal closeout — F26–F30 (2026-12-03 CET)
+
+| Defect | Repair |
+|--------|--------|
+| **F26** | Governed deletion **step-up retry allowed**; ambiguous generic replay still blocked; API-bound tests in `useMasterIdentityPrivilegedMutations.deletion-step-up.test.ts` |
+| **F27** | `authDispatchIdentityAllowsAmbiguousRetry`; retain/step-up auth predicates; `auth-api-transport.continuity.test.ts` with real MFA admission |
+| **F28** | Owner claim enforcement + domain-scoped release; `useMasterIdentityPrivilegedMutations.step-up-owner.test.ts` |
+| **F29** | Dialog origins decoupled from `identityMutations` / `pendingRevision`; global lifecycle + membership admission wiring |
+| **F30** | Actor-scoped unresolved store (no access tokens); original dispatch actor binding |
+
+**Executable crosswalk:** `USR_P3B4_SEAL_B1_EXECUTABLE_CROSSWALK.md` (44-row matrix; O01–O09 component isolation **PARTIAL**).
+
+**Frontend vitest** `src/master/security-access` + `auth-api-transport.continuity.test.ts`: see exact-HEAD commit (recorded post-push).
+
 ## Certification
 
 Local gate execution and PR CI are recorded on the implementation PR branch HEAD — not claimed as merge/deploy/production.
