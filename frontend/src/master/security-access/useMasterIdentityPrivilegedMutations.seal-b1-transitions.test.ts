@@ -2,7 +2,6 @@
 import { act } from 'react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderHook } from '../../test/renderHook';
-import * as governanceAdmission from './master-security-governance-admission';
 import * as stepUpScope from '../master-step-up-retry-scope';
 import * as transport from '../../lib/auth-api-transport';
 import { useMasterIdentityPrivilegedMutations } from './useMasterIdentityPrivilegedMutations';
@@ -10,6 +9,30 @@ import {
   getUnresolvedGovernedDeletion,
   resetGovernedDeletionUnresolvedStoreForTests,
 } from './governed-deletion-unresolved-store';
+
+const resetUserMfa = vi.hoisted(() => vi.fn());
+const deleteUser = vi.hoisted(() => vi.fn());
+
+vi.mock('../../lib/api', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('../../lib/api')>();
+  return {
+    ...mod,
+    api: {
+      ...mod.api,
+      admin: {
+        ...mod.api.admin,
+        securityAccess: {
+          ...mod.api.admin.securityAccess,
+          resetUserMfa: (...args: unknown[]) => resetUserMfa(...args),
+        },
+      },
+      users: {
+        ...mod.api.users,
+        delete: (...args: unknown[]) => deleteUser(...args),
+      },
+    },
+  };
+});
 
 describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
   const baseGovOp = {
@@ -23,6 +46,8 @@ describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
+    resetUserMfa.mockReset();
+    deleteUser.mockReset();
     resetGovernedDeletionUnresolvedStoreForTests();
     stepUpScope.resetMasterStepUpRetryScopeForTests();
     vi.spyOn(transport, 'captureAuthRequestDispatchIdentity').mockReturnValue({
@@ -37,7 +62,7 @@ describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
   });
 
   it('T01/T02/T10: initial STEP_UP retains pending; second initial rejected', async () => {
-    vi.spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation').mockRejectedValueOnce(
+    resetUserMfa.mockRejectedValueOnce(
       new Error('[STEP_UP_REQUIRED] MFA'),
     );
     const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
@@ -55,7 +80,7 @@ describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
 
   it('T02: initial ambiguous transport retains AMBIGUOUS without step-up owner', async () => {
     const claimSpy = vi.spyOn(stepUpScope, 'claimMasterStepUpRetryOwner');
-    vi.spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation').mockRejectedValueOnce(
+    resetUserMfa.mockRejectedValueOnce(
       new Error('API error 503'),
     );
     const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
@@ -67,8 +92,7 @@ describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
   });
 
   it('T03: step-up retry then ambiguous updates retention to AMBIGUOUS_OUTCOME', async () => {
-    const execute = vi
-      .spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation')
+    resetUserMfa
       .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'))
       .mockRejectedValueOnce(new Error('API error 503'));
     const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
@@ -79,12 +103,11 @@ describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
       await expect(result.current.retryPendingAfterStepUp()).rejects.toThrow('API error 503');
     });
     expect(result.current.getPendingRetentionKind()).toBe('AMBIGUOUS_TRANSPORT');
-    expect(execute).toHaveBeenCalledTimes(2);
+    expect(resetUserMfa).toHaveBeenCalledTimes(2);
   });
 
   it('T04: ambiguous retry then STEP_UP_REQUIRED updates retention', async () => {
-    const execute = vi
-      .spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation')
+    resetUserMfa
       .mockRejectedValueOnce(new Error('API error 503'))
       .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
     const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
@@ -95,13 +118,12 @@ describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
       await expect(result.current.retryPendingAfterAmbiguousTransport()).rejects.toThrow('STEP_UP_REQUIRED');
     });
     expect(result.current.getPendingRetentionKind()).toBe('STEP_UP');
-    expect(execute).toHaveBeenLastCalledWith(
-      expect.objectContaining({ operationKey: 'op-a', payload: expect.objectContaining({ idempotencyKey: 'op-a' }) }),
-    );
+    expect(resetUserMfa).toHaveBeenCalledTimes(2);
+    expect(resetUserMfa.mock.calls[1][1]).toEqual(baseGovOp.payload);
   });
 
   it('T06: step-up retry definitive failure clears pending', async () => {
-    vi.spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation')
+    resetUserMfa
       .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'))
       .mockRejectedValueOnce(new Error('[USER_DELETION_BLOCKED] API error 400'));
     const deleteOp = {
@@ -127,7 +149,7 @@ describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
   });
 
   it('T07: ambiguous-retry definitive conflict clears pending', async () => {
-    vi.spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation')
+    resetUserMfa
       .mockRejectedValueOnce(new Error('API error 503'))
       .mockRejectedValueOnce(new Error('[USER_DELETION_BLOCKED] API error 400'));
     const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
@@ -142,7 +164,7 @@ describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
 
   it('T08: success clears pending even if refresh callback throws', async () => {
     const onSuccess = vi.fn().mockRejectedValue(new Error('refresh fail'));
-    vi.spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation').mockResolvedValueOnce({});
+    resetUserMfa.mockResolvedValueOnce({});
     const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
     await act(async () => {
       await result.current.runWithStepUp({
@@ -156,7 +178,7 @@ describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
   });
 
   it('T09: unrelated MFA step-up retry does not replay ambiguous pending', async () => {
-    vi.spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation').mockRejectedValueOnce(
+    resetUserMfa.mockRejectedValueOnce(
       new Error('API error 503'),
     );
     const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
@@ -169,8 +191,7 @@ describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
   });
 
   it('T05: repeated ambiguous retry retains same operation key', async () => {
-    const execute = vi
-      .spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation')
+    resetUserMfa
       .mockRejectedValueOnce(new Error('API error 503'))
       .mockRejectedValueOnce(new Error('API error 502'));
     const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
@@ -182,11 +203,11 @@ describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
     });
     expect(result.current.getPendingRetentionKind()).toBe('AMBIGUOUS_TRANSPORT');
     expect(result.current.getPendingOp()?.operationKey).toBe('op-a');
-    expect(execute).toHaveBeenCalledTimes(2);
+    expect(resetUserMfa).toHaveBeenCalledTimes(2);
   });
 
   it('T12: auth dispatch identity change on ambiguous retry clears without second dispatch', async () => {
-    vi.spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation').mockRejectedValueOnce(
+    resetUserMfa.mockRejectedValueOnce(
       new Error('API error 503'),
     );
     const allowAmbiguous = vi.spyOn(transport, 'authDispatchIdentityAllowsAmbiguousRetry');
@@ -202,12 +223,7 @@ describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
   });
 
   it('D09/T07-delete: user-delete ambiguous records unresolved and blocks ambiguous replay helper', async () => {
-    const execute = vi.spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation').mockImplementation(
-      async (op) => {
-        if (op.kind === 'user-delete') throw new Error('API error 503');
-        return {};
-      },
-    );
+    deleteUser.mockRejectedValueOnce(new Error('API error 503'));
     const deleteOp = {
       kind: 'user-delete' as const,
       action: 'PRIVACY_DATA_DELETION' as const,
@@ -227,13 +243,11 @@ describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
     expect(result.current.hasPending()).toBe(false);
     expect(getUnresolvedGovernedDeletion('user-del')).toBeTruthy();
     expect(await result.current.retryPendingAfterAmbiguousTransport()).toBe(false);
-    void execute;
+    expect(deleteUser).toHaveBeenCalledTimes(1);
   });
 
   it('stale admission on step-up retry clears pending without second dispatch', async () => {
-    const execute = vi
-      .spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation')
-      .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
+    resetUserMfa.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
     const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
     let admit = true;
     await expect(
@@ -244,7 +258,7 @@ describe('SEAL-B1 privileged executor transitions (T01–T12)', () => {
     ).rejects.toThrow('STEP_UP_REQUIRED');
     admit = false;
     await expect(result.current.retryPendingAfterStepUp()).rejects.toThrow('IDENTITY_ADMISSION_STALE');
-    expect(execute).toHaveBeenCalledTimes(1);
+    expect(resetUserMfa).toHaveBeenCalledTimes(1);
     expect(result.current.hasPending()).toBe(false);
   });
 });

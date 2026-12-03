@@ -125,7 +125,11 @@ export function useMasterIdentityPrivilegedMutations() {
   const clearPendingIf = useCallback(
     (predicate: (op: MasterSecurityPrivilegedPendingOp) => boolean) => {
       const pending = pendingRef.current;
-      if (pending && predicate(pending.op)) {
+      if (
+        pending &&
+        pending.retentionKind === 'STEP_UP' &&
+        predicate(pending.op)
+      ) {
         pendingRef.current = null;
         releaseIdentityStepUpOwner();
         touchPending();
@@ -187,7 +191,6 @@ export function useMasterIdentityPrivilegedMutations() {
       const envelope = isRetry
         ? {
             ...pendingRef.current!,
-            op: cloneSecurityPrivilegedOp(request.op),
             onSuccess: request.onSuccess ?? pendingRef.current!.onSuccess,
           }
         : {

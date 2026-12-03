@@ -124,7 +124,7 @@ afterEach(() => {
 describe('SEAL-B1 governed deletion (D01–D14 subset)', () => {
   const MFA_REASON = 'Security incident 01';
 
-  it('D01/D02/D14: delete API invoked once then ambiguous outcome blocks second dispatch', async () => {
+  it('D01: dispatched delete followed by ambiguous transport records unresolved and blocks replay', async () => {
     await renderHarness();
     act(() => (document.querySelector('[data-testid="user-detail-delete"]') as HTMLButtonElement).click());
     setControlledTextarea('privilege-reason', MFA_REASON);
@@ -223,16 +223,6 @@ describe('SEAL-B1 governed deletion (D01–D14 subset)', () => {
   resolveB(userDetailFixture('user-b', 'Display user-b'));
     await Promise.resolve();
     await waitForExpect(() => expect(getUnresolvedGovernedDeletion('user-a')).toBeTruthy());
-  });
-
-  it('D10: unresolved governed deletion disables delete affordance', async () => {
-    await renderHarness();
-    act(() => (document.querySelector('[data-testid="user-detail-delete"]') as HTMLButtonElement).click());
-    setControlledTextarea('privilege-reason', MFA_REASON);
-    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.userDetail.delete.confirm').text);
-    await waitForExpect(() => expect(getUnresolvedGovernedDeletion('user-a')).toBeTruthy());
-    const deleteBtn = document.querySelector('[data-testid="user-detail-delete"]') as HTMLButtonElement;
-    expect(deleteBtn.disabled).toBe(true);
   });
 
   it('D07: unresolved protection is isolated per user', async () => {

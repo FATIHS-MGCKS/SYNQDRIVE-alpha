@@ -76,7 +76,7 @@ export function GlobalAccountLifecyclePanel({
     const operationKey = operation.peek() ?? operation.requireArmed(`global-${kind}`);
     const admitDialog = createPrivilegedDialogAdmission({
       origin: dialogOriginRef.current,
-      isDialogOpen: Boolean(pending),
+      isDialogOpen: () => Boolean(pending),
       getCurrentUserId: () => userId,
       getCurrentDrawerGeneration: () => drawerGeneration,
       getCurrentDialogGeneration: () => dialogGenRef.current,

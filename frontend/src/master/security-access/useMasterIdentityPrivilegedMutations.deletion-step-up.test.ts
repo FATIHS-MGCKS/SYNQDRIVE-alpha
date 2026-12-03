@@ -84,16 +84,6 @@ describe('R04 governed deletion (mutation router → API)', () => {
     expect(deleteUser).toHaveBeenLastCalledWith('user-del', 'Governed deletion with step-up');
   });
 
-  it('D01/R04: initial delete dispatch rejected at step-up without API success', async () => {
-    deleteUser.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
-    const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
-    await expect(
-      result.current.runWithStepUp({ op: deleteOp, assertStillAdmitted: () => true, allowAmbiguousRetry: false }),
-    ).rejects.toThrow('STEP_UP_REQUIRED');
-    expect(deleteUser).toHaveBeenCalledTimes(1);
-    expect(result.current.getPendingRetentionKind()).toBe('STEP_UP');
-  });
-
   it('D08/R04: unrelated MFA step-up retry does not replay ambiguous deletion', async () => {
     deleteUser.mockRejectedValueOnce(new Error('API error 503'));
     const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());

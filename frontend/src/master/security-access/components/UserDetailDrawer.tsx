@@ -571,7 +571,7 @@ export function UserDetailDrawer({
           const confirmedPayload = { reason, idempotencyKey: operationKey };
           const admitMfa = createPrivilegedDialogAdmission({
             origin: mfaDialogOriginRef.current,
-            isDialogOpen: mfaResetOpen,
+            isDialogOpen: () => mfaResetOpen,
             getCurrentUserId: () => targetUserIdRef.current,
             getCurrentDrawerGeneration: () => drawerGenerationRef.current,
             getCurrentDialogGeneration: () => mfaDialogGenRef.current,
@@ -632,7 +632,7 @@ export function UserDetailDrawer({
           const confirmedPayload = { reason };
           const admitDelete = createPrivilegedDialogAdmission({
             origin: deleteDialogOriginRef.current,
-            isDialogOpen: deleteOpen,
+            isDialogOpen: () => deleteOpen,
             getCurrentUserId: () => targetUserIdRef.current,
             getCurrentDrawerGeneration: () => drawerGenerationRef.current,
             getCurrentDialogGeneration: () => deleteDialogGenRef.current,
@@ -707,7 +707,7 @@ export function UserDetailDrawer({
           const operationKey = revokeAllOperation.requireArmed('sess-revoke-all');
           const admitRevokeAll = createPrivilegedDialogAdmission({
             origin: revokeAllDialogOriginRef.current,
-            isDialogOpen: revokeAllOpen,
+            isDialogOpen: () => revokeAllOpen,
             getCurrentUserId: () => targetUserIdRef.current,
             getCurrentDrawerGeneration: () => drawerGenerationRef.current,
             getCurrentDialogGeneration: () => revokeAllDialogGenRef.current,

@@ -80,6 +80,8 @@ export function MembershipGovernanceSection({
   const [assignOpen, setAssignOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [scoped, setScoped] = useState<{ kind: ScopedKind; membership: GovernanceUserMembershipDto } | null>(null);
+  const scopedOpenRef = useRef(false);
+  scopedOpenRef.current = Boolean(scoped);
   const [roleTarget, setRoleTarget] = useState<GovernanceUserMembershipDto | null>(null);
   const [accessTarget, setAccessTarget] = useState<GovernanceUserMembershipDto | null>(null);
   const [busy, setBusy] = useState(false);
@@ -106,7 +108,7 @@ export function MembershipGovernanceSection({
     const operationKey = scopedOperation.peek() ?? scopedOperation.requireArmed(`mem-${kind}`);
     const admitDialog = createPrivilegedDialogAdmission({
       origin: scopedDialogOriginRef.current,
-      isDialogOpen: Boolean(scoped),
+      isDialogOpen: () => scopedOpenRef.current,
       getCurrentUserId: () => userId,
       getCurrentDrawerGeneration: () => drawerGeneration,
       getCurrentDialogGeneration: () => scopedDialogGenRef.current,
@@ -368,7 +370,7 @@ function MembershipAssignInviteDialog({
       operation.release();
       dialogOriginRef.current = null;
     }
-  }, [open, userId, drawerGeneration, operation]);
+  }, [open, userId, drawerGeneration]);
 
   useEffect(() => {
     if (!open) return;
@@ -411,7 +413,7 @@ function MembershipAssignInviteDialog({
     const operationKey = operation.peek() ?? operation.requireArmed(`mem-${mode}`);
     const admitDialog = createPrivilegedDialogAdmission({
       origin: dialogOriginRef.current,
-      isDialogOpen: open,
+      isDialogOpen: () => open,
       getCurrentUserId: () => userId,
       getCurrentDrawerGeneration: () => drawerGeneration,
       getCurrentDialogGeneration: () => dialogGenRef.current,
@@ -613,7 +615,7 @@ function MembershipRoleChangeDialog({
       operation.release();
       dialogOriginRef.current = null;
     }
-  }, [open, userId, drawerGeneration, membership.membershipId, operation]);
+  }, [open, userId, drawerGeneration, membership.membershipId]);
 
   useEffect(() => {
     if (!open) return;
@@ -642,7 +644,7 @@ function MembershipRoleChangeDialog({
     const operationKey = operation.peek() ?? operation.requireArmed('mem-role');
     const admitDialog = createPrivilegedDialogAdmission({
       origin: dialogOriginRef.current,
-      isDialogOpen: open,
+      isDialogOpen: () => open,
       getCurrentUserId: () => userId,
       getCurrentDrawerGeneration: () => drawerGeneration,
       getCurrentDialogGeneration: () => dialogGenRef.current,
