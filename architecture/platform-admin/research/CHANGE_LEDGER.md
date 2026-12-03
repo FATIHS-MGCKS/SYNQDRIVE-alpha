@@ -34,3 +34,4 @@
 | 2026-12-01 | P2B.3 targeted evidence closeout: contract v2 (original TIME/ADV meanings, traceability-only integrity); real-JWT HTTP TIME06/ADV04; composer finalization reserve; DIMO counts null-not-zero; cancelled operational caller release; real-transport + hook-parity frontend evidence | PR #2553 |
 | 2026-12-03 | P2B.4 nested-projection identity correction: true `project(project(raw))`; closed canonical poll-source key carry-forward; forged identifier rejection; 22/22 focused tests | PR #2555 branch |
 | 2026-12-03 | P2B.4 independent acceptance: actual PlatformAdminService HTTP methods; legacy monitoring projection; real nine-locale render and hook parity; instrumented no-write/no-metric SEC20 boundary | PR #2555 branch |
+| 2026-12-03 | P2B.5 integrated certification: `master-dashboard-p2b5-certification.sh`; gate manifest; GitHub workflow; INT01–INT15 contract; OD-P2B-09 / PAD-DEC-024 | branch `cursor/master-dashboard-p2b5-permanent-ci-certification-90d9` |
