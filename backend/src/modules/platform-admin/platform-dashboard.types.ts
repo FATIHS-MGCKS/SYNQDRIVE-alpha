@@ -126,6 +126,8 @@ export interface DashboardSupportSnapshotDto {
   }>;
 }
 
+import type { MasterDashboardConsumerModuleErrorDto } from '../../synq/master-dashboard/consumer-safe-error-contract';
+
 export interface DashboardOperationalDto {
   generatedAt: string;
   overallStatus: DashboardOverallStatus;
@@ -173,4 +175,6 @@ export interface DashboardOperationalDto {
   activity: DashboardActivityHighlightDto[];
   businessContext: DashboardBusinessContextDto | null;
   moduleErrors: Partial<Record<string, string>>;
+  moduleErrorDetails?: Partial<Record<string, MasterDashboardConsumerModuleErrorDto>>;
+  correlationId?: string;
 }

@@ -79,4 +79,16 @@ export const masterDashboardEs = {
     'Último crítico confirmado ({component}): {summary} — observado {time}, estado actual incierto',
   'master.dashboard.operationalRequestDeadlineExceeded':
     'La solicitud del panel operativo superó el tiempo límite antes de completarse.',
+  'master.dashboard.operationalFetchUnavailable':
+    'No se pudo cargar el panel operativo. Inténtelo de nuevo.',
+  'master.dashboard.error.module.dependency_timeout': 'Tiempo de espera de la dependencia agotado',
+  'master.dashboard.error.module.dependency_admission_unavailable': 'Admisión de dependencia no disponible',
+  'master.dashboard.error.module.dependency_unavailable': 'Dependencia no disponible',
+  'master.dashboard.error.module.dependency_cancelled': 'Solicitud cancelada',
+  'master.dashboard.error.module.internal_unavailable': 'Temporalmente no disponible',
+  'master.dashboard.correlationRef': 'Referencia: {id}',
+  'master.platformOps.tools.restrictedTitle': 'Acceso a observabilidad operativa',
+  'master.platformOps.tools.restrictedDescription':
+    'Grafana, Prometheus y Alertmanager solo están disponibles mediante runbooks operativos autorizados, no mediante esta API de consumo.',
+  'master.platformOps.tools.metricsDisabledHint': 'La recopilación de métricas del host no está completamente configurada.',
 } as const;

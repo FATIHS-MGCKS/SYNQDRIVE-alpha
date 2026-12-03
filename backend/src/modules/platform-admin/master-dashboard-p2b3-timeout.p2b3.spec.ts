@@ -44,7 +44,7 @@ const connectivityFixture = {
 /** Composer at production default budgets (5s / 8s / 12s). */
 describe('Master Dashboard P2B.3 timeout & failure isolation — composer at production budgets', () => {
   jest.setTimeout(60_000);
-  const platformAdmin = { getPlatformHealth: jest.fn() };
+  const platformAdmin = { getPlatformHealth: jest.fn(), composePlatformHealthSnapshot: jest.fn() };
   const billingAdmin = { getOverview: jest.fn() };
   const supportService = { getStats: jest.fn(), getNewest: jest.fn() };
   const resilienceStatus = {
@@ -94,7 +94,7 @@ describe('Master Dashboard P2B.3 timeout & failure isolation — composer at pro
     service.onModuleInit();
     __resetDashboardDependencyAdmissionForTests();
     for (const mock of [
-      platformAdmin.getPlatformHealth,
+      platformAdmin.composePlatformHealthSnapshot,
       billingAdmin.getOverview,
       supportService.getStats,
       supportService.getNewest,
@@ -103,7 +103,7 @@ describe('Master Dashboard P2B.3 timeout & failure isolation — composer at pro
     ]) {
       mock.mockReset();
     }
-    platformAdmin.getPlatformHealth.mockResolvedValue(healthyPlatform);
+    platformAdmin.composePlatformHealthSnapshot.mockResolvedValue(healthyPlatform);
     billingAdmin.getOverview.mockResolvedValue({
       mrr: 7350,
       mrrIncomplete: false,
@@ -176,7 +176,7 @@ describe('Master Dashboard P2B.3 timeout & failure isolation — composer at pro
   });
 
   it('TIME04 Platform Health timeout: module marked, aggregate not HEALTHY, runtime domain unknown', async () => {
-    platformAdmin.getPlatformHealth.mockImplementation(() => hang());
+    platformAdmin.composePlatformHealthSnapshot.mockImplementation(() => hang());
     const { dto, elapsed } = await timed();
     expect(elapsed).toBeGreaterThanOrEqual(BUDGETS.PLATFORM_HEALTH_TIMEOUT_MS - 50);
     expect(elapsed).toBeLessThan(BUDGETS.DASHBOARD_COMPOSER_TIMEOUT_MS);
@@ -188,7 +188,7 @@ describe('Master Dashboard P2B.3 timeout & failure isolation — composer at pro
   });
 
   it('TIME06 (service level, supplementary to HTTP evidence) hung platform health bounded by the platform-health budget', async () => {
-    platformAdmin.getPlatformHealth.mockImplementation(() => hang());
+    platformAdmin.composePlatformHealthSnapshot.mockImplementation(() => hang());
     const { dto, elapsed } = await timed();
     expect(elapsed).toBeLessThan(BUDGETS.DASHBOARD_COMPOSER_TIMEOUT_MS);
     expect(dto.moduleErrors.platformHealth).toBe('timeout');
@@ -207,7 +207,7 @@ describe('Master Dashboard P2B.3 timeout & failure isolation — composer at pro
   });
 
   it('TIME09 confirmed critical evidence survives unrelated billing timeout', async () => {
-    platformAdmin.getPlatformHealth.mockResolvedValue({
+    platformAdmin.composePlatformHealthSnapshot.mockResolvedValue({
       generatedAt: EVAL_AT,
       overallStatus: 'critical',
       readiness: { status: 'error', checks: { postgres: { status: 'error' } } },
@@ -215,9 +215,9 @@ describe('Master Dashboard P2B.3 timeout & failure isolation — composer at pro
       alerts: [
         {
           severity: 'critical',
-          title: 'PostgresUnavailable',
-          summary: 'Postgres unavailable',
-          affectedComponent: 'Platform',
+          title: 'High error rate',
+          summary: 'Critical API error rate in the selected monitoring window.',
+          affectedComponent: 'Polling',
           firstSeen: EVAL_AT,
           lastSeen: EVAL_AT,
         },
@@ -235,18 +235,18 @@ describe('Master Dashboard P2B.3 timeout & failure isolation — composer at pro
   });
 
   it('TIME10 missing required evidence prevents verified HEALTHY (absent and timed-out platform health)', async () => {
-    platformAdmin.getPlatformHealth.mockResolvedValue(null);
+    platformAdmin.composePlatformHealthSnapshot.mockResolvedValue(null);
     const { dto: absent } = await timed();
     expect(absent.statusEvaluation?.aggregate).not.toBe('HEALTHY');
 
     __resetDashboardDependencyAdmissionForTests();
-    platformAdmin.getPlatformHealth.mockResolvedValue(healthyPlatform);
+    platformAdmin.composePlatformHealthSnapshot.mockResolvedValue(healthyPlatform);
     const { dto: verified } = await timed();
     expect(verified.statusEvaluation?.aggregate).toBe('HEALTHY');
   });
 
   it('queue observation unavailable does not force worker domain ok (supplementary)', async () => {
-    platformAdmin.getPlatformHealth.mockResolvedValue({
+    platformAdmin.composePlatformHealthSnapshot.mockResolvedValue({
       generatedAt: EVAL_AT,
       overallStatus: 'warning',
       readiness: { status: 'ok', checks: {} },

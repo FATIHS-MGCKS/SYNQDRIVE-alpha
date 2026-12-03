@@ -79,4 +79,16 @@ export const masterDashboardPl = {
     'Ostatnio potwierdzone krytyczne ({component}): {summary} — obserwacja {time}, bieżący status niepewny',
   'master.dashboard.operationalRequestDeadlineExceeded':
     'Żądanie pulpitu operacyjnego przekroczyło limit czasu przed zakończeniem.',
+  'master.dashboard.operationalFetchUnavailable':
+    'Nie udało się załadować pulpitu operacyjnego. Spróbuj ponownie.',
+  'master.dashboard.error.module.dependency_timeout': 'Przekroczono limit czasu zależności',
+  'master.dashboard.error.module.dependency_admission_unavailable': 'Zależność chwilowo niedostępna (dopuszczenie)',
+  'master.dashboard.error.module.dependency_unavailable': 'Zależność niedostępna',
+  'master.dashboard.error.module.dependency_cancelled': 'Żądanie anulowane',
+  'master.dashboard.error.module.internal_unavailable': 'Tymczasowo niedostępne',
+  'master.dashboard.correlationRef': 'Odniesienie: {id}',
+  'master.platformOps.tools.restrictedTitle': 'Dostęp do narzędzi obserwowalności',
+  'master.platformOps.tools.restrictedDescription':
+    'Grafana, Prometheus i Alertmanager są dostępne tylko przez autoryzowane runbooki operacyjne — nie przez to API konsumenckie.',
+  'master.platformOps.tools.metricsDisabledHint': 'Metryki hosta nie są w pełni skonfigurowane.',
 } as const;

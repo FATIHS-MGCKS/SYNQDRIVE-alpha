@@ -29,6 +29,9 @@ import { loadFrontendMasterDashboardP2b3Budget } from './p2b3-frontend-budget';
 export const OPERATIONAL_REQUEST_DEADLINE_I18N_KEY =
   'master.dashboard.operationalRequestDeadlineExceeded' as const;
 
+export const OPERATIONAL_FETCH_UNAVAILABLE_I18N_KEY =
+  'master.dashboard.operationalFetchUnavailable' as const;
+
 export type OperationalInflightDispatchReason =
   | 'active'
   | 'deadline_exceeded'
@@ -605,10 +608,7 @@ export async function fetchOperationalDashboard(
       }
       if (!isStillCurrentDispatch(requestGen, dispatchIdentityKey)) return null;
       if (lc.callerSettled) return null;
-      return applyOperationalFetchFailure(
-        err instanceof Error ? err.message : 'Dashboard konnte nicht geladen werden',
-        dispatchIdentity,
-      );
+      return applyOperationalFetchFailure(OPERATIONAL_FETCH_UNAVAILABLE_I18N_KEY, dispatchIdentity);
     }
   };
 

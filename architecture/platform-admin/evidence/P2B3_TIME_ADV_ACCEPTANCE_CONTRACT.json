@@ -30,7 +30,7 @@
       { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "TIME12 frontend deadline aborts the operational transport signal" } ] },
     { "id": "TIME13", "meaning": "Frontend timeout retains eligible observations.", "bindings": [
       { "file": "frontend/src/master/dashboard/operational-cache.p2b3.test.ts", "title": "TIME13 frontend timeout retains eligible last-known critical observation" },
-      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-consumer-parity.test.ts", "title": "TIME21 dependency timeout, retained critical, recovery and auth reset" } ] },
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-consumer-parity.test.ts", "title": "TIME21 / SEC14 dependency timeout, retained critical, recovery and auth reset keep real dashboard and sidebar consumers consistent" } ] },
     { "id": "TIME14", "meaning": "Intentional cancellation is not classified as timeout.", "bindings": [
       { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "TIME14 intentional supersession with an abort-ignoring transport" },
       { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "TIME14 intentional logout with an abort-ignoring transport" } ] },
@@ -50,7 +50,7 @@
     { "id": "TIME20", "meaning": "Logout and identity transitions preserve P2B2 isolation.", "bindings": [
       { "file": "frontend/src/master/dashboard/operational-cache.p2b3-real-transport.test.ts", "title": "ADV09 / TIME20 logout then account switch during the deadline race" } ] },
     { "id": "TIME21", "meaning": "Dashboard and sidebar remain consistent.", "bindings": [
-      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-consumer-parity.test.ts", "title": "TIME21 dependency timeout, retained critical, recovery and auth reset" } ] },
+      { "file": "frontend/src/master/dashboard/operational-cache.p2b3-consumer-parity.test.ts", "title": "TIME21 / SEC14 dependency timeout, retained critical, recovery and auth reset keep real dashboard and sidebar consumers consistent" } ] },
     { "id": "TIME22", "meaning": "Configuration validation and invalid-value rejection.", "bindings": [
       { "file": "backend/src/synq/master-dashboard/p2b3-deadline.spec.ts", "title": "TIME22 validates owner-approved defaults and rejects invalid values" },
       { "file": "backend/src/config/master-dashboard-p2b3.config.spec.ts", "title": "TIME22 loads owner-approved defaults into Nest configuration" } ] },

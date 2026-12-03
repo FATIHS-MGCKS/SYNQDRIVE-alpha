@@ -27,6 +27,7 @@ import {
   MasterLoadingState,
   MasterErrorState,
 } from '../shell';
+import { resolveModuleErrorI18nKey } from '../dashboard/module-error-presentation';
 import {
   DOMAIN_LABELS,
   FRESHNESS_LABELS,
@@ -452,7 +453,16 @@ function PlatformStatusCompact({
       </DataCard>
       {data.moduleErrors.platformHealth && (
         <p className="mt-2 text-xs text-[color:var(--status-critical)]" role="alert">
-          Plattformstatus teilweise nicht verfügbar: {data.moduleErrors.platformHealth}
+          {t('master.dashboard.platformStatus.partialUnavailable', {
+            reason: t(resolveModuleErrorI18nKey(data.moduleErrors.platformHealth)),
+          })}
+          {data.moduleErrorDetails?.platformHealth?.correlationId ? (
+            <span className="ml-1 text-muted-foreground">
+              {t('master.dashboard.correlationRef', {
+                id: data.moduleErrorDetails.platformHealth.correlationId,
+              })}
+            </span>
+          ) : null}
         </p>
       )}
     </MasterPageSection>

@@ -1,5 +1,3 @@
-import { Copy, ExternalLink } from 'lucide-react';
-import { toast } from 'sonner';
 import {
   DataCard,
   DataTable,
@@ -164,6 +162,7 @@ function AlertsPanel() {
 }
 
 function ToolsPanel() {
+  const { t } = useLanguage();
   const { data, loading, error, refresh } = usePlatformOpsTabData(
     () => api.admin.platformOps.tools(),
     [],
@@ -173,27 +172,20 @@ function ToolsPanel() {
   if (error) return <ErrorState title="Tools" error={error} onRetry={() => void refresh()} />;
   if (!data) return null;
 
-  const copyTunnel = () => {
-    void navigator.clipboard.writeText(data.sshTunnelExample);
-    toast.success('SSH-Tunnel-Befehl kopiert');
-  };
-
   return (
     <MasterPageSection>
-      <SectionHeader title="Externe Observability-Tools" description={data.grafanaAccessHint} />
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <ToolLink label="Grafana" url={data.grafanaUrl} />
-        <ToolLink label="Prometheus" url={data.prometheusUrl} />
-        <ToolLink label="Alertmanager" url={data.alertmanagerUrl} />
-      </div>
-      <DataCard bodyClassName="p-4 mt-4 space-y-2">
-        <p className="text-sm font-medium">SSH-Tunnel (Beispiel)</p>
-        <code className="block text-xs font-mono break-all p-3 rounded-lg bg-muted/50">{data.sshTunnelExample}</code>
-        <button type="button" className="sq-btn-secondary text-sm px-3 py-1.5 rounded-lg flex items-center gap-2" onClick={copyTunnel}>
-          <Copy className="w-3.5 h-3.5" /> Kopieren
-        </button>
+      <SectionHeader
+        title={t('master.platformOps.tools.restrictedTitle')}
+        description={t('master.platformOps.tools.restrictedDescription')}
+      />
+      <DataCard bodyClassName="p-4 space-y-3">
+        <div className="flex flex-wrap gap-2 text-sm">
+          <StatusChip tone={data.grafanaConfigured ? 'success' : 'neutral'}>Grafana</StatusChip>
+          <StatusChip tone={data.prometheusConfigured ? 'success' : 'neutral'}>Prometheus</StatusChip>
+          <StatusChip tone={data.alertmanagerConfigured ? 'success' : 'neutral'}>Alertmanager</StatusChip>
+        </div>
         {!data.metricsConfigured && (
-          <p className="text-xs text-amber-600">METRICS_BEARER_TOKEN nicht konfiguriert — Host-Metriken eingeschränkt.</p>
+          <p className="text-xs text-amber-600">{t('master.platformOps.tools.metricsDisabledHint')}</p>
         )}
       </DataCard>
     </MasterPageSection>
@@ -248,16 +240,3 @@ function CommunicationHealthPanel() {
   );
 }
 
-function ToolLink({ label, url }: { label: string; url: string }) {
-  return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="flex items-center justify-between p-4 rounded-xl border border-border hover:bg-muted/30 text-sm font-medium"
-    >
-      {label}
-      <ExternalLink className="w-4 h-4 text-muted-foreground" />
-    </a>
-  );
-}

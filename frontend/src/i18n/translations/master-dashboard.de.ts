@@ -80,4 +80,16 @@ export const masterDashboardDe = {
     'Zuletzt bestätigt kritisch ({component}): {summary} — beobachtet {time}, aktueller Status ungewiss',
   'master.dashboard.operationalRequestDeadlineExceeded':
     'Die Betriebs-Dashboard-Anfrage wurde wegen Zeitüberschreitung beendet, bevor die Antwort vollständig war.',
+  'master.dashboard.operationalFetchUnavailable':
+    'Das Betriebs-Dashboard konnte nicht geladen werden. Bitte versuchen Sie es erneut.',
+  'master.dashboard.error.module.dependency_timeout': 'Abhängigkeit hat das Zeitlimit überschritten',
+  'master.dashboard.error.module.dependency_admission_unavailable': 'Abhängigkeit derzeit nicht zugelassen',
+  'master.dashboard.error.module.dependency_unavailable': 'Abhängigkeit nicht verfügbar',
+  'master.dashboard.error.module.dependency_cancelled': 'Anfrage abgebrochen',
+  'master.dashboard.error.module.internal_unavailable': 'Vorübergehend nicht verfügbar',
+  'master.dashboard.correlationRef': 'Referenz: {id}',
+  'master.platformOps.tools.restrictedTitle': 'Zugang zu Observability-Tools',
+  'master.platformOps.tools.restrictedDescription':
+    'Grafana, Prometheus und Alertmanager sind nur über autorisierte Betriebs-Runbooks verfügbar — nicht über diese Consumer-API.',
+  'master.platformOps.tools.metricsDisabledHint': 'Host-Metriken sind nicht vollständig konfiguriert.',
 } as const;

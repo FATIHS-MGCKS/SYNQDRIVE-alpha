@@ -9,30 +9,11 @@ import {
   getDashboardDependencyAdmission,
 } from './p2b3-dependency-admission';
 import type { MasterDashboardP2b3Budget } from './p2b3-deadline-budget.config';
+import { OperationalDependencyDeadlineError } from './p2b3-caller-deadline-error';
 
-export const P2B3_CALLER_DEADLINE_MARKER = 'timeout' as const;
-export const P2B3_ADMISSION_BUSY_MARKER = 'admission_unavailable' as const;
+export { P2B3_CALLER_DEADLINE_MARKER, OperationalDependencyDeadlineError } from './p2b3-caller-deadline-error';
 
-export class OperationalDependencyDeadlineError extends Error {
-  readonly kind = 'caller_deadline' as const;
-  readonly dependency: string;
-
-  constructor(dependency: string) {
-    super(`${dependency}_caller_deadline_exceeded`);
-    this.name = 'OperationalDependencyDeadlineError';
-    this.dependency = dependency;
-  }
-}
-
-export function moduleErrorFromDependencyFailure(err: unknown): string {
-  if (err instanceof OperationalDependencyDeadlineError) {
-    return P2B3_CALLER_DEADLINE_MARKER;
-  }
-  if (err instanceof OperationalDependencyAdmissionError) {
-    return P2B3_ADMISSION_BUSY_MARKER;
-  }
-  return String((err as Error)?.message ?? err);
-}
+export { P2B3_ADMISSION_BUSY_MARKER } from './p2b3-dependency-admission';
 
 export interface ComposerDeadlineContext {
   readonly startedAtMs: number;
