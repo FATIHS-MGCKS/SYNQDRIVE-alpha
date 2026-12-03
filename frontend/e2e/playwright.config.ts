@@ -5,12 +5,21 @@ const mobileChromium = {
   defaultBrowserType: 'chromium' as const,
 };
 
+const p2b5PlaywrightJsonReport = process.env.MASTER_DASHBOARD_P2B5_PLAYWRIGHT_JSON_REPORT;
+const reporters: Parameters<typeof defineConfig>[0]['reporter'] = [
+  ['list'],
+  ['html', { open: 'never', outputFolder: 'playwright-report' }],
+];
+if (p2b5PlaywrightJsonReport) {
+  reporters.push(['json', { outputFile: p2b5PlaywrightJsonReport }]);
+}
+
 export default defineConfig({
   testDir: '.',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
+  reporter: reporters,
   use: {
     baseURL: 'http://127.0.0.1:5173',
     trace: 'on-first-retry',

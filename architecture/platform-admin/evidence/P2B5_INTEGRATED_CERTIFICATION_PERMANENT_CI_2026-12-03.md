@@ -102,8 +102,19 @@
 | FIX06 VO5B | Differential on `main` vs PR: identical local/postgres-integration failure signature without CI disposable infra — **inherited**, not PR-introduced |
 | FIX07 | Pending exact-head CI after push |
 
+## Terminal certification closeout (CLOSE01–CLOSE06, 2026-12-03)
+
+| Close | Outcome |
+|-------|---------|
+| CLOSE01 artifact collision | Job-scoped uploads `p2b5-evidence-job-*`; `ci-gate` merges via `pattern: p2b5-evidence-job-*`; reports + screenshots co-uploaded |
+| CLOSE02 structured authority | Extension-discriminated JSON parsers; `.jest.json` / `.vitest.json` / `.playwright.json`; stdout counts rejected; mandatory `structuredReportRelative`; INT01–INT15 inventory from contract |
+| CLOSE03 provenance | `ciRunIdentity` + SHA binding; canonical screenshot filename matrix (not count-only); stale structured report rejection at aggregate |
+| CLOSE04 negatives | Fail-closed **13/13** (stdout counts, duplicate gate, CI identity mismatch, skip/SHA/missing gates) |
+| CLOSE05 VO5B | `vo5b-p4a-offboard-postgres-differential.sh` added; **not executed on this agent** (Docker unavailable) — must run on CI disposable infra |
+| CLOSE06 | `MANIFEST_AND_WORKFLOW_PARITY_OK`; traceability gate `jest-json` 20/20 @ worktree HEAD; full entrypoint + exact-head CI **pending post-push** |
+
 ## Residual / inherited
 
-- Exact-head GitHub `master-dashboard-certification` workflow: **pending post–integrity-seal push** (owner verification).
+- Exact-head GitHub `master-dashboard-certification` workflow: **pending post–terminal-closeout push** (owner verification).
 - Playwright full entrypoint may flake if port `5173` is occupied by a stale dev server on shared agents — CI starts clean; local runs should free the port first.
 - Inherited non-dashboard CI failures on `main` are **not** waived by this workstream.

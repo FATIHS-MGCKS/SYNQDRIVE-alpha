@@ -5,6 +5,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { resolveFromRepoRelative, toRepoRelativePath } from './master-dashboard-p2b5-evidence-paths.mjs';
+
+const CONTRACT_PATH = path.join(
+  'architecture',
+  'platform-admin',
+  'evidence',
+  'MASTER_DASHBOARD_P2B5_INTEGRATED_CERTIFICATION_CONTRACT.json',
+);
+
+export const STRUCTURED_COUNT_KINDS = new Set(['jest-json', 'vitest-json', 'playwright-json']);
 
 /** Gates that do not emit jest/vitest/playwright test inventories (shell validate / boot). */
 export const GATES_WITHOUT_STRUCTURED_TEST_COUNTS = new Set([
@@ -24,6 +34,8 @@ export function gitHeadSha(repoRoot) {
 
 export function parseJestJsonReport(filePath) {
   if (!filePath || !fs.existsSync(filePath)) return null;
+  const base = path.basename(filePath);
+  if (base.endsWith('.vitest.json') || base.endsWith('.playwright.json')) return null;
   const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
   if (data.numTotalTests == null) return null;
   return {
@@ -38,13 +50,27 @@ export function parseJestJsonReport(filePath) {
 
 export function parseVitestJsonReport(filePath) {
   if (!filePath || !fs.existsSync(filePath)) return null;
+  if (!String(filePath).endsWith('.vitest.json')) return null;
   const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  if (data.numTotalTests == null || data.testResults != null) return null;
+  if (data.numTotalTests == null) return null;
   const failed = Number(data.numFailedTests ?? 0);
   const passed = Number(data.numPassedTests ?? 0);
   const skipped = Number(data.numSkippedTests ?? 0);
   const total = Number(data.numTotalTests ?? passed + failed + skipped);
   return { kind: 'vitest-json', failed, passed, skipped, total, success: failed === 0 };
+}
+
+export function parseStructuredReportFile(filePath) {
+  if (!filePath || !fs.existsSync(filePath)) return null;
+  const base = path.basename(filePath);
+  if (base.endsWith('.vitest.json')) return parseVitestJsonReport(filePath);
+  if (base.endsWith('.playwright.json')) return parsePlaywrightJsonReport(filePath);
+  if (base.endsWith('.jest.json') || base.endsWith('.structured.json')) return parseJestJsonReport(filePath);
+  const playwright = parsePlaywrightJsonReport(filePath);
+  if (playwright) return playwright;
+  const vitest = parseVitestJsonReport(filePath);
+  if (vitest) return vitest;
+  return parseJestJsonReport(filePath);
 }
 
 export function parsePlaywrightJsonReport(filePath) {
@@ -163,6 +189,109 @@ export function readGateEvidenceFiles(outDir) {
     .map((f) => JSON.parse(fs.readFileSync(path.join(outDir, f), 'utf8')));
 }
 
+export function buildCanonicalScreenshotFilenameSet() {
+  const scenarios = [
+    'E01',
+    'E02',
+    'E03',
+    'E04',
+    'E05',
+    'E06',
+    'E07',
+    'E08',
+    'E09',
+    'E10',
+    'E11',
+    'E12',
+    'E13',
+    'E14',
+    'E15',
+    'E16',
+  ];
+  const viewports = [
+    'desktop-light-1440x900',
+    'desktop-dark-1440x900',
+    'mobile-light-390x844',
+    'mobile-dark-390x844',
+  ];
+  const expected = new Set();
+  for (const scenario of scenarios) {
+    if (scenario === 'E16') continue;
+    for (const vp of viewports) {
+      expected.add(`${scenario}-${vp}.png`);
+    }
+  }
+  for (const vp of viewports) {
+    expected.add(`E16-${vp}.png`);
+  }
+  return expected;
+}
+
+function loadIntegratedCertificationContract(repoRoot) {
+  const abs = path.join(repoRoot, CONTRACT_PATH);
+  if (!fs.existsSync(abs)) {
+    throw new Error(`integrated_contract_missing:${CONTRACT_PATH}`);
+  }
+  return JSON.parse(fs.readFileSync(abs, 'utf8'));
+}
+
+function collectJestPassedTitles(jestReportPath) {
+  const data = JSON.parse(fs.readFileSync(jestReportPath, 'utf8'));
+  const titles = [];
+  for (const suite of data.testResults ?? []) {
+    for (const assertion of suite.assertionResults ?? []) {
+      if (assertion.status === 'passed') {
+        titles.push(String(assertion.title ?? assertion.fullName ?? ''));
+      }
+    }
+  }
+  return titles;
+}
+
+function resolveStructuredReportAbsolute(repoRoot, outDir, rel, absoluteFallback) {
+  const candidates = [
+    resolveFromRepoRelative(repoRoot, rel),
+    rel && outDir ? path.resolve(outDir, rel) : null,
+    rel && outDir ? path.join(outDir, path.basename(rel)) : null,
+    absoluteFallback && fs.existsSync(absoluteFallback) ? absoluteFallback : null,
+  ].filter(Boolean);
+  return candidates.find((p) => fs.existsSync(p)) ?? null;
+}
+
+export function validateIntegratedAdversarialInventory(repoRoot, jestReportRelative, outDir = null) {
+  const reportPath =
+    (outDir && fs.existsSync(path.resolve(outDir, jestReportRelative))
+      ? path.resolve(outDir, jestReportRelative)
+      : null) ?? resolveFromRepoRelative(repoRoot, jestReportRelative);
+  if (!reportPath || !fs.existsSync(reportPath)) {
+    return { ok: false, reason: 'integrated_adversarial_report_missing', jestReportRelative };
+  }
+  const contract = loadIntegratedCertificationContract(repoRoot);
+  const entries = contract.integratedAdversarial ?? [];
+  if (entries.length !== 15) {
+    return { ok: false, reason: `integrated_contract_count:${entries.length}` };
+  }
+  const passedTitles = collectJestPassedTitles(reportPath);
+  const missing = [];
+  for (const int of entries) {
+    const binding = int.bindings?.[0];
+    if (!binding?.title) {
+      missing.push(`${int.id}:missing_binding`);
+      continue;
+    }
+    const matched = passedTitles.some(
+      (t) => t.includes(int.id) || t === binding.title || t.endsWith(binding.title),
+    );
+    if (!matched) {
+      missing.push(`${int.id}:${binding.title}`);
+    }
+  }
+  if (missing.length > 0) {
+    return { ok: false, reason: 'integrated_adversarial_missing_tests', missing: missing.slice(0, 10) };
+  }
+  return { ok: true, inventory: entries.map((e) => e.id) };
+}
+
 export function p2aEvidenceDir(repoRoot, options = {}) {
   if (process.env.MASTER_DASHBOARD_P2A_EVIDENCE_DIR) {
     return path.resolve(process.env.MASTER_DASHBOARD_P2A_EVIDENCE_DIR);
@@ -244,15 +373,19 @@ export function validatePlaywrightScreenshotArtifacts(repoRoot, p2aDir, expected
       verifiedFiles,
     };
   }
-  const spec = path.join(repoRoot, 'frontend/e2e/master-dashboard-p2a-r3.spec.ts');
-  const source = fs.readFileSync(spec, 'utf8');
-  const manifestBlock = source.match(/SCREENSHOT_MATRIX\s*=\s*\[([\s\S]*?)\]\s*as const/);
-  if (!manifestBlock) {
-    return { ok: false, reason: 'screenshot_matrix_source_missing' };
+  const expectedFiles = buildCanonicalScreenshotFilenameSet();
+  for (const row of rows) {
+    const file = path.basename(String(row.screenshotPath ?? row.screenshotFile ?? row.path ?? ''));
+    if (!file || !expectedFiles.has(file)) {
+      return { ok: false, reason: `screenshot_unexpected_manifest_file:${file || '(empty)'}` };
+    }
+    const expectedName = `${row.scenario}-${row.viewport}.png`;
+    if (file !== expectedName) {
+      return { ok: false, reason: `screenshot_manifest_filename_mismatch:${file}!=${expectedName}` };
+    }
   }
-  const declared = [...manifestBlock[1].matchAll(/file:\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
-  if (declared.length !== expectedScreenshotManifest) {
-    return { ok: false, reason: `screenshot_matrix_declared_${declared.length}_expected_${expectedScreenshotManifest}` };
+  if (expectedFiles.size !== rows.length) {
+    return { ok: false, reason: `screenshot_canonical_coverage:${rows.length}/${expectedFiles.size}` };
   }
   return {
     ok: true,
@@ -292,6 +425,13 @@ export function assertEvidenceComplete({
     throw new Error(`evidence_unexpected_gates:${extra.join(',')}`);
   }
 
+  const ciIdentities = new Set(
+    records.map((r) => r.ciRunIdentity).filter((v) => v && v !== 'local:0'),
+  );
+  if (ciIdentities.size > 1) {
+    throw new Error(`evidence_ci_run_identity_mismatch:${[...ciIdentities].join('|')}`);
+  }
+
   for (const id of mandatoryGateIds) {
     const r = byId.get(id);
     if (!r.testedCodeSha || r.testedCodeSha === 'unknown') {
@@ -305,8 +445,14 @@ export function assertEvidenceComplete({
     }
     if (!GATES_WITHOUT_STRUCTURED_TEST_COUNTS.has(id)) {
       const counts = r.counts ?? {};
-      if (counts.kind === 'unknown' || counts.total === 0) {
-        throw new Error(`evidence_zero_or_unknown_test_counts:${id}:${JSON.stringify(counts)}`);
+      if (!STRUCTURED_COUNT_KINDS.has(counts.kind)) {
+        throw new Error(`evidence_non_structured_test_counts:${id}:${JSON.stringify(counts)}`);
+      }
+      if (counts.total == null || counts.passed == null || counts.failed == null || counts.skipped == null) {
+        throw new Error(`evidence_incomplete_count_fields:${id}:${JSON.stringify(counts)}`);
+      }
+      if (counts.total === 0) {
+        throw new Error(`evidence_zero_test_counts:${id}`);
       }
       if (counts.failed > 0) {
         throw new Error(`evidence_tests_failed:${id}:${counts.failed}`);
@@ -314,9 +460,34 @@ export function assertEvidenceComplete({
       if (counts.skipped > 0) {
         throw new Error(`evidence_tests_skipped:${id}:${counts.skipped}`);
       }
-      if (r.structuredReportPath && !fs.existsSync(r.structuredReportPath)) {
-        throw new Error(`evidence_structured_report_missing:${id}`);
+      const rel = r.structuredReportRelative ?? toRepoRelativePath(repoRoot, r.structuredReportPath);
+      if (!rel) {
+        throw new Error(`evidence_structured_report_path_missing:${id}`);
       }
+      const absReport = resolveStructuredReportAbsolute(repoRoot, outDir, rel, r.structuredReportPath);
+      if (!absReport || !fs.existsSync(absReport)) {
+        throw new Error(`evidence_structured_report_missing:${id}:${rel}`);
+      }
+      const reparsed = parseStructuredReportFile(absReport);
+      if (!reparsed || !STRUCTURED_COUNT_KINDS.has(reparsed.kind)) {
+        throw new Error(`evidence_structured_report_malformed:${id}`);
+      }
+      if (reparsed.passed !== counts.passed || reparsed.total !== counts.total) {
+        throw new Error(
+          `evidence_structured_report_stale:${id}:record=${JSON.stringify(counts)}:file=${JSON.stringify(reparsed)}`,
+        );
+      }
+    }
+  }
+
+  const integrated = byId.get('GATE_INTEGRATED_ADVERSARIAL');
+  if (integrated) {
+    const rel =
+      integrated.structuredReportRelative ??
+      toRepoRelativePath(repoRoot, integrated.structuredReportPath);
+    const inventory = validateIntegratedAdversarialInventory(repoRoot, rel, outDir);
+    if (!inventory.ok) {
+      throw new Error(`evidence_integrated_inventory_invalid:${inventory.reason}:${JSON.stringify(inventory.missing ?? [])}`);
     }
   }
 
@@ -342,6 +513,7 @@ export function assertEvidenceComplete({
     testedCodeSha,
     recordedAt: new Date().toISOString(),
     executionIdentity: `${testedCodeSha}:p2b5-certification`,
+    ciRunIdentity: records[0]?.ciRunIdentity ?? null,
     gates: mandatoryGateIds.map((id) => byId.get(id)),
     expectedPlaywrightCases,
     expectedScreenshotManifest,

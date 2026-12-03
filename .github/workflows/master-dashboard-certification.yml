@@ -21,6 +21,8 @@ env:
   JWT_SECRET: ci-synqdrive-nest-boot-check-jwt-secret-not-for-production
   MASTER_DASHBOARD_P2B5_EVIDENCE_DIR: ${{ github.workspace }}/master-dashboard-p2b5-cert-evidence
   MASTER_DASHBOARD_P2A_EVIDENCE_DIR: ${{ github.workspace }}/master-dashboard-p2b5-cert-evidence/p2a-r3
+  GITHUB_RUN_ID: ${{ github.run_id }}
+  GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
 
 jobs:
   install-lockfile:
@@ -58,7 +60,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: master-dashboard-p2b5-gate-evidence
+          name: p2b5-evidence-job-execution-authority
           path: master-dashboard-p2b5-cert-evidence/gate-*.json
           if-no-files-found: error
           retention-days: 14
@@ -83,7 +85,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: master-dashboard-p2b5-gate-evidence
+          name: p2b5-evidence-job-typecheck
           path: master-dashboard-p2b5-cert-evidence/gate-*.json
           if-no-files-found: error
           retention-days: 14
@@ -112,8 +114,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: master-dashboard-p2b5-gate-evidence
-          path: master-dashboard-p2b5-cert-evidence/gate-*.json
+          name: p2b5-evidence-job-backend-certification
+          path: |
+            master-dashboard-p2b5-cert-evidence/gate-*.json
+            master-dashboard-p2b5-cert-evidence/reports/**
           if-no-files-found: error
           retention-days: 14
 
@@ -137,8 +141,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: master-dashboard-p2b5-gate-evidence
-          path: master-dashboard-p2b5-cert-evidence/gate-*.json
+          name: p2b5-evidence-job-frontend-certification
+          path: |
+            master-dashboard-p2b5-cert-evidence/gate-*.json
+            master-dashboard-p2b5-cert-evidence/reports/**
           if-no-files-found: error
           retention-days: 14
 
@@ -167,9 +173,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: master-dashboard-p2b5-gate-evidence
+          name: p2b5-evidence-job-playwright-p2a
           path: |
             master-dashboard-p2b5-cert-evidence/gate-*.json
+            master-dashboard-p2b5-cert-evidence/reports/**
             master-dashboard-p2b5-cert-evidence/p2a-r3/**
           if-no-files-found: error
           retention-days: 14
@@ -203,7 +210,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: master-dashboard-p2b5-gate-evidence
+          name: p2b5-evidence-job-i18n-authority
           path: master-dashboard-p2b5-cert-evidence/gate-*.json
           if-no-files-found: error
           retention-days: 14
@@ -228,7 +235,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: master-dashboard-p2b5-gate-evidence
+          name: p2b5-evidence-job-production-build
           path: master-dashboard-p2b5-cert-evidence/gate-*.json
           if-no-files-found: error
           retention-days: 14
@@ -265,7 +272,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: master-dashboard-p2b5-gate-evidence
+          name: p2b5-evidence-job-nest-boot-check
           path: master-dashboard-p2b5-cert-evidence/gate-*.json
           if-no-files-found: error
           retention-days: 14
@@ -296,7 +303,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: master-dashboard-p2b5-gate-evidence
+          name: p2b5-evidence-job-release-isolation-proof
           path: master-dashboard-p2b5-cert-evidence/gate-*.json
           if-no-files-found: error
           retention-days: 14
@@ -314,7 +321,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: master-dashboard-p2b5-gate-evidence
+          name: p2b5-evidence-job-module-registry
           path: master-dashboard-p2b5-cert-evidence/gate-*.json
           if-no-files-found: error
           retention-days: 14
@@ -356,7 +363,7 @@ jobs:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
       - uses: actions/download-artifact@v4
         with:
-          name: master-dashboard-p2b5-gate-evidence
+          pattern: p2b5-evidence-job-*
           path: master-dashboard-p2b5-cert-evidence
           merge-multiple: true
       - name: Verify mandatory gate evidence (fail-closed aggregate)

@@ -15,15 +15,16 @@ const WORKFLOW_PATH = path.join(REPO_ROOT, '.github/workflows/master-dashboard-c
 const evidenceUrl = pathToFileURL(path.join(__dirname, 'master-dashboard-p2b5-gate-evidence.mjs')).href;
 const {
   gitHeadSha,
-  parseTestCounts,
-  parseJestJsonReport,
-  parseVitestJsonReport,
-  parsePlaywrightJsonReport,
+  parseStructuredReportFile,
+  GATES_WITHOUT_STRUCTURED_TEST_COUNTS,
   writeGateEvidence,
   readGateEvidenceFiles,
   p2aEvidenceDir,
   assertEvidenceComplete,
 } = await import(evidenceUrl);
+const { toRepoRelativePath } = await import(
+  pathToFileURL(path.join(__dirname, 'master-dashboard-p2b5-evidence-paths.mjs')).href
+);
 
 const DEFAULT_EVIDENCE_DIR =
   process.env.MASTER_DASHBOARD_P2B5_EVIDENCE_DIR ||
@@ -104,6 +105,20 @@ export function assertWorkflowParity(manifest, workflowPath = WORKFLOW_PATH) {
       fail('workflow job must not set continue-on-error: true');
     }
   }
+  if (workflow.includes('name: master-dashboard-p2b5-gate-evidence')) {
+    fail('workflow must not reuse immutable artifact name master-dashboard-p2b5-gate-evidence');
+  }
+  if (!workflow.includes('pattern: p2b5-evidence-job-')) {
+    fail('ci-gate must download merged artifacts via pattern p2b5-evidence-job-*');
+  }
+  const uploadNames = [...workflow.matchAll(/name:\s+p2b5-evidence-job-([\w-]+)/g)].map((m) => m[0]);
+  if (uploadNames.length < 10) {
+    fail(`workflow must upload job-scoped p2b5-evidence-job-* artifacts (found ${uploadNames.length})`);
+  }
+  const uniqueUploads = new Set(uploadNames);
+  if (uniqueUploads.size !== uploadNames.length) {
+    fail('workflow duplicate p2b5-evidence-job artifact upload names');
+  }
   for (const gate of manifest.mandatoryGates) {
     const marker = `master-dashboard-p2b5-exec-gate.sh ${gate.id}`;
     if (!workflow.includes(marker)) {
@@ -148,14 +163,16 @@ export function runGate(gateId, manifest = loadManifest(), options = {}) {
   const startedAt = new Date().toISOString();
   const reportsDir = path.join(evidenceDir, 'reports');
   fs.mkdirSync(reportsDir, { recursive: true });
-  const structuredReportPath = path.join(reportsDir, `${gateId}.structured.json`);
+  const jestReportPath = path.join(reportsDir, `${gateId}.jest.json`);
+  const vitestReportPath = path.join(reportsDir, `${gateId}.vitest.json`);
+  const playwrightReportPath = path.join(reportsDir, `${gateId}.playwright.json`);
 
   let run;
   if (gate.shell) {
     run = spawnSync('bash', ['-c', gate.shell], { cwd: REPO_ROOT, encoding: 'utf8', env: process.env });
   } else {
     const wd = gate.workingDirectory === 'frontend' ? 'frontend' : 'backend';
-    run = spawnSync('npm', ['run', gate.npmScript, '--', '--json', '--outputFile', structuredReportPath], {
+    run = spawnSync('npm', ['run', gate.npmScript, '--', '--json', '--outputFile', jestReportPath], {
       cwd: path.join(REPO_ROOT, wd),
       encoding: 'utf8',
       env: process.env,
@@ -164,18 +181,11 @@ export function runGate(gateId, manifest = loadManifest(), options = {}) {
   }
   const finishedAt = new Date().toISOString();
 
-  let counts = parseTestCounts(run.stdout ?? '', run.stderr ?? '');
-  let resolvedStructuredReportPath = fs.existsSync(structuredReportPath) ? structuredReportPath : null;
-  const reportCandidates = [
-    structuredReportPath,
-    path.join(reportsDir, `${gateId}.vitest.json`),
-    path.join(reportsDir, `${gateId}.playwright.json`),
-  ];
+  let resolvedStructuredReportPath = null;
+  let counts = { kind: 'unknown', passed: 0, failed: 0, skipped: 0, total: 0 };
+  const reportCandidates = [jestReportPath, vitestReportPath, playwrightReportPath];
   for (const candidate of reportCandidates) {
-    const jestJson = parseJestJsonReport(candidate);
-    const vitestJson = parseVitestJsonReport(candidate);
-    const playwrightJson = parsePlaywrightJsonReport(candidate);
-    const structured = jestJson ?? vitestJson ?? playwrightJson;
+    const structured = parseStructuredReportFile(candidate);
     if (structured) {
       counts = structured;
       resolvedStructuredReportPath = candidate;
@@ -183,9 +193,21 @@ export function runGate(gateId, manifest = loadManifest(), options = {}) {
     }
   }
 
+  const ciRunId = process.env.GITHUB_RUN_ID ?? null;
+  const ciRunAttempt = process.env.GITHUB_RUN_ATTEMPT ?? null;
+  const ciRunIdentity =
+    ciRunId != null && ciRunAttempt != null ? `${ciRunId}:${ciRunAttempt}` : process.env.CI ? 'ci:unknown' : 'local:0';
+
+  const structuredReportRelative = resolvedStructuredReportPath
+    ? toRepoRelativePath(REPO_ROOT, resolvedStructuredReportPath)
+    : null;
+
   const record = {
     gateId,
     testedCodeSha,
+    ciRunId,
+    ciRunAttempt,
+    ciRunIdentity,
     executionIdentity: `${testedCodeSha}:${gateId}:${startedAt}`,
     startedAt,
     finishedAt,
@@ -194,6 +216,7 @@ export function runGate(gateId, manifest = loadManifest(), options = {}) {
     workingDirectory: gate.workingDirectory ?? 'backend',
     counts,
     structuredReportPath: resolvedStructuredReportPath,
+    structuredReportRelative,
     stdoutTail: (run.stdout ?? '').slice(-8000),
     stderrTail: (run.stderr ?? '').slice(-8000),
     artifactPaths: [],
@@ -202,24 +225,37 @@ export function runGate(gateId, manifest = loadManifest(), options = {}) {
   if (gate.id === 'GATE_PLAYWRIGHT_P2A') {
     const p2aDir = p2aEvidenceDir(REPO_ROOT, { evidenceDir });
     const manifestPath = path.join(p2aDir, 'screenshot-manifest.json');
-    record.artifactPaths.push(manifestPath);
-    record.p2aEvidenceDir = p2aDir;
+    const manifestRel = toRepoRelativePath(REPO_ROOT, manifestPath);
+    if (manifestRel) record.artifactPaths.push(manifestRel);
+    record.p2aEvidenceDir = toRepoRelativePath(REPO_ROOT, p2aDir);
     if (fs.existsSync(manifestPath)) {
       const rows = JSON.parse(fs.readFileSync(manifestPath, 'utf8')).rows ?? [];
       record.screenshotManifest = {
         ok: rows.length === manifest.expectedScreenshotManifest,
         manifestEntries: rows.length,
-        manifestPath,
+        manifestPath: manifestRel,
       };
       for (const row of rows) {
-        const p = row.screenshotPath ?? row.path;
-        if (p) record.artifactPaths.push(p);
+        const p = row.screenshotPath ?? row.screenshotFile ?? row.path;
+        if (p) {
+          const relShot = path.basename(String(p));
+          record.artifactPaths.push(
+            toRepoRelativePath(REPO_ROOT, path.join(p2aDir, relShot)) ?? `master-dashboard-p2b5-cert-evidence/p2a-r3/${relShot}`,
+          );
+        }
       }
     }
   }
 
   if (options.recordEvidence !== false) {
     writeGateEvidence(evidenceDir, record);
+  }
+
+  if (!GATES_WITHOUT_STRUCTURED_TEST_COUNTS.has(gateId)) {
+    if (!structuredReportRelative || counts.kind === 'unknown') {
+      console.error(`[p2b5-gate-orchestrator] gate ${gateId} missing structured test report`);
+      process.exit(run.status === 0 ? 41 : run.status ?? 1);
+    }
   }
 
   if (run.status !== 0) {

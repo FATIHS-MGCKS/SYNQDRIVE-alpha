@@ -97,7 +97,8 @@ for (const scenario of SCENARIOS) {
         viewport: vp.slug,
         theme: vp.theme,
         verdict: 'PASS',
-        screenshotPath,
+        screenshotFile: fileName,
+        screenshotPath: fileName,
       });
     });
   }
@@ -163,7 +164,8 @@ for (const vp of VIEWPORT_MATRIX) {
       viewport: vp.slug,
       theme: vp.theme,
       verdict: 'PASS',
-      screenshotPath,
+      screenshotFile: fileName,
+      screenshotPath: fileName,
     });
   });
 }
