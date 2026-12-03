@@ -22,7 +22,7 @@ const {
   p2aEvidenceDir,
   assertEvidenceComplete,
 } = await import(evidenceUrl);
-const { toRepoRelativePath } = await import(
+const { structuredReportRelativeForRecord, toRepoRelativePath } = await import(
   pathToFileURL(path.join(__dirname, 'master-dashboard-p2b5-evidence-paths.mjs')).href
 );
 
@@ -199,7 +199,7 @@ export function runGate(gateId, manifest = loadManifest(), options = {}) {
     ciRunId != null && ciRunAttempt != null ? `${ciRunId}:${ciRunAttempt}` : process.env.CI ? 'ci:unknown' : 'local:0';
 
   const structuredReportRelative = resolvedStructuredReportPath
-    ? toRepoRelativePath(REPO_ROOT, resolvedStructuredReportPath)
+    ? structuredReportRelativeForRecord(REPO_ROOT, evidenceDir, resolvedStructuredReportPath)
     : null;
 
   const record = {
@@ -252,9 +252,13 @@ export function runGate(gateId, manifest = loadManifest(), options = {}) {
   }
 
   if (!GATES_WITHOUT_STRUCTURED_TEST_COUNTS.has(gateId)) {
-    if (!structuredReportRelative || counts.kind === 'unknown') {
+    if (counts.kind === 'unknown' || !resolvedStructuredReportPath) {
       console.error(`[p2b5-gate-orchestrator] gate ${gateId} missing structured test report`);
       process.exit(run.status === 0 ? 41 : run.status ?? 1);
+    }
+    if (!structuredReportRelative) {
+      console.error(`[p2b5-gate-orchestrator] gate ${gateId} missing portable structuredReportRelative`);
+      process.exit(41);
     }
   }
 
@@ -265,6 +269,28 @@ export function runGate(gateId, manifest = loadManifest(), options = {}) {
     process.exit(run.status ?? 1);
   }
   return record;
+}
+
+export function runFullLocalCertificationGates(manifest = loadManifest()) {
+  const evidenceDir = DEFAULT_EVIDENCE_DIR;
+  fs.mkdirSync(evidenceDir, { recursive: true });
+  validateManifestStructure(manifest);
+  const testedCodeSha = gitHeadSha(REPO_ROOT);
+  console.log(`[p2b5-gate-orchestrator] FULL_LOCAL testedCodeSha=${testedCodeSha}`);
+  for (const gate of manifest.mandatoryGates) {
+    console.log(`[p2b5-gate-orchestrator] ==> ${gate.id}`);
+    runGate(gate.id, manifest, { evidenceDir, testedCodeSha });
+  }
+  assertEvidenceComplete({
+    repoRoot: REPO_ROOT,
+    outDir: evidenceDir,
+    mandatoryGateIds: manifest.mandatoryGates.map((g) => g.id),
+    testedCodeSha,
+    expectedPlaywrightCases: manifest.expectedPlaywrightCases,
+    expectedScreenshotManifest: manifest.expectedScreenshotManifest,
+    p2aDir: p2aEvidenceDir(REPO_ROOT, { evidenceDir }),
+  });
+  console.log('[p2b5-gate-orchestrator] ALL_FULL_LOCAL_MANDATORY_GATES_PASS');
 }
 
 export function runLocalCertificationGates(manifest = loadManifest()) {
@@ -323,6 +349,10 @@ function main() {
   }
   if (cmd === '--run-local') {
     runLocalCertificationGates();
+    return;
+  }
+  if (cmd === '--run-full-local') {
+    runFullLocalCertificationGates();
     return;
   }
   if (cmd === '--gate' && args[1]) {

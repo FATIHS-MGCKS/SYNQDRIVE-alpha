@@ -15,6 +15,60 @@ function runNode(args: string[]) {
   return spawnSync('node', [ORCHESTRATOR, ...args], { cwd: REPO_ROOT, encoding: 'utf8' });
 }
 
+function gateForBindingFile(file: string): string {
+  if (file.startsWith('frontend/')) return 'GATE_FRONTEND_DASHBOARD';
+  if (file.includes('master-dashboard-p2b5-fail-closed-negative')) return 'GATE_FAIL_CLOSED_NEGATIVE';
+  if (file.includes('p2b4-sec-closeout')) return 'GATE_BACKEND_BOUNDED';
+  return 'GATE_INTEGRATED_ADVERSARIAL';
+}
+
+function writeIntegratedBindingReports(tmp: string) {
+  const contract = JSON.parse(
+    fs.readFileSync(
+      path.join(REPO_ROOT, 'architecture/platform-admin/evidence/MASTER_DASHBOARD_P2B5_INTEGRATED_CERTIFICATION_CONTRACT.json'),
+      'utf8',
+    ),
+  );
+  const reports = path.join(tmp, 'reports');
+  fs.mkdirSync(reports, { recursive: true });
+  const byGate = new Map<string, Array<{ file: string; title: string }>>();
+  for (const row of contract.integratedAdversarial ?? []) {
+    const binding = row.bindings?.[0];
+    if (!binding?.file || !binding.title) continue;
+    const gateId = gateForBindingFile(binding.file);
+    if (!byGate.has(gateId)) byGate.set(gateId, []);
+    byGate.get(gateId)!.push({
+      file: path.join(REPO_ROOT, binding.file),
+      title: binding.title,
+    });
+  }
+  for (const [gateId, bindings] of byGate.entries()) {
+    const isVitest = gateId === 'GATE_FRONTEND_DASHBOARD';
+    const ext = isVitest ? 'vitest.json' : 'jest.json';
+    const byFile = new Map<string, Array<{ title: string; status: string }>>();
+    for (const b of bindings) {
+      if (!byFile.has(b.file)) byFile.set(b.file, []);
+      byFile.get(b.file)!.push({ title: b.title, status: 'passed' });
+    }
+    const testResults = [...byFile.entries()].map(([name, assertionResults]) => ({ name, assertionResults }));
+    const total = bindings.length;
+    const body: Record<string, unknown> = {
+      numTotalTests: total,
+      numPassedTests: total,
+      numFailedTests: 0,
+      success: true,
+      testResults,
+    };
+    if (isVitest) {
+      body.numSkippedTests = 0;
+    } else {
+      body.numPendingTests = 0;
+      body.numTodoTests = 0;
+    }
+    fs.writeFileSync(path.join(reports, `${gateId}.${ext}`), `${JSON.stringify(body)}\n`);
+  }
+}
+
 describe('P2B.5 fail-closed negative certification', () => {
   it('INT15 — rejects empty mandatory gate manifest', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'p2b5-empty-'));
@@ -124,9 +178,7 @@ describe('P2B.5 fail-closed negative certification', () => {
         'utf8',
       ),
     );
-    const intTitles = (contract.integratedAdversarial ?? []).map(
-      (row: { bindings?: { title: string }[] }) => row.bindings?.[0]?.title,
-    ).filter(Boolean) as string[];
+    writeIntegratedBindingReports(tmp);
     for (const gate of manifest.mandatoryGates) {
       const needsCounts = ![
         'GATE_EXECUTION_AUTHORITY',
@@ -138,13 +190,13 @@ describe('P2B.5 fail-closed negative certification', () => {
         'GATE_I18N_AUTHORITY',
       ].includes(gate.id);
       const pending = gate.id === 'GATE_TRACEABILITY' ? 2 : 0;
-      const total =
-        gate.id === 'GATE_INTEGRATED_ADVERSARIAL' ? intTitles.length : gate.id === 'GATE_TRACEABILITY' ? 12 : 10;
-      const passed =
-        gate.id === 'GATE_INTEGRATED_ADVERSARIAL' ? intTitles.length : total - pending;
+      const isVitest = gate.id === 'GATE_FRONTEND_DASHBOARD';
+      const isPlaywright = gate.id === 'GATE_PLAYWRIGHT_P2A';
+      const total = gate.id === 'GATE_TRACEABILITY' ? 12 : isPlaywright ? 67 : 10;
+      const passed = total - pending;
       const counts = needsCounts
         ? {
-            kind: 'jest-json',
+            kind: isPlaywright ? 'playwright-json' : isVitest ? 'vitest-json' : 'jest-json',
             passed,
             failed: 0,
             skipped: pending,
@@ -152,6 +204,7 @@ describe('P2B.5 fail-closed negative certification', () => {
             success: true,
           }
         : { kind: 'shell', passed: 0, failed: 0, skipped: 0, total: 0 };
+      const ext = isPlaywright ? 'playwright.json' : isVitest ? 'vitest.json' : 'jest.json';
       fs.writeFileSync(
         path.join(tmp, `gate-${gate.id}.json`),
         `${JSON.stringify({
@@ -159,30 +212,31 @@ describe('P2B.5 fail-closed negative certification', () => {
           testedCodeSha: head,
           exitStatus: 0,
           counts,
-          structuredReportRelative: needsCounts ? `reports/${gate.id}.jest.json` : undefined,
+          structuredReportRelative: needsCounts ? `reports/${gate.id}.${ext}` : undefined,
         })}\n`,
       );
-      if (needsCounts) {
+      if (needsCounts && !fs.existsSync(path.join(tmp, 'reports', `${gate.id}.${ext}`))) {
         const reports = path.join(tmp, 'reports');
         fs.mkdirSync(reports, { recursive: true });
-        const pending = gate.id === 'GATE_TRACEABILITY' ? 2 : 0;
-        const assertionResults =
-          gate.id === 'GATE_INTEGRATED_ADVERSARIAL'
-            ? intTitles.map((title: string) => ({ title, status: 'passed' }))
-            : [];
-        const passed = gate.id === 'GATE_INTEGRATED_ADVERSARIAL' ? intTitles.length : 12 - pending;
-        fs.writeFileSync(
-          path.join(reports, `${gate.id}.jest.json`),
-          `${JSON.stringify({
-            numTotalTests: gate.id === 'GATE_INTEGRATED_ADVERSARIAL' ? intTitles.length : 12,
-            numPassedTests: passed,
-            numFailedTests: 0,
-            numPendingTests: pending,
-            numTodoTests: 0,
-            success: gate.id !== 'GATE_TRACEABILITY',
-            testResults: [{ assertionResults }],
-          })}\n`,
-        );
+        if (isPlaywright) {
+          fs.writeFileSync(
+            path.join(reports, `${gate.id}.playwright.json`),
+            `${JSON.stringify({ suites: [] })}\n`,
+          );
+        } else {
+          fs.writeFileSync(
+            path.join(reports, `${gate.id}.jest.json`),
+            `${JSON.stringify({
+              numTotalTests: total,
+              numPassedTests: passed,
+              numFailedTests: 0,
+              numPendingTests: pending,
+              numTodoTests: 0,
+              success: gate.id !== 'GATE_TRACEABILITY',
+              testResults: [{ name: path.join(REPO_ROOT, 'synthetic.spec.ts'), assertionResults: [] }],
+            })}\n`,
+          );
+        }
       }
     }
     const res = runNode(['--validate-evidence', tmp]);
@@ -240,7 +294,7 @@ describe('P2B.5 fail-closed negative certification', () => {
     );
     const res = runNode(['--validate-evidence', tmp]);
     expect(res.status).toBeGreaterThan(0);
-    expect(res.stderr).toMatch(/evidence_duplicate_gate:GATE_TRACEABILITY/);
+    expect(res.stderr).toMatch(/evidence_duplicate_gate_file:GATE_TRACEABILITY|evidence_duplicate_gate:GATE_TRACEABILITY/);
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 
@@ -250,6 +304,7 @@ describe('P2B.5 fail-closed negative certification', () => {
       fs.readFileSync(path.join(REPO_ROOT, 'backend/scripts/test/master-dashboard-p2b5-gate-suite-manifest.json'), 'utf8'),
     );
     const head = spawnSync('git', ['-C', REPO_ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+    writeIntegratedBindingReports(tmp);
     let i = 0;
     for (const gate of manifest.mandatoryGates) {
       const needsCounts = ![
@@ -261,24 +316,51 @@ describe('P2B.5 fail-closed negative certification', () => {
         'GATE_RELEASE_ISOLATION',
         'GATE_I18N_AUTHORITY',
       ].includes(gate.id);
+      const isVitest = gate.id === 'GATE_FRONTEND_DASHBOARD';
+      const isPlaywright = gate.id === 'GATE_PLAYWRIGHT_P2A';
+      const ext = isPlaywright ? 'playwright.json' : isVitest ? 'vitest.json' : 'jest.json';
+      const kind = isPlaywright ? 'playwright-json' : isVitest ? 'vitest-json' : 'jest-json';
+      let total = isPlaywright ? 67 : 10;
+      const integratedReport = path.join(tmp, 'reports', `${gate.id}.${ext}`);
+      if (fs.existsSync(integratedReport)) {
+        const rep = JSON.parse(fs.readFileSync(integratedReport, 'utf8'));
+        if (rep.numTotalTests != null) total = rep.numTotalTests;
+      }
       const counts = needsCounts
-        ? { kind: 'jest-json', passed: 1, failed: 0, skipped: 0, total: 1, success: true }
+        ? { kind, passed: total, failed: 0, skipped: 0, total, success: true }
         : { kind: 'shell', passed: 0, failed: 0, skipped: 0, total: 0 };
       const reports = path.join(tmp, 'reports');
       fs.mkdirSync(reports, { recursive: true });
-      if (needsCounts) {
-        fs.writeFileSync(
-          path.join(reports, `${gate.id}.jest.json`),
-          `${JSON.stringify({
-            numTotalTests: 1,
-            numPassedTests: 1,
-            numFailedTests: 0,
-            numPendingTests: 0,
-            numTodoTests: 0,
-            success: true,
-            testResults: [],
-          })}\n`,
-        );
+      if (needsCounts && !fs.existsSync(path.join(reports, `${gate.id}.${ext}`))) {
+        if (isPlaywright) {
+          const specs = Array.from({ length: 67 }, (_, n) => ({
+            title: `case-${n}`,
+            tests: [{ results: [{ status: 'passed' }] }],
+          }));
+          fs.writeFileSync(
+            path.join(reports, `${gate.id}.playwright.json`),
+            `${JSON.stringify({ suites: [{ specs }] })}\n`,
+          );
+        } else {
+          fs.writeFileSync(
+            path.join(reports, `${gate.id}.${ext}`),
+            `${JSON.stringify({
+              numTotalTests: total,
+              numPassedTests: total,
+              numFailedTests: 0,
+              numPendingTests: 0,
+              numTodoTests: 0,
+              numSkippedTests: 0,
+              success: true,
+              testResults: [
+                {
+                  name: path.join(REPO_ROOT, 'synthetic.spec.ts'),
+                  assertionResults: [{ title: 'synthetic', status: 'passed' }],
+                },
+              ],
+            })}\n`,
+          );
+        }
       }
       fs.writeFileSync(
         path.join(tmp, `gate-${gate.id}.json`),
@@ -288,9 +370,7 @@ describe('P2B.5 fail-closed negative certification', () => {
           exitStatus: 0,
           counts,
           ciRunIdentity: i === 0 ? '111:1' : '222:1',
-          structuredReportRelative: needsCounts
-            ? `reports/${gate.id}.jest.json`
-            : undefined,
+          structuredReportRelative: needsCounts ? `reports/${gate.id}.${ext}` : undefined,
         })}\n`,
       );
       i += 1;

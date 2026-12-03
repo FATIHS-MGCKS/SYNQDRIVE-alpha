@@ -5,7 +5,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { resolveFromRepoRelative, toRepoRelativePath } from './master-dashboard-p2b5-evidence-paths.mjs';
+import {
+  resolveFromRepoRelative,
+  resolveStructuredReportAbsolute,
+  toRepoRelativePath,
+} from './master-dashboard-p2b5-evidence-paths.mjs';
+import {
+  extractTestExecutions,
+  fileMatchesBinding,
+  gateIdForBindingFile,
+  isValidPngFile,
+  tallyExecutions,
+} from './master-dashboard-p2b5-structured-executions.mjs';
 
 const CONTRACT_PATH = path.join(
   'architecture',
@@ -183,10 +194,19 @@ export function writeGateEvidence(outDir, record) {
 
 export function readGateEvidenceFiles(outDir) {
   if (!fs.existsSync(outDir)) return [];
-  return fs
+  const records = fs
     .readdirSync(outDir)
     .filter((f) => f.startsWith('gate-') && f.endsWith('.json'))
     .map((f) => JSON.parse(fs.readFileSync(path.join(outDir, f), 'utf8')));
+  const seenIds = new Map();
+  for (const r of records) {
+    if (!r.gateId) continue;
+    if (seenIds.has(r.gateId)) {
+      throw new Error(`evidence_duplicate_gate_file:${r.gateId}:${seenIds.get(r.gateId)}`);
+    }
+    seenIds.set(r.gateId, r);
+  }
+  return records;
 }
 
 export function buildCanonicalScreenshotFilenameSet() {
@@ -235,59 +255,91 @@ function loadIntegratedCertificationContract(repoRoot) {
   return JSON.parse(fs.readFileSync(abs, 'utf8'));
 }
 
-function collectJestPassedTitles(jestReportPath) {
-  const data = JSON.parse(fs.readFileSync(jestReportPath, 'utf8'));
-  const titles = [];
-  for (const suite of data.testResults ?? []) {
-    for (const assertion of suite.assertionResults ?? []) {
-      if (assertion.status === 'passed') {
-        titles.push(String(assertion.title ?? assertion.fullName ?? ''));
-      }
+export function validateStructuredReportIntegrity(repoRoot, absReport, reparsed, gateId) {
+  const { executions, raw } = extractTestExecutions(absReport, repoRoot);
+  if (!raw || executions.length === 0) {
+    throw new Error(`evidence_structured_report_empty_executions:${gateId}`);
+  }
+  const tallied = tallyExecutions(executions);
+  if (tallied.passed !== reparsed.passed || tallied.failed !== reparsed.failed || tallied.skipped !== reparsed.skipped) {
+    throw new Error(
+      `evidence_report_count_reconcile_failed:${gateId}:aggregate=${JSON.stringify(reparsed)}:tallied=${JSON.stringify(tallied)}`,
+    );
+  }
+  if (tallied.total !== reparsed.total) {
+    throw new Error(`evidence_report_total_reconcile_failed:${gateId}:${tallied.total}!=${reparsed.total}`);
+  }
+  if (reparsed.failed > 0 || reparsed.skipped > 0) {
+    throw new Error(`evidence_report_non_pass_execution:${gateId}:${JSON.stringify(reparsed)}`);
+  }
+  if (reparsed.success === false) {
+    throw new Error(`evidence_report_success_false:${gateId}`);
+  }
+  if (raw.success === false && reparsed.kind === 'jest-json') {
+    throw new Error(`evidence_jest_root_success_false:${gateId}`);
+  }
+}
+
+export function assertCiExecutionIdentity(records) {
+  const inCi = process.env.GITHUB_ACTIONS === 'true';
+  if (!inCi) {
+    return;
+  }
+  const expectedId = process.env.GITHUB_RUN_ID;
+  const expectedAttempt = process.env.GITHUB_RUN_ATTEMPT;
+  if (!expectedId || !expectedAttempt) {
+    throw new Error('evidence_missing_github_run_context');
+  }
+  const expected = `${expectedId}:${expectedAttempt}`;
+  for (const r of records) {
+    if (r.ciRunId == null || r.ciRunAttempt == null || !r.ciRunIdentity) {
+      throw new Error(`evidence_missing_execution_identity:${r.gateId}`);
+    }
+    if (r.ciRunIdentity !== expected) {
+      throw new Error(`evidence_ci_run_identity_mismatch:${r.gateId}:${r.ciRunIdentity}!=${expected}`);
     }
   }
-  return titles;
 }
 
-function resolveStructuredReportAbsolute(repoRoot, outDir, rel, absoluteFallback) {
-  const candidates = [
-    resolveFromRepoRelative(repoRoot, rel),
-    rel && outDir ? path.resolve(outDir, rel) : null,
-    rel && outDir ? path.join(outDir, path.basename(rel)) : null,
-    absoluteFallback && fs.existsSync(absoluteFallback) ? absoluteFallback : null,
-  ].filter(Boolean);
-  return candidates.find((p) => fs.existsSync(p)) ?? null;
-}
-
-export function validateIntegratedAdversarialInventory(repoRoot, jestReportRelative, outDir = null) {
-  const reportPath =
-    (outDir && fs.existsSync(path.resolve(outDir, jestReportRelative))
-      ? path.resolve(outDir, jestReportRelative)
-      : null) ?? resolveFromRepoRelative(repoRoot, jestReportRelative);
-  if (!reportPath || !fs.existsSync(reportPath)) {
-    return { ok: false, reason: 'integrated_adversarial_report_missing', jestReportRelative };
-  }
+export function validateIntegratedAdversarialInventory(repoRoot, recordsByGateId, outDir) {
   const contract = loadIntegratedCertificationContract(repoRoot);
   const entries = contract.integratedAdversarial ?? [];
   if (entries.length !== 15) {
     return { ok: false, reason: `integrated_contract_count:${entries.length}` };
   }
-  const passedTitles = collectJestPassedTitles(reportPath);
   const missing = [];
   for (const int of entries) {
     const binding = int.bindings?.[0];
-    if (!binding?.title) {
+    if (!binding?.file || !binding?.title) {
       missing.push(`${int.id}:missing_binding`);
       continue;
     }
-    const matched = passedTitles.some(
-      (t) => t.includes(int.id) || t === binding.title || t.endsWith(binding.title),
+    const gateId = gateIdForBindingFile(binding.file);
+    const record = recordsByGateId.get(gateId);
+    if (!record) {
+      missing.push(`${int.id}:missing_gate_record:${gateId}`);
+      continue;
+    }
+    const rel = record.structuredReportRelative ?? toRepoRelativePath(repoRoot, record.structuredReportPath);
+    const reportPath = resolveStructuredReportAbsolute(repoRoot, outDir, rel, record.structuredReportPath);
+    if (!reportPath || !fs.existsSync(reportPath)) {
+      missing.push(`${int.id}:missing_structured_report:${gateId}`);
+      continue;
+    }
+    const { executions } = extractTestExecutions(reportPath, repoRoot);
+    const match = executions.find(
+      (e) => fileMatchesBinding(e.suiteFile || e.file, binding.file, repoRoot) && e.title === binding.title,
     );
-    if (!matched) {
-      missing.push(`${int.id}:${binding.title}`);
+    if (!match) {
+      missing.push(`${int.id}:exact_binding_not_found:${binding.file}::${binding.title}`);
+      continue;
+    }
+    if (match.status !== 'passed') {
+      missing.push(`${int.id}:binding_not_passed:${match.status}`);
     }
   }
   if (missing.length > 0) {
-    return { ok: false, reason: 'integrated_adversarial_missing_tests', missing: missing.slice(0, 10) };
+    return { ok: false, reason: 'integrated_adversarial_missing_tests', missing };
   }
   return { ok: true, inventory: entries.map((e) => e.id) };
 }
@@ -350,6 +402,9 @@ export function validatePlaywrightScreenshotArtifacts(repoRoot, p2aDir, expected
     if (stat.size < 64) {
       empty.push(finalPath);
       continue;
+    }
+    if (!isValidPngFile(finalPath)) {
+      return { ok: false, reason: `screenshot_invalid_png:${base}` };
     }
     verifiedFiles += 1;
   }
@@ -425,9 +480,8 @@ export function assertEvidenceComplete({
     throw new Error(`evidence_unexpected_gates:${extra.join(',')}`);
   }
 
-  const ciIdentities = new Set(
-    records.map((r) => r.ciRunIdentity).filter((v) => v && v !== 'local:0'),
-  );
+  assertCiExecutionIdentity(records);
+  const ciIdentities = new Set(records.map((r) => r.ciRunIdentity).filter((v) => v && v !== 'local:0'));
   if (ciIdentities.size > 1) {
     throw new Error(`evidence_ci_run_identity_mismatch:${[...ciIdentities].join('|')}`);
   }
@@ -472,23 +526,23 @@ export function assertEvidenceComplete({
       if (!reparsed || !STRUCTURED_COUNT_KINDS.has(reparsed.kind)) {
         throw new Error(`evidence_structured_report_malformed:${id}`);
       }
-      if (reparsed.passed !== counts.passed || reparsed.total !== counts.total) {
+      if (
+        reparsed.passed !== counts.passed ||
+        reparsed.failed !== counts.failed ||
+        reparsed.skipped !== counts.skipped ||
+        reparsed.total !== counts.total
+      ) {
         throw new Error(
           `evidence_structured_report_stale:${id}:record=${JSON.stringify(counts)}:file=${JSON.stringify(reparsed)}`,
         );
       }
+      validateStructuredReportIntegrity(repoRoot, absReport, reparsed, id);
     }
   }
 
-  const integrated = byId.get('GATE_INTEGRATED_ADVERSARIAL');
-  if (integrated) {
-    const rel =
-      integrated.structuredReportRelative ??
-      toRepoRelativePath(repoRoot, integrated.structuredReportPath);
-    const inventory = validateIntegratedAdversarialInventory(repoRoot, rel, outDir);
-    if (!inventory.ok) {
-      throw new Error(`evidence_integrated_inventory_invalid:${inventory.reason}:${JSON.stringify(inventory.missing ?? [])}`);
-    }
+  const inventory = validateIntegratedAdversarialInventory(repoRoot, byId, outDir);
+  if (!inventory.ok) {
+    throw new Error(`evidence_integrated_inventory_invalid:${inventory.reason}:${JSON.stringify(inventory.missing ?? [])}`);
   }
 
   const pw = byId.get('GATE_PLAYWRIGHT_P2A');

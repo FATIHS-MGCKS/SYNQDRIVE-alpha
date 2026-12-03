@@ -113,6 +113,15 @@
 | CLOSE05 VO5B | `vo5b-p4a-offboard-postgres-differential.sh` added; **not executed on this agent** (Docker unavailable) — must run on CI disposable infra |
 | CLOSE06 | `MANIFEST_AND_WORKFLOW_PARITY_OK`; traceability gate `jest-json` 20/20 @ worktree HEAD; full entrypoint + exact-head CI **pending post-push** |
 
+## Final execution completion (2026-12-03)
+
+| Item | Outcome |
+|------|---------|
+| INT inventory | Cross-gate exact binding match (Jest/Vitest/Playwright reports) — not title substring |
+| Structured integrity | Per-test tally reconcile + PNG signature checks |
+| Full local cert | `MASTER_DASHBOARD_P2B5_CERT_MODE=full` default — **ALL_FULL_LOCAL_MANDATORY_GATES_PASS** @ `122a5e736`; aggregate `--validate-evidence` **EVIDENCE_COMPLETE_OK**; Playwright **67/67**; screenshots **64/64** |
+| VO5B | Script fixed (`REPO_ROOT`, stash, main+PR); **local Docker socket unavailable** at execution time — defer to GitHub CI disposable infra |
+
 ## Residual / inherited
 
 - Exact-head GitHub `master-dashboard-certification` workflow: **pending post–terminal-closeout push** (owner verification).
