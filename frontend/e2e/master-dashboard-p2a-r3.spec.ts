@@ -14,7 +14,9 @@ import {
 import { p2aScenarioFixture, type P2aScenarioId } from './master-dashboard-p2a-r3-fixtures';
 import { VIEWPORT_MATRIX, assertScenarioSemantics, assertKeyboardRefresh } from './master-dashboard-p2a-r3-expectations';
 
-const EVIDENCE_DIR = '/opt/cursor/artifacts/master-dashboard-p2a-r3';
+const EVIDENCE_DIR =
+  process.env.MASTER_DASHBOARD_P2A_EVIDENCE_DIR ??
+  path.resolve(__dirname, '../../master-dashboard-p2b5-cert-evidence/p2a-r3');
 const BASELINE_PATH = path.join(__dirname, 'master-dashboard-p2a-axe-p0-baseline.json');
 const SCENARIOS: P2aScenarioId[] = [
   'E01',

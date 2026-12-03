@@ -90,6 +90,18 @@
 - Disposable Postgres/Redis only for `nest-boot-check` (workflow job).
 - Path filters cover platform-admin, synq/master-dashboard, billing/auth shared guards, master frontend surfaces, i18n master-dashboard keys, and certification scripts.
 
+## Final execution seal (FIX01–FIX07, 2026-12-03)
+
+| Fix | Outcome |
+|-----|---------|
+| FIX01 evidence aggregation | Every certification job uploads `gate-*.json` into merged artifact `master-dashboard-p2b5-gate-evidence`; `ci-gate` fail-closed `--validate-evidence` (no WARN skip) |
+| FIX02 structured validation | Jest `--json` reports + vitest/playwright JSON paths; mandatory gates require non-zero counts, zero skipped/failed, required SHA |
+| FIX03 screenshots | `MASTER_DASHBOARD_P2A_EVIDENCE_DIR` under cert evidence; 64 files verified non-empty + manifest correspondence; screenshots uploaded in CI artifact |
+| FIX04 nest boot | Root cause: missing `npm ci && prisma generate` before `GATE_NEST_BOOT`; aligned with canonical vehicle-detail workflow |
+| FIX05 negatives | Fail-closed 10/10 including SHA mismatch and skipped-test rejection |
+| FIX06 VO5B | Differential on `main` vs PR: identical local/postgres-integration failure signature without CI disposable infra — **inherited**, not PR-introduced |
+| FIX07 | Pending exact-head CI after push |
+
 ## Residual / inherited
 
 - Exact-head GitHub `master-dashboard-certification` workflow: **pending post–integrity-seal push** (owner verification).

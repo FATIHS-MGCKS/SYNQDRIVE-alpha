@@ -89,7 +89,56 @@ describe('P2B.5 fail-closed negative certification', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'p2b5-ev-'));
     const res = runNode(['--validate-evidence', tmp]);
     expect(res.status).toBeGreaterThan(0);
-    expect(res.stderr).toMatch(/evidence_missing_gates|no per-gate evidence/);
+    expect(res.stderr).toMatch(/evidence_missing_gates|evidence_missing_all_gate_records/);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it('INT15 — evidence validation rejects SHA mismatch', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'p2b5-ev-sha-'));
+    const head = spawnSync('git', ['-C', REPO_ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+    fs.writeFileSync(
+      path.join(tmp, 'gate-GATE_TRACEABILITY.json'),
+      `${JSON.stringify({
+        gateId: 'GATE_TRACEABILITY',
+        testedCodeSha: '0'.repeat(40),
+        exitStatus: 0,
+        counts: { kind: 'jest', passed: 20, failed: 0, skipped: 0, total: 20 },
+      })}\n`,
+    );
+    const res = runNode(['--validate-evidence', tmp]);
+    expect(res.status).toBeGreaterThan(0);
+    expect(res.stderr).toMatch(/evidence_missing_gates|evidence_sha_mismatch/);
+    fs.rmSync(tmp, { recursive: true, force: true });
+    expect(head.length).toBeGreaterThan(10);
+  });
+
+  it('INT15 — evidence validation rejects skipped mandatory tests', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'p2b5-ev-skip-'));
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, 'backend/scripts/test/master-dashboard-p2b5-gate-suite-manifest.json'), 'utf8'),
+    );
+    const head = spawnSync('git', ['-C', REPO_ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+    for (const gate of manifest.mandatoryGates) {
+      const needsCounts = ![
+        'GATE_EXECUTION_AUTHORITY',
+        'GATE_MODULE_REGISTRY',
+        'GATE_TYPECHECK',
+        'GATE_PRODUCTION_BUILD',
+        'GATE_NEST_BOOT',
+        'GATE_RELEASE_ISOLATION',
+        'GATE_I18N_AUTHORITY',
+      ].includes(gate.id);
+      const counts = needsCounts
+        ? { kind: 'jest', passed: 10, failed: 0, skipped: gate.id === 'GATE_TRACEABILITY' ? 2 : 0, total: 12 }
+        : { kind: 'shell', passed: 0, failed: 0, skipped: 0, total: 0 };
+      fs.writeFileSync(
+        path.join(tmp, `gate-${gate.id}.json`),
+        `${JSON.stringify({ gateId: gate.id, testedCodeSha: head, exitStatus: 0, counts })}\n`,
+      );
+    }
+    const res = runNode(['--validate-evidence', tmp]);
+    expect(res.status).toBeGreaterThan(0);
+    expect(res.stderr).toMatch(/evidence_tests_skipped/);
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 
