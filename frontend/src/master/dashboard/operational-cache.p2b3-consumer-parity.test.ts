@@ -173,7 +173,7 @@ describe('P2B.3 TIME21 dashboard ↔ sidebar consumer parity', () => {
     vi.restoreAllMocks();
   });
 
-  it('TIME21 dependency timeout, retained critical, recovery and auth reset keep both consumers consistent', async () => {
+  it('TIME21 / SEC14 dependency timeout, retained critical, recovery and auth reset keep real dashboard and sidebar consumers consistent', async () => {
     apiMock.dashboardOperational.mockResolvedValue(criticalDto());
     await fetchOperationalDashboard(true);
 

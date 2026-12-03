@@ -14,7 +14,7 @@ import { PrismaService } from '../../shared/database/prisma.service';
 const EVAL_AT = '2026-11-30T10:00:00.000Z';
 
 describe('PlatformDashboardService.getOperationalDashboard composer contract', () => {
-  const platformAdmin = { getPlatformHealth: jest.fn() };
+  const platformAdmin = { getPlatformHealth: jest.fn(), composePlatformHealthSnapshot: jest.fn() };
   const billingAdmin = { getOverview: jest.fn() };
   const supportService = {
     getStats: jest.fn().mockResolvedValue({ totalOpen: 0, criticalOpen: 0 }),
@@ -100,8 +100,22 @@ describe('PlatformDashboardService.getOperationalDashboard composer contract', (
     });
   });
 
+  const composeSnapshotBase = {
+    alerts: [] as unknown[],
+    integrations: { dimo: { total: 0, connected: 0, disconnected: 0 } },
+    observability: {
+      metricsConfigured: true,
+      grafanaConfigured: false,
+      prometheusConfigured: false,
+      alertmanagerConfigured: false,
+    },
+    queueMonitoring: { availability: 'unavailable', observedAt: EVAL_AT, scope: 'replica' },
+  };
+
   it('DTO-CONTRACT-01 emits clientMustNotTreatGeneratedAtAsSourceObservation', async () => {
-    platformAdmin.getPlatformHealth.mockResolvedValue({
+    platformAdmin.composePlatformHealthSnapshot.mockResolvedValue({
+      ...composeSnapshotBase,
+      queueMonitoring: { availability: 'unavailable', scope: 'replica' },
       generatedAt: EVAL_AT,
       overallStatus: 'unknown',
       readiness: { status: 'ok', checks: {} },
@@ -123,18 +137,22 @@ describe('PlatformDashboardService.getOperationalDashboard composer contract', (
   });
 
   it('DTO-CONTRACT-02 queue unavailable does not synthesize zero failed jobs', async () => {
-    platformAdmin.getPlatformHealth.mockResolvedValue({
+    platformAdmin.composePlatformHealthSnapshot.mockResolvedValue({
+      ...composeSnapshotBase,
       generatedAt: EVAL_AT,
       overallStatus: 'warning',
       readiness: { status: 'ok', checks: {} },
       monitoring: { systemHealth: 'healthy' },
-      queueMonitoring: { availability: 'unavailable' },
       queues: [
         {
-          queue: 'telemetry',
+          queue: 'dimo.snapshot.poll',
           status: 'unavailable',
           failed: 0,
           waiting: 0,
+          active: 0,
+          delayed: 0,
+          completed: 0,
+          paused: 0,
           observation: 'unavailable',
         },
       ],
@@ -152,7 +170,7 @@ describe('PlatformDashboardService.getOperationalDashboard composer contract', (
   });
 
   it('DTO-CONTRACT-03 historical billing failures remain warning incidents only', async () => {
-    platformAdmin.getPlatformHealth.mockResolvedValue(null);
+    platformAdmin.composePlatformHealthSnapshot.mockResolvedValue(null);
     billingAdmin.getOverview.mockResolvedValue({
       mrr: 1000,
       mrrIncomplete: false,

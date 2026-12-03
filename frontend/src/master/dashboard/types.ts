@@ -170,5 +170,16 @@ export interface MasterDashboardOperationalDto {
   activity: DashboardActivityHighlightDto[];
   businessContext: DashboardBusinessContextDto | null;
   moduleErrors: Partial<Record<string, string>>;
+  moduleErrorDetails?: Partial<
+    Record<
+      string,
+      {
+        code: string;
+        correlationId: string;
+        dependency: string;
+      }
+    >
+  >;
+  correlationId?: string;
   historicalModuleErrors?: Partial<Record<string, string>>;
 }

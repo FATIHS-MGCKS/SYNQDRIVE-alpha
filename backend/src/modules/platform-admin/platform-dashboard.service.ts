@@ -18,11 +18,17 @@ import type {
 } from './platform-dashboard.types';
 import {
   createComposerDeadline,
-  moduleErrorFromDependencyFailure,
   withCallerDeadline,
   withComposerCallerDeadline,
   type ComposerDeadlineContext,
 } from '../../synq/master-dashboard/p2b3-deadline';
+import {
+  buildConsumerModuleErrorDetails,
+  createMasterDashboardCorrelationId,
+  moduleErrorFromDependencyFailure,
+  platformHealthSnapshotForIncidentComposition,
+  projectPlatformHealthForConsumer,
+} from '../../synq/master-dashboard/p2b4-consumer-safe-error';
 import { configureDashboardDependencyAdmission } from '../../synq/master-dashboard/p2b3-dependency-admission';
 import {
   assertMasterDashboardP2b3Budgets,
@@ -141,7 +147,10 @@ export class PlatformConnectivitySummaryService {
   ) {}
 
   async getPlatformSummary(
-    platformHealthOverride?: Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>> | null,
+    platformHealthOverride?:
+      | Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>>
+      | Awaited<ReturnType<PlatformAdminService['composePlatformHealthSnapshot']>>
+      | null,
   ): Promise<import('./platform-dashboard.types').ConnectivityPlatformSummaryDto> {
     const now = Date.now();
     const { resolveTelemetryFreshness } = await import(
@@ -202,7 +211,10 @@ export class PlatformConnectivitySummaryService {
         dimoTotal: dimo?.total ?? null,
         dimoConnected: dimo?.connected ?? null,
         dimoDisconnected: dimo?.disconnected ?? null,
-        pollErrorRatePercent: platformHealth?.monitoring?.errorRatePercent ?? null,
+        pollErrorRatePercent:
+          typeof platformHealth?.monitoring?.errorRatePercent === 'number'
+            ? platformHealth.monitoring.errorRatePercent
+            : null,
         tokenHealthStatus,
       },
     };
@@ -268,18 +280,26 @@ export class PlatformDashboardService implements OnModuleInit {
     budgets: MasterDashboardP2b3Budget,
   ): Promise<import('./platform-dashboard.types').DashboardOperationalDto> {
     const generatedAt = new Date().toISOString();
+    const correlationId = createMasterDashboardCorrelationId();
     const moduleErrors: Partial<Record<string, string>> = {};
+    const recordModuleError = (dependency: string, err: unknown) => {
+      moduleErrors[dependency] = moduleErrorFromDependencyFailure(err, {
+        dependency,
+        correlationId,
+        logger: this.logger,
+      });
+    };
 
     const resilience = this.resilienceStatus.getResilienceStatus();
 
-    type PlatformHealthValue = Awaited<ReturnType<PlatformAdminService['getPlatformHealth']>>;
+    type PlatformHealthValue = Awaited<ReturnType<PlatformAdminService['composePlatformHealthSnapshot']>>;
     let platformHealthForComposition: PlatformHealthValue | null = null;
 
     const platformHealthBudgetMs = composer.childBudgetMs(budgets.PLATFORM_HEALTH_TIMEOUT_MS);
     const platformHealthPromise: Promise<PlatformHealthValue | null> = withCallerDeadline(
       'platformHealth',
       platformHealthBudgetMs,
-      () => this.platformAdmin.getPlatformHealth(),
+      () => this.platformAdmin.composePlatformHealthSnapshot(),
       { composer },
     )
       .then((value) => {
@@ -287,7 +307,7 @@ export class PlatformDashboardService implements OnModuleInit {
         return value;
       })
       .catch((err: unknown) => {
-        moduleErrors.platformHealth = moduleErrorFromDependencyFailure(err);
+        recordModuleError('platformHealth', err);
         return null;
       });
 
@@ -326,37 +346,39 @@ export class PlatformDashboardService implements OnModuleInit {
 
     const billing = billingResult.status === 'fulfilled' ? billingResult.value : null;
     if (billingResult.status === 'rejected') {
-      moduleErrors.billing = moduleErrorFromDependencyFailure(billingResult.reason);
+      recordModuleError('billing', billingResult.reason);
     }
 
     const connectivity = connectivityResult.status === 'fulfilled' ? connectivityResult.value : null;
     if (connectivityResult.status === 'rejected') {
-      moduleErrors.connectivity = moduleErrorFromDependencyFailure(connectivityResult.reason);
+      recordModuleError('connectivity', connectivityResult.reason);
     }
 
     const support = supportResult.status === 'fulfilled' ? supportResult.value : null;
     if (supportResult.status === 'rejected') {
-      moduleErrors.support = moduleErrorFromDependencyFailure(supportResult.reason);
+      recordModuleError('support', supportResult.reason);
     }
 
     const activity = activityResult.status === 'fulfilled' ? activityResult.value : [];
     if (activityResult.status === 'rejected') {
-      moduleErrors.activity = moduleErrorFromDependencyFailure(activityResult.reason);
+      recordModuleError('activity', activityResult.reason);
     }
 
     const businessContext =
       businessResult.status === 'fulfilled' ? businessResult.value : null;
     if (businessResult.status === 'rejected') {
-      moduleErrors.businessContext = moduleErrorFromDependencyFailure(businessResult.reason);
+      recordModuleError('businessContext', businessResult.reason);
     }
 
     const organizationsAttention =
       orgAttentionResult.status === 'fulfilled' ? orgAttentionResult.value : [];
     if (orgAttentionResult.status === 'rejected') {
-      moduleErrors.organizationsAttention = moduleErrorFromDependencyFailure(
-        orgAttentionResult.reason,
-      );
+      recordModuleError('organizationsAttention', orgAttentionResult.reason);
     }
+
+    const platformHealthForIncidents = platformHealthSnapshotForIncidentComposition(
+      platformHealth as Record<string, unknown> | null,
+    );
 
     const { domainStatus } = computeDomainStatus({
       platformHealth,
@@ -367,7 +389,7 @@ export class PlatformDashboardService implements OnModuleInit {
     });
 
     const incidents = buildDashboardIncidents({
-      platformHealth,
+      platformHealth: platformHealthForIncidents as PlatformHealthValue | null,
       billing,
       resilience,
       supportCriticalOpen: support?.criticalOpen ?? 0,
@@ -412,8 +434,13 @@ export class PlatformDashboardService implements OnModuleInit {
 
     const lastKnownCritical = incidents.find((i) => i.severity === 'critical');
 
+    const consumerPlatformHealth = platformHealth
+      ? projectPlatformHealthForConsumer(platformHealth as unknown as Record<string, unknown>)
+      : null;
+
     return {
       generatedAt,
+      correlationId,
       overallStatus,
       incidentSummary: {
         count: incidents.filter((i) => i.severity !== 'info').length,
@@ -422,7 +449,7 @@ export class PlatformDashboardService implements OnModuleInit {
       },
       domainStatus,
       incidents: incidents.slice(0, 20),
-      platformHealth,
+      platformHealth: consumerPlatformHealth,
       billing,
       connectivity,
       resilience,
@@ -431,6 +458,7 @@ export class PlatformDashboardService implements OnModuleInit {
       activity,
       businessContext,
       moduleErrors,
+      moduleErrorDetails: buildConsumerModuleErrorDetails(moduleErrors, correlationId),
       observations: {
         snapshotGeneratedAt: generatedAt,
         incidentsEvaluatedAt: generatedAt,

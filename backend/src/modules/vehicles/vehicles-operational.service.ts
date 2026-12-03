@@ -796,7 +796,7 @@ export class VehiclesOperationalService {
       const health = await this.platformAdmin.getPlatformHealth();
       const dimo = health.integrations?.dimo;
       const tokenHealth = dimo?.tokenHealth as { status?: string } | undefined;
-      const errorRate = health.monitoring?.errorRatePercent ?? 0;
+      const errorRate = Number(health.monitoring?.errorRatePercent ?? 0);
       const degraded =
         tokenHealth?.status === 'critical' ||
         tokenHealth?.status === 'error' ||

@@ -16,6 +16,11 @@ import {
 } from './platform-operational-status.evaluator';
 import { DimoAuthService } from '../dimo/dimo-auth.service';
 import { platformPruneDisabledException } from './platform-prune.errors';
+import {
+  type ConsumerPlatformHealthDto,
+  projectConsumerPlatformHealthAlerts,
+  projectPlatformHealthForConsumer,
+} from '../../synq/master-dashboard/p2b4-consumer-safe-error';
 
 export interface ActivityLogEntry {
   id: string;
@@ -487,20 +492,20 @@ export class PlatformAdminService {
       alerts.push({
         severity: 'warning',
         title: `Poll failure: ${f.jobType}`,
-        summary: f.errorMessage || 'No message',
+        summary: 'A telemetry poll job failed in the selected window.',
         affectedComponent: f.vehicleName || f.vehicleId || 'Unknown',
         firstSeen: f.startedAt,
         lastSeen: f.startedAt,
       });
     });
-    return alerts.slice(0, 20);
+    return projectConsumerPlatformHealthAlerts(alerts.slice(0, 20));
   }
 
   async getMonitoringQueues() {
     return this.queueMonitoring.getAllQueueCounts();
   }
 
-  async getPlatformHealth() {
+  async composePlatformHealthSnapshot() {
     const now = new Date();
     const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
 
@@ -560,12 +565,7 @@ export class PlatformAdminService {
     );
     const overallStatus: 'healthy' | 'warning' | 'critical' | 'unknown' = evaluation.overall;
 
-    const grafanaUrl =
-      this.config.get<string>('GRAFANA_INTERNAL_URL') ?? 'http://127.0.0.1:3000';
-    const prometheusUrl =
-      this.config.get<string>('PROMETHEUS_INTERNAL_URL') ?? 'http://127.0.0.1:9090';
-
-    return {
+    const rawHealth = {
       generatedAt,
       overallStatus,
       readiness,
@@ -594,12 +594,22 @@ export class PlatformAdminService {
       },
       observability: {
         metricsConfigured: !!this.config.get<string>('METRICS_BEARER_TOKEN'),
-        prometheusUrl,
-        grafanaUrl,
-        grafanaAccessHint:
-          'Grafana/Prometheus lauschen nur auf dem VPS (localhost). SSH-Tunnel: ssh -L 3000:127.0.0.1:3000 -L 9090:127.0.0.1:9090 root@srv1374778.hstgr.cloud',
+        grafanaConfigured: Boolean(this.config.get<string>('GRAFANA_INTERNAL_URL')),
+        prometheusConfigured: Boolean(this.config.get<string>('PROMETHEUS_INTERNAL_URL')),
+        alertmanagerConfigured: Boolean(this.config.get<string>('ALERTMANAGER_INTERNAL_URL')),
+        grafanaUrl: this.config.get<string>('GRAFANA_INTERNAL_URL') ?? 'http://127.0.0.1:3000',
+        prometheusUrl: this.config.get<string>('PROMETHEUS_INTERNAL_URL') ?? 'http://127.0.0.1:9090',
+        alertmanagerUrl: this.config.get<string>('ALERTMANAGER_INTERNAL_URL'),
       },
     };
+
+    return rawHealth;
+  }
+
+  async getPlatformHealth(): Promise<ConsumerPlatformHealthDto> {
+    return projectPlatformHealthForConsumer(
+      (await this.composePlatformHealthSnapshot()) as Record<string, unknown>,
+    );
   }
 
   async getChangelogs(module?: string) {

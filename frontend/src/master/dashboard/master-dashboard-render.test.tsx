@@ -3,7 +3,11 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { waitForHook } from '../../test/renderHook';
-import { LanguageProvider } from '../../i18n/LanguageContext';
+import { LanguageProvider, translateKey } from '../../i18n/LanguageContext';
+import {
+  OFFICIAL_PRODUCT_LOCALE_CODES,
+  type SupportedLocale,
+} from '../../i18n/locales';
 import { MasterDashboardView } from '../components/MasterDashboardView';
 import { api } from '../../lib/api';
 import { productionOperationalDashboardFixture } from './master-dashboard-fixtures';
@@ -62,7 +66,8 @@ describe('MasterDashboardView render regression', () => {
     clearAuth();
   });
 
-  async function renderDashboard() {
+  async function renderDashboard(locale: SupportedLocale = 'de') {
+    localStorage.setItem('synqdrive.locale', locale);
     await act(async () => {
       root.render(
         createElement(
@@ -71,7 +76,8 @@ describe('MasterDashboardView render regression', () => {
         ),
       );
     });
-    await waitForHook(() => container.textContent?.includes('Plattform-Übersicht') ?? false);
+    const title = translateKey(locale, 'master.dashboard.page.title').text;
+    await waitForHook(() => container.textContent?.includes(title) ?? false);
   }
 
   it('renders full production-shaped operational payload without crashing', async () => {
@@ -130,6 +136,39 @@ describe('MasterDashboardView render regression', () => {
     await renderDashboard();
     expect(container.textContent).toContain('Unbekannt');
   });
+
+  it.each(OFFICIAL_PRODUCT_LOCALE_CODES)(
+    'SEC13 renders the localized module error presentation in %s',
+    async (locale) => {
+      seedCache(
+        productionOperationalDashboardFixture({
+          platformHealth: null,
+          moduleErrors: { platformHealth: 'timeout' },
+          moduleErrorDetails: {
+            platformHealth: {
+              code: 'dependency_timeout',
+              dependency: 'platformHealth',
+              correlationId: '0123456789abcdef',
+            },
+          },
+        }),
+      );
+      await renderDashboard(locale);
+      const reason = translateKey(
+        locale,
+        'master.dashboard.error.module.dependency_timeout',
+      ).text;
+      const expected = translateKey(
+        locale,
+        'master.dashboard.platformStatus.partialUnavailable',
+        { reason },
+      ).text;
+      expect(container.textContent).toContain(expected);
+      expect(container.textContent).not.toContain(
+        'master.dashboard.error.module.dependency_timeout',
+      );
+    },
+  );
 
   it('does not infinite re-render when subscribed via useSyncExternalStore', async () => {
     let renderCount = 0;

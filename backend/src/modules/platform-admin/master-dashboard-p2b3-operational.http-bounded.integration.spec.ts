@@ -42,7 +42,11 @@ describe('P2B.3 — production operational route through canonical real-JWT guar
   jest.setTimeout(90_000);
   const priorJwt = process.env.JWT_SECRET;
 
-  const platformAdmin = { getPlatformHealth: jest.fn(), getDashboardStats: jest.fn() };
+  const platformAdmin = {
+    getPlatformHealth: jest.fn(),
+    composePlatformHealthSnapshot: jest.fn(),
+    getDashboardStats: jest.fn(),
+  };
   const billingAdmin = { getOverview: jest.fn() };
   const supportService = { getStats: jest.fn(), getNewest: jest.fn() };
   const resilienceStatus = {
@@ -97,7 +101,7 @@ describe('P2B.3 — production operational route through canonical real-JWT guar
   beforeEach(() => {
     jest.clearAllMocks();
     __resetDashboardDependencyAdmissionForTests();
-    platformAdmin.getPlatformHealth.mockResolvedValue(healthyPlatform);
+    platformAdmin.composePlatformHealthSnapshot.mockResolvedValue(healthyPlatform);
     billingAdmin.getOverview.mockResolvedValue({
       mrr: 2500,
       mrrIncomplete: false,
@@ -127,12 +131,12 @@ describe('P2B.3 — production operational route through canonical real-JWT guar
 
   it('canonical auth boundary: missing bearer is denied (401) before the composer runs', async () => {
     await get().expect(401);
-    expect(platformAdmin.getPlatformHealth).not.toHaveBeenCalled();
+    expect(platformAdmin.composePlatformHealthSnapshot).not.toHaveBeenCalled();
     expect(billingAdmin.getOverview).not.toHaveBeenCalled();
   });
 
   it('TIME06 hung platform health cannot block the production HTTP response; independent observations are preserved', async () => {
-    platformAdmin.getPlatformHealth.mockImplementation(() => new Promise(() => {}));
+    platformAdmin.composePlatformHealthSnapshot.mockImplementation(() => new Promise(() => {}));
 
     const started = performance.now();
     const res = await get(masterToken).expect(200);
@@ -158,14 +162,14 @@ describe('P2B.3 — production operational route through canonical real-JWT guar
 
   it('ADV04 concurrent authorized requests: saturated dependency fails fast while independent dependencies stay available; slot frees only after actual completion', async () => {
     const hungHealth = deferred<typeof healthyPlatform>();
-    platformAdmin.getPlatformHealth.mockImplementationOnce(() => hungHealth.promise);
+    platformAdmin.composePlatformHealthSnapshot.mockImplementationOnce(() => hungHealth.promise);
 
     const first = get(masterToken).then((r) => r);
     await new Promise<void>((resolve, reject) => {
       const deadline = Date.now() + 5000;
       const poll = () => {
         if (
-          platformAdmin.getPlatformHealth.mock.calls.length === 1 &&
+          platformAdmin.composePlatformHealthSnapshot.mock.calls.length === 1 &&
           getDashboardDependencyAdmission().getInFlight('billing') === 0 &&
           billingAdmin.getOverview.mock.calls.length >= 1
         ) {
@@ -184,7 +188,7 @@ describe('P2B.3 — production operational route through canonical real-JWT guar
     const secondElapsed = performance.now() - secondStarted;
 
     expect(secondElapsed).toBeLessThan(BUDGETS.DEPENDENCY_TIMEOUT_MS);
-    expect(platformAdmin.getPlatformHealth).toHaveBeenCalledTimes(1);
+    expect(platformAdmin.composePlatformHealthSnapshot).toHaveBeenCalledTimes(1);
     expect(second.body.moduleErrors.platformHealth).toBe('admission_unavailable');
     expect(second.body.platformHealth).toBeNull();
     expect(second.body.billing).toEqual(expect.objectContaining({ mrr: 2500 }));

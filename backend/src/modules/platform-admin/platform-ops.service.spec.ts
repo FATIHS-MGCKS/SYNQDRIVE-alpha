@@ -12,7 +12,7 @@ describe('PlatformOpsService', () => {
   let service: PlatformOpsService;
 
   const platformAdmin = {
-    getPlatformHealth: jest.fn(),
+    composePlatformHealthSnapshot: jest.fn(),
     getMonitoringWorkers: jest.fn().mockResolvedValue([]),
   };
   const billingAdmin = { getOverview: jest.fn() };
@@ -96,7 +96,7 @@ describe('PlatformOpsService', () => {
 
   it('returns healthy overview when platform health is healthy', async () => {
     const nowIso = new Date().toISOString();
-    platformAdmin.getPlatformHealth.mockResolvedValue({
+    platformAdmin.composePlatformHealthSnapshot.mockResolvedValue({
       generatedAt: nowIso,
       overallStatus: 'healthy',
       readiness: {
@@ -128,7 +128,7 @@ describe('PlatformOpsService', () => {
   });
 
   it('returns critical overview when postgres check fails', async () => {
-    platformAdmin.getPlatformHealth.mockResolvedValue({
+    platformAdmin.composePlatformHealthSnapshot.mockResolvedValue({
       generatedAt: new Date().toISOString(),
       overallStatus: 'critical',
       readiness: {
@@ -169,7 +169,7 @@ describe('PlatformOpsService', () => {
       restoreValidation: { lastRunAt: null, status: 'overdue' },
       source: 'json',
     });
-    platformAdmin.getPlatformHealth.mockResolvedValue({
+    platformAdmin.composePlatformHealthSnapshot.mockResolvedValue({
       generatedAt: new Date().toISOString(),
       overallStatus: 'healthy',
       readiness: { status: 'ok', checks: { postgres: { status: 'ok' }, redis: { status: 'ok' }, clickhouse: { status: 'ok', details: { status: 'disabled' } }, workers: { status: 'ok' }, documentExtraction: { status: 'ok' } } },

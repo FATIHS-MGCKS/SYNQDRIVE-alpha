@@ -2,6 +2,8 @@
  * Bounded in-flight admission for non-cancellable dashboard dependency work (P2B.3 FIX03).
  * Slots are held until work completes — caller timeout does not release the slot.
  */
+export const P2B3_ADMISSION_BUSY_MARKER = 'admission_unavailable' as const;
+
 export class OperationalDependencyAdmissionError extends Error {
   readonly kind = 'admission' as const;
   readonly dependency: string;
