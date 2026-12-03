@@ -39,6 +39,7 @@ export async function compileRealJwtPlatformAdminApp(input: {
   harness: RefreshTokenHarness;
   platformAdminService: MockMap;
   prismaExtras?: MockMap;
+  iamMetricsService?: MockMap;
   extraProviders?: unknown[];
   mockerOverrides?: (token: unknown) => unknown | undefined;
 }): Promise<INestApplication> {
@@ -65,7 +66,9 @@ export async function compileRealJwtPlatformAdminApp(input: {
       { provide: AuditService, useValue: { critical: jest.fn(), record: jest.fn() } },
       {
         provide: IamMetricsService,
-        useValue: { recordStepUpDenied: jest.fn(), recordCrossTenantDenial: jest.fn() },
+        useValue:
+          input.iamMetricsService ??
+          { recordStepUpDenied: jest.fn(), recordCrossTenantDenial: jest.fn() },
       },
       { provide: APP_GUARD, useExisting: AuthGuard },
       ...((input.extraProviders ?? []) as never[]),

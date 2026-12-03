@@ -12,6 +12,7 @@ import {
   walkForbiddenPrincipalKeys,
 } from './dimo-r9-webhook-health/r9-global-cache-sanitizer';
 import { R9_IGNITION_ID, R9_SPEED_ID } from './dimo-r9-webhook-health/dimo-r9-webhook-health.evaluator';
+import { buildDashboardIncidents } from './platform-operational-status.projection';
 import {
   createMasterDashboardP2b4RealJwtHttpContext,
   issueP2b1AccessToken,
@@ -58,6 +59,32 @@ describe('P2B.4 SEC closeout — bounded evidence (CLOSE02/CLOSE03)', () => {
       const twice = projectPlatformHealthForConsumer(once as unknown as Record<string, unknown>);
       expect(once).toEqual(twice);
       expect(once.alerts[0]?.incidentSourceKey).toBe('poll-failure:SNAPSHOT');
+      const resilience = {
+        generatedAt: EVAL_AT,
+        overall: 'unknown' as const,
+        postgres: { lastSuccessAt: null, status: 'unknown' as const },
+        clickhouse: { lastSuccessAt: null, status: 'unknown' as const },
+        offsite: { lastSyncAt: null, status: 'unknown' as const },
+        restoreValidation: { lastRunAt: null, status: 'unknown' as const },
+        source: 'none' as const,
+      };
+      const onceIncidents = buildDashboardIncidents({
+        platformHealth: once as never,
+        billing: null,
+        resilience,
+        supportCriticalOpen: 0,
+        evaluatedAt: EVAL_AT,
+      });
+      const twiceIncidents = buildDashboardIncidents({
+        platformHealth: twice as never,
+        billing: null,
+        resilience,
+        supportCriticalOpen: 0,
+        evaluatedAt: EVAL_AT,
+      });
+      expect(twiceIncidents.map((incident) => incident.id)).toEqual(
+        onceIncidents.map((incident) => incident.id),
+      );
     });
   });
 
@@ -129,6 +156,8 @@ describe('P2B.4 SEC closeout — bounded evidence (CLOSE02/CLOSE03)', () => {
 
     beforeEach(() => {
       diagnosticLines.length = 0;
+      Object.values(ctx.persistenceWrites).forEach((write) => write.mockClear());
+      Object.values(ctx.telemetryEmissions).forEach((emit) => emit.mockClear());
       composePlatformHealthSnapshot.mockResolvedValue({
         generatedAt: EVAL_AT,
         overallStatus: 'healthy',
@@ -247,12 +276,22 @@ describe('P2B.4 SEC closeout — bounded evidence (CLOSE02/CLOSE03)', () => {
         .expect(200);
       expect(diagnosticLines.join('\n')).not.toContain('postgresql://');
       expect(diagnosticLines.join('\n')).not.toContain('internal.ts');
-      const persistenceWire = JSON.stringify([
-        ...prismaDashboard.activityLog.findMany.mock.calls,
-        ...prismaDashboard.organization.findMany.mock.calls,
-      ]);
+      const persistenceWire = JSON.stringify(
+        Object.values(ctx.persistenceWrites).flatMap((write) => write.mock.calls),
+      );
+      const telemetryWire = JSON.stringify(
+        Object.values(ctx.telemetryEmissions).flatMap((emit) => emit.mock.calls),
+      );
+      for (const write of Object.values(ctx.persistenceWrites)) {
+        expect(write).not.toHaveBeenCalled();
+      }
+      for (const emit of Object.values(ctx.telemetryEmissions)) {
+        expect(emit).not.toHaveBeenCalled();
+      }
       expect(persistenceWire).not.toContain('postgresql://');
       expect(persistenceWire).not.toContain('sk_test');
+      expect(telemetryWire).not.toContain('postgresql://');
+      expect(telemetryWire).not.toContain('sk_test');
     });
   });
 });

@@ -1,10 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { MasterDashboardP2b3Budget } from '../../../synq/master-dashboard/p2b3-deadline-budget.config';
-import {
-  projectConsumerPlatformHealthAlerts,
-  projectPlatformHealthForConsumer,
-} from '../../../synq/master-dashboard/p2b4-consumer-safe-error';
 import { BillingAdminService } from '@modules/billing/billing-admin.service';
 import { SupportService } from '@modules/support/support.service';
 import { PlatformAdminService } from '../platform-admin.service';
@@ -38,12 +34,10 @@ export type P2b4RealJwtHttpContext = {
   harness: RefreshTokenHarness;
   dashboard: PlatformDashboardService;
   ops: PlatformOpsService;
-  platformAdminService: {
-    composePlatformHealthSnapshot: jest.Mock;
-    getPlatformHealth: jest.Mock;
-    getMonitoringAlerts: jest.Mock;
-    getDashboardStats: jest.Mock;
-  };
+  platformAdminService: PlatformAdminService;
+  monitoringSummary: jest.Mock;
+  persistenceWrites: Record<string, jest.Mock>;
+  telemetryEmissions: Record<string, jest.Mock>;
 };
 
 export async function createMasterDashboardP2b4RealJwtHttpContext(deps: {
@@ -58,34 +52,45 @@ export async function createMasterDashboardP2b4RealJwtHttpContext(deps: {
 }): Promise<P2b4RealJwtHttpContext> {
   const harness = createRefreshTokenHarness();
 
-  const platformAdminService = {
-    getDashboardStats: jest.fn().mockResolvedValue({}),
-    composePlatformHealthSnapshot: deps.composePlatformHealthSnapshot,
-    getPlatformHealth: jest.fn(async () =>
-      projectPlatformHealthForConsumer(
-        (await deps.composePlatformHealthSnapshot()) as Record<string, unknown>,
-      ),
-    ),
-    getMonitoringAlerts: jest.fn(async () => {
-      const snap = (await deps.composePlatformHealthSnapshot()) as Record<string, unknown>;
-      return projectConsumerPlatformHealthAlerts(snap.alerts);
-    }),
-    getMonitoringSummary: jest.fn().mockResolvedValue({
-      errorRatePercent: 0,
-      unhealthyWorkers: 0,
-      delayedOrStuckJobs: 0,
-      staleVehicles: 0,
-      vehiclesPolledRecently: 0,
-      recentFailures: [],
-    }),
-    getMonitoringWorkers: jest.fn().mockResolvedValue([]),
+  const persistenceWrites = {
+    create: jest.fn(),
+    createMany: jest.fn(),
+    update: jest.fn(),
+    updateMany: jest.fn(),
+    upsert: jest.fn(),
+    delete: jest.fn(),
+    deleteMany: jest.fn(),
   };
+  const telemetryEmissions = {
+    recordStepUpDenied: jest.fn(),
+    recordCrossTenantDenial: jest.fn(),
+  };
+  const monitoringSummary = jest.fn().mockResolvedValue({
+    errorRatePercent: 0,
+    unhealthyWorkers: 0,
+    delayedOrStuckJobs: 0,
+    staleVehicles: 0,
+    vehiclesPolledRecently: 0,
+    recentFailures: [],
+  });
 
   const app = await compileRealJwtPlatformAdminApp({
     harness,
-    platformAdminService,
-    prismaExtras: deps.prismaDashboard,
+    platformAdminService: {},
+    prismaExtras: {
+      ...deps.prismaDashboard,
+      activityLog: {
+        ...((deps.prismaDashboard.activityLog as Record<string, unknown> | undefined) ?? {}),
+        ...persistenceWrites,
+      },
+      organization: {
+        ...((deps.prismaDashboard.organization as Record<string, unknown> | undefined) ?? {}),
+        ...persistenceWrites,
+      },
+    },
+    iamMetricsService: telemetryEmissions,
     extraProviders: [
+      PlatformAdminService,
       PlatformDashboardService,
       PlatformConnectivitySummaryService,
       { provide: PlatformResilienceStatusService, useValue: deps.resilienceStatusService },
@@ -113,10 +118,17 @@ export async function createMasterDashboardP2b4RealJwtHttpContext(deps: {
     mockerOverrides: (token) => {
       if (token === PlatformDashboardService) return undefined;
       if (token === PlatformOpsService) return undefined;
-      if (token === PlatformAdminService) return platformAdminService;
+      if (token === PlatformAdminService) return undefined;
       return undefined;
     },
   });
+
+  const platformAdminService = app.get(PlatformAdminService);
+  jest.spyOn(platformAdminService, 'composePlatformHealthSnapshot').mockImplementation(
+    deps.composePlatformHealthSnapshot,
+  );
+  jest.spyOn(platformAdminService, 'getMonitoringSummary').mockImplementation(monitoringSummary);
+  jest.spyOn(platformAdminService, 'getMonitoringWorkers').mockResolvedValue([]);
 
   const dashboard = app.get(PlatformDashboardService);
   dashboard.onModuleInit();
@@ -127,6 +139,9 @@ export async function createMasterDashboardP2b4RealJwtHttpContext(deps: {
     dashboard,
     ops: app.get(PlatformOpsService),
     platformAdminService,
+    monitoringSummary,
+    persistenceWrites,
+    telemetryEmissions,
   };
 }
 

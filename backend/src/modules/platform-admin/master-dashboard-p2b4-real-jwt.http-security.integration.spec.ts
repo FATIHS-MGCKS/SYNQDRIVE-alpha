@@ -135,6 +135,21 @@ describe('P2B.4 — production PlatformAdminController real-JWT HTTP consumer se
 
   beforeEach(() => {
     composePlatformHealthSnapshot.mockResolvedValue(canaryComposeSnapshot());
+    ctx.monitoringSummary.mockResolvedValue({
+      errorRatePercent: 0,
+      unhealthyWorkers: 0,
+      delayedOrStuckJobs: 0,
+      staleVehicles: 0,
+      vehiclesPolledRecently: 1,
+      recentFailures: [
+        {
+          jobType: `Bearer_sk_test_${CANARY}`,
+          vehicleName: CANARY,
+          vehicleId: CANARY,
+          startedAt: EVAL_AT,
+        },
+      ],
+    });
     billingAdmin.getOverview.mockResolvedValue({
       mrr: null,
       mrrIncomplete: true,
@@ -149,6 +164,11 @@ describe('P2B.4 — production PlatformAdminController real-JWT HTTP consumer se
 
   const protectedGet = (path: string) =>
     request(ctx.app.getHttpServer()).get(path).set('Authorization', `Bearer ${masterToken}`);
+
+  it('uses the actual production PlatformAdminService consumer methods', () => {
+    expect(jest.isMockFunction(ctx.platformAdminService.getPlatformHealth)).toBe(false);
+    expect(jest.isMockFunction(ctx.platformAdminService.getMonitoringAlerts)).toBe(false);
+  });
 
   it.each([
     ['operational', P2B4_REAL_JWT_ROUTES.operational],
@@ -173,6 +193,10 @@ describe('P2B.4 — production PlatformAdminController real-JWT HTTP consumer se
     expect(body).not.toContain('srv1374778');
     expect(body).not.toContain('CustomSensitiveAlert');
     expect(body).not.toContain('Sensitive.java');
+    if (route === P2B4_REAL_JWT_ROUTES.monitoringAlerts) {
+      expect(res.body[0]?.incidentSourceKey).toMatch(/^poll-failure:fp:[a-f0-9]{8}$/);
+      expect(res.body[0]?.title).toBe('Poll failure');
+    }
   });
 
   it('JWT-SEC-operational denies tenant user (403)', async () => {

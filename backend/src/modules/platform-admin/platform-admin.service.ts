@@ -18,6 +18,7 @@ import { DimoAuthService } from '../dimo/dimo-auth.service';
 import { platformPruneDisabledException } from './platform-prune.errors';
 import {
   type ConsumerPlatformHealthDto,
+  projectConsumerPlatformHealthAlerts,
   projectPlatformHealthForConsumer,
 } from '../../synq/master-dashboard/p2b4-consumer-safe-error';
 
@@ -497,7 +498,7 @@ export class PlatformAdminService {
         lastSeen: f.startedAt,
       });
     });
-    return alerts.slice(0, 20);
+    return projectConsumerPlatformHealthAlerts(alerts.slice(0, 20));
   }
 
   async getMonitoringQueues() {

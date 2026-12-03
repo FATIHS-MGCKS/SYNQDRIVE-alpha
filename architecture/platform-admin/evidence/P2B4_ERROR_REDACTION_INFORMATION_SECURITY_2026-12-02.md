@@ -132,3 +132,17 @@
 | Recovery safety | Distinct poll sources retain distinct stable identities, so same-signal critical recovery cannot collapse unrelated poll jobs through re-projection. |
 | Credential safety | Unknown raw labels remain opaque fingerprints; forged credential-bearing incoming keys are rejected and never emitted. |
 | Verification | Focused Jest: `p2b4-consumer-safe-error.spec.ts` + `master-dashboard-p2b4-sec-closeout.p2b4.spec.ts` — **22/22 PASS** after instrumentation cleanup. |
+
+## P2B4 independent final acceptance
+
+| Requirement | Independent evidence |
+|-------------|----------------------|
+| Incident idempotence | Tests now execute `project(project(raw))`. Re-projection accepts only canonical allowlisted job keys or closed `poll-failure:fp:<8 hex>` fingerprints; arbitrary incoming keys are rejected. |
+| Production service HTTP | P2B4 harness provides the real `PlatformAdminService`; only `composePlatformHealthSnapshot()` and external monitoring-summary inputs are mocked. Actual `getPlatformHealth()` and `getMonitoringAlerts()` execute through `PlatformAdminController` behind the canonical JWT/roles/MFA chain. |
+| Legacy monitoring boundary | `PlatformAdminService.getMonitoringAlerts()` applies `projectConsumerPlatformHealthAlerts()` before returning. A credential-bearing unknown job type reaches HTTP only as an opaque fingerprint. |
+| Localized presentation | `MasterDashboardView` renders the actual partial-unavailable error in all nine locales; no key text is displayed. |
+| Dashboard/sidebar parity | Existing real-hook consumer parity (`useMasterDashboardOperational` + `useMasterNavBadges`) executes timeout, retained critical, recovery, and auth reset as TIME21 / SEC14. |
+| Persistence/telemetry | SEC20 instruments applicable Prisma write methods and IAM metric emission methods; authorized consumer GETs cause no writes or metric emissions, and diagnostics contain no canary material. |
+| Local regression | Backend bounded matrix **213/213 behavioral PASS** plus P2B3 traceability **fixed and re-run**; frontend dashboard **154/154 PASS**; backend build and frontend typecheck/build PASS. |
+
+**Lifecycle:** implementation/test evidence only. Exact-head CI, canonical release isolation, and Nest boot must be read from GitHub after the final push. **MERGE_HOLD** remains binding.
