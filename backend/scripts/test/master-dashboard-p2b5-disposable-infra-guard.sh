@@ -1,49 +1,85 @@
 #!/usr/bin/env bash
 # Strict loopback / disposable CI infrastructure guard (Master Dashboard P2B.5 certification).
+# Uses canonical production-database-identity URL parsing — no substring host matching.
 set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 fail() {
   printf '[master-dashboard-p2b5-disposable-infra-guard] FAIL: %s\n' "$*" >&2
   exit 1
 }
 
-assert_loopback_host() {
-  local name="$1"
-  local host="${2:-}"
-  case "$host" in
+# shellcheck source=../ops/lib/production-database-identity-guard.lib.sh
+source "${ROOT}/scripts/ops/lib/production-database-identity-guard.lib.sh"
+
+assert_redis_destination() {
+  local label="$1"
+  local host="$2"
+  local port="${3:-6379}"
+  case "${host,,}" in
     127.0.0.1|localhost|::1) ;;
-    '')
-      fail "${name} host is required"
-      ;;
     *)
-      fail "${name} host must be loopback (got ${host})"
+      fail "${label} host must be loopback (got ${host})"
+      ;;
+  esac
+  if [[ ! "$port" =~ ^[0-9]+$ ]] || [[ "$port" -lt 1 ]] || [[ "$port" -gt 65535 ]]; then
+    fail "${label} port invalid (got ${port})"
+  fi
+}
+
+assert_redis_url() {
+  local url="$1"
+  node --input-type=module -e "
+const u = new URL(process.argv[1]);
+const scheme = u.protocol.replace(':', '');
+if (!['redis', 'rediss'].includes(scheme)) process.exit(2);
+const host = u.hostname || '';
+const loopback = ['127.0.0.1', 'localhost', '::1'].includes(host);
+if (!loopback) process.exit(3);
+process.exit(0);
+" "$url" || fail 'REDIS_URL must use redis(s) scheme with loopback hostname'
+}
+
+assert_clickhouse_destination() {
+  local host="$1"
+  case "${host,,}" in
+    127.0.0.1|localhost|::1) ;;
+    *)
+      fail "CLICKHOUSE host must be loopback (got ${host})"
       ;;
   esac
 }
 
 if [[ -n "${DATABASE_URL:-}" ]]; then
-  lower_url="${DATABASE_URL,,}"
-  case "$lower_url" in
-    *127.0.0.1*|*localhost*|*@postgres:*|*@postgres/*) ;;
-    *)
-      fail 'DATABASE_URL must target ephemeral CI-local PostgreSQL (127.0.0.1 / localhost)'
+  if ! pdb_guard_assert_ephemeral_database_url "${DATABASE_URL}"; then
+    fail 'DATABASE_URL failed canonical ephemeral guard'
+  fi
+  db_name="$(pdb_guard_url_field "${DATABASE_URL}" 4)"
+  case "$db_name" in
+    synqdrive_ci_ephemeral|synqdrive_ci_ephemeral_*|test_*|guard_test_*|usr_*|vo5c_*|synqdrive_oem_*|synqdrive_tech_*)
       ;;
-  esac
-  case "$lower_url" in
-    *srv1374778*|*app.synqdrive.eu*|*hstgr.cloud*|*mein-vps*|*production*)
-      fail 'DATABASE_URL must not reference production-like hosts'
+    *)
+      fail "DATABASE_URL database name must be disposable CI (got '${db_name}')"
       ;;
   esac
 fi
 
-assert_loopback_host 'REDIS_HOST' "${REDIS_HOST:-127.0.0.1}"
-assert_loopback_host 'CLICKHOUSE_HOST' "${CLICKHOUSE_HOST:-127.0.0.1}"
+assert_redis_destination 'REDIS' "${REDIS_HOST:-127.0.0.1}" "${REDIS_PORT:-6379}"
+assert_clickhouse_destination "${CLICKHOUSE_HOST:-127.0.0.1}"
 
 if [[ -n "${REDIS_URL:-}" ]]; then
-  case "${REDIS_URL,,}" in
-    redis://127.0.0.1:*|redis://localhost:*|rediss://127.0.0.1:*|rediss://localhost:*) ;;
-    *)
-      fail 'REDIS_URL must target loopback'
-      ;;
-  esac
+  assert_redis_url "${REDIS_URL}"
 fi
+
+if [[ -n "${CLICKHOUSE_URL:-}" ]]; then
+  node --input-type=module -e "
+const u = new URL(process.argv[1]);
+const host = u.hostname || '';
+if (!['127.0.0.1', 'localhost', '::1'].includes(host)) process.exit(4);
+process.exit(0);
+" "${CLICKHOUSE_URL}" || fail 'CLICKHOUSE_URL must target loopback hostname'
+fi
+
+# Never print credential-bearing URLs (diagnostics are label-only).
+printf '[master-dashboard-p2b5-disposable-infra-guard] OK (postgres+redis+clickhouse authorities verified)\n'

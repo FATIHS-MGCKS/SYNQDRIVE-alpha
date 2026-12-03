@@ -135,12 +135,22 @@ describe('P2B.5 integrated adversarial — production HTTP harness (INT04, INT06
   });
 
   it('INT06 — confirmed critical evidence survives unrelated dependency failure', async () => {
+    billingAdmin.getOverview.mockResolvedValue({
+      mrr: 2500,
+      mrrIncomplete: false,
+      activeSubscriptions: 9,
+      failedPayments: 0,
+      pastDueSubscriptions: 0,
+      reconciliationDrifts: 2,
+    });
     platformAdmin.composePlatformHealthSnapshot.mockImplementation(() => new Promise(() => {}));
     const res = await get(masterToken).expect(200);
     expect(res.body.moduleErrors.platformHealth).toBe('timeout');
-    expect(res.body.billing).toEqual(expect.objectContaining({ mrr: 2500 }));
-    expect(res.body.support).toEqual(expect.objectContaining({ openTickets: 4 }));
-    expect(res.body.statusEvaluation?.aggregate).not.toBe('HEALTHY');
-    expect(res.body.overallStatus).not.toBe('healthy');
+    expect(res.body.billing).toEqual(expect.objectContaining({ mrr: 2500, reconciliationDrifts: 2 }));
+    expect(res.body.incidents.some((i: { severity?: string }) => i.severity === 'critical')).toBe(true);
+    expect(res.body.incidentSummary?.highestSeverity).toBe('critical');
+    expect(res.body.incidents.some((i: { id?: string }) => i.id === 'incident:source:billing-reconciliation-drifts')).toBe(
+      true,
+    );
   });
 });

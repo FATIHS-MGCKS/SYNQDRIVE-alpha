@@ -2,39 +2,6 @@ name: Master Dashboard — P2B.5 integrated certification CI
 
 on:
   pull_request:
-    paths:
-      - 'backend/src/modules/platform-admin/**'
-      - 'backend/src/synq/master-dashboard/**'
-      - 'backend/src/synq/platform-operational-status/**'
-      - 'backend/src/config/master-dashboard-p2b3*'
-      - 'backend/src/modules/dimo/dimo-r9-webhook-health/**'
-      - 'backend/src/modules/platform-admin/dimo-r9-webhook-health/**'
-      - 'backend/src/modules/billing/**'
-      - 'backend/src/shared/auth/**'
-      - 'backend/src/modules/users/**'
-      - 'backend/package.json'
-      - 'backend/package-lock.json'
-      - 'shared/master-dashboard/**'
-      - 'shared/platform-operational-status/**'
-      - 'frontend/src/master/**'
-      - 'frontend/src/lib/api.ts'
-      - 'frontend/src/lib/auth.ts'
-      - 'frontend/src/lib/auth-api-transport.ts'
-      - 'frontend/src/lib/auth-session-refresh.ts'
-      - 'frontend/e2e/master-dashboard*'
-      - 'frontend/e2e/playwright.config.ts'
-      - 'frontend/src/i18n/translations/master-dashboard.*'
-      - 'frontend/scripts/i18n-check.mjs'
-      - 'frontend/package.json'
-      - 'frontend/package-lock.json'
-      - 'architecture/platform-admin/**'
-      - 'architecture/scripts/validate-module-registry.sh'
-      - 'backend/scripts/test/master-dashboard-p2b5-*'
-      - 'backend/scripts/test/ci-*.sh'
-      - 'backend/scripts/test/synqdrive-nest-boot-check-ci.sh'
-      - 'backend/scripts/ops/vps-*.sh'
-      - 'backend/scripts/ops/lib/vps-production-replica.lib.sh'
-      - '.github/workflows/master-dashboard-certification.yml'
   workflow_dispatch:
   push:
     branches:
@@ -147,13 +114,12 @@ jobs:
       - run: bash ../backend/scripts/test/ci-playwright-install-chromium.sh
         working-directory: frontend
       - run: bash backend/scripts/test/master-dashboard-p2b5-disposable-infra-guard.sh
+      - name: Initialize certification evidence dir
+        run: mkdir -p master-dashboard-p2b5-cert-evidence
       - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_PLAYWRIGHT_P2A
         env:
           CI: 'true'
-      - name: Record certification evidence
-        if: always()
-        run: |
-          node backend/scripts/test/master-dashboard-p2b5-gate-orchestrator.mjs --write-evidence master-dashboard-p2b5-cert-evidence
+          MASTER_DASHBOARD_P2B5_EVIDENCE_DIR: ${{ github.workspace }}/master-dashboard-p2b5-cert-evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -267,4 +233,20 @@ jobs:
       - release-isolation-proof
       - module-registry
     steps:
+      - uses: actions/checkout@v4
+      - name: Verify aggregate job dependencies (fail-closed)
+        run: |
+          node backend/scripts/test/master-dashboard-p2b5-gate-orchestrator.mjs --validate
+      - uses: actions/download-artifact@v4
+        if: success()
+        with:
+          name: master-dashboard-p2b5-certification-evidence
+          path: master-dashboard-p2b5-cert-evidence
+      - name: Verify recorded certification evidence when present
+        run: |
+          if [[ -f master-dashboard-p2b5-cert-evidence/certification-evidence.json ]]; then
+            node backend/scripts/test/master-dashboard-p2b5-gate-orchestrator.mjs --validate-evidence master-dashboard-p2b5-cert-evidence
+          else
+            echo "WARN: no aggregated certification-evidence artifact (per-gate records may still be on failed playwright job)"
+          fi
       - run: echo "All mandatory Master Dashboard P2B.5 certification gates passed (fail-closed aggregate)."

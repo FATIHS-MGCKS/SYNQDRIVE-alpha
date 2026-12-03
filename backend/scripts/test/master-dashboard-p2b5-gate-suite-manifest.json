@@ -46,20 +46,19 @@
     {
       "id": "GATE_FRONTEND_DASHBOARD",
       "description": "Frontend Master Dashboard transport, cache, P2A consumer matrix",
-      "npmScript": "test:master-dashboard:certification:frontend",
-      "workingDirectory": "frontend"
+      "shell": "cd frontend && npx vitest run master-dashboard operational-cache.p2b operational-projection.r2 p2a-safety-invariants p2a-acceptance-criteria operational-status-contract operational-auth-recovery operational-api-abort module-error-presentation master-dashboard-p2b5-integrated-adversarial.frontend",
+      "requiresDisposableInfraGuard": false
     },
     {
       "id": "GATE_PLAYWRIGHT_P2A",
       "description": "Playwright master-dashboard-p2a-r3 (67 cases + 64-screenshot manifest)",
-      "npmScript": "test:master-dashboard:certification:e2e",
-      "workingDirectory": "frontend"
+      "shell": "cd frontend && npx playwright test -c e2e/playwright.config.ts master-dashboard-p2a-r3.spec.ts --project=desktop-1440"
     },
     {
       "id": "GATE_I18N_AUTHORITY",
       "description": "Protected i18n inventory and authority structural check",
-      "npmScript": "i18n:check:ci",
-      "workingDirectory": "frontend"
+      "shell": "cd frontend && npm run i18n:check:ci",
+      "requiresDisposableInfraGuard": false
     },
     {
       "id": "GATE_SHARED_MIRROR",

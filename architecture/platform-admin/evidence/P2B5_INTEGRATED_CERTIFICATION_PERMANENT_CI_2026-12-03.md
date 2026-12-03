@@ -31,7 +31,19 @@
 | Module registry validator | **PASS** |
 | Local mandatory entrypoint @ `a9dbafb09…` (+ integrity-seal WIP tree) | **ALL_MANDATORY_GATES_PASS**; evidence `certification-evidence.json` |
 
-## Integrity seal (FIX01–FIX08)
+## Execution + governance seal (FIX01–FIX07, 2026-12-03)
+
+| Fix | Outcome |
+|-----|---------|
+| FIX01 disposable infra | Canonical `pdb_guard_assert_ephemeral_database_url`; strict Redis/ClickHouse URL authority parsing; diagnostics redact credentials; negative rejects non-loopback host (exit 41) and reserved DB name (exit 42) **without** network I/O |
+| FIX02 execution evidence | `master-dashboard-p2b5-gate-evidence.mjs` records per-gate SHA, exit status, parsed jest/vitest/playwright counts, tails, screenshot manifest paths; `certification-evidence.json` aggregates **executed** gates only (`--write-evidence` local); CI `ci-gate` validates full job aggregate |
+| FIX03 fail-closed authority | `assertWorkflowParity` enforces `ci-gate` `needs`, scalar YAML `needs: install-lockfile`, exec-gate shell markers; fail-closed negatives 8/8; `--negative-self-test` subprocess (no `process.exit` in try/catch) |
+| FIX04 INT06/09/10/13 | HTTP INT06 uses billing `reconciliationDrifts` critical incident surviving platform-health timeout; frontend INT09 uses `projectionDto` (R2-06); INT10 failure/recovery; INT13 rendered `MasterDashboardView` |
+| FIX05 CI triggers | `pull_request.paths` removed — workflow runs on **every** PR (unconditional certification admission) |
+| FIX06 cross-workflow | i18n: reverted `frontend/package.json` certification scripts (shell gates in manifest); prod DB guard: authorized bundle SHA refresh via `update-production-database-guard-bundle-manifest.sh`; VO5B: **inherited** (no vehicle paths on PR branch — differential pending exact-head CI) |
+| FIX07 local certification | `master-dashboard-p2b5-certification.sh` + evidence @ `/opt/cursor/artifacts/master-dashboard-p2b5-cert-evidence-exec` — Playwright **67/67**, manifest **64/64**, 10 local mandatory gates + fail-closed |
+
+## Integrity seal (FIX01–FIX08, prior pass)
 
 | Fix | Outcome |
 |-----|---------|

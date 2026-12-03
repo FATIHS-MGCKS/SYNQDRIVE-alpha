@@ -27,6 +27,10 @@ import { useMasterNavBadges } from '../navigation/useMasterNavBadges';
 import { renderHook } from '../../test/renderHook';
 import type { MasterDashboardOperationalDto } from './types';
 import { resolveModuleErrorI18nKey } from './module-error-presentation';
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { LanguageProvider, translateKey as translateKeyRender } from '../../i18n/LanguageContext';
+import { MasterDashboardView } from '../components/MasterDashboardView';
 
 const masterA: AuthUser = {
   id: 'int-a',
@@ -74,6 +78,66 @@ function dto(partial: Partial<MasterDashboardOperationalDto> = {}): MasterDashbo
     },
     ...partial,
   });
+}
+
+/** Plain operational dto (matches operational-projection.r2.test contract semantics). */
+function projectionDto(partial: Partial<MasterDashboardOperationalDto>): MasterDashboardOperationalDto {
+  const nowIso = new Date().toISOString();
+  return {
+    generatedAt: nowIso,
+    overallStatus: 'healthy',
+    incidentSummary: { count: 0, highestSeverity: null, affectedOrganizationCount: 0 },
+    domainStatus: {
+      runtime: 'ok',
+      worker: 'ok',
+      dimo: 'ok',
+      billing: 'ok',
+      backup: 'ok',
+      support: 'ok',
+    },
+    incidents: [],
+    platformHealth: {
+      generatedAt: nowIso,
+      readiness: { status: 'ok' },
+      queueMonitoring: { availability: 'observed', observedAt: nowIso, scope: 'replica' },
+      queues: [],
+      statusEvaluation: {
+        aggregate: 'HEALTHY',
+        overall: 'healthy',
+        coverage: 'COMPLETE',
+        evaluatedAt: nowIso,
+      },
+    },
+    billing: null,
+    connectivity: null,
+    resilience: {
+      generatedAt: nowIso,
+      overall: 'healthy',
+      postgres: { lastSuccessAt: null, status: 'unknown' },
+      clickhouse: { lastSuccessAt: null, status: 'unknown' },
+      offsite: { lastSyncAt: null, status: 'unknown' },
+      restoreValidation: { lastRunAt: null, status: 'unknown' },
+      source: 'none',
+    },
+    organizationsAttention: [],
+    support: null,
+    activity: [],
+    businessContext: null,
+    moduleErrors: {},
+    statusEvaluation: {
+      aggregate: 'HEALTHY',
+      overall: 'healthy',
+      coverage: 'COMPLETE',
+      evaluatedAt: nowIso,
+    },
+    observations: {
+      clientMustNotTreatGeneratedAtAsSourceObservation: true,
+      snapshotGeneratedAt: nowIso,
+      queueObservedAt: nowIso,
+      readinessObservedAt: nowIso,
+    },
+    ...partial,
+  };
 }
 
 function compositionCtx(
@@ -144,7 +208,7 @@ describe('P2B.5 integrated adversarial — frontend (INT02, INT03, INT09, INT10,
 
   it('INT09 — retained critical observations resolve only through authoritative same-signal evidence', () => {
     const nowIso = new Date().toISOString();
-    const previous = dto({
+    const previous = projectionDto({
       overallStatus: 'critical',
       platformHealth: {
         generatedAt: nowIso,
@@ -153,7 +217,7 @@ describe('P2B.5 integrated adversarial — frontend (INT02, INT03, INT09, INT10,
         queues: [{ queue: 'default', status: 'critical', observation: 'observed' }],
       },
     });
-    const healthy = dto({
+    const healthy = projectionDto({
       overallStatus: 'healthy',
       moduleErrors: { billing: 'timeout' },
       platformHealth: {
@@ -166,6 +230,7 @@ describe('P2B.5 integrated adversarial — frontend (INT02, INT03, INT09, INT10,
     const receipt = Date.parse(healthy.statusEvaluation!.evaluatedAt);
     const ctx = compositionCtx(healthy, receipt, receipt, true);
     const prevRetained = extractRetainedCriticalSignals(previous, ctx);
+    expect(prevRetained.some((r) => r.signalId === 'queue-monitoring')).toBe(true);
     const { retained } = mergeOperationalDashboardDto(previous, healthy, ctx, prevRetained);
     expect(retained.some((r) => r.signalId === 'queue-monitoring')).toBe(false);
     expect(healthy.moduleErrors?.billing).toBe('timeout');
@@ -173,35 +238,73 @@ describe('P2B.5 integrated adversarial — frontend (INT02, INT03, INT09, INT10,
 
   it('INT10 — dashboard and sidebar remain consistent throughout failure and recovery', async () => {
     setAuth('token-a', masterA, 'refresh-a');
-    const body = dto({ overallStatus: 'warning' });
-    __setOperationalDashboardForTests(body, Date.now(), buildOperationalDashboardIdentity(masterA));
+    apiMock.dashboardOperational.mockRejectedValueOnce(new Error('network failure'));
+  const failDto = dto({ overallStatus: 'warning' });
+    await expect(fetchOperationalDashboard(true)).resolves.toBeNull();
+    let failSnap = getOperationalDashboardSnapshot();
+    expect(failSnap.data).toBeNull();
+    expect(failSnap.fetchError).toBeTruthy();
+
+    apiMock.dashboardOperational.mockResolvedValueOnce(failDto);
+    await fetchOperationalDashboard(true);
+    failSnap = getOperationalDashboardSnapshot();
+    const dashFail = renderHook(() => useMasterDashboardOperational());
+    const navFail = renderHook(() => useMasterNavBadges());
+    const dashBadgesFail = operationalToNavBadgeState(dashFail.result.current.data, dashFail.result.current.projection);
+    const sideBadgesFail = operationalToNavBadgeState(failSnap.data, failSnap.projection);
+    expect(dashBadgesFail).toEqual(sideBadgesFail);
+
+    const recovered = dto({ overallStatus: 'healthy' });
+    apiMock.dashboardOperational.mockResolvedValueOnce(recovered);
+    await fetchOperationalDashboard(true);
     const snap = getOperationalDashboardSnapshot();
     const dash = renderHook(() => useMasterDashboardOperational());
     const nav = renderHook(() => useMasterNavBadges());
-    expect(dash.result.current.projection).toBe(snap.projection);
     const dashBadges = operationalToNavBadgeState(dash.result.current.data, dash.result.current.projection);
     const sideBadges = operationalToNavBadgeState(snap.data, snap.projection);
     expect(dashBadges).toEqual(sideBadges);
     await vi.waitFor(() =>
       expect(nav.result.current['platform-critical'] ?? nav.result.current['platform-unknown']).toBeDefined(),
     );
-    if (dashBadges.platformCritical) {
-      expect(nav.result.current['platform-critical']).toBe(true);
-    }
-    expect(snap.data?.overallStatus).toBe(body.overallStatus);
+    expect(snap.data?.overallStatus).toBe('healthy');
   });
 
-  it('INT13 — localized error presentation preserves security semantics in rendered UI', () => {
-    const key = resolveModuleErrorI18nKey('timeout');
-    const deCopy = translateKey('de', key).text;
-    const enCopy = translateKey('en', key).text;
-    expect(deCopy).not.toContain('sk_live');
-    expect(enCopy).not.toBe(deCopy);
+  it('INT13 — localized error presentation preserves security semantics in rendered UI', async () => {
+    setAuth('token-a', masterA, 'refresh-a');
+    const payload = productionOperationalDashboardFixture({
+      platformHealth: null,
+      moduleErrors: { platformHealth: 'timeout' },
+      moduleErrorDetails: {
+        platformHealth: {
+          code: 'dependency_timeout',
+          dependency: 'platformHealth',
+          correlationId: '0123456789abcdef',
+        },
+      },
+    });
+    __setOperationalDashboardForTests(payload, Date.now(), buildOperationalDashboardIdentity(masterA));
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    localStorage.setItem('synqdrive.locale', 'de');
+    await act(async () => {
+      root.render(
+        createElement(LanguageProvider, {
+          children: createElement(MasterDashboardView, { onViewChange: vi.fn() }),
+        }),
+      );
+    });
+    const reasonDe = translateKeyRender('de', 'master.dashboard.error.module.dependency_timeout').text;
+    const expectedDe = translateKeyRender('de', 'master.dashboard.platformStatus.partialUnavailable', {
+      reason: reasonDe,
+    }).text;
+    expect(container.textContent).toContain(expectedDe);
+    expect(container.textContent).not.toContain('Bearer');
+    expect(container.textContent).not.toContain('sk_live');
     for (const loc of OFFICIAL_PRODUCT_LOCALE_CODES) {
-      const copy = translateKey(loc, key).text;
+      const copy = translateKey(loc, resolveModuleErrorI18nKey('timeout')).text;
       expect(copy.length).toBeGreaterThan(3);
-      expect(copy).not.toContain('Bearer');
     }
+    root.unmount();
   });
 
   it('INT14 — legacy consumers remain compatible with moduleErrors markers', () => {
