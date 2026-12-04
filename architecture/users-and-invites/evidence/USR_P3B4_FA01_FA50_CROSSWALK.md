@@ -10,7 +10,7 @@ Restored binding requirement IDs exactly (A06). Verdicts reflect evidence as of 
 | FA04 | User creation and initial invitation | master-security-access-p3a3b-f-matrix.ui.test.tsx | create user matrix | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
 | FA05 | Global profile edit + P3A step-up preserved | master-security-access-p3a3b-f-matrix.ui.test.tsx | profile flows | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
 | FA06 | ACTIVE account exposes authoritative actions | GlobalAccountLifecyclePanel.ui.test.tsx | renders organization access usability | cd frontend && npx vitest run GlobalAccountLifecyclePanel.ui.test.tsx | PASS | frontend | PARTIAL |
-| FA07 | Global deactivate canonical endpoint | usr-p3b3-global-account-lifecycle.postgres.integration.spec.ts | HTTP deactivate | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
+| FA07 | Global deactivate canonical endpoint | seal-b2-functional-harness.integration.test.tsx | B2: global deactivate submits through executor | vitest seal-b2 | PASS_RENDERED | frontend+PG_PRIOR | PARTIAL |
 | FA08 | Global suspend canonical endpoint | same | HTTP suspend | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
 | FA09 | Global reactivate canonical endpoint | usr-p3b3-gl-http-acceptance.postgres.integration.spec.ts | reactivate route | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
 | FA10 | INACTIVE vs SUSPENDED distinct | GlobalAccountLifecyclePanel | - | browser | NOT_EXECUTED | - | NOT_EXECUTED |
@@ -18,11 +18,11 @@ Restored binding requirement IDs exactly (A06). Verdicts reflect evidence as of 
 | FA12 | Privileged-target denial / lifecycle errors | usr-p3b3-gl-http-acceptance.postgres.integration.spec.ts | GL07 deny | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
 | FA13 | Global lifecycle does not fabricate membership changes | usr-p3b3-gl-preservation.postgres.integration.spec.ts | (membership preserved) | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
 | FA14 | Multiple memberships render distinct membership IDs | usr-p3b4-http-contract.postgres.integration.spec.ts (HTTP read only) | R10-B | USR_P3B3 gate | BACKEND_HTTP_ONLY | USR_P3B4_R10_HTTP_CROSSWALK.md | PARTIAL |
-| FA15 | Direct organization assignment | usr-p3b1-central-membership.postgres.integration.spec.ts | M-assign | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
+| FA15 | Direct organization assignment | seal-b2-functional-harness.integration.test.tsx | B2: direct assign dispatches canonical payload and refreshes | cd frontend && npx vitest run seal-b2-functional-harness | PASS_RENDERED | frontend | PARTIAL |
 | FA16 | Existing-user membership invitation | usr-p3b1-m01-m30.postgres.integration.spec.ts | invite path | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
-| FA17 | Membership suspension targets membership | usr-p3b1-m01-m30.postgres.integration.spec.ts | suspend | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
-| FA18 | Membership reactivation targets membership | usr-p3b1-m01-m30.postgres.integration.spec.ts | reactivate | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
-| FA19 | Membership removal targets membership | usr-p3b1-m01-m30.postgres.integration.spec.ts | remove | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
+| FA17 | Membership suspension targets membership | seal-b1-harness-b-real-components.integration.test.tsx | O02: cancel membership suspend dialog… | vitest harness-b | PASS_PRIOR_B1 | frontend | PARTIAL |
+| FA18 | Membership reactivation targets membership | seal-b2-functional-harness.integration.test.tsx | B2: membership reactivate success dispatches canonical membership target | vitest seal-b2 | PASS_RENDERED | frontend | PARTIAL |
+| FA19 | Membership removal targets membership | seal-b2-functional-harness.integration.test.tsx | B2: membership remove success dispatches governed reason payload | vitest seal-b2 | PASS_RENDERED | frontend | PARTIAL |
 | FA20 | Org A mutation preserves org B presentation | EffectiveAccessDrawer.isolation.ui.test.tsx | generation guard | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
 | FA21 | Inactive organization rejection surfaced | usr-p3b1-m01-m30.postgres.integration.spec.ts | inactive org | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
 | FA22 | Last-effective-admin rejection surfaced | usr-p3b2-role-last-admin-races.postgres.integration.spec.ts | last admin | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
@@ -31,7 +31,7 @@ Restored binding requirement IDs exactly (A06). Verdicts reflect evidence as of 
 | FA25 | Organization-scoped role selection | security-access-org-roles.util.test.ts | paginates until all org role pages are loaded | vitest security-access-org-roles.util.test.ts | PASS | frontend | PARTIAL |
 | FA26 | Membership role change exact targets | usr-p3b2-role-http-evidence.postgres.integration.spec.ts | role POST | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
 | FA27 | Effective-access read exact membership ID | usr-p3b4-http-contract.postgres.integration.spec.ts (HTTP read only) | R10-A | USR_P3B3 gate | BACKEND_HTTP_ONLY | USR_P3B4_R10_HTTP_CROSSWALK.md | PARTIAL |
-| FA28 | Effective permissions from backend | usr-p3b2-effective-access-runtime.postgres.integration.spec.ts | runtime parity | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
+| FA28 | Effective permissions from backend | seal-b2-functional-harness.integration.test.tsx | B2: effective access drawer renders authoritative and runtime projections | vitest seal-b2 | PASS_RENDERED_SUBSET | frontend | PARTIAL |
 | FA29 | No platform-role / MA promotion paths exposed | UserDetailDrawer / governance UI | - | vitest | NOT_EXECUTED | - | NOT_EXECUTED |
 | FA30 | Action-specific MFA/step-up continuation | useMasterIdentityPrivilegedMutations.test.ts | STEP_UP_REQUIRED retain | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
 | FA31 | Step-up cancellation does not mutate | useMasterIdentityPrivilegedMutations.test.ts | stale admission | vitest | PARTIAL | frontend | PARTIAL |

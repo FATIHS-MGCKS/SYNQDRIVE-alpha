@@ -95,7 +95,23 @@ Four-segment IAM PostgreSQL gate: **369 / 51 / 0 skips** (`usr-p3a3-postgres-gat
 
 **PostgreSQL four-segment gate** (exact-HEAD after SEAL-B1 commit): local `usr-p3a3-postgres-gate.sh --mandatory-four-segment 1` **PASS** (`COMBINED_GATE_EXIT_CODE=0`).
 
-**SEAL-B1 scope explicitly not delivered:** membership UI completeness, effective-access presentation, full cross-surface refresh (SEAL-B2), FA01–FA50 browser acceptance, merge/deploy.
+**SEAL-B1 scope explicitly not delivered (historical):** membership UI completeness, effective-access presentation, full cross-surface refresh — **addressed in SEAL-B2 below**; FA01–FA50 browser acceptance and merge/deploy remain open.
+
+### SEAL-B2 bounded functional UI completion (2026-12-04 CET)
+
+**Predecessor B1 HEAD:** `83c71e8f5056775175ed00bbc4d84f72b92d7df3` (infrastructure rerun superseded prior Vehicle/Legal typecheck HOLD — GitHub runs `47258938914`, `47258938746` SUCCESS).
+
+| B2 area | Delivery |
+|---------|----------|
+| B2.1 Global lifecycle | Authoritative status chips (identity eligibility vs org access usability); fail-closed missing lifecycle; deactivate/suspend/reactivate via existing executor; localized rejection via existing codes |
+| B2.2 Membership workflows | Assign/invite confirm guards (org/role loading, errors, stale IDs, empty lists); suspend/reactivate/remove/scoped dialogs; `effectiveAccessRevision` bump on authoritative membership change |
+| B2.3 Effective access | Context IDs; org/global/membership status; separate authoritative vs runtime permission lists; privileged/denied/decision reasons; `overridesEnforcedByRuntimeAuthority === false` limitation |
+| B2.4 Refresh | Session revoke-all path aligned with `onUsersListRefresh` / `onAuthoritativeChanged`; read-failure toast without mutation replay (B1 contract preserved) |
+| B2.5 UX/i18n | Nine-locale keys for membership/effective-access states (`npm run i18n:check:ci` read-only PASS) |
+
+**Executable crosswalk:** `USR_P3B4_SEAL_B2_EXECUTABLE_CROSSWALK.md`
+
+**SEAL-B2 scope explicitly not delivered:** FA01–FA50 browser matrix (SEAL-C), permanent Security & Access frontend CI binding (SEAL-D), merge/deploy.
 
 ### SEAL-B1 terminal closeout — F26–F30 (2026-12-03 CET)
 
