@@ -12,6 +12,7 @@ import type {
   GovernanceUserDetailDto,
   GovernanceUserMembershipDto,
 } from './types';
+import { REFRESH_AFTER_MEMBERSHIP_CHANGE } from './security-access-authoritative-refresh';
 import { useMasterIdentityPrivilegedMutations } from './useMasterIdentityPrivilegedMutations';
 import {
   clickButtonContaining,
@@ -20,7 +21,6 @@ import {
   userDetailFixture,
   waitForExpect,
 } from './components/user-detail-drawer.ui-test-utils';
-import { createIdentityMutationsTestDouble } from './components/identity-mutations-test-double';
 import * as transport from '../../lib/auth-api-transport';
 import * as stepUpScope from '../master-step-up-retry-scope';
 import { buildSyntheticAccessJwt } from '../../lib/access-jwt-claims';
@@ -153,7 +153,7 @@ function MembershipHarness({
   onChanged = vi.fn(async () => undefined),
 }: {
   memberships: GovernanceUserMembershipDto[];
-  onChanged?: () => void | Promise<void>;
+  onChanged?: (scope?: unknown) => void | Promise<void>;
 }) {
   const identityMutations = useMasterIdentityPrivilegedMutations();
   identityMutationsRef = identityMutations;
@@ -270,7 +270,7 @@ describe('SEAL-B2 functional harness', () => {
 
   it('B2: membership reactivate success dispatches canonical membership target', async () => {
     reactivateMembership.mockResolvedValue({ ok: true });
-    const onChanged = vi.fn(async () => undefined);
+    const onChanged = vi.fn(async (_scope?: typeof REFRESH_AFTER_MEMBERSHIP_CHANGE) => undefined);
     const suspended = govMembership('mem-s', 'org-s', 'Org S', 'SUSPENDED');
     await renderMembership([suspended], onChanged);
     const reactivateLabel = translateKey('en', 'master.securityAccess.governance.membership.reactivate.action').text;
@@ -287,6 +287,7 @@ describe('SEAL-B2 functional harness', () => {
       expect(reactivateMembership).toHaveBeenCalledWith('user-a', 'mem-s', expect.objectContaining({ idempotencyKey: expect.any(String) })),
     );
     await waitForExpect(() => expect(onChanged).toHaveBeenCalled());
+    expect(onChanged.mock.calls[0]?.[0]).toEqual(REFRESH_AFTER_MEMBERSHIP_CHANGE);
   });
 
   it('B2: membership remove success dispatches governed reason payload', async () => {
@@ -315,9 +316,8 @@ describe('SEAL-B2 functional harness', () => {
     await waitForExpect(() => expect(onChanged).toHaveBeenCalled());
   });
 
-  it('B2: global deactivate submits through executor', async () => {
+  it('B2: global deactivate submits through real B1 executor', async () => {
     deactivateGlobalAccount.mockResolvedValue({ ok: true });
-    const double = createIdentityMutationsTestDouble();
     const onChanged = vi.fn(async () => undefined);
     const permitted: GovernanceGlobalLifecycleAction[] = ['GLOBAL_DEACTIVATE', 'GLOBAL_SUSPEND'];
     const detail = {
@@ -332,6 +332,8 @@ describe('SEAL-B2 functional harness', () => {
         lifecycleActionsPermitted: permitted,
       },
     };
+    await renderMembership([]);
+    const identityMutations = identityMutationsRef!;
     const host = document.createElement('div');
     document.body.appendChild(host);
     const root = createRoot(host);
@@ -345,7 +347,7 @@ describe('SEAL-B2 functional harness', () => {
               userId: 'user-a',
               detail,
               drawerGeneration: 1,
-              identityMutations: double,
+              identityMutations,
               isMutationTargetCurrent: () => true,
               onChanged,
             }),
@@ -364,15 +366,32 @@ describe('SEAL-B2 functional harness', () => {
       translateKey('en', 'master.securityAccess.governance.global.deactivate.confirm').text,
     );
     await waitForExpect(() => expect(deactivateGlobalAccount).toHaveBeenCalledWith('user-a', expect.any(Object)));
-    const runWithStepUp = vi.mocked(double.runWithStepUp);
-    expect(runWithStepUp).toHaveBeenCalled();
-    expect(runWithStepUp.mock.calls[0][0].op).toMatchObject({
-      kind: 'global-lifecycle',
-      lifecycle: 'deactivate',
-      userId: 'user-a',
-    });
     await waitForExpect(() => expect(onChanged).toHaveBeenCalled());
     root.unmount();
+  });
+
+  it('B2: closed assign dialog ignores delayed organization response', async () => {
+    let resolveOrgs!: (v: unknown) => void;
+    listOperational.mockImplementationOnce(
+      () =>
+        new Promise((res) => {
+          resolveOrgs = res;
+        }),
+    );
+    await renderMembership([]);
+    clickButtonContaining(translateKey('en', 'master.securityAccess.governance.membership.assign.action').text);
+    await waitForExpect(() => expect(listOperational).toHaveBeenCalled());
+    clickButtonContaining(translateKey('en', 'master.securityAccess.common.cancel').text);
+    await waitForExpect(() => expect(document.body.querySelector('[role="dialog"]')).toBeFalsy());
+    await act(async () => {
+      resolveOrgs({
+        data: [{ id: 'org-late', companyName: 'Late Org', orgStatus: 'ACTIVE' }],
+        meta: { totalPages: 1 },
+      });
+      await Promise.resolve();
+    });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(document.body.textContent ?? '').not.toContain('Late Org');
   });
 
   it('B2: effective access drawer renders authoritative and runtime projections', async () => {
@@ -385,7 +404,11 @@ describe('SEAL-B2 functional harness', () => {
       organizationRole: { id: 'role-1', name: 'Worker', membershipRole: 'WORKER' },
       effectiveRoleVersion: 3,
       permissions: {
+        configuredAssigned: { trips: { read: true } },
+        roleVersionDerived: { trips: { read: true, export: false } },
+        configuredOverrideProjection: { damages: { write: true } },
         effective: { trips: { read: true } },
+        runtimeGuardEffective: { trips: { read: true } },
         authoritativeEffective: { trips: { read: true }, damages: { write: true } },
         usableAccess: true,
         membershipActive: true,
@@ -393,6 +416,7 @@ describe('SEAL-B2 functional harness', () => {
         deniedCapabilities: ['billing.manage'],
         decisionReasons: ['deny:membership-status:ACTIVE'],
         overridesEnforcedByRuntimeAuthority: false,
+        storedInactiveOverrides: [{ id: 'ov-1', moduleKey: 'billing', effect: 'DENY' }],
       },
     });
     const host = document.createElement('div');
@@ -419,6 +443,9 @@ describe('SEAL-B2 functional harness', () => {
     await waitForExpect(() => expect(document.querySelector('[data-testid="effective-access-panel"]')).toBeTruthy());
     expect(document.querySelector('[data-testid="authoritative-effective-list"]')?.textContent).toContain('damages');
     expect(document.querySelector('[data-testid="runtime-effective-list"]')?.textContent).toContain('trips');
+    expect(document.querySelector('[data-testid="effective-access-inactive-overrides"]')?.textContent).toContain(
+      'billing',
+    );
     expect(document.querySelector('[data-testid="effective-access-decision-reasons"]')?.textContent).toContain(
       'deny:membership-status:ACTIVE',
     );

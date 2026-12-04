@@ -35,6 +35,17 @@ import {
   createPrivilegedDialogAdmission,
   type PrivilegedDialogOrigin,
 } from '../master-security-dialog-admission';
+import type { GovernanceAuthoritativeRefreshScope } from '../security-access-authoritative-refresh';
+import {
+  REFRESH_AFTER_GLOBAL_LIFECYCLE,
+  REFRESH_AFTER_MEMBERSHIP_CHANGE,
+  REFRESH_AFTER_MFA_RESET,
+  REFRESH_AFTER_PROFILE_SAVE,
+  REFRESH_AFTER_REVOKE_ALL,
+  REFRESH_AFTER_SESSION_REVOKE,
+  REFRESH_AFTER_USER_DELETE,
+} from '../security-access-authoritative-refresh';
+import type { AuthoritativeAttentionReadResult } from '../security-access-read-result';
 
 interface UserDetailDrawerProps {
   userId: string | null;
@@ -45,7 +56,7 @@ interface UserDetailDrawerProps {
   onUserDeleted?: () => void;
   identityMutations: MasterIdentityPrivilegedMutations;
   onUsersListRefresh?: () => void;
-  onAuthoritativeChanged?: () => void;
+  onAttentionRefresh?: () => Promise<AuthoritativeAttentionReadResult | void>;
 }
 
 export function UserDetailDrawer({
@@ -57,7 +68,7 @@ export function UserDetailDrawer({
   onUserDeleted,
   identityMutations,
   onUsersListRefresh,
-  onAuthoritativeChanged,
+  onAttentionRefresh,
 }: UserDetailDrawerProps) {
   const { t, mfaStateLabel, attentionCodeLabel, accountStateLabel, platformRoleLabel, formatRelative, loadError } =
     useSecurityAccessPresentation();
@@ -71,7 +82,10 @@ export function UserDetailDrawer({
     refresh,
     refreshAuthoritative,
     refreshSessions,
+    refreshSessionsAuthoritative,
   } = useSecurityUserDetail(userId, loadError);
+  const lastRefreshScopeRef = useRef<GovernanceAuthoritativeRefreshScope | null>(null);
+  const [readRefreshRecoveryOpen, setReadRefreshRecoveryOpen] = useState(false);
   const [mfaResetOpen, setMfaResetOpen] = useState(false);
   const mfaResetOperation = useConfirmedOperationId();
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -147,19 +161,45 @@ export function UserDetailDrawer({
     toast.error(t('master.securityAccess.governance.privileged.refreshFailed'));
   };
 
-  const runAuthoritativeRefresh = async () => {
-    await refresh();
-    await refreshSessions();
-    onUsersListRefresh?.();
-    onAuthoritativeChanged?.();
+  const runAuthoritativeRefresh = async (
+    scope: GovernanceAuthoritativeRefreshScope,
+  ): Promise<boolean> => {
+    lastRefreshScopeRef.current = scope;
+    let readFailed = false;
+    if (scope.detail) {
+      const detailResult = await refreshAuthoritative();
+      if (detailResult.status === 'failed') readFailed = true;
+    }
+    if (scope.sessions) {
+      const sessionsResult = await refreshSessionsAuthoritative();
+      if (sessionsResult.status === 'failed') readFailed = true;
+    }
+    if (scope.usersList) {
+      onUsersListRefresh?.();
+    }
+    if (scope.attention && onAttentionRefresh) {
+      const attentionResult = await onAttentionRefresh();
+      if (attentionResult && attentionResult.status === 'failed') readFailed = true;
+    }
+    if (readFailed) {
+      setReadRefreshRecoveryOpen(true);
+      notifyRefreshFailed();
+      return false;
+    }
+    setReadRefreshRecoveryOpen(false);
+    return true;
   };
 
-  const handleGovernanceChanged = async () => {
-    try {
-      await runAuthoritativeRefresh();
-    } catch {
-      notifyRefreshFailed();
-    }
+  const retryReadRefreshOnly = async () => {
+    const scope = lastRefreshScopeRef.current;
+    if (!scope) return;
+    await runAuthoritativeRefresh(scope);
+  };
+
+  const handleGovernanceChanged = async (
+    scope: GovernanceAuthoritativeRefreshScope = REFRESH_AFTER_MEMBERSHIP_CHANGE,
+  ) => {
+    await runAuthoritativeRefresh(scope);
   };
 
   const reconcileDeletionOutcome = async () => {
@@ -256,13 +296,7 @@ export function UserDetailDrawer({
                       if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
                       sessionRevokeIdsRef.current.delete(s.id);
                       toast.success(t('master.securityAccess.userDetail.toast.sessionEnded'));
-                      try {
-                        await refreshSessions();
-                        onUsersListRefresh?.();
-                        onAuthoritativeChanged?.();
-                      } catch {
-                        notifyRefreshFailed();
-                      }
+                      await runAuthoritativeRefresh(REFRESH_AFTER_SESSION_REVOKE);
                     },
                   });
                 } catch {
@@ -368,6 +402,24 @@ export function UserDetailDrawer({
         ) : boundDetail ? (
           <div className="space-y-6 text-sm">
             <PrivilegedOperationRecoveryBanner identityMutations={identityMutations} />
+            {readRefreshRecoveryOpen && (
+              <section
+                className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs"
+                data-testid="read-refresh-recovery-banner"
+              >
+                <p>{t('master.securityAccess.governance.privileged.refreshFailed')}</p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="mt-2"
+                  data-testid="read-refresh-retry-only"
+                  onClick={() => void retryReadRefreshOnly()}
+                >
+                  {t('master.securityAccess.userDetail.readRefreshRetry')}
+                </Button>
+              </section>
+            )}
             {deleteOutcomeUnresolved && (
               <section
                 className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs"
@@ -391,7 +443,7 @@ export function UserDetailDrawer({
                 userId={userId}
                 detail={boundDetail}
                 drawerGeneration={drawerGeneration}
-                onSaved={() => void refresh()}
+                onSaved={() => void runAuthoritativeRefresh(REFRESH_AFTER_PROFILE_SAVE)}
                 isMutationTargetCurrent={isMutationTargetCurrent}
                 identityMutations={identityMutations}
               />
@@ -404,7 +456,7 @@ export function UserDetailDrawer({
                 drawerGeneration={drawerGeneration}
                 identityMutations={identityMutations}
                 isMutationTargetCurrent={isMutationTargetCurrent}
-                onChanged={handleGovernanceChanged}
+                onChanged={() => void handleGovernanceChanged(REFRESH_AFTER_GLOBAL_LIFECYCLE)}
                 onRefreshFailed={notifyRefreshFailed}
               />
             )}
@@ -600,7 +652,7 @@ export function UserDetailDrawer({
                 mfaResetOperation.release();
                 toast.success(t('master.securityAccess.userDetail.mfaReset.success'));
                 setMfaResetOpen(false);
-                void refresh();
+                void runAuthoritativeRefresh(REFRESH_AFTER_MFA_RESET);
               },
             });
           } catch {
@@ -665,7 +717,7 @@ export function UserDetailDrawer({
                 setDeleteOpen(false);
                 onClose();
                 onUserDeleted?.();
-                onUsersListRefresh?.();
+                void runAuthoritativeRefresh(REFRESH_AFTER_USER_DELETE);
               },
             });
           } catch (err) {
@@ -736,7 +788,7 @@ export function UserDetailDrawer({
                 revokeAllOperation.release();
                 toast.success(t('master.securityAccess.userDetail.revokeAll.success'));
                 setRevokeAllOpen(false);
-                void refreshSessions();
+                void runAuthoritativeRefresh(REFRESH_AFTER_REVOKE_ALL);
               },
             });
           } catch {

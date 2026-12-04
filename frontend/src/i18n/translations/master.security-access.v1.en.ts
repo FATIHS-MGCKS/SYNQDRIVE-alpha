@@ -444,4 +444,21 @@ export const masterSecurityAccessV1En = {
   'master.securityAccess.governance.roleAccess.overrideLimitation':
     'Configured permission overrides are included in authoritative projections. Runtime guards may enforce a narrower set (overridesEnforcedByRuntimeAuthority=false).',
   'master.securityAccess.governance.roleAccess.noPermissions': 'No entries in this projection',
+
+  'master.securityAccess.userDetail.readRefreshRetry': 'Retry refresh (read-only)',
+  'master.securityAccess.userDetail.readRefreshBanner': 'Update succeeded but some data could not be refreshed.',
+  'master.securityAccess.governance.roleAccess.identityContext': 'Identity & membership context',
+  'master.securityAccess.governance.roleAccess.configuredAssigned': 'Configured assigned permissions',
+  'master.securityAccess.governance.roleAccess.roleVersionDerived': 'Role-version-derived permissions',
+  'master.securityAccess.governance.roleAccess.configuredOverrideProjection': 'Configured override projection',
+  'master.securityAccess.governance.roleAccess.restrictionsAndScopes': 'Restrictions & scopes',
+  'master.securityAccess.governance.roleAccess.stationScope': 'Station scope: {scope}',
+  'master.securityAccess.governance.roleAccess.fieldAgentAccess': 'Field agent access: {value}',
+  'master.securityAccess.governance.roleAccess.platformBypass': 'Platform bypass reported by backend',
+  'master.securityAccess.governance.roleAccess.storedInactiveOverrides': 'Inactive stored overrides',
+  'master.securityAccess.governance.roleAccess.inactiveOverrideEntry': '{moduleKey} · {effect}',
+  'master.securityAccess.governance.roleAccess.runtimeLimitations': 'Runtime enforcement limitations',
+  'master.securityAccess.governance.roleAccess.responseMismatch': 'Role access response did not match the requested target ({code}).',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveYes': 'Runtime membership active',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveNo': 'Runtime membership inactive',
 } as const;

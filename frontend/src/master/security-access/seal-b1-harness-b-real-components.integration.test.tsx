@@ -572,7 +572,7 @@ describe('Harness B — real UserDetailDrawer + identity executor (API boundary 
       await Promise.resolve();
     });
     await waitForExpect(() => {
-      expect(document.body.textContent).toContain(notFoundCopy);
+      expect(document.body.textContent).toContain('USER_DETAIL_IDENTITY_MISMATCH');
     });
     expect(toastSuccess).not.toHaveBeenCalled();
   });

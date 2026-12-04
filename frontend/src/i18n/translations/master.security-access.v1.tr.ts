@@ -436,4 +436,21 @@ export const masterSecurityAccessV1Tr = {
   'master.securityAccess.governance.roleAccess.overrideLimitation':
     'Yapılandırılmış izin geçersiz kılmaları yetkili projeksiyonlara dahildir. Çalışma zamanı korumaları daha dar bir küme uygulayabilir (overridesEnforcedByRuntimeAuthority=false).',
   'master.securityAccess.governance.roleAccess.noPermissions': 'Bu projeksiyonda kayıt yok',
+
+  'master.securityAccess.userDetail.readRefreshRetry': 'Yenilemeyi tekrar dene (salt okunur)',
+  'master.securityAccess.userDetail.readRefreshBanner': 'Güncelleme başarılı ancak bazı veriler yenilenemedi.',
+  'master.securityAccess.governance.roleAccess.identityContext': 'Kimlik ve üyelik bağlamı',
+  'master.securityAccess.governance.roleAccess.configuredAssigned': 'Yapılandırılmış atanmış izinler',
+  'master.securityAccess.governance.roleAccess.roleVersionDerived': 'Rol sürümünden türetilen izinler',
+  'master.securityAccess.governance.roleAccess.configuredOverrideProjection': 'Yapılandırılmış geçersiz kılma projeksiyonu',
+  'master.securityAccess.governance.roleAccess.restrictionsAndScopes': 'Kısıtlamalar ve kapsamlar',
+  'master.securityAccess.governance.roleAccess.stationScope': 'İstasyon kapsamı: {scope}',
+  'master.securityAccess.governance.roleAccess.fieldAgentAccess': 'Saha temsilcisi erişimi: {value}',
+  'master.securityAccess.governance.roleAccess.platformBypass': 'Backend tarafından bildirilen platform atlama',
+  'master.securityAccess.governance.roleAccess.storedInactiveOverrides': 'Etkin olmayan saklı geçersiz kılmalar',
+  'master.securityAccess.governance.roleAccess.inactiveOverrideEntry': '{moduleKey} · {effect}',
+  'master.securityAccess.governance.roleAccess.runtimeLimitations': 'Çalışma zamanı uygulama sınırları',
+  'master.securityAccess.governance.roleAccess.responseMismatch': 'Rol erişimi yanıtı istenen hedefle eşleşmiyor ({code}).',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveYes': 'Çalışma zamanında üyelik etkin',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveNo': 'Çalışma zamanında üyelik etkin değil',
 } as const;

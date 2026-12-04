@@ -28,7 +28,12 @@ import {
 } from '../master-security-dialog-admission';
 import { fetchAllOrgRolesForOrganization } from '../security-access-org-roles.util';
 import type { MasterIdentityPrivilegedMutations } from '../useMasterIdentityPrivilegedMutations';
-import type { GovernanceMembershipRoleAccessDto, GovernanceUserDetailDto, GovernanceUserMembershipDto } from '../types';
+import type { GovernanceUserDetailDto, GovernanceUserMembershipDto } from '../types';
+import {
+  REFRESH_AFTER_MEMBERSHIP_CHANGE,
+  REFRESH_AFTER_MEMBERSHIP_ROLE_CHANGE,
+  type GovernanceAuthoritativeRefreshScope,
+} from '../security-access-authoritative-refresh';
 import { useSecurityAccessPresentation } from '../useSecurityAccessPresentation';
 import { PrivilegeActionDialog } from './PrivilegeActionDialog';
 import type { OrganizationOperationalRowDto } from '../../organizations/types';
@@ -64,7 +69,7 @@ interface Props {
   drawerGeneration: number;
   identityMutations?: MasterIdentityPrivilegedMutations;
   isMutationTargetCurrent: (targetId: string, generationAtStart: number) => boolean;
-  onChanged: () => void | Promise<void>;
+  onChanged: (scope?: GovernanceAuthoritativeRefreshScope) => void | Promise<void>;
   onRefreshFailed?: () => void;
 }
 
@@ -107,14 +112,23 @@ export function MembershipGovernanceSection({
     setScoped({ kind, membership });
   };
 
-  const notifyMembershipChanged = async () => {
+  const notifyMembershipChanged = async (
+    scope: GovernanceAuthoritativeRefreshScope = REFRESH_AFTER_MEMBERSHIP_CHANGE,
+  ) => {
     try {
-      await onChanged();
+      await onChanged(scope);
       setEffectiveAccessRevision((n) => n + 1);
     } catch {
       onRefreshFailed?.();
     }
   };
+
+  useEffect(() => {
+    if (!accessTarget) return;
+    if (!detail.memberships.some((m) => m.membershipId === accessTarget.membershipId)) {
+      setAccessTarget(null);
+    }
+  }, [detail.memberships, accessTarget]);
 
   const runScoped = async (kind: ScopedKind, membership: GovernanceUserMembershipDto, reason: string) => {
     if (!identityMutations) return;
@@ -307,7 +321,7 @@ export function MembershipGovernanceSection({
           isMutationTargetCurrent={isMutationTargetCurrent}
           onSuccess={async () => {
             setRoleTarget(null);
-            await notifyMembershipChanged();
+            await notifyMembershipChanged(REFRESH_AFTER_MEMBERSHIP_ROLE_CHANGE);
           }}
           onRefreshFailed={onRefreshFailed}
         />
@@ -359,6 +373,8 @@ function MembershipAssignInviteDialog({
   const [organizationRoleId, setOrganizationRoleId] = useState('');
   const [loading, setLoading] = useState(false);
   const roleFetchGenRef = useRef(0);
+  const orgFetchGenRef = useRef(0);
+  const [orgsLoadToken, setOrgsLoadToken] = useState(0);
   const dialogGenRef = useRef(0);
   const dialogOriginRef = useRef<PrivilegedDialogOrigin | null>(null);
   const openRef = useRef(open);
@@ -385,16 +401,31 @@ function MembershipAssignInviteDialog({
 
   useEffect(() => {
     if (!open) return;
+    const fetchGen = ++orgFetchGenRef.current;
+    const dialogGenAtStart = dialogGenRef.current;
     setOrgsLoading(true);
     setOrgsError(null);
     void fetchAllActiveOperationalOrgs()
-      .then(setOrgs)
-      .catch((e) => setOrgsError(e instanceof Error ? e.message : String(e)))
-      .finally(() => setOrgsLoading(false));
-  }, [open]);
+      .then((rows) => {
+        if (!openRef.current) return;
+        if (dialogGenRef.current !== dialogGenAtStart) return;
+        if (fetchGen !== orgFetchGenRef.current) return;
+        setOrgs(rows);
+      })
+      .catch((e) => {
+        if (!openRef.current) return;
+        if (dialogGenRef.current !== dialogGenAtStart) return;
+        if (fetchGen !== orgFetchGenRef.current) return;
+        setOrgsError(e instanceof Error ? e.message : String(e));
+      })
+      .finally(() => {
+        if (fetchGen === orgFetchGenRef.current) setOrgsLoading(false);
+      });
+  }, [open, orgsLoadToken]);
 
   useEffect(() => {
     const generation = ++roleFetchGenRef.current;
+    const orgAtStart = organizationId;
     setOrgRoles([]);
     setOrganizationRoleId('');
     setOrgRolesError(null);
@@ -403,10 +434,12 @@ function MembershipAssignInviteDialog({
     void fetchAllOrgRolesForOrganization(organizationId)
       .then((rows) => {
         if (generation !== roleFetchGenRef.current) return;
+        if (orgAtStart !== organizationId) return;
         setOrgRoles(rows.map((r) => ({ id: r.id, name: r.name })));
       })
       .catch((e) => {
         if (generation !== roleFetchGenRef.current) return;
+        if (orgAtStart !== organizationId) return;
         setOrgRolesError(e instanceof Error ? e.message : String(e));
       })
       .finally(() => {
@@ -522,9 +555,19 @@ function MembershipAssignInviteDialog({
               <p className="text-xs text-muted-foreground">{t('master.securityAccess.common.loading')}</p>
             )}
             {orgsError && (
-              <p className="text-xs text-destructive" data-testid="assign-invite-orgs-error">
-                {t('master.securityAccess.errors.orgRoles')}
-              </p>
+              <div className="space-y-1" data-testid="assign-invite-orgs-error">
+                <p className="text-xs text-destructive">{t('master.securityAccess.errors.orgRoles')}</p>
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  className="h-auto p-0 text-xs"
+                  data-testid="assign-invite-orgs-retry"
+                  onClick={() => setOrgsLoadToken((n) => n + 1)}
+                >
+                  {t('master.securityAccess.userDetail.readRefreshRetry')}
+                </Button>
+              </div>
             )}
             {!orgsLoading && !orgsError && orgs.length === 0 && (
               <p className="text-xs text-muted-foreground">

@@ -434,4 +434,21 @@ export const masterSecurityAccessV1De = {
   'master.securityAccess.governance.roleAccess.overrideLimitation':
     'Konfigurierte Berechtigungsüberschreibungen sind in maßgeblichen Projektionen enthalten. Laufzeitschutzkontrollen können eine engere Menge durchsetzen (overridesEnforcedByRuntimeAuthority=false).',
   'master.securityAccess.governance.roleAccess.noPermissions': 'Keine Einträge in dieser Projektion',
+
+  'master.securityAccess.userDetail.readRefreshRetry': 'Aktualisierung erneut versuchen (nur Lesen)',
+  'master.securityAccess.userDetail.readRefreshBanner': 'Änderung erfolgreich, einige Daten konnten nicht aktualisiert werden.',
+  'master.securityAccess.governance.roleAccess.identityContext': 'Identitäts- und Mitgliedschaftskontext',
+  'master.securityAccess.governance.roleAccess.configuredAssigned': 'Konfigurierte zugewiesene Berechtigungen',
+  'master.securityAccess.governance.roleAccess.roleVersionDerived': 'Aus Rollenversion abgeleitete Berechtigungen',
+  'master.securityAccess.governance.roleAccess.configuredOverrideProjection': 'Konfigurierte Override-Projektion',
+  'master.securityAccess.governance.roleAccess.restrictionsAndScopes': 'Einschränkungen & Geltungsbereiche',
+  'master.securityAccess.governance.roleAccess.stationScope': 'Stationsscope: {scope}',
+  'master.securityAccess.governance.roleAccess.fieldAgentAccess': 'Außendienst-Zugriff: {value}',
+  'master.securityAccess.governance.roleAccess.platformBypass': 'Plattform-Bypass vom Backend gemeldet',
+  'master.securityAccess.governance.roleAccess.storedInactiveOverrides': 'Inaktive gespeicherte Overrides',
+  'master.securityAccess.governance.roleAccess.inactiveOverrideEntry': '{moduleKey} · {effect}',
+  'master.securityAccess.governance.roleAccess.runtimeLimitations': 'Laufzeit-Durchsetzungsgrenzen',
+  'master.securityAccess.governance.roleAccess.responseMismatch': 'Rollenzugriffs-Antwort passt nicht zum angeforderten Ziel ({code}).',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveYes': 'Laufzeit-Mitgliedschaft aktiv',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveNo': 'Laufzeit-Mitgliedschaft inaktiv',
 } as const;

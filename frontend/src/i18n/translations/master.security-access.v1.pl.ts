@@ -437,4 +437,21 @@ export const masterSecurityAccessV1Pl = {
   'master.securityAccess.governance.roleAccess.overrideLimitation':
     'Skonfigurowane nadpisania uprawnień są uwzględnione w projekcjach autorytatywnych. Strażniki czasu wykonania mogą egzekwować węższy zestaw (overridesEnforcedByRuntimeAuthority=false).',
   'master.securityAccess.governance.roleAccess.noPermissions': 'Brak wpisów w tej projekcji',
+
+  'master.securityAccess.userDetail.readRefreshRetry': 'Ponów odświeżanie (tylko odczyt)',
+  'master.securityAccess.userDetail.readRefreshBanner': 'Zmiana powiodła się, ale nie udało się odświeżyć części danych.',
+  'master.securityAccess.governance.roleAccess.identityContext': 'Kontekst tożsamości i członkostwa',
+  'master.securityAccess.governance.roleAccess.configuredAssigned': 'Skonfigurowane przypisane uprawnienia',
+  'master.securityAccess.governance.roleAccess.roleVersionDerived': 'Uprawnienia wyprowadzone z wersji roli',
+  'master.securityAccess.governance.roleAccess.configuredOverrideProjection': 'Skonfigurowana projekcja nadpisań',
+  'master.securityAccess.governance.roleAccess.restrictionsAndScopes': 'Ograniczenia i zakresy',
+  'master.securityAccess.governance.roleAccess.stationScope': 'Zakres stacji: {scope}',
+  'master.securityAccess.governance.roleAccess.fieldAgentAccess': 'Dostęp agenta terenowego: {value}',
+  'master.securityAccess.governance.roleAccess.platformBypass': 'Obejście platformy zgłoszone przez backend',
+  'master.securityAccess.governance.roleAccess.storedInactiveOverrides': 'Nieaktywne zapisane nadpisania',
+  'master.securityAccess.governance.roleAccess.inactiveOverrideEntry': '{moduleKey} · {effect}',
+  'master.securityAccess.governance.roleAccess.runtimeLimitations': 'Ograniczenia egzekwowania w czasie wykonywania',
+  'master.securityAccess.governance.roleAccess.responseMismatch': 'Odpowiedź dostępu do roli nie pasuje do żądanego celu ({code}).',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveYes': 'Członkostwo aktywne w runtime',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveNo': 'Członkostwo nieaktywne w runtime',
 } as const;

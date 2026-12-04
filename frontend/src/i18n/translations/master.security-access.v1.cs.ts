@@ -435,4 +435,21 @@ export const masterSecurityAccessV1Cs = {
   'master.securityAccess.governance.roleAccess.overrideLimitation':
     'Nakonfigurovaná přepsání oprávnění jsou zahrnuta v autoritativních projekcích. Runtime guardy mohou vynutit užší sadu (overridesEnforcedByRuntimeAuthority=false).',
   'master.securityAccess.governance.roleAccess.noPermissions': 'V této projekci nejsou žádné položky',
+
+  'master.securityAccess.userDetail.readRefreshRetry': 'Zkusit obnovení znovu (pouze čtení)',
+  'master.securityAccess.userDetail.readRefreshBanner': 'Změna proběhla, ale některá data se nepodařilo obnovit.',
+  'master.securityAccess.governance.roleAccess.identityContext': 'Kontext identity a členství',
+  'master.securityAccess.governance.roleAccess.configuredAssigned': 'Nakonfigurovaná přiřazená oprávnění',
+  'master.securityAccess.governance.roleAccess.roleVersionDerived': 'Oprávnění odvozená z verze role',
+  'master.securityAccess.governance.roleAccess.configuredOverrideProjection': 'Nakonfigurovaná projekce přepsání',
+  'master.securityAccess.governance.roleAccess.restrictionsAndScopes': 'Omezení a rozsahy',
+  'master.securityAccess.governance.roleAccess.stationScope': 'Rozsah stanic: {scope}',
+  'master.securityAccess.governance.roleAccess.fieldAgentAccess': 'Přístup terénního agenta: {value}',
+  'master.securityAccess.governance.roleAccess.platformBypass': 'Obcházení platformy hlášené backendem',
+  'master.securityAccess.governance.roleAccess.storedInactiveOverrides': 'Neaktivní uložená přepsání',
+  'master.securityAccess.governance.roleAccess.inactiveOverrideEntry': '{moduleKey} · {effect}',
+  'master.securityAccess.governance.roleAccess.runtimeLimitations': 'Omezení vynucení za běhu',
+  'master.securityAccess.governance.roleAccess.responseMismatch': 'Odpověď přístupu k roli neodpovídá požadovanému cíli ({code}).',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveYes': 'Členství aktivní za běhu',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveNo': 'Členství neaktivní za běhu',
 } as const;

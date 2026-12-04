@@ -437,4 +437,21 @@ export const masterSecurityAccessV1Fr = {
   'master.securityAccess.governance.roleAccess.overrideLimitation':
     'Les dérogations configurées sont incluses dans les projections faisant autorité. Les gardes d’exécution peuvent appliquer un ensemble plus restreint (overridesEnforcedByRuntimeAuthority=false).',
   'master.securityAccess.governance.roleAccess.noPermissions': 'Aucune entrée dans cette projection',
+
+  'master.securityAccess.userDetail.readRefreshRetry': 'Réessayer l’actualisation (lecture seule)',
+  'master.securityAccess.userDetail.readRefreshBanner': 'Mise à jour réussie, mais certaines données n’ont pas pu être actualisées.',
+  'master.securityAccess.governance.roleAccess.identityContext': 'Contexte identité et adhésion',
+  'master.securityAccess.governance.roleAccess.configuredAssigned': 'Permissions assignées configurées',
+  'master.securityAccess.governance.roleAccess.roleVersionDerived': 'Permissions dérivées de la version de rôle',
+  'master.securityAccess.governance.roleAccess.configuredOverrideProjection': 'Projection des dérogations configurées',
+  'master.securityAccess.governance.roleAccess.restrictionsAndScopes': 'Restrictions et périmètres',
+  'master.securityAccess.governance.roleAccess.stationScope': 'Périmètre de station : {scope}',
+  'master.securityAccess.governance.roleAccess.fieldAgentAccess': 'Accès agent terrain : {value}',
+  'master.securityAccess.governance.roleAccess.platformBypass': 'Contournement plateforme signalé par le backend',
+  'master.securityAccess.governance.roleAccess.storedInactiveOverrides': 'Dérégations inactives stockées',
+  'master.securityAccess.governance.roleAccess.inactiveOverrideEntry': '{moduleKey} · {effect}',
+  'master.securityAccess.governance.roleAccess.runtimeLimitations': 'Limites d’application à l’exécution',
+  'master.securityAccess.governance.roleAccess.responseMismatch': 'La réponse d’accès au rôle ne correspond pas à la cible demandée ({code}).',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveYes': 'Adhésion active à l’exécution',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveNo': 'Adhésion inactive à l’exécution',
 } as const;

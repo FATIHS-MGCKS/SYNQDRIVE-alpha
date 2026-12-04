@@ -437,4 +437,21 @@ export const masterSecurityAccessV1Nl = {
   'master.securityAccess.governance.roleAccess.overrideLimitation':
     'Geconfigureerde machtigingsoverschrijvingen zijn opgenomen in authoritatieve projecties. Runtime-guards kunnen een smaller set afdwingen (overridesEnforcedByRuntimeAuthority=false).',
   'master.securityAccess.governance.roleAccess.noPermissions': 'Geen items in deze projectie',
+
+  'master.securityAccess.userDetail.readRefreshRetry': 'Vernieuwen opnieuw proberen (alleen lezen)',
+  'master.securityAccess.userDetail.readRefreshBanner': 'Wijziging gelukt, maar sommige gegevens konden niet worden vernieuwd.',
+  'master.securityAccess.governance.roleAccess.identityContext': 'Identiteits- en lidmaatschapscontext',
+  'master.securityAccess.governance.roleAccess.configuredAssigned': 'Geconfigureerde toegewezen rechten',
+  'master.securityAccess.governance.roleAccess.roleVersionDerived': 'Rechten afgeleid van rolversie',
+  'master.securityAccess.governance.roleAccess.configuredOverrideProjection': 'Geconfigureerde override-projectie',
+  'master.securityAccess.governance.roleAccess.restrictionsAndScopes': 'Beperkingen en scopes',
+  'master.securityAccess.governance.roleAccess.stationScope': 'Stationsscope: {scope}',
+  'master.securityAccess.governance.roleAccess.fieldAgentAccess': 'Veldagent-toegang: {value}',
+  'master.securityAccess.governance.roleAccess.platformBypass': 'Platform-bypass gemeld door backend',
+  'master.securityAccess.governance.roleAccess.storedInactiveOverrides': 'Inactieve opgeslagen overrides',
+  'master.securityAccess.governance.roleAccess.inactiveOverrideEntry': '{moduleKey} · {effect}',
+  'master.securityAccess.governance.roleAccess.runtimeLimitations': 'Beperkingen van runtime-handhaving',
+  'master.securityAccess.governance.roleAccess.responseMismatch': 'Roltoegangsantwoord komt niet overeen met het gevraagde doel ({code}).',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveYes': 'Lidmaatschap actief in runtime',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveNo': 'Lidmaatschap inactief in runtime',
 } as const;

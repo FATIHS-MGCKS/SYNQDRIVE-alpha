@@ -437,4 +437,21 @@ export const masterSecurityAccessV1It = {
   'master.securityAccess.governance.roleAccess.overrideLimitation':
     'Le override configurate sono incluse nelle proiezioni autorevoli. Le guardie runtime possono applicare un insieme più ristretto (overridesEnforcedByRuntimeAuthority=false).',
   'master.securityAccess.governance.roleAccess.noPermissions': 'Nessuna voce in questa proiezione',
+
+  'master.securityAccess.userDetail.readRefreshRetry': 'Riprova aggiornamento (sola lettura)',
+  'master.securityAccess.userDetail.readRefreshBanner': 'Aggiornamento riuscito, ma alcuni dati non sono stati aggiornati.',
+  'master.securityAccess.governance.roleAccess.identityContext': 'Contesto identità e appartenenza',
+  'master.securityAccess.governance.roleAccess.configuredAssigned': 'Permessi assegnati configurati',
+  'master.securityAccess.governance.roleAccess.roleVersionDerived': 'Permessi derivati dalla versione del ruolo',
+  'master.securityAccess.governance.roleAccess.configuredOverrideProjection': 'Proiezione override configurata',
+  'master.securityAccess.governance.roleAccess.restrictionsAndScopes': 'Restrizioni e ambiti',
+  'master.securityAccess.governance.roleAccess.stationScope': 'Ambito stazione: {scope}',
+  'master.securityAccess.governance.roleAccess.fieldAgentAccess': 'Accesso agente sul campo: {value}',
+  'master.securityAccess.governance.roleAccess.platformBypass': 'Bypass piattaforma segnalato dal backend',
+  'master.securityAccess.governance.roleAccess.storedInactiveOverrides': 'Override inattivi memorizzati',
+  'master.securityAccess.governance.roleAccess.inactiveOverrideEntry': '{moduleKey} · {effect}',
+  'master.securityAccess.governance.roleAccess.runtimeLimitations': 'Limitazioni di enforcement a runtime',
+  'master.securityAccess.governance.roleAccess.responseMismatch': 'La risposta di accesso al ruolo non corrisponde al target richiesto ({code}).',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveYes': 'Appartenenza attiva a runtime',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveNo': 'Appartenenza inattiva a runtime',
 } as const;

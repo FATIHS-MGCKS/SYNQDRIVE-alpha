@@ -437,4 +437,21 @@ export const masterSecurityAccessV1Es = {
   'master.securityAccess.governance.roleAccess.overrideLimitation':
     'Las anulaciones configuradas se incluyen en las proyecciones autoritativas. Los guardias en tiempo de ejecución pueden aplicar un conjunto más restrictivo (overridesEnforcedByRuntimeAuthority=false).',
   'master.securityAccess.governance.roleAccess.noPermissions': 'No hay entradas en esta proyección',
+
+  'master.securityAccess.userDetail.readRefreshRetry': 'Reintentar actualización (solo lectura)',
+  'master.securityAccess.userDetail.readRefreshBanner': 'Actualización correcta, pero no se pudieron refrescar algunos datos.',
+  'master.securityAccess.governance.roleAccess.identityContext': 'Contexto de identidad y membresía',
+  'master.securityAccess.governance.roleAccess.configuredAssigned': 'Permisos asignados configurados',
+  'master.securityAccess.governance.roleAccess.roleVersionDerived': 'Permisos derivados de la versión del rol',
+  'master.securityAccess.governance.roleAccess.configuredOverrideProjection': 'Proyección de anulaciones configuradas',
+  'master.securityAccess.governance.roleAccess.restrictionsAndScopes': 'Restricciones y ámbitos',
+  'master.securityAccess.governance.roleAccess.stationScope': 'Ámbito de estación: {scope}',
+  'master.securityAccess.governance.roleAccess.fieldAgentAccess': 'Acceso de agente de campo: {value}',
+  'master.securityAccess.governance.roleAccess.platformBypass': 'Omisión de plataforma reportada por el backend',
+  'master.securityAccess.governance.roleAccess.storedInactiveOverrides': 'Anulaciones inactivas almacenadas',
+  'master.securityAccess.governance.roleAccess.inactiveOverrideEntry': '{moduleKey} · {effect}',
+  'master.securityAccess.governance.roleAccess.runtimeLimitations': 'Limitaciones de aplicación en tiempo de ejecución',
+  'master.securityAccess.governance.roleAccess.responseMismatch': 'La respuesta de acceso al rol no coincide con el objetivo solicitado ({code}).',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveYes': 'Membresía activa en runtime',
+  'master.securityAccess.governance.roleAccess.runtimeMembershipActiveNo': 'Membresía inactiva en runtime',
 } as const;

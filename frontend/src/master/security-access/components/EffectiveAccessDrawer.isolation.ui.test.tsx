@@ -20,7 +20,7 @@ vi.mock('../../../lib/api', () => ({
 function membership(memId: string, org: string) {
   return {
     membershipId: memId,
-    organizationId: `org-${memId}`,
+    organizationId: `org-${memId}` as string,
     organizationName: org,
     status: 'ACTIVE' as const,
     roleLabel: 'Worker',
@@ -67,6 +67,9 @@ describe('EffectiveAccessDrawer stale-response isolation', () => {
         ...roleAccessPayload,
         membershipId: memId,
         targetUserId: uid,
+        globalIdentity: { id: uid, status: 'ACTIVE', platformRole: 'USER' },
+        membership: { id: memId, status: 'ACTIVE', membershipRole: 'WORKER' },
+        organization: { id: `org-${memId}`, name: `Org ${memId}`, status: 'ACTIVE' },
         permissions: {
           ...roleAccessPayload.permissions,
           authoritativeEffective: { damages: { read: true } },
@@ -119,5 +122,33 @@ describe('EffectiveAccessDrawer stale-response isolation', () => {
     });
     expect(document.body.textContent).not.toContain('bookings.read');
     act(() => root.unmount());
+  });
+
+  it('rejects role access response for wrong organization id', async () => {
+    getMembershipRoleAccess.mockResolvedValue({
+      ...roleAccessPayload,
+      organization: { id: 'org-wrong', name: 'Wrong', status: 'ACTIVE' },
+    });
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        createElement(LanguageProvider, null,
+          createElement(EffectiveAccessDrawer, {
+            userId: 'user-a',
+            membership: membership('mem-a', 'A'),
+            open: true,
+            dataRevision: 0,
+            onOpenChange: () => undefined,
+          }),
+        ),
+      );
+    });
+    await vi.waitFor(() => {
+      expect(document.body.textContent).toContain('ORGANIZATION_MISMATCH');
+    });
+    expect(document.querySelector('[data-testid="effective-access-panel"]')).toBeNull();
+    root.unmount();
   });
 });

@@ -169,10 +169,7 @@ export function SecurityAccessHub({ onOpenOrganization, identityMutations }: Sec
           onOpenOrganization={onOpenOrganization}
           onUserDeleted={() => navigate({ userId: null }, true)}
           onUsersListRefresh={() => setUsersListGeneration((g) => g + 1)}
-          onAuthoritativeChanged={() => {
-            setUsersListGeneration((g) => g + 1);
-            void summary.refresh();
-          }}
+          onAttentionRefresh={() => summary.refreshAuthoritative()}
           identityMutations={identityMutations}
         />
       )}
