@@ -23,6 +23,8 @@
 | Final evidence seal | [USR_P0_FINAL_EVIDENCE_SEAL.md](USR_P0_FINAL_EVIDENCE_SEAL.md) |
 | Grouped remediation handoff | [USR_P0_GROUPED_REMEDIATION_HANDOFF.md](USR_P0_GROUPED_REMEDIATION_HANDOFF.md) |
 | Production baseline | [PRODUCTION_BASELINE.md](PRODUCTION_BASELINE.md) |
+| P3B.4 frontend integration | [USR_P3B4_FRONTEND_INTEGRATION.md](USR_P3B4_FRONTEND_INTEGRATION.md) |
+| P3B.4 SEAL-B2 executable crosswalk | [USR_P3B4_SEAL_B2_EXECUTABLE_CROSSWALK.md](USR_P3B4_SEAL_B2_EXECUTABLE_CROSSWALK.md) |
 
 ## Supporting (non-authority) repository docs
 

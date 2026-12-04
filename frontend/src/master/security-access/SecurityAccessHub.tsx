@@ -156,19 +156,23 @@ export function SecurityAccessHub({ onOpenOrganization, identityMutations }: Sec
         />
       )}
 
-      <UserDetailDrawer
-        userId={location.userId}
-        contextLabel={
-          location.section === 'master-admins'
-            ? t('master.securityAccess.hub.contextPlatformAdmin')
-            : t('master.securityAccess.hub.contextUser')
-        }
-        onClose={() => navigate({ userId: null }, true)}
-        onOpenAudit={(id) => navigate({ section: 'audit', auditId: id, userId: null })}
-        onOpenOrganization={onOpenOrganization}
-        onUserDeleted={() => navigate({ userId: null }, true)}
-        identityMutations={identityMutations}
-      />
+      {identityMutations && (
+        <UserDetailDrawer
+          userId={location.userId}
+          contextLabel={
+            location.section === 'master-admins'
+              ? t('master.securityAccess.hub.contextPlatformAdmin')
+              : t('master.securityAccess.hub.contextUser')
+          }
+          onClose={() => navigate({ userId: null }, true)}
+          onOpenAudit={(id) => navigate({ section: 'audit', auditId: id, userId: null })}
+          onOpenOrganization={onOpenOrganization}
+          onUserDeleted={() => navigate({ userId: null }, true)}
+          onUsersListRefresh={() => setUsersListGeneration((g) => g + 1)}
+          onAttentionRefresh={() => summary.refreshAuthoritative()}
+          identityMutations={identityMutations}
+        />
+      )}
 
       <RoleDetailDrawer
         roleId={location.roleId}

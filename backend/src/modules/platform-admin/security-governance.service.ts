@@ -297,8 +297,11 @@ export class SecurityGovernanceService {
         dateFormat: user.dateFormat,
       },
       memberships: user.memberships.map((m) => ({
+        membershipId: m.id,
         organizationId: m.organizationId,
         organizationName: m.organization?.companyName ?? '',
+        organizationStatus: m.organization?.status ?? null,
+        organizationRoleId: m.organizationRoleId ?? null,
         role: m.role,
         roleLabel: m.organizationRole?.name ?? ROLE_DISPLAY[m.role] ?? m.role,
         status: m.status,

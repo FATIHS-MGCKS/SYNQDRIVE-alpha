@@ -58,6 +58,13 @@ export function authDispatchIdentityUnchanged(stored: AuthRequestDispatchIdentit
  * Step-up retry after MFA challenge: same session epoch required; access token may rotate
  * only when a step-up grant is present in session storage (x-step-up-token transport).
  */
+/** Ambiguous retry may follow admitted MFA where the access token legitimately rotated. */
+export function authDispatchIdentityAllowsAmbiguousRetry(stored: AuthRequestDispatchIdentity): boolean {
+  return (
+    authDispatchIdentityUnchanged(stored) || authDispatchIdentityAllowsStepUpRetry(stored)
+  );
+}
+
 export function authDispatchIdentityAllowsStepUpRetry(stored: AuthRequestDispatchIdentity): boolean {
   const current = captureAuthRequestDispatchIdentity();
   if (current.sessionEpoch !== stored.sessionEpoch) return false;

@@ -94,9 +94,24 @@ export interface GovernanceGlobalIdentityProvisionResult {
   securityOperationId?: string;
 }
 
+export type GovernanceGlobalLifecycleAction = 'GLOBAL_DEACTIVATE' | 'GLOBAL_SUSPEND' | 'GLOBAL_REACTIVATE';
+
+export interface GovernanceGlobalAccountLifecycleReadModel {
+  globalAccountStatus: string;
+  globalAccountEligible: boolean;
+  platformAccessUsable: boolean;
+  hasActiveMembershipRows: boolean;
+  organizationAccessUsable: boolean;
+  allowedActions: GovernanceGlobalLifecycleAction[];
+  lifecycleActionsPermitted: GovernanceGlobalLifecycleAction[];
+}
+
 export interface GovernanceUserMembershipDto {
+  membershipId: string;
   organizationId: string;
   organizationName: string;
+  organizationStatus: string | null;
+  organizationRoleId: string | null;
   role: string;
   roleLabel: string;
   status: string;
@@ -104,6 +119,9 @@ export interface GovernanceUserMembershipDto {
 
 export interface GovernanceUserDetailDto extends GovernanceUserListItemDto {
   createdAt: string;
+  globalAccountStatus: string;
+  platformAccessUsable: boolean;
+  globalAccountLifecycle: GovernanceGlobalAccountLifecycleReadModel;
   globalProfile: GovernanceGlobalProfileDto;
   memberships: GovernanceUserMembershipDto[];
   mfa: {
@@ -243,4 +261,57 @@ export interface PaginatedMeta {
 export interface PaginatedResponse<T> {
   data: T[];
   meta: PaginatedMeta;
+}
+
+/** Authoritative P3B.2 role-access read model (aligned to backend getMembershipRoleAccess). */
+export interface GovernanceMembershipRoleAccessDto {
+  targetUserId: string;
+  membershipId: string;
+  organization: { id: string; name: string; status: string };
+  globalIdentity: { id: string; status: string; platformRole: string | null };
+  membership: {
+    id: string;
+    status: string;
+    membershipRole: string;
+    membershipVersion?: number;
+    stationScope?: string | null;
+    stationIds?: string[] | null;
+    fieldAgentAccess?: boolean | null;
+  };
+  organizationRole: {
+    id: string;
+    name: string;
+    membershipRole: string;
+    isActive?: boolean;
+    isSystemTemplate?: boolean;
+  } | null;
+  assignment?: unknown;
+  assignmentHistory?: unknown[];
+  effectiveRoleVersion?: unknown;
+  permissions: {
+    configuredAssigned?: Record<string, unknown>;
+    roleVersionDerived?: Record<string, unknown> | null;
+    configuredOverrideProjection?: Record<string, unknown>;
+    authoritativeEffective: Record<string, unknown>;
+    runtimeGuardEffective?: Record<string, unknown>;
+    /** Compatibility alias for runtimeGuardEffective when present. */
+    effective: Record<string, unknown>;
+    usableAccess: boolean;
+    membershipActive: boolean;
+    runtimeMembershipActive?: boolean;
+    privilegedCapabilities: string[];
+    deniedCapabilities: string[];
+    decisionReasons?: string[];
+    overridesEnforcedByRuntimeAuthority?: boolean;
+    stationScope?: string | null;
+    effectiveStationIds?: string[] | null;
+    fieldAgentAccess?: boolean | null;
+    platformBypass?: boolean;
+    storedInactiveOverrides?: Array<{
+      id: string;
+      moduleKey: string;
+      effect: string;
+      expiresAt?: string | null;
+    }>;
+  };
 }

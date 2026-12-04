@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { expect, vi } from 'vitest';
-import type { GovernanceUserSessionDto } from '../types';
+import type { GovernanceMfaState, GovernanceUserDetailDto, GovernanceUserSessionDto } from '../types';
 
 export async function waitForExpect(assertion: () => void, timeout = 5000): Promise<void> {
   await vi.waitFor(
@@ -63,7 +63,7 @@ export function dismissOpenPrivilegeDialog() {
   act(() => cancelBtn!.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 }
 
-export function userDetailFixture(id: string, name: string) {
+export function userDetailFixture(id: string, name: string): GovernanceUserDetailDto {
   return {
     id,
     name,
@@ -71,9 +71,24 @@ export function userDetailFixture(id: string, name: string) {
     createdAt: '2024-01-01T00:00:00Z',
     lastActive: '2024-06-01T00:00:00Z',
     accountState: 'ACTIVE',
+    globalAccountStatus: 'ACTIVE',
+    platformAccessUsable: true,
+    globalAccountLifecycle: {
+      globalAccountStatus: 'ACTIVE',
+      globalAccountEligible: true,
+      platformAccessUsable: true,
+      hasActiveMembershipRows: false,
+      organizationAccessUsable: false,
+      allowedActions: [],
+      lifecycleActionsPermitted: [],
+    },
     platformRole: null,
+    organizationId: '',
+    organizationName: '',
+    status: 'ACTIVE',
+    activeSessionCount: 0,
     role: 'Member',
-    mfaState: 'ENABLED',
+    mfaState: 'ENABLED' satisfies GovernanceMfaState,
     attentionCodes: [],
     memberships: [],
     globalProfile: {
