@@ -17,7 +17,7 @@ export type MasterMfaDialogCancelInput = {
   iamMutations: Pick<ReturnType<typeof useMasterOrganizationIamMutations>, 'clearPending'>;
   identityMutations: Pick<
     MasterIdentityPrivilegedMutations,
-    'clearPending' | 'getPendingRetentionKind'
+    'clearPending' | 'getPendingRetentionKind' | 'hasAmbiguousOutcomeProtected'
   >;
 };
 
@@ -32,7 +32,10 @@ export function handleMasterMfaDialogCancel(input: MasterMfaDialogCancelInput): 
     input.iamMutations.clearPending();
     clearMasterStepUpRetryOwner();
   } else if (cancelOwner === 'identity') {
-    if (input.identityMutations.getPendingRetentionKind() === 'STEP_UP') {
+    if (
+      input.identityMutations.getPendingRetentionKind() === 'STEP_UP' &&
+      !input.identityMutations.hasAmbiguousOutcomeProtected()
+    ) {
       input.identityMutations.clearPending();
     }
     clearMasterStepUpRetryOwner();

@@ -117,6 +117,48 @@ describe('Harness C — production App MFA lifecycle handlers', () => {
     expect(getUnresolvedGovernedDeletion('del-c')).toBeTruthy();
   });
 
+  it('C-cancel: ambiguous→STEP_UP identity lineage survives production MFA cancel', async () => {
+    const execute = vi
+      .spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation')
+      .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'))
+      .mockRejectedValueOnce(new Error('API error 503'))
+      .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
+    const { result: identity } = renderHook(() => useMasterIdentityPrivilegedMutations());
+    const { result: iam } = renderHook(() => useMasterOrganizationIamMutations());
+    await expect(
+      identity.current.runWithStepUp({ op: baseOp, assertStillAdmitted: () => true }),
+    ).rejects.toThrow('STEP_UP_REQUIRED');
+    await act(async () => {
+      await expect(identity.current.retryPendingAfterStepUp()).rejects.toThrow('API error 503');
+    });
+    await act(async () => {
+      await expect(identity.current.retryPendingAfterAmbiguousTransport()).rejects.toThrow(
+        'STEP_UP_REQUIRED',
+      );
+    });
+    expect(identity.current.getPendingRetentionKind()).toBe('STEP_UP');
+    const opKey = identity.current.getPendingOp()?.operationKey;
+    stepUpScope.claimMasterStepUpRetryOwner('identity');
+    const iamClear = vi.spyOn(iam.current, 'clearPending');
+    handleMasterMfaDialogCancel({
+      clearOrgPatchPending: vi.fn(),
+      iamMutations: iam.current,
+      identityMutations: identity.current,
+    });
+    expect(identity.current.hasPending()).toBe(true);
+    expect(identity.current.getPendingOp()?.operationKey).toBe(opKey);
+    expect(execute).toHaveBeenCalledTimes(3);
+    expect(iamClear).not.toHaveBeenCalled();
+    stepUpScope.claimMasterStepUpRetryOwner('org-iam');
+    handleMasterMfaDialogCancel({
+      clearOrgPatchPending: vi.fn(),
+      iamMutations: iam.current,
+      identityMutations: identity.current,
+    });
+    expect(identity.current.hasPending()).toBe(true);
+    expect(identity.current.getPendingOp()?.operationKey).toBe(opKey);
+  });
+
   it('C-success: unrelated MFA success does not retry ambiguous identity pending', async () => {
     vi.spyOn(governanceAdmission, 'executeSecurityPrivilegedMutation').mockRejectedValueOnce(
       new Error('API error 503'),

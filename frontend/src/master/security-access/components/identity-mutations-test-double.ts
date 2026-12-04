@@ -14,6 +14,7 @@ export function createIdentityMutationsTestDouble(): MasterIdentityPrivilegedMut
     retryPendingAfterAmbiguousTransport: vi.fn(async () => false),
     clearPending: vi.fn(),
     clearPendingIf: vi.fn(),
+    hasAmbiguousOutcomeProtected: vi.fn(() => false),
     hasPending: vi.fn(() => false),
     isPendingFor: vi.fn(() => false),
     getPendingRetentionKind: vi.fn(() => null),

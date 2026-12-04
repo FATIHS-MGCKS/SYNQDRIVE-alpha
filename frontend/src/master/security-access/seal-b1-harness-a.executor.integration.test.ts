@@ -459,6 +459,62 @@ describe('Harness A — real executor + governance router (API boundary only)', 
     expect(result.current.hasPending()).toBe(true);
   });
 
+  it('R06 cancellation parity: pure STEP_UP clears via clearPending and clearPendingIf', async () => {
+    resetUserMfa.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
+    const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
+    await expect(
+      result.current.runWithStepUp({ op: baseOp, assertStillAdmitted: () => true }),
+    ).rejects.toThrow('STEP_UP_REQUIRED');
+    expect(result.current.hasPending()).toBe(true);
+    result.current.clearPending();
+    expect(result.current.hasPending()).toBe(false);
+    expect(resetUserMfa).toHaveBeenCalledTimes(1);
+
+    resetUserMfa.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
+    await expect(
+      result.current.runWithStepUp({ op: baseOp, assertStillAdmitted: () => true }),
+    ).rejects.toThrow('STEP_UP_REQUIRED');
+    result.current.clearPendingIf((op) => op.kind === 'mfa-reset');
+    expect(result.current.hasPending()).toBe(false);
+  });
+
+  it('R06 cancellation parity: ambiguous→STEP_UP lineage survives clearPending, clearPendingIf, and blocks new op', async () => {
+    resetUserMfa
+      .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'))
+      .mockRejectedValueOnce(new Error('API error 503'))
+      .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
+    const { result } = renderHook(() => useMasterIdentityPrivilegedMutations());
+    await expect(
+      result.current.runWithStepUp({ op: baseOp, assertStillAdmitted: () => true }),
+    ).rejects.toThrow('STEP_UP_REQUIRED');
+    completeFreshMfaChallenge();
+    await act(async () => {
+      await expect(result.current.retryPendingAfterStepUp()).rejects.toThrow('API error 503');
+    });
+    await act(async () => {
+      await expect(result.current.retryPendingAfterAmbiguousTransport()).rejects.toThrow('STEP_UP_REQUIRED');
+    });
+    expect(result.current.getPendingRetentionKind()).toBe('STEP_UP');
+    expect(result.current.hasAmbiguousOutcomeProtected()).toBe(true);
+    const opKey = result.current.getPendingOp()?.operationKey;
+    expect(opKey).toBe('op-harness-a');
+
+    result.current.clearPending();
+    expect(result.current.hasPending()).toBe(true);
+    result.current.clearPendingIf((op) => op.kind === 'mfa-reset');
+    expect(result.current.hasPending()).toBe(true);
+    expect(result.current.getPendingOp()?.operationKey).toBe(opKey);
+    expect(resetUserMfa).toHaveBeenCalledTimes(3);
+
+    await expect(
+      result.current.runWithStepUp({
+        op: { ...baseOp, operationKey: 'overwrite', payload: { reason: 'x', idempotencyKey: 'overwrite' } },
+        assertStillAdmitted: () => true,
+      }),
+    ).rejects.toThrow('IDENTITY_MUTATION_PENDING_UNRESOLVED');
+    expect(resetUserMfa).toHaveBeenCalledTimes(3);
+  });
+
   it('membership-role STEP_UP_REQUIRED retains pending via real router', async () => {
     changeMembershipRole.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
     const roleOp = {

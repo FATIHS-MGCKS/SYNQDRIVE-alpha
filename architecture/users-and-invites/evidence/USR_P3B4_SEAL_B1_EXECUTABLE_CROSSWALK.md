@@ -9,7 +9,7 @@
 cd frontend && npx vitest run src/master/security-access src/lib/auth-api-transport.continuity.test.ts src/master/master-mfa-step-up-orchestration.test.ts src/master/master-step-up-retry-scope.test.ts src/master/master-app-mfa-lifecycle.integration.test.ts
 ```
 
-**Observed (2026-12-03 CET, executor edge-fix):** 40 files, **192 passed**, 0 failed, 0 skipped.
+**Observed (2026-12-04 CET, cancellation parity):** 40 files, **195 passed**, 0 failed, 0 skipped.
 
 **Security & Access scope only:**
 
@@ -17,7 +17,7 @@ cd frontend && npx vitest run src/master/security-access src/lib/auth-api-transp
 cd frontend && npx vitest run src/master/security-access
 ```
 
-**Observed:** 36 files, **174 passed**, 0 failed, 0 skipped.
+**Observed:** 36 files, **176 passed**, 0 failed, 0 skipped.
 
 **Supplemental (not certifying 44 alone):** `seal-b1-dialog-origin-acceptance.test.ts`, `seal-b1-identity-acceptance.test.ts`, `seal-b1-app-orchestration.acceptance.test.ts` — unit/admission simulations; do not replace rendered workflow evidence.
 
@@ -79,6 +79,8 @@ cd frontend && npx vitest run src/master/security-access
 **R05 shared dispatch lock (Harness A):** `R05: concurrent step-up retries execute at most one API dispatch`; `R05: concurrent ambiguous retries execute at most one in-flight API dispatch` — deferred API; competing retry → `IDENTITY_MUTATION_IN_FLIGHT`; exactly one in-flight API call.
 
 **R06 stale step-up retirement (Harness A + B):** `R06: stale step-up continuation retires pending…`; `R06: ambiguous-to-STEP_UP lineage keeps protected outcome…`; `R06: late ambiguous failure after origin closure remains protected`; O03 mem-b confirmation after stale denial — `apiDispatchAttempted` / `ambiguousOutcomeProtected` lineage; retain only after actual API dispatch.
+
+**R06 cancellation parity:** `clearPending` / `clearPendingIf` skip `ambiguousOutcomeProtected` lineages; production `handleMasterMfaDialogCancel` respects protection; Harness A `R06 cancellation parity: …`; Harness C `C-cancel: ambiguous→STEP_UP identity lineage survives production MFA cancel`.
 
 **Harness summary**
 

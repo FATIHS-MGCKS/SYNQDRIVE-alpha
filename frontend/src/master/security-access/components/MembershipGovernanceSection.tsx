@@ -603,6 +603,7 @@ function MembershipRoleChangeDialog({
 
   useEffect(() => {
     if (open) {
+      operation.release();
       dialogGenRef.current += 1;
       dialogOriginRef.current = {
         userId,

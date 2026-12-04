@@ -97,6 +97,11 @@ function releaseIdentityStepUpOwner(): void {
   }
 }
 
+/** Undispatched STEP_UP may be cancelled; ambiguous dispatch lineage may not be cleared. */
+function identityPendingCancellationAllowed(pending: StoredPending): boolean {
+  return !pending.ambiguousOutcomeProtected;
+}
+
 function recordDeletionUncertainFromEnvelope(
   op: MasterSecurityPrivilegedPendingOp,
   authIdentity: AuthRequestDispatchIdentity,
@@ -119,11 +124,13 @@ export function useMasterIdentityPrivilegedMutations() {
   }, []);
 
   const clearPending = useCallback(() => {
-    if (pendingRef.current) {
-      pendingRef.current = null;
-      releaseIdentityStepUpOwner();
-      touchPending();
+    const pending = pendingRef.current;
+    if (!pending || !identityPendingCancellationAllowed(pending)) {
+      return;
     }
+    pendingRef.current = null;
+    releaseIdentityStepUpOwner();
+    touchPending();
   }, [touchPending]);
 
   const clearPendingIf = useCallback(
@@ -132,6 +139,7 @@ export function useMasterIdentityPrivilegedMutations() {
       if (
         pending &&
         pending.retentionKind === 'STEP_UP' &&
+        identityPendingCancellationAllowed(pending) &&
         predicate(pending.op)
       ) {
         pendingRef.current = null;
@@ -140,6 +148,11 @@ export function useMasterIdentityPrivilegedMutations() {
       }
     },
     [touchPending],
+  );
+
+  const hasAmbiguousOutcomeProtected = useCallback(
+    () => Boolean(pendingRef.current?.ambiguousOutcomeProtected),
+    [],
   );
 
   const isPendingFor = useCallback((predicate: (op: MasterSecurityPrivilegedPendingOp) => boolean) => {
@@ -360,6 +373,7 @@ export function useMasterIdentityPrivilegedMutations() {
       retryPendingAfterAmbiguousTransport,
       clearPending,
       clearPendingIf,
+      hasAmbiguousOutcomeProtected,
       hasPending,
       isPendingFor,
       getPendingRetentionKind,
@@ -372,6 +386,7 @@ export function useMasterIdentityPrivilegedMutations() {
       retryPendingAfterAmbiguousTransport,
       clearPending,
       clearPendingIf,
+      hasAmbiguousOutcomeProtected,
       hasPending,
       isPendingFor,
       getPendingRetentionKind,

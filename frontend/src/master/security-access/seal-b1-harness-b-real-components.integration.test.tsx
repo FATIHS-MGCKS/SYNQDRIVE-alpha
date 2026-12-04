@@ -825,7 +825,10 @@ describe('Harness B — real UserDetailDrawer + identity executor (API boundary 
   it('O03: switching membership role-change target denies old continuation and blocks retarget dispatch', async () => {
     setupMembershipMfaAuth();
     changeMembershipRole.mockReset();
-    changeMembershipRole.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
+    changeMembershipRole
+      .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'))
+      .mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'))
+      .mockResolvedValueOnce({ ok: true });
     const roleAction = translateKey('en', 'master.securityAccess.governance.roleChange.action').text;
     const confirmLabel = translateKey('en', 'master.securityAccess.common.confirm').text;
     const memberships = [
@@ -859,14 +862,27 @@ describe('Harness B — real UserDetailDrawer + identity executor (API boundary 
     });
     expect(changeMembershipRole).toHaveBeenCalledTimes(1);
     expect(identityMutationsRef!.hasPending()).toBe(false);
-    changeMembershipRole.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
+    const memAIdKey = changeMembershipRole.mock.calls[0][2]?.idempotencyKey;
+    expect(memAIdKey).toBeTruthy();
     await pickSelectOption(0, 'Admin');
     clickButtonContaining(confirmLabel);
     await waitForExpect(() => expect(changeMembershipRole).toHaveBeenCalledTimes(2));
     await flushPromises();
     expect(changeMembershipRole.mock.calls[1][1]).toBe('mem-b');
     expect(changeMembershipRole.mock.calls[0][1]).toBe('mem-a');
+    const memBIdKey = changeMembershipRole.mock.calls[1][2]?.idempotencyKey;
+    expect(memBIdKey).toBeTruthy();
+    expect(memBIdKey).not.toBe(memAIdKey);
     expect(identityMutationsRef!.getPendingRetentionKind()).toBe('STEP_UP');
+    completeMfaForIdentityRetry();
+    await act(async () => {
+      expect(await identityMutationsRef!.retryPendingAfterStepUp()).toBe(true);
+    });
+    expect(changeMembershipRole).toHaveBeenCalledTimes(3);
+    expect(changeMembershipRole.mock.calls[2][1]).toBe('mem-b');
+    expect(changeMembershipRole.mock.calls[2][2]).toEqual(changeMembershipRole.mock.calls[1][2]);
+    expect(changeMembershipRole.mock.calls[2][1]).not.toBe('mem-a');
+    expect(identityMutationsRef!.hasPending()).toBe(false);
     activeRoot?.unmount();
     activeRoot = null;
   });
