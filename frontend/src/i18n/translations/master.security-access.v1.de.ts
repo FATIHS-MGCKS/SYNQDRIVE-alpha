@@ -416,6 +416,22 @@ export const masterSecurityAccessV1De = {
     'Berechtigungen, die von Laufzeitschutzkontrollen durchgesetzt werden, sofern sie von konfigurierten Projektionen abweichen.',
   'master.securityAccess.governance.roleAccess.showAll': 'Alle {count} Einträge anzeigen',
   'master.securityAccess.governance.roleAccess.showLess': 'Weniger anzeigen',
-
-
+  'master.securityAccess.governance.membership.noActiveOrganizations':
+    'Keine aktiven Organisationen für eine Zuweisung verfügbar.',
+  'master.securityAccess.governance.membership.orgRolesRequired':
+    'Organisationsrollen konnten nicht geladen werden. Bestätigung ist gesperrt, bis Rollen verfügbar sind.',
+  'master.securityAccess.governance.roleAccess.contextIds': 'Benutzer {userId} · Mitgliedschaft {membershipId}',
+  'master.securityAccess.governance.roleAccess.organizationStatus': 'Organisation: {status}',
+  'master.securityAccess.governance.roleAccess.globalIdentityStatus': 'Globale Identität: {status}',
+  'master.securityAccess.governance.roleAccess.membershipStatus': 'Mitgliedschaft: {status}',
+  'master.securityAccess.governance.roleAccess.membershipActiveYes': 'Mitgliedschaft aktiv',
+  'master.securityAccess.governance.roleAccess.membershipActiveNo': 'Mitgliedschaft inaktiv',
+  'master.securityAccess.governance.roleAccess.usableAccess': 'Nutzbare Zugriffe',
+  'master.securityAccess.governance.roleAccess.authoritativeLabel': 'Maßgebliche wirksame Berechtigungen',
+  'master.securityAccess.governance.roleAccess.privileged': 'Privilegierte Fähigkeiten',
+  'master.securityAccess.governance.roleAccess.decisionReasons': 'Entscheidungsgründe',
+  'master.securityAccess.governance.roleAccess.reasonEntry': '{reason}',
+  'master.securityAccess.governance.roleAccess.overrideLimitation':
+    'Konfigurierte Berechtigungsüberschreibungen sind in maßgeblichen Projektionen enthalten. Laufzeitschutzkontrollen können eine engere Menge durchsetzen (overridesEnforcedByRuntimeAuthority=false).',
+  'master.securityAccess.governance.roleAccess.noPermissions': 'Keine Einträge in dieser Projektion',
 } as const;

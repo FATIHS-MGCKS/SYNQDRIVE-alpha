@@ -252,11 +252,17 @@ export function UserDetailDrawer({
                       securityOperationId: sessionOpId,
                     },
                     assertStillAdmitted: () => isMutationTargetCurrent(targetId, generationAtStart),
-                    onSuccess: () => {
+                    onSuccess: async () => {
                       if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
                       sessionRevokeIdsRef.current.delete(s.id);
                       toast.success(t('master.securityAccess.userDetail.toast.sessionEnded'));
-                      void refreshSessions();
+                      try {
+                        await refreshSessions();
+                        onUsersListRefresh?.();
+                        onAuthoritativeChanged?.();
+                      } catch {
+                        notifyRefreshFailed();
+                      }
                     },
                   });
                 } catch {

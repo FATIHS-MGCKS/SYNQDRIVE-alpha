@@ -419,4 +419,22 @@ export const masterSecurityAccessV1It = {
   'master.securityAccess.governance.global.accessUsableYes': 'Plattformzugriff nutzbar',
   'master.securityAccess.governance.global.activeMembershipNo': 'Keine aktive Mitgliedschaft',
   'master.securityAccess.governance.global.activeMembershipYes': 'Aktive Mitgliedschaft vorhanden',
+  'master.securityAccess.governance.membership.noActiveOrganizations':
+    'Nessuna organizzazione attiva disponibile per l’assegnazione.',
+  'master.securityAccess.governance.membership.orgRolesRequired':
+    'Impossibile caricare i ruoli organizzativi. La conferma è bloccata finché non sono disponibili.',
+  'master.securityAccess.governance.roleAccess.contextIds': 'Utente {userId} · appartenenza {membershipId}',
+  'master.securityAccess.governance.roleAccess.organizationStatus': 'Organizzazione: {status}',
+  'master.securityAccess.governance.roleAccess.globalIdentityStatus': 'Identità globale: {status}',
+  'master.securityAccess.governance.roleAccess.membershipStatus': 'Appartenenza: {status}',
+  'master.securityAccess.governance.roleAccess.membershipActiveYes': 'Appartenenza attiva',
+  'master.securityAccess.governance.roleAccess.membershipActiveNo': 'Appartenenza non attiva',
+  'master.securityAccess.governance.roleAccess.usableAccess': 'Accesso utilizzabile',
+  'master.securityAccess.governance.roleAccess.authoritativeLabel': 'Autorizzazioni effettive autorevoli',
+  'master.securityAccess.governance.roleAccess.privileged': 'Capacità privilegiate',
+  'master.securityAccess.governance.roleAccess.decisionReasons': 'Motivi della decisione',
+  'master.securityAccess.governance.roleAccess.reasonEntry': '{reason}',
+  'master.securityAccess.governance.roleAccess.overrideLimitation':
+    'Le override configurate sono incluse nelle proiezioni autorevoli. Le guardie runtime possono applicare un insieme più ristretto (overridesEnforcedByRuntimeAuthority=false).',
+  'master.securityAccess.governance.roleAccess.noPermissions': 'Nessuna voce in questa proiezione',
 } as const;

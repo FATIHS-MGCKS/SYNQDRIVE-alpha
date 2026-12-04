@@ -419,4 +419,22 @@ export const masterSecurityAccessV1Es = {
   'master.securityAccess.governance.global.accessUsableYes': 'Plattformzugriff nutzbar',
   'master.securityAccess.governance.global.activeMembershipNo': 'Keine aktive Mitgliedschaft',
   'master.securityAccess.governance.global.activeMembershipYes': 'Aktive Mitgliedschaft vorhanden',
+  'master.securityAccess.governance.membership.noActiveOrganizations':
+    'No hay organizaciones activas disponibles para la asignación.',
+  'master.securityAccess.governance.membership.orgRolesRequired':
+    'No se pudieron cargar los roles de la organización. La confirmación está bloqueada hasta que estén disponibles.',
+  'master.securityAccess.governance.roleAccess.contextIds': 'Usuario {userId} · membresía {membershipId}',
+  'master.securityAccess.governance.roleAccess.organizationStatus': 'Organización: {status}',
+  'master.securityAccess.governance.roleAccess.globalIdentityStatus': 'Identidad global: {status}',
+  'master.securityAccess.governance.roleAccess.membershipStatus': 'Membresía: {status}',
+  'master.securityAccess.governance.roleAccess.membershipActiveYes': 'Membresía activa',
+  'master.securityAccess.governance.roleAccess.membershipActiveNo': 'Membresía inactiva',
+  'master.securityAccess.governance.roleAccess.usableAccess': 'Acceso utilizable',
+  'master.securityAccess.governance.roleAccess.authoritativeLabel': 'Permisos efectivos autoritativos',
+  'master.securityAccess.governance.roleAccess.privileged': 'Capacidades privilegiadas',
+  'master.securityAccess.governance.roleAccess.decisionReasons': 'Motivos de decisión',
+  'master.securityAccess.governance.roleAccess.reasonEntry': '{reason}',
+  'master.securityAccess.governance.roleAccess.overrideLimitation':
+    'Las anulaciones configuradas se incluyen en las proyecciones autoritativas. Los guardias en tiempo de ejecución pueden aplicar un conjunto más restrictivo (overridesEnforcedByRuntimeAuthority=false).',
+  'master.securityAccess.governance.roleAccess.noPermissions': 'No hay entradas en esta proyección',
 } as const;

@@ -419,4 +419,22 @@ export const masterSecurityAccessV1Pl = {
   'master.securityAccess.governance.global.accessUsableYes': 'Plattformzugriff nutzbar',
   'master.securityAccess.governance.global.activeMembershipNo': 'Keine aktive Mitgliedschaft',
   'master.securityAccess.governance.global.activeMembershipYes': 'Aktive Mitgliedschaft vorhanden',
+  'master.securityAccess.governance.membership.noActiveOrganizations':
+    'Brak aktywnych organizacji dostępnych do przypisania.',
+  'master.securityAccess.governance.membership.orgRolesRequired':
+    'Nie udało się załadować ról organizacji. Potwierdzenie jest zablokowane do czasu ich dostępności.',
+  'master.securityAccess.governance.roleAccess.contextIds': 'Użytkownik {userId} · członkostwo {membershipId}',
+  'master.securityAccess.governance.roleAccess.organizationStatus': 'Organizacja: {status}',
+  'master.securityAccess.governance.roleAccess.globalIdentityStatus': 'Tożsamość globalna: {status}',
+  'master.securityAccess.governance.roleAccess.membershipStatus': 'Członkostwo: {status}',
+  'master.securityAccess.governance.roleAccess.membershipActiveYes': 'Członkostwo aktywne',
+  'master.securityAccess.governance.roleAccess.membershipActiveNo': 'Członkostwo nieaktywne',
+  'master.securityAccess.governance.roleAccess.usableAccess': 'Użyteczny dostęp',
+  'master.securityAccess.governance.roleAccess.authoritativeLabel': 'Autorytatywne uprawnienia skuteczne',
+  'master.securityAccess.governance.roleAccess.privileged': 'Uprawnienia uprzywilejowane',
+  'master.securityAccess.governance.roleAccess.decisionReasons': 'Powody decyzji',
+  'master.securityAccess.governance.roleAccess.reasonEntry': '{reason}',
+  'master.securityAccess.governance.roleAccess.overrideLimitation':
+    'Skonfigurowane nadpisania uprawnień są uwzględnione w projekcjach autorytatywnych. Strażniki czasu wykonania mogą egzekwować węższy zestaw (overridesEnforcedByRuntimeAuthority=false).',
+  'master.securityAccess.governance.roleAccess.noPermissions': 'Brak wpisów w tej projekcji',
 } as const;

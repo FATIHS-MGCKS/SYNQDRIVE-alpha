@@ -417,4 +417,22 @@ export const masterSecurityAccessV1Cs = {
   'master.securityAccess.governance.global.accessUsableYes': 'Plattformzugriff nutzbar',
   'master.securityAccess.governance.global.activeMembershipNo': 'Keine aktive Mitgliedschaft',
   'master.securityAccess.governance.global.activeMembershipYes': 'Aktive Mitgliedschaft vorhanden',
+  'master.securityAccess.governance.membership.noActiveOrganizations':
+    'Nejsou k dispozici žádné aktivní organizace pro přiřazení.',
+  'master.securityAccess.governance.membership.orgRolesRequired':
+    'Organizační role se nepodařilo načíst. Potvrzení je blokováno, dokud nebudou k dispozici.',
+  'master.securityAccess.governance.roleAccess.contextIds': 'Uživatel {userId} · členství {membershipId}',
+  'master.securityAccess.governance.roleAccess.organizationStatus': 'Organizace: {status}',
+  'master.securityAccess.governance.roleAccess.globalIdentityStatus': 'Globální identita: {status}',
+  'master.securityAccess.governance.roleAccess.membershipStatus': 'Členství: {status}',
+  'master.securityAccess.governance.roleAccess.membershipActiveYes': 'Členství aktivní',
+  'master.securityAccess.governance.roleAccess.membershipActiveNo': 'Členství neaktivní',
+  'master.securityAccess.governance.roleAccess.usableAccess': 'Použitelný přístup',
+  'master.securityAccess.governance.roleAccess.authoritativeLabel': 'Autoritativní účinná oprávnění',
+  'master.securityAccess.governance.roleAccess.privileged': 'Privilegované schopnosti',
+  'master.securityAccess.governance.roleAccess.decisionReasons': 'Důvody rozhodnutí',
+  'master.securityAccess.governance.roleAccess.reasonEntry': '{reason}',
+  'master.securityAccess.governance.roleAccess.overrideLimitation':
+    'Nakonfigurovaná přepsání oprávnění jsou zahrnuta v autoritativních projekcích. Runtime guardy mohou vynutit užší sadu (overridesEnforcedByRuntimeAuthority=false).',
+  'master.securityAccess.governance.roleAccess.noPermissions': 'V této projekci nejsou žádné položky',
 } as const;

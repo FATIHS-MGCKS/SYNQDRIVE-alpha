@@ -419,4 +419,22 @@ export const masterSecurityAccessV1Fr = {
   'master.securityAccess.governance.global.accessUsableYes': 'Plattformzugriff nutzbar',
   'master.securityAccess.governance.global.activeMembershipNo': 'Keine aktive Mitgliedschaft',
   'master.securityAccess.governance.global.activeMembershipYes': 'Aktive Mitgliedschaft vorhanden',
+  'master.securityAccess.governance.membership.noActiveOrganizations':
+    'Aucune organisation active n’est disponible pour l’affectation.',
+  'master.securityAccess.governance.membership.orgRolesRequired':
+    'Impossible de charger les rôles d’organisation. La confirmation est bloquée jusqu’à ce qu’ils soient disponibles.',
+  'master.securityAccess.governance.roleAccess.contextIds': 'Utilisateur {userId} · adhésion {membershipId}',
+  'master.securityAccess.governance.roleAccess.organizationStatus': 'Organisation : {status}',
+  'master.securityAccess.governance.roleAccess.globalIdentityStatus': 'Identité globale : {status}',
+  'master.securityAccess.governance.roleAccess.membershipStatus': 'Adhésion : {status}',
+  'master.securityAccess.governance.roleAccess.membershipActiveYes': 'Adhésion active',
+  'master.securityAccess.governance.roleAccess.membershipActiveNo': 'Adhésion inactive',
+  'master.securityAccess.governance.roleAccess.usableAccess': 'Accès utilisable',
+  'master.securityAccess.governance.roleAccess.authoritativeLabel': 'Autorisations effectives faisant autorité',
+  'master.securityAccess.governance.roleAccess.privileged': 'Capacités privilégiées',
+  'master.securityAccess.governance.roleAccess.decisionReasons': 'Motifs de décision',
+  'master.securityAccess.governance.roleAccess.reasonEntry': '{reason}',
+  'master.securityAccess.governance.roleAccess.overrideLimitation':
+    'Les dérogations configurées sont incluses dans les projections faisant autorité. Les gardes d’exécution peuvent appliquer un ensemble plus restreint (overridesEnforcedByRuntimeAuthority=false).',
+  'master.securityAccess.governance.roleAccess.noPermissions': 'Aucune entrée dans cette projection',
 } as const;

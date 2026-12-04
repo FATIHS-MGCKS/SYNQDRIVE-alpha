@@ -39,6 +39,10 @@ import type {
 } from '../master-security-governance-admission';
 import { Input } from '../../../components/ui/input';
 
+function isIdInAuthoritativeList(id: string, rows: Array<{ id: string }>): boolean {
+  return Boolean(id) && rows.some((r) => r.id === id);
+}
+
 async function fetchAllActiveOperationalOrgs(): Promise<OrganizationOperationalRowDto[]> {
   const all: OrganizationOperationalRowDto[] = [];
   let page = 1;
@@ -84,6 +88,7 @@ export function MembershipGovernanceSection({
   scopedOpenRef.current = Boolean(scoped);
   const [roleTarget, setRoleTarget] = useState<GovernanceUserMembershipDto | null>(null);
   const [accessTarget, setAccessTarget] = useState<GovernanceUserMembershipDto | null>(null);
+  const [effectiveAccessRevision, setEffectiveAccessRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   const scopedDialogGenRef = useRef(0);
   const scopedDialogOriginRef = useRef<PrivilegedDialogOrigin | null>(null);
@@ -100,6 +105,15 @@ export function MembershipGovernanceSection({
     };
     scopedOperation.arm(`mem-${kind}`);
     setScoped({ kind, membership });
+  };
+
+  const notifyMembershipChanged = async () => {
+    try {
+      await onChanged();
+      setEffectiveAccessRevision((n) => n + 1);
+    } catch {
+      onRefreshFailed?.();
+    }
   };
 
   const runScoped = async (kind: ScopedKind, membership: GovernanceUserMembershipDto, reason: string) => {
@@ -136,7 +150,7 @@ export function MembershipGovernanceSection({
           toast.success(t(`master.securityAccess.governance.membership.${kind}.success`));
           setScoped(null);
           try {
-            await onChanged();
+            await notifyMembershipChanged();
           } catch {
             onRefreshFailed?.();
           }
@@ -234,7 +248,7 @@ export function MembershipGovernanceSection({
         drawerGeneration={drawerGeneration}
         identityMutations={identityMutations}
         isMutationTargetCurrent={isMutationTargetCurrent}
-        onSuccess={onChanged}
+        onSuccess={notifyMembershipChanged}
         onRefreshFailed={onRefreshFailed}
       />
       <MembershipAssignInviteDialog
@@ -245,7 +259,7 @@ export function MembershipGovernanceSection({
         drawerGeneration={drawerGeneration}
         identityMutations={identityMutations}
         isMutationTargetCurrent={isMutationTargetCurrent}
-        onSuccess={onChanged}
+        onSuccess={notifyMembershipChanged}
         onRefreshFailed={onRefreshFailed}
       />
 
@@ -293,11 +307,7 @@ export function MembershipGovernanceSection({
           isMutationTargetCurrent={isMutationTargetCurrent}
           onSuccess={async () => {
             setRoleTarget(null);
-            try {
-              await onChanged();
-            } catch {
-              onRefreshFailed?.();
-            }
+            await notifyMembershipChanged();
           }}
           onRefreshFailed={onRefreshFailed}
         />
@@ -307,6 +317,7 @@ export function MembershipGovernanceSection({
         userId={userId}
         membership={accessTarget}
         open={Boolean(accessTarget)}
+        dataRevision={effectiveAccessRevision}
         onOpenChange={(open) => !open && setAccessTarget(null)}
       />
     </section>
@@ -403,12 +414,31 @@ function MembershipAssignInviteDialog({
       });
   }, [organizationId]);
 
+  useEffect(() => {
+    if (organizationId && orgs.length > 0 && !orgs.some((o) => o.id === organizationId)) {
+      setOrganizationId('');
+    }
+  }, [orgs, organizationId]);
+
   const filteredOrgs = orgSearch.trim()
     ? orgs.filter((o) => o.companyName.toLowerCase().includes(orgSearch.trim().toLowerCase()))
     : orgs;
 
+  const organizationSelectionValid = isIdInAuthoritativeList(organizationId, orgs);
+  const optionalOrgRoleValid =
+    !organizationRoleId || isIdInAuthoritativeList(organizationRoleId, orgRoles);
+  const assignInviteConfirmDisabled =
+    loading ||
+    orgsLoading ||
+    orgRolesLoading ||
+    Boolean(orgsError) ||
+    Boolean(orgRolesError) ||
+    orgs.length === 0 ||
+    !organizationSelectionValid ||
+    !optionalOrgRoleValid;
+
   const submit = async () => {
-    if (!identityMutations || !organizationId || orgRolesLoading) return;
+    if (!identityMutations || assignInviteConfirmDisabled) return;
     const generationAtStart = drawerGeneration;
     const operationKey = operation.peek() ?? operation.requireArmed(`mem-${mode}`);
     const admitDialog = createPrivilegedDialogAdmission({
@@ -492,7 +522,14 @@ function MembershipAssignInviteDialog({
               <p className="text-xs text-muted-foreground">{t('master.securityAccess.common.loading')}</p>
             )}
             {orgsError && (
-              <p className="text-xs text-destructive">{t('master.securityAccess.errors.orgRoles')}</p>
+              <p className="text-xs text-destructive" data-testid="assign-invite-orgs-error">
+                {t('master.securityAccess.errors.orgRoles')}
+              </p>
+            )}
+            {!orgsLoading && !orgsError && orgs.length === 0 && (
+              <p className="text-xs text-muted-foreground">
+                {t('master.securityAccess.governance.membership.noActiveOrganizations')}
+              </p>
             )}
             <Select value={organizationId} onValueChange={setOrganizationId}>
               <SelectTrigger>
@@ -526,7 +563,9 @@ function MembershipAssignInviteDialog({
             <p className="text-xs text-muted-foreground">{t('master.securityAccess.common.loading')}</p>
           )}
           {orgRolesError && (
-            <p className="text-xs text-destructive">{t('master.securityAccess.errors.orgRoles')}</p>
+            <p className="text-xs text-destructive" data-testid="assign-invite-roles-error">
+              {t('master.securityAccess.governance.membership.orgRolesRequired')}
+            </p>
           )}
           {orgRoles.length > 0 && (
             <div>
@@ -552,7 +591,8 @@ function MembershipAssignInviteDialog({
           </Button>
           <Button
             type="button"
-            disabled={loading || !organizationId || orgRolesLoading}
+            data-testid={`membership-${mode}-confirm`}
+            disabled={assignInviteConfirmDisabled}
             onClick={() => void submit()}
           >
             {t('master.securityAccess.common.confirm')}
@@ -639,8 +679,12 @@ function MembershipRoleChangeDialog({
       });
   }, [open, membership.organizationId, membership.organizationRoleId]);
 
+  const roleSelectionValid = isIdInAuthoritativeList(roleId, roles);
+  const roleChangeConfirmDisabled =
+    loading || rolesLoading || Boolean(rolesError) || roles.length === 0 || !roleSelectionValid;
+
   const submit = async () => {
-    if (!identityMutations || !roleId || rolesLoading) return;
+    if (!identityMutations || roleChangeConfirmDisabled) return;
     const generationAtStart = drawerGeneration;
     const operationKey = operation.peek() ?? operation.requireArmed('mem-role');
     const originAtSubmit = dialogOriginRef.current ? { ...dialogOriginRef.current } : null;
@@ -696,7 +740,9 @@ function MembershipRoleChangeDialog({
           <p className="text-xs text-muted-foreground">{t('master.securityAccess.common.loading')}</p>
         )}
         {rolesError && (
-          <p className="text-xs text-destructive">{t('master.securityAccess.errors.orgRoles')}</p>
+          <p className="text-xs text-destructive" data-testid="role-change-roles-error">
+            {t('master.securityAccess.governance.membership.orgRolesRequired')}
+          </p>
         )}
         <Select value={roleId} onValueChange={setRoleId}>
           <SelectTrigger>
@@ -714,7 +760,11 @@ function MembershipRoleChangeDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t('master.securityAccess.common.cancel')}
           </Button>
-          <Button disabled={loading || !roleId} onClick={() => void submit()}>
+          <Button
+            data-testid="membership-role-change-confirm"
+            disabled={roleChangeConfirmDisabled}
+            onClick={() => void submit()}
+          >
             {t('master.securityAccess.common.confirm')}
           </Button>
         </DialogFooter>

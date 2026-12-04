@@ -84,6 +84,7 @@ describe('EffectiveAccessDrawer stale-response isolation', () => {
         userId,
         membership: mem,
         open: Boolean(mem),
+        dataRevision: 0,
         onOpenChange: () => undefined,
       });
     }

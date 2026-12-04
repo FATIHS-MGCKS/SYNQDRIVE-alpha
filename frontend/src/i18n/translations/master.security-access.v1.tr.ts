@@ -418,4 +418,22 @@ export const masterSecurityAccessV1Tr = {
   'master.securityAccess.governance.global.accessUsableYes': 'Plattformzugriff nutzbar',
   'master.securityAccess.governance.global.activeMembershipNo': 'Keine aktive Mitgliedschaft',
   'master.securityAccess.governance.global.activeMembershipYes': 'Aktive Mitgliedschaft vorhanden',
+  'master.securityAccess.governance.membership.noActiveOrganizations':
+    'Atama için kullanılabilir aktif organizasyon yok.',
+  'master.securityAccess.governance.membership.orgRolesRequired':
+    'Organizasyon rolleri yüklenemedi. Roller hazır olana kadar onay engellenir.',
+  'master.securityAccess.governance.roleAccess.contextIds': 'Kullanıcı {userId} · üyelik {membershipId}',
+  'master.securityAccess.governance.roleAccess.organizationStatus': 'Organizasyon: {status}',
+  'master.securityAccess.governance.roleAccess.globalIdentityStatus': 'Global kimlik: {status}',
+  'master.securityAccess.governance.roleAccess.membershipStatus': 'Üyelik: {status}',
+  'master.securityAccess.governance.roleAccess.membershipActiveYes': 'Üyelik aktif',
+  'master.securityAccess.governance.roleAccess.membershipActiveNo': 'Üyelik aktif değil',
+  'master.securityAccess.governance.roleAccess.usableAccess': 'Kullanılabilir erişim',
+  'master.securityAccess.governance.roleAccess.authoritativeLabel': 'Yetkili etkin izinler',
+  'master.securityAccess.governance.roleAccess.privileged': 'Ayrıcalıklı yetenekler',
+  'master.securityAccess.governance.roleAccess.decisionReasons': 'Karar nedenleri',
+  'master.securityAccess.governance.roleAccess.reasonEntry': '{reason}',
+  'master.securityAccess.governance.roleAccess.overrideLimitation':
+    'Yapılandırılmış izin geçersiz kılmaları yetkili projeksiyonlara dahildir. Çalışma zamanı korumaları daha dar bir küme uygulayabilir (overridesEnforcedByRuntimeAuthority=false).',
+  'master.securityAccess.governance.roleAccess.noPermissions': 'Bu projeksiyonda kayıt yok',
 } as const;

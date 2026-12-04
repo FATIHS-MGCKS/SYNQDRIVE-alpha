@@ -419,4 +419,22 @@ export const masterSecurityAccessV1Nl = {
   'master.securityAccess.governance.global.accessUsableYes': 'Plattformzugriff nutzbar',
   'master.securityAccess.governance.global.activeMembershipNo': 'Keine aktive Mitgliedschaft',
   'master.securityAccess.governance.global.activeMembershipYes': 'Aktive Mitgliedschaft vorhanden',
+  'master.securityAccess.governance.membership.noActiveOrganizations':
+    'Geen actieve organisaties beschikbaar voor toewijzing.',
+  'master.securityAccess.governance.membership.orgRolesRequired':
+    'Organisatierollen konden niet worden geladen. Bevestigen is geblokkeerd tot rollen beschikbaar zijn.',
+  'master.securityAccess.governance.roleAccess.contextIds': 'Gebruiker {userId} · lidmaatschap {membershipId}',
+  'master.securityAccess.governance.roleAccess.organizationStatus': 'Organisatie: {status}',
+  'master.securityAccess.governance.roleAccess.globalIdentityStatus': 'Globale identiteit: {status}',
+  'master.securityAccess.governance.roleAccess.membershipStatus': 'Lidmaatschap: {status}',
+  'master.securityAccess.governance.roleAccess.membershipActiveYes': 'Lidmaatschap actief',
+  'master.securityAccess.governance.roleAccess.membershipActiveNo': 'Lidmaatschap inactief',
+  'master.securityAccess.governance.roleAccess.usableAccess': 'Bruikbare toegang',
+  'master.securityAccess.governance.roleAccess.authoritativeLabel': 'Authoritatieve effectieve machtigingen',
+  'master.securityAccess.governance.roleAccess.privileged': 'Bevoegde mogelijkheden',
+  'master.securityAccess.governance.roleAccess.decisionReasons': 'Beslisredenen',
+  'master.securityAccess.governance.roleAccess.reasonEntry': '{reason}',
+  'master.securityAccess.governance.roleAccess.overrideLimitation':
+    'Geconfigureerde machtigingsoverschrijvingen zijn opgenomen in authoritatieve projecties. Runtime-guards kunnen een smaller set afdwingen (overridesEnforcedByRuntimeAuthority=false).',
+  'master.securityAccess.governance.roleAccess.noPermissions': 'Geen items in deze projectie',
 } as const;

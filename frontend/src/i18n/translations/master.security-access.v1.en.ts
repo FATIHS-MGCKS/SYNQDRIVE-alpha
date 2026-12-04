@@ -426,4 +426,22 @@ export const masterSecurityAccessV1En = {
     'Permissions enforced by runtime guards where they differ from configured projections.',
   'master.securityAccess.governance.roleAccess.showAll': 'Show all {count} entries',
   'master.securityAccess.governance.roleAccess.showLess': 'Show fewer',
+  'master.securityAccess.governance.membership.noActiveOrganizations':
+    'No active organizations are available for assignment.',
+  'master.securityAccess.governance.membership.orgRolesRequired':
+    'Organization roles could not be loaded. Confirm is blocked until roles are available.',
+  'master.securityAccess.governance.roleAccess.contextIds': 'User {userId} · membership {membershipId}',
+  'master.securityAccess.governance.roleAccess.organizationStatus': 'Organization: {status}',
+  'master.securityAccess.governance.roleAccess.globalIdentityStatus': 'Global identity: {status}',
+  'master.securityAccess.governance.roleAccess.membershipStatus': 'Membership: {status}',
+  'master.securityAccess.governance.roleAccess.membershipActiveYes': 'Membership active',
+  'master.securityAccess.governance.roleAccess.membershipActiveNo': 'Membership inactive',
+  'master.securityAccess.governance.roleAccess.usableAccess': 'Usable access',
+  'master.securityAccess.governance.roleAccess.authoritativeLabel': 'Authoritative effective permissions',
+  'master.securityAccess.governance.roleAccess.privileged': 'Privileged capabilities',
+  'master.securityAccess.governance.roleAccess.decisionReasons': 'Decision reasons',
+  'master.securityAccess.governance.roleAccess.reasonEntry': '{reason}',
+  'master.securityAccess.governance.roleAccess.overrideLimitation':
+    'Configured permission overrides are included in authoritative projections. Runtime guards may enforce a narrower set (overridesEnforcedByRuntimeAuthority=false).',
+  'master.securityAccess.governance.roleAccess.noPermissions': 'No entries in this projection',
 } as const;
