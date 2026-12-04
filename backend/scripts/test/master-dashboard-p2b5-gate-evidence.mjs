@@ -14,9 +14,9 @@ import {
   extractTestExecutions,
   fileMatchesBinding,
   gateIdForBindingFile,
-  isValidPngFile,
   tallyExecutions,
 } from './master-dashboard-p2b5-structured-executions.mjs';
+import { validatePngScreenshotFile } from './master-dashboard-p2b5-png-evidence.mjs';
 
 const CONTRACT_PATH = path.join(
   'architecture',
@@ -190,6 +190,64 @@ export function writeGateEvidence(outDir, record) {
   const file = gateEvidencePath(outDir, record.gateId);
   fs.writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`);
   return file;
+}
+
+export function ingestMergedEvidence(rawRoot, flatOutDir) {
+  const absRaw = path.resolve(rawRoot);
+  const absOut = path.resolve(flatOutDir);
+  fs.mkdirSync(absOut, { recursive: true });
+  const gateRecordsById = new Map();
+  const gateSources = new Map();
+
+  const walk = (dir) => {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, ent.name);
+      if (ent.isDirectory()) {
+        walk(p);
+        continue;
+      }
+      if (!ent.name.startsWith('gate-') || !ent.name.endsWith('.json')) continue;
+      const record = JSON.parse(fs.readFileSync(p, 'utf8'));
+      const gateId = record.gateId ?? ent.name;
+      if (gateRecordsById.has(gateId)) {
+        throw new Error(
+          `evidence_merge_duplicate_gate:${gateId}:${gateSources.get(gateId)}:${p}`,
+        );
+      }
+      gateRecordsById.set(gateId, record);
+      gateSources.set(gateId, p);
+    }
+  };
+  walk(absRaw);
+
+  for (const [gateId, record] of gateRecordsById.entries()) {
+    writeGateEvidence(absOut, record);
+  }
+
+  const copyTree = (dir) => {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, ent.name);
+      if (ent.isDirectory()) {
+        copyTree(p);
+        continue;
+      }
+      if (ent.name.startsWith('gate-') && ent.name.endsWith('.json')) continue;
+      const rel = path.relative(absRaw, p);
+      const dest = path.join(absOut, rel);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      if (fs.existsSync(dest)) {
+        const a = fs.readFileSync(p);
+        const b = fs.readFileSync(dest);
+        if (!a.equals(b)) {
+          throw new Error(`evidence_merge_artifact_collision:${rel}`);
+        }
+        continue;
+      }
+      fs.copyFileSync(p, dest);
+    }
+  };
+  copyTree(absRaw);
+  return { uniqueGates: gateRecordsById.size, outDir: absOut };
 }
 
 export function readGateEvidenceFiles(outDir) {
@@ -403,8 +461,9 @@ export function validatePlaywrightScreenshotArtifacts(repoRoot, p2aDir, expected
       empty.push(finalPath);
       continue;
     }
-    if (!isValidPngFile(finalPath)) {
-      return { ok: false, reason: `screenshot_invalid_png:${base}` };
+    const png = validatePngScreenshotFile(finalPath, base);
+    if (!png.ok) {
+      return { ok: false, reason: `screenshot_invalid_png:${png.reason}` };
     }
     verifiedFiles += 1;
   }

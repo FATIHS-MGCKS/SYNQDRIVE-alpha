@@ -15,6 +15,17 @@ function runNode(args: string[]) {
   return spawnSync('node', [ORCHESTRATOR, ...args], { cwd: REPO_ROOT, encoding: 'utf8' });
 }
 
+function syntheticCiExecutionFields(identityOverride?: string) {
+  const runId = process.env.GITHUB_RUN_ID ?? '99999999999';
+  const attempt = process.env.GITHUB_RUN_ATTEMPT ?? '1';
+  const ciRunIdentity = identityOverride ?? `${runId}:${attempt}`;
+  return {
+    ciRunId: runId,
+    ciRunAttempt: Number(attempt),
+    ciRunIdentity,
+  };
+}
+
 function gateForBindingFile(file: string): string {
   if (file.startsWith('frontend/')) return 'GATE_FRONTEND_DASHBOARD';
   if (file.includes('master-dashboard-p2b5-fail-closed-negative')) return 'GATE_FAIL_CLOSED_NEGATIVE';
@@ -212,6 +223,7 @@ describe('P2B.5 fail-closed negative certification', () => {
           testedCodeSha: head,
           exitStatus: 0,
           counts,
+          ...syntheticCiExecutionFields(),
           structuredReportRelative: needsCounts ? `reports/${gate.id}.${ext}` : undefined,
         })}\n`,
       );
@@ -272,12 +284,39 @@ describe('P2B.5 fail-closed negative certification', () => {
         : { kind: 'shell', passed: 0, failed: 0, skipped: 0, total: 0 };
       fs.writeFileSync(
         path.join(tmp, `gate-${gate.id}.json`),
-        `${JSON.stringify({ gateId: gate.id, testedCodeSha: head, exitStatus: 0, counts })}\n`,
+        `${JSON.stringify({
+          gateId: gate.id,
+          testedCodeSha: head,
+          exitStatus: 0,
+          counts,
+          ...syntheticCiExecutionFields(),
+        })}\n`,
       );
     }
     const res = runNode(['--validate-evidence', tmp]);
     expect(res.status).toBeGreaterThan(0);
     expect(res.stderr).toMatch(/evidence_non_structured_test_counts|evidence_structured_report_path_missing/);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it('INT15 — ingest rejects duplicate gate records from merged job artifacts', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'p2b5-ev-ingest-dup-'));
+    const raw = path.join(tmp, 'raw');
+    const flat = path.join(tmp, 'flat');
+    fs.mkdirSync(path.join(raw, 'job-a'), { recursive: true });
+    fs.mkdirSync(path.join(raw, 'job-b'), { recursive: true });
+    const head = spawnSync('git', ['-C', REPO_ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+    const body = JSON.stringify({
+      gateId: 'GATE_TRACEABILITY',
+      testedCodeSha: head,
+      exitStatus: 0,
+      ...syntheticCiExecutionFields(),
+    });
+    fs.writeFileSync(path.join(raw, 'job-a', 'gate-GATE_TRACEABILITY.json'), body);
+    fs.writeFileSync(path.join(raw, 'job-b', 'gate-GATE_TRACEABILITY.json'), body);
+    const res = runNode(['--ingest-merged-evidence', raw, flat]);
+    expect(res.status).toBeGreaterThan(0);
+    expect(res.stderr).toMatch(/evidence_merge_duplicate_gate:GATE_TRACEABILITY/);
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 
@@ -362,6 +401,8 @@ describe('P2B.5 fail-closed negative certification', () => {
           );
         }
       }
+      const ciFields =
+        i === 0 ? syntheticCiExecutionFields() : syntheticCiExecutionFields('222:1');
       fs.writeFileSync(
         path.join(tmp, `gate-${gate.id}.json`),
         `${JSON.stringify({
@@ -369,7 +410,7 @@ describe('P2B.5 fail-closed negative certification', () => {
           testedCodeSha: head,
           exitStatus: 0,
           counts,
-          ciRunIdentity: i === 0 ? '111:1' : '222:1',
+          ...ciFields,
           structuredReportRelative: needsCounts ? `reports/${gate.id}.${ext}` : undefined,
         })}\n`,
       );

@@ -366,6 +366,11 @@ jobs:
           pattern: p2b5-evidence-job-*
           path: master-dashboard-p2b5-cert-evidence
           merge-multiple: true
+      - name: Ingest merged job evidence (reject duplicate gates before flatten)
+        run: >-
+          node backend/scripts/test/master-dashboard-p2b5-gate-orchestrator.mjs
+          --ingest-merged-evidence master-dashboard-p2b5-cert-evidence
+          master-dashboard-p2b5-cert-evidence-aggregate
       - name: Verify mandatory gate evidence (fail-closed aggregate)
-        run: node backend/scripts/test/master-dashboard-p2b5-gate-orchestrator.mjs --validate-evidence master-dashboard-p2b5-cert-evidence
+        run: node backend/scripts/test/master-dashboard-p2b5-gate-orchestrator.mjs --validate-evidence master-dashboard-p2b5-cert-evidence-aggregate
       - run: echo "All mandatory Master Dashboard P2B.5 certification gates passed (fail-closed aggregate)."

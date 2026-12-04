@@ -19,11 +19,18 @@ const {
   GATES_WITHOUT_STRUCTURED_TEST_COUNTS,
   writeGateEvidence,
   readGateEvidenceFiles,
+  ingestMergedEvidence,
   p2aEvidenceDir,
   assertEvidenceComplete,
 } = await import(evidenceUrl);
 const { structuredReportRelativeForRecord, toRepoRelativePath } = await import(
   pathToFileURL(path.join(__dirname, 'master-dashboard-p2b5-evidence-paths.mjs')).href
+);
+const { fileMatchesBinding } = await import(
+  pathToFileURL(path.join(__dirname, 'master-dashboard-p2b5-structured-executions.mjs')).href
+);
+const { validatePngScreenshotFile } = await import(
+  pathToFileURL(path.join(__dirname, 'master-dashboard-p2b5-png-evidence.mjs')).href
 );
 
 const DEFAULT_EVIDENCE_DIR =
@@ -331,6 +338,13 @@ function main() {
     console.log('MANIFEST_AND_WORKFLOW_PARITY_OK');
     return;
   }
+  if (cmd === '--ingest-merged-evidence' && args[1] && args[2]) {
+    const rawRoot = path.resolve(args[1]);
+    const flatOut = path.resolve(args[2]);
+    const { uniqueGates, outDir } = ingestMergedEvidence(rawRoot, flatOut);
+    console.log(`EVIDENCE_INGEST_OK gates=${uniqueGates} out=${outDir}`);
+    return;
+  }
   if (cmd === '--validate-evidence' && args[1]) {
     const outDir = path.resolve(args[1]);
     const manifest = loadManifest();
@@ -419,6 +433,33 @@ function main() {
         encoding: 'utf8',
       });
       if (dupRun.status === 0) fail('expected duplicate id rejection');
+      const binding = 'backend/src/synq/master-dashboard/master-dashboard-p2b5-fail-closed-negative.p2b5.spec.ts';
+      const basenameOnly = 'master-dashboard-p2b5-fail-closed-negative.p2b5.spec.ts';
+      if (fileMatchesBinding(basenameOnly, binding, REPO_ROOT)) {
+        fail('fileMatchesBinding must require exact normalized path');
+      }
+      if (!fileMatchesBinding(path.join(REPO_ROOT, binding), binding, REPO_ROOT)) {
+        fail('fileMatchesBinding must accept exact repo path');
+      }
+      const badSig = path.join(tmp, 'bad-sig.png');
+      fs.writeFileSync(badSig, Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]));
+      const badPng = validatePngScreenshotFile(badSig, 'E01-desktop-light-1440x900.png');
+      if (badPng.ok) fail('expected invalid png rejection');
+      const mergeRaw = path.join(tmp, 'merge-raw');
+      const mergeOut = path.join(tmp, 'merge-out');
+      fs.mkdirSync(path.join(mergeRaw, 'job-a'), { recursive: true });
+      fs.mkdirSync(path.join(mergeRaw, 'job-b'), { recursive: true });
+      const gateBody = JSON.stringify({ gateId: 'GATE_TRACEABILITY', exitStatus: 0 });
+      fs.writeFileSync(path.join(mergeRaw, 'job-a', 'gate-GATE_TRACEABILITY.json'), gateBody);
+      fs.writeFileSync(path.join(mergeRaw, 'job-b', 'gate-GATE_TRACEABILITY.json'), gateBody);
+      try {
+        ingestMergedEvidence(mergeRaw, mergeOut);
+        fail('expected merge duplicate gate rejection');
+      } catch (e) {
+        if (!String(e.message ?? e).includes('evidence_merge_duplicate_gate')) {
+          fail(`unexpected merge error: ${e.message ?? e}`);
+        }
+      }
       console.log('NEGATIVE_SELF_TEST_PASS');
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });

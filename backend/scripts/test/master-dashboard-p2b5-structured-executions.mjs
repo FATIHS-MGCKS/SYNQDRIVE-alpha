@@ -4,14 +4,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-
-export function isValidPngFile(filePath) {
-  const buf = fs.readFileSync(filePath);
-  if (buf.length < PNG_SIGNATURE.length) return false;
-  return buf.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE);
-}
-
 export function normalizeRepoFilePath(repoRoot, suitePath) {
   if (!suitePath) return '';
   const norm = suitePath.split(path.sep).join('/');
@@ -29,7 +21,7 @@ export function normalizeRepoFilePath(repoRoot, suitePath) {
 export function fileMatchesBinding(suiteFile, bindingFile, repoRoot) {
   const binding = bindingFile.split(path.sep).join('/');
   const suite = normalizeRepoFilePath(repoRoot, suiteFile);
-  return suite === binding || suite.endsWith(`/${binding}`) || path.basename(suite) === path.basename(binding);
+  return suite === binding;
 }
 
 export function extractJestExecutions(reportPath, repoRoot) {

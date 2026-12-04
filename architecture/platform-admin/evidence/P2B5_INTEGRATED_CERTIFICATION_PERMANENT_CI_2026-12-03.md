@@ -122,8 +122,18 @@
 | Full local cert | `MASTER_DASHBOARD_P2B5_CERT_MODE=full` default — **ALL_FULL_LOCAL_MANDATORY_GATES_PASS** @ `122a5e736`; aggregate `--validate-evidence` **EVIDENCE_COMPLETE_OK**; Playwright **67/67**; screenshots **64/64** |
 | VO5B | Script fixed (`REPO_ROOT`, stash, main+PR); **local Docker socket unavailable** at execution time — defer to GitHub CI disposable infra |
 
+## Final CI repair (FIX01–FIX04, 2026-12-04)
+
+| Fix | Outcome |
+|-----|---------|
+| FIX01 negative CI identity | Synthetic gate fixtures carry `ciRunId` / `ciRunAttempt` / `ciRunIdentity` aligned with `GITHUB_RUN_*` in CI; only mismatch test corrupts `ciRunIdentity` |
+| FIX02 evidence strictness | Exact normalized `fileMatchesBinding`; PNG IHDR+IEND+viewport dimensions; `ingestMergedEvidence` rejects duplicate `gateId` before flatten; ci-gate validates `master-dashboard-p2b5-cert-evidence-aggregate` |
+| FIX03 VO5B | Isolated git worktrees + `vo5b-disposable-infra-harness.sh` (no checkout of missing main-only guard scripts) |
+| FIX04 | Full local cert + exact-head workflow re-run after push (**MERGE_HOLD** until green) |
+
 ## Residual / inherited
 
-- Exact-head GitHub `master-dashboard-certification` workflow: **pending post–terminal-closeout push** (owner verification).
+- Exact-head GitHub `master-dashboard-certification` workflow: **pending post–FINAL_CI_REPAIR push** (owner verification).
+- Legal Documents job Node heap OOM (exit 134): rerun unchanged; no resource-policy change in this workstream.
 - Playwright full entrypoint may flake if port `5173` is occupied by a stale dev server on shared agents — CI starts clean; local runs should free the port first.
 - Inherited non-dashboard CI failures on `main` are **not** waived by this workstream.
