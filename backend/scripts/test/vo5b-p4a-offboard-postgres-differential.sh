@@ -8,8 +8,8 @@ PR_SHA="${VO5B_PR_SHA:-$(git -C "${REPO_ROOT}" rev-parse HEAD)}"
 EVIDENCE_DIR="${VO5B_EVIDENCE_DIR:-/opt/cursor/artifacts/vo5b-p4a-differential}"
 mkdir -p "${EVIDENCE_DIR}"
 
-if ! command -v docker >/dev/null 2>&1; then
-  printf '[vo5b-differential] SKIP: docker unavailable; run on GitHub Actions master-dashboard-certification or agent with Docker\n'
+if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
+  printf '[vo5b-differential] SKIP: docker daemon unavailable; run on GitHub Actions master-dashboard-certification or agent with Docker\n'
   printf '[vo5b-differential] USE_CI=1 hint: gh workflow run master-dashboard-certification.yml --ref %s\n' "${PR_SHA}"
   exit 2
 fi
