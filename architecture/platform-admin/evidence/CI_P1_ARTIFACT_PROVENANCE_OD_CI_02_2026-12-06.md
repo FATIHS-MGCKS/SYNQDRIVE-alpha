@@ -33,6 +33,10 @@ Do not expect aggregate certification to pass when only a subset of jobs produce
 
 Executable matrix: `backend/src/synq/master-dashboard/master-dashboard-p2b5-artifact-provenance.p2b5.spec.ts` (runs under `test:master-dashboard:certification:fail-closed-negative`).
 
+## Production DB guard bundle (PR #2558 closeout)
+
+Legitimate `backend/package.json` change: `test:master-dashboard:certification:fail-closed-negative` includes `master-dashboard-p2b5-artifact-provenance.p2b5.spec.ts` (CI script wiring only — no Prisma/deploy surface change). Bundle SHA refreshed via `bash backend/scripts/ops/update-production-database-guard-bundle-manifest.sh` (`backend/package.json` → `14987e84…`).
+
 ## Authorities
 
 - `.github/workflows/master-dashboard-certification.yml`
