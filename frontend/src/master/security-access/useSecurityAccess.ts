@@ -86,11 +86,14 @@ export function useSecurityUsers(query: SecurityUsersQuery, enabled: boolean, lo
   const refreshAuthoritative = useCallback(async (): Promise<AuthoritativeUsersListReadResult> => {
     if (!enabled) return { status: 'not_required' };
     const requestId = ++requestIdRef.current;
+    const queryAtRequest = query;
+    const queryKeyAtRequest = JSON.stringify(queryAtRequest);
     setLoading(true);
     setError(null);
     try {
-      const res = await api.admin.securityAccess.listUsers(query);
+      const res = await api.admin.securityAccess.listUsers(queryAtRequest);
       if (requestId !== requestIdRef.current) return { status: 'stale' };
+      if (JSON.stringify(query) !== queryKeyAtRequest) return { status: 'stale' };
       setResult(res);
       return { status: 'success' };
     } catch (e: unknown) {

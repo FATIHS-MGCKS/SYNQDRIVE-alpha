@@ -1,37 +1,39 @@
 # USR-P3B.4 — FA01–FA50 acceptance crosswalk (original requirements)
 
-Restored binding requirement IDs exactly (A06). Verdicts reflect evidence as of SEAL-A repair pass.
+Restored binding requirement IDs exactly (A06). Verdicts updated for B2 stateful workflow seal (`seal-b2-terminal-stateful.integration.test.tsx`). Browser-only rows remain **NOT_EXECUTED** (SEAL-C).
+
+**Totals (this file):** FA_TOTAL=50 · FA_PASS=18 · FA_PARTIAL=25 · FA_FAIL=0 · FA_NOT_EXECUTED=7
 
 | CRITERION_ID | ORIGINAL_REQUIREMENT | TEST_FILE | EXACT_TEST_NAME | EXECUTED_COMMAND | ACTUAL_RESULT | EVIDENCE_REFERENCE | VERDICT |
 |--------------|---------------------|-----------|-----------------|------------------|---------------|--------------------|---------|
 | FA01 | Canonical Security & Access route preserved | master-security-access-p3a2.ui.test.tsx | (see file) | cd frontend && npx vitest run master-security-access-p3a2.ui.test.tsx | NOT_EXECUTED_THIS_SEAL | - | NOT_EXECUTED |
-| FA02 | User list, search, filters and pagination | master-security-access-p3a2.ui.test.tsx | (see file) | vitest security-access | NOT_EXECUTED_THIS_SEAL | - | NOT_EXECUTED |
+| FA02 | User list, search, filters and pagination | seal-b2-terminal-stateful.integration.test.tsx | F31: users list…; F31: master-admins… | npx vitest run seal-b2-terminal-stateful | PASS stateful list refresh | frontend | PARTIAL |
 | FA03 | Deep-linked user detail opens correct target | UserDetailDrawer.target-isolation.ui.test.tsx | target isolation | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
 | FA04 | User creation and initial invitation | master-security-access-p3a3b-f-matrix.ui.test.tsx | create user matrix | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
 | FA05 | Global profile edit + P3A step-up preserved | master-security-access-p3a3b-f-matrix.ui.test.tsx | profile flows | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
 | FA06 | ACTIVE account exposes authoritative actions | GlobalAccountLifecyclePanel.ui.test.tsx | renders organization access usability | cd frontend && npx vitest run GlobalAccountLifecyclePanel.ui.test.tsx | PASS | frontend | PARTIAL |
-| FA07 | Global deactivate canonical endpoint | seal-b2-functional-harness.integration.test.tsx | B2: global deactivate submits through executor | vitest seal-b2 | PASS_RENDERED | frontend+PG_PRIOR | PARTIAL |
-| FA08 | Global suspend canonical endpoint | same | HTTP suspend | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
-| FA09 | Global reactivate canonical endpoint | usr-p3b3-gl-http-acceptance.postgres.integration.spec.ts | reactivate route | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
+| FA07 | Global deactivate canonical endpoint | seal-b2-terminal-stateful.integration.test.tsx | global lifecycle: ACTIVE to INACTIVE… | vitest stateful | deactivateGlobalAccount + INACTIVE UI | frontend | PASS |
+| FA08 | Global suspend canonical endpoint | seal-b2-terminal-stateful.integration.test.tsx | global lifecycle: INACTIVE to ACTIVE then… | vitest stateful | suspendGlobalAccount + SUSPENDED UI | frontend | PASS |
+| FA09 | Global reactivate canonical endpoint | seal-b2-terminal-stateful.integration.test.tsx | global lifecycle: INACTIVE to ACTIVE then… | vitest stateful | reactivateGlobalAccount + ACTIVE UI | frontend | PASS |
 | FA10 | INACTIVE vs SUSPENDED distinct | GlobalAccountLifecyclePanel | - | browser | NOT_EXECUTED | - | NOT_EXECUTED |
 | FA11 | Invalid lifecycle read model fails closed | GlobalAccountLifecyclePanel.ui.test.tsx | fails closed when lifecycle read model is missing | vitest GlobalAccountLifecyclePanel.ui.test.tsx | PASS | frontend | PARTIAL |
 | FA12 | Privileged-target denial / lifecycle errors | usr-p3b3-gl-http-acceptance.postgres.integration.spec.ts | GL07 deny | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
 | FA13 | Global lifecycle does not fabricate membership changes | usr-p3b3-gl-preservation.postgres.integration.spec.ts | (membership preserved) | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
 | FA14 | Multiple memberships render distinct membership IDs | usr-p3b4-http-contract.postgres.integration.spec.ts (HTTP read only) | R10-B | USR_P3B3 gate | BACKEND_HTTP_ONLY | USR_P3B4_R10_HTTP_CROSSWALK.md | PARTIAL |
-| FA15 | Direct organization assignment | seal-b2-functional-harness.integration.test.tsx | B2: direct assign dispatches canonical payload and refreshes | cd frontend && npx vitest run seal-b2-functional-harness | PASS_RENDERED | frontend | PARTIAL |
-| FA16 | Existing-user membership invitation | usr-p3b1-m01-m30.postgres.integration.spec.ts | invite path | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
-| FA17 | Membership suspension targets membership | seal-b1-harness-b-real-components.integration.test.tsx | O02: cancel membership suspend dialog… | vitest harness-b | PASS_PRIOR_B1 | frontend | PARTIAL |
-| FA18 | Membership reactivation targets membership | seal-b2-functional-harness.integration.test.tsx | B2: membership reactivate success dispatches canonical membership target | vitest seal-b2 | PASS_RENDERED | frontend | PARTIAL |
-| FA19 | Membership removal targets membership | seal-b2-functional-harness.integration.test.tsx | B2: membership remove success dispatches governed reason payload | vitest seal-b2 | PASS_RENDERED | frontend | PARTIAL |
-| FA20 | Org A mutation preserves org B presentation | EffectiveAccessDrawer.isolation.ui.test.tsx | generation guard | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
-| FA21 | Inactive organization rejection surfaced | usr-p3b1-m01-m30.postgres.integration.spec.ts | inactive org | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
-| FA22 | Last-effective-admin rejection surfaced | usr-p3b2-role-last-admin-races.postgres.integration.spec.ts | last admin | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
-| FA23 | Unsupported transition not successful | - | - | - | NOT_EXECUTED | - | NOT_EXECUTED |
+| FA15 | Direct organization assignment | seal-b2-terminal-stateful.integration.test.tsx | membership ASSIGN INVITE SUSPEND… | vitest stateful | assignMembership payload + row UI | frontend | PASS |
+| FA16 | Existing-user membership invitation | seal-b2-terminal-stateful.integration.test.tsx | membership ASSIGN INVITE SUSPEND… | vitest stateful | inviteMembership + row UI | frontend | PASS |
+| FA17 | Membership suspension targets membership | seal-b2-terminal-stateful.integration.test.tsx | membership ASSIGN INVITE SUSPEND… | vitest stateful | suspendMembership + SUSPENDED row | frontend | PASS |
+| FA18 | Membership reactivation targets membership | seal-b2-terminal-stateful.integration.test.tsx | F32: membership mutation then failed… | vitest stateful | reactivateMembership ×1 + ACTIVE row | frontend | PASS |
+| FA19 | Membership removal targets membership | seal-b2-terminal-stateful.integration.test.tsx | membership ASSIGN INVITE SUSPEND… | vitest stateful | removeMembership + row removed | frontend | PASS |
+| FA20 | Org A mutation preserves org B presentation | seal-b2-terminal-stateful.integration.test.tsx | membership ASSIGN INVITE SUSPEND… | vitest stateful | org-2 row unchanged | frontend | PASS |
+| FA21 | Inactive organization rejection surfaced | seal-b2-terminal-stateful.integration.test.tsx | governance errors: LAST_EFFECTIVE_ADMIN… | vitest stateful | inactive org not assigned | frontend | PASS |
+| FA22 | Last-effective-admin rejection surfaced | seal-b2-terminal-stateful.integration.test.tsx | governance errors: LAST_EFFECTIVE_ADMIN… | vitest stateful | `[LAST_EFFECTIVE_ADMIN]` surfaced | frontend | PASS |
+| FA23 | Unsupported transition not successful | seal-b2-terminal-stateful.integration.test.tsx | governance errors: LAST_EFFECTIVE_ADMIN… | vitest stateful | `[GLOBAL_ACCOUNT_TRANSITION_BLOCKED]` | frontend | PASS |
 | FA24 | REMOVED membership backend semantics | usr-p3b3-gl-preservation.postgres.integration.spec.ts | removed mem | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
-| FA25 | Organization-scoped role selection | security-access-org-roles.util.test.ts | paginates until all org role pages are loaded | vitest security-access-org-roles.util.test.ts | PASS | frontend | PARTIAL |
-| FA26 | Membership role change exact targets | usr-p3b2-role-http-evidence.postgres.integration.spec.ts | role POST | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
+| FA25 | Organization-scoped role selection | seal-b2-terminal-stateful.integration.test.tsx | org pagination page 2 assign… | vitest stateful | page-2 org/role selection | frontend | PASS |
+| FA26 | Membership role change exact targets | seal-b2-terminal-stateful.integration.test.tsx | membership ASSIGN INVITE SUSPEND… | vitest stateful | changeMembershipRole payload | frontend | PASS |
 | FA27 | Effective-access read exact membership ID | usr-p3b4-http-contract.postgres.integration.spec.ts (HTTP read only) | R10-A | USR_P3B3 gate | BACKEND_HTTP_ONLY | USR_P3B4_R10_HTTP_CROSSWALK.md | PARTIAL |
-| FA28 | Effective permissions from backend | seal-b2-functional-harness.integration.test.tsx | B2: effective access drawer renders authoritative and runtime projections | vitest seal-b2 | PASS_RENDERED_SUBSET | frontend | PARTIAL |
+| FA28 | Effective permissions from backend | seal-b2-functional-harness.integration.test.tsx; seal-b2-terminal-stateful | B2: effective access drawer…; ROLE_CHANGE suite | vitest | authoritative + runtime testids | frontend | PASS |
 | FA29 | No platform-role / MA promotion paths exposed | UserDetailDrawer / governance UI | - | vitest | NOT_EXECUTED | - | NOT_EXECUTED |
 | FA30 | Action-specific MFA/step-up continuation | useMasterIdentityPrivilegedMutations.test.ts | STEP_UP_REQUIRED retain | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
 | FA31 | Step-up cancellation does not mutate | useMasterIdentityPrivilegedMutations.test.ts | stale admission | vitest | PARTIAL | frontend | PARTIAL |
@@ -40,12 +42,12 @@ Restored binding requirement IDs exactly (A06). Verdicts reflect evidence as of 
 | FA34 | Lost-ack retry reuses operation identity | useMasterIdentityPrivilegedMutations.governance-lifecycle.test.ts | ambiguous retry key; step-up does not ambiguous-retry | vitest governance-lifecycle | PASS | frontend | PARTIAL |
 | FA35 | Definitive vs ambiguous failure distinct | master-security-privileged-retry.test.ts | classify | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
 | FA36 | Operation conflict no uncontrolled retry | - | - | - | NOT_EXECUTED | - | NOT_EXECUTED |
-| FA37 | User/membership switch cannot retarget pending | UserDetailDrawer.target-isolation.ui.test.tsx | generation | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
-| FA38 | Stale responses cannot overwrite drawer | EffectiveAccessDrawer.isolation.ui.test.tsx | stale guard | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
-| FA39 | Refresh failure no mutation replay | useMasterIdentityPrivilegedMutations.ts | onSuccess catch | code review | IMPLEMENTED_C01 | frontend | PARTIAL |
+| FA37 | User/membership switch cannot retarget pending | seal-b2-terminal-stateful.integration.test.tsx | F32: deferred getUser while switching users… | vitest stateful | user B unchanged | frontend | PASS |
+| FA38 | Stale responses cannot overwrite drawer | seal-b2-terminal-stateful.integration.test.tsx | F32: deferred getUser… | vitest stateful | isolation + EA isolation tests | frontend | PASS |
+| FA39 | Refresh failure no mutation replay | seal-b2-terminal-stateful.integration.test.tsx | F32: membership mutation then failed… | vitest stateful | reactivate ×1 | frontend | PASS |
 | FA40 | Individual session revoke stable operation ID | usr-p3b4-http-contract.postgres.integration.spec.ts (no frontend vitest) | R10-E/F/H/K | USR_P3B3 gate | BACKEND_HTTP_ONLY | USR_P3B4_R10_HTTP_CROSSWALK.md | PARTIAL |
 | FA41 | All-session revoke stable operation ID | usr-p3b4-http-contract.postgres.integration.spec.ts (no frontend vitest) | R10-F/I/J/K03 | USR_P3B3 gate | BACKEND_HTTP_ONLY | USR_P3B4_R10_HTTP_CROSSWALK.md | PARTIAL |
-| FA42 | MFA reset reason + retry identity | UserDetailDrawer.privileged-actions.ui.test.tsx | mfa reset | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
+| FA42 | MFA reset reason + retry identity | seal-b2-terminal-stateful.integration.test.tsx | session revoke revoke-all and MFA reset… | vitest stateful | resetUserMfa + getUser refresh | frontend | PARTIAL |
 | FA43 | Deletion target/reason/PRIVACY_DATA_DELETION step-up | UserDetailDrawer.privileged-actions.ui.test.tsx | delete + unknown outcome 503 | vitest privileged-actions | PASS | frontend | PARTIAL |
 | FA44 | Ambiguous deletion no automatic replay | useMasterIdentityPrivilegedMutations.governance-lifecycle.test.ts | USER_DELETION_BLOCKED | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
 | FA45 | Governed deletion blockers represented | UserDetailDrawer.privileged-actions.ui.test.tsx | blocked delete | vitest | PARTIAL | frontend | PARTIAL |

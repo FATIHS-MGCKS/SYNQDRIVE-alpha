@@ -168,6 +168,9 @@ export function UserDetailDrawer({
   const isMutationTargetCurrent = (targetId: string, generationAtStart: number) =>
     targetUserIdRef.current === targetId && drawerGenerationRef.current === generationAtStart;
 
+  const isGovernanceMutationTargetCurrent = (targetId: string, generationAtStart: number) =>
+    isMutationTargetCurrent(targetId, generationAtStart) && !detailAuthoritativeStale;
+
   const notifyRefreshFailed = () => {
     toast.error(t('master.securityAccess.governance.privileged.refreshFailed'));
   };
@@ -521,7 +524,7 @@ export function UserDetailDrawer({
                 detail={boundDetail}
                 drawerGeneration={drawerGeneration}
                 onSaved={() => void runAuthoritativeRefresh(REFRESH_AFTER_PROFILE_SAVE, { afterMutation: true })}
-                isMutationTargetCurrent={isMutationTargetCurrent}
+                isMutationTargetCurrent={isGovernanceMutationTargetCurrent}
                 identityMutations={identityMutations}
               />
             )}
@@ -532,7 +535,7 @@ export function UserDetailDrawer({
                 detail={boundDetail}
                 drawerGeneration={drawerGeneration}
                 identityMutations={identityMutations}
-                isMutationTargetCurrent={isMutationTargetCurrent}
+                isMutationTargetCurrent={isGovernanceMutationTargetCurrent}
                 onChanged={() => handleGovernanceChanged(REFRESH_AFTER_GLOBAL_LIFECYCLE)}
                 onRefreshFailed={notifyRefreshFailed}
               />
@@ -567,7 +570,7 @@ export function UserDetailDrawer({
               detail={boundDetail}
               drawerGeneration={drawerGeneration}
               identityMutations={identityMutations}
-              isMutationTargetCurrent={isMutationTargetCurrent}
+              isMutationTargetCurrent={isGovernanceMutationTargetCurrent}
               onChanged={handleGovernanceChanged}
               onRefreshFailed={notifyRefreshFailed}
             />

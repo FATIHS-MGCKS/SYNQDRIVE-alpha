@@ -12,7 +12,15 @@ export function validateMembershipRoleAccessResponse(
   res: GovernanceMembershipRoleAccessDto,
   expected: { targetUserId: string; membershipId: string; organizationId?: string },
 ): RoleAccessValidationCode | null {
-  if (!res?.targetUserId || !res.membershipId || !res.organization?.id || !res.membership?.id) {
+  if (
+    !res?.targetUserId ||
+    !res.membershipId ||
+    !res.organization?.id ||
+    !res.membership?.id ||
+    !res.globalIdentity?.id ||
+    !res.permissions ||
+    typeof res.permissions !== 'object'
+  ) {
     return 'MALFORMED_RESPONSE';
   }
   if (res.targetUserId !== expected.targetUserId) return 'TARGET_USER_MISMATCH';

@@ -375,6 +375,7 @@ function MembershipAssignInviteDialog({
   const roleFetchGenRef = useRef(0);
   const orgFetchGenRef = useRef(0);
   const [orgsLoadToken, setOrgsLoadToken] = useState(0);
+  const [rolesLoadToken, setRolesLoadToken] = useState(0);
   const dialogGenRef = useRef(0);
   const dialogOriginRef = useRef<PrivilegedDialogOrigin | null>(null);
   const openRef = useRef(open);
@@ -445,7 +446,7 @@ function MembershipAssignInviteDialog({
       .finally(() => {
         if (generation === roleFetchGenRef.current) setOrgRolesLoading(false);
       });
-  }, [organizationId]);
+  }, [organizationId, rolesLoadToken]);
 
   useEffect(() => {
     if (organizationId && orgs.length > 0 && !orgs.some((o) => o.id === organizationId)) {
@@ -606,9 +607,20 @@ function MembershipAssignInviteDialog({
             <p className="text-xs text-muted-foreground">{t('master.securityAccess.common.loading')}</p>
           )}
           {orgRolesError && (
-            <p className="text-xs text-destructive" data-testid="assign-invite-roles-error">
-              {t('master.securityAccess.governance.membership.orgRolesRequired')}
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-xs text-destructive" data-testid="assign-invite-roles-error">
+                {t('master.securityAccess.governance.membership.orgRolesRequired')}
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                data-testid="assign-invite-roles-retry"
+                onClick={() => setRolesLoadToken((n) => n + 1)}
+              >
+                {t('master.securityAccess.common.refresh')}
+              </Button>
+            </div>
           )}
           {orgRoles.length > 0 && (
             <div>

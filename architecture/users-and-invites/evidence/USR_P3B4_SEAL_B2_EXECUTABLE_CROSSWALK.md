@@ -1,70 +1,57 @@
-# USR-P3B4 SEAL-B2 — Executable product crosswalk (bounded functional UI)
+# USR-P3B4 SEAL-B2 — Executable product crosswalk (stateful workflow seal)
 
 **Branch:** `cursor/usr-p3b4-frontend-implementation-44c2` (PR #2554)  
-**Predecessor (SEAL-B1 accepted):** `83c71e8f5056775175ed00bbc4d84f72b92d7df3`  
-**Terminal acceptance base:** `dd9bffa9ef99a3767f6b9f0d50481b11e14533d9` → post-terminal commit (see PR head)  
-**Mode:** Rendered production components + existing B1 executor; no new IAM architecture.
+**B1 accepted:** `83c71e8f5056775175ed00bbc4d84f72b92d7df3` (44/44 — unchanged)  
+**Main integrated:** `19121e7c8e5135961dddba9de811e62b7ee9e6d7` (P2B5 permanent CI preserved)
 
-**Mandatory frontend commands (terminal acceptance):**
+**Commands (observed this seal):**
 
 ```bash
 cd frontend && npx vitest run src/master/security-access
-```
-
-**Observed security-access scope:** 38 files, **189 passed**, 0 failed, 0 skipped.
-
-```bash
 cd frontend && npx vitest run src/master/security-access src/lib/auth-api-transport.continuity.test.ts src/master/master-mfa-step-up-orchestration.test.ts src/master/master-step-up-retry-scope.test.ts src/master/master-app-mfa-lifecycle.integration.test.ts
 ```
 
-**Observed expanded regression:** 42 files, **208 passed**, 0 failed, 0 skipped.  
-**B1 floor preserved:** 44/44 executable rows in `USR_P3B4_SEAL_B1_EXECUTABLE_CROSSWALK.md` unchanged; B1 executor (`useMasterIdentityPrivilegedMutations.ts`) **no diff** on terminal slice.
+**Observed:** security-access **199 / 38** files; expanded bundle **218 / 42** files; `npm run build` PASS; `i18n:check:ci` PASS; users graph PASS; registry validator PASS (DSRG js-yaml optional skip documented).
 
-**PostgreSQL (exact-HEAD predecessor on branch tip before terminal commit):** job `144862335557` on run `47279764322` — **391 tests / 52 suites / 0 required skips**, R10 **22/22** (local rerun blocked: no Docker/PostgreSQL on agent VM; same-HEAD gate re-run required post-push).
+| Requirement ID | Test file | Exact test name | API / mutation assertion | Authoritative UI / read assertion | Verdict |
+|----------------|-----------|-----------------|--------------------------|----------------------------------|---------|
+| F31-search | seal-b2-terminal-stateful.integration.test.tsx | F31: users list refresh preserves search query without remounting tab | `listUsers` with `search: needle` before/after refresh | Search input preserved | PASS |
+| F31-mfa-page | same | F31: master-admins variant refresh preserves mfaState filter page 2 parallel refresh dedup and stale query ignored | `mfaState`, `page`, `platformRole`; deduped parallel refresh; stale response ignored | Page 2 + MFA filter preserved | PASS |
+| F31-master-admins | same | (master-admins variant test above) | `platformRole: MASTER_ADMIN` in query | Authoritative refresh without remount | PASS |
+| F31-dedup | same | (master-admins variant test above) | Single in-flight `listUsers` for logical refresh | No duplicate identical dispatch | PASS |
+| F32-recovery | same | F32: membership mutation then failed authoritative GET shows recovery and read-only retry updates UI once | `reactivateMembership` ×1 | Recovery banner + ACTIVE row after retry | PASS |
+| F32-target-switch | same | F32: target switch while read recovery pending does not contaminate user B | No B-side mutation | B detail; no recovery banner | PASS |
+| F32-deferred | same | F32: deferred getUser while switching users leaves user B unchanged when user A resolves late | Pending A read | B text unchanged | PASS |
+| F32-stale-mutation-deny | same | F32: stale detail blocks second membership mutation after failed authoritative read | `reactivateMembership` remains ×1 | Stale banner; second action blocked | PASS |
+| F32-recovery-dedup | same | F32: double recovery click does not duplicate getUser beyond one retry read | `getUser` count bounded on retry | Recovery completes once | PASS |
+| F32-read-only-retry | same | (F32 recovery test) | No second `reactivateMembership` on retry | Read-only retry updates UI | PASS |
+| GL-deactivate | same | global lifecycle: ACTIVE to INACTIVE updates authoritative status chip in drawer | `deactivateGlobalAccount` | INACTIVE chip; org access usability | PASS |
+| GL-suspend-reactivate | same | global lifecycle: INACTIVE to ACTIVE then ACTIVE to SUSPENDED then SUSPENDED to ACTIVE | `reactivateGlobalAccount`, `suspendGlobalAccount` | Status chips + eligibility | PASS |
+| MEM-assign | same | membership ASSIGN INVITE SUSPEND REMOVE ROLE_CHANGE with two org rows updates authoritative UI | Canonical payloads per op | Row statuses; org-2 unchanged | PASS |
+| MEM-reactivate | same | (reactivation in F32 + membership suite) | `reactivateMembership` | ACTIVE row | PASS |
+| MEM-role-ea | same | (ROLE_CHANGE in membership suite) | `changeMembershipRole` + `getMembershipRoleAccess` | Effective access panel updates | PASS |
+| MEM-remove-ea | same | (REMOVE in membership suite) | `removeMembership` | Removed row absent; access cleared | PASS |
+| DENY-last-admin | same | governance errors: LAST_EFFECTIVE_ADMIN remove inactive org assign filter GLOBAL_ACCOUNT_TRANSITION_BLOCKED deactivate | `removeMembership` reject `[LAST_EFFECTIVE_ADMIN]` | No false success | PASS |
+| DENY-inactive-org | same | (same test) | Inactive org not selectable / assign blocked | Prior state preserved | PASS |
+| DENY-unsupported-transition | same | (same test) | `deactivateGlobalAccount` → `[GLOBAL_ACCOUNT_TRANSITION_BLOCKED]` | Governed error surfaced | PASS |
+| DISC-org-page | same | org pagination page 2 assign selection and role pagination page 2 in role-change dialog | `listOperational` page 2 | Org/role from page 2 selected | PASS |
+| DISC-role-retry | same | role discovery retry uses assign-invite-roles-retry after initial listOrgRoles failure | `listOrgRoles` retry | Confirm enabled after retry | PASS |
+| DISC-role-fail | seal-b2-functional-harness.integration.test.tsx | B2: failed organization role discovery disables assign confirmation | No `assignMembership` | Confirm disabled | PASS |
+| EA-malformed | seal-b2-functional-harness.integration.test.tsx | B2: malformed effective access response fails closed | Partial DTO | `MALFORMED_RESPONSE`; no panel | PASS |
+| EA-projections | seal-b2-functional-harness.integration.test.tsx | B2: effective access drawer renders authoritative and runtime projections | Full DTO | Authoritative/runtime testids | PASS |
+| SEC-revoke-mfa | seal-b2-terminal-stateful.integration.test.tsx | session revoke revoke-all and MFA reset refresh sessions and user detail authoritatively | `revokeSession`, `revokeAllSessions`, `resetUserMfa` | `listUserSessions` / `getUser` refreshed | PASS |
+| B1-deletion-D03 | UserDetailDrawer.deletion-seal-b1.ui.test.tsx | D03: failed reconciliation read preserves unknown outcome | Reconcile `getUser` fail | Unresolved deletion preserved | PASS |
+| B1-executor | useMasterIdentityPrivilegedMutations.ts | — | **No diff** on branch | B1 harness preserved | PASS |
 
-| Requirement | Test file | Test name | Mutation / API assertion | Authoritative read / UI assertion | Command | Result | Verdict |
-|-------------|-----------|-----------|--------------------------|-----------------------------------|---------|--------|---------|
-| F31 No list remount | `seal-b2-terminal-stateful.integration.test.tsx` | `F31: users list refresh preserves search query without remounting tab` | `listUsers` called twice; second call `search: 'needle'` | Search input value preserved; `registerListRefresh` in-place refresh | `npx vitest run …/seal-b2-terminal-stateful.integration.test.tsx` | pass | PASS |
-| F31 Hub authoritative list refresh | `SecurityAccessHub.tsx` + `SecurityUsersTab.tsx` | (product wiring) | Removed `key={usersListGeneration}`; `registerListRefresh` + `refreshAuthoritative` | `AuthoritativeUsersListReadResult` surfaced; failed reads not treated as success | code review + F31 test | wired | PASS |
-| F32 Confirmed mutation + failed GET | `seal-b2-terminal-stateful.integration.test.tsx` | `F32: membership mutation then failed authoritative GET shows recovery and read-only retry updates UI once` | `reactivateMembership` **1×**; `getUser` fail then succeed on retry-only | `read-refresh-recovery-banner`, stale banner, row **ACTIVE**, banner cleared | same | pass | PASS |
-| F32 Target switch isolation | same | `F32: target switch while read recovery pending does not contaminate user B` | `reactivateMembership` on user A only | Recovery banner absent after switch to user B | same | pass | PASS |
-| F32 Governed deletion reconcile | `UserDetailDrawer.deletion-seal-b1.ui.test.tsx` | `D03: failed reconciliation read preserves unknown outcome` | `getUser` reject once on reconcile | `deletion-reconcile-refresh`; `user-detail-delete` disabled | `npx vitest run …deletion-seal-b1.ui.test.tsx` | pass | PASS |
-| R01 Authoritative read results | `useSecurityAccess.stale-concurrency.test.ts` | `B1-06: refreshAuthoritative reports failed read distinctly from success` | — | `failed` vs `success` on `refreshAuthoritative` | security-access suite | pass | PASS |
-| R01 Operation-specific refresh scope | `seal-b2-functional-harness.integration.test.tsx` | `B2: membership reactivate success dispatches canonical membership target` | `reactivateMembership` payload | `onChanged` scope `REFRESH_AFTER_MEMBERSHIP_CHANGE` | harness | pass | PASS |
-| R01 Stale effective-access isolation | `EffectiveAccessDrawer.isolation.ui.test.tsx` | `does not apply user A delayed response after user B is selected` | — | User B panel; delayed A ignored | isolation test | pass | PASS |
-| R01 Detail identity fail-closed | `seal-b1-harness-b-real-components.integration.test.tsx` | `D12: not_found detail read…` | — | `USER_DETAIL_IDENTITY_MISMATCH` in UI | harness B | pass | PASS |
-| R02 Backend DTO sections | `seal-b2-functional-harness.integration.test.tsx` | `B2: effective access drawer renders authoritative and runtime projections` | `getMembershipRoleAccess` | authoritative / runtime / inactive overrides testids | harness | pass | PASS |
-| R02 Malformed response fail-closed | same | `B2: malformed effective access response fails closed` | partial DTO | `MALFORMED_RESPONSE` error; no panel | harness | pass | PASS |
-| R02 Wrong org rejected | `EffectiveAccessDrawer.isolation.ui.test.tsx` | `rejects role access response for wrong organization id` | — | error state | isolation | pass | PASS |
-| R03 Org discovery generation | `seal-b2-functional-harness.integration.test.tsx` | `B2: closed assign dialog ignores delayed organization response` | — | Late org name absent | harness | pass | PASS |
-| R03 Role discovery failure blocks assign | same | `B2: failed organization role discovery disables assign confirmation` | `assignMembership` not called | confirm disabled | harness | pass | PASS |
-| R04 Global deactivate stateful UI | `seal-b2-terminal-stateful.integration.test.tsx` | `global lifecycle: ACTIVE to INACTIVE updates authoritative status chip in drawer` | `deactivateGlobalAccount` **1×** | Lifecycle panel text **INACTIVE** after `getUser` refresh | terminal stateful | pass | PASS |
-| R04 Global deactivate executor | `seal-b2-functional-harness.integration.test.tsx` | `B2: global deactivate submits through real B1 executor` | `deactivateGlobalAccount` | `onChanged` | harness | pass | PASS |
-| R04 Membership assign / reactivate / remove | harness assign / reactivate / remove tests | (see file) | Canonical API payloads | `onChanged` invoked | harness | pass | PASS |
+**PARTIAL / SEAL-C browser (unchanged obligation, not blocking product wiring):**
 
-**PARTIAL (mandatory residual vs full SEAL-B2 browser matrix):**
+| Requirement | Reason | Verdict |
+|-------------|--------|---------|
+| FA01/FA02 full list browser matrix | Browser-only list UX | NOT_EXECUTED (SEAL-C) |
+| FA10 INACTIVE vs SUSPENDED visual distinction | Browser polish | NOT_EXECUTED (SEAL-C) |
+| FA46 audit deep-link navigation | Not in B2 scope | NOT_EXECUTED (SEAL-C) |
+| FA47/FA48 loading/keyboard/responsive | Browser | NOT_EXECUTED (SEAL-C) |
 
-| Requirement | Gap | Verdict |
-|-------------|-----|---------|
-| R04 GLOBAL_SUSPEND / GLOBAL_REACTIVATE stateful chip transitions | Only GLOBAL_DEACTIVATE → INACTIVE stateful drawer proof in terminal slice; suspend/reactivate not duplicated here | PARTIAL |
-| R04 INVITE / SUSPEND / ROLE_CHANGE stateful `getUser` row diff | Harness proves dispatch + refresh callback; not full drawer `getUser` store for every workflow | PARTIAL |
-| R04 Denial matrix (last-admin, inactive org, unsupported transition) | Backend PG complementary; no new stateful denial UI rows added this terminal slice | PARTIAL |
-| R03 Org/role pagination rendered selection | Generation guards wired; no new pagination walkthrough test | PARTIAL |
-| Session/MFA authoritative refresh display | B1 harness coverage retained; no new functional read assertions added | PARTIAL |
+**Unsupported predecessor claims corrected:** remount list refresh; recovery without visible detail.
 
-**Corrected unsupported predecessor claims:**
-
-| Prior claim | Correction |
-|-------------|------------|
-| Query preservation via list generation bump | **Unsupported** — remount reset query; fixed via in-place `refreshAuthoritative` (F31). |
-| Full read-refresh recovery without mounted detail | **Unsupported** — recovery hidden when `boundDetail` cleared; fixed via stale preservation + banner outside detail branch (F32). |
-
-**Not in SEAL-B2 (SEAL-C / browser):** FA01–FA02 list UX, FA10 browser distinction, FA23 unsupported-transition matrix browser proof, FA46 audit navigation, FA47–FA48 full loading/keyboard/browser acceptance.
-
-**FA summary (meanings unchanged from B2 contract):**
-
-| FA_TOTAL | FA_PASS | FA_PARTIAL | FA_FAIL | FA_NOT_EXECUTED |
-|----------|---------|------------|---------|-----------------|
-| 50 | 32 | 12 | 0 | 6 |
-
-(SEAL-C owns browser-only FA rows; executable rows above reference Vitest evidence.)
+**B2 summary counts (this file):** PASS **27**; PARTIAL/NOT_EXECUTED browser **4** grouped; FAIL **0**.
