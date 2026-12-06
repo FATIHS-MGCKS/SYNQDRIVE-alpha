@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { AuthoritativeUsersListReadResult } from '../security-access-read-result';
 import { DataCard, DataTable, StatusChip } from '../../../components/patterns';
 import type { DataTableColumn } from '../../../components/patterns';
 import { MasterErrorState, MasterLoadingState } from '../../shell';
@@ -19,12 +20,19 @@ export interface SecurityUsersTabProps {
   organizationId?: string | null;
   onOpenUser: (userId: string) => void;
   onCreateUser?: () => void;
+  registerListRefresh?: (fn: (() => Promise<AuthoritativeUsersListReadResult>) | null) => void;
 }
 
 const INPUT =
   'w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm outline-none focus:border-ring';
 
-export function SecurityUsersTab({ variant, organizationId, onOpenUser, onCreateUser }: SecurityUsersTabProps) {
+export function SecurityUsersTab({
+  variant,
+  organizationId,
+  onOpenUser,
+  onCreateUser,
+  registerListRefresh,
+}: SecurityUsersTabProps) {
   const { t, locale, mfaStateLabel, attentionCodeLabel, accountStateLabel, platformRoleLabel, formatRelative, loadError } =
     useSecurityAccessPresentation();
   const [page, setPage] = useState(1);
@@ -49,7 +57,31 @@ export function SecurityUsersTab({ variant, organizationId, onOpenUser, onCreate
     [page, searchDebounced, variant, mfaFilter, organizationId],
   );
 
-  const { result, loading, error, refresh } = useSecurityUsers(query, true, loadError);
+  const { result, loading, error, refresh, refreshAuthoritative } = useSecurityUsers(query, true, loadError);
+  const refreshInFlightRef = useRef<Promise<AuthoritativeUsersListReadResult> | null>(null);
+
+  const authoritativeListRefresh = useMemo(() => {
+    return async (): Promise<AuthoritativeUsersListReadResult> => {
+      if (refreshInFlightRef.current) return refreshInFlightRef.current;
+      const p = refreshAuthoritative().finally(() => {
+        refreshInFlightRef.current = null;
+      });
+      refreshInFlightRef.current = p;
+      return p;
+    };
+  }, [refreshAuthoritative]);
+
+  useEffect(() => {
+    registerListRefresh?.(authoritativeListRefresh);
+    return () => registerListRefresh?.(null);
+  }, [authoritativeListRefresh, registerListRefresh]);
+
+  useEffect(() => {
+    const totalPages = result?.meta.totalPages ?? 1;
+    if (page > totalPages && totalPages >= 1) {
+      setPage(totalPages);
+    }
+  }, [result?.meta.totalPages, page]);
 
   const columns = useMemo<DataTableColumn<GovernanceUserListItemDto>[]>(
     () => [

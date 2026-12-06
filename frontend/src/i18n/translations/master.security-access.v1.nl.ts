@@ -454,4 +454,5 @@ export const masterSecurityAccessV1Nl = {
   'master.securityAccess.governance.roleAccess.responseMismatch': 'Roltoegangsantwoord komt niet overeen met het gevraagde doel ({code}).',
   'master.securityAccess.governance.roleAccess.runtimeMembershipActiveYes': 'Lidmaatschap actief in runtime',
   'master.securityAccess.governance.roleAccess.runtimeMembershipActiveNo': 'Lidmaatschap inactief in runtime',
+  'master.securityAccess.userDetail.detailAuthoritativeStale': 'Getoonde gegevens kunnen verouderd zijn; bevestigen is geblokkeerd tot vernieuwen lukt.',
 } as const;

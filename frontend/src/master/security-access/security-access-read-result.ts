@@ -4,6 +4,12 @@ import type {
   SecurityAttentionSummaryDto,
 } from './types';
 
+export type AuthoritativeUsersListReadResult =
+  | { status: 'success' }
+  | { status: 'failed'; error: string }
+  | { status: 'stale' }
+  | { status: 'not_required' };
+
 export type AuthoritativeUserDetailReadResult =
   | { status: 'success'; targetUserId: string; detail: GovernanceUserDetailDto }
   | { status: 'not_found'; targetUserId: string }

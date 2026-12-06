@@ -674,6 +674,7 @@ function MembershipRoleChangeDialog({
   const [rolesError, setRolesError] = useState<string | null>(null);
   const [roleId, setRoleId] = useState(membership.organizationRoleId ?? '');
   const [loading, setLoading] = useState(false);
+  const [rolesLoadToken, setRolesLoadToken] = useState(0);
   const fetchGenRef = useRef(0);
   const dialogGenRef = useRef(0);
   const dialogOriginRef = useRef<PrivilegedDialogOrigin | null>(null);
@@ -704,23 +705,30 @@ function MembershipRoleChangeDialog({
   useEffect(() => {
     if (!open) return;
     const generation = ++fetchGenRef.current;
+    const dialogGenAtStart = dialogGenRef.current;
+    const orgAtStart = membership.organizationId;
     setRoles([]);
     setRoleId(membership.organizationRoleId ?? '');
     setRolesLoading(true);
     setRolesError(null);
     void fetchAllOrgRolesForOrganization(membership.organizationId)
       .then((rows) => {
+        if (!openRef.current) return;
+        if (dialogGenRef.current !== dialogGenAtStart) return;
         if (generation !== fetchGenRef.current) return;
+        if (orgAtStart !== membership.organizationId) return;
         setRoles(rows.map((r) => ({ id: r.id, name: r.name })));
       })
       .catch((e) => {
+        if (!openRef.current) return;
+        if (dialogGenRef.current !== dialogGenAtStart) return;
         if (generation !== fetchGenRef.current) return;
         setRolesError(e instanceof Error ? e.message : String(e));
       })
       .finally(() => {
         if (generation === fetchGenRef.current) setRolesLoading(false);
       });
-  }, [open, membership.organizationId, membership.organizationRoleId]);
+  }, [open, membership.organizationId, membership.organizationRoleId, rolesLoadToken]);
 
   const roleSelectionValid = isIdInAuthoritativeList(roleId, roles);
   const roleChangeConfirmDisabled =
@@ -783,9 +791,21 @@ function MembershipRoleChangeDialog({
           <p className="text-xs text-muted-foreground">{t('master.securityAccess.common.loading')}</p>
         )}
         {rolesError && (
-          <p className="text-xs text-destructive" data-testid="role-change-roles-error">
-            {t('master.securityAccess.governance.membership.orgRolesRequired')}
-          </p>
+          <div className="space-y-1" data-testid="role-change-roles-error">
+            <p className="text-xs text-destructive">
+              {t('master.securityAccess.governance.membership.orgRolesRequired')}
+            </p>
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              className="h-auto p-0 text-xs"
+              data-testid="role-change-roles-retry"
+              onClick={() => setRolesLoadToken((n) => n + 1)}
+            >
+              {t('master.securityAccess.userDetail.readRefreshRetry')}
+            </Button>
+          </div>
         )}
         <Select value={roleId} onValueChange={setRoleId}>
           <SelectTrigger>

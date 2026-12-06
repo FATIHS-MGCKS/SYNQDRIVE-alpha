@@ -154,10 +154,10 @@ describe('SEAL-B1 governed deletion (D01–D14 subset)', () => {
     setControlledTextarea('privilege-reason', MFA_REASON);
     confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.userDetail.delete.confirm').text);
     await waitForExpect(() => expect(getUnresolvedGovernedDeletion('user-a')).toBeTruthy());
-    getUser.mockRejectedValueOnce(new Error('network'));
     await waitForExpect(() =>
       expect(document.querySelector('[data-testid="deletion-reconcile-refresh"]')).toBeTruthy(),
     );
+    getUser.mockRejectedValueOnce(new Error('network'));
     await act(async () => {
       (document.querySelector('[data-testid="deletion-reconcile-refresh"]') as HTMLButtonElement).click();
       await Promise.resolve();

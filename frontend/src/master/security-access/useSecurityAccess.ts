@@ -17,7 +17,9 @@ import type {
   AuthoritativeAttentionReadResult,
   AuthoritativeSessionsReadResult,
   AuthoritativeUserDetailReadResult,
+  AuthoritativeUsersListReadResult,
 } from './security-access-read-result';
+import { hasUnresolvedGovernedDeletion } from './governed-deletion-unresolved-store';
 import { parseHttpErrorStatusFromUnknown } from '../../lib/http-error-code';
 
 type LoadErrorKey = 'attention' | 'users' | 'userDetail' | 'platformRoles' | 'orgRoles' | 'auditLog' | 'own';
@@ -80,31 +82,36 @@ export function useSecurityUsers(query: SecurityUsersQuery, enabled: boolean, lo
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const requestIdRef = useRef(0);
-  const queryKey = JSON.stringify(query);
 
-  const load = useCallback(async () => {
-    if (!enabled) return;
+  const refreshAuthoritative = useCallback(async (): Promise<AuthoritativeUsersListReadResult> => {
+    if (!enabled) return { status: 'not_required' };
     const requestId = ++requestIdRef.current;
     setLoading(true);
     setError(null);
     try {
       const res = await api.admin.securityAccess.listUsers(query);
-      if (requestId !== requestIdRef.current) return;
+      if (requestId !== requestIdRef.current) return { status: 'stale' };
       setResult(res);
+      return { status: 'success' };
     } catch (e: unknown) {
-      if (requestId !== requestIdRef.current) return;
-      setError(getErrorMessage(e, loadError('users')));
-      setResult(null);
+      if (requestId !== requestIdRef.current) return { status: 'stale' };
+      const message = getErrorMessage(e, loadError('users'));
+      setError(message);
+      return { status: 'failed', error: message };
     } finally {
       if (requestId === requestIdRef.current) setLoading(false);
     }
-  }, [enabled, loadError, queryKey]);
+  }, [enabled, loadError, query]);
+
+  const load = useCallback(async () => {
+    await refreshAuthoritative();
+  }, [refreshAuthoritative]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  return { result, loading, error, refresh: load };
+  return { result, loading, error, refresh: load, refreshAuthoritative };
 }
 
 export function useSecurityUserDetail(userId: string | null, loadError: (k: LoadErrorKey) => string) {
@@ -114,6 +121,8 @@ export function useSecurityUserDetail(userId: string | null, loadError: (k: Load
   const [sessionsLoading, setSessionsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sessionsError, setSessionsError] = useState<string | null>(null);
+  const [detailAuthoritativeStale, setDetailAuthoritativeStale] = useState(false);
+  const [detailRefreshError, setDetailRefreshError] = useState<string | null>(null);
   const detailRequestRef = useRef(0);
   const sessionsRequestRef = useRef(0);
 
@@ -124,6 +133,8 @@ export function useSecurityUserDetail(userId: string | null, loadError: (k: Load
     setSessions([]);
     setError(null);
     setSessionsError(null);
+    setDetailAuthoritativeStale(false);
+    setDetailRefreshError(null);
     setLoading(!!userId);
     setSessionsLoading(!!userId);
   }, [userId]);
@@ -134,9 +145,12 @@ export function useSecurityUserDetail(userId: string | null, loadError: (k: Load
       return { status: 'stale', targetUserId: '' };
     }
     const targetUserId = userId;
+    const preserveDetailOnError =
+      Boolean(options?.preserveDetailOnError) || hasUnresolvedGovernedDeletion(targetUserId);
+    const markAuthoritativeStaleOnError = Boolean(options?.preserveDetailOnError);
     const requestId = ++detailRequestRef.current;
     setLoading(true);
-    if (!options?.preserveDetailOnError) setError(null);
+    if (!preserveDetailOnError) setError(null);
     try {
       const res = await api.admin.securityAccess.getUser(targetUserId);
       if (requestId !== detailRequestRef.current) {
@@ -144,14 +158,16 @@ export function useSecurityUserDetail(userId: string | null, loadError: (k: Load
       }
       if (res.id !== targetUserId) {
         const message = 'USER_DETAIL_IDENTITY_MISMATCH';
-        if (!options?.preserveDetailOnError) {
-          setError(message);
-          setDetail(null);
-        }
+        setError(message);
+        setDetail(null);
+        setDetailAuthoritativeStale(false);
+        setDetailRefreshError(null);
         return { status: 'failed', targetUserId, error: message };
       }
       setDetail(res);
       setError(null);
+      setDetailAuthoritativeStale(false);
+      setDetailRefreshError(null);
       return { status: 'success', targetUserId, detail: res };
     } catch (e: unknown) {
       if (requestId !== detailRequestRef.current) {
@@ -160,15 +176,21 @@ export function useSecurityUserDetail(userId: string | null, loadError: (k: Load
       const status = parseHttpErrorStatusFromUnknown(e);
       const message = getErrorMessage(e, loadError('userDetail'));
       if (status === 404) {
-        if (!options?.preserveDetailOnError) {
+        if (!preserveDetailOnError) {
           setError(message);
           setDetail(null);
+        } else {
+          if (markAuthoritativeStaleOnError) setDetailAuthoritativeStale(true);
+          setDetailRefreshError(message);
         }
         return { status: 'not_found', targetUserId };
       }
-      if (!options?.preserveDetailOnError) {
+      if (!preserveDetailOnError) {
         setError(message);
         setDetail(null);
+      } else {
+        if (markAuthoritativeStaleOnError) setDetailAuthoritativeStale(true);
+        setDetailRefreshError(message);
       }
       return { status: 'failed', targetUserId, error: message };
     } finally {
@@ -236,6 +258,8 @@ export function useSecurityUserDetail(userId: string | null, loadError: (k: Load
     sessionsLoading,
     error,
     sessionsError,
+    detailAuthoritativeStale,
+    detailRefreshError,
     refresh: load,
     refreshAuthoritative,
     refreshSessions: loadSessions,

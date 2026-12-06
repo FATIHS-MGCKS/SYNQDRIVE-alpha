@@ -452,4 +452,5 @@ export const masterSecurityAccessV1Cs = {
   'master.securityAccess.governance.roleAccess.responseMismatch': 'Odpověď přístupu k roli neodpovídá požadovanému cíli ({code}).',
   'master.securityAccess.governance.roleAccess.runtimeMembershipActiveYes': 'Členství aktivní za běhu',
   'master.securityAccess.governance.roleAccess.runtimeMembershipActiveNo': 'Členství neaktivní za běhu',
+  'master.securityAccess.userDetail.detailAuthoritativeStale': 'Zobrazená data mohou být zastaralá; potvrzení je blokováno do úspěšného obnovení.',
 } as const;

@@ -454,4 +454,5 @@ export const masterSecurityAccessV1It = {
   'master.securityAccess.governance.roleAccess.responseMismatch': 'La risposta di accesso al ruolo non corrisponde al target richiesto ({code}).',
   'master.securityAccess.governance.roleAccess.runtimeMembershipActiveYes': 'Appartenenza attiva a runtime',
   'master.securityAccess.governance.roleAccess.runtimeMembershipActiveNo': 'Appartenenza inattiva a runtime',
+  'master.securityAccess.userDetail.detailAuthoritativeStale': 'I dati mostrati potrebbero essere obsoleti; la conferma è bloccata fino a un aggiornamento riuscito.',
 } as const;

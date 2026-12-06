@@ -5,12 +5,16 @@ export type RoleAccessValidationCode =
   | 'MEMBERSHIP_MISMATCH'
   | 'GLOBAL_IDENTITY_MISMATCH'
   | 'MEMBERSHIP_NESTED_MISMATCH'
-  | 'ORGANIZATION_MISMATCH';
+  | 'ORGANIZATION_MISMATCH'
+  | 'MALFORMED_RESPONSE';
 
 export function validateMembershipRoleAccessResponse(
   res: GovernanceMembershipRoleAccessDto,
   expected: { targetUserId: string; membershipId: string; organizationId?: string },
 ): RoleAccessValidationCode | null {
+  if (!res?.targetUserId || !res.membershipId || !res.organization?.id || !res.membership?.id) {
+    return 'MALFORMED_RESPONSE';
+  }
   if (res.targetUserId !== expected.targetUserId) return 'TARGET_USER_MISMATCH';
   if (res.membershipId !== expected.membershipId) return 'MEMBERSHIP_MISMATCH';
   if (res.globalIdentity?.id && res.globalIdentity.id !== expected.targetUserId) {

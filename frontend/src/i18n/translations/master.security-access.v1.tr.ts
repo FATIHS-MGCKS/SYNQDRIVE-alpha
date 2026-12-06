@@ -453,4 +453,5 @@ export const masterSecurityAccessV1Tr = {
   'master.securityAccess.governance.roleAccess.responseMismatch': 'Rol erişimi yanıtı istenen hedefle eşleşmiyor ({code}).',
   'master.securityAccess.governance.roleAccess.runtimeMembershipActiveYes': 'Çalışma zamanında üyelik etkin',
   'master.securityAccess.governance.roleAccess.runtimeMembershipActiveNo': 'Çalışma zamanında üyelik etkin değil',
+  'master.securityAccess.userDetail.detailAuthoritativeStale': 'Gösterilen veriler güncel olmayabilir; yenileme başarılı olana kadar onay engellenir.',
 } as const;

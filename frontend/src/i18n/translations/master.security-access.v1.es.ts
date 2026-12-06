@@ -454,4 +454,5 @@ export const masterSecurityAccessV1Es = {
   'master.securityAccess.governance.roleAccess.responseMismatch': 'La respuesta de acceso al rol no coincide con el objetivo solicitado ({code}).',
   'master.securityAccess.governance.roleAccess.runtimeMembershipActiveYes': 'Membresía activa en runtime',
   'master.securityAccess.governance.roleAccess.runtimeMembershipActiveNo': 'Membresía inactiva en runtime',
+  'master.securityAccess.userDetail.detailAuthoritativeStale': 'Los datos mostrados pueden estar desactualizados; la confirmación queda bloqueada hasta que la actualización tenga éxito.',
 } as const;

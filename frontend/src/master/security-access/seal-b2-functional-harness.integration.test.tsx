@@ -452,4 +452,38 @@ describe('SEAL-B2 functional harness', () => {
     expect(document.querySelector('[data-testid="effective-access-override-limitation"]')).toBeTruthy();
     root.unmount();
   });
+
+  it('B2: malformed effective access response fails closed', async () => {
+    getMembershipRoleAccess.mockResolvedValue({
+      targetUserId: 'user-a',
+      membershipId: 'mem-a',
+    });
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const membership = govMembership('mem-a', 'org-a', 'Org A');
+    await act(async () => {
+      root.render(
+        createElement(
+          AppThemeProvider,
+          null,
+          createElement(LanguageProvider, null,
+            createElement(EffectiveAccessDrawer, {
+              userId: 'user-a',
+              membership,
+              open: true,
+              dataRevision: 0,
+              onOpenChange: () => undefined,
+            }),
+          ),
+        ),
+      );
+    });
+    await waitForExpect(() =>
+      expect(document.body.textContent).toContain('MALFORMED_RESPONSE'),
+    );
+    expect(document.querySelector('[data-testid="effective-access-panel"]')).toBeFalsy();
+    root.unmount();
+  });
+
 });

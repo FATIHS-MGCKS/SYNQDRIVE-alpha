@@ -451,4 +451,5 @@ export const masterSecurityAccessV1De = {
   'master.securityAccess.governance.roleAccess.responseMismatch': 'Rollenzugriffs-Antwort passt nicht zum angeforderten Ziel ({code}).',
   'master.securityAccess.governance.roleAccess.runtimeMembershipActiveYes': 'Laufzeit-Mitgliedschaft aktiv',
   'master.securityAccess.governance.roleAccess.runtimeMembershipActiveNo': 'Laufzeit-Mitgliedschaft inaktiv',
+  'master.securityAccess.userDetail.detailAuthoritativeStale': 'Angezeigte Daten sind möglicherweise veraltet; Bestätigung ist bis zur erfolgreichen Aktualisierung gesperrt.',
 } as const;
