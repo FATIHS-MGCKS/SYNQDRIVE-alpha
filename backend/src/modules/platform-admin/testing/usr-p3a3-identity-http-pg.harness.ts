@@ -280,7 +280,7 @@ export async function issueMasterPrivilegedHttpSession(
   const decoded = jwt.verify(rotated.accessToken, USR_P3A3_HTTP_JWT_SECRET) as jwt.JwtPayload;
   const family = String(decoded.tokenFamily);
   let code2 = authenticator.generate(input.secret);
-  if (code2 === login.code) {
+  if (code2 === loginCode) {
     const msIntoWindow = (Date.now() / 1000) % 30;
     const waitMs = Math.ceil((30 - msIntoWindow) * 1000) + 50;
     await new Promise((resolve) => setTimeout(resolve, waitMs));
