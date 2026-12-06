@@ -35,7 +35,17 @@ Executable matrix: `backend/src/synq/master-dashboard/master-dashboard-p2b5-arti
 
 ## Production DB guard bundle (PR #2558 closeout)
 
-Legitimate `backend/package.json` change: `test:master-dashboard:certification:fail-closed-negative` includes `master-dashboard-p2b5-artifact-provenance.p2b5.spec.ts` (CI script wiring only — no Prisma/deploy surface change). Bundle SHA refreshed via `bash backend/scripts/ops/update-production-database-guard-bundle-manifest.sh` (`backend/package.json` → `14987e84…`).
+Legitimate `backend/package.json` change: `test:master-dashboard:certification:fail-closed-negative` includes `master-dashboard-p2b5-artifact-provenance.p2b5.spec.ts` (CI script wiring only — no Prisma/deploy surface change). Bundle SHA refreshed via `bash backend/scripts/ops/update-production-database-guard-bundle-manifest.sh` (`backend/package.json` → `14987e84…`). GitHub run `47705159505` (head `00dc1c944`) **success** — gate checks PASS (no hash mismatch).
+
+## GitHub certification attestation (closeout)
+
+| Event | Run / head | Outcome |
+|-------|------------|---------|
+| Fresh workflow (post-guard) | `47705159525` / `00dc1c944` | Typecheck **success** (no OOM on this run); 10 evidence artifacts scoped `run-47705159525-attempt-1`; backend matrix failed — ART07/INT15 leaked live `GITHUB_RUN_ID` (fixed `6009c19e8`). |
+| Production DB guard (failed) | `47701693482` / `11b79900` | `ABORT: hash mismatch backend/package.json` (resolved by manifest regen). |
+| VO-5B (tracked separately) | PR check on `00dc1c944` | `VO-5B registry billing PostgreSQL` **failure** — inherited; out of PR #2558 scope; no PR2556 merge exception. |
+
+Re-certification on head `6009c19e8` (ART07/INT15 CI env isolation) required for exact-head green `ci-gate`.
 
 ## Authorities
 
