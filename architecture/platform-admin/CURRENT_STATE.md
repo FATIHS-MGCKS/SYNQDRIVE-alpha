@@ -38,7 +38,8 @@ Platform Admin is a **large NestJS module** exposing ~69 Master Admin HTTP route
 - **P2B.1 (2026-11-30):** HTTP certification AUTH01–AUTH16 on dashboard/health/ops reads; billing delegate denied; `RolesGuard` requires `platformRole` for `MASTER_ADMIN` (not forged `membershipRole`); evidence [`evidence/P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md`](evidence/P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md)
 - **P2B.2 (2026-12-01):** Client operational cache `AbortSignal` transport cancellation on auth reset; CACHE01–CACHE20; R9 global cache authority spec (no principal fields); SEAL-06 renderHook isolation repair; evidence [`evidence/P2B2_CACHE_SESSION_ISOLATION_2026-12-01.md`](evidence/P2B2_CACHE_SESSION_ISOLATION_2026-12-01.md)
 - **P2B.3 (merged 2026-12-02 @ `49bcd5f22`):** Caller deadlines, admission capacity PAD-DEC-025; evidence [`evidence/P2B3_TIMEOUT_FAILURE_RESILIENCE_2026-12-01.md`](evidence/P2B3_TIMEOUT_FAILURE_RESILIENCE_2026-12-01.md)
-- **P2B.4 (branch):** Consumer-safe error contract OD-P2B-08; infrastructure disclosure removal OD-P2B-07; evidence [`evidence/P2B4_ERROR_REDACTION_INFORMATION_SECURITY_2026-12-02.md`](evidence/P2B4_ERROR_REDACTION_INFORMATION_SECURITY_2026-12-02.md)
+- **P2B.4 (merged 2026-12-03 @ `0886d3a15`):** Consumer-safe error contract OD-P2B-08; SEC01–SEC20; evidence [`evidence/P2B4_ERROR_REDACTION_INFORMATION_SECURITY_2026-12-02.md`](evidence/P2B4_ERROR_REDACTION_INFORMATION_SECURITY_2026-12-02.md)
+- **P2B.5 (branch):** Integrated certification entrypoint + permanent CI workflow (PAD-DEC-024 / OD-P2B-09); evidence [`evidence/P2B5_INTEGRATED_CERTIFICATION_PERMANENT_CI_2026-12-03.md`](evidence/P2B5_INTEGRATED_CERTIFICATION_PERMANENT_CI_2026-12-03.md)
 
 ## Production vs repository (reconciled)
 

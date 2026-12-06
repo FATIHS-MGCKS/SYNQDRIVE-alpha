@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "phase": "P2B.5",
+  "ownerDecision": "PAD-DEC-024",
+  "traceabilityNote": "Traceability gates verify bindings only; behavioral truth is established by executing mandatoryGates in master-dashboard-p2b5-gate-suite-manifest.json",
+  "executableEntrypoint": "backend/scripts/test/master-dashboard-p2b5-certification.sh",
+  "permanentCiWorkflow": ".github/workflows/master-dashboard-certification.yml",
+  "suites": {
+    "p2a": {
+      "playwright": {
+        "file": "frontend/e2e/master-dashboard-p2a-r3.spec.ts",
+        "gate": "test:master-dashboard:certification:e2e",
+        "screenshotManifestCases": 64,
+        "playwrightCases": 67,
+        "scenarioIds": ["E01", "E02", "E03", "E04", "E05", "E06", "E07", "E08", "E09", "E10", "E11", "E12", "E13", "E14", "E15", "E16"]
+      },
+      "backendProducer": {
+        "file": "backend/src/modules/platform-admin/p2a-acceptance-criteria-ac01-ac22.spec.ts",
+        "ids": ["AC01", "AC04", "AC07", "AC09"]
+      },
+      "frontendConsumer": {
+        "files": [
+          "frontend/src/master/dashboard/p2a-safety-invariants-s01-s15.test.ts",
+          "frontend/src/master/dashboard/p2a-acceptance-criteria-ac01-ac22.test.ts",
+          "frontend/src/master/dashboard/operational-projection.r2.test.ts"
+        ],
+        "gate": "test:master-dashboard:certification:frontend"
+      }
+    },
+    "p2b1": {
+      "files": [
+        "backend/src/modules/platform-admin/master-dashboard-p2b1-operational.http-security.integration.spec.ts",
+        "backend/src/modules/platform-admin/master-dashboard-p2b1-real-jwt.http-security.integration.spec.ts"
+      ],
+      "gate": "test:master-dashboard:certification:backend",
+      "matrix": "AUTH01–AUTH16 + JWT-R01–R10"
+    },
+    "p2b2": {
+      "file": "frontend/src/master/dashboard/operational-cache.p2b2.test.ts",
+      "gate": "test:master-dashboard:certification:frontend",
+      "matrix": "CACHE01–CACHE20"
+    },
+    "p2b3": {
+      "contract": "architecture/platform-admin/evidence/P2B3_TIME_ADV_ACCEPTANCE_CONTRACT.json",
+      "integrity": "backend/src/synq/master-dashboard/p2b3-certification-integrity.spec.ts",
+      "gate": "test:master-dashboard:certification:backend"
+    },
+    "p2b4": {
+      "files": [
+        "backend/src/synq/master-dashboard/p2b4-consumer-safe-error.spec.ts",
+        "backend/src/modules/platform-admin/master-dashboard-p2b4-sec.p2b4.spec.ts",
+        "backend/src/modules/platform-admin/master-dashboard-p2b4-sec-closeout.p2b4.spec.ts",
+        "backend/src/modules/platform-admin/master-dashboard-p2b4-real-jwt.http-security.integration.spec.ts"
+      ],
+      "gate": "test:master-dashboard:certification:backend",
+      "matrix": "SEC01–SEC20"
+    },
+    "r9": {
+      "file": "backend/src/modules/dimo/dimo-r9-webhook-health.service.spec.ts",
+      "gate": "test:master-dashboard:certification:backend"
+    },
+    "mirror": {
+      "gate": "test:master-dashboard:certification:mirror"
+    },
+    "i18n": {
+      "gate": "i18n:check:ci"
+    }
+  },
+  "integratedAdversarial": [
+    {
+      "id": "INT01",
+      "meaning": "Authorization denial prevents dashboard dependency execution",
+      "bindings": [
+        {
+          "file": "backend/src/modules/platform-admin/master-dashboard-p2b5-integrated-adversarial.p2b5.spec.ts",
+          "title": "INT01 — authorization denial prevents dashboard dependency execution"
+        }
+      ]
+    },
+    {
+      "id": "INT02",
+      "meaning": "Account switch isolates cached and in-flight observations",
+      "bindings": [
+        {
+          "file": "frontend/src/master/dashboard/master-dashboard-p2b5-integrated-adversarial.frontend.p2b5.test.ts",
+          "title": "INT02 — account switch isolates cached and in-flight observations"
+        }
+      ]
+    },
+    {
+      "id": "INT03",
+      "meaning": "Logout aborts transport without generating false incidents",
+      "bindings": [
+        {
+          "file": "frontend/src/master/dashboard/master-dashboard-p2b5-integrated-adversarial.frontend.p2b5.test.ts",
+          "title": "INT03 — logout aborts transport without generating false incidents"
+        }
+      ]
+    },
+    {
+      "id": "INT04",
+      "meaning": "Dependency timeout preserves unrelated successful observations",
+      "bindings": [
+        {
+          "file": "backend/src/modules/platform-admin/master-dashboard-p2b5-integrated-adversarial-harness.p2b5.spec.ts",
+          "title": "INT04 — dependency timeout preserves unrelated successful observations"
+        }
+      ]
+    },
+    {
+      "id": "INT05",
+      "meaning": "Admission saturation remains bounded across repeated requests",
+      "bindings": [
+        {
+          "file": "backend/src/modules/platform-admin/master-dashboard-p2b5-integrated-adversarial.p2b5.spec.ts",
+          "title": "INT05 — admission saturation remains bounded across repeated requests"
+        }
+      ]
+    },
+    {
+      "id": "INT06",
+      "meaning": "Confirmed critical evidence survives unrelated dependency failure",
+      "bindings": [
+        {
+          "file": "backend/src/modules/platform-admin/master-dashboard-p2b5-integrated-adversarial-harness.p2b5.spec.ts",
+          "title": "INT06 — confirmed critical evidence survives unrelated dependency failure"
+        }
+      ]
+    },
+    {
+      "id": "INT07",
+      "meaning": "Missing observations never become healthy or zero",
+      "bindings": [
+        {
+          "file": "backend/src/modules/platform-admin/master-dashboard-p2b5-integrated-adversarial.p2b5.spec.ts",
+          "title": "INT07 — missing observations do not fabricate healthy worker domain or zero metrics"
+        }
+      ]
+    },
+    {
+      "id": "INT08",
+      "meaning": "Sensitive provider errors remain excluded during timeout and recovery",
+      "bindings": [
+        {
+          "file": "backend/src/modules/platform-admin/master-dashboard-p2b5-integrated-adversarial.p2b5.spec.ts",
+          "title": "INT08 — sensitive provider errors remain excluded during timeout and recovery"
+        }
+      ]
+    },
+    {
+      "id": "INT09",
+      "meaning": "Retained critical observations resolve only through authoritative same-signal evidence",
+      "bindings": [
+        {
+          "file": "frontend/src/master/dashboard/master-dashboard-p2b5-integrated-adversarial.frontend.p2b5.test.ts",
+          "title": "INT09 — retained critical observations resolve only through authoritative same-signal evidence"
+        }
+      ]
+    },
+    {
+      "id": "INT10",
+      "meaning": "Dashboard and sidebar remain consistent throughout failure and recovery",
+      "bindings": [
+        {
+          "file": "frontend/src/master/dashboard/master-dashboard-p2b5-integrated-adversarial.frontend.p2b5.test.ts",
+          "title": "INT10 — dashboard and sidebar remain consistent throughout failure and recovery"
+        }
+      ]
+    },
+    {
+      "id": "INT11",
+      "meaning": "Correlation continuity survives partial dependency failure",
+      "bindings": [
+        {
+          "file": "backend/src/modules/platform-admin/master-dashboard-p2b4-sec-closeout.p2b4.spec.ts",
+          "title": "SEC11 — dependency failure emits sanitized diagnostic log correlated with response"
+        }
+      ]
+    },
+    {
+      "id": "INT12",
+      "meaning": "R9 global cache remains sanitized and principal-independent",
+      "bindings": [
+        {
+          "file": "backend/src/modules/platform-admin/master-dashboard-p2b5-integrated-adversarial.p2b5.spec.ts",
+          "title": "INT12 — R9 global cache sanitizer is principal-independent"
+        }
+      ]
+    },
+    {
+      "id": "INT13",
+      "meaning": "Localized error presentation preserves security semantics",
+      "bindings": [
+        {
+          "file": "frontend/src/master/dashboard/master-dashboard-p2b5-integrated-adversarial.frontend.p2b5.test.ts",
+          "title": "INT13 — localized error presentation preserves security semantics in rendered UI"
+        }
+      ]
+    },
+    {
+      "id": "INT14",
+      "meaning": "Legacy consumers remain compatible",
+      "bindings": [
+        {
+          "file": "frontend/src/master/dashboard/master-dashboard-p2b5-integrated-adversarial.frontend.p2b5.test.ts",
+          "title": "INT14 — legacy consumers remain compatible with moduleErrors markers"
+        }
+      ]
+    },
+    {
+      "id": "INT15",
+      "meaning": "CI certification fails closed when any mandatory behavioral gate fails",
+      "bindings": [
+        {
+          "file": "backend/src/synq/master-dashboard/master-dashboard-p2b5-fail-closed-negative.p2b5.spec.ts",
+          "title": "INT15 — rejects empty mandatory gate manifest"
+        }
+      ]
+    }
+  ]
+}
