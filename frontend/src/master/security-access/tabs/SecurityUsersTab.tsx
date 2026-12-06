@@ -58,18 +58,26 @@ export function SecurityUsersTab({
   );
 
   const { result, loading, error, refresh, refreshAuthoritative } = useSecurityUsers(query, true, loadError);
-  const refreshInFlightRef = useRef<Promise<AuthoritativeUsersListReadResult> | null>(null);
+  const queryKey = JSON.stringify(query);
+  const refreshInFlightRef = useRef<{
+    queryKey: string;
+    promise: Promise<AuthoritativeUsersListReadResult>;
+  } | null>(null);
 
   const authoritativeListRefresh = useMemo(() => {
     return async (): Promise<AuthoritativeUsersListReadResult> => {
-      if (refreshInFlightRef.current) return refreshInFlightRef.current;
+      const keyAtCall = JSON.stringify(query);
+      const inFlight = refreshInFlightRef.current;
+      if (inFlight && inFlight.queryKey === keyAtCall) return inFlight.promise;
       const p = refreshAuthoritative().finally(() => {
-        refreshInFlightRef.current = null;
+        if (refreshInFlightRef.current?.queryKey === keyAtCall) {
+          refreshInFlightRef.current = null;
+        }
       });
-      refreshInFlightRef.current = p;
+      refreshInFlightRef.current = { queryKey: keyAtCall, promise: p };
       return p;
     };
-  }, [refreshAuthoritative]);
+  }, [refreshAuthoritative, queryKey]);
 
   useEffect(() => {
     registerListRefresh?.(authoritativeListRefresh);

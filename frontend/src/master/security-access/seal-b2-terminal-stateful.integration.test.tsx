@@ -2,9 +2,11 @@
 import { act, createElement, useCallback, useRef, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { toast } from 'sonner';
 import { LanguageProvider, translateKey } from '../../i18n/LanguageContext';
 import { AppThemeProvider } from '../../context/AppThemeContext';
 import { UserDetailDrawer } from './components/UserDetailDrawer';
+import { MembershipGovernanceSection } from './components/MembershipGovernanceSection';
 import { SecurityUsersTab } from './tabs/SecurityUsersTab';
 import {
   clickButtonContaining,
@@ -137,9 +139,13 @@ function setupAuth(): void {
   vi.spyOn(transport, 'authDispatchIdentityUnchanged').mockReturnValue(true);
 }
 
+function membershipStatusChip(status: string): string {
+  return translateKey('en', 'master.securityAccess.governance.membership.statusChip', { status }).text;
+}
+
 function mem(
   memId: string,
-  status: 'SUSPENDED' | 'ACTIVE' | 'REMOVED',
+  status: 'SUSPENDED' | 'ACTIVE' | 'INVITED' | 'REMOVED',
   orgId = 'org-1',
   orgName = 'Org One',
 ): GovernanceUserMembershipDto {
@@ -168,7 +174,10 @@ function seedDetail(detail: GovernanceUserDetailDto): void {
 
 function readDetail(id: string): GovernanceUserDetailDto | undefined {
   const row = detailStore.get(id);
-  return row ? cloneDetail(row) : undefined;
+  if (!row) return undefined;
+  const presented = cloneDetail(row);
+  presented.memberships = presented.memberships.filter((m) => m.status !== 'REMOVED');
+  return presented;
 }
 
 function patchDetail(id: string, patch: (d: GovernanceUserDetailDto) => void): void {
@@ -250,13 +259,22 @@ function wireStatefulDetailApi(): void {
   assignMembership.mockImplementation(async (userId: string, payload: { organizationId: string; membershipRole: string }) => {
     const memId = `mem-${payload.organizationId}`;
     patchDetail(userId, (d) => {
+      const existing = d.memberships.find((m) => m.organizationId === payload.organizationId && m.status !== 'REMOVED');
+      if (existing) {
+        throw new Error('[MEMBERSHIP_ALREADY_EXISTS] assignment blocked for existing org membership');
+      }
       d.memberships.push(mem(memId, 'ACTIVE', payload.organizationId, `Org ${payload.organizationId}`));
     });
     return { membershipId: memId };
   });
   inviteMembership.mockImplementation(async (userId: string, payload: { organizationId: string }) => {
     patchDetail(userId, (d) => {
-      d.memberships.push(mem(`mem-inv-${payload.organizationId}`, 'ACTIVE', payload.organizationId, `Invited ${payload.organizationId}`));
+      if (d.memberships.some((m) => m.organizationId === payload.organizationId && m.status !== 'REMOVED')) {
+        throw new Error('[MEMBERSHIP_ALREADY_EXISTS] duplicate invitation target');
+      }
+      d.memberships.push(
+        mem(`mem-inv-${payload.organizationId}`, 'INVITED', payload.organizationId, `Invited ${payload.organizationId}`),
+      );
     });
     return { ok: true };
   });
@@ -276,8 +294,7 @@ function wireStatefulDetailApi(): void {
   });
   removeMembership.mockImplementation(async (userId: string, membershipId: string) => {
     patchDetail(userId, (d) => {
-      const m = d.memberships.find((x) => x.membershipId === membershipId);
-      if (m) m.status = 'REMOVED';
+      d.memberships = d.memberships.filter((x) => x.membershipId !== membershipId);
     });
     return { ok: true };
   });
@@ -774,6 +791,101 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     expect(document.body.textContent).not.toContain('Page One');
   }, 20000);
 
+  it('F35: different-query list refresh in-flight does not share promise or apply stale query results', async () => {
+    const needleRow = {
+      id: 'u-needle',
+      name: 'Needle User',
+      email: 'needle@test',
+      mfaState: 'DISABLED' as const,
+      attentionCodes: [] as const,
+      accountState: 'ACTIVE',
+      platformRole: null,
+      role: 'Worker',
+      lastActive: '2024-01-01',
+      organizationId: '',
+      organizationName: '',
+      status: 'ACTIVE',
+      activeSessionCount: 0,
+    };
+  const broadRow = { ...needleRow, id: 'u-broad', name: 'Broad User', email: 'broad@test' };
+    let releaseStalled: ((value: { data: typeof needleRow[]; meta: { totalPages: number; total: number } }) => void) | null =
+      null;
+    listUsers.mockImplementation(async (query: { search?: string }) => {
+      if (query.search === 'needle' && releaseStalled) {
+        return new Promise((res) => {
+          releaseStalled = res;
+        });
+      }
+      if (query.search === 'needle') {
+        return { data: [needleRow], meta: { totalPages: 1, total: 1 } };
+      }
+      return { data: [broadRow], meta: { totalPages: 1, total: 1 } };
+    });
+
+    function TabHost() {
+      const register = useCallback((fn: (() => Promise<AuthoritativeUsersListReadResult>) | null) => {
+        listRefreshRef = fn;
+      }, []);
+      return createElement(SecurityUsersTab, {
+        variant: 'users',
+        onOpenUser: () => undefined,
+        registerListRefresh: register,
+      });
+    }
+
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    activeRoot = createRoot(host);
+    await act(async () => {
+      activeRoot!.render(
+        createElement(AppThemeProvider, null, createElement(LanguageProvider, null, createElement(TabHost))),
+      );
+    });
+  await waitForExpect(() => expect(document.body.textContent).toContain('Broad User'));
+    const input = document.body.querySelector('input[type="search"]') as HTMLInputElement;
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
+      setter?.call(input, 'needle');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 350));
+    });
+    await waitForExpect(() => expect(document.body.textContent).toContain('Needle User'));
+
+    releaseStalled = null as unknown as typeof releaseStalled;
+    let stallNeedleRefresh = true;
+    listUsers.mockImplementation(async (query: { search?: string }) => {
+      if (stallNeedleRefresh && query.search === 'needle') {
+        stallNeedleRefresh = false;
+        return new Promise((res) => {
+          releaseStalled = res;
+        });
+      }
+      if (query.search === 'needle') {
+        return { data: [needleRow], meta: { totalPages: 1, total: 1 } };
+      }
+      return { data: [broadRow], meta: { totalPages: 1, total: 1 } };
+    });
+    const refreshA = listRefreshRef?.();
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
+      setter?.call(input, '');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 350));
+    });
+    const callsBeforeB = listUsers.mock.calls.length;
+    const refreshB = listRefreshRef?.();
+    await waitForExpect(() => expect(listUsers.mock.calls.length).toBeGreaterThan(callsBeforeB));
+    expect(listUsers.mock.calls[listUsers.mock.calls.length - 1]?.[0]?.search).toBeUndefined();
+    await act(async () => {
+      releaseStalled?.({ data: [needleRow], meta: { totalPages: 1, total: 1 } });
+      await refreshA;
+      await refreshB;
+      await Promise.resolve();
+    });
+    await waitForExpect(() => expect(document.body.textContent).toContain('Broad User'));
+    expect(document.body.textContent).not.toContain('Needle User');
+  }, 20000);
+
   it('F32: stale detail blocks second membership mutation after failed authoritative read', async () => {
     const suspendedDetail = detailWithLifecycle('user-a', 'User A', 'ACTIVE', [mem('mem-s', 'SUSPENDED')]);
     seedDetail(suspendedDetail);
@@ -806,6 +918,7 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     );
 
     clickButtonContaining(translateKey('en', 'master.securityAccess.governance.membership.reactivate.action').text);
+    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.common.confirm').text);
     await act(async () => {
       await Promise.resolve();
     });
@@ -905,22 +1018,38 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     await waitForExpect(() =>
       expect(document.querySelector('[data-testid="read-refresh-recovery-banner"]')).toBeTruthy(),
     );
+    let stallRetryRead = false;
+    let releaseRetryRead: ((detail: GovernanceUserDetailDto) => void) | null = null;
+    failNextRead = false;
+    getUser.mockImplementation(async (id: string) => {
+      if (stallRetryRead) {
+        stallRetryRead = false;
+        return new Promise<GovernanceUserDetailDto>((res) => {
+          releaseRetryRead = res;
+        });
+      }
+      const row = readDetail(id);
+      if (!row) throw new Error('missing');
+      return row;
+    });
     const callsBeforeRetry = getUser.mock.calls.length;
     const retryBtn = document.querySelector('[data-testid="read-refresh-retry-only"]')!;
+    stallRetryRead = true;
     await act(async () => {
       retryBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      retryBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await Promise.resolve();
+    });
+    await waitForExpect(() => expect(releaseRetryRead).toBeTruthy());
+    expect(getUser.mock.calls.length - callsBeforeRetry).toBe(1);
+    await act(async () => {
+      releaseRetryRead?.(readDetail('user-a')!);
       await Promise.resolve();
     });
     await waitForExpect(() =>
       expect(document.querySelector('[data-testid="read-refresh-recovery-banner"]')).toBeFalsy(),
     );
-    const callsAfterFirstRetry = getUser.mock.calls.length;
-    expect(callsAfterFirstRetry - callsBeforeRetry).toBe(1);
-    await act(async () => {
-      retryBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      await Promise.resolve();
-    });
-    expect(getUser.mock.calls.length).toBe(callsAfterFirstRetry);
+    expect(reactivateMembership).toHaveBeenCalledTimes(1);
   }, 20000);
 
   it('global lifecycle: INACTIVE to ACTIVE then ACTIVE to SUSPENDED then SUSPENDED to ACTIVE', async () => {
@@ -959,19 +1088,33 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
   }, 20000);
 
   it('membership ASSIGN INVITE SUSPEND REMOVE ROLE_CHANGE with two org rows updates authoritative UI', async () => {
+    const o2BetaLabelBefore = 'Org Beta baseline';
+    listOperational.mockResolvedValue({
+      data: [
+        { id: 'org-3', companyName: 'Org Gamma', orgStatus: 'ACTIVE' },
+        { id: 'org-4', companyName: 'Org Delta', orgStatus: 'ACTIVE' },
+      ],
+      meta: { totalPages: 1 },
+    });
     seedDetail(
       detailWithLifecycle('user-a', 'User A', 'ACTIVE', [
         mem('mem-o1', 'ACTIVE', 'org-1', 'Org Alpha'),
-        mem('mem-o2', 'ACTIVE', 'org-2', 'Org Beta'),
+        mem('mem-o2', 'ACTIVE', 'org-2', o2BetaLabelBefore),
       ]),
     );
+    getMembershipRoleAccess.mockImplementation(async (targetUserId: string, membershipId: string) => {
+      const base = roleAccessFixture(targetUserId, membershipId);
+      if (membershipId === 'mem-o2') {
+        return { ...base, effectiveRoleVersion: 1, permissions: { ...base.permissions, authoritativeEffective: { trips: { read: true } } } };
+      }
+      return base;
+    });
     await renderUserDetailDrawer('user-a');
     await waitForExpect(() => expect(document.querySelector('[data-testid="membership-row-mem-o1"]')).toBeTruthy());
-    expect(document.querySelector('[data-testid="membership-row-mem-o2"]')).toBeTruthy();
+    expect(document.querySelector('[data-testid="membership-row-mem-o2"]')?.textContent).toContain(o2BetaLabelBefore);
 
     const confirmLabel = translateKey('en', 'master.securityAccess.common.confirm').text;
     const suspendLabel = translateKey('en', 'master.securityAccess.governance.membership.suspend.action').text;
-
     const rowO2 = document.querySelector('[data-testid="membership-row-mem-o2"]')!;
     act(() =>
       Array.from(rowO2.querySelectorAll('button'))
@@ -980,41 +1123,69 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     );
     setControlledTextarea('privilege-reason', 'Governed suspend reason 02');
     confirmOpenPrivilegeDialog(confirmLabel);
-    await waitForExpect(() => expect(suspendMembership).toHaveBeenCalledWith('user-a', 'mem-o2', expect.any(Object)));
     await waitForExpect(() =>
-      expect(document.querySelector('[data-testid="membership-row-mem-o2"]')?.textContent).toMatch(/SUSPENDED/i),
+      expect(suspendMembership).toHaveBeenCalledWith(
+        'user-a',
+        'mem-o2',
+        expect.objectContaining({ reason: 'Governed suspend reason 02', idempotencyKey: expect.any(String) }),
+      ),
+    );
+    await waitForExpect(() =>
+      expect(document.querySelector('[data-testid="membership-row-mem-o2"]')?.textContent).toContain(
+        membershipStatusChip('SUSPENDED'),
+      ),
+    );
+    expect(document.querySelector('[data-testid="membership-row-mem-o2"]')?.textContent).not.toContain(
+      membershipStatusChip('ACTIVE'),
     );
 
     clickButtonContaining(translateKey('en', 'master.securityAccess.governance.membership.assign.action').text);
-    await waitForExpect(() => expect(listOperational).toHaveBeenCalled());
-    await pickSelectOption(0, 'Org One');
-    await waitForExpect(() => expect(listOrgRoles).toHaveBeenCalled());
+    await pickSelectOption(0, 'Org Gamma');
     await act(async () => {
       document.querySelector('[data-testid="membership-assign-confirm"]')!.dispatchEvent(
         new MouseEvent('click', { bubbles: true }),
       );
       await Promise.resolve();
     });
-    await waitForExpect(() => expect(assignMembership).toHaveBeenCalledTimes(1));
-    await waitForExpect(() => expect(document.querySelector('[data-testid="membership-row-mem-org-1"]')).toBeTruthy());
+    await waitForExpect(() =>
+      expect(assignMembership).toHaveBeenCalledWith(
+        'user-a',
+        expect.objectContaining({ organizationId: 'org-3', membershipRole: expect.any(String) }),
+      ),
+    );
+    await waitForExpect(() => expect(document.querySelector('[data-testid="membership-row-mem-org-3"]')).toBeTruthy());
+    expect(document.querySelector('[data-testid="membership-row-mem-org-3"]')?.textContent).toContain(
+      membershipStatusChip('ACTIVE'),
+    );
 
     clickButtonContaining(translateKey('en', 'master.securityAccess.governance.membership.invite.action').text);
-    await pickSelectOption(0, 'Org One');
+    await pickSelectOption(0, 'Org Delta');
     await act(async () => {
       document.querySelector('[data-testid="membership-invite-confirm"]')!.dispatchEvent(
         new MouseEvent('click', { bubbles: true }),
       );
       await Promise.resolve();
     });
-    await waitForExpect(() => expect(inviteMembership).toHaveBeenCalledTimes(1));
+    await waitForExpect(() =>
+      expect(inviteMembership).toHaveBeenCalledWith(
+        'user-a',
+        expect.objectContaining({ organizationId: 'org-4' }),
+      ),
+    );
+    await waitForExpect(() => expect(document.querySelector('[data-testid="membership-row-mem-inv-org-4"]')).toBeTruthy());
+    expect(document.querySelector('[data-testid="membership-row-mem-inv-org-4"]')?.textContent).toContain(
+      membershipStatusChip('INVITED'),
+    );
+
     listOrgRoles.mockImplementation(async ({ page, organizationId }: { page?: number; organizationId?: string }) => {
       if (page === 1) {
         return { data: [{ id: 'role-worker', name: 'Worker', organizationId }], meta: { totalPages: 2 } };
       }
       return { data: [{ id: 'role-admin', name: 'Admin', organizationId }], meta: { totalPages: 2 } };
     });
+    const rowO2WithEa = document.querySelector('[data-testid="membership-row-mem-o2"]')!;
     act(() =>
-      Array.from(rowO2.querySelectorAll('button'))
+      Array.from(rowO2WithEa.querySelectorAll('button'))
         .find((b) =>
           (b.textContent ?? '').includes(
             translateKey('en', 'master.securityAccess.governance.roleChange.action').text,
@@ -1022,7 +1193,6 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
         )!
         .dispatchEvent(new MouseEvent('click', { bubbles: true })),
     );
-    await waitForExpect(() => expect(listOrgRoles).toHaveBeenCalled());
     await pickSelectOption(0, 'Admin');
     await act(async () => {
       document.querySelector('[data-testid="membership-role-change-confirm"]')!.dispatchEvent(
@@ -1031,7 +1201,14 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
       await Promise.resolve();
     });
     await waitForExpect(() =>
-      expect(changeMembershipRole).toHaveBeenCalledWith('user-a', 'mem-o2', expect.objectContaining({ organizationRoleId: 'role-admin' })),
+      expect(changeMembershipRole).toHaveBeenCalledWith(
+        'user-a',
+        'mem-o2',
+        expect.objectContaining({ organizationRoleId: 'role-admin', idempotencyKey: expect.any(String) }),
+      ),
+    );
+    await waitForExpect(() =>
+      expect(document.querySelector('[data-testid="membership-row-mem-o2"]')?.textContent).toContain('Admin'),
     );
 
     act(() =>
@@ -1045,13 +1222,141 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     );
     setControlledTextarea('privilege-reason', 'Governed removal reason 02');
     confirmOpenPrivilegeDialog(confirmLabel);
-    await waitForExpect(() => expect(removeMembership).toHaveBeenCalledTimes(1));
     await waitForExpect(() =>
-      expect(document.querySelector('[data-testid="membership-row-mem-o1"]')?.textContent).toMatch(/REMOVED/i),
+      expect(removeMembership).toHaveBeenCalledWith(
+        'user-a',
+        'mem-o1',
+        expect.objectContaining({ reason: 'Governed removal reason 02' }),
+      ),
     );
+    await waitForExpect(() => expect(document.querySelector('[data-testid="membership-row-mem-o1"]')).toBeFalsy());
+    expect(document.querySelector('[data-testid="membership-row-mem-o2"]')?.textContent).toContain(o2BetaLabelBefore);
+    expect(assignMembership).toHaveBeenCalledTimes(1);
+    expect(inviteMembership).toHaveBeenCalledTimes(1);
+  }, 30000);
+
+  it('membership Effective Access panel refreshes authoritative projection after role change while open', async () => {
+    listOrgRoles.mockImplementation(async ({ page, organizationId }: { page?: number; organizationId?: string }) => {
+      if (page === 1) {
+        return { data: [{ id: 'role-worker', name: 'Worker', organizationId }], meta: { totalPages: 2 } };
+      }
+      return { data: [{ id: 'role-admin', name: 'Admin', organizationId }], meta: { totalPages: 2 } };
+    });
+    getMembershipRoleAccess.mockResolvedValue({
+      targetUserId: 'user-a',
+      membershipId: 'mem-ea',
+      organization: { id: 'org-ea', name: 'Org EA', status: 'ACTIVE' },
+      globalIdentity: { id: 'user-a', status: 'ACTIVE', platformRole: 'USER' },
+      membership: { id: 'mem-ea', status: 'ACTIVE', membershipRole: 'WORKER' },
+      organizationRole: { id: 'role-1', name: 'Worker', membershipRole: 'WORKER' },
+      effectiveRoleVersion: { version: 'v1' },
+      permissions: roleAccessFixture('user-a', 'mem-ea').permissions,
+    });
+    seedDetail(detailWithLifecycle('user-a', 'User A', 'ACTIVE', [mem('mem-ea', 'ACTIVE', 'org-ea', 'Org EA')]));
+
+    function MembershipHarness() {
+      const [detail, setDetail] = useState(() => readDetail('user-a')!);
+      const identityMutations = useMasterIdentityPrivilegedMutations();
+      return createElement(MembershipGovernanceSection, {
+        userId: 'user-a',
+        detail,
+        drawerGeneration: 1,
+        identityMutations,
+        isMutationTargetCurrent: () => true,
+        onChanged: async () => {
+          const refreshed = readDetail('user-a');
+          if (refreshed) setDetail(refreshed);
+        },
+      });
+    }
+
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    activeRoot = createRoot(host);
+    await act(async () => {
+      activeRoot!.render(
+        createElement(AppThemeProvider, null, createElement(LanguageProvider, null, createElement(MembershipHarness))),
+      );
+    });
+    await waitForExpect(() => expect(document.querySelector('[data-testid="membership-row-mem-ea"]')).toBeTruthy());
+    const row = document.querySelector('[data-testid="membership-row-mem-ea"]')!;
+    clickButtonContaining(translateKey('en', 'master.securityAccess.governance.roleAccess.open').text);
+    await waitForExpect(() => expect(getMembershipRoleAccess).toHaveBeenCalledWith('user-a', 'mem-ea'));
+    await waitForExpect(() => expect(document.querySelector('[data-testid="effective-access-panel"]')).toBeTruthy());
+    const callsBeforeRoleChange = getMembershipRoleAccess.mock.calls.length;
+    getMembershipRoleAccess.mockImplementation(async (targetUserId: string, membershipId: string) => {
+      const base = roleAccessFixture(targetUserId, membershipId);
+      return {
+        ...base,
+        organization: { id: 'org-ea', name: 'Org EA', status: 'ACTIVE' },
+        organizationRole: { id: 'role-admin', name: 'Admin', membershipRole: 'WORKER' },
+        effectiveRoleVersion: { version: 'v2' },
+        permissions: {
+          ...base.permissions,
+          authoritativeEffective: { settings: { manage: true } },
+          runtimeGuardEffective: { settings: { manage: true } },
+        },
+      };
+    });
+    act(() =>
+      Array.from(row.querySelectorAll('button'))
+        .find((b) =>
+          (b.textContent ?? '').includes(
+            translateKey('en', 'master.securityAccess.governance.roleChange.action').text,
+          ),
+        )!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true })),
+    );
+    await pickSelectOption(0, 'Admin');
+    await act(async () => {
+      document.querySelector('[data-testid="membership-role-change-confirm"]')!.dispatchEvent(
+        new MouseEvent('click', { bubbles: true }),
+      );
+      await Promise.resolve();
+    });
+    await waitForExpect(() =>
+      expect(changeMembershipRole).toHaveBeenCalledWith(
+        'user-a',
+        'mem-ea',
+        expect.objectContaining({ organizationRoleId: 'role-admin' }),
+      ),
+    );
+    await waitForExpect(() => expect(getMembershipRoleAccess.mock.calls.length).toBeGreaterThan(callsBeforeRoleChange));
+    expect(getMembershipRoleAccess.mock.calls[getMembershipRoleAccess.mock.calls.length - 1]).toEqual([
+      'user-a',
+      'mem-ea',
+    ]);
+    await waitForExpect(() =>
+      expect(document.querySelector('[data-testid="effective-access-panel"]')).toBeTruthy(),
+    );
+    await waitForExpect(() => {
+      const label = document.querySelector('[data-testid="effective-role-version-label"]');
+      expect(label?.textContent ?? '').toContain('v2');
+    });
+    await waitForExpect(() =>
+      expect(document.querySelector('[data-testid="effective-access-runtime-section"]')?.textContent ?? '').toMatch(
+        /settings/i,
+      ),
+    );
+
+    act(() =>
+      Array.from(row.querySelectorAll('button'))
+        .find((b) =>
+          (b.textContent ?? '').includes(
+            translateKey('en', 'master.securityAccess.governance.membership.remove.action').text,
+          ),
+        )!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true })),
+    );
+    setControlledTextarea('privilege-reason', 'Governed removal reason ea');
+    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.common.confirm').text);
+    await waitForExpect(() => expect(document.querySelector('[data-testid="membership-row-mem-ea"]')).toBeFalsy());
+    expect(document.querySelector('[data-testid="effective-access-panel"]')).toBeFalsy();
   }, 20000);
 
   it('governance errors: LAST_EFFECTIVE_ADMIN remove inactive org assign filter GLOBAL_ACCOUNT_TRANSITION_BLOCKED deactivate', async () => {
+    vi.mocked(toast.error).mockClear();
+    vi.mocked(toast.success).mockClear();
     seedDetail(detailWithLifecycle('user-a', 'User A', 'ACTIVE', [mem('mem-only', 'ACTIVE')]));
     await renderUserDetailDrawer('user-a');
     await waitForExpect(() => expect(document.querySelector('[data-testid="membership-row-mem-only"]')).toBeTruthy());
@@ -1069,6 +1374,16 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     setControlledTextarea('privilege-reason', 'Governed removal reason 03');
     confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.common.confirm').text);
     await waitForExpect(() => expect(removeMembership).toHaveBeenCalledTimes(1));
+    await waitForExpect(() =>
+      expect(vi.mocked(toast.error).mock.calls.some((c) => String(c[0]).includes('LAST_EFFECTIVE_ADMIN'))).toBe(
+        true,
+      ),
+    );
+    expect(document.querySelector('[data-testid="membership-row-mem-only"]')?.textContent).toContain(
+      membershipStatusChip('ACTIVE'),
+    );
+    expect(vi.mocked(toast.success)).not.toHaveBeenCalled();
+    clickButtonContaining(translateKey('en', 'master.securityAccess.common.cancel').text);
 
     listOperational.mockImplementation(async ({ page }: { page?: number }) => {
       if (page === 1) {
@@ -1088,7 +1403,7 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     expect(optionLabels.some((l) => l.includes('Active Org'))).toBe(true);
     expect(optionLabels.some((l) => l.includes('Inactive Org'))).toBe(false);
     clickButtonContaining(translateKey('en', 'master.securityAccess.common.cancel').text);
-
+    const toastErrorsBeforeDeactivate = vi.mocked(toast.error).mock.calls.length;
     deactivateGlobalAccount.mockRejectedValueOnce(new Error('[GLOBAL_ACCOUNT_TRANSITION_BLOCKED] blocked'));
     act(() => {
       document.querySelector('[data-testid="global-lifecycle-deactivate"]')!.dispatchEvent(
@@ -1100,6 +1415,41 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
       translateKey('en', 'master.securityAccess.governance.global.deactivate.confirm').text,
     );
     await waitForExpect(() => expect(deactivateGlobalAccount).toHaveBeenCalledTimes(1));
+    await waitForExpect(() =>
+      expect(vi.mocked(toast.error).mock.calls.length).toBeGreaterThan(toastErrorsBeforeDeactivate),
+    );
+    expect(document.querySelector('[data-testid="global-account-lifecycle-panel"]')?.textContent).toMatch(/ACTIVE/i);
+    expect(document.querySelector('[data-testid="global-account-lifecycle-panel"]')?.textContent).not.toMatch(
+      /INACTIVE/i,
+    );
+  }, 20000);
+
+  it('governance assign surfaces ORGANIZATION_NOT_ACTIVE rejection with rendered error', async () => {
+    vi.mocked(toast.error).mockClear();
+    seedDetail(detailWithLifecycle('user-a', 'User A', 'ACTIVE', []));
+    listOperational.mockReset();
+    listOperational.mockResolvedValue({
+      data: [{ id: 'org-went-inactive', companyName: 'Went Inactive', orgStatus: 'ACTIVE' }],
+      meta: { totalPages: 1 },
+    });
+    assignMembership.mockRejectedValueOnce(new Error('[ORGANIZATION_NOT_ACTIVE] org no longer active'));
+    await renderUserDetailDrawer('user-a');
+    clickButtonContaining(translateKey('en', 'master.securityAccess.governance.membership.assign.action').text);
+    await waitForExpect(() => expect(listOperational).toHaveBeenCalled());
+    await pickSelectOption(0, 'Went Inactive');
+    await act(async () => {
+      document.querySelector('[data-testid="membership-assign-confirm"]')!.dispatchEvent(
+        new MouseEvent('click', { bubbles: true }),
+      );
+      await Promise.resolve();
+    });
+    await waitForExpect(() => expect(assignMembership).toHaveBeenCalledTimes(1));
+    await waitForExpect(() =>
+      expect(vi.mocked(toast.error).mock.calls.some((c) => String(c[0]).includes('ORGANIZATION_NOT_ACTIVE'))).toBe(
+        true,
+      ),
+    );
+    expect(vi.mocked(toast.success)).not.toHaveBeenCalled();
   }, 20000);
 
   it('org pagination page 2 assign selection and role pagination page 2 in role-change dialog', async () => {
@@ -1171,49 +1521,57 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     await waitForExpect(() => expect(assignMembership).toHaveBeenCalledTimes(1));
   }, 20000);
 
-  it('session revoke revoke-all and MFA reset refresh sessions and user detail authoritatively', async () => {
+  it('session single revoke removes other session row and refreshes authoritative session read', async () => {
     const base = detailWithLifecycle('user-a', 'User A', 'ACTIVE', []);
-    seedDetail({ ...base, mfa: { ...base.mfa, enrolled: true } });
+    seedDetail(base);
     sessionsStore.set('user-a', sessionFixtures('user-a'));
     await renderUserDetailDrawer('user-a');
     await waitForExpect(() => expect(document.body.textContent).toContain('Other user-a'));
-    const detailLoadsBefore = getUser.mock.calls.length;
-    const sessionLoadsBefore = listUserSessions.mock.calls.length;
+    const sessionLoadsAfterMount = listUserSessions.mock.calls.length;
+    clickButtonContaining(translateKey('en', 'master.securityAccess.own.endSession').text, { disabled: false, exact: true });
+    await waitForExpect(() =>
+      expect(revokeSession).toHaveBeenCalledWith('user-a', 'user-a-other', expect.any(Object)),
+    );
+    await waitForExpect(() =>
+      expect(listUserSessions.mock.calls.length).toBeGreaterThan(sessionLoadsAfterMount),
+    );
+    await waitForExpect(() => expect(document.body.textContent).not.toContain('Other user-a'));
+    await waitForExpect(() => expect(document.body.textContent).toContain('Current device'));
+  }, 20000);
+
+  it('session revoke revoke-all and MFA reset refresh sessions and user detail authoritatively', async () => {
+    const base = detailWithLifecycle('user-a', 'User A', 'ACTIVE', []);
+    seedDetail({
+      ...base,
+      mfa: { ...base.mfa, enrolled: true, recoveryCodesRemaining: 5 },
+      mfaState: 'ENABLED',
+    });
+    sessionsStore.set('user-a', sessionFixtures('user-a'));
+    await renderUserDetailDrawer('user-a');
+    await waitForExpect(() => expect(document.body.textContent).toContain('Other user-a'));
+    const detailLoadsAfterMount = getUser.mock.calls.length;
+    const sessionLoadsAfterMount = listUserSessions.mock.calls.length;
 
     clickButtonContaining(translateKey('en', 'master.securityAccess.userDetail.revokeOtherSessions').text, {
       disabled: false,
     });
     confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.userDetail.revokeAll.confirm').text);
-    await waitForExpect(() => expect(revokeAllSessions).toHaveBeenCalledTimes(1));
-    await waitForExpect(() => expect(getUser.mock.calls.length).toBeGreaterThan(detailLoadsBefore));
-    await waitForExpect(() => expect(listUserSessions.mock.calls.length).toBeGreaterThan(sessionLoadsBefore));
+    await waitForExpect(() => expect(revokeAllSessions).toHaveBeenCalledWith('user-a', expect.any(Object)));
+    await waitForExpect(() => expect(getUser.mock.calls.length).toBeGreaterThan(detailLoadsAfterMount));
+    await waitForExpect(() => expect(listUserSessions.mock.calls.length).toBeGreaterThan(sessionLoadsAfterMount));
+    await waitForExpect(() => expect(document.body.textContent).toContain('Current device'));
+    expect(document.body.textContent).not.toContain('Other user-a');
 
     const detailAfterRevokeAll = getUser.mock.calls.length;
     clickButtonContaining(translateKey('en', 'master.securityAccess.userDetail.resetMfa').text);
     setControlledTextarea('privilege-reason', 'Security incident 01');
     confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.userDetail.mfaReset.confirm').text);
-    await waitForExpect(() => expect(resetUserMfa).toHaveBeenCalledTimes(1));
+    await waitForExpect(() => expect(resetUserMfa).toHaveBeenCalledWith('user-a', expect.objectContaining({ reason: 'Security incident 01' })));
     await waitForExpect(() => expect(getUser.mock.calls.length).toBeGreaterThan(detailAfterRevokeAll));
-
-    sessionsStore.set('user-a', sessionFixtures('user-a'));
-    const sessionsAfterMfa = listUserSessions.mock.calls.length;
-    await act(async () => {
-      activeRoot?.unmount();
-      document.body.innerHTML = '';
-      await Promise.resolve();
-    });
-    await renderUserDetailDrawer('user-a');
-    await waitForExpect(() => expect(document.body.textContent).toContain('Other user-a'));
-
-    clickButtonContaining(translateKey('en', 'master.securityAccess.own.endSession').text, {
-      disabled: false,
-      exact: true,
-    });
-    await waitForExpect(() => expect(revokeSession).toHaveBeenCalledTimes(1));
-    await waitForExpect(() => expect(listUserSessions.mock.calls.length).toBeGreaterThan(sessionsAfterMfa));
     await waitForExpect(() =>
-      expect(document.querySelector('[data-testid="global-account-lifecycle-panel"]') ?? document.body).toBeTruthy(),
+      expect(document.body.textContent).toContain(
+        translateKey('en', 'master.securityAccess.userDetail.recoveryRemaining', { count: '0' }).text,
+      ),
     );
-    await waitForExpect(() => expect(document.body.textContent).toMatch(/DISABLED|Missing|Disabled/i));
   }, 20000);
 });

@@ -249,14 +249,18 @@ export function UserDetailDrawer({
     return true;
   };
 
+  const recoveryReadAdmissionRef = useRef(false);
+
   const retryReadRefreshOnly = async () => {
-    if (readRecoveryInFlight || !recoveryBindingMatches()) return;
+    if (recoveryReadAdmissionRef.current || readRecoveryInFlight || !recoveryBindingMatches()) return;
     const scope = lastRefreshScopeRef.current;
     if (!scope) return;
+    recoveryReadAdmissionRef.current = true;
     setReadRecoveryInFlight(true);
     try {
       await runAuthoritativeRefresh(scope, { afterMutation: true });
     } finally {
+      recoveryReadAdmissionRef.current = false;
       setReadRecoveryInFlight(false);
     }
   };

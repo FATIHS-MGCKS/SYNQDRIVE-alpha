@@ -2,7 +2,7 @@
 
 Restored binding requirement IDs exactly (A06). Verdicts updated for B2 stateful workflow seal (`seal-b2-terminal-stateful.integration.test.tsx`). Browser-only rows remain **NOT_EXECUTED** (SEAL-C).
 
-**Totals (this file):** FA_TOTAL=50 · FA_PASS=18 · FA_PARTIAL=25 · FA_FAIL=0 · FA_NOT_EXECUTED=7
+**Totals (this file):** FA_TOTAL=50 · FA_PASS=18 · FA_PARTIAL=25 · FA_FAIL=0 · FA_NOT_EXECUTED=7 · FA_COUNTS_MATCH_CANONICAL_FILE=YES
 
 | CRITERION_ID | ORIGINAL_REQUIREMENT | TEST_FILE | EXACT_TEST_NAME | EXECUTED_COMMAND | ACTUAL_RESULT | EVIDENCE_REFERENCE | VERDICT |
 |--------------|---------------------|-----------|-----------------|------------------|---------------|--------------------|---------|
@@ -26,14 +26,14 @@ Restored binding requirement IDs exactly (A06). Verdicts updated for B2 stateful
 | FA18 | Membership reactivation targets membership | seal-b2-terminal-stateful.integration.test.tsx | F32: membership mutation then failed… | vitest stateful | reactivateMembership ×1 + ACTIVE row | frontend | PASS |
 | FA19 | Membership removal targets membership | seal-b2-terminal-stateful.integration.test.tsx | membership ASSIGN INVITE SUSPEND… | vitest stateful | removeMembership + row removed | frontend | PASS |
 | FA20 | Org A mutation preserves org B presentation | seal-b2-terminal-stateful.integration.test.tsx | membership ASSIGN INVITE SUSPEND… | vitest stateful | org-2 row unchanged | frontend | PASS |
-| FA21 | Inactive organization rejection surfaced | seal-b2-terminal-stateful.integration.test.tsx | governance errors: LAST_EFFECTIVE_ADMIN… | vitest stateful | inactive org not assigned | frontend | PASS |
+| FA21 | Inactive organization rejection surfaced | seal-b2-terminal-stateful.integration.test.tsx | governance assign surfaces ORGANIZATION_NOT_ACTIVE…; governance errors (inactive org filter) | vitest stateful | `[ORGANIZATION_NOT_ACTIVE]` rendered; inactive org excluded from discovery | frontend | PASS |
 | FA22 | Last-effective-admin rejection surfaced | seal-b2-terminal-stateful.integration.test.tsx | governance errors: LAST_EFFECTIVE_ADMIN… | vitest stateful | `[LAST_EFFECTIVE_ADMIN]` surfaced | frontend | PASS |
 | FA23 | Unsupported transition not successful | seal-b2-terminal-stateful.integration.test.tsx | governance errors: LAST_EFFECTIVE_ADMIN… | vitest stateful | `[GLOBAL_ACCOUNT_TRANSITION_BLOCKED]` | frontend | PASS |
 | FA24 | REMOVED membership backend semantics | usr-p3b3-gl-preservation.postgres.integration.spec.ts | removed mem | PG gate | PASS_PRIOR_GATE | backend | PARTIAL |
 | FA25 | Organization-scoped role selection | seal-b2-terminal-stateful.integration.test.tsx | org pagination page 2 assign… | vitest stateful | page-2 org/role selection | frontend | PASS |
 | FA26 | Membership role change exact targets | seal-b2-terminal-stateful.integration.test.tsx | membership ASSIGN INVITE SUSPEND… | vitest stateful | changeMembershipRole payload | frontend | PASS |
 | FA27 | Effective-access read exact membership ID | usr-p3b4-http-contract.postgres.integration.spec.ts (HTTP read only) | R10-A | USR_P3B3 gate | BACKEND_HTTP_ONLY | USR_P3B4_R10_HTTP_CROSSWALK.md | PARTIAL |
-| FA28 | Effective permissions from backend | seal-b2-functional-harness.integration.test.tsx; seal-b2-terminal-stateful | B2: effective access drawer…; ROLE_CHANGE suite | vitest | authoritative + runtime testids | frontend | PASS |
+| FA28 | Effective permissions from backend | seal-b2-functional-harness.integration.test.tsx; seal-b2-terminal-stateful | B2: effective access drawer…; membership Effective Access panel refreshes… | vitest | open-panel refresh after `changeMembershipRole`; v2 + runtime `settings` | frontend | PASS |
 | FA29 | No platform-role / MA promotion paths exposed | UserDetailDrawer / governance UI | - | vitest | NOT_EXECUTED | - | NOT_EXECUTED |
 | FA30 | Action-specific MFA/step-up continuation | useMasterIdentityPrivilegedMutations.test.ts | STEP_UP_REQUIRED retain | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
 | FA31 | Step-up cancellation does not mutate | useMasterIdentityPrivilegedMutations.test.ts | stale admission | vitest | PARTIAL | frontend | PARTIAL |
@@ -47,7 +47,7 @@ Restored binding requirement IDs exactly (A06). Verdicts updated for B2 stateful
 | FA39 | Refresh failure no mutation replay | seal-b2-terminal-stateful.integration.test.tsx | F32: membership mutation then failed… | vitest stateful | reactivate ×1 | frontend | PASS |
 | FA40 | Individual session revoke stable operation ID | usr-p3b4-http-contract.postgres.integration.spec.ts (no frontend vitest) | R10-E/F/H/K | USR_P3B3 gate | BACKEND_HTTP_ONLY | USR_P3B4_R10_HTTP_CROSSWALK.md | PARTIAL |
 | FA41 | All-session revoke stable operation ID | usr-p3b4-http-contract.postgres.integration.spec.ts (no frontend vitest) | R10-F/I/J/K03 | USR_P3B3 gate | BACKEND_HTTP_ONLY | USR_P3B4_R10_HTTP_CROSSWALK.md | PARTIAL |
-| FA42 | MFA reset reason + retry identity | seal-b2-terminal-stateful.integration.test.tsx | session revoke revoke-all and MFA reset… | vitest stateful | resetUserMfa + getUser refresh | frontend | PARTIAL |
+| FA42 | MFA reset reason + retry identity | seal-b2-terminal-stateful.integration.test.tsx | session single revoke…; session revoke revoke-all and MFA reset… | vitest stateful | target session revoke UI + revoke-all/MFA authoritative refresh | frontend | PARTIAL |
 | FA43 | Deletion target/reason/PRIVACY_DATA_DELETION step-up | UserDetailDrawer.privileged-actions.ui.test.tsx | delete + unknown outcome 503 | vitest privileged-actions | PASS | frontend | PARTIAL |
 | FA44 | Ambiguous deletion no automatic replay | useMasterIdentityPrivilegedMutations.governance-lifecycle.test.ts | USER_DELETION_BLOCKED | vitest | PASS_LOCAL_PRIOR | frontend | PARTIAL |
 | FA45 | Governed deletion blockers represented | UserDetailDrawer.privileged-actions.ui.test.tsx | blocked delete | vitest | PARTIAL | frontend | PARTIAL |
