@@ -36,3 +36,6 @@
 | 2026-12-03 | P2B.4 independent acceptance: actual PlatformAdminService HTTP methods; legacy monitoring projection; real nine-locale render and hook parity; instrumented no-write/no-metric SEC20 boundary | PR #2555 branch |
 | 2026-12-03 | P2B.5 integrated certification: `master-dashboard-p2b5-certification.sh`; gate manifest; GitHub workflow; INT01–INT15 contract; OD-P2B-09 / PAD-DEC-024 | branch `cursor/master-dashboard-p2b5-permanent-ci-certification-90d9` |
 | 2026-12-03 | P2B.5 execution/governance seal: canonical disposable DB guard; per-gate execution evidence; workflow parity scalar `needs`; unconditional PR certification; INT06/09 behavioral repair; authorized prod guard bundle SHA | PR #2556 |
+| 2026-12-06 | P2B.5 merged to `main` @ `19121e7c8`; permanent Master Dashboard certification CI on push | PR #2556 merge |
+| 2026-12-06 | P2B6 independent final acceptance on `main` @ `19121e7c8`; CI baseline run `47678085474` | read-only operation |
+| 2026-12-06 | P2B final governance closeout: PAD-DEC-026..028 (OD-P2B-15..17); P2A+P2B accepted in scope; inherited debt tracked; P2C entry authorized | documentation PR |

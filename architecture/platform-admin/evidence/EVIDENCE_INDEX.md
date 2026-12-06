@@ -10,16 +10,18 @@
 | PAD-EV-PROD-AM | CONFIRMED | Alertmanager active alerts | :9093 v2 API |
 | PAD-EV-PROD-BACKUP | CONFIRMED | Backup textfile timestamp | `/opt/synqdrive/shared/node-exporter-textfile/synqdrive_backup.prom` |
 | PAD-EV-PROD-DB | CONFIRMED | Bounded SQL aggregates | read-only psql 2026-11-29 |
-| PAD-EV-PR2547 | CONFIRMED_BRANCH | R1 canonical contract and runtime integration on branch `cursor/master-dashboard-p2a-status-safety-90d9`; not merged/deployed | PR #2547 |
+| PAD-EV-PR2547 | CONFIRMED | P2A merged #2547 @ `3f93ba937`; R1–R3 on `main`; not production-verified | PR #2547 |
 | PAD-EV-P2A-R1-EDGE | CONFIRMED_BRANCH | Queue coverage, OD5 retained-failure separation, monitoring freshness, source metadata, tests, and USR-P3A baseline evidence | [`P2A_R1_RUNTIME_EDGE_SEAL_2026-11-29.md`](P2A_R1_RUNTIME_EDGE_SEAL_2026-11-29.md) |
 | PAD-EV-P2A-R1-PACKAGING | CONFIRMED_BRANCH | Canonical backend `dist/src` packaging restored through a guarded shared-contract backend mirror; clean-build and runtime-asset evidence | [`P2A_R1_BUILD_PACKAGING_REPAIR_2026-11-29.md`](P2A_R1_BUILD_PACKAGING_REPAIR_2026-11-29.md) |
 | PAD-EV-P2A-R2 | CONFIRMED_BRANCH | Client observation projection, last-known retention, session isolation, dashboard/sidebar parity; R2 matrix tests | [`P2A_R2_OBSERVATION_SESSION_SAFETY_2026-11-29.md`](P2A_R2_OBSERVATION_SESSION_SAFETY_2026-11-29.md) |
-| PAD-EV-P2A-R3 | CONFIRMED_BRANCH | R3 traceability matrix, composer contract, nine-locale safety UI, Playwright E01–E16 + axe evidence | [`P2A_R3_FINAL_ACCEPTANCE_CERTIFICATION_2026-11-30.md`](P2A_R3_FINAL_ACCEPTANCE_CERTIFICATION_2026-11-30.md) |
+| PAD-EV-P2A-R3 | CONFIRMED | R3 traceability matrix, composer contract, nine-locale safety UI, Playwright E01–E16 + axe; accepted in scope PAD-DEC-026 | [`P2A_R3_FINAL_ACCEPTANCE_CERTIFICATION_2026-11-30.md`](P2A_R3_FINAL_ACCEPTANCE_CERTIFICATION_2026-11-30.md) |
 | PAD-EV-P2B1 | CONFIRMED | P2B.1 AUTH01–AUTH16 HTTP certification; OD-P2B-01..09; RolesGuard platform MASTER_ADMIN fix; merged #2550 | [`P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md`](P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md) |
-| PAD-EV-P2B2 | CONFIRMED_BRANCH | P2B.2 CACHE01–CACHE20; AbortSignal transport; R9 cache authority spec; SEAL-06 test isolation | [`P2B2_CACHE_SESSION_ISOLATION_2026-12-01.md`](P2B2_CACHE_SESSION_ISOLATION_2026-12-01.md) |
+| PAD-EV-P2B2 | CONFIRMED | P2B.2 merged #2552; CACHE01–CACHE20; AbortSignal transport; R9 cache authority | [`P2B2_CACHE_SESSION_ISOLATION_2026-12-01.md`](P2B2_CACHE_SESSION_ISOLATION_2026-12-01.md) |
 | PAD-EV-P2B3 | CONFIRMED | P2B.3 merged @ `49bcd5f22`; TIME/ADV matrix; PAD-DEC-025 | [`P2B3_TIMEOUT_FAILURE_RESILIENCE_2026-12-01.md`](P2B3_TIMEOUT_FAILURE_RESILIENCE_2026-12-01.md) |
 | PAD-EV-P2B4 | CONFIRMED | P2B.4 merged @ `0886d3a15`; consumer-safe errors; SEC01–SEC20; #2555 | [`P2B4_ERROR_REDACTION_INFORMATION_SECURITY_2026-12-02.md`](P2B4_ERROR_REDACTION_INFORMATION_SECURITY_2026-12-02.md) |
-| PAD-EV-P2B5 | CONFIRMED_BRANCH | P2B.5 OD-P2B-09 permanent CI; integrated certification entrypoint; INT01–INT15; Playwright 67 in workflow | [`P2B5_INTEGRATED_CERTIFICATION_PERMANENT_CI_2026-12-03.md`](P2B5_INTEGRATED_CERTIFICATION_PERMANENT_CI_2026-12-03.md) |
+| PAD-EV-P2B5 | CONFIRMED | P2B.5 merged #2556 @ `19121e7c8`; OD-P2B-09 permanent CI; CI run `47678085474` | [`P2B5_INTEGRATED_CERTIFICATION_PERMANENT_CI_2026-12-03.md`](P2B5_INTEGRATED_CERTIFICATION_PERMANENT_CI_2026-12-03.md) |
+| PAD-EV-P2B6-ACCEPTANCE | CONFIRMED | Independent read-only acceptance @ `19121e7c8` | [`P2B6_INDEPENDENT_FINAL_ACCEPTANCE_2026-12-06.md`](P2B6_INDEPENDENT_FINAL_ACCEPTANCE_2026-12-06.md) |
+| PAD-EV-P2B-GOVERNANCE-CLOSEOUT | CONFIRMED | Owner PAD-DEC-026..028; certification baseline; inherited debt; P2C authorization | [`P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md`](P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md) |
 
 ## Supporting flat memos (non-authoritative)
 

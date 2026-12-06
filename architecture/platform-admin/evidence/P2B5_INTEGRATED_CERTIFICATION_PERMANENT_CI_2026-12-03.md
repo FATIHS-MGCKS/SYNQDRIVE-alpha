@@ -133,7 +133,8 @@
 
 ## Residual / inherited
 
-- Exact-head GitHub `master-dashboard-certification` workflow: **pending post–FINAL_CI_REPAIR push** (owner verification).
+- ~~Exact-head GitHub `master-dashboard-certification` workflow: pending~~ — **VERIFIED** on `main` @ `19121e7c8` run **`47678085474`** (aggregate job `146181444039`, 12/12 jobs, 14/14 mandatory gates). See [`P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md`](P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md).
 - Legal Documents job Node heap OOM (exit 134): rerun unchanged; no resource-policy change in this workstream.
 - Playwright full entrypoint may flake if port `5173` is occupied by a stale dev server on shared agents — CI starts clean; local runs should free the port first.
 - Inherited non-dashboard CI failures on `main` are **not** waived by this workstream.
+- VO5B `vo5c-p4a-offboard` HTTP `body.code` discrepancy on PostgreSQL CI: **inherited debt** — PR #2556 one-time exception closed; **not** a permanent waiver (PAD-DEC-027).
