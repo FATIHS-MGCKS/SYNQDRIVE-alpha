@@ -89,6 +89,8 @@ export function UserDetailDrawer({
     detailAuthoritativeStale,
     detailRefreshError,
   } = useSecurityUserDetail(userId, loadError);
+  const detailAuthoritativeStaleRef = useRef(detailAuthoritativeStale);
+  detailAuthoritativeStaleRef.current = detailAuthoritativeStale;
   const lastRefreshScopeRef = useRef<GovernanceAuthoritativeRefreshScope | null>(null);
   const recoveryBindingRef = useRef<{ userId: string; generation: number } | null>(null);
   const refreshRecoveryEpochRef = useRef(0);
@@ -169,7 +171,10 @@ export function UserDetailDrawer({
     targetUserIdRef.current === targetId && drawerGenerationRef.current === generationAtStart;
 
   const isGovernanceMutationTargetCurrent = (targetId: string, generationAtStart: number) =>
-    isMutationTargetCurrent(targetId, generationAtStart) && !detailAuthoritativeStale;
+    isMutationTargetCurrent(targetId, generationAtStart) && !detailAuthoritativeStaleRef.current;
+
+  const isPrivilegedMutationTargetCurrent = (targetId: string, generationAtStart: number) =>
+    isMutationTargetCurrent(targetId, generationAtStart) && !detailAuthoritativeStaleRef.current;
 
   const notifyRefreshFailed = () => {
     toast.error(t('master.securityAccess.governance.privileged.refreshFailed'));
@@ -361,7 +366,7 @@ export function UserDetailDrawer({
                       sessionId: s.id,
                       securityOperationId: sessionOpId,
                     },
-                    assertStillAdmitted: () => isMutationTargetCurrent(targetId, generationAtStart),
+                    assertStillAdmitted: () => isPrivilegedMutationTargetCurrent(targetId, generationAtStart),
                     onSuccess: async () => {
                       if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
                       sessionRevokeIdsRef.current.delete(s.id);
@@ -730,7 +735,7 @@ export function UserDetailDrawer({
                 payload: confirmedPayload,
               },
               assertStillAdmitted: () =>
-                isMutationTargetCurrent(targetId, generationAtStart) && admitMfa(),
+                isPrivilegedMutationTargetCurrent(targetId, generationAtStart) && admitMfa(),
               onSuccess: () => {
                 if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
                 mfaResetOperation.release();
@@ -792,7 +797,7 @@ export function UserDetailDrawer({
               },
               allowAmbiguousRetry: false,
               assertStillAdmitted: () =>
-                isMutationTargetCurrent(targetId, generationAtStart) && admitDelete(),
+                isPrivilegedMutationTargetCurrent(targetId, generationAtStart) && admitDelete(),
               onSuccess: () => {
                 if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
                 deleteOperation.release();
@@ -866,7 +871,7 @@ export function UserDetailDrawer({
                 securityOperationId: operationKey,
               },
               assertStillAdmitted: () =>
-                isMutationTargetCurrent(targetId, generationAtStart) && admitRevokeAll(),
+                isPrivilegedMutationTargetCurrent(targetId, generationAtStart) && admitRevokeAll(),
               onSuccess: () => {
                 if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
                 revokeAllOperation.release();

@@ -17,12 +17,30 @@ import {
   waitForExpect,
 } from './components/user-detail-drawer.ui-test-utils';
 import { useMasterIdentityPrivilegedMutations } from './useMasterIdentityPrivilegedMutations';
-import type { AuthoritativeUsersListReadResult } from './security-access-read-result';
+import type {
+  AuthoritativeAttentionReadResult,
+  AuthoritativeUsersListReadResult,
+} from './security-access-read-result';
 import type {
   GovernanceGlobalLifecycleAction,
   GovernanceUserDetailDto,
   GovernanceUserMembershipDto,
+  SecurityAttentionSummaryDto,
 } from './types';
+
+const EMPTY_ATTENTION_SUMMARY: SecurityAttentionSummaryDto = {
+  total: 0,
+  byCode: {
+    MFA_MISSING: 0,
+    MFA_REQUIRED: 0,
+    ACCOUNT_LOCKED: 0,
+    ACCOUNT_SUSPENDED: 0,
+    PRIVILEGE_CHANGED: 0,
+  },
+  topItems: [],
+  generatedAt: '2024-06-01T00:00:00Z',
+  mfaMasterAdminPolicyEnabled: false,
+};
 import * as stepUpScope from '../master-step-up-retry-scope';
 import * as transport from '../../lib/auth-api-transport';
 import { buildSyntheticAccessJwt } from '../../lib/access-jwt-claims';
@@ -48,6 +66,7 @@ const resetUserMfa = vi.hoisted(() => vi.fn());
 const listOperational = vi.hoisted(() => vi.fn());
 const listOrgRoles = vi.hoisted(() => vi.fn());
 const getMembershipRoleAccess = vi.hoisted(() => vi.fn());
+const attentionSummary = vi.hoisted(() => vi.fn());
 
 vi.mock('../../lib/api', async (importOriginal) => {
   const mod = await importOriginal<typeof import('../../lib/api')>();
@@ -76,6 +95,7 @@ vi.mock('../../lib/api', async (importOriginal) => {
           resetUserMfa: (...a: unknown[]) => resetUserMfa(...a),
           listOrgRoles: (...a: unknown[]) => listOrgRoles(...a),
           getMembershipRoleAccess: (...a: unknown[]) => getMembershipRoleAccess(...a),
+          attentionSummary: (...a: unknown[]) => attentionSummary(...a),
         },
       },
       organizations: {
@@ -378,7 +398,13 @@ async function pickSelectOption(comboboxIndex: number, optionText: string) {
   });
 }
 
-async function renderUserDetailDrawer(userId: string, onUsersListRefresh?: () => Promise<AuthoritativeUsersListReadResult>) {
+async function renderUserDetailDrawer(
+  userId: string,
+  opts?: {
+    onUsersListRefresh?: () => Promise<AuthoritativeUsersListReadResult>;
+    onAttentionRefresh?: () => Promise<AuthoritativeAttentionReadResult>;
+  },
+) {
   function Harness() {
     const identityMutations = useMasterIdentityPrivilegedMutations();
     identityMutationsRef = identityMutations;
@@ -386,7 +412,8 @@ async function renderUserDetailDrawer(userId: string, onUsersListRefresh?: () =>
       userId,
       onClose: () => undefined,
       identityMutations,
-      onUsersListRefresh,
+      onUsersListRefresh: opts?.onUsersListRefresh,
+      onAttentionRefresh: opts?.onAttentionRefresh,
     });
   }
   const host = document.createElement('div');
@@ -426,6 +453,8 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     listOperational.mockReset();
     listOrgRoles.mockReset();
     getMembershipRoleAccess.mockReset();
+    attentionSummary.mockReset();
+    attentionSummary.mockResolvedValue(EMPTY_ATTENTION_SUMMARY);
     listUserSessions.mockResolvedValue([]);
     listUsers.mockResolvedValue({ data: [], meta: { totalPages: 1, total: 0 } });
     listOperational.mockResolvedValue({
@@ -1547,10 +1576,23 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
       mfaState: 'ENABLED',
     });
     sessionsStore.set('user-a', sessionFixtures('user-a'));
-    await renderUserDetailDrawer('user-a');
+    let listRefreshCount = 0;
+    let attentionRefreshCount = 0;
+    await renderUserDetailDrawer('user-a', {
+      onUsersListRefresh: async () => {
+        listRefreshCount += 1;
+        return { status: 'success', data: { data: [], meta: { totalPages: 1, total: 0 } } };
+      },
+      onAttentionRefresh: async () => {
+        attentionRefreshCount += 1;
+        return { status: 'success', data: EMPTY_ATTENTION_SUMMARY };
+      },
+    });
     await waitForExpect(() => expect(document.body.textContent).toContain('Other user-a'));
     const detailLoadsAfterMount = getUser.mock.calls.length;
     const sessionLoadsAfterMount = listUserSessions.mock.calls.length;
+    const listBaseline = listRefreshCount;
+    const attentionBaseline = attentionRefreshCount;
 
     clickButtonContaining(translateKey('en', 'master.securityAccess.userDetail.revokeOtherSessions').text, {
       disabled: false,
@@ -1559,8 +1601,12 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     await waitForExpect(() => expect(revokeAllSessions).toHaveBeenCalledWith('user-a', expect.any(Object)));
     await waitForExpect(() => expect(getUser.mock.calls.length).toBeGreaterThan(detailLoadsAfterMount));
     await waitForExpect(() => expect(listUserSessions.mock.calls.length).toBeGreaterThan(sessionLoadsAfterMount));
+    await waitForExpect(() => expect(listRefreshCount).toBeGreaterThan(listBaseline));
+    await waitForExpect(() => expect(attentionRefreshCount).toBeGreaterThan(attentionBaseline));
     await waitForExpect(() => expect(document.body.textContent).toContain('Current device'));
     expect(document.body.textContent).not.toContain('Other user-a');
+    const afterRevokeAllList = listRefreshCount;
+    const afterRevokeAllAttention = attentionRefreshCount;
 
     const detailAfterRevokeAll = getUser.mock.calls.length;
     clickButtonContaining(translateKey('en', 'master.securityAccess.userDetail.resetMfa').text);
@@ -1568,10 +1614,150 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.userDetail.mfaReset.confirm').text);
     await waitForExpect(() => expect(resetUserMfa).toHaveBeenCalledWith('user-a', expect.objectContaining({ reason: 'Security incident 01' })));
     await waitForExpect(() => expect(getUser.mock.calls.length).toBeGreaterThan(detailAfterRevokeAll));
+    await waitForExpect(() => expect(listRefreshCount).toBeGreaterThan(afterRevokeAllList));
+    await waitForExpect(() => expect(attentionRefreshCount).toBeGreaterThan(afterRevokeAllAttention));
     await waitForExpect(() =>
       expect(document.body.textContent).toContain(
         translateKey('en', 'master.securityAccess.userDetail.recoveryRemaining', { count: '0' }).text,
       ),
     );
+  }, 20000);
+
+  it('SEAL-C0-A: live stale ref blocks stored step-up continuation then recovery allows dispatch', async () => {
+    seedDetail(detailWithLifecycle('user-a', 'User A', 'ACTIVE', []));
+    await renderUserDetailDrawer('user-a');
+    const mutations = identityMutationsRef!;
+    const authoritativeStale = { live: false };
+    resetUserMfa.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
+
+    await expect(
+      mutations.runWithStepUp({
+        op: {
+          kind: 'mfa-reset',
+          action: 'MFA_RESET_OTHER_USER',
+          drawerGeneration: 1,
+          userId: 'user-a',
+          operationKey: 'op-step-up-c0a',
+          payload: { reason: 'Governed reason 01', idempotencyKey: 'op-step-up-c0a' },
+        },
+        assertStillAdmitted: () => !authoritativeStale.live,
+      }),
+    ).rejects.toThrow('STEP_UP_REQUIRED');
+    expect(mutations.getPendingRetentionKind()).toBe('STEP_UP');
+    expect(resetUserMfa).toHaveBeenCalledTimes(1);
+
+    authoritativeStale.live = true;
+    await expect(mutations.retryPendingAfterStepUp()).rejects.toThrow('IDENTITY_ADMISSION_STALE');
+    expect(resetUserMfa).toHaveBeenCalledTimes(1);
+    expect(mutations.hasPending()).toBe(false);
+
+    authoritativeStale.live = false;
+    resetUserMfa.mockResolvedValueOnce({ ok: true });
+    await mutations.runWithStepUp({
+      op: {
+        kind: 'mfa-reset',
+        action: 'MFA_RESET_OTHER_USER',
+        drawerGeneration: 1,
+        userId: 'user-a',
+        operationKey: 'op-step-up-c0a',
+        payload: { reason: 'Governed reason 01', idempotencyKey: 'op-step-up-c0a' },
+      },
+      assertStillAdmitted: () => !authoritativeStale.live,
+    });
+    expect(resetUserMfa).toHaveBeenCalledTimes(2);
+    expect(resetUserMfa).toHaveBeenCalledWith(
+      'user-a',
+      expect.objectContaining({ reason: 'Governed reason 01', idempotencyKey: 'op-step-up-c0a' }),
+    );
+  }, 20000);
+
+  it('SEAL-C0-B: obsolete same-query refresh completion cannot apply after A→B→A sequence', async () => {
+    const needleRow = {
+      id: 'u-needle',
+      name: 'Needle User',
+      email: 'needle@test',
+      mfaState: 'DISABLED' as const,
+      attentionCodes: [] as const,
+      accountState: 'ACTIVE' as const,
+      platformRole: null,
+      role: 'Worker',
+      lastActive: '2024-01-01',
+      organizationId: '',
+      organizationName: '',
+      status: 'ACTIVE',
+      activeSessionCount: 0,
+    };
+    const broadRow = { ...needleRow, id: 'u-broad', name: 'Broad User', email: 'broad@test' };
+    let releaseObsoleteBroad: ((v: {
+      data: typeof broadRow[];
+      meta: { totalPages: number; total: number };
+    }) => void) | null = null;
+
+    listUsers.mockImplementation(async (query: { search?: string }) => {
+      if (!query.search && releaseObsoleteBroad === null) {
+        return { data: [broadRow], meta: { totalPages: 1, total: 1 } };
+      }
+      if (!query.search) {
+        return new Promise((res) => {
+          releaseObsoleteBroad = res;
+        });
+      }
+      if (query.search === 'needle') {
+        return { data: [needleRow], meta: { totalPages: 1, total: 1 } };
+      }
+      return { data: [broadRow], meta: { totalPages: 1, total: 1 } };
+    });
+
+    function TabHost() {
+      const register = useCallback((fn: (() => Promise<AuthoritativeUsersListReadResult>) | null) => {
+        listRefreshRef = fn;
+      }, []);
+      return createElement(SecurityUsersTab, {
+        variant: 'users',
+        onOpenUser: () => undefined,
+        registerListRefresh: register,
+      });
+    }
+
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    activeRoot = createRoot(host);
+    await act(async () => {
+      activeRoot!.render(
+        createElement(AppThemeProvider, null, createElement(LanguageProvider, null, createElement(TabHost))),
+      );
+    });
+    await waitForExpect(() => expect(document.body.textContent).toContain('Broad User'));
+    releaseObsoleteBroad = null;
+    listUsers.mockImplementation(async (query: { search?: string }) => {
+      if (!query.search) {
+        return new Promise((res) => {
+          releaseObsoleteBroad = res;
+        });
+      }
+      if (query.search === 'needle') {
+        return { data: [needleRow], meta: { totalPages: 1, total: 1 } };
+      }
+      return { data: [broadRow], meta: { totalPages: 1, total: 1 } };
+    });
+    const obsoleteRefresh = listRefreshRef?.();
+    const input = document.body.querySelector('input[type="search"]') as HTMLInputElement;
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
+      setter?.call(input, 'needle');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 350));
+    });
+    await waitForExpect(() => expect(document.body.textContent).toContain('Needle User'));
+    await act(async () => {
+      releaseObsoleteBroad?.({
+        data: [{ ...broadRow, name: 'Obsolete Broad Row' }],
+        meta: { totalPages: 1, total: 1 },
+      });
+      await obsoleteRefresh;
+      await Promise.resolve();
+    });
+    await waitForExpect(() => expect(document.body.textContent).toContain('Needle User'));
+    expect(document.body.textContent).not.toContain('Obsolete Broad Row');
   }, 20000);
 });

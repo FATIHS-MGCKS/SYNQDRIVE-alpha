@@ -70,7 +70,7 @@ export function SecurityUsersTab({
       const inFlight = refreshInFlightRef.current;
       if (inFlight && inFlight.queryKey === keyAtCall) return inFlight.promise;
       const p = refreshAuthoritative().finally(() => {
-        if (refreshInFlightRef.current?.queryKey === keyAtCall) {
+        if (refreshInFlightRef.current?.promise === p) {
           refreshInFlightRef.current = null;
         }
       });

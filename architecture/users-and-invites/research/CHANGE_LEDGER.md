@@ -2,6 +2,7 @@
 
 | Date | Record |
 |------|--------|
+| 2026-12-06 | USR-P3B4 SEAL-C — C0 live stale ref (`UserDetailDrawer`), list in-flight promise ownership (`SecurityUsersTab`), stateful C0-A/B/C tests, Playwright `master-security-access-seal-c-acceptance.spec.ts`, FA crosswalk 50/50, evidence `USR_P3B4_SEAL_C_BROWSER_CERTIFICATION.md` |
 | 2026-12-01 | USR-P3B.4 — Security & Access central governance UI; B01 membershipId + session operationId; USR-P3B4-OWN-01/02; evidence `USR_P3B4_FRONTEND_INTEGRATION.md` |
 | 2026-12-01 | USR-P3B.3 SEAL-C C06 — corrected exact-head CI failure class (`apt` `python3-pyosmium` transient, job `142714171873`); local four-segment **369/51** @ `9cb3ccb9c`; agent CI rerun **403**; GL30 **PARTIAL** until Vehicle Detail critical gate green |
 | 2026-12-01 | USR-P3B.3 certification continuation — R06 `canIssueOrganizationSession` parity in `SecurityGovernanceService`; mandatory four-segment combined validator; P3B.3 gate **8 suites / 42 tests** (+ `r01-r06-evidence`); negative harness **17** cases; GL crosswalk updated (honest partial) |
