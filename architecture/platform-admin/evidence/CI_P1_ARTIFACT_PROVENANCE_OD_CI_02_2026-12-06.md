@@ -1,0 +1,40 @@
+# CI-P1 — Artifact provenance and rerun safety (OD-CI-02)
+
+**Date:** 2026-12-06  
+**Owner decisions:** OD-CI-01 (approved, deferred), **OD-CI-02 (implemented)**, OD-CI-03 (approved, no heap increase), OD-CI-04 (approved, subsequent increments)  
+**Scope:** Master Dashboard P2B.5 certification workflow and evidence orchestrator only — no application runtime changes, no typecheck scope changes.
+
+## Problem
+
+Partial GitHub workflow re-runs incremented `GITHUB_RUN_ATTEMPT` while successful jobs retained prior-attempt artifacts. `ci-gate` downloaded static artifact names (`p2b5-evidence-job-*`), merging heterogeneous `ciRunIdentity` values and failing closed with `evidence_ci_run_identity_mismatch` (for example `GATE_BACKEND_BOUNDED:47684439306:1!=47684439306:5`).
+
+## Canonical lifecycle (binding)
+
+| Event | Behavior |
+|-------|----------|
+| **Upload** | Each evidence job uploads `p2b5-evidence-job-<slug>-run-<run_id>-attempt-<run_attempt>` via env `P2B5_EVIDENCE_ARTIFACT_SCOPE`. |
+| **Download** | `ci-gate` downloads only `p2b5-evidence-job-*-run-<run_id>-attempt-<current_attempt>`. |
+| **Ingest** | Rejects malformed JSON, wrong `ciRunId`, wrong `ciRunIdentity` for current attempt, duplicate `gateId`. |
+| **Aggregate** | Preserves `ciRunIdentity === <run_id>:<attempt>`, `testedCodeSha === git HEAD`, mandatory 14-gate inventory, duplicate rejection, structured report and screenshot contracts. |
+| **Full rerun** | All jobs re-execute; only current-attempt artifacts exist for download; aggregate passes when all gates pass. |
+| **Partial rerun** | Skipped jobs do not upload current-attempt artifacts → `evidence_missing_gates` with `operator_guidance` (fail closed — no greenwash). |
+| **Fresh workflow** | New `run_id`; prior-run evidence is not downloaded and ingest rejects wrong `ciRunId` if present. |
+
+## Operator guidance
+
+When certification fails with `evidence_incomplete_current_attempt` or `evidence_missing_gates` after a **Re-run failed jobs** action:
+
+1. Use **Re-run all jobs** on the same workflow run, or  
+2. Start a **new workflow** on the target commit.
+
+Do not expect aggregate certification to pass when only a subset of jobs produced current-attempt evidence.
+
+## Adversarial certification (ART01–ART14)
+
+Executable matrix: `backend/src/synq/master-dashboard/master-dashboard-p2b5-artifact-provenance.p2b5.spec.ts` (runs under `test:master-dashboard:certification:fail-closed-negative`).
+
+## Authorities
+
+- `.github/workflows/master-dashboard-certification.yml`
+- `backend/scripts/test/master-dashboard-p2b5-gate-evidence.mjs`
+- `backend/scripts/test/master-dashboard-p2b5-gate-orchestrator.mjs` (`assertWorkflowParity`, ingest, validate)
