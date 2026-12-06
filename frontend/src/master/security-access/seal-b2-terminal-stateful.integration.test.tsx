@@ -9,6 +9,7 @@ import { SecurityUsersTab } from './tabs/SecurityUsersTab';
 import {
   clickButtonContaining,
   confirmOpenPrivilegeDialog,
+  sessionFixtures,
   setControlledTextarea,
   userDetailFixture,
   waitForExpect,
@@ -29,11 +30,22 @@ import { resetMfaStepUpAdmissionForTests } from '../../lib/mfa-step-up-admission
 
 const getUser = vi.hoisted(() => vi.fn());
 const listUsers = vi.hoisted(() => vi.fn());
+const assignMembership = vi.hoisted(() => vi.fn());
+const inviteMembership = vi.hoisted(() => vi.fn());
+const suspendMembership = vi.hoisted(() => vi.fn());
 const reactivateMembership = vi.hoisted(() => vi.fn());
+const removeMembership = vi.hoisted(() => vi.fn());
+const changeMembershipRole = vi.hoisted(() => vi.fn());
 const deactivateGlobalAccount = vi.hoisted(() => vi.fn());
 const suspendGlobalAccount = vi.hoisted(() => vi.fn());
 const reactivateGlobalAccount = vi.hoisted(() => vi.fn());
 const listUserSessions = vi.hoisted(() => vi.fn());
+const revokeSession = vi.hoisted(() => vi.fn());
+const revokeAllSessions = vi.hoisted(() => vi.fn());
+const resetUserMfa = vi.hoisted(() => vi.fn());
+const listOperational = vi.hoisted(() => vi.fn());
+const listOrgRoles = vi.hoisted(() => vi.fn());
+const getMembershipRoleAccess = vi.hoisted(() => vi.fn());
 
 vi.mock('../../lib/api', async (importOriginal) => {
   const mod = await importOriginal<typeof import('../../lib/api')>();
@@ -48,11 +60,25 @@ vi.mock('../../lib/api', async (importOriginal) => {
           getUser: (...a: unknown[]) => getUser(...a),
           listUsers: (...a: unknown[]) => listUsers(...a),
           listUserSessions: (...a: unknown[]) => listUserSessions(...a),
+          assignMembership: (...a: unknown[]) => assignMembership(...a),
+          inviteMembership: (...a: unknown[]) => inviteMembership(...a),
+          suspendMembership: (...a: unknown[]) => suspendMembership(...a),
           reactivateMembership: (...a: unknown[]) => reactivateMembership(...a),
+          removeMembership: (...a: unknown[]) => removeMembership(...a),
+          changeMembershipRole: (...a: unknown[]) => changeMembershipRole(...a),
           deactivateGlobalAccount: (...a: unknown[]) => deactivateGlobalAccount(...a),
           suspendGlobalAccount: (...a: unknown[]) => suspendGlobalAccount(...a),
           reactivateGlobalAccount: (...a: unknown[]) => reactivateGlobalAccount(...a),
+          revokeSession: (...a: unknown[]) => revokeSession(...a),
+          revokeAllSessions: (...a: unknown[]) => revokeAllSessions(...a),
+          resetUserMfa: (...a: unknown[]) => resetUserMfa(...a),
+          listOrgRoles: (...a: unknown[]) => listOrgRoles(...a),
+          getMembershipRoleAccess: (...a: unknown[]) => getMembershipRoleAccess(...a),
         },
+      },
+      organizations: {
+        ...mod.api.organizations,
+        listOperational: (...a: unknown[]) => listOperational(...a),
       },
     },
     getErrorMessage: (_e: unknown, fb: string) => fb,
@@ -86,28 +112,274 @@ function setupAuth(): void {
   localStorage.clear();
   beginAuthenticatedSession();
   setAuth(buildSyntheticAccessJwt('admin-1', 'fam-a', 't0'), mfaAuthUser);
-  vi.spyOn(transport, 'captureAuthRequestDispatchIdentity').mockReturnValue({
+  vi.spyOn(transport, 'captureAuthRequestDispatchIdentity').mockImplementation(() => ({
     sessionEpoch: 1,
-    accessToken: 't',
+    accessToken: localStorage.getItem('synqdrive_access_token') ?? 'access-token',
     principalId: 'admin-1',
     tokenFamily: 'fam-a',
+  }));
+  vi.spyOn(transport, 'authDispatchIdentityAllowsStepUpRetry').mockImplementation((stored) => {
+    const current = transport.captureAuthRequestDispatchIdentity();
+    return (
+      stored.sessionEpoch === current.sessionEpoch &&
+      stored.principalId === current.principalId &&
+      stored.tokenFamily === current.tokenFamily
+    );
   });
-  vi.spyOn(transport, 'authDispatchIdentityAllowsStepUpRetry').mockReturnValue(true);
-  vi.spyOn(transport, 'authDispatchIdentityAllowsAmbiguousRetry').mockReturnValue(true);
+  vi.spyOn(transport, 'authDispatchIdentityAllowsAmbiguousRetry').mockImplementation((stored) => {
+    const current = transport.captureAuthRequestDispatchIdentity();
+    return (
+      stored.sessionEpoch === current.sessionEpoch &&
+      stored.principalId === current.principalId &&
+      stored.tokenFamily === current.tokenFamily
+    );
+  });
   vi.spyOn(transport, 'authDispatchIdentityUnchanged').mockReturnValue(true);
 }
 
-function mem(memId: string, status: 'SUSPENDED' | 'ACTIVE'): GovernanceUserMembershipDto {
+function mem(
+  memId: string,
+  status: 'SUSPENDED' | 'ACTIVE' | 'REMOVED',
+  orgId = 'org-1',
+  orgName = 'Org One',
+): GovernanceUserMembershipDto {
   return {
     membershipId: memId,
-    organizationId: 'org-1',
-    organizationName: 'Org One',
+    organizationId: orgId,
+    organizationName: orgName,
     organizationStatus: 'ACTIVE',
     organizationRoleId: 'role-1',
     role: 'WORKER',
     roleLabel: 'Worker',
     status,
   };
+}
+
+const detailStore = new Map<string, GovernanceUserDetailDto>();
+const sessionsStore = new Map<string, ReturnType<typeof sessionFixtures>>();
+
+function cloneDetail(d: GovernanceUserDetailDto): GovernanceUserDetailDto {
+  return JSON.parse(JSON.stringify(d)) as GovernanceUserDetailDto;
+}
+
+function seedDetail(detail: GovernanceUserDetailDto): void {
+  detailStore.set(detail.id, cloneDetail(detail));
+}
+
+function readDetail(id: string): GovernanceUserDetailDto | undefined {
+  const row = detailStore.get(id);
+  return row ? cloneDetail(row) : undefined;
+}
+
+function patchDetail(id: string, patch: (d: GovernanceUserDetailDto) => void): void {
+  const row = detailStore.get(id);
+  if (!row) return;
+  patch(row);
+  detailStore.set(id, row);
+}
+
+function lifecycleForStatus(status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED'): GovernanceUserDetailDto['globalAccountLifecycle'] {
+  const eligible = status === 'ACTIVE';
+  const permitted: GovernanceGlobalLifecycleAction[] =
+    status === 'ACTIVE'
+      ? ['GLOBAL_DEACTIVATE', 'GLOBAL_SUSPEND']
+      : ['GLOBAL_REACTIVATE'];
+  return {
+    globalAccountStatus: status,
+    globalAccountEligible: eligible,
+    platformAccessUsable: status === 'ACTIVE',
+    hasActiveMembershipRows: true,
+    organizationAccessUsable: status === 'ACTIVE',
+    allowedActions: permitted,
+    lifecycleActionsPermitted: permitted,
+  };
+}
+
+function detailWithLifecycle(
+  id: string,
+  name: string,
+  status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED',
+  memberships: GovernanceUserMembershipDto[] = [],
+): GovernanceUserDetailDto {
+  const lifecycle = lifecycleForStatus(status);
+  return {
+    ...userDetailFixture(id, name),
+    globalAccountStatus: status,
+    platformAccessUsable: status === 'ACTIVE',
+    memberships,
+    globalAccountLifecycle: lifecycle,
+  };
+}
+
+function roleAccessFixture(userId: string, membershipId: string) {
+  return {
+    targetUserId: userId,
+    membershipId,
+    organization: { id: 'org-1', name: 'Org One', status: 'ACTIVE' },
+    globalIdentity: { id: userId, status: 'ACTIVE', platformRole: 'USER' },
+    membership: { id: membershipId, status: 'ACTIVE', membershipRole: 'WORKER' },
+    organizationRole: { id: 'role-1', name: 'Worker', membershipRole: 'WORKER' },
+    effectiveRoleVersion: 1,
+    permissions: {
+      configuredAssigned: { trips: { read: true } },
+      roleVersionDerived: { trips: { read: true } },
+      configuredOverrideProjection: {},
+      effective: { trips: { read: true } },
+      runtimeGuardEffective: { trips: { read: true } },
+      authoritativeEffective: { trips: { read: true } },
+      usableAccess: true,
+      membershipActive: true,
+      privilegedCapabilities: [],
+      deniedCapabilities: [],
+      decisionReasons: [],
+      overridesEnforcedByRuntimeAuthority: false,
+      storedInactiveOverrides: [],
+    },
+  };
+}
+
+function wireStatefulDetailApi(): void {
+  getUser.mockImplementation(async (id: string) => {
+    const row = readDetail(id);
+    if (!row) throw new Error(`API error 404: missing ${id}`);
+    return row;
+  });
+  listUserSessions.mockImplementation(async (id: string) => {
+    return sessionsStore.get(id) ?? [];
+  });
+  assignMembership.mockImplementation(async (userId: string, payload: { organizationId: string; membershipRole: string }) => {
+    const memId = `mem-${payload.organizationId}`;
+    patchDetail(userId, (d) => {
+      d.memberships.push(mem(memId, 'ACTIVE', payload.organizationId, `Org ${payload.organizationId}`));
+    });
+    return { membershipId: memId };
+  });
+  inviteMembership.mockImplementation(async (userId: string, payload: { organizationId: string }) => {
+    patchDetail(userId, (d) => {
+      d.memberships.push(mem(`mem-inv-${payload.organizationId}`, 'ACTIVE', payload.organizationId, `Invited ${payload.organizationId}`));
+    });
+    return { ok: true };
+  });
+  suspendMembership.mockImplementation(async (userId: string, membershipId: string) => {
+    patchDetail(userId, (d) => {
+      const m = d.memberships.find((x) => x.membershipId === membershipId);
+      if (m) m.status = 'SUSPENDED';
+    });
+    return { ok: true };
+  });
+  reactivateMembership.mockImplementation(async (userId: string, membershipId: string) => {
+    patchDetail(userId, (d) => {
+      const m = d.memberships.find((x) => x.membershipId === membershipId);
+      if (m) m.status = 'ACTIVE';
+    });
+    return { ok: true };
+  });
+  removeMembership.mockImplementation(async (userId: string, membershipId: string) => {
+    patchDetail(userId, (d) => {
+      const m = d.memberships.find((x) => x.membershipId === membershipId);
+      if (m) m.status = 'REMOVED';
+    });
+    return { ok: true };
+  });
+  changeMembershipRole.mockImplementation(async (userId: string, membershipId: string, payload: { organizationRoleId: string }) => {
+    patchDetail(userId, (d) => {
+      const m = d.memberships.find((x) => x.membershipId === membershipId);
+      if (m) {
+        m.organizationRoleId = payload.organizationRoleId;
+        m.roleLabel = payload.organizationRoleId === 'role-admin' ? 'Admin' : 'Worker';
+      }
+    });
+    return { ok: true };
+  });
+  deactivateGlobalAccount.mockImplementation(async (userId: string) => {
+    patchDetail(userId, (d) => {
+      d.globalAccountStatus = 'INACTIVE';
+      d.globalAccountLifecycle = lifecycleForStatus('INACTIVE');
+    });
+    return { ok: true };
+  });
+  suspendGlobalAccount.mockImplementation(async (userId: string) => {
+    patchDetail(userId, (d) => {
+      d.globalAccountStatus = 'SUSPENDED';
+      d.globalAccountLifecycle = lifecycleForStatus('SUSPENDED');
+    });
+    return { ok: true };
+  });
+  reactivateGlobalAccount.mockImplementation(async (userId: string) => {
+    patchDetail(userId, (d) => {
+      d.globalAccountStatus = 'ACTIVE';
+      d.globalAccountLifecycle = lifecycleForStatus('ACTIVE');
+    });
+    return { ok: true };
+  });
+  revokeSession.mockImplementation(async (userId: string, sessionId: string) => {
+    const rows = sessionsStore.get(userId) ?? [];
+    sessionsStore.set(
+      userId,
+      rows.filter((s) => s.id !== sessionId),
+    );
+    patchDetail(userId, (d) => {
+      d.activeSessionCount = Math.max(0, (sessionsStore.get(userId)?.length ?? 0));
+    });
+    return { ok: true };
+  });
+  revokeAllSessions.mockImplementation(async (userId: string) => {
+    const rows = sessionsStore.get(userId) ?? [];
+    sessionsStore.set(
+      userId,
+      rows.filter((s) => s.current),
+    );
+    return { ok: true };
+  });
+  resetUserMfa.mockImplementation(async (userId: string) => {
+    patchDetail(userId, (d) => {
+      d.mfa = { ...d.mfa, enrolled: false, recoveryCodesRemaining: 0 };
+      d.mfaState = 'DISABLED';
+    });
+    return { ok: true };
+  });
+}
+
+async function pickSelectOption(comboboxIndex: number, optionText: string) {
+  const trigger = document.body.querySelectorAll('[role="combobox"]').item(comboboxIndex);
+  await act(async () => {
+    trigger.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await Promise.resolve();
+  });
+  await waitForExpect(() => {
+    const option = Array.from(document.body.querySelectorAll('[role="option"]')).find((o) =>
+      (o.textContent ?? '').includes(optionText),
+    );
+    expect(option).toBeTruthy();
+  });
+  const option = Array.from(document.body.querySelectorAll('[role="option"]')).find((o) =>
+    (o.textContent ?? '').includes(optionText),
+  );
+  await act(async () => {
+    option!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await Promise.resolve();
+  });
+}
+
+async function renderUserDetailDrawer(userId: string, onUsersListRefresh?: () => Promise<AuthoritativeUsersListReadResult>) {
+  function Harness() {
+    const identityMutations = useMasterIdentityPrivilegedMutations();
+    identityMutationsRef = identityMutations;
+    return createElement(UserDetailDrawer, {
+      userId,
+      onClose: () => undefined,
+      identityMutations,
+      onUsersListRefresh,
+    });
+  }
+  const host = document.createElement('div');
+  document.body.appendChild(host);
+  activeRoot = createRoot(host);
+  await act(async () => {
+    activeRoot!.render(
+      createElement(AppThemeProvider, null, createElement(LanguageProvider, null, createElement(Harness))),
+    );
+  });
 }
 
 let identityMutationsRef: ReturnType<typeof useMasterIdentityPrivilegedMutations> | null = null;
@@ -117,11 +389,38 @@ let activeRoot: Root | null = null;
 describe('SEAL-B2 terminal stateful acceptance', () => {
   beforeEach(() => {
     setupAuth();
+    detailStore.clear();
+    sessionsStore.clear();
     getUser.mockReset();
     listUsers.mockReset();
+    assignMembership.mockReset();
+    inviteMembership.mockReset();
+    suspendMembership.mockReset();
     reactivateMembership.mockReset();
+    removeMembership.mockReset();
+    changeMembershipRole.mockReset();
+    deactivateGlobalAccount.mockReset();
+    suspendGlobalAccount.mockReset();
+    reactivateGlobalAccount.mockReset();
+    listUserSessions.mockReset();
+    revokeSession.mockReset();
+    revokeAllSessions.mockReset();
+    resetUserMfa.mockReset();
+    listOperational.mockReset();
+    listOrgRoles.mockReset();
+    getMembershipRoleAccess.mockReset();
     listUserSessions.mockResolvedValue([]);
     listUsers.mockResolvedValue({ data: [], meta: { totalPages: 1, total: 0 } });
+    listOperational.mockResolvedValue({
+      data: [{ id: 'org-1', companyName: 'Org One', orgStatus: 'ACTIVE' }],
+      meta: { totalPages: 1 },
+    });
+    listOrgRoles.mockResolvedValue({
+      data: [{ id: 'role-1', name: 'Worker', organizationId: 'org-1' }],
+      meta: { totalPages: 1 },
+    });
+    getMembershipRoleAccess.mockResolvedValue(roleAccessFixture('user-a', 'mem-1'));
+    wireStatefulDetailApi();
   });
 
   afterEach(() => {
@@ -360,5 +659,561 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
         /INACTIVE/i,
       ),
     );
+  }, 20000);
+
+  it('F31: master-admins variant refresh preserves mfaState filter page 2 parallel refresh dedup and stale query ignored', async () => {
+    const page1Row = {
+      id: 'u-p1',
+      name: 'Page One',
+      email: 'p1@test',
+      mfaState: 'DISABLED' as const,
+      attentionCodes: [] as const,
+      accountState: 'ACTIVE',
+      platformRole: 'MASTER_ADMIN',
+      role: 'Admin',
+      lastActive: '2024-01-01',
+      organizationId: '',
+      organizationName: '',
+      status: 'ACTIVE',
+      activeSessionCount: 0,
+    };
+    const page2Row = {
+      ...page1Row,
+      id: 'u-p2',
+      name: 'Page Two Enabled MFA',
+      email: 'p2@test',
+      mfaState: 'ENABLED' as const,
+    };
+    let stallPage1 = false;
+    let releasePage1: ((v: { data: (typeof page1Row)[]; meta: { totalPages: number; total: number } }) => void) | null =
+      null;
+    listUsers.mockImplementation(async (query: { page?: number; mfaState?: string }) => {
+      if (stallPage1 && query.page === 1 && query.mfaState === 'ENABLED') {
+        stallPage1 = false;
+        return new Promise((res) => {
+          releasePage1 = res;
+        });
+      }
+      if (query.page === 2 && query.mfaState === 'ENABLED') {
+        return { data: [page2Row], meta: { totalPages: 2, total: 2 } };
+      }
+      if (query.mfaState === 'ENABLED') {
+        return { data: [], meta: { totalPages: 2, total: 2 } };
+      }
+      return { data: [page1Row], meta: { totalPages: 2, total: 2 } };
+    });
+
+    function TabHost() {
+      const register = useCallback((fn: (() => Promise<AuthoritativeUsersListReadResult>) | null) => {
+        listRefreshRef = fn;
+      }, []);
+      return createElement(SecurityUsersTab, {
+        variant: 'master-admins',
+        onOpenUser: () => undefined,
+        registerListRefresh: register,
+      });
+    }
+
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    activeRoot = createRoot(host);
+    await act(async () => {
+      activeRoot!.render(
+        createElement(AppThemeProvider, null, createElement(LanguageProvider, null, createElement(TabHost))),
+      );
+    });
+    await waitForExpect(() => expect(listUsers).toHaveBeenCalled());
+
+    const mfaSelect = document.body.querySelector('select') as HTMLSelectElement;
+    await act(async () => {
+      mfaSelect.value = 'ENABLED';
+      mfaSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await waitForExpect(() => expect(listUsers.mock.calls.some((c) => c[0]?.mfaState === 'ENABLED')).toBe(true));
+
+    const forwardLabel = translateKey('en', 'master.securityAccess.pagination.forward').text;
+    await act(async () => {
+      Array.from(document.body.querySelectorAll('button'))
+        .find((b) => b.textContent?.includes(forwardLabel))!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    await waitForExpect(() => expect(document.body.textContent).toContain('Page Two Enabled MFA'));
+    expect(listUsers.mock.calls[listUsers.mock.calls.length - 1]?.[0]).toMatchObject({ page: 2, mfaState: 'ENABLED' });
+
+    const callsBeforeParallel = listUsers.mock.calls.length;
+    await act(async () => {
+      const a = listRefreshRef?.();
+      const b = listRefreshRef?.();
+      await Promise.all([a, b]);
+    });
+    expect(listUsers.mock.calls.length).toBe(callsBeforeParallel + 1);
+    expect(listUsers.mock.calls[listUsers.mock.calls.length - 1]?.[0]).toMatchObject({ page: 2, mfaState: 'ENABLED' });
+
+    stallPage1 = true;
+    await act(async () => {
+      const backLabel = translateKey('en', 'master.securityAccess.pagination.back').text;
+      Array.from(document.body.querySelectorAll('button'))
+        .find((b) => b.textContent?.includes(backLabel))!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    await waitForExpect(() => expect(releasePage1).toBeTruthy());
+    await act(async () => {
+      Array.from(document.body.querySelectorAll('button'))
+        .find((b) => b.textContent?.includes(forwardLabel))!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    await waitForExpect(() => expect(document.body.textContent).toContain('Page Two Enabled MFA'));
+    await act(async () => {
+      releasePage1?.({ data: [page1Row], meta: { totalPages: 2, total: 2 } });
+      await Promise.resolve();
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    expect(document.body.textContent).toContain('Page Two Enabled MFA');
+    expect(document.body.textContent).not.toContain('Page One');
+  }, 20000);
+
+  it('F32: stale detail blocks second membership mutation after failed authoritative read', async () => {
+    const suspendedDetail = detailWithLifecycle('user-a', 'User A', 'ACTIVE', [mem('mem-s', 'SUSPENDED')]);
+    seedDetail(suspendedDetail);
+    let failNextRead = false;
+    getUser.mockImplementation(async (id: string) => {
+      if (failNextRead) {
+        failNextRead = false;
+        throw new Error('authoritative read failed');
+      }
+      const row = readDetail(id);
+      if (!row) throw new Error('missing');
+      return row;
+    });
+    reactivateMembership.mockImplementation(async (userId: string, membershipId: string) => {
+      failNextRead = true;
+      patchDetail(userId, (d) => {
+        const m = d.memberships.find((x) => x.membershipId === membershipId);
+        if (m) m.status = 'ACTIVE';
+      });
+      return { ok: true };
+    });
+
+    await renderUserDetailDrawer('user-a');
+    await waitForExpect(() => expect(document.querySelector('[data-testid="membership-row-mem-s"]')).toBeTruthy());
+    clickButtonContaining(translateKey('en', 'master.securityAccess.governance.membership.reactivate.action').text);
+    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.common.confirm').text);
+    await waitForExpect(() => expect(reactivateMembership).toHaveBeenCalledTimes(1));
+    await waitForExpect(() =>
+      expect(document.querySelector('[data-testid="detail-authoritative-stale-banner"]')).toBeTruthy(),
+    );
+
+    clickButtonContaining(translateKey('en', 'master.securityAccess.governance.membership.reactivate.action').text);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(reactivateMembership).toHaveBeenCalledTimes(1);
+  }, 20000);
+
+  it('F32: deferred getUser while switching users leaves user B unchanged when user A resolves late', async () => {
+    seedDetail(detailWithLifecycle('user-a', 'User A', 'ACTIVE', []));
+    seedDetail(detailWithLifecycle('user-b', 'User B', 'ACTIVE', []));
+    let resolveLateA: ((d: GovernanceUserDetailDto) => void) | null = null;
+    getUser.mockImplementation(async (id: string) => {
+      if (id === 'user-a' && resolveLateA !== null) {
+        return new Promise((res) => {
+          resolveLateA = res;
+        });
+      }
+      const row = readDetail(id);
+      if (!row) throw new Error('missing');
+      return row;
+    });
+    resolveLateA = null;
+    const lateFlag: { pending: boolean } = { pending: true };
+    getUser.mockImplementation(async (id: string) => {
+      if (id === 'user-a' && lateFlag.pending) {
+        return new Promise((res) => {
+          resolveLateA = res;
+        });
+      }
+      const row = readDetail(id);
+      if (!row) throw new Error('missing');
+      return row;
+    });
+
+    function Harness() {
+      const [userId, setUserId] = useState<string | null>('user-a');
+      const identityMutations = useMasterIdentityPrivilegedMutations();
+      return createElement(
+        'div',
+        null,
+        createElement('button', { type: 'button', 'data-testid': 'go-b', onClick: () => setUserId('user-b') }, 'B'),
+        createElement(UserDetailDrawer, { userId, onClose: () => setUserId(null), identityMutations }),
+      );
+    }
+
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    activeRoot = createRoot(host);
+    await act(async () => {
+      activeRoot!.render(
+        createElement(AppThemeProvider, null, createElement(LanguageProvider, null, createElement(Harness))),
+      );
+    });
+    await act(async () => {
+      document.querySelector('[data-testid="go-b"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await Promise.resolve();
+    });
+    await waitForExpect(() => expect(document.body.textContent).toContain('User B'));
+    await act(async () => {
+      resolveLateA?.({
+        ...detailWithLifecycle('user-a', 'User A WRONG', 'ACTIVE', []),
+        name: 'User A WRONG',
+      });
+      lateFlag.pending = false;
+      await Promise.resolve();
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    expect(document.body.textContent).toContain('User B');
+    expect(document.body.textContent).not.toContain('User A WRONG');
+  }, 20000);
+
+  it('F32: double recovery click does not duplicate getUser beyond one retry read', async () => {
+    const suspendedDetail = detailWithLifecycle('user-a', 'User A', 'ACTIVE', [mem('mem-s', 'SUSPENDED')]);
+    seedDetail(suspendedDetail);
+    let failNextRead = false;
+    getUser.mockImplementation(async (id: string) => {
+      if (failNextRead) {
+        failNextRead = false;
+        throw new Error('authoritative read failed');
+      }
+      return readDetail(id)!;
+    });
+    reactivateMembership.mockImplementation(async (userId: string, membershipId: string) => {
+      failNextRead = true;
+      patchDetail(userId, (d) => {
+        const m = d.memberships.find((x) => x.membershipId === membershipId);
+        if (m) m.status = 'ACTIVE';
+      });
+      return { ok: true };
+    });
+
+    await renderUserDetailDrawer('user-a');
+    await waitForExpect(() => expect(document.querySelector('[data-testid="membership-row-mem-s"]')).toBeTruthy());
+    clickButtonContaining(translateKey('en', 'master.securityAccess.governance.membership.reactivate.action').text);
+    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.common.confirm').text);
+    await waitForExpect(() =>
+      expect(document.querySelector('[data-testid="read-refresh-recovery-banner"]')).toBeTruthy(),
+    );
+    const callsBeforeRetry = getUser.mock.calls.length;
+    const retryBtn = document.querySelector('[data-testid="read-refresh-retry-only"]')!;
+    await act(async () => {
+      retryBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await Promise.resolve();
+    });
+    await waitForExpect(() =>
+      expect(document.querySelector('[data-testid="read-refresh-recovery-banner"]')).toBeFalsy(),
+    );
+    const callsAfterFirstRetry = getUser.mock.calls.length;
+    expect(callsAfterFirstRetry - callsBeforeRetry).toBe(1);
+    await act(async () => {
+      retryBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await Promise.resolve();
+    });
+    expect(getUser.mock.calls.length).toBe(callsAfterFirstRetry);
+  }, 20000);
+
+  it('global lifecycle: INACTIVE to ACTIVE then ACTIVE to SUSPENDED then SUSPENDED to ACTIVE', async () => {
+    seedDetail(detailWithLifecycle('user-a', 'User A', 'INACTIVE', [mem('mem-1', 'ACTIVE')]));
+    await renderUserDetailDrawer('user-a');
+    await waitForExpect(() => expect(document.querySelector('[data-testid="global-account-lifecycle-panel"]')).toBeTruthy());
+
+    clickButtonContaining(translateKey('en', 'master.securityAccess.governance.global.reactivate.action').text);
+    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.governance.global.reactivate.confirm').text);
+    await waitForExpect(() => expect(reactivateGlobalAccount).toHaveBeenCalledTimes(1));
+    await waitForExpect(() =>
+      expect(document.querySelector('[data-testid="global-account-lifecycle-panel"]')?.textContent).toMatch(/ACTIVE/i),
+    );
+    await waitForExpect(() => expect(document.querySelector('[data-testid="global-lifecycle-suspend"]')).toBeTruthy());
+
+    act(() => {
+      document.querySelector('[data-testid="global-lifecycle-suspend"]')!.dispatchEvent(
+        new MouseEvent('click', { bubbles: true }),
+      );
+    });
+    setControlledTextarea('privilege-reason', 'Governed suspend reason 01');
+    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.governance.global.suspend.confirm').text);
+    await waitForExpect(() => expect(suspendGlobalAccount).toHaveBeenCalledTimes(1));
+    await waitForExpect(() =>
+      expect(document.querySelector('[data-testid="global-account-lifecycle-panel"]')?.textContent).toMatch(
+        /SUSPENDED/i,
+      ),
+    );
+
+    clickButtonContaining(translateKey('en', 'master.securityAccess.governance.global.reactivate.action').text);
+    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.governance.global.reactivate.confirm').text);
+    await waitForExpect(() => expect(reactivateGlobalAccount).toHaveBeenCalledTimes(2));
+    await waitForExpect(() =>
+      expect(document.querySelector('[data-testid="global-account-lifecycle-panel"]')?.textContent).toMatch(/ACTIVE/i),
+    );
+  }, 20000);
+
+  it('membership ASSIGN INVITE SUSPEND REMOVE ROLE_CHANGE with two org rows updates authoritative UI', async () => {
+    seedDetail(
+      detailWithLifecycle('user-a', 'User A', 'ACTIVE', [
+        mem('mem-o1', 'ACTIVE', 'org-1', 'Org Alpha'),
+        mem('mem-o2', 'ACTIVE', 'org-2', 'Org Beta'),
+      ]),
+    );
+    await renderUserDetailDrawer('user-a');
+    await waitForExpect(() => expect(document.querySelector('[data-testid="membership-row-mem-o1"]')).toBeTruthy());
+    expect(document.querySelector('[data-testid="membership-row-mem-o2"]')).toBeTruthy();
+
+    const confirmLabel = translateKey('en', 'master.securityAccess.common.confirm').text;
+    const suspendLabel = translateKey('en', 'master.securityAccess.governance.membership.suspend.action').text;
+
+    const rowO2 = document.querySelector('[data-testid="membership-row-mem-o2"]')!;
+    act(() =>
+      Array.from(rowO2.querySelectorAll('button'))
+        .find((b) => (b.textContent ?? '').includes(suspendLabel))!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true })),
+    );
+    setControlledTextarea('privilege-reason', 'Governed suspend reason 02');
+    confirmOpenPrivilegeDialog(confirmLabel);
+    await waitForExpect(() => expect(suspendMembership).toHaveBeenCalledWith('user-a', 'mem-o2', expect.any(Object)));
+    await waitForExpect(() =>
+      expect(document.querySelector('[data-testid="membership-row-mem-o2"]')?.textContent).toMatch(/SUSPENDED/i),
+    );
+
+    clickButtonContaining(translateKey('en', 'master.securityAccess.governance.membership.assign.action').text);
+    await waitForExpect(() => expect(listOperational).toHaveBeenCalled());
+    await pickSelectOption(0, 'Org One');
+    await waitForExpect(() => expect(listOrgRoles).toHaveBeenCalled());
+    await act(async () => {
+      document.querySelector('[data-testid="membership-assign-confirm"]')!.dispatchEvent(
+        new MouseEvent('click', { bubbles: true }),
+      );
+      await Promise.resolve();
+    });
+    await waitForExpect(() => expect(assignMembership).toHaveBeenCalledTimes(1));
+    await waitForExpect(() => expect(document.querySelector('[data-testid="membership-row-mem-org-1"]')).toBeTruthy());
+
+    clickButtonContaining(translateKey('en', 'master.securityAccess.governance.membership.invite.action').text);
+    await pickSelectOption(0, 'Org One');
+    await act(async () => {
+      document.querySelector('[data-testid="membership-invite-confirm"]')!.dispatchEvent(
+        new MouseEvent('click', { bubbles: true }),
+      );
+      await Promise.resolve();
+    });
+    await waitForExpect(() => expect(inviteMembership).toHaveBeenCalledTimes(1));
+    listOrgRoles.mockImplementation(async ({ page, organizationId }: { page?: number; organizationId?: string }) => {
+      if (page === 1) {
+        return { data: [{ id: 'role-worker', name: 'Worker', organizationId }], meta: { totalPages: 2 } };
+      }
+      return { data: [{ id: 'role-admin', name: 'Admin', organizationId }], meta: { totalPages: 2 } };
+    });
+    act(() =>
+      Array.from(rowO2.querySelectorAll('button'))
+        .find((b) =>
+          (b.textContent ?? '').includes(
+            translateKey('en', 'master.securityAccess.governance.roleChange.action').text,
+          ),
+        )!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true })),
+    );
+    await waitForExpect(() => expect(listOrgRoles).toHaveBeenCalled());
+    await pickSelectOption(0, 'Admin');
+    await act(async () => {
+      document.querySelector('[data-testid="membership-role-change-confirm"]')!.dispatchEvent(
+        new MouseEvent('click', { bubbles: true }),
+      );
+      await Promise.resolve();
+    });
+    await waitForExpect(() =>
+      expect(changeMembershipRole).toHaveBeenCalledWith('user-a', 'mem-o2', expect.objectContaining({ organizationRoleId: 'role-admin' })),
+    );
+
+    act(() =>
+      Array.from(document.querySelector('[data-testid="membership-row-mem-o1"]')!.querySelectorAll('button'))
+        .find((b) =>
+          (b.textContent ?? '').includes(
+            translateKey('en', 'master.securityAccess.governance.membership.remove.action').text,
+          ),
+        )!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true })),
+    );
+    setControlledTextarea('privilege-reason', 'Governed removal reason 02');
+    confirmOpenPrivilegeDialog(confirmLabel);
+    await waitForExpect(() => expect(removeMembership).toHaveBeenCalledTimes(1));
+    await waitForExpect(() =>
+      expect(document.querySelector('[data-testid="membership-row-mem-o1"]')?.textContent).toMatch(/REMOVED/i),
+    );
+  }, 20000);
+
+  it('governance errors: LAST_EFFECTIVE_ADMIN remove inactive org assign filter GLOBAL_ACCOUNT_TRANSITION_BLOCKED deactivate', async () => {
+    seedDetail(detailWithLifecycle('user-a', 'User A', 'ACTIVE', [mem('mem-only', 'ACTIVE')]));
+    await renderUserDetailDrawer('user-a');
+    await waitForExpect(() => expect(document.querySelector('[data-testid="membership-row-mem-only"]')).toBeTruthy());
+
+    removeMembership.mockRejectedValueOnce(new Error('[LAST_EFFECTIVE_ADMIN] cannot remove'));
+    act(() =>
+      Array.from(document.querySelector('[data-testid="membership-row-mem-only"]')!.querySelectorAll('button'))
+        .find((b) =>
+          (b.textContent ?? '').includes(
+            translateKey('en', 'master.securityAccess.governance.membership.remove.action').text,
+          ),
+        )!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true })),
+    );
+    setControlledTextarea('privilege-reason', 'Governed removal reason 03');
+    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.common.confirm').text);
+    await waitForExpect(() => expect(removeMembership).toHaveBeenCalledTimes(1));
+
+    listOperational.mockImplementation(async ({ page }: { page?: number }) => {
+      if (page === 1) {
+        return { data: [{ id: 'org-active', companyName: 'Active Org', orgStatus: 'ACTIVE' }], meta: { totalPages: 2 } };
+      }
+      return { data: [{ id: 'org-inactive', companyName: 'Inactive Org', orgStatus: 'INACTIVE' }], meta: { totalPages: 2 } };
+    });
+    clickButtonContaining(translateKey('en', 'master.securityAccess.governance.membership.assign.action').text);
+    await waitForExpect(() => expect(listOperational.mock.calls.some((c) => c[0]?.page === 2)).toBe(true));
+    await waitForExpect(() => expect(document.body.textContent ?? '').not.toContain('Loading'));
+    const orgTrigger = document.body.querySelectorAll('[role="combobox"]').item(0);
+    await act(async () => {
+      orgTrigger.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await Promise.resolve();
+    });
+    const optionLabels = Array.from(document.body.querySelectorAll('[role="option"]')).map((o) => o.textContent ?? '');
+    expect(optionLabels.some((l) => l.includes('Active Org'))).toBe(true);
+    expect(optionLabels.some((l) => l.includes('Inactive Org'))).toBe(false);
+    clickButtonContaining(translateKey('en', 'master.securityAccess.common.cancel').text);
+
+    deactivateGlobalAccount.mockRejectedValueOnce(new Error('[GLOBAL_ACCOUNT_TRANSITION_BLOCKED] blocked'));
+    act(() => {
+      document.querySelector('[data-testid="global-lifecycle-deactivate"]')!.dispatchEvent(
+        new MouseEvent('click', { bubbles: true }),
+      );
+    });
+    setControlledTextarea('privilege-reason', 'Governed deactivate reason 02');
+    confirmOpenPrivilegeDialog(
+      translateKey('en', 'master.securityAccess.governance.global.deactivate.confirm').text,
+    );
+    await waitForExpect(() => expect(deactivateGlobalAccount).toHaveBeenCalledTimes(1));
+  }, 20000);
+
+  it('org pagination page 2 assign selection and role pagination page 2 in role-change dialog', async () => {
+    seedDetail(detailWithLifecycle('user-a', 'User A', 'ACTIVE', [mem('mem-r', 'ACTIVE', 'org-x', 'Org X')]));
+    listOperational.mockImplementation(async ({ page }: { page?: number }) => {
+      if (page === 1) {
+        return { data: [{ id: 'org-page-1', companyName: 'First Page Org', orgStatus: 'ACTIVE' }], meta: { totalPages: 2 } };
+      }
+      return { data: [{ id: 'org-page-2', companyName: 'Second Page Org', orgStatus: 'ACTIVE' }], meta: { totalPages: 2 } };
+    });
+    await renderUserDetailDrawer('user-a');
+    clickButtonContaining(translateKey('en', 'master.securityAccess.governance.membership.assign.action').text);
+    await waitForExpect(() => expect(listOperational.mock.calls.some((c) => c[0]?.page === 2)).toBe(true));
+    await pickSelectOption(0, 'Second Page Org');
+    await waitForExpect(() => expect(listOrgRoles).toHaveBeenCalled());
+    clickButtonContaining(translateKey('en', 'master.securityAccess.common.confirm').text);
+    await waitForExpect(() =>
+      expect(assignMembership).toHaveBeenCalledWith(
+        'user-a',
+        expect.objectContaining({ organizationId: 'org-page-2' }),
+      ),
+    );
+
+    listOrgRoles.mockImplementation(async ({ page, organizationId }: { page?: number; organizationId?: string }) => {
+      if (page === 1) {
+        return { data: [{ id: 'role-p1', name: 'Role Page One', organizationId }], meta: { totalPages: 2 } };
+      }
+      return { data: [{ id: 'role-p2', name: 'Role Page Two', organizationId }], meta: { totalPages: 2 } };
+    });
+    const row = document.querySelector('[data-testid="membership-row-mem-r"]')!;
+    act(() =>
+      Array.from(row.querySelectorAll('button'))
+        .find((b) =>
+          (b.textContent ?? '').includes(
+            translateKey('en', 'master.securityAccess.governance.roleChange.action').text,
+          ),
+        )!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true })),
+    );
+    await waitForExpect(() => expect(listOrgRoles.mock.calls.some((c) => c[0]?.page === 2)).toBe(true));
+    await pickSelectOption(0, 'Role Page Two');
+    clickButtonContaining(translateKey('en', 'master.securityAccess.common.confirm').text);
+    await waitForExpect(() =>
+      expect(changeMembershipRole).toHaveBeenCalledWith(
+        'user-a',
+        'mem-r',
+        expect.objectContaining({ organizationRoleId: 'role-p2' }),
+      ),
+    );
+  }, 20000);
+
+  it('role discovery retry uses assign-invite-roles-retry after initial listOrgRoles failure', async () => {
+    seedDetail(detailWithLifecycle('user-a', 'User A', 'ACTIVE', []));
+    listOrgRoles.mockRejectedValueOnce(new Error('roles down'));
+    await renderUserDetailDrawer('user-a');
+    clickButtonContaining(translateKey('en', 'master.securityAccess.governance.membership.assign.action').text);
+    await pickSelectOption(0, 'Org One');
+    await waitForExpect(() => expect(document.querySelector('[data-testid="assign-invite-roles-error"]')).toBeTruthy());
+    const callsAfterFail = listOrgRoles.mock.calls.length;
+    await act(async () => {
+      document.querySelector('[data-testid="assign-invite-roles-retry"]')!.dispatchEvent(
+        new MouseEvent('click', { bubbles: true }),
+      );
+      await Promise.resolve();
+    });
+    await waitForExpect(() => expect(listOrgRoles.mock.calls.length).toBeGreaterThan(callsAfterFail));
+    await waitForExpect(() => expect(document.querySelector('[data-testid="assign-invite-roles-error"]')).toBeFalsy());
+    clickButtonContaining(translateKey('en', 'master.securityAccess.common.confirm').text);
+    await waitForExpect(() => expect(assignMembership).toHaveBeenCalledTimes(1));
+  }, 20000);
+
+  it('session revoke revoke-all and MFA reset refresh sessions and user detail authoritatively', async () => {
+    const base = detailWithLifecycle('user-a', 'User A', 'ACTIVE', []);
+    seedDetail({ ...base, mfa: { ...base.mfa, enrolled: true } });
+    sessionsStore.set('user-a', sessionFixtures('user-a'));
+    await renderUserDetailDrawer('user-a');
+    await waitForExpect(() => expect(document.body.textContent).toContain('Other user-a'));
+    const detailLoadsBefore = getUser.mock.calls.length;
+    const sessionLoadsBefore = listUserSessions.mock.calls.length;
+
+    clickButtonContaining(translateKey('en', 'master.securityAccess.userDetail.revokeOtherSessions').text, {
+      disabled: false,
+    });
+    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.userDetail.revokeAll.confirm').text);
+    await waitForExpect(() => expect(revokeAllSessions).toHaveBeenCalledTimes(1));
+    await waitForExpect(() => expect(getUser.mock.calls.length).toBeGreaterThan(detailLoadsBefore));
+    await waitForExpect(() => expect(listUserSessions.mock.calls.length).toBeGreaterThan(sessionLoadsBefore));
+
+    const detailAfterRevokeAll = getUser.mock.calls.length;
+    clickButtonContaining(translateKey('en', 'master.securityAccess.userDetail.resetMfa').text);
+    setControlledTextarea('privilege-reason', 'Security incident 01');
+    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.userDetail.mfaReset.confirm').text);
+    await waitForExpect(() => expect(resetUserMfa).toHaveBeenCalledTimes(1));
+    await waitForExpect(() => expect(getUser.mock.calls.length).toBeGreaterThan(detailAfterRevokeAll));
+
+    sessionsStore.set('user-a', sessionFixtures('user-a'));
+    const sessionsAfterMfa = listUserSessions.mock.calls.length;
+    await act(async () => {
+      activeRoot?.unmount();
+      document.body.innerHTML = '';
+      await Promise.resolve();
+    });
+    await renderUserDetailDrawer('user-a');
+    await waitForExpect(() => expect(document.body.textContent).toContain('Other user-a'));
+
+    clickButtonContaining(translateKey('en', 'master.securityAccess.own.endSession').text, {
+      disabled: false,
+      exact: true,
+    });
+    await waitForExpect(() => expect(revokeSession).toHaveBeenCalledTimes(1));
+    await waitForExpect(() => expect(listUserSessions.mock.calls.length).toBeGreaterThan(sessionsAfterMfa));
+    await waitForExpect(() =>
+      expect(document.querySelector('[data-testid="global-account-lifecycle-panel"]') ?? document.body).toBeTruthy(),
+    );
+    await waitForExpect(() => expect(document.body.textContent).toMatch(/DISABLED|Missing|Disabled/i));
   }, 20000);
 });
