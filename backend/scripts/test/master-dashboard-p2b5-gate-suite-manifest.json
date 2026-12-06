@@ -74,7 +74,7 @@
     {
       "id": "GATE_TYPECHECK",
       "description": "Backend and frontend TypeScript typecheck",
-      "shell": "cd backend && npm ci && NODE_OPTIONS=--max-old-space-size=8192 npx tsc --noEmit -p tsconfig.json && cd ../frontend && npm ci && npx tsc -b",
+      "shell": "cd backend && npm ci && NODE_OPTIONS=--max-old-space-size=12288 npx tsc --noEmit -p tsconfig.json && cd ../frontend && npm ci && npx tsc -b",
       "localCertification": false,
       "requiresDisposableInfraGuard": false
     },
