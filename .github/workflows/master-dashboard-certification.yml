@@ -1,0 +1,376 @@
+name: Master Dashboard — P2B.5 integrated certification CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - 'cursor/master-dashboard-*'
+      - 'cursor/*-90d9'
+
+concurrency:
+  group: master-dashboard-cert-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '20'
+  DATABASE_URL: postgresql://synqdrive:synqdrive@127.0.0.1:5432/synqdrive_ci_ephemeral?schema=public
+  REDIS_HOST: 127.0.0.1
+  REDIS_PORT: 6379
+  JWT_SECRET: ci-synqdrive-nest-boot-check-jwt-secret-not-for-production
+  MASTER_DASHBOARD_P2B5_EVIDENCE_DIR: ${{ github.workspace }}/master-dashboard-p2b5-cert-evidence
+  MASTER_DASHBOARD_P2A_EVIDENCE_DIR: ${{ github.workspace }}/master-dashboard-p2b5-cert-evidence/p2a-r3
+  GITHUB_RUN_ID: ${{ github.run_id }}
+  GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+
+jobs:
+  install-lockfile:
+    name: Install (lockfile)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - run: npm ci
+        working-directory: backend
+      - run: npm ci
+        working-directory: frontend
+
+  execution-authority:
+    name: Execution authority (manifest ↔ workflow)
+    needs: install-lockfile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: mkdir -p "${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}"
+      - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_EXECUTION_AUTHORITY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2b5-evidence-job-execution-authority
+          path: master-dashboard-p2b5-cert-evidence/gate-*.json
+          if-no-files-found: error
+          retention-days: 14
+
+  typecheck:
+    name: Typecheck
+    needs: [install-lockfile, execution-authority]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - run: mkdir -p "${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}"
+      - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_TYPECHECK
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2b5-evidence-job-typecheck
+          path: master-dashboard-p2b5-cert-evidence/gate-*.json
+          if-no-files-found: error
+          retention-days: 14
+
+  backend-certification:
+    name: Backend certification matrix
+    needs: [install-lockfile, execution-authority]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci && npx prisma generate
+        working-directory: backend
+      - run: mkdir -p "${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}"
+      - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_TRACEABILITY
+      - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_FAIL_CLOSED_NEGATIVE
+      - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_INTEGRATED_ADVERSARIAL
+      - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_SHARED_MIRROR
+      - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_BACKEND_BOUNDED
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2b5-evidence-job-backend-certification
+          path: |
+            master-dashboard-p2b5-cert-evidence/gate-*.json
+            master-dashboard-p2b5-cert-evidence/reports/**
+          if-no-files-found: error
+          retention-days: 14
+
+  frontend-certification:
+    name: Frontend dashboard certification
+    needs: [install-lockfile, execution-authority]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: mkdir -p "${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}"
+      - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_FRONTEND_DASHBOARD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2b5-evidence-job-frontend-certification
+          path: |
+            master-dashboard-p2b5-cert-evidence/gate-*.json
+            master-dashboard-p2b5-cert-evidence/reports/**
+          if-no-files-found: error
+          retention-days: 14
+
+  playwright-p2a:
+    name: Playwright P2A/P2B (67 cases + manifest)
+    needs: [install-lockfile, execution-authority]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: bash ../backend/scripts/test/ci-playwright-install-chromium.sh
+        working-directory: frontend
+      - run: bash backend/scripts/test/master-dashboard-p2b5-disposable-infra-guard.sh
+      - run: mkdir -p "${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}/p2a-r3"
+      - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_PLAYWRIGHT_P2A
+        env:
+          CI: 'true'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2b5-evidence-job-playwright-p2a
+          path: |
+            master-dashboard-p2b5-cert-evidence/gate-*.json
+            master-dashboard-p2b5-cert-evidence/reports/**
+            master-dashboard-p2b5-cert-evidence/p2a-r3/**
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: master-dashboard-p2b5-playwright-diagnostics
+          path: |
+            frontend/playwright-report/**
+            frontend/test-results/**
+          if-no-files-found: ignore
+          retention-days: 14
+
+  i18n-authority:
+    name: i18n authority protection
+    needs: [install-lockfile, execution-authority]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: mkdir -p "${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}"
+      - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_I18N_AUTHORITY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2b5-evidence-job-i18n-authority
+          path: master-dashboard-p2b5-cert-evidence/gate-*.json
+          if-no-files-found: error
+          retention-days: 14
+
+  production-build:
+    name: Production build + runtime assets
+    needs: [install-lockfile, execution-authority]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - run: mkdir -p "${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}"
+      - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_PRODUCTION_BUILD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2b5-evidence-job-production-build
+          path: master-dashboard-p2b5-cert-evidence/gate-*.json
+          if-no-files-found: error
+          retention-days: 14
+
+  nest-boot-check:
+    name: Nest production boot check (disposable)
+    needs: [install-lockfile, execution-authority]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      - name: Start PostgreSQL (ephemeral CI)
+        run: bash backend/scripts/test/ci-start-postgres.sh
+        env:
+          CI_PG_CONTAINER: synqdrive-md-cert-postgres
+      - name: Start Redis (ephemeral CI)
+        run: bash backend/scripts/test/ci-start-redis.sh
+        env:
+          CI_REDIS_CONTAINER: synqdrive-md-cert-redis
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci && npx prisma generate
+        working-directory: backend
+      - run: mkdir -p "${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}"
+      - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_NEST_BOOT
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL }}
+          REDIS_HOST: ${{ env.REDIS_HOST }}
+          REDIS_PORT: ${{ env.REDIS_PORT }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2b5-evidence-job-nest-boot-check
+          path: master-dashboard-p2b5-cert-evidence/gate-*.json
+          if-no-files-found: error
+          retention-days: 14
+
+  release-isolation-proof:
+    name: Release isolation proof (exact head SHA)
+    needs: [install-lockfile, execution-authority]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - name: Verify git HEAD matches expected SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXPECTED_SHA="${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}"
+          HEAD_SHA="$(git rev-parse HEAD)"
+          echo "EXPECTED_SHA=${EXPECTED_SHA}"
+          echo "HEAD_SHA=${HEAD_SHA}"
+          if [[ "${HEAD_SHA}" != "${EXPECTED_SHA}" ]]; then
+            echo "ABORT: checkout HEAD does not match expected commit"
+            exit 1
+          fi
+      - run: mkdir -p "${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}"
+      - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_RELEASE_ISOLATION
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2b5-evidence-job-release-isolation-proof
+          path: master-dashboard-p2b5-cert-evidence/gate-*.json
+          if-no-files-found: error
+          retention-days: 14
+
+  module-registry:
+    name: Module registry validator
+    needs: [install-lockfile, execution-authority]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      - run: mkdir -p "${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}"
+      - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_MODULE_REGISTRY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2b5-evidence-job-module-registry
+          path: master-dashboard-p2b5-cert-evidence/gate-*.json
+          if-no-files-found: error
+          retention-days: 14
+
+  ci-gate:
+    name: CI gate (Master Dashboard certification)
+    runs-on: ubuntu-latest
+    if: always()
+    needs:
+      - install-lockfile
+      - execution-authority
+      - typecheck
+      - backend-certification
+      - frontend-certification
+      - playwright-p2a
+      - i18n-authority
+      - production-build
+      - nest-boot-check
+      - release-isolation-proof
+      - module-registry
+    steps:
+      - name: Fail closed on upstream job failure
+        shell: bash
+        run: |
+          set -euo pipefail
+          NEEDS='${{ toJson(needs) }}'
+          node -e "
+          const needs = JSON.parse(process.env.NEEDS_JSON);
+          const failed = Object.entries(needs).filter(([,v]) => v.result !== 'success').map(([k]) => k);
+          if (failed.length) {
+            console.error('[p2b5-ci-gate] upstream_failed:' + failed.join(','));
+            process.exit(1);
+          }
+          " 
+        env:
+          NEEDS_JSON: ${{ toJson(needs) }}
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: p2b5-evidence-job-*
+          path: master-dashboard-p2b5-cert-evidence
+          merge-multiple: true
+      - name: Ingest merged job evidence (reject duplicate gates before flatten)
+        run: >-
+          node backend/scripts/test/master-dashboard-p2b5-gate-orchestrator.mjs
+          --ingest-merged-evidence master-dashboard-p2b5-cert-evidence
+          master-dashboard-p2b5-cert-evidence-aggregate
+      - name: Verify mandatory gate evidence (fail-closed aggregate)
+        run: node backend/scripts/test/master-dashboard-p2b5-gate-orchestrator.mjs --validate-evidence master-dashboard-p2b5-cert-evidence-aggregate
+      - run: echo "All mandatory Master Dashboard P2B.5 certification gates passed (fail-closed aggregate)."
