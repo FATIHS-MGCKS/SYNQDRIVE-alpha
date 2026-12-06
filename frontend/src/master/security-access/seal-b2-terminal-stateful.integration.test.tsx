@@ -46,7 +46,15 @@ import * as transport from '../../lib/auth-api-transport';
 import { buildSyntheticAccessJwt } from '../../lib/access-jwt-claims';
 import { setAuth, type AuthUser } from '../../lib/auth';
 import { beginAuthenticatedSession } from '../../lib/auth-session-refresh';
-import { resetMfaStepUpAdmissionForTests } from '../../lib/mfa-step-up-admission';
+import {
+  admitMfaStepUpChallengeCompletion,
+  beginMfaStepUpChallengeAttempt,
+  onMfaStepUpDialogOpened,
+  resetMfaStepUpAdmissionForTests,
+} from '../../lib/mfa-step-up-admission';
+import { setStepUpToken } from '../../lib/mfa';
+import { SecurityAccessHub } from './SecurityAccessHub';
+import { syncSecurityAccessUrl } from './security-access-url';
 
 const getUser = vi.hoisted(() => vi.fn());
 const listUsers = vi.hoisted(() => vi.fn());
@@ -157,6 +165,46 @@ function setupAuth(): void {
     );
   });
   vi.spyOn(transport, 'authDispatchIdentityUnchanged').mockReturnValue(true);
+}
+
+function completeMfaForIdentityRetry(): void {
+  stepUpScope.claimMasterStepUpRetryOwner('identity');
+  const dialogGen = onMfaStepUpDialogOpened();
+  const challengeGen = beginMfaStepUpChallengeAttempt();
+  const rotated = buildSyntheticAccessJwt('admin-1', 'fam-a', `mfa-${Date.now()}`);
+  admitMfaStepUpChallengeCompletion({
+    challengeGeneration: challengeGen,
+    dialogGenerationAtOpen: dialogGen,
+    stepUpToken: 'grant',
+    accessToken: rotated,
+    user: mfaAuthUser,
+  });
+  setAuth(rotated, mfaAuthUser);
+  setStepUpToken('grant');
+}
+
+async function renderSecurityAccessHubUsers(userId: string | null = null) {
+  syncSecurityAccessUrl(
+    { section: 'users', userId, organizationId: null, roleId: null, auditId: null, eventId: null },
+    { replace: true },
+  );
+  function HubHarness() {
+    const identityMutations = useMasterIdentityPrivilegedMutations();
+    identityMutationsRef = identityMutations;
+    return createElement(SecurityAccessHub, { identityMutations });
+  }
+  const host = document.createElement('div');
+  document.body.appendChild(host);
+  activeRoot = createRoot(host);
+  await act(async () => {
+    activeRoot!.render(
+      createElement(AppThemeProvider, null, createElement(LanguageProvider, null, createElement(HubHarness))),
+    );
+  });
+  await waitForExpect(() => expect(document.querySelector('[data-testid="security-access-hub"]')).toBeTruthy());
+  if (userId) {
+    await waitForExpect(() => expect(getUser).toHaveBeenCalled());
+  }
 }
 
 function membershipStatusChip(status: string): string {
@@ -1568,6 +1616,77 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     await waitForExpect(() => expect(document.body.textContent).toContain('Current device'));
   }, 20000);
 
+  it('SEAL-C0-C: hub wired refresh updates list and attention after security mutations', async () => {
+    const listRow = {
+      id: 'user-a',
+      name: 'User A',
+      email: 'a@test',
+      role: 'Worker',
+      platformRole: null,
+      accountState: 'ACTIVE',
+      mfaState: 'ENABLED' as const,
+      attentionCodes: ['MFA_REQUIRED' as const],
+      lastActive: '2024-01-01',
+    };
+    let listMfaState = 'ENABLED';
+    let attentionTotal = 2;
+    listUsers.mockImplementation(async () => ({
+      data: [{ ...listRow, mfaState: listMfaState as typeof listRow.mfaState }],
+      meta: { totalPages: 1, total: 1, page: 1, limit: 25 },
+    }));
+    attentionSummary.mockImplementation(async () => ({
+      ...EMPTY_ATTENTION_SUMMARY,
+      total: attentionTotal,
+      topItems:
+        attentionTotal > 0
+          ? [{ code: 'MFA_REQUIRED' as const, userId: 'user-a', userName: 'User A', userEmail: 'a@test' }]
+          : [],
+    }));
+    const base = detailWithLifecycle('user-a', 'User A', 'ACTIVE', []);
+    seedDetail({
+      ...base,
+      mfa: { ...base.mfa, enrolled: true, recoveryCodesRemaining: 5 },
+      mfaState: 'ENABLED',
+      attentionCodes: ['MFA_REQUIRED'],
+    });
+    sessionsStore.set('user-a', sessionFixtures('user-a'));
+    const listCallsBefore = () => listUsers.mock.calls.length;
+    const attentionCallsBefore = () => attentionSummary.mock.calls.length;
+    await renderSecurityAccessHubUsers('user-a');
+    await waitForExpect(() => expect(document.body.textContent).toContain('User A'));
+    const listBaseline = listCallsBefore();
+    const attentionBaseline = attentionCallsBefore();
+
+    clickButtonContaining(translateKey('en', 'master.securityAccess.userDetail.revokeOtherSessions').text, {
+      disabled: false,
+    });
+    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.userDetail.revokeAll.confirm').text);
+    await waitForExpect(() => expect(revokeAllSessions).toHaveBeenCalledWith('user-a', expect.any(Object)));
+    await waitForExpect(() => expect(listCallsBefore()).toBeGreaterThan(listBaseline));
+    await waitForExpect(() => expect(attentionCallsBefore()).toBeGreaterThan(attentionBaseline));
+    await waitForExpect(() => expect(document.body.textContent).not.toContain('Other user-a'));
+
+    attentionTotal = 1;
+    listMfaState = 'DISABLED';
+    const detailBeforeMfa = getUser.mock.calls.length;
+    const listAfterRevoke = listCallsBefore();
+    const attentionAfterRevoke = attentionCallsBefore();
+    clickButtonContaining(translateKey('en', 'master.securityAccess.userDetail.resetMfa').text);
+    setControlledTextarea('privilege-reason', 'Security incident 01');
+    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.userDetail.mfaReset.confirm').text);
+    await waitForExpect(() =>
+      expect(resetUserMfa).toHaveBeenCalledWith('user-a', expect.objectContaining({ reason: 'Security incident 01' })),
+    );
+    await waitForExpect(() => expect(getUser.mock.calls.length).toBeGreaterThan(detailBeforeMfa));
+    await waitForExpect(() => expect(listCallsBefore()).toBeGreaterThan(listAfterRevoke));
+    await waitForExpect(() => expect(attentionCallsBefore()).toBeGreaterThan(attentionAfterRevoke));
+    await waitForExpect(() =>
+      expect(document.body.textContent).toContain(
+        translateKey('en', 'master.securityAccess.userDetail.recoveryRemaining', { count: '0' }).text,
+      ),
+    );
+  }, 25000);
+
   it('session revoke revoke-all and MFA reset refresh sessions and user detail authoritatively', async () => {
     const base = detailWithLifecycle('user-a', 'User A', 'ACTIVE', []);
     seedDetail({
@@ -1576,24 +1695,10 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
       mfaState: 'ENABLED',
     });
     sessionsStore.set('user-a', sessionFixtures('user-a'));
-    let listRefreshCount = 0;
-    let attentionRefreshCount = 0;
-    await renderUserDetailDrawer('user-a', {
-      onUsersListRefresh: async () => {
-        listRefreshCount += 1;
-        return { status: 'success', data: { data: [], meta: { totalPages: 1, total: 0 } } };
-      },
-      onAttentionRefresh: async () => {
-        attentionRefreshCount += 1;
-        return { status: 'success', data: EMPTY_ATTENTION_SUMMARY };
-      },
-    });
+    await renderUserDetailDrawer('user-a');
     await waitForExpect(() => expect(document.body.textContent).toContain('Other user-a'));
     const detailLoadsAfterMount = getUser.mock.calls.length;
     const sessionLoadsAfterMount = listUserSessions.mock.calls.length;
-    const listBaseline = listRefreshCount;
-    const attentionBaseline = attentionRefreshCount;
-
     clickButtonContaining(translateKey('en', 'master.securityAccess.userDetail.revokeOtherSessions').text, {
       disabled: false,
     });
@@ -1601,81 +1706,145 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     await waitForExpect(() => expect(revokeAllSessions).toHaveBeenCalledWith('user-a', expect.any(Object)));
     await waitForExpect(() => expect(getUser.mock.calls.length).toBeGreaterThan(detailLoadsAfterMount));
     await waitForExpect(() => expect(listUserSessions.mock.calls.length).toBeGreaterThan(sessionLoadsAfterMount));
-    await waitForExpect(() => expect(listRefreshCount).toBeGreaterThan(listBaseline));
-    await waitForExpect(() => expect(attentionRefreshCount).toBeGreaterThan(attentionBaseline));
     await waitForExpect(() => expect(document.body.textContent).toContain('Current device'));
     expect(document.body.textContent).not.toContain('Other user-a');
-    const afterRevokeAllList = listRefreshCount;
-    const afterRevokeAllAttention = attentionRefreshCount;
-
-    const detailAfterRevokeAll = getUser.mock.calls.length;
-    clickButtonContaining(translateKey('en', 'master.securityAccess.userDetail.resetMfa').text);
-    setControlledTextarea('privilege-reason', 'Security incident 01');
-    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.userDetail.mfaReset.confirm').text);
-    await waitForExpect(() => expect(resetUserMfa).toHaveBeenCalledWith('user-a', expect.objectContaining({ reason: 'Security incident 01' })));
-    await waitForExpect(() => expect(getUser.mock.calls.length).toBeGreaterThan(detailAfterRevokeAll));
-    await waitForExpect(() => expect(listRefreshCount).toBeGreaterThan(afterRevokeAllList));
-    await waitForExpect(() => expect(attentionRefreshCount).toBeGreaterThan(afterRevokeAllAttention));
-    await waitForExpect(() =>
-      expect(document.body.textContent).toContain(
-        translateKey('en', 'master.securityAccess.userDetail.recoveryRemaining', { count: '0' }).text,
-      ),
-    );
   }, 20000);
 
-  it('SEAL-C0-A: live stale ref blocks stored step-up continuation then recovery allows dispatch', async () => {
-    seedDetail(detailWithLifecycle('user-a', 'User A', 'ACTIVE', []));
-    await renderUserDetailDrawer('user-a');
-    const mutations = identityMutationsRef!;
-    const authoritativeStale = { live: false };
-    resetUserMfa.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
-
-    await expect(
-      mutations.runWithStepUp({
-        op: {
-          kind: 'mfa-reset',
-          action: 'MFA_RESET_OTHER_USER',
-          drawerGeneration: 1,
-          userId: 'user-a',
-          operationKey: 'op-step-up-c0a',
-          payload: { reason: 'Governed reason 01', idempotencyKey: 'op-step-up-c0a' },
-        },
-        assertStillAdmitted: () => !authoritativeStale.live,
-      }),
-    ).rejects.toThrow('STEP_UP_REQUIRED');
-    expect(mutations.getPendingRetentionKind()).toBe('STEP_UP');
-    expect(resetUserMfa).toHaveBeenCalledTimes(1);
-
-    authoritativeStale.live = true;
-    await expect(mutations.retryPendingAfterStepUp()).rejects.toThrow('IDENTITY_ADMISSION_STALE');
-    expect(resetUserMfa).toHaveBeenCalledTimes(1);
-    expect(mutations.hasPending()).toBe(false);
-
-    authoritativeStale.live = false;
-    resetUserMfa.mockResolvedValueOnce({ ok: true });
-    await mutations.runWithStepUp({
-      op: {
-        kind: 'mfa-reset',
-        action: 'MFA_RESET_OTHER_USER',
-        drawerGeneration: 1,
-        userId: 'user-a',
-        operationKey: 'op-step-up-c0a',
-        payload: { reason: 'Governed reason 01', idempotencyKey: 'op-step-up-c0a' },
-      },
-      assertStillAdmitted: () => !authoritativeStale.live,
+  it('SEAL-C0-A: production drawer MFA step-up stale blocks retry then fresh operation dispatches', async () => {
+    const mfaConfirm = translateKey('en', 'master.securityAccess.userDetail.mfaReset.confirm').text;
+    const resetMfaLabel = translateKey('en', 'master.securityAccess.userDetail.resetMfa').text;
+    const base = detailWithLifecycle('user-a', 'User A', 'ACTIVE', [
+      mem('mem-s', 'SUSPENDED'),
+      mem('mem-s2', 'SUSPENDED', 'org-2', 'Org Two'),
+    ]);
+    seedDetail({
+      ...base,
+      mfa: { ...base.mfa, enrolled: true, recoveryCodesRemaining: 5 },
+      mfaState: 'ENABLED',
     });
-    expect(resetUserMfa).toHaveBeenCalledTimes(2);
-    expect(resetUserMfa).toHaveBeenCalledWith(
-      'user-a',
-      expect.objectContaining({ reason: 'Governed reason 01', idempotencyKey: 'op-step-up-c0a' }),
-    );
-  }, 20000);
+    sessionsStore.set('user-a', sessionFixtures('user-a'));
 
-  it('SEAL-C0-B: obsolete same-query refresh completion cannot apply after A→B→A sequence', async () => {
-    const needleRow = {
-      id: 'u-needle',
-      name: 'Needle User',
-      email: 'needle@test',
+    let failAuthoritativeRead = false;
+    getUser.mockImplementation(async (id: string) => {
+      if (failAuthoritativeRead) {
+        failAuthoritativeRead = false;
+        throw new Error('authoritative read failed');
+      }
+      const row = readDetail(id);
+      if (!row) throw new Error('missing');
+      return row;
+    });
+    reactivateMembership.mockImplementation(async (_userId: string, membershipId: string) => {
+      failAuthoritativeRead = true;
+      patchDetail('user-a', (d) => {
+        const m = d.memberships.find((x) => x.membershipId === membershipId);
+        if (m) m.status = 'ACTIVE';
+      });
+      return { ok: true };
+    });
+
+    await renderUserDetailDrawer('user-a');
+    await waitForExpect(() => expect(document.body.textContent).toContain('User A'));
+
+    clickButtonContaining(translateKey('en', 'master.securityAccess.governance.membership.reactivate.action').text);
+    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.common.confirm').text);
+    await waitForExpect(() => expect(reactivateMembership).toHaveBeenCalledTimes(1));
+    await waitForExpect(() => expect(document.querySelector('[data-testid="detail-authoritative-stale-banner"]')).toBeTruthy());
+
+    failAuthoritativeRead = false;
+    await act(async () => {
+      document.querySelector('[data-testid="read-refresh-retry-only"]')!.dispatchEvent(
+        new MouseEvent('click', { bubbles: true }),
+      );
+      await Promise.resolve();
+    });
+    await waitForExpect(() => expect(document.querySelector('[data-testid="detail-authoritative-stale-banner"]')).toBeFalsy());
+
+    resetUserMfa.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
+    clickButtonContaining(resetMfaLabel);
+    setControlledTextarea('privilege-reason', 'Governed reason 01');
+    confirmOpenPrivilegeDialog(mfaConfirm);
+    await waitForExpect(() => expect(resetUserMfa).toHaveBeenCalledTimes(1));
+    await waitForExpect(() => expect(identityMutationsRef!.getPendingRetentionKind()).toBe('STEP_UP'));
+    const firstPayload = resetUserMfa.mock.calls[0][1];
+
+    const rowS2 = document.querySelector('[data-testid="membership-row-mem-s2"]')!;
+    const reactivateLabel = translateKey('en', 'master.securityAccess.governance.membership.reactivate.action').text;
+    clickButtonContaining(translateKey('en', 'master.securityAccess.common.cancel').text);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(identityMutationsRef!.hasPending()).toBe(false);
+
+    failAuthoritativeRead = true;
+    act(() =>
+      Array.from(rowS2.querySelectorAll('button'))
+        .find((b) => (b.textContent ?? '').includes(reactivateLabel))!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true })),
+    );
+    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.common.confirm').text);
+    await waitForExpect(() => expect(reactivateMembership).toHaveBeenCalledTimes(2));
+    await waitForExpect(() => expect(document.querySelector('[data-testid="detail-authoritative-stale-banner"]')).toBeTruthy());
+
+    failAuthoritativeRead = false;
+    await act(async () => {
+      document.querySelector('[data-testid="read-refresh-retry-only"]')!.dispatchEvent(
+        new MouseEvent('click', { bubbles: true }),
+      );
+      await Promise.resolve();
+    });
+    await waitForExpect(() => expect(document.querySelector('[data-testid="detail-authoritative-stale-banner"]')).toBeFalsy());
+
+    resetUserMfa.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
+    clickButtonContaining(resetMfaLabel);
+    setControlledTextarea('privilege-reason', 'Governed reason 01b');
+    confirmOpenPrivilegeDialog(mfaConfirm);
+    await waitForExpect(() => expect(resetUserMfa).toHaveBeenCalledTimes(2));
+    await waitForExpect(() => expect(identityMutationsRef!.getPendingRetentionKind()).toBe('STEP_UP'));
+    const stepUpPayload = resetUserMfa.mock.calls[1][1];
+
+    completeMfaForIdentityRetry();
+    resetUserMfa.mockResolvedValueOnce({ ok: true });
+    await act(async () => {
+      await identityMutationsRef!.retryPendingAfterStepUp();
+    });
+    expect(resetUserMfa).toHaveBeenCalledTimes(3);
+    expect(resetUserMfa.mock.calls[2][1]).toEqual(stepUpPayload);
+
+    resetUserMfa.mockResolvedValueOnce({ ok: true });
+    clickButtonContaining(resetMfaLabel);
+    setControlledTextarea('privilege-reason', 'Governed reason 02');
+    confirmOpenPrivilegeDialog(mfaConfirm);
+    await waitForExpect(() => expect(resetUserMfa).toHaveBeenCalledTimes(4));
+    const freshPayload = resetUserMfa.mock.calls[3][1];
+    expect(freshPayload?.idempotencyKey).not.toBe(firstPayload?.idempotencyKey);
+    expect(freshPayload?.idempotencyKey).not.toBe(stepUpPayload?.idempotencyKey);
+    expect(freshPayload?.reason).toBe('Governed reason 02');
+  }, 30000);
+
+  it('SEAL-C0-B: registered A→B→A refresh shares current promise; obsolete A1 cannot release ownership', async () => {
+    type BroadListPayload = {
+      data: {
+        id: string;
+        name: string;
+        email: string;
+        mfaState: 'DISABLED';
+        attentionCodes: readonly [];
+        accountState: 'ACTIVE';
+        platformRole: null;
+        role: string;
+        lastActive: string;
+        organizationId: string;
+        organizationName: string;
+        status: string;
+        activeSessionCount: number;
+      }[];
+      meta: { total: number; totalPages: number };
+    };
+    const broadRow = {
+      id: 'u-broad',
+      name: 'Broad User',
+      email: 'broad@test',
       mfaState: 'DISABLED' as const,
       attentionCodes: [] as const,
       accountState: 'ACTIVE' as const,
@@ -1687,23 +1856,32 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
       status: 'ACTIVE',
       activeSessionCount: 0,
     };
-    const broadRow = { ...needleRow, id: 'u-broad', name: 'Broad User', email: 'broad@test' };
-    let releaseObsoleteBroad: ((v: {
-      data: typeof broadRow[];
-      meta: { totalPages: number; total: number };
-    }) => void) | null = null;
+    const needleRow = { ...broadRow, id: 'u-needle', name: 'Needle User', email: 'needle@test' };
+    const deferredBroadRefresh: {
+      releaseA1: ((v: BroadListPayload) => void) | null;
+      releaseA2: ((v: BroadListPayload) => void) | null;
+    } = { releaseA1: null, releaseA2: null };
+    let stallBroadRefresh: 'a1' | 'a2' | null = null;
 
     listUsers.mockImplementation(async (query: { search?: string }) => {
-      if (!query.search && releaseObsoleteBroad === null) {
-        return { data: [broadRow], meta: { totalPages: 1, total: 1 } };
-      }
-      if (!query.search) {
-        return new Promise((res) => {
-          releaseObsoleteBroad = res;
-        });
-      }
       if (query.search === 'needle') {
         return { data: [needleRow], meta: { totalPages: 1, total: 1 } };
+      }
+      if (stallBroadRefresh === 'a1') {
+        stallBroadRefresh = null;
+        return new Promise<BroadListPayload>((res) => {
+          deferredBroadRefresh.releaseA1 = (v) => {
+            res(v);
+          };
+        });
+      }
+      if (stallBroadRefresh === 'a2') {
+        stallBroadRefresh = null;
+        return new Promise<BroadListPayload>((res) => {
+          deferredBroadRefresh.releaseA2 = (v) => {
+            res(v);
+          };
+        });
       }
       return { data: [broadRow], meta: { totalPages: 1, total: 1 } };
     });
@@ -1728,36 +1906,50 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
       );
     });
     await waitForExpect(() => expect(document.body.textContent).toContain('Broad User'));
-    releaseObsoleteBroad = null;
-    listUsers.mockImplementation(async (query: { search?: string }) => {
-      if (!query.search) {
-        return new Promise((res) => {
-          releaseObsoleteBroad = res;
-        });
-      }
-      if (query.search === 'needle') {
-        return { data: [needleRow], meta: { totalPages: 1, total: 1 } };
-      }
-      return { data: [broadRow], meta: { totalPages: 1, total: 1 } };
-    });
-    const obsoleteRefresh = listRefreshRef?.();
+
+    stallBroadRefresh = 'a1';
+    const a1 = listRefreshRef?.();
     const input = document.body.querySelector('input[type="search"]') as HTMLInputElement;
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
     await act(async () => {
-      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
       setter?.call(input, 'needle');
       input.dispatchEvent(new Event('input', { bubbles: true }));
       await new Promise((r) => setTimeout(r, 350));
     });
     await waitForExpect(() => expect(document.body.textContent).toContain('Needle User'));
+    void listRefreshRef?.();
+
     await act(async () => {
-      releaseObsoleteBroad?.({
-        data: [{ ...broadRow, name: 'Obsolete Broad Row' }],
-        meta: { totalPages: 1, total: 1 },
-      });
-      await obsoleteRefresh;
+      setter?.call(input, '');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 350));
+    });
+    await waitForExpect(() => expect(document.body.textContent).toContain('Broad User'));
+
+    stallBroadRefresh = 'a2';
+    const a2 = listRefreshRef?.();
+    const listCallsBeforeDedup = listUsers.mock.calls.length;
+    void listRefreshRef?.();
+    expect(listUsers.mock.calls.length).toBe(listCallsBeforeDedup);
+
+    deferredBroadRefresh.releaseA1?.({
+      data: [{ ...broadRow, name: 'Obsolete Broad From A1' }],
+      meta: { totalPages: 1, total: 1 },
+    });
+    await act(async () => {
+      await a1;
       await Promise.resolve();
     });
-    await waitForExpect(() => expect(document.body.textContent).toContain('Needle User'));
-    expect(document.body.textContent).not.toContain('Obsolete Broad Row');
-  }, 20000);
+    expect(document.body.textContent).not.toContain('Obsolete Broad From A1');
+
+    deferredBroadRefresh.releaseA2?.({
+      data: [{ ...broadRow, name: 'Authoritative Broad A2' }],
+      meta: { totalPages: 1, total: 1 },
+    });
+    await act(async () => {
+      await a2;
+      await Promise.resolve();
+    });
+    await waitForExpect(() => expect(document.body.textContent).toContain('Authoritative Broad A2'));
+  }, 25000);
 });

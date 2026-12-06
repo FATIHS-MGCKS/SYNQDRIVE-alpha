@@ -1,9 +1,7 @@
-import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { seedMasterSidebarAuth } from './master-sidebar-v1-fixtures';
 import { installSecurityAccessMocks } from './security-access-fixtures';
-
-const EVIDENCE_DIR = '/opt/cursor/artifacts';
+import { ensureSealCEvidenceDir, sealCEvidencePath } from './seal-c-evidence';
 
 const viewports = [
   { name: 'desktop', width: 1280, height: 800 },
@@ -12,6 +10,10 @@ const viewports = [
 ] as const;
 
 test.describe.configure({ timeout: 120_000 });
+
+test.beforeAll(async () => {
+  await ensureSealCEvidenceDir();
+});
 
 async function openCreateFormIdentityOnly(page: Page, captureFormShot = false) {
   await page.getByTestId('security-access-tab-users').click();
@@ -22,7 +24,7 @@ async function openCreateFormIdentityOnly(page: Page, captureFormShot = false) {
   await page.getByTestId('create-user-last-name').fill('Fixture');
   if (captureFormShot) {
     await page.screenshot({
-      path: path.join(EVIDENCE_DIR, 'p3a2-create-form-light.png'),
+      path: sealCEvidencePath( 'p3a2-create-form-light.png'),
       fullPage: false,
     });
   }
@@ -65,7 +67,7 @@ for (const vp of viewports) {
       await expect(page.getByTestId('create-user-result')).toBeVisible({ timeout: 15_000 });
       if (vp.name === 'desktop' && theme === 'light') {
         await page.screenshot({
-          path: path.join(EVIDENCE_DIR, 'p3a2-create-result-light.png'),
+          path: sealCEvidencePath( 'p3a2-create-result-light.png'),
         });
       }
 
@@ -83,7 +85,7 @@ for (const vp of viewports) {
       await expect(drawer.getByTestId('global-profile-edit')).toBeVisible({ timeout: 15_000 });
       if (vp.name === 'desktop' && theme === 'light') {
         await page.screenshot({
-          path: path.join(EVIDENCE_DIR, 'p3a2-profile-editor-light.png'),
+          path: sealCEvidencePath( 'p3a2-profile-editor-light.png'),
           fullPage: false,
         });
       }

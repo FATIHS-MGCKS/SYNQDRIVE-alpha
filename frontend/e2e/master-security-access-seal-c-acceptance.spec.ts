@@ -8,10 +8,13 @@ import {
   SA_FIXTURE_USER_SUSPENDED,
   seedMasterSecurityAccess,
 } from './security-access-fixtures';
-
-const EVIDENCE_DIR = '/opt/cursor/artifacts';
+import { ensureSealCEvidenceDir, sealCEvidencePath } from './seal-c-evidence';
 
 test.describe.configure({ timeout: 120_000, mode: 'serial' });
+
+test.beforeAll(async () => {
+  await ensureSealCEvidenceDir();
+});
 
 async function openUsersList(page: Page, locale: 'en' | 'de' | 'pl' = 'en') {
   await seedMasterSecurityAccess(page, 'light');
@@ -46,7 +49,7 @@ test('SEAL-C1 canonical route deep link drawer and history @desktop-1440', async
   await deepLink;
   const drawer = page.getByRole('dialog').first();
   await expect(drawer.getByText(SA_FIXTURE_USER_A.email)).toBeVisible({ timeout: 20_000 });
-  await page.screenshot({ path: path.join(EVIDENCE_DIR, 'seal-c-users-list-deep-link-drawer.png'), fullPage: true });
+  await page.screenshot({ path: sealCEvidencePath( 'seal-c-users-list-deep-link-drawer.png'), fullPage: true });
 
   await page.goBack();
   await expect(drawer.getByText(SA_FIXTURE_USER_A.email)).toBeHidden({ timeout: 15_000 });
@@ -75,7 +78,7 @@ test('SEAL-C1 master-admins tab variant', async ({ page }) => {
   await maTab.click();
   await listReq;
   await expect(page.getByText('Fixture Master Admin').first()).toBeVisible({ timeout: 20_000 });
-  await page.screenshot({ path: path.join(EVIDENCE_DIR, 'seal-c-master-admins-list.png'), fullPage: true });
+  await page.screenshot({ path: sealCEvidencePath( 'seal-c-master-admins-list.png'), fullPage: true });
 });
 
 test('SEAL-C2 global lifecycle INACTIVE vs SUSPENDED presentation', async ({ page }) => {
@@ -98,14 +101,14 @@ test('SEAL-C2 global lifecycle INACTIVE vs SUSPENDED presentation', async ({ pag
       await expect(drawer.getByTestId('global-lifecycle-reactivate')).toBeVisible();
       await expect(drawer.getByTestId('global-lifecycle-deactivate')).toBeHidden();
       await page.screenshot({
-        path: path.join(EVIDENCE_DIR, 'seal-c-lifecycle-inactive.png'),
+        path: sealCEvidencePath( 'seal-c-lifecycle-inactive.png'),
         fullPage: true,
       });
     } else {
       await expect(drawer.getByTestId('global-lifecycle-reactivate')).toBeVisible();
       await expect(drawer.getByTestId('global-lifecycle-suspend')).toBeHidden();
       await page.screenshot({
-        path: path.join(EVIDENCE_DIR, 'seal-c-lifecycle-suspended.png'),
+        path: sealCEvidencePath( 'seal-c-lifecycle-suspended.png'),
         fullPage: true,
       });
     }
@@ -135,7 +138,7 @@ test('SEAL-C5 audit navigation from privileged activity uses authoritative audit
   await expect(page).toHaveURL(new RegExp(SA_AUDIT_FIXTURE_ID));
   const auditDrawer = page.getByRole('dialog').last();
   await expect(auditDrawer.getByText(/MFA_RESET_OTHER_USER|SUCCESS/i)).toBeVisible({ timeout: 15_000 });
-  await page.screenshot({ path: path.join(EVIDENCE_DIR, 'seal-c-audit-drawer.png'), fullPage: true });
+  await page.screenshot({ path: sealCEvidencePath( 'seal-c-audit-drawer.png'), fullPage: true });
 });
 
 test('SEAL-C7 localization smoke de and pl', async ({ page }) => {
@@ -153,7 +156,7 @@ test('SEAL-C7 localization smoke de and pl', async ({ page }) => {
     const hubText = await page.getByTestId('security-access-hub').innerText();
     expect(hubText).not.toMatch(/master\.securityAccess\./);
     await page.screenshot({
-      path: path.join(EVIDENCE_DIR, `seal-c-locale-${locale}-mobile.png`),
+      path: sealCEvidencePath( `seal-c-locale-${locale}-mobile.png`),
       fullPage: true,
     });
   }

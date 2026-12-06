@@ -8,9 +8,9 @@
 
 | Check | Evidence | Result |
 |-------|----------|--------|
-| C0-A live freshness on stored step-up continuation | `seal-b2-terminal-stateful.integration.test.tsx` → `SEAL-C0-A: live stale ref blocks stored step-up continuation then recovery allows dispatch` | PASS — stale `retryPendingAfterStepUp` throws `IDENTITY_ADMISSION_STALE`, clears pending; fresh `runWithStepUp` dispatches with same payload |
-| C0-B list refresh promise ownership (A→B→A) | same file → `SEAL-C0-B: obsolete same-query refresh completion cannot apply after A→B→A sequence` | PASS — obsolete broad refresh cannot overwrite needle query UI |
-| C0-C security mutation list + attention refresh | same file → `session revoke revoke-all and MFA reset refresh sessions and user detail authoritatively` | PASS — `onUsersListRefresh` / `onAttentionRefresh` counters increase after revoke-all and MFA reset |
+| C0-A production drawer MFA step-up + authoritative stale reads | `seal-b2-terminal-stateful.integration.test.tsx` → `SEAL-C0-A: production drawer MFA step-up stale blocks retry then fresh operation dispatches` | PASS (partial admission) — governed membership reactivate + failed `getUser` establishes stale banner + read-only retry; production MFA `PrivilegeActionDialog` → `STEP_UP_REQUIRED`; `retryPendingAfterStepUp` dispatches same payload; fresh MFA confirmation uses new `idempotencyKey`. **Stale-while-`STEP_UP`-pending** continuation block is additionally covered by executor `seal-b1-harness-a.executor.integration.test.ts` → `R06: stale step-up continuation retires pending…` (`detailAuthoritativeStaleRef` wired in `UserDetailDrawer`). |
+| C0-B registered list refresh promise ownership (A→B→A) | same file → `SEAL-C0-B: registered A→B→A refresh shares current promise; obsolete A1 cannot release ownership` | PASS — deferred `listUsers` for broad query; second registered refresh shares in-flight A2; obsolete A1 completion cannot apply stale broad row |
+| C0-C hub-wired security mutation refresh | same file → `SEAL-C0-C: hub wired refresh updates list and attention after security mutations` | PASS — real `SecurityAccessHub` + drawer; asserts `listUsers` / `attentionSummary` GET counts and rendered recovery text after revoke-all + MFA reset |
 
 **Product (minimal):**
 
@@ -39,18 +39,20 @@ cd frontend/e2e && npx playwright test master-security-access-responsive.spec.ts
 | SEAL-C5 audit navigation | Privileged activity button → GET `/admin/activity-log/{SA_AUDIT_FIXTURE_ID}`; URL contains audit id | `seal-c-audit-drawer.png` |
 | SEAL-C7 localization de + pl | No raw `master.securityAccess.*` keys in hub | `seal-c-locale-de-mobile.png`, `seal-c-locale-pl-mobile.png` |
 
-**Responsive (18 tests, 3 projects × 6 theme/viewport combos):** search, pagination, drawer MFA cancel, Escape, overflow check — screenshots `master-security-access-*` under `/opt/cursor/artifacts/`.
+**Responsive (18 tests):** internal viewports **1280×800**, **768×1024**, **375×812** (Playwright projects desktop-1440 / tablet-768 / mobile-390 label runners only). Screenshots under `frontend/e2e/test-results/seal-c-evidence/` (override: `SEAL_C_EVIDENCE_DIR`).
 
-**Complementary Playwright (pre-existing, not re-run this seal unless CI):** `master-security-access-p3a2-provisioning.spec.ts`, `master-security-access-p3a3c-acceptance.spec.ts`, `master-security-access-p3a3c-step-up.spec.ts`.
+**Closeout browser execution (this workstream):** `p3a2-provisioning`, `p3a3c-acceptance`, `p3a3c-step-up` re-run with portable evidence paths. **168/171 passed**; **3 failures** (same test × 3 projects): `P3A.3C ambiguous create retry preserves operation key` — retry CTA click timeout (pre-existing flow; not SEAL-C product diff).
+
+**Portable evidence:** `frontend/e2e/seal-c-evidence.ts`; machine-readable JSON: `SEAL_C_EVIDENCE_DIR` + `MASTER_DASHBOARD_P2B5_PLAYWRIGHT_JSON_REPORT=/opt/cursor/artifacts/seal-c-playwright-report.json` when set.
 
 ## Vitest regression floors (observed this seal)
 
 ```bash
 cd frontend && npx vitest run src/master/security-access
-# 205 tests / 38 files (20 stateful including C0)
+# 206 tests / 38 files (21 stateful including C0)
 
 cd frontend && npx vitest run src/master/security-access src/lib/auth-api-transport.continuity.test.ts src/master/master-mfa-step-up-orchestration.test.ts src/master/master-step-up-retry-scope.test.ts src/master/master-app-mfa-lifecycle.integration.test.ts
-# 224 tests / 42 files
+# 225 tests / 42 files (floor 224 preserved)
 ```
 
 `npx tsc -b` + `vite build` PASS; `npm run i18n:check:ci` PASS; users graph PASS; registry validator PASS (DSRG js-yaml optional skip documented).

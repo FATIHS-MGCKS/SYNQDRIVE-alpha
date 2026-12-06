@@ -1,9 +1,7 @@
-import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { seedMasterSidebarAuth } from './master-sidebar-v1-fixtures';
 import { installSecurityAccessMocks, SA_FIXTURE_USER_A } from './security-access-fixtures';
-
-const EVIDENCE_DIR = '/opt/cursor/artifacts';
+import { ensureSealCEvidenceDir, sealCEvidencePath } from './seal-c-evidence';
 
 const viewports = [
   { name: 'desktop', width: 1280, height: 800 },
@@ -12,6 +10,10 @@ const viewports = [
 ] as const;
 
 test.describe.configure({ timeout: 120_000, mode: 'serial' });
+
+test.beforeAll(async () => {
+  await ensureSealCEvidenceDir();
+});
 
 function userNameInList(page: Page, name: string) {
   const width = page.viewportSize()?.width ?? 1280;
@@ -114,7 +116,7 @@ async function exerciseUsersSurface(page: Page, vpName: string) {
 
   await assertNoHorizontalOverflow(page);
   await page.screenshot({
-    path: path.join(EVIDENCE_DIR, `master-security-access-users-flow-${vpName}.png`),
+    path: sealCEvidencePath( `master-security-access-users-flow-${vpName}.png`),
     fullPage: true,
     animations: 'disabled',
   });
@@ -132,7 +134,7 @@ test.describe('Master Security & Access responsive', () => {
         await gotoUsersDeepLink(page, { width: vp.width, height: vp.height, theme });
         await assertNoHorizontalOverflow(page);
         await page.screenshot({
-          path: path.join(EVIDENCE_DIR, `master-security-access-${vp.name}-${theme}.png`),
+          path: sealCEvidencePath( `master-security-access-${vp.name}-${theme}.png`),
           fullPage: true,
           animations: 'disabled',
         });

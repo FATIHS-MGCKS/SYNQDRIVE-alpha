@@ -1,4 +1,3 @@
-import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { seedMasterSidebarAuth } from './master-sidebar-v1-fixtures';
 import {
@@ -6,8 +5,7 @@ import {
   getRecordedCreateAttempts,
   installSecurityAccessP3a3cMocks,
 } from './security-access-p3a3c-fixtures';
-
-const EVIDENCE_DIR = '/opt/cursor/artifacts';
+import { ensureSealCEvidenceDir, sealCEvidencePath } from './seal-c-evidence';
 
 const viewports = [
   { name: 'desktop', width: 1280, height: 800 },
@@ -16,6 +14,10 @@ const viewports = [
 ] as const;
 
 test.describe.configure({ timeout: 120_000 });
+
+test.beforeAll(async () => {
+  await ensureSealCEvidenceDir();
+});
 
 async function openCreateForm(page: Page) {
   await page.getByTestId('security-access-tab-users').click();
@@ -33,7 +35,7 @@ for (const vp of viewports) {
       await page.goto('/master?view=security-access&securityAccess=users', { waitUntil: 'domcontentloaded' });
       await openCreateForm(page);
       if (vp.name === 'desktop' && theme === 'light') {
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'p3a3c-create-form-before-submit.png') });
+        await page.screenshot({ path: sealCEvidencePath( 'p3a3c-create-form-before-submit.png') });
       }
       await page.getByTestId('create-user-email').fill('invite@fixture.test');
       await page.getByTestId('create-user-first-name').fill('Invite');
@@ -53,7 +55,7 @@ for (const vp of viewports) {
       expect(reqBody.idempotencyKey).toBeTruthy();
       await expect(page.getByTestId('create-user-result')).toBeVisible();
       if (vp.name === 'desktop' && theme === 'light') {
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'p3a3c-org-invite-result.png') });
+        await page.screenshot({ path: sealCEvidencePath( 'p3a3c-org-invite-result.png') });
       }
     });
   }
