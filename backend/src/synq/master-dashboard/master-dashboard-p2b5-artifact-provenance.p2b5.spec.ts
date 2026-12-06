@@ -318,7 +318,7 @@ describe('P2B.5 artifact provenance and rerun safety (ART01–ART14)', () => {
     });
     fs.writeFileSync(path.join(raw, 'job-a', 'gate-GATE_TRACEABILITY.json'), body);
     fs.writeFileSync(path.join(raw, 'job-b', 'gate-GATE_TRACEABILITY.json'), body);
-    const res = runNode(['--ingest-merged-evidence', raw, flat]);
+    const res = runNode(['--ingest-merged-evidence', raw, flat], ciEnv);
     expect(res.status).toBeGreaterThan(0);
     expect(res.stderr).toMatch(/evidence_merge_duplicate_gate:GATE_TRACEABILITY/);
     fs.rmSync(tmp, { recursive: true, force: true });

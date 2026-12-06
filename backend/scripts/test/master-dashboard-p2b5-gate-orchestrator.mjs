@@ -467,7 +467,15 @@ function main() {
       const mergeOut = path.join(tmp, 'merge-out');
       fs.mkdirSync(path.join(mergeRaw, 'job-a'), { recursive: true });
       fs.mkdirSync(path.join(mergeRaw, 'job-b'), { recursive: true });
-      const gateBody = JSON.stringify({ gateId: 'GATE_TRACEABILITY', exitStatus: 0 });
+      const negRunId = String(process.env.GITHUB_RUN_ID ?? '47684439306');
+      const negAttempt = String(process.env.GITHUB_RUN_ATTEMPT ?? '1');
+      const gateBody = JSON.stringify({
+        gateId: 'GATE_TRACEABILITY',
+        exitStatus: 0,
+        ciRunId: negRunId,
+        ciRunAttempt: Number(negAttempt),
+        ciRunIdentity: `${negRunId}:${negAttempt}`,
+      });
       fs.writeFileSync(path.join(mergeRaw, 'job-a', 'gate-GATE_TRACEABILITY.json'), gateBody);
       fs.writeFileSync(path.join(mergeRaw, 'job-b', 'gate-GATE_TRACEABILITY.json'), gateBody);
       try {
