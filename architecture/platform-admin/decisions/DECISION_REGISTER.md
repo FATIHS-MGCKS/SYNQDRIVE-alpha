@@ -27,6 +27,44 @@
 | PAD-DEC-023 | Canonical safe error contract (OD-P2B-08) | **OWNER_APPROVED** — **P2B.4** | P2B0 architecture audit |
 | PAD-DEC-024 | Playwright P2A/P2B in permanent CI (OD-P2B-09) | **OWNER_APPROVED** — **P2B.5** | P2B1_AUTHORIZATION_ACCESS_BOUNDARIES_2026-11-30.md |
 | PAD-DEC-025 | Dashboard dependency admission capacity (OD-P2B-14) | **OWNER_APPROVED** (2026-12-01) | P2B3_TIMEOUT_FAILURE_RESILIENCE_2026-12-01.md |
+| PAD-DEC-026 | P2A+P2B scope acceptance (OD-P2B-15) | **OWNER_APPROVED** (2026-12-06) | P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md |
+| PAD-DEC-027 | Governance reconciliation + inherited debt tracking (OD-P2B-16) | **OWNER_APPROVED** (2026-12-06) | P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md |
+| PAD-DEC-028 | P2C entry authorization; P3 deferrals not blockers (OD-P2B-17) | **OWNER_APPROVED** (2026-12-06) | P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md |
+
+---
+
+## PAD-DEC-026 — OD-P2B-15 P2A and P2B scope acceptance
+
+| Field | Value |
+|-------|-------|
+| ID | PAD-DEC-026 |
+| Topic | OD-P2B-15 — accept P2A and P2B within defined Master Dashboard scope |
+| STATUS | **OWNER_APPROVED** (2026-12-06) |
+| SCOPE | Master Dashboard P2A (status safety) and P2B.1–P2B.5 (authorization, cache, timeout, error redaction, integrated certification) — not whole-platform CI |
+| BASIS | Independent behavioral acceptance + exact-main CI run `47678085474` @ `19121e7c8` |
+| NON_CLAIMS | No `AUTHORITY_ACTIVE`; no production certification; no waiver of VO5B/IAM/cross-product debt |
+| EVIDENCE | [`P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md`](../evidence/P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md) · [`P2B6_INDEPENDENT_FINAL_ACCEPTANCE_2026-12-06.md`](../evidence/P2B6_INDEPENDENT_FINAL_ACCEPTANCE_2026-12-06.md) |
+
+## PAD-DEC-027 — OD-P2B-16 governance reconciliation and inherited debt
+
+| Field | Value |
+|-------|-------|
+| ID | PAD-DEC-027 |
+| Topic | OD-P2B-16 — reconcile canonical governance; track inherited debt separately |
+| STATUS | **OWNER_APPROVED** (2026-12-06) |
+| CHANGE | Reconcile #2556 merged; ledger/CURRENT_STATE/evidence index; document VO5B/IAM/cross-product debt without new waivers |
+| VO5B_EXCEPTION | One-time merge exception for PR #2556 **only** — **must not** become a permanent waiver |
+| EVIDENCE | [`P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md`](../evidence/P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md) |
+
+## PAD-DEC-028 — OD-P2B-17 P2C entry authorization
+
+| Field | Value |
+|-------|-------|
+| ID | PAD-DEC-028 |
+| Topic | OD-P2B-17 — authorize P2C entry after formal P2B governance closeout |
+| STATUS | **OWNER_APPROVED** (2026-12-06) |
+| P3_BLOCKERS | PAD-DEC-011 (live monitoring) and PAD-DEC-012 (platform-wide replica coverage) remain **deferred to P3** — explicitly **not** P2C entry blockers |
+| EVIDENCE | [`P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md`](../evidence/P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md) |
 
 ---
 
