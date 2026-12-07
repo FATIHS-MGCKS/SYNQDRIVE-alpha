@@ -34,8 +34,6 @@ import {
   billingHealthTone,
   connectivityHealthLabel,
   connectivityHealthTone,
-  formatDateDe,
-  formatRelativeDe,
   maskId,
   orgStatusTone,
   readOrgTabFromUrl,
@@ -46,6 +44,10 @@ import type { OrganizationOperationalDetailDto } from '../organizations/types';
 import { OrganizationProductsTab } from './organization-products/OrganizationProductsTab';
 import { OrganizationLifecycleSettings } from './OrganizationLifecycleSettings';
 import { useLanguage } from '../../i18n/LanguageContext';
+import {
+  formatDashboardObservationDate,
+  formatDashboardRelativeSince,
+} from '../dashboard/master-dashboard-format';
 
 interface OrganizationDetailViewProps {
   orgId: string;
@@ -107,6 +109,8 @@ function OverviewTab({
   detail: OrganizationOperationalDetailDto;
   onTab: (tab: OrgDetailTab) => void;
 }) {
+  const { locale } = useLanguage();
+  const unavailable = '—';
   const conn = detail.connectivity;
   return (
     <div className="space-y-4">
@@ -158,7 +162,7 @@ function OverviewTab({
         <button type="button" onClick={() => onTab('billing')} className="text-left">
           <MetricCard
             label="Nächste Abbuchung"
-            value={detail.nextChargeAt ? formatDateDe(detail.nextChargeAt) : '—'}
+            value={formatDashboardObservationDate(detail.nextChargeAt, locale, unavailable)}
           />
         </button>
       </div>
@@ -197,7 +201,7 @@ function OverviewTab({
           )}
           <div className="flex justify-between gap-4">
             <dt className="text-muted-foreground">Erstellt</dt>
-            <dd>{formatDateDe(detail.createdAt)}</dd>
+            <dd>{formatDashboardObservationDate(detail.createdAt, locale, unavailable)}</dd>
           </div>
           {conn && (
             <div className="flex justify-between gap-4">
@@ -221,7 +225,8 @@ export function OrganizationDetailView({
   iamMutations,
   onNavigateSecurityAccess,
 }: OrganizationDetailViewProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const relativeUnavailable = '—';
   const { detail, loading, error, refresh } = useOrganizationDetail(orgId);
   const [activeTab, setActiveTab] = useState<OrgDetailTab>(() =>
     (readOrgTabFromUrl() as OrgDetailTab) || 'overview',
@@ -360,7 +365,7 @@ export function OrganizationDetailView({
       <MasterPageHeader
         variant="context"
         title={detail.companyName}
-        description={`${detail.businessTypeLabel} · ${detail.city}, ${detail.country} · Kunde seit ${formatDateDe(detail.createdAt)}`}
+        description={`${detail.businessTypeLabel} · ${detail.city}, ${detail.country} · Kunde seit ${formatDashboardObservationDate(detail.createdAt, locale, relativeUnavailable)}`}
         icon={<Building2 className="w-4 h-4" />}
         back={{ onBack, label: 'Zurück zu Organisationen' }}
         status={(
@@ -491,7 +496,8 @@ export function OrganizationDetailView({
                   </StatusChip>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Letzte Synchronisation: {i.lastSyncAt ? formatRelativeDe(i.lastSyncAt) : '—'}
+                  Letzte Synchronisation:{' '}
+                  {formatDashboardRelativeSince(i.lastSyncAt, locale, relativeUnavailable, relativeUnavailable)}
                 </p>
                 {i.errorMessage && (
                   <p className="text-sm text-[color:var(--status-critical)]">{i.errorMessage}</p>
@@ -533,7 +539,14 @@ export function OrganizationDetailView({
                   <div key={row.id} className="rounded-lg border border-border px-3 py-2 text-sm">
                     <div className="flex justify-between gap-2">
                       <span className="font-medium">{row.action}</span>
-                      <span className="text-muted-foreground text-xs">{formatRelativeDe(row.createdAt)}</span>
+                      <span className="text-muted-foreground text-xs">
+                        {formatDashboardRelativeSince(
+                          row.createdAt,
+                          locale,
+                          relativeUnavailable,
+                          relativeUnavailable,
+                        )}
+                      </span>
                     </div>
                     <p className="text-muted-foreground text-xs mt-1">
                       {row.userName ?? 'System'} · {row.entity}

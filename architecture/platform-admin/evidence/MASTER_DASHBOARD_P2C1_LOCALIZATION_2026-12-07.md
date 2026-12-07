@@ -77,6 +77,16 @@ Machine-generated copy for pl, fr, cs, nl, es, tr, it (and partial platform loca
 - #2560 OD-CI-04 workflow typecheck standardization — **MERGED** (`6f9401d91277d6b21af29c14af603e70af1888af`)
 - CI-STABILITY.4 independent acceptance @ `6f9401d` — documented; exact-main recert on `6f9401d` blocked by `startup_failure` / agent rerun 403 (preserved in ledger)
 
-## Merge recommendation
+## P2C.1 acceptance (merged)
 
-**HOLD** — await exact-head `master-dashboard-certification` on PR SHA + owner review. No merge/deploy in this operation.
+| Field | Value |
+|-------|-------|
+| PR | [#2562](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2562) |
+| Merge commit | `8e46a6e24f26c6027d2e60b2f1221fbfdb4852f0` |
+| PR HEAD | `2eff03c88b60341a146d6921db1105adb04fbe87` |
+| Exact-main certification | run `47928089596`; aggregate `147056857772`; **15/15**; `EVIDENCE_COMPLETE_OK` |
+| i18n governance seal | protected inventory restored from `main`; new-debt gate PASS |
+
+## Merge recommendation (historical)
+
+**MERGED** @ `8e46a6e24` after green exact-head CI. P2C.2+ remain separate scopes.
