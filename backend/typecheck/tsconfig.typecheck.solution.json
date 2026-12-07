@@ -1,0 +1,26 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./generated/platform"
+    },
+    {
+      "path": "./generated/modules-shard-1"
+    },
+    {
+      "path": "./generated/modules-shard-2"
+    },
+    {
+      "path": "./generated/modules-shard-3"
+    },
+    {
+      "path": "./generated/modules-shard-4"
+    },
+    {
+      "path": "./generated/modules-shard-5"
+    },
+    {
+      "path": "./generated/modules-shard-6"
+    }
+  ]
+}

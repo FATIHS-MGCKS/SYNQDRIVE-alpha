@@ -8,15 +8,21 @@
 
 | Check | Evidence | Result |
 |-------|----------|--------|
-| C0-A production drawer MFA step-up + authoritative read failure + MFA UI continuation | `seal-b2-terminal-stateful.integration.test.tsx` → `SEAL-C0-A: STEP_UP stored then detail read fails then MFA UI continues without extra mutations` | PASS — **same mounted drawer**: MFA reset → `STEP_UP` stored → `resetUserMfa` **×1** → footer **Refresh** (preserve-detail while STEP_UP pending) → `detail-authoritative-stale-banner` + `read-refresh-recovery-banner`; privileged drawer mutation count frozen through read fail + MFA grant (no duplicate dispatch while stale) → **regular** `MfaStepUpDialog` + `handleMasterMfaDialogSuccess` clears pending with **frozen payload**, still **×1** API call → `read-refresh-retry-only` restores authoritative detail (still **×1**) → deliberate second MFA reset → **×2** with **new** non-empty `idempotencyKey`. Product: `refreshDetailFromFooter`; `assertMutationTargetCurrent` step-up completion without stale MFA-reset admission exception. |
+| C0-A production drawer MFA step-up + authoritative read failure + MFA UI continuation | `seal-b2-terminal-stateful.integration.test.tsx` → `SEAL-C0-A: STEP_UP stored then detail read fails then MFA UI continues without extra mutations` | PASS — **same mounted drawer**: `resetUserMfa` checkpoints **1 → 1 → 1 → 2**; stale footer **Refresh** → `detail-authoritative-stale-banner` + recovery banner; privileged mutation count frozen through read fail + MFA grant; **no** MFA-reset success toasts after MFA grant or read recovery; **exactly one** success toast after deliberate second reset; second payload **non-empty** `idempotencyKey` **≠** first. STEP_UP retry while privileged surface stale uses existing `IDENTITY_ADMISSION_STALE` path (**no** `onSuccess` / success toast). |
 | C0-C hub search + MFA filter + row/overview attention vs mocks | same file → `SEAL-C0-C: hub search and MFA filter preserved; row + hub attention match mocks after session/MFA actions` | PASS — `master-admins` hub: search `a@test` + MFA filter `ENABLED`; overview **MetricCard** value `metricAttentionTotal` **2 → 1** (not `body.textContent` slice); revoke-all + MFA reset auto-refreshes list — **no manual users refresh** before row-under-ENABLED assertion; `security-users-tab` row absent while filter/search preserved. |
 | C0-B registered list refresh promise ownership (A→B→A) | same file → `SEAL-C0-B: registered A→B→A refresh shares current promise; obsolete A1 cannot release ownership` | PASS — deferred `listUsers` for broad query; second registered refresh shares in-flight A2; obsolete A1 completion cannot apply stale broad row |
 
 **Product (minimal):**
 
-- `UserDetailDrawer.tsx` — `detailAuthoritativeStaleRef`; footer refresh preserves detail when identity `STEP_UP` pending; MFA reset uses privileged admission only (no stale bypass); `assertMutationTargetCurrent` for identity hook stale step-up completion.
-- `useMasterIdentityPrivilegedMutations.ts` — optional `assertMutationTargetCurrent`: STEP_UP retry after dispatch completes without re-dispatch when privileged surface is stale but mutation target still matches.
+- `UserDetailDrawer.tsx` — `detailAuthoritativeStaleRef`; footer refresh preserves detail when identity `STEP_UP` pending; MFA reset privileged admission only (no stale bypass).
+- `useMasterIdentityPrivilegedMutations.ts` — STEP_UP retry on stale privileged admission: clear pending via existing stale path without `onSuccess` (ambiguous-outcome protection unchanged).
 - `SecurityUsersTab.tsx` — in-flight refresh cleared only when `promise` identity matches (C0-B); `data-testid="security-users-tab"` for harness row scoping.
+
+## `main` integration (#2559 OD-CI-01) — dashboard typecheck
+
+Merged `origin/main` into PR #2554. **`GATE_TYPECHECK`** in `master-dashboard-p2b5-gate-suite-manifest.json` matches **#2559** (`bounded-typecheck.mjs --ci` + frontend `tsc -b`) — **no** remaining PR deviation for dashboard gate typecheck vs `main`.
+
+**Shell-wide `NODE_OPTIONS=--max-old-space-size=12288` export:** **not** present on this branch after merge/revert. PR branch vs `main` diff for CI packaging: **no** workflow YAML delta (Vehicle/Legal typecheck restored to `main` caps). Prior branch-only 12288 shell manifest entry **superseded** by bounded backend partitions from #2559.
 
 ## Browser harness (API-boundary fixtures — labelled)
 

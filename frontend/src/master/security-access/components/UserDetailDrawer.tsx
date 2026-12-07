@@ -167,6 +167,23 @@ export function UserDetailDrawer({
     refreshRecoveryEpochRef.current += 1;
   }, [userId]);
 
+  const mfaResetPendingForDrawerRef = useRef(false);
+  useEffect(() => {
+    const pending = Boolean(
+      userId &&
+        identityMutations.isPendingFor(
+          (op) =>
+            op.kind === 'mfa-reset' &&
+            op.userId === userId &&
+            op.drawerGeneration === drawerGenerationRef.current,
+        ),
+    );
+    if (mfaResetPendingForDrawerRef.current && !pending) {
+      mfaResetOperation.release();
+    }
+    mfaResetPendingForDrawerRef.current = pending;
+  }, [userId, identityMutations.pendingRevision, mfaResetOperation, identityMutations]);
+
   const isMutationTargetCurrent = (targetId: string, generationAtStart: number) =>
     targetUserIdRef.current === targetId && drawerGenerationRef.current === generationAtStart;
 
@@ -757,8 +774,6 @@ export function UserDetailDrawer({
               },
               assertStillAdmitted: () =>
                 admitMfa() && isPrivilegedMutationTargetCurrent(targetId, generationAtStart),
-              assertMutationTargetCurrent: () =>
-                admitMfa() && isMutationTargetCurrent(targetId, generationAtStart),
               onSuccess: () => {
                 if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
                 mfaResetOperation.release();

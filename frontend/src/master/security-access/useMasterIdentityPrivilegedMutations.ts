@@ -31,8 +31,6 @@ import {
 export type MasterIdentityPrivilegedRunRequest = {
   op: MasterSecurityPrivilegedPendingOp;
   assertStillAdmitted: () => boolean;
-  /** When set, step-up retry may complete without re-dispatch if privileged admission is stale but mutation target still matches. */
-  assertMutationTargetCurrent?: () => boolean;
   onSuccess?: (result: unknown) => void | Promise<void>;
   isStepUpRetry?: boolean;
   /** When false, ambiguous transport failures do not retain pending (e.g. deletion). */
@@ -44,7 +42,6 @@ type StoredPending = {
   op: MasterSecurityPrivilegedPendingOp;
   authIdentity: AuthRequestDispatchIdentity;
   assertStillAdmitted: () => boolean;
-  assertMutationTargetCurrent?: () => boolean;
   onSuccess?: (result: unknown) => void | Promise<void>;
   allowAmbiguousRetry: boolean;
   retentionKind?: PrivilegedMutationFailureKind;
@@ -295,7 +292,6 @@ export function useMasterIdentityPrivilegedMutations() {
         op: cloneSecurityPrivilegedOp(request.op),
         authIdentity: captureAuthRequestDispatchIdentity(),
         assertStillAdmitted: request.assertStillAdmitted,
-        assertMutationTargetCurrent: request.assertMutationTargetCurrent,
         onSuccess: request.onSuccess,
         allowAmbiguousRetry: allowAmbiguous,
       };
@@ -319,24 +315,6 @@ export function useMasterIdentityPrivilegedMutations() {
         assertPreDispatch(pending, preMode);
       } catch (err) {
         if (err instanceof Error && err.message === 'IDENTITY_ADMISSION_STALE') {
-          if (
-            expected === 'STEP_UP' &&
-            pending.apiDispatchAttempted &&
-            pending.assertMutationTargetCurrent?.()
-          ) {
-            const onSuccess = pending.onSuccess;
-            pendingRef.current = null;
-            releaseIdentityStepUpOwner();
-            touchPending();
-            if (onSuccess) {
-              try {
-                await onSuccess(undefined);
-              } catch {
-                /* Refresh failure after authoritative mutation success — do not retain or replay mutation. */
-              }
-            }
-            return true;
-          }
           const protectedAmbiguous =
             pending.retentionKind === 'AMBIGUOUS_TRANSPORT' || pending.ambiguousOutcomeProtected;
           if (!protectedAmbiguous && pending.retentionKind === 'STEP_UP') {
@@ -358,7 +336,6 @@ export function useMasterIdentityPrivilegedMutations() {
         op: cloneSecurityPrivilegedOp(pending.op),
         authIdentity: pending.authIdentity,
         assertStillAdmitted: pending.assertStillAdmitted,
-        assertMutationTargetCurrent: pending.assertMutationTargetCurrent,
         onSuccess: pending.onSuccess,
         allowAmbiguousRetry: pending.allowAmbiguousRetry,
         apiDispatchAttempted: pending.apiDispatchAttempted,

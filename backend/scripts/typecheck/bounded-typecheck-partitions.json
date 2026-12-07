@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "ownerDecision": "OD-CI-01",
+  "description": "Bounded TypeScript compilation units for GATE_TYPECHECK. Module shards are expanded at codegen time from src/modules (alphabetical chunks).",
+  "moduleShardCount": 6,
+  "foundation": {
+    "id": "platform",
+    "includeGlobs": [
+      "src/shared/**/*.ts",
+      "src/shared/**/*.tsx",
+      "src/config/**/*.ts",
+      "src/config/**/*.tsx",
+      "src/synq/**/*.ts",
+      "src/synq/**/*.tsx",
+      "src/workers/**/*.ts",
+      "src/workers/**/*.tsx",
+      "scripts/**/*.ts",
+      "prisma/**/*.ts",
+      "src/*.ts",
+      "src/test/**/*.ts",
+      "src/test/**/*.tsx",
+      "test/**/*.ts",
+      "test/**/*.tsx"
+    ],
+    "references": []
+  },
+  "units": [
+    {
+      "id": "modules-shard-1",
+      "moduleShardIndex": 0,
+      "references": []
+    },
+    {
+      "id": "modules-shard-2",
+      "moduleShardIndex": 1,
+      "references": []
+    },
+    {
+      "id": "modules-shard-3",
+      "moduleShardIndex": 2,
+      "references": []
+    },
+    {
+      "id": "modules-shard-4",
+      "moduleShardIndex": 3,
+      "references": []
+    },
+    {
+      "id": "modules-shard-5",
+      "moduleShardIndex": 4,
+      "references": []
+    },
+    {
+      "id": "modules-shard-6",
+      "moduleShardIndex": 5,
+      "references": []
+    }
+  ]
+}

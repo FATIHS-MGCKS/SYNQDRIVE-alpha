@@ -290,6 +290,15 @@ async function renderSecurityAccessHubMasterAdmins(userId: string | null = null)
   }
 }
 
+function mfaResetSuccessToastMessage(): string {
+  return translateKey('en', 'master.securityAccess.userDetail.mfaReset.success').text;
+}
+
+function countMfaResetSuccessToasts(): number {
+  const msg = mfaResetSuccessToastMessage();
+  return vi.mocked(toast.success).mock.calls.filter((c) => c[0] === msg).length;
+}
+
 function countPrivilegedDrawerMutations(): number {
   return (
     resetUserMfa.mock.calls.length +
@@ -2089,6 +2098,7 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
 
     await renderUserDetailDrawerWithMfa('user-a');
     await waitForExpect(() => expect(document.body.textContent).toContain('User A'));
+    vi.mocked(toast.success).mockClear();
 
     resetUserMfa.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
     clickButtonContaining(resetMfaLabel);
@@ -2104,6 +2114,8 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     });
     await waitForExpect(() => expect(document.querySelector('[data-testid="mfa-step-up-dialog"]')).toBeTruthy());
     const firstPayload = resetUserMfa.mock.calls[0][1];
+    expect(typeof firstPayload?.idempotencyKey).toBe('string');
+    expect(firstPayload!.idempotencyKey.length).toBeGreaterThan(0);
     const mutationsBeforeReadFail = countPrivilegedDrawerMutations();
 
     const detailReadsBefore = getUserCallsBeforeRefresh();
@@ -2124,6 +2136,7 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     expect(resetUserMfa).toHaveBeenCalledTimes(1);
     expect(countPrivilegedDrawerMutations()).toBe(mutationsBeforeReadFail);
     expect(resetUserMfa.mock.calls[0][1]).toEqual(firstPayload);
+    expect(countMfaResetSuccessToasts()).toBe(0);
 
     await waitForExpect(() =>
       expect(document.querySelector('[data-testid="read-refresh-recovery-banner"]')).toBeTruthy(),
@@ -2141,6 +2154,7 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     );
     expect(resetUserMfa).toHaveBeenCalledTimes(1);
     expect(countPrivilegedDrawerMutations()).toBe(mutationsBeforeReadFail);
+    expect(countMfaResetSuccessToasts()).toBe(0);
 
     failAuthoritativeRead = false;
     patchDetail('user-a', (d) => {
@@ -2158,7 +2172,10 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     setControlledTextarea('privilege-reason', 'Governed reason 02');
     confirmOpenPrivilegeDialog(mfaConfirm);
     await waitForExpect(() => expect(resetUserMfa).toHaveBeenCalledTimes(2));
+    await waitForExpect(() => expect(countMfaResetSuccessToasts()).toBe(1));
     const freshPayload = resetUserMfa.mock.calls[1][1];
+    expect(typeof freshPayload?.idempotencyKey).toBe('string');
+    expect(freshPayload!.idempotencyKey.length).toBeGreaterThan(0);
     expect(freshPayload?.idempotencyKey).not.toBe(firstPayload?.idempotencyKey);
     expect(freshPayload?.reason).toBe('Governed reason 02');
   }, 35000);

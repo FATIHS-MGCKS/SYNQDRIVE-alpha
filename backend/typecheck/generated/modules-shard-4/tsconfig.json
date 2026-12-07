@@ -1,0 +1,35 @@
+{
+  "extends": "../../../tsconfig.compiler-options.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "../../../src/modules/organizations/**/*.ts",
+    "../../../src/modules/organizations/**/*.tsx",
+    "../../../src/modules/outbound-email/**/*.ts",
+    "../../../src/modules/outbound-email/**/*.tsx",
+    "../../../src/modules/parts-accessories/**/*.ts",
+    "../../../src/modules/parts-accessories/**/*.tsx",
+    "../../../src/modules/payments/**/*.ts",
+    "../../../src/modules/payments/**/*.tsx",
+    "../../../src/modules/physical-device-inventory/**/*.ts",
+    "../../../src/modules/physical-device-inventory/**/*.tsx",
+    "../../../src/modules/platform-admin/**/*.ts",
+    "../../../src/modules/platform-admin/**/*.tsx",
+    "../../../src/modules/platform-channels/**/*.ts",
+    "../../../src/modules/platform-channels/**/*.tsx",
+    "../../../src/modules/pricing/**/*.ts",
+    "../../../src/modules/pricing/**/*.tsx",
+    "../../../src/modules/products/**/*.ts",
+    "../../../src/modules/products/**/*.tsx",
+    "../../../src/modules/prospects/**/*.ts",
+    "../../../src/modules/prospects/**/*.tsx",
+    "../../../src/modules/rental-driving-analysis/**/*.ts",
+    "../../../src/modules/rental-driving-analysis/**/*.tsx",
+    "../../../src/modules/rental-health/**/*.ts",
+    "../../../src/modules/rental-health/**/*.tsx",
+    "../../../src/modules/rental-rules/**/*.ts",
+    "../../../src/modules/rental-rules/**/*.tsx"
+  ],
+  "files": []
+}

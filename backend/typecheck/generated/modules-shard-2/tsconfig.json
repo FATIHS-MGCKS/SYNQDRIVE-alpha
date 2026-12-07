@@ -1,0 +1,35 @@
+{
+  "extends": "../../../tsconfig.compiler-options.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "../../../src/modules/dashboard-utilization/**/*.ts",
+    "../../../src/modules/dashboard-utilization/**/*.tsx",
+    "../../../src/modules/data-analyse/**/*.ts",
+    "../../../src/modules/data-analyse/**/*.tsx",
+    "../../../src/modules/data-authorizations/**/*.ts",
+    "../../../src/modules/data-authorizations/**/*.tsx",
+    "../../../src/modules/deposit/**/*.ts",
+    "../../../src/modules/deposit/**/*.tsx",
+    "../../../src/modules/dimo/**/*.ts",
+    "../../../src/modules/dimo/**/*.tsx",
+    "../../../src/modules/document-extraction/**/*.ts",
+    "../../../src/modules/document-extraction/**/*.tsx",
+    "../../../src/modules/documents/**/*.ts",
+    "../../../src/modules/documents/**/*.tsx",
+    "../../../src/modules/energy-events-observability/**/*.ts",
+    "../../../src/modules/energy-events-observability/**/*.tsx",
+    "../../../src/modules/evaluations-analytics/**/*.ts",
+    "../../../src/modules/evaluations-analytics/**/*.tsx",
+    "../../../src/modules/evaluations-finance/**/*.ts",
+    "../../../src/modules/evaluations-finance/**/*.tsx",
+    "../../../src/modules/evaluations-metrics/**/*.ts",
+    "../../../src/modules/evaluations-metrics/**/*.tsx",
+    "../../../src/modules/evaluations-observability/**/*.ts",
+    "../../../src/modules/evaluations-observability/**/*.tsx",
+    "../../../src/modules/fines/**/*.ts",
+    "../../../src/modules/fines/**/*.tsx"
+  ],
+  "files": []
+}
