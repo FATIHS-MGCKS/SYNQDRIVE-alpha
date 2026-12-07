@@ -37,7 +37,8 @@
       "master-security-access-seal-c-acceptance.spec.ts",
       "master-security-access-responsive.spec.ts",
       "master-security-access-p3a2-provisioning.spec.ts",
-      "master-security-access-p3a3c-acceptance.spec.ts"
+      "master-security-access-p3a3c-acceptance.spec.ts",
+      "master-security-access-p3a3c-step-up.spec.ts"
     ],
     "suites": [
       {
