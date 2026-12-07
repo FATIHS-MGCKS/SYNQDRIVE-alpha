@@ -75,9 +75,9 @@ No competing partition implementations. Production `nest build` / `tsconfig.buil
 | STD10 | PASS | No heap/runner increase |
 | STD11 | PASS | 14/14 gate manifest/orchestrator parity (`--validate`) |
 | STD12 | PASS | ART01–ART14 / provenance workflow untouched |
-| STD13 | PENDING | Exact-head CI on PR branch for migrated workflows |
+| STD13 | PASS | Head `d3edf892d`: four **Typecheck** jobs **success** (Vehicle Detail, Legal Documents, FSD, Master Dashboard cert); FSD quality gate **success** |
 | STD14 | PASS | CI/scripts/docs only — no runtime or schema |
-| STD15 | PENDING | Production DB Guard on exact-head CI; local bundle refresh PASS |
+| STD15 | PASS | **Production DB guard gate** **success** @ `d3edf892d` |
 
 ## Inherited failures (no new waivers)
 
