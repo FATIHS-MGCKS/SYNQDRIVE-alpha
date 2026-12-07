@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
+  dashboardAttentionReasonKey,
   domainLevelTone,
-  overallStatusLabel,
   overallStatusTone,
-  attentionReasonLabel,
+  translateDashboardAttentionReason,
 } from './dashboard.utils';
 
-describe('master dashboard utils', () => {
-  it('maps overall status labels in German', () => {
-    expect(overallStatusLabel('healthy')).toBe('Betriebsbereit');
-    expect(overallStatusLabel('critical')).toBe('Kritisch');
-    expect(overallStatusLabel('unknown')).toBe('Unbekannt');
-  });
+const t = (key: string, vars?: Record<string, string | number>) => {
+  if (key === 'master.dashboard.attention.PAST_DUE') return 'Past due';
+  if (key === 'master.dashboard.attention.RECONCILIATION_DRIFT') return 'Reconciliation drift';
+  return vars ? `${key}:${JSON.stringify(vars)}` : key;
+};
 
+describe('master dashboard utils', () => {
   it('maps overall status tones', () => {
     expect(overallStatusTone('healthy')).toBe('success');
     expect(overallStatusTone('critical')).toBe('critical');
@@ -25,8 +25,9 @@ describe('master dashboard utils', () => {
     expect(domainLevelTone('unknown')).toBe('neutral');
   });
 
-  it('translates attention reason codes', () => {
-    expect(attentionReasonLabel('PAST_DUE')).toBe('Überfällig');
-    expect(attentionReasonLabel('CUSTOM')).toBe('CUSTOM');
+  it('translates known dashboard attention reason codes', () => {
+    expect(dashboardAttentionReasonKey('PAST_DUE')).toBe('master.dashboard.attention.PAST_DUE');
+    expect(translateDashboardAttentionReason('PAST_DUE', t)).toBe('Past due');
+    expect(translateDashboardAttentionReason('CUSTOM', t)).toBe('CUSTOM');
   });
 });

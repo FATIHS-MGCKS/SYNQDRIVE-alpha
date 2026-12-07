@@ -4,7 +4,7 @@ import { Button } from '../../components/ui/button';
 import { useAppTheme } from '../../context/AppThemeContext';
 import { getStoredUser } from '../../lib/auth';
 import { cn } from '../../components/ui/utils';
-import { tMasterNav } from '../navigation/master-nav-i18n';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface TopBarProps {
   onNavigate?: (view: string) => void;
@@ -14,12 +14,13 @@ interface TopBarProps {
 export function TopBar({ onNavigate, onLogout }: TopBarProps) {
   const user = getStoredUser();
   const { isDarkMode, cycleThemePreference } = useAppTheme();
+  const { t } = useLanguage();
 
   const welcomeLabel = useMemo(() => {
     const name = user?.name?.trim();
-    if (name) return tMasterNav('master.topBar.welcomeNamed').replace('{{name}}', name);
-    return tMasterNav('master.topBar.welcome');
-  }, [user?.name]);
+    if (name) return t('master.topBar.welcomeNamed', { name });
+    return t('master.topBar.welcome');
+  }, [user?.name, t]);
 
   return (
     <header
@@ -38,8 +39,8 @@ export function TopBar({ onNavigate, onLogout }: TopBarProps) {
             size="icon"
             className="h-9 w-9"
             onClick={() => onNavigate('platform-integrations')}
-            aria-label={tMasterNav('master.nav.platformIntegrations')}
-            title={tMasterNav('master.nav.platformIntegrations')}
+            aria-label={t('master.nav.platformIntegrations')}
+            title={t('master.nav.platformIntegrations')}
           >
             <Plug className="h-4 w-4" aria-hidden />
           </Button>
@@ -51,7 +52,7 @@ export function TopBar({ onNavigate, onLogout }: TopBarProps) {
           size="icon"
           className="h-9 w-9"
           onClick={cycleThemePreference}
-          aria-label={isDarkMode ? tMasterNav('master.topBar.themeLight') : tMasterNav('master.topBar.themeDark')}
+          aria-label={isDarkMode ? t('master.topBar.themeLight') : t('master.topBar.themeDark')}
         >
           {isDarkMode ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />}
         </Button>
@@ -63,8 +64,8 @@ export function TopBar({ onNavigate, onLogout }: TopBarProps) {
             size="icon"
             className="h-9 w-9"
             onClick={onLogout}
-            aria-label={tMasterNav('master.topBar.logout')}
-            title={tMasterNav('master.topBar.logout')}
+            aria-label={t('master.topBar.logout')}
+            title={t('master.topBar.logout')}
           >
             <LogOut className="h-4 w-4" aria-hidden />
           </Button>

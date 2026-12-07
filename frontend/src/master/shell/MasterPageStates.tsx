@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useLanguage } from '../../i18n/LanguageContext';
 import {
   EmptyState,
   ErrorState,
@@ -37,11 +38,18 @@ export interface MasterPermissionDeniedProps {
 }
 
 export function MasterPermissionDenied({
-  title = 'Kein Zugriff',
-  description = 'Sie haben keine Berechtigung, diesen Bereich anzuzeigen.',
+  title,
+  description,
   action,
 }: MasterPermissionDeniedProps) {
-  return <EmptyState title={title} description={description} action={action} />;
+  const { t } = useLanguage();
+  return (
+    <EmptyState
+      title={title ?? t('master.shell.permissionDenied.title')}
+      description={description ?? t('master.shell.permissionDenied.description')}
+      action={action}
+    />
+  );
 }
 
 export interface MasterStaleDataHintProps {
@@ -50,7 +58,9 @@ export interface MasterStaleDataHintProps {
   onRefresh?: () => void;
 }
 
-export function MasterStaleDataHint({ label, refreshLabel = 'Aktualisieren', onRefresh }: MasterStaleDataHintProps) {
+export function MasterStaleDataHint({ label, refreshLabel, onRefresh }: MasterStaleDataHintProps) {
+  const { t } = useLanguage();
+  const resolvedRefresh = refreshLabel ?? t('master.shell.refresh');
   return (
     <p className="text-[12px] text-muted-foreground" aria-live="polite">
       {label}
@@ -58,7 +68,7 @@ export function MasterStaleDataHint({ label, refreshLabel = 'Aktualisieren', onR
         <>
           {' '}
           <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={onRefresh}>
-            {refreshLabel}
+            {resolvedRefresh}
           </button>
         </>
       )}

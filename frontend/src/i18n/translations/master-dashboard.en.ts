@@ -1,3 +1,5 @@
+import { masterDashboardP2c1KeysEn } from './master-dashboard-p2c1-keys';
+
 export const masterDashboardEn = {
   'master.dashboard.page.title': 'Platform overview',
   'master.dashboard.page.description': 'Operational overview',
@@ -92,4 +94,5 @@ export const masterDashboardEn = {
   'master.platformOps.tools.restrictedDescription':
     'Grafana, Prometheus, and Alertmanager are available only through authorized operational runbooks — not via this consumer API.',
   'master.platformOps.tools.metricsDisabledHint': 'Host metrics collection is not fully configured.',
+  ...masterDashboardP2c1KeysEn,
 } as const;
