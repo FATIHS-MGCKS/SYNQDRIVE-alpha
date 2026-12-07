@@ -30,6 +30,10 @@
 | PAD-DEC-026 | P2A+P2B scope acceptance (OD-P2B-15) | **OWNER_APPROVED** (2026-12-06) | P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md |
 | PAD-DEC-027 | Governance reconciliation + inherited debt tracking (OD-P2B-16) | **OWNER_APPROVED** (2026-12-06) | P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md |
 | PAD-DEC-028 | P2C entry authorization; P3 deferrals not blockers (OD-P2B-17) | **OWNER_APPROVED** (2026-12-06) | P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md |
+| OD-P2C-01 | Remediate existing accessibility contrast violations (P2C.4 implementation) | **OWNER_APPROVED** (2026-12-07) | MASTER_DASHBOARD_P2C1_LOCALIZATION_2026-12-07.md |
+| OD-P2C-02 | Locale-aware Intl formatting without unsupported currency assumptions (P2C.2) | **OWNER_APPROVED** (2026-12-07) | MASTER_DASHBOARD_P2C1_LOCALIZATION_2026-12-07.md |
+| OD-P2C-03 | Localize consumer-visible status labels; preserve canonical API values | **OWNER_APPROVED** (2026-12-07) | MASTER_DASHBOARD_P2C1_LOCALIZATION_2026-12-07.md |
+| OD-P2C-04 | Preserve existing polling semantics; defer optimization to P3 | **OWNER_APPROVED** (2026-12-07) | MASTER_DASHBOARD_P2C1_LOCALIZATION_2026-12-07.md |
 
 ---
 
@@ -55,6 +59,47 @@
 | CHANGE | Reconcile #2556 merged; ledger/CURRENT_STATE/evidence index; document VO5B/IAM/cross-product debt without new waivers |
 | VO5B_EXCEPTION | One-time merge exception for PR #2556 **only** — **must not** become a permanent waiver |
 | EVIDENCE | [`P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md`](../evidence/P2B_FINAL_GOVERNANCE_CLOSEOUT_2026-12-06.md) |
+
+## OD-P2C-01 — P2C.4 contrast remediation authority (decision only)
+
+| Field | Value |
+|-------|-------|
+| ID | OD-P2C-01 |
+| Topic | Remediate existing accessibility contrast violations |
+| STATUS | **OWNER_APPROVED** (2026-12-07) |
+| IMPLEMENTATION | **P2C.4** — not P2C.1 |
+| EVIDENCE | [`MASTER_DASHBOARD_P2C1_LOCALIZATION_2026-12-07.md`](../evidence/MASTER_DASHBOARD_P2C1_LOCALIZATION_2026-12-07.md) |
+
+## OD-P2C-02 — P2C.2 Intl formatting
+
+| Field | Value |
+|-------|-------|
+| ID | OD-P2C-02 |
+| Topic | Locale-aware date/time/duration/currency without unsupported currency assumptions |
+| STATUS | **OWNER_APPROVED** (2026-12-07) |
+| IMPLEMENTATION | **P2C.2** — not P2C.1 |
+| EVIDENCE | same P2C.1 evidence doc (scope boundary) |
+
+## OD-P2C-03 — Consumer-visible status labels
+
+| Field | Value |
+|-------|-------|
+| ID | OD-P2C-03 |
+| Topic | Localize consumer-visible status labels; preserve canonical API enum values |
+| STATUS | **OWNER_APPROVED** (2026-12-07) |
+| P2C.1 | Dashboard static copy + attention reason codes via i18n |
+| P2C.3 | Remaining enum/a11y semantics |
+| EVIDENCE | same P2C.1 evidence doc |
+
+## OD-P2C-04 — Polling semantics
+
+| Field | Value |
+|-------|-------|
+| ID | OD-P2C-04 |
+| Topic | Preserve existing dashboard polling semantics |
+| STATUS | **OWNER_APPROVED** (2026-12-07) |
+| DEFERRAL | Optimization deferred to P3 (PAD-DEC-011/012 not blockers per PAD-DEC-028) |
+| EVIDENCE | same P2C.1 evidence doc |
 
 ## PAD-DEC-028 — OD-P2B-17 P2C entry authorization
 

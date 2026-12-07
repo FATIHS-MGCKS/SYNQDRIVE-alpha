@@ -27,11 +27,41 @@ on:
       - 'frontend/package-lock.json'
       - 'backend/scripts/test/usr-p3b4-seal-d-**'
       - '.github/workflows/usr-p3b4-seal-d-frontend-ci.yml'
+  push:
+    branches:
+      - 'cursor/usr-p3b4-frontend-implementation-44c2'
+    paths:
+      - 'frontend/src/master/security-access/**'
+      - 'frontend/src/master/App.tsx'
+      - 'frontend/src/master/master-app-mfa-lifecycle.ts'
+      - 'frontend/src/master/master-step-up-retry-scope.ts'
+      - 'frontend/src/master/master-mfa-step-up-orchestration.test.ts'
+      - 'frontend/src/master/master-step-up-retry-scope.test.ts'
+      - 'frontend/src/master/master-app-mfa-lifecycle.integration.test.ts'
+      - 'frontend/src/lib/auth-api-transport.ts'
+      - 'frontend/src/lib/auth-api-transport.continuity.test.ts'
+      - 'frontend/src/lib/auth-session-refresh.ts'
+      - 'frontend/src/lib/mfa-step-up-admission.ts'
+      - 'frontend/src/lib/mfa.ts'
+      - 'frontend/src/components/mfa/**'
+      - 'frontend/e2e/master-security-access-*.spec.ts'
+      - 'frontend/e2e/security-access-*.ts'
+      - 'frontend/e2e/security-access-fixtures.ts'
+      - 'frontend/e2e/security-access-p3a3c-fixtures.ts'
+      - 'frontend/e2e/seal-c-evidence.ts'
+      - 'frontend/e2e/playwright.config.ts'
+      - 'frontend/package.json'
+      - 'frontend/package-lock.json'
+      - 'backend/scripts/test/usr-p3b4-seal-d-**'
+      - '.github/workflows/usr-p3b4-seal-d-frontend-ci.yml'
+      - 'architecture/platform-reorientation/PROGRESS_LEDGER.md'
   workflow_dispatch:
 
 concurrency:
   group: usr-p3b4-seal-d-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: true
+
+# push + pull_request share path filters; PROGRESS_LEDGER listed on push so merge-main attestation re-triggers when PR sync is conflict-blocked.
 
 env:
   NODE_VERSION: '20'
@@ -94,7 +124,6 @@ jobs:
         working-directory: frontend
       - name: Run mandatory Playwright matrix
         run: bash backend/scripts/test/usr-p3b4-seal-d-playwright-gate.sh
-        working-directory: backend
         env:
           USR_P3B4_SEAL_D_PLAYWRIGHT_REPORT_DIR: ${{ github.workspace }}/usr-p3b4-seal-d-evidence/playwright
       - uses: actions/upload-artifact@v4

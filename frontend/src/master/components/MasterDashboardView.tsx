@@ -29,15 +29,15 @@ import {
 } from '../shell';
 import { resolveModuleErrorI18nKey } from '../dashboard/module-error-presentation';
 import {
-  DOMAIN_LABELS,
-  FRESHNESS_LABELS,
-  attentionReasonLabel,
+  dashboardDomainKey,
   domainLevelTone,
-  formatDurationSince,
-  formatGeneratedAt,
-  formatRelativeDe,
+  formatDurationSinceLocalized,
   formatObservationTimeForLocale,
+  formatRelativeSinceLocalized,
   overallStatusTone,
+  translateDashboardAttentionReason,
+  translateDashboardFreshness,
+  type MasterDashboardTranslate,
 } from '../dashboard/dashboard.utils';
 import { applyMasterDrilldownUrl } from '../navigation/master-drilldown';
 import type { MasterView } from '../navigation/master-nav.types';
@@ -61,8 +61,6 @@ import type {
 interface MasterDashboardViewProps {
   onViewChange?: (view: MasterView, settingsTab?: string) => void;
 }
-
-type MasterDashboardTranslate = ReturnType<typeof useLanguage>['t'];
 
 function navigate(
   onViewChange: MasterDashboardViewProps['onViewChange'],
@@ -131,7 +129,7 @@ function StatusHero({
               {t('master.dashboard.generatedAtLabel', {
                 time:
                   formatObservationTimeForLocale(data.generatedAt, locale) ||
-                  formatGeneratedAt(data.generatedAt),
+                  t('master.dashboard.relative.unavailable'),
               })}
             </span>
             {isStale && (
@@ -217,7 +215,7 @@ function StatusHero({
         </button>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2" role="list" aria-label="Domänenstatus">
+      <div className="mt-4 flex flex-wrap gap-2" role="list" aria-label={t('master.dashboard.domainStatusAria')}>
         {(Object.keys(domainStatus) as Array<keyof DashboardDomainStatusDto>).map((key) => (
           <button
             key={String(key)}
@@ -235,7 +233,7 @@ function StatusHero({
             <StatusChip tone={domainLevelTone(domainStatus[key])} className="!px-1 !py-0 !text-[9px]">
               ●
             </StatusChip>
-            {DOMAIN_LABELS[key]}
+            {t(dashboardDomainKey(key) as Parameters<typeof t>[0])}
           </button>
         ))}
       </div>
@@ -256,18 +254,20 @@ function IncidentList({
 }) {
   if (incidents.length === 0) {
     return (
-      <MasterPageSection title="Aktive Vorfälle">
+      <MasterPageSection title={t('master.dashboard.incidents.sectionTitle')}>
         <p className="text-sm text-muted-foreground flex items-center gap-2">
           <Shield className="h-4 w-4 text-[color:var(--status-positive)]" aria-hidden />
-          {t('master.dashboard.incidents.empty', { time: formatRelativeDe(observationAt) })}
+          {t('master.dashboard.incidents.empty', {
+            time: formatRelativeSinceLocalized(observationAt, t),
+          })}
         </p>
       </MasterPageSection>
     );
   }
 
   return (
-    <MasterPageSection title="Aktive Vorfälle">
-      <ul className="space-y-2" aria-label="Aktive operative Vorfälle">
+    <MasterPageSection title={t('master.dashboard.incidents.sectionTitle')}>
+      <ul className="space-y-2" aria-label={t('master.dashboard.incidents.listAria')}>
         {incidents.slice(0, 5).map((incident) => {
           const tone: StatusTone =
             incident.severity === 'critical' ? 'critical' : incident.severity === 'warning' ? 'warning' : 'info';
@@ -280,12 +280,18 @@ function IncidentList({
             >
               <div className="flex-1 min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <StatusChip tone={tone}>{incident.severity}</StatusChip>
+                  <StatusChip tone={tone}>
+                    {t(`master.dashboard.severity.${incident.severity}` as Parameters<typeof t>[0]) ||
+                      incident.severity}
+                  </StatusChip>
                   <span className="text-xs font-medium text-muted-foreground">{incident.affectedComponent}</span>
                 </div>
                 <p className="text-sm font-semibold text-foreground">{incident.summary}</p>
                 <p className="text-xs text-muted-foreground">
-                  Seit {formatDurationSince(incident.firstSeen)} · {incident.impact}
+                  {t('master.dashboard.incidents.sinceImpact', {
+                    duration: formatDurationSinceLocalized(incident.firstSeen, t),
+                    impact: incident.impact,
+                  })}
                 </p>
               </div>
               <button
@@ -293,7 +299,7 @@ function IncidentList({
                 className="sq-btn-secondary shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold"
                 onClick={() => onNavigate(incident.drilldownView, incident.drilldownParams)}
               >
-                Untersuchen
+                {t('master.dashboard.incidents.investigate')}
               </button>
             </li>
           );
@@ -305,7 +311,7 @@ function IncidentList({
           className="mt-2 text-xs font-semibold text-[color:var(--brand-ink)] hover:underline"
           onClick={() => onNavigate('platform-ops', { platformOps: 'incidents' })}
         >
-          Alle anzeigen ({incidents.length})
+          {t('master.dashboard.incidents.showAll', { count: incidents.length })}
         </button>
       )}
     </MasterPageSection>
@@ -363,13 +369,23 @@ function PlatformStatusCompact({
             : 'success',
       details: (
         <div className="space-y-1 text-xs text-muted-foreground">
-          <p>Fehlerrate Polls: {monitoring?.errorRatePercent ?? '—'}%</p>
-          <p>Unhealthy Worker: {monitoring?.unhealthyWorkers ?? '—'}</p>
           <p>
-            Fehlgeschlagene Jobs:{' '}
-            {queueMetrics.failedJobs == null
-              ? t('master.dashboard.billing.metric.unavailable')
-              : queueMetrics.failedJobs}
+            {t('master.dashboard.processing.errorRatePolls', {
+              percent: monitoring?.errorRatePercent ?? t('master.dashboard.billing.metric.unavailable'),
+            })}
+          </p>
+          <p>
+            {t('master.dashboard.processing.unhealthyWorkers', {
+              count: monitoring?.unhealthyWorkers ?? t('master.dashboard.billing.metric.unavailable'),
+            })}
+          </p>
+          <p>
+            {t('master.dashboard.processing.failedJobsLabel', {
+              count:
+                queueMetrics.failedJobs == null
+                  ? t('master.dashboard.billing.metric.unavailable')
+                  : queueMetrics.failedJobs,
+            })}
           </p>
         </div>
       ),
@@ -385,17 +401,24 @@ function PlatformStatusCompact({
       details: (
         <div className="space-y-1 text-xs text-muted-foreground">
           <p>
-            DIMO: {data.connectivity?.platform.dimoConnected ?? '—'} /{' '}
-            {data.connectivity?.platform.dimoTotal ?? '—'} verbunden
+            {t('master.dashboard.external.dimoConnected', {
+              connected: data.connectivity?.platform.dimoConnected ?? t('master.dashboard.billing.metric.unavailable'),
+              total: data.connectivity?.platform.dimoTotal ?? t('master.dashboard.billing.metric.unavailable'),
+            })}
           </p>
           <p>
-            Stripe Webhook-Fehler:{' '}
-            {billingMetricValue(data.billing, 'stripeSyncErrors') ?? t('master.dashboard.billing.metric.unavailable')}
+            {t('master.dashboard.external.stripeWebhookErrors', {
+              count:
+                billingMetricValue(data.billing, 'stripeSyncErrors') ??
+                t('master.dashboard.billing.metric.unavailable'),
+            })}
           </p>
           <p>
-            Notification DLQ:{' '}
-            {billingMetricValue(data.billing, 'failedEmailDeliveries') ??
-              t('master.dashboard.billing.metric.unavailable')}
+            {t('master.dashboard.external.notificationDlq', {
+              count:
+                billingMetricValue(data.billing, 'failedEmailDeliveries') ??
+                t('master.dashboard.billing.metric.unavailable'),
+            })}
           </p>
         </div>
       ),
@@ -407,9 +430,15 @@ function PlatformStatusCompact({
       tone: backupUi.tone,
       details: (
         <div className="space-y-1 text-xs text-muted-foreground">
-          <p>PostgreSQL: {data.resilience.postgres.status}</p>
-          <p>Offsite: {data.resilience.offsite.status}</p>
-          <p>Quelle: {data.resilience.source}</p>
+          <p>
+            {t('master.dashboard.resilience.postgres', { status: data.resilience.postgres.status })}
+          </p>
+          <p>
+            {t('master.dashboard.resilience.offsite', { status: data.resilience.offsite.status })}
+          </p>
+          <p>
+            {t('master.dashboard.resilience.source', { source: data.resilience.source })}
+          </p>
         </div>
       ),
     },
@@ -417,14 +446,15 @@ function PlatformStatusCompact({
 
   return (
     <MasterPageSection
-      title="Plattformstatus"
+      title={t('master.dashboard.platformStatus.title')}
       actions={
         <button
           type="button"
           className="text-xs font-semibold text-[color:var(--brand-ink)] hover:underline"
           onClick={() => onNavigate('platform-ops', { platformOps: 'overview' })}
         >
-          Details <ArrowUpRight className="inline h-3 w-3" />
+          {t('master.dashboard.platformStatus.details')}{' '}
+          <ArrowUpRight className="inline h-3 w-3" />
         </button>
       }
     >
@@ -472,14 +502,16 @@ function PlatformStatusCompact({
 function OrgAttentionList({
   items,
   onNavigate,
+  t,
 }: {
   items: MasterDashboardOperationalDto['organizationsAttention'];
   onNavigate: (view: string, params?: Record<string, string>) => void;
+  t: MasterDashboardTranslate;
 }) {
   if (items.length === 0) return null;
 
   return (
-    <MasterPageSection title="Organisationen mit Handlungsbedarf">
+    <MasterPageSection title={t('master.dashboard.orgsAttention.title')}>
       <ul className="space-y-2">
         {items.map((org: MasterDashboardOperationalDto['organizationsAttention'][number]) => (
           <li key={org.organizationId}>
@@ -491,11 +523,11 @@ function OrgAttentionList({
               <div className="min-w-0">
                 <p className="text-sm font-semibold truncate">{org.organizationName}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  {org.reasons.map(attentionReasonLabel).join(' · ')}
+                  {org.reasons.map((code) => translateDashboardAttentionReason(code, t)).join(' · ')}
                 </p>
               </div>
               <StatusChip tone={org.severity === 'critical' ? 'critical' : 'warning'}>
-                {org.severity}
+                {t(`master.dashboard.severity.${org.severity}` as Parameters<typeof t>[0]) || org.severity}
               </StatusChip>
             </button>
           </li>
@@ -526,20 +558,20 @@ function DomainSummaries({
     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
       <DataCard
         title={t('master.dashboard.domain.billing')}
-        description="Kanonische Billing-Signale"
+        description={t('master.dashboard.billing.canonicalSignals')}
         actions={
           <button type="button" className="text-xs text-[color:var(--brand-ink)] hover:underline" onClick={() => onNavigate('billing')}>
-            Öffnen
+            {t('master.dashboard.action.open')}
           </button>
         }
       >
         {billing ? (
           <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-            <div><dt className="text-muted-foreground">Aktiv</dt><dd className="font-semibold tabular-nums">{billing.activeSubscriptions}</dd></div>
-            <div><dt className="text-muted-foreground">Trial</dt><dd className="font-semibold tabular-nums">{billing.trialingSubscriptions}</dd></div>
-            <div><dt className="text-muted-foreground">Past Due</dt><dd className={`font-semibold tabular-nums ${billing.pastDueSubscriptions > 0 ? 'text-[color:var(--status-watch)]' : ''}`}>{billing.pastDueSubscriptions}</dd></div>
+            <div><dt className="text-muted-foreground">{t('master.dashboard.billing.label.active')}</dt><dd className="font-semibold tabular-nums">{billing.activeSubscriptions}</dd></div>
+            <div><dt className="text-muted-foreground">{t('master.dashboard.billing.label.trial')}</dt><dd className="font-semibold tabular-nums">{billing.trialingSubscriptions}</dd></div>
+            <div><dt className="text-muted-foreground">{t('master.dashboard.billing.label.pastDue')}</dt><dd className={`font-semibold tabular-nums ${billing.pastDueSubscriptions > 0 ? 'text-[color:var(--status-watch)]' : ''}`}>{billing.pastDueSubscriptions}</dd></div>
             <div>
-              <dt className="text-muted-foreground">Abgleich</dt>
+              <dt className="text-muted-foreground">{t('master.dashboard.billing.label.reconciliation')}</dt>
               <dd
                 className={`font-semibold tabular-nums ${
                   (billingMetricValue(billing, 'reconciliationDrifts') ?? 0) > 0
@@ -551,13 +583,13 @@ function DomainSummaries({
               </dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">Webhooks</dt>
+              <dt className="text-muted-foreground">{t('master.dashboard.billing.label.webhooks')}</dt>
               <dd className="font-semibold tabular-nums">
                 {billingMetricValue(billing, 'stripeSyncErrors') ?? t('master.dashboard.billing.metric.unavailable')}
               </dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">Fehlzahlungen</dt>
+              <dt className="text-muted-foreground">{t('master.dashboard.billing.label.failedPayments')}</dt>
               <dd className="font-semibold tabular-nums">
                 {billingMetricValue(billing, 'failedPayments') ?? t('master.dashboard.billing.metric.unavailable')}
               </dd>
@@ -573,7 +605,7 @@ function DomainSummaries({
         description={t('master.dashboard.connectivity.description')}
         actions={
           <button type="button" className="text-xs text-[color:var(--brand-ink)] hover:underline" onClick={() => onNavigate('vehicles', { cvSection: 'overview' })}>
-            Öffnen
+            {t('master.dashboard.action.open')}
           </button>
         }
       >
@@ -583,13 +615,15 @@ function DomainSummaries({
               <p className="text-muted-foreground">{t('master.dashboard.connectivity.scopeNote')}</p>
             )}
             <p className="text-muted-foreground">
-              Plattform: Token {connectivity.platform.tokenHealthStatus} · Poll-Fehler{' '}
-              {connectivity.platform.pollErrorRatePercent ?? '—'}%
+              {t('master.dashboard.connectivity.platformTokenPoll', {
+                status: connectivity.platform.tokenHealthStatus,
+                percent: connectivity.platform.pollErrorRatePercent ?? t('master.dashboard.billing.metric.unavailable'),
+              })}
             </p>
             <p className="font-medium">
               {Object.entries(connectivity.freshness)
                 .filter((entry): entry is [string, number] => typeof entry[1] === 'number' && entry[1] > 0)
-                .map(([k, v]) => `${FRESHNESS_LABELS[k] ?? k} ${v}`)
+                .map(([k, v]) => `${translateDashboardFreshness(k, t)} ${v}`)
                 .join(' · ') || t('master.dashboard.connectivity.noneDimo')}
             </p>
           </div>
@@ -599,11 +633,11 @@ function DomainSummaries({
       </DataCard>
 
       <DataCard
-        title="Worker & Queues"
-        description="Abweichungen priorisiert"
+        title={t('master.dashboard.workerQueues.title')}
+        description={t('master.dashboard.workerQueues.description')}
         actions={
           <button type="button" className="text-xs text-[color:var(--brand-ink)] hover:underline" onClick={() => onNavigate('platform-ops', { platformOps: 'processing', platformOpsTab: 'workers' })}>
-            Öffnen
+            {t('master.dashboard.action.open')}
           </button>
         }
       >
@@ -618,20 +652,26 @@ function DomainSummaries({
         )}
       </DataCard>
 
-      <DataCard title="Backup & Recovery" description="Resilience">
+      <DataCard title={t('master.dashboard.backupRecovery.title')} description={t('master.dashboard.backupRecovery.description')}>
         <div className="text-xs space-y-1">
           <p>
-            Gesamt:{' '}
+            {t('master.dashboard.backup.overallLabel')}{' '}
             <StatusChip tone={backupUi.tone}>
               {t(backupUi.labelKey as Parameters<MasterDashboardTranslate>[0])}
             </StatusChip>
           </p>
-          <p className="text-muted-foreground">PostgreSQL: {data.resilience.postgres.status}</p>
+          <p className="text-muted-foreground">
+            {t('master.dashboard.resilience.postgres', { status: data.resilience.postgres.status })}
+          </p>
           {data.resilience.postgres.lastSuccessAt && (
-            <p className="text-muted-foreground">Letztes OK: {formatRelativeDe(data.resilience.postgres.lastSuccessAt)}</p>
+            <p className="text-muted-foreground">
+              {t('master.dashboard.backup.lastOk', {
+                time: formatRelativeSinceLocalized(data.resilience.postgres.lastSuccessAt, t),
+              })}
+            </p>
           )}
           {data.resilience.source === 'none' && (
-            <p className="text-muted-foreground">Status nicht gemeldet — kein Backup-Observer konfiguriert.</p>
+            <p className="text-muted-foreground">{t('master.dashboard.backup.noObserver')}</p>
           )}
         </div>
       </DataCard>
@@ -642,33 +682,39 @@ function DomainSummaries({
 function SupportSection({
   support,
   onNavigate,
+  t,
 }: {
   support: NonNullable<MasterDashboardOperationalDto['support']>;
   onNavigate: (view: string, params?: Record<string, string>) => void;
+  t: MasterDashboardTranslate;
 }) {
   return (
     <MasterPageSection
-      title="Offener Support"
+      title={t('master.dashboard.support.title')}
       actions={
         <button type="button" className="text-xs font-semibold text-[color:var(--brand-ink)]" onClick={() => onNavigate('support')}>
-          Inbox öffnen
+          {t('master.dashboard.support.openInbox')}
         </button>
       }
     >
       <p className="text-sm text-muted-foreground mb-3">
-        {support.openTickets} offene Tickets
-        {support.criticalOpen > 0 ? ` · ${support.criticalOpen} kritisch` : ''}
+        {t('master.dashboard.support.openTickets', { count: support.openTickets })}
+        {support.criticalOpen > 0
+          ? t('master.dashboard.support.criticalSuffix', { count: support.criticalOpen })
+          : ''}
       </p>
       <ul className="space-y-2">
-        {support.newest.map((t: DashboardSupportSnapshotDto['newest'][number]) => (
-          <li key={t.id}>
+        {support.newest.map((ticket: DashboardSupportSnapshotDto['newest'][number]) => (
+          <li key={ticket.id}>
             <button
               type="button"
               className="w-full rounded-xl border border-border bg-muted/20 p-3 text-left hover:bg-muted/40"
               onClick={() => onNavigate('support')}
             >
-              <p className="text-xs font-semibold">#{t.ticketNumber} {t.subject}</p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">{formatRelativeDe(t.lastActivityAt ?? t.createdAt)}</p>
+              <p className="text-xs font-semibold">#{ticket.ticketNumber} {ticket.subject}</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">
+                {formatRelativeSinceLocalized(ticket.lastActivityAt ?? ticket.createdAt, t)}
+              </p>
             </button>
           </li>
         ))}
@@ -680,21 +726,23 @@ function SupportSection({
 function ActivitySection({
   activity,
   onNavigate,
+  t,
 }: {
   activity: MasterDashboardOperationalDto['activity'];
   onNavigate: (view: string, params?: Record<string, string>) => void;
+  t: MasterDashboardTranslate;
 }) {
   return (
     <MasterPageSection
-      title="Plattform-Aktivität"
+      title={t('master.dashboard.activity.title')}
       actions={
         <button type="button" className="text-xs font-semibold text-[color:var(--brand-ink)]" onClick={() => onNavigate('security-access', { securityAccess: 'audit' })}>
-          Alle anzeigen
+          {t('master.dashboard.activity.showAll')}
         </button>
       }
     >
       {activity.length === 0 ? (
-        <EmptyState compact title="Keine relevanten Ereignisse" />
+        <EmptyState compact title={t('master.dashboard.activity.empty')} />
       ) : (
         <ul className="space-y-2">
           {activity.map((item: MasterDashboardOperationalDto['activity'][number]) => (
@@ -708,7 +756,7 @@ function ActivitySection({
                 <div className="min-w-0">
                   <p className="text-xs font-semibold leading-snug">{item.description}</p>
                   <p className="text-[10px] text-muted-foreground mt-1">
-                    {formatRelativeDe(item.createdAt)}
+                    {formatRelativeSinceLocalized(item.createdAt, t)}
                     {item.organizationName ? ` · ${item.organizationName}` : ''}
                   </p>
                 </div>
@@ -721,7 +769,13 @@ function ActivitySection({
   );
 }
 
-function BusinessContextSection({ data }: { data: MasterDashboardOperationalDto['businessContext'] }) {
+function BusinessContextSection({
+  data,
+  t,
+}: {
+  data: MasterDashboardOperationalDto['businessContext'];
+  t: MasterDashboardTranslate;
+}) {
   const [open, setOpen] = useState(false);
   if (!data) return null;
 
@@ -733,18 +787,18 @@ function BusinessContextSection({ data }: { data: MasterDashboardOperationalDto[
         onClick={() => setOpen(!open)}
         aria-expanded={open}
       >
-        <SectionHeader title="Geschäftskontext" className="mb-0" />
+        <SectionHeader title={t('master.dashboard.businessContext.title')} className="mb-0" />
         {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
       </button>
       {open && (
         <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <MetricCard label="Aktive Organisationen" value={String(data.activeOrganizations)} icon={<Building2 className="h-4 w-4" />} valueSize="compact" />
-          <MetricCard label="Nutzer" value={String(data.totalUsers)} icon={<Users className="h-4 w-4" />} valueSize="compact" />
-          <MetricCard label="Interessenten" value={String(data.totalProspects)} icon={<Users className="h-4 w-4" />} valueSize="compact" />
+          <MetricCard label={t('master.dashboard.businessContext.activeOrgs')} value={String(data.activeOrganizations)} icon={<Building2 className="h-4 w-4" />} valueSize="compact" />
+          <MetricCard label={t('master.dashboard.businessContext.users')} value={String(data.totalUsers)} icon={<Users className="h-4 w-4" />} valueSize="compact" />
+          <MetricCard label={t('master.dashboard.businessContext.prospects')} value={String(data.totalProspects)} icon={<Users className="h-4 w-4" />} valueSize="compact" />
           <MetricCard
-            label="MRR"
+            label={t('master.dashboard.businessContext.mrr')}
             value={data.mrrIncomplete ? '—' : data.mrr != null ? `€${Math.round(data.mrr)}` : '—'}
-            hint={data.mrrIncomplete ? 'Unvollständig' : undefined}
+            hint={data.mrrIncomplete ? t('master.dashboard.businessContext.incomplete') : undefined}
             icon={<CreditCard className="h-4 w-4" />}
             valueSize="compact"
           />
@@ -756,6 +810,8 @@ function BusinessContextSection({ data }: { data: MasterDashboardOperationalDto[
 
 export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) {
   const { t, locale } = useLanguage();
+  const tDash: MasterDashboardTranslate = (key, vars) =>
+    t(key as Parameters<typeof t>[0], vars);
   const { data, loading, error, isStale, refresh, effectiveOverallStatus, projection } =
     useMasterDashboardOperational();
 
@@ -795,7 +851,7 @@ export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) 
             {t('master.dashboard.generatedAtLabel', {
               time:
                 formatObservationTimeForLocale(data.generatedAt, locale) ||
-                formatGeneratedAt(data.generatedAt),
+                t('master.dashboard.relative.unavailable'),
             })}
             {isStale ? ` · ${t('master.dashboard.staleHint')}` : ''}
           </span>
@@ -830,23 +886,23 @@ export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) 
         isStale={isStale}
         onRefresh={() => void refresh()}
         onNavigate={go}
-        t={t}
+        t={tDash}
         locale={locale}
       />
       <IncidentList
         incidents={data.incidents}
         observationAt={incidentsObservationTimestamp(data)}
-        t={t}
+        t={tDash}
         onNavigate={go}
       />
-      <PlatformStatusCompact data={data} t={t} onNavigate={go} />
-      <OrgAttentionList items={data.organizationsAttention} onNavigate={go} />
-      <DomainSummaries data={data} t={t} onNavigate={go} />
+      <PlatformStatusCompact data={data} t={tDash} onNavigate={go} />
+      <OrgAttentionList items={data.organizationsAttention} onNavigate={go} t={tDash} />
+      <DomainSummaries data={data} t={tDash} onNavigate={go} />
       {data.support && data.support.openTickets > 0 && (
-        <SupportSection support={data.support} onNavigate={go} />
+        <SupportSection support={data.support} onNavigate={go} t={tDash} />
       )}
-      <ActivitySection activity={data.activity} onNavigate={go} />
-      <BusinessContextSection data={data.businessContext} />
+      <ActivitySection activity={data.activity} onNavigate={go} t={tDash} />
+      <BusinessContextSection data={data.businessContext} t={tDash} />
     </>
   );
 }

@@ -2,6 +2,7 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-07 | P2C.1: Master Dashboard + shell nine-locale i18n (P2C.1 key packs); dashboard utils localized formatters; nl/it/tr master-dashboard base locale repair; OD-P2C-01..04; CI ledger reconciliation | branch `cursor/master-dashboard-p2c1-localization-90d9` |
 | 2026-12-07 | OWN-06: `GATE_PLAYWRIGHT_ORGANIZATIONS_NAV` in P2B.5 mandatory gate manifest + `master-dashboard-certification.yml` (32 Playwright cases, four projects); contract suite `mauxOrganizationsNav` | PR #2561 |
 | 2026-11-29 | P1 authority bootstrap created; registry NOT_STARTED → AUDIT_IN_PROGRESS | bootstrap PR on `aa1e105` base |
 | 2026-11-29 | Predecessor P0 read-only audit completed (no repo commit) | operation P0 |

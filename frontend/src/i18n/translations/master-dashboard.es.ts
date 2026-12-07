@@ -1,3 +1,5 @@
+import { masterDashboardP2c1Es } from './master-dashboard-p2c1-i18n-pack';
+
 export const masterDashboardEs = {
   'master.dashboard.page.title': 'Resumen de la plataforma',
   'master.dashboard.page.description': 'Vista operativa',
@@ -91,4 +93,5 @@ export const masterDashboardEs = {
   'master.platformOps.tools.restrictedDescription':
     'Grafana, Prometheus y Alertmanager solo están disponibles mediante runbooks operativos autorizados, no mediante esta API de consumo.',
   'master.platformOps.tools.metricsDisabledHint': 'La recopilación de métricas del host no está completamente configurada.',
+  ...masterDashboardP2c1Es,
 } as const;

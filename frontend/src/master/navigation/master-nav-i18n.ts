@@ -1,57 +1,7 @@
-const DE: Record<string, string> = {
-  'master.nav.group.verwaltung': 'Verwaltung',
-  'master.nav.group.produkteBusiness': 'Produkte & Business',
-  'master.nav.group.plattform': 'Plattform',
-  'master.nav.group.intelligence': 'Intelligence',
-  'master.nav.group.partnerServices': 'Partner & Services',
-  'master.nav.group.engineering': 'Engineering',
-  'master.nav.dashboard': 'Dashboard',
-  'master.nav.organizations': 'Organisationen',
-  'master.nav.prospects': 'Akquise Center',
-  'master.nav.securityAccess': 'Nutzer & Rollen',
-  'master.nav.users': 'Benutzer',
-  'master.nav.vehicles': 'Fahrzeuge',
-  'master.nav.deviceInventory': 'Geräte / PDI',
-  'master.nav.vehicleLogbook': 'Fahrzeug-Logbuch',
-  'master.nav.billing': 'Abrechnung & Verträge',
-  'master.nav.productManagement': 'Produktmanagement',
-  'master.nav.highMobility': 'High Mobility',
-  'master.nav.partsAccessories': 'Ersatzteile & Zubehör',
-  'master.nav.insurances': 'Versicherungen',
-  'master.nav.voiceAssistant': 'Sprachassistent',
-  'master.nav.platformOps': 'Plattform & Betrieb',
-  'master.nav.support': 'Support',
-  'master.nav.batteryV2ShadowInspection': 'Battery Shadow',
-  'master.nav.batteryV2HvInspection': 'HV-Batterie',
-  'master.nav.architecture': 'Architektur',
-  'master.nav.changes': 'Änderungsprotokoll',
-  'master.nav.vsiIntelligence': 'VSI Intelligence',
-  'master.nav.apdsIntelligence': 'APDS Intelligence',
-  'master.nav.tireV3CalibrationCenter': 'Tire Calibration',
-  'master.nav.systemStatus': 'Systemstatus',
-  'master.nav.systemStatusOperational': 'Betriebsbereit',
-  'master.nav.systemStatusDegraded': 'Eingeschränkt',
-  'master.nav.systemStatusUnknown': 'Unbekannt',
-  'master.nav.platformIntegrations': 'Integrationen & APIs',
-  'master.nav.serviceClientManagement': 'Service Clients',
-  'master.nav.account': 'Mein Konto',
-  'master.nav.logout': 'Abmelden',
-  'master.nav.collapseSidebar': 'Sidebar einklappen',
-  'master.nav.expandSidebar': 'Sidebar ausklappen',
-  'master.nav.mobileMenu': 'Navigation öffnen',
-  'master.nav.mobileMenuClose': 'Navigation schließen',
-  'master.nav.roleChip': 'Master Admin',
-  'master.account.title': 'Master-Admin-Konto',
-  'master.account.profile': 'Profil',
-  'master.account.mfa': 'Zwei-Faktor-Authentifizierung',
-  'master.account.theme': 'Darstellung',
-  'master.topBar.welcome': 'Willkommen im Master Admin',
-  'master.topBar.welcomeNamed': 'Willkommen, {{name}}',
-  'master.topBar.themeLight': 'Helles Design aktivieren',
-  'master.topBar.themeDark': 'Dunkles Design aktivieren',
-  'master.topBar.logout': 'Abmelden',
-};
-
+/**
+ * Legacy fallback removed in P2C.1 — Master shell labels live in master-dashboard locale bundles.
+ * @deprecated Use `useLanguage().t` with `master.nav.*` keys.
+ */
 export function tMasterNav(key: string): string {
-  return DE[key] ?? key;
+  return key;
 }

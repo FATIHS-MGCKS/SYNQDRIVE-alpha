@@ -1,0 +1,11 @@
+{
+  "gate": "USR_P3B4_SEAL_D_VITEST",
+  "tests": 0,
+  "passed": 0,
+  "files": 0,
+  "securityAccessTests": 0,
+  "minTests": 1,
+  "minFiles": 42,
+  "minSecurityAccessTests": 206,
+  "success": false
+}
