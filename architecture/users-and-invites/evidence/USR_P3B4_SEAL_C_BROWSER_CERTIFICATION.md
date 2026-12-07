@@ -8,8 +8,8 @@
 
 | Check | Evidence | Result |
 |-------|----------|--------|
-| C0-A production drawer MFA step-up + authoritative stale reads | `seal-b2-terminal-stateful.integration.test.tsx` → `SEAL-C0-A: production drawer MFA step-up stale blocks retry then fresh operation dispatches` | PASS — `STEP_UP` stored on MFA reset; membership reactivate triggers authoritative read failure + stale banner; **read-refresh-retry-only** recovery; `retryPendingAfterStepUp` dispatches frozen payload; fresh MFA uses new `idempotencyKey`. MFA dialog shell + `handleMasterMfaDialogSuccess` harness helpers retained for Playwright OTP path (`p3a3c-step-up`). Executor `R06` covers stale step-up admission retirement. |
-| C0-C hub list + attention DOM vs server-shaped mocks | same file → `SEAL-C0-C: hub wired refresh updates list and attention after security mutations` | PASS — visible MFA state + attention chip text; list row `User A` / `a@test`; GET refresh counts after revoke-all + MFA. Search/filter preservation: **F31** stateful + browser responsive specs (not duplicated in hub drawer overlay test). |
+| C0-A production drawer MFA step-up + authoritative read failure + MFA UI continuation | `seal-b2-terminal-stateful.integration.test.tsx` → `SEAL-C0-A: STEP_UP stored then detail read fails then MFA UI continues without extra mutations` | PASS — order: MFA reset → `STEP_UP` stored → **drawer Refresh** authoritative `getUser` fails → mutation count frozen at **1** → `MfaStepUpDialog` + `handleMasterMfaDialogSuccess` retry (same payload) → detail recovery → deliberate second MFA reset with **new** `idempotencyKey`. Uses `renderUserDetailDrawerWithMfa` (not `retryPendingAfterStepUp`). |
+| C0-C hub search + MFA filter + row/overview attention vs mocks | same file → `SEAL-C0-C: hub search and MFA filter preserved; row + hub attention match mocks after session/MFA actions` | PASS — `master-admins` hub: search `a@test` + MFA filter `ENABLED` before drawer; revoke-all + MFA reset; assertions scoped to **table row** chips + **overview** `metricAttentionTotal`; search/filter inputs and last filtered `listUsers` query preserved through flow. |
 | C0-B registered list refresh promise ownership (A→B→A) | same file → `SEAL-C0-B: registered A→B→A refresh shares current promise; obsolete A1 cannot release ownership` | PASS — deferred `listUsers` for broad query; second registered refresh shares in-flight A2; obsolete A1 completion cannot apply stale broad row |
 
 **Product (minimal):**
@@ -44,7 +44,9 @@ cd frontend/e2e && npx playwright test master-security-access-responsive.spec.ts
 
 **Responsive (18 tests):** internal viewports **1280×800**, **768×1024**, **375×812** (Playwright projects desktop-1440 / tablet-768 / mobile-390 label runners only). Screenshots under `frontend/e2e/test-results/seal-c-evidence/` (override: `SEAL_C_EVIDENCE_DIR`).
 
-**Closeout browser execution (SEAL-C final):** `p3a2-provisioning`, `p3a3c-acceptance`, `p3a3c-step-up` + SEAL-C + responsive. **P3A.3C ambiguous create retry** repaired (product): `CreateGlobalUserDialog` keeps ambiguous-transport pending interactive (`stepUpStacked` excludes `AMBIGUOUS_TRANSPORT`); explicit retry calls `retryPendingAfterAmbiguousTransport()`; **3/3 projects PASS** on isolated run. Full regression JSON: `/opt/cursor/artifacts/seal-c-playwright-report.json` (post full-suite run).
+**Closeout browser execution (SEAL-C final):** `p3a2-provisioning`, `p3a3c-acceptance`, `p3a3c-step-up` + SEAL-C + responsive. **P3A.3C ambiguous create retry** (`master-security-access-p3a3c-acceptance.spec.ts`): **API_FIXTURE_EVIDENCE** — exactly **2** POSTs; **non-empty** equal `idempotencyKey`; deep-equal bodies; **11/11** Playwright projects PASS on 2026-12-07 agent rerun (`-c e2e/playwright.config.ts`). Full regression JSON: `/opt/cursor/artifacts/seal-c-playwright-report.json` (post full-suite run).
+
+**SEAL_C_FINAL_VERDICT=HOLD** — Vehicle Detail Production Readiness typecheck OOM on PR HEAD remains the CI blocker; C0-A/C0-C/P3A.3C obligations above are PASS on agent VM pending exact-head GitHub re-run after push.
 
 **Portable evidence:** `frontend/e2e/seal-c-evidence.ts`; machine-readable JSON: `SEAL_C_EVIDENCE_DIR` + `MASTER_DASHBOARD_P2B5_PLAYWRIGHT_JSON_REPORT=/opt/cursor/artifacts/seal-c-playwright-report.json` when set.
 
