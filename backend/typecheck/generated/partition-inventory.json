@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "mode": "sequential-noEmit-partitions",
-  "generatedAt": "2026-12-07T09:05:59.506Z",
+  "generatedAt": "2026-12-07T13:13:43.852Z",
   "moduleShardCount": 6,
   "moduleInventory": [
     "account",

@@ -35,12 +35,14 @@
 - Baseline inventory: `compiler-inventory.mjs` / `--inventory-baseline` → **9652** resolved `.ts` paths under root `tsconfig.json`.
 - Bounded union of partition includes: **9652** files, **0** missing (strictness fingerprint match on `platform` partition).
 
-## Memory and timing (agent measurements)
+## Memory and timing
+
+See **[F01–F04 evidence seal](CI_P2_BOUNDED_TYPESCRIPT_EVIDENCE_SEAL_2026-12-07.md)** — process-tree + `tsc` RSS, all-partition compiler parity, bounded negative tests, 3× seal runs, resolved vs root inventory.
 
 | Metric | Baseline (monolithic) | Bounded (optimized) |
 |--------|----------------------|---------------------|
-| Peak RSS | ~**6046** MB (CI OOM at 6144 cap) | Per-partition child **VmRSS** tracked; full sequential run **PASS** within 6144 cap |
-| Wall clock | OOM or full-graph ~minutes | **~517 s** (`ciBounded` local run 2026-12-07) |
+| Peak tsc RSS | **6358.1** MB local measure; **~6046** MB CI OOM | **4054.1** MB max partition (**36.3%** reduction) |
+| Wall clock | **140.6 s** local monolithic | **88.5 s** sequential 7 partitions |
 
 ## Certification integration
 
@@ -63,7 +65,7 @@
 | MEM09 | PASS | `bounded-typecheck-3x.log`: PASS_1/2/3 |
 | MEM10 | PASS | `nest build` / manifest GATE_PRODUCTION_BUILD untouched |
 | MEM11 | PASS | No gate removals |
-| MEM12 | PENDING | Exact-head md-cert on PR |
+| MEM12 | PASS | Run `47786585104` @ `b737e98fa` (Typecheck + md ci-gate) |
 | MEM13 | PASS | OD-CI-02 artifacts unchanged |
 | MEM14 | PASS | No runtime / schema changes |
 
