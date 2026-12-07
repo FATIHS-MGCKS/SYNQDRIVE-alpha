@@ -33,12 +33,18 @@
 | FMT01 | PASS | This inventory |
 | FMT02–FMT09 | PASS | `master-dashboard-p2c2-format.test.ts` |
 | FMT10 | PASS | DST boundary test with `Europe/Berlin` vs `UTC` |
-| FMT11 | PASS | Locale switch assertions in formatter tests + `LanguageProvider` render path |
+| FMT11 | PASS | `master-dashboard-render.test.tsx` fr/tr `it.each` + nine-locale LOC11 |
 | FMT12 | PASS | Relative/duration formatters use source ISO only (`nowMs` override for tests only) |
 | FMT13 | PASS | Org list/detail use same formatters as dashboard |
 | FMT14 | PASS | No edits to shared `format-utils.ts` |
 | FMT15 | PASS | P2C.1 keys preserved; parity test untouched |
 | FMT16 | PENDING_CI | Exact-head `master-dashboard-certification` on PR HEAD |
+
+## Correctness seal (PR2564 follow-up)
+
+- Currency: `Intl.supportedValuesOf('currency')` + per-currency minor-unit exponent (EUR/USD ÷100, JPY ÷1, KWD ÷1000); `ZZZ` rejected; no dashboard consumer — `formatDashboardMoneyFromIsoMinorUnits` tested contract only.
+- Percent: `formatDashboardPercentWholeUnits` via `Intl` `style:'percent'`; P2C.1 templates no longer append extra `%`.
+- Temporal: `formatDashboardRelativeSince` (relative) vs `formatDashboardElapsedDuration` (elapsed span); DST spring-forward Berlin case tested.
 
 ## Deferred (unchanged)
 

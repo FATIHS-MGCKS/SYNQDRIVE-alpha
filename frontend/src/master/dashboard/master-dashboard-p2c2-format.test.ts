@@ -1,73 +1,112 @@
 import { describe, expect, it } from 'vitest';
-import { OFFICIAL_PRODUCT_LOCALE_CODES } from '../../i18n/locales';
+import { OFFICIAL_PRODUCT_LOCALE_CODES, type SupportedLocale } from '../../i18n/locales';
 import {
-  formatDashboardCurrencyMinorUnits,
-  formatDashboardDecimal,
+  formatDashboardElapsedDuration,
   formatDashboardInteger,
+  formatDashboardMoneyFromIsoMinorUnits,
   formatDashboardMrrMagnitude,
   formatDashboardObservationDateTime,
-  formatDashboardPercentRate,
+  formatDashboardPercentWholeUnits,
   formatDashboardRelativeSince,
+  isDashboardIso4217Currency,
 } from './master-dashboard-format';
 
 const UNAVAILABLE = '—';
 const NOW = Date.parse('2026-06-15T12:00:00.000Z');
 
-describe('P2C.2 — master dashboard Intl formatters', () => {
-  it('FMT02 — nine-locale integer formatting differs by locale conventions', () => {
-    const value = 1234567;
-    const samples = OFFICIAL_PRODUCT_LOCALE_CODES.map((locale) =>
-      formatDashboardInteger(value, locale, UNAVAILABLE),
-    );
-    expect(new Set(samples).size).toBeGreaterThan(1);
+const NINE_LOCALE_INTEGERS: Record<SupportedLocale, string> = {
+  de: '1.234.567',
+  en: '1,234,567',
+  pl: '1\u00a0234\u00a0567',
+  fr: '1\u202f234\u202f567',
+  cs: '1\u00a0234\u00a0567',
+  nl: '1.234.567',
+  es: '1.234.567',
+  tr: '1.234.567',
+  it: '1.234.567',
+};
+
+describe('P2C.2 — master dashboard Intl formatters (correctness seal)', () => {
+  it('FMT02 — exact integer formatting for all nine locales', () => {
     for (const locale of OFFICIAL_PRODUCT_LOCALE_CODES) {
-      expect(formatDashboardInteger(value, locale, UNAVAILABLE)).toMatch(/1/);
+      expect(formatDashboardInteger(1_234_567, locale, UNAVAILABLE)).toBe(NINE_LOCALE_INTEGERS[locale]);
     }
   });
 
-  it('FMT03 — decimal and percent rate formatting', () => {
-    expect(formatDashboardDecimal(1234.5, 'de', UNAVAILABLE)).toContain('1');
-    expect(formatDashboardPercentRate(1.5, 'en', UNAVAILABLE)).toBe('1.5');
-    expect(formatDashboardPercentRate(null, 'en', UNAVAILABLE)).toBe(UNAVAILABLE);
+  it('FMT03 — Intl percent whole-units (no double scaling); FR and TR conventions', () => {
+    const fr = formatDashboardPercentWholeUnits(1.5, 'fr', UNAVAILABLE);
+    const tr = formatDashboardPercentWholeUnits(1.5, 'tr', UNAVAILABLE);
+    expect(fr).toMatch(/1,5\s*%/);
+    expect(tr).toMatch(/%1,5/);
+    expect(formatDashboardPercentWholeUnits(null, 'en', UNAVAILABLE)).toBe(UNAVAILABLE);
   });
 
-  it('FMT04/FMT10 — observation datetime respects explicit timeZone (DST boundary)', () => {
-    const iso = '2026-03-29T00:30:00.000Z';
-    const berlin = formatDashboardObservationDateTime(iso, 'de', UNAVAILABLE, {
+  it('FMT04/FMT10 — DST boundary via explicit timeZone (Europe/Berlin spring forward)', () => {
+    const before = formatDashboardObservationDateTime('2026-03-29T00:30:00.000Z', 'de', UNAVAILABLE, {
       timeZone: 'Europe/Berlin',
     });
-    const utc = formatDashboardObservationDateTime(iso, 'de', UNAVAILABLE, { timeZone: 'UTC' });
-    expect(berlin).not.toBe(utc);
-    expect(berlin.length).toBeGreaterThan(4);
+    const after = formatDashboardObservationDateTime('2026-03-29T01:30:00.000Z', 'de', UNAVAILABLE, {
+      timeZone: 'Europe/Berlin',
+    });
+    expect(before).toContain('01:30');
+    expect(after).toContain('03:30');
+    expect(
+      formatDashboardObservationDateTime('2026-03-29T01:30:00.000Z', 'de', UNAVAILABLE, { timeZone: 'UTC' }),
+    ).not.toBe(after);
   });
 
-  it('FMT05/FMT11 — relative since uses Intl and switches with locale', () => {
-    const iso = new Date(NOW - 5 * 60 * 1000).toISOString();
-    const de = formatDashboardRelativeSince(iso, 'de', UNAVAILABLE, 'now', { nowMs: NOW });
-    const en = formatDashboardRelativeSince(iso, 'en', UNAVAILABLE, 'now', { nowMs: NOW });
-    expect(de).not.toBe(en);
-    expect(de.length).toBeGreaterThan(2);
+  it('FMT05 — elapsed duration is not relative-time phrasing', () => {
+    const iso = new Date(NOW - 125 * 60 * 1000).toISOString();
+    const duration = formatDashboardElapsedDuration(
+      iso,
+      'en',
+      {
+        minutes: (c) => `${c} min`,
+        hours: (c) => `${c} h`,
+        days: (c) => `${c} d`,
+      },
+      UNAVAILABLE,
+      { nowMs: NOW },
+    );
+    const relative = formatDashboardRelativeSince(iso, 'en', UNAVAILABLE, 'now', { nowMs: NOW });
+    expect(duration).toBe('2 h');
+    expect(relative.toLowerCase()).toContain('ago');
+    expect(duration).not.toContain('ago');
   });
 
-  it('FMT06/FMT07 — currency requires explicit ISO code; never assumes EUR', () => {
-    expect(formatDashboardCurrencyMinorUnits(1999, 'EUR', 'de', UNAVAILABLE)).toMatch(/€/);
-    expect(formatDashboardCurrencyMinorUnits(1999, 'USD', 'en', UNAVAILABLE)).toMatch(/\$/);
-    expect(formatDashboardCurrencyMinorUnits(1999, undefined, 'de', UNAVAILABLE)).toBe(UNAVAILABLE);
-    expect(formatDashboardCurrencyMinorUnits(1999, 'EURO', 'de', UNAVAILABLE)).toBe(UNAVAILABLE);
+  it('FMT06/FMT07 — ISO 4217 minor units per currency; reject ZZZ', () => {
+    expect(isDashboardIso4217Currency('ZZZ')).toBe(false);
+    expect(isDashboardIso4217Currency('EUR')).toBe(true);
+    expect(formatDashboardMoneyFromIsoMinorUnits(1999, 'EUR', 'de', UNAVAILABLE)).toMatch(/19,99/);
+    expect(formatDashboardMoneyFromIsoMinorUnits(1999, 'USD', 'en', UNAVAILABLE)).toMatch(/19.99/);
+    expect(formatDashboardMoneyFromIsoMinorUnits(1999, 'JPY', 'en', UNAVAILABLE)).toMatch(/1,999/);
+    expect(formatDashboardMoneyFromIsoMinorUnits(1999, 'JPY', 'en', UNAVAILABLE)).not.toContain('.');
+    expect(formatDashboardMoneyFromIsoMinorUnits(1500, 'KWD', 'en', UNAVAILABLE)).toMatch(/1\.500/);
+    expect(formatDashboardMoneyFromIsoMinorUnits(1999, 'ZZZ', 'de', UNAVAILABLE)).toBe(UNAVAILABLE);
+    expect(formatDashboardMoneyFromIsoMinorUnits(1999, undefined, 'de', UNAVAILABLE)).toBe(UNAVAILABLE);
   });
 
-  it('FMT08 — zero preserved distinct from unavailable', () => {
+  it('FMT08 — zero vs unavailable; MRR never implied currency', () => {
     expect(formatDashboardInteger(0, 'en', UNAVAILABLE)).toBe('0');
     expect(formatDashboardInteger(null, 'en', UNAVAILABLE)).toBe(UNAVAILABLE);
     expect(formatDashboardMrrMagnitude(0, false, 'en', UNAVAILABLE)).toBe('0');
-    expect(formatDashboardMrrMagnitude(null, false, 'en', UNAVAILABLE)).toBe(UNAVAILABLE);
-    expect(formatDashboardMrrMagnitude(100, true, 'en', UNAVAILABLE)).toBe(UNAVAILABLE);
+    expect(formatDashboardMrrMagnitude(1250, false, 'de', UNAVAILABLE)).toBe('1.250');
+    expect(formatDashboardMrrMagnitude(1250, false, 'de', UNAVAILABLE)).not.toMatch(/€/);
   });
 
-  it('FMT09 — invalid instants fail closed to unavailable', () => {
+  it('FMT09 — invalid temporal inputs fail closed', () => {
     expect(formatDashboardObservationDateTime('not-a-date', 'en', UNAVAILABLE)).toBe(UNAVAILABLE);
     expect(formatDashboardRelativeSince('not-a-date', 'en', UNAVAILABLE, 'now', { nowMs: NOW })).toBe(
       UNAVAILABLE,
     );
+    expect(
+      formatDashboardElapsedDuration(
+        'invalid',
+        'en',
+        { minutes: (c) => c, hours: (c) => c, days: (c) => c },
+        UNAVAILABLE,
+        { nowMs: NOW },
+      ),
+    ).toBe(UNAVAILABLE);
   });
 });

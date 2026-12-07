@@ -6,14 +6,77 @@
  */
 import { getFormattingLocale, type SupportedLocale } from '../../i18n/locales';
 
-const ISO_4217 = /^[A-Z]{3}$/;
-
 export type DashboardFormatOptions = {
   /** When set, observation timestamps use this IANA zone (never derived from language). */
   timeZone?: string;
   /** Reference clock for relative/duration formatters (tests); defaults to `Date.now()`. */
   nowMs?: number;
 };
+
+export type DashboardElapsedDurationLabels = {
+  minutes: (formattedCount: string) => string;
+  hours: (formattedCount: string) => string;
+  days: (formattedCount: string) => string;
+};
+
+const currencySupportedCache = new Set<string>();
+
+function ensureCurrencySupportedCache(): Set<string> {
+  if (currencySupportedCache.size === 0 && typeof Intl.supportedValuesOf === 'function') {
+    for (const code of Intl.supportedValuesOf('currency')) {
+      currencySupportedCache.add(code.toUpperCase());
+    }
+  }
+  return currencySupportedCache;
+}
+
+/** Validates ISO 4217 membership (rejects ZZZ and other non-ISO codes). */
+export function isDashboardIso4217Currency(currency: string | null | undefined): boolean {
+  const code = currency?.trim().toUpperCase() ?? '';
+  if (code.length !== 3) return false;
+  const supported = ensureCurrencySupportedCache();
+  if (supported.size > 0) return supported.has(code);
+  try {
+    new Intl.NumberFormat('en', { style: 'currency', currency: code }).format(0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function currencyMinorUnitExponent(currency: string): number {
+  return (
+    new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2
+  );
+}
+
+/**
+ * Formats integer minor units (Stripe-style) for a verified ISO 4217 currency.
+ * Exponent follows currency (EUR/USD ÷100, JPY ÷1, KWD ÷1000). No consumer on
+ * operational dashboard DTO today — tested contract for explicit metadata only.
+ */
+export function formatDashboardMoneyFromIsoMinorUnits(
+  minorUnits: number | null | undefined,
+  currency: string | null | undefined,
+  locale: SupportedLocale,
+  unavailable: string,
+): string {
+  if (minorUnits == null || !Number.isFinite(minorUnits)) return unavailable;
+  const code = currency?.trim().toUpperCase() ?? '';
+  if (!isDashboardIso4217Currency(code)) return unavailable;
+  const exponent = currencyMinorUnitExponent(code);
+  const major = minorUnits / 10 ** exponent;
+  try {
+    return new Intl.NumberFormat(getFormattingLocale(locale), {
+      style: 'currency',
+      currency: code,
+      minimumFractionDigits: exponent,
+      maximumFractionDigits: exponent,
+    }).format(major);
+  } catch {
+    return unavailable;
+  }
+}
 
 export function parseDashboardSourceInstant(iso: string | null | undefined): number | null {
   if (!iso) return null;
@@ -45,41 +108,24 @@ export function formatDashboardDecimal(
   }).format(value);
 }
 
-/** Rates are whole-percent units (e.g. 1.5 means 1.5%). Returns numeric text only (copy supplies % where needed). */
-export function formatDashboardPercentRate(
-  ratePercent: number | null | undefined,
+/** Source poll rates use whole-percent units (1.5 === 1.5%). Full Intl percent string (symbol + spacing). */
+export function formatDashboardPercentWholeUnits(
+  wholePercent: number | null | undefined,
   locale: SupportedLocale,
   unavailable: string,
 ): string {
-  return formatDashboardDecimal(ratePercent, locale, unavailable, { min: 0, max: 2 });
+  if (wholePercent == null || !Number.isFinite(wholePercent)) return unavailable;
+  return new Intl.NumberFormat(getFormattingLocale(locale), {
+    style: 'percent',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(wholePercent / 100);
 }
 
-/**
- * Explicit ISO 4217 currency only. Never defaults unknown currency to EUR.
- * `minorUnits` are sub-unit integers (cents).
- */
-export function formatDashboardCurrencyMinorUnits(
-  minorUnits: number | null | undefined,
-  currency: string | null | undefined,
-  locale: SupportedLocale,
-  unavailable: string,
-): string {
-  if (minorUnits == null || !Number.isFinite(minorUnits)) return unavailable;
-  const code = currency?.trim().toUpperCase() ?? '';
-  if (!ISO_4217.test(code)) return unavailable;
-  try {
-    return new Intl.NumberFormat(getFormattingLocale(locale), {
-      style: 'currency',
-      currency: code,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(minorUnits / 100);
-  } catch {
-    return unavailable;
-  }
-}
+/** @deprecated Use formatDashboardPercentWholeUnits */
+export const formatDashboardPercentRate = formatDashboardPercentWholeUnits;
 
-/** MRR snapshot has no currency metadata on the DTO — display locale-aware magnitude without currency symbol. */
+/** MRR snapshot has no currency metadata on the DTO — magnitude only, never implied EUR. */
 export function formatDashboardMrrMagnitude(
   mrr: number | null | undefined,
   mrrIncomplete: boolean,
@@ -120,18 +166,10 @@ export function formatDashboardObservationDate(
   }).format(ms);
 }
 
-function relativeTimeFormat(
-  iso: string | null | undefined,
+function formatDashboardRelativeTimeFromPastSeconds(
+  diffSec: number,
   locale: SupportedLocale,
-  unavailable: string,
-  options?: DashboardFormatOptions,
-): string | null {
-  const then = parseDashboardSourceInstant(iso);
-  if (then == null) return unavailable;
-  const now = options?.nowMs ?? Date.now();
-  const diffSec = Math.round((then - now) / 1000);
-  if (!Number.isFinite(diffSec)) return unavailable;
-  if (diffSec > 0) return null;
+): string {
   const abs = Math.abs(diffSec);
   const rtf = new Intl.RelativeTimeFormat(getFormattingLocale(locale), { numeric: 'auto' });
   if (abs < 60) return rtf.format(diffSec, 'second');
@@ -143,7 +181,7 @@ function relativeTimeFormat(
   return rtf.format(diffDay, 'day');
 }
 
-/** Elapsed time since a source-attested instant (Intl.RelativeTimeFormat). */
+/** Relative-time phrasing (e.g. “5 minutes ago”) from a source-attested instant. */
 export function formatDashboardRelativeSince(
   iso: string | null | undefined,
   locale: SupportedLocale,
@@ -156,19 +194,50 @@ export function formatDashboardRelativeSince(
   if (then == null) return unavailable;
   const now = options?.nowMs ?? Date.now();
   if (then > now) return justNowLabel;
-  const formatted = relativeTimeFormat(iso, locale, unavailable, options);
-  return formatted ?? unavailable;
+  const diffSec = Math.round((then - now) / 1000);
+  if (!Number.isFinite(diffSec)) return unavailable;
+  return formatDashboardRelativeTimeFromPastSeconds(diffSec, locale);
 }
 
-/** Elapsed duration from a source instant to reference clock (same Intl rules as relative-since). */
+/** Elapsed span (no “ago” / relative tense) for incident duration copy. */
+export function formatDashboardElapsedDuration(
+  iso: string | null | undefined,
+  locale: SupportedLocale,
+  labels: DashboardElapsedDurationLabels,
+  unavailable: string,
+  options?: DashboardFormatOptions,
+): string {
+  const then = parseDashboardSourceInstant(iso);
+  if (then == null) return unavailable;
+  const now = options?.nowMs ?? Date.now();
+  const diffMs = Math.max(0, now - then);
+  const min = Math.floor(diffMs / 60000);
+  if (min < 60) {
+    return labels.minutes(formatDashboardInteger(min, locale, unavailable));
+  }
+  const h = Math.floor(min / 60);
+  if (h < 48) {
+    return labels.hours(formatDashboardInteger(h, locale, unavailable));
+  }
+  return labels.days(formatDashboardInteger(Math.floor(h / 24), locale, unavailable));
+}
+
+/** @deprecated alias — use formatDashboardElapsedDuration with labels */
 export function formatDashboardDurationSince(
   iso: string | null | undefined,
   locale: SupportedLocale,
   unavailable: string,
   options?: DashboardFormatOptions,
 ): string {
-  return formatDashboardRelativeSince(iso, locale, unavailable, unavailable, {
-    ...options,
-    nowMs: options?.nowMs ?? Date.now(),
-  });
+  return formatDashboardElapsedDuration(
+    iso,
+    locale,
+    {
+      minutes: (c) => `${c} min`,
+      hours: (c) => `${c} h`,
+      days: (c) => `${c} d`,
+    },
+    unavailable,
+    options,
+  );
 }

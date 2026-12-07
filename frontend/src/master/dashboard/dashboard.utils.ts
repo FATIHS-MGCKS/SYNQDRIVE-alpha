@@ -2,7 +2,7 @@ import type { DashboardDomainStatusLevel, DashboardOverallStatus } from './types
 import type { StatusTone } from '../../components/patterns';
 import type { SupportedLocale } from '../../i18n/locales';
 import {
-  formatDashboardDurationSince,
+  formatDashboardElapsedDuration,
   formatDashboardObservationDateTime,
   formatDashboardRelativeSince,
 } from './master-dashboard-format';
@@ -64,7 +64,17 @@ export function translateDashboardFreshness(code: string, t: MasterDashboardTran
 }
 
 export function formatDurationSinceLocalized(iso: string, t: MasterDashboardTranslate, locale: SupportedLocale): string {
-  return formatDashboardDurationSince(iso, locale, t('master.dashboard.relative.unavailable'));
+  const unavailable = t('master.dashboard.relative.unavailable');
+  return formatDashboardElapsedDuration(
+    iso,
+    locale,
+    {
+      minutes: (count) => t('master.dashboard.duration.minutes', { count }),
+      hours: (count) => t('master.dashboard.duration.hours', { count }),
+      days: (count) => t('master.dashboard.duration.days', { count }),
+    },
+    unavailable,
+  );
 }
 
 export function formatRelativeSinceLocalized(

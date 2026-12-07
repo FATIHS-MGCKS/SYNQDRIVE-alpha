@@ -42,7 +42,7 @@ import {
 import {
   formatDashboardInteger,
   formatDashboardMrrMagnitude,
-  formatDashboardPercentRate,
+  formatDashboardPercentWholeUnits,
 } from '../dashboard/master-dashboard-format';
 import type { SupportedLocale } from '../../i18n/locales';
 import { applyMasterDrilldownUrl } from '../navigation/master-drilldown';
@@ -398,7 +398,7 @@ function PlatformStatusCompact({
               percent:
                 monitoring?.errorRatePercent == null
                   ? t('master.dashboard.billing.metric.unavailable')
-                  : formatDashboardPercentRate(
+                  : formatDashboardPercentWholeUnits(
                       monitoring.errorRatePercent,
                       locale,
                       t('master.dashboard.billing.metric.unavailable'),
@@ -666,7 +666,7 @@ function DomainSummaries({
                 percent:
                   connectivity.platform.pollErrorRatePercent == null
                     ? t('master.dashboard.billing.metric.unavailable')
-                    : formatDashboardPercentRate(
+                    : formatDashboardPercentWholeUnits(
                         connectivity.platform.pollErrorRatePercent,
                         locale,
                         t('master.dashboard.billing.metric.unavailable'),
