@@ -10,7 +10,7 @@ Single surface per selected DRAFT version:
 | Effective date | datetime with explicit **Clear** → sends null |
 | Tier mode | part of dirty model; **not** independent PATCH until Save |
 | Tier rows | min, max (∞), unit price; add/remove |
-| Save | one `PatchDraftVersion` + `ReplaceDraftTiers` **or** new composite API `PutDraftPriceVersion` (P6 backend if added in P2) |
+| Save | **mandatory** single `SaveDraftPriceVersion` (`PUT .../price-versions/:id/draft`) — see [SAVE_DRAFT_AND_DUPLICATION.md](SAVE_DRAFT_AND_DUPLICATION.md); P2 backend before P6 UI (F02); no sequential PATCH+PUT as one logical save |
 | Dirty guard | `beforeunload` + in-app confirm on version/book/tab change |
 | Selection | `selectedVersionId` URL param or state survives `loadDetail` refresh |
 

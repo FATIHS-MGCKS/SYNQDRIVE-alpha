@@ -15,9 +15,10 @@
 | `GetPriceBook` | `GET .../pricebooks/:id` | MASTER_ADMIN |
 | `CreatePriceBook` | `POST .../pricebooks` | MASTER_ADMIN |
 | `CreateDraftVersion` | `POST .../pricebooks/:id/versions` | MASTER_ADMIN |
-| `DuplicatePublishedVersion` | composite (create draft + copy tiers) | MASTER_ADMIN |
-| `PatchDraftVersion` | `PATCH .../price-versions/:id` | MASTER_ADMIN |
-| `ReplaceDraftTiers` | `PUT .../price-versions/:id/tiers` | MASTER_ADMIN |
+| `SaveDraftPriceVersion` | `PUT .../price-versions/:id/draft` (**binding**) | MASTER_ADMIN |
+| `DuplicatePublishedVersion` | `POST .../price-versions/:id/duplicate` (atomic P2) | MASTER_ADMIN |
+| `PatchDraftVersion` | `PATCH .../price-versions/:id` (legacy → SaveDraft internals P2–P7) | MASTER_ADMIN |
+| `ReplaceDraftTiers` | `PUT .../price-versions/:id/tiers` (legacy → SaveDraft internals P2–P7) | MASTER_ADMIN |
 | `PublishPriceVersion` | `POST .../price-versions/:id/publish` | MASTER_ADMIN |
 | `ArchiveDraftVersion` | `POST .../price-versions/:id/archive` | MASTER_ADMIN |
 | `DeleteDraftPriceVersion` | `DELETE .../price-versions/:id` (**new**) | MASTER_ADMIN |

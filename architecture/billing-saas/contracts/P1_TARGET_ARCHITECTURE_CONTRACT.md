@@ -7,7 +7,7 @@
 | ID | Decision | Contract binding |
 |----|----------|------------------|
 | OWN-01 | Delete unused never-published drafts | Dedicated `DeleteDraftPriceVersion` command; see [DRAFT_DELETION_AND_VERSION_ALLOCATION.md](DRAFT_DELETION_AND_VERSION_ALLOCATION.md) |
-| OWN-02 | Monotonic non-reusable version numbers | `price_book_version_seq` high-water + `version_number` allocation; gaps allowed; never reuse |
+| OWN-02 | Monotonic non-reusable version numbers | `billing_price_book_version_counters`; gaps allowed; never reuse — [DRAFT_DELETION_AND_VERSION_ALLOCATION.md](DRAFT_DELETION_AND_VERSION_ALLOCATION.md) |
 | OWN-03 | Full VOLUME and GRADUATED Stripe price parity | Tiered Stripe Prices only; **no** flat entry-tier fallback; see [STRIPE_PRICE_PARITY.md](STRIPE_PRICE_PARITY.md) |
 | OWN-04 | Preserve IAM; no implicit privilege expansion | Pricebook mutations remain `@Roles('MASTER_ADMIN')`; Stripe catalog remains `@RequireMasterBilling()`; no delegate pricebook write |
 | OWN-05 | Permanent immutability of ever-published commercial content | `published_at IS NOT NULL` ⇒ commercial fields immutable; see [DATABASE_HISTORICAL_INTEGRITY.md](DATABASE_HISTORICAL_INTEGRITY.md) |
@@ -16,7 +16,7 @@
 | OWN-08 | SynqDrive single commercial price authority | Local `BillingPriceVersion` / tiers are SSOT; Stripe is derived integration only |
 | OWN-09 | Automated idempotent observable Stripe synchronization | Outbox on publish + durable workers; see [STRIPE_SYNCHRONIZATION_LIFECYCLE.md](STRIPE_SYNCHRONIZATION_LIFECYCLE.md) |
 | OWN-10 | No implicit existing subscription migration on publish | Publish never updates `BillingSubscription.priceVersionId` / items |
-| OWN-11 | Unified atomic draft editor | See [FRONTEND_AND_I18N_TARGET.md](FRONTEND_AND_I18N_TARGET.md) |
+| OWN-11 | Unified atomic draft editor | [SAVE_DRAFT_AND_DUPLICATION.md](SAVE_DRAFT_AND_DUPLICATION.md) + [FRONTEND_AND_I18N_TARGET.md](FRONTEND_AND_I18N_TARGET.md) |
 | OWN-12 | Mandatory nine-locale coverage | All new/changed Master billing pricing copy in `de`,`en`,`pl`,`fr`,`cs`,`nl`,`es`,`tr`,`it` |
 
 ## 2. Canonical billing authority (OWN-08)
@@ -53,7 +53,8 @@ stateDiagram-v2
   [*] --> DRAFT: CreateDraft
   DRAFT --> DRAFT: PatchDraft / ReplaceTiers
   DRAFT --> ACTIVE: Publish
-  DRAFT --> ARCHIVED: ArchiveDraft / DeleteDraft(admitted)
+  DRAFT --> ARCHIVED: ArchiveDraft(admitted)
+  DRAFT --> [*]: DeleteDraft(admitted) row removed
   ACTIVE --> ARCHIVED: SupersedeOnPublish(peer) / ArchiveDraft NEVER when sole ACTIVE
   ACTIVE --> ACTIVE: Supersede effectiveTo only (scheduled peer)
   ARCHIVED --> [*]: hard delete FORBIDDEN if published_at set
@@ -74,7 +75,13 @@ stateDiagram-v2
 
 | Topic | Document |
 |-------|----------|
+| F01 lock namespace | [LOCK_NAMESPACE_AND_SERIALIZATION.md](LOCK_NAMESPACE_AND_SERIALIZATION.md) |
 | Locking, RC-8 | [TRANSACTION_LOCKING_AND_CONCURRENCY.md](TRANSACTION_LOCKING_AND_CONCURRENCY.md) |
+| F02 SaveDraft | [SAVE_DRAFT_AND_DUPLICATION.md](SAVE_DRAFT_AND_DUPLICATION.md) |
+| F04 references | [COMMERCIAL_REFERENCE_INTEGRITY.md](COMMERCIAL_REFERENCE_INTEGRITY.md) |
+| F07 windows | [EFFECTIVE_WINDOW_AND_SCHEDULING.md](EFFECTIVE_WINDOW_AND_SCHEDULING.md) |
+| F06/F08 Stripe safety | [STRIPE_HISTORICAL_MAPPING_AND_READINESS.md](STRIPE_HISTORICAL_MAPPING_AND_READINESS.md) |
+| F09 phases | [CONTRACT_PHASE_DEPENDENCIES.md](CONTRACT_PHASE_DEPENDENCIES.md) |
 | Draft delete, OWN-01/02 | [DRAFT_DELETION_AND_VERSION_ALLOCATION.md](DRAFT_DELETION_AND_VERSION_ALLOCATION.md) |
 | Triggers OWN-05 | [DATABASE_HISTORICAL_INTEGRITY.md](DATABASE_HISTORICAL_INTEGRITY.md) |
 | RC-14, S-6, OWN-10 | [SUBSCRIPTION_PRICE_ASSIGNMENT.md](SUBSCRIPTION_PRICE_ASSIGNMENT.md) |

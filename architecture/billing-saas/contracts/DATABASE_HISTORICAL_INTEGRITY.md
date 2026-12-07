@@ -1,52 +1,37 @@
-# Database historical integrity (closes RC-13, OWN-05)
+# Database historical integrity (closes RC-13, OWN-05; F04)
 
-## Principle
+See also [COMMERCIAL_REFERENCE_INTEGRITY.md](COMMERCIAL_REFERENCE_INTEGRITY.md).
 
-If `published_at IS NOT NULL`, the version and its tiers represent **immutable commercial history**, regardless of current `status` (`ACTIVE` or `ARCHIVED`).
+## Ever-published immutability
 
-## Protected fields
+Trigger guard condition: `OLD.published_at IS NOT NULL` (any current `status`).
 
-### `billing_price_versions`
+### Version row
 
-| Field class | After first publish |
-|-------------|---------------------|
-| Identity | `id`, `price_book_id`, `version_number` immutable |
-| Commercial | `tier_mode`, `version_label` (commercial meaning), tier rows immutable |
-| Lifecycle metadata | `status`, `effective_to`, `effective_from` **only** via allowed transitions below |
-| Audit | `published_at` never cleared or backdated |
+| Field | After first publish |
+|-------|-------------------|
+| `effective_from` | **immutable** (F04) |
+| `published_at` | immutable |
+| `tier_mode`, tiers, commercial label | immutable |
+| `status`, `effective_to` | allowlisted transitions only (supersede, scheduled close, cancel scheduled) |
+| `DELETE` | forbidden |
 
-**Forbidden:** `DELETE` row; `UPDATE status` to `DRAFT`; clear `published_at`.
+### Tiers
 
-### `billing_price_tiers`
+No INSERT/UPDATE/DELETE when parent `published_at` set.
 
-**Forbidden:** INSERT, UPDATE, DELETE when parent `published_at IS NOT NULL`.
+### ARCHIVED formerly published
 
-## Allowed lifecycle metadata transitions (post-publish)
+Same protection as ACTIVE published (closes RC-13).
 
-| Transition | Condition |
-|------------|-----------|
-| ACTIVE → ARCHIVED | Supersede on publish of successor (PR #2543) |
-| ACTIVE effectiveTo set | Scheduled or immediate supersede |
-| ACTIVE remains ACTIVE | Scheduled future successor: prior keeps `effectiveTo` at transition instant without forcing ARCHIVED until immediate supersede rules apply |
+## Parent pricebook
 
-Implement via replacement trigger function `billing_guard_published_price_version_v3` (P2 migration) supersedes `20260715` + `20261127` guards.
+See COMMERCIAL_REFERENCE_INTEGRITY § parent book fields.
 
-## Preflight (migration rollout)
+## Trigger migration
 
-Before applying trigger upgrade:
-
-```sql
--- anomalies: published_at set but status DRAFT
--- anomalies: tier count mismatch audit
--- anomalies: ARCHIVED with open-ended commercial edits in audit log
-```
-
-**P1:** document queries only; run on disposable clone in P2 implementation.
-
-## Rollback limitations
-
-Trigger downgrade **cannot** restore mutability without owner risk acceptance. Rollback plan = forward-fix migration only.
+`billing_guard_published_price_version_v3` + tier guard v3 (P2). Preflight fail-closed — no destructive auto-fix.
 
 ## Invoice integrity
 
-`InvoiceLine.priceSnapshotJson` remains legal snapshot; DB trigger ensures DB state cannot diverge from published history post-facto.
+`priceSnapshotJson` remains legal artifact; DB cannot rewrite published commercial state.

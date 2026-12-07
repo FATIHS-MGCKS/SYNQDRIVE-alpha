@@ -1,51 +1,49 @@
-# Subscription price assignment (closes RC-14, S-6; OWN-10)
+# Subscription price assignment (closes RC-14, S-6; OWN-10) — F03 transactional outbox
 
 ## Canonical validator
 
-Single function `assertPriceVersionAssignable(priceVersionId, priceBookId, assignAt, context)` used by:
+`assertPriceVersionAssignable(priceVersionId, priceBookId, assignAt, context)` — used by all assignment paths.
 
-- `selectPriceVersion` (immediate)
-- `schedulePriceVersionChange` (future)
-- `scheduleBasePlanReplacement`
-- internal lifecycle transitions that set `priceVersionId`
+DRAFT / ineligible / outside window ⇒ 409 `PRICE_VERSION_NOT_ASSIGNABLE`.
 
-### Rules
+## Transactional outbox (F03 — corrects prior “after commit” wording)
 
-| Rule | Enforcement |
-|------|-------------|
-| Not missing | 404 |
-| Not DRAFT | 409 `PRICE_VERSION_NOT_ASSIGNABLE` |
-| Not ARCHIVED (unless explicit historical read-only attach policy **disabled** for writes) | 409 |
-| ACTIVE + published | required |
-| Effective window | `effectiveFrom <= assignAt < effectiveTo` (null end OK) |
-| Price book alignment | `priceBookId` matches subscription item book unless documented bundle exception |
-| Product key | version’s book product matches item role |
+All subscription mutations that change billable `priceVersionId` (immediate or at scheduled execution) MUST in **one database transaction**:
 
-**Closes RC-14:** DRAFT assignment is forbidden.
+1. Lock subscription (`FOR UPDATE`) + items as needed
+2. Revalidate assignable at `assignAt`
+3. Persist subscription/item rows + audit
+4. `BillingDomainEventOutboxService.enqueue(tx, { eventType: SUBSCRIPTION_CHANGED, ... })`
 
-## Immediate vs scheduled
+**Dispatch** to Stripe/orchestrator occurs only **after** commit via existing outbox processor — never enqueue outside the mutation transaction.
 
-| Mode | Internal DB | Stripe (OWN-10, S-6) |
-|------|-------------|----------------------|
-| Immediate assign | update item/subscription `priceVersionId` now | enqueue `SUBSCRIPTION_CHANGED` outbox **after commit** with reason `PRICE_VERSION_ASSIGNED` |
-| Scheduled change | store `scheduledPriceVersionId` + `effectiveAt` (existing or extended fields) | **no** Stripe call until job fires at `effectiveAt` |
-| Publish new catalog version | no subscription row changes | no Stripe subscription migration |
+### Idempotency and recovery
 
-Scheduler job at effective boundary: apply internal pointers → outbox → orchestrator.
+| Concern | Rule |
+|---------|------|
+| Idempotency key | stable per mutation intent e.g. `sub-price-version:{subscriptionId}:{itemId}:{targetVersionId}:{assignAt}` |
+| Duplicate delivery | consumer idempotent via key + Stripe idempotency |
+| Crash after commit | outbox retries |
+| Ordering | per-subscription FIFO by `occurredAt` + monotonic delivery version in payload |
 
-## UI contract
+## Immediate assignment
 
-Replace free-text UUID with **eligible version picker** filtered by assignAt, product, book; show SCHEDULED/PUBLISHED labels from derived display status.
+Single tx: update pointers + audit + outbox. Orchestrator runs post-commit.
 
-## Audit and events
+## Scheduled assignment
 
-| Event | When |
-|-------|------|
-| Audit `SUBSCRIPTION_PRICE_VERSION_SELECTED` | immediate |
-| Audit `SUBSCRIPTION_PRICE_VERSION_SCHEDULED` | scheduled |
-| Outbox `SUBSCRIPTION_CHANGED` | after successful commit affecting billable version |
-| Outbox `PRICE_VERSION_PUBLISHED` | publish only (catalog sync) — distinct from subscription |
+| Phase | Behavior |
+|-------|----------|
+| Schedule command | tx: create/schedule item row with `validFrom=effectiveAt`; **no** Stripe outbox until execution (optional audit-only outbox `SUBSCRIPTION_PRICE_VERSION_SCHEDULED` without stripe consumer) |
+| Job at `effectiveAt` | tx: end prior item, activate replacement, re-run `assertPriceVersionAssignable(assignAt=now)`; if no longer eligible ⇒ 409 `SCHEDULED_ASSIGNMENT_STALE` + operator remediation (no silent skip) |
+| Stripe | `SUBSCRIPTION_CHANGED` enqueued **inside** execution tx only |
+
+Publish new catalog version: **does not** migrate subscriptions (OWN-10).
+
+## UI
+
+Eligible version picker; no free-text UUID.
 
 ## Historical references
 
-Existing subscriptions may reference older ACTIVE/ARCHIVED versions until operator migrates. Publish does **not** invalidate pointers (OWN-10).
+Existing pointers to older ACTIVE/ARCHIVED versions remain valid until operator changes them.

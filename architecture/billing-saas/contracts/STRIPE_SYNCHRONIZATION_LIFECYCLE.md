@@ -15,7 +15,7 @@ Publishing succeeds without Stripe (internal-first). **Charging** external requi
 In **same transaction** as `PublishPriceVersion`:
 
 - Insert `billing_domain_event_outbox` with `eventType = billing.price_version.published`
-- Payload: `{ priceVersionId, priceBookId, transitionAt, tierMode, currency, idempotencyKey }`
+- Payload: `{ priceVersionId, priceBookId, transitionAt, tierMode, currency, idempotencyKey, targetStripeMode, stripeAccountId }` — see [STRIPE_HISTORICAL_MAPPING_AND_READINESS.md](STRIPE_HISTORICAL_MAPPING_AND_READINESS.md) (F08)
 - Idempotency key: `price-version-publish:{versionId}:{publishedAt}`
 
 Consumer: `BillingStripeCatalogSyncWorker` (new dedicated consumer or extend listener with catalog-only handler).
@@ -32,7 +32,7 @@ Consumer: `BillingStripeCatalogSyncWorker` (new dedicated consumer or extend lis
 
 Retries: exponential backoff; dead-letter queue visible in Master Stripe ops tab.
 
-**TEST/LIVE:** worker processes events only for `stripeMode == runtimeMode` (OWN-06). Cross-mode events remain `PENDING` until runtime changes (operator responsibility).
+**TEST/LIVE:** worker processes events only when `payload.targetStripeMode === runtimeMode` (OWN-06). Cross-mode mismatch ⇒ `POISON_MODE_MISMATCH` (no silent TEST→LIVE processing).
 
 ## UI (closes S-2, S-3, OWN-06)
 
@@ -48,19 +48,17 @@ Retries: exponential backoff; dead-letter queue visible in Master Stripe ops tab
 | Outbox duplicate | idempotency key no-op |
 | Crash after Stripe create before DB | idempotency keys on Stripe create; worker reconciles by metadata `priceVersionId` |
 | Amount drift | `DRIFTED`; require new version publish (immutable Stripe price) |
-| Version ARCHIVED before worker runs | worker marks mapping DISABLED; no create |
+| Version ARCHIVED before worker runs | worker may create/sync mapping if publish event valid; ARCHIVED status **does not** justify disable while subscriptions reference mapping (F06) |
 
-## Stripe price deactivation (OWN-07)
+## Stripe price deactivation (OWN-07, F06)
 
-**Forbidden:** automatic `prices.update(active:false)` on supersede publish.
+See [STRIPE_HISTORICAL_MAPPING_AND_READINESS.md](STRIPE_HISTORICAL_MAPPING_AND_READINESS.md).
 
-**Allowed only when:**
+**Forbidden:** automatic `prices.update(active:false)` on supersede publish; disabling mapping solely because local version is ARCHIVED.
 
-- Operator explicit `DeactivateStripeCatalogMapping` command
-- AND zero subscription items reference mapping’s `stripePriceId` (query orchestrator + local item ids)
-- AND optional Stripe `subscriptions.list` safety check for price
+**Allowed only when:** operator `DeactivateStripeCatalogMapping` + zero local refs + **mandatory** provider verification when safety depends on it; unknown provider state ⇒ fail closed.
 
-`scan-stale` may disable **local** mapping rows only; does not deactivate Stripe Price without OWN-07 checks.
+Legacy `scan-stale` auto-disable on ARCHIVED is **disallowed** (P5 replacement).
 
 ## Subscription synchronization (S-6)
 

@@ -1,63 +1,49 @@
-# Stripe price parity (OWN-03, OWN-08; closes S-1)
+# Stripe billable price parity (OWN-03, F05; closes S-1, S-5)
 
-## Requirement
+## Scope of parity
 
-For every **published** `BillingPriceVersion` with `tierMode ∈ {VOLUME, GRADUATED}`:
+**Base tier schedule alone is insufficient.** Certification requires:
 
-SynqDrive `calculateTierPricing` at quantity `q` MUST equal Stripe invoice preview logic using the mapped Stripe Price at quantity `q` for:
+### Layer 1 — Base schedule (tiered Price object)
 
-- same currency (minor units)
-- same billing interval
-- same tier boundaries (`minVehicles`/`maxVehicles` mapped to Stripe `up_to`, open-ended final tier uses `up_to: inf`)
-- same rounding (integer cents; bankers rounding disabled — half-up to cent)
+`billing_scheme=tiered`, `tiers_mode=volume|graduated`, contiguous `up_to` tiers, cents `unit_amount`, interval/currency from book — **no flat entry-tier fallback**.
 
-## Stripe representation (installed SDK: `stripe` npm, Prices API)
+Test quantities: **every tier boundary** — `minVehicles-1`, `minVehicles`, `maxVehicles`, `maxVehicles+1`, open-ended tier, `quantity=0` (non-billable / guard).
 
-**Required shape:**
+### Layer 2 — Billable line (supported capability boundary)
 
-```text
-billing_scheme = tiered
-tiers_mode = volume | graduated  (maps 1:1 from BillingTierMode)
-recurring.interval = month|year from BillingPriceBook.interval
-currency = lower(book.currency)
-tiers[]: { up_to, unit_amount } with unit_amount in cents per tier unit
-```
+Trace `billing-price-resolution.service` / `calculateTierPricing` for:
 
-**Prohibited (closes S-1):**
+- `tierMode` VOLUME vs GRADUATED
+- quantity = billable vehicle count
+- rounding to integer cents (half-up)
 
-- `billing_scheme = per_unit` with single `unit_amount` derived from entry tier for multi-tier schedules
-- Silent truncation to first tier
+Compare to Stripe **Invoice.create_preview** (or Subscription simulate) at same quantity, currency, interval, tax behavior flags **documented as in-scope**.
 
-## Transformation contract
+### Layer 3 — Explicitly unsupported (fail closed)
 
-Function `mapBillingTiersToStripeTiers(tiers: BillingPriceTier[], mode: BillingTierMode)`:
+| Capability | Stripe mapping |
+|------------|----------------|
+| Arbitrary org `BillingOrganizationPriceOverride` | **not** auto-modeled as Stripe coupon unless future owner arms coupon contract |
+| Addon items | separate Price per addon catalog mapping — not merged into base tier Price |
+| Tax | out of parity v1 unless `tax_rate` ids explicitly mapped (default: compare subtotal excl. tax) |
+| Multi-currency | single book currency only |
 
-1. Sort by `sortOrder`, `minVehicles`.
-2. Assert contiguous coverage from 1..∞ per existing `validateTiersNoOverlap`.
-3. Map each tier to Stripe tier with `up_to = maxVehicles ?? 'inf'`.
-4. `unit_amount` = `unitPriceCents` (reject null unless version published with `allowUnpriced` **and** parity marked degraded — see below).
+Unsupported combinations ⇒ `PARITY_NOT_SUPPORTED` — orchestrator fail closed.
 
-## Missing / zero prices
+### Layer 4 — Subscription discounts
 
-| Case | Behavior |
-|------|----------|
-| Null unit price on draft | publish blocked unless `allowUnpriced` |
-| Null on published with allowUnpriced | Stripe sync **fail closed** (409 `STRIPE_PARITY_INCOMPLETE`) — external billing not activated |
-| Zero cent tier | allowed if product policy allows; Stripe `unit_amount=0` |
+Documented post-base; parity tests cite base layer PASS separately.
 
-## Overrides and addons
+## Verification (mandatory)
 
-Org price overrides and subscription discounts apply **after** base tier schedule (document in resolver); Stripe coupons/discounts mirrored separately by orchestrator — parity tests focus on base schedule equivalence.
+1. `prices.retrieve` with tiers expanded
+2. Structural assert + hash
+3. Invoice preview at boundary quantities
+4. Persist `lastVerifiedAt`, errors
 
-## Verification (closes S-5)
+SDK capabilities verified against pinned `stripe` package + Stripe Prices API tiered recurring docs at P5 implementation time (no live API in P1).
 
-`validateStripeCatalogMapping` MUST:
+## Null / zero prices
 
-1. `prices.retrieve` + expand `tiers` / `product`
-2. Recompute expected Stripe tier JSON from local version
-3. Compare provider object to local (not metadata-only)
-4. Persist `lastVerifiedAt`, `lastStripeObjectHash`, structured errors
-
-## Fail closed
-
-If canonical local price cannot be represented faithfully on Stripe → mapping status `PARITY_FAILED`; orchestrator MUST NOT use mapping for new charges.
+Published null tier prices ⇒ `STRIPE_PARITY_INCOMPLETE`; no external activation.

@@ -36,3 +36,11 @@ No runtime, schema, CI, or production changes in this PR.
 ```bash
 bash architecture/scripts/validate-module-registry.sh
 ```
+
+---
+
+## Append — integrity seal (2026-12-08)
+
+- Added F01–F10 contract artifacts and reconciled contradictions (lock namespace, SaveDraft, transactional outbox, DB/Stripe/scheduling/mode/phase/matrix, P1R).
+- Evidence: `evidence/P1_INTEGRITY_SEAL_F01_F10_2026-12-08.md`.
+- Binding default for OD-SCHED-01: single future scheduled ACTIVE per book until owner arms stacked-future extension.

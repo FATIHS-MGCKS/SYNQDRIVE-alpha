@@ -33,15 +33,14 @@ Concurrent assignment commands that target this version MUST lock subscription/b
 - **Allowed:** cascade delete **child tiers** owned exclusively by the draft.
 - **Forbidden:** cascade delete `billing_stripe_catalog_mappings` as side effect of version delete when mapping exists — reject delete instead (mappings only removed after explicit disconnect or never for published).
 
-## Archive vs delete
+## Archive vs delete (F09)
 
-| | Archive draft | Delete draft |
-|--|---------------|--------------|
-| Row retained | yes (`ARCHIVED`) | no |
-| UI list clutter | remains | removed |
-| Use when | operator wants audit trail visible in version list | unused mistake cleanup |
+| | `ArchiveDraftVersion` | `DeleteDraftPriceVersion` |
+|--|------------------------|---------------------------|
+| Persisted effect | `status → ARCHIVED` (row retained) | **row DELETE** (not ARCHIVED) |
+| Use when | operator wants version visible in list | unused mistake cleanup |
 
-Both require identical reference admission.
+Both require identical reference admission. **Delete is not an archive transition.**
 
 ## Monotonic version allocation (OWN-02)
 
@@ -50,10 +49,10 @@ Both require identical reference admission.
 Table `billing_price_book_version_counters` :
 
 - `price_book_id` PK
-- `next_version_number` (starts at 1)
+- `next_version_number` initialized at P3 migration to `COALESCE(MAX(version_number),0)+1` per book from existing rows
 - Allocation: `UPDATE ... SET next_version_number = next_version_number + 1 RETURNING next_version_number - 1 AS allocated`
 
-**Never** compute `MAX(version_number)+1` without counter.
+**Never** allocate with `MAX(version_number)+1` after counter migration. **Production delete forbidden** until P3 counter + admission deployed (F09).
 
 Deleted drafts **do not** decrement counter. Reuse of display numbers is forbidden.
 

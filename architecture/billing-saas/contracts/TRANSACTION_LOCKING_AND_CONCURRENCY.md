@@ -5,7 +5,7 @@
 All **mutating** pricebook commands for a given `priceBookId` MUST:
 
 1. Open a database transaction.
-2. Acquire **price-book scope lock**: `pg_advisory_xact_lock(hashtext('billing_price_book:' || priceBookId))` (same namespace as publish today; evidence reconciliation replaces informal “FOR UPDATE” wording).
+2. Acquire **price-book scope lock**: `pg_advisory_xact_lock(hashtext(priceBookId))` — see [LOCK_NAMESPACE_AND_SERIALIZATION.md](LOCK_NAMESPACE_AND_SERIALIZATION.md) (F01; **no prefix**).
 3. `SELECT ... FROM billing_price_versions WHERE id = ? FOR UPDATE` (version row) when a specific version is targeted.
 4. Re-read `status`, `published_at`, tiers from DB.
 5. Run validation on **re-read** data.
@@ -24,8 +24,9 @@ Subscription assignment locks **subscription** row (`FOR UPDATE` on `billing_sub
 
 ## Optimistic concurrency (draft editor)
 
-- Add `lockVersion Int @default(0)` on `BillingPriceVersion` (P2 migration) OR use `updatedAt` equality check.
-- PATCH/PUT MUST include client `lockVersion`; mismatch ⇒ **409 `STALE_DRAFT_REVISION`** with server snapshot for merge UI.
+- Column `lock_version INT NOT NULL DEFAULT 0` on `BillingPriceVersion` (P2 migration).
+- `SaveDraftPriceVersion` MUST include client `lockVersion`; success increments; mismatch ⇒ **409 `STALE_DRAFT_REVISION`** with server snapshot.
+- `updatedAt`-only checks are **not** binding (F09).
 
 ## Forbidden pattern (current defect RC-8)
 
