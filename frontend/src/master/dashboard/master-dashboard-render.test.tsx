@@ -80,6 +80,17 @@ describe('MasterDashboardView render regression', () => {
     await waitForHook(() => container.textContent?.includes(title) ?? false);
   }
 
+  it.each(OFFICIAL_PRODUCT_LOCALE_CODES)(
+    'LOC11 — renders localized page title without crash (%s)',
+    async (locale) => {
+      seedCache();
+      await renderDashboard(locale);
+      expect(container.textContent).toContain(
+        translateKey(locale, 'master.dashboard.page.title').text,
+      );
+    },
+  );
+
   it('renders full production-shaped operational payload without crashing', async () => {
     seedCache();
     await renderDashboard();

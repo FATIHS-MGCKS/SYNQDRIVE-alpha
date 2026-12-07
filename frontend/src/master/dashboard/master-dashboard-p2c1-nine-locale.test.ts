@@ -23,6 +23,9 @@ const byLocale = {
   it: masterDashboardIt,
 } as const;
 
+/** Punctuation-only placeholders (em dash) are valid consumer copy. */
+const P2C1_SINGLE_GRAPHEME_KEYS = new Set(['master.dashboard.relative.unavailable']);
+
 describe('P2C.1 — nine-locale master dashboard copy parity', () => {
   it('LOC03 — every P2C.1 key exists in all 9 locales with non-empty copy', () => {
     for (const locale of OFFICIAL_PRODUCT_LOCALE_CODES) {
@@ -30,7 +33,9 @@ describe('P2C.1 — nine-locale master dashboard copy parity', () => {
       for (const key of MASTER_DASHBOARD_P2C1_KEY_LIST) {
         const value = dict[key as keyof typeof dict];
         expect(value, `${locale}:${key}`).toBeTruthy();
-        expect(String(value).trim().length, `${locale}:${key}`).toBeGreaterThan(0);
+        const len = String(value).trim().length;
+        const minLen = P2C1_SINGLE_GRAPHEME_KEYS.has(key) ? 1 : 2;
+        expect(len, `${locale}:${key}`).toBeGreaterThanOrEqual(minLen);
       }
     }
   });
