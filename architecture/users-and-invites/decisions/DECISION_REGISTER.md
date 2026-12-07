@@ -92,6 +92,8 @@
 
 **OWN-CI-01 heap impact (`33ce3be38` vs prior shell-only backend `tsc`):** Before, P2B5 `GATE_TYPECHECK` applied `NODE_OPTIONS=--max-old-space-size=12288` only to `backend` `npx tsc --noEmit`. After `33ce3be38`, the same **12288** MB cap applies to the **entire** manifest shell (backend `tsc` + frontend `npm ci` + `npx tsc -b`). CI attestation on `33ce3be38`: P2B5 + critical gates green once; empty-commit retriggers still OOM-flake at authorized caps. **Owner decision open (not implemented):** whether to export the 12288 shell-wide pattern to other workflows or revert to backend-only export — no further manifest edits in SEAL-C closeout.
 
+**#2554 ↔ `main` after #2559 merge (2026-12-07):** PR #2554 integrates merged **#2559** `bounded-typecheck.mjs --ci` for `GATE_TYPECHECK` — **no** remaining dashboard-manifest deviation vs `main` for typecheck; **no** shell-wide `12288` export on #2554 (Vehicle/Legal workflow YAML restored to `main` caps). Shell-wide export question **moot** for dashboard gate on current `main` lineage.
+
 **Approved paths (frozen under this decision):**
 
 - `backend/scripts/test/master-dashboard-p2b5-gate-suite-manifest.json` — `GATE_TYPECHECK` `NODE_OPTIONS=--max-old-space-size=12288` (exported for backend **and** frontend `tsc` legs; same approved cap)
