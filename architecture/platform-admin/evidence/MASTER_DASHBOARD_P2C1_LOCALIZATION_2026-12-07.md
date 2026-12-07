@@ -5,6 +5,8 @@
 | Operation | `SYNQDRIVE_MASTER_DASHBOARD_V2_P2C1_COMPLETE_LOCALIZATION` |
 | Scope | P2C.1 only (L01, L06, L07 applicable); no P2C.2–P2C.5 |
 | Branch | `cursor/master-dashboard-p2c1-localization-90d9` |
+| PR | [#2562](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2562) |
+| PR HEAD (agent) | `303ed91b5aad61dbd41eab1907dfcebd0079ec8e` |
 | Baseline main (owner) | `1f8e09136a367354eb57c309d3b20152e50e30f5` |
 | Owner decisions | OD-P2C-01..04 (see `DECISION_REGISTER.md`) |
 | PAD binding | PAD-DEC-026..028 preserved |
