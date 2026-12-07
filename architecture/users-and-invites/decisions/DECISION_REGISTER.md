@@ -80,4 +80,24 @@
 
 > Ich genehmige USR-P3B4-OWN-01: EXISTING_DELETION_SECURITY_PARITY sowie USR-P3B4-OWN-02: MASTER_BILLING_OUT_OF_SCOPE. Ich autorisiere die vollständige P3B.4B-Implementierung in einem zusammenhängenden PR einschließlich der identifizierten API-Vertragskorrekturen. Keine neue IAM-Architektur, kein Merge, kein Deployment, kein Produktionszugriff und keine Feature-Flag-Aktivierung. Erstelle den vollständigen Cursor-Prompt.
 
+## USR-P3B.4 SEAL-C CI heap configuration (2026-12-06)
+
+| ID | Status | Decision |
+|----|--------|----------|
+| **OWN-CI-01** | **OWNER_APPROVED** | `RETAIN_TYPECHECK_HEAP_CONFIGURATION` — retain existing V8 heap limits only: Dashboard P2B5 gate manifest **12288** MB; Vehicle Detail production-readiness workflow backend typecheck **8192** MB; Legal Documents production-readiness workflow backend typecheck **8192** MB; conditional on sufficient GitHub runner resources; **no** further heap increases, runner-size changes, disabled typechecks, or additional workflow YAML |
+
+**Verbatim owner attestation (2026-12-06):**
+
+> Ich genehmige OWN-CI-01: RETAIN_TYPECHECK_HEAP_CONFIGURATION mit Dashboard 12288 MB sowie Vehicle und Legal jeweils 8192 MB, unter der Voraussetzung ausreichender Runner-Ressourcen. Keine weiteren Workflow-Änderungen, kein Merge, kein Deployment und kein Produktionszugriff. Erstelle den abschließenden SEAL-C Cursor-Prompt.
+
+**Approved paths (frozen under this decision):**
+
+- `backend/scripts/test/master-dashboard-p2b5-gate-suite-manifest.json` — `GATE_TYPECHECK` `NODE_OPTIONS=--max-old-space-size=12288`
+- `.github/workflows/vehicle-detail-production-readiness.yml` — backend typecheck `NODE_OPTIONS=--max-old-space-size=8192`
+- `.github/workflows/legal-documents-production-readiness.yml` — backend typecheck `NODE_OPTIONS=--max-old-space-size=8192`
+
+**Not authorized:** further workflow mutations, gate weakening, merge, deploy, production access.
+
+**Operational evidence:** successful exact-HEAD certification at `5b3cf4c7a1ca62f83843210a51958ce42e6c84f8` (see PR #2554 SEAL-C attestation). Original OOM at 6144 MB (Typecheck) documented on predecessor SHAs; PG harness MFA TOTP window correction at `8cce18e3534d241dacda723a4102d082d015a7f7` preserved.
+
 Historical org/IAM decisions remain in `architecture/organizations/` and flat `architecture/IAM_*.md`.

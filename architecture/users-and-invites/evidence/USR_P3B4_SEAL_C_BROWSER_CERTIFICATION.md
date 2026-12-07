@@ -41,7 +41,7 @@ cd frontend/e2e && npx playwright test master-security-access-responsive.spec.ts
 
 **Responsive (18 tests):** internal viewports **1280×800**, **768×1024**, **375×812** (Playwright projects desktop-1440 / tablet-768 / mobile-390 label runners only). Screenshots under `frontend/e2e/test-results/seal-c-evidence/` (override: `SEAL_C_EVIDENCE_DIR`).
 
-**Closeout browser execution (this workstream):** `p3a2-provisioning`, `p3a3c-acceptance`, `p3a3c-step-up` re-run with portable evidence paths. **168/171 passed**; **3 failures** (same test × 3 projects): `P3A.3C ambiguous create retry preserves operation key` — retry CTA click timeout (pre-existing flow; not SEAL-C product diff).
+**Closeout browser execution (SEAL-C final):** `p3a2-provisioning`, `p3a3c-acceptance`, `p3a3c-step-up` + SEAL-C + responsive. **P3A.3C ambiguous create retry** repaired (product): `CreateGlobalUserDialog` keeps ambiguous-transport pending interactive (`stepUpStacked` excludes `AMBIGUOUS_TRANSPORT`); explicit retry calls `retryPendingAfterAmbiguousTransport()`; **3/3 projects PASS** on isolated run. Full regression JSON: `/opt/cursor/artifacts/seal-c-playwright-report.json` (post full-suite run).
 
 **Portable evidence:** `frontend/e2e/seal-c-evidence.ts`; machine-readable JSON: `SEAL_C_EVIDENCE_DIR` + `MASTER_DASHBOARD_P2B5_PLAYWRIGHT_JSON_REPORT=/opt/cursor/artifacts/seal-c-playwright-report.json` when set.
 
