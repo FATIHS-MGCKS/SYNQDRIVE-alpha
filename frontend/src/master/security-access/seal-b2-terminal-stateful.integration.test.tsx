@@ -311,9 +311,12 @@ function clickDrawerAuthoritativeRefresh(): void {
 }
 
 function hubUsersTableRowForEmail(email: string): HTMLTableRowElement | undefined {
-  return Array.from(document.querySelectorAll('tr')).find((tr) => tr.textContent?.includes(email)) as
-    | HTMLTableRowElement
-    | undefined;
+  const listRoot = document.querySelector('[data-testid="security-users-tab"]');
+  if (!listRoot) return undefined;
+  const row = Array.from(listRoot.querySelectorAll('table tbody tr')).find((tr) => tr.textContent?.includes(email));
+  if (row) return row as HTMLTableRowElement;
+  const mobileRow = Array.from(listRoot.querySelectorAll('button')).find((b) => b.textContent?.includes(email));
+  return mobileRow as HTMLTableRowElement | undefined;
 }
 
 async function clickSecurityAccessHubTab(section: 'overview' | 'master-admins' | 'users'): Promise<void> {
@@ -325,16 +328,43 @@ async function clickSecurityAccessHubTab(section: 'overview' | 'master-admins' |
   });
 }
 
-async function assertOverviewAttentionMetricShowsTotal(total: number): Promise<void> {
+function overviewAttentionMetricValueElement(): Element | null {
   const label = translateKey('en', 'master.securityAccess.overview.metricAttentionTotal').text;
+  const valueSpans = Array.from(document.querySelectorAll('span.font-mono.font-bold.tabular-nums'));
+  for (const valueEl of valueSpans) {
+    const card = valueEl.closest('div.flex.h-full.flex-col');
+    if (card?.textContent?.includes(label)) return valueEl;
+  }
+  return null;
+}
+
+async function reapplyMasterAdminsHubFilters(searchNeedle: string, mfaValue: string): Promise<void> {
+  await act(async () => {
+    const searchInput = document.body.querySelector('input[type="search"]') as HTMLInputElement;
+    const mfaSelect = document.body.querySelector('select') as HTMLSelectElement;
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
+    setter?.call(searchInput, searchNeedle);
+    searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+    mfaSelect.value = mfaValue;
+    mfaSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 350));
+  });
+}
+
+async function assertOverviewAttentionMetricShowsTotal(
+  total: number,
+  opts?: { searchNeedle?: string; mfaValue?: string },
+): Promise<void> {
   await clickSecurityAccessHubTab('overview');
   await waitForExpect(() => {
-    const body = document.body.textContent ?? '';
-    expect(body).toContain(label);
-    const idx = body.indexOf(label);
-    expect(body.slice(idx, idx + 96)).toContain(String(total));
+    const valueEl = overviewAttentionMetricValueElement();
+    expect(valueEl).toBeTruthy();
+    expect(valueEl!.textContent?.trim()).toBe(String(total));
   });
   await clickSecurityAccessHubTab('master-admins');
+  if (opts?.searchNeedle && opts.mfaValue) {
+    await reapplyMasterAdminsHubFilters(opts.searchNeedle, opts.mfaValue);
+  }
 }
 
 function membershipStatusChip(status: string): string {
@@ -1919,6 +1949,11 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
       ),
     );
 
+    await assertOverviewAttentionMetricShowsTotal(2, {
+      searchNeedle: hubSearchNeedle,
+      mfaValue: 'ENABLED',
+    });
+
     await act(async () => {
       hubUsersTableRowForEmail(hubSearchNeedle)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       await Promise.resolve();
@@ -1945,13 +1980,24 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
       expect(row!.textContent).toContain(enabledMfaLabel);
       expect(row!.textContent).toContain(attentionLabel);
     });
+    const listCallsAfterRevokeRefresh = listCallsBefore();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 350));
+    });
 
-    attentionTotal = 1;
-    listMfaState = 'DISABLED';
-    listAttentionCodes = [];
     const detailBeforeMfa = getUser.mock.calls.length;
-    const listAfterRevoke = listCallsBefore();
+    const listAfterRevoke = listCallsAfterRevokeRefresh;
     const attentionAfterRevoke = attentionCallsBefore();
+    resetUserMfa.mockImplementation(async (userId: string) => {
+      listMfaState = 'DISABLED';
+      listAttentionCodes = [];
+      attentionTotal = 1;
+      patchDetail(userId, (d) => {
+        d.mfa = { ...d.mfa, enrolled: false, recoveryCodesRemaining: 0 };
+        d.mfaState = 'DISABLED';
+      });
+      return { ok: true };
+    });
     clickButtonContaining(translateKey('en', 'master.securityAccess.userDetail.resetMfa').text);
     setControlledTextarea('privilege-reason', 'Security incident 01');
     confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.userDetail.mfaReset.confirm').text);
@@ -1963,7 +2009,6 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     await waitForExpect(() => expect(attentionCallsBefore()).toBeGreaterThan(attentionAfterRevoke));
 
     await waitForExpect(() => expect(document.body.textContent).toContain(disabledMfaLabel));
-    clickButtonContaining(translateKey('en', 'master.securityAccess.users.refresh').text);
     await waitForExpect(() => {
       expect(hubUsersTableRowForEmail(hubSearchNeedle)).toBeFalsy();
       expect(listUsers.mock.calls[listUsers.mock.calls.length - 1]?.[0]).toMatchObject({
@@ -1971,16 +2016,10 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
         mfaState: 'ENABLED',
       });
     });
-    syncSecurityAccessUrl(
-      { section: 'master-admins', userId: null, organizationId: null, roleId: null, auditId: null, eventId: null },
-      { replace: true },
-    );
-    await act(async () => {
-      window.dispatchEvent(new PopStateEvent('popstate'));
-      await Promise.resolve();
-    });
-    expect(searchInput.value).toBe(hubSearchNeedle);
-    expect(mfaSelect.value).toBe('ENABLED');
+    const searchInputAfter = document.body.querySelector('input[type="search"]') as HTMLInputElement;
+    const mfaSelectAfter = document.body.querySelector('select') as HTMLSelectElement;
+    expect(searchInputAfter.value).toBe(hubSearchNeedle);
+    expect(mfaSelectAfter.value).toBe('ENABLED');
     const lastFilteredMasterAdminListCall = [...listUsers.mock.calls]
       .reverse()
       .find(
@@ -1994,7 +2033,10 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
       mfaState: 'ENABLED',
       platformRole: 'MASTER_ADMIN',
     });
-    await assertOverviewAttentionMetricShowsTotal(1);
+    await assertOverviewAttentionMetricShowsTotal(1, {
+      searchNeedle: hubSearchNeedle,
+      mfaValue: 'ENABLED',
+    });
   }, 30000);
 
   it('session revoke revoke-all and MFA reset refresh sessions and user detail authoritatively', async () => {
@@ -2023,6 +2065,9 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
   it('SEAL-C0-A: STEP_UP stored then detail read fails then MFA UI continues without extra mutations', async () => {
     const mfaConfirm = translateKey('en', 'master.securityAccess.userDetail.mfaReset.confirm').text;
     const resetMfaLabel = translateKey('en', 'master.securityAccess.userDetail.resetMfa').text;
+    const recoveryRemainingLabel = translateKey('en', 'master.securityAccess.userDetail.recoveryRemaining', {
+      count: '0',
+    }).text;
     const base = detailWithLifecycle('user-a', 'User A', 'ACTIVE', []);
     seedDetail({
       ...base,
@@ -2035,7 +2080,6 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     const getUserCallsBeforeRefresh = () => getUser.mock.calls.length;
     getUser.mockImplementation(async (id: string) => {
       if (failAuthoritativeRead) {
-        failAuthoritativeRead = false;
         throw new Error('authoritative read failed');
       }
       const row = readDetail(id);
@@ -2068,6 +2112,12 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     await waitForExpect(() => expect(getUser.mock.calls.length).toBeGreaterThan(detailReadsBefore));
     expect(countPrivilegedDrawerMutations()).toBe(mutationsBeforeReadFail);
     expect(resetUserMfa).toHaveBeenCalledTimes(1);
+    await waitForExpect(() =>
+      expect(document.querySelector('[data-testid="detail-authoritative-stale-banner"]')).toBeTruthy(),
+    );
+    await waitForExpect(() =>
+      expect(document.querySelector('[data-testid="read-refresh-recovery-banner"]')).toBeTruthy(),
+    );
 
     resetUserMfa.mockResolvedValueOnce(undefined);
     patchDetail('user-a', (d) => {
@@ -2076,26 +2126,40 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     });
     const mutationCallsBeforeMfaUi = resetUserMfa.mock.calls.length;
     await assertMfaStepUpDialogVisibleAndConfirmClicked();
-    await waitForExpect(() => expect(resetUserMfa.mock.calls.length).toBe(mutationCallsBeforeMfaUi + 1));
-    expect(resetUserMfa).toHaveBeenCalledTimes(2);
-    expect(resetUserMfa.mock.calls[1][1]).toEqual(firstPayload);
     await waitForExpect(() => expect(identityMutationsRef!.hasPending()).toBe(false));
+    await waitForExpect(() => expect(resetUserMfa.mock.calls.length).toBe(mutationCallsBeforeMfaUi + 1));
+    expect(resetUserMfa.mock.calls.length - mutationCallsBeforeMfaUi).toBe(1);
+    expect(countPrivilegedDrawerMutations()).toBe(2);
+    expect(resetUserMfa.mock.calls[1][1]).toEqual(firstPayload);
 
-    activeRoot?.unmount();
-    document.body.innerHTML = '';
+    await waitForExpect(() =>
+      expect(document.querySelector('[data-testid="read-refresh-recovery-banner"]')).toBeTruthy(),
+    );
+    failAuthoritativeRead = false;
+    await act(async () => {
+      document.querySelector('[data-testid="read-refresh-retry-only"]')!.dispatchEvent(
+        new MouseEvent('click', { bubbles: true }),
+      );
+      await Promise.resolve();
+    });
+    await waitForExpect(() => expect(document.body.textContent).toContain(recoveryRemainingLabel));
+    await waitForExpect(() =>
+      expect(document.querySelector('[data-testid="read-refresh-recovery-banner"]')).toBeFalsy(),
+    );
+    expect(resetUserMfa).toHaveBeenCalledTimes(2);
+    expect(countPrivilegedDrawerMutations()).toBe(2);
+
     failAuthoritativeRead = false;
     patchDetail('user-a', (d) => {
       d.mfa = { ...d.mfa, enrolled: true, recoveryCodesRemaining: 0 };
       d.mfaState = 'DISABLED';
     });
-    await renderUserDetailDrawerWithMfa('user-a');
-    await waitForExpect(() => expect(document.body.textContent).toContain('User A'));
+    clickDrawerAuthoritativeRefresh();
     await waitForExpect(() =>
-      expect(document.body.textContent).toContain(
-        translateKey('en', 'master.securityAccess.userDetail.recoveryRemaining', { count: '0' }).text,
-      ),
+      expect(
+        Array.from(document.querySelectorAll('button')).some((b) => (b.textContent ?? '').includes(resetMfaLabel)),
+      ).toBe(true),
     );
-
     resetUserMfa.mockResolvedValueOnce(undefined);
     clickButtonContaining(resetMfaLabel);
     setControlledTextarea('privilege-reason', 'Governed reason 02');

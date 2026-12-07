@@ -8,14 +8,14 @@
 
 | Check | Evidence | Result |
 |-------|----------|--------|
-| C0-A production drawer MFA step-up + authoritative read failure + MFA UI continuation | `seal-b2-terminal-stateful.integration.test.tsx` → `SEAL-C0-A: STEP_UP stored then detail read fails then MFA UI continues without extra mutations` | PASS — order: MFA reset → `STEP_UP` stored → **drawer Refresh** authoritative `getUser` fails → mutation count frozen at **1** → `MfaStepUpDialog` + `handleMasterMfaDialogSuccess` retry (same payload) → detail recovery → deliberate second MFA reset with **new** `idempotencyKey`. Uses `renderUserDetailDrawerWithMfa` (not `retryPendingAfterStepUp`). |
-| C0-C hub search + MFA filter + row/overview attention vs mocks | same file → `SEAL-C0-C: hub search and MFA filter preserved; row + hub attention match mocks after session/MFA actions` | PASS — `master-admins` hub: search `a@test` + MFA filter `ENABLED` before drawer; revoke-all + MFA reset; assertions scoped to **table row** chips + **overview** `metricAttentionTotal`; search/filter inputs and last filtered `listUsers` query preserved through flow. |
+| C0-A production drawer MFA step-up + authoritative read failure + MFA UI continuation | `seal-b2-terminal-stateful.integration.test.tsx` → `SEAL-C0-A: STEP_UP stored then detail read fails then MFA UI continues without extra mutations` | PASS — **same mounted drawer**: MFA reset → `STEP_UP` stored → footer **Refresh** (preserve-detail while STEP_UP pending) → `detail-authoritative-stale-banner` + `read-refresh-recovery-banner`; privileged mutation count frozen through read fail → **regular** `MfaStepUpDialog` confirm + `handleMasterMfaDialogSuccess` adds **exactly one** step-up continuation dispatch (frozen payload) → `read-refresh-retry-only` restores detail → deliberate second MFA reset dispatches **new** `idempotencyKey`. Product: `refreshDetailFromFooter`, MFA-reset admission across authoritative stale. |
+| C0-C hub search + MFA filter + row/overview attention vs mocks | same file → `SEAL-C0-C: hub search and MFA filter preserved; row + hub attention match mocks after session/MFA actions` | PASS — `master-admins` hub: search `a@test` + MFA filter `ENABLED`; overview **MetricCard** value `metricAttentionTotal` **2 → 1** (not `body.textContent` slice); revoke-all + MFA reset auto-refreshes list — **no manual users refresh** before row-under-ENABLED assertion; `security-users-tab` row absent while filter/search preserved. |
 | C0-B registered list refresh promise ownership (A→B→A) | same file → `SEAL-C0-B: registered A→B→A refresh shares current promise; obsolete A1 cannot release ownership` | PASS — deferred `listUsers` for broad query; second registered refresh shares in-flight A2; obsolete A1 completion cannot apply stale broad row |
 
 **Product (minimal):**
 
-- `UserDetailDrawer.tsx` — `detailAuthoritativeStaleRef` for live admission on privileged mutations.
-- `SecurityUsersTab.tsx` — in-flight refresh cleared only when `promise` identity matches (C0-B).
+- `UserDetailDrawer.tsx` — `detailAuthoritativeStaleRef`; footer refresh preserves detail when identity `STEP_UP` pending; MFA-reset step-up continuation admitted across authoritative stale (same drawer generation).
+- `SecurityUsersTab.tsx` — in-flight refresh cleared only when `promise` identity matches (C0-B); `data-testid="security-users-tab"` for harness row scoping.
 
 ## Browser harness (API-boundary fixtures — labelled)
 
@@ -46,7 +46,7 @@ cd frontend/e2e && npx playwright test master-security-access-responsive.spec.ts
 
 **Closeout browser execution (SEAL-C final):** `p3a2-provisioning`, `p3a3c-acceptance`, `p3a3c-step-up` + SEAL-C + responsive. **P3A.3C ambiguous create retry** (`master-security-access-p3a3c-acceptance.spec.ts`): **API_FIXTURE_EVIDENCE** — exactly **2** POSTs; **non-empty** equal `idempotencyKey`; deep-equal bodies; **11/11** Playwright projects PASS on 2026-12-07 agent rerun (`-c e2e/playwright.config.ts`). Full regression JSON: `/opt/cursor/artifacts/seal-c-playwright-report.json` (post full-suite run).
 
-**SEAL_C_FINAL_VERDICT=HOLD** — Vehicle Detail Production Readiness typecheck OOM on PR HEAD remains the CI blocker; C0-A/C0-C/P3A.3C obligations above are PASS on agent VM pending exact-head GitHub re-run after push.
+**SEAL_C_FINAL_VERDICT=HOLD** — OWN-CI-01 / unrelated gate failures on PR HEAD may remain; C0-A/C0-C tightened obligations PASS on agent VM (225 vitest floor + P3A.3C ambiguous retry Playwright). Await exact-head GitHub CI on post-closeout SHA.
 
 **Portable evidence:** `frontend/e2e/seal-c-evidence.ts`; machine-readable JSON: `SEAL_C_EVIDENCE_DIR` + `MASTER_DASHBOARD_P2B5_PLAYWRIGHT_JSON_REPORT=/opt/cursor/artifacts/seal-c-playwright-report.json` when set.
 

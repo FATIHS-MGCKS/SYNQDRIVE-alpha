@@ -309,6 +309,26 @@ export function UserDetailDrawer({
   const targetReady = Boolean(userId && boundDetail && !loading && !detailAuthoritativeStale);
   const showStaleDetail = Boolean(boundDetail && detailAuthoritativeStale);
 
+  const hasIdentityStepUpPendingForDrawer = () =>
+    Boolean(
+      userId &&
+        identityMutations?.getPendingRetentionKind() === 'STEP_UP' &&
+        identityMutations.isPendingFor(
+          (op) => op.userId === userId && op.drawerGeneration === drawerGenerationRef.current,
+        ),
+    );
+
+  const refreshDetailFromFooter = () => {
+    if (hasIdentityStepUpPendingForDrawer()) {
+      void runAuthoritativeRefresh(
+        { detail: true, sessions: false, usersList: false, attention: false },
+        { afterMutation: true },
+      );
+      return;
+    }
+    void refresh();
+  };
+
   const MfaIcon = boundDetail ? mfaStateIcon(boundDetail.mfaState) : ShieldOff;
 
   const sessionColumns = useMemo<DataTableColumn<GovernanceUserSessionDto>[]>(
@@ -419,7 +439,7 @@ export function UserDetailDrawer({
         footer={
           targetReady && boundDetail && (
             <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={() => void refresh()}>
+              <Button type="button" variant="outline" size="sm" onClick={() => refreshDetailFromFooter()}>
                 <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
                 {t('master.securityAccess.userDetail.refresh')}
               </Button>
@@ -734,8 +754,22 @@ export function UserDetailDrawer({
                 operationKey,
                 payload: confirmedPayload,
               },
-              assertStillAdmitted: () =>
-                isPrivilegedMutationTargetCurrent(targetId, generationAtStart) && admitMfa(),
+              assertStillAdmitted: () => {
+                if (!admitMfa()) return false;
+                if (isPrivilegedMutationTargetCurrent(targetId, generationAtStart)) return true;
+                return (
+                  Boolean(detailAuthoritativeStaleRef.current) &&
+                  isMutationTargetCurrent(targetId, generationAtStart) &&
+                  Boolean(
+                    identityMutations?.isPendingFor(
+                      (op) =>
+                        op.kind === 'mfa-reset' &&
+                        op.userId === targetId &&
+                        op.drawerGeneration === generationAtStart,
+                    ),
+                  )
+                );
+              },
               onSuccess: () => {
                 if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
                 mfaResetOperation.release();

@@ -167,7 +167,7 @@ export function SecurityUsersTab({
   const totalPages = result?.meta.totalPages ?? 1;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" data-testid="security-users-tab">
       <DataCard flush bodyClassName="p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
