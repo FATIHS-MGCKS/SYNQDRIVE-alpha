@@ -53,7 +53,14 @@ cd frontend/e2e && npx playwright test master-security-access-responsive.spec.ts
 
 **Closeout browser execution (SEAL-C final):** `p3a2-provisioning`, `p3a3c-acceptance`, `p3a3c-step-up` + SEAL-C + responsive. **P3A.3C ambiguous create retry** (`master-security-access-p3a3c-acceptance.spec.ts`): **API_FIXTURE_EVIDENCE** — exactly **2** POSTs; **non-empty** equal `idempotencyKey`; deep-equal bodies; **11/11** Playwright projects PASS on 2026-12-07 agent rerun (`-c e2e/playwright.config.ts`). Full regression JSON: `/opt/cursor/artifacts/seal-c-playwright-report.json` (post full-suite run).
 
-**SEAL_C_FINAL_VERDICT=HOLD** — OWN-CI-01 / unrelated gate failures on PR HEAD may remain; C0-A/C0-C tightened obligations PASS on agent VM (225 vitest floor + P3A.3C ambiguous retry Playwright). Await exact-head GitHub CI on post-closeout SHA.
+**SEAL_C_FINAL_VERDICT=PASS** — C0-A/C0-C accepted; `origin/main` merged including **#2560** (merge `1c2338b8a`); exact-head GitHub CI green on **`6154d3521`** (same tree; CI retrigger commit).
+
+| Gate | Run | Critical jobs |
+|------|-----|----------------|
+| Vehicle Detail | [47904782125](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47904782125) | [Typecheck](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47904782125/job/146930712361), [CI gate](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47904782125/job/146954640634) **success** |
+| Legal Documents | [47904781556](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47904781556) | [Typecheck](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47904781556/job/146930095966), [CI gate](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47904781556/job/146943678119) **success** |
+| Master Dashboard P2B.5 | [47904781874](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47904781874) | [Typecheck](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47904781874/job/146930790150), [CI gate](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47904781874/job/146959595073) **success** |
+| USR-P3A PostgreSQL | [47904781597](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47904781597) | [Disposable PG certification](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47904781597/job/146926759510) **success** |
 
 **Portable evidence:** `frontend/e2e/seal-c-evidence.ts`; machine-readable JSON: `SEAL_C_EVIDENCE_DIR` + `MASTER_DASHBOARD_P2B5_PLAYWRIGHT_JSON_REPORT=/opt/cursor/artifacts/seal-c-playwright-report.json` when set.
 
