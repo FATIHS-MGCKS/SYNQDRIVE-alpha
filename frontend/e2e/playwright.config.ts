@@ -79,5 +79,9 @@ export default defineConfig({
       name: 'desktop-1920',
       use: { viewport: { width: 1920, height: 1080 } },
     },
+    {
+      name: 'webkit-iphone-13',
+      use: { ...devices['iPhone 13'] },
+    },
   ],
 });

@@ -59,7 +59,7 @@ See [`evidence/PRODUCTION_BASELINE.md`](./evidence/PRODUCTION_BASELINE.md).
 ## Navigation and URL contracts
 
 - **24 top-level views** in `MASTER_NAV_ITEMS` (see [`inventories/MASTER_SCREEN_MATRIX.md`](./inventories/MASTER_SCREEN_MATRIX.md)).  
-- **Sub-states** via query: organization detail (`orgId`, `orgTab`), billing center sections, security hub sections, platform-ops / integrations drilldowns, HM tab, architektur category. Organization detail uses eight `MasterPageTabs` with horizontal scroll + active-tab scroll-into-view (UX-005, 2026-11-23). Hub navigation contract: [`NAVIGATION_URL_CONTRACT.md`](../../governance/NAVIGATION_URL_CONTRACT.md) (UX-006).  
+- **Sub-states** via query: organization detail (`orgId`, `orgTab`), billing center sections, security hub sections, platform-ops / integrations drilldowns, HM tab, architektur category. Organization detail uses eight `MasterPageTabs` with horizontal scroll + active-tab scroll-into-view (UX-005, 2026-11-23). **Organizations list drilldown** uses `navigateMaster('organizations', { orgId })` / back via `{ orgId: null, orgTab: null }` (2025-12-07). Regression: `e2e/master-organizations-navigation.spec.ts`. Hub navigation contract: [`NAVIGATION_URL_CONTRACT.md`](../../governance/NAVIGATION_URL_CONTRACT.md) (UX-006).  
 - **Legacy redirects** in `master-nav-url.ts` (`users` → `security-access`, deprecated engineering aliases).  
 - **i18n:** Sidebar V1 labels via platform `master.sidebar.v1.*` dictionaries (9 locales) with `tMasterNav` fallback for unmigrated keys — cross-ref **Internationalization** authority.
 
