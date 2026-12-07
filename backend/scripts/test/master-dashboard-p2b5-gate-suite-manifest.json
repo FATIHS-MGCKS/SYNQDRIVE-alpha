@@ -74,7 +74,7 @@
     {
       "id": "GATE_TYPECHECK",
       "description": "Backend and frontend TypeScript typecheck",
-      "shell": "cd backend && npm ci && node scripts/typecheck/bounded-typecheck.mjs --ci && cd ../frontend && npm ci && npx tsc -b",
+      "shell": "cd backend && npm ci && npm run typecheck:bounded:ci && cd ../frontend && npm ci && npx tsc -b",
       "localCertification": false,
       "requiresDisposableInfraGuard": false
     },

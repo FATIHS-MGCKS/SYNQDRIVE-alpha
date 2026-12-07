@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "ownerDecision": "OD-CI-04",
+  "canonicalAuthority": {
+    "entrypoint": "backend/scripts/typecheck/bounded-typecheck.mjs",
+    "npmScript": "typecheck:bounded:ci",
+    "shellWrapper": "backend/scripts/typecheck/run-bounded-backend-typecheck.sh",
+    "coverageProof": "bounded-typecheck.mjs --ci runs verifyCoverageEquivalence before partitions"
+  },
+  "consumers": [
+    {
+      "id": "master-dashboard-certification",
+      "path": ".github/workflows/master-dashboard-certification.yml",
+      "classification": "MIGRATE",
+      "migratedCommand": "npm run typecheck:bounded:ci + frontend npx tsc -b",
+      "via": "master-dashboard-p2b5-gate-suite-manifest.json GATE_TYPECHECK"
+    },
+    {
+      "id": "vehicle-detail-production-readiness",
+      "path": ".github/workflows/vehicle-detail-production-readiness.yml",
+      "classification": "MIGRATE",
+      "migratedCommand": "npm run typecheck:bounded:ci",
+      "note": "frontend remains npx tsc -b in same job"
+    },
+    {
+      "id": "legal-documents-production-readiness",
+      "path": ".github/workflows/legal-documents-production-readiness.yml",
+      "classification": "MIGRATE",
+      "migratedCommand": "npm run typecheck:bounded:ci"
+    },
+    {
+      "id": "fsd-p5a-ci",
+      "path": ".github/workflows/fsd-p5a-ci.yml",
+      "classification": "MIGRATE",
+      "migratedCommand": "npm run typecheck:bounded:ci"
+    },
+    {
+      "id": "vsi03-p2c-postgres-integration",
+      "path": ".github/workflows/vsi03-p2c-postgres-integration.yml",
+      "classification": "PRESERVE",
+      "command": "npx tsc -p tsconfig.build.json --noEmit",
+      "reason": "Production-build scope; not full-source tsconfig.json graph (no coverage reduction vs nest build contract)"
+    },
+    {
+      "id": "usr-p3a-postgres-ci",
+      "path": ".github/workflows/usr-p3a-postgres-ci.yml",
+      "classification": "PRESERVE",
+      "command": "bash scripts/test/usr-p3a3-postgres-gate.sh",
+      "reason": "No monolithic backend tsconfig.json typecheck in workflow; Postgres gate authority only"
+    },
+    {
+      "id": "vehicle-detail-backend-verify",
+      "path": "backend/scripts/test/vehicle-detail-backend-verify.sh",
+      "classification": "MIGRATE",
+      "migratedCommand": "run-bounded-backend-typecheck.sh"
+    },
+    {
+      "id": "legal-documents-backend-verify",
+      "path": "backend/scripts/test/legal-documents-backend-verify.sh",
+      "classification": "MIGRATE"
+    },
+    {
+      "id": "booking-backend-verify",
+      "path": "backend/scripts/test/booking-backend-verify.sh",
+      "classification": "MIGRATE"
+    },
+    {
+      "id": "battery-health-v2-verify",
+      "path": "backend/scripts/test/battery-health-v2-verify.sh",
+      "classification": "MIGRATE"
+    },
+    {
+      "id": "workflow-automation-backend-verify",
+      "path": "backend/scripts/test/workflow-automation-backend-verify.sh",
+      "classification": "MIGRATE"
+    },
+    {
+      "id": "document-intake-v2-verify",
+      "path": "backend/scripts/test/document-intake-v2-verify.sh",
+      "classification": "PRESERVE",
+      "command": "npx tsc --noEmit -p tsconfig.document-intake.json",
+      "reason": "Scoped secondary tsconfig; not full-backend equivalence class"
+    }
+  ],
+  "transitiveGraphLimitation": "Monolithic tsc --listFiles OOM at 6144 MiB; bounded root-include parity 9652/9652 proven in OD-CI-01. Union partition listFiles overlaps; not claimed as single-graph equivalence."
+}

@@ -37,7 +37,7 @@ run_prisma_validate() {
 
 run_typecheck() {
   echo "==> TypeScript typecheck"
-  npx tsc --noEmit -p tsconfig.json
+  bash scripts/typecheck/run-bounded-backend-typecheck.sh
 }
 
 run_build() {
