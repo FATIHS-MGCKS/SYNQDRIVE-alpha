@@ -27,6 +27,14 @@ export const SA_FIXTURE_USER_SUSPENDED = {
 
 export const SA_AUDIT_FIXTURE_ID = '00000000-0000-4000-8000-00000000a001';
 
+export const SA_FIXTURE_MEMBERSHIP_ID = '00000000-0000-4000-8000-00000000m1';
+
+let saFixtureRoleAccessVersion = 'v1';
+
+export function resetSecurityAccessMembershipFixtures() {
+  saFixtureRoleAccessVersion = 'v1';
+}
+
 function json(route: Route, body: unknown, status = 200) {
   return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 }
@@ -50,6 +58,38 @@ type LifecycleOpts = {
   allowedActions?: Array<'GLOBAL_DEACTIVATE' | 'GLOBAL_SUSPEND' | 'GLOBAL_REACTIVATE'>;
   privilegedAudit?: boolean;
 };
+
+function membershipRoleAccess(userId: string, membershipId: string) {
+  const isV2 = saFixtureRoleAccessVersion === 'v2';
+  return {
+    targetUserId: userId,
+    membershipId,
+    organization: { id: 'org-fixture-1', name: 'Fixture Org', status: 'ACTIVE' },
+    globalIdentity: { id: userId, status: 'ACTIVE', platformRole: 'USER' },
+    membership: { id: membershipId, status: 'ACTIVE', membershipRole: 'WORKER' },
+    organizationRole: {
+      id: isV2 ? 'role-fixture-admin' : 'role-fixture-1',
+      name: isV2 ? 'Admin' : 'Worker template',
+      membershipRole: 'WORKER',
+    },
+    effectiveRoleVersion: { version: saFixtureRoleAccessVersion },
+    permissions: {
+      configuredAssigned: { trips: { read: true } },
+      roleVersionDerived: isV2 ? { settings: { manage: true } } : { trips: { read: true } },
+      configuredOverrideProjection: {},
+      effective: isV2 ? { settings: { manage: true } } : { trips: { read: true } },
+      runtimeGuardEffective: isV2 ? { settings: { manage: true } } : { trips: { read: true } },
+      authoritativeEffective: isV2 ? { settings: { manage: true } } : { trips: { read: true } },
+      usableAccess: true,
+      membershipActive: true,
+      privilegedCapabilities: [],
+      deniedCapabilities: [],
+      decisionReasons: isV2 ? ['ROLE_VERSION_ADVANCED'] : [],
+      overridesEnforcedByRuntimeAuthority: false,
+      storedInactiveOverrides: [],
+    },
+  };
+}
 
 function userDetail(id: string, name: string, email: string, lifecycleOpts?: LifecycleOpts) {
   const globalAccountStatus = lifecycleOpts?.globalAccountStatus ?? 'ACTIVE';
@@ -80,7 +120,21 @@ function userDetail(id: string, name: string, email: string, lifecycleOpts?: Lif
       timezone: 'Europe/Berlin',
       dateFormat: 'DD.MM.YYYY',
     },
-    memberships: [],
+    memberships:
+      id === SA_FIXTURE_USER_A.id
+        ? [
+            {
+              membershipId: SA_FIXTURE_MEMBERSHIP_ID,
+              organizationId: 'org-fixture-1',
+              organizationName: 'Fixture Org',
+              organizationStatus: 'ACTIVE',
+              organizationRoleId: 'role-fixture-1',
+              role: 'WORKER',
+              roleLabel: 'Worker',
+              status: 'ACTIVE',
+            },
+          ]
+        : [],
     mfa: {
       enrolled: true,
       factorTypes: ['totp'],
@@ -126,6 +180,7 @@ function sessionRows(userId: string) {
 }
 
 export async function installSecurityAccessMocks(page: Page) {
+  resetSecurityAccessMembershipFixtures();
   await installMasterSidebarMocks(page);
   await page.route('**/api/v1/admin/activity-log/**', async (route) => {
     const url = route.request().url();
@@ -152,12 +207,16 @@ export async function installSecurityAccessMocks(page: Page) {
       meta: { total: 1, page: 1, limit: 100, totalPages: 1 },
     });
   });
-  await page.route('**/api/v1/admin/security/org-roles**', async (route) =>
-    json(route, {
-      data: [{ id: 'role-fixture-1', name: 'Worker template', organizationId: 'org-fixture-1' }],
-      meta: { total: 1, page: 1, limit: 100, totalPages: 1 },
-    }),
-  );
+  const orgRoleFixture = (id: string, name: string, organizationId: string) => ({
+    id,
+    name,
+    scope: 'organization' as const,
+    organizationId,
+    organizationName: 'Fixture Org',
+    type: 'custom' as const,
+    userCount: 1,
+    criticalCapabilities: [],
+  });
   await page.route('**/api/v1/admin/security/**', async (route) => {
     const url = route.request().url();
     const method = route.request().method();
@@ -253,6 +312,16 @@ export async function installSecurityAccessMocks(page: Page) {
     if (url.includes(`/admin/security/users/${createdUserId}`) && !url.includes('/sessions') && method === 'GET') {
       return json(route, userDetail(createdUserId, 'New Fixture', 'new-user@fixture.test'));
     }
+    if (url.includes(`/admin/security/users/${SA_FIXTURE_USER_A.id}/memberships/${SA_FIXTURE_MEMBERSHIP_ID}/role-access`)) {
+      return json(route, membershipRoleAccess(SA_FIXTURE_USER_A.id, SA_FIXTURE_MEMBERSHIP_ID));
+    }
+    if (
+      url.includes(`/admin/security/users/${SA_FIXTURE_USER_A.id}/memberships/${SA_FIXTURE_MEMBERSHIP_ID}/role`) &&
+      method === 'POST'
+    ) {
+      saFixtureRoleAccessVersion = 'v2';
+      return json(route, { ok: true });
+    }
     if (url.includes(`/admin/security/users/${SA_FIXTURE_USER_A.id}`) && !url.includes('/sessions')) {
       return json(
         route,
@@ -297,6 +366,17 @@ export async function installSecurityAccessMocks(page: Page) {
       return json(route, sessionRows(userId));
     }
     return json(route, { data: [], meta: { total: 0, page: 1, limit: 25, totalPages: 1 } });
+  });
+  await page.route('**/api/v1/admin/security/org-roles**', async (route) => {
+    const parsed = new URL(route.request().url());
+    const organizationId = parsed.searchParams.get('organizationId') ?? 'org-fixture-1';
+    return json(route, {
+      data: [
+        orgRoleFixture('role-fixture-1', 'Worker template', organizationId),
+        orgRoleFixture('role-fixture-admin', 'Admin', organizationId),
+      ],
+      meta: { total: 2, page: 1, limit: 100, totalPages: 1 },
+    });
   });
 }
 

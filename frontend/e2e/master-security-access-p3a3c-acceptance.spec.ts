@@ -108,10 +108,10 @@ test('P3A.3C ambiguous create retry preserves operation key', async ({ page }) =
   await retryButton.click();
   const retryRes = await retryPost;
   expect(retryRes.status()).toBe(201);
-  const keys = getRecordedCreateAttempts().map((a) => (a.body as { idempotencyKey?: string }).idempotencyKey);
-  expect(keys.length).toBe(2);
+  const attempts = getRecordedCreateAttempts();
+  expect(attempts.length).toBe(2);
+  const keys = attempts.map((a) => (a.body as { idempotencyKey?: string }).idempotencyKey);
   expect(keys[0]).toBe(keys[1]);
-  const emails = getRecordedCreateAttempts().map((a) => (a.body as { email?: string }).email);
-  expect(emails[0]).toBe(emails[1]);
+  expect(attempts[0]!.body).toEqual(attempts[1]!.body);
   await expect(dialog.getByTestId('create-user-result')).toBeVisible();
 });

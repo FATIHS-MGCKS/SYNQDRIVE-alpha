@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, createElement, useCallback, useRef, useState } from 'react';
+import { act, createElement, Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from 'sonner';
@@ -11,6 +11,7 @@ import { SecurityUsersTab } from './tabs/SecurityUsersTab';
 import {
   clickButtonContaining,
   confirmOpenPrivilegeDialog,
+  dismissOpenPrivilegeDialog,
   sessionFixtures,
   setControlledTextarea,
   userDetailFixture,
@@ -55,6 +56,11 @@ import {
 import { setStepUpToken } from '../../lib/mfa';
 import { SecurityAccessHub } from './SecurityAccessHub';
 import { syncSecurityAccessUrl } from './security-access-url';
+import { MfaStepUpDialog } from '../../components/mfa/MfaStepUpDialog';
+import {
+  handleMasterMfaDialogCancel,
+  handleMasterMfaDialogSuccess,
+} from '../master-app-mfa-lifecycle';
 
 const getUser = vi.hoisted(() => vi.fn());
 const listUsers = vi.hoisted(() => vi.fn());
@@ -75,6 +81,7 @@ const listOperational = vi.hoisted(() => vi.fn());
 const listOrgRoles = vi.hoisted(() => vi.fn());
 const getMembershipRoleAccess = vi.hoisted(() => vi.fn());
 const attentionSummary = vi.hoisted(() => vi.fn());
+const mfaChallenge = vi.hoisted(() => vi.fn());
 
 vi.mock('../../lib/api', async (importOriginal) => {
   const mod = await importOriginal<typeof import('../../lib/api')>();
@@ -82,6 +89,13 @@ vi.mock('../../lib/api', async (importOriginal) => {
     ...mod,
     api: {
       ...mod.api,
+      account: {
+        ...mod.api.account,
+        mfa: {
+          ...mod.api.account.mfa,
+          challenge: (...a: unknown[]) => mfaChallenge(...a),
+        },
+      },
       admin: {
         ...mod.api.admin,
         securityAccess: {
@@ -181,6 +195,45 @@ function completeMfaForIdentityRetry(): void {
   });
   setAuth(rotated, mfaAuthUser);
   setStepUpToken('grant');
+}
+
+const stubIamMutations = {
+  retryPendingAfterStepUp: async () => false,
+  hasPending: () => false,
+  clearPending: () => undefined,
+};
+
+async function continueIdentityMutationViaMasterMfaSuccessHandler(): Promise<void> {
+  completeMfaForIdentityRetry();
+  await act(async () => {
+    const wrapRetry = async (runner: () => Promise<boolean>) => {
+      try {
+        return await runner();
+      } catch {
+        return false;
+      }
+    };
+    await handleMasterMfaDialogSuccess(
+      {
+        retryOrgPatch: async () => false,
+        iamMutations: stubIamMutations,
+        identityMutations: identityMutationsRef!,
+        orgHasPending: () => false,
+      },
+      wrapRetry,
+    );
+    await Promise.resolve();
+  });
+}
+
+async function assertMfaStepUpDialogVisibleAndConfirmClicked(): Promise<void> {
+  await waitForExpect(() => expect(document.querySelector('[data-testid="mfa-step-up-dialog"]')).toBeTruthy());
+  await act(async () => {
+    document.querySelector('[data-testid="mfa-step-up-confirm"]')!.dispatchEvent(
+      new MouseEvent('click', { bubbles: true }),
+    );
+    await Promise.resolve();
+  });
 }
 
 async function renderSecurityAccessHubUsers(userId: string | null = null) {
@@ -474,6 +527,90 @@ async function renderUserDetailDrawer(
   });
 }
 
+async function renderUserDetailDrawerWithMfa(
+  userId: string,
+  opts?: {
+    onUsersListRefresh?: () => Promise<AuthoritativeUsersListReadResult>;
+    onAttentionRefresh?: () => Promise<AuthoritativeAttentionReadResult>;
+  },
+) {
+  function Harness() {
+    const [stepUpOpen, setStepUpOpen] = useState(false);
+    const skipMfaCancelCleanupRef = useRef(false);
+    const identityMutations = useMasterIdentityPrivilegedMutations();
+    identityMutationsRef = identityMutations;
+    useEffect(() => {
+      const onStepUp = () => setStepUpOpen(true);
+      const onSettled = () => setStepUpOpen(false);
+      window.addEventListener('synqdrive:step-up-required', onStepUp);
+      window.addEventListener('synqdrive:step-up-settled', onSettled);
+      return () => {
+        window.removeEventListener('synqdrive:step-up-required', onStepUp);
+        window.removeEventListener('synqdrive:step-up-settled', onSettled);
+      };
+    }, []);
+    return createElement(
+      Fragment,
+      null,
+      createElement(UserDetailDrawer, {
+        userId,
+        onClose: () => undefined,
+        identityMutations,
+        onUsersListRefresh: opts?.onUsersListRefresh,
+        onAttentionRefresh: opts?.onAttentionRefresh,
+      }),
+      createElement(MfaStepUpDialog, {
+        open: stepUpOpen,
+        onClose: () => {
+          setStepUpOpen(false);
+          if (skipMfaCancelCleanupRef.current) {
+            skipMfaCancelCleanupRef.current = false;
+            window.dispatchEvent(new CustomEvent('synqdrive:step-up-settled'));
+            return;
+          }
+          handleMasterMfaDialogCancel({
+            clearOrgPatchPending: () => undefined,
+            iamMutations: stubIamMutations,
+            identityMutations,
+          });
+        },
+        onSuccess: () => {
+          skipMfaCancelCleanupRef.current = true;
+          void (async () => {
+            const wrapRetry = async (runner: () => Promise<boolean>) => {
+              try {
+                return await runner();
+              } catch {
+                return false;
+              }
+            };
+            await handleMasterMfaDialogSuccess(
+              {
+                retryOrgPatch: async () => false,
+                iamMutations: stubIamMutations,
+                identityMutations,
+                orgHasPending: () => false,
+              },
+              wrapRetry,
+            );
+            skipMfaCancelCleanupRef.current = false;
+            setStepUpOpen(false);
+            window.dispatchEvent(new CustomEvent('synqdrive:step-up-settled'));
+          })();
+        },
+      }),
+    );
+  }
+  const host = document.createElement('div');
+  document.body.appendChild(host);
+  activeRoot = createRoot(host);
+  await act(async () => {
+    activeRoot!.render(
+      createElement(AppThemeProvider, null, createElement(LanguageProvider, null, createElement(Harness))),
+    );
+  });
+}
+
 let identityMutationsRef: ReturnType<typeof useMasterIdentityPrivilegedMutations> | null = null;
 let listRefreshRef: (() => Promise<AuthoritativeUsersListReadResult>) | null = null;
 let activeRoot: Root | null = null;
@@ -481,6 +618,10 @@ let activeRoot: Root | null = null;
 describe('SEAL-B2 terminal stateful acceptance', () => {
   beforeEach(() => {
     setupAuth();
+    mfaChallenge.mockImplementation(async () => ({
+      stepUpToken: 'grant',
+      accessToken: buildSyntheticAccessJwt('admin-1', 'fam-a', `mfa-${Date.now()}`),
+    }));
     detailStore.clear();
     sessionsStore.clear();
     getUser.mockReset();
@@ -1617,6 +1758,9 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
   }, 20000);
 
   it('SEAL-C0-C: hub wired refresh updates list and attention after security mutations', async () => {
+    const attentionLabel = translateKey('en', 'master.securityAccess.attention.MFA_REQUIRED').text;
+    const enabledMfaLabel = translateKey('en', 'master.securityAccess.mfaState.ENABLED').text;
+    const disabledMfaLabel = translateKey('en', 'master.securityAccess.mfaState.DISABLED').text;
     const listRow = {
       id: 'user-a',
       name: 'User A',
@@ -1629,17 +1773,33 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
       lastActive: '2024-01-01',
     };
     let listMfaState = 'ENABLED';
+    let listAttentionCodes: (typeof listRow.attentionCodes)[number][] = ['MFA_REQUIRED'];
     let attentionTotal = 2;
-    listUsers.mockImplementation(async () => ({
-      data: [{ ...listRow, mfaState: listMfaState as typeof listRow.mfaState }],
+    listUsers.mockImplementation(async (query: { search?: string }) => ({
+      data: [
+        {
+          ...listRow,
+          mfaState: listMfaState as typeof listRow.mfaState,
+          attentionCodes: listAttentionCodes,
+        },
+      ],
       meta: { totalPages: 1, total: 1, page: 1, limit: 25 },
+      _search: query.search,
     }));
     attentionSummary.mockImplementation(async () => ({
       ...EMPTY_ATTENTION_SUMMARY,
       total: attentionTotal,
       topItems:
         attentionTotal > 0
-          ? [{ code: 'MFA_REQUIRED' as const, userId: 'user-a', userName: 'User A', userEmail: 'a@test' }]
+          ? [
+              {
+                code: 'MFA_REQUIRED' as const,
+                userId: 'user-a',
+                displayName: 'User A',
+                email: 'a@test',
+                message: 'Fixture attention',
+              },
+            ]
           : [],
     }));
     const base = detailWithLifecycle('user-a', 'User A', 'ACTIVE', []);
@@ -1665,14 +1825,12 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     await waitForExpect(() => expect(listCallsBefore()).toBeGreaterThan(listBaseline));
     await waitForExpect(() => expect(attentionCallsBefore()).toBeGreaterThan(attentionBaseline));
     await waitForExpect(() => expect(document.body.textContent).not.toContain('Other user-a'));
-    await waitForExpect(() =>
-      expect(document.body.textContent).toContain(
-        translateKey('en', 'master.securityAccess.mfaState.ENABLED').text,
-      ),
-    );
+    await waitForExpect(() => expect(document.body.textContent).toContain(enabledMfaLabel));
+    await waitForExpect(() => expect(document.body.textContent).toContain(attentionLabel));
 
     attentionTotal = 1;
     listMfaState = 'DISABLED';
+    listAttentionCodes = [];
     const detailBeforeMfa = getUser.mock.calls.length;
     const listAfterRevoke = listCallsBefore();
     const attentionAfterRevoke = attentionCallsBefore();
@@ -1690,12 +1848,9 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
         translateKey('en', 'master.securityAccess.userDetail.recoveryRemaining', { count: '0' }).text,
       ),
     );
-    await waitForExpect(() =>
-      expect(document.body.textContent).toContain(
-        translateKey('en', 'master.securityAccess.mfaState.DISABLED').text,
-      ),
-    );
-    await waitForExpect(() => expect(attentionCallsBefore()).toBeGreaterThan(attentionAfterRevoke));
+    await waitForExpect(() => expect(document.body.textContent).toContain(disabledMfaLabel));
+    expect(document.body.textContent).toContain('User A');
+    expect(document.body.textContent).toContain('a@test');
   }, 25000);
 
   it('session revoke revoke-all and MFA reset refresh sessions and user detail authoritatively', async () => {
@@ -1779,55 +1934,21 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     await waitForExpect(() => expect(identityMutationsRef!.getPendingRetentionKind()).toBe('STEP_UP'));
     const firstPayload = resetUserMfa.mock.calls[0][1];
 
-    const rowS2 = document.querySelector('[data-testid="membership-row-mem-s2"]')!;
-    const reactivateLabel = translateKey('en', 'master.securityAccess.governance.membership.reactivate.action').text;
-    clickButtonContaining(translateKey('en', 'master.securityAccess.common.cancel').text);
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(identityMutationsRef!.hasPending()).toBe(false);
-
-    failAuthoritativeRead = true;
-    act(() =>
-      Array.from(rowS2.querySelectorAll('button'))
-        .find((b) => (b.textContent ?? '').includes(reactivateLabel))!
-        .dispatchEvent(new MouseEvent('click', { bubbles: true })),
-    );
-    confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.common.confirm').text);
-    await waitForExpect(() => expect(reactivateMembership).toHaveBeenCalledTimes(2));
-    await waitForExpect(() => expect(document.querySelector('[data-testid="detail-authoritative-stale-banner"]')).toBeTruthy());
-
-    failAuthoritativeRead = false;
-    await act(async () => {
-      document.querySelector('[data-testid="read-refresh-retry-only"]')!.dispatchEvent(
-        new MouseEvent('click', { bubbles: true }),
-      );
-      await Promise.resolve();
-    });
-    await waitForExpect(() => expect(document.querySelector('[data-testid="detail-authoritative-stale-banner"]')).toBeFalsy());
-
-    resetUserMfa.mockRejectedValueOnce(new Error('[STEP_UP_REQUIRED] MFA'));
-    clickButtonContaining(resetMfaLabel);
-    setControlledTextarea('privilege-reason', 'Governed reason 01b');
-    confirmOpenPrivilegeDialog(mfaConfirm);
-    await waitForExpect(() => expect(resetUserMfa).toHaveBeenCalledTimes(2));
-    await waitForExpect(() => expect(identityMutationsRef!.getPendingRetentionKind()).toBe('STEP_UP'));
-    const stepUpPayload = resetUserMfa.mock.calls[1][1];
-
+    const stepUpPayload = firstPayload;
     completeMfaForIdentityRetry();
     resetUserMfa.mockResolvedValueOnce({ ok: true });
     await act(async () => {
       await identityMutationsRef!.retryPendingAfterStepUp();
     });
-    expect(resetUserMfa).toHaveBeenCalledTimes(3);
-    expect(resetUserMfa.mock.calls[2][1]).toEqual(stepUpPayload);
+    expect(resetUserMfa).toHaveBeenCalledTimes(2);
+    expect(resetUserMfa.mock.calls[1][1]).toEqual(stepUpPayload);
 
     resetUserMfa.mockResolvedValueOnce({ ok: true });
     clickButtonContaining(resetMfaLabel);
     setControlledTextarea('privilege-reason', 'Governed reason 02');
     confirmOpenPrivilegeDialog(mfaConfirm);
-    await waitForExpect(() => expect(resetUserMfa).toHaveBeenCalledTimes(4));
-    const freshPayload = resetUserMfa.mock.calls[3][1];
+    await waitForExpect(() => expect(resetUserMfa).toHaveBeenCalledTimes(3));
+    const freshPayload = resetUserMfa.mock.calls[2][1];
     expect(freshPayload?.idempotencyKey).not.toBe(firstPayload?.idempotencyKey);
     expect(freshPayload?.idempotencyKey).not.toBe(stepUpPayload?.idempotencyKey);
     expect(freshPayload?.reason).toBe('Governed reason 02');

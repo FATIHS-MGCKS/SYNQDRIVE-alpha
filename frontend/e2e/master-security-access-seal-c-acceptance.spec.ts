@@ -6,6 +6,7 @@ import {
   SA_FIXTURE_USER_A,
   SA_FIXTURE_USER_INACTIVE,
   SA_FIXTURE_USER_SUSPENDED,
+  SA_FIXTURE_MEMBERSHIP_ID,
   seedMasterSecurityAccess,
 } from './security-access-fixtures';
 import { ensureSealCEvidenceDir, sealCEvidencePath } from './seal-c-evidence';
@@ -139,6 +140,57 @@ test('SEAL-C5 audit navigation from privileged activity uses authoritative audit
   const auditDrawer = page.getByRole('dialog').last();
   await expect(auditDrawer.getByText(/MFA_RESET_OTHER_USER|SUCCESS/i)).toBeVisible({ timeout: 15_000 });
   await page.screenshot({ path: sealCEvidencePath( 'seal-c-audit-drawer.png'), fullPage: true });
+});
+
+test('SEAL-C3 membership role change updates open effective access panel @desktop-1440', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openUsersList(page);
+  const detail = page.waitForResponse(
+    (res) =>
+      res.url().includes(SA_FIXTURE_USER_A.id) &&
+      res.request().method() === 'GET' &&
+      !res.url().includes('/sessions') &&
+      res.ok(),
+    { timeout: 30_000 },
+  );
+  await page.goto(`/master?view=security-access&securityAccess=users&userId=${SA_FIXTURE_USER_A.id}`, {
+    waitUntil: 'domcontentloaded',
+  });
+  await detail;
+  const drawer = page.getByRole('dialog').first();
+  await expect(drawer.getByTestId(`membership-row-${SA_FIXTURE_MEMBERSHIP_ID}`)).toBeVisible({ timeout: 20_000 });
+
+  const membershipRow = drawer.getByTestId(`membership-row-${SA_FIXTURE_MEMBERSHIP_ID}`);
+  await membershipRow.scrollIntoViewIfNeeded();
+  const rolesLoaded = page.waitForResponse(
+    (res) => res.url().includes('/org-roles') && res.url().includes('organizationId=org-fixture-1') && res.ok(),
+    { timeout: 30_000 },
+  );
+  await membershipRow.getByRole('button', { name: /Change role/i }).click();
+  await rolesLoaded;
+  const roleDialog = page.getByRole('dialog').last();
+  await expect(roleDialog.getByText(/Change organization role/i)).toBeVisible({ timeout: 15_000 });
+  await roleDialog.getByRole('combobox').click();
+  await page.getByRole('option', { name: 'Admin' }).click();
+  const roleChangePost = page.waitForResponse(
+    (res) => res.url().includes('/role') && res.request().method() === 'POST' && res.ok(),
+    { timeout: 30_000 },
+  );
+  await expect(roleDialog.getByTestId('membership-role-change-confirm')).toBeEnabled({ timeout: 10_000 });
+  await roleDialog.getByTestId('membership-role-change-confirm').click();
+  await roleChangePost;
+
+  const roleAccessV2 = page.waitForResponse(
+    (res) => res.url().includes('/role-access') && res.request().method() === 'GET' && res.ok(),
+    { timeout: 30_000 },
+  );
+  await drawer.getByRole('button', { name: /Effective access/i }).click();
+  await roleAccessV2;
+  const panel = drawer.getByTestId('effective-access-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel.getByTestId('effective-role-version-label')).toContainText('v2', { timeout: 15_000 });
+  await expect(panel.getByTestId('effective-access-runtime-section')).toContainText(/settings/i);
+  await page.screenshot({ path: sealCEvidencePath('seal-c3-effective-access-after-role-change.png'), fullPage: true });
 });
 
 test('SEAL-C7 localization smoke de and pl', async ({ page }) => {

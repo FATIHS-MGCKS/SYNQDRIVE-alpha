@@ -90,6 +90,8 @@
 
 > Ich genehmige OWN-CI-01: RETAIN_TYPECHECK_HEAP_CONFIGURATION mit Dashboard 12288 MB sowie Vehicle und Legal jeweils 8192 MB, unter der Voraussetzung ausreichender Runner-Ressourcen. Keine weiteren Workflow-Änderungen, kein Merge, kein Deployment und kein Produktionszugriff. Erstelle den abschließenden SEAL-C Cursor-Prompt.
 
+**OWN-CI-01 heap impact (`33ce3be38` vs prior shell-only backend `tsc`):** Before, P2B5 `GATE_TYPECHECK` applied `NODE_OPTIONS=--max-old-space-size=12288` only to `backend` `npx tsc --noEmit`. After `33ce3be38`, the same **12288** MB cap applies to the **entire** manifest shell (backend `tsc` + frontend `npm ci` + `npx tsc -b`). CI attestation on `33ce3be38`: P2B5 + critical gates green once; empty-commit retriggers still OOM-flake at authorized caps. **Owner decision open (not implemented):** whether to export the 12288 shell-wide pattern to other workflows or revert to backend-only export — no further manifest edits in SEAL-C closeout.
+
 **Approved paths (frozen under this decision):**
 
 - `backend/scripts/test/master-dashboard-p2b5-gate-suite-manifest.json` — `GATE_TYPECHECK` `NODE_OPTIONS=--max-old-space-size=12288` (exported for backend **and** frontend `tsc` legs; same approved cap)
