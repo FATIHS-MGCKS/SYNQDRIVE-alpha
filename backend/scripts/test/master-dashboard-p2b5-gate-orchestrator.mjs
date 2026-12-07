@@ -81,6 +81,9 @@ export function validateManifestStructure(manifest, { throwOnly = false } = {}) 
     if (!manifest.expectedPlaywrightCases || !manifest.expectedScreenshotManifest) {
       report('expectedPlaywrightCases and expectedScreenshotManifest required');
     }
+    if (!manifest.expectedOrganizationsNavPlaywrightCases) {
+      report('expectedOrganizationsNavPlaywrightCases required');
+    }
     return { gateIds: [...ids], requiredJobs };
   } catch (e) {
     if (e instanceof ValidationError) throw e;
@@ -312,6 +315,7 @@ export function runFullLocalCertificationGates(manifest = loadManifest()) {
     mandatoryGateIds: manifest.mandatoryGates.map((g) => g.id),
     testedCodeSha,
     expectedPlaywrightCases: manifest.expectedPlaywrightCases,
+    expectedOrganizationsNavPlaywrightCases: manifest.expectedOrganizationsNavPlaywrightCases,
     expectedScreenshotManifest: manifest.expectedScreenshotManifest,
     p2aDir: p2aEvidenceDir(REPO_ROOT, { evidenceDir }),
   });
@@ -340,6 +344,7 @@ export function runLocalCertificationGates(manifest = loadManifest()) {
     mandatoryGateIds: executed,
     testedCodeSha,
     expectedPlaywrightCases: manifest.expectedPlaywrightCases,
+    expectedOrganizationsNavPlaywrightCases: manifest.expectedOrganizationsNavPlaywrightCases,
     expectedScreenshotManifest: manifest.expectedScreenshotManifest,
     p2aDir: p2aEvidenceDir(REPO_ROOT, { evidenceDir }),
   });
@@ -407,6 +412,7 @@ function main() {
       mandatoryGateIds: gateIds,
       testedCodeSha,
       expectedPlaywrightCases: manifest.expectedPlaywrightCases,
+      expectedOrganizationsNavPlaywrightCases: manifest.expectedOrganizationsNavPlaywrightCases,
       expectedScreenshotManifest: manifest.expectedScreenshotManifest,
     });
     console.log(`EVIDENCE_WRITTEN=${outDir}/certification-evidence.json`);
@@ -423,6 +429,7 @@ function main() {
           mandatoryGates: [],
           aggregateGate: { ciJob: 'ci-gate', requiresJobs: ['x'] },
           expectedPlaywrightCases: 67,
+          expectedOrganizationsNavPlaywrightCases: 32,
           expectedScreenshotManifest: 64,
         }),
       );
@@ -443,6 +450,7 @@ function main() {
           ],
           aggregateGate: { ciJob: 'ci-gate', requiresJobs: ['x'] },
           expectedPlaywrightCases: 67,
+          expectedOrganizationsNavPlaywrightCases: 32,
           expectedScreenshotManifest: 64,
         }),
       );

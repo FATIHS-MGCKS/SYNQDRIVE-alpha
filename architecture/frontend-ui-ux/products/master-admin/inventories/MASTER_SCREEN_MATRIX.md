@@ -7,7 +7,7 @@
 | `?view=` | Root component | PageContainer | URL helpers | Notes |
 |----------|----------------|---------------|-------------|-------|
 | dashboard | `MasterDashboardView` | wide | `view` | |
-| organizations | `OrganizationsView` / `OrganizationDetailView` | standard | `orgId`, `orgTab` | UX-011: org table pagination ARIA + create wizard `Dialog.Title`; 8 detail tabs (UX-005) |
+| organizations | `OrganizationsView` / `OrganizationDetailView` | standard | `orgId`, `orgTab` | UX-011: org table pagination ARIA + create wizard `Dialog.Title`; 8 detail tabs (UX-005); **E2E** `e2e/master-organizations-navigation.spec.ts` (list↔detail, deep link, back/forward, cross-hub; mobile Chromium 375, WebKit iPhone 13, tablet 768, desktop 1280) |
 | prospects | `ProspectsView` | standard | | |
 | security-access | `SecurityAccessHub` | wide | `security-access-url` | 7 sections |
 | vehicles | `ConnectedVehiclesHub` | wide | `cvSection`, vehicle ids | |

@@ -27,6 +27,15 @@
         "gate": "test:master-dashboard:certification:frontend"
       }
     },
+    "mauxOrganizationsNav": {
+      "playwright": {
+        "file": "frontend/e2e/master-organizations-navigation.spec.ts",
+        "mandatoryGate": "GATE_PLAYWRIGHT_ORGANIZATIONS_NAV",
+        "playwrightCases": 32,
+        "projects": ["mobile-375", "tablet-768", "desktop-1280", "webkit-iphone-13"],
+        "ownerDecision": "OWN-06"
+      }
+    },
     "p2b1": {
       "files": [
         "backend/src/modules/platform-admin/master-dashboard-p2b1-operational.http-security.integration.spec.ts",

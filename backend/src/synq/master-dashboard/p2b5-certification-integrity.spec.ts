@@ -34,6 +34,7 @@ const GATE_MANIFEST = JSON.parse(
   schemaVersion?: number;
   failClosed: boolean;
   expectedPlaywrightCases?: number;
+  expectedOrganizationsNavPlaywrightCases?: number;
   expectedScreenshotManifest?: number;
   mandatoryGates: Array<{
     id: string;
@@ -78,7 +79,29 @@ describe('P2B.5 integrated certification traceability (not behavioral certificat
       expect(Boolean(gate.npmScript) || Boolean(gate.shell)).toBe(true);
     }
     expect(GATE_MANIFEST.expectedPlaywrightCases).toBe(67);
+    expect(GATE_MANIFEST.expectedOrganizationsNavPlaywrightCases).toBe(32);
     expect(GATE_MANIFEST.expectedScreenshotManifest).toBe(64);
+  });
+
+  it('ORG-NAV-01 — organizations navigation Playwright gate is mandatory and binds four projects', () => {
+    const gate = GATE_MANIFEST.mandatoryGates.find((g) => g.id === 'GATE_PLAYWRIGHT_ORGANIZATIONS_NAV');
+    expect(gate).toBeTruthy();
+    expect(gate?.shell).toContain('master-organizations-navigation.spec.ts');
+    for (const project of ['mobile-375', 'tablet-768', 'desktop-1280', 'webkit-iphone-13']) {
+      expect(gate?.shell).toContain(project);
+    }
+  });
+
+  it('ORG-NAV-02 — permanent CI workflow executes organizations nav gate (failure blocks playwright job)', () => {
+    const workflow = fs.readFileSync(
+      path.join(REPO_ROOT, CONTRACT.permanentCiWorkflow),
+      'utf8',
+    );
+    expect(workflow).toContain('master-dashboard-p2b5-exec-gate.sh GATE_PLAYWRIGHT_ORGANIZATIONS_NAV');
+    const p2aIdx = workflow.indexOf('GATE_PLAYWRIGHT_P2A');
+    const orgIdx = workflow.indexOf('GATE_PLAYWRIGHT_ORGANIZATIONS_NAV');
+    expect(p2aIdx).toBeGreaterThan(-1);
+    expect(orgIdx).toBeGreaterThan(p2aIdx);
   });
 
   it('executable entrypoint and permanent CI workflow paths exist', () => {

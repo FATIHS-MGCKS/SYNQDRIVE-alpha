@@ -51,6 +51,20 @@ describe('master-nav-url', () => {
     expect(qs).not.toContain('orgTab=');
   });
 
+  it('does not preserve orgTab on organizations list when orgId is absent', () => {
+    vi.stubGlobal('window', {
+      location: {
+        search: '?view=organizations&orgId=org-1&orgTab=billing',
+        pathname: '/master',
+      },
+    });
+    const qs = buildMasterNavSearch({ view: 'organizations' }, false);
+    expect(qs).toContain('view=organizations');
+    expect(qs).not.toContain('orgId=');
+    expect(qs).not.toContain('orgTab=');
+    vi.unstubAllGlobals();
+  });
+
   it('preserves securityAccess deep link when window search is set', () => {
     vi.stubGlobal('window', {
       location: {

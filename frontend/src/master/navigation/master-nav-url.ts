@@ -125,7 +125,7 @@ export function buildMasterNavSearch(
   if (state.view === 'organizations') {
     if (state.orgTab) {
       params.set('orgTab', state.orgTab);
-    } else {
+    } else if (state.orgId) {
       const current = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
       const orgTab = current?.get('orgTab');
       if (orgTab) params.set('orgTab', orgTab);
