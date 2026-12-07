@@ -2,7 +2,7 @@ import { LogOut, Settings, Shield } from 'lucide-react';
 import { clearAuth, getStoredUser } from '../../lib/auth';
 import { ThemeToggleButton } from '../../components/ThemeToggleButton';
 import { useAppTheme } from '../../context/AppThemeContext';
-import { tMasterNav } from '../navigation/master-nav-i18n';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface MasterAccountSheetProps {
   open: boolean;
@@ -13,6 +13,7 @@ interface MasterAccountSheetProps {
 
 export function MasterAccountSheet({ open, onOpenChange, onOpenSettings, onOpenOwnSecurity }: MasterAccountSheetProps) {
   const { preference, cycleThemePreference } = useAppTheme();
+  const { t } = useLanguage();
   const user = getStoredUser();
 
   if (!open) return null;
@@ -22,7 +23,7 @@ export function MasterAccountSheet({ open, onOpenChange, onOpenSettings, onOpenO
       <button
         type="button"
         className="absolute inset-0 overlay-scrim"
-        aria-label={tMasterNav('master.nav.mobileMenuClose')}
+        aria-label={t('master.nav.mobileMenuClose')}
         onClick={() => onOpenChange(false)}
       />
       <div
@@ -32,13 +33,13 @@ export function MasterAccountSheet({ open, onOpenChange, onOpenSettings, onOpenO
         aria-labelledby="master-account-sheet-title"
       >
         <h2 id="master-account-sheet-title" className="text-sm font-bold text-foreground mb-1">
-          {tMasterNav('master.account.title')}
+          {t('master.account.title')}
         </h2>
         <p className="text-[12px] text-muted-foreground mb-4 truncate">{user?.email}</p>
 
         <div className="space-y-1">
           <div className="flex items-center justify-between rounded-lg px-3 py-2.5 bg-muted/50">
-            <span className="text-[12px] font-medium text-foreground">{tMasterNav('master.account.profile')}</span>
+            <span className="text-[12px] font-medium text-foreground">{t('master.account.profile')}</span>
             <span className="text-[12px] text-muted-foreground truncate max-w-[50%]">{user?.name}</span>
           </div>
 
@@ -51,7 +52,7 @@ export function MasterAccountSheet({ open, onOpenChange, onOpenSettings, onOpenO
             className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12px] font-medium text-foreground hover:bg-muted transition-colors min-h-[44px]"
           >
             <Settings className="w-4 h-4 text-muted-foreground" />
-            {tMasterNav('master.nav.settings')}
+            {t('master.nav.settings')}
           </button>
 
           <button
@@ -67,11 +68,11 @@ export function MasterAccountSheet({ open, onOpenChange, onOpenSettings, onOpenO
             className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12px] font-medium text-foreground hover:bg-muted transition-colors min-h-[44px]"
           >
             <Shield className="w-4 h-4 text-muted-foreground" />
-            {tMasterNav('master.account.mfa')}
+            {t('master.account.mfa')}
           </button>
 
           <div className="flex items-center justify-between rounded-lg px-3 py-2.5 min-h-[44px]">
-            <span className="text-[12px] font-medium text-foreground">{tMasterNav('master.account.theme')}</span>
+            <span className="text-[12px] font-medium text-foreground">{t('master.account.theme')}</span>
             <ThemeToggleButton preference={preference} onCycle={cycleThemePreference} />
           </div>
 
@@ -84,7 +85,7 @@ export function MasterAccountSheet({ open, onOpenChange, onOpenSettings, onOpenO
             className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12px] font-semibold text-[color:var(--status-critical)] hover:bg-muted transition-colors min-h-[44px] mt-2"
           >
             <LogOut className="w-4 h-4" />
-            {tMasterNav('master.nav.logout')}
+            {t('master.nav.logout')}
           </button>
         </div>
       </div>

@@ -80,12 +80,27 @@ describe('MasterDashboardView render regression', () => {
     await waitForHook(() => container.textContent?.includes(title) ?? false);
   }
 
+  it.each(OFFICIAL_PRODUCT_LOCALE_CODES)(
+    'LOC11 — renders localized page title without crash (%s)',
+    async (locale) => {
+      seedCache();
+      await renderDashboard(locale);
+      expect(container.textContent).toContain(
+        translateKey(locale, 'master.dashboard.page.title').text,
+      );
+    },
+  );
+
   it('renders full production-shaped operational payload without crashing', async () => {
     seedCache();
     await renderDashboard();
-    expect(container.textContent).toContain('Plattform-Übersicht');
-    expect(container.textContent).toContain('Aktive Vorfälle');
-    expect(container.textContent).toContain('Organisationen mit Handlungsbedarf');
+    expect(container.textContent).toContain(translateKey('de', 'master.dashboard.page.title').text);
+    expect(container.textContent).toContain(
+      translateKey('de', 'master.dashboard.incidents.sectionTitle').text,
+    );
+    expect(container.textContent).toContain(
+      translateKey('de', 'master.dashboard.orgsAttention.title').text,
+    );
   });
 
   it('renders with optional modules null and empty arrays', async () => {
@@ -105,8 +120,10 @@ describe('MasterDashboardView render regression', () => {
       }),
     );
     await renderDashboard();
-    expect(container.textContent).toMatch(/Keine aktiven Vorfälle|No active incidents/);
-    expect(container.textContent).toMatch(/Billing-Daten nicht verfügbar|Billing data unavailable/);
+    expect(container.textContent).toContain('Keine aktiven Vorfälle');
+    expect(container.textContent).toContain(
+      translateKey('de', 'master.dashboard.billing.unavailable').text,
+    );
   });
 
   it('renders with missing optional billing fields', async () => {
@@ -122,7 +139,9 @@ describe('MasterDashboardView render regression', () => {
       }),
     );
     await renderDashboard();
-    expect(container.textContent).toContain('Abrechnung');
+    expect(container.textContent).toContain(
+      translateKey('de', 'master.dashboard.domain.billing').text,
+    );
   });
 
   it('renders with unknown overall status and no incidents', async () => {
@@ -134,7 +153,9 @@ describe('MasterDashboardView render regression', () => {
       }),
     );
     await renderDashboard();
-    expect(container.textContent).toContain('Unbekannt');
+    expect(container.textContent).toContain(
+      translateKey('de', 'master.dashboard.overall.unknown').text,
+    );
   });
 
   it.each(OFFICIAL_PRODUCT_LOCALE_CODES)(
@@ -182,7 +203,8 @@ describe('MasterDashboardView render regression', () => {
     await act(async () => {
       root.render(createElement(Probe));
     });
-    await waitForHook(() => (container.textContent?.includes('Plattform-Übersicht') ?? false));
+    const pageTitleDe = translateKey('de', 'master.dashboard.page.title').text;
+    await waitForHook(() => (container.textContent?.includes(pageTitleDe) ?? false));
     const afterLoad = renderCount;
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 50));

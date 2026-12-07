@@ -108,7 +108,7 @@ test('P2A E13 drilldown navigates to platform ops processing', async ({ page }) 
   await page.setViewportSize({ width: 1440, height: 900 });
   await preparePage(page, 'E13', 'en', 'light');
   await openMasterSidebarView(page, 'dashboard', { width: 1440, height: 900, theme: 'light' });
-  const investigate = page.getByRole('button', { name: /Untersuchen/i }).first();
+  const investigate = page.getByRole('button', { name: /Investigate/i }).first();
   await expect(investigate).toBeVisible();
   await investigate.click();
   await expect(page).toHaveURL(/view=platform-ops/, { timeout: 15_000 });
