@@ -29,7 +29,7 @@ run_integration() {
 
 run_typecheck() {
   echo "==> TypeScript typecheck"
-  npx tsc --noEmit -p tsconfig.json
+  bash scripts/typecheck/run-bounded-backend-typecheck.sh
 }
 
 run_lint() {

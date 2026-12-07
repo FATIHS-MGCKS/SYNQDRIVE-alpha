@@ -93,9 +93,9 @@ jobs:
             "src/modules/dimo/provider/dimo-provider-http-classifier.spec.ts" \
             --max-warnings 0
 
-      - name: TypeScript (noEmit)
+      - name: TypeScript (bounded backend)
         working-directory: backend
-        run: npx tsc --noEmit -p tsconfig.json
+        run: npm run typecheck:bounded:ci
 
       - name: FSD unit and adapter Jest
         working-directory: backend

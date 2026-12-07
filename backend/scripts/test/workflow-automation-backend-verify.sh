@@ -37,8 +37,8 @@ run_security() {
 }
 
 run_typecheck() {
-  echo "==> TypeScript typecheck"
-  npx tsc --noEmit -p tsconfig.json
+  echo "==> TypeScript typecheck (bounded canonical)"
+  bash scripts/typecheck/run-bounded-backend-typecheck.sh
 }
 
 case "${1:-all}" in
