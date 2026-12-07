@@ -20,8 +20,12 @@ test.beforeAll(async () => {
 });
 
 async function openCreateForm(page: Page) {
-  await page.getByTestId('security-access-tab-users').click();
-  await page.getByTestId('security-users-create').click();
+  await expect(page.getByTestId('security-access-hub')).toBeVisible({ timeout: 60_000 });
+  const createButton = page.getByTestId('security-users-create');
+  if (!(await createButton.isVisible())) {
+    await page.getByTestId('security-access-tab-users').click();
+  }
+  await createButton.click();
   await expect(page.getByTestId('create-global-user-dialog')).toBeVisible();
 }
 
@@ -85,14 +89,29 @@ test('P3A.3C ambiguous create retry preserves operation key', async ({ page }) =
   armTransientCreateFailure();
   await page.goto('/master?view=security-access&securityAccess=users', { waitUntil: 'domcontentloaded' });
   await openCreateForm(page);
-  await page.getByTestId('create-user-email').fill('retry@fixture.test');
-  await page.getByTestId('create-user-first-name').fill('Re');
-  await page.getByTestId('create-user-submit').click();
-  await expect(page.getByRole('button', { name: /same operation/i })).toBeVisible();
-  const retryPost = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().includes('/admin/security/users'));
-  await page.getByRole('button', { name: /same operation/i }).click();
-  await retryPost;
+  const dialog = page.getByTestId('create-global-user-dialog');
+  await dialog.getByTestId('create-user-email').fill('retry@fixture.test');
+  await dialog.getByTestId('create-user-first-name').fill('Re');
+  await dialog.getByTestId('create-user-last-name').fill('Try');
+  const firstPost = page.waitForResponse(
+    (res) => res.request().method() === 'POST' && res.url().includes('/admin/security/users'),
+  );
+  await dialog.getByTestId('create-user-submit').click();
+  const firstRes = await firstPost;
+  expect(firstRes.status()).toBe(503);
+  const retryButton = dialog.getByTestId('create-user-retry-same-operation');
+  await expect(retryButton).toBeVisible();
+  await expect(retryButton).toBeEnabled();
+  const retryPost = page.waitForResponse(
+    (res) => res.request().method() === 'POST' && res.url().includes('/admin/security/users'),
+  );
+  await retryButton.click();
+  const retryRes = await retryPost;
+  expect(retryRes.status()).toBe(201);
   const keys = getRecordedCreateAttempts().map((a) => (a.body as { idempotencyKey?: string }).idempotencyKey);
   expect(keys.length).toBe(2);
   expect(keys[0]).toBe(keys[1]);
+  const emails = getRecordedCreateAttempts().map((a) => (a.body as { email?: string }).email);
+  expect(emails[0]).toBe(emails[1]);
+  await expect(dialog.getByTestId('create-user-result')).toBeVisible();
 });

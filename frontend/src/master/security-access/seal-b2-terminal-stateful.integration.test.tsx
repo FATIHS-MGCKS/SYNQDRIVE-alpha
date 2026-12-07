@@ -1665,6 +1665,11 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
     await waitForExpect(() => expect(listCallsBefore()).toBeGreaterThan(listBaseline));
     await waitForExpect(() => expect(attentionCallsBefore()).toBeGreaterThan(attentionBaseline));
     await waitForExpect(() => expect(document.body.textContent).not.toContain('Other user-a'));
+    await waitForExpect(() =>
+      expect(document.body.textContent).toContain(
+        translateKey('en', 'master.securityAccess.mfaState.ENABLED').text,
+      ),
+    );
 
     attentionTotal = 1;
     listMfaState = 'DISABLED';
@@ -1685,6 +1690,12 @@ describe('SEAL-B2 terminal stateful acceptance', () => {
         translateKey('en', 'master.securityAccess.userDetail.recoveryRemaining', { count: '0' }).text,
       ),
     );
+    await waitForExpect(() =>
+      expect(document.body.textContent).toContain(
+        translateKey('en', 'master.securityAccess.mfaState.DISABLED').text,
+      ),
+    );
+    await waitForExpect(() => expect(attentionCallsBefore()).toBeGreaterThan(attentionAfterRevoke));
   }, 25000);
 
   it('session revoke revoke-all and MFA reset refresh sessions and user detail authoritatively', async () => {
