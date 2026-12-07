@@ -62,19 +62,25 @@
       {
         "id": "P3A2_PROVISIONING",
         "spec": "master-security-access-p3a2-provisioning.spec.ts",
-        "projects": "__all__",
+        "projects": [
+          "__all__"
+        ],
         "minTests": 72
       },
       {
         "id": "P3A3C_ACCEPTANCE",
         "spec": "master-security-access-p3a3c-acceptance.spec.ts",
-        "projects": "__all__",
+        "projects": [
+          "__all__"
+        ],
         "minTests": 96
       },
       {
         "id": "P3A3C_STEP_UP",
         "spec": "master-security-access-p3a3c-step-up.spec.ts",
-        "projects": "__all__",
+        "projects": [
+          "__all__"
+        ],
         "minTests": 384
       }
     ],

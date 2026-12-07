@@ -48,26 +48,57 @@ for (const spec of pw.requiredSpecs) {
   }
 }
 
+function resolveSuiteProjects(projects) {
+  if (projects === '__all__') return [...pw.allProjects];
+  if (Array.isArray(projects) && projects.length === 1 && projects[0] === '__all__') {
+    return [...pw.allProjects];
+  }
+  return Array.isArray(projects) ? [...projects] : [projects];
+}
+
 const suites = pw.suites.map((s) => ({
   ...s,
-  projects: s.projects[0] === '__all__' ? [...pw.allProjects] : [...s.projects],
+  projects: resolveSuiteProjects(s.projects),
 }));
 
+function usesFullProjectMatrix(projects) {
+  return (
+    projects.length === pw.allProjects.length &&
+    pw.allProjects.every((name) => projects.includes(name))
+  );
+}
+
+function buildPlaywrightArgs(spec, projects, mode) {
+  const args = ['playwright', 'test', '-c', pw.configRelative, spec];
+  if (mode === 'list') args.push('--list');
+  else args.push('--reporter=list');
+  if (!usesFullProjectMatrix(projects)) {
+    for (const p of projects) args.push('--project', p);
+  }
+  return args;
+}
+
 function listTests(spec, projects) {
-  const args = ['playwright', 'test', '-c', pw.configRelative, spec, '--list'];
-  for (const p of projects) args.push('--project', p);
-  const proc = spawnSync('npx', args, { cwd: frontendCwd, encoding: 'utf8' });
+  const proc = spawnSync('npx', buildPlaywrightArgs(spec, projects, 'list'), {
+    cwd: frontendCwd,
+    encoding: 'utf8',
+    maxBuffer: 10 * 1024 * 1024,
+  });
   const text = `${proc.stdout}\n${proc.stderr}`;
   const match = text.match(/Total:\s+(\d+)\s+tests/);
-  return match ? Number(match[1]) : 0;
+  if (proc.status !== 0 || !match) {
+    const tail = text.trim().split('\n').slice(-20).join('\n');
+    console.error(`::error::Playwright --list failed for ${spec} (exit=${proc.status ?? 'null'})\n${tail}`);
+    return 0;
+  }
+  return Number(match[1]);
 }
 
 function runSuite(spec, projects) {
-  const args = ['playwright', 'test', '-c', pw.configRelative, spec, '--reporter=list'];
-  for (const p of projects) args.push('--project', p);
-  return spawnSync('npx', args, {
+  return spawnSync('npx', buildPlaywrightArgs(spec, projects, 'run'), {
     cwd: frontendCwd,
     encoding: 'utf8',
+    maxBuffer: 10 * 1024 * 1024,
     env: { ...process.env, CI: 'true' },
   });
 }
@@ -78,35 +109,39 @@ let failures = 0;
 
 for (const suite of suites) {
   const listed = listTests(suite.spec, suite.projects);
-  if (listed === 0 || listed < suite.minTests) {
+  if (listed < suite.minTests) {
     console.error(
       `::error::Playwright selection invalid for ${suite.id}: listed=${listed} min=${suite.minTests}`,
     );
     process.exit(1);
   }
   totalListed += listed;
+}
 
-  if (negative === 'skip-run') {
-    suiteResults.push({ id: suite.id, spec: suite.spec, listed, status: 'skipped-negative' });
-    continue;
+if (negative === 'skip-run') {
+  for (const suite of suites) {
+    suiteResults.push({ id: suite.id, spec: suite.spec, listed: suite.minTests, status: 'skipped-negative' });
   }
-
-  const run = runSuite(suite.spec, suite.projects);
-  const ok = run.status === 0;
-  if (!ok) {
-    failures += 1;
-    process.stderr.write(run.stdout);
-    process.stderr.write(run.stderr);
+} else {
+  for (const suite of suites) {
+    const listed = listTests(suite.spec, suite.projects);
+    const run = runSuite(suite.spec, suite.projects);
+    const ok = run.status === 0;
+    if (!ok) {
+      failures += 1;
+      process.stderr.write(run.stdout);
+      process.stderr.write(run.stderr);
+    }
+    suiteResults.push({
+      id: suite.id,
+      spec: suite.spec,
+      projects: suite.projects,
+      listed,
+      minTests: suite.minTests,
+      status: ok ? 'passed' : 'failed',
+      exitCode: run.status ?? 1,
+    });
   }
-  suiteResults.push({
-    id: suite.id,
-    spec: suite.spec,
-    projects: suite.projects,
-    listed,
-    minTests: suite.minTests,
-    status: ok ? 'passed' : 'failed',
-    exitCode: run.status ?? 1,
-  });
 }
 
 if (negative === 'empty-selection') {
