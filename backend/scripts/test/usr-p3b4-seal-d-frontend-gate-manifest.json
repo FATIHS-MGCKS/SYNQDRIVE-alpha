@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "phase": "USR-P3B4-SEAL-D",
+  "description": "Permanent Security & Access frontend CI floor (Vitest expanded + Playwright SEAL-C matrix).",
+  "vitest": {
+    "workingDirectory": "frontend",
+    "paths": [
+      "src/master/security-access",
+      "src/lib/auth-api-transport.continuity.test.ts",
+      "src/master/master-mfa-step-up-orchestration.test.ts",
+      "src/master/master-step-up-retry-scope.test.ts",
+      "src/master/master-app-mfa-lifecycle.integration.test.ts"
+    ],
+    "minTests": 225,
+    "minFiles": 42,
+    "minSecurityAccessTests": 206,
+    "securityAccessPath": "src/master/security-access"
+  },
+  "playwright": {
+    "configRelative": "e2e/playwright.config.ts",
+    "workingDirectory": "frontend",
+    "allProjects": [
+      "mobile-320",
+      "mobile-360",
+      "mobile-375",
+      "mobile-390",
+      "mobile-430",
+      "tablet-1024",
+      "tablet-768",
+      "landscape-375",
+      "desktop-1280",
+      "desktop-1440",
+      "desktop-1920",
+      "webkit-iphone-13"
+    ],
+    "requiredSpecs": [
+      "master-security-access-seal-c-acceptance.spec.ts",
+      "master-security-access-responsive.spec.ts",
+      "master-security-access-p3a2-provisioning.spec.ts",
+      "master-security-access-p3a3c-acceptance.spec.ts"
+    ],
+    "suites": [
+      {
+        "id": "SEAL_C_ACCEPTANCE",
+        "spec": "master-security-access-seal-c-acceptance.spec.ts",
+        "projects": [
+          "desktop-1440"
+        ],
+        "minTests": 6
+      },
+      {
+        "id": "SEAL_C_RESPONSIVE",
+        "spec": "master-security-access-responsive.spec.ts",
+        "projects": [
+          "desktop-1440",
+          "tablet-768",
+          "mobile-390"
+        ],
+        "minTests": 18
+      },
+      {
+        "id": "P3A2_PROVISIONING",
+        "spec": "master-security-access-p3a2-provisioning.spec.ts",
+        "projects": "__all__",
+        "minTests": 72
+      },
+      {
+        "id": "P3A3C_ACCEPTANCE",
+        "spec": "master-security-access-p3a3c-acceptance.spec.ts",
+        "projects": "__all__",
+        "minTests": 96
+      },
+      {
+        "id": "P3A3C_STEP_UP",
+        "spec": "master-security-access-p3a3c-step-up.spec.ts",
+        "projects": "__all__",
+        "minTests": 384
+      }
+    ],
+    "minTotalTests": 576
+  }
+}
