@@ -101,7 +101,7 @@ jobs:
           cache-dependency-path: |
             backend/package-lock.json
             frontend/package-lock.json
-      - run: npm ci && npx tsc --noEmit -p tsconfig.json
+      - run: npm ci && npm run typecheck:bounded:ci
         working-directory: backend
       - run: npm ci && npx tsc -b
         working-directory: frontend
