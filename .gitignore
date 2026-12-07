@@ -10,6 +10,7 @@ backend/typecheck/baseline-compiler-inventory.json
 backend/typecheck/bounded-typecheck-metrics.json
 backend/typecheck/coverage-equivalence-report.json
 backend/typecheck/tmp/
+backend/typecheck/generated/**/*.tsbuildinfo
 dist-ssr/
 build/
 .next/
