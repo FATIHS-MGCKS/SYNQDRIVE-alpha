@@ -10,7 +10,7 @@
 |------|--------|
 | `frontend/src/master/App.tsx` | List `onSelectOrg` + detail `onBack` via `navigateMaster`; cross-hub `onOpenOrganization` / `onNavigateToOrg` aligned to `navigateMaster` (was missing `setCurrentView`) |
 | `frontend/src/master/navigation/master-nav-url.ts` | Do not preserve `orgTab` when `orgId` absent (list view) |
-| `frontend/e2e/master-organizations-navigation.spec.ts` | Mandatory regression matrix |
+| `frontend/e2e/master-organizations-navigation.spec.ts` | Mandatory regression matrix (`GATE_PLAYWRIGHT_ORGANIZATIONS_NAV` in P2B.5 gate-suite manifest + `master-dashboard-certification.yml`) |
 | `frontend/e2e/playwright.config.ts` | `webkit-iphone-13` project |
 
 ## Verification (agent run)

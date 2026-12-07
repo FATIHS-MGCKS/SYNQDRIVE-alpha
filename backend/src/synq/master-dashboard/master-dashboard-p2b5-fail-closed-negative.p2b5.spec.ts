@@ -80,6 +80,23 @@ function writeIntegratedBindingReports(tmp: string) {
   }
 }
 
+type GateManifestCounts = {
+  expectedPlaywrightCases?: number;
+  expectedOrganizationsNavPlaywrightCases?: number;
+};
+
+function isPlaywrightCertGate(gateId: string): boolean {
+  return gateId === 'GATE_PLAYWRIGHT_P2A' || gateId === 'GATE_PLAYWRIGHT_ORGANIZATIONS_NAV';
+}
+
+function playwrightCertGateCaseTotal(manifest: GateManifestCounts, gateId: string): number | null {
+  if (gateId === 'GATE_PLAYWRIGHT_P2A') return manifest.expectedPlaywrightCases ?? 67;
+  if (gateId === 'GATE_PLAYWRIGHT_ORGANIZATIONS_NAV') {
+    return manifest.expectedOrganizationsNavPlaywrightCases ?? 32;
+  }
+  return null;
+}
+
 describe('P2B.5 fail-closed negative certification', () => {
   it('INT15 — rejects empty mandatory gate manifest', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'p2b5-empty-'));
@@ -91,6 +108,7 @@ describe('P2B.5 fail-closed negative certification', () => {
         mandatoryGates: [],
         aggregateGate: { ciJob: 'ci-gate', requiresJobs: ['x'] },
         expectedPlaywrightCases: 67,
+        expectedOrganizationsNavPlaywrightCases: 32,
         expectedScreenshotManifest: 64,
       }),
     );
@@ -113,6 +131,7 @@ describe('P2B.5 fail-closed negative certification', () => {
         ],
         aggregateGate: { ciJob: 'ci-gate', requiresJobs: ['x'] },
         expectedPlaywrightCases: 67,
+        expectedOrganizationsNavPlaywrightCases: 32,
         expectedScreenshotManifest: 64,
       }),
     );
@@ -202,8 +221,10 @@ describe('P2B.5 fail-closed negative certification', () => {
       ].includes(gate.id);
       const pending = gate.id === 'GATE_TRACEABILITY' ? 2 : 0;
       const isVitest = gate.id === 'GATE_FRONTEND_DASHBOARD';
-      const isPlaywright = gate.id === 'GATE_PLAYWRIGHT_P2A';
-      const total = gate.id === 'GATE_TRACEABILITY' ? 12 : isPlaywright ? 67 : 10;
+      const isPlaywright = isPlaywrightCertGate(gate.id);
+      const pwTotal = playwrightCertGateCaseTotal(manifest, gate.id);
+      const total =
+        gate.id === 'GATE_TRACEABILITY' ? 12 : pwTotal != null ? pwTotal : 10;
       const passed = total - pending;
       const counts = needsCounts
         ? {
@@ -356,10 +377,11 @@ describe('P2B.5 fail-closed negative certification', () => {
         'GATE_I18N_AUTHORITY',
       ].includes(gate.id);
       const isVitest = gate.id === 'GATE_FRONTEND_DASHBOARD';
-      const isPlaywright = gate.id === 'GATE_PLAYWRIGHT_P2A';
+      const isPlaywright = isPlaywrightCertGate(gate.id);
       const ext = isPlaywright ? 'playwright.json' : isVitest ? 'vitest.json' : 'jest.json';
       const kind = isPlaywright ? 'playwright-json' : isVitest ? 'vitest-json' : 'jest-json';
-      let total = isPlaywright ? 67 : 10;
+      const pwTotal = playwrightCertGateCaseTotal(manifest, gate.id);
+      let total = pwTotal != null ? pwTotal : 10;
       const integratedReport = path.join(tmp, 'reports', `${gate.id}.${ext}`);
       if (fs.existsSync(integratedReport)) {
         const rep = JSON.parse(fs.readFileSync(integratedReport, 'utf8'));
@@ -372,7 +394,7 @@ describe('P2B.5 fail-closed negative certification', () => {
       fs.mkdirSync(reports, { recursive: true });
       if (needsCounts && !fs.existsSync(path.join(reports, `${gate.id}.${ext}`))) {
         if (isPlaywright) {
-          const specs = Array.from({ length: 67 }, (_, n) => ({
+          const specs = Array.from({ length: total }, (_, n) => ({
             title: `case-${n}`,
             tests: [{ results: [{ status: 'passed' }] }],
           }));
@@ -419,6 +441,36 @@ describe('P2B.5 fail-closed negative certification', () => {
     const res = runNode(['--validate-evidence', tmp]);
     expect(res.status).toBeGreaterThan(0);
     expect(res.stderr).toMatch(/evidence_ci_run_identity_mismatch/);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it('INT15 — rejects evidence when organizations nav gate exitStatus is non-zero (aggregate fail-closed)', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'p2b5-orgnav-fail-'));
+    const head = spawnSync('git', ['-C', REPO_ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+    fs.writeFileSync(
+      path.join(tmp, 'gate-GATE_PLAYWRIGHT_ORGANIZATIONS_NAV.json'),
+      `${JSON.stringify({
+        gateId: 'GATE_PLAYWRIGHT_ORGANIZATIONS_NAV',
+        testedCodeSha: head,
+        exitStatus: 1,
+        counts: { kind: 'playwright-json', passed: 31, failed: 1, skipped: 0, total: 32, success: false },
+        ...syntheticCiExecutionFields(),
+        structuredReportRelative: 'reports/GATE_PLAYWRIGHT_ORGANIZATIONS_NAV.playwright.json',
+      })}\n`,
+    );
+    const reports = path.join(tmp, 'reports');
+    fs.mkdirSync(reports, { recursive: true });
+    const specs = Array.from({ length: 32 }, (_, n) => ({
+      title: `case-${n}`,
+      tests: [{ results: [{ status: n === 0 ? 'failed' : 'passed' }] }],
+    }));
+    fs.writeFileSync(
+      path.join(reports, 'GATE_PLAYWRIGHT_ORGANIZATIONS_NAV.playwright.json'),
+      `${JSON.stringify({ suites: [{ specs }] })}\n`,
+    );
+    const res = runNode(['--validate-evidence', tmp]);
+    expect(res.status).toBeGreaterThan(0);
+    expect(res.stderr).toMatch(/evidence_missing_gates:/);
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 });
