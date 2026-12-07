@@ -45,7 +45,7 @@ Legitimate `backend/package.json` change: `test:master-dashboard:certification:f
 | Production DB guard (failed) | `47701693482` / `11b79900` | `ABORT: hash mismatch backend/package.json` (resolved by manifest regen). |
 | VO-5B (tracked separately) | PR check on `00dc1c944` | `VO-5B registry billing PostgreSQL` **failure** — inherited; out of PR #2558 scope; no PR2556 merge exception. |
 
-Re-certification on head `6009c19e8` (ART07/INT15 CI env isolation) required for exact-head green `ci-gate`.
+**Exact-head green (head `2dc6ee535`):** run `47711670339` **attempt 2** — all jobs including `CI gate (Master Dashboard certification)` **success**. Attempt 1 (`47711665762`) failed `GATE_TYPECHECK` OOM exit 134 → `ci-gate` `upstream_failed:typecheck`; attempt 2 full rerun passed with artifacts scoped `run-47711670339-attempt-2` only (10 uploads). VO-5B remains inherited red (out of scope).
 
 ## Authorities
 
