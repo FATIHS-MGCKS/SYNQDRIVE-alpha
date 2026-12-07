@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "phase": "USR-P3B4-SEAL-D",
-  "description": "Permanent Security & Access frontend CI floor (Vitest expanded + Playwright SEAL-C matrix).",
+  "description": "Permanent Security & Access frontend CI floor (Vitest expanded + Playwright SEAL-C matrix). SEAL-D authority.",
   "vitest": {
     "workingDirectory": "frontend",
     "paths": [
