@@ -1,0 +1,48 @@
+{
+  "extends": "../../../tsconfig.compiler-options.json",
+  "compilerOptions": {
+    "composite": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "noEmit": false,
+    "outDir": "../../../.typecheck-out/scripts",
+    "rootDir": "../../../",
+    "tsBuildInfoFile": "../../../.typecheck-out/scripts/.tsbuildinfo"
+  },
+  "include": [
+    "../../../scripts/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../foundation"
+    },
+    {
+      "path": "../synq"
+    },
+    {
+      "path": "../modules-shard-1"
+    },
+    {
+      "path": "../modules-shard-2"
+    },
+    {
+      "path": "../modules-shard-3"
+    },
+    {
+      "path": "../modules-shard-4"
+    },
+    {
+      "path": "../modules-shard-5"
+    },
+    {
+      "path": "../modules-shard-6"
+    },
+    {
+      "path": "../workers"
+    },
+    {
+      "path": "../prisma"
+    }
+  ],
+  "files": []
+}

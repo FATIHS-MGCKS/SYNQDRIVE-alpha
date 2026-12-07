@@ -5,6 +5,11 @@ node_modules/
 
 # Build outputs
 dist/
+backend/.typecheck-out/
+backend/typecheck/baseline-compiler-inventory.json
+backend/typecheck/bounded-typecheck-metrics.json
+backend/typecheck/coverage-equivalence-report.json
+backend/typecheck/tmp/
 dist-ssr/
 build/
 .next/

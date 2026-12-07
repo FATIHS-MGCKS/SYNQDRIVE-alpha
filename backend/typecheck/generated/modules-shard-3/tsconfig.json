@@ -1,0 +1,35 @@
+{
+  "extends": "../../../tsconfig.compiler-options.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "../../../src/modules/fleet-health-observability/**/*.ts",
+    "../../../src/modules/fleet-health-observability/**/*.tsx",
+    "../../../src/modules/health/**/*.ts",
+    "../../../src/modules/health/**/*.tsx",
+    "../../../src/modules/high-mobility/**/*.ts",
+    "../../../src/modules/high-mobility/**/*.tsx",
+    "../../../src/modules/iam-data-retention/**/*.ts",
+    "../../../src/modules/iam-data-retention/**/*.tsx",
+    "../../../src/modules/iam-mfa/**/*.ts",
+    "../../../src/modules/iam-mfa/**/*.tsx",
+    "../../../src/modules/iam-observability/**/*.ts",
+    "../../../src/modules/iam-observability/**/*.tsx",
+    "../../../src/modules/insurances/**/*.ts",
+    "../../../src/modules/insurances/**/*.tsx",
+    "../../../src/modules/integrations/**/*.ts",
+    "../../../src/modules/integrations/**/*.tsx",
+    "../../../src/modules/invoices/**/*.ts",
+    "../../../src/modules/invoices/**/*.tsx",
+    "../../../src/modules/master-admin-smoke-lifecycle/**/*.ts",
+    "../../../src/modules/master-admin-smoke-lifecycle/**/*.tsx",
+    "../../../src/modules/notifications/**/*.ts",
+    "../../../src/modules/notifications/**/*.tsx",
+    "../../../src/modules/observability/**/*.ts",
+    "../../../src/modules/observability/**/*.tsx",
+    "../../../src/modules/oneauto-provider/**/*.ts",
+    "../../../src/modules/oneauto-provider/**/*.tsx"
+  ],
+  "files": []
+}

@@ -1,0 +1,25 @@
+{
+  "extends": "../../../tsconfig.compiler-options.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "../../../src/modules/voice-assistant/**/*.ts",
+    "../../../src/modules/voice-assistant/**/*.tsx",
+    "../../../src/modules/voice-billing/**/*.ts",
+    "../../../src/modules/voice-billing/**/*.tsx",
+    "../../../src/modules/voice-call-orchestration/**/*.ts",
+    "../../../src/modules/voice-call-orchestration/**/*.tsx",
+    "../../../src/modules/voice-mcp-gateway/**/*.ts",
+    "../../../src/modules/voice-mcp-gateway/**/*.tsx",
+    "../../../src/modules/voice-protection/**/*.ts",
+    "../../../src/modules/voice-protection/**/*.tsx",
+    "../../../src/modules/voice-webhook-ingestion/**/*.ts",
+    "../../../src/modules/voice-webhook-ingestion/**/*.tsx",
+    "../../../src/modules/whatsapp/**/*.ts",
+    "../../../src/modules/whatsapp/**/*.tsx",
+    "../../../src/modules/workflows/**/*.ts",
+    "../../../src/modules/workflows/**/*.tsx"
+  ],
+  "files": []
+}

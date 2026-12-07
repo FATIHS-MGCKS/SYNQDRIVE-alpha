@@ -1,0 +1,35 @@
+{
+  "extends": "../../../tsconfig.compiler-options.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "../../../src/modules/service-cases/**/*.ts",
+    "../../../src/modules/service-cases/**/*.tsx",
+    "../../../src/modules/sms/**/*.ts",
+    "../../../src/modules/sms/**/*.tsx",
+    "../../../src/modules/stations/**/*.ts",
+    "../../../src/modules/stations/**/*.tsx",
+    "../../../src/modules/support/**/*.ts",
+    "../../../src/modules/support/**/*.tsx",
+    "../../../src/modules/tasks/**/*.ts",
+    "../../../src/modules/tasks/**/*.tsx",
+    "../../../src/modules/technical-observations/**/*.ts",
+    "../../../src/modules/technical-observations/**/*.tsx",
+    "../../../src/modules/twilio/**/*.ts",
+    "../../../src/modules/twilio/**/*.tsx",
+    "../../../src/modules/users/**/*.ts",
+    "../../../src/modules/users/**/*.tsx",
+    "../../../src/modules/vehicle-intelligence/**/*.ts",
+    "../../../src/modules/vehicle-intelligence/**/*.tsx",
+    "../../../src/modules/vehicle-onboarding/**/*.ts",
+    "../../../src/modules/vehicle-onboarding/**/*.tsx",
+    "../../../src/modules/vehicle-warning-gdpr/**/*.ts",
+    "../../../src/modules/vehicle-warning-gdpr/**/*.tsx",
+    "../../../src/modules/vehicles/**/*.ts",
+    "../../../src/modules/vehicles/**/*.tsx",
+    "../../../src/modules/vendors/**/*.ts",
+    "../../../src/modules/vendors/**/*.tsx"
+  ],
+  "files": []
+}

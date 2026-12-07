@@ -1,0 +1,35 @@
+{
+  "extends": "../../../tsconfig.compiler-options.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "../../../src/modules/account/**/*.ts",
+    "../../../src/modules/account/**/*.tsx",
+    "../../../src/modules/activity-log/**/*.ts",
+    "../../../src/modules/activity-log/**/*.tsx",
+    "../../../src/modules/ai/**/*.ts",
+    "../../../src/modules/ai/**/*.tsx",
+    "../../../src/modules/auth/**/*.ts",
+    "../../../src/modules/auth/**/*.tsx",
+    "../../../src/modules/billing/**/*.ts",
+    "../../../src/modules/billing/**/*.tsx",
+    "../../../src/modules/bookings/**/*.ts",
+    "../../../src/modules/bookings/**/*.tsx",
+    "../../../src/modules/business-audit/**/*.ts",
+    "../../../src/modules/business-audit/**/*.tsx",
+    "../../../src/modules/business-insights/**/*.ts",
+    "../../../src/modules/business-insights/**/*.tsx",
+    "../../../src/modules/clickhouse/**/*.ts",
+    "../../../src/modules/clickhouse/**/*.tsx",
+    "../../../src/modules/communication/**/*.ts",
+    "../../../src/modules/communication/**/*.tsx",
+    "../../../src/modules/core-app-m2m/**/*.ts",
+    "../../../src/modules/core-app-m2m/**/*.tsx",
+    "../../../src/modules/customer-verification/**/*.ts",
+    "../../../src/modules/customer-verification/**/*.tsx",
+    "../../../src/modules/customers/**/*.ts",
+    "../../../src/modules/customers/**/*.tsx"
+  ],
+  "files": []
+}
