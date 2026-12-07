@@ -27,6 +27,66 @@ const CONTRACT_PATH = path.join(
 
 export const STRUCTURED_COUNT_KINDS = new Set(['jest-json', 'vitest-json', 'playwright-json']);
 
+/** Job slugs that upload mandatory gate evidence in master-dashboard-certification.yml */
+export const P2B5_EVIDENCE_UPLOAD_JOB_SLUGS = [
+  'execution-authority',
+  'typecheck',
+  'backend-certification',
+  'frontend-certification',
+  'playwright-p2a',
+  'i18n-authority',
+  'production-build',
+  'nest-boot-check',
+  'release-isolation-proof',
+  'module-registry',
+];
+
+const PARTIAL_RERUN_OPERATOR_GUIDANCE =
+  'Re-run all jobs in this workflow or start a fresh workflow run; partial re-runs do not reproduce skipped job evidence for the current attempt.';
+
+export function buildP2b5EvidenceArtifactName(jobSlug, runId, runAttempt) {
+  return `p2b5-evidence-job-${jobSlug}-run-${runId}-attempt-${runAttempt}`;
+}
+
+export function buildP2b5EvidenceDownloadPattern(runId, runAttempt) {
+  return `p2b5-evidence-job-*-run-${runId}-attempt-${runAttempt}`;
+}
+
+export function expectedCiRunIdentity(runId = process.env.GITHUB_RUN_ID, runAttempt = process.env.GITHUB_RUN_ATTEMPT) {
+  if (runId == null || runAttempt == null || runId === '' || runAttempt === '') {
+    return null;
+  }
+  return `${runId}:${runAttempt}`;
+}
+
+export function assertGateRecordProvenance(record, gateId, { sourcePath, enforceCiContext = process.env.GITHUB_ACTIONS === 'true' } = {}) {
+  if (!record || typeof record !== 'object') {
+    throw new Error(`evidence_malformed_gate_record:${gateId}:${sourcePath ?? 'unknown'}`);
+  }
+  if (!record.gateId) {
+    throw new Error(`evidence_malformed_missing_gate_id:${sourcePath ?? 'unknown'}`);
+  }
+  if (record.gateId !== gateId) {
+    throw new Error(`evidence_malformed_gate_id_mismatch:${record.gateId}!=${gateId}:${sourcePath ?? 'unknown'}`);
+  }
+  if (!enforceCiContext) {
+    return;
+  }
+  const expected = expectedCiRunIdentity();
+  if (!expected) {
+    throw new Error('evidence_missing_github_run_context');
+  }
+  if (record.ciRunId == null || record.ciRunAttempt == null || !record.ciRunIdentity) {
+    throw new Error(`evidence_missing_execution_identity:${gateId}`);
+  }
+  if (String(record.ciRunId) !== String(process.env.GITHUB_RUN_ID)) {
+    throw new Error(`evidence_ci_run_id_mismatch:${gateId}:${record.ciRunId}!=${process.env.GITHUB_RUN_ID}`);
+  }
+  if (record.ciRunIdentity !== expected) {
+    throw new Error(`evidence_ci_run_identity_mismatch:${gateId}:${record.ciRunIdentity}!=${expected}`);
+  }
+}
+
 /** Gates that do not emit jest/vitest/playwright test inventories (shell validate / boot). */
 export const GATES_WITHOUT_STRUCTURED_TEST_COUNTS = new Set([
   'GATE_EXECUTION_AUTHORITY',
@@ -207,8 +267,14 @@ export function ingestMergedEvidence(rawRoot, flatOutDir) {
         continue;
       }
       if (!ent.name.startsWith('gate-') || !ent.name.endsWith('.json')) continue;
-      const record = JSON.parse(fs.readFileSync(p, 'utf8'));
-      const gateId = record.gateId ?? ent.name;
+      let record;
+      try {
+        record = JSON.parse(fs.readFileSync(p, 'utf8'));
+      } catch {
+        throw new Error(`evidence_malformed_json:${p}`);
+      }
+      const gateId = record.gateId ?? ent.name.replace(/^gate-/, '').replace(/\.json$/, '');
+      assertGateRecordProvenance(record, gateId, { sourcePath: p });
       if (gateRecordsById.has(gateId)) {
         throw new Error(
           `evidence_merge_duplicate_gate:${gateId}:${gateSources.get(gateId)}:${p}`,
@@ -335,6 +401,13 @@ export function validateStructuredReportIntegrity(repoRoot, absReport, reparsed,
   }
   if (raw.success === false && reparsed.kind === 'jest-json') {
     throw new Error(`evidence_jest_root_success_false:${gateId}`);
+  }
+}
+
+export function assertUpstreamCiGateNeeds(needs) {
+  const failed = Object.entries(needs).filter(([, v]) => v.result !== 'success').map(([k]) => k);
+  if (failed.length > 0) {
+    throw new Error(`[p2b5-ci-gate] upstream_failed:${failed.join(',')}`);
   }
 }
 
@@ -532,7 +605,12 @@ export function assertEvidenceComplete({
   }
   const missing = mandatoryGateIds.filter((id) => !byId.has(id));
   if (missing.length > 0) {
-    throw new Error(`evidence_missing_gates:${missing.join(',')}`);
+    const inCi = process.env.GITHUB_ACTIONS === 'true';
+    const attempt = process.env.GITHUB_RUN_ATTEMPT ?? '?';
+    const suffix = inCi
+      ? `;evidence_incomplete_current_attempt=1;run_attempt=${attempt};operator_guidance=${PARTIAL_RERUN_OPERATOR_GUIDANCE}`
+      : '';
+    throw new Error(`evidence_missing_gates:${missing.join(',')}${suffix}`);
   }
   const extra = [...byId.keys()].filter((id) => !mandatoryGateIds.includes(id));
   if (extra.length > 0) {

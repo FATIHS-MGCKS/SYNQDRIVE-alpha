@@ -17,6 +17,7 @@ const {
   gitHeadSha,
   parseStructuredReportFile,
   GATES_WITHOUT_STRUCTURED_TEST_COUNTS,
+  P2B5_EVIDENCE_UPLOAD_JOB_SLUGS,
   writeGateEvidence,
   readGateEvidenceFiles,
   ingestMergedEvidence,
@@ -115,16 +116,33 @@ export function assertWorkflowParity(manifest, workflowPath = WORKFLOW_PATH) {
   if (workflow.includes('name: master-dashboard-p2b5-gate-evidence')) {
     fail('workflow must not reuse immutable artifact name master-dashboard-p2b5-gate-evidence');
   }
-  if (!workflow.includes('pattern: p2b5-evidence-job-')) {
-    fail('ci-gate must download merged artifacts via pattern p2b5-evidence-job-*');
+  if (!workflow.includes('P2B5_EVIDENCE_ARTIFACT_SCOPE')) {
+    fail('workflow must define env P2B5_EVIDENCE_ARTIFACT_SCOPE (run_id + run_attempt)');
   }
-  const uploadNames = [...workflow.matchAll(/name:\s+p2b5-evidence-job-([\w-]+)/g)].map((m) => m[0]);
+  if (
+    !workflow.includes('pattern: p2b5-evidence-job-*-${{ env.P2B5_EVIDENCE_ARTIFACT_SCOPE }}') &&
+    !workflow.includes('pattern: p2b5-evidence-job-*-run-${{ github.run_id }}-attempt-${{ github.run_attempt }}')
+  ) {
+    fail('ci-gate must download current-attempt artifacts only via P2B5_EVIDENCE_ARTIFACT_SCOPE pattern');
+  }
+  const uploadNames = [
+    ...workflow.matchAll(/name:\s+p2b5-evidence-job-([\w-]+)-\$\{\{\s*env\.P2B5_EVIDENCE_ARTIFACT_SCOPE\s*\}\}/g),
+  ];
   if (uploadNames.length < 10) {
-    fail(`workflow must upload job-scoped p2b5-evidence-job-* artifacts (found ${uploadNames.length})`);
+    fail(`workflow must upload attempt-scoped p2b5-evidence-job-* artifacts (found ${uploadNames.length})`);
   }
-  const uniqueUploads = new Set(uploadNames);
-  if (uniqueUploads.size !== uploadNames.length) {
+  const slugs = uploadNames.map((m) => m[1]);
+  const slugSet = new Set(slugs);
+  if (slugSet.size !== slugs.length) {
     fail('workflow duplicate p2b5-evidence-job artifact upload names');
+  }
+  for (const slug of P2B5_EVIDENCE_UPLOAD_JOB_SLUGS) {
+    if (!slugSet.has(slug)) {
+      fail(`workflow missing attempt-scoped evidence upload for job slug: ${slug}`);
+    }
+  }
+  if (workflow.match(/name:\s+p2b5-evidence-job-[\w-]+\s*$/m)) {
+    fail('workflow must not upload legacy unscoped p2b5-evidence-job-* artifact names');
   }
   for (const gate of manifest.mandatoryGates) {
     const marker = `master-dashboard-p2b5-exec-gate.sh ${gate.id}`;
@@ -449,7 +467,15 @@ function main() {
       const mergeOut = path.join(tmp, 'merge-out');
       fs.mkdirSync(path.join(mergeRaw, 'job-a'), { recursive: true });
       fs.mkdirSync(path.join(mergeRaw, 'job-b'), { recursive: true });
-      const gateBody = JSON.stringify({ gateId: 'GATE_TRACEABILITY', exitStatus: 0 });
+      const negRunId = String(process.env.GITHUB_RUN_ID ?? '47684439306');
+      const negAttempt = String(process.env.GITHUB_RUN_ATTEMPT ?? '1');
+      const gateBody = JSON.stringify({
+        gateId: 'GATE_TRACEABILITY',
+        exitStatus: 0,
+        ciRunId: negRunId,
+        ciRunAttempt: Number(negAttempt),
+        ciRunIdentity: `${negRunId}:${negAttempt}`,
+      });
       fs.writeFileSync(path.join(mergeRaw, 'job-a', 'gate-GATE_TRACEABILITY.json'), gateBody);
       fs.writeFileSync(path.join(mergeRaw, 'job-b', 'gate-GATE_TRACEABILITY.json'), gateBody);
       try {

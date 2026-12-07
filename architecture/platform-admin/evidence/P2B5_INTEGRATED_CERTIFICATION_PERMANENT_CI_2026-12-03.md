@@ -106,7 +106,7 @@
 
 | Close | Outcome |
 |-------|---------|
-| CLOSE01 artifact collision | Job-scoped uploads `p2b5-evidence-job-*`; `ci-gate` merges via `pattern: p2b5-evidence-job-*`; reports + screenshots co-uploaded |
+| CLOSE01 artifact collision | Job-scoped uploads `p2b5-evidence-job-<slug>-run-<run_id>-attempt-<attempt>`; `ci-gate` downloads current attempt only via `P2B5_EVIDENCE_ARTIFACT_SCOPE`; partial reruns fail closed (see [`CI_P1_ARTIFACT_PROVENANCE_OD_CI_02_2026-12-06.md`](CI_P1_ARTIFACT_PROVENANCE_OD_CI_02_2026-12-06.md)) |
 | CLOSE02 structured authority | Extension-discriminated JSON parsers; `.jest.json` / `.vitest.json` / `.playwright.json`; stdout counts rejected; mandatory `structuredReportRelative`; INT01–INT15 inventory from contract |
 | CLOSE03 provenance | `ciRunIdentity` + SHA binding; canonical screenshot filename matrix (not count-only); stale structured report rejection at aggregate |
 | CLOSE04 negatives | Fail-closed **13/13** (stdout counts, duplicate gate, CI identity mismatch, skip/SHA/missing gates) |
