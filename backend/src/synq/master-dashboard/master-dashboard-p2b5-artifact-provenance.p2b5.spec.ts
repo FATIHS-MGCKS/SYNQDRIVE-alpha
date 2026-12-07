@@ -144,10 +144,18 @@ function writeCompleteSyntheticEvidence(
     if (gateFilter && !gateFilter(gate.id)) continue;
     const needsCounts = !SHELL_GATES.has(gate.id);
     const isVitest = gate.id === 'GATE_FRONTEND_DASHBOARD';
-    const isPlaywright = gate.id === 'GATE_PLAYWRIGHT_P2A';
+    const isPlaywright =
+      gate.id === 'GATE_PLAYWRIGHT_P2A' || gate.id === 'GATE_PLAYWRIGHT_ORGANIZATIONS_NAV';
     const ext = isPlaywright ? 'playwright.json' : isVitest ? 'vitest.json' : 'jest.json';
     const kind = isPlaywright ? 'playwright-json' : isVitest ? 'vitest-json' : 'jest-json';
-    let total = isPlaywright ? 67 : gate.id === 'GATE_TRACEABILITY' ? 20 : 10;
+    let total =
+      gate.id === 'GATE_PLAYWRIGHT_P2A'
+        ? manifest.expectedPlaywrightCases
+        : gate.id === 'GATE_PLAYWRIGHT_ORGANIZATIONS_NAV'
+          ? manifest.expectedOrganizationsNavPlaywrightCases
+          : gate.id === 'GATE_TRACEABILITY'
+            ? 20
+            : 10;
     const integratedReport = path.join(outDir, 'reports', `${gate.id}.${ext}`);
     if (fs.existsSync(integratedReport)) {
       const rep = JSON.parse(fs.readFileSync(integratedReport, 'utf8'));
@@ -158,7 +166,7 @@ function writeCompleteSyntheticEvidence(
       : { kind: 'shell', passed: 0, failed: 0, skipped: 0, total: 0 };
     if (needsCounts && !fs.existsSync(integratedReport)) {
       if (isPlaywright) {
-        const specs = Array.from({ length: 67 }, (_, n) => ({
+        const specs = Array.from({ length: total }, (_, n) => ({
           title: `case-${n}`,
           tests: [{ results: [{ status: 'passed' }] }],
         }));
@@ -407,6 +415,7 @@ if(failed.length){console.error('[p2b5-ci-gate] upstream_failed:'+failed.join(',
       fs.readFileSync(path.join(REPO_ROOT, 'backend/scripts/test/master-dashboard-p2b5-gate-suite-manifest.json'), 'utf8'),
     );
     expect(manifest.expectedPlaywrightCases).toBe(67);
+    expect(manifest.expectedOrganizationsNavPlaywrightCases).toBe(32);
     expect(manifest.expectedScreenshotManifest).toBe(64);
     const contract = JSON.parse(
       fs.readFileSync(

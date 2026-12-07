@@ -478,7 +478,7 @@ function MasterAppInner() {
           <PageContainer variant="standard">
             <OrganizationsView
               onSelectOrg={(orgId) => {
-                pushMasterNavState({ view: 'organizations', orgId });
+                navigateMaster('organizations', { orgId });
               }}
               onAddOrg={handleAddOrg}
             />
@@ -489,7 +489,7 @@ function MasterAppInner() {
             <OrganizationDetailView
               orgId={selectedOrgId}
               onBack={() => {
-                pushMasterNavState({ view: 'organizations' });
+                navigateMaster('organizations', { orgId: null, orgTab: null });
               }}
               onPatchOrganization={handlePatchOrganization}
               onRefreshOperationalList={refreshOperationalList}
@@ -527,8 +527,7 @@ function MasterAppInner() {
             <SecurityAccessHub
               identityMutations={identityMutations}
               onOpenOrganization={(orgId) => {
-                setDetailOrgId(orgId);
-                pushMasterNavState({ view: 'organizations', orgId });
+                navigateMaster('organizations', { orgId });
               }}
             />
           </PageContainer>
@@ -539,8 +538,7 @@ function MasterAppInner() {
             <ConnectedVehiclesHub
               organizations={organizations}
               onOpenOrganization={(orgId) => {
-                setDetailOrgId(orgId);
-                pushMasterNavState({ view: 'organizations', orgId });
+                navigateMaster('organizations', { orgId });
               }}
               onOpenPlatformHealth={() => handleMasterNavigate('platform-ops')}
             />
@@ -585,8 +583,7 @@ function MasterAppInner() {
               initialOrgId={billingFocusOrgId}
               onInitialOrgConsumed={() => setBillingFocusOrgId(null)}
               onOpenOrganization={(orgId) => {
-                setDetailOrgId(orgId);
-                pushMasterNavState({ view: 'organizations', orgId });
+                navigateMaster('organizations', { orgId });
               }}
             />
           </PageContainer>
@@ -600,8 +597,7 @@ function MasterAppInner() {
                 handleMasterNavigate(resolved);
               }}
               onOpenOrganization={(orgId) => {
-                setDetailOrgId(orgId);
-                pushMasterNavState({ view: 'organizations', orgId });
+                navigateMaster('organizations', { orgId });
               }}
             />
           </PageContainer>
@@ -612,8 +608,7 @@ function MasterAppInner() {
             <SupportView
               organizations={organizations.map((o) => ({ id: o.id, name: o.company_name }))}
               onNavigateToOrg={(orgId) => {
-                setDetailOrgId(orgId);
-                pushMasterNavState({ view: 'organizations', orgId });
+                navigateMaster('organizations', { orgId });
               }}
             />
           </PageContainer>

@@ -166,9 +166,14 @@ jobs:
         working-directory: frontend
       - run: bash ../backend/scripts/test/ci-playwright-install-chromium.sh
         working-directory: frontend
+      - run: npx playwright install --with-deps webkit
+        working-directory: frontend
       - run: bash backend/scripts/test/master-dashboard-p2b5-disposable-infra-guard.sh
       - run: mkdir -p "${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}/p2a-r3"
       - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_PLAYWRIGHT_P2A
+        env:
+          CI: 'true'
+      - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_PLAYWRIGHT_ORGANIZATIONS_NAV
         env:
           CI: 'true'
       - uses: actions/upload-artifact@v4

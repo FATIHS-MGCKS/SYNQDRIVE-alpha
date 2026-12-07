@@ -2,6 +2,7 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-07 | OWN-06: `GATE_PLAYWRIGHT_ORGANIZATIONS_NAV` in P2B.5 mandatory gate manifest + `master-dashboard-certification.yml` (32 Playwright cases, four projects); contract suite `mauxOrganizationsNav` | PR #2561 |
 | 2026-11-29 | P1 authority bootstrap created; registry NOT_STARTED → AUDIT_IN_PROGRESS | bootstrap PR on `aa1e105` base |
 | 2026-11-29 | Predecessor P0 read-only audit completed (no repo commit) | operation P0 |
 | 2026-11-29 | USR-P3B.2: SecurityGovernance role-access read + role change POST; API matrix update | USR-P3B2 branch |

@@ -589,6 +589,7 @@ export function assertEvidenceComplete({
   mandatoryGateIds,
   testedCodeSha,
   expectedPlaywrightCases,
+  expectedOrganizationsNavPlaywrightCases,
   expectedScreenshotManifest,
   p2aDir,
 }) {
@@ -700,6 +701,20 @@ export function assertEvidenceComplete({
     pw.screenshotManifest = manifest;
   }
 
+  const orgPw = byId.get('GATE_PLAYWRIGHT_ORGANIZATIONS_NAV');
+  if (orgPw && expectedOrganizationsNavPlaywrightCases != null) {
+    const counts = orgPw.counts ?? {};
+    const passed = counts.passed ?? counts.total ?? 0;
+    if (passed !== expectedOrganizationsNavPlaywrightCases) {
+      throw new Error(
+        `evidence_organizations_playwright_count:${passed}!=${expectedOrganizationsNavPlaywrightCases}`,
+      );
+    }
+    if (counts.failed > 0 || counts.skipped > 0) {
+      throw new Error(`evidence_organizations_playwright_incomplete:${JSON.stringify(counts)}`);
+    }
+  }
+
   const aggregate = {
     testedCodeSha,
     recordedAt: new Date().toISOString(),
@@ -707,6 +722,7 @@ export function assertEvidenceComplete({
     ciRunIdentity: records[0]?.ciRunIdentity ?? null,
     gates: mandatoryGateIds.map((id) => byId.get(id)),
     expectedPlaywrightCases,
+    expectedOrganizationsNavPlaywrightCases,
     expectedScreenshotManifest,
     gateCount: mandatoryGateIds.length,
   };
