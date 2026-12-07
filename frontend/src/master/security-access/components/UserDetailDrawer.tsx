@@ -313,9 +313,10 @@ export function UserDetailDrawer({
     Boolean(
       userId &&
         identityMutations?.getPendingRetentionKind() === 'STEP_UP' &&
-        identityMutations.isPendingFor(
-          (op) => op.userId === userId && op.drawerGeneration === drawerGenerationRef.current,
-        ),
+        identityMutations.isPendingFor((op) => {
+          if (op.kind === 'create' || op.kind === 'profile') return false;
+          return op.userId === userId && op.drawerGeneration === drawerGenerationRef.current;
+        }),
     );
 
   const refreshDetailFromFooter = () => {
@@ -754,22 +755,10 @@ export function UserDetailDrawer({
                 operationKey,
                 payload: confirmedPayload,
               },
-              assertStillAdmitted: () => {
-                if (!admitMfa()) return false;
-                if (isPrivilegedMutationTargetCurrent(targetId, generationAtStart)) return true;
-                return (
-                  Boolean(detailAuthoritativeStaleRef.current) &&
-                  isMutationTargetCurrent(targetId, generationAtStart) &&
-                  Boolean(
-                    identityMutations?.isPendingFor(
-                      (op) =>
-                        op.kind === 'mfa-reset' &&
-                        op.userId === targetId &&
-                        op.drawerGeneration === generationAtStart,
-                    ),
-                  )
-                );
-              },
+              assertStillAdmitted: () =>
+                admitMfa() && isPrivilegedMutationTargetCurrent(targetId, generationAtStart),
+              assertMutationTargetCurrent: () =>
+                admitMfa() && isMutationTargetCurrent(targetId, generationAtStart),
               onSuccess: () => {
                 if (!isMutationTargetCurrent(targetId, generationAtStart)) return;
                 mfaResetOperation.release();
