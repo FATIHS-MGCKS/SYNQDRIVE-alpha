@@ -10,8 +10,11 @@
 ## Mandatory entry documents (partial)
 
 1. [`AUDIT_MANIFEST.md`](AUDIT_MANIFEST.md)
-2. [`CHANGE_RECORD_P6C2_2026-11-22.md`](CHANGE_RECORD_P6C2_2026-11-22.md)
-3. Product/commercial policy (cross-cutting): [`../platform-reorientation/evidence/P6C_PRODUCT_ENTITLEMENT_COMMERCIAL_POLICY_RECORD_2026-11-22.md`](../platform-reorientation/evidence/P6C_PRODUCT_ENTITLEMENT_COMMERCIAL_POLICY_RECORD_2026-11-22.md)
+2. [`contracts/README.md`](contracts/README.md) — **P1 binding target architecture** (pricebook lifecycle, locking, Stripe parity)
+3. [`CHANGE_RECORD_P6C2_2026-11-22.md`](CHANGE_RECORD_P6C2_2026-11-22.md)
+4. [`CHANGE_RECORD_P1_CONTRACT_2026-12-07.md`](CHANGE_RECORD_P1_CONTRACT_2026-12-07.md)
+5. [`evidence/P1_CONTRACT_BASELINE_RECONCILIATION_2026-12-07.md`](evidence/P1_CONTRACT_BASELINE_RECONCILIATION_2026-12-07.md)
+6. Product/commercial policy (cross-cutting): [`../platform-reorientation/evidence/P6C_PRODUCT_ENTITLEMENT_COMMERCIAL_POLICY_RECORD_2026-11-22.md`](../platform-reorientation/evidence/P6C_PRODUCT_ENTITLEMENT_COMMERCIAL_POLICY_RECORD_2026-11-22.md)
 
 ## Runtime boundaries (P6C2, repository-confirmed)
 

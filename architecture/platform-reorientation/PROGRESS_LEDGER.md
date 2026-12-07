@@ -292,6 +292,9 @@
 | CI-MAIN-RECERT-1F8E091 | 2026-12-07 | Master Dashboard cert | `main` @ `1f8e09136a367354eb57c309d3b20152e50e30f5` | owner-supplied exact-main certification | **CERTIFIED_ATTESTED** | **NO** | **NOT_CLAIMED** | run `47906034669`; aggregate `146962403458`; **15/15** gates; EVIDENCE_COMPLETE_OK; prod DB guard `47913384286` PASS | P2C.1 evidence doc | post #2561 org-nav merge | P2C.1 baseline |
 | MA-DASH-P2C1-LOCALIZATION | 2026-12-07 | Master Dashboard V2 P2C | (PR branch) | P2C.1 complete dashboard localization L01/L06/L07 | **IMPLEMENTED_BRANCH** | **NO** | **NOT_CLAIMED** | OD-P2C-01..04 recorded; nine-locale keys; nl/it/tr base locale repair | [`MASTER_DASHBOARD_P2C1_LOCALIZATION_2026-12-07.md`](../platform-admin/evidence/MASTER_DASHBOARD_P2C1_LOCALIZATION_2026-12-07.md) | local i18n + vitest; P2B.5 cert pending green | merge **HOLD** |
 
+| BILLING-PRICEBOOK-PUBLISH-2543-LEDGER-CLOSEOUT | 2026-12-07 | Billing / MA | [#2543](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2543) | merged on `main` per evidence `e8c242206` (forensics + trigger fix) | **MERGED** | **NO** | **NOT_CLAIMED** | Attestation: prior ledger row **OPEN** was stale; regression 7/7 remains mandatory | [`PRICE_VERSION_PUBLISH_500_2026-11-27.md`](../billing-saas/evidence/PRICE_VERSION_PUBLISH_500_2026-11-27.md) | `pricebook-publish-postgres-ci` | deploy/migrate attestation separate |
+| BILLING-PRICEBOOK-P1-CONTRACT | 2026-12-07 | Billing / MA | (PR pending) | P0 audit baseline `1f8e09136`; contract on `origin/main` @ `8e46a6e24` | **DRAFT** | **NO** | **NOT_APPLICABLE** | P1 target architecture contracts OWN-01..12; RC/S resolution matrix; P2–P7 phases; no product code | [`contracts/README.md`](../billing-saas/contracts/README.md) · [`P1_CONTRACT_BASELINE_RECONCILIATION_2026-12-07.md`](../billing-saas/evidence/P1_CONTRACT_BASELINE_RECONCILIATION_2026-12-07.md) | `validate-module-registry.sh` | owner review P1; implementation P2+ |
+
 ---
 
 ## Maintenance
