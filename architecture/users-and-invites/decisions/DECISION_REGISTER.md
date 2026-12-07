@@ -92,7 +92,7 @@
 
 **Approved paths (frozen under this decision):**
 
-- `backend/scripts/test/master-dashboard-p2b5-gate-suite-manifest.json` — `GATE_TYPECHECK` `NODE_OPTIONS=--max-old-space-size=12288`
+- `backend/scripts/test/master-dashboard-p2b5-gate-suite-manifest.json` — `GATE_TYPECHECK` `NODE_OPTIONS=--max-old-space-size=12288` (exported for backend **and** frontend `tsc` legs; same approved cap)
 - `.github/workflows/vehicle-detail-production-readiness.yml` — backend typecheck `NODE_OPTIONS=--max-old-space-size=8192`
 - `.github/workflows/legal-documents-production-readiness.yml` — backend typecheck `NODE_OPTIONS=--max-old-space-size=8192`
 
