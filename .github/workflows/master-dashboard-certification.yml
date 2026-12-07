@@ -23,6 +23,7 @@ env:
   MASTER_DASHBOARD_P2A_EVIDENCE_DIR: ${{ github.workspace }}/master-dashboard-p2b5-cert-evidence/p2a-r3
   GITHUB_RUN_ID: ${{ github.run_id }}
   GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+  P2B5_EVIDENCE_ARTIFACT_SCOPE: run-${{ github.run_id }}-attempt-${{ github.run_attempt }}
 
 jobs:
   install-lockfile:
@@ -60,7 +61,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2b5-evidence-job-execution-authority
+          name: p2b5-evidence-job-execution-authority-${{ env.P2B5_EVIDENCE_ARTIFACT_SCOPE }}
           path: master-dashboard-p2b5-cert-evidence/gate-*.json
           if-no-files-found: error
           retention-days: 14
@@ -85,7 +86,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2b5-evidence-job-typecheck
+          name: p2b5-evidence-job-typecheck-${{ env.P2B5_EVIDENCE_ARTIFACT_SCOPE }}
           path: master-dashboard-p2b5-cert-evidence/gate-*.json
           if-no-files-found: error
           retention-days: 14
@@ -114,7 +115,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2b5-evidence-job-backend-certification
+          name: p2b5-evidence-job-backend-certification-${{ env.P2B5_EVIDENCE_ARTIFACT_SCOPE }}
           path: |
             master-dashboard-p2b5-cert-evidence/gate-*.json
             master-dashboard-p2b5-cert-evidence/reports/**
@@ -141,7 +142,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2b5-evidence-job-frontend-certification
+          name: p2b5-evidence-job-frontend-certification-${{ env.P2B5_EVIDENCE_ARTIFACT_SCOPE }}
           path: |
             master-dashboard-p2b5-cert-evidence/gate-*.json
             master-dashboard-p2b5-cert-evidence/reports/**
@@ -173,7 +174,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2b5-evidence-job-playwright-p2a
+          name: p2b5-evidence-job-playwright-p2a-${{ env.P2B5_EVIDENCE_ARTIFACT_SCOPE }}
           path: |
             master-dashboard-p2b5-cert-evidence/gate-*.json
             master-dashboard-p2b5-cert-evidence/reports/**
@@ -210,7 +211,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2b5-evidence-job-i18n-authority
+          name: p2b5-evidence-job-i18n-authority-${{ env.P2B5_EVIDENCE_ARTIFACT_SCOPE }}
           path: master-dashboard-p2b5-cert-evidence/gate-*.json
           if-no-files-found: error
           retention-days: 14
@@ -235,7 +236,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2b5-evidence-job-production-build
+          name: p2b5-evidence-job-production-build-${{ env.P2B5_EVIDENCE_ARTIFACT_SCOPE }}
           path: master-dashboard-p2b5-cert-evidence/gate-*.json
           if-no-files-found: error
           retention-days: 14
@@ -272,7 +273,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2b5-evidence-job-nest-boot-check
+          name: p2b5-evidence-job-nest-boot-check-${{ env.P2B5_EVIDENCE_ARTIFACT_SCOPE }}
           path: master-dashboard-p2b5-cert-evidence/gate-*.json
           if-no-files-found: error
           retention-days: 14
@@ -303,7 +304,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2b5-evidence-job-release-isolation-proof
+          name: p2b5-evidence-job-release-isolation-proof-${{ env.P2B5_EVIDENCE_ARTIFACT_SCOPE }}
           path: master-dashboard-p2b5-cert-evidence/gate-*.json
           if-no-files-found: error
           retention-days: 14
@@ -321,7 +322,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2b5-evidence-job-module-registry
+          name: p2b5-evidence-job-module-registry-${{ env.P2B5_EVIDENCE_ARTIFACT_SCOPE }}
           path: master-dashboard-p2b5-cert-evidence/gate-*.json
           if-no-files-found: error
           retention-days: 14
@@ -363,7 +364,7 @@ jobs:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
       - uses: actions/download-artifact@v4
         with:
-          pattern: p2b5-evidence-job-*
+          pattern: p2b5-evidence-job-*-${{ env.P2B5_EVIDENCE_ARTIFACT_SCOPE }}
           path: master-dashboard-p2b5-cert-evidence
           merge-multiple: true
       - name: Ingest merged job evidence (reject duplicate gates before flatten)
