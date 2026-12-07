@@ -5,6 +5,14 @@ node_modules/
 
 # Build outputs
 dist/
+backend/.typecheck-out/
+backend/typecheck/baseline-compiler-inventory.json
+backend/typecheck/bounded-typecheck-metrics.json
+backend/typecheck/coverage-equivalence-report.json
+backend/typecheck/resolved-graph-inventory.json
+backend/typecheck/evidence/
+backend/typecheck/tmp/
+backend/typecheck/generated/**/*.tsbuildinfo
 dist-ssr/
 build/
 .next/

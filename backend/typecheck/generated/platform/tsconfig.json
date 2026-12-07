@@ -1,0 +1,24 @@
+{
+  "extends": "../../../tsconfig.compiler-options.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "../../../src/shared/**/*.ts",
+    "../../../src/shared/**/*.tsx",
+    "../../../src/config/**/*.ts",
+    "../../../src/config/**/*.tsx",
+    "../../../src/synq/**/*.ts",
+    "../../../src/synq/**/*.tsx",
+    "../../../src/workers/**/*.ts",
+    "../../../src/workers/**/*.tsx",
+    "../../../scripts/**/*.ts",
+    "../../../prisma/**/*.ts",
+    "../../../src/*.ts",
+    "../../../src/test/**/*.ts",
+    "../../../src/test/**/*.tsx",
+    "../../../test/**/*.ts",
+    "../../../test/**/*.tsx"
+  ],
+  "files": []
+}
