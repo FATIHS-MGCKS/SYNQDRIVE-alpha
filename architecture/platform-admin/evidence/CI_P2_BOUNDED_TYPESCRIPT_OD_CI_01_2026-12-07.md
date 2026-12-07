@@ -60,7 +60,7 @@
 | MEM06 | PASS | Platform + 6 shards cover cross-module graph |
 | MEM07 | PASS | `prisma` in platform partition; module inventory |
 | MEM08 | PASS | Measured reduction vs CI OOM baseline |
-| MEM09 | PENDING CI / 3x local log | `bounded-typecheck-3x.log` |
+| MEM09 | PASS | `bounded-typecheck-3x.log`: PASS_1/2/3 |
 | MEM10 | PASS | `nest build` / manifest GATE_PRODUCTION_BUILD untouched |
 | MEM11 | PASS | No gate removals |
 | MEM12 | PENDING | Exact-head md-cert on PR |
@@ -70,3 +70,11 @@
 ## VO5B
 
 Inherited billing registry PostgreSQL failure — tracked separately; no PR2558 merge exceptions.
+
+## Non-blocking branch CI noise (2026-12-07)
+
+| Workflow | Run | Outcome | Notes |
+|----------|-----|---------|-------|
+| Master Dashboard P2B.5 | `47786585104` | **success** | **In scope** — bounded GATE_TYPECHECK verified on CI |
+| VO-5B PostgreSQL | `47786585225` | failure | Inherited (out of scope) |
+| Vehicle Detail production readiness | `47786585514` | failure | **Backend unit tests** job: runner lost communication @ 52m on `test:vehicle-detail:verify:unit` (infra), not md-cert |
