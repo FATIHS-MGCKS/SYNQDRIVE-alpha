@@ -1,6 +1,6 @@
-# MAUX-EVID-ORG-NAV-2025-12-07 — Organizations list ↔ detail navigation
+# MAUX-EVID-ORG-NAV-2026-12-07 — Organizations list ↔ detail navigation
 
-**Date:** 2025-12-07  
+**Date:** 2026-12-07  
 **Type:** Navigation-only bugfix (MASTER_ORG_LIST_DRILLDOWN_STATE_URL_DESYNC / BACK sync)  
 **Contract:** [`NAVIGATION_URL_CONTRACT.md`](../../../governance/NAVIGATION_URL_CONTRACT.md)
 
@@ -16,6 +16,6 @@
 ## Verification (agent run)
 
 - `vitest` `master-nav-url.test.ts`
-- `npm run test:master:organizations:e2e` with projects: `mobile-375`, `tablet-768`, `desktop-1280`, `webkit-iphone-13`
+- `npx playwright test -c e2e/playwright.config.ts master-organizations-navigation.spec.ts` (all projects: `mobile-375`, `tablet-768`, `desktop-1280`, `webkit-iphone-13`, `desktop-1440`, `desktop-1920`)
 
 IAM/MFA/backend: unchanged.
