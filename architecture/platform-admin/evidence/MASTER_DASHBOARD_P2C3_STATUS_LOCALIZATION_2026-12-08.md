@@ -7,7 +7,7 @@
 | Baseline main | `6f31fde91444e58b35457e10cb9b769088b52d11` (P2C.2 merge #2564) |
 | P2C.2 acceptance | PR #2564 @ `f564757ef`; run `47956875097`; job `147122149167`; 15/15; `EVIDENCE_COMPLETE_OK` |
 | Post-merge main cert | run `48011452419` @ `6f31fde91` — **PASS** (aggregate job `147301510252`, 15/15, `EVIDENCE_COMPLETE_OK`) |
-| P2C.3 PR | #2565 — seal repair commits through `8aab7750b` |
+| P2C.3 PR | #2565 @ `f5afd1426` (certified seal) |
 
 ## STS01 — Status presentation inventory
 
