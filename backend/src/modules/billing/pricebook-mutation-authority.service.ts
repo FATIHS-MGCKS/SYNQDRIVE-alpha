@@ -12,6 +12,7 @@ import { Pool, PoolClient, QueryResultRow } from 'pg';
 import { sanitizeBillingAuditPayload } from './domain/billing-command';
 import { PriceTierInput, validateTiersNoOverlap } from './billing-calculation.util';
 import {
+  isDeferredIntegrityPricebookError,
   isPricebookConnectionSafetyError,
   isPricebookDeadlineError,
   isRetryablePricebookError,
@@ -21,7 +22,10 @@ import {
   translatePricebookDatabaseError,
 } from './pricebook-mutation.errors';
 
-const MUTATION_BUDGET_MS = 750;
+export const PRICEBOOK_MUTATION_BUDGET_MS = 750;
+export const PRICEBOOK_MUTATION_CLEANUP_BUDGET_MS = 200;
+const MUTATION_BUDGET_MS = PRICEBOOK_MUTATION_BUDGET_MS;
+const MUTATION_CLEANUP_BUDGET_MS = PRICEBOOK_MUTATION_CLEANUP_BUDGET_MS;
 const MAX_TRANSACTION_ATTEMPTS = 3;
 const LOCK_POLL_MS = 10;
 
@@ -192,23 +196,42 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
    * Routing lookup only. Every authoritative value is re-read and locked later on
    * the dedicated physical session inside the fresh Serializable transaction.
    */
-  async routePriceBookIdForVersion(priceVersionId: string): Promise<string> {
-    const result = await this.getPool().query<{ price_book_id: string }>(
-      'SELECT price_book_id FROM billing_price_versions WHERE id = $1',
-      [priceVersionId],
-    );
-    if (!result.rows[0]) {
-      throw new NotFoundException({
-        code: 'PRICE_VERSION_NOT_FOUND',
-        message: 'Price version not found.',
-      });
+  async routePriceBookIdForVersion(
+    priceVersionId: string,
+    executionDeadline: number,
+  ): Promise<string> {
+    const remainingMs = Math.floor(executionDeadline - performance.now());
+    if (remainingMs <= 0) {
+      throw pricebookConflict(
+        'CONCURRENT_PRICE_BOOK_MUTATION',
+        'The price-book routing lookup deadline was exhausted.',
+      );
     }
-    return result.rows[0].price_book_id;
+    const client = await this.getPool().connect();
+    try {
+      await this.setSessionTimeouts(client, remainingMs);
+      const result = await client.query<{ price_book_id: string }>(
+        'SELECT price_book_id FROM billing_price_versions WHERE id = $1',
+        [priceVersionId],
+      );
+      if (!result.rows[0]) {
+        throw new NotFoundException({
+          code: 'PRICE_VERSION_NOT_FOUND',
+          message: 'Price version not found.',
+        });
+      }
+      return result.rows[0].price_book_id;
+    } finally {
+      client.release();
+    }
   }
 
   async createPriceBook(input: CreatePriceBookMutationInput, actorUserId?: string) {
     const id = randomUUID();
-    return this.withBookMutation(id, async (client) => {
+    const executionDeadline = this.beginMutationExecutionBudget();
+    return this.withBookMutation(
+      id,
+      async (client) => {
       const catalogKey = input.productKey.trim().toUpperCase();
       const catalog = await client.query<{ id: string; key: string; status: string }>(
         `SELECT id, key, status::text AS status
@@ -271,14 +294,19 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
         after: book,
       });
       return book;
-    });
+    },
+      executionDeadline,
+    );
   }
 
   async createDraftVersion(
     priceBookId: string,
     input: { versionLabel?: string; tierMode?: BillingTierMode; actorUserId?: string },
   ) {
-    return this.withBookMutation(priceBookId, async (client) => {
+    const executionDeadline = this.beginMutationExecutionBudget();
+    return this.withBookMutation(
+      priceBookId,
+      async (client) => {
       const book = await this.lockBook(client, priceBookId);
       await this.assertActiveCatalogForBook(client, book);
       const versions = await this.lockAllVersions(client, priceBookId);
@@ -320,7 +348,9 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
         after: version,
       });
       return version;
-    });
+    },
+      executionDeadline,
+    );
   }
 
   async saveDraftVersion(
@@ -328,8 +358,11 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     input: SaveDraftMutationInput,
     actorUserId?: string,
   ) {
-    const priceBookId = await this.routePriceBookIdForVersion(priceVersionId);
-    return this.withBookMutation(priceBookId, async (client) => {
+    const executionDeadline = this.beginMutationExecutionBudget();
+    const priceBookId = await this.routePriceBookIdForVersion(priceVersionId, executionDeadline);
+    return this.withBookMutation(
+      priceBookId,
+      async (client) => {
       const before = await this.lockVersionContext(client, priceVersionId, priceBookId);
       this.assertEditableDraft(before.version);
       await this.assertRevision(client, before.version, before.tiers, input.lockVersion);
@@ -363,7 +396,9 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
         changedFields: ['versionLabel', 'effectiveFrom', 'tierMode', 'tiers', 'lockVersion'],
       });
       return mapVersion(after.version, after.tiers);
-    });
+    },
+      executionDeadline,
+    );
   }
 
   async patchDraftVersionLegacy(
@@ -371,8 +406,11 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     input: LegacyDraftPatchInput,
     actorUserId?: string,
   ) {
-    const priceBookId = await this.routePriceBookIdForVersion(priceVersionId);
-    return this.withBookMutation(priceBookId, async (client) => {
+    const executionDeadline = this.beginMutationExecutionBudget();
+    const priceBookId = await this.routePriceBookIdForVersion(priceVersionId, executionDeadline);
+    return this.withBookMutation(
+      priceBookId,
+      async (client) => {
       const before = await this.lockVersionContext(client, priceVersionId, priceBookId);
       this.assertEditableDraft(before.version);
       await this.assertRevision(client, before.version, before.tiers, input.lockVersion);
@@ -407,7 +445,9 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
         changedFields: ['versionLabel', 'effectiveFrom', 'tierMode', 'lockVersion'],
       });
       return mapVersion(after.version, after.tiers);
-    });
+    },
+      executionDeadline,
+    );
   }
 
   async replaceDraftTiersLegacy(
@@ -416,8 +456,11 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     tiersInput: PricebookTierMutationInput[],
     actorUserId?: string,
   ) {
-    const priceBookId = await this.routePriceBookIdForVersion(priceVersionId);
-    return this.withBookMutation(priceBookId, async (client) => {
+    const executionDeadline = this.beginMutationExecutionBudget();
+    const priceBookId = await this.routePriceBookIdForVersion(priceVersionId, executionDeadline);
+    return this.withBookMutation(
+      priceBookId,
+      async (client) => {
       const before = await this.lockVersionContext(client, priceVersionId, priceBookId);
       this.assertEditableDraft(before.version);
       await this.assertRevision(client, before.version, before.tiers, lockVersion);
@@ -446,12 +489,17 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
         changedFields: ['tiers', 'lockVersion'],
       });
       return mapVersion(after.version, after.tiers);
-    });
+    },
+      executionDeadline,
+    );
   }
 
   async duplicatePublishedAsDraft(priceVersionId: string, actorUserId?: string) {
-    const priceBookId = await this.routePriceBookIdForVersion(priceVersionId);
-    return this.withBookMutation(priceBookId, async (client) => {
+    const executionDeadline = this.beginMutationExecutionBudget();
+    const priceBookId = await this.routePriceBookIdForVersion(priceVersionId, executionDeadline);
+    return this.withBookMutation(
+      priceBookId,
+      async (client) => {
       await this.lockBook(client, priceBookId);
       const versions = await this.lockAllVersions(client, priceBookId);
       const source = versions.find((row) => row.id === priceVersionId);
@@ -509,12 +557,17 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
         after: mapVersion(after.version, after.tiers),
       });
       return mapVersion(duplicate.rows[0], after.tiers);
-    });
+    },
+      executionDeadline,
+    );
   }
 
   async archiveDraftVersion(priceVersionId: string, actorUserId?: string) {
-    const priceBookId = await this.routePriceBookIdForVersion(priceVersionId);
-    return this.withBookMutation(priceBookId, async (client) => {
+    const executionDeadline = this.beginMutationExecutionBudget();
+    const priceBookId = await this.routePriceBookIdForVersion(priceVersionId, executionDeadline);
+    return this.withBookMutation(
+      priceBookId,
+      async (client) => {
       const before = await this.lockVersionContext(client, priceVersionId, priceBookId);
       if (before.version.status === 'ARCHIVED' && !before.version.published_at) {
         return mapVersion(before.version, before.tiers);
@@ -575,12 +628,17 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
         after: mapVersion(updated.rows[0], before.tiers),
       });
       return mapVersion(updated.rows[0], before.tiers);
-    });
+    },
+      executionDeadline,
+    );
   }
 
   async publishVersion(priceVersionId: string, input: PublishPriceVersionInput) {
-    const priceBookId = await this.routePriceBookIdForVersion(priceVersionId);
-    return this.withBookMutation(priceBookId, async (client) => {
+    const executionDeadline = this.beginMutationExecutionBudget();
+    const priceBookId = await this.routePriceBookIdForVersion(priceVersionId, executionDeadline);
+    return this.withBookMutation(
+      priceBookId,
+      async (client) => {
       const book = await this.lockBook(client, priceBookId);
       const versions = await this.lockAllVersions(client, priceBookId);
       const target = versions.find((row) => row.id === priceVersionId);
@@ -593,9 +651,6 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
           'The price version is no longer an unpublished draft.',
         );
       }
-      await client.query(`SELECT set_config('synqdrive.pricebook.publish_version_id', $1, true)`, [
-        priceVersionId,
-      ]);
       this.validateVersionLabel(target.version_label ?? '');
       const tiers = await this.loadTiers(client, target.id);
       if (tiers.length === 0) {
@@ -739,15 +794,17 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
         publishedAt,
       });
       return published;
-    });
+    },
+      executionDeadline,
+    );
   }
 
   async withBookMutation<T>(
     priceBookId: string,
     operation: (client: PoolClient, evidence: PricebookMutationSessionEvidence) => Promise<T>,
+    executionDeadline?: number,
   ): Promise<T> {
-    const mutationStarted = performance.now();
-    const deadline = mutationStarted + MUTATION_BUDGET_MS;
+    const deadline = executionDeadline ?? this.beginMutationExecutionBudget();
     let client: PoolClient | undefined;
     let discardConnection = false;
     let lockOwned = false;
@@ -785,11 +842,12 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
         );
       }
 
-      const budgetedClient = this.withDeadlineClient(client, deadline);
       let lockBackendPid = 0;
       while (performance.now() < deadline) {
         try {
-          const lock = await budgetedClient.query<{ acquired: boolean; backend_pid: number }>(
+          const lock = await this.businessQuery<{ acquired: boolean; backend_pid: number }>(
+            client,
+            deadline,
             `SELECT pg_try_advisory_lock(hashtext($1)) AS acquired,
                     pg_backend_pid() AS backend_pid`,
             [priceBookId],
@@ -830,10 +888,11 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
             'The total price-book mutation retry budget was exhausted.',
           );
         }
+        const activeClient = this.createBusinessClient(client, deadline);
         try {
-          await budgetedClient.query('BEGIN ISOLATION LEVEL SERIALIZABLE');
+          await activeClient.query('BEGIN ISOLATION LEVEL SERIALIZABLE');
           transactionOpen = true;
-          const pid = await budgetedClient.query<{ backend_pid: number }>(
+          const pid = await activeClient.query<{ backend_pid: number }>(
             'SELECT pg_backend_pid() AS backend_pid',
           );
           const transactionBackendPid = pid.rows[0].backend_pid;
@@ -844,7 +903,7 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
             );
           }
 
-          const result = await operation(budgetedClient, {
+          const result = await operation(activeClient, {
             lockBackendPid,
             transactionBackendPid,
             attempt,
@@ -856,23 +915,46 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
             );
           }
           try {
-            await budgetedClient.query('COMMIT');
+            await activeClient.query('COMMIT');
             transactionOpen = false;
           } catch (commitError) {
             transactionOpen = false;
-            discardConnection = true;
-            await budgetedClient.query('ROLLBACK').catch(() => undefined);
-            throw pricebookMutationOutcomeUnknown(
-              'COMMIT outcome is unknown; the connection was discarded without returning a definitive rejection.',
-            );
+            const rolledBack = await this.cleanupRollback(client);
+            if (!rolledBack) {
+              discardConnection = true;
+              throw pricebookMutationOutcomeUnknown(
+                'ROLLBACK could not be proven after an ambiguous COMMIT fault.',
+              );
+            }
+            if (
+              isRetryablePricebookError(commitError) &&
+              attempt < MAX_TRANSACTION_ATTEMPTS &&
+              performance.now() < deadline
+            ) {
+              await sleep(Math.min(attempt * 5, Math.max(1, deadline - performance.now())));
+              continue;
+            }
+            if (isRetryablePricebookError(commitError)) {
+              throw pricebookConflict(
+                'CONCURRENT_PRICE_BOOK_MUTATION',
+                'The Serializable transaction retry budget was exhausted.',
+              );
+            }
+            if (isDeferredIntegrityPricebookError(commitError)) {
+              translatePricebookDatabaseError(commitError);
+            }
+            if (isPricebookConnectionSafetyError(commitError)) {
+              discardConnection = true;
+              throw pricebookMutationOutcomeUnknown(
+                'COMMIT outcome is unknown; the connection was discarded without returning a definitive rejection.',
+              );
+            }
+            translatePricebookDatabaseError(commitError);
           }
           return result;
         } catch (error) {
           if (transactionOpen) {
-            const rolledBack = await budgetedClient.query('ROLLBACK').then(
-              () => true,
-              () => false,
-            );
+            const rolledBack = await this.cleanupRollback(client);
             transactionOpen = false;
             if (!rolledBack) {
               discardConnection = true;
@@ -919,26 +1001,17 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
       );
     } finally {
       if (client) {
-        if (transactionOpen) {
-          const rolledBack = await client.query('ROLLBACK').then(
-            () => true,
-            () => false,
-          );
-          if (!rolledBack) {
+        await this.runMutationCleanup(client, priceBookId, {
+          transactionOpen,
+          lockOwned,
+          discardConnection,
+          onDiscard: () => {
             discardConnection = true;
-          }
-        }
-        if (lockOwned && !discardConnection) {
-          try {
-            const unlocked = await client.query<{ unlocked: boolean }>(
-              'SELECT pg_advisory_unlock(hashtext($1)) AS unlocked',
-              [priceBookId],
-            );
-            releaseProven = unlocked.rows[0]?.unlocked === true;
-          } catch {
-            releaseProven = false;
-          }
-        }
+          },
+          onReleaseProven: (proven) => {
+            releaseProven = proven;
+          },
+        });
         if (discardConnection || (lockOwned && !releaseProven)) {
           discardConnection = true;
         }
@@ -1015,31 +1088,89 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     return this.pool;
   }
 
-  private withDeadlineClient(client: PoolClient, deadline: number): PoolClient {
-    const rawQuery = client.query.bind(client) as (...args: unknown[]) => Promise<unknown>;
+  private beginMutationExecutionBudget(): number {
+    return performance.now() + MUTATION_BUDGET_MS;
+  }
+
+  private async setSessionTimeouts(client: PoolClient, remainingMs: number): Promise<void> {
+    const timeout = `${Math.max(1, Math.floor(remainingMs))}ms`;
+    await client.query(`SET statement_timeout = '${timeout}'`);
+    await client.query(`SET lock_timeout = '${timeout}'`);
+  }
+
+  private async businessQuery<T extends QueryResultRow>(
+    client: PoolClient,
+    executionDeadline: number,
+    text: string,
+    values?: unknown[],
+  ) {
+    const remaining = Math.floor(executionDeadline - performance.now());
+    if (remaining <= 0) {
+      throw pricebookConflict(
+        'CONCURRENT_PRICE_BOOK_MUTATION',
+        'The total price-book mutation retry budget was exhausted.',
+      );
+    }
+    await this.setSessionTimeouts(client, remaining);
+    return client.query<T>(text, values);
+  }
+
+  private createBusinessClient(client: PoolClient, executionDeadline: number): PoolClient {
     return new Proxy(client, {
-      get(target, property, receiver) {
+      get: (target, property, receiver) => {
         if (property !== 'query') {
           return Reflect.get(target, property, receiver);
         }
-        return async (...args: unknown[]) => {
-          const remaining = Math.floor(deadline - performance.now());
-          if (remaining <= 0) {
-            throw pricebookConflict(
-              'CONCURRENT_PRICE_BOOK_MUTATION',
-              'The total price-book mutation retry budget was exhausted.',
-            );
-          }
-          await rawQuery(
-            `SELECT
-               set_config('statement_timeout', $1, true),
-               set_config('lock_timeout', $1, true)`,
-            [`${Math.max(1, remaining)}ms`],
-          );
-          return rawQuery(...args);
-        };
+        return (text: string, values?: unknown[]) =>
+          this.businessQuery(target, executionDeadline, text, values);
       },
     }) as PoolClient;
+  }
+
+  private async cleanupRollback(client: PoolClient): Promise<boolean> {
+    return client.query('ROLLBACK').then(
+      () => true,
+      () => false,
+    );
+  }
+
+  private async runMutationCleanup(
+    client: PoolClient,
+    priceBookId: string,
+    state: {
+      transactionOpen: boolean;
+      lockOwned: boolean;
+      discardConnection: boolean;
+      onDiscard: () => void;
+      onReleaseProven: (proven: boolean) => void;
+    },
+  ): Promise<void> {
+    const cleanupDeadline = performance.now() + MUTATION_CLEANUP_BUDGET_MS;
+    try {
+      await this.setSessionTimeouts(
+        client,
+        Math.max(1, Math.floor(cleanupDeadline - performance.now())),
+      );
+      if (state.transactionOpen) {
+        const rolledBack = await this.cleanupRollback(client);
+        if (!rolledBack) {
+          state.onDiscard();
+        }
+      }
+      if (state.lockOwned && !state.discardConnection) {
+        try {
+          const unlocked = await client.query<{ unlocked: boolean }>(
+            'SELECT pg_advisory_unlock(hashtext($1)) AS unlocked',
+            [priceBookId],
+          );
+          state.onReleaseProven(unlocked.rows[0]?.unlocked === true);
+        } catch {
+          state.onReleaseProven(false);
+        }
+      }
+    } catch {
+      state.onDiscard();
+    }
   }
 
   private async lockBook(client: PoolClient, priceBookId: string): Promise<BookRow> {
@@ -1347,5 +1478,4 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
   }
 }
 
-export const PRICEBOOK_MUTATION_BUDGET_MS = MUTATION_BUDGET_MS;
 export const PRICEBOOK_MUTATION_MAX_ATTEMPTS = MAX_TRANSACTION_ATTEMPTS;

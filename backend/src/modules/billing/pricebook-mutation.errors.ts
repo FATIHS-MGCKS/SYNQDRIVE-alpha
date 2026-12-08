@@ -106,14 +106,23 @@ export function isPricebookConnectionSafetyError(error: unknown): boolean {
   );
 }
 
-export function isRetryablePricebookError(error: unknown): boolean {
+export function postgresErrorCode(error: unknown): string | undefined {
   const candidate = error as {
     code?: string;
     meta?: { code?: string };
     cause?: { code?: string };
   };
-  const code = candidate?.code ?? candidate?.meta?.code ?? candidate?.cause?.code;
+  return candidate?.code ?? candidate?.meta?.code ?? candidate?.cause?.code;
+}
+
+export function isRetryablePricebookError(error: unknown): boolean {
+  const code = postgresErrorCode(error);
   return code === '40001' || code === '40P01' || code === 'P2034';
+}
+
+export function isDeferredIntegrityPricebookError(error: unknown): boolean {
+  const code = postgresErrorCode(error);
+  return code === '23503' || code === '23505' || code === '23506' || code === '23P01' || code === '23514';
 }
 
 export function isPricebookDeadlineError(error: unknown): boolean {

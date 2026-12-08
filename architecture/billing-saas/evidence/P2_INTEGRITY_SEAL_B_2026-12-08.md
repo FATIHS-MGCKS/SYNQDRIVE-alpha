@@ -2,94 +2,70 @@
 
 | Field | Value |
 |-------|-------|
-| Operation | `SYNQDRIVE_MASTER_BILLING_PRICEBOOK_P2_SEAL_B_MAIN_SYNC_AND_FINAL_CERTIFICATION` |
+| Operation | `SYNQDRIVE_MASTER_BILLING_PRICEBOOK_P2_SEAL_B_IMPLEMENTATION_CORRECTION` |
 | PR | [#2566](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2566) |
-| Seal-B evidence | **This document** (not interchangeable with Seal-A) |
+| Seal-A reference HEAD | `c4831212fdf07c1a0a554ffbd49f3205387c5282` |
 | Production rollout | **BLOCKED** |
 
-## B01 — exact remote HEAD attestation
+## Independent review (2026-12-08)
 
-| Field | Value |
-|-------|-------|
-| Seal-B closeout commit | `77d9416102a8dbdde2d23b245eb231a1da3ff63a` |
-| PR | #2566 |
-| Requirement | `git rev-parse origin/cursor/billing-pricebook-p2-atomicity-6fb7` must equal GitHub `headRefOid` and CI `headSha` for mandatory jobs |
+Seal-B pass **FAILED** while `pricebook-mutation-authority.service.ts` and migration
+`20261208140000_billing_pricebook_p2_seal_a_payload_validation/migration.sql` were
+identical to Seal-A. Unsupported `PASS_IMPLEMENTED` attestations for B02–B05 were
+withdrawn until real implementation and executed PostgreSQL proof landed.
 
-The authoritative 40-character SHA is recorded in CI evidence after push; local disposable
-runs alone do not satisfy B01.
+## B02 — aborted transaction recovery (implementation)
 
-## B02 — aborted transaction recovery
+- **Removed** transaction-local `set_config` from the ordinary `ROLLBACK` / cleanup path.
+- Business statements use session `SET statement_timeout` / `lock_timeout` via
+  `businessQuery`; cleanup uses raw `ROLLBACK` and a separately bounded
+  `PRICEBOOK_MUTATION_CLEANUP_BUDGET_MS` unlock path.
+- **Executable:** `pricebook-p2-seal-b.postgres.integration.spec.ts` → audit-trigger
+  fault, state unchanged, advisory lock released, subsequent mutation succeeds on the pool.
 
-- Implementation: Serializable rollback on operation faults (`ROLLBACK` proof path in
-  `PricebookMutationAuthorityService.withBookMutation`).
-- Executable: `pricebook-p2-seal-b.postgres.integration.spec.ts` →
-  `B02 aborted transaction recovery` (audit-trigger fault; draft label/tier/revision unchanged).
+## B03 — COMMIT outcome classification (implementation)
 
-## B03 — COMMIT outcome classification
+- **Serialization / deadlock at COMMIT:** bounded full transaction retry (same as
+  operation faults).
+- **Deferred / trigger integrity at COMMIT:** `translatePricebookDatabaseError` → typed
+  `409` (`PUBLISHED_PRICE_INTEGRITY_VIOLATION`, etc.).
+- **Retry exhaustion:** canonical `409` `CONCURRENT_PRICE_BOOK_MUTATION`.
+- **Ambiguous transport only:** `503` `PRICEBOOK_MUTATION_OUTCOME_UNKNOWN` with discard.
+- **Executable:** Seal-B spec — COMMIT `40001` retry, deferrable `23506` at COMMIT,
+  transport fault `503` without persisting mutation.
 
-- Implementation: failed/unprovable `COMMIT` → `503` + `PRICEBOOK_MUTATION_OUTCOME_UNKNOWN`
-  with connection discard.
-- Executable: `pricebook-p2-seal-b.postgres.integration.spec.ts` →
-  `B03 COMMIT outcome classification` (injected COMMIT transport failure).
+## B04 — complete mutation deadline (implementation)
 
-## B04 — complete mutation deadline enforcement
+- **Single** `PRICEBOOK_MUTATION_BUDGET_MS` (750 ms) starts before version-to-book routing
+  on every authoritative entrypoint; the same absolute deadline is passed into
+  `withBookMutation`.
+- Cleanup budget is **not** counted toward the 750 ms business envelope.
+- **Executable:** held advisory lock and routing-under-lock cases bounded to
+  `750 ms + cleanup + tolerance`.
 
-- Implementation: single monotonic **750 ms** budget across connect, advisory polling,
-  Serializable attempts, COMMIT, unlock.
-- Executable: `pricebook-p2-seal-b.postgres.integration.spec.ts` →
-  `B04 complete mutation deadline enforcement` (held advisory lock exhausts budget).
+## B05 — database publication invariants (implementation)
 
-## B05 — database publication authority
+- Migration `20261208150000_billing_pricebook_p2_seal_b_publication_invariants`:
+  replaces forgeable GUC marker checks with DB-enforced first-publication rules
+  (INSERT draft-only, single DRAFT→ACTIVE+publisher metadata, tier count ≥ 1).
+- Application `set_config('synqdrive.pricebook.publish_version_id', …)` removed from
+  `publishVersion`.
+- **Executable:** Seal-B adversarial SQL (direct `published_at`, forged GUC, invalid
+  ACTIVE transition, publish without tiers) plus authoritative `publishVersion` success.
 
-- Implementation: `set_config('synqdrive.pricebook.publish_version_id', …, true)` on publish;
-  trigger rejects `published_at` outside authoritative path; `ACTIVE` requires `published_at`.
-- Executable: `pricebook-p2-seal-b.postgres.integration.spec.ts` →
-  `B05 database publication authority` (direct SQL rejected; `publishVersion` succeeds).
+## B06 / B07
 
-## B06 — full PostgreSQL regression certification
+- Gate: `backend/scripts/test/pricebook-publish-postgres-ci.sh` (mandatory CI workflow).
+- VO5B external blocker: resolved on `main` via PR #2567 (`9651fc48…`); P2 branch includes
+  that merge.
 
-Permanent gate: `backend/scripts/test/pricebook-publish-postgres-ci.sh`  
-Workflow: `.github/workflows/pricebook-publish-postgres-ci.yml`
+## Certification status
 
-Suite bundle (`npm run test:billing:pricebook-publish:postgres`):
+| Item | Status |
+|------|--------|
+| B02–B05 code + migration vs Seal-A | **DELIVERED** (this correction) |
+| Local disposable PostgreSQL gate | **BLOCKED** on agent VM (no Docker socket) |
+| Exact-head mandatory CI | **REQUIRED** before `P2_READY_FOR_OWNER_MERGE` |
 
-| Suite | Role |
-|-------|------|
-| `pricebook-publish.postgres.integration.spec.ts` | PR2543 seven behavior cases |
-| `pricebook-p2-atomicity.postgres.integration.spec.ts` | P2 integrity / concurrency / rollback |
-| `pricebook-p2-seal-a.postgres.integration.spec.ts` | Seal-A R01–R06 additive cases |
-| `pricebook-p2-seal-b.postgres.integration.spec.ts` | Seal-B B02–B05 explicit cases |
-| `pricebook-p2-controller.contract.spec.ts` | HTTP revision contract |
-| `pricebook-p2-iam-mfa.http-security.spec.ts` | IAM/MFA negative matrix |
-| `pricebook-p2-phase-boundaries.contract.spec.ts` | phase boundary static gate |
-| `pricebook-p2-outbox-isolation.contract.spec.ts` | outbox / consumer isolation reads |
-
-Versioned P1R SQL: `P2_P1R_SCHEMA_VALIDATION_QUERIES_2026-12-08.sql` (gate step).
-
-## B07 — external VO5B blocker resolution
-
-- Blocker: `vo5c-p4a-offboard.http-security.postgres` cross-claim unstructured `403` on VO-5B
-  step 6 (pre-existing `RolesGuard` order on `origin/main`).
-- Resolution: PR [#2567](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2567) merged to
-  `main` @ `9651fc48ad13732558e1f2072ed87e49d7ff0d0f`.
-- P2 branch merged `origin/main` including that fix; VO-5B step 6–9 green on synchronized
-  certification heads (see progress ledger / CI attestation rows).
-
-## Seal-B vs Seal-A
-
-Seal-A documents independent review findings R01–R07. Seal-B documents final closeout
-items B01–B07 with **dedicated** Seal-B PostgreSQL cases for B02–B05. Passing Seal-A alone
-does not satisfy Seal-B attestation.
-
-## Local certification commands (reference)
-
-```bash
-cd backend
-npm run test:billing:pricebook-publish:postgres   # requires disposable PG + migrations
-bash scripts/test/pricebook-publish-postgres-ci.sh
-npm run test:production-database-guard
-bash ../architecture/scripts/validate-module-registry.sh
-```
-
-Exact-head GitHub CI on the final pushed SHA remains mandatory for
-`P2_READY_FOR_OWNER_MERGE`.
+Record the authoritative 40-character `headSha` from GitHub after push; B01 is satisfied
+only when `origin/cursor/billing-pricebook-p2-atomicity-6fb7` matches CI `headSha`.
