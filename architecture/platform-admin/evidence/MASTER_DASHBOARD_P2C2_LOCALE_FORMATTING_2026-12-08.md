@@ -54,6 +54,7 @@
 | Merge commit | `6f31fde91444e58b35457e10cb9b769088b52d11` |
 | PR HEAD seal | `f564757ef6f8e6a8c9af76b9744f94780e6858d9` |
 | Certification | run `47956875097`; aggregate `147122149167`; 15/15; `EVIDENCE_COMPLETE_OK` |
+| Post-merge main certification | run `48011452419` @ merge `6f31fde91`; aggregate `147301510252`; 15/15; `EVIDENCE_COMPLETE_OK` |
 
 ## Deferred (unchanged)
 
