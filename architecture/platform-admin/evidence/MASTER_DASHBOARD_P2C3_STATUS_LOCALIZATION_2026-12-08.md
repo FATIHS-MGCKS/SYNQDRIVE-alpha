@@ -7,7 +7,8 @@
 | Baseline main | `6f31fde91444e58b35457e10cb9b769088b52d11` (P2C.2 merge #2564) |
 | P2C.2 acceptance | PR #2564 @ `f564757ef`; run `47956875097`; job `147122149167`; 15/15; `EVIDENCE_COMPLETE_OK` |
 | Post-merge main cert | run `48011452419` @ `6f31fde91` — **PASS** (aggregate job `147301510252`, 15/15, `EVIDENCE_COMPLETE_OK`) |
-| P2C.3 PR | #2565 @ `395177b55` (exact remote HEAD) |
+| P2C.3 PR | #2565 **MERGED** → main via `26f2f195d` |
+| P2C.3 final main acceptance | `9651fc48ad13732558e1f2072ed87e49d7ff0d0f`; cert run `48106919118`; aggregate `147639716730`; 15/15; `EVIDENCE_COMPLETE_OK` |
 
 ## STS01 — Status presentation inventory
 

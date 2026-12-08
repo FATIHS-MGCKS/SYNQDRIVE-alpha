@@ -1,23 +1,8 @@
 {
-  "description": "P0 baseline violation fingerprints (E03 dashboard, desktop light) before R3 closeout compare",
-  "capturedAt": "2026-11-30",
-  "fingerprints": [
-    "color-contrast:.flex-wrap.gap-2.items-center > .sq-chip-neutral.sq-chip",
-    "color-contrast:.space-y-2.min-w-0 > .flex-wrap.gap-2.items-center > .text-xs.text-muted-foreground",
-    "color-contrast:.text-\\[12px\\][aria-live=\"polite\"]",
-    "color-contrast:.underline",
-    "color-contrast:.space-y-2.min-w-0 > .text-xs",
-    "color-contrast:.flex-wrap.gap-2.items-center > .sq-chip-critical.sq-chip",
-    "color-contrast:.sq-chip-critical",
-    "color-contrast:.font-medium.text-xs.text-muted-foreground",
-    "color-contrast:.space-y-1.flex-1.min-w-0 > .text-xs",
-    "color-contrast:.hover\\:underline.text-\\[color\\:var\\(--brand\\)\\].text-xs",
-    "color-contrast:div:nth-child(2) > .hover\\:bg-muted\\/30.py-3.text-left > .sq-chip-neutral.sq-chip",
-    "color-contrast:div:nth-child(4) > .hover\\:bg-muted\\/30.py-3.text-left > .sq-chip-neutral.sq-chip",
-    "color-contrast:.mt-0\\.5.text-xs",
-    "color-contrast:.hover\\:bg-muted\\/40 > .sq-chip-warning.sq-chip"
-  ],
-  "seriousCount": 1,
+  "description": "P0 baseline retired — dashboard E03 serious/critical color-contrast remediated in P2C.4 (OD-P2C-01). Prior fingerprints archived in MASTER_DASHBOARD_P2C4_CONTRAST_2026-12-08.md.",
+  "capturedAt": "2026-12-08",
+  "fingerprints": [],
+  "seriousCount": 0,
   "criticalCount": 0,
-  "violationIds": ["color-contrast"]
+  "violationIds": []
 }
