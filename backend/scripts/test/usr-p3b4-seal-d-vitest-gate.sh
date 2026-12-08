@@ -24,9 +24,17 @@ console.log('PATHS=' + JSON.stringify(m.paths.join(' ')));
 # shellcheck disable=SC2086
 cd "$REPO_ROOT/$WORKDIR"
 
+VITEST_CONFIG="vitest.config.ts"
+for path in $PATHS; do
+  case "$path" in
+    *negative-harness-only*) VITEST_CONFIG="vitest.seal-d-negative-harness.config.ts" ;;
+  esac
+done
+
 set +e
 # shellcheck disable=SC2086
 npx vitest run $PATHS \
+  --config "$VITEST_CONFIG" \
   --reporter=default \
   --reporter=json \
   --outputFile="$JSON_REPORT"

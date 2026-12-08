@@ -34,6 +34,7 @@ on:
       - 'frontend/package.json'
       - 'frontend/package-lock.json'
       - 'frontend/vitest.config.ts'
+      - 'frontend/vitest.seal-d-negative-harness.config.ts'
       - 'backend/scripts/test/usr-p3b4-seal-d-**'
       - '.github/workflows/usr-p3b4-seal-d-frontend-ci.yml'
   push:
@@ -70,6 +71,7 @@ on:
       - 'frontend/package.json'
       - 'frontend/package-lock.json'
       - 'frontend/vitest.config.ts'
+      - 'frontend/vitest.seal-d-negative-harness.config.ts'
       - 'backend/scripts/test/usr-p3b4-seal-d-**'
       - '.github/workflows/usr-p3b4-seal-d-frontend-ci.yml'
       - 'architecture/platform-reorientation/PROGRESS_LEDGER.md'

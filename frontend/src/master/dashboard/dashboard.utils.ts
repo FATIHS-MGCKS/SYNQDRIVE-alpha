@@ -35,23 +35,10 @@ export type MasterDashboardTranslate = (
   vars?: Record<string, string | number>,
 ) => string;
 
-const DASHBOARD_ATTENTION_CODES = new Set([
-  'PAST_DUE',
-  'RECONCILIATION_DRIFT',
-  'PAYMENT_METHOD_MISSING',
-]);
-
-export function dashboardAttentionReasonKey(code: string): string {
-  if (DASHBOARD_ATTENTION_CODES.has(code)) {
-    return `master.dashboard.attention.${code}`;
-  }
-  return code;
-}
-
-export function translateDashboardAttentionReason(code: string, t: MasterDashboardTranslate): string {
-  const key = dashboardAttentionReasonKey(code);
-  return key.startsWith('master.') ? t(key) : code;
-}
+export {
+  dashboardAttentionReasonKey,
+  translateDashboardAttentionReason,
+} from './master-dashboard-status-presentation';
 
 export function dashboardFreshnessKey(code: string): string {
   return `master.dashboard.freshness.${code}`;
@@ -60,7 +47,7 @@ export function dashboardFreshnessKey(code: string): string {
 export function translateDashboardFreshness(code: string, t: MasterDashboardTranslate): string {
   const key = dashboardFreshnessKey(code);
   const translated = t(key);
-  return translated !== key ? translated : code;
+  return translated !== key ? translated : t('master.dashboard.status.unsupported');
 }
 
 export function formatDurationSinceLocalized(iso: string, t: MasterDashboardTranslate, locale: SupportedLocale): string {

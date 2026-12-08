@@ -30,7 +30,6 @@ import {
 import { resolveModuleErrorI18nKey } from '../dashboard/module-error-presentation';
 import {
   dashboardDomainKey,
-  domainLevelTone,
   formatDurationSinceLocalized,
   formatObservationTimeForLocale,
   formatRelativeSinceLocalized,
@@ -39,6 +38,19 @@ import {
   translateDashboardFreshness,
   type MasterDashboardTranslate,
 } from '../dashboard/dashboard.utils';
+import {
+  dashboardDomainStatusAriaLabel,
+  dashboardPlatformGroupAriaLabel,
+  translateDashboardDomainLevel,
+  translateDashboardOverallStatus,
+  translateDashboardReadinessCheckName,
+  translateDashboardReadinessCheckStatus,
+  translateDashboardResilienceComponentStatus,
+  translateDashboardResilienceSource,
+  translateDashboardSeverity,
+  translateDashboardTokenHealth,
+  readinessCheckStatusTone,
+} from '../dashboard/master-dashboard-status-presentation';
 import {
   formatDashboardInteger,
   formatDashboardMrrMagnitude,
@@ -59,6 +71,7 @@ import {
 import { useMasterDashboardOperational } from '../dashboard/useMasterDashboardOperational';
 import type {
   DashboardDomainStatusDto,
+  DashboardDomainStatusLevel,
   DashboardIncidentDto,
   DashboardSupportSnapshotDto,
   MasterDashboardOperationalDto,
@@ -84,6 +97,30 @@ function formatDashboardCount(
   t: MasterDashboardTranslate,
 ): string {
   return formatDashboardInteger(value, locale, t('master.dashboard.billing.metric.unavailable'));
+}
+
+/** STS12 — shape + text status (not color-only dots or tone chips). */
+function DomainOperationalStatusBadge({
+  level,
+  t,
+}: {
+  level: DashboardDomainStatusLevel;
+  t: MasterDashboardTranslate;
+}) {
+  const label = translateDashboardDomainLevel(level, t);
+  const glyph =
+    level === 'ok' ? '✓' : level === 'warning' ? '!' : level === 'critical' ? '×' : '?';
+  return (
+    <span
+      className="inline-flex shrink-0 items-center gap-0.5 rounded border border-border bg-muted/50 px-1 py-0 text-[9px] font-bold leading-none text-foreground"
+      title={label}
+    >
+      <span aria-hidden className="min-w-[0.75rem] text-center">
+        {glyph}
+      </span>
+      <span>{label}</span>
+    </span>
+  );
 }
 
 function StatusHero({
@@ -136,7 +173,7 @@ function StatusHero({
             </h2>
             <StatusChip tone={overallStatusTone(overallStatus)} dot>
               {t('master.dashboard.platformChip', {
-                status: t(`master.dashboard.overall.${overallStatus}`),
+                status: translateDashboardOverallStatus(overallStatus, t),
               })}
             </StatusChip>
             <span className="text-xs text-muted-foreground">
@@ -167,11 +204,7 @@ function StatusHero({
                   {' '}
                   ·{' '}
                   {t('master.dashboard.incidents.highestSeverity', {
-                    severity: t(
-                      `master.dashboard.severity.${incidentSummary.highestSeverity}` as Parameters<
-                        typeof t
-                      >[0],
-                    ),
+                    severity: translateDashboardSeverity(incidentSummary.highestSeverity, t),
                   })}
                 </>
               )}
@@ -245,10 +278,13 @@ function StatusHero({
               else if (key === 'backup') onNavigate('platform-ops', { platformOps: 'resilience' });
             }}
             className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-2.5 py-1.5 text-[11px] font-semibold hover:bg-muted/60"
+            aria-label={dashboardDomainStatusAriaLabel(
+              t(dashboardDomainKey(key) as Parameters<typeof t>[0]),
+              domainStatus[key],
+              t,
+            )}
           >
-            <StatusChip tone={domainLevelTone(domainStatus[key])} className="!px-1 !py-0 !text-[9px]">
-              ●
-            </StatusChip>
+            <DomainOperationalStatusBadge level={domainStatus[key]} t={t} />
             {t(dashboardDomainKey(key) as Parameters<typeof t>[0])}
           </button>
         ))}
@@ -298,9 +334,13 @@ function IncidentList({
             >
               <div className="flex-1 min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <StatusChip tone={tone}>
-                    {t(`master.dashboard.severity.${incident.severity}` as Parameters<typeof t>[0]) ||
-                      incident.severity}
+                  <StatusChip
+                    tone={tone}
+                    title={t('master.dashboard.a11y.severityChip', {
+                      severity: translateDashboardSeverity(incident.severity, t),
+                    })}
+                  >
+                    {translateDashboardSeverity(incident.severity, t)}
                   </StatusChip>
                   <span className="text-xs font-medium text-muted-foreground">{incident.affectedComponent}</span>
                 </div>
@@ -367,8 +407,10 @@ function PlatformStatusCompact({
       tone: readinessUi.tone,
       details: Object.entries(checks).map(([name, check]) => (
         <div key={name} className="flex justify-between py-1 text-xs">
-          <span className="capitalize">{name}</span>
-          <StatusChip tone={check.status === 'ok' ? 'success' : 'critical'}>{check.status}</StatusChip>
+          <span>{translateDashboardReadinessCheckName(name, t)}</span>
+          <StatusChip tone={readinessCheckStatusTone(check.status)}>
+            {translateDashboardReadinessCheckStatus(check.status, t)}
+          </StatusChip>
         </div>
       )),
     },
@@ -475,13 +517,19 @@ function PlatformStatusCompact({
       details: (
         <div className="space-y-1 text-xs text-muted-foreground">
           <p>
-            {t('master.dashboard.resilience.postgres', { status: data.resilience.postgres.status })}
+            {t('master.dashboard.resilience.postgres', {
+              status: translateDashboardResilienceComponentStatus(data.resilience.postgres.status, t),
+            })}
           </p>
           <p>
-            {t('master.dashboard.resilience.offsite', { status: data.resilience.offsite.status })}
+            {t('master.dashboard.resilience.offsite', {
+              status: translateDashboardResilienceComponentStatus(data.resilience.offsite.status, t),
+            })}
           </p>
           <p>
-            {t('master.dashboard.resilience.source', { source: data.resilience.source })}
+            {t('master.dashboard.resilience.source', {
+              source: translateDashboardResilienceSource(data.resilience.source, t),
+            })}
           </p>
         </div>
       ),
@@ -510,6 +558,12 @@ function PlatformStatusCompact({
               className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-muted/30"
               onClick={() => setExpanded(expanded === group.id ? null : group.id)}
               aria-expanded={expanded === group.id}
+              aria-label={dashboardPlatformGroupAriaLabel(
+                group.label,
+                group.summary,
+                expanded === group.id,
+                t,
+              )}
             >
               <span className="flex items-center gap-2 text-sm font-medium">
                 {expanded === group.id ? (
@@ -571,7 +625,7 @@ function OrgAttentionList({
                 </p>
               </div>
               <StatusChip tone={org.severity === 'critical' ? 'critical' : 'warning'}>
-                {t(`master.dashboard.severity.${org.severity}` as Parameters<typeof t>[0]) || org.severity}
+                {translateDashboardSeverity(org.severity, t)}
               </StatusChip>
             </button>
           </li>
@@ -662,7 +716,7 @@ function DomainSummaries({
             )}
             <p className="text-muted-foreground">
               {t('master.dashboard.connectivity.platformTokenPoll', {
-                status: connectivity.platform.tokenHealthStatus,
+                status: translateDashboardTokenHealth(connectivity.platform.tokenHealthStatus, t),
                 percent:
                   connectivity.platform.pollErrorRatePercent == null
                     ? t('master.dashboard.billing.metric.unavailable')
@@ -719,7 +773,9 @@ function DomainSummaries({
             </StatusChip>
           </p>
           <p className="text-muted-foreground">
-            {t('master.dashboard.resilience.postgres', { status: data.resilience.postgres.status })}
+            {t('master.dashboard.resilience.postgres', {
+              status: translateDashboardResilienceComponentStatus(data.resilience.postgres.status, t),
+            })}
           </p>
           {data.resilience.postgres.lastSuccessAt && (
             <p className="text-muted-foreground">

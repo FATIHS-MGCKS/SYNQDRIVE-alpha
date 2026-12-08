@@ -14,13 +14,11 @@ describe('VehicleOnboardingOffboardController security', () => {
     const guards = Reflect.getMetadata('__guards__', VehicleOnboardingOffboardController) as Array<
       { name: string }
     >;
-    expect(guards?.map((g) => g.name)).toEqual(
-      expect.arrayContaining([
-        RolesGuard.name,
-        MasterVehicleOffboardAdmissionGuard.name,
-        MasterVehicleOffboardMfaGuard.name,
-      ]),
-    );
+    expect(guards?.map((g) => g.name)).toEqual([
+      MasterVehicleOffboardAdmissionGuard.name,
+      RolesGuard.name,
+      MasterVehicleOffboardMfaGuard.name,
+    ]);
 
     const stepUp = Reflect.getMetadata(
       MASTER_ADMIN_MFA_ACTION_KEY,

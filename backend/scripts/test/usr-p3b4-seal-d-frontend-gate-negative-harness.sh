@@ -58,11 +58,15 @@ write_manifest "$EMPTY_MANIFEST" '{"vitest":{"paths":["src/test-fixtures/__nonex
 run_expect_fail_cause vitest_empty_selection 'Vitest floor failed|tests=0|vitest run exited' \
   env USR_P3B4_SEAL_D_MANIFEST="$EMPTY_MANIFEST" bash scripts/test/usr-p3b4-seal-d-vitest-gate.sh
 
-# 2) Failing vitest assertion (isolated harness fixture via temp manifest only)
+# 2) Failing vitest assertion — harness-only fixture; fresh Vitest JSON proof (non-zero exit; fails if zero tests ran)
 FAIL_VITEST_MANIFEST="$TMP/manifest-fail-vitest.json"
 write_manifest "$FAIL_VITEST_MANIFEST" '{"vitest":{"paths":["src/test-fixtures/negative-harness-only/seal-d-vitest-fail.test.ts"],"minTests":1,"minFiles":1,"minSecurityAccessTests":0}}'
-run_expect_fail_cause vitest_failing_assertion 'seal-d-vitest-fail\.test\.ts|Vitest floor failed|AssertionError' \
-  env USR_P3B4_SEAL_D_MANIFEST="$FAIL_VITEST_MANIFEST" bash scripts/test/usr-p3b4-seal-d-vitest-gate.sh
+if USR_P3B4_SEAL_D_MANIFEST="$FAIL_VITEST_MANIFEST" USR_P3B4_SEAL_D_VITEST_REPORT_DIR="$USR_P3B4_SEAL_D_VITEST_REPORT_DIR" \
+  bash scripts/test/usr-p3b4-seal-d-vitest-failing-assertion-negative-proof.sh; then
+  pass vitest_failing_assertion
+else
+  fail vitest_failing_assertion
+fi
 
 # 3) Declared mandatory Playwright spec missing on disk (production gate checks filesystem)
 MISSING_MANIFEST="$TMP/manifest-missing-declared-spec.json"

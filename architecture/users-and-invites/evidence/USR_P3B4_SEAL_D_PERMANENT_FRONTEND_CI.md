@@ -67,7 +67,7 @@ Intentionally failing/skipped fixtures live **outside** production gate paths:
 | Proof | Gate | Expected exit | Expected cause (substring) |
 |-------|------|---------------|----------------------------|
 | `vitest_empty_selection` | `usr-p3b4-seal-d-vitest-gate.sh` | ≠ 0 | `Vitest floor failed` / zero tests |
-| `vitest_failing_assertion` | vitest gate + temp manifest → `seal-d-vitest-fail.test.ts` only | ≠ 0 | `seal-d-vitest-fail.test.ts` + `Vitest floor failed` / `AssertionError` |
+| `vitest_failing_assertion` | `usr-p3b4-seal-d-vitest-failing-assertion-negative-proof.sh` (regular gate + fresh JSON) | ≠ 0 | `NEGATIVE_vitest_failing_assertion_JSON=PASS` — file `seal-d-vitest-fail.test.ts`, test `always fails for failing-assertion negative proof`, `status=failed`, `AssertionError`; **fails if `numTotalTests=0`** |
 | `playwright_missing_declared_spec` | playwright gate + declared `master-security-access-seal-d-DECLARED-MISSING.spec.ts` (not on disk) | ≠ 0 | `Missing required Playwright spec` |
 | `playwright_empty_selection` | playwright gate + `seal-d-zero-listed.spec.ts` (on disk, **listed=0**) | ≠ 0 | `Playwright selection invalid … listed=0` |
 | `playwright_skipped_mandatory` | playwright gate + `negative-harness-only/seal-d-skip.spec.ts` | ≠ 0 | `skipped` / `mandatory reconciliation failed` |
