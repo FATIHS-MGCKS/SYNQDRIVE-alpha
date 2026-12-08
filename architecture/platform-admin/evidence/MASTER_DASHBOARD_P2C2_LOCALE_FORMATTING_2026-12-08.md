@@ -38,7 +38,7 @@
 | FMT13 | PASS | Org list/detail use same formatters as dashboard |
 | FMT14 | PASS | No edits to shared `format-utils.ts` |
 | FMT15 | PASS | P2C.1 keys preserved; parity test untouched |
-| FMT16 | PENDING_CI | Exact-head `master-dashboard-certification` on PR HEAD |
+| FMT16 | PASS | Exact-head run `47946894898` @ `36aefdf39`, aggregate job `147091414923`, `EVIDENCE_COMPLETE_OK` |
 
 ## Correctness seal (PR2564 follow-up)
 
