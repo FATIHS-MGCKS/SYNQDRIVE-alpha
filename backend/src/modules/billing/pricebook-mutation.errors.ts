@@ -9,8 +9,10 @@ export type PricebookMutationErrorCode =
   | 'PRICE_VERSION_IMMUTABLE'
   | 'PRICE_VERSION_NOT_FOUND'
   | 'PRICE_VERSION_REFERENCED'
+  | 'PRICEBOOK_MUTATION_OUTCOME_UNKNOWN'
   | 'PUBLISHED_PRICE_INTEGRITY_VIOLATION'
   | 'STALE_DRAFT_REVISION'
+  | 'TIER_IDENTITY_REFERENCED'
   | 'VERSION_NUMBER_CONFLICT';
 
 export class PricebookMutationHttpException extends HttpException {
@@ -75,6 +77,32 @@ export function tierValidationFailed(errors: string[]) {
     'PRICE_TIER_VALIDATION_FAILED',
     'Invalid price tiers.',
     { errors },
+  );
+}
+
+export function pricebookMutationOutcomeUnknown(message?: string) {
+  return new PricebookMutationHttpException(
+    HttpStatus.SERVICE_UNAVAILABLE,
+    'PRICEBOOK_MUTATION_OUTCOME_UNKNOWN',
+    message ??
+      'The price-book mutation commit outcome could not be confirmed. Retry with the same idempotency contract after reloading.',
+  );
+}
+
+export function isPricebookConnectionSafetyError(error: unknown): boolean {
+  const candidate = error as { code?: string; message?: string };
+  const code = candidate?.code ?? '';
+  const message = candidate?.message?.toLowerCase() ?? '';
+  return (
+    code === 'ECONNRESET' ||
+    code === 'ECONNREFUSED' ||
+    code === '57P01' ||
+    code === '08006' ||
+    code === '08003' ||
+    message.includes('connection terminated') ||
+    message.includes('econnreset') ||
+    message.includes('socket hang up') ||
+    message.includes('client has encountered a connection error')
   );
 }
 

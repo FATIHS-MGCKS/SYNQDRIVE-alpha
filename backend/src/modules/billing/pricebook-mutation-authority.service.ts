@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  HttpException,
   Injectable,
   NotFoundException,
   OnModuleDestroy,
@@ -11,9 +12,11 @@ import { Pool, PoolClient, QueryResultRow } from 'pg';
 import { sanitizeBillingAuditPayload } from './domain/billing-command';
 import { PriceTierInput, validateTiersNoOverlap } from './billing-calculation.util';
 import {
+  isPricebookConnectionSafetyError,
   isPricebookDeadlineError,
   isRetryablePricebookError,
   pricebookConflict,
+  pricebookMutationOutcomeUnknown,
   tierValidationFailed,
   translatePricebookDatabaseError,
 } from './pricebook-mutation.errors';
@@ -207,8 +210,11 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     const id = randomUUID();
     return this.withBookMutation(id, async (client) => {
       const catalogKey = input.productKey.trim().toUpperCase();
-      const catalog = await client.query<{ id: string; key: string }>(
-        'SELECT id, key FROM billing_catalog_products WHERE key = $1 FOR KEY SHARE',
+      const catalog = await client.query<{ id: string; key: string; status: string }>(
+        `SELECT id, key, status::text AS status
+         FROM billing_catalog_products
+         WHERE key = $1
+         FOR KEY SHARE`,
         [catalogKey],
       );
       if (!catalog.rows[0]) {
@@ -216,6 +222,20 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
           code: 'UNKNOWN_CATALOG_PRODUCT',
           message: 'Unknown catalog product key.',
           productKey: input.productKey,
+        });
+      }
+      if (catalog.rows[0].status !== 'ACTIVE') {
+        throw new BadRequestException({
+          code: 'CATALOG_PRODUCT_NOT_ACTIVE',
+          message: 'Price books require an ACTIVE billing catalog product.',
+          productKey: input.productKey,
+        });
+      }
+      const currency = (input.currency ?? 'EUR').trim().toUpperCase();
+      if (!/^[A-Z]{3}$/.test(currency)) {
+        throw new BadRequestException({
+          code: 'PRICE_BOOK_CURRENCY_INVALID',
+          message: 'currency must be a three-letter ISO 4217 code.',
         });
       }
 
@@ -238,7 +258,7 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
           catalog.rows[0].id,
           input.billingModel ?? 'PER_CONNECTED_VEHICLE',
           input.interval ?? 'MONTHLY',
-          input.currency ?? 'EUR',
+          currency,
           input.isDefault ?? false,
         ],
       );
@@ -260,6 +280,7 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
   ) {
     return this.withBookMutation(priceBookId, async (client) => {
       const book = await this.lockBook(client, priceBookId);
+      await this.assertActiveCatalogForBook(client, book);
       const versions = await this.lockAllVersions(client, priceBookId);
       const versionNumber = versions.reduce((max, row) => Math.max(max, row.version_number), 0) + 1;
       const id = randomUUID();
@@ -325,6 +346,7 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
          WHERE id = $1`,
         [priceVersionId, label, input.effectiveFrom, input.tierMode],
       );
+      await this.assertDraftTierReplacementAllowed(client, before.tiers);
       await client.query('DELETE FROM billing_price_tiers WHERE price_version_id = $1', [
         priceVersionId,
       ]);
@@ -401,6 +423,7 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
       await this.assertRevision(client, before.version, before.tiers, lockVersion);
       const tiers = this.validateTiers(tiersInput, before.book.currency);
 
+      await this.assertDraftTierReplacementAllowed(client, before.tiers);
       await client.query('DELETE FROM billing_price_tiers WHERE price_version_id = $1', [
         priceVersionId,
       ]);
@@ -500,10 +523,32 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
       const references = await client.query<{ reference_count: string }>(
         `SELECT (
            (SELECT count(*) FROM billing_subscriptions WHERE price_version_id = $1) +
-           (SELECT count(*) FROM billing_subscription_items WHERE price_version_id = $1) +
-           (SELECT count(*) FROM billing_usage_snapshots WHERE price_version_id = $1) +
+           (SELECT count(*) FROM billing_subscription_items
+            WHERE price_version_id = $1
+               OR price_tier_id IN (
+                 SELECT id FROM billing_price_tiers WHERE price_version_id = $1
+               )) +
+           (SELECT count(*) FROM billing_usage_snapshots
+            WHERE price_version_id = $1
+               OR price_tier_id IN (
+                 SELECT id FROM billing_price_tiers WHERE price_version_id = $1
+               )) +
            (SELECT count(*) FROM billing_organization_price_overrides WHERE price_version_id = $1) +
-           (SELECT count(*) FROM billing_stripe_catalog_mappings WHERE price_version_id = $1)
+           (SELECT count(*) FROM billing_stripe_catalog_mappings WHERE price_version_id = $1) +
+           (SELECT count(*) FROM billing_domain_event_outbox o
+            WHERE o.aggregate_id = $1::text
+              AND o.status IN ('PENDING','PROCESSING','FAILED','DEAD_LETTER')) +
+           (SELECT count(*) FROM billing_domain_event_outbox_deliveries d
+            JOIN billing_domain_event_outbox o ON o.id = d.outbox_event_id
+            WHERE o.aggregate_id = $1::text
+              AND d.status IN ('PENDING','PROCESSING','DEAD_LETTER')) +
+           (SELECT count(*) FROM billing_commands c
+            WHERE c.status IN ('PENDING','PROCESSING','FAILED')
+              AND (
+                c.aggregate_id = $1::text
+                OR c.request_payload->>'priceVersionId' = $1::text
+                OR c.request_payload->>'priceVersionID' = $1::text
+              ))
          )::text AS reference_count`,
         [priceVersionId],
       );
@@ -548,6 +593,9 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
           'The price version is no longer an unpublished draft.',
         );
       }
+      await client.query(`SELECT set_config('synqdrive.pricebook.publish_version_id', $1, true)`, [
+        priceVersionId,
+      ]);
       this.validateVersionLabel(target.version_label ?? '');
       const tiers = await this.loadTiers(client, target.id);
       if (tiers.length === 0) {
@@ -698,45 +746,73 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     priceBookId: string,
     operation: (client: PoolClient, evidence: PricebookMutationSessionEvidence) => Promise<T>,
   ): Promise<T> {
-    const deadline = performance.now() + MUTATION_BUDGET_MS;
-    let client: PoolClient;
-    try {
-      client = await this.getPool().connect();
-    } catch (error) {
-      if (
-        performance.now() >= deadline ||
-        (error instanceof Error && error.message.includes('timeout exceeded'))
-      ) {
-        throw pricebookConflict(
-          'CONCURRENT_PRICE_BOOK_MUTATION',
-          'The price-book mutation connection deadline was exhausted.',
-        );
-      }
-      throw error;
-    }
-    if (performance.now() >= deadline) {
-      client.release();
-      throw pricebookConflict(
-        'CONCURRENT_PRICE_BOOK_MUTATION',
-        'The price-book mutation connection deadline was exhausted.',
-      );
-    }
+    const mutationStarted = performance.now();
+    const deadline = mutationStarted + MUTATION_BUDGET_MS;
+    let client: PoolClient | undefined;
+    let discardConnection = false;
     let lockOwned = false;
     let releaseProven = false;
     let transactionOpen = false;
 
     try {
+      const connectBudgetMs = Math.max(1, Math.floor(deadline - performance.now()));
+      try {
+        client = await this.getPool().connect();
+      } catch (error) {
+        if (
+          performance.now() >= deadline ||
+          (error instanceof Error && error.message.includes('timeout exceeded')) ||
+          connectBudgetMs <= 0
+        ) {
+          throw pricebookConflict(
+            'CONCURRENT_PRICE_BOOK_MUTATION',
+            'The price-book mutation connection deadline was exhausted.',
+          );
+        }
+        if (isPricebookConnectionSafetyError(error)) {
+          discardConnection = true;
+          throw pricebookMutationOutcomeUnknown(
+            'The price-book mutation connection could not be established safely.',
+          );
+        }
+        throw error;
+      }
+      if (performance.now() >= deadline) {
+        discardConnection = true;
+        throw pricebookConflict(
+          'CONCURRENT_PRICE_BOOK_MUTATION',
+          'The price-book mutation connection deadline was exhausted.',
+        );
+      }
+
+      const budgetedClient = this.withDeadlineClient(client, deadline);
       let lockBackendPid = 0;
       while (performance.now() < deadline) {
-        const lock = await client.query<{ acquired: boolean; backend_pid: number }>(
-          `SELECT pg_try_advisory_lock(hashtext($1)) AS acquired,
-                  pg_backend_pid() AS backend_pid`,
-          [priceBookId],
-        );
-        lockBackendPid = lock.rows[0].backend_pid;
-        if (lock.rows[0].acquired) {
-          lockOwned = true;
-          break;
+        try {
+          const lock = await budgetedClient.query<{ acquired: boolean; backend_pid: number }>(
+            `SELECT pg_try_advisory_lock(hashtext($1)) AS acquired,
+                    pg_backend_pid() AS backend_pid`,
+            [priceBookId],
+          );
+          lockBackendPid = lock.rows[0].backend_pid;
+          if (lock.rows[0].acquired) {
+            lockOwned = true;
+            break;
+          }
+        } catch (error) {
+          discardConnection = true;
+          if (isPricebookConnectionSafetyError(error)) {
+            throw pricebookMutationOutcomeUnknown(
+              'Advisory lock acquisition outcome is unknown after a connection fault.',
+            );
+          }
+          if (isPricebookDeadlineError(error) || performance.now() >= deadline) {
+            throw pricebookConflict(
+              'CONCURRENT_PRICE_BOOK_MUTATION',
+              'The price-book mutation lock deadline was exhausted.',
+            );
+          }
+          throw error;
         }
         await sleep(Math.min(LOCK_POLL_MS, Math.max(1, deadline - performance.now())));
       }
@@ -755,15 +831,17 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
           );
         }
         try {
-          await client.query('BEGIN ISOLATION LEVEL SERIALIZABLE');
+          await budgetedClient.query('BEGIN ISOLATION LEVEL SERIALIZABLE');
           transactionOpen = true;
-          const budgetedClient = this.withDeadlineClient(client, deadline);
           const pid = await budgetedClient.query<{ backend_pid: number }>(
             'SELECT pg_backend_pid() AS backend_pid',
           );
           const transactionBackendPid = pid.rows[0].backend_pid;
           if (transactionBackendPid !== lockBackendPid) {
-            throw new Error('PRICEBOOK_PHYSICAL_CONNECTION_PINNING_VIOLATION');
+            discardConnection = true;
+            throw pricebookMutationOutcomeUnknown(
+              'Physical PostgreSQL session pinning could not be proven for this mutation.',
+            );
           }
 
           const result = await operation(budgetedClient, {
@@ -777,13 +855,34 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
               'The total price-book mutation retry budget was exhausted.',
             );
           }
-          await client.query('COMMIT');
-          transactionOpen = false;
+          try {
+            await budgetedClient.query('COMMIT');
+            transactionOpen = false;
+          } catch (commitError) {
+            transactionOpen = false;
+            discardConnection = true;
+            await budgetedClient.query('ROLLBACK').catch(() => undefined);
+            throw pricebookMutationOutcomeUnknown(
+              'COMMIT outcome is unknown; the connection was discarded without returning a definitive rejection.',
+            );
+          }
           return result;
         } catch (error) {
           if (transactionOpen) {
-            await client.query('ROLLBACK').catch(() => undefined);
+            const rolledBack = await budgetedClient.query('ROLLBACK').then(
+              () => true,
+              () => false,
+            );
             transactionOpen = false;
+            if (!rolledBack) {
+              discardConnection = true;
+              throw pricebookMutationOutcomeUnknown(
+                'ROLLBACK could not be proven after a mutation fault.',
+              );
+            }
+          }
+          if (error instanceof HttpException && error.getStatus() === 503) {
+            throw error;
           }
           if (
             isRetryablePricebookError(error) &&
@@ -805,6 +904,12 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
               'The price-book mutation statement or row-lock deadline was exhausted.',
             );
           }
+          if (isPricebookConnectionSafetyError(error)) {
+            discardConnection = true;
+            throw pricebookMutationOutcomeUnknown(
+              'Connection integrity was lost during an authoritative mutation statement.',
+            );
+          }
           translatePricebookDatabaseError(error);
         }
       }
@@ -813,23 +918,80 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
         'The Serializable transaction retry budget was exhausted.',
       );
     } finally {
-      if (transactionOpen) {
-        await client.query('ROLLBACK').catch(() => undefined);
-      }
-      if (lockOwned) {
-        try {
-          const unlocked = await client.query<{ unlocked: boolean }>(
-            'SELECT pg_advisory_unlock(hashtext($1)) AS unlocked',
-            [priceBookId],
+      if (client) {
+        if (transactionOpen) {
+          const rolledBack = await client.query('ROLLBACK').then(
+            () => true,
+            () => false,
           );
-          releaseProven = unlocked.rows[0]?.unlocked === true;
-        } catch {
-          releaseProven = false;
+          if (!rolledBack) {
+            discardConnection = true;
+          }
         }
-      } else {
-        releaseProven = true;
+        if (lockOwned && !discardConnection) {
+          try {
+            const unlocked = await client.query<{ unlocked: boolean }>(
+              'SELECT pg_advisory_unlock(hashtext($1)) AS unlocked',
+              [priceBookId],
+            );
+            releaseProven = unlocked.rows[0]?.unlocked === true;
+          } catch {
+            releaseProven = false;
+          }
+        }
+        if (discardConnection || (lockOwned && !releaseProven)) {
+          discardConnection = true;
+        }
+        client.release(discardConnection);
       }
-      client.release(!releaseProven);
+    }
+  }
+
+  private async assertActiveCatalogForBook(client: PoolClient, book: BookRow) {
+    if (!book.billing_product_id) {
+      throw new BadRequestException({
+        code: 'CATALOG_PRODUCT_REQUIRED',
+        message: 'The price book must be bound to a billing catalog product.',
+      });
+    }
+    const catalog = await client.query<{ status: string }>(
+      `SELECT status::text AS status
+       FROM billing_catalog_products
+       WHERE id = $1`,
+      [book.billing_product_id],
+    );
+    if (!catalog.rows[0] || catalog.rows[0].status !== 'ACTIVE') {
+      throw new BadRequestException({
+        code: 'CATALOG_PRODUCT_NOT_ACTIVE',
+        message: 'Draft and publish commands require an ACTIVE billing catalog product.',
+        billingProductId: book.billing_product_id,
+      });
+    }
+    if (book.status !== 'ACTIVE') {
+      throw new BadRequestException({
+        code: 'PRICE_BOOK_NOT_ACTIVE',
+        message: 'The parent price book must be ACTIVE.',
+      });
+    }
+  }
+
+  private async assertDraftTierReplacementAllowed(client: PoolClient, tiers: TierRow[]) {
+    if (tiers.length === 0) {
+      return;
+    }
+    const tierIds = tiers.map((tier) => tier.id);
+    const references = await client.query<{ reference_count: string }>(
+      `SELECT (
+         (SELECT count(*) FROM billing_subscription_items WHERE price_tier_id = ANY($1::uuid[])) +
+         (SELECT count(*) FROM billing_usage_snapshots WHERE price_tier_id = ANY($1::uuid[]))
+       )::text AS reference_count`,
+      [tierIds],
+    );
+    if (Number(references.rows[0]?.reference_count ?? 0) > 0) {
+      throw pricebookConflict(
+        'TIER_IDENTITY_REFERENCED',
+        'Referenced draft tier identities cannot be replaced or removed.',
+      );
     }
   }
 
@@ -839,6 +1001,10 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
       if (!databaseUrl) {
         throw new Error('DATABASE_URL is required for pricebook mutation authority.');
       }
+      // Session advisory locks require one continuous server backend PID for the whole
+      // mutation. Transaction-pooling PgBouncer does not provide that even when query
+      // parameters are stripped from DATABASE_URL; production must route this pool to a
+      // session-compatible PostgreSQL endpoint (direct DB, session pool, or equivalent).
       this.pool = new Pool({
         connectionString: prismaConnectionStringForPg(databaseUrl),
         max: Number.parseInt(process.env.PRICEBOOK_MUTATION_POOL_SIZE ?? '8', 10),

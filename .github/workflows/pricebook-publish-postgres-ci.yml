@@ -6,6 +6,7 @@ on:
       - 'backend/src/modules/billing/**'
       - 'backend/prisma/migrations/20261127203000_billing_price_version_supersede_archive_guard/**'
       - 'backend/prisma/migrations/20261208110000_billing_pricebook_p2_integrity_atomicity/**'
+      - 'backend/prisma/migrations/20261208140000_billing_pricebook_p2_seal_a_payload_validation/**'
       - 'backend/prisma/migrations/20260715190000_billing_product_price_schema/**'
       - 'backend/scripts/test/pricebook-publish-postgres-ci.sh'
       - 'backend/scripts/test/ci-start-postgres.sh'
