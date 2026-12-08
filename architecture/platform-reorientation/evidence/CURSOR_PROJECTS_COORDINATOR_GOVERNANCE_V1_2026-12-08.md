@@ -47,6 +47,10 @@ Owner-requested permanent governance for autonomous Cursor Projects coordination
 | Independent documentation review | Recorded in operation final report |
 | Merge to `main` | **HOLD** until Owner approval |
 
+## Follow-up seal
+
+F01–F04 final integrity corrections: [`CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_FINAL_SEAL_2026-12-08.md`](CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_FINAL_SEAL_2026-12-08.md) (append-only; does not rewrite this record).
+
 ## Evidence
 
 - Branch: `docs/cursor-projects-coordinator-governance`

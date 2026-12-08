@@ -6,6 +6,19 @@
 
 **Non-competition:** Code and verified runtime evidence remain supreme for product behavior. Registered module authorities remain supreme for module architecture memory. This document governs **how coordinating agents execute approved plans** — not product semantics.
 
+### Additive relationship to `AGENTS.md` (binding)
+
+This contract is **strictly additive** to root [`AGENTS.md`](../AGENTS.md). It does **not** replace, override, weaken, supersede, or make optional **any** existing repository instruction in `AGENTS.md`, `.cursor/rules/*`, registered authorities, or DSRG.
+
+| Obligation | Who |
+|------------|-----|
+| Read **entire** [`AGENTS.md`](../AGENTS.md) **in full** before starting work | Coordinator **and** every delegated Worker, Test Agent, and Reviewer |
+| Read this document before coordinating an admitted plan | Coordinator |
+| Read all applicable Cursor rules and referenced canonical architecture authorities | Every agent |
+| Fail closed on execution and merge when governance sources conflict | Coordinator |
+
+Passing selected instructions, summaries, or partial rule packs to delegated agents **does not** satisfy the full `AGENTS.md` reading obligation. **All** existing repository obligations remain binding on every agent regardless of Coordinator delegation.
+
 | Layer | Authority |
 |-------|-----------|
 | Product behavior | Code + verified runtime evidence |
@@ -79,7 +92,7 @@ Before substantive implementation:
 1. Identify every **affected module** and **owning authority** via [`SYNQDRIVE_RENTAL_ARCHITECTURE.md`](SYNQDRIVE_RENTAL_ARCHITECTURE.md).
 2. Apply registry status routing (`AUTHORITY_ACTIVE`, `AUDIT_IN_PROGRESS`, `NOT_STARTED`, `SUPERSEDED`) per [`AGENTS.md`](../AGENTS.md) and [`MODULE_AUTHORITY_STANDARD.md`](MODULE_AUTHORITY_STANDARD.md).
 3. Apply `.cursor/rules/*`, FEUX governance for UI work, i18n rules for user-visible copy, DIMO MCP rules for telemetry integrations, and compliance standard targets for security/privacy-relevant changes.
-4. Propagate the applicable governance context to **every** delegated Worker, Test Agent, and Reviewer; require acknowledgment in task instructions.
+4. Ensure **every** delegated agent has read **entire** [`AGENTS.md`](../AGENTS.md), applicable `.cursor/rules/*`, and relevant authorities **before** assignment execution — not merely received a Coordinator summary.
 
 **Prohibited:**
 
@@ -113,7 +126,7 @@ Use specialized agents when the execution environment supports them, including b
 - Prevent overlapping write scopes, branch collisions, and uncontrolled concurrent modifications to the same files or modules.
 - The Coordinator **owns integration** of all worker results (rebases, conflict resolution within scope, combined validation).
 
-If the runtime does not support a specialization (e.g. no separate review agent), disclose the limitation and use the safest supported workflow — typically serial implementation then explicit independent review pass by a distinct agent turn or subagent with `run_in_background: false` and instructions forbidding implementation overlap.
+Delegation instructions must name required governance reads; they **cannot** substitute for each agent’s independent full read of [`AGENTS.md`](../AGENTS.md).
 
 ---
 
@@ -137,7 +150,23 @@ Perform **root-cause analysis** — not symptom suppression.
 **Never:**
 
 - Weaken tests, bypass CI (`CLOUD_AGENT_SKIP_CI_GATE` or equivalent), remove acceptance criteria, or fabricate evidence to obtain a passing result
-- Merge with unresolved mandatory check failures unless an admitted plan documents an explicit, Owner-approved waiver tied to a tracked Owner Decision
+- Bypass or waive **mandatory** CI, certification, security, or branch-protection gates — including by interpreting an Owner Decision as permission to skip a mandatory gate (see **Mandatory gate invariant** under §5 and §9)
+- Autonomously merge while any **mandatory** gate on the verified PR HEAD remains unsatisfied
+
+**Non-mandatory findings** (explicitly classified as non-blocking by repository governance) may be accepted by the Owner only where **existing** governance already permits Owner acceptance — not as a Coordinator-invented waiver of mandatory checks.
+
+### Mandatory gate invariant (§5.5 / §5.8 / §5.9 reconciliation)
+
+These rules apply consistently across problem resolution (§5), exact-HEAD verification (§8), and autonomous merge (§9):
+
+| Gate class | Coordinator authority |
+|------------|------------------------|
+| Mandatory CI, certification harnesses, security checks, registry/authority validators required by branch protection or admitted plan | Must pass on verified PR HEAD — **never** bypassed or waived by Coordinator |
+| GitHub branch protection (required reviews, required checks) | Must be satisfied — **never** bypassed |
+| Owner Decision (OD-* / PAD-DEC-*) | May resolve product/architecture **decisions** and authorize **scope/merge** within admitted plans — **does not** authorize bypass of mandatory technical gates |
+| Non-mandatory / advisory review findings | Owner may accept where existing governance allows; record acceptance in evidence |
+
+On governance **conflicts** between sources: **fail closed** on execution and merge until resolved.
 
 ---
 
@@ -158,7 +187,18 @@ If model selection or subagent orchestration is **not** supported by the actual 
 
 ## 7. Independent review (§5.7)
 
-Every **substantive implementation PR** requires independent review by an agent that **did not implement** the reviewed changes.
+Every **substantive implementation PR** requires **genuine** independent review.
+
+### 7.1 Reviewer independence (binding)
+
+| Criterion | Requirement |
+|-----------|----------------|
+| Separate conversation turn | **Insufficient alone** to establish independence |
+| Distinct agent execution | Reviewer must be a **distinct** agent execution (e.g. separate subagent, separate Cloud Agent run, or human reviewer) that **did not participate in implementing** the reviewed changes |
+| Same session implementer | Implementing agent **must not** be the sole reviewer or certifier |
+| Unavailable independence | Report **HOLD**, escalate to Owner — **do not** substitute self-review |
+
+Participation includes authoring commits, editing files in the reviewed diff, or integrating worker output for that PR scope.
 
 Review the **actual diff** against:
 
@@ -172,9 +212,7 @@ Review the **actual diff** against:
 - Documentation and `ARCHITECTURE_GOVERNANCE` obligations
 - Applicable FEUX and nine-locale i18n requirements for UI/copy changes
 
-The implementing agent **must not** be the sole reviewer or certifier of its own implementation.
-
-After **material corrections**, re-review affected changes. **Unresolved blocking findings prevent merge.**
+After **material corrections**, re-review affected changes with a **still-independent** reviewer. **Unresolved blocking findings prevent merge.**
 
 Classification: record review verdict as **PASS**, **HOLD**, or **FAIL** with evidence links.
 
@@ -198,7 +236,7 @@ Before merging any implementation PR:
 
 **A stale passing CI run does not authorize merge.** Any **material HEAD change** invalidates prior applicable evidence and requires **renewed** verification.
 
-Unrelated failing mandatory checks on `main` do **not** automatically become waivable — follow branch protection and plan gates unless an Owner Decision explicitly documents an exception.
+Mandatory checks on the **candidate PR HEAD** must **pass** — an Owner Decision does **not** waive them. Unrelated failing checks elsewhere do **not** automatically waive PR gates; follow branch protection and admitted plan mandatory gate lists (§5.1).
 
 ---
 
@@ -214,6 +252,9 @@ The Coordinator **MAY** autonomously merge a PR **only when all** of the followi
 6. Architecture documentation is **synchronized** when the change is substantive.
 7. No unresolved blocking **Owner Decision** applies.
 8. The verified PR HEAD has **not changed** since verification.
+9. **No mandatory** CI, certification, security, or branch-protection gate applicable to this PR remains unsatisfied (mandatory gate invariant above).
+
+If **any** mandatory gate fails or is unverifiable: **do not merge** — remediate, re-verify exact HEAD, or escalate **HOLD**.
 
 **Merge execution:**
 
@@ -297,7 +338,17 @@ The Coordinator and delegated agents **must not** autonomously weaken:
 - Branch protection and CI requirements
 - Owner authorization boundaries
 
-Changes to these governance mechanisms require **explicit Owner approval** in a dedicated governance workstream — typically docs-only PRs with **no autonomous merge** on the introducing contract.
+The Coordinator **must not** independently authorize changes to **its own** authority or to any binding governance mechanism listed above.
+
+### 13.1 Governance amendment (binding)
+
+| Change type | Requirement |
+|-------------|-------------|
+| **Any** amendment to this Coordinator document or the mandatory `AGENTS.md` Coordinator section | **Explicit Owner approval** via dedicated governance PR — not limited to “self-weakening” edits |
+| Autonomous merge of governance amendments | **Denied** unless an admitted plan explicitly authorizes that specific governance PR and all mandatory gates pass |
+| Coordinator self-authorization | **Forbidden** — no Coordinator-declared amendments |
+
+Strengthening or clarifying governance still requires Owner-approved merge per this table.
 
 ---
 
@@ -341,7 +392,7 @@ BLOCKERS=<none|list>
 | Event | Requirement |
 |-------|-------------|
 | Initial activation | Owner approval of governance PR; append ledger row with merge SHA |
-| Amendment | Docs-only PR; Owner review; never autonomous merge of self-weakening changes |
+| Amendment | **Any** change to binding Coordinator governance or mandatory `AGENTS.md` Coordinator section — docs-only PR, **explicit Owner approval**, **no** Coordinator-autonomous merge unless a **specific** admitted plan authorizes that PR (§13.1) |
 | Supersession | New document version with explicit `SUPERSEDED` pointer; preserve history |
 
 ---
