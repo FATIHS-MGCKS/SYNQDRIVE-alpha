@@ -4,6 +4,7 @@
 |-------|-------|
 | Operation | `SYNQDRIVE_MASTER_DASHBOARD_V2_P2C4_ACCESSIBILITY_CONTRAST_REMEDIATION` |
 | Strict seal | `SYNQDRIVE_P2C4_PR2568_STRICT_CONTRAST_ACCEPTANCE_SEAL` |
+| Evidence integrity | `SYNQDRIVE_P2C4_PR2568_FINAL_EVIDENCE_INTEGRITY` |
 | PR | [#2568](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2568) |
 | Owner decision | OD-P2C-01 |
 | Baseline main | `9651fc48ad13732558e1f2072ed87e49d7ff0d0f` |
@@ -27,7 +28,7 @@
 
 ## Browser contrast matrix (strict seal)
 
-Playwright: `frontend/e2e/master-dashboard-p2c4-contrast-acceptance.spec.ts` (3 cases; **not** counted in P2A 67).
+Playwright: `frontend/e2e/master-dashboard-p2c4-contrast-acceptance.spec.ts` (4 cases; **not** counted in P2A 67).
 
 | Dimension | Coverage |
 |-----------|----------|
@@ -37,8 +38,12 @@ Playwright: `frontend/e2e/master-dashboard-p2c4-contrast-acceptance.spec.ts` (3 
 | Axe | `wcag2aa`; **0** serious/critical per cell (64 cells) |
 | Platform groups | E03/E11 expand `Core` before axe |
 | States | Loading/unavailable/retained/stale via scenario fixtures (incl. E06/E07/E08/E16) |
+| Matrix isolation | **New `BrowserContext` per cell**; `assertMatrixCellContext` (viewport, `dark` class, locale, scenario semantics) before axe |
+| E16 refresh | Successful load → refresh → HTTP 500 → **retained** stale copy asserted before axe; loading skeleton observed where routed |
+| WCAG text thresholds | **24px** normal or **≥18.67px** @ **700** → 3:1; otherwise **4.5:1** (missing focus/text measures **fail**) |
+| Shared consumers (browser) | Master `#master-main`, platform-ops `#master-main`, rental **Requirements** tab (`StatusChip` / `sq-chip-*`) light+dark |
 
-Artifacts (CI): `${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}/p2c4-contrast/browser-axe-matrix.json`
+Artifacts (CI): `${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}/p2c4-contrast/browser-axe-matrix.json`, `shared-consumer-browser-contrast.json`
 
 ## AX02 / historical fingerprints
 
@@ -65,7 +70,7 @@ Artifact: `computed-contrast-ratios.json`
 | P2A Playwright | **67/67** + manifest **64/64** |
 | Org nav (CI matrix) | **32/32** (4 projects) |
 | Dashboard vitest | **233/233** (incl. P2C.4 governance) |
-| P2C.4 acceptance Playwright | **3/3** (bundled in `GATE_FRONTEND_DASHBOARD`) |
+| P2C.4 acceptance Playwright | **4/4** (bundled in `GATE_FRONTEND_DASHBOARD`) |
 
 ## AX01–AX19 (strict seal)
 
@@ -80,7 +85,7 @@ Artifact: `computed-contrast-ratios.json`
 | AX12 | PASS | P2C.3 badge semantics preserved |
 | AX13 | PASS | Nine-locale P2C.3 key parity test |
 | AX14 | PASS | Desktop + mobile in matrix |
-| AX15 | PASS | Shared `status-utils` + rental-health consumer strings |
+| AX15 | PASS | Shared `status-utils` strings + **rendered** master/platform-ops/rental chip contrast |
 | AX16 | PASS | Baseline retired (`fingerprints: []`) |
 | AX17 | PASS | Zero serious/critical in matrix |
 | AX18 | PASS | P2C.1–P2C.3 suites green |

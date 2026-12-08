@@ -3,28 +3,36 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { clickVehicleDetailTab } from './vehicle-detail-baseline-fixtures';
+import { openVehicleDetailRental, openVehicleFromFleet } from './vehicle-detail-fixtures';
+import type { P2aScenarioId } from './master-dashboard-p2a-r3-fixtures';
 import {
-  installMasterSidebarMocks,
-  openMasterSidebarView,
-  seedMasterSidebarAuth,
-} from './master-sidebar-v1-fixtures';
-import { p2aScenarioFixture, type P2aScenarioId } from './master-dashboard-p2a-r3-fixtures';
-import {
+  assertMatrixCellContext,
+  createIsolatedE16Page,
+  createIsolatedMasterDashboardPage,
   HISTORICAL_COLOR_CONTRAST_FINGERPRINTS,
   measureChipAndTextContrast,
   measureFocusContrast,
+  measureHeroEmphasisContrast,
+  measureRenderedSqChips,
+  maybeExpandPlatformGroup,
+  openDashboardWithLoadingObservation,
+  runE16FailedRefreshFlow,
   seriousCriticalFingerprints,
   type ContrastMatrixRow,
   type ContrastSample,
+  type SharedConsumerRow,
+  wcagTextContrastRequirement,
 } from './master-dashboard-p2c4-contrast-helpers';
+import { openMasterSidebarView, seedMasterSidebarAuth, installMasterSidebarMocks } from './master-sidebar-v1-fixtures';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const EVIDENCE_DIR =
   process.env.MASTER_DASHBOARD_P2C4_EVIDENCE_DIR ??
   path.resolve(__dirname, '../../master-dashboard-p2b5-cert-evidence/p2c4-contrast');
 
-const SCENARIOS: P2aScenarioId[] = [
+const MATRIX_SCENARIOS: P2aScenarioId[] = [
   'E01',
   'E02',
   'E03',
@@ -40,7 +48,6 @@ const SCENARIOS: P2aScenarioId[] = [
   'E13',
   'E14',
   'E15',
-  'E16',
 ];
 
 const VIEWPORTS = [
@@ -54,64 +61,85 @@ test.beforeEach(({ }, testInfo) => {
 
 test.describe.configure({ mode: 'serial' });
 
-async function routeOperational(page: Page, scenario: P2aScenarioId) {
-  await page.route('**/admin/dashboard/operational', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(p2aScenarioFixture(scenario)),
-    });
-  });
-}
-
-async function preparePage(page: Page, scenario: P2aScenarioId, theme: 'light' | 'dark') {
-  await page.addInitScript(
-    ({ th }) => {
-      localStorage.setItem('synqdrive.locale', 'en');
-      localStorage.setItem('synqdrive-theme-preference', th);
-    },
-    { th: theme },
-  );
-  await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-  await seedMasterSidebarAuth(page, 'en');
-  await installMasterSidebarMocks(page);
-  await routeOperational(page, scenario);
-}
-
-async function maybeExpandPlatformGroup(page: Page, scenario: P2aScenarioId) {
-  if (scenario !== 'E11' && scenario !== 'E03') return;
-  const coreBtn = page.locator('button[aria-expanded]').filter({ hasText: /Core/i }).first();
-  if (await coreBtn.isVisible().catch(() => false)) {
-    await coreBtn.click();
-    await expect(coreBtn).toHaveAttribute('aria-expanded', 'true');
-  }
-}
-
-test('P2C.4 strict contrast — axe matrix E01–E16', async ({ page }) => {
-  test.setTimeout(900_000);
+test('P2C.4 strict contrast — axe matrix E01–E16', async ({ browser }) => {
+  test.setTimeout(1_200_000);
   const matrix: ContrastMatrixRow[] = [];
 
-  for (const scenario of SCENARIOS) {
+  for (const scenario of MATRIX_SCENARIOS) {
     for (const vp of VIEWPORTS) {
       for (const theme of ['light', 'dark'] as const) {
-        await page.setViewportSize({ width: vp.width, height: vp.height });
-        await preparePage(page, scenario, theme);
-        await openMasterSidebarView(page, 'dashboard', { width: vp.width, height: vp.height, theme });
-        await maybeExpandPlatformGroup(page, scenario);
+        const { context, page } = await createIsolatedMasterDashboardPage(browser, scenario, theme, vp, {
+          exerciseLoading: true,
+        });
+        try {
+          const loadingObserved = await openDashboardWithLoadingObservation(page, theme, vp, true);
+          await assertMatrixCellContext(page, scenario, theme, vp);
+          await maybeExpandPlatformGroup(page, scenario);
+          const results = await new AxeBuilder({ page }).withTags(['wcag2aa']).analyze();
+          const fingerprints = seriousCriticalFingerprints(results.violations);
+          const serious = results.violations.filter((v) => v.impact === 'serious');
+          const critical = results.violations.filter((v) => v.impact === 'critical');
+          const pass = serious.length + critical.length === 0;
+          matrix.push({
+            scenario,
+            viewport: `${vp.slug}-${theme}`,
+            theme,
+            axeSerious: serious.length,
+            axeCritical: critical.length,
+            axeFingerprints: fingerprints,
+            pass,
+            isolation: {
+              themeVerified: true,
+              viewportVerified: true,
+              scenarioVerified: true,
+              loadingObserved,
+            },
+          });
+          expect(serious.length + critical.length, `${scenario} ${vp.slug} ${theme}`).toBe(0);
+        } finally {
+          await context.close();
+        }
+      }
+    }
+  }
+
+  for (const vp of VIEWPORTS) {
+    for (const theme of ['light', 'dark'] as const) {
+      const { context, page } = await createIsolatedE16Page(browser, theme, vp);
+      try {
+        await runE16FailedRefreshFlow(page, vp, theme);
+        const themeState = await page.evaluate(() => ({
+          darkClass: document.documentElement.classList.contains('dark'),
+          preference: localStorage.getItem('synqdrive-theme-preference'),
+        }));
+        expect(themeState.preference).toBe(theme);
+        expect(themeState.darkClass).toBe(theme === 'dark');
+        const size = page.viewportSize();
+        expect(size?.width).toBe(vp.width);
+        expect(size?.height).toBe(vp.height);
         const results = await new AxeBuilder({ page }).withTags(['wcag2aa']).analyze();
-        const fingerprints = seriousCriticalFingerprints(results.violations);
         const serious = results.violations.filter((v) => v.impact === 'serious');
         const critical = results.violations.filter((v) => v.impact === 'critical');
+        const pass = serious.length + critical.length === 0;
         matrix.push({
-          scenario,
+          scenario: 'E16',
           viewport: `${vp.slug}-${theme}`,
           theme,
           axeSerious: serious.length,
           axeCritical: critical.length,
-          axeFingerprints: fingerprints,
-          pass: serious.length + critical.length === 0,
+          axeFingerprints: seriousCriticalFingerprints(results.violations),
+          pass,
+          isolation: {
+            themeVerified: true,
+            viewportVerified: true,
+            scenarioVerified: true,
+            loadingObserved: false,
+            e16RefreshVerified: true,
+          },
         });
-        expect.soft(serious.length + critical.length, `${scenario} ${vp.slug} ${theme}`).toBe(0);
+        expect(serious.length + critical.length, `E16 ${vp.slug} ${theme}`).toBe(0);
+      } finally {
+        await context.close();
       }
     }
   }
@@ -121,99 +149,63 @@ test('P2C.4 strict contrast — axe matrix E01–E16', async ({ page }) => {
     path.join(EVIDENCE_DIR, 'browser-axe-matrix.json'),
     JSON.stringify({ capturedAt: new Date().toISOString(), rows: matrix }, null, 2),
   );
-  const failed = matrix.filter((r) => !r.pass);
-  expect(failed, `axe failures: ${failed.map((f) => `${f.scenario}/${f.viewport}`).join(', ')}`).toHaveLength(0);
+  expect(matrix).toHaveLength(64);
+  expect(matrix.every((r) => r.pass)).toBe(true);
+  expect(matrix.every((r) => r.isolation.themeVerified && r.isolation.viewportVerified)).toBe(true);
 });
 
-test('P2C.4 — historical fingerprint reconciliation (E03 desktop light)', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await preparePage(page, 'E03', 'light');
-  await openMasterSidebarView(page, 'dashboard', { width: 1440, height: 900, theme: 'light' });
-  await maybeExpandPlatformGroup(page, 'E03');
-  const results = await new AxeBuilder({ page }).withTags(['wcag2aa']).analyze();
-  const current = new Set(seriousCriticalFingerprints(results.violations));
-  const reconciliation = HISTORICAL_COLOR_CONTRAST_FINGERPRINTS.map((fp) => ({
-    fingerprint: fp,
-    stillPresent: current.has(fp),
-    verdict: current.has(fp) ? 'UNRESOLVED' : 'RESOLVED',
-  }));
-  await fs.mkdir(EVIDENCE_DIR, { recursive: true });
-  await fs.writeFile(
-    path.join(EVIDENCE_DIR, 'historical-fingerprint-reconciliation.json'),
-    JSON.stringify({ capturedAt: new Date().toISOString(), reconciliation }, null, 2),
-  );
-  const unresolved = reconciliation.filter((r) => r.stillPresent);
-  expect(unresolved).toHaveLength(0);
+test('P2C.4 — historical fingerprint reconciliation (E03 desktop light)', async ({ browser }) => {
+  const { context, page } = await createIsolatedMasterDashboardPage(browser, 'E03', 'light', {
+    width: 1440,
+    height: 900,
+  });
+  try {
+    await openDashboardWithLoadingObservation(page, 'light', { width: 1440, height: 900 }, false);
+    await maybeExpandPlatformGroup(page, 'E03');
+    const results = await new AxeBuilder({ page }).withTags(['wcag2aa']).analyze();
+    const current = new Set(seriousCriticalFingerprints(results.violations));
+    const reconciliation = HISTORICAL_COLOR_CONTRAST_FINGERPRINTS.map((fp) => ({
+      fingerprint: fp,
+      stillPresent: current.has(fp),
+      verdict: current.has(fp) ? 'UNRESOLVED' : 'RESOLVED',
+    }));
+    await fs.mkdir(EVIDENCE_DIR, { recursive: true });
+    await fs.writeFile(
+      path.join(EVIDENCE_DIR, 'historical-fingerprint-reconciliation.json'),
+      JSON.stringify({ capturedAt: new Date().toISOString(), reconciliation }, null, 2),
+    );
+    expect(reconciliation.filter((r) => r.stillPresent)).toHaveLength(0);
+  } finally {
+    await context.close();
+  }
 });
 
-test('P2C.4 — computed contrast (composited) chips, muted, focus — light + dark', async ({ page }) => {
+test('P2C.4 — computed contrast (composited) chips, muted, focus — light + dark', async ({ browser }) => {
+  test.setTimeout(120_000);
   const allSamples: Record<string, ContrastSample[]> = {};
   for (const theme of ['light', 'dark'] as const) {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await preparePage(page, 'E03', theme);
-    await openMasterSidebarView(page, 'dashboard', { width: 1440, height: 900, theme });
-    await maybeExpandPlatformGroup(page, 'E03');
-    const chipSamples = await measureChipAndTextContrast(page, theme);
-    const focus = await measureFocusContrast(page);
-    const largeHeroRatio = await page.evaluate(() => {
-      function parseRgb(css: string): [number, number, number, number] | null {
-        const m = css.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
-        if (!m) return null;
-        return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] != null ? Number(m[4]) : 1];
-      }
-      function relLum(rgb: [number, number, number]): number {
-        const ch = rgb.map((v) => {
-          const c = v / 255;
-          return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-        });
-        return 0.2126 * ch[0]! + 0.7152 * ch[1]! + 0.0722 * ch[2]!;
-      }
-      function effectiveBackground(el: Element): string {
-        let node: Element | null = el;
-        while (node && node !== document.documentElement) {
-          const bg = getComputedStyle(node).backgroundColor;
-          const parsed = parseRgb(bg);
-          if (parsed && parsed[3] > 0.01) return bg;
-          node = node.parentElement;
-        }
-        return 'rgb(255, 255, 255)';
-      }
-      function contrastRatio(fgCss: string, bgCss: string): number {
-        const fg = parseRgb(fgCss);
-        const bg = parseRgb(bgCss);
-        if (!fg || !bg) return 0;
-        const l1 = relLum([fg[0], fg[1], fg[2]]);
-        const l2 = relLum([bg[0], bg[1], bg[2]]);
-        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-      }
-      const el =
-        document.querySelector('section[aria-labelledby="dashboard-status-hero"] p.text-sm.font-semibold') ??
-        document.querySelector('section[aria-labelledby="dashboard-status-hero"] .sq-chip');
-      if (!el) return null;
-      const cs = getComputedStyle(el);
-      const ratio = contrastRatio(cs.color, effectiveBackground(el));
-      const px = Number.parseFloat(cs.fontSize) || 14;
-      const fontWeight = Number.parseInt(cs.fontWeight, 10) || 400;
-      const isLarge = px >= 18 || (px >= 14 && fontWeight >= 600);
-      const required = isLarge ? 3 : 4.5;
-      return { ratio, fontSizePx: px, required, pass: ratio >= required };
+    const { context, page } = await createIsolatedMasterDashboardPage(browser, 'E03', theme, {
+      width: 1440,
+      height: 900,
     });
-    const merged = [...chipSamples];
-    if (focus) merged.push(focus);
-    if (largeHeroRatio) {
-      merged.push({
-        label: 'hero-status-heading',
-        ratio: largeHeroRatio.ratio,
-        foreground: 'computed',
-        background: 'computed',
-        fontSizePx: largeHeroRatio.fontSizePx,
-        required: largeHeroRatio.required,
-        pass: largeHeroRatio.pass,
-      });
-    }
-    allSamples[theme] = merged;
-    for (const s of merged) {
-      expect(s.pass, `${theme}:${s.label} ratio=${s.ratio.toFixed(2)} req=${s.required}`).toBe(true);
+    try {
+      await openDashboardWithLoadingObservation(page, theme, { width: 1440, height: 900 }, false);
+      await maybeExpandPlatformGroup(page, 'E03');
+      const chipSamples = await measureChipAndTextContrast(page);
+      const focus = await measureFocusContrast(page);
+      const hero = await measureHeroEmphasisContrast(page);
+      const merged = [...chipSamples, focus, hero];
+      allSamples[theme] = merged;
+      for (const s of merged) {
+        const req =
+          s.fontWeight != null && s.fontSizePx > 0
+            ? wcagTextContrastRequirement(s.fontSizePx, s.fontWeight)
+            : s.required;
+        expect(s.required, `${theme}:${s.label} required threshold`).toBe(req);
+        expect(s.pass, `${theme}:${s.label} ratio=${s.ratio.toFixed(2)} req=${s.required}`).toBe(true);
+      }
+    } finally {
+      await context.close();
     }
   }
   await fs.mkdir(EVIDENCE_DIR, { recursive: true });
@@ -221,4 +213,93 @@ test('P2C.4 — computed contrast (composited) chips, muted, focus — light + d
     path.join(EVIDENCE_DIR, 'computed-contrast-ratios.json'),
     JSON.stringify({ capturedAt: new Date().toISOString(), samplesByTheme: allSamples }, null, 2),
   );
+});
+
+test('P2C.4 — shared token consumers (rendered browser)', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const rows: SharedConsumerRow[] = [];
+  for (const theme of ['light', 'dark'] as const) {
+    const { context: masterCtx, page: masterPage } = await createIsolatedMasterDashboardPage(
+      browser,
+      'E03',
+      theme,
+      { width: 1440, height: 900 },
+    );
+    let masterSamples: ContrastSample[] = [];
+    try {
+      await openDashboardWithLoadingObservation(masterPage, theme, { width: 1440, height: 900 }, false);
+      masterSamples = await measureRenderedSqChips(masterPage, '#master-main', 'master-dashboard');
+      expect(masterSamples.length, 'master dashboard rendered chips').toBeGreaterThan(0);
+    } finally {
+      await masterCtx.close();
+    }
+
+    const opsCtx = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      colorScheme: theme,
+    });
+    const opsPage = await opsCtx.newPage();
+    let opsSamples: ContrastSample[] = [];
+    try {
+      await opsPage.addInitScript((th) => {
+        localStorage.setItem('synqdrive.locale', 'en');
+        localStorage.setItem('synqdrive-theme-preference', th);
+      }, theme);
+      await opsPage.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await seedMasterSidebarAuth(opsPage, 'en');
+      await installMasterSidebarMocks(opsPage);
+      await openMasterSidebarView(opsPage, 'platform-ops', { width: 1440, height: 900, theme });
+      opsSamples = await measureRenderedSqChips(opsPage, '#master-main', 'master-platform-ops');
+      expect(opsSamples.length, 'platform-ops rendered chips').toBeGreaterThan(0);
+    } finally {
+      await opsCtx.close();
+    }
+
+    const rentalCtx = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      colorScheme: theme,
+    });
+    const rentalPage = await rentalCtx.newPage();
+    let rentalSamples: ContrastSample[] = [];
+    try {
+      await rentalPage.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await openVehicleDetailRental(rentalPage, { theme, locale: 'en' });
+      await openVehicleFromFleet(rentalPage, 'VD-LIVE');
+      await clickVehicleDetailTab(rentalPage, 'Requirements');
+      await expect(rentalPage.locator('[data-testid="vehicle-requirements-view"]')).toBeVisible({
+        timeout: 20_000,
+      });
+      rentalSamples = await measureRenderedSqChips(
+        rentalPage,
+        '[data-testid="vehicle-requirements-view"]',
+        'rental-requirements',
+      );
+      expect(rentalSamples.length, 'rental requirements rendered status chips').toBeGreaterThan(0);
+    } finally {
+      await rentalCtx.close();
+    }
+
+    for (const [product, samples] of [
+      ['master-dashboard', masterSamples],
+      ['master-platform-ops', opsSamples],
+      ['rental-requirements', rentalSamples],
+    ] as const) {
+      const pass = samples.every((s) => s.pass);
+      rows.push({
+        product,
+        theme,
+        chipsMeasured: samples.length,
+        samples,
+        pass,
+      });
+      expect(pass, `${product} ${theme}`).toBe(true);
+    }
+  }
+  await fs.mkdir(EVIDENCE_DIR, { recursive: true });
+  await fs.writeFile(
+    path.join(EVIDENCE_DIR, 'shared-consumer-browser-contrast.json'),
+    JSON.stringify({ capturedAt: new Date().toISOString(), rows }, null, 2),
+  );
+  expect(rows).toHaveLength(6);
+  expect(rows.every((r) => r.pass)).toBe(true);
 });

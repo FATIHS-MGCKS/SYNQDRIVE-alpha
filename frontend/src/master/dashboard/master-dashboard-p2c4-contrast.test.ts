@@ -40,7 +40,19 @@ const STATUS_TONES: StatusTone[] = [
   'noData',
 ];
 
+function wcagTextContrastRequirement(fontSizePx: number, fontWeight: number): number {
+  const bold = fontWeight >= 700;
+  const largeText = fontSizePx >= 24 || (fontSizePx >= 18.67 && bold);
+  return largeText ? 3 : 4.5;
+}
+
 describe('P2C.4 — dashboard contrast governance (unit)', () => {
+  it('AX04/AX05 — WCAG text thresholds (24px normal, 18.67px bold)', () => {
+    expect(wcagTextContrastRequirement(14, 600)).toBe(4.5);
+    expect(wcagTextContrastRequirement(18, 700)).toBe(4.5);
+    expect(wcagTextContrastRequirement(18.67, 700)).toBe(3);
+    expect(wcagTextContrastRequirement(24, 400)).toBe(3);
+  });
   it('AX13 — P2C.3 status/a11y keys non-empty in all nine locales', () => {
     for (const locale of OFFICIAL_PRODUCT_LOCALE_CODES) {
       const dict = byLocale[locale];
