@@ -938,7 +938,8 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     const result = await client.query<TierRow>(
       `SELECT * FROM billing_price_tiers
        WHERE price_version_id = $1
-       ORDER BY sort_order ASC, min_vehicles ASC, id ASC`,
+       ORDER BY sort_order ASC, min_vehicles ASC, id ASC
+       FOR UPDATE`,
       [priceVersionId],
     );
     return result.rows;
@@ -1068,12 +1069,10 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     );
   }
 
-  private resolveExternalTarget():
-    | { kind: 'STRIPE'; mode: 'TEST' | 'LIVE'; accountId: string }
-    | {
-        kind: 'NONE';
-        reason: 'STRIPE_NOT_CONFIGURED' | 'STRIPE_TARGET_UNVERIFIED' | 'STRIPE_CONSUMER_DISABLED';
-      } {
+  private resolveExternalTarget(): {
+    kind: 'NONE';
+    reason: 'STRIPE_NOT_CONFIGURED' | 'STRIPE_TARGET_UNVERIFIED' | 'STRIPE_CONSUMER_DISABLED';
+  } {
     const secretKey = process.env.STRIPE_SECRET_KEY?.trim() ?? '';
     if (!secretKey) {
       return { kind: 'NONE', reason: 'STRIPE_NOT_CONFIGURED' };
@@ -1081,18 +1080,10 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     if (process.env.BILLING_STRIPE_CATALOG_V2_CONSUMER_ENABLED !== 'true') {
       return { kind: 'NONE', reason: 'STRIPE_CONSUMER_DISABLED' };
     }
-    const mode = secretKey.startsWith('sk_live_')
-      ? 'LIVE'
-      : secretKey.startsWith('sk_test_')
-        ? 'TEST'
-        : null;
-    const explicit = process.env.STRIPE_ENVIRONMENT?.trim().toUpperCase();
-    const accountId = process.env.STRIPE_ACCOUNT_ID?.trim();
-    const accountVerified = process.env.STRIPE_ACCOUNT_ID_VERIFIED === 'true';
-    if (!mode || explicit !== mode || !accountId || !accountVerified) {
-      return { kind: 'NONE', reason: 'STRIPE_TARGET_UNVERIFIED' };
-    }
-    return { kind: 'STRIPE', mode, accountId };
+    // P2 deliberately has no authenticated Stripe Account verifier or v2
+    // consumer. Environment assertions alone cannot make an immutable target
+    // verified; P5 may add the STRIPE branch after provider identity attestation.
+    return { kind: 'NONE', reason: 'STRIPE_TARGET_UNVERIFIED' };
   }
 
   private async insertPublishFact(

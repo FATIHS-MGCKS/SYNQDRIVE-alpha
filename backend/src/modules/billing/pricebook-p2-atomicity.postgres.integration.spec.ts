@@ -927,6 +927,44 @@ async function seedDraft(
     ).rejects.toThrow();
   });
 
+  it('refuses an env-only Stripe target without authenticated account verification', async () => {
+    const keys = [
+      'STRIPE_SECRET_KEY',
+      'STRIPE_ENVIRONMENT',
+      'STRIPE_ACCOUNT_ID',
+      'STRIPE_ACCOUNT_ID_VERIFIED',
+      'BILLING_STRIPE_CATALOG_V2_CONSUMER_ENABLED',
+    ] as const;
+    const before = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+    try {
+      process.env.STRIPE_SECRET_KEY = 'sk_test_not_a_real_secret';
+      process.env.STRIPE_ENVIRONMENT = 'TEST';
+      process.env.STRIPE_ACCOUNT_ID = 'acct_unverified_fixture';
+      process.env.STRIPE_ACCOUNT_ID_VERIFIED = 'true';
+      process.env.BILLING_STRIPE_CATALOG_V2_CONSUMER_ENABLED = 'true';
+
+      const { book } = await seedBook(prisma, 'P2_TARGET_FAIL_CLOSED');
+      const draft = await seedDraft(prisma, book.id);
+      await service.publishVersion(draft.id, 'actor');
+      const event = await prisma.billingDomainEventOutbox.findFirstOrThrow({
+        where: {
+          aggregateId: draft.id,
+          eventType: 'billing.price_version.published',
+        },
+      });
+      expect((event.payload as Record<string, unknown>).externalTarget).toEqual({
+        kind: 'NONE',
+        reason: 'STRIPE_TARGET_UNVERIFIED',
+      });
+    } finally {
+      for (const key of keys) {
+        const value = before[key];
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
+  });
+
   it('rolls back publication, audit and outbox together when outbox insert fails', async () => {
     const { book } = await seedBook(prisma, 'P2_PUBLISH_ROLLBACK');
     const draft = await seedDraft(prisma, book.id);

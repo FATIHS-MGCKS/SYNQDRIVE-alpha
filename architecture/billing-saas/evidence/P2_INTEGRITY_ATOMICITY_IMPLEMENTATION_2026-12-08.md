@@ -40,7 +40,7 @@ The shared monotonic budget is 750 ms with at most three total transaction attem
 | Publish | in-lock re-read/validation, request→stored→now effective-date precedence |
 | Scheduling | OD-SCHED-01; one future; immediate bridge `[now,F)` preserves future successor |
 | History protection | v3 version/tier/parent and deferred effective-window PostgreSQL triggers |
-| Publish fact | payload v2 in the same transaction; DB-validated immutable target union |
+| Publish fact | payload v2 in the same transaction; DB-validated immutable target union; env-only Stripe identity fails closed |
 | Consumer isolation | no delivery row for payload-v2 in P2; v1 consumers claim delivery rows only |
 | Permanent gate | existing `pricebook-publish-postgres-ci.yml`, no parallel authority |
 
@@ -98,7 +98,7 @@ replayed, disabled, or otherwise mutated in P2.
 
 - Disposable PostgreSQL full migration + canonical/versioned P1R query suites: **PASS**.
 - Existing PR2543 behavior cases plus P2 PostgreSQL, controller, IAM/MFA and phase-boundary
-  certification: **57/57 PASS**.
+  certification: **58/58 PASS**.
 - Bounded Billing TypeScript check: **PASS**.
 - Exact remote-head GitHub CI remains a separate required gate and is not inferred from
   these local results.
