@@ -6,7 +6,7 @@
 | Repository | `FATIHS-MGCKS/SYNQDRIVE-alpha` |
 | Plan branch (this document) | `cursor/billing-p3-p7-execution-plan-6fb7` |
 | Plan document path | `architecture/billing-saas/plans/BILLING_PRICEBOOK_STRIPE_P3_P7_EXECUTION_PLAN.md` |
-| Candidate plan SHA | `53b42af85d5890c4951ef68fc2287217269b5381` |
+| Candidate / admitted SHA | **External only:** [`BILLING_P3_P7_PLAN_ADMISSION_RECORD.md`](BILLING_P3_P7_PLAN_ADMISSION_RECORD.md) (no self-referential commit hash in this file) |
 | P2 merge baseline | `64b37875321c80af6bdd4f08f7491b64c741c1ba` (PR #2566) |
 | Coordinator governance | [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](../../CURSOR_PROJECTS_COORDINATOR.md) — merged PR #2569 (`377412a4c0b697b7a390a82b11728d395411f24b`) |
 | Canonical contracts | [`architecture/billing-saas/contracts/`](../contracts/) — **no competing authorities** |
@@ -23,7 +23,7 @@ This document is an **execution contract proposal** for the Cursor Projects Coor
 | **Repository** | `FATIHS-MGCKS/SYNQDRIVE-alpha` |
 | **Plan branch** | `cursor/billing-p3-p7-execution-plan-6fb7` (until Owner admits SHA; implementation uses phase branches below) |
 | **Plan document path** | `architecture/billing-saas/plans/BILLING_PRICEBOOK_STRIPE_P3_P7_EXECUTION_PLAN.md` |
-| **Approved immutable plan commit SHA** | `PENDING_OWNER_ADMISSION` — record Owner-pinned SHA on admission; read plan only from that SHA |
+| **Approved immutable plan commit SHA** | `PENDING_OWNER_ADMISSION` — Owner pins SHA in [`BILLING_P3_P7_PLAN_ADMISSION_RECORD.md`](BILLING_P3_P7_PLAN_ADMISSION_RECORD.md); Coordinator reads plan only from that SHA |
 | **Objective and scope** | Complete remaining Master Billing Pricebook + Stripe integration phases **P3–P7** per merged P1 contracts and P2 implementation, with full mandatory acceptance coverage |
 | **Explicit non-goals** | P1/P2 re-litigation; IAM expansion; implicit subscription migration; production deploy; worker LIVE activation; DLQ replay; Stripe LIVE; scope outside billing-saas contracts; new competing architecture |
 | **Phase dependencies** | Linear: **P3 → P4 → P5 → P6 → P7** (no dependent phase starts until predecessor **exit conditions** certified on `main`) |
@@ -66,7 +66,19 @@ This document is an **execution contract proposal** for the Cursor Projects Coor
 | OD-SCHED-01 | Single future published version per price book |
 | F09/G08 | [`CONTRACT_PHASE_DEPENDENCIES.md`](../contracts/CONTRACT_PHASE_DEPENDENCIES.md) |
 
-### 2.4 Additional owner decisions required (before or during execution)
+### 2.4 Canonical IAM (OWN-04) — binding for all phases
+
+Per [`P1_TARGET_ARCHITECTURE_CONTRACT.md`](../contracts/P1_TARGET_ARCHITECTURE_CONTRACT.md) §7. **No privilege expansion.** Delegates must **not** receive pricebook write via implicit JWT claims.
+
+| Command / surface | Roles | MFA step-up | Per-PR HTTP security |
+|-------------------|-------|-------------|----------------------|
+| Pricebook CRUD, publish, archive, **`CancelScheduledPriceVersion`**, **`DeleteDraftPriceVersion`** | **`MASTER_ADMIN` only** | **`MASTER_BILLING`** | Required — include **active `master-billing` delegate denied** on pricebook routes (P3-PR3 cancel; P4-PR3 delete) |
+| Stripe catalog mapping / sync / **`DeactivateStripeCatalogMapping`** | `MASTER_ADMIN` **or** authorized active `master-billing` grant | **`MASTER_BILLING`** | Required (P5-PR3) |
+| Subscription price assign / schedule | `MASTER_ADMIN` **or** authorized active `master-billing` grant | **`MASTER_SUBSCRIPTION`** | Required (P4) |
+
+Incremental route tests (cancel/delete delegate denial) complement the full **IAM-MFA** matrix at P7 (S-4/OWN-04). They do **not** replace it.
+
+### 2.5 Additional owner decisions required (before or during execution)
 
 | ID | Topic | When needed |
 |----|-------|-------------|
@@ -217,7 +229,7 @@ P3-PR1 … P3-PR4 (§4)
 | WINDOW-CANCEL, WINDOW-CANCEL-MARKER | G02/G07 | PG CI — `SCHEDULED_PRICE_CANCELLATION_UNSAFE` (409); no external mapping deactivation |
 | CONC-PUBLISH-DELETE, CONC-DELETE-REFERENCE (SQL) | F04/G04 | PG CI |
 | ROLLBACK-DUPLICATE (counter step) | F02/OWN-11 | PG CI |
-| COUNTER-CUTOVER (design + disposable rehearsal) | G08 | CI + documented release rehearsal item |
+| COUNTER-CUTOVER | G08 | P3: disposable PG CI `PASS`; production leg = **release checklist only** (§15.1) |
 | F09 (static) | F09 | contract validator — phase deps unchanged |
 | Archive admission = delete admission | F09/OWN-01 | `ArchiveDraftVersion` full matrix, not `usageCount` |
 
@@ -243,7 +255,8 @@ P3-PR1 … P3-PR4 (§4)
 - **HTTP DELETE:** route **not registered** in P3; contract test asserts no `@Delete` price-version handler (boundary spec update in P3-PR4 only)
 - Direct SQL DELETE/UPDATE on referenced drafts → reject
 - Counter: missing row → `PRICE_VERSION_COUNTER_NOT_INITIALIZED` (no on-demand row creation)
-- **New routes (cancel):** `CancelScheduledPriceVersion` — `MASTER_ADMIN` or active `master-billing` delegate + `MASTER_SUBSCRIPTION` MFA (extend `pricebook-p2-iam-mfa.http-security` pattern per PR)
+- **`CancelScheduledPriceVersion` (P3-PR3):** `MASTER_ADMIN` only + `MASTER_BILLING` MFA; HTTP spec asserts **delegate with `master-billing` grant denied** (403) — extend `pricebook-p2-iam-mfa.http-security` pattern
+- **`DeleteDraftPriceVersion` (P4-PR3 when route enabled):** `MASTER_ADMIN` only + `MASTER_BILLING` MFA; same delegate-denial tests
 - **Preserve P2** never-published lifecycle + tier gap tests
 
 ### Independent review requirements
@@ -311,7 +324,7 @@ P4-PR1 … P4-PR3 (§4)
 | ROLLBACK-AUDIT-OUTBOX | F03 | PG |
 | CONC-DELETE-REFERENCE | RC-15/G04 | PG with concurrent writers |
 | RC-7, RC-15, OWN-01 (API) | RC-7/RC-15/OWN-01 | **P4-PR3** — HTTP DELETE enabled + Playwright/API negative matrix |
-| IAM preserve | OWN-04 | Assign/schedule: `MASTER_ADMIN` or `master-billing` + MFA — **no IAM expansion or silent restriction** |
+| IAM (assign/schedule only) | OWN-04 | `MASTER_ADMIN` or authorized `master-billing` + **`MASTER_SUBSCRIPTION`** MFA on assign/schedule routes only — pricebook remains §2.4 |
 
 ### Mandatory verification gates
 
@@ -675,10 +688,18 @@ See **§17 appendix** for the authoritative caseId list. Summary:
 
 ## 15. Plan immutability after admission
 
-1. Owner records **40-character SHA** of this file as admitted.
-2. Scope changes require new Owner Decision + new plan SHA.
+1. Owner records **40-character SHA** in [`BILLING_P3_P7_PLAN_ADMISSION_RECORD.md`](BILLING_P3_P7_PLAN_ADMISSION_RECORD.md) — not inside this plan body.
+2. Scope changes require new Owner Decision + new admitted plan SHA.
 3. Coordinator reads plan from admitted SHA only.
 4. Implementation PRs reference `PLAN_SHA` in evidence closeouts (Coordinator §14.1 template).
+
+### 15.1 Development certification vs production release evidence
+
+| Evidence class | When `result=PASS` is valid | Examples |
+|----------------|----------------------------|----------|
+| **Development CI** | Executable gate green on verified PR/`main` HEAD | PG CI, Playwright, sandbox STRIPE-* with `sk_test_*` |
+| **Release rehearsal / production gate** | Owner-authorized rehearsal or deploy record only — **never** from merge alone | `CUTOVER-503`, `G01` full-outage, `COUNTER-CUTOVER` production leg, `EXACT-SHA` deploy, `P1R-CLASSIFICATION` production leg |
+| **Checklist** | Documented in P7 artifacts with status `CHECKLIST_PENDING` — **not** `PASS` | Production delta checklist, worker activation checklist |
 
 ---
 
@@ -730,7 +751,7 @@ Each row must reach `result=PASS` in phase evidence (or P7 traceability). `relea
 | OWN-03, OWN-06, OWN-07, OWN-08, OWN-09 | P5-PR2/PR3 |
 | F05, F06, F08, G05, WORKER-PROTOCOL | P5-PR3 |
 
-**DeactivateStripeCatalogMapping:** `MASTER_ADMIN` or `master-billing` + MFA — HTTP security in P5-PR3.
+**DeactivateStripeCatalogMapping / Stripe mapping ops:** `MASTER_ADMIN` or authorized `master-billing` + **`MASTER_BILLING`** MFA — HTTP security in P5-PR3.
 
 ### P6
 
@@ -749,3 +770,19 @@ Each row must reach `result=PASS` in phase evidence (or P7 traceability). `relea
 | P1R-SCHEMA, P1R-CLASSIFICATION | P7-PR2 |
 | G06, G08 (release), CUTOVER-503, G01 | P7-PR2 docs |
 | PR2543-7 | preserved every phase |
+
+---
+
+## 18. F09 / G04 / G08 — explicit phase ownership (no wildcards)
+
+| Authority | Matrix phase | Owning implementation phases | Mandatory gate | Evidence type |
+|-----------|--------------|-------------------------------|----------------|---------------|
+| **F09** | P2–P6 | Every phase PR + P7 validator hardening | `contract/static phase dependency validator` (CI) | **Development CI PASS** each merge; P7 TRACEABILITY includes F09 row |
+| **G04** | P3/P4 | P3-PR2 (FK/triggers/refs), P4-PR3 (concurrent writers) | All `REF-*` + `CONC-DELETE-REFERENCE` + `STRIPE-DIRECT-SUB-REF` disposable PG | **Development CI PASS** |
+| **G08** | P2–P6 / release | P3 `COUNTER-CUTOVER` disposable leg; P2/P5 `WORKER-PROTOCOL`; P6 `LEGACY-REVISION`; release rows | PG/contract CI for dev legs; `release rehearsal gate` for production legs | Dev: **CI PASS**; release: **CHECKLIST** or rehearsal attestation only (§15.1) |
+
+**G04** top-level row closure requires every detailed `REF-*` caseId in §17 plus concurrent delete/reference cases — not a single aggregate test.
+
+**F09** must fail if plan/contract phase dependencies contradict (e.g. DELETE enabled before G04, worker ON before P5 gate).
+
+**G08** `LEGACY-REMOVED-P7` is P7 development CI; `CUTOVER-503` / `G01` / production `COUNTER-CUTOVER` are **never** recorded as executed PASS in P3–P7 merge evidence.

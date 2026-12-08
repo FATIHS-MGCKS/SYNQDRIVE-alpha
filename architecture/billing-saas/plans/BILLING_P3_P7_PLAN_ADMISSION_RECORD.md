@@ -1,0 +1,25 @@
+# Billing P3–P7 — external plan admission record
+
+This file is the **only** place that records the mutable candidate commit SHA for plan PR review. The immutable execution plan document **must not** embed its own git commit hash (A02).
+
+| Field | Value |
+|-------|-------|
+| Status | `CANDIDATE_PENDING_OWNER_ADMISSION` |
+| Repository | `FATIHS-MGCKS/SYNQDRIVE-alpha` |
+| Plan PR | [#2571](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2571) |
+| Plan branch | `cursor/billing-p3-p7-execution-plan-6fb7` |
+| Plan document | [`BILLING_PRICEBOOK_STRIPE_P3_P7_EXECUTION_PLAN.md`](BILLING_PRICEBOOK_STRIPE_P3_P7_EXECUTION_PLAN.md) |
+| **Candidate plan commit SHA** | `__CANDIDATE_SHA__` |
+| **Plan content SHA-256** | `__CONTENT_SHA256__` |
+| P2 merge baseline (admitted prerequisite) | `64b37875321c80af6bdd4f08f7491b64c741c1ba` |
+| Owner admitted plan SHA | `PENDING` — Owner pins 40-char SHA on `OD-PLAN-ADMIT` |
+| Coordinator governance | PR #2569 merged (`377412a4c0b697b7a390a82b11728d395411f24b`) |
+
+## Admission checklist (Owner)
+
+1. Merge plan PR #2571 (or superseding PR) after independent final review PASS.
+2. Record **Owner admitted plan SHA** in this file (becomes immutable execution contract).
+3. Authorize per-phase autonomous merge matrix (`PENDING_OWNER_APPROVAL` → `AUTHORIZED` per PR class).
+4. Coordinator reads plan **only** from admitted SHA thereafter.
+
+**No P3 implementation** until steps 1–3 complete.
