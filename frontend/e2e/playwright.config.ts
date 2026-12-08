@@ -19,6 +19,10 @@ if (playwrightJsonReport) {
 
 export default defineConfig({
   testDir: '.',
+  testIgnore:
+    process.env.USR_P3B4_SEAL_D_INCLUDE_NEGATIVE_HARNESS === '1'
+      ? []
+      : ['**/negative-harness-only/**'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

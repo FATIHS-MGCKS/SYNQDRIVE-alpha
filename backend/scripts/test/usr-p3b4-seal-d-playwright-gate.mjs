@@ -92,11 +92,22 @@ function parseListOutput(text, specFile) {
   return cases;
 }
 
+function gateEnvForSpec(spec, jsonReportPath) {
+  const includeNegative = spec.includes('negative-harness-only');
+  return {
+    ...process.env,
+    CI: 'true',
+    USR_P3B4_SEAL_D_INCLUDE_NEGATIVE_HARNESS: includeNegative ? '1' : '',
+    USR_P3B4_SEAL_D_PLAYWRIGHT_JSON_REPORT: jsonReportPath ?? process.env.USR_P3B4_SEAL_D_PLAYWRIGHT_JSON_REPORT,
+  };
+}
+
 function listMandatoryCases(spec, projects) {
   const proc = spawnSync('npx', buildPlaywrightArgs(spec, projects, 'list'), {
     cwd: frontendCwd,
     encoding: 'utf8',
     maxBuffer: 10 * 1024 * 1024,
+    env: gateEnvForSpec(spec),
   });
   const text = `${proc.stdout}\n${proc.stderr}`;
   const match = text.match(/Total:\s+(\d+)\s+tests/);
@@ -168,12 +179,11 @@ function reconcileMandatory(mandatoryCases, executionResults) {
 }
 
 function runSuite(spec, projects, jsonReportPath) {
-  const env = { ...process.env, CI: 'true', USR_P3B4_SEAL_D_PLAYWRIGHT_JSON_REPORT: jsonReportPath };
   return spawnSync('npx', buildPlaywrightArgs(spec, projects, 'run'), {
     cwd: frontendCwd,
     encoding: 'utf8',
     maxBuffer: 10 * 1024 * 1024,
-    env,
+    env: gateEnvForSpec(spec, jsonReportPath),
   });
 }
 

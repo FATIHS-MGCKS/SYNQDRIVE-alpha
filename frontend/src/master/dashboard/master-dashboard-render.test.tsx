@@ -11,6 +11,7 @@ import {
 import { MasterDashboardView } from '../components/MasterDashboardView';
 import { api } from '../../lib/api';
 import { productionOperationalDashboardFixture } from './master-dashboard-fixtures';
+import { formatDashboardPercentWholeUnits } from './master-dashboard-format';
 import {
   __resetOperationalDashboardForTests,
   __setOperationalDashboardForTests,
@@ -188,6 +189,17 @@ describe('MasterDashboardView render regression', () => {
       expect(container.textContent).not.toContain(
         'master.dashboard.error.module.dependency_timeout',
       );
+    },
+  );
+
+  it.each(['fr', 'tr'] as const)(
+    'FMT11/FMT13 — runtime locale switch renders Intl percent in dashboard copy (%s)',
+    async (locale) => {
+      seedCache();
+      const rate = productionOperationalDashboardFixture().connectivity!.platform.pollErrorRatePercent ?? 4;
+      await renderDashboard(locale);
+      const formatted = formatDashboardPercentWholeUnits(rate, locale, '—');
+      expect(container.textContent).toContain(formatted);
     },
   );
 

@@ -18,7 +18,9 @@
 2. `publishVersion` — write `PRICE_VERSION_PUBLISHED` audit inside the same transaction (`logInTransaction`).
 3. Regression: `pricebook-publish.postgres.integration.spec.ts` + `pricebook-publish-postgres-ci.sh` (disposable DB name prefix `pricebook_publish_disposable`).
 4. Scheduled `effectiveFrom`: prior ACTIVE keeps billing applicable until transition (`effectiveTo` set, status remains ACTIVE until immediate supersede).
-5. Publish transaction: `Serializable` + price book `FOR UPDATE`; audit in-transaction.
+5. Publish transaction: `Serializable` + **price-book scope advisory lock** (`pg_advisory_xact_lock(hashtext(priceBookId))`); audit in-transaction.
+
+> **P1 reconciliation (2026-12-07):** Implementation uses advisory lock, not row `FOR UPDATE` on price book. Exclusivity intent unchanged — see [`P1_CONTRACT_BASELINE_RECONCILIATION_2026-12-07.md`](P1_CONTRACT_BASELINE_RECONCILIATION_2026-12-07.md).
 
 **Production mutations during forensics:** none.
 
