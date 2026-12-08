@@ -171,5 +171,7 @@ pre-existing `origin/main` RolesGuard ordering mismatch (out of P2 implementatio
 [`../evidence/P2_INTEGRITY_SEAL_B_2026-12-08.md`](../evidence/P2_INTEGRITY_SEAL_B_2026-12-08.md) —
 B01 exact HEAD attestation; B02–B05 explicit cases in
 `pricebook-p2-seal-b.postgres.integration.spec.ts`; B06 disposable PostgreSQL gate +
-`pricebook-publish-postgres-ci.yml`; B07 VO-5B resolution via merged PR #2567. Not inferred
-from Seal-A completion.
+`pricebook-publish-postgres-ci.yml` (94 Jest cases: 70 disposable PostgreSQL + 24 contract);
+D01–D03 in migration `20261208170000` +
+`pricebook-p2-targeted-closure.postgres.integration.spec.ts`; B07 VO-5B resolution via merged
+PR #2567. Not inferred from Seal-A completion.
