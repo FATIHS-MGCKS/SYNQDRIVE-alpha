@@ -2,6 +2,11 @@
 
 **Binding status:** Owner decisions OWN-01 … OWN-12 are incorporated. Conflicts with superseded docs are listed in [`../evidence/P1_CONTRACT_BASELINE_RECONCILIATION_2026-12-07.md`](../evidence/P1_CONTRACT_BASELINE_RECONCILIATION_2026-12-07.md).
 
+**Binding scheduling decision:** `OD-SCHED-01 = SINGLE_FUTURE_PUBLISHED_VERSION_PER_PRICEBOOK`.
+“Future published” means one `ACTIVE`, non-cancelled row that can still become effective;
+cancelled immutable history does not count. Unlimited unpublished drafts remain allowed;
+stacked future published versions are out of scope.
+
 ## 1. Owner decisions (validated)
 
 | ID | Decision | Contract binding |
@@ -26,7 +31,7 @@
 | Commercial price definition | `BillingPriceBook`, `BillingPriceVersion`, `BillingPriceTier`, `BillingTierMode` | Pricing resolver, simulation, invoices (`priceSnapshotJson`) |
 | Version lifecycle | Commands in [PRICE_VERSION_LIFECYCLE_AND_COMMANDS.md](PRICE_VERSION_LIFECYCLE_AND_COMMANDS.md) | Master Admin, subscription assignment |
 | Subscription commercial binding | `BillingSubscription` / `BillingSubscriptionItem.priceVersionId` | Lifecycle, orchestrator (when armed) |
-| Stripe catalog projection | `BillingStripeCatalogMapping` per `(priceVersionId, stripeMode)` | Sync workers, orchestrator |
+| Stripe catalog projection | `BillingStripeCatalogMapping` per `(priceVersionId, stripeMode, stripeAccountId)` after P5 account-identity migration | Sync workers, orchestrator |
 | Stripe charge execution | Stripe Subscription Items (`price` + `quantity`) | External billing only |
 
 **Non-authority (operational):** `OrganizationProduct` access, Rental tariff module (`Pricing & Deposits` registry row), platform catalog admission — must not define SaaS pricebook tiers.
@@ -40,7 +45,7 @@
 | Display | Rule |
 |---------|------|
 | `DRAFT` | `status = DRAFT` |
-| `SCHEDULED` | `status = ACTIVE` AND `effectiveFrom > now()` AND `publishedAt IS NOT NULL` |
+| `SCHEDULED` | sole row per book with `status = ACTIVE` AND `effectiveFrom > now()` AND `publishedAt IS NOT NULL` |
 | `PUBLISHED` (current) | `status = ACTIVE` AND `effectiveFrom <= now()` AND (`effectiveTo IS NULL` OR `effectiveTo > now()`) |
 | `ARCHIVED` | `status = ARCHIVED` |
 
@@ -106,7 +111,9 @@ Delegates MUST NOT receive pricebook write via implicit JWT claims; DB grant rev
 Implementation MUST keep:
 
 - Migration `20261127203000` supersede `effective_to` behavior
-- Serializable publish transaction + **price-book scope lock** (see reconciliation: advisory lock is canonical; evidence text “FOR UPDATE” is non-binding)
+- Serializable publish transaction + **price-book scope lock** (raw-id advisory namespace is
+  canonical; P2 uses the deadline-bounded session-lock-before-BEGIN protocol; evidence text
+  “FOR UPDATE” is non-binding)
 - Disposable PG suite `pricebook-publish.postgres.integration.spec.ts` 7/7
 - Workflow `pricebook-publish-postgres-ci.yml` unchanged until intentional gate expansion in later phase
 

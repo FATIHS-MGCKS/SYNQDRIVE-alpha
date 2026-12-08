@@ -16,6 +16,16 @@ Trigger guard condition: `OLD.published_at IS NOT NULL` (any current `status`).
 | `status`, `effective_to` | allowlisted transitions only (supersede, scheduled close, cancel scheduled) |
 | `DELETE` | forbidden |
 
+Published status transitions are closed, not illustrative:
+
+- first publish: `DRAFT → ACTIVE` and sets `published_at` once;
+- elapsed/superseded window: `ACTIVE → ARCHIVED` only when the authoritative window has
+  ended or in the same successor transaction;
+- scheduled cancellation: future `ACTIVE → ARCHIVED` only with immutable `cancelled_at`
+  and predecessor restoration in the same transaction;
+- `ARCHIVED → *`, published `* → DRAFT`, clearing/changing `published_at`, and any other
+  transition are rejected.
+
 ### Tiers
 
 No INSERT/UPDATE/DELETE when parent `published_at` set.

@@ -44,3 +44,16 @@ bash architecture/scripts/validate-module-registry.sh
 - Added F01–F10 contract artifacts and reconciled contradictions (lock namespace, SaveDraft, transactional outbox, DB/Stripe/scheduling/mode/phase/matrix, P1R).
 - Evidence: `evidence/P1_INTEGRITY_SEAL_F01_F10_2026-12-08.md`.
 - Binding default for OD-SCHED-01: single future scheduled ACTIVE per book until owner arms stacked-future extension.
+
+---
+
+## Append — final contract seal B (2026-12-08)
+
+- Owner resolved `OD-SCHED-01=SINGLE_FUTURE_PUBLISHED_VERSION_PER_PRICEBOOK`;
+  stacked future published versions are out of scope.
+- Corrected Serializable snapshot semantics with deadline-bounded session lock before
+  transaction and required externally enforced full old-mutator outage.
+- Added DB-enforced reference protection, immutable Stripe target/account contract, exhaustive
+  acceptance traceability, schema-validated P1R SQL, and production release dependencies.
+- Supersedes the prior “owner arms stacked-future extension” possibility for P1.
+- Evidence: `evidence/P1_FINAL_CONTRACT_SEAL_B_G01_G08_2026-12-08.md`.

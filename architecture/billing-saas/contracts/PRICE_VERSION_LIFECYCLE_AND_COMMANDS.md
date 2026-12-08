@@ -17,8 +17,8 @@
 | `CreateDraftVersion` | `POST .../pricebooks/:id/versions` | MASTER_ADMIN |
 | `SaveDraftPriceVersion` | `PUT .../price-versions/:id/draft` (**binding**) | MASTER_ADMIN |
 | `DuplicatePublishedVersion` | `POST .../price-versions/:id/duplicate` (atomic P2) | MASTER_ADMIN |
-| `PatchDraftVersion` | `PATCH .../price-versions/:id` (legacy → SaveDraft internals P2–P7) | MASTER_ADMIN |
-| `ReplaceDraftTiers` | `PUT .../price-versions/:id/tiers` (legacy → SaveDraft internals P2–P7) | MASTER_ADMIN |
+| `PatchDraftVersion` | `PATCH .../price-versions/:id` (legacy adapter → SaveDraft internals P2–P6; removed P7) | MASTER_ADMIN |
+| `ReplaceDraftTiers` | `PUT .../price-versions/:id/tiers` (legacy adapter → SaveDraft internals P2–P6; removed P7) | MASTER_ADMIN |
 | `PublishPriceVersion` | `POST .../price-versions/:id/publish` | MASTER_ADMIN |
 | `ArchiveDraftVersion` | `POST .../price-versions/:id/archive` | MASTER_ADMIN |
 | `DeleteDraftPriceVersion` | `DELETE .../price-versions/:id` (**new**) | MASTER_ADMIN |
@@ -51,7 +51,7 @@ Columns: **Allowed** | **Forbidden** | **Preconditions** | **Post state** | **Au
 |--|--|
 | Allowed | `status = DRAFT` AND `published_at IS NULL` |
 | Forbidden | ACTIVE, ARCHIVED, any `published_at` set |
-| Preconditions | optimistic revision `lockVersion` or `updatedAt` match (lost-update protection) |
+| Preconditions | explicit optimistic revision `lockVersion` match; missing → 428, stale → 409 |
 | Validation | `versionLabel` non-empty trimmed max 120; `effectiveFrom` nullable ISO-8601; `tierMode` enum |
 | Audit | `PRICE_VERSION_PATCHED` |
 | Subscription | no |

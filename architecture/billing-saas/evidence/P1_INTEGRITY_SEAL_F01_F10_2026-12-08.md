@@ -39,3 +39,11 @@ OWN-01 through OWN-12 unchanged in `P1_TARGET_ARCHITECTURE_CONTRACT.md` §1.
 ## No scope violations
 
 No product code, schema, migrations, CI workflow edits, production access, or Stripe mutations in this seal.
+
+## Final seal B addendum (2026-12-08)
+
+The prior “pending” line above is retained as historical P1-A evidence and is now
+**SUPERSEDED** by the owner decision:
+`OD-SCHED-01 = SINGLE_FUTURE_PUBLISHED_VERSION_PER_PRICEBOOK`.
+Stacked future published versions are out of scope; unlimited unpublished drafts remain allowed.
+Current binding authority is `contracts/EFFECTIVE_WINDOW_AND_SCHEDULING.md`.

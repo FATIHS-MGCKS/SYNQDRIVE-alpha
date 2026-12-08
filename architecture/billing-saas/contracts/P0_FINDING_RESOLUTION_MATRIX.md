@@ -3,7 +3,7 @@
 | ID | Severity | Evidence class | Resolution | Phase |
 |----|----------|----------------|------------|-------|
 | RC-1 | HIGH | runtime Playwright | Preserve `selectedVersionId`; no auto-newest-DRAFT | P6 FE |
-| RC-2 | HIGH | runtime | Tier mode in atomic save; no discard PATCH | P6 FE (+ P2 composite API optional) |
+| RC-2 | HIGH | runtime | Tier mode in mandatory P2 composite SaveDraft; no discard PATCH | P2 BE + P6 FE |
 | RC-3 | MEDIUM | runtime | Error surface + catch; map API errors | P6 FE |
 | RC-4 | MEDIUM | runtime | Dirty guard | P6 FE |
 | RC-5 | HIGH | runtime + probe P1 | Metadata fields + DTO validation | P6 FE + P2 BE |
@@ -12,7 +12,7 @@
 | RC-8 | CRITICAL | probe P7 | In-tx validation + locking | **P2 BE** (before FE expansion) |
 | RC-9 | MEDIUM | probe P6 | 409 mapping | P2 BE |
 | RC-10 | MEDIUM | probe P3 | Counter allocation + 409 | P2/P3 BE |
-| RC-11 | LOW | probe P8 | 409 CONCURRENT_PUBLISH | P2 BE |
+| RC-11 | LOW | probe P8 | semantic winner → 409 `CONCURRENT_PUBLISH`; exhausted lock/serialization budget → 409 `CONCURRENT_PRICE_BOOK_MUTATION` | P2 BE |
 | RC-12 | MEDIUM | code | Lock all draft paths; atomic duplicate | P2 BE + P6 FE |
 | RC-13 | HIGH | probe P5 | Trigger v3 `published_at` guard | P2 BE migration |
 | RC-14 | HIGH | static code | assignable validator | P4 BE + P6 FE picker |

@@ -3,9 +3,9 @@
 | Field | Value |
 |-------|-------|
 | **Status** | **BINDING** for implementation phases P1R, P2–P7 (owner-reviewed) |
-| **Predecessor** | P0 audit; P1 target; **integrity seal F01–F10** |
+| **Predecessor** | P0 audit; P1 target; integrity seal F01–F10; **final seal B G01–G08** |
 | **PR** | #2563 |
-| **Owner decisions** | OWN-01 … OWN-12 |
+| **Owner decisions** | OWN-01 … OWN-12; `OD-SCHED-01=SINGLE_FUTURE_PUBLISHED_VERSION_PER_PRICEBOOK` |
 
 These documents **extend** the existing [`billing-saas`](../README.md) authority. Implementation MUST NOT weaken PR #2543 publish regression protections.
 
@@ -31,7 +31,11 @@ These documents **extend** the existing [`billing-saas`](../README.md) authority
 18. [`IMPLEMENTATION_PHASES_P2_P7.md`](IMPLEMENTATION_PHASES_P2_P7.md)
 19. [`MANDATORY_ACCEPTANCE_MATRIX.md`](MANDATORY_ACCEPTANCE_MATRIX.md) — F10
 
-Evidence: [`../evidence/P1_INTEGRITY_SEAL_F01_F10_2026-12-08.md`](../evidence/P1_INTEGRITY_SEAL_F01_F10_2026-12-08.md)
+Evidence:
+
+- [`../evidence/P1_INTEGRITY_SEAL_F01_F10_2026-12-08.md`](../evidence/P1_INTEGRITY_SEAL_F01_F10_2026-12-08.md)
+- [`../evidence/P1_FINAL_CONTRACT_SEAL_B_G01_G08_2026-12-08.md`](../evidence/P1_FINAL_CONTRACT_SEAL_B_G01_G08_2026-12-08.md)
+- [`../evidence/P1R_SCHEMA_VALIDATION_QUERIES_2026-12-08.sql`](../evidence/P1R_SCHEMA_VALIDATION_QUERIES_2026-12-08.sql)
 
 ## Validation
 

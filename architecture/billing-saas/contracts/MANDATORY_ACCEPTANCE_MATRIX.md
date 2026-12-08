@@ -1,124 +1,151 @@
-# F10 — Mandatory acceptance matrix (traceable certification)
+# F10 / G06 — Exhaustive mandatory acceptance traceability
 
-**Gate:** all rows **PASS** at P7 unless marked P1R-only. **CI:** permanent workflows on `main` + PR; evidence records **exact tested commit SHA**.
+Every row is mandatory. `PG` means real disposable PostgreSQL, not mocks. `CI` means a
+permanent executable PR/main gate. Final evidence records the exact tested commit SHA.
+In the RC/S/OWN/F/G tables the first column is the individual binding authority clause;
+no range or wildcard satisfies another row. The detailed table names its authority
+explicitly. P7 machine evidence has one record per row:
+`{caseId, authorityClause, phase, executableOrGovernanceCheck, expected, gate, result,
+artifactUri, testedCommitSha}`. `result=PASS` is valid only when the executable/gate and
+`testedCommitSha` are present; justified non-runtime governance checks identify their
+validator and reviewed artifact instead.
 
-Columns: **ID** | **Phase** | **Authority** | **Expected** | **Mandatory gate**
+## RC-1 through RC-15
 
-## F01 — Lock namespace
+| Requirement | Phase | Explicit acceptance evidence | Expected | Gate |
+|---|---|---|---|---|
+| RC-1 | P6 | Playwright save older draft | selected version preserved | CI |
+| RC-2 | P2/P6 | SaveDraft API + dirty tier-mode Playwright | no independent destructive PATCH | CI |
+| RC-3 | P6 | Playwright injected 4xx/5xx | typed error visible | CI |
+| RC-4 | P6 | Playwright navigation/book/version switch | dirty state preserved or confirmed | CI |
+| RC-5 | P2/P6 | DTO/API + UI metadata test | label/date validation consistent | CI |
+| RC-6 | P2/P6 | PG publish + Playwright payload assertion | explicit effectiveFrom persisted | CI |
+| RC-7 | P3/P6 | delete/archive API + dialog tests | distinct actions and confirmation | CI |
+| RC-8 | P2 | PG publish/save both orderings | no invalid ACTIVE state | CI |
+| RC-9 | P2 | exception translator integration | known DB conflict never raw 500 | CI |
+| RC-10 | P2/P3 | PG concurrent allocation | unique monotonic number or typed 409 | CI |
+| RC-11 | P2 | PG double publish | loser gets canonical 409 | CI |
+| RC-12 | P2 | PG SaveDraft/duplicate concurrency | all draft paths share authority | CI |
+| RC-13 | P2 | direct SQL update/delete published + archived | triggers reject commercial mutation | CI |
+| RC-14 | P4 | assignment API/PG with DRAFT target | 409 not assignable | CI |
+| RC-15 | P3 | API + direct SQL full reference matrix | deletion rejected for every reference | CI |
 
-| ID | Phase | Authority | Expected | Gate |
-|----|-------|-----------|----------|------|
-| F01-T1 | P2 | LOCK_NAMESPACE | Publish uses `pg_advisory_xact_lock(hashtext(priceBookId))` only | PG integration |
-| F01-T2 | P2 | LOCK_NAMESPACE | Global lock order: book advisory → version FOR UPDATE | PG concurrency |
-| F01-T3 | P2 | LOCK_NAMESPACE | Serializable publish restarts bounded retry 3x → 503 | PG integration |
-| F01-T4 | P2 | LOCK_NAMESPACE | Mixed replica: old binary cannot partial publish without lock | deploy test note |
+## S-1 through S-9
 
-## F02 — Atomic draft
+| Requirement | Phase | Explicit acceptance evidence | Expected | Gate |
+|---|---|---|---|---|
+| S-1 | P5 | Stripe TEST tiered object + previews | no flat entry-tier fallback | CI/sandbox |
+| S-2 | P6 | Playwright TEST runtime | LIVE actions unavailable | CI |
+| S-3 | P6 | Playwright DRAFT mapping | manual mapping disabled | CI |
+| S-4 | P7 | IAM/MFA negative matrix | delegate denied pricebook writes | CI |
+| S-5 | P5 | retrieved Price structural/hash comparison | provider object verified | CI/sandbox |
+| S-6 | P4 | PG schedule/execute outbox test | no early sync; boundary enqueue atomic | CI |
+| S-7 | P2/P5 | PG publish rollback + worker test | publish outbox atomic/idempotent | CI |
+| S-8 | P5 | referenced mapping deactivation tests | fail closed; continuity preserved | CI |
+| S-9 | P5 | unconfigured/mode/account mismatch tests | no external dispatch | CI |
 
-| ID | Phase | Authority | Expected | Gate |
-|----|-------|-----------|----------|------|
-| F02-T1 | P2 | SAVE_DRAFT | SaveDraft commits metadata+tiers+audit+lockVersion++ one tx | PG integration |
-| F02-T2 | P2 | SAVE_DRAFT | Stale lockVersion → 409 + snapshot | API test |
-| F02-T3 | P2 | SAVE_DRAFT | DuplicatePublished atomic single tx | PG integration |
-| F02-T4 | P6 | FE+SAVE_DRAFT | No sequential PATCH+PUT on Save click | Playwright |
-| F02-T5 | P2 | SAVE_DRAFT | Legacy PATCH/PUT use same lock+revision | API test |
+## OWN-01 through OWN-12
 
-## F03 — Outbox
+| Requirement | Phase | Explicit acceptance evidence | Expected | Gate |
+|---|---|---|---|---|
+| OWN-01 | P3 | delete unused never-published draft API+SQL | row removed only when unreferenced | CI |
+| OWN-02 | P3 | allocate/delete/allocate PG sequence | version number never reused | CI |
+| OWN-03 | P5 | VOLUME and GRADUATED boundary previews | full supported parity | CI/sandbox |
+| OWN-04 | P7 | role/grant/MFA positive+negative matrix | no IAM expansion | CI |
+| OWN-05 | P2 | direct SQL ever-published mutation matrix | commercial content immutable | CI |
+| OWN-06 | P5 | TEST/LIVE/account mismatch matrix | runtime-target alignment | CI |
+| OWN-07 | P5 | active/scheduled/pending/provider refs | no unsafe automatic deactivation | CI/sandbox |
+| OWN-08 | P5 | resolver/orchestrator contract test | local version/tiers remain authority | CI |
+| OWN-09 | P2/P5 | crash/replay/idempotency test | observable durable sync | CI |
+| OWN-10 | P2 | publish PG test with existing subscriptions | no implicit migration | CI |
+| OWN-11 | P2/P6 | composite SaveDraft rollback + one-call UI | atomic unified editor | CI |
+| OWN-12 | P6 | `i18n:check` for de,en,pl,fr,cs,nl,es,tr,it | all nine locales complete | CI |
 
-| ID | Phase | Authority | Expected | Gate |
-|----|-------|-----------|----------|------|
-| F03-T1 | P4 | SUBSCRIPTION | Assign enqueues outbox in same tx; rollback removes both | PG integration |
-| F03-T2 | P4 | SUBSCRIPTION | Scheduled job at boundary revalidates assignable | PG integration |
-| F03-T3 | P4 | SUBSCRIPTION | Ineligible at boundary → 409 STALE, no Stripe dispatch | API test |
-| F03-T2b | P2 | STRIPE_SYNC | Publish catalog outbox row in publish tx | PG integration |
+## F01 through F10
 
-## F04 — DB integrity
+| Requirement | Phase | Explicit acceptance evidence | Expected | Gate |
+|---|---|---|---|---|
+| F01 | P2 | PG raw-key lock + fresh-snapshot contention suite | canonical namespace and safe restart | CI |
+| F02 | P2 | SaveDraft/duplicate step fault injection | no partial persistence | CI |
+| F03 | P2/P4 | mutation+audit+outbox rollback tests | same-transaction durability | CI |
+| F04 | P2/P3 | trigger/FK/direct SQL matrix | complete historical/reference integrity | CI |
+| F05 | P5 | full capability + boundary preview matrix | supported full parity; unsupported fail closed | CI/sandbox |
+| F06 | P5 | existing-subscription continuity matrix | referenced mappings remain usable | CI/sandbox |
+| F07 | P2/P3 | PG window/scheduling suite + PR2543 7/7 | deterministic continuous windows | CI |
+| F08 | P5 | NONE/TEST/LIVE/account replay matrix | immutable target and readiness | CI |
+| F09 | P2–P6 | contract/static phase dependency validator | no contradictory alternatives | CI |
+| F10 | P7 | machine traceability validator over this matrix | every row has evidence/result/SHA | CI |
 
-| ID | Phase | Authority | Expected | Gate |
-|----|-------|-----------|----------|------|
-| F04-T1 | P2 | DB_INTEGRITY | Mutate tier after publish → trigger exception | PR2543 + PG |
-| F04-T2 | P2 | COMMERCIAL_REF | Clear publishedAt → trigger exception | PG |
-| F04-T3 | P2 | COMMERCIAL_REF | Change effectiveFrom after publish → trigger exception | PG |
-| F04-T4 | P3 | COMMERCIAL_REF | Delete version with subscription ref → 409 | PG integration |
-| F04-T5 | P2 | COMMERCIAL_REF | Parent book currency change after publish blocked | PG |
+## G01 through G08 and OD-SCHED-01
 
-## F05 — Stripe parity
+| Requirement | Phase | Explicit acceptance evidence | Expected | Gate |
+|---|---|---|---|---|
+| G01 | P2/release | PG stale-snapshot reproduction + full old-mutator outage rehearsal | fresh snapshot; no old mutator admitted | CI + release gate |
+| G02 | P2/P3 | PG schedule/cancel/immediate/future matrix | no overlap or unintended gap | CI |
+| G03 | P2 | fault-injected 40001/40P01/P2034 | ≤3 attempts/≤750ms then typed 409 | CI |
+| G04 | P3/P4 | direct SQL FK/trigger + concurrent writer/delete | no SET NULL/CASCADE commercial loss | CI |
+| G05 | P5 | account/mode/intent/capability replay matrix | no retarget or duplicate | CI/sandbox |
+| G06 | P7 | traceability validator | RC/S/OWN/F/G/OD all individual | CI |
+| G07 | P1R | canonical SQL on migrated disposable PG + authorized P1R | schema-valid; SAFE/EXPOSURE/UNKNOWN | pre-rollout gate |
+| G08 | P2–P6/release | compatibility, full-outage and capability tests | no unsafe allocator/API/worker mix | CI + release gate |
+| OD-SCHED-01 | P2 | second future publish PG test | typed 409; unlimited DRAFT remains allowed | CI |
 
-| ID | Phase | Authority | Expected | Gate |
-|----|-------|-----------|----------|------|
-| F05-T1 | P5 | STRIPE_PARITY | Tiered Price retrieve matches local hash | Stripe TEST |
-| F05-T2 | P5 | STRIPE_PARITY | Invoice preview at each tier boundary qty | Stripe TEST |
-| F05-T3 | P5 | STRIPE_PARITY | qty=0 non-billable documented behavior | Stripe TEST |
-| F05-T4 | P5 | STRIPE_PARITY | Org override alone → PARITY_NOT_SUPPORTED / no fake coupon | API test |
-| F05-T5 | P5 | STRIPE_PARITY | Null tier price → STRIPE_PARITY_INCOMPLETE | API test |
+## Mandatory detailed executable cases
 
-## F06 — Historical mappings
+| Case | Authority | Phase | Explicit coverage | Expected | Mandatory gate |
+|---|---|---|---|---|---|
+| LOCK-STALE-SNAPSHOT | F01/G01 | P2 | old xact-lock stale snapshot + new lock-before-BEGIN | defect reproduced; fresh authoritative read | PG CI |
+| LOCK-DEADLINE | G03 | P2 | held advisory lock beyond monotonic budget | ≤750 ms total then 409 `CONCURRENT_PRICE_BOOK_MUTATION` | PG CI |
+| CUTOVER-503 | G01/G03 | release | gateway barrier while old mutators drain | 503 `PRICEBOOK_MUTATIONS_DRAINING` + `Retry-After`; no request reaches old writer | release rehearsal gate |
+| CONC-PUBLISH-SAVE | RC-8/F01 | P2 | publish→save and save→publish | deterministic winner/409 | PG CI |
+| CONC-PUBLISH-DELETE | F04/G04 | P3 | publish→delete and delete→publish | published row retained or publish sees not found; no partial state | PG CI |
+| CONC-DELETE-REFERENCE | RC-15/G04 | P3/P4 | delete→reference and reference→delete | no orphan/null; deterministic rejection | PG CI |
+| ROLLBACK-SAVE | F02/OWN-11 | P2 | fail metadata, tier, revision and audit step | all draft state rolls back | PG CI |
+| ROLLBACK-DUPLICATE | F02/OWN-11 | P2/P3 | fail version, tier, counter and audit step | no partial clone or ambiguous allocation | PG CI |
+| ROLLBACK-AUDIT-OUTBOX | F03 | P2/P4 | fail audit/outbox inserts for publish/assignment/schedule | business mutation rolls back | PG CI |
+| VERSION-NON-REUSE | OWN-02/F09 | P3 | allocate/delete/allocate and concurrent allocation | counter strictly increases | PG CI |
+| COUNTER-CUTOVER | G08 | P3/release | old allocator stopped; migrate MAX+1; new allocator starts | no old/new allocator overlap | PG CI + release gate |
+| COUNTER-NEW-BOOK | OWN-02/G08 | P3 | create new book then first/concurrent draft allocation | counter row starts at 1 atomically; no fallback/missing row | PG CI |
+| REF-SUB | G04/RC-15 | P3 | `billing_subscriptions.price_version_id` | direct SQL delete blocked | PG CI |
+| REF-ITEM-V | G04/RC-15 | P3 | `billing_subscription_items.price_version_id` | blocked | PG CI |
+| REF-ITEM-T | G04/RC-15 | P3 | `billing_subscription_items.price_tier_id` | tier/version cascade blocked | PG CI |
+| REF-USAGE-V | G04/RC-15 | P3 | `billing_usage_snapshots.price_version_id` | blocked | PG CI |
+| REF-USAGE-T | G04/RC-15 | P3 | `billing_usage_snapshots.price_tier_id` | blocked | PG CI |
+| REF-OVERRIDE | G04/RC-15 | P3 | organization override version ref | blocked | PG CI |
+| REF-MAPPING | G04/RC-15 | P3 | Stripe catalog mapping version ref | blocked | PG CI |
+| REF-OUTBOX-PARENT | G04/F04 | P3 | parent PENDING/PROCESSING/FAILED/DEAD_LETTER normalized ref | blocked until authoritative terminal release | PG CI |
+| REF-OUTBOX-DELIVERY | G04/F04 | P3 | delivery PENDING/PROCESSING/DEAD_LETTER normalized ref | blocked until non-replayable | PG CI |
+| REF-COMMAND | G04/F04 | P3 | command PENDING/PROCESSING/retryable FAILED normalized ref | blocked until non-retryable terminal state | PG CI |
+| HIST-VERSION | F04/OWN-05 | P2 | direct SQL update/delete ACTIVE and ARCHIVED published rows | immutable fields/delete rejected | PG CI |
+| HIST-TIER | F04/OWN-05 | P2/P3 | direct SQL update/delete/insert published tiers | rejected | PG CI |
+| HIST-PARENT | F04/OWN-05 | P2/P3 | direct SQL currency/interval/model/product mutation | rejected after first publish | PG CI |
+| WINDOW-SINGLE-FUTURE | G02/OD-SCHED-01 | P2 | first future publish then earlier/equal/later future publish | first succeeds; every second active future gets typed 409 | PG CI |
+| WINDOW-IMMEDIATE-WITH-FUTURE | G02 | P2 | immediate successor while one future exists | continuous `[now,F)`; future unchanged | PG CI |
+| WINDOW-CANCEL | G02 | P3 | cancel sole future with safe/unsafe refs | predecessor restored atomically or full rollback | PG CI |
+| WINDOW-CANCEL-MARKER | G02/G07 | P3 | cancelled immutable history in overlap assessment | excluded only via explicit `cancelled_at`; separately reported | PG CI |
+| WINDOW-BOUNDARIES | F07/G02 | P2/P3 | equal timestamps, backdate, gaps, overlaps, expired ACTIVE | deterministic typed result; no invalid window | PG CI |
+| STRIPE-CONT | F06/OWN-07 | P5 | active/scheduled/pending/unresolved/provider refs | mapping continuity; no automatic disable/migration | CI/sandbox |
+| STRIPE-DIRECT-SUB-REF | F06/G04 | P5 | direct `billing_subscriptions.price_version_id` remains | mapping deactivation rejected | PG CI/sandbox |
+| STRIPE-STALE-SCANNER | F06 | P5 | ARCHIVED mapping with refs and unknown provider state | remains enabled; unknown fails closed | CI/sandbox |
+| STRIPE-ISO | F08/G05 | P5 | NONE/TEST/LIVE + two account ids + crash/delayed replay | poison mismatch; one account-scoped intent | CI/sandbox |
+| STRIPE-BASE-PARITY | F05/OWN-03 | P5 | VOLUME/GRADUATED every boundary and zero quantity | retrieved tiers + preview lines/totals match | CI/sandbox |
+| STRIPE-NULL-ZERO | F05 | P5 | null tier amount, zero amount, quantity zero | null fails closed; explicit zero and quantity-zero semantics match | CI/sandbox |
+| STRIPE-RICH-PARITY | F05/G05 | P5 | present mapped addons, discounts and tax | every line, subtotal, discount, tax and total match | CI/sandbox |
+| STRIPE-UNSUPPORTED | F05/G05 | P5 | override/unmapped addon/discount/tax/multi-currency | fail closed before provider mutation | CI |
+| STRIPE-PROVIDER-DRIFT | F05/G07 | P5 | retrieved account/Price differs from local mapping | DRIFTED/UNKNOWN; no dispatch | CI/sandbox |
+| WORKER-PROTOCOL | G08/F08 | P2/P5/release | v1 worker present, v2 event, gate/Redis/leader combinations | v1 drained; v2 consumes only after full gate | CI + release gate |
+| LEGACY-REVISION | G08/F02 | P2/P6 | old/new frontend × old/new backend capability matrix | no sequential fallback or missing-revision bypass | CI + release gate |
+| LEGACY-REMOVED-P7 | G08/F09 | P7 | route registration/OpenAPI probes for legacy PATCH + PUT tiers | both routes absent; composite SaveDraft remains | CI |
+| IAM-MFA | S-4/OWN-04 | P7 | MASTER_ADMIN/delegate/no-grant × MFA present/absent on pricebook and catalog routes | exact allow/deny table; no expansion | CI |
+| UI-A11Y | F10 | P6 | publish/archive/delete/cancel dialogs | focus trap, Escape, accessible name | Playwright CI |
+| UI-VIEWPORTS | F10 | P6 | desktop Chromium, mobile Chromium, iPhone WebKit | no clipping; usable controls | Playwright CI |
+| UI-DIRTY | RC-4/F10 | P6 | save/navigation/error/revision-conflict recovery | dirty state retained until commit/discard | Playwright CI |
+| I18N-9 | OWN-12/F10 | P6 | de,en,pl,fr,cs,nl,es,tr,it | keys and rendered critical flow | CI |
+| P1R-SCHEMA | G07 | P1R | all migrations + anomaly fixtures + canonical SQL | syntax passes and seeded anomalies detected | pre-rollout gate |
+| P1R-CLASSIFICATION | G07 | P1R | exposure + missing evidence combinations | exposure retained; unknown listed; no false SAFE | pre-rollout gate |
+| PR2543-7 | F07/G02 | P2+ | original seven PostgreSQL cases | 7/7 PASS unchanged | permanent CI |
+| TRACEABILITY | F10/G06 | P7 | one evidence record per RC/S/OWN/F/G/OD and detailed case | no missing/wildcard/waived row | permanent CI |
+| EXACT-SHA | F10/G06 | every release | evidence vs `git rev-parse HEAD` | identical SHA; all mandatory jobs green | release gate |
 
-| ID | Phase | Authority | Expected | Gate |
-|----|-------|-----------|----------|------|
-| F06-T1 | P5 | STRIPE_HISTORICAL | ARCHIVED version mapping stays enabled with active sub item | integration |
-| F06-T2 | P5 | STRIPE_HISTORICAL | Deactivate without Stripe verify when required → fail closed | API test |
-| F06-T3 | P5 | STRIPE_HISTORICAL | scan-stale does not disable referenced mapping | unit |
-
-## F07 — Effective windows
-
-| ID | Phase | Authority | Expected | Gate |
-|----|-------|-----------|----------|------|
-| F07-T1 | P2 | EFFECTIVE_WINDOW | PR2543 supersede 7/7 unchanged PASS | `pricebook-publish-postgres-ci.yml` |
-| F07-T2 | P2 | EFFECTIVE_WINDOW | Second future publish → 409 (OD-SCHED-01 binding) | PG test |
-| F07-T3 | P3 | EFFECTIVE_WINDOW | CancelScheduled does not rewrite unrelated future | PG test |
-| F07-T4 | P2 | EFFECTIVE_WINDOW | Equal transition timestamp collision → 409 | PG test |
-
-## F08 — Mode / readiness
-
-| ID | Phase | Authority | Expected | Gate |
-|----|-------|-----------|----------|------|
-| F08-T1 | P5 | STRIPE_HISTORICAL | Outbox payload targetStripeMode mismatch → POISON | worker test |
-| F08-T2 | P5 | STRIPE_HISTORICAL | TEST event not processed as LIVE | worker test |
-| F08-T3 | P6 | FE | LIVE actions hidden runtime TEST | Playwright |
-| F08-T4 | P5 | STRIPE_HISTORICAL | Orchestrator fail closed when CATALOG_SYNC_READY false | integration |
-
-## F09 — Consistency
-
-| ID | Phase | Authority | Expected | Gate |
-|----|-------|-----------|----------|------|
-| F09-T1 | P3 | DRAFT_DELETION | Delete removes row not ARCHIVED | API test |
-| F09-T2 | P3 | DRAFT_DELETION | Counter init from MAX+1 | migration test |
-| F09-T3 | P2 | CONTRACT_PHASE | P6 blocked without SaveDraft route | release checklist |
-
-## P0 RC / S / OWN (representative trace)
-
-| ID | Phase | Authority | Expected | Gate |
-|----|-------|-----------|----------|------|
-| RC-1 | P6 | FE | Save preserves selectedVersionId | Playwright A |
-| RC-2 | P6 | FE | Tier mode dirty confirm | Playwright B |
-| RC-3 | P6 | FE | API errors surfaced | Playwright C |
-| RC-4 | P6 | FE+i18n | Validation i18n keys | Playwright I + i18n:check |
-| RC-6 | P6 | FE | Publish sends draft effectiveFrom | Playwright G |
-| RC-7 | P3 | DELETE | Delete when eligible | Playwright D + API |
-| RC-8 | P2 | LOCKING | Interleaved publish never invalid ACTIVE | PG |
-| RC-13 | P2 | DB | ARCHIVED published tier immutable | PG |
-| RC-14 | P4 | SUBSCRIPTION | selectPriceVersion DRAFT → 409 | API |
-| RC-15 | P3 | DELETE | Full ref matrix not usageCount only | API |
-| S-1 | P5 | STRIPE_PARITY | No flat entry tier | Stripe TEST |
-| S-6 | P4 | SUBSCRIPTION | Schedule does not Stripe-sync early | integration |
-| S-4 | P7 | IAM | Delegate denied pricebook write | security matrix |
-| OWN-01…12 | P2–P7 | P1_TARGET | Per owner table in contract | review checklist |
-
-## Cross-cutting mandatory
-
-| ID | Phase | Authority | Expected | Gate |
-|----|-------|-----------|----------|------|
-| X-T1 | P7 | MATRIX | All F01–F10-T* PASS | owner sign-off |
-| X-T2 | P6 | Playwright | desktop-1280, mobile-375, webkit-iphone-13 | CI workflow |
-| X-T3 | P6 | i18n | 9 locales `npm run i18n:check` | CI |
-| X-T4 | P7 | CI | Record commit SHA in evidence | `MANDATORY_ACCEPTANCE_EVIDENCE_*.md` |
-| X-T5 | P1R | PROD_RISK | P1R executed before P2 rollout | evidence file |
-| X-T6 | P6 | a11y | Publish/delete dialogs focus trap | Playwright |
-
-## Playwright project mapping (P0 audit inheritance)
-
-| Letter | Maps to |
-|--------|---------|
-| A–I | RC-1…RC-7, S-2, i18n spot |
-| PR2543 7 cases | F07-T1 |
+Skipped, quarantined, advisory, or manually waived mandatory rows are not PASS. P2–P6 merge
+completion does not authorize production deployment.

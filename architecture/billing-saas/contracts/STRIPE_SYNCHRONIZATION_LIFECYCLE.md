@@ -5,7 +5,7 @@
 | Stage | Meaning |
 |-------|---------|
 | Internal publish success | Version `ACTIVE`; SynqDrive billing resolver eligible |
-| Catalog sync success | `BillingStripeCatalogMapping.mappingStatus = SYNCED` for runtime `stripeMode` |
+| Catalog sync success | `BillingStripeCatalogMapping.mappingStatus = SYNCED` for authenticated runtime `(stripeMode, stripeAccountId)` |
 | Subscription sync success | Stripe subscription items point at synced price ids |
 
 Publishing succeeds without Stripe (internal-first). **Charging** external requires catalog + subscription readiness flags exposed to operators.
@@ -15,7 +15,9 @@ Publishing succeeds without Stripe (internal-first). **Charging** external requi
 In **same transaction** as `PublishPriceVersion`:
 
 - Insert `billing_domain_event_outbox` with `eventType = billing.price_version.published`
-- Payload: `{ priceVersionId, priceBookId, transitionAt, tierMode, currency, idempotencyKey, targetStripeMode, stripeAccountId }` — see [STRIPE_HISTORICAL_MAPPING_AND_READINESS.md](STRIPE_HISTORICAL_MAPPING_AND_READINESS.md) (F08)
+- P2 payload version 2 includes the immutable non-null `externalTarget` union, not nullable
+  mode; unverified account identity produces a NONE target. See
+  [STRIPE_HISTORICAL_MAPPING_AND_READINESS.md](STRIPE_HISTORICAL_MAPPING_AND_READINESS.md).
 - Idempotency key: `price-version-publish:{versionId}:{publishedAt}`
 
 Consumer: `BillingStripeCatalogSyncWorker` (new dedicated consumer or extend listener with catalog-only handler).
@@ -25,14 +27,14 @@ Consumer: `BillingStripeCatalogSyncWorker` (new dedicated consumer or extend lis
 | Step | Action |
 |------|--------|
 | 1 | Load version; assert ACTIVE + published |
-| 2 | `assertRuntimeStripeMode` — **fail** if Stripe not configured (retry/dead-letter, not silent) |
+| 2 | Consume only `externalTarget.kind=STRIPE`; assert runtime mode **and account id** |
 | 3 | Build tiered Stripe Price per [STRIPE_PRICE_PARITY.md](STRIPE_PRICE_PARITY.md) |
-| 4 | Upsert mapping; mark SYNCED after `prices.retrieve` verification |
+| 4 | Upsert account-aware mapping; mark SYNCED after `prices.retrieve` verification |
 | 5 | Emit audit `STRIPE_CATALOG_SYNCED` |
 
 Retries: exponential backoff; dead-letter queue visible in Master Stripe ops tab.
 
-**TEST/LIVE:** worker processes events only when `payload.targetStripeMode === runtimeMode` (OWN-06). Cross-mode mismatch ⇒ `POISON_MODE_MISMATCH` (no silent TEST→LIVE processing).
+**TEST/LIVE/account:** mismatch poisons the targeted delivery. A NONE event is not retried into whatever mode is configured later.
 
 ## UI (closes S-2, S-3, OWN-06)
 
@@ -70,7 +72,7 @@ Legacy `scan-stale` auto-disable on ARCHIVED is **disallowed** (P5 replacement).
 
 | Case | HTTP / worker |
 |------|----------------|
-| No `STRIPE_SECRET_KEY` | UI show not configured; sync worker `NOT_CONFIGURED` retry |
+| No `STRIPE_SECRET_KEY` at publish | immutable NONE target; no worker delivery; authorized reconciliation required |
 | Mode null | treat as not configured; **do not** skip mode assert then 501 (closes S-9) |
 
 ## Observability (OWN-09)
