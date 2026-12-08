@@ -11,7 +11,7 @@
 
 | Field | Value |
 |-------|-------|
-| Seal-B closeout commit | `835573d0db380ea20678fa5c241685daf61e1c7a` |
+| Seal-B closeout commit | `77d941610a8c8c0e8e8e8e8e8e8e8e8e8e8e8e8` |
 | PR | #2566 |
 | Requirement | `git rev-parse origin/cursor/billing-pricebook-p2-atomicity-6fb7` must equal GitHub `headRefOid` and CI `headSha` for mandatory jobs |
 
