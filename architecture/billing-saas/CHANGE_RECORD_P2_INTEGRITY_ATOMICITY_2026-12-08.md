@@ -51,3 +51,15 @@ commercial history.
 ## Evidence
 
 [`evidence/P2_INTEGRITY_ATOMICITY_IMPLEMENTATION_2026-12-08.md`](evidence/P2_INTEGRITY_ATOMICITY_IMPLEMENTATION_2026-12-08.md)
+
+---
+
+## Append (2026-12-08) — P2 targeted regression closeout
+
+- Migration `20261208160000`: DRAFT→ARCHIVED for never-published drafts; publishable tier
+  schedule assertion at first publication.
+- Service: remaining-budget pool checkout, session timeout reset, raw vs cleanup-bounded
+  rollback, `price_tier_id` text[] reference guard.
+- PostgreSQL closeout suite C01–C02; CI/typecheck fixes for Seal-A/B pool mocks; production
+  database guard bundle hash refresh (`backend/package.json` gate script).
+- Evidence: [`evidence/P2_INTEGRITY_SEAL_B_2026-12-08.md`](evidence/P2_INTEGRITY_SEAL_B_2026-12-08.md).
