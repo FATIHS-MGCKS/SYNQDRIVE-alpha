@@ -7,7 +7,7 @@
 | Baseline main | `6f31fde91444e58b35457e10cb9b769088b52d11` (P2C.2 merge #2564) |
 | P2C.2 acceptance | PR #2564 @ `f564757ef`; run `47956875097`; job `147122149167`; 15/15; `EVIDENCE_COMPLETE_OK` |
 | Post-merge main cert | run `48011452419` @ `6f31fde91` — **PASS** (aggregate job `147301510252`, 15/15, `EVIDENCE_COMPLETE_OK`) |
-| P2C.3 PR | #2565 @ `f5afd1426` (certified seal) |
+| P2C.3 PR | #2565 @ `395177b55` (exact remote HEAD) |
 
 ## STS01 — Status presentation inventory
 
@@ -49,7 +49,7 @@
 | STS14 | PASS | No new `aria-live` regions |
 | STS15 | PASS | P2C.1/P2C.2 tests unchanged intent |
 | STS16 | PASS | Contrast debt documented below |
-| STS17 | PENDING_CI | Exact-head run on `1ce8dc459`+ after axe/playwright seal (prior `48019177903` failed Playwright axe + typecheck) |
+| STS17 | PASS | exact HEAD `395177b55`: run `48029466829`; aggregate `147368439671`; 15/15; `EVIDENCE_COMPLETE_OK` (seal behavior certified on `f5afd1426` run `48025015824`) |
 
 ## STS16 — Remaining accessibility debt (unchanged)
 
