@@ -46,8 +46,17 @@
 - Percent: `formatDashboardPercentWholeUnits` via `Intl` `style:'percent'`; P2C.1 templates no longer append extra `%`.
 - Temporal: `formatDashboardRelativeSince` (relative) vs `formatDashboardElapsedDuration` (elapsed span); DST spring-forward Berlin case tested.
 
+## P2C.2 merge acceptance (main)
+
+| Field | Value |
+|-------|-------|
+| PR | [#2564](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2564) |
+| Merge commit | `6f31fde91444e58b35457e10cb9b769088b52d11` |
+| PR HEAD seal | `f564757ef6f8e6a8c9af76b9744f94780e6858d9` |
+| Certification | run `47956875097`; aggregate `147122149167`; 15/15; `EVIDENCE_COMPLETE_OK` |
+
 ## Deferred (unchanged)
 
-- P2C.3 status enum UX, P2C.4 contrast, P2C.5 refresh UX
+- P2C.4 contrast, P2C.5 refresh UX (P2C.3 delivered separately)
 - Backend/schema/API changes
 - Currency conversion or implicit EUR for unknown currencies

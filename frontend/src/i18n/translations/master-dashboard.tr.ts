@@ -1,4 +1,6 @@
 import { masterDashboardP2c1Tr } from './master-dashboard-p2c1-i18n-pack';
+import { masterDashboardP2c3Tr } from './master-dashboard-p2c3-i18n-pack';
+import { masterDashboardP2c3Tr } from './master-dashboard-p2c3-i18n-pack';
 
 export const masterDashboardTr = {
   'master.dashboard.page.title': 'Platform özeti',
@@ -94,4 +96,5 @@ export const masterDashboardTr = {
     'Grafana, Prometheus ve Alertmanager yalnızca yetkili operasyonel runbook’lar üzerinden kullanılabilir — bu tüketici API’si üzerinden değil.',
   'master.platformOps.tools.metricsDisabledHint': 'Sunucu metrikleri tam olarak yapılandırılmamış.',
   ...masterDashboardP2c1Tr,
+  ...masterDashboardP2c3Tr,
 } as const;

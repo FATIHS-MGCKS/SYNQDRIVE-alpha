@@ -1,4 +1,6 @@
 import { masterDashboardP2c1Nl } from './master-dashboard-p2c1-i18n-pack';
+import { masterDashboardP2c3Nl } from './master-dashboard-p2c3-i18n-pack';
+import { masterDashboardP2c3Nl } from './master-dashboard-p2c3-i18n-pack';
 
 export const masterDashboardNl = {
   'master.dashboard.page.title': 'Platformoverzicht',
@@ -94,4 +96,5 @@ export const masterDashboardNl = {
     'Grafana, Prometheus en Alertmanager zijn alleen beschikbaar via geautoriseerde operationele runbooks — niet via deze consumer-API.',
   'master.platformOps.tools.metricsDisabledHint': 'Hostmetrieken zijn niet volledig geconfigureerd.',
   ...masterDashboardP2c1Nl,
+  ...masterDashboardP2c3Nl,
 } as const;

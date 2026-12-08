@@ -1,4 +1,5 @@
 import { masterDashboardP2c1Cs } from './master-dashboard-p2c1-i18n-pack';
+import { masterDashboardP2c3Cs } from './master-dashboard-p2c3-i18n-pack';
 
 export const masterDashboardCs = {
   'master.dashboard.page.title': 'Přehled platformy',
@@ -93,4 +94,5 @@ export const masterDashboardCs = {
     'Grafana, Prometheus a Alertmanager jsou dostupné pouze prostřednictvím autorizovaných provozních runbooků — nikoli přes toto spotřebitelské API.',
   'master.platformOps.tools.metricsDisabledHint': 'Sběr metrik hostitele není plně nakonfigurován.',
   ...masterDashboardP2c1Cs,
+  ...masterDashboardP2c3Cs,
 } as const;
