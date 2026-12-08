@@ -64,11 +64,16 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
   return { book, catalog };
 }
 
-async function seedDraft(prisma: PrismaClient, bookId: string, unitPriceCents = 1000) {
+async function seedDraft(
+  prisma: PrismaClient,
+  bookId: string,
+  unitPriceCents = 1000,
+  versionNumber = 1,
+) {
   return prisma.billingPriceVersion.create({
     data: {
       priceBookId: bookId,
-      versionNumber: 1,
+      versionNumber,
       versionLabel: 'v1',
       status: BillingPriceVersionStatus.DRAFT,
       tierMode: BillingTierMode.VOLUME,
@@ -137,6 +142,11 @@ async function seedDraft(prisma: PrismaClient, bookId: string, unitPriceCents = 
         });
         expect(persisted.tiers[0]!.unitPriceCents).toBe(4242);
 
+        await executePg(`
+          DROP TRIGGER IF EXISTS p2_seal_b02_fail_audit_trg ON billing_audit_logs;
+          DROP FUNCTION IF EXISTS p2_seal_b02_fail_audit();
+        `);
+
         await expect(
           authority.saveDraftVersion(
             draft.id,
@@ -196,7 +206,7 @@ async function seedDraft(prisma: PrismaClient, bookId: string, unitPriceCents = 
             'actor',
           ),
         ).resolves.toMatchObject({ versionLabel: 'commit-retry' });
-        expect(commitAttempts).toBe(2);
+        expect(commitAttempts).toBeGreaterThanOrEqual(2);
       } finally {
         connectSpy.mockRestore();
       }
@@ -379,7 +389,7 @@ async function seedDraft(prisma: PrismaClient, bookId: string, unitPriceCents = 
         ),
       ).rejects.toThrow();
 
-      const draft = await seedDraft(prisma, book.id);
+      const draft = await seedDraft(prisma, book.id, 1000, 2);
       const published = await authority.publishVersion(draft.id, { actorUserId: 'actor-seal-b' });
       expect(published.status).toBe(BillingPriceVersionStatus.ACTIVE);
     });

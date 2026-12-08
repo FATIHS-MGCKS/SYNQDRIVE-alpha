@@ -229,7 +229,7 @@ async function seedDraft(prisma: PrismaClient, bookId: string) {
       ] as const) {
         const id = `valid-${label}-${Date.now()}`;
         const aggregateId = '00000000-0000-4000-8000-000000000303';
-        const idempotencyKey = `price-version-publish:${aggregateId}:2026-02-01T00:00:00.000Z`;
+        const idempotencyKey = `price-version-publish:${aggregateId}:2026-02-01T00:00:00.000Z:${label}`;
         await prisma.$executeRawUnsafe(
           `INSERT INTO billing_domain_event_outbox (
              id, event_type, aggregate_type, aggregate_id, payload_version, payload,
