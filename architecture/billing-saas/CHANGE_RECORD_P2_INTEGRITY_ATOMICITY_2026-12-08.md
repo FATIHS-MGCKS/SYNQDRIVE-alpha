@@ -63,3 +63,16 @@ commercial history.
 - PostgreSQL closeout suite C01–C02; CI/typecheck fixes for Seal-A/B pool mocks; production
   database guard bundle hash refresh (`backend/package.json` gate script).
 - Evidence: [`evidence/P2_INTEGRITY_SEAL_B_2026-12-08.md`](evidence/P2_INTEGRITY_SEAL_B_2026-12-08.md).
+
+---
+
+## Append (2026-12-08) — P2 final targeted closure (D01–D03)
+
+- Migration `20261208170000`: tier schedule **gap** check aligned with
+  `tier-pricing-calculator` (`minVehicles === previous.maxVehicles + 1`); tighten
+  never-published lifecycle allowlist (no ARCHIVED→DRAFT / ARCHIVED→ACTIVE bypass).
+- Service: late `pool.connect()` after checkout timeout released/discarded via
+  `releaseAcquiredPoolClient`; session reset failure discards connection.
+- PostgreSQL suite `pricebook-p2-targeted-closure.postgres.integration.spec.ts` (D01–D03
+  direct SQL + pool safety); gate script and workflow path for `170000`.
+- D04 certification accounting documented in Seal-B evidence (suite vs `it.each` expansion).

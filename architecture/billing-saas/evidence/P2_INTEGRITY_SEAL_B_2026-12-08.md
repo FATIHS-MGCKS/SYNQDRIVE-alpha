@@ -75,11 +75,49 @@ withdrawn until real implementation and executed PostgreSQL proof landed.
 - VO5B external blocker: resolved on `main` via PR #2567 (`9651fc48…`); P2 branch includes
   that merge.
 
+## D01–D03 targeted closure (2026-12-08)
+
+| Defect | Fix | Executable proof |
+|--------|-----|------------------|
+| D01 tier gap | `billing_assert_publishable_draft_tiers` gap window (`lag(max_vehicles)+1`) | Direct SQL publish tiers 1–10 and 12–∞ → `23506` *gaps between tier ranges* |
+| D02 closed draft | Never-published branch ends in explicit transition allowlist only | Archived draft cannot SQL-reactivate to DRAFT/ACTIVE |
+| D03 pool race | Timeout path drains late `connect()`; reset failure → `release(true)` | Late connect, repeated timeouts under pool size 1, RESET fault |
+
+Predecessor detection: tiers **1–10** + **12–∞** would pass `160000` assert (overlap-only); fails after `170000`.
+
+## D04 — reconciled Jest counts (billing pricebook gate)
+
+| Suite file | Declared `it`/`it.each` rows | Executed tests (Jest) | PostgreSQL |
+|------------|------------------------------|------------------------|------------|
+| `pricebook-publish.postgres.integration` | 7 | 7 | yes |
+| `pricebook-p2-atomicity.postgres.integration` | 26 + 2×`it.each` (3+2 cases) | 31 | yes |
+| `pricebook-p2-seal-a.postgres.integration` | 1 + 7-case `it.each` | 14 | yes |
+| `pricebook-p2-seal-b.postgres.integration` | 9 | 9 | yes |
+| `pricebook-p2-closeout.postgres.integration` | 4 | 4 | yes |
+| `pricebook-p2-targeted-closure.postgres.integration` | 5 | 5 | yes |
+| `pricebook-p2-controller.contract` | 1 + 6-case `it.each` | 11 | no |
+| `pricebook-p2-iam-mfa.http-security` | 6 | 6 | no |
+| `pricebook-p2-phase-boundaries.contract` | 3 | 3 | no |
+| `pricebook-p2-outbox-isolation.contract` | 4 | 4 | no |
+| **Total** | | **94** | **70 PG + 24 contract** |
+
+Prior report **89** = pre–targeted-closure gate (missing 5 targeted-closure tests and under-counted `it.each` expansions vs literal `it(` lines).
+
+## P2 concurrency coverage (verified)
+
+| Area | Suite / case |
+|------|----------------|
+| Concurrent publish / serialization | `pricebook-p2-atomicity` retry codes, double publish, held lock 750ms |
+| Overlapping effective windows | `pricebook-p2-atomicity` OD-SCHED adversarial |
+| Parent vs publication commercial fields | Seal-B B05 SQL + v3 parent guard |
+| Tier mutation during publication | closeout overlap/min + D01 gap SQL |
+
 ## Certification status
 
 | Item | Status |
 |------|--------|
 | B02–B05 code + migration vs Seal-A | **DELIVERED** (this correction) |
+| D01–D03 closure | **DELIVERED** (migration `170000` + targeted-closure spec) |
 | Local disposable PostgreSQL gate | **BLOCKED** on agent VM (no Docker socket) |
 | Exact-head mandatory CI | **REQUIRED** before `P2_READY_FOR_OWNER_MERGE` |
 

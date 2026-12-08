@@ -230,8 +230,7 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
       }
       return result.rows[0].price_book_id;
     } finally {
-      await this.resetSessionTimeouts(client);
-      client.release();
+      await this.releaseAcquiredPoolClient(client, false);
     }
   }
 
@@ -1024,7 +1023,10 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
           discardConnection = true;
         }
         if (!discardConnection) {
-          await this.resetSessionTimeouts(client);
+          const resetOk = await this.resetSessionTimeouts(client);
+          if (!resetOk) {
+            discardConnection = true;
+          }
         }
         client.release(discardConnection);
       }
@@ -1113,16 +1115,25 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     }
     const waitMs = Math.min(remainingMs, POOL_CONNECTION_CAP_MS);
     let timer: NodeJS.Timeout | undefined;
+    const connectPromise = this.getPool().connect();
+    const raced = Promise.race([
+      connectPromise.then((client) => ({ kind: 'client' as const, client })),
+      new Promise<{ kind: 'timeout' }>((resolve) => {
+        timer = setTimeout(() => resolve({ kind: 'timeout' }), waitMs);
+      }),
+    ]);
     try {
-      return await Promise.race([
-        this.getPool().connect(),
-        new Promise<PoolClient>((_, reject) => {
-          timer = setTimeout(
-            () => reject(Object.assign(new Error('connect deadline exhausted'), { code: '57014' })),
-            waitMs,
-          );
-        }),
-      ]);
+      const outcome = await raced;
+      if (outcome.kind === 'timeout') {
+        connectPromise
+          .then((client) => this.releaseAcquiredPoolClient(client, true))
+          .catch(() => undefined);
+        throw pricebookConflict(
+          'CONCURRENT_PRICE_BOOK_MUTATION',
+          'The price-book mutation connection deadline was exhausted.',
+        );
+      }
+      return outcome.client;
     } finally {
       if (timer) {
         clearTimeout(timer);
@@ -1130,13 +1141,27 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     }
   }
 
+  private async releaseAcquiredPoolClient(client: PoolClient, forceDiscard: boolean): Promise<void> {
+    if (forceDiscard) {
+      client.release(true);
+      return;
+    }
+    const resetOk = await this.resetSessionTimeouts(client);
+    client.release(!resetOk);
+  }
+
   private async setSessionTimeouts(client: PoolClient, remainingMs: number): Promise<void> {
     const timeout = `${Math.max(1, Math.floor(remainingMs))}ms`;
     await client.query(`SET statement_timeout = '${timeout}'; SET lock_timeout = '${timeout}'`);
   }
 
-  private async resetSessionTimeouts(client: PoolClient): Promise<void> {
-    await client.query('RESET statement_timeout; RESET lock_timeout;').catch(() => undefined);
+  private async resetSessionTimeouts(client: PoolClient): Promise<boolean> {
+    try {
+      await client.query('RESET statement_timeout; RESET lock_timeout;');
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private async businessQuery<T extends QueryResultRow>(
