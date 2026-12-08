@@ -19,11 +19,14 @@ import {
   attentionSeverityTone,
   billingHealthLabel,
   billingHealthTone,
-  formatRelativeDe,
   orgStatusTone,
   subscriptionStatusTone,
 } from '../organizations/org.utils';
 import { useLanguage } from '../../i18n/LanguageContext';
+import {
+  formatDashboardInteger,
+  formatDashboardRelativeSince,
+} from '../dashboard/master-dashboard-format';
 import { OrganizationCreateWizard } from './OrganizationCreateWizard';
 
 interface OrganizationsViewProps {
@@ -59,9 +62,13 @@ function AttentionCell({ row }: { row: OrganizationOperationalRowDto }) {
 function OrgMobileCard({
   row,
   onOpen,
+  locale,
+  unavailableLabel,
 }: {
   row: OrganizationOperationalRowDto;
   onOpen: () => void;
+  locale: import('../../i18n/locales').SupportedLocale;
+  unavailableLabel: string;
 }) {
   const critical = row.attention.severity === 'critical';
   return (
@@ -95,14 +102,17 @@ function OrgMobileCard({
         <span className="text-muted-foreground tabular-nums">
           {row.connectedVehicleCount}/{row.billableVehicleCount} Fzg.
         </span>
-        <span className="text-muted-foreground">{formatRelativeDe(row.lastActiveAt)}</span>
+        <span className="text-muted-foreground">
+          {formatDashboardRelativeSince(row.lastActiveAt, locale, unavailableLabel, unavailableLabel)}
+        </span>
       </div>
     </button>
   );
 }
 
 export function OrganizationsView({ onSelectOrg, onAddOrg }: OrganizationsViewProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const relativeUnavailable = t('master.dashboard.relative.unavailable');
   const { data, loading, error, query, setQuery, refresh, refreshStrict } = useOrganizationsOperational();
   const { registerOperationalRefresh } = useOrganizationsOperationalRefresh();
 
@@ -181,10 +191,12 @@ export function OrganizationsView({ onSelectOrg, onAddOrg }: OrganizationsViewPr
       header: 'Zuletzt aktiv',
       className: 'hidden lg:table-cell',
       cell: (row) => (
-        <span className="text-sm text-muted-foreground">{formatRelativeDe(row.lastActiveAt)}</span>
+        <span className="text-sm text-muted-foreground">
+          {formatDashboardRelativeSince(row.lastActiveAt, locale, relativeUnavailable, relativeUnavailable)}
+        </span>
       ),
     },
-  ], []);
+  ], [locale, relativeUnavailable]);
 
   const updateFilter = (patch: Partial<typeof query>) => {
     setQuery({ ...query, ...patch, page: patch.page ?? 1 });
@@ -383,7 +395,13 @@ export function OrganizationsView({ onSelectOrg, onAddOrg }: OrganizationsViewPr
             </div>
             <div className="md:hidden space-y-3">
               {rows.map((row) => (
-                <OrgMobileCard key={row.id} row={row} onOpen={() => onSelectOrg(row.id)} />
+                <OrgMobileCard
+                  key={row.id}
+                  row={row}
+                  locale={locale}
+                  unavailableLabel={relativeUnavailable}
+                  onOpen={() => onSelectOrg(row.id)}
+                />
               ))}
             </div>
           </>

@@ -78,7 +78,7 @@
 | Topic | Locale-aware date/time/duration/currency without unsupported currency assumptions |
 | STATUS | **OWNER_APPROVED** (2026-12-07) |
 | IMPLEMENTATION | **P2C.2** — not P2C.1 |
-| EVIDENCE | same P2C.1 evidence doc (scope boundary) |
+| EVIDENCE | [`MASTER_DASHBOARD_P2C2_LOCALE_FORMATTING_2026-12-08.md`](../evidence/MASTER_DASHBOARD_P2C2_LOCALE_FORMATTING_2026-12-08.md) (implementation); P2C.1 doc remains scope boundary |
 
 ## OD-P2C-03 — Consumer-visible status labels
 
