@@ -36,3 +36,19 @@ Minimum listed tests: **576** (manifest `minTotalTests`). Machine-readable summa
 ## SEAL-D verdict rule
 
 **`SEAL_D_VERDICT=PASS`** only when on the exact PR HEAD both SEAL-D checks, SEAL-D negative harness, and inherited critical gates (Vehicle, Legal, Dashboard, USR-P3A PG) are green.
+
+## Attestation (2026-12-08 CET)
+
+| Field | Value |
+|-------|-------|
+| PR HEAD | `e4e150059991b766ce23d117c78c311609a59906` |
+| **SEAL_D_VERDICT** | **PASS** |
+| SEAL-D workflow | https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47941101445 |
+| Vitest | **225/225** (42 files; SA **206**) — job success |
+| Playwright | **576** listed/ran — `USR_P3B4_SEAL_D_PLAYWRIGHT=PASS total=576` |
+| Negative harness | success |
+| Vehicle Detail CI | https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47941101305 |
+| Legal Documents CI | https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47941101180 |
+| Master Dashboard P2B.5 CI | https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47941101575 |
+| USR-P3A PostgreSQL gate | https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47941101492 |
+| Mandatory skip (USR-P3A) | `USR-P3A workflow bootstrap validation` — skipped (not bootstrap-eligible) |
