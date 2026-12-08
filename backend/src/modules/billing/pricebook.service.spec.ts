@@ -1,117 +1,80 @@
-import { BadRequestException, ConflictException } from '@nestjs/common';
-import { BillingPriceVersionStatus, BillingTierMode } from '@prisma/client';
+import { BillingTierMode } from '@prisma/client';
 import { PricebookService } from './pricebook.service';
 
-describe('PricebookService publish rules', () => {
-  const audit = { log: jest.fn(), logInTransaction: jest.fn() };
+describe('PricebookService mutation delegation', () => {
   let prisma: any;
+  let mutations: any;
   let svc: PricebookService;
 
   beforeEach(() => {
-    audit.logInTransaction.mockResolvedValue(undefined);
     prisma = {
-      billingPriceVersion: {
-        findUnique: jest.fn(),
-        findMany: jest.fn(),
-        updateMany: jest.fn(),
-        update: jest.fn(),
-        count: jest.fn().mockResolvedValue(0),
-      },
-      billingPriceBook: {
-        findUnique: jest.fn(),
-        findMany: jest.fn(),
-      },
-      billingCatalogProduct: {
-        findUnique: jest.fn(),
-      },
-      billingSubscription: {
-        count: jest.fn(),
-        groupBy: jest.fn(),
-      },
-      billingSubscriptionItem: {
-        count: jest.fn(),
-        groupBy: jest.fn(),
-      },
-      $queryRaw: jest.fn(),
-      $executeRaw: jest.fn(),
-      $transaction: jest.fn((fn: any, _opts?: unknown) =>
-        typeof fn === 'function' ? fn(prisma) : Promise.all(fn),
-      ),
+      billingPriceVersion: { findUnique: jest.fn() },
     };
-    svc = new PricebookService(prisma, audit as any);
+    mutations = {
+      saveDraftVersion: jest.fn(),
+      patchDraftVersionLegacy: jest.fn(),
+      replaceDraftTiersLegacy: jest.fn(),
+      publishVersion: jest.fn(),
+      archiveDraftVersion: jest.fn(),
+      duplicatePublishedAsDraft: jest.fn(),
+      createPriceBook: jest.fn(),
+      createDraftVersion: jest.fn(),
+    };
+    svc = new PricebookService(prisma, mutations);
   });
 
-  it('blocks publishing ACTIVE version edits via replaceDraftTiers', async () => {
-    prisma.billingPriceVersion.findUnique.mockResolvedValue({
-      id: 'v1',
-      status: BillingPriceVersionStatus.ACTIVE,
-      priceBook: { currency: 'EUR' },
-    });
-
+  it('delegates legacy tiers with an explicit revision', async () => {
+    mutations.replaceDraftTiersLegacy.mockResolvedValue({ id: 'v1', lockVersion: 4 });
     await expect(
-      svc.replaceDraftTiers('v1', [{ minVehicles: 1, maxVehicles: 10, unitPriceCents: 100 }]),
-    ).rejects.toBeInstanceOf(ConflictException);
+      svc.replaceDraftTiers(
+        'v1',
+        3,
+        [{ minVehicles: 1, maxVehicles: 10, unitPriceCents: 100 }],
+        'actor',
+      ),
+    ).resolves.toEqual({ id: 'v1', lockVersion: 4 });
+    expect(mutations.replaceDraftTiersLegacy).toHaveBeenCalledWith(
+      'v1',
+      3,
+      [{ minVehicles: 1, maxVehicles: 10, unitPriceCents: 100 }],
+      'actor',
+    );
   });
 
-  it('blocks publish when tiers have missing prices without allowUnpriced', async () => {
-    prisma.billingPriceVersion.findUnique.mockResolvedValue({
-      id: 'v1',
-      status: BillingPriceVersionStatus.DRAFT,
-      priceBookId: 'book-1',
-      priceBook: { currency: 'EUR' },
-      tiers: [{ minVehicles: 1, maxVehicles: null, unitPriceCents: null, sortOrder: 0 }],
-    });
-
-    await expect(svc.publishVersion('v1')).rejects.toBeInstanceOf(BadRequestException);
+  it('delegates composite SaveDraft unchanged', async () => {
+    const input = {
+      lockVersion: 2,
+      versionLabel: 'v3',
+      effectiveFrom: null,
+      tierMode: BillingTierMode.VOLUME,
+      tiers: [{ minVehicles: 1, maxVehicles: null, unitPriceCents: 500 }],
+    };
+    mutations.saveDraftVersion.mockResolvedValue({ id: 'v1', lockVersion: 3 });
+    await svc.saveDraftVersion('v1', input, 'actor');
+    expect(mutations.saveDraftVersion).toHaveBeenCalledWith('v1', input, 'actor');
   });
 
-  it('blocks publish with overlapping tiers', async () => {
-    prisma.billingPriceVersion.findUnique.mockResolvedValue({
-      id: 'v1',
-      status: BillingPriceVersionStatus.DRAFT,
-      priceBookId: 'book-1',
-      priceBook: { currency: 'EUR' },
-      tiers: [
-        { minVehicles: 1, maxVehicles: 10, unitPriceCents: 100, sortOrder: 0 },
-        { minVehicles: 8, maxVehicles: 20, unitPriceCents: 90, sortOrder: 1 },
-      ],
+  it('delegates publish to the pinned-session authority', async () => {
+    mutations.publishVersion.mockResolvedValue({ id: 'v1', status: 'ACTIVE' });
+    const effectiveFrom = new Date('2026-12-10T00:00:00.000Z');
+    await svc.publishVersion('v1', 'actor', effectiveFrom, false);
+    expect(mutations.publishVersion).toHaveBeenCalledWith('v1', {
+      actorUserId: 'actor',
+      effectiveFrom,
+      allowUnpriced: false,
     });
-
-    await expect(svc.publishVersion('v1')).rejects.toBeInstanceOf(BadRequestException);
   });
 
-  it('blocks archiving ACTIVE versions', async () => {
-    prisma.billingPriceVersion.findUnique.mockResolvedValue({
-      id: 'v1',
-      status: BillingPriceVersionStatus.ACTIVE,
+  it('delegates duplicate without mutating the source', async () => {
+    mutations.duplicatePublishedAsDraft.mockResolvedValue({ id: 'copy', lockVersion: 0 });
+    await expect(svc.duplicatePublishedAsDraft('v1', 'actor')).resolves.toEqual({
+      id: 'copy',
+      lockVersion: 0,
     });
-
-    await expect(svc.archiveVersion('v1')).rejects.toBeInstanceOf(ConflictException);
-  });
-
-  it('rolls back publish when audit logInTransaction fails', async () => {
-    prisma.billingPriceVersion.findUnique.mockResolvedValue({
-      id: 'v1',
-      status: BillingPriceVersionStatus.DRAFT,
-      priceBookId: 'book-1',
-      priceBook: { currency: 'EUR' },
-      tiers: [{ minVehicles: 1, maxVehicles: null, unitPriceCents: 100, sortOrder: 0 }],
-    });
-    prisma.billingPriceVersion.count.mockResolvedValue(1);
-    prisma.billingPriceVersion.update.mockResolvedValue({
-      id: 'v1',
-      status: BillingPriceVersionStatus.ACTIVE,
-      tiers: [],
-    });
-    audit.logInTransaction.mockRejectedValue(new Error('audit insert failed'));
-
-    await expect(svc.publishVersion('v1', 'actor')).rejects.toThrow('audit insert failed');
-    expect(prisma.$transaction).toHaveBeenCalled();
   });
 });
 
 describe('PricebookService simulation and usage', () => {
-  const audit = { log: jest.fn() };
   let prisma: any;
   let svc: PricebookService;
 
@@ -127,7 +90,7 @@ describe('PricebookService simulation and usage', () => {
         count: jest.fn(),
       },
     };
-    svc = new PricebookService(prisma, audit as any);
+    svc = new PricebookService(prisma, {} as any);
   });
 
   it('returns usage counts for a version', async () => {
