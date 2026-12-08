@@ -1,6 +1,5 @@
 import { masterDashboardP2c1Es } from './master-dashboard-p2c1-i18n-pack';
 import { masterDashboardP2c3Es } from './master-dashboard-p2c3-i18n-pack';
-import { masterDashboardP2c3Es } from './master-dashboard-p2c3-i18n-pack';
 
 export const masterDashboardEs = {
   'master.dashboard.page.title': 'Resumen de la plataforma',
