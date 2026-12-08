@@ -138,7 +138,14 @@ Harness emits `NEGATIVE_<name>=PASS` and `NEGATIVE_<name>_CAUSE=…` per row. Ex
 | **`origin/main` merge** | `PROGRESS_LEDGER` conflict resolved (P2C2 **MERGED** @ main + P2C3 branch row retained) |
 | **Vitest JSON script** | `backend/scripts/test/usr-p3b4-seal-d-vitest-failing-assertion-negative-proof.sh` |
 | **Local** | `MANIFEST_NEGATIVE_REGRESSIONS=PASS` including JSON line |
-| **Five workflows @ final HEAD** | _filled after push_ |
+| **Final PR HEAD** | `098f5ca01fadeaf8ce8a47ce1afc316c54e06e28` |
+| **PR mergeable** | **MERGEABLE** (with `main`; ledger conflict resolved) |
+| **SEAL-D** | **success** — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48137319055 |
+| **Vehicle** | **success** — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48137319165 |
+| **Legal** | **success** — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48137319323 |
+| **Dashboard P2B.5** | **success** — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48137318998 |
+| **USR-P3A PG** | **success** — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48137319003 |
+| **SEAL_D_VERDICT** | **PASS** (same-head five workflows, 2026-12-08 ~22:30 CET) |
 
 ### Suite execution artifacts (CI)
 
