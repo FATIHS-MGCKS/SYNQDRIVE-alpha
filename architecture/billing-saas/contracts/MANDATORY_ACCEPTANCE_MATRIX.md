@@ -149,3 +149,11 @@ validator and reviewed artifact instead.
 
 Skipped, quarantined, advisory, or manually waived mandatory rows are not PASS. P2–P6 merge
 completion does not authorize production deployment.
+
+## P2 implementation evidence index (2026-12-08)
+
+The individually traceable P2 implementation/result matrix is maintained in
+[`../evidence/P2_INTEGRITY_ATOMICITY_IMPLEMENTATION_2026-12-08.md`](../evidence/P2_INTEGRITY_ATOMICITY_IMPLEMENTATION_2026-12-08.md).
+That evidence does not mark P3 deletion/counter/cancellation, P4 reference admission,
+P5 Stripe parity/consumer, P6 frontend/i18n, P7 removal/traceability, or release rehearsal
+rows complete. Exact-head PASS remains pending until remote CI records the final commit SHA.
