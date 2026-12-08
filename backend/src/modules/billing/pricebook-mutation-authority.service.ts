@@ -28,6 +28,7 @@ const MUTATION_BUDGET_MS = PRICEBOOK_MUTATION_BUDGET_MS;
 const MUTATION_CLEANUP_BUDGET_MS = PRICEBOOK_MUTATION_CLEANUP_BUDGET_MS;
 const MAX_TRANSACTION_ATTEMPTS = 3;
 const LOCK_POLL_MS = 10;
+const POOL_CONNECTION_CAP_MS = 5_000;
 
 type VersionStatus = 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
 
@@ -207,9 +208,16 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
         'The price-book routing lookup deadline was exhausted.',
       );
     }
-    const client = await this.getPool().connect();
+    const client = await this.acquirePoolClient(executionDeadline);
     try {
-      await this.setSessionTimeouts(client, remainingMs);
+      const queryBudgetMs = Math.floor(executionDeadline - performance.now());
+      if (queryBudgetMs <= 0) {
+        throw pricebookConflict(
+          'CONCURRENT_PRICE_BOOK_MUTATION',
+          'The price-book routing lookup deadline was exhausted.',
+        );
+      }
+      await this.setSessionTimeouts(client, queryBudgetMs);
       const result = await client.query<{ price_book_id: string }>(
         'SELECT price_book_id FROM billing_price_versions WHERE id = $1',
         [priceVersionId],
@@ -222,6 +230,7 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
       }
       return result.rows[0].price_book_id;
     } finally {
+      await this.resetSessionTimeouts(client);
       client.release();
     }
   }
@@ -812,14 +821,13 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     let transactionOpen = false;
 
     try {
-      const connectBudgetMs = Math.max(1, Math.floor(deadline - performance.now()));
       try {
-        client = await this.getPool().connect();
+        client = await this.acquirePoolClient(deadline);
       } catch (error) {
         if (
           performance.now() >= deadline ||
           (error instanceof Error && error.message.includes('timeout exceeded')) ||
-          connectBudgetMs <= 0
+          (error instanceof Error && error.message.includes('connect deadline'))
         ) {
           throw pricebookConflict(
             'CONCURRENT_PRICE_BOOK_MUTATION',
@@ -919,7 +927,7 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
             transactionOpen = false;
           } catch (commitError) {
             transactionOpen = false;
-            const rolledBack = await this.cleanupRollback(client);
+            const rolledBack = await this.rawCleanupRollback(client);
             if (!rolledBack) {
               discardConnection = true;
               throw pricebookMutationOutcomeUnknown(
@@ -954,7 +962,7 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
           return result;
         } catch (error) {
           if (transactionOpen) {
-            const rolledBack = await this.cleanupRollback(client);
+            const rolledBack = await this.rawCleanupRollback(client);
             transactionOpen = false;
             if (!rolledBack) {
               discardConnection = true;
@@ -1015,6 +1023,9 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
         if (discardConnection || (lockOwned && !releaseProven)) {
           discardConnection = true;
         }
+        if (!discardConnection) {
+          await this.resetSessionTimeouts(client);
+        }
         client.release(discardConnection);
       }
     }
@@ -1055,8 +1066,8 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     const tierIds = tiers.map((tier) => tier.id);
     const references = await client.query<{ reference_count: string }>(
       `SELECT (
-         (SELECT count(*) FROM billing_subscription_items WHERE price_tier_id = ANY($1::uuid[])) +
-         (SELECT count(*) FROM billing_usage_snapshots WHERE price_tier_id = ANY($1::uuid[]))
+         (SELECT count(*) FROM billing_subscription_items WHERE price_tier_id = ANY($1::text[])) +
+         (SELECT count(*) FROM billing_usage_snapshots WHERE price_tier_id = ANY($1::text[]))
        )::text AS reference_count`,
       [tierIds],
     );
@@ -1081,7 +1092,7 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
       this.pool = new Pool({
         connectionString: prismaConnectionStringForPg(databaseUrl),
         max: Number.parseInt(process.env.PRICEBOOK_MUTATION_POOL_SIZE ?? '8', 10),
-        connectionTimeoutMillis: MUTATION_BUDGET_MS,
+        connectionTimeoutMillis: POOL_CONNECTION_CAP_MS,
         application_name: 'synqdrive-pricebook-mutation-v2',
       });
     }
@@ -1092,10 +1103,40 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     return performance.now() + MUTATION_BUDGET_MS;
   }
 
+  private async acquirePoolClient(executionDeadline: number): Promise<PoolClient> {
+    const remainingMs = Math.floor(executionDeadline - performance.now());
+    if (remainingMs <= 0) {
+      throw pricebookConflict(
+        'CONCURRENT_PRICE_BOOK_MUTATION',
+        'The price-book mutation connection deadline was exhausted.',
+      );
+    }
+    const waitMs = Math.min(remainingMs, POOL_CONNECTION_CAP_MS);
+    let timer: NodeJS.Timeout | undefined;
+    try {
+      return await Promise.race([
+        this.getPool().connect(),
+        new Promise<PoolClient>((_, reject) => {
+          timer = setTimeout(
+            () => reject(Object.assign(new Error('connect deadline exhausted'), { code: '57014' })),
+            waitMs,
+          );
+        }),
+      ]);
+    } finally {
+      if (timer) {
+        clearTimeout(timer);
+      }
+    }
+  }
+
   private async setSessionTimeouts(client: PoolClient, remainingMs: number): Promise<void> {
     const timeout = `${Math.max(1, Math.floor(remainingMs))}ms`;
-    await client.query(`SET statement_timeout = '${timeout}'`);
-    await client.query(`SET lock_timeout = '${timeout}'`);
+    await client.query(`SET statement_timeout = '${timeout}'; SET lock_timeout = '${timeout}'`);
+  }
+
+  private async resetSessionTimeouts(client: PoolClient): Promise<void> {
+    await client.query('RESET statement_timeout; RESET lock_timeout;').catch(() => undefined);
   }
 
   private async businessQuery<T extends QueryResultRow>(
@@ -1127,11 +1168,34 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     }) as PoolClient;
   }
 
-  private async cleanupRollback(client: PoolClient): Promise<boolean> {
+  private async rawCleanupRollback(client: PoolClient): Promise<boolean> {
     return client.query('ROLLBACK').then(
       () => true,
       () => false,
     );
+  }
+
+  private async cleanupRollback(client: PoolClient, cleanupDeadline: number): Promise<boolean> {
+    try {
+      await this.cleanupQuery(client, cleanupDeadline, 'ROLLBACK');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private async cleanupQuery(
+    client: PoolClient,
+    cleanupDeadline: number,
+    text: string,
+    values?: unknown[],
+  ) {
+    const remaining = Math.floor(cleanupDeadline - performance.now());
+    if (remaining <= 0) {
+      throw new Error('cleanup deadline exhausted');
+    }
+    await this.setSessionTimeouts(client, remaining);
+    return client.query(text, values);
   }
 
   private async runMutationCleanup(
@@ -1147,23 +1211,23 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
   ): Promise<void> {
     const cleanupDeadline = performance.now() + MUTATION_CLEANUP_BUDGET_MS;
     try {
-      await this.setSessionTimeouts(
-        client,
-        Math.max(1, Math.floor(cleanupDeadline - performance.now())),
-      );
       if (state.transactionOpen) {
-        const rolledBack = await this.cleanupRollback(client);
+        const rolledBack = await this.cleanupRollback(client, cleanupDeadline);
         if (!rolledBack) {
           state.onDiscard();
         }
       }
       if (state.lockOwned && !state.discardConnection) {
         try {
-          const unlocked = await client.query<{ unlocked: boolean }>(
+          const unlocked = await this.cleanupQuery(
+            client,
+            cleanupDeadline,
             'SELECT pg_advisory_unlock(hashtext($1)) AS unlocked',
             [priceBookId],
           );
-          state.onReleaseProven(unlocked.rows[0]?.unlocked === true);
+          state.onReleaseProven(
+            (unlocked.rows[0] as { unlocked?: boolean } | undefined)?.unlocked === true,
+          );
         } catch {
           state.onReleaseProven(false);
         }

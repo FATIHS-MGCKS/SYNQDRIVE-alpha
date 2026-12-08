@@ -9,11 +9,13 @@ import {
   BusinessType,
   PrismaClient,
 } from '@prisma/client';
-import { Pool, PoolClient } from 'pg';
+import { Pool } from 'pg';
+import { interceptPoolConnectQueries } from './testing/pricebook-pool-query-mock';
 import { PricebookMutationAuthorityService } from './pricebook-mutation-authority.service';
 import { assertPricebookPublishDisposablePostgres } from './testing/pricebook-publish-disposable-postgres-preflight';
 
-const LIVE = process.env.PRICEBOOK_PUBLISH_POSTGRES_INTEGRATION === '1';
+const OPT_IN = 'PRICEBOOK_PUBLISH_POSTGRES_INTEGRATION';
+const LIVE = process.env[OPT_IN] === '1';
 
 function pgConnectionString() {
   const parsed = new URL(process.env.DATABASE_URL!);
@@ -81,7 +83,7 @@ async function seedDraft(prisma: PrismaClient, bookId: string) {
   let authority: PricebookMutationAuthorityService;
 
   beforeAll(() => {
-    assertPricebookPublishDisposablePostgres();
+    assertPricebookPublishDisposablePostgres(OPT_IN);
     authority = new PricebookMutationAuthorityService();
   });
 
@@ -94,18 +96,13 @@ async function seedDraft(prisma: PrismaClient, bookId: string) {
     it('returns PRICEBOOK_MUTATION_OUTCOME_UNKNOWN when COMMIT cannot be confirmed', async () => {
       const { book } = await seedBook(prisma, 'SEAL_R01_COMMIT');
       const draft = await seedDraft(prisma, book.id);
-      const original = PoolClient.prototype.query;
       let sawCommit = false;
-      const spy = jest.spyOn(PoolClient.prototype, 'query').mockImplementation(async function (
-        this: PoolClient,
-        ...args: unknown[]
-      ) {
-        const sql = String(args[0] ?? '');
+      const spy = interceptPoolConnectQueries(({ sql, args, originalQuery }) => {
         if (sql.trim() === 'COMMIT') {
           sawCommit = true;
           throw new Error('connection terminated unexpectedly');
         }
-        return original.apply(this, args as never);
+        return originalQuery(...(args as Parameters<typeof originalQuery>));
       });
       try {
         const caught = await authority
@@ -147,8 +144,11 @@ async function seedDraft(prisma: PrismaClient, bookId: string) {
       },
     });
 
-    async function expectPayloadInsertRejects(overrides: Partial<ReturnType<typeof baseValid>> & {
-      payload?: Record<string, unknown>;
+    async function expectPayloadInsertRejects(overrides: {
+      id?: string;
+      aggregateId?: string;
+      idempotencyKey?: string;
+      payload?: unknown;
     }) {
       const fixture = { ...baseValid(), ...overrides };
       const payload = overrides.payload ?? fixture.payload;
@@ -219,7 +219,7 @@ async function seedDraft(prisma: PrismaClient, bookId: string) {
         await expectPayloadInsertRejects({ payload: clone });
         return;
       }
-      await expectPayloadInsertRejects(overrides as never);
+      await expectPayloadInsertRejects(overrides as Parameters<typeof expectPayloadInsertRejects>[0]);
     });
 
     it('accepts distinguishable valid NONE and STRIPE payload targets', async () => {

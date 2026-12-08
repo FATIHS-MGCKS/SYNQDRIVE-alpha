@@ -48,10 +48,26 @@ withdrawn until real implementation and executed PostgreSQL proof landed.
 - Migration `20261208150000_billing_pricebook_p2_seal_b_publication_invariants`:
   replaces forgeable GUC marker checks with DB-enforced first-publication rules
   (INSERT draft-only, single DRAFT→ACTIVE+publisher metadata, tier count ≥ 1).
+- Migration `20261208160000_billing_pricebook_p2_seal_b_lifecycle_and_tier_integrity`
+  (**P2 regression closeout C01/C02**): explicit never-published **DRAFT→ARCHIVED**
+  without publication metadata; `billing_assert_publishable_draft_tiers` enforces tier
+  count, ordering, boundaries, overlaps, and unlimited-last at first publication.
 - Application `set_config('synqdrive.pricebook.publish_version_id', …)` removed from
   `publishVersion`.
 - **Executable:** Seal-B adversarial SQL (direct `published_at`, forged GUC, invalid
-  ACTIVE transition, publish without tiers) plus authoritative `publishVersion` success.
+  ACTIVE transition, publish without tiers) plus authoritative `publishVersion` success;
+  `pricebook-p2-closeout.postgres.integration.spec.ts` (archive command + overlap/min tier
+  SQL rejection + allowUnpriced app contract).
+
+## C03 — deadline and cleanup (closeout)
+
+- Pool checkout bounded by **remaining business budget** (`acquirePoolClient`); routing
+  recomputes query budget after checkout; session timeouts reset on release unless the
+  connection is discarded.
+- In-flight faults use **raw** `ROLLBACK`; `runMutationCleanup` uses the separate 200 ms
+  cleanup envelope for rollback/unlock.
+- **text[]** tier-reference guard fixes `pricebook-p2-atomicity` PostgreSQL failures
+  (`price_tier_id` is TEXT).
 
 ## B06 / B07
 

@@ -38,6 +38,12 @@ FROM information_schema.triggers
 WHERE event_object_schema = current_schema()
   AND event_object_table = 'billing_price_books'
   AND trigger_name = 'billing_guard_published_price_book_v3'
+UNION ALL
+SELECT 'P2_PUBLISHABLE_TIER_ASSERT_FN', count(*)::bigint
+FROM pg_proc p
+JOIN pg_namespace n ON n.oid = p.pronamespace
+WHERE n.nspname = current_schema()
+  AND p.proname = 'billing_assert_publishable_draft_tiers'
 ORDER BY evidence;
 
 -- Q10B: lock revision and payload-v2 protocol exposures.

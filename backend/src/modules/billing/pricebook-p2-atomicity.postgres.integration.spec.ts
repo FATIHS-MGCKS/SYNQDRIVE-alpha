@@ -521,7 +521,7 @@ async function seedDraft(
         include: { tiers: true },
       });
       expect(persisted.versionLabel).toBe('v1');
-      expect(persisted.lockVersion).toBe(0);
+      expect(persisted).toMatchObject({ lockVersion: 0 });
       expect(persisted.tiers[0].unitPriceCents).toBe(777);
     } finally {
       await executePg(`

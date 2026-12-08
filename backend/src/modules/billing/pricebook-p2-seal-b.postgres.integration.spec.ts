@@ -9,6 +9,7 @@ import {
   PrismaClient,
 } from '@prisma/client';
 import { Pool } from 'pg';
+import { interceptPoolConnectQueries } from './testing/pricebook-pool-query-mock';
 import {
   PRICEBOOK_MUTATION_BUDGET_MS,
   PRICEBOOK_MUTATION_CLEANUP_BUDGET_MS,
@@ -172,23 +173,14 @@ async function seedDraft(prisma: PrismaClient, bookId: string, unitPriceCents = 
       const { book } = await seedBook(prisma, 'SEAL_B03_RETRY');
       const draft = await seedDraft(prisma, book.id);
       let commitAttempts = 0;
-      const connect = Pool.prototype.connect;
-      const connectSpy = jest.spyOn(Pool.prototype, 'connect').mockImplementation(async function (
-        this: Pool,
-      ) {
-        const client = await connect.call(this);
-        const originalQuery = client.query.bind(client);
-        client.query = (async (...args: unknown[]) => {
-          const sql = String(args[0] ?? '');
-          if (sql.trim() === 'COMMIT') {
-            commitAttempts += 1;
-            if (commitAttempts === 1) {
-              throw Object.assign(new Error('serialization failure'), { code: '40001' });
-            }
+      const connectSpy = interceptPoolConnectQueries(({ sql, args, originalQuery }) => {
+        if (sql.trim() === 'COMMIT') {
+          commitAttempts += 1;
+          if (commitAttempts === 1) {
+            throw Object.assign(new Error('serialization failure'), { code: '40001' });
           }
-          return originalQuery(...(args as Parameters<typeof originalQuery>));
-        }) as typeof client.query;
-        return client;
+        }
+        return originalQuery(...(args as Parameters<typeof originalQuery>));
       });
       try {
         await expect(
@@ -250,21 +242,12 @@ async function seedDraft(prisma: PrismaClient, bookId: string, unitPriceCents = 
       const { book } = await seedBook(prisma, 'SEAL_B03_UNKNOWN');
       const draft = await seedDraft(prisma, book.id);
       let sawCommit = false;
-      const connect = Pool.prototype.connect;
-      const connectSpy = jest.spyOn(Pool.prototype, 'connect').mockImplementation(async function (
-        this: Pool,
-      ) {
-        const client = await connect.call(this);
-        const originalQuery = client.query.bind(client);
-        client.query = (async (...args: unknown[]) => {
-          const sql = String(args[0] ?? '');
-          if (sql.trim() === 'COMMIT') {
-            sawCommit = true;
-            throw new Error('connection terminated unexpectedly');
-          }
-          return originalQuery(...(args as Parameters<typeof originalQuery>));
-        }) as typeof client.query;
-        return client;
+      const connectSpy = interceptPoolConnectQueries(({ sql, args, originalQuery }) => {
+        if (sql.trim() === 'COMMIT') {
+          sawCommit = true;
+          throw new Error('connection terminated unexpectedly');
+        }
+        return originalQuery(...(args as Parameters<typeof originalQuery>));
       });
       try {
         const caught = await authority
