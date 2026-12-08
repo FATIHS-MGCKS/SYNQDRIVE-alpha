@@ -103,6 +103,8 @@ import {
 
   ReplaceTiersDto,
 
+  SaveDraftPriceVersionDto,
+
   SimulatePriceVersionDto,
 
   StripeCustomerPortalDto,
@@ -114,6 +116,7 @@ import {
   RunBillingReconciliationDto,
 
 } from './dto/billing.dto';
+import { draftRevisionRequired } from './pricebook-mutation.errors';
 
 import { TenantInvoiceQueryDto } from './dto/tenant-billing-invoices.dto';
 import {
@@ -1412,17 +1415,68 @@ export class BillingController {
 
   ) {
 
+    if (body.lockVersion == null) throw draftRevisionRequired();
+
     return this.pricebookService.patchDraftVersion(
 
       versionId,
 
       {
 
+        lockVersion: body.lockVersion,
+
         versionLabel: body.versionLabel,
 
-        effectiveFrom: body.effectiveFrom ? new Date(body.effectiveFrom) : undefined,
+        effectiveFrom:
+          body.effectiveFrom === null
+            ? null
+            : body.effectiveFrom
+              ? new Date(body.effectiveFrom)
+              : undefined,
 
         tierMode: body.tierMode,
+
+      },
+
+      req?.user?.id,
+
+    );
+
+  }
+
+
+
+  @Put('admin/billing/price-versions/:versionId/draft')
+
+  @Roles('MASTER_ADMIN')
+
+  async saveDraftPriceVersion(
+
+    @Param('versionId') versionId: string,
+
+    @Body() body: SaveDraftPriceVersionDto,
+
+    @Req() req: any,
+
+  ) {
+
+    if (body.lockVersion == null) throw draftRevisionRequired();
+
+    return this.pricebookService.saveDraftVersion(
+
+      versionId,
+
+      {
+
+        lockVersion: body.lockVersion,
+
+        versionLabel: body.versionLabel,
+
+        effectiveFrom: body.effectiveFrom ? new Date(body.effectiveFrom) : null,
+
+        tierMode: body.tierMode,
+
+        tiers: body.tiers,
 
       },
 
@@ -1448,7 +1502,19 @@ export class BillingController {
 
   ) {
 
-    return this.pricebookService.replaceDraftTiers(versionId, body.tiers, req?.user?.id);
+    if (body.lockVersion == null) throw draftRevisionRequired();
+
+    return this.pricebookService.replaceDraftTiers(
+
+      versionId,
+
+      body.lockVersion,
+
+      body.tiers,
+
+      req?.user?.id,
+
+    );
 
   }
 
@@ -1479,6 +1545,24 @@ export class BillingController {
       body.allowUnpriced ?? false,
 
     );
+
+  }
+
+
+
+  @Post('admin/billing/price-versions/:versionId/duplicate')
+
+  @Roles('MASTER_ADMIN')
+
+  async duplicatePriceVersion(
+
+    @Param('versionId') versionId: string,
+
+    @Req() req: any,
+
+  ) {
+
+    return this.pricebookService.duplicatePublishedAsDraft(versionId, req?.user?.id);
 
   }
 

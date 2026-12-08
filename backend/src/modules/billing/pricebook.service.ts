@@ -1,23 +1,16 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   BillingInterval,
   BillingModel,
   BillingPriceVersionStatus,
   BillingTierMode,
-  Prisma,
 } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
-import { BillingAuditService } from './billing-audit.service';
+import { calculateVolumePricing } from './billing-calculation.util';
 import {
-  calculateVolumePricing,
-  PriceTierInput,
-  validateTiersNoOverlap,
-} from './billing-calculation.util';
+  SaveDraftMutationInput,
+  PricebookMutationAuthorityService,
+} from './pricebook-mutation-authority.service';
 
 export interface CreatePriceBookInput {
   name: string;
@@ -75,7 +68,7 @@ export interface SimulatePriceVersionResult {
 export class PricebookService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly audit: BillingAuditService,
+    private readonly mutations: PricebookMutationAuthorityService,
   ) {}
 
   async findDefaultPriceBook(asOf: Date = new Date()) {
@@ -97,16 +90,10 @@ export class PricebookService {
       where: {
         priceBookId,
         status: BillingPriceVersionStatus.ACTIVE,
-        OR: [
-          { effectiveFrom: null },
-          { effectiveFrom: { lte: asOf } },
-        ],
+        OR: [{ effectiveFrom: null }, { effectiveFrom: { lte: asOf } }],
         AND: [
           {
-            OR: [
-              { effectiveTo: null },
-              { effectiveTo: { gte: asOf } },
-            ],
+            OR: [{ effectiveTo: null }, { effectiveTo: { gte: asOf } }],
           },
         ],
       },
@@ -256,11 +243,9 @@ export class PricebookService {
       discountCents = Math.min(discountCents, baseAmountCents);
     }
 
-    const netCents =
-      baseAmountCents != null ? Math.max(0, baseAmountCents - discountCents) : null;
+    const netCents = baseAmountCents != null ? Math.max(0, baseAmountCents - discountCents) : null;
     const taxRateBps = input.taxRateBps ?? 1900;
-    const taxCents =
-      netCents != null ? Math.round((netCents * taxRateBps) / 10_000) : null;
+    const taxCents = netCents != null ? Math.round((netCents * taxRateBps) / 10_000) : null;
     const grossCents = netCents != null && taxCents != null ? netCents + taxCents : null;
 
     return {
@@ -332,205 +317,51 @@ export class PricebookService {
 
   async patchDraftVersion(
     priceVersionId: string,
-    patch: { versionLabel?: string; effectiveFrom?: Date; tierMode?: BillingTierMode },
+    patch: {
+      lockVersion: number;
+      versionLabel?: string;
+      effectiveFrom?: Date | null;
+      tierMode?: BillingTierMode;
+    },
     actorUserId?: string,
   ) {
-    const version = await this.prisma.billingPriceVersion.findUnique({
-      where: { id: priceVersionId },
-    });
-    if (!version) throw new NotFoundException('Price version not found');
-    if (version.status !== BillingPriceVersionStatus.DRAFT) {
-      throw new ConflictException('Only DRAFT versions can be edited');
-    }
+    return this.mutations.patchDraftVersionLegacy(priceVersionId, patch, actorUserId);
+  }
 
-    const updated = await this.prisma.billingPriceVersion.update({
-      where: { id: priceVersionId },
-      data: {
-        versionLabel: patch.versionLabel,
-        effectiveFrom: patch.effectiveFrom,
-        tierMode: patch.tierMode,
-      },
-      include: { tiers: { orderBy: { sortOrder: 'asc' } } },
-    });
+  async saveDraftVersion(
+    priceVersionId: string,
+    input: SaveDraftMutationInput,
+    actorUserId?: string,
+  ) {
+    return this.mutations.saveDraftVersion(priceVersionId, input, actorUserId);
+  }
 
-    await this.audit.log({
-      actorUserId,
-      action: 'PRICE_VERSION_PATCHED',
-      entityType: 'BillingPriceVersion',
-      entityId: priceVersionId,
-      before: version,
-      after: updated,
-    });
-
-    return updated;
+  async duplicatePublishedAsDraft(priceVersionId: string, actorUserId?: string) {
+    return this.mutations.duplicatePublishedAsDraft(priceVersionId, actorUserId);
   }
 
   async archiveVersion(priceVersionId: string, actorUserId?: string) {
-    const version = await this.prisma.billingPriceVersion.findUnique({
-      where: { id: priceVersionId },
-    });
-    if (!version) throw new NotFoundException('Price version not found');
-    if (version.status === BillingPriceVersionStatus.ARCHIVED) {
-      return version;
-    }
-    if (version.status === BillingPriceVersionStatus.ACTIVE) {
-      throw new ConflictException(
-        'Cannot archive an ACTIVE price version. Publish a replacement version first.',
-      );
-    }
-
-    const updated = await this.prisma.billingPriceVersion.update({
-      where: { id: priceVersionId },
-      data: {
-        status: BillingPriceVersionStatus.ARCHIVED,
-        effectiveTo: new Date(),
-      },
-    });
-
-    await this.audit.log({
-      actorUserId,
-      action: 'PRICE_VERSION_ARCHIVED',
-      entityType: 'BillingPriceVersion',
-      entityId: priceVersionId,
-      before: version,
-      after: updated,
-    });
-
-    return updated;
+    return this.mutations.archiveDraftVersion(priceVersionId, actorUserId);
   }
 
   async createPriceBook(input: CreatePriceBookInput, actorUserId?: string) {
-    const catalogKey = input.productKey.trim().toUpperCase();
-    const catalogProduct = await this.prisma.billingCatalogProduct.findUnique({
-      where: { key: catalogKey },
-      select: { id: true, key: true },
-    });
-    if (!catalogProduct) {
-      throw new BadRequestException({
-        message: 'Unknown catalog product key',
-        productKey: input.productKey,
-      });
-    }
-
-    if (input.isDefault) {
-      await this.prisma.billingPriceBook.updateMany({
-        where: { isDefault: true },
-        data: { isDefault: false },
-      });
-    }
-
-    const book = await this.prisma.billingPriceBook.create({
-      data: {
-        name: input.name,
-        productKey: catalogProduct.key,
-        billingProductId: catalogProduct.id,
-        billingModel: input.billingModel ?? BillingModel.PER_CONNECTED_VEHICLE,
-        interval: input.interval ?? BillingInterval.MONTHLY,
-        currency: input.currency ?? 'EUR',
-        isDefault: input.isDefault ?? false,
-      },
-    });
-
-    await this.audit.log({
-      actorUserId,
-      action: 'PRICEBOOK_CREATED',
-      entityType: 'BillingPriceBook',
-      entityId: book.id,
-      after: book,
-    });
-
-    return book;
+    return this.mutations.createPriceBook(input, actorUserId);
   }
 
   async createDraftVersion(
     priceBookId: string,
     opts?: { versionLabel?: string; tierMode?: BillingTierMode; actorUserId?: string },
   ) {
-    await this.getPriceBook(priceBookId);
-
-    const latest = await this.prisma.billingPriceVersion.findFirst({
-      where: { priceBookId },
-      orderBy: { versionNumber: 'desc' },
-    });
-    const versionNumber = (latest?.versionNumber ?? 0) + 1;
-
-    const version = await this.prisma.billingPriceVersion.create({
-      data: {
-        priceBookId,
-        versionNumber,
-        versionLabel: opts?.versionLabel ?? `v${versionNumber}`,
-        status: BillingPriceVersionStatus.DRAFT,
-        tierMode: opts?.tierMode ?? BillingTierMode.VOLUME,
-        createdByUserId: opts?.actorUserId ?? null,
-      },
-    });
-
-    await this.audit.log({
-      actorUserId: opts?.actorUserId,
-      action: 'PRICE_VERSION_DRAFT_CREATED',
-      entityType: 'BillingPriceVersion',
-      entityId: version.id,
-      after: version,
-    });
-
-    return version;
+    return this.mutations.createDraftVersion(priceBookId, opts ?? {});
   }
 
   async replaceDraftTiers(
     priceVersionId: string,
+    lockVersion: number,
     tiers: UpsertTierInput[],
     actorUserId?: string,
   ) {
-    const version = await this.prisma.billingPriceVersion.findUnique({
-      where: { id: priceVersionId },
-      include: { priceBook: { select: { currency: true } } },
-    });
-    if (!version) throw new NotFoundException('Price version not found');
-    if (version.status !== BillingPriceVersionStatus.DRAFT) {
-      throw new ConflictException('Only DRAFT versions can be edited');
-    }
-
-    const tierInputs: PriceTierInput[] = tiers.map((t, i) => ({
-      minVehicles: t.minVehicles,
-      maxVehicles: t.maxVehicles ?? null,
-      unitPriceCents: t.unitPriceCents ?? null,
-      sortOrder: t.sortOrder ?? i,
-    }));
-
-    const errors = validateTiersNoOverlap(tierInputs, { currency: version.priceBook.currency });
-    if (errors.length > 0) {
-      throw new BadRequestException({ message: 'Invalid price tiers', errors });
-    }
-
-    await this.prisma.$transaction([
-      this.prisma.billingPriceTier.deleteMany({ where: { priceVersionId } }),
-      ...tierInputs.map((t) =>
-        this.prisma.billingPriceTier.create({
-          data: {
-            priceVersionId,
-            minVehicles: t.minVehicles,
-            maxVehicles: t.maxVehicles,
-            unitPriceCents: t.unitPriceCents,
-            sortOrder: t.sortOrder ?? 0,
-          },
-        }),
-      ),
-    ]);
-
-    const updated = await this.prisma.billingPriceVersion.findUnique({
-      where: { id: priceVersionId },
-      include: { tiers: { orderBy: { sortOrder: 'asc' } } },
-    });
-
-    await this.audit.log({
-      actorUserId,
-      action: 'PRICE_TIERS_UPDATED',
-      entityType: 'BillingPriceVersion',
-      entityId: priceVersionId,
-      after: updated,
-    });
-
-    return updated;
+    return this.mutations.replaceDraftTiersLegacy(priceVersionId, lockVersion, tiers, actorUserId);
   }
 
   async publishVersion(
@@ -539,107 +370,11 @@ export class PricebookService {
     effectiveFrom?: Date,
     allowUnpriced = false,
   ) {
-    const version = await this.prisma.billingPriceVersion.findUnique({
-      where: { id: priceVersionId },
-      include: {
-        tiers: true,
-        priceBook: { select: { currency: true } },
-      },
+    return this.mutations.publishVersion(priceVersionId, {
+      actorUserId,
+      effectiveFrom,
+      allowUnpriced,
     });
-    if (!version) throw new NotFoundException('Price version not found');
-    if (version.status !== BillingPriceVersionStatus.DRAFT) {
-      throw new ConflictException('Only DRAFT versions can be published');
-    }
-
-    if (version.tiers.length === 0) {
-      throw new BadRequestException('Cannot publish a version without tiers');
-    }
-
-    const overlapErrors = validateTiersNoOverlap(
-      version.tiers.map((t) => ({
-        minVehicles: t.minVehicles,
-        maxVehicles: t.maxVehicles,
-        unitPriceCents: t.unitPriceCents,
-        sortOrder: t.sortOrder,
-      })),
-      { currency: version.priceBook.currency },
-    );
-    if (overlapErrors.length > 0) {
-      throw new BadRequestException({ message: 'Cannot publish overlapping tiers', overlapErrors });
-    }
-
-    if (!allowUnpriced) {
-      const missingPrice = version.tiers.some((t) => t.unitPriceCents == null);
-      if (missingPrice) {
-        throw new BadRequestException(
-          'Cannot publish version with missing unit prices. Set allowUnpriced=true to override.',
-        );
-      }
-    }
-
-    const transitionAt = effectiveFrom ?? new Date();
-    const publishedAt = new Date();
-    const supersedeNow = transitionAt.getTime() <= publishedAt.getTime();
-
-    const published = await this.prisma.$transaction(
-      async (tx) => {
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${version.priceBookId}))`;
-
-        const priorActive = await tx.billingPriceVersion.count({
-          where: {
-            priceBookId: version.priceBookId,
-            status: BillingPriceVersionStatus.ACTIVE,
-            id: { not: priceVersionId },
-          },
-        });
-
-        if (priorActive > 0) {
-          await tx.billingPriceVersion.updateMany({
-            where: {
-              priceBookId: version.priceBookId,
-              status: BillingPriceVersionStatus.ACTIVE,
-              id: { not: priceVersionId },
-            },
-            data: supersedeNow
-              ? {
-                  status: BillingPriceVersionStatus.ARCHIVED,
-                  effectiveTo: transitionAt,
-                }
-              : {
-                  effectiveTo: transitionAt,
-                },
-          });
-        }
-
-        const activated = await tx.billingPriceVersion.update({
-          where: { id: priceVersionId },
-          data: {
-            status: BillingPriceVersionStatus.ACTIVE,
-            effectiveFrom: transitionAt,
-            publishedAt,
-          },
-          include: { tiers: { orderBy: { sortOrder: 'asc' } } },
-        });
-
-        await this.audit.logInTransaction(tx, {
-          actorUserId,
-          action: 'PRICE_VERSION_PUBLISHED',
-          entityType: 'BillingPriceVersion',
-          entityId: priceVersionId,
-          before: version,
-          after: activated,
-        });
-
-        return activated;
-      },
-      {
-        isolationLevel: 'Serializable',
-        maxWait: 10_000,
-        timeout: 30_000,
-      },
-    );
-
-    return published;
   }
 
   async getPricingConfiguration() {

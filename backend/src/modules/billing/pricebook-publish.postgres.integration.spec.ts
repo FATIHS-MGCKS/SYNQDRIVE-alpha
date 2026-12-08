@@ -11,8 +11,8 @@ import {
   PrismaClient,
 } from '@prisma/client';
 import { ConflictException } from '@nestjs/common';
-import { BillingAuditService } from './billing-audit.service';
 import { PricebookService } from './pricebook.service';
+import { PricebookMutationAuthorityService } from './pricebook-mutation-authority.service';
 import { assertPricebookPublishDisposablePostgres } from './testing/pricebook-publish-disposable-postgres-preflight';
 
 const OPT_IN = 'PRICEBOOK_PUBLISH_POSTGRES_INTEGRATION';
@@ -29,6 +29,7 @@ async function createPublishedActiveVersion(
     data: {
       priceBookId: bookId,
       versionNumber,
+      versionLabel: `v${versionNumber}`,
       status: BillingPriceVersionStatus.DRAFT,
       tierMode: BillingTierMode.VOLUME,
       tiers: {
@@ -71,14 +72,17 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
   jest.setTimeout(120_000);
   const prisma = new PrismaClient();
   let svc: PricebookService;
+  let authority: PricebookMutationAuthorityService;
   const catalogKeys: string[] = [];
 
   beforeAll(() => {
     assertPricebookPublishDisposablePostgres(OPT_IN);
-    svc = new PricebookService(prisma as never, new BillingAuditService(prisma as never));
+    authority = new PricebookMutationAuthorityService();
+    svc = new PricebookService(prisma as never, authority);
   });
 
   afterAll(async () => {
+    await authority.onModuleDestroy();
     await prisma.$disconnect();
   });
 
@@ -122,7 +126,6 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
       where: { entityId: draft.id, action: 'PRICE_VERSION_PUBLISHED' },
     });
     expect(auditCount).toBe(1);
-
   });
 
   it('rejects second publish of same version (idempotent guard)', async () => {
@@ -133,6 +136,7 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
       data: {
         priceBookId: bookId,
         versionNumber: 1,
+        versionLabel: 'v1',
         status: BillingPriceVersionStatus.DRAFT,
         tierMode: BillingTierMode.VOLUME,
         tiers: {
@@ -142,13 +146,14 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
     });
 
     await svc.publishVersion(draft.id, 'actor-test');
-    await expect(svc.publishVersion(draft.id, 'actor-test')).rejects.toBeInstanceOf(ConflictException);
+    await expect(svc.publishVersion(draft.id, 'actor-test')).rejects.toBeInstanceOf(
+      ConflictException,
+    );
 
     const auditCount = await prisma.billingAuditLog.count({
       where: { entityId: draft.id, action: 'PRICE_VERSION_PUBLISHED' },
     });
     expect(auditCount).toBe(1);
-
   });
 
   it('getPricingConfiguration does not surface future-effective ACTIVE as current', async () => {
@@ -175,6 +180,7 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
       data: {
         priceBookId: bookId,
         versionNumber: 2,
+        versionLabel: 'v2',
         status: BillingPriceVersionStatus.DRAFT,
         tierMode: BillingTierMode.VOLUME,
         tiers: {
@@ -208,6 +214,7 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
       data: {
         priceBookId: bookId,
         versionNumber: 2,
+        versionLabel: 'v2',
         status: BillingPriceVersionStatus.DRAFT,
         tierMode: BillingTierMode.VOLUME,
         tiers: {
@@ -225,7 +232,6 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
 
     const applicableNow = await svc.findActiveVersion(bookId, new Date());
     expect(applicableNow?.id).toBe(active.id);
-
   });
 
   it('blocks mutating published tier rows and illegal version mutation', async () => {
@@ -236,6 +242,7 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
       data: {
         priceBookId: bookId,
         versionNumber: 1,
+        versionLabel: 'v1',
         status: BillingPriceVersionStatus.DRAFT,
         tierMode: BillingTierMode.VOLUME,
         tiers: {
@@ -260,7 +267,6 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
         data: { versionLabel: 'mutated' },
       }),
     ).rejects.toThrow();
-
   });
 
   it('leaves only one ACTIVE version per book after sequential supersede publishes', async () => {
@@ -273,6 +279,7 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
       data: {
         priceBookId: bookId,
         versionNumber: 2,
+        versionLabel: 'v2',
         status: BillingPriceVersionStatus.DRAFT,
         tierMode: BillingTierMode.VOLUME,
         tiers: {
@@ -284,6 +291,7 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
       data: {
         priceBookId: bookId,
         versionNumber: 3,
+        versionLabel: 'v3',
         status: BillingPriceVersionStatus.DRAFT,
         tierMode: BillingTierMode.VOLUME,
         tiers: {
@@ -315,6 +323,7 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
       data: {
         priceBookId: bookId,
         versionNumber: 2,
+        versionLabel: 'v2',
         status: BillingPriceVersionStatus.DRAFT,
         tierMode: BillingTierMode.VOLUME,
         tiers: {
@@ -326,6 +335,7 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
       data: {
         priceBookId: bookId,
         versionNumber: 3,
+        versionLabel: 'v3',
         status: BillingPriceVersionStatus.DRAFT,
         tierMode: BillingTierMode.VOLUME,
         tiers: {

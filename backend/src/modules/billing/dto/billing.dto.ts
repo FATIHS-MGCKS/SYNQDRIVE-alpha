@@ -1,5 +1,6 @@
 import {
   IsBoolean,
+  IsDefined,
   IsIn,
   IsInt,
   IsISO8601,
@@ -8,6 +9,7 @@ import {
   Min,
   MinLength,
   ValidateNested,
+  ValidateIf,
   ArrayMinSize,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -58,6 +60,12 @@ export class PriceTierDto {
 }
 
 export class ReplaceTiersDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  lockVersion?: number;
+
   @ValidateNested({ each: true })
   @Type(() => PriceTierDto)
   @ArrayMinSize(1)
@@ -66,16 +74,46 @@ export class ReplaceTiersDto {
 
 export class PatchPriceVersionDto {
   @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  lockVersion?: number;
+
+  @IsOptional()
   @IsString()
   versionLabel?: string;
 
   @IsOptional()
   @IsISO8601()
-  effectiveFrom?: string;
+  effectiveFrom?: string | null;
 
   @IsOptional()
   @IsIn(['VOLUME', 'GRADUATED'])
   tierMode?: 'VOLUME' | 'GRADUATED';
+}
+
+export class SaveDraftPriceVersionDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  lockVersion?: number;
+
+  @IsString()
+  versionLabel!: string;
+
+  @IsDefined()
+  @ValidateIf((_object, value) => value !== null)
+  @IsISO8601()
+  effectiveFrom!: string | null;
+
+  @IsIn(['VOLUME', 'GRADUATED'])
+  tierMode!: 'VOLUME' | 'GRADUATED';
+
+  @ValidateNested({ each: true })
+  @Type(() => PriceTierDto)
+  @ArrayMinSize(1)
+  tiers!: PriceTierDto[];
 }
 
 export class SimulatePriceVersionDto {

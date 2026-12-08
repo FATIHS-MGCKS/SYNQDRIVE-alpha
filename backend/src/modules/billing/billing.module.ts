@@ -4,6 +4,7 @@ import { BillingController } from './billing.controller';
 import { StripeWebhookController } from './stripe-webhook.controller';
 import { BillingService } from './billing.service';
 import { PricebookService } from './pricebook.service';
+import { PricebookMutationAuthorityService } from './pricebook-mutation-authority.service';
 import { BillingUsageService } from './billing-usage.service';
 import { BillingAuditService } from './billing-audit.service';
 import { BillableVehiclesService } from './billable-vehicles.service';
@@ -83,6 +84,7 @@ import { StripeWebhookProcessorService } from './stripe-webhook.processor';
   providers: [
     BillingService,
     PricebookService,
+    PricebookMutationAuthorityService,
     BillingUsageService,
     BillingAuditService,
     BillableVehiclesService,
@@ -154,6 +156,7 @@ import { StripeWebhookProcessorService } from './stripe-webhook.processor';
   exports: [
     BillingService,
     PricebookService,
+    PricebookMutationAuthorityService,
     BillingUsageService,
     BillingAuditService,
     BillableVehiclesService,
