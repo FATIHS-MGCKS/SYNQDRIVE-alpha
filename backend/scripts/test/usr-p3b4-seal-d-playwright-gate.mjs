@@ -115,19 +115,27 @@ function readExecutionResults(jsonPath) {
   if (!jsonPath || !fs.existsSync(jsonPath)) return results;
   const data = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
 
-  const walk = (nodes, parentFile = '') => {
+  const walk = (nodes, parentFile = '', titlePrefixes = []) => {
     for (const suite of nodes ?? []) {
       const file = path.basename(suite.file ?? parentFile ?? '');
+      const suiteTitle = typeof suite.title === 'string' ? suite.title.trim() : '';
+      const isFileSuite = suiteTitle.endsWith('.spec.ts') || suiteTitle.endsWith('.test.ts');
+      const prefixes =
+        suiteTitle && !isFileSuite && suiteTitle !== file
+          ? [...titlePrefixes, suiteTitle]
+          : titlePrefixes;
+
       for (const spec of suite.specs ?? []) {
         const line = spec.line;
-        const title = spec.title;
+        const title =
+          prefixes.length > 0 ? [...prefixes, spec.title].join(' › ') : spec.title;
         for (const test of spec.tests ?? []) {
           const project = test.projectName ?? test.projectId ?? 'unknown';
           const status = test.results?.[0]?.status ?? 'missing';
           results.set(mandatoryKey({ project, file, line, title }), status);
         }
       }
-      walk(suite.suites, file || parentFile);
+      walk(suite.suites, file || parentFile, prefixes);
     }
   };
   walk(data.suites);
