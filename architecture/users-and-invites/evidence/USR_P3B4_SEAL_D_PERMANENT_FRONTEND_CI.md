@@ -57,6 +57,7 @@ Intentionally failing/skipped fixtures live **outside** production gate paths:
 | Playwright zero listed | `frontend/e2e/negative-harness-only/seal-d-zero-listed.spec.ts` (file exists; **0** listable tests) |
 
 - **`frontend/vitest.config.ts`** — `exclude: ['**/negative-harness-only/**']` so harness Vitest fixtures are outside the normal frontend `vitest list` selection.
+- **`frontend/vitest.seal-d-negative-harness.config.ts`** — used **only** when SEAL-D vitest gate manifest paths include `negative-harness-only` (negative harness / JSON proof).
 - **`bash backend/scripts/test/usr-p3b4-seal-d-production-selection-proof.sh`** — manifest Vitest paths exclude `negative-harness-only`; **`npx vitest list`** output must not reference `seal-d-vitest-fail` / `negative-harness-only`; explicit list of the harness fixture path must be empty; Playwright `testIgnore: **/negative-harness-only/**` (see `frontend/e2e/playwright.config.ts`); default `--list` contains no harness specs unless `USR_P3B4_SEAL_D_INCLUDE_NEGATIVE_HARNESS=1`.
 - Negative Playwright proofs use **temp manifests** pointing at harness specs only; production manifest lists five `master-security-access-*.spec.ts` files only.
 
@@ -129,6 +130,15 @@ Harness emits `NEGATIVE_<name>=PASS` and `NEGATIVE_<name>_CAUSE=…` per row. Ex
 | **SEAL-D CI (push @ 575117910)** | **FAIL** (Playwright flake `mobile-390` timeout) — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48096793957 |
 | **Inherited four gates @ 88f4b5178 / tip** | `pull_request` batch **not observed** after proof push (Vehicle/Legal/Dashboard/USR-P3A); prior same-branch green @ `e7a37cd13` |
 | **SEAL_D_VERDICT @ proof SHA** | **HOLD** until inherited four gates re-run on same HEAD as green SEAL-D |
+
+## Attestation — Vitest JSON negative proof + merge `main` (pending final HEAD CI)
+
+| Field | Value |
+|-------|-------|
+| **`origin/main` merge** | `PROGRESS_LEDGER` conflict resolved (P2C2 **MERGED** @ main + P2C3 branch row retained) |
+| **Vitest JSON script** | `backend/scripts/test/usr-p3b4-seal-d-vitest-failing-assertion-negative-proof.sh` |
+| **Local** | `MANIFEST_NEGATIVE_REGRESSIONS=PASS` including JSON line |
+| **Five workflows @ final HEAD** | _filled after push_ |
 
 ### Suite execution artifacts (CI)
 
