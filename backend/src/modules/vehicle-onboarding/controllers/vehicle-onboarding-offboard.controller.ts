@@ -11,7 +11,8 @@ import { parseOffboardRequestBody } from '../policy/offboard-request.validation'
 import { VehicleOnboardingOffboardService } from '../services/vehicle-onboarding-offboard.service';
 
 @Controller('admin/vehicle-onboarding')
-@UseGuards(RolesGuard, MasterVehicleOffboardAdmissionGuard, MasterVehicleOffboardMfaGuard)
+// Platform MASTER_ADMIN authority is enforced with typed VO5C-P4A codes before generic RBAC.
+@UseGuards(MasterVehicleOffboardAdmissionGuard, RolesGuard, MasterVehicleOffboardMfaGuard)
 @RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_INTEGRATIONS)
 @Roles('MASTER_ADMIN')
 export class VehicleOnboardingOffboardController {
