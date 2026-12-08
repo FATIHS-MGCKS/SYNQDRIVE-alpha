@@ -6,7 +6,7 @@ const mobileChromium = {
 };
 
 const p2b5PlaywrightJsonReport = process.env.MASTER_DASHBOARD_P2B5_PLAYWRIGHT_JSON_REPORT;
-/** SEAL-D (`USR_P3B4_SEAL_D_PLAYWRIGHT_JSON_REPORT`) and P2B5 share optional JSON reporter output. */
+/** SEAL-D (`USR_P3B4_SEAL_D_PLAYWRIGHT_JSON_REPORT`) supplies per-suite JSON; P2B5 may set its own path. */
 const sealDPlaywrightJsonReport = process.env.USR_P3B4_SEAL_D_PLAYWRIGHT_JSON_REPORT;
 const reporters: Parameters<typeof defineConfig>[0]['reporter'] = [
   ['list'],
