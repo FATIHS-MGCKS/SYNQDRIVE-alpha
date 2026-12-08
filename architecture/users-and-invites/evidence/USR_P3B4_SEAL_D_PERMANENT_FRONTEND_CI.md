@@ -68,12 +68,19 @@ Expect: `MANIFEST_NEGATIVE_REGRESSIONS=PASS`.
 
 **`SEAL_D_VERDICT=PASS`** only when on the exact PR HEAD both SEAL-D checks, SEAL-D negative harness, and inherited critical gates (Vehicle, Legal, Dashboard, USR-P3A PG) are green.
 
-## Attestation
+## Attestation (2026-12-08 CET)
 
 | Field | Value |
 |-------|-------|
-| Prior PASS (matrix bind) | `e4e150059` — run `47941101445` |
-| **SEAL_D_ACCEPTANCE** | Pending exact-head GH after suite reconciliation + negative harness expansion (this change set) |
-| Local proofs | `MANIFEST_NEGATIVE_REGRESSIONS=PASS`; Vitest gate **225/225**; Playwright list preflight **576** |
+| **PR HEAD (SEAL-D acceptance)** | `a31a69bb4a1d58210f6ff4ec4c99a07d94a889d8` |
+| **SEAL_D_ACCEPTANCE** | **PASS** — workflow https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48030769556 |
+| Vitest | **225/225** (42 files; SA **206**) |
+| Playwright | **576** — per-suite `*.execution.json` reconciliation all **passed** |
+| Negative harness | 6 proofs → `MANIFEST_NEGATIVE_REGRESSIONS=PASS` |
+| CI gate | `USR-P3B4-SEAL-D-CI-GATE=PASS` (three jobs explicit) |
+| Inherited Vehicle/Legal/Dashboard/USR-P3A on this HEAD | **not dispatched** (`pull_request` batch stale; last green ~`479541788*` @ 2026-12-08 01:29 UTC) |
+| **SEAL_D_VERDICT** | **HOLD** until inherited critical gates re-run on this HEAD or a descendant |
 
-Update this row and `SEAL_D_VERDICT` in the progress ledger when GitHub finishes on the final PR commit.
+### Suite execution artifacts (CI)
+
+`usr-p3b4-seal-d-evidence/playwright/usr-p3b4-seal-d-playwright-suite-{SEAL_C_ACCEPTANCE,SEAL_C_RESPONSIVE,P3A2_PROVISIONING,P3A3C_ACCEPTANCE,P3A3C_STEP_UP}.execution.json`
