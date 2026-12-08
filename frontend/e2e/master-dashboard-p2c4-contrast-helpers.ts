@@ -37,6 +37,13 @@ export const P2C4_CHIP_CLASSES = [
 ] as const;
 
 /** WCAG 2.2 text contrast requirement from computed px + weight. */
+/** Reuse the worker-launched browser (CI installs chromium for GATE_FRONTEND_DASHBOARD). */
+export function playwrightWorkerBrowser(page: Page): Browser {
+  const browser = page.context().browser();
+  expect(browser, 'Playwright worker browser required for isolated contexts').not.toBeNull();
+  return browser!;
+}
+
 export function wcagTextContrastRequirement(fontSizePx: number, fontWeight: number): number {
   const bold = fontWeight >= 700;
   const largeText = fontSizePx >= 24 || (fontSizePx >= 18.67 && bold);

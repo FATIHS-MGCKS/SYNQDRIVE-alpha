@@ -18,6 +18,7 @@ import {
   measureRenderedSqChips,
   maybeExpandPlatformGroup,
   openDashboardWithLoadingObservation,
+  playwrightWorkerBrowser,
   runE16FailedRefreshFlow,
   seriousCriticalFingerprints,
   type ContrastMatrixRow,
@@ -61,8 +62,9 @@ test.beforeEach(({ }, testInfo) => {
 
 test.describe.configure({ mode: 'serial' });
 
-test('P2C.4 strict contrast — axe matrix E01–E16', async ({ browser }) => {
+test('P2C.4 strict contrast — axe matrix E01–E16', async ({ page }) => {
   test.setTimeout(1_200_000);
+  const browser = playwrightWorkerBrowser(page);
   const matrix: ContrastMatrixRow[] = [];
 
   for (const scenario of MATRIX_SCENARIOS) {
@@ -154,7 +156,8 @@ test('P2C.4 strict contrast — axe matrix E01–E16', async ({ browser }) => {
   expect(matrix.every((r) => r.isolation.themeVerified && r.isolation.viewportVerified)).toBe(true);
 });
 
-test('P2C.4 — historical fingerprint reconciliation (E03 desktop light)', async ({ browser }) => {
+test('P2C.4 — historical fingerprint reconciliation (E03 desktop light)', async ({ page: workerPage }) => {
+  const browser = playwrightWorkerBrowser(workerPage);
   const { context, page } = await createIsolatedMasterDashboardPage(browser, 'E03', 'light', {
     width: 1440,
     height: 900,
@@ -180,8 +183,9 @@ test('P2C.4 — historical fingerprint reconciliation (E03 desktop light)', asyn
   }
 });
 
-test('P2C.4 — computed contrast (composited) chips, muted, focus — light + dark', async ({ browser }) => {
+test('P2C.4 — computed contrast (composited) chips, muted, focus — light + dark', async ({ page }) => {
   test.setTimeout(120_000);
+  const browser = playwrightWorkerBrowser(page);
   const allSamples: Record<string, ContrastSample[]> = {};
   for (const theme of ['light', 'dark'] as const) {
     const { context, page } = await createIsolatedMasterDashboardPage(browser, 'E03', theme, {
@@ -215,8 +219,9 @@ test('P2C.4 — computed contrast (composited) chips, muted, focus — light + d
   );
 });
 
-test('P2C.4 — shared token consumers (rendered browser)', async ({ browser }) => {
+test('P2C.4 — shared token consumers (rendered browser)', async ({ page }) => {
   test.setTimeout(240_000);
+  const browser = playwrightWorkerBrowser(page);
   const rows: SharedConsumerRow[] = [];
   for (const theme of ['light', 'dark'] as const) {
     const { context: masterCtx, page: masterPage } = await createIsolatedMasterDashboardPage(
