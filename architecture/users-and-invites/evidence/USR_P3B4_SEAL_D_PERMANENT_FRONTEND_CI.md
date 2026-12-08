@@ -115,13 +115,20 @@ Harness emits `NEGATIVE_<name>=PASS` and `NEGATIVE_<name>_CAUSE=…` per row. Ex
 | USR-P3A PostgreSQL | **PASS** — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48056470877 |
 | **SEAL_D_VERDICT** | **PASS** (same-head `e7a37cd13428832dbbdeb6313c542a755ba94013`, 2026-12-08 ~15:05 CET) |
 
-## Attestation — open proofs closed (pending final HEAD CI)
+## Attestation — open proofs closed (`88f4b5178`)
 
 | Field | Value |
 |-------|-------|
-| **Changes** | Vitest `exclude` + `vitest list` proof; Playwright `seal-d-zero-listed.spec.ts`; negative harness `listed=0` proof |
-| **Local** | `production-selection-proof` + `negative-harness` → `MANIFEST_NEGATIVE_REGRESSIONS=PASS` |
-| **Final HEAD / five workflows** | _filled after last push_ |
+| **Proof-closure SHA** | `88f4b51782a8b33d2c0c3924cdc1abf24430e5cc` |
+| **Vitest isolation** | `frontend/vitest.config.ts` `exclude`; `production-selection-proof` asserts `vitest list` omits harness fixture |
+| **Vitest negative** | harness runs `seal-d-vitest-fail.test.ts` only → `Vitest floor failed` / `AssertionError` |
+| **Playwright zero listed** | `seal-d-zero-listed.spec.ts` on disk → gate `listed=0 mandatory=0` |
+| **Playwright missing declared** | unchanged — `DECLARED-MISSING.spec.ts` not on disk |
+| **Local harness** | `MANIFEST_NEGATIVE_REGRESSIONS=PASS` |
+| **SEAL-D CI (push @ 88f4b5178)** | **PASS** — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48086874152 |
+| **SEAL-D CI (push @ 575117910)** | **FAIL** (Playwright flake `mobile-390` timeout) — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48096793957 |
+| **Inherited four gates @ 88f4b5178 / tip** | `pull_request` batch **not observed** after proof push (Vehicle/Legal/Dashboard/USR-P3A); prior same-branch green @ `e7a37cd13` |
+| **SEAL_D_VERDICT @ proof SHA** | **HOLD** until inherited four gates re-run on same HEAD as green SEAL-D |
 
 ### Suite execution artifacts (CI)
 

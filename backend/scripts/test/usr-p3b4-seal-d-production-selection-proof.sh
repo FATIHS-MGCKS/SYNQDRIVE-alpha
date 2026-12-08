@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Prove SEAL-D production Vitest/Playwright selection excludes negative-harness-only fixtures.
+# USR-P3B.4 SEAL-D — vitest list + manifest path contract (evidence @ 88f4b5178).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 MANIFEST="$ROOT/scripts/test/usr-p3b4-seal-d-frontend-gate-manifest.json"
