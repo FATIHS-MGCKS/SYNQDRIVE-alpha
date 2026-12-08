@@ -49,7 +49,7 @@
 | STS14 | PASS | No new `aria-live` regions |
 | STS15 | PASS | P2C.1/P2C.2 tests unchanged intent |
 | STS16 | PASS | Contrast debt documented below |
-| STS17 | PENDING_CI | Exact-head `master-dashboard-certification` |
+| STS17 | PENDING_CI | Exact-head run on `1ce8dc459`+ after axe/playwright seal (prior `48019177903` failed Playwright axe + typecheck) |
 
 ## STS16 — Remaining accessibility debt (unchanged)
 
