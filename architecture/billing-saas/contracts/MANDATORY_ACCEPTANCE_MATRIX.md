@@ -165,3 +165,11 @@ R01–R06 hardening (`pricebook-p2-seal-a.postgres.integration.spec.ts`,
 `pricebook-p2-outbox-isolation.contract.spec.ts`, migration
 `20261208140000_billing_pricebook_p2_seal_a_payload_validation`). R07 documents VO-5B as a
 pre-existing `origin/main` RolesGuard ordering mismatch (out of P2 implementation scope).
+
+## P2 Final Seal-B evidence index (2026-12-08)
+
+[`../evidence/P2_INTEGRITY_SEAL_B_2026-12-08.md`](../evidence/P2_INTEGRITY_SEAL_B_2026-12-08.md) —
+B01 exact HEAD attestation; B02–B05 explicit cases in
+`pricebook-p2-seal-b.postgres.integration.spec.ts`; B06 disposable PostgreSQL gate +
+`pricebook-publish-postgres-ci.yml`; B07 VO-5B resolution via merged PR #2567. Not inferred
+from Seal-A completion.
