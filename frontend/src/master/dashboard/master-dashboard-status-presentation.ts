@@ -2,6 +2,7 @@
  * Master Dashboard P2C.3 — canonical consumer-visible status label mapping (OD-P2C-03).
  * Maps API / DTO enum tokens to i18n keys only; never mutates canonical values.
  */
+import type { StatusTone } from '../../components/patterns';
 import type { MasterDashboardTranslate } from './dashboard.utils';
 import type {
   DashboardDomainStatusLevel,
@@ -91,13 +92,6 @@ export function translateDashboardResilienceComponentStatus(
   return translateWithPrefix('master.dashboard.resilienceStatus', raw, t);
 }
 
-export function translateDashboardRestoreValidationStatus(
-  raw: string | null | undefined,
-  t: MasterDashboardTranslate,
-): string {
-  return translateWithPrefix('master.dashboard.restoreValidation', raw, t);
-}
-
 export function translateDashboardResilienceSource(
   raw: string | null | undefined,
   t: MasterDashboardTranslate,
@@ -105,46 +99,13 @@ export function translateDashboardResilienceSource(
   return translateWithPrefix('master.dashboard.resilienceSource', raw, t);
 }
 
-export function translateDashboardFreshnessCoverage(
-  raw: string | null | undefined,
-  t: MasterDashboardTranslate,
-): string {
+/** Readiness dependency check status → visual tone (orthogonal to vehicle freshness buckets). */
+export function readinessCheckStatusTone(raw: string | null | undefined): StatusTone {
   const token = normalizeStatusToken(raw);
-  if (token === 'fresh' || token === 'ok') {
-    return t('master.dashboard.freshnessCoverage.fresh');
-  }
-  if (token === 'stale' || token === 'failed') {
-    return t('master.dashboard.freshnessCoverage.stale');
-  }
-  if (token === 'unavailable' || token === 'unknown' || token === 'none' || !token) {
-    return t('master.dashboard.freshnessCoverage.unavailable');
-  }
-  return translateWithPrefix('master.dashboard.freshnessCoverage', raw, t);
-}
-
-export function translateDashboardQueueRowStatus(
-  raw: string | null | undefined,
-  t: MasterDashboardTranslate,
-): string {
-  return translateWithPrefix('master.dashboard.queueStatus', raw, t);
-}
-
-export function translateDashboardQueueMonitoringAvailability(
-  raw: string | null | undefined,
-  t: MasterDashboardTranslate,
-): string {
-  return translateWithPrefix('master.dashboard.queueMonitoring', raw, t);
-}
-
-export function translateDashboardCanonicalAggregate(
-  raw: string | null | undefined,
-  t: MasterDashboardTranslate,
-): string {
-  const token = (raw ?? '').trim().toUpperCase().replace(/-/g, '_');
-  if (!token) return t(DASHBOARD_STATUS_UNSUPPORTED_KEY);
-  const key = `master.dashboard.canonical.${token}`;
-  const out = t(key);
-  return out === key ? t(DASHBOARD_STATUS_UNSUPPORTED_KEY) : out;
+  if (token === 'ok') return 'success';
+  if (token === 'warning' || token === 'degraded') return 'warning';
+  if (token === 'failed' || token === 'error') return 'critical';
+  return 'neutral';
 }
 
 /** Localized aria label: domain pill + status level (not color-only). */

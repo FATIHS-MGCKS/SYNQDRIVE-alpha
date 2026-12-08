@@ -14,7 +14,7 @@
 | Surface | Raw before P2C.3 | Authority after |
 |---------|------------------|-----------------|
 | Overall / platform chip | i18n `overall.*` (ok) | `translateDashboardOverallStatus` |
-| Domain pills (sidebar list) | dot only; no spoken status | `dashboardDomainStatusAriaLabel` + `domainLevel.*` |
+| Domain pills (sidebar list) | colored dot only (STS12 gap) | visible `domainLevel.*` text in `StatusChip` + `dashboardDomainStatusAriaLabel` |
 | Incident / org severity | fallback to raw enum | `translateDashboardSeverity` |
 | Readiness dependency checks | `check.status` string | `check.status.*` + `check.name.*` |
 | DIMO token poll line | `tokenHealthStatus` raw | `token.*` |
@@ -22,7 +22,7 @@
 | Attention reason codes | unknown codes echoed | `attention.unsupported` |
 | Freshness buckets | unknown codes echoed | `status.unsupported` |
 | Sidebar footer | already `master.nav.systemStatus*` | unchanged (consistent degraded/unknown) |
-| Coverage aggregate (API) | not consumer-rendered on dashboard | `canonical.*` + `freshnessCoverage.*` tested |
+| Coverage aggregate (API) | not consumer-rendered on dashboard | **no speculative mapping** — removed unused `freshnessCoverage` / `canonical.*` / queue packs (STS07) |
 
 ## STS02 — Canonical mapping authority
 
@@ -42,9 +42,9 @@
 | STS07 | PASS | Semantic mapping only; tones unchanged |
 | STS08 | PASS | Retained signals still use `presentationKey` + uncertain copy |
 | STS09 | PASS | Sidebar + dashboard share overall/degraded semantics |
-| STS10 | PASS | Render test STS10 aria-label |
-| STS11 | PASS | StatusChip `title` / aria-label carry text labels |
-| STS12 | PASS | Text labels on chips; color is supplementary |
+| STS10 | PASS | `master-dashboard-p2c3-render-a11y.test.tsx` nine-locale aria-label |
+| STS11 | PASS | Nine-locale expand/collapse, focus, readiness labels in render tests |
+| STS12 | PASS | Domain pills render localized status text (not color-only dots) |
 | STS13 | PASS | No keyboard/focus handler changes |
 | STS14 | PASS | No new `aria-live` regions |
 | STS15 | PASS | P2C.1/P2C.2 tests unchanged intent |

@@ -50,6 +50,7 @@ import {
   translateDashboardResilienceSource,
   translateDashboardSeverity,
   translateDashboardTokenHealth,
+  readinessCheckStatusTone,
 } from '../dashboard/master-dashboard-status-presentation';
 import {
   formatDashboardInteger,
@@ -261,10 +262,10 @@ function StatusHero({
           >
             <StatusChip
               tone={domainLevelTone(domainStatus[key])}
-              className="!px-1 !py-0 !text-[9px]"
+              className="!px-1.5 !py-0 !text-[9px] !font-bold tabular-nums"
               title={translateDashboardDomainLevel(domainStatus[key], t)}
             >
-              ●
+              {translateDashboardDomainLevel(domainStatus[key], t)}
             </StatusChip>
             {t(dashboardDomainKey(key) as Parameters<typeof t>[0])}
           </button>
@@ -389,7 +390,7 @@ function PlatformStatusCompact({
       details: Object.entries(checks).map(([name, check]) => (
         <div key={name} className="flex justify-between py-1 text-xs">
           <span>{translateDashboardReadinessCheckName(name, t)}</span>
-          <StatusChip tone={check.status === 'ok' ? 'success' : 'critical'}>
+          <StatusChip tone={readinessCheckStatusTone(check.status)}>
             {translateDashboardReadinessCheckStatus(check.status, t)}
           </StatusChip>
         </div>

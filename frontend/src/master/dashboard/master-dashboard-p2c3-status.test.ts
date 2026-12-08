@@ -12,10 +12,11 @@ import { masterDashboardEs } from '../../i18n/translations/master-dashboard.es';
 import { masterDashboardTr } from '../../i18n/translations/master-dashboard.tr';
 import { masterDashboardIt } from '../../i18n/translations/master-dashboard.it';
 import {
+  readinessCheckStatusTone,
   translateDashboardAttentionReason,
-  translateDashboardCanonicalAggregate,
   translateDashboardDomainLevel,
   translateDashboardReadinessCheckStatus,
+  translateDashboardResilienceComponentStatus,
   translateDashboardSeverity,
   translateDashboardTokenHealth,
 } from './master-dashboard-status-presentation';
@@ -36,12 +37,13 @@ const tEn = (key: string, vars?: Record<string, string | number>) =>
   translateKey('en', key as never, vars).text;
 
 describe('P2C.3 — master dashboard status presentation', () => {
-  it('STS03 — P2C.3 keys exist in all nine locales', () => {
+  it('STS03 — P2C.3 keys exist with non-empty values in all nine locales', () => {
     for (const locale of OFFICIAL_PRODUCT_LOCALE_CODES) {
       const dict = byLocale[locale];
       for (const key of MASTER_DASHBOARD_P2C3_KEY_LIST) {
         const value = dict[key as keyof typeof dict];
-        expect(String(value).trim().length, `${locale}:${key}`).toBeGreaterThan(1);
+        expect(value, `${locale}:${key} undefined`).toBeDefined();
+        expect(String(value).trim().length, `${locale}:${key} empty`).toBeGreaterThan(1);
       }
     }
   });
@@ -52,15 +54,29 @@ describe('P2C.3 — master dashboard status presentation', () => {
     expect(translateDashboardTokenHealth('NOT_A_REAL_TOKEN_STATE', tEn)).toBe('Status unavailable');
     expect(translateDashboardReadinessCheckStatus('mystery', tEn)).toBe('Status unavailable');
     expect(translateDashboardAttentionReason('CUSTOM_REASON_CODE', tEn)).toBe('Needs attention');
-    expect(translateDashboardCanonicalAggregate('BROKEN_AGGREGATE', tEn)).toBe('Status unavailable');
+    expect(translateDashboardResilienceComponentStatus('BROKEN_AGGREGATE', tEn)).toBe('Status unavailable');
   });
 
-  it('STS02/STS07 — canonical mappings preserve known API tokens', () => {
+  it('STS07 — resilience backup component statuses are not conflated with vehicle freshness', () => {
+    expect(translateDashboardResilienceComponentStatus('ok', tEn)).toBe('OK');
+    expect(translateDashboardResilienceComponentStatus('stale', tEn)).toBe('Stale');
+    expect(translateDashboardResilienceComponentStatus('failed', tEn)).toBe('Failed');
+    expect(translateDashboardResilienceComponentStatus('failed', tEn)).not.toContain('Fresh');
+  });
+
+  it('STS07 — readiness check tones align with semantic status (not freshness)', () => {
+    expect(readinessCheckStatusTone('ok')).toBe('success');
+    expect(readinessCheckStatusTone('error')).toBe('critical');
+    expect(readinessCheckStatusTone('failed')).toBe('critical');
+    expect(readinessCheckStatusTone('warning')).toBe('warning');
+    expect(readinessCheckStatusTone('mystery')).toBe('neutral');
+  });
+
+  it('STS02/STS07 — domain and severity mappings preserve known API tokens', () => {
     expect(translateDashboardDomainLevel('ok', tEn)).toBe('Normal');
+    expect(translateDashboardDomainLevel('critical', tEn)).toBe('Critical');
     expect(translateDashboardSeverity('critical', tEn)).toBe('Critical');
-    expect(translateDashboardTokenHealth('valid', tEn)).toBe('valid');
-    expect(translateDashboardCanonicalAggregate('HEALTHY', tEn)).toBe('Healthy');
-    expect(translateDashboardCanonicalAggregate('DEGRADED', tEn)).toBe('Degraded');
+    expect(translateDashboardTokenHealth('warning', tEn)).toBe('Warning');
   });
 
   it('STS08 — retained presentation keys remain translatable (smoke)', () => {
