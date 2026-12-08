@@ -39,6 +39,12 @@ import {
   translateDashboardFreshness,
   type MasterDashboardTranslate,
 } from '../dashboard/dashboard.utils';
+import {
+  formatDashboardInteger,
+  formatDashboardMrrMagnitude,
+  formatDashboardPercentWholeUnits,
+} from '../dashboard/master-dashboard-format';
+import type { SupportedLocale } from '../../i18n/locales';
 import { applyMasterDrilldownUrl } from '../navigation/master-drilldown';
 import type { MasterView } from '../navigation/master-nav.types';
 import {
@@ -70,6 +76,14 @@ function navigate(
   if (!onViewChange) return;
   const resolvedView = applyMasterDrilldownUrl(view, params);
   onViewChange(resolvedView);
+}
+
+function formatDashboardCount(
+  value: number | null | undefined,
+  locale: SupportedLocale,
+  t: MasterDashboardTranslate,
+): string {
+  return formatDashboardInteger(value, locale, t('master.dashboard.billing.metric.unavailable'));
 }
 
 function StatusHero({
@@ -144,7 +158,9 @@ function StatusHero({
           {hasProblems ? (
             <p className="text-sm text-foreground">
               <span className="font-semibold">
-                {t('master.dashboard.incidents.activeProblems', { count: incidentSummary.count })}
+                {t('master.dashboard.incidents.activeProblems', {
+                  count: formatDashboardCount(incidentSummary.count, locale, t),
+                })}
               </span>
               {incidentSummary.highestSeverity && (
                 <>
@@ -198,7 +214,7 @@ function StatusHero({
           {incidentSummary.affectedOrganizationCount > 0 && (
             <p className="text-xs text-muted-foreground">
               {t('master.dashboard.affectedOrgs', {
-                count: incidentSummary.affectedOrganizationCount,
+                count: formatDashboardCount(incidentSummary.affectedOrganizationCount, locale, t),
               })}
             </p>
           )}
@@ -245,11 +261,13 @@ function IncidentList({
   incidents,
   observationAt,
   t,
+  locale,
   onNavigate,
 }: {
   incidents: DashboardIncidentDto[];
   observationAt: string;
   t: MasterDashboardTranslate;
+  locale: SupportedLocale;
   onNavigate: (view: string, params?: Record<string, string>) => void;
 }) {
   if (incidents.length === 0) {
@@ -258,7 +276,7 @@ function IncidentList({
         <p className="text-sm text-muted-foreground flex items-center gap-2">
           <Shield className="h-4 w-4 text-[color:var(--status-positive)]" aria-hidden />
           {t('master.dashboard.incidents.empty', {
-            time: formatRelativeSinceLocalized(observationAt, t),
+            time: formatRelativeSinceLocalized(observationAt, t, locale),
           })}
         </p>
       </MasterPageSection>
@@ -289,7 +307,7 @@ function IncidentList({
                 <p className="text-sm font-semibold text-foreground">{incident.summary}</p>
                 <p className="text-xs text-muted-foreground">
                   {t('master.dashboard.incidents.sinceImpact', {
-                    duration: formatDurationSinceLocalized(incident.firstSeen, t),
+                    duration: formatDurationSinceLocalized(incident.firstSeen, t, locale),
                     impact: incident.impact,
                   })}
                 </p>
@@ -311,7 +329,7 @@ function IncidentList({
           className="mt-2 text-xs font-semibold text-[color:var(--brand-ink)] hover:underline"
           onClick={() => onNavigate('platform-ops', { platformOps: 'incidents' })}
         >
-          {t('master.dashboard.incidents.showAll', { count: incidents.length })}
+          {t('master.dashboard.incidents.showAll', { count: formatDashboardCount(incidents.length, locale, t) })}
         </button>
       )}
     </MasterPageSection>
@@ -321,10 +339,12 @@ function IncidentList({
 function PlatformStatusCompact({
   data,
   t,
+  locale,
   onNavigate,
 }: {
   data: MasterDashboardOperationalDto;
   t: MasterDashboardTranslate;
+  locale: SupportedLocale;
   onNavigate: (view: string, params?: Record<string, string>) => void;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -359,8 +379,12 @@ function PlatformStatusCompact({
         queueState.availability !== 'observed'
           ? t('master.dashboard.processing.unavailable')
           : (queueMetrics.queueCritical ?? 0) > 0
-            ? t('master.dashboard.processing.criticalQueues', { count: queueMetrics.queueCritical ?? 0 })
-            : t('master.dashboard.processing.failedJobs', { count: queueMetrics.failedJobs ?? 0 }),
+            ? t('master.dashboard.processing.criticalQueues', {
+                count: formatDashboardCount(queueMetrics.queueCritical ?? 0, locale, t),
+              })
+            : t('master.dashboard.processing.failedJobs', {
+                count: formatDashboardCount(queueMetrics.failedJobs ?? 0, locale, t),
+              }),
       tone:
         queueState.availability !== 'observed'
           ? 'neutral'
@@ -371,12 +395,22 @@ function PlatformStatusCompact({
         <div className="space-y-1 text-xs text-muted-foreground">
           <p>
             {t('master.dashboard.processing.errorRatePolls', {
-              percent: monitoring?.errorRatePercent ?? t('master.dashboard.billing.metric.unavailable'),
+              percent:
+                monitoring?.errorRatePercent == null
+                  ? t('master.dashboard.billing.metric.unavailable')
+                  : formatDashboardPercentWholeUnits(
+                      monitoring.errorRatePercent,
+                      locale,
+                      t('master.dashboard.billing.metric.unavailable'),
+                    ),
             })}
           </p>
           <p>
             {t('master.dashboard.processing.unhealthyWorkers', {
-              count: monitoring?.unhealthyWorkers ?? t('master.dashboard.billing.metric.unavailable'),
+              count:
+                monitoring?.unhealthyWorkers == null
+                  ? t('master.dashboard.billing.metric.unavailable')
+                  : formatDashboardCount(monitoring.unhealthyWorkers, locale, t),
             })}
           </p>
           <p>
@@ -384,7 +418,7 @@ function PlatformStatusCompact({
               count:
                 queueMetrics.failedJobs == null
                   ? t('master.dashboard.billing.metric.unavailable')
-                  : queueMetrics.failedJobs,
+                  : formatDashboardCount(queueMetrics.failedJobs, locale, t),
             })}
           </p>
         </div>
@@ -402,22 +436,32 @@ function PlatformStatusCompact({
         <div className="space-y-1 text-xs text-muted-foreground">
           <p>
             {t('master.dashboard.external.dimoConnected', {
-              connected: data.connectivity?.platform.dimoConnected ?? t('master.dashboard.billing.metric.unavailable'),
-              total: data.connectivity?.platform.dimoTotal ?? t('master.dashboard.billing.metric.unavailable'),
+              connected:
+                data.connectivity?.platform.dimoConnected == null
+                  ? t('master.dashboard.billing.metric.unavailable')
+                  : formatDashboardCount(data.connectivity.platform.dimoConnected, locale, t),
+              total:
+                data.connectivity?.platform.dimoTotal == null
+                  ? t('master.dashboard.billing.metric.unavailable')
+                  : formatDashboardCount(data.connectivity.platform.dimoTotal, locale, t),
             })}
           </p>
           <p>
             {t('master.dashboard.external.stripeWebhookErrors', {
-              count:
-                billingMetricValue(data.billing, 'stripeSyncErrors') ??
-                t('master.dashboard.billing.metric.unavailable'),
+              count: formatDashboardCount(
+                billingMetricValue(data.billing, 'stripeSyncErrors'),
+                locale,
+                t,
+              ),
             })}
           </p>
           <p>
             {t('master.dashboard.external.notificationDlq', {
-              count:
-                billingMetricValue(data.billing, 'failedEmailDeliveries') ??
-                t('master.dashboard.billing.metric.unavailable'),
+              count: formatDashboardCount(
+                billingMetricValue(data.billing, 'failedEmailDeliveries'),
+                locale,
+                t,
+              ),
             })}
           </p>
         </div>
@@ -540,10 +584,12 @@ function OrgAttentionList({
 function DomainSummaries({
   data,
   t,
+  locale,
   onNavigate,
 }: {
   data: MasterDashboardOperationalDto;
   t: MasterDashboardTranslate;
+  locale: SupportedLocale;
   onNavigate: (view: string, params?: Record<string, string>) => void;
 }) {
   const billing = data.billing;
@@ -567,9 +613,9 @@ function DomainSummaries({
       >
         {billing ? (
           <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-            <div><dt className="text-muted-foreground">{t('master.dashboard.billing.label.active')}</dt><dd className="font-semibold tabular-nums">{billing.activeSubscriptions}</dd></div>
-            <div><dt className="text-muted-foreground">{t('master.dashboard.billing.label.trial')}</dt><dd className="font-semibold tabular-nums">{billing.trialingSubscriptions}</dd></div>
-            <div><dt className="text-muted-foreground">{t('master.dashboard.billing.label.pastDue')}</dt><dd className={`font-semibold tabular-nums ${billing.pastDueSubscriptions > 0 ? 'text-[color:var(--status-watch)]' : ''}`}>{billing.pastDueSubscriptions}</dd></div>
+            <div><dt className="text-muted-foreground">{t('master.dashboard.billing.label.active')}</dt><dd className="font-semibold tabular-nums">{formatDashboardCount(billing.activeSubscriptions, locale, t)}</dd></div>
+            <div><dt className="text-muted-foreground">{t('master.dashboard.billing.label.trial')}</dt><dd className="font-semibold tabular-nums">{formatDashboardCount(billing.trialingSubscriptions, locale, t)}</dd></div>
+            <div><dt className="text-muted-foreground">{t('master.dashboard.billing.label.pastDue')}</dt><dd className={`font-semibold tabular-nums ${billing.pastDueSubscriptions > 0 ? 'text-[color:var(--status-watch)]' : ''}`}>{formatDashboardCount(billing.pastDueSubscriptions, locale, t)}</dd></div>
             <div>
               <dt className="text-muted-foreground">{t('master.dashboard.billing.label.reconciliation')}</dt>
               <dd
@@ -579,19 +625,19 @@ function DomainSummaries({
                     : ''
                 }`}
               >
-                {billingMetricValue(billing, 'reconciliationDrifts') ?? t('master.dashboard.billing.metric.unavailable')}
+                {formatDashboardCount(billingMetricValue(billing, 'reconciliationDrifts'), locale, t)}
               </dd>
             </div>
             <div>
               <dt className="text-muted-foreground">{t('master.dashboard.billing.label.webhooks')}</dt>
               <dd className="font-semibold tabular-nums">
-                {billingMetricValue(billing, 'stripeSyncErrors') ?? t('master.dashboard.billing.metric.unavailable')}
+                {formatDashboardCount(billingMetricValue(billing, 'stripeSyncErrors'), locale, t)}
               </dd>
             </div>
             <div>
               <dt className="text-muted-foreground">{t('master.dashboard.billing.label.failedPayments')}</dt>
               <dd className="font-semibold tabular-nums">
-                {billingMetricValue(billing, 'failedPayments') ?? t('master.dashboard.billing.metric.unavailable')}
+                {formatDashboardCount(billingMetricValue(billing, 'failedPayments'), locale, t)}
               </dd>
             </div>
           </dl>
@@ -617,13 +663,22 @@ function DomainSummaries({
             <p className="text-muted-foreground">
               {t('master.dashboard.connectivity.platformTokenPoll', {
                 status: connectivity.platform.tokenHealthStatus,
-                percent: connectivity.platform.pollErrorRatePercent ?? t('master.dashboard.billing.metric.unavailable'),
+                percent:
+                  connectivity.platform.pollErrorRatePercent == null
+                    ? t('master.dashboard.billing.metric.unavailable')
+                    : formatDashboardPercentWholeUnits(
+                        connectivity.platform.pollErrorRatePercent,
+                        locale,
+                        t('master.dashboard.billing.metric.unavailable'),
+                      ),
               })}
             </p>
             <p className="font-medium">
               {Object.entries(connectivity.freshness)
                 .filter((entry): entry is [string, number] => typeof entry[1] === 'number' && entry[1] > 0)
-                .map(([k, v]) => `${translateDashboardFreshness(k, t)} ${v}`)
+                .map(([k, v]) =>
+                  `${translateDashboardFreshness(k, t)} ${formatDashboardCount(v, locale, t)}`,
+                )
                 .join(' · ') || t('master.dashboard.connectivity.noneDimo')}
             </p>
           </div>
@@ -645,7 +700,10 @@ function DomainSummaries({
           <p className="text-sm text-muted-foreground">{t('master.dashboard.worker.unavailable')}</p>
         ) : (failedJobs ?? 0) > 0 || (waitingJobs ?? 0) > 100 ? (
           <p className="text-sm font-semibold text-[color:var(--status-critical)]">
-            {t('master.dashboard.worker.problems', { failed: failedJobs ?? 0, waiting: waitingJobs ?? 0 })}
+            {t('master.dashboard.worker.problems', {
+              failed: formatDashboardCount(failedJobs ?? 0, locale, t),
+              waiting: formatDashboardCount(waitingJobs ?? 0, locale, t),
+            })}
           </p>
         ) : (
           <p className="text-sm text-muted-foreground">{t('master.dashboard.worker.ok')}</p>
@@ -666,7 +724,7 @@ function DomainSummaries({
           {data.resilience.postgres.lastSuccessAt && (
             <p className="text-muted-foreground">
               {t('master.dashboard.backup.lastOk', {
-                time: formatRelativeSinceLocalized(data.resilience.postgres.lastSuccessAt, t),
+                time: formatRelativeSinceLocalized(data.resilience.postgres.lastSuccessAt, t, locale),
               })}
             </p>
           )}
@@ -683,10 +741,12 @@ function SupportSection({
   support,
   onNavigate,
   t,
+  locale,
 }: {
   support: NonNullable<MasterDashboardOperationalDto['support']>;
   onNavigate: (view: string, params?: Record<string, string>) => void;
   t: MasterDashboardTranslate;
+  locale: SupportedLocale;
 }) {
   return (
     <MasterPageSection
@@ -698,9 +758,13 @@ function SupportSection({
       }
     >
       <p className="text-sm text-muted-foreground mb-3">
-        {t('master.dashboard.support.openTickets', { count: support.openTickets })}
+        {t('master.dashboard.support.openTickets', {
+          count: formatDashboardCount(support.openTickets, locale, t),
+        })}
         {support.criticalOpen > 0
-          ? t('master.dashboard.support.criticalSuffix', { count: support.criticalOpen })
+          ? t('master.dashboard.support.criticalSuffix', {
+              count: formatDashboardCount(support.criticalOpen, locale, t),
+            })
           : ''}
       </p>
       <ul className="space-y-2">
@@ -713,7 +777,7 @@ function SupportSection({
             >
               <p className="text-xs font-semibold">#{ticket.ticketNumber} {ticket.subject}</p>
               <p className="text-[10px] text-muted-foreground mt-0.5">
-                {formatRelativeSinceLocalized(ticket.lastActivityAt ?? ticket.createdAt, t)}
+                {formatRelativeSinceLocalized(ticket.lastActivityAt ?? ticket.createdAt, t, locale)}
               </p>
             </button>
           </li>
@@ -727,10 +791,12 @@ function ActivitySection({
   activity,
   onNavigate,
   t,
+  locale,
 }: {
   activity: MasterDashboardOperationalDto['activity'];
   onNavigate: (view: string, params?: Record<string, string>) => void;
   t: MasterDashboardTranslate;
+  locale: SupportedLocale;
 }) {
   return (
     <MasterPageSection
@@ -756,7 +822,7 @@ function ActivitySection({
                 <div className="min-w-0">
                   <p className="text-xs font-semibold leading-snug">{item.description}</p>
                   <p className="text-[10px] text-muted-foreground mt-1">
-                    {formatRelativeSinceLocalized(item.createdAt, t)}
+                    {formatRelativeSinceLocalized(item.createdAt, t, locale)}
                     {item.organizationName ? ` · ${item.organizationName}` : ''}
                   </p>
                 </div>
@@ -772,9 +838,11 @@ function ActivitySection({
 function BusinessContextSection({
   data,
   t,
+  locale,
 }: {
   data: MasterDashboardOperationalDto['businessContext'];
   t: MasterDashboardTranslate;
+  locale: SupportedLocale;
 }) {
   const [open, setOpen] = useState(false);
   if (!data) return null;
@@ -792,12 +860,17 @@ function BusinessContextSection({
       </button>
       {open && (
         <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <MetricCard label={t('master.dashboard.businessContext.activeOrgs')} value={String(data.activeOrganizations)} icon={<Building2 className="h-4 w-4" />} valueSize="compact" />
-          <MetricCard label={t('master.dashboard.businessContext.users')} value={String(data.totalUsers)} icon={<Users className="h-4 w-4" />} valueSize="compact" />
-          <MetricCard label={t('master.dashboard.businessContext.prospects')} value={String(data.totalProspects)} icon={<Users className="h-4 w-4" />} valueSize="compact" />
+          <MetricCard label={t('master.dashboard.businessContext.activeOrgs')} value={formatDashboardCount(data.activeOrganizations, locale, t)} icon={<Building2 className="h-4 w-4" />} valueSize="compact" />
+          <MetricCard label={t('master.dashboard.businessContext.users')} value={formatDashboardCount(data.totalUsers, locale, t)} icon={<Users className="h-4 w-4" />} valueSize="compact" />
+          <MetricCard label={t('master.dashboard.businessContext.prospects')} value={formatDashboardCount(data.totalProspects, locale, t)} icon={<Users className="h-4 w-4" />} valueSize="compact" />
           <MetricCard
             label={t('master.dashboard.businessContext.mrr')}
-            value={data.mrrIncomplete ? '—' : data.mrr != null ? `€${Math.round(data.mrr)}` : '—'}
+            value={formatDashboardMrrMagnitude(
+              data.mrr,
+              data.mrrIncomplete,
+              locale,
+              t('master.dashboard.relative.unavailable'),
+            )}
             hint={data.mrrIncomplete ? t('master.dashboard.businessContext.incomplete') : undefined}
             icon={<CreditCard className="h-4 w-4" />}
             valueSize="compact"
@@ -893,16 +966,17 @@ export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) 
         incidents={data.incidents}
         observationAt={incidentsObservationTimestamp(data)}
         t={tDash}
+        locale={locale}
         onNavigate={go}
       />
-      <PlatformStatusCompact data={data} t={tDash} onNavigate={go} />
+      <PlatformStatusCompact data={data} t={tDash} locale={locale} onNavigate={go} />
       <OrgAttentionList items={data.organizationsAttention} onNavigate={go} t={tDash} />
-      <DomainSummaries data={data} t={tDash} onNavigate={go} />
+      <DomainSummaries data={data} t={tDash} locale={locale} onNavigate={go} />
       {data.support && data.support.openTickets > 0 && (
-        <SupportSection support={data.support} onNavigate={go} t={tDash} />
+        <SupportSection support={data.support} onNavigate={go} t={tDash} locale={locale} />
       )}
-      <ActivitySection activity={data.activity} onNavigate={go} t={tDash} />
-      <BusinessContextSection data={data.businessContext} t={tDash} />
+      <ActivitySection activity={data.activity} onNavigate={go} t={tDash} locale={locale} />
+      <BusinessContextSection data={data.businessContext} t={tDash} locale={locale} />
     </>
   );
 }

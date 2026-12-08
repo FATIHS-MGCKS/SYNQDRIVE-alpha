@@ -6,7 +6,7 @@ export const masterDashboardP2c1KeysDe = {
   'master.dashboard.incidents.sinceImpact': 'Seit {duration} · {impact}',
   'master.dashboard.incidents.showAll': 'Alle anzeigen ({count})',
   'master.dashboard.domainStatusAria': 'Domänenstatus',
-  'master.dashboard.processing.errorRatePolls': 'Fehlerrate Polls: {percent}%',
+  'master.dashboard.processing.errorRatePolls': 'Fehlerrate Polls: {percent}',
   'master.dashboard.processing.unhealthyWorkers': 'Unhealthy Worker: {count}',
   'master.dashboard.processing.failedJobsLabel': 'Fehlgeschlagene Jobs: {count}',
   'master.dashboard.external.dimoConnected': 'DIMO: {connected} / {total} verbunden',
@@ -25,7 +25,7 @@ export const masterDashboardP2c1KeysDe = {
   'master.dashboard.billing.label.webhooks': 'Webhooks',
   'master.dashboard.billing.label.failedPayments': 'Fehlzahlungen',
   'master.dashboard.connectivity.platformTokenPoll':
-    'Plattform: Token {status} · Poll-Fehler {percent}%',
+    'Plattform: Token {status} · Poll-Fehler {percent}',
   'master.dashboard.workerQueues.title': 'Worker & Queues',
   'master.dashboard.workerQueues.description': 'Abweichungen priorisiert',
   'master.dashboard.backupRecovery.title': 'Backup & Recovery',

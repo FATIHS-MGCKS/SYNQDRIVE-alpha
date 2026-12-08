@@ -1,6 +1,11 @@
 import type { DashboardDomainStatusLevel, DashboardOverallStatus } from './types';
 import type { StatusTone } from '../../components/patterns';
-import { getFormattingLocale, type SupportedLocale } from '../../i18n/locales';
+import type { SupportedLocale } from '../../i18n/locales';
+import {
+  formatDashboardElapsedDuration,
+  formatDashboardObservationDateTime,
+  formatDashboardRelativeSince,
+} from './master-dashboard-format';
 
 export function overallStatusTone(status: DashboardOverallStatus): StatusTone {
   if (status === 'critical') return 'critical';
@@ -16,15 +21,13 @@ export function domainLevelTone(level: DashboardDomainStatusLevel): StatusTone {
   return 'neutral';
 }
 
-export { formatRelativeDe } from '../../components/patterns/format-utils';
-
-export function formatObservationTimeForLocale(iso: string, locale: SupportedLocale): string {
-  const ms = Date.parse(iso);
-  if (!Number.isFinite(ms)) return '';
-  return new Date(ms).toLocaleString(getFormattingLocale(locale), {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
+export function formatObservationTimeForLocale(
+  iso: string,
+  locale: SupportedLocale,
+  unavailable = '',
+): string {
+  const out = formatDashboardObservationDateTime(iso, locale, unavailable);
+  return out === unavailable ? '' : out;
 }
 
 export type MasterDashboardTranslate = (
@@ -60,30 +63,31 @@ export function translateDashboardFreshness(code: string, t: MasterDashboardTran
   return translated !== key ? translated : code;
 }
 
-export function formatDurationSinceLocalized(iso: string, t: MasterDashboardTranslate): string {
-  const start = new Date(iso).getTime();
-  if (!Number.isFinite(start)) return t('master.dashboard.relative.unavailable');
-  const diffMs = Math.max(0, Date.now() - start);
-  const min = Math.floor(diffMs / 60000);
-  if (min < 60) return t('master.dashboard.duration.minutes', { count: min });
-  const h = Math.floor(min / 60);
-  if (h < 48) return t('master.dashboard.duration.hours', { count: h });
-  return t('master.dashboard.duration.days', { count: Math.floor(h / 24) });
+export function formatDurationSinceLocalized(iso: string, t: MasterDashboardTranslate, locale: SupportedLocale): string {
+  const unavailable = t('master.dashboard.relative.unavailable');
+  return formatDashboardElapsedDuration(
+    iso,
+    locale,
+    {
+      minutes: (count) => t('master.dashboard.duration.minutes', { count }),
+      hours: (count) => t('master.dashboard.duration.hours', { count }),
+      days: (count) => t('master.dashboard.duration.days', { count }),
+    },
+    unavailable,
+  );
 }
 
 export function formatRelativeSinceLocalized(
   iso: string | null | undefined,
   t: MasterDashboardTranslate,
+  locale: SupportedLocale,
 ): string {
-  if (!iso) return t('master.dashboard.relative.unavailable');
-  const diff = Date.now() - new Date(iso).getTime();
-  if (!Number.isFinite(diff)) return t('master.dashboard.relative.unavailable');
-  if (diff < 0) return t('master.dashboard.relative.justNow');
-  const sec = Math.floor(diff / 1000);
-  if (sec < 60) return t('master.dashboard.relative.secondsAgo', { count: sec });
-  if (sec < 3600) return t('master.dashboard.relative.minutesAgo', { count: Math.floor(sec / 60) });
-  if (sec < 86400) return t('master.dashboard.relative.hoursAgo', { count: Math.floor(sec / 3600) });
-  return t('master.dashboard.relative.daysAgo', { count: Math.floor(sec / 86400) });
+  return formatDashboardRelativeSince(
+    iso,
+    locale,
+    t('master.dashboard.relative.unavailable'),
+    t('master.dashboard.relative.justNow'),
+  );
 }
 
 export function dashboardDomainKey(key: keyof import('./types').DashboardDomainStatusDto): string {
