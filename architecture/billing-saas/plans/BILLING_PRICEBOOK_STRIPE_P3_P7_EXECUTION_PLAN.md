@@ -122,7 +122,7 @@ No dependent phase **starts merge sequencing** until predecessor **phase exit** 
 |-------|-------|---------------|---------------------|-----------|
 | P3 | P3-PR1 | `cursor/billing-p3-counter-allocator-*` | Counter table migration; init `MAX+1`; allocator in authority; no MAX+1 fallback | Migrations + PG only |
 | P3 | P3-PR2 | `cursor/billing-p3-restrict-fk-guards-*` | RESTRICT FKs; normalized durable refs; delete guard triggers; reference inventory tests | G04 SQL matrix |
-| P3 | P3-PR3 | `cursor/billing-p3-scheduled-cancel-*` | `cancelled_at`; `CancelScheduledPriceVersion`; predecessor restoration | WINDOW-CANCEL* cases |
+| P3 | P3-PR3 | `cursor/billing-p3-scheduled-cancel-*` | `cancelled_at`; `CancelScheduledPriceVersion`; predecessor restoration | WINDOW-CANCEL, WINDOW-CANCEL-MARKER, WINDOW-BOUNDARIES |
 | P3 | P3-PR4 | `cursor/billing-p3-delete-admission-*` | `DeleteDraftPriceVersion` service + admission; **no HTTP route registered** (typed `PRICE_VERSION_DELETE_NOT_ENABLED` if probed via future stub); SQL/service RC-15 | Service+SQL only; no API DELETE |
 | P4 | P4-PR1 | `cursor/billing-p4-assignable-*` | `assertPriceVersionAssignable`; RC-14; assignment API | PG + HTTP |
 | P4 | P4-PR2 | `cursor/billing-p4-assign-outbox-*` | Transactional assignment outbox; S-6; schedule revalidation | PG integration |
@@ -133,7 +133,7 @@ No dependent phase **starts merge sequencing** until predecessor **phase exit** 
 | P6 | P6-PR1 | `cursor/billing-p6-savedraft-ui-*` | Composite SaveDraft UI; revision/428 handling; capability negotiation | Master Admin FEUX |
 | P6 | P6-PR2 | `cursor/billing-p6-tier-editor-*` | Tier editor; dirty state; duplication/deletion UX | RC-1–4 |
 | P6 | P6-PR3 | `cursor/billing-p6-scheduling-stripe-*` | Schedule/cancel UX; Stripe tab; TEST/LIVE admission | S-2,S-3; OWN-06 |
-| P6 | P6-PR4 | `cursor/billing-p6-i18n-playwright-*` | Nine locales; Playwright desktop/tablet/mobile/a11y | OWN-12 |
+| P6 | P6-PR4 | `cursor/billing-p6-i18n-playwright-*` | Nine locales; Playwright desktop Chromium, mobile Chromium, iPhone WebKit (+ optional tablet); a11y | OWN-12 |
 | P7 | P7-PR1 | `cursor/billing-p7-legacy-removal-*` | Remove legacy PATCH/PUT adapters; traceability validator | LEGACY-REMOVED-P7 |
 | P7 | P7-PR2 | `cursor/billing-p7-integrated-cert-*` | Full matrix evidence; IAM/MFA; release bundle attestation | Stops at RELEASE_READY |
 
@@ -652,7 +652,7 @@ Deliverables:
 
 Explicit per-phase row ownership (no wildcards). P7 traceability validator must emit `{caseId, authorityClause, phase, executableOrGovernanceCheck, expected, gate, result, artifactUri, testedCommitSha}` for **every** row below plus all RC/S/OWN/F/G top-level rows assigned to P3–P7 in [`MANDATORY_ACCEPTANCE_MATRIX.md`](../contracts/MANDATORY_ACCEPTANCE_MATRIX.md).
 
-See **§17 appendix** for the authoritative caseId list. Summary:
+See **§17 appendix** for the authoritative caseId list. Summary (shorthand below is navigational only and never satisfies a row):
 
 | Phase | Primary closure |
 |-------|-----------------|
@@ -708,6 +708,8 @@ See **§17 appendix** for the authoritative caseId list. Summary:
 | Artifact | Path |
 |----------|------|
 | Independent plan review | `architecture/billing-saas/plans/evidence/BILLING_P3_P7_PLAN_INDEPENDENT_REVIEW_2026-12-09.md` |
+| Final independent plan review (A03) | `architecture/billing-saas/plans/evidence/BILLING_P3_P7_PLAN_FINAL_INDEPENDENT_REVIEW_2026-12-09.md` |
+| Acceptance matrix reconciliation | `architecture/billing-saas/plans/evidence/BILLING_P3_P7_ACCEPTANCE_MATRIX_RECONCILIATION_2026-12-09.md` |
 | Execution state (runtime) | Created by Coordinator on admission — not in git until phase starts |
 
 ---
@@ -728,16 +730,18 @@ Each row must reach `result=PASS` in phase evidence (or P7 traceability). `relea
 | CONC-PUBLISH-DELETE, CONC-DELETE-REFERENCE | P3-PR2/PR4 | SQL/service |
 | ROLLBACK-DUPLICATE | P3-PR1 | Counter fault |
 | RC-10 | P3-PR1 | |
+| OWN-02 | P3-PR1 | Via VERSION-NON-REUSE + COUNTER-NEW-BOOK |
 | RC-15 | P3-PR2/PR4 | SQL/service only |
+| OWN-01 | P3-PR4 | SQL/service only; API leg P4-PR3 |
 | F04, F07, F09 (validator) | P3-PR2/PR3 | |
-| G02 rows (WINDOW-*) | P3-PR3 | |
+| G02 | P3-PR3 | WINDOW-CANCEL, WINDOW-CANCEL-MARKER, WINDOW-BOUNDARIES (+ P2 WINDOW-SINGLE-FUTURE, WINDOW-IMMEDIATE-WITH-FUTURE regression) |
 
 ### P4
 
 | caseId | Primary PR |
 |--------|------------|
 | RC-14 | P4-PR1 |
-| S-6, ROLLBACK-AUDIT-OUTBOX | P4-PR2 |
+| S-6, F03, ROLLBACK-AUDIT-OUTBOX | P4-PR2 |
 | RC-7, RC-15, OWN-01, CONC-DELETE-REFERENCE | P4-PR3 |
 | OWN-10 | P4-PR1 |
 
@@ -757,7 +761,7 @@ Each row must reach `result=PASS` in phase evidence (or P7 traceability). `relea
 
 | caseId | Primary PR |
 |--------|------------|
-| RC-1 … RC-7 | P6-PR1…PR3 |
+| RC-1, RC-2, RC-3, RC-4, RC-5, RC-6, RC-7 | P6-PR1…PR3 |
 | S-2, S-3 | P6-PR3 |
 | OWN-11, OWN-12, F07 | P6-PR1…PR3 |
 | UI-A11Y, UI-VIEWPORTS, UI-DIRTY, I18N-9, LEGACY-REVISION | P6-PR4 |
@@ -766,9 +770,10 @@ Each row must reach `result=PASS` in phase evidence (or P7 traceability). `relea
 
 | caseId | Primary PR |
 |--------|------------|
-| TRACEABILITY, EXACT-SHA, LEGACY-REMOVED-P7, IAM-MFA | P7-PR1/PR2 |
-| P1R-SCHEMA, P1R-CLASSIFICATION | P7-PR2 |
-| G06, G08 (release), CUTOVER-503, G01 | P7-PR2 docs |
+| TRACEABILITY, F10, G06, EXACT-SHA, LEGACY-REMOVED-P7 | P7-PR1/PR2 |
+| IAM-MFA, S-4, OWN-04 | P7-PR2 |
+| P1R-SCHEMA, P1R-CLASSIFICATION, G07 | P7-PR2 (disposable PG); production leg `CHECKLIST_PENDING` |
+| G08 (release), CUTOVER-503, G01, COUNTER-CUTOVER (production leg), WORKER-PROTOCOL (release leg), LEGACY-REVISION (release leg) | P7-PR2 docs — release checklist only (§15.1) |
 | PR2543-7 | preserved every phase |
 
 ---
