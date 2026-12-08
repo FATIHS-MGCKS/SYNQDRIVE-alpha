@@ -9,8 +9,9 @@ This file is the **only** place that records the mutable candidate commit SHA fo
 | Plan PR | [#2571](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2571) |
 | Plan branch | `cursor/billing-p3-p7-execution-plan-6fb7` |
 | Plan document | [`BILLING_PRICEBOOK_STRIPE_P3_P7_EXECUTION_PLAN.md`](BILLING_PRICEBOOK_STRIPE_P3_P7_EXECUTION_PLAN.md) |
-| **Candidate plan commit SHA (PR HEAD)** | `eb0835c6504a90ba5cfc527118d0c5d5d095edb3` |
+| **Immutable candidate plan body commit SHA** | `4669ab5ec82c04a2ed341b2716b2e08b98d39a77` |
 | **Plan content SHA-256** | `0d70eea311148e22ec0e7bfa2a93fbf87a43634270c482f4c9814a177b54eed3` |
+| Plan administrative closeout PR | Pending merge of [#2571](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2571) (ledger row only may advance PR tip without plan body change) |
 | Final independent review (A03) | [`evidence/BILLING_P3_P7_PLAN_FINAL_INDEPENDENT_REVIEW_2026-12-09.md`](evidence/BILLING_P3_P7_PLAN_FINAL_INDEPENDENT_REVIEW_2026-12-09.md) — reviewed plan body at `c697629daacb040faaab49154f70ed86e821dae8`, content hash `a2bd0e7ef5361fc1b79add1b14d063ff10b53120eb6c42c05caa8e9ca0254464` |
 | P2 merge baseline (admitted prerequisite) | `64b37875321c80af6bdd4f08f7491b64c741c1ba` |
 | Owner admitted plan SHA | `PENDING` — Owner pins 40-char SHA on `OD-PLAN-ADMIT` |
