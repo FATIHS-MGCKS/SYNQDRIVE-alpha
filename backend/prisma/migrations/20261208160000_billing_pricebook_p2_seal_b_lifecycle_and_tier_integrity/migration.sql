@@ -1,6 +1,6 @@
 -- P2 Seal-B closeout (C01/C02): draft archive lifecycle + publishable tier schedule enforcement.
 
-CREATE OR REPLACE FUNCTION billing_assert_publishable_draft_tiers(p_version_id UUID)
+CREATE OR REPLACE FUNCTION billing_assert_publishable_draft_tiers(p_version_id TEXT)
 RETURNS void
 LANGUAGE plpgsql
 AS $$
