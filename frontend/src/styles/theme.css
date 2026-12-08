@@ -134,13 +134,15 @@
 
   /* Status chip labels on *-soft fills — AA 4.5:1 on computed chip background (P2C.4) */
   --status-chip-positive-fg: #166534;
-  --status-chip-watch-fg: #B45309;
+  --status-chip-watch-fg: #92400E;
   --status-chip-warning-fg: #9A3412;
   --status-chip-critical-fg: #B91C1C;
   --status-chip-info-fg: #374151;
   --status-chip-nodata-fg: #4B5563;
   --status-chip-neutral-fg: #3F3F46;
   --status-chip-ai-fg: #6D28D9;
+  /* Emphasis critical copy on card/muted surfaces (AA); not identical to --status-critical brand hue */
+  --status-critical-ink: var(--status-chip-critical-fg);
 
   /* ── Elevation — soft graphite shadows (light V2) ── */
   --shadow-xs:      0 1px 2px rgba(17, 24, 39, 0.04);
@@ -311,6 +313,7 @@
   --status-chip-nodata-fg: #C4CAD3;
   --status-chip-neutral-fg: #E5E7EB;
   --status-chip-ai-fg: #DDD6FE;
+  --status-critical-ink: var(--status-chip-critical-fg);
 
   /* ── Elevation — dark ── */
   --shadow-xs:      0 1px 2px rgba(0, 0, 0, 0.25);

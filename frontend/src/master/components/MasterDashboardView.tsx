@@ -226,7 +226,7 @@ function StatusHero({
                 return (
                   <p
                     key={`${signal.affectedComponent}:${signal.sourceObservedAt}`}
-                    className="text-sm text-[color:var(--status-critical)]"
+                    className="text-sm text-[color:var(--status-critical-ink)]"
                   >
                     {t('master.dashboard.lastKnownCritical', {
                       component: signal.affectedComponent,
@@ -580,7 +580,7 @@ function PlatformStatusCompact({
         ))}
       </DataCard>
       {data.moduleErrors.platformHealth && (
-        <p className="mt-2 text-xs text-[color:var(--status-critical)]" role="alert">
+        <p className="mt-2 text-xs text-[color:var(--status-critical-ink)]" role="alert">
           {t('master.dashboard.platformStatus.partialUnavailable', {
             reason: t(resolveModuleErrorI18nKey(data.moduleErrors.platformHealth)),
           })}
@@ -675,7 +675,7 @@ function DomainSummaries({
               <dd
                 className={`font-semibold tabular-nums ${
                   (billingMetricValue(billing, 'reconciliationDrifts') ?? 0) > 0
-                    ? 'text-[color:var(--status-critical)]'
+                    ? 'text-[color:var(--status-critical-ink)]'
                     : ''
                 }`}
               >
@@ -753,7 +753,7 @@ function DomainSummaries({
         {queueState.availability !== 'observed' ? (
           <p className="text-sm text-muted-foreground">{t('master.dashboard.worker.unavailable')}</p>
         ) : (failedJobs ?? 0) > 0 || (waitingJobs ?? 0) > 100 ? (
-          <p className="text-sm font-semibold text-[color:var(--status-critical)]">
+          <p className="text-sm font-semibold text-[color:var(--status-critical-ink)]">
             {t('master.dashboard.worker.problems', {
               failed: formatDashboardCount(failedJobs ?? 0, locale, t),
               waiting: formatDashboardCount(waitingJobs ?? 0, locale, t),

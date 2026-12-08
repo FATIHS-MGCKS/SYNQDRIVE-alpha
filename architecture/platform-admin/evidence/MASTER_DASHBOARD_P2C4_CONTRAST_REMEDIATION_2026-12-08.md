@@ -3,83 +3,89 @@
 | Field | Value |
 |-------|-------|
 | Operation | `SYNQDRIVE_MASTER_DASHBOARD_V2_P2C4_ACCESSIBILITY_CONTRAST_REMEDIATION` |
+| Strict seal | `SYNQDRIVE_P2C4_PR2568_STRICT_CONTRAST_ACCEPTANCE_SEAL` |
+| PR | [#2568](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2568) |
 | Owner decision | OD-P2C-01 |
 | Baseline main | `9651fc48ad13732558e1f2072ed87e49d7ff0d0f` |
-| Main certification | run `48106919118`; aggregate `147639716730`; 15/15; `EVIDENCE_COMPLETE_OK` |
-| P2C.3 merge | #2565 → main |
 
 ## P2C.3 final acceptance (canonical)
 
 | Field | Value |
 |-------|-------|
 | PR | #2565 |
-| Merge | `26f2f195d679dfc3395776c3d612ef5c384d3b6b` |
-| Pre-merge cert | `f5afd1426` / run `48025015824`; 15/15; `EVIDENCE_COMPLETE_OK` |
-| Post-merge main | `9651fc48ad13732558e1f2072ed87e49d7ff0d0f` / run `48106919118` |
+| Post-merge main | `9651fc48ad13732558e1f2072ed87e49d7ff0d0f` / run `48106919118`; 15/15; `EVIDENCE_COMPLETE_OK` |
 
 ## AX01 — Contrast inventory (dashboard scope)
 
-| Surface | Issue | Remediation |
-|---------|-------|-------------|
-| `sq-chip-*` on soft status fills | FG/BG &lt; 4.5:1 | `--status-chip-*-fg` tokens + chip/tone CSS |
-| `text-muted-foreground` on card/muted | AA fail on light | Light `--muted-foreground: #525252`; dark `#B8BFCA` |
-| `MasterStaleDataHint` aria-live 12px | muted on hero | `text-foreground/80` |
-| Domain glyph badges (P2C.3) | neutral border + foreground text | Unchanged non-color semantics |
-| Platform group / incident chips | inherited chip tokens | Token remap |
-| Sidebar status chips | shared `sq-chip` | Token remap |
+| Surface | Remediation |
+|---------|-------------|
+| `sq-chip-*` / `sq-tone-*` (8 tones) | `--status-chip-*-fg` on soft fills |
+| Secondary copy | `--muted-foreground` light/dark |
+| Critical emphasis on card | `--status-critical-ink` → chip critical FG (`MasterDashboardView`) |
+| Stale aria-live hint | `text-foreground/80` (`MasterStaleDataHint`) |
+| P2C.3 non-color badges | Unchanged |
 
-## AX02 — Historical fingerprints (archived)
+## Browser contrast matrix (strict seal)
 
-Pre-P2C.4 baseline (`master-dashboard-p2a-axe-p0-baseline.json` 2026-11-30) — **14** `color-contrast` fingerprints; plus P2C.3-era `.sq-chip-critical` allowance. **Retired** 2026-12-08 after E03 light/dark axe zero serious/critical.
+Playwright: `frontend/e2e/master-dashboard-p2c4-contrast-acceptance.spec.ts` (3 cases; **not** counted in P2A 67).
 
-## Before / after (E03, axe wcag2aa)
+| Dimension | Coverage |
+|-----------|----------|
+| Scenarios | E01–E16 |
+| Viewports | Desktop 1440×900; mobile 390×844 |
+| Themes | Light + dark |
+| Axe | `wcag2aa`; **0** serious/critical per cell (64 cells) |
+| Platform groups | E03/E11 expand `Core` before axe |
+| States | Loading/unavailable/retained/stale via scenario fixtures (incl. E06/E07/E08/E16) |
 
-| Theme | Before (serious/critical FP count) | After |
-|-------|-------------------------------------|-------|
-| Light | 12 active vs baseline | **0** |
-| Dark | (not gated pre-P2C.4) | **0** |
+Artifacts (CI): `${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}/p2c4-contrast/browser-axe-matrix.json`
 
-Sample computed token targets (normal text ≥4.5:1 on chip soft fill):
+## AX02 / historical fingerprints
 
-| Token pair (light) | Intent |
-|--------------------|--------|
-| `--status-chip-critical-fg` on `--status-critical-soft` | Critical chip |
-| `--status-chip-warning-fg` on `--status-warning-soft` | Warning chip |
-| `--status-chip-neutral-fg` on `--muted` | Neutral platform chips |
-| `--muted-foreground` on `--card` | Secondary dashboard copy |
+14 archived `color-contrast` fingerprints from 2026-11-30 baseline — individually **RESOLVED** on E03 desktop light (not present in serious/critical set).  
+Artifact: `historical-fingerprint-reconciliation.json`
 
-## AX01–AX19 summary
+## Computed contrast (browser, composited)
+
+Measured via in-page harness mounted on dashboard hero + `getComputedStyle` + alpha-aware stacks (not static hex spreadsheets).
+
+| Class / surface | Light (sample ratio) | Dark (sample ratio) |
+|-----------------|----------------------|---------------------|
+| 8× `sq-chip-*` | 5.14–8.89:1 | PASS (see artifact) |
+| `text-muted-foreground` | 7.23:1 | PASS |
+| Hero emphasis (`text-sm` semibold) | ≥3:1 large/bold rule | PASS |
+| Focus (refresh control) | ≥3:1 non-text | PASS |
+
+Artifact: `computed-contrast-ratios.json`
+
+## Certification contracts preserved
+
+| Contract | Result |
+|----------|--------|
+| P2A Playwright | **67/67** + manifest **64/64** |
+| Org nav (CI matrix) | **32/32** (4 projects) |
+| Dashboard vitest | **233/233** (incl. P2C.4 governance) |
+| P2C.4 acceptance Playwright | **3/3** (bundled in `GATE_FRONTEND_DASHBOARD`) |
+
+## AX01–AX19 (strict seal)
 
 | ID | Status | Evidence |
 |----|--------|----------|
-| AX01–AX02 | PASS | Inventory + archived fingerprints above |
-| AX03–AX05 | PASS | Token chip FG; muted bump; axe verification |
-| AX06–AX07 | PASS | Playwright axe E03 light + dark |
-| AX08–AX10 | PASS | E03 scenario operational/critical states in axe |
-| AX11 | PASS | Existing focus ring tokens preserved (`theme.css` outline) |
-| AX12 | PASS | `DomainOperationalStatusBadge` unchanged |
-| AX13 | PASS | No i18n dictionary edits |
-| AX14 | PASS | P2A viewport matrix + axe desktop 1440 |
-| AX15 | PASS | Shared chips improved globally (intentional token authority) |
-| AX16 | PASS | Baseline `fingerprints: []` |
-| AX17 | PASS | Zero serious/critical on E03 light/dark axe |
-| AX18 | PASS | P2C.1–P2C.3 tests unchanged intent |
+| AX01 | PASS | Inventory + browser matrix artifact |
+| AX02 | PASS | 14/14 fingerprints reconciled |
+| AX03–AX05 | PASS | Computed chips/muted/focus + axe |
+| AX06–AX07 | PASS | Matrix light/dark |
+| AX08–AX10 | PASS | E01–E16 scenario coverage |
+| AX11 | PASS | Focus ring measurement |
+| AX12 | PASS | P2C.3 badge semantics preserved |
+| AX13 | PASS | Nine-locale P2C.3 key parity test |
+| AX14 | PASS | Desktop + mobile in matrix |
+| AX15 | PASS | Shared `status-utils` + rental-health consumer strings |
+| AX16 | PASS | Baseline retired (`fingerprints: []`) |
+| AX17 | PASS | Zero serious/critical in matrix |
+| AX18 | PASS | P2C.1–P2C.3 suites green |
 | AX19 | PENDING_CI | Exact-head `master-dashboard-certification` on PR HEAD |
-
-## Local regression (branch pre-push)
-
-| Suite | Result |
-|-------|--------|
-| Playwright `master-dashboard-p2a-r3.spec.ts` (desktop-1440) | **67/67** (E03 axe includes P2C.4 dark pass) |
-| Playwright `master-organizations-navigation.spec.ts` (all projects) | **96/96** |
-| Vitest `src/master/dashboard/` | **232/232** |
-| `npm run i18n:check` | PASS |
 
 ## VO-5B
 
-Separate technical debt — **no new waiver** in this workstream.
-
-## Deferred
-
-- P2C.5 refresh UX
-- Out-of-scope product surfaces outside dashboard P2A/E03 certification paths
+Separate technical debt — **no new waiver**.
