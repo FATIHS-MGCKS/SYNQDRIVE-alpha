@@ -156,13 +156,9 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
       const baselineTotal = pool.totalCount;
       const baselineIdle = pool.idleCount;
 
-      const slowSpy = interceptPoolConnectQueries(({ sql, args, originalQuery }) => {
+      const slowSpy = interceptPoolConnectQueries(async ({ sql, args, originalQuery }) => {
         if (String(sql).includes('SELECT price_book_id FROM billing_price_versions')) {
-          return new Promise((resolve, reject) => {
-            setTimeout(() => {
-              originalQuery(...(args as Parameters<typeof originalQuery>)).then(resolve, reject);
-            }, 120);
-          });
+          await new Promise((resolve) => setTimeout(resolve, 120));
         }
         return originalQuery(...(args as Parameters<typeof originalQuery>));
       });
