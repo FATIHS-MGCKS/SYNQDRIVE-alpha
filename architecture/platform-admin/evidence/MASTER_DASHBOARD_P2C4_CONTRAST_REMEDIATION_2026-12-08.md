@@ -70,7 +70,7 @@ Sample computed token targets (normal text ≥4.5:1 on chip soft fill):
 
 | Suite | Result |
 |-------|--------|
-| Playwright `master-dashboard-p2a-r3.spec.ts` (desktop-1440) | **68/68** (includes P2C.4 dark axe E03) |
+| Playwright `master-dashboard-p2a-r3.spec.ts` (desktop-1440) | **67/67** (E03 axe includes P2C.4 dark pass) |
 | Playwright `master-organizations-navigation.spec.ts` (all projects) | **96/96** |
 | Vitest `src/master/dashboard/` | **232/232** |
 | `npm run i18n:check` | PASS |
