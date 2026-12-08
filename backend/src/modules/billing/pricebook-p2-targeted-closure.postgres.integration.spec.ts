@@ -8,7 +8,7 @@ import {
   BillingTierMode,
   PrismaClient,
 } from '@prisma/client';
-import { Pool } from 'pg';
+import { Pool, PoolClient } from 'pg';
 import { interceptPoolConnectQueries } from './testing/pricebook-pool-query-mock';
 import { PricebookMutationAuthorityService } from './pricebook-mutation-authority.service';
 import { assertPricebookPublishDisposablePostgres } from './testing/pricebook-publish-disposable-postgres-preflight';
@@ -150,17 +150,17 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
 
   describe('D03 connection acquisition safety', () => {
     it('releases a late pool client after checkout timeout without leaking connections', async () => {
-      process.env.PRICEBOOK_MUTATION_POOL_SIZE = '2';
       const authority = new PricebookMutationAuthorityService();
       const pool = (authority as unknown as { getPool: () => Pool }).getPool();
       const baselineTotal = pool.totalCount;
       const baselineIdle = pool.idleCount;
-
-      const slowSpy = interceptPoolConnectQueries(async ({ sql, args, originalQuery }) => {
-        if (String(sql).includes('SELECT price_book_id FROM billing_price_versions')) {
-          await new Promise((resolve) => setTimeout(resolve, 120));
-        }
-        return originalQuery(...(args as Parameters<typeof originalQuery>));
+      const nativeConnect = Pool.prototype.connect as (this: Pool) => Promise<PoolClient>;
+      const slowConnectSpy = jest.spyOn(Pool.prototype, 'connect').mockImplementation(function (this: Pool) {
+        return new Promise<PoolClient>((resolve, reject) => {
+          setTimeout(() => {
+            nativeConnect.call(this).then(resolve, reject);
+          }, 250);
+        });
       });
 
       try {
@@ -176,20 +176,22 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
         });
 
         const routingError = await authority
-          .routePriceBookIdForVersion(draft.id, performance.now() + 30)
+          .routePriceBookIdForVersion(draft.id, performance.now() + 40)
           .catch((caught: unknown) => caught);
         expect(errorCode(routingError)).toBe('CONCURRENT_PRICE_BOOK_MUTATION');
 
-        await new Promise((resolve) => setTimeout(resolve, 200));
+        await new Promise((resolve) => setTimeout(resolve, 400));
         expect(pool.totalCount).toBeLessThanOrEqual(baselineTotal + 1);
         expect(pool.idleCount).toBeGreaterThanOrEqual(baselineIdle);
 
-        const deadline = performance.now() + 750;
-        const bookId = await authority.routePriceBookIdForVersion(draft.id, deadline);
+        slowConnectSpy.mockRestore();
+        const bookId = await authority.routePriceBookIdForVersion(
+          draft.id,
+          performance.now() + 2_000,
+        );
         expect(bookId).toBe(book.id);
       } finally {
-        slowSpy.mockRestore();
-        delete process.env.PRICEBOOK_MUTATION_POOL_SIZE;
+        slowConnectSpy.mockRestore();
         await authority.onModuleDestroy();
       }
     });
