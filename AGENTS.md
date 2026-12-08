@@ -82,6 +82,18 @@ Applies to platform, product catalog, entitlements, Master Admin, M2M, and cross
 6. **Post-merge/deploy:** Reconcile ledger lifecycle by **appending** rows or attestation blocks — verify GitHub and deploy evidence; do not edit frozen init snapshots.
 7. **Completion reports:** Record architecture governance and per-module `REGISTRY_REVIEWED: UPDATED|UNCHANGED` results (see [`.cursor/rules/Architectur-Updates.mdc`](.cursor/rules/Architectur-Updates.mdc)).
 
+## Cursor Projects Coordinator — Mandatory Execution Governance
+
+Every **Cursor Projects Coordinator** (or any agent acting as end-to-end orchestrator for a multi-phase Cursor Project workstream) **must** read [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](architecture/CURSOR_PROJECTS_COORDINATOR.md) **before starting** an admitted plan.
+
+The Coordinator **must**:
+
+- Propagate applicable repository rules — root `AGENTS.md`, `.cursor/rules/*`, module authorities, FEUX/i18n/compliance obligations — to every delegated Worker, Test Agent, and Reviewer.
+- Remain **accountable** for planning, integration, verification, documentation reconciliation, and merge execution within the admitted plan — delegation does not transfer accountability.
+- Treat **autonomous merge** and **production deploy** as separate, fail-closed gates (missing plan merge authorization defaults to **denied**; deploy still requires explicit Owner instruction per DSRG).
+
+**Preserve without weakening:** architecture-first workflow, module registry standards, security boundaries, branch protection, mandatory CI, and [`architecture/dsrg/DEPLOYMENT_AUTHORIZATION.md`](architecture/dsrg/DEPLOYMENT_AUTHORIZATION.md). Detailed orchestration contract: [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](architecture/CURSOR_PROJECTS_COORDINATOR.md) (binding after Owner-approved merge of that governance document).
+
 ## Mandatory architecture-first workflow
 
 Before inspecting or changing any SynqDrive module, every agent **must** follow this workflow.
