@@ -41,20 +41,33 @@ The gate **fails** if any mandatory case is not `passed` (including `skipped` or
 
 On failure, upload `playwright-report/**` and `test-results/**`.
 
+## Production selection isolation (negative fixtures)
+
+Intentionally failing/skipped fixtures live **outside** production gate paths:
+
+| Kind | Path |
+|------|------|
+| Vitest fail fixture | `frontend/src/test-fixtures/negative-harness-only/seal-d-vitest-fail.test.ts` |
+| Playwright skip | `frontend/e2e/negative-harness-only/seal-d-skip.spec.ts` |
+| Playwright fail | `frontend/e2e/negative-harness-only/seal-d-fail.spec.ts` |
+
+- **`bash backend/scripts/test/usr-p3b4-seal-d-production-selection-proof.sh`** — manifest Vitest paths exclude `negative-harness-only`; Playwright `testIgnore: **/negative-harness-only/**` (see `frontend/e2e/playwright.config.ts`); `npx playwright test --list` contains no harness specs unless `USR_P3B4_SEAL_D_INCLUDE_NEGATIVE_HARNESS=1`.
+- Negative Playwright proofs use **temp manifests** pointing at harness specs only; production manifest lists five `master-security-access-*.spec.ts` files only.
+
 ## Negative harness (agent / CI)
 
-`bash backend/scripts/test/usr-p3b4-seal-d-frontend-gate-negative-harness.sh` — isolated temp manifests + harness-only fixtures; each regular gate invocation must **exit non-zero**:
+`bash backend/scripts/test/usr-p3b4-seal-d-frontend-gate-negative-harness.sh` — runs production selection proof, then six **regular gate** invocations; each must **exit non-zero** with a grep-verified cause:
 
-| Proof | Mechanism |
-|-------|-----------|
-| Empty Vitest selection | Manifest paths → nonexistent file |
-| Failing Vitest assertion | `src/test-fixtures/usr-p3b4-seal-d-negative-vitest-fixture.test.ts` |
-| Missing Playwright spec | Trimmed `requiredSpecs` / `suites` |
-| Empty Playwright selection | `minTests` above listed total |
-| Skipped mandatory Playwright case | `master-security-access-seal-d-negative-harness-skip.spec.ts` |
-| Failing Playwright assertion | `master-security-access-seal-d-negative-harness-fail.spec.ts` |
+| Proof | Gate | Expected exit | Expected cause (substring) |
+|-------|------|---------------|----------------------------|
+| `vitest_empty_selection` | `usr-p3b4-seal-d-vitest-gate.sh` | ≠ 0 | `Vitest floor failed` / zero tests |
+| `vitest_failing_assertion` | vitest gate + temp manifest → harness fixture | ≠ 0 | `AssertionError` / `numFailedTests` |
+| `playwright_missing_declared_spec` | playwright gate + declared `master-security-access-seal-d-DECLARED-MISSING.spec.ts` (not on disk) | ≠ 0 | `Missing required Playwright spec` |
+| `playwright_empty_selection` | playwright gate + `minTests: 9999` | ≠ 0 | `Playwright selection invalid` |
+| `playwright_skipped_mandatory` | playwright gate + `negative-harness-only/seal-d-skip.spec.ts` | ≠ 0 | `skipped` / `mandatory reconciliation failed` |
+| `playwright_failing_assertion` | playwright gate + `negative-harness-only/seal-d-fail.spec.ts` | ≠ 0 | `failed` / `Playwright SEAL-D gate failed` |
 
-Expect: `MANIFEST_NEGATIVE_REGRESSIONS=PASS`.
+Harness emits `NEGATIVE_<name>=PASS` and `NEGATIVE_<name>_CAUSE=…` per row. Expect: `MANIFEST_NEGATIVE_REGRESSIONS=PASS`.
 
 ## Path filters (MFA + CI helpers)
 
@@ -68,18 +81,26 @@ Expect: `MANIFEST_NEGATIVE_REGRESSIONS=PASS`.
 
 **`SEAL_D_VERDICT=PASS`** only when on the exact PR HEAD both SEAL-D checks, SEAL-D negative harness, and inherited critical gates (Vehicle, Legal, Dashboard, USR-P3A PG) are green.
 
-## Attestation (2026-12-08 CET)
+## Attestation — prior SEAL-D green (`a31a69bb4`)
 
 | Field | Value |
 |-------|-------|
-| **PR HEAD (SEAL-D acceptance)** | `a31a69bb4a1d58210f6ff4ec4c99a07d94a889d8` |
-| **SEAL_D_ACCEPTANCE** | **PASS** — workflow https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48030769556 |
+| **PR HEAD** | `a31a69bb4a1d58210f6ff4ec4c99a07d94a889d8` |
+| **SEAL_D_ACCEPTANCE** | **PASS** — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48030769556 |
 | Vitest | **225/225** (42 files; SA **206**) |
-| Playwright | **576** — per-suite `*.execution.json` reconciliation all **passed** |
-| Negative harness | 6 proofs → `MANIFEST_NEGATIVE_REGRESSIONS=PASS` |
-| CI gate | `USR-P3B4-SEAL-D-CI-GATE=PASS` (three jobs explicit) |
-| Inherited Vehicle/Legal/Dashboard/USR-P3A on this HEAD | **not dispatched** (`pull_request` batch stale; last green ~`479541788*` @ 2026-12-08 01:29 UTC) |
-| **SEAL_D_VERDICT** | **HOLD** until inherited critical gates re-run on this HEAD or a descendant |
+| Playwright | **576** — suite `*.execution.json` all **passed** |
+
+## Attestation — SEAL-D closeout pre-push (2026-12-08 CET)
+
+| Field | Value |
+|-------|-------|
+| **PR HEAD (closeout)** | `73f24bf7cf69e872ff57c97fc54e6ad35fe4e880` |
+| **merge** | `origin/main` integrated; ledger + billing P1 surfaces from main retained |
+| **Production selection proof** | `USR_P3B4_SEAL_D_PRODUCTION_SELECTION_PROOF=PASS` (local) |
+| **Negative harness** | 6/6 `NEGATIVE_*=PASS` + causes; `MANIFEST_NEGATIVE_REGRESSIONS=PASS` (local, ~15 min) |
+| **SEAL-D workflow (this HEAD)** | _pending push — fill run URL after CI_ |
+| **Vehicle / Legal / Dashboard P2B.5 / USR-P3A PG (this HEAD)** | _pending `pull_request` sync after push_ |
+| **SEAL_D_VERDICT** | _pending same-head green on all gates_ |
 
 ### Suite execution artifacts (CI)
 
