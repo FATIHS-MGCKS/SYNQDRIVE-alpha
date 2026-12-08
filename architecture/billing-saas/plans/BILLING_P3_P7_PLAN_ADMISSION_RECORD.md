@@ -9,8 +9,8 @@ This file is the **only** place that records the mutable candidate commit SHA fo
 | Plan PR | [#2571](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2571) |
 | Plan branch | `cursor/billing-p3-p7-execution-plan-6fb7` |
 | Plan document | [`BILLING_PRICEBOOK_STRIPE_P3_P7_EXECUTION_PLAN.md`](BILLING_PRICEBOOK_STRIPE_P3_P7_EXECUTION_PLAN.md) |
-| **Candidate plan commit SHA** | `__CANDIDATE_SHA__` |
-| **Plan content SHA-256** | `__CONTENT_SHA256__` |
+| **Candidate plan commit SHA** | `5b837e4eb21d4faee6acfd2f9dea859864718e18` |
+| **Plan content SHA-256** | `8cb7d80b879344499fae263261a493bf01deecf09e2837bbec07f8be16a5d445` |
 | P2 merge baseline (admitted prerequisite) | `64b37875321c80af6bdd4f08f7491b64c741c1ba` |
 | Owner admitted plan SHA | `PENDING` — Owner pins 40-char SHA on `OD-PLAN-ADMIT` |
 | Coordinator governance | PR #2569 merged (`377412a4c0b697b7a390a82b11728d395411f24b`) |
