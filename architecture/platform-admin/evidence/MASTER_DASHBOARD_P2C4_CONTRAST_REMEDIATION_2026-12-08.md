@@ -70,7 +70,7 @@ Artifact: `computed-contrast-ratios.json`
 | P2A Playwright | **67/67** + manifest **64/64** |
 | Org nav (CI matrix) | **32/32** (4 projects) |
 | Dashboard vitest | **233/233** (incl. P2C.4 governance) |
-| P2C.4 acceptance Playwright | **4/4** (bundled in `GATE_FRONTEND_DASHBOARD`) |
+| P2C.4 acceptance Playwright | **4/4** (bundled in `GATE_FRONTEND_DASHBOARD`; **frontend-certification** job runs `ci-playwright-install-chromium.sh`) |
 
 ## AX01–AX19 (strict seal)
 
