@@ -87,7 +87,13 @@ async function main() {
         const draft = await pricebook.createDraftVersion(bookId, {
           versionLabel: 'sandbox-v1',
         });
-        await pricebook.replaceDraftTiers(draft.id, [SANDBOX_TIER]);
+        await pricebook.saveDraftVersion(draft.id, {
+          lockVersion: draft.lockVersion,
+          versionLabel: draft.versionLabel ?? 'sandbox-v1',
+          effectiveFrom: draft.effectiveFrom,
+          tierMode: draft.tierMode,
+          tiers: [SANDBOX_TIER],
+        });
         const published = await pricebook.publishVersion(draft.id);
         versionId = published.id;
         report.push({

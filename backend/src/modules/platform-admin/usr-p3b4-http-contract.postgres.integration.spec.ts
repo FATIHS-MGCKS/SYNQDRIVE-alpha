@@ -4,16 +4,18 @@
 import { randomUUID } from 'node:crypto';
 import { buildMfaClaims } from '@shared/auth/auth-session-claims.types';
 import { buildMasterAdminSessionRevocationAuditIdempotencyKey } from '@modules/activity-log/master-admin-audit-delivery.contract';
-import { hashStepUpToken } from '@modules/iam-mfa/iam-mfa-crypto.util';
+import { encryptMfaSecret, hashStepUpToken } from '@modules/iam-mfa/iam-mfa-crypto.util';
 import { MFA_ERROR, STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
 import type { StepUpGrantBinding } from '@modules/iam-mfa/iam-mfa-step-up-binding.types';
 import * as jwt from 'jsonwebtoken';
+import { authenticator } from 'otplib';
 import { MasterAdminAuditAction } from '@modules/activity-log/master-admin-audit.contract';
 import { MasterAdminAuditOutboxProcessorService } from '@modules/activity-log/master-admin-audit-outbox.processor';
 import { MasterAdminAuditOutboxRepository } from '@modules/activity-log/master-admin-audit-outbox.repository';
 import {
   MasterAdminAuditOutboxStatus,
   MembershipStatus,
+  MfaFactorType,
   PrismaClient,
   UserPlatformRole,
   UserStatus,
@@ -50,6 +52,10 @@ function revokeSessionPath(userId: string, sessionId: string): string {
 
 function revokeAllPath(userId: string): string {
   return `/api/v1/admin/security/users/${userId}/sessions/revoke-all`;
+}
+
+function mfaResetPath(userId: string): string {
+  return `/api/v1/admin/security/users/${userId}/mfa/reset`;
 }
 
 type DualTarget = Awaited<ReturnType<typeof seedDualMembershipTarget>>;
@@ -160,6 +166,20 @@ async function issueRevokeStepUpSession(
     userId: master.userId,
     actionScope,
     claims: buildMfaClaims({ securityVersion: 0 }),
+    binding: base.binding,
+  });
+  return { ...base, stepUpToken: grant.stepUpToken };
+}
+
+async function issueMfaResetStepUpSession(
+  ctx: UsrP3b3GlobalAccountHttpContext,
+  master: { userId: string; email: string; secret: string },
+) {
+  const base = await issueMasterPrivilegedHttpSession(ctx, master);
+  const grant = await ctx.stepUp.createGrant({
+    userId: master.userId,
+    actionScope: STEP_UP_ACTION.MFA_RESET_OTHER_USER,
+    claims: buildMfaClaims({ securityVersion: base.binding.securityVersion }),
     binding: base.binding,
   });
   return { ...base, stepUpToken: grant.stepUpToken };
@@ -562,6 +582,85 @@ async function findGrantByToken(prisma: PrismaClient, userId: string, rawToken: 
         actorUserId: master.userId,
         operation: 'REVOKE_ALL',
       });
+    } finally {
+      await http.app.close();
+    }
+  });
+
+  it('R10-MFA — HTTP MFA reset with MFA_RESET_OTHER_USER step-up clears factors and bumps securityVersion', async () => {
+    const dual = await seedDualMembershipTarget(prisma);
+    const http = await createUsrP3b3GlobalAccountHttpApp(prisma);
+    const master = await seedMasterAdminWithTotp(prisma);
+    const before = await prisma.user.findUniqueOrThrow({
+      where: { id: dual.targetId },
+      select: { securityVersion: true },
+    });
+    await prisma.userMfaFactor.create({
+      data: {
+        userId: dual.targetId,
+        factorType: MfaFactorType.TOTP,
+        encryptedSecret: encryptMfaSecret(authenticator.generateSecret()),
+        label: 'r10-mfa-target',
+        verifiedAt: new Date(),
+        enabledAt: new Date(),
+      },
+    });
+    const sessionId = await issueTargetSession(http, dual, dual.memA);
+    const actor = await issueMfaResetStepUpSession(http, master);
+    const idempotencyKey = `r10-mfa-http-${randomUUID()}`;
+    try {
+      const res = await request(http.app.getHttpServer())
+        .post(mfaResetPath(dual.targetId))
+        .set('Authorization', `Bearer ${actor.accessToken}`)
+        .set('x-step-up-token', actor.stepUpToken)
+        .send({ reason: 'p3b4c-http-contract', idempotencyKey })
+        .expect(200);
+      expect(res.body.reset).toBe(true);
+      const factorCount = await prisma.userMfaFactor.count({ where: { userId: dual.targetId } });
+      expect(factorCount).toBe(0);
+      const after = await prisma.user.findUniqueOrThrow({
+        where: { id: dual.targetId },
+        select: { securityVersion: true },
+      });
+      expect(after.securityVersion).toBe(before.securityVersion + 1);
+      const session = await prisma.refreshToken.findUniqueOrThrow({ where: { id: sessionId } });
+      expect(session.revokedAt).not.toBeNull();
+      const consumed = await findGrantByToken(prisma, master.userId, actor.stepUpToken);
+      expect(consumed?.consumedAt).not.toBeNull();
+    } finally {
+      await http.app.close();
+    }
+  });
+
+  it('R10-MFA — REVOKE grant cannot satisfy MFA reset HTTP under stale assurance', async () => {
+    const dual = await seedDualMembershipTarget(prisma);
+    const http = await createUsrP3b3GlobalAccountHttpApp(prisma);
+    const master = await seedMasterAdminWithTotp(prisma);
+    await prisma.userMfaFactor.create({
+      data: {
+        userId: dual.targetId,
+        factorType: MfaFactorType.TOTP,
+        encryptedSecret: encryptMfaSecret(authenticator.generateSecret()),
+        label: 'r10-mfa-deny',
+        verifiedAt: new Date(),
+        enabledAt: new Date(),
+      },
+    });
+    const wrongActor = await issueRevokeStepUpSession(
+      http,
+      master,
+      STEP_UP_ACTION.REVOKE_OTHER_USER_SESSIONS,
+    );
+    try {
+      const res = await request(http.app.getHttpServer())
+        .post(mfaResetPath(dual.targetId))
+        .set('Authorization', `Bearer ${wrongActor.accessToken}`)
+        .set('x-step-up-token', wrongActor.stepUpToken)
+        .send({ reason: 'deny-wrong-action', idempotencyKey: `r10-mfa-deny-${randomUUID()}` });
+      expect(res.status).toBe(403);
+      expect([MFA_ERROR.STEP_UP_EXPIRED, MFA_ERROR.STEP_UP_REQUIRED]).toContain(res.body.code);
+      const factorCount = await prisma.userMfaFactor.count({ where: { userId: dual.targetId } });
+      expect(factorCount).toBe(1);
     } finally {
       await http.app.close();
     }

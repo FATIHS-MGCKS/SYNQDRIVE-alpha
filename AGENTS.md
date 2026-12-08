@@ -82,6 +82,22 @@ Applies to platform, product catalog, entitlements, Master Admin, M2M, and cross
 6. **Post-merge/deploy:** Reconcile ledger lifecycle by **appending** rows or attestation blocks — verify GitHub and deploy evidence; do not edit frozen init snapshots.
 7. **Completion reports:** Record architecture governance and per-module `REGISTRY_REVIEWED: UPDATED|UNCHANGED` results (see [`.cursor/rules/Architectur-Updates.mdc`](.cursor/rules/Architectur-Updates.mdc)).
 
+## Cursor Projects Coordinator — Mandatory Execution Governance
+
+[`architecture/CURSOR_PROJECTS_COORDINATOR.md`](architecture/CURSOR_PROJECTS_COORDINATOR.md) is **strictly additive** to this file. It does **not** replace, override, weaken, supersede, or make optional **any** existing repository instruction.
+
+Every **Cursor Projects Coordinator** (or any agent acting as end-to-end orchestrator for a multi-phase Cursor Project workstream) **must** read [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](architecture/CURSOR_PROJECTS_COORDINATOR.md) **before starting** an admitted plan — **and** must have read **this entire `AGENTS.md` in full** before coordinating.
+
+The Coordinator **must**:
+
+- Require the **Coordinator**, and **every** delegated Worker, Test Agent, and Reviewer to **independently read this entire `AGENTS.md` in full** before beginning their assignment. Passing excerpts, summaries, or partial rule packs **does not** satisfy this obligation.
+- Require every agent to **additionally** read and comply with **all applicable** [`.cursor/rules/`](.cursor/rules/), module authorities, FEUX/i18n/compliance obligations, and other canonical architecture authorities referenced by the admitted plan.
+- On **governance conflicts** (between this file, Coordinator governance, Cursor rules, authorities, code, and admitted plans): **fail closed** on execution and merge authority until the conflict is resolved and recorded — do not silently pick a winner.
+- Remain **accountable** for planning, integration, verification, documentation reconciliation, and merge execution within the admitted plan — delegation does not transfer accountability.
+- Treat **autonomous merge** and **production deploy** as separate, fail-closed gates (missing plan merge authorization defaults to **denied**; deploy still requires explicit Owner instruction per DSRG).
+
+**All existing repository obligations remain binding.** Architecture-first workflow, module registry standards, security boundaries, branch protection, mandatory CI, and [`architecture/dsrg/DEPLOYMENT_AUTHORIZATION.md`](architecture/dsrg/DEPLOYMENT_AUTHORIZATION.md) are unchanged. Detailed orchestration contract: [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](architecture/CURSOR_PROJECTS_COORDINATOR.md) (binding after Owner-approved merge of that governance document).
+
 ## Mandatory architecture-first workflow
 
 Before inspecting or changing any SynqDrive module, every agent **must** follow this workflow.

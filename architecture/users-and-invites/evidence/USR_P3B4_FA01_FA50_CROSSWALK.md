@@ -47,7 +47,7 @@ Restored binding requirement IDs exactly (A06). Verdicts updated for **SEAL-C** 
 | FA39 | Refresh failure no mutation replay | seal-b2-terminal-stateful.integration.test.tsx | F32: membership mutation then failed… | vitest stateful | reactivate ×1 | B2 | PASS |
 | FA40 | Individual session revoke stable operation ID | seal-b2-terminal-stateful; usr-p3b4-http-contract.postgres | session single revoke…; R10-E | vitest + PG | operationId + UI | B2+PG | PASS |
 | FA41 | All-session revoke stable operation ID | seal-b2-terminal-stateful; usr-p3b4-http-contract.postgres | session revoke revoke-all…; R10-F | vitest + PG | revoke-all + refresh | B2+PG | PASS |
-| FA42 | MFA reset reason + retry identity | seal-b2-terminal-stateful.integration.test.tsx | SEAL-C0-C + session revoke MFA reset… | vitest stateful | ENABLED-filter row drop on auto list refresh; overview metric 2→1; reason + list/attention refresh | B2+C0 | PASS |
+| FA42 | MFA reset reason + retry identity | seal-b2-terminal-stateful.integration.test.tsx; usr-p3b4-http-contract.postgres | SEAL-C0-C + session revoke MFA reset…; **R10-MFA** HTTP step-up reset | vitest stateful + PG HTTP | UI reason/idempotency + HTTP factor clearing | B2+C0+PG | PASS |
 | FA43 | Deletion target/reason/PRIVACY_DATA_DELETION step-up | UserDetailDrawer.privileged-actions.ui.test.tsx | delete + unknown outcome 503 | vitest | PASS | B2 | PASS |
 | FA44 | Ambiguous deletion no automatic replay | useMasterIdentityPrivilegedMutations.governance-lifecycle.test.ts | USER_DELETION_BLOCKED | vitest | PASS | B1 | PASS |
 | FA45 | Governed deletion blockers represented | UserDetailDrawer.privileged-actions.ui.test.tsx | blocked delete | vitest | Blockers rendered | B2 | PASS |

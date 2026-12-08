@@ -1,0 +1,65 @@
+# USR-P3B.4C — Independent final acceptance (remediation)
+
+**Branch:** `cursor/usr-p3b4-frontend-implementation-44c2` (PR #2554)  
+**Module:** Users & Invites — **registry `AUDIT_IN_PROGRESS`** (no promotion)  
+**Predecessor:** P3B.4C read-only acceptance **HOLD** @ tip `f0c59346a` (2026-12-08)
+
+## Scope
+
+Authorized remediation per `SYNQDRIVE_MASTER_USERS_P3B4C_FINAL_ACCEPTANCE_REMEDIATION`: main integration, documentation reconciliation, MFA-reset HTTP PostgreSQL coverage, persistent acceptance evidence, exact-head five-workflow certification. **No merge, deploy, production access, workflow YAML, or heap changes.**
+
+## Original HOLD findings
+
+| ID | Finding | Remediation | Status |
+|----|---------|-------------|--------|
+| F-01 | PR not mergeable with `main` (`dirty`) | Merge `origin/main`; resolve `PROGRESS_LEDGER.md` | **CLOSED** (pending GH mergeable flag) |
+| F-02 | Five-workflow CI incomplete on actual remote HEAD | Push certification candidate; **exact-head CI PENDING** at document freeze | **PENDING** |
+| F-03 | `CURRENT_STATE.md` vs FA/SEAL execution contradiction | Reconcile lifecycle vocabulary; index + crosswalk links | **CLOSED** |
+| F-04 | Missing `architecture/CURSOR_PROJECTS_COORDINATOR.md` on branch | Inherited via main merge | **CLOSED** |
+| F-05 | No persisted P3B4C evidence | This document + ledger row `USR-P3B4C-REMEDIATION` | **CLOSED** |
+| F-06 | MFA-reset HTTP PG gap | **Classification B** — additive `R10-MFA` HTTP tests in `usr-p3b4-http-contract.postgres.integration.spec.ts` | **CLOSED** (local PG when opt-in) |
+
+## F-06 contractual justification
+
+| Field | Value |
+|-------|-------|
+| **F06_CLASSIFICATION** | **B** (`MANDATORY_TEST_COVERAGE_MISSING`) |
+| **Basis** | `USR_P0_COMPLETE_API_INVENTORY.md` — `POST admin/security/users/:userId/mfa/reset` (+ step-up); P3B.4 R10 HTTP contract suite binds privileged MA HTTP boundaries; service-layer proofs (`usr-p2b`/`usr-p2e`) are **not** equivalent to `SecurityGovernanceController` + `StepUpGuard` + `MFA_RESET_OTHER_USER` HTTP admission |
+| **Added evidence** | `R10-MFA — HTTP MFA reset with MFA_RESET_OTHER_USER step-up clears factors and bumps securityVersion`; `R10-MFA — REVOKE grant cannot satisfy MFA reset HTTP under stale assurance` |
+| **Equivalence rejected** | Vitest UI mocks (FA42) and `IamMfaResetService` unit/PG suites do not prove HTTP path |
+
+## Predecessor seals (repository evidence)
+
+| Seal | Status | Evidence |
+|------|--------|----------|
+| SEAL-A | **CERTIFIED** (frozen HEAD documented) | `USR_P3B4_R10_HTTP_CROSSWALK.md`; four-segment PG @ SEAL-A SHA |
+| SEAL-B1/B2 | **TESTED** | B1/B2 executable crosswalks + vitest |
+| SEAL-C | **CERTIFIED** (browser) | `USR_P3B4_SEAL_C_BROWSER_CERTIFICATION.md` |
+| SEAL-D | **CERTIFIED** @ `098f5ca01` | `USR_P3B4_SEAL_D_PERMANENT_FRONTEND_CI.md` — superseded for **new** HEAD after this remediation push |
+
+## Independent reviewer assignments (post-remediation)
+
+| Reviewer | Domain | Expected |
+|----------|--------|----------|
+| R1 | Architecture, governance, docs | PASS after main merge + ledger |
+| R2 | Backend IAM / PostgreSQL | PASS with `R10-MFA` + combined gate |
+| R3 | Frontend FA01–FA50 / C0–C7 | PASS with SEAL-C + crosswalk |
+| R4 | CI / negative proofs / exact-head | PASS after five green workflows on final SHA |
+| R5 | Cross-module / merge readiness | PASS when F-02 closed |
+
+## Exact-head certification
+
+| Field | Value |
+|-------|-------|
+| **FINAL_CERTIFICATION_HEAD_SHA** | _Recorded in operation report after push — not fabricated in this pre-push document_ |
+| **Five workflows** | USR P3B.4 SEAL-D; Vehicle Detail; Legal Documents; Master Dashboard P2B.5; USR-P3A PostgreSQL |
+| **Policy** | All `conclusion: success` on **same** 40-char `head_sha`; no post-cert repository mutations |
+
+## Acceptance policy
+
+**PASS** only when F-01–F-06 closed, R1–R5 **PASS**, five-workflow exact-head green, PR mergeable with `main`, OWN-CI-01 preserved, registry remains `AUDIT_IN_PROGRESS`.
+
+## Outstanding (non-blocking)
+
+- Production IAM posture **UNKNOWN** (`CURRENT_STATE.md`) — requires separate Production read-only audit per module standard.
+- Native i18n review debt (non-EN) — documented USR-P1B; not P3B.4C blocker.

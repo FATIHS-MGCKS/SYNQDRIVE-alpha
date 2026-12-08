@@ -5,12 +5,18 @@ on:
     paths:
       - 'backend/src/modules/billing/**'
       - 'backend/prisma/migrations/20261127203000_billing_price_version_supersede_archive_guard/**'
+      - 'backend/prisma/migrations/20261208110000_billing_pricebook_p2_integrity_atomicity/**'
+      - 'backend/prisma/migrations/20261208140000_billing_pricebook_p2_seal_a_payload_validation/**'
+      - 'backend/prisma/migrations/20261208150000_billing_pricebook_p2_seal_b_publication_invariants/**'
+      - 'backend/prisma/migrations/20261208160000_billing_pricebook_p2_seal_b_lifecycle_and_tier_integrity/**'
+      - 'backend/prisma/migrations/20261208170000_billing_pricebook_p2_d01_d02_tier_gap_and_lifecycle/**'
       - 'backend/prisma/migrations/20260715190000_billing_product_price_schema/**'
       - 'backend/scripts/test/pricebook-publish-postgres-ci.sh'
       - 'backend/scripts/test/ci-start-postgres.sh'
       - 'backend/scripts/test/prisma-migrate-deploy-resilient.sh'
       - 'backend/package.json'
       - 'backend/package-lock.json'
+      - 'architecture/billing-saas/evidence/P2_P1R_SCHEMA_VALIDATION_QUERIES_2026-12-08.sql'
       - '.github/workflows/pricebook-publish-postgres-ci.yml'
   workflow_dispatch:
 

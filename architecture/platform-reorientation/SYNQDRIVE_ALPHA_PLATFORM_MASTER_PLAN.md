@@ -94,7 +94,7 @@ Physical paths remain under single Nest modules until a future owner-scoped refa
 | Integration scope | Reuse merged P2/P3 registry + entitlements + guarded APIs — **do not** connect unfinished apps, arm production M2M, or claim readiness without evidence |
 | Co-located Rental | In-process — **not** M2M-mandatory (this section does not change Rental runtime) |
 
-Agent enforcement: [`MONOREPO_AGENT_GUARDRAILS.md`](MONOREPO_AGENT_GUARDRAILS.md); [`.cursor/rules/projektregel.mdc`](../../.cursor/rules/projektregel.mdc); root [`AGENTS.md`](../../AGENTS.md) (product shape + compliance baseline — merges require owner label `i18n-governance-authority-change` per i18n governance CI).
+Agent enforcement: [`MONOREPO_AGENT_GUARDRAILS.md`](MONOREPO_AGENT_GUARDRAILS.md); [`.cursor/rules/projektregel.mdc`](../../.cursor/rules/projektregel.mdc); root [`AGENTS.md`](../../AGENTS.md) (product shape + compliance baseline — merges require owner label `i18n-governance-authority-change` per i18n governance CI). **Cursor Projects coordination** (plan admission, delegation, review, exact-HEAD merge gates): [`../CURSOR_PROJECTS_COORDINATOR.md`](../CURSOR_PROJECTS_COORDINATOR.md) — binding after Owner-approved governance activation.
 
 **Interface readiness audit (2026-11-20):** repository evidence for VYMOD/Fleet M2M contracts — [`evidence/POST_P6_P10_CORE_EXTERNAL_APP_INTERFACE_READINESS_2026-11-20.md`](evidence/POST_P6_P10_CORE_EXTERNAL_APP_INTERFACE_READINESS_2026-11-20.md); **MERGED** #2462 @ `0e94cf67d`; production M2M **not armed**; G1 M2M entitlements **payload** read is **CONDITIONAL_INTERFACE_EXTENSION** only (minimum contract satisfied by token exchange + vehicle read).
 

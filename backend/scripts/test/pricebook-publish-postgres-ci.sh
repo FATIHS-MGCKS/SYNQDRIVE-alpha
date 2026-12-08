@@ -50,6 +50,10 @@ CREATED_BY_GATE=1
 export DATABASE_URL="postgresql://${PG_USER}:${PG_PASSWORD}@${PG_HOST}:${PG_PORT}/${EPHEMERAL_DB}?schema=public"
 PRISMA_MIGRATE_EPHEMERAL_RECOVERY=1 bash scripts/test/prisma-migrate-deploy-resilient.sh
 
+log 'run versioned P1R schema/protocol validation queries'
+psql -v ON_ERROR_STOP=1 -U "$PG_USER" -d "$EPHEMERAL_DB" \
+  -f ../architecture/billing-saas/evidence/P2_P1R_SCHEMA_VALIDATION_QUERIES_2026-12-08.sql
+
 export PRICEBOOK_PUBLISH_POSTGRES_INTEGRATION=1
 npm run test:billing:pricebook-publish:postgres
 
