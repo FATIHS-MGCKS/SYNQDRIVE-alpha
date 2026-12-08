@@ -25,8 +25,8 @@
 | `bash architecture/scripts/validate-module-registry.sh` | **PASS** (local, operation closeout) |
 | Documentation-only diff vs `origin/main` | Verified at operation closeout |
 | Frozen ledger snapshots | **Preserved** — append-only row added; no in-place edits to frozen rows |
-| Independent review of final seal diff | Recorded at operation closeout |
-| Exact-HEAD CI on final remote PR HEAD | Recorded at operation closeout |
+| Independent review of final seal diff | **PASS** — `origin/main...06d3f809` F01–F04; distinct reviewer execution |
+| Exact-HEAD CI on final remote PR HEAD `8f928b9b177c33f811d78ffb808c124f92bf81f8` | **PENDING** at closeout — workflows `48140030465` (validate-module-registry), `48140030695` (i18n-new-debt-gate), `48140030559` (S4 detect); all queued on verified HEAD |
 
 ## Related
 
