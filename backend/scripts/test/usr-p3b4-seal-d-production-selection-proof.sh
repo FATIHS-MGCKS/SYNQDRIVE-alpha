@@ -33,6 +33,20 @@ if [ -d src/test-fixtures/negative-harness-only ]; then
   done
 fi
 
+HARNESS_VITEST_FIXTURE="src/test-fixtures/negative-harness-only/seal-d-vitest-fail.test.ts"
+VITEST_LIST_OUT="$(mktemp)"
+# Full frontend selection (normal `vitest list`); other suites may log collection errors — we only assert harness absence.
+npx vitest list >"$VITEST_LIST_OUT" 2>&1 || true
+if grep -qE 'negative-harness-only|seal-d-vitest-fail' "$VITEST_LIST_OUT"; then
+  fail "Regular vitest list must not include negative-harness-only fixtures"
+fi
+VITEST_LIST_HARNESS="$(mktemp)"
+npx vitest list "$HARNESS_VITEST_FIXTURE" >"$VITEST_LIST_HARNESS" 2>&1 || true
+if grep -qE 'seal-d-vitest-fail|negative-harness-only' "$VITEST_LIST_HARNESS"; then
+  fail "Excluded harness fixture must not appear when listing explicit path"
+fi
+rm -f "$VITEST_LIST_OUT" "$VITEST_LIST_HARNESS"
+
 if npx playwright test -c e2e/playwright.config.ts --list 2>&1 | grep -q 'negative-harness-only'; then
   fail 'Playwright default --list includes negative-harness-only (testIgnore ineffective)'
 fi
@@ -43,4 +57,4 @@ while IFS= read -r spec; do
   esac
 done < <(node -e "for (const s of require(process.argv[1]).playwright.requiredSpecs) console.log(s)" "$MANIFEST")
 
-echo "USR_P3B4_SEAL_D_PRODUCTION_SELECTION_PROOF=PASS vitest_paths=${PATHS} playwright_negative_ignored=1 manifest_specs=${SPEC_COUNT}"
+echo "USR_P3B4_SEAL_D_PRODUCTION_SELECTION_PROOF=PASS vitest_paths=${PATHS} vitest_list_excludes_harness=1 playwright_negative_ignored=1 manifest_specs=${SPEC_COUNT}"

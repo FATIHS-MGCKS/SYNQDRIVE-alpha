@@ -4,6 +4,10 @@
 **Workflow:** `.github/workflows/usr-p3b4-seal-d-frontend-ci.yml`  
 **Manifest:** `backend/scripts/test/usr-p3b4-seal-d-frontend-gate-manifest.json`
 
+### Central registry (Users & Invites)
+
+Per [`architecture/SYNQDRIVE_RENTAL_ARCHITECTURE.md`](../../SYNQDRIVE_RENTAL_ARCHITECTURE.md) overview: **Users & Invites** registry coverage status is **`AUDIT_IN_PROGRESS`** (USR_P0 discovery audit; Production baseline **NOT_STARTED**). SEAL-D attestation is implementation/CI evidence under that authority — not a promotion to `AUTHORITY_ACTIVE`.
+
 ## Checks (GitHub Actions job names)
 
 | Job | Purpose |
@@ -50,8 +54,10 @@ Intentionally failing/skipped fixtures live **outside** production gate paths:
 | Vitest fail fixture | `frontend/src/test-fixtures/negative-harness-only/seal-d-vitest-fail.test.ts` |
 | Playwright skip | `frontend/e2e/negative-harness-only/seal-d-skip.spec.ts` |
 | Playwright fail | `frontend/e2e/negative-harness-only/seal-d-fail.spec.ts` |
+| Playwright zero listed | `frontend/e2e/negative-harness-only/seal-d-zero-listed.spec.ts` (file exists; **0** listable tests) |
 
-- **`bash backend/scripts/test/usr-p3b4-seal-d-production-selection-proof.sh`** — manifest Vitest paths exclude `negative-harness-only`; Playwright `testIgnore: **/negative-harness-only/**` (see `frontend/e2e/playwright.config.ts`); `npx playwright test --list` contains no harness specs unless `USR_P3B4_SEAL_D_INCLUDE_NEGATIVE_HARNESS=1`.
+- **`frontend/vitest.config.ts`** — `exclude: ['**/negative-harness-only/**']` so harness Vitest fixtures are outside the normal frontend `vitest list` selection.
+- **`bash backend/scripts/test/usr-p3b4-seal-d-production-selection-proof.sh`** — manifest Vitest paths exclude `negative-harness-only`; **`npx vitest list`** output must not reference `seal-d-vitest-fail` / `negative-harness-only`; explicit list of the harness fixture path must be empty; Playwright `testIgnore: **/negative-harness-only/**` (see `frontend/e2e/playwright.config.ts`); default `--list` contains no harness specs unless `USR_P3B4_SEAL_D_INCLUDE_NEGATIVE_HARNESS=1`.
 - Negative Playwright proofs use **temp manifests** pointing at harness specs only; production manifest lists five `master-security-access-*.spec.ts` files only.
 
 ## Negative harness (agent / CI)
@@ -61,9 +67,9 @@ Intentionally failing/skipped fixtures live **outside** production gate paths:
 | Proof | Gate | Expected exit | Expected cause (substring) |
 |-------|------|---------------|----------------------------|
 | `vitest_empty_selection` | `usr-p3b4-seal-d-vitest-gate.sh` | ≠ 0 | `Vitest floor failed` / zero tests |
-| `vitest_failing_assertion` | vitest gate + temp manifest → harness fixture | ≠ 0 | `AssertionError` / `numFailedTests` |
+| `vitest_failing_assertion` | vitest gate + temp manifest → `seal-d-vitest-fail.test.ts` only | ≠ 0 | `seal-d-vitest-fail.test.ts` + `Vitest floor failed` / `AssertionError` |
 | `playwright_missing_declared_spec` | playwright gate + declared `master-security-access-seal-d-DECLARED-MISSING.spec.ts` (not on disk) | ≠ 0 | `Missing required Playwright spec` |
-| `playwright_empty_selection` | playwright gate + `minTests: 9999` | ≠ 0 | `Playwright selection invalid` |
+| `playwright_empty_selection` | playwright gate + `seal-d-zero-listed.spec.ts` (on disk, **listed=0**) | ≠ 0 | `Playwright selection invalid … listed=0` |
 | `playwright_skipped_mandatory` | playwright gate + `negative-harness-only/seal-d-skip.spec.ts` | ≠ 0 | `skipped` / `mandatory reconciliation failed` |
 | `playwright_failing_assertion` | playwright gate + `negative-harness-only/seal-d-fail.spec.ts` | ≠ 0 | `failed` / `Playwright SEAL-D gate failed` |
 
@@ -107,7 +113,15 @@ Harness emits `NEGATIVE_<name>=PASS` and `NEGATIVE_<name>_CAUSE=…` per row. Ex
 | Legal Documents | **PASS** — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48056470859 |
 | Dashboard P2B.5 | **PASS** — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48056470906 |
 | USR-P3A PostgreSQL | **PASS** — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48056470877 |
-| **SEAL_D_VERDICT** | **PASS** (same-head `e7a37cd13428832dbbdeb6313c542a755ba94013`, 2026-12-08 ~14:05 CET) |
+| **SEAL_D_VERDICT** | **PASS** (same-head `e7a37cd13428832dbbdeb6313c542a755ba94013`, 2026-12-08 ~15:05 CET) |
+
+## Attestation — open proofs closed (pending final HEAD CI)
+
+| Field | Value |
+|-------|-------|
+| **Changes** | Vitest `exclude` + `vitest list` proof; Playwright `seal-d-zero-listed.spec.ts`; negative harness `listed=0` proof |
+| **Local** | `production-selection-proof` + `negative-harness` → `MANIFEST_NEGATIVE_REGRESSIONS=PASS` |
+| **Final HEAD / five workflows** | _filled after last push_ |
 
 ### Suite execution artifacts (CI)
 

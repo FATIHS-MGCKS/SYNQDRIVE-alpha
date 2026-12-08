@@ -61,7 +61,7 @@ run_expect_fail_cause vitest_empty_selection 'Vitest floor failed|tests=0|vitest
 # 2) Failing vitest assertion (isolated harness fixture via temp manifest only)
 FAIL_VITEST_MANIFEST="$TMP/manifest-fail-vitest.json"
 write_manifest "$FAIL_VITEST_MANIFEST" '{"vitest":{"paths":["src/test-fixtures/negative-harness-only/seal-d-vitest-fail.test.ts"],"minTests":1,"minFiles":1,"minSecurityAccessTests":0}}'
-run_expect_fail_cause vitest_failing_assertion 'Vitest floor failed|numFailedTests|AssertionError' \
+run_expect_fail_cause vitest_failing_assertion 'seal-d-vitest-fail\.test\.ts|Vitest floor failed|AssertionError' \
   env USR_P3B4_SEAL_D_MANIFEST="$FAIL_VITEST_MANIFEST" bash scripts/test/usr-p3b4-seal-d-vitest-gate.sh
 
 # 3) Declared mandatory Playwright spec missing on disk (production gate checks filesystem)
@@ -84,22 +84,19 @@ fs.writeFileSync(p, JSON.stringify(m,null,2)+'\\n');
 run_expect_fail_cause playwright_missing_declared_spec 'Missing required Playwright spec' \
   env USR_P3B4_SEAL_D_MANIFEST="$MISSING_MANIFEST" bash scripts/test/usr-p3b4-seal-d-playwright-gate.sh
 
-# 4) Empty Playwright selection (listed < minTests)
+# 4) Empty Playwright selection — spec exists on disk, zero listable tests
 EMPTY_PW_MANIFEST="$TMP/manifest-empty-playwright.json"
 node -e "
 const fs=require('fs');
 const m=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));
-m.playwright.suites=[{
-  id:'NEGATIVE_EMPTY',
-  spec:'master-security-access-seal-c-acceptance.spec.ts',
-  projects:['desktop-1440'],
-  minTests:9999
-}];
-m.playwright.requiredSpecs=m.playwright.suites.map((s)=>s.spec);
-m.playwright.minTotalTests=9999;
+m.playwright.allProjects=['desktop-1440'];
+const spec='negative-harness-only/seal-d-zero-listed.spec.ts';
+m.playwright.suites=[{ id:'NEGATIVE_ZERO_LISTED', spec, projects:['desktop-1440'], minTests:1 }];
+m.playwright.requiredSpecs=[spec];
+m.playwright.minTotalTests=1;
 fs.writeFileSync(process.argv[2], JSON.stringify(m,null,2)+'\\n');
 " "$BASE_MANIFEST" "$EMPTY_PW_MANIFEST"
-run_expect_fail_cause playwright_empty_selection 'Playwright selection invalid' \
+run_expect_fail_cause playwright_empty_selection 'Playwright selection invalid.*listed=0' \
   env USR_P3B4_SEAL_D_MANIFEST="$EMPTY_PW_MANIFEST" bash scripts/test/usr-p3b4-seal-d-playwright-gate.sh
 
 # 5) Skipped mandatory Playwright case (isolated spec via temp manifest)
