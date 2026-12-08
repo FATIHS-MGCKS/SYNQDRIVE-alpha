@@ -123,7 +123,7 @@ No dependent phase **starts merge sequencing** until predecessor **phase exit** 
 | P3 | P3-PR1 | `cursor/billing-p3-counter-allocator-*` | Counter table migration; init `MAX+1`; allocator in authority; no MAX+1 fallback | Migrations + PG only |
 | P3 | P3-PR2 | `cursor/billing-p3-restrict-fk-guards-*` | RESTRICT FKs; normalized durable refs; delete guard triggers; reference inventory tests | G04 SQL matrix |
 | P3 | P3-PR3 | `cursor/billing-p3-scheduled-cancel-*` | `cancelled_at`; `CancelScheduledPriceVersion`; predecessor restoration | WINDOW-CANCEL, WINDOW-CANCEL-MARKER, WINDOW-BOUNDARIES |
-| P3 | P3-PR4 | `cursor/billing-p3-delete-admission-*` | `DeleteDraftPriceVersion` service + admission; **no HTTP route registered** (typed `PRICE_VERSION_DELETE_NOT_ENABLED` if probed via future stub); SQL/service RC-15 | Service+SQL only; no API DELETE |
+| P3 | P3-PR4 | `cursor/billing-p3-delete-admission-*` | `DeleteDraftPriceVersion` service + admission; **no HTTP route registered**; contract test proves no HTTP/job/queue path reaches delete service; SQL/service RC-15 | Service+SQL only; no API DELETE |
 | P4 | P4-PR1 | `cursor/billing-p4-assignable-*` | `assertPriceVersionAssignable`; RC-14; assignment API | PG + HTTP |
 | P4 | P4-PR2 | `cursor/billing-p4-assign-outbox-*` | Transactional assignment outbox; S-6; schedule revalidation | PG integration |
 | P4 | P4-PR3 | `cursor/billing-p4-safe-delete-enable-*` | Register HTTP DELETE after runtime attestation (RESTRICT FKs + guard triggers + normalized refs present); completes RC-7/RC-15/OWN-01 API evidence | OWN-01 activation |
