@@ -11,7 +11,7 @@
 | `USR-P3B.4 SEAL-D Vitest (Security & Access expanded floor)` | **225** tests / **42** files (includes **206** `src/master/security-access` tests) |
 | `USR-P3B.4 SEAL-D Playwright (Security & Access browser)` | Five mandatory specs; fail-closed selection counts |
 | `USR-P3B.4 SEAL-D gate negative harness` | Local-equivalent fail-closed proofs |
-| `USR-P3B.4 SEAL-D CI gate` | Aggregate pass |
+| `USR-P3B.4 SEAL-D CI gate` | Explicit pass/fail over **three** mandatory jobs (negative harness, Vitest, Playwright) |
 
 ## Vitest invocation
 
@@ -27,28 +27,53 @@
 | `master-security-access-p3a3c-acceptance.spec.ts` | all **12** |
 | `master-security-access-p3a3c-step-up.spec.ts` | all **12** |
 
-Minimum listed tests: **576** (manifest `minTotalTests`). Machine-readable summary: `usr-p3b4-seal-d-evidence/playwright/usr-p3b4-seal-d-playwright.summary.json`. On failure, upload `playwright-report/**` and `test-results/**`.
+Minimum listed tests: **576** (manifest `minTotalTests`).
+
+### Per-suite execution reports (machine-readable)
+
+For each manifest suite `id`, the Playwright gate writes:
+
+- `usr-p3b4-seal-d-evidence/playwright/usr-p3b4-seal-d-playwright-suite-<ID>.execution.json` — mandatory cases reconciled to **`passed` | `failed` | `skipped` | `missing`** per **project + spec line + title**
+- `usr-p3b4-seal-d-evidence/playwright/usr-p3b4-seal-d-playwright-suite-<ID>.json` — Playwright JSON reporter output for that suite run
+- Aggregate: `usr-p3b4-seal-d-evidence/playwright/usr-p3b4-seal-d-playwright.summary.json`
+
+The gate **fails** if any mandatory case is not `passed` (including `skipped` or `missing`). Regular gates have **no** success side paths on negative env flags.
+
+On failure, upload `playwright-report/**` and `test-results/**`.
 
 ## Negative harness (agent / CI)
 
-`bash backend/scripts/test/usr-p3b4-seal-d-frontend-gate-negative-harness.sh` → `MANIFEST_NEGATIVE_REGRESSIONS=PASS`.
+`bash backend/scripts/test/usr-p3b4-seal-d-frontend-gate-negative-harness.sh` — isolated temp manifests + harness-only fixtures; each regular gate invocation must **exit non-zero**:
+
+| Proof | Mechanism |
+|-------|-----------|
+| Empty Vitest selection | Manifest paths → nonexistent file |
+| Failing Vitest assertion | `src/test-fixtures/usr-p3b4-seal-d-negative-vitest-fixture.test.ts` |
+| Missing Playwright spec | Trimmed `requiredSpecs` / `suites` |
+| Empty Playwright selection | `minTests` above listed total |
+| Skipped mandatory Playwright case | `master-security-access-seal-d-negative-harness-skip.spec.ts` |
+| Failing Playwright assertion | `master-security-access-seal-d-negative-harness-fail.spec.ts` |
+
+Expect: `MANIFEST_NEGATIVE_REGRESSIONS=PASS`.
+
+## Path filters (MFA + CI helpers)
+
+`pull_request` / `push` paths include shared MFA surfaces (`frontend/src/lib/mfa.ts`, `frontend/src/lib/mfa-*.ts`, `frontend/src/components/mfa/**`, `frontend/src/master/master-mfa-step-up-orchestration.ts`, privileged mutation + governance admission hooks) and `backend/scripts/test/ci-playwright-install-chromium.sh` plus `usr-p3b4-seal-d-*` gate scripts. An **MFA-only** diff touching e.g. `frontend/src/lib/mfa.ts` matches the workflow filter without Security & Access UI changes.
+
+## CI aggregate gate
+
+`bash backend/scripts/test/usr-p3b4-seal-d-ci-gate.sh <negative-result> <vitest-result> <playwright-result>` — **PASS** only when all three inputs are `success`.
 
 ## SEAL-D verdict rule
 
 **`SEAL_D_VERDICT=PASS`** only when on the exact PR HEAD both SEAL-D checks, SEAL-D negative harness, and inherited critical gates (Vehicle, Legal, Dashboard, USR-P3A PG) are green.
 
-## Attestation (2026-12-08 CET)
+## Attestation
 
 | Field | Value |
 |-------|-------|
-| PR HEAD | `e4e150059991b766ce23d117c78c311609a59906` |
-| **SEAL_D_VERDICT** | **PASS** |
-| SEAL-D workflow | https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47941101445 |
-| Vitest | **225/225** (42 files; SA **206**) — job success |
-| Playwright | **576** listed/ran — `USR_P3B4_SEAL_D_PLAYWRIGHT=PASS total=576` |
-| Negative harness | success |
-| Vehicle Detail CI | https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47941101305 |
-| Legal Documents CI | https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47941101180 |
-| Master Dashboard P2B.5 CI | https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47941101575 |
-| USR-P3A PostgreSQL gate | https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/47941101492 |
-| Mandatory skip (USR-P3A) | `USR-P3A workflow bootstrap validation` — skipped (not bootstrap-eligible) |
+| Prior PASS (matrix bind) | `e4e150059` — run `47941101445` |
+| **SEAL_D_ACCEPTANCE** | Pending exact-head GH after suite reconciliation + negative harness expansion (this change set) |
+| Local proofs | `MANIFEST_NEGATIVE_REGRESSIONS=PASS`; Vitest gate **225/225**; Playwright list preflight **576** |
+
+Update this row and `SEAL_D_VERDICT` in the progress ledger when GitHub finishes on the final PR commit.

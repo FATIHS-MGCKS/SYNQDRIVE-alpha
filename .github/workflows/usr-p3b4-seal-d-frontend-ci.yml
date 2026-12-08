@@ -5,8 +5,11 @@ on:
   pull_request:
     paths:
       - 'frontend/src/master/security-access/**'
+      - 'frontend/src/master/security-access/useMasterIdentityPrivilegedMutations.ts'
+      - 'frontend/src/master/security-access/master-security-governance-admission.ts'
       - 'frontend/src/master/App.tsx'
       - 'frontend/src/master/master-app-mfa-lifecycle.ts'
+      - 'frontend/src/master/master-mfa-step-up-orchestration.ts'
       - 'frontend/src/master/master-step-up-retry-scope.ts'
       - 'frontend/src/master/master-mfa-step-up-orchestration.test.ts'
       - 'frontend/src/master/master-step-up-retry-scope.test.ts'
@@ -16,7 +19,10 @@ on:
       - 'frontend/src/lib/auth-session-refresh.ts'
       - 'frontend/src/lib/mfa-step-up-admission.ts'
       - 'frontend/src/lib/mfa.ts'
+      - 'frontend/src/lib/mfa-*.ts'
       - 'frontend/src/components/mfa/**'
+      - 'backend/scripts/test/ci-playwright-install-chromium.sh'
+      - 'backend/scripts/test/usr-p3b4-seal-d-ci-gate.sh'
       - 'frontend/e2e/master-security-access-*.spec.ts'
       - 'frontend/e2e/security-access-*.ts'
       - 'frontend/e2e/security-access-fixtures.ts'
@@ -32,8 +38,11 @@ on:
       - 'cursor/usr-p3b4-frontend-implementation-44c2'
     paths:
       - 'frontend/src/master/security-access/**'
+      - 'frontend/src/master/security-access/useMasterIdentityPrivilegedMutations.ts'
+      - 'frontend/src/master/security-access/master-security-governance-admission.ts'
       - 'frontend/src/master/App.tsx'
       - 'frontend/src/master/master-app-mfa-lifecycle.ts'
+      - 'frontend/src/master/master-mfa-step-up-orchestration.ts'
       - 'frontend/src/master/master-step-up-retry-scope.ts'
       - 'frontend/src/master/master-mfa-step-up-orchestration.test.ts'
       - 'frontend/src/master/master-step-up-retry-scope.test.ts'
@@ -43,7 +52,10 @@ on:
       - 'frontend/src/lib/auth-session-refresh.ts'
       - 'frontend/src/lib/mfa-step-up-admission.ts'
       - 'frontend/src/lib/mfa.ts'
+      - 'frontend/src/lib/mfa-*.ts'
       - 'frontend/src/components/mfa/**'
+      - 'backend/scripts/test/ci-playwright-install-chromium.sh'
+      - 'backend/scripts/test/usr-p3b4-seal-d-ci-gate.sh'
       - 'frontend/e2e/master-security-access-*.spec.ts'
       - 'frontend/e2e/security-access-*.ts'
       - 'frontend/e2e/security-access-fixtures.ts'
@@ -144,10 +156,17 @@ jobs:
 
   seal-d-ci-gate:
     name: USR-P3B.4 SEAL-D CI gate
+    if: ${{ always() }}
     needs:
       - seal-d-gate-negative-harness
       - seal-d-vitest
       - seal-d-playwright
     runs-on: ubuntu-latest
     steps:
-      - run: echo "USR-P3B4-SEAL-D-CI-GATE=PASS"
+      - uses: actions/checkout@v4
+      - name: Evaluate mandatory SEAL-D jobs
+        run: >-
+          bash backend/scripts/test/usr-p3b4-seal-d-ci-gate.sh
+          "${{ needs.seal-d-gate-negative-harness.result }}"
+          "${{ needs.seal-d-vitest.result }}"
+          "${{ needs.seal-d-playwright.result }}"
