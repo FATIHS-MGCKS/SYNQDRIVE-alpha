@@ -5628,6 +5628,7 @@ model BillingPriceVersion {
   effectiveFrom     DateTime?                 @map("effective_from")
   effectiveTo       DateTime?                 @map("effective_to")
   tierMode          BillingTierMode           @default(VOLUME) @map("tier_mode")
+  lockVersion       Int                       @default(0) @map("lock_version")
   createdByUserId   String?                   @map("created_by_user_id")
   publishedByUserId String?                   @map("published_by_user_id")
   publishedAt       DateTime?                 @map("published_at")

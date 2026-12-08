@@ -137,7 +137,6 @@ describe('Billing price resolution characterization', () => {
 });
 
 describe('PricebookService getPricingConfiguration characterization', () => {
-  const audit = { log: jest.fn() };
   let prisma: any;
   let svc: PricebookService;
 
@@ -146,7 +145,7 @@ describe('PricebookService getPricingConfiguration characterization', () => {
       billingPriceBook: { findFirst: jest.fn() },
       billingPriceVersion: { findFirst: jest.fn() },
     };
-    svc = new PricebookService(prisma, audit as never);
+    svc = new PricebookService(prisma, {} as never);
   });
 
   it('returns NO_DEFAULT_PRICEBOOK when none marked default', async () => {
