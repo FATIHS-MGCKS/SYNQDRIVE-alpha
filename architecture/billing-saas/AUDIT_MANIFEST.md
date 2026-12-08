@@ -9,6 +9,7 @@
 | REGISTRY_STATUS_AT_END | `AUDIT_IN_PROGRESS` |
 | AUDIT_MODE | Repository bootstrap + disposable Postgres evidence index |
 | PRODUCTION_BASELINE | **NOT_STARTED** (no Production VPS read in P6C2) |
+| P1_CONTRACT | **REGISTERED** 2026-12-07 — [`contracts/`](contracts/) (implementation binding P2–P7) |
 
 ## Scope (repository, confirmed)
 
