@@ -94,13 +94,20 @@ Harness emits `NEGATIVE_<name>=PASS` and `NEGATIVE_<name>_CAUSE=…` per row. Ex
 
 | Field | Value |
 |-------|-------|
-| **PR HEAD (closeout)** | `73f24bf7cf69e872ff57c97fc54e6ad35fe4e880` |
+| **PR HEAD (closeout)** | `e7a37cd13428832dbbdeb6313c542a755ba94013` (merge base `73f24bf7c` + evidence) |
 | **merge** | `origin/main` integrated; ledger + billing P1 surfaces from main retained |
 | **Production selection proof** | `USR_P3B4_SEAL_D_PRODUCTION_SELECTION_PROOF=PASS` (local) |
 | **Negative harness** | 6/6 `NEGATIVE_*=PASS` + causes; `MANIFEST_NEGATIVE_REGRESSIONS=PASS` (local, ~15 min) |
-| **SEAL-D workflow (this HEAD)** | _pending push — fill run URL after CI_ |
-| **Vehicle / Legal / Dashboard P2B.5 / USR-P3A PG (this HEAD)** | _pending `pull_request` sync after push_ |
-| **SEAL_D_VERDICT** | _pending same-head green on all gates_ |
+| **SEAL-D workflow (pull_request)** | **PASS** — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48056470910 |
+| Vitest (CI) | **225/225** — job `USR-P3B.4 SEAL-D Vitest` **success** |
+| Playwright (CI) | **576** — job `USR-P3B.4 SEAL-D Playwright` **success** |
+| Negative harness (CI) | job **success** — `MANIFEST_NEGATIVE_REGRESSIONS=PASS` |
+| CI aggregate | `USR-P3B.4 SEAL-D CI gate` **success** |
+| Vehicle Detail | **PASS** — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48056470785 |
+| Legal Documents | **PASS** — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48056470859 |
+| Dashboard P2B.5 | **PASS** — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48056470906 |
+| USR-P3A PostgreSQL | **PASS** — https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48056470877 |
+| **SEAL_D_VERDICT** | **PASS** (same-head `e7a37cd13428832dbbdeb6313c542a755ba94013`, 2026-12-08 ~14:05 CET) |
 
 ### Suite execution artifacts (CI)
 
