@@ -192,6 +192,16 @@ describe('MasterDashboardView render regression', () => {
     },
   );
 
+  it('STS10 — domain status controls expose localized aria labels (de)', async () => {
+    seedCache();
+    await renderDashboard('de');
+    const runtimeBtn = Array.from(container.querySelectorAll('button[role="listitem"]')).find((b) =>
+      b.textContent?.includes('Laufzeit') || b.textContent?.includes('Runtime'),
+    );
+    expect(runtimeBtn?.getAttribute('aria-label')).toMatch(/Status:/i);
+    expect(runtimeBtn?.getAttribute('aria-label')).not.toMatch(/\bok\b/i);
+  });
+
   it.each(['fr', 'tr'] as const)(
     'FMT11/FMT13 — runtime locale switch renders Intl percent in dashboard copy (%s)',
     async (locale) => {

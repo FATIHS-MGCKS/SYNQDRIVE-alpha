@@ -8,6 +8,7 @@
     "color-contrast:.underline",
     "color-contrast:.space-y-2.min-w-0 > .text-xs",
     "color-contrast:.flex-wrap.gap-2.items-center > .sq-chip-critical.sq-chip",
+    "color-contrast:.sq-chip-critical",
     "color-contrast:.font-medium.text-xs.text-muted-foreground",
     "color-contrast:.space-y-1.flex-1.min-w-0 > .text-xs",
     "color-contrast:.hover\\:underline.text-\\[color\\:var\\(--brand\\)\\].text-xs",
