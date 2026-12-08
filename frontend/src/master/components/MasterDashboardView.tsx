@@ -30,7 +30,6 @@ import {
 import { resolveModuleErrorI18nKey } from '../dashboard/module-error-presentation';
 import {
   dashboardDomainKey,
-  domainLevelTone,
   formatDurationSinceLocalized,
   formatObservationTimeForLocale,
   formatRelativeSinceLocalized,
@@ -72,6 +71,7 @@ import {
 import { useMasterDashboardOperational } from '../dashboard/useMasterDashboardOperational';
 import type {
   DashboardDomainStatusDto,
+  DashboardDomainStatusLevel,
   DashboardIncidentDto,
   DashboardSupportSnapshotDto,
   MasterDashboardOperationalDto,
@@ -97,6 +97,30 @@ function formatDashboardCount(
   t: MasterDashboardTranslate,
 ): string {
   return formatDashboardInteger(value, locale, t('master.dashboard.billing.metric.unavailable'));
+}
+
+/** STS12 — shape + text status (not color-only dots or tone chips). */
+function DomainOperationalStatusBadge({
+  level,
+  t,
+}: {
+  level: DashboardDomainStatusLevel;
+  t: MasterDashboardTranslate;
+}) {
+  const label = translateDashboardDomainLevel(level, t);
+  const glyph =
+    level === 'ok' ? '✓' : level === 'warning' ? '!' : level === 'critical' ? '×' : '?';
+  return (
+    <span
+      className="inline-flex shrink-0 items-center gap-0.5 rounded border border-border bg-muted/50 px-1 py-0 text-[9px] font-bold leading-none text-foreground"
+      title={label}
+    >
+      <span aria-hidden className="min-w-[0.75rem] text-center">
+        {glyph}
+      </span>
+      <span>{label}</span>
+    </span>
+  );
 }
 
 function StatusHero({
@@ -260,13 +284,7 @@ function StatusHero({
               t,
             )}
           >
-            <StatusChip
-              tone={domainLevelTone(domainStatus[key])}
-              className="!px-1.5 !py-0 !text-[9px] !font-bold tabular-nums"
-              title={translateDashboardDomainLevel(domainStatus[key], t)}
-            >
-              {translateDashboardDomainLevel(domainStatus[key], t)}
-            </StatusChip>
+            <DomainOperationalStatusBadge level={domainStatus[key]} t={t} />
             {t(dashboardDomainKey(key) as Parameters<typeof t>[0])}
           </button>
         ))}
