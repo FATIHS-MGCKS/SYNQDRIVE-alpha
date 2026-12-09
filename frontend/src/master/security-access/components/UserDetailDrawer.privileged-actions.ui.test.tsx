@@ -13,6 +13,7 @@ import {
   userDetailFixture,
   waitForExpect,
 } from './user-detail-drawer.ui-test-utils';
+import { createIdentityMutationsTestDouble } from './identity-mutations-test-double';
 
 const getUser = vi.fn();
 const listUserSessions = vi.fn();
@@ -49,6 +50,7 @@ vi.mock('../../../lib/mfa', () => ({
 
 let activeRoot: Root | null = null;
 const MFA_REASON = 'Security incident 01';
+const identityMutations = createIdentityMutationsTestDouble();
 
 function Harness() {
   const [userId, setUserId] = useState<string | null>('user-a');
@@ -79,6 +81,7 @@ function Harness() {
         setUserId(null);
       },
       onUserDeleted,
+      identityMutations,
     }),
   );
 }
@@ -130,7 +133,11 @@ describe('UserDetailDrawer privileged action target proofs', () => {
     });
 
     expect(revokeSession).toHaveBeenCalledTimes(1);
-    expect(revokeSession).toHaveBeenCalledWith('user-a', 'user-a-other');
+    expect(revokeSession).toHaveBeenCalledWith(
+      'user-a',
+      'user-a-other',
+      expect.objectContaining({ securityOperationId: expect.any(String) }),
+    );
   });
 
   it('revokes all other sessions with exact user target', async () => {
@@ -143,7 +150,10 @@ describe('UserDetailDrawer privileged action target proofs', () => {
     confirmOpenPrivilegeDialog(translateKey('en', 'master.securityAccess.userDetail.revokeAll.confirm').text);
 
     expect(revokeAllSessions).toHaveBeenCalledTimes(1);
-    expect(revokeAllSessions).toHaveBeenCalledWith('user-a');
+    expect(revokeAllSessions).toHaveBeenCalledWith(
+      'user-a',
+      expect.objectContaining({ securityOperationId: expect.any(String) }),
+    );
   });
 
   it('resets MFA with reason and idempotency for the displayed user', async () => {
@@ -183,9 +193,9 @@ describe('UserDetailDrawer privileged action target proofs', () => {
 
     await waitForExpect(() => {
       expect(deleteUser).toHaveBeenCalledWith('user-a', MFA_REASON);
+      expect(onClose).toHaveBeenCalled();
+      expect(onUserDeleted).toHaveBeenCalled();
     });
-    expect(onClose).toHaveBeenCalled();
-    expect(onUserDeleted).toHaveBeenCalled();
   });
 
   it('does not authorize user B when MFA confirmation was opened for user A', async () => {
@@ -321,7 +331,10 @@ describe('UserDetailDrawer privileged action target proofs', () => {
       await Promise.resolve();
     });
 
-    expect(revokeAllSessions).toHaveBeenCalledWith('user-a');
+    expect(revokeAllSessions).toHaveBeenCalledWith(
+      'user-a',
+      expect.objectContaining({ securityOperationId: expect.any(String) }),
+    );
     expect(listUserSessions).not.toHaveBeenCalled();
   });
 
@@ -357,4 +370,5 @@ describe('UserDetailDrawer privileged action target proofs', () => {
     expect(document.body.textContent).toContain('Display user-b');
     expect(document.body.textContent).not.toContain('Display user-a');
   });
+
 });

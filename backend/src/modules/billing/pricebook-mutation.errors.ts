@@ -13,7 +13,8 @@ export type PricebookMutationErrorCode =
   | 'PUBLISHED_PRICE_INTEGRITY_VIOLATION'
   | 'STALE_DRAFT_REVISION'
   | 'TIER_IDENTITY_REFERENCED'
-  | 'VERSION_NUMBER_CONFLICT';
+  | 'VERSION_NUMBER_CONFLICT'
+  | 'PRICE_VERSION_COUNTER_NOT_INITIALIZED';
 
 export class PricebookMutationHttpException extends HttpException {
   constructor(

@@ -15,6 +15,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    // USR-P3B.4 SEAL-D: harness-only fixtures are not part of the regular frontend Vitest floor.
+    exclude: ['**/negative-harness-only/**'],
     setupFiles: ['./src/test/vitest.setup.ts'],
   },
 });

@@ -5611,6 +5611,7 @@ model BillingPriceBook {
   subscriptionItems     BillingSubscriptionItem[]
   stripeMappings        BillingStripePriceMapping[]
   stripeCatalogMappings BillingStripeCatalogMapping[]
+  versionCounter        BillingPriceBookVersionCounter?
 
   @@index([productKey])
   @@index([billingProductId])
@@ -5649,6 +5650,14 @@ model BillingPriceVersion {
   @@index([priceBookId, status])
   @@index([status, publishedAt])
   @@map("billing_price_versions")
+}
+
+model BillingPriceBookVersionCounter {
+  priceBookId       String           @id @map("price_book_id")
+  nextVersionNumber Int              @map("next_version_number")
+  priceBook         BillingPriceBook @relation(fields: [priceBookId], references: [id], onDelete: Cascade)
+
+  @@map("billing_price_book_version_counters")
 }
 
 /// Quantity tiers for a price version. `minVehicles`/`maxVehicles` are the billable quantity axis for per-vehicle SaaS pricing.

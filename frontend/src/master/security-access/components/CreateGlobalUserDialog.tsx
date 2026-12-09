@@ -54,7 +54,12 @@ export interface CreateGlobalUserDialogProps {
   onOpenCreatedUser: (userId: string) => void;
   identityMutations?: Pick<
     MasterIdentityPrivilegedMutations,
-    'runWithStepUp' | 'clearPendingIf' | 'isPendingFor'
+    | 'runWithStepUp'
+    | 'clearPendingIf'
+    | 'isPendingFor'
+    | 'hasPending'
+    | 'getPendingRetentionKind'
+    | 'retryPendingAfterAmbiguousTransport'
   >;
 }
 
@@ -252,6 +257,62 @@ export function CreateGlobalUserDialog({
     return body;
   };
 
+  const handleCreateMutationError = (err: unknown, generationAtStart: number) => {
+    if (generationAtStart !== formGenerationRef.current) return;
+    const code = parseHttpErrorCodeFromUnknown(err);
+    const status = parseHttpErrorStatusFromUnknown(err);
+    if (code === 'STEP_UP_REQUIRED' || isStepUpRequiredError(err)) {
+      return;
+    }
+    if (code === 'OPERATION_IDEMPOTENCY_CONFLICT') {
+      setLastError('operation');
+      setFormLocked(true);
+      toast.error(t('master.securityAccess.users.create.operationConflict'));
+    } else if (code === 'IDENTITY_ALREADY_EXISTS' || status === 409) {
+      setLastError('conflict');
+      beginNewOperation();
+      toast.error(t('master.securityAccess.users.create.conflict'));
+    } else if (status === 400 || code === 'BAD_REQUEST') {
+      beginNewOperation();
+      toast.error(t('master.securityAccess.users.create.failed'));
+    } else {
+      setLastError('generic');
+      setFormLocked(true);
+      toast.error(t('master.securityAccess.users.create.failed'));
+    }
+  };
+
+  const retrySameOperation = async () => {
+    if (
+      identityMutations?.hasPending() &&
+      identityMutations.getPendingRetentionKind() === 'AMBIGUOUS_TRANSPORT'
+    ) {
+      const generationAtStart = formGenerationRef.current;
+      if (submitAdmittedRef.current || submitting) return;
+      submitAdmittedRef.current = true;
+      setSubmitting(true);
+      setLastError(null);
+      try {
+        const retried = await identityMutations.retryPendingAfterAmbiguousTransport();
+        if (!retried) {
+          submitAdmittedRef.current = false;
+          setSubmitting(false);
+          await submitCreate();
+          return;
+        }
+      } catch (err: unknown) {
+        handleCreateMutationError(err, generationAtStart);
+      } finally {
+        if (generationAtStart === formGenerationRef.current) {
+          setSubmitting(false);
+          submitAdmittedRef.current = false;
+        }
+      }
+      return;
+    }
+    await submitCreate();
+  };
+
   const submitCreate = async () => {
     if (submitAdmittedRef.current || submitting) return;
     const generationAtStart = formGenerationRef.current;
@@ -328,28 +389,7 @@ export function CreateGlobalUserDialog({
         await executeCreateWithoutStepUpFence(pendingOp, assertStillAdmitted, onSuccess);
       }
     } catch (err: unknown) {
-      if (generationAtStart !== formGenerationRef.current) return;
-      const code = parseHttpErrorCodeFromUnknown(err);
-      const status = parseHttpErrorStatusFromUnknown(err);
-      if (code === 'STEP_UP_REQUIRED' || isStepUpRequiredError(err)) {
-        return;
-      }
-      if (code === 'OPERATION_IDEMPOTENCY_CONFLICT') {
-        setLastError('operation');
-        setFormLocked(true);
-        toast.error(t('master.securityAccess.users.create.operationConflict'));
-      } else if (code === 'IDENTITY_ALREADY_EXISTS' || status === 409) {
-        setLastError('conflict');
-        beginNewOperation();
-        toast.error(t('master.securityAccess.users.create.conflict'));
-      } else if (status === 400 || code === 'BAD_REQUEST') {
-        beginNewOperation();
-        toast.error(t('master.securityAccess.users.create.failed'));
-      } else {
-        setLastError('generic');
-        setFormLocked(true);
-        toast.error(t('master.securityAccess.users.create.failed'));
-      }
+      handleCreateMutationError(err, generationAtStart);
     } finally {
       if (generationAtStart === formGenerationRef.current) {
         setSubmitting(false);
@@ -371,11 +411,14 @@ export function CreateGlobalUserDialog({
     onOpenChange(next);
   };
 
-  const mutationPending =
+  const createMutationPending =
     identityMutations?.isPendingFor(
       (op) => op.kind === 'create' && op.dialogGeneration === formGenerationRef.current,
     ) ?? false;
-  const stepUpStacked = mutationPending || stepUpUiOpen;
+  const pendingRetentionKind = identityMutations?.getPendingRetentionKind() ?? null;
+  /** Ambiguous transport must stay interactive so the explicit same-operation retry CTA remains clickable. */
+  const stepUpStacked =
+    stepUpUiOpen || (createMutationPending && pendingRetentionKind === 'STEP_UP');
 
   return (
     <Dialog open={open} onOpenChange={handleClose} modal={!stepUpStacked}>
@@ -403,7 +446,7 @@ export function CreateGlobalUserDialog({
               void submitCreate();
             }}
           >
-            {formLocked || mutationPending ? (
+            {formLocked || createMutationPending ? (
               <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-900 dark:text-amber-100">
                 {t('master.securityAccess.users.create.submittedLocked')}
               </p>
@@ -415,7 +458,7 @@ export function CreateGlobalUserDialog({
                 className={INPUT}
                 value={email}
                 onChange={(ev) => setEmail(ev.target.value)}
-                disabled={formLocked || mutationPending}
+                disabled={formLocked || createMutationPending}
                 autoComplete="off"
                 data-testid="create-user-email"
               />
@@ -430,7 +473,7 @@ export function CreateGlobalUserDialog({
                   className={INPUT}
                   value={firstName}
                   onChange={(ev) => setFirstName(ev.target.value)}
-                  disabled={formLocked || mutationPending}
+                  disabled={formLocked || createMutationPending}
                   data-testid="create-user-first-name"
                 />
               </label>
@@ -443,7 +486,7 @@ export function CreateGlobalUserDialog({
                   className={INPUT}
                   value={lastName}
                   onChange={(ev) => setLastName(ev.target.value)}
-                  disabled={formLocked || mutationPending}
+                  disabled={formLocked || createMutationPending}
                   data-testid="create-user-last-name"
                 />
               </label>
@@ -457,7 +500,7 @@ export function CreateGlobalUserDialog({
                 className={INPUT}
                 value={organizationId}
                 onChange={(e) => setOrganizationId(e.target.value)}
-                disabled={orgsLoading || formLocked || mutationPending}
+                disabled={orgsLoading || formLocked || createMutationPending}
                 data-testid="create-user-organization"
               >
                 <option value="">{t('master.securityAccess.users.create.organizationNone')}</option>
@@ -479,7 +522,7 @@ export function CreateGlobalUserDialog({
                     className={INPUT}
                     value={membershipRole}
                     onChange={(e) => setMembershipRole(e.target.value)}
-                    disabled={formLocked || mutationPending}
+                    disabled={formLocked || createMutationPending}
                     data-testid="create-user-membership-role"
                   >
                     {MEMBERSHIP_ROLE_OPTIONS.map((r) => (
@@ -497,7 +540,7 @@ export function CreateGlobalUserDialog({
                     className={INPUT}
                     value={organizationRoleId}
                     onChange={(e) => setOrganizationRoleId(e.target.value)}
-                    disabled={orgRolesLoading || formLocked || mutationPending || orgRolesLoadError}
+                    disabled={orgRolesLoading || formLocked || createMutationPending || orgRolesLoadError}
                     data-testid="create-user-org-role"
                     aria-busy={orgRolesLoading}
                   >
@@ -514,7 +557,7 @@ export function CreateGlobalUserDialog({
                     </p>
                   ) : null}
                 </label>
-                <fieldset className="space-y-1 text-xs" disabled={formLocked || mutationPending}>
+                <fieldset className="space-y-1 text-xs" disabled={formLocked || createMutationPending}>
                   <legend className="font-medium text-muted-foreground">
                     {t('master.securityAccess.users.create.onboardingMode')}
                   </legend>
@@ -593,7 +636,13 @@ export function CreateGlobalUserDialog({
                 </Button>
               ) : null}
               {lastError && lastError !== 'conflict' ? (
-                <Button type="button" variant="secondary" disabled={submitting} onClick={() => void submitCreate()}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={submitting}
+                  data-testid="create-user-retry-same-operation"
+                  onClick={() => void retrySameOperation()}
+                >
                   {t('master.securityAccess.users.create.retry')}
                 </Button>
               ) : null}
