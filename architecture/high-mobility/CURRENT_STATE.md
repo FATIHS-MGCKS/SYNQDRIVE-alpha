@@ -1,0 +1,53 @@
+# CURRENT_STATE — High Mobility Integration
+
+**Timestamp:** 2026-12-09 (Europe/Berlin). **Baseline:** `origin/main` @ `7d22e19dd29733bfeabced937f9135e99ea7e416`.
+
+## Executive summary
+
+SynqDrive ships a **dual-app** High Mobility integration (Health + Telemetry) with OAuth REST fleet operations, MQTT V2 ingestion, and signed webhooks. Control-plane and persistence are **implemented**; full-telemetry **downstream routing is intentionally stubbed**. Sandbox safety is **not guaranteed** by defaults (`ENV` → `live`). Billing can be triggered on vehicle activation via the shared registry lifecycle outbox.
+
+## Component hierarchy
+
+- `HighMobilityModule` — controllers, fleet, registration, ingestion, routing stubs
+- Workers — health polling scheduler, MQTT consumers (leader-guarded)
+- Master Admin — `HighMobilityDataView`, `HighMobilityCompatibilityView`
+
+## Configuration reachability
+
+See `evidence/CONTROL_PLANE.md` and `backend/src/config/high-mobility.config.ts`. Degraded mode when OAuth or MQTT incomplete.
+
+## Persistence
+
+HM-specific tables + enums; links to shared vehicle registry artifacts. Retention 14d/30d for sync logs (platform config).
+
+## Jobs / schedulers
+
+`hm-health-polling.scheduler.ts` — REST backfill when MQTT not driving freshness.
+
+## API / UI consumers
+
+72 admin/integration routes (`HTTP.tsv`); rental health consumes HM-related backend services indirectly.
+
+## Failure / recovery
+
+MQTT reconnect in base service; webhook HMAC fail-closed in production; messageId dedupe on streams.
+
+## Confirmed invariants (repository)
+
+- Webhook signature uses HMAC-SHA256 `sha256=` prefix when secret configured.
+- `VEHICLE_REGISTRATION_CONVERGENCE_BILLING_SINGLE_RAIL` cannot be armed (throws).
+- HM tenant access policy enforced on scoped admin mutations (unit-tested).
+
+## Current limitations
+
+- Telemetry routing does not call trip/health/battery pipelines.
+- VDC connectivity runtime does not project HM freshness for HM-only vehicles.
+- No automated sandbox certification suite.
+
+## Non-claims
+
+- **NOT** production-validated, **NOT** sandbox-certified, **NOT** billing-impact verified on live HM.
+
+## Open gaps
+
+See `plans/P0_FINDINGS.md` and `contradictions/KNOWLEDGE_GAPS.md`.

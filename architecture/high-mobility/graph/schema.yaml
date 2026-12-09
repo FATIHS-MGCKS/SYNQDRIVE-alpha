@@ -1,0 +1,18 @@
+version: "1.0"
+description: High Mobility Integration authority graph schema (P0 bootstrap)
+node_types:
+  - domain
+  - config
+  - pipeline
+  - api
+  - orchestrator
+  - persist
+  - consumer
+  - gap
+  - evidence
+  - decision
+edge_types:
+  - depends_on
+  - emits_to
+  - documents
+  - contradicts
