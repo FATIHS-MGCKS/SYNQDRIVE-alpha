@@ -20,18 +20,21 @@
 
 ## Phase dependency graph
 
+**Authoritative DAG:** [`MASTER_DASHBOARD_V2_P3_P9_PR_DAG_AND_COLLISIONS.md`](MASTER_DASHBOARD_V2_P3_P9_PR_DAG_AND_COLLISIONS.md) (parallel tracks + 34 PRs).
+
 ```mermaid
 flowchart LR
-  P2m[P2 merged e7c86ae2]
-  P3[P3 Backend authority]
-  P4[P4 Executive intel]
-  P5[P5 Financial intel]
-  P6[P6 Action + technical]
-  P7[P7 Historical]
-  P8[P8 Frontend V2]
-  P9[P9 Certification]
-  RR[RELEASE_READY_AWAITING_OWNER_AUTHORIZATION]
-  P2m --> P3 --> P4 --> P5 --> P6 --> P7 --> P8 --> P9 --> RR
+  P3e[P3 exit]
+  P4e[P4 exit]
+  P5e[P5 exit]
+  P6e[P6 exit]
+  P7e[P7 exit]
+  P8e[P8 exit]
+  P9e[RELEASE_READY]
+  P3e --> P4e --> P5e
+  P3e --> P6e --> P7e --> P8e --> P9e
+  P4e --> P8e
+  P5e --> P8e
 ```
 
 **P5 ↔ Billing:** P5 implementation PRs **SERIAL** with billing phase merges that alter KPI contracts dashboard consumes. Use **dependency gates** in execution plan PR preconditions.

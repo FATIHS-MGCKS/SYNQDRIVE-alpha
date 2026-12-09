@@ -2,14 +2,14 @@
 
 | Field | Value |
 |-------|-------|
-| Status | `CANDIDATE` — **not admitted** until Owner pins immutable plan SHA |
+| Status | `CANDIDATE_R1` — remediated from independent review HOLD; **not admitted** |
 | Repository | `FATIHS-MGCKS/SYNQDRIVE-alpha` |
 | Plan branch (this document) | `cursor/master-dashboard-v2-p3-p9-execution-plan-90d9` |
 | Plan document path | `architecture/platform-admin/plans/MASTER_DASHBOARD_V2_P3_P9_EXECUTION_PLAN.md` |
 | Admitted SHA | **External only:** [`MASTER_DASHBOARD_V2_P3_P9_PLAN_ADMISSION_RECORD.md`](MASTER_DASHBOARD_V2_P3_P9_PLAN_ADMISSION_RECORD.md) |
 | P2 merge baseline | `e7c86ae2e2fdc674622772a34f6a89d2719d08ca` (PR #2581 P2C.6) |
 | Coordinator governance | [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](../../CURSOR_PROJECTS_COORDINATOR.md) |
-| Companion docs | OWNER_DECISIONS · ACCEPTANCE_MATRIX · DEPENDENCY_MATRIX |
+| Companion docs | FINDINGS_DISPOSITION · OPERATIONAL_SIGNAL_CONTRACT · KPI_DICTIONARY · MIGRATION_SAFETY · PR_DAG · PHASE_CERTIFICATION · OWNER_DECISIONS · ACCEPTANCE_MATRIX · DEPENDENCY_MATRIX |
 
 This document is an **execution contract proposal** for the Cursor Projects Coordinator. It **does not** authorize implementation, merge, deploy, or production access until Owner admission (**OD-MD-PLAN-ADMIT**).
 
@@ -57,7 +57,7 @@ Replace repetitive Owner-driven implementation prompts with a single **admitted*
 | Canonical shared evaluator | PAD-DEC-003 | `shared/platform-operational-status/` on `main` | **RESOLVED** |
 | P2B safety/CI | N/A at P0 | 15-gate permanent CI | **RESOLVED** |
 
-**Verdict:** P2 **functional scope merged**; **architectural debt** for V2 backend authority, financial intelligence, historical facts, and final UI IA remains — addressed P3–P9. **No approved PAD-DEC reopened.**
+**Verdict:** P2 **functional scope merged**; remaining debt tracked in [`MASTER_DASHBOARD_V2_P3_P9_FINDINGS_DISPOSITION.md`](MASTER_DASHBOARD_V2_P3_P9_FINDINGS_DISPOSITION.md). **No approved PAD-DEC reopened.**
 
 ---
 
@@ -81,31 +81,19 @@ Replace repetitive Owner-driven implementation prompts with a single **admitted*
 
 ### Bounded PRs
 
-| PR | Objective | Preconditions | Allowed modules | Non-goals |
-|----|-----------|---------------|-----------------|-----------|
-| **P3-PR1** | Scaffold `master-dashboard-read-model` module + composition interfaces | P2C exit; plan admitted | `backend/src/modules/master-dashboard-read-model/**`, platform-admin wiring | UI changes |
-| **P3-PR2** | Extract health/queue/connectivity section readers | P3-PR1 on `main` | readers + tests | Billing/IAM logic |
-| **P3-PR3** | Redis cache + invalidation (OD-MD-P3-CACHE-POLICY) | P3-PR2 | cache layer, R9 alignment | Global cache outside dashboard scope |
-| **P3-PR4** | Live monitoring authority (PAD-DEC-011) | P3-PR2 | monitoring adapters, freshness matrix | Fabricated HEALTHY |
-| **P3-PR5** | Platform-wide replica coverage (PAD-DEC-012) | P3-PR4 | coverage evaluator integration | Declare complete without Prometheus evidence |
-| **P3-PR6** | Polling optimization (OD-P2C-04, PAD-DEC-025) | P3-PR3 | scheduler intervals, admission | Extra retries (PAD-DEC-021) |
-| **P3-PR7** | N+1 / performance budgets | P3-PR2 | Prisma query plans, PG tests | Schema in billing tables |
-| **P3-PR8** | Legacy endpoint compatibility | P3-PR1–PR5 stable | controller shims, deprecation | Breaking consumers without shim |
+See [`MASTER_DASHBOARD_V2_P3_P9_PR_DAG_AND_COLLISIONS.md`](MASTER_DASHBOARD_V2_P3_P9_PR_DAG_AND_COLLISIONS.md) — **34** implementation PRs.
 
-Each PR: independent architecture review; security review if auth/cache touched; **15/15** CI; rollback = revert merge commit; update Platform Admin authority + ledger append.
+**P3 highlights:** P3-PR3 **combines** PAD-DEC-011 + PAD-DEC-012 (operational authority). P3-PR4 cache. P3-PR5 performance budgets (numeric § operational signal contract). P3-PR6 polling. P3-PR7 legacy API.
+
+**Operational contract:** [`MASTER_DASHBOARD_V2_P3_P9_OPERATIONAL_SIGNAL_CONTRACT.md`](MASTER_DASHBOARD_V2_P3_P9_OPERATIONAL_SIGNAL_CONTRACT.md)
+
+Each PR: phase acceptance IDs + `GATE_PHASE_Px_EXIT` incremental manifest; independent review; **15/15** CI; P7+ rollback per migration safety doc (not git-only).
 
 ---
 
 ## 6. P4 — Executive and organizational intelligence
 
-| PR | Objective | Dependencies |
-|----|-----------|--------------|
-| **P4-PR1** | Executive overview contract + reader | P3 exit |
-| **P4-PR2** | Organization lifecycle segmentation | IAM read ports |
-| **P4-PR3** | Organization health & attention | P4-PR2 |
-| **P4-PR4** | Identities vs memberships / invites | Users & Invites consume |
-| **P4-PR5** | Vehicle & fleet statistics | Vehicles authority |
-| **P4-PR6** | Connectivity / telemetry readiness (neutral) | DIMO/HM consume only |
+KPI dictionary: [`MASTER_DASHBOARD_V2_P3_P9_KPI_DICTIONARY.md`](MASTER_DASHBOARD_V2_P3_P9_KPI_DICTIONARY.md). Five PRs P4-PR1..PR4 (fleet + connectivity merged).
 
 ---
 
@@ -260,35 +248,15 @@ Per [`CURSOR_PROJECTS_COORDINATOR.md`](../../CURSOR_PROJECTS_COORDINATOR.md):
 
 ## 16. Plan validation checklist
 
-| Check | Status at preparation |
-|-------|----------------------|
-| P3–P9 objectives covered | PASS |
-| P0/P1 findings dispositioned in §3 | PASS |
-| Approved decisions preserved | PASS |
-| Unresolved decisions in OWNER_DECISIONS | PASS |
-| Phase dependencies | PASS |
-| Cross-workstream conflicts addressed | PASS |
-| No competing authorities | PASS |
-| No implicit production / merge authorization | PASS |
-| Acceptance criteria executable | PASS |
-| Gates cannot be bypassed | PASS |
-| Docs-only plan PR | PASS |
-| Synchronized to `e7c86ae2e` | PASS |
-| Independent review | **READY** — not self-certified |
+| Check | Status (R1) |
+|-------|-------------|
+| Independent review findings remediated in docs | YES (see evidence pack) |
+| Self-certification of independent acceptance | **NO** |
+| Second independent review | **PENDING** |
+| Candidate admission readiness | **HOLD** until rereview + P2C post-merge cert |
 
 ---
 
-## 17. PR counts (planned implementation)
+## 17. PR counts
 
-| Phase | PR count |
-|-------|----------:|
-| P3 | 8 |
-| P4 | 6 |
-| P5 | 5 |
-| P6 | 6 |
-| P7 | 6 |
-| P8 | 8 |
-| P9 | 3 |
-| **Total implementation PRs** | **42** |
-
-(Plan pack PR is separate docs-only.)
+**34** implementation PRs — see PR_DAG document. (Plan pack PR #2585 separate.)

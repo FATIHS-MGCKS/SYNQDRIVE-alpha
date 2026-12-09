@@ -2,6 +2,7 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-10 | P3–P9 plan remediation R1; independent review evidence; 34 PR DAG | PR #2585 |
 | 2026-12-10 | P3–P9 execution plan pack (candidate); admission record NOT_ADMITTED; P2C lifecycle attestation | branch `cursor/master-dashboard-v2-p3-p9-execution-plan-90d9` |
 | 2026-12-10 | P2C.6 merged #2581 → `e7c86ae2e`; CUR01–CUR05 on main | `main` |
 | 2026-12-08 | P2C.4: contrast tokens (`--status-chip-*-fg`, muted-foreground); axe baseline retired; OD-P2C-01 evidence | branch `cursor/master-dashboard-p2c4-contrast-remediation-90d9` |
