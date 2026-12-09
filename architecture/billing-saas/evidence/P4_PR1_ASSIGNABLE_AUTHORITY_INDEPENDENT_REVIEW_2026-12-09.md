@@ -5,6 +5,8 @@
 | Reviewer role | Independent (not implementer) |
 | Review date | 2026-12-09 |
 | Verdict | **PASS** |
+| Head SHA | `a36a5aea86fa9245d3c3739b27443a8bed86b26c` |
+| PR | [#2583](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2583) |
 | Base | `main` @ `87bc9e6b3f3d2e47072c71b83ecd46186f849ce0` |
 | Evidence | `architecture/billing-saas/evidence/P4_PR1_ASSIGNABLE_AUTHORITY_2026-12-09.md` |
 
