@@ -53,7 +53,8 @@ Do **not** modify [`HM_MASTER_IMPLEMENTATION_PLAN.md`](HM_MASTER_IMPLEMENTATION_
 | SHA | Role | Outcome |
 |-----|------|---------|
 | `764c921b0c9dd801c925a08358259f5dd79274d3` | Certification attested | **SUCCESS** 18/18 — [`../evidence/HM_MASTER_PLAN_EXACT_HEAD_CI_2026-12-09.md`](../evidence/HM_MASTER_PLAN_EXACT_HEAD_CI_2026-12-09.md) |
-| `d015ffb0f85d8643911e36a2ac8f9f1f5a0f9260` | Final PR HEAD (evidence-only delta) | See admission prep CI attestation — mandatory gates required |
+| `d015ffb0f85d8643911e36a2ac8f9f1f5a0f9260` | Final plan PR HEAD | **SUCCESS** — [`../evidence/HM_PLAN_PR_2582_FINAL_HEAD_CI.md`](../evidence/HM_PLAN_PR_2582_FINAL_HEAD_CI.md) |
+| `8b3fa3690c610b51ae6fd3f2c9bca5216fbcb4b2` | Admission prep PR #2584 HEAD | **SUCCESS** 18/18 — [`../evidence/HM_ADMISSION_PREP_EXACT_HEAD_CI_2026-12-09.md`](../evidence/HM_ADMISSION_PREP_EXACT_HEAD_CI_2026-12-09.md) |
 
 Post-review delta `764c921b0` → `d015ffb0`: evidence files only; **no** plan body change.
 
