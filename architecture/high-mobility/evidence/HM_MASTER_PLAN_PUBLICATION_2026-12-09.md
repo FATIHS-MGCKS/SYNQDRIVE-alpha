@@ -20,4 +20,7 @@
 | Security | `HM_MASTER_PLAN_INDEPENDENT_SECURITY_REVIEW.md` | PASS_PLAN_FOR_OWNER_REVIEW |
 | Execution governance | `HM_MASTER_PLAN_INDEPENDENT_EXECUTION_GOVERNANCE_REVIEW.md` | PASS_PLAN_FOR_OWNER_REVIEW |
 
-Exact-head CI: attested on final PR HEAD when green (see CI row appended after workflow completion).
+| FINAL_REMOTE_HEAD_SHA | `e30b0081cd9ecc3a92c0f9de4f11cbfe0ecca617` |
+| EXACT_HEAD_CI | **PENDING** at publication commit — subscription `sub_36b67b58-a46d-47ff-9a3f-360f4dbdf9d7` |
+
+Update CI row to SUCCESS when all mandatory checks complete without failures on published HEAD.
