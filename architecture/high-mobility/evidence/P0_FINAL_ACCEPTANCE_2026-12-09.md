@@ -17,4 +17,8 @@
 
 SHA roles (no recursion): **content review** pins `2c4a50db2`; **acceptance** commits are docs-only attestation; **remote HEAD** after acceptance push recorded in CI attestation — not required to equal evidence file blob SHA.
 
-Independent acceptance artifacts: `P0_INDEPENDENT_TECHNICAL_ACCEPTANCE.md`, `P0_INDEPENDENT_ARCHITECTURE_ACCEPTANCE.md` (appended by reviewers).
+| FINAL_REMOTE_HEAD_SHA | `f1e660f8a88c7fb24cbe432c8ea46dc2a86b8da2` (acceptance integration; substantive content `2c4a50db2`) |
+
+Independent acceptance: interim **HOLD** + supplement **HOLD** until exact-head CI green on published HEAD.
+
+Artifacts: `P0_INDEPENDENT_*_ACCEPTANCE*.md`

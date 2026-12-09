@@ -26,7 +26,7 @@ See repository closeout message / Owner automation for duplicated YAML export ma
 | TOTAL_FINDINGS | 28 (`HM-F-001`..`HM-F-028`, excluding closed narrative HM-F-021) |
 | HM_F_002_EVIDENCE_STATUS | **CONFIRMED** (`HM_F_002_GUARD_INSPECTION.md`) |
 | HM_F_007_BILLING_SEMANTICS | **INTENDED** `retroactiveAuthorized`; sandbox quantity risk **HIGH** not billing defect |
-| SYNQDRIVE_CODE_VIEWS_STATUS | **OUTSTANDING_OWNER_ACCEPTANCE** |
+| SYNQDRIVE_CODE_VIEWS_STATUS | **ACCEPT_DOCS_ONLY_DEFERRAL** (tracked debt HM-GAP-CODE-VIEWS-001) |
 | REGISTRY_STATUS | `AUDIT_IN_PROGRESS` |
 | SANDBOX_CERTIFICATION | `NOT_CLAIMED` |
 | PRODUCTION_ACCESS | `NO` |
