@@ -8,6 +8,9 @@
 | PR | [#2568](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2568) |
 | Owner decision | OD-P2C-01 |
 | Baseline main | `9651fc48ad13732558e1f2072ed87e49d7ff0d0f` |
+| Merged main | `f71adde0e868f8c08a411c0b9210d503da53b3e9` (#2568) |
+| Pre-merge exact-head cert | `4073cf400e662290562e23eb9be3d7a4ca06e42c` run `48187677529` 15/15 `EVIDENCE_COMPLETE_OK` |
+| Post-merge main cert | run `48250054448` on `f71adde0e` (P2C.5 admission baseline) |
 
 ## P2C.3 final acceptance (canonical)
 

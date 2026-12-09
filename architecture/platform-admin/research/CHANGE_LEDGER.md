@@ -3,6 +3,8 @@
 | Date | Record | SHA / ref |
 |------|--------|-----------|
 | 2026-12-08 | P2C.4: contrast tokens (`--status-chip-*-fg`, muted-foreground); axe baseline retired; OD-P2C-01 evidence | branch `cursor/master-dashboard-p2c4-contrast-remediation-90d9` |
+| 2026-12-09 | P2C.4 merged #2568 → `f71adde0e`; main admission cert run `48250054448` | `main` |
+| 2026-12-09 | P2C.5: refresh UX intent + `refreshUi` on operational-cache; manual/background indicators (OD-P2C-04) | branch `cursor/master-dashboard-p2c5-refresh-ux-90d9` |
 | 2026-12-08 | P2C.3 merged: status presentation + nine-locale status/a11y; OD-P2C-03 evidence | [#2565](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2565) `9651fc48a` |
 | 2026-12-08 | P2C.3: status presentation authority (`master-dashboard-status-presentation.ts`); OD-P2C-03 evidence; P2C.3 i18n packs | [#2565](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2565) |
 | 2026-12-08 | P2C.2 merged: Master Dashboard Intl formatters; OD-P2C-02 evidence | [#2564](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2564) `6f31fde91` |

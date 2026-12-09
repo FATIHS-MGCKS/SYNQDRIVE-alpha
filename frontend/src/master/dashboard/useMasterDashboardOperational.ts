@@ -3,6 +3,7 @@ import {
   fetchOperationalDashboard,
   getOperationalDashboardSnapshot,
   subscribeOperationalDashboard,
+  type OperationalFetchIntent,
 } from './operational-cache';
 import { loadFrontendMasterDashboardP2b3Budget } from './p2b3-frontend-budget';
 import { OPERATIONAL_FETCH_UNAVAILABLE_I18N_KEY } from './operational-cache';
@@ -22,6 +23,8 @@ export interface UseMasterDashboardOperationalResult {
   loading: boolean;
   error: string | null;
   isStale: boolean;
+  isManualRefreshing: boolean;
+  isBackgroundRefreshing: boolean;
   refresh: () => Promise<void>;
 }
 
@@ -51,39 +54,61 @@ export function useMasterDashboardOperational(): UseMasterDashboardOperationalRe
     getOperationalDashboardSnapshot,
   );
 
-  const [loading, setLoading] = useState(!storeSnapshot.data);
+  const [initialLoadPending, setInitialLoadPending] = useState(!storeSnapshot.data);
   const [error, setError] = useState<string | null>(null);
 
   const projection = storeSnapshot.projection;
   const effectiveOverallStatus = presentOverall(storeSnapshot.data, projection);
   const isStale = Boolean(projection?.currentStatusExpired);
+  const isManualRefreshing = storeSnapshot.refreshUi.manualInFlight;
+  const isBackgroundRefreshing = storeSnapshot.refreshUi.backgroundInFlight;
 
-  const load = useCallback(async (force = false) => {
-    setLoading(true);
-    setError(null);
-    try {
-      await fetchOperationalDashboard(force);
-      setError(null);
-    } catch {
-      if (!storeSnapshot.data) {
-        setError(t(OPERATIONAL_FETCH_UNAVAILABLE_I18N_KEY as MasterDashboardOperationalFetchErrorI18nKey));
+  const load = useCallback(
+    async (force = false, intent?: OperationalFetchIntent) => {
+      const resolvedIntent: OperationalFetchIntent =
+        intent ?? (force ? 'manual' : 'initial');
+      const isInitial = resolvedIntent === 'initial';
+      if (isInitial && !storeSnapshot.data) {
+        setInitialLoadPending(true);
+        setError(null);
       }
-    } finally {
-      setLoading(false);
-    }
-  }, [storeSnapshot.data, t]);
+      try {
+        await fetchOperationalDashboard(force, resolvedIntent);
+        if (isInitial) {
+          setError(null);
+        }
+      } catch {
+        if (!storeSnapshot.data) {
+          setError(
+            t(OPERATIONAL_FETCH_UNAVAILABLE_I18N_KEY as MasterDashboardOperationalFetchErrorI18nKey),
+          );
+        }
+      } finally {
+        if (isInitial) {
+          setInitialLoadPending(false);
+        }
+      }
+    },
+    [storeSnapshot.data, t],
+  );
 
   useEffect(() => {
-    void load();
+    if (storeSnapshot.data) {
+      setInitialLoadPending(false);
+    }
+  }, [storeSnapshot.data]);
+
+  useEffect(() => {
+    void load(false, 'initial');
     const interval = setInterval(
-      () => void load(true),
+      () => void load(true, 'background'),
       loadFrontendMasterDashboardP2b3Budget().OPERATIONAL_REFRESH_MS,
     );
     return () => clearInterval(interval);
   }, [load]);
 
   const refresh = useCallback(async () => {
-    await load(true);
+    await load(true, 'manual');
   }, [load]);
 
   useEffect(() => {
@@ -96,12 +121,14 @@ export function useMasterDashboardOperational(): UseMasterDashboardOperationalRe
     data: storeSnapshot.data,
     projection,
     effectiveOverallStatus,
-    loading: loading && !storeSnapshot.data,
+    loading: initialLoadPending && !storeSnapshot.data,
     error:
       storeSnapshot.fetchError && !storeSnapshot.data
         ? resolveOperationalFetchErrorMessage(storeSnapshot.fetchError, t)
         : error,
     isStale,
+    isManualRefreshing,
+    isBackgroundRefreshing,
     refresh,
   };
 }
