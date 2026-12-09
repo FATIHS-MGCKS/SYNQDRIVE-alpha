@@ -675,13 +675,17 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
           );
         }
         const predecessor = predecessors[0];
-        const referenceCount = await this.countCommercialReferences(client, target.id);
-        if (referenceCount > 0) {
+        const blockingReferences = await this.countScheduledCancellationBlockingReferences(
+          client,
+          target.id,
+        );
+        if (blockingReferences > 0) {
           throw pricebookConflict(
             'SCHEDULED_PRICE_CANCELLATION_UNSAFE',
             'The scheduled price version still carries commercial or durable references.',
           );
         }
+        await this.retirePublishOutboxGuardsForScheduledCancellation(client, target.id);
         const tiers = await this.loadTiers(client, target.id);
         const cancelled = await client.query<VersionRow>(
           `UPDATE billing_price_versions
@@ -1629,6 +1633,66 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     }
     // P2 protocol isolation: no delivery row is created. The v1 billing.primary
     // consumer can only claim delivery rows and therefore cannot claim payload-v2.
+  }
+
+  private async countScheduledCancellationBlockingReferences(
+    client: PoolClient,
+    priceVersionId: string,
+  ) {
+    const references = await client.query<{ reference_count: string }>(
+      `SELECT (
+         (SELECT count(*) FROM billing_subscriptions WHERE price_version_id = $1) +
+         (SELECT count(*) FROM billing_subscription_items
+          WHERE price_version_id = $1
+             OR price_tier_id IN (
+               SELECT id FROM billing_price_tiers WHERE price_version_id = $1
+             )) +
+         (SELECT count(*) FROM billing_usage_snapshots
+          WHERE price_version_id = $1
+             OR price_tier_id IN (
+               SELECT id FROM billing_price_tiers WHERE price_version_id = $1
+             )) +
+         (SELECT count(*) FROM billing_organization_price_overrides WHERE price_version_id = $1) +
+         (SELECT count(*) FROM billing_stripe_catalog_mappings WHERE price_version_id = $1) +
+         (SELECT count(*) FROM billing_price_version_guard_references g
+          WHERE g.price_version_id = $1
+            AND NOT (
+              g.source_kind = 'OUTBOX_PARENT'
+              AND g.outbox_event_id IN (
+                SELECT o.id
+                FROM billing_domain_event_outbox o
+                WHERE o.aggregate_id = $1
+                  AND o.event_type = 'billing.price_version.published'
+              )
+            ))
+       )::text AS reference_count`,
+      [priceVersionId],
+    );
+    return Number(references.rows[0]?.reference_count ?? 0);
+  }
+
+  private async retirePublishOutboxGuardsForScheduledCancellation(
+    client: PoolClient,
+    priceVersionId: string,
+  ) {
+    await client.query(
+      `DELETE FROM billing_price_version_guard_references g
+       USING billing_domain_event_outbox o
+       WHERE g.outbox_event_id = o.id
+         AND g.source_kind = 'OUTBOX_PARENT'
+         AND g.price_version_id = $1
+         AND o.aggregate_id = $1
+         AND o.event_type = 'billing.price_version.published'`,
+      [priceVersionId],
+    );
+    await client.query(
+      `UPDATE billing_domain_event_outbox
+       SET status = 'FAILED'
+       WHERE aggregate_id = $1
+         AND event_type = 'billing.price_version.published'
+         AND status IN ('PENDING', 'PROCESSING')`,
+      [priceVersionId],
+    );
   }
 
   private async countCommercialReferences(client: PoolClient, priceVersionId: string) {
