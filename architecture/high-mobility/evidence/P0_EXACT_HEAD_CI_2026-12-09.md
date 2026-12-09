@@ -13,8 +13,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Commit SHA** | `f1e660f8a88c7fb24cbe432c8ea46dc2a86b8da2` |
+| **Commit SHA** | `ab2f240feda25e75f02c46937166277ab024a59b` |
 | **Substantive content SHA** | `2c4a50db2a8e54e8965e6bebafeab4328944cecb` (unchanged audit payload) |
 | **Recorded at** | 2026-12-09 (Europe/Berlin) |
-| **Outcome** | **PENDING** at acceptance closeout — workflows queued on push; update row when all mandatory checks green |
-| **Note** | Prior SUCCESS @ `1cfb1a795` does not substitute for acceptance HEAD |
+| **Outcome** | **SUCCESS** — 18/18 checks completed without failures (subscription `sub_d1c135ac-16b9-4ec1-b8af-143b38ec870a`) |
+| **CI closure evidence** | `P0_INDEPENDENT_TECHNICAL_ACCEPTANCE_CI_CLOSURE.md`, `P0_INDEPENDENT_ARCHITECTURE_ACCEPTANCE_CI_CLOSURE.md` |
+| **Note** | Post-CI doc-only commits through `0804596a7` are attestation metadata; CI gate satisfied on `ab2f240f` |

@@ -17,8 +17,12 @@
 
 SHA roles (no recursion): **content review** pins `2c4a50db2`; **acceptance** commits are docs-only attestation; **remote HEAD** after acceptance push recorded in CI attestation — not required to equal evidence file blob SHA.
 
-| FINAL_REMOTE_HEAD_SHA | `f1e660f8a88c7fb24cbe432c8ea46dc2a86b8da2` (acceptance integration; substantive content `2c4a50db2`) |
+| FINAL_REMOTE_HEAD_SHA | `0804596a73a050b6ecb48cc33227ca147786666c` (CI closure integration) |
+| CI_ATTESTED_HEAD_SHA | `ab2f240feda25e75f02c46937166277ab024a59b` (18/18 SUCCESS) |
+| EXACT_HEAD_CI | SUCCESS 18/18 @ `ab2f240f` |
+| SEAL_B_02 | CLOSED |
+| INDEPENDENT_CI_CLOSURE | Technical + architecture **ACCEPT_P0_FOR_OWNER_MERGE** @ `ab2f240f` |
+| MERGE_AUTHORIZATION | DENIED — await explicit Owner merge instruction |
+| FINAL_VERDICT_EXPORT | **P0_READY_FOR_OWNER_MERGE** (gates satisfied on attested CI SHA; merge not executed) |
 
-Independent acceptance: interim **HOLD** + supplement **HOLD** until exact-head CI green on published HEAD.
-
-Artifacts: `P0_INDEPENDENT_*_ACCEPTANCE*.md`
+Artifacts: `P0_INDEPENDENT_*_ACCEPTANCE*.md`, `P0_INDEPENDENT_*_CI_CLOSURE.md`
