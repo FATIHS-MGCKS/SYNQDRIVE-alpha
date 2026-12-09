@@ -94,7 +94,7 @@ Generated certification JSON is written only when `MASTER_DASHBOARD_P2C5_EVIDENC
 | REF19 | **PASS** | Playwright `mobile-390` inflight indicator; axe wcag2aa on refresh control (mobile + desktop dark) |
 | REF20 | **PASS** | P2C.4 gate + existing dashboard vitest matrix in `GATE_FRONTEND_DASHBOARD` |
 | REF21 | **PASS** | Unchanged 60s poll / 15s deadline — no manifest or hook interval edits in P2C.5 |
-| REF22 | **PASS** | PR #2572 exact-head workflow — attested when `EVIDENCE_COMPLETE_OK` on `FINAL_REMOTE_HEAD` |
+| REF22 | **PASS** | PR #2572 run `48281881605` @ `280cba52e`, aggregate job `148326461628`, `EVIDENCE_COMPLETE_OK` |
 
 ## Mobile / dark refresh indicators
 
