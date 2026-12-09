@@ -344,6 +344,10 @@ export class PricebookService {
     return this.mutations.archiveDraftVersion(priceVersionId, actorUserId);
   }
 
+  async cancelScheduledPriceVersion(priceVersionId: string, actorUserId?: string) {
+    return this.mutations.cancelScheduledPriceVersion(priceVersionId, actorUserId);
+  }
+
   async createPriceBook(input: CreatePriceBookInput, actorUserId?: string) {
     return this.mutations.createPriceBook(input, actorUserId);
   }

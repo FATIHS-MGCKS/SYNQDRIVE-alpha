@@ -14,7 +14,8 @@ export type PricebookMutationErrorCode =
   | 'STALE_DRAFT_REVISION'
   | 'TIER_IDENTITY_REFERENCED'
   | 'VERSION_NUMBER_CONFLICT'
-  | 'PRICE_VERSION_COUNTER_NOT_INITIALIZED';
+  | 'PRICE_VERSION_COUNTER_NOT_INITIALIZED'
+  | 'SCHEDULED_PRICE_CANCELLATION_UNSAFE';
 
 export class PricebookMutationHttpException extends HttpException {
   constructor(

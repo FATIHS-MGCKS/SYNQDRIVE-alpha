@@ -32,6 +32,19 @@ describe('P2 pricebook phase boundaries', () => {
     );
   });
 
+  it('registers P3-PR3 cancellation marker without enabling HTTP draft delete', () => {
+    const controller = read('src/modules/billing/billing.controller.ts');
+    const p3CancelMigration = read(
+      'prisma/migrations/20261209140000_billing_pricebook_p3_scheduled_cancellation/migration.sql',
+    );
+    const authority = read('src/modules/billing/pricebook-mutation-authority.service.ts');
+
+    expect(controller).toContain('cancel-scheduled');
+    expect(controller).not.toMatch(/@Delete\(['"]admin\/billing\/price-versions\/:versionId/);
+    expect(p3CancelMigration).toContain('cancelled_at');
+    expect(authority).toContain('cancelScheduledPriceVersion');
+  });
+
   it('keeps P5 Stripe provider writes and payload-v2 consumer activation outside P2', () => {
     const authority = read('src/modules/billing/pricebook-mutation-authority.service.ts');
     const moduleSource = read('src/modules/billing/billing.module.ts');

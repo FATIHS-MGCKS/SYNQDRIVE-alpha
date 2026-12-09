@@ -5639,6 +5639,7 @@ model BillingPriceVersion {
   createdByUserId   String?                   @map("created_by_user_id")
   publishedByUserId String?                   @map("published_by_user_id")
   publishedAt       DateTime?                 @map("published_at")
+  cancelledAt       DateTime?                 @map("cancelled_at")
   createdAt         DateTime                  @default(now()) @map("created_at")
   updatedAt         DateTime                  @updatedAt @map("updated_at")
 

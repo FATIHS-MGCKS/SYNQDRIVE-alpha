@@ -46,6 +46,7 @@ interface VersionRow extends QueryResultRow {
   created_by_user_id: string | null;
   published_by_user_id: string | null;
   published_at: Date | null;
+  cancelled_at: Date | null;
   created_at: Date;
   updated_at: Date;
 }
@@ -162,6 +163,7 @@ function mapVersion(row: VersionRow, tiers: TierRow[] = []) {
     createdByUserId: row.created_by_user_id,
     publishedByUserId: row.published_by_user_id,
     publishedAt: row.published_at,
+    cancelledAt: row.cancelled_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     tiers: tiers.map(mapTier),
@@ -587,26 +589,8 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
         return mapVersion(before.version, before.tiers);
       }
       this.assertEditableDraft(before.version);
-      const references = await client.query<{ reference_count: string }>(
-        `SELECT (
-           (SELECT count(*) FROM billing_subscriptions WHERE price_version_id = $1) +
-           (SELECT count(*) FROM billing_subscription_items
-            WHERE price_version_id = $1
-               OR price_tier_id IN (
-                 SELECT id FROM billing_price_tiers WHERE price_version_id = $1
-               )) +
-           (SELECT count(*) FROM billing_usage_snapshots
-            WHERE price_version_id = $1
-               OR price_tier_id IN (
-                 SELECT id FROM billing_price_tiers WHERE price_version_id = $1
-               )) +
-           (SELECT count(*) FROM billing_organization_price_overrides WHERE price_version_id = $1) +
-           (SELECT count(*) FROM billing_stripe_catalog_mappings WHERE price_version_id = $1) +
-           (SELECT count(*) FROM billing_price_version_guard_references WHERE price_version_id = $1)
-         )::text AS reference_count`,
-        [priceVersionId],
-      );
-      if (Number(references.rows[0]?.reference_count ?? 0) > 0) {
+      const referenceCount = await this.countCommercialReferences(client, priceVersionId);
+      if (referenceCount > 0) {
         throw pricebookConflict(
           'PRICE_VERSION_REFERENCED',
           'Referenced draft price versions cannot be archived.',
@@ -630,6 +614,121 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
       });
       return mapVersion(updated.rows[0], before.tiers);
     },
+      executionDeadline,
+    );
+  }
+
+  async cancelScheduledPriceVersion(priceVersionId: string, actorUserId?: string) {
+    const executionDeadline = this.beginMutationExecutionBudget();
+    const priceBookId = await this.routePriceBookIdForVersion(priceVersionId, executionDeadline);
+    return this.withBookMutation(
+      priceBookId,
+      async (client) => {
+        const now = new Date();
+        await this.lockBook(client, priceBookId);
+        const versions = await this.lockAllVersions(client, priceBookId);
+        const target = versions.find((row) => row.id === priceVersionId);
+        if (!target) {
+          throw new NotFoundException('Price version not found.');
+        }
+        if (
+          target.status !== 'ACTIVE' ||
+          target.published_at == null ||
+          target.cancelled_at != null ||
+          target.effective_from == null ||
+          target.effective_from.getTime() <= now.getTime()
+        ) {
+          throw pricebookConflict(
+            'SCHEDULED_PRICE_CANCELLATION_UNSAFE',
+            'Only a sole future published price version may be cancelled.',
+          );
+        }
+        const futurePublished = versions.filter(
+          (version) =>
+            version.id !== target.id &&
+            version.status === 'ACTIVE' &&
+            version.published_at != null &&
+            version.cancelled_at == null &&
+            version.effective_from != null &&
+            version.effective_from.getTime() > now.getTime(),
+        );
+        if (futurePublished.length > 0) {
+          throw pricebookConflict(
+            'SCHEDULED_PRICE_CANCELLATION_UNSAFE',
+            'Cancellation requires exactly one future published version for the price book.',
+          );
+        }
+        const predecessors = versions.filter(
+          (version) =>
+            version.id !== target.id &&
+            version.status === 'ACTIVE' &&
+            version.published_at != null &&
+            version.cancelled_at == null &&
+            version.effective_to != null &&
+            target.effective_from != null &&
+            version.effective_to.getTime() === target.effective_from.getTime(),
+        );
+        if (predecessors.length !== 1) {
+          throw pricebookConflict(
+            'SCHEDULED_PRICE_CANCELLATION_UNSAFE',
+            'The scheduled predecessor boundary could not be restored safely.',
+          );
+        }
+        const predecessor = predecessors[0];
+        const referenceCount = await this.countCommercialReferences(client, target.id);
+        if (referenceCount > 0) {
+          throw pricebookConflict(
+            'SCHEDULED_PRICE_CANCELLATION_UNSAFE',
+            'The scheduled price version still carries commercial or durable references.',
+          );
+        }
+        const tiers = await this.loadTiers(client, target.id);
+        const cancelled = await client.query<VersionRow>(
+          `UPDATE billing_price_versions
+           SET status = 'ARCHIVED',
+               cancelled_at = transaction_timestamp(),
+               updated_at = transaction_timestamp()
+           WHERE id = $1
+             AND status = 'ACTIVE'
+             AND published_at IS NOT NULL
+             AND cancelled_at IS NULL
+           RETURNING *`,
+          [target.id],
+        );
+        if (!cancelled.rows[0]) {
+          throw pricebookConflict(
+            'CONCURRENT_PUBLISH',
+            'Another command modified the scheduled price version.',
+          );
+        }
+        const restored = await client.query<VersionRow>(
+          `UPDATE billing_price_versions
+           SET effective_to = NULL,
+               updated_at = transaction_timestamp()
+           WHERE id = $1
+             AND effective_to = $2
+           RETURNING *`,
+          [predecessor.id, target.effective_from],
+        );
+        if (!restored.rows[0]) {
+          throw pricebookConflict(
+            'SCHEDULED_PRICE_CANCELLATION_UNSAFE',
+            'Predecessor effective boundary restoration failed.',
+          );
+        }
+        const after = mapVersion(cancelled.rows[0], tiers);
+        await this.assertContinuousWindows(client, priceBookId, now);
+        await this.insertAudit(client, {
+          actorUserId,
+          action: 'PRICE_VERSION_SCHEDULED_CANCELLED',
+          entityType: 'BillingPriceVersion',
+          entityId: target.id,
+          before: mapVersion(target, tiers),
+          after,
+          changedFields: ['status', 'cancelledAt'],
+        });
+        return after;
+      },
       executionDeadline,
     );
   }
@@ -680,6 +779,7 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
             version.id !== target.id &&
             version.status === 'ACTIVE' &&
             version.published_at != null &&
+            version.cancelled_at == null &&
             version.effective_from != null &&
             version.effective_from.getTime() > publishedAt.getTime(),
         )
@@ -1531,6 +1631,29 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     // consumer can only claim delivery rows and therefore cannot claim payload-v2.
   }
 
+  private async countCommercialReferences(client: PoolClient, priceVersionId: string) {
+    const references = await client.query<{ reference_count: string }>(
+      `SELECT (
+         (SELECT count(*) FROM billing_subscriptions WHERE price_version_id = $1) +
+         (SELECT count(*) FROM billing_subscription_items
+          WHERE price_version_id = $1
+             OR price_tier_id IN (
+               SELECT id FROM billing_price_tiers WHERE price_version_id = $1
+             )) +
+         (SELECT count(*) FROM billing_usage_snapshots
+          WHERE price_version_id = $1
+             OR price_tier_id IN (
+               SELECT id FROM billing_price_tiers WHERE price_version_id = $1
+             )) +
+         (SELECT count(*) FROM billing_organization_price_overrides WHERE price_version_id = $1) +
+         (SELECT count(*) FROM billing_stripe_catalog_mappings WHERE price_version_id = $1) +
+         (SELECT count(*) FROM billing_price_version_guard_references WHERE price_version_id = $1)
+       )::text AS reference_count`,
+      [priceVersionId],
+    );
+    return Number(references.rows[0]?.reference_count ?? 0);
+  }
+
   private async assertContinuousWindows(
     client: PoolClient,
     priceBookId: string,
@@ -1542,6 +1665,7 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
          FROM billing_price_versions
          WHERE price_book_id = $1
            AND published_at IS NOT NULL
+           AND cancelled_at IS NULL
            AND effective_from IS NOT NULL
        ),
        overlap_count AS (
