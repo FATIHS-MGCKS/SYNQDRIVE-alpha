@@ -618,6 +618,50 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     );
   }
 
+  async deleteDraftVersion(priceVersionId: string, actorUserId?: string) {
+    const executionDeadline = this.beginMutationExecutionBudget();
+    const priceBookId = await this.routePriceBookIdForVersion(priceVersionId, executionDeadline);
+    return this.withBookMutation(
+      priceBookId,
+      async (client) => {
+        const before = await this.lockVersionContext(client, priceVersionId, priceBookId);
+        this.assertEditableDraft(before.version);
+        const referenceCount = await this.countCommercialReferences(client, priceVersionId);
+        if (referenceCount > 0) {
+          throw pricebookConflict(
+            'PRICE_VERSION_REFERENCED',
+            'Referenced draft price versions cannot be deleted.',
+          );
+        }
+        const beforeSnapshot = mapVersion(before.version, before.tiers);
+        const deleted = await client.query(
+          `DELETE FROM billing_price_versions
+           WHERE id = $1
+             AND status = 'DRAFT'
+             AND published_at IS NULL
+           RETURNING id`,
+          [priceVersionId],
+        );
+        if ((deleted.rowCount ?? 0) === 0) {
+          throw pricebookConflict(
+            'CONCURRENT_PUBLISH',
+            'The draft price version is no longer eligible for deletion.',
+          );
+        }
+        await this.insertAudit(client, {
+          actorUserId,
+          action: 'PRICE_VERSION_DRAFT_DELETED',
+          entityType: 'BillingPriceVersion',
+          entityId: priceVersionId,
+          before: beforeSnapshot,
+          after: null,
+        });
+        return { id: priceVersionId, deleted: true as const };
+      },
+      executionDeadline,
+    );
+  }
+
   async cancelScheduledPriceVersion(priceVersionId: string, actorUserId?: string) {
     const executionDeadline = this.beginMutationExecutionBudget();
     const priceBookId = await this.routePriceBookIdForVersion(priceVersionId, executionDeadline);

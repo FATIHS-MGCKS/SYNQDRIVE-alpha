@@ -43,6 +43,7 @@ describe('P2 pricebook phase boundaries', () => {
     expect(controller).not.toMatch(/@Delete\(['"]admin\/billing\/price-versions\/:versionId/);
     expect(p3CancelMigration).toContain('cancelled_at');
     expect(authority).toContain('cancelScheduledPriceVersion');
+    expect(authority).toContain('deleteDraftVersion');
   });
 
   it('keeps P5 Stripe provider writes and payload-v2 consumer activation outside P2', () => {
