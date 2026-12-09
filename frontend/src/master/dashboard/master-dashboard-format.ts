@@ -30,18 +30,22 @@ function ensureCurrencySupportedCache(): Set<string> {
   return currencySupportedCache;
 }
 
-/** Validates ISO 4217 membership (rejects ZZZ and other non-ISO codes). */
+/** @internal Vitest-only — clears memoized `Intl.supportedValuesOf('currency')` membership. */
+export function __resetDashboardCurrencySupportedCacheForTests(): void {
+  currencySupportedCache.clear();
+}
+
+/**
+ * Validates ISO 4217 membership using `Intl.supportedValuesOf('currency')` when available.
+ * Fail-closed when membership cannot be verified (no `supportedValuesOf` or empty authority list).
+ */
 export function isDashboardIso4217Currency(currency: string | null | undefined): boolean {
   const code = currency?.trim().toUpperCase() ?? '';
   if (code.length !== 3) return false;
+  if (typeof Intl.supportedValuesOf !== 'function') return false;
   const supported = ensureCurrencySupportedCache();
-  if (supported.size > 0) return supported.has(code);
-  try {
-    new Intl.NumberFormat('en', { style: 'currency', currency: code }).format(0);
-    return true;
-  } catch {
-    return false;
-  }
+  if (supported.size === 0) return false;
+  return supported.has(code);
 }
 
 function currencyMinorUnitExponent(currency: string): number {

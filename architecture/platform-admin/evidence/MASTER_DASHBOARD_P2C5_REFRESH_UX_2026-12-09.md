@@ -26,7 +26,7 @@
 | Policy | Post-merge main cert (`48250054448`) intended before P2C.5 implementation admission |
 | Actual deviation | P2C.5 implementation began while `48250054448` was still **`queued`**, then concluded **`cancelled`** — not a completed 15/15 admission |
 | Truthful baseline | P2C.4 pre-merge seal on `4073cf400` remains authoritative for P2C.4; P2C.5 does not retroactively claim `48250054448` as admission |
-| P2C.5 certification | PR #2572 exact-head integrated certification after merge with `8e1e9bb9` (Billing P3–P7 governance preserved) |
+| P2C.5 certification | Pre-merge `de1b08dd`, run `48344272774`, aggregate `148475136840`, **15/15**, `EVIDENCE_COMPLETE_OK`; merged `a897d131` (#2572); merge-push MD cert `48367731874` **cancelled** |
 
 ## CI regression remediation (workflow `48258906032` / job `148174986418`)
 
@@ -94,7 +94,13 @@ Generated certification JSON is written only when `MASTER_DASHBOARD_P2C5_EVIDENC
 | REF19 | **PASS** | Playwright `mobile-390` inflight indicator; axe wcag2aa on refresh control (mobile + desktop dark) |
 | REF20 | **PASS** | P2C.4 gate + existing dashboard vitest matrix in `GATE_FRONTEND_DASHBOARD` |
 | REF21 | **PASS** | Unchanged 60s poll / 15s deadline — no manifest or hook interval edits in P2C.5 |
-| REF22 | **PASS** | PR #2572 run `48281881605` @ `280cba52e`, aggregate job `148326461628`, `EVIDENCE_COMPLETE_OK` |
+| REF22 | **PASS** | PR #2572 pre-merge `de1b08dd`, run `48344272774`, aggregate `148475136840`, `EVIDENCE_COMPLETE_OK`; merge main `a897d131` (#2572) |
+
+## Out-of-scope localization debt (unchanged)
+
+- Organizations list filter chrome: hardcoded DE strings (pre-P2C.3 scope).
+- Platform-wide locale dictionaries remain partial outside P2C master-dashboard key packs; `i18n:check` guards scoped surfaces only.
+- Machine-translated P2C copy is not claimed as legally reviewed native copy.
 
 ## Mobile / dark refresh indicators
 
