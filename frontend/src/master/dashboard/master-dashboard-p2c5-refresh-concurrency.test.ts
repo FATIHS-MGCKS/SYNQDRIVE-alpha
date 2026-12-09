@@ -4,10 +4,12 @@ import { renderHook, waitForHook } from '../../test/renderHook';
 import {
   __getActiveOperationalFetchIntentForTests,
   __getOperationalRefreshUiForTests,
+  __hasOperationalInflightForTests,
   __resetOperationalDashboardForTests,
   __setOperationalApiImportDelayForTests,
   __setOperationalDashboardForTests,
   fetchOperationalDashboard,
+  getOperationalDashboardSnapshot,
 } from './operational-cache';
 import { buildOperationalDashboardIdentity } from './operational-identity';
 import { useMasterDashboardOperational } from './useMasterDashboardOperational';
@@ -77,7 +79,7 @@ describe('P2C.5 — refresh concurrency integrity', () => {
     clearAuth();
   });
 
-  it('manual inflight then background coalesce — active intent stays manual until superseded', async () => {
+  it('REF15 — manual superseded by background reflects latest dispatch intent', async () => {
     void fetchOperationalDashboard(true, 'manual');
     await waitForHook(() => __getOperationalRefreshUiForTests().manualInFlight);
     expect(__getActiveOperationalFetchIntentForTests()).toBe('manual');
@@ -86,30 +88,38 @@ describe('P2C.5 — refresh concurrency integrity', () => {
     expect(__getActiveOperationalFetchIntentForTests()).toBe('background');
   });
 
-  it('nav badge consumer coalesces on shared inflight without starting parallel transport', async () => {
+  it('REF15 — nav load coalesces inflight transport (single API invocation)', async () => {
     void fetchOperationalDashboard(true, 'background');
-    await waitForHook(() => __getOperationalRefreshUiForTests().backgroundInFlight);
-    const { unmount } = renderHook(() => useMasterNavBadges());
-    await waitForHook(() => useMasterNavBadges);
-    expect(__getOperationalRefreshUiForTests().backgroundInFlight).toBe(true);
-    unmount();
+    await waitForHook(() => __hasOperationalInflightForTests());
+    const transportCallsBefore = apiMock.dashboardOperational.mock.calls.length;
+    expect(transportCallsBefore).toBe(1);
+    const nav = renderHook(() => useMasterNavBadges());
+    await waitForHook(() => Object.keys(nav.result.current ?? {}).length >= 0);
+    await waitForHook(() => apiMock.dashboardOperational.mock.calls.length === transportCallsBefore);
+    expect(apiMock.dashboardOperational).toHaveBeenCalledTimes(1);
+    nav.unmount();
+    await fetchOperationalDashboard(true, 'background');
   });
 
-  it('dashboard + nav hooks share one snapshot revision stream', async () => {
+  it('REF15 — dashboard and nav share snapshot revision during manual refresh', async () => {
     const dash = renderHook(() => useMasterDashboardOperational());
     const nav = renderHook(() => useMasterNavBadges());
     await waitForHook(() => dash.result.current.data != null);
+    const revBefore = getOperationalDashboardSnapshot().revision;
     void fetchOperationalDashboard(true, 'manual');
     await waitForHook(() => dash.result.current.isManualRefreshing);
+    expect(getOperationalDashboardSnapshot().revision).toBeGreaterThan(revBefore);
     expect(nav.result.current).toBeDefined();
     dash.unmount();
     nav.unmount();
   });
 
-  it('repeated manual while inflight is gated in UI; transport supersede unchanged', async () => {
+  it('REF11 — concurrent manual dispatches share supersede policy (no third parallel transport)', async () => {
     const first = fetchOperationalDashboard(true, 'manual');
+    await waitForHook(() => __getOperationalRefreshUiForTests().manualInFlight);
+    const callsAtStart = apiMock.dashboardOperational.mock.calls.length;
     const second = fetchOperationalDashboard(true, 'manual');
-    expect(__getOperationalRefreshUiForTests().manualInFlight).toBe(true);
+    expect(apiMock.dashboardOperational.mock.calls.length).toBeLessThanOrEqual(callsAtStart + 1);
     await Promise.all([first, second]);
     expect(__getActiveOperationalFetchIntentForTests()).toBeNull();
   });

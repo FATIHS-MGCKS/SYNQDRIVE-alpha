@@ -15,9 +15,7 @@ import {
 } from './master-dashboard-p2c5-refresh-helpers';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const EVIDENCE_DIR =
-  process.env.MASTER_DASHBOARD_P2C5_EVIDENCE_DIR ??
-  path.resolve(__dirname, '../../master-dashboard-p2b5-cert-evidence/p2c5-refresh');
+const EVIDENCE_DIR = process.env.MASTER_DASHBOARD_P2C5_EVIDENCE_DIR;
 
 test.beforeEach(({ }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440', 'P2C.5 refresh harness uses desktop-1440');
@@ -98,12 +96,54 @@ test('P2C.5 REF17/REF19 — rendered refresh copy in all nine locales (light)', 
       await context.close();
     }
   }
-  await fs.mkdir(EVIDENCE_DIR, { recursive: true });
-  await fs.writeFile(
-    path.join(EVIDENCE_DIR, 'nine-locale-browser-refresh.json'),
-    JSON.stringify({ localeResults, pass: localeResults.every((r) => r.pass) }, null, 2),
-  );
+  if (EVIDENCE_DIR) {
+    await fs.mkdir(EVIDENCE_DIR, { recursive: true });
+    await fs.writeFile(
+      path.join(EVIDENCE_DIR, 'nine-locale-browser-refresh.json'),
+      JSON.stringify({ localeResults, pass: localeResults.every((r) => r.pass) }, null, 2),
+    );
+  }
   expect(localeResults).toHaveLength(9);
+});
+
+test('P2C.5 REF03 — initial HTTP failure then recovery on retry', async ({ page }) => {
+  const counter = { hits: 0 };
+  await openP2c5Dashboard(
+    page,
+    'en',
+    'light',
+    { initialFailsWith500: true, requestCounter: counter },
+    { width: 1440, height: 900 },
+    { requireRefreshButton: false },
+  );
+  await expect(page.getByRole('button', { name: /retry|again|erneut|wiederholen/i })).toBeVisible({
+    timeout: 15_000,
+  });
+  expect(counter.hits).toBe(1);
+  const retry = page.getByRole('button', { name: /retry|again|erneut/i }).first();
+  await retry.click();
+  await expect(page.locator('[data-testid="dashboard-manual-refresh-button"]')).toBeVisible({
+    timeout: 20_000,
+  });
+  expect(counter.hits).toBe(2);
+});
+
+test('P2C.5 REF11 — repeated manual activation does not stack transport while inflight', async ({ page }) => {
+  const counter = { hits: 0 };
+  await openP2c5Dashboard(page, 'en', 'light', { delayMs: 900, requestCounter: counter });
+  expect(counter.hits).toBe(1);
+  const btn = page.locator('[data-testid="dashboard-manual-refresh-button"]');
+  await btn.click();
+  await expect(btn).toHaveAttribute('aria-busy', 'true');
+  const hitsDuring = counter.hits;
+  await page.evaluate(() => {
+    const el = document.querySelector('[data-testid="dashboard-manual-refresh-button"]') as HTMLButtonElement | null;
+    el?.click();
+    el?.click();
+  });
+  await expect.poll(() => counter.hits).toBe(hitsDuring);
+  await expect(btn).toHaveAttribute('aria-busy', 'false', { timeout: 20_000 });
+  expect(counter.hits).toBe(2);
 });
 
 test('P2C.5 REF18 — reduced motion disables spin animation class effect', async ({ page }) => {

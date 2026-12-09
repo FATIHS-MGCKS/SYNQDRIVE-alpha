@@ -23,11 +23,22 @@ export const P2C5_REFRESH_LABEL: Record<SupportedLocale, string> = Object.fromEn
   ]),
 ) as Record<SupportedLocale, string>;
 
+export type P2c5OperationalRouteOpts = {
+  delayMs?: number;
+  refreshFailsWith500?: boolean;
+  initialFailsWith500?: boolean;
+  body?: MasterDashboardOperationalDto;
+  /** Mutated with monotonically increasing fulfilled operational route hits. */
+  requestCounter?: { hits: number };
+};
+
 export async function openP2c5Dashboard(
   page: Page,
   locale: SupportedLocale = 'en',
   theme: 'light' | 'dark' = 'light',
-  routeOpts?: Parameters<typeof operationalRouteHandler>[1],
+  routeOpts?: P2c5OperationalRouteOpts,
+  viewport: { width: number; height: number } = { width: 1440, height: 900 },
+  opts?: { requireRefreshButton?: boolean },
 ) {
   await installMasterSidebarMocks(page);
   if (routeOpts) {
@@ -37,25 +48,27 @@ export async function openP2c5Dashboard(
   await page.addInitScript((loc) => {
     localStorage.setItem('synqdrive.locale', loc);
   }, locale);
-  await openMasterSidebarView(page, 'dashboard', { width: 1440, height: 900, theme });
-  await expect(page.locator('[data-testid="dashboard-manual-refresh-button"]')).toBeVisible();
+  await openMasterSidebarView(page, 'dashboard', { width: viewport.width, height: viewport.height, theme });
+  if (opts?.requireRefreshButton !== false) {
+    await expect(page.locator('[data-testid="dashboard-manual-refresh-button"]')).toBeVisible();
+  }
 }
 
-export function operationalRouteHandler(
-  page: Page,
-  opts: {
-    delayMs?: number;
-    refreshFailsWith500?: boolean;
-    body?: MasterDashboardOperationalDto;
-  } = {},
-) {
+export function operationalRouteHandler(page: Page, opts: P2c5OperationalRouteOpts = {}) {
   let call = 0;
   const body = opts.body ?? productionOperationalDashboardFixture({ overallStatus: 'warning' });
   return page.route('**/admin/dashboard/operational', async (route) => {
     call += 1;
+    if (opts.requestCounter) {
+      opts.requestCounter.hits = call;
+    }
     const isRefresh = call > 1;
     if ((opts.delayMs ?? 0) > 0) {
       await new Promise((r) => setTimeout(r, opts.delayMs));
+    }
+    if (call === 1 && opts.initialFailsWith500) {
+      await route.fulfill({ status: 500, contentType: 'application/json', body: '{}' });
+      return;
     }
     if (isRefresh && opts.refreshFailsWith500) {
       await route.fulfill({ status: 500, contentType: 'application/json', body: '{}' });
