@@ -1,0 +1,916 @@
+path	search_class
+.github/workflows/vehicle-onboarding-vo5b-postgres-ci.yml	ops / config / other reference
+architecture/AI_REQUEST_AUDIT_LOGGING_2026-07-25.md	document / evidence
+architecture/ARCHITECTURE_REVIEW_2026-04-10.md	document / evidence
+architecture/COMMUNICATION_CENTER_C5_SMS_SENTDM_IMPLEMENTATION.md	document / evidence
+architecture/COMMUNICATION_CENTER_CANONICAL_CONTRACT_V1.md	document / evidence
+architecture/DEVICE_CONNECTION_EPISODE_2026-07-19.md	document / evidence
+architecture/DIMO_PROVIDER_LINK_NORMALIZATION_2026-08.md	document / evidence
+architecture/DIMO_VEHICLE_PROVIDER_CONSENT_BACKFILL_2026-08.md	document / evidence
+architecture/FLEET_READINESS_DASHBOARD_CUTOVER_P25_2026-08.md	document / evidence
+architecture/FLEET_WHITE_SCREEN_FULL_AUDIT_2026-04-15.md	document / evidence
+architecture/LEGAL_DOCUMENT_DELIVERY_EVIDENCE_2026-07-22.md	document / evidence
+architecture/MASTER_ADMIN_CROSS_PAGE_CONVERGENCE_2026-08-18.md	document / evidence
+architecture/MASTER_ADMIN_NAVIGATION_SHELL_2026-08-18.md	document / evidence
+architecture/MASTER_ADMIN_PLATFORM_INTEGRATIONS_2026-08-18.md	document / evidence
+architecture/MODULE_INVENTORY_DISCOVERY_2026-09-06.md	document / evidence
+architecture/SERVICE_COMPLIANCE_NOTIFICATION_PRODUCER_2026-08-18.md	document / evidence
+architecture/SNAPSHOT_POLLING_P1_2_FINAL_PRODUCTION_CLOSURE_2026-08-29.md	document / evidence
+architecture/SNAPSHOT_POLLING_P1_2_TRIP_LOSS_SAFETY_GATE_2026-08-29.md	document / evidence
+architecture/SYNQDRIVE_RENTAL_ARCHITECTURE.md	document / evidence
+architecture/TRIP_SYSTEM_AUDIT_2026-04-10.md	document / evidence
+architecture/VEHICLE_ALERTS_CANONICAL_SOURCE_2026-08.md	document / evidence
+architecture/VOICE_AI_AGENT_TRANSFER_PRIVACY_POSTCALL_2026-07-17.md	document / evidence
+architecture/VOICE_AI_PRODUCTION_ARCHITECTURE_ADR_2026-07-17.md	document / evidence
+architecture/VOICE_AI_PRODUCTION_READINESS_REPORT_2026-07-17.md	document / evidence
+architecture/VOICE_AI_RUNTIME_BASELINE_2026-07-17.md	document / evidence
+architecture/VOICE_AI_WEBHOOK_INGESTION_CORRELATION_2026-07-17.md	document / evidence
+architecture/battery-v2/research/M3_3_HV_H1_PROVIDER_CAPABILITY_EVIDENCE_FOUNDATION_2026-09-30.md	document / evidence
+architecture/dimo-integration/audit/DEFECT_REGISTER.md	document / evidence
+architecture/dimo-integration/audit/DIMO_FULL_AUDIT_REPORT_2026-10-12.md	document / evidence
+architecture/dimo-integration/audit/evidence/WEBHOOK_SECURITY_AND_DELIVERY.md	document / evidence
+architecture/dimo-integration/evidence/R9_PERMISSION_ROOT_CAUSE_AUDIT_2026-09-07.md	document / evidence
+architecture/dimo-integration/graph/nodes.yaml	document / evidence
+architecture/drivingintelligence/CURRENT_STATE.md	document / evidence
+architecture/drivingintelligence/evidence/EVIDENCE_INDEX.md	document / evidence
+architecture/drivingintelligence/evidence/EXP021_S4F7AS2_FINAL_AUTHORITY_CLOSURE.md	document / evidence
+architecture/drivingintelligence/evidence/EXP021_S4F7AS3_GATE6_AUTHORITY_SEAL.md	document / evidence
+architecture/drivingintelligence/evidence/EXP021_S4F7AX1_APPROVAL_TRUST_ANCHOR_ATOMIC_CONSUMPTION.md	document / evidence
+architecture/drivingintelligence/evidence/EXP021_S4F7AX3_TRUSTED_DISPATCH_PROVENANCE.md	document / evidence
+architecture/drivingintelligence/evidence/EXP021_S4F7AX_INDEPENDENT_APPROVAL_BOUNDARY.md	document / evidence
+architecture/drivingintelligence/evidence/EXP021_S4F7AY_POSTMERGE_INFRA_READINESS.md	document / evidence
+architecture/drivingintelligence/evidence/EXP021_S4F7AZ_PRIVILEGED_WRITER_CLOSURE.md	document / evidence
+architecture/drivingintelligence/evidence/EXP021_S4F7K_PRODUCTION_TINY_STAGING_DRY_RUN.md	document / evidence
+architecture/drivingintelligence/evidence/EXP021_SIMPLE_GATE6_FLEET_ROLLOUT.md	document / evidence
+architecture/drivingintelligence/research/CHANGE_LEDGER.md	document / evidence
+architecture/dsrg/PRODUCTION_DATABASE_DDL_GUARD.md	document / evidence
+architecture/frontend-ui-ux/governance/NAVIGATION_URL_CONTRACT.md	document / evidence
+architecture/frontend-ui-ux/products/master-admin/CURRENT_STATE.md	document / evidence
+architecture/frontend-ui-ux/products/master-admin/PRODUCT_PROFILE.md	document / evidence
+architecture/frontend-ui-ux/products/master-admin/inventories/MASTER_HUB_SUBNAV.md	document / evidence
+architecture/frontend-ui-ux/products/master-admin/inventories/MASTER_SCREEN_MATRIX.md	document / evidence
+architecture/fsd/P5B_OOB_SOURCE_LINK_POLICY.md	document / evidence
+architecture/fsd/P6B_PRIVILEGED_ONE_SHOT_EXECUTION_V1.md	document / evidence
+architecture/fsd/P6D_LIVE_FLEET_EXECUTOR.md	document / evidence
+architecture/knowledge-graphs/energy-event-detection/evidence/EED-EV-0104-RFRF-OQ014-FLEET-CALIBRATION-LOCALITY-2026-10-01.md	document / evidence
+architecture/oneauto-provider/P1_CHANGE_RECORD.md	document / evidence
+architecture/oneauto-provider/evidence/ONEAUTO_OE_SERVICE_HISTORY_INGESTION_V1.md	document / evidence
+architecture/oneauto-provider/evidence/P1_OE_SERVICE_SCHEDULE_INTEGRATION_DRAFT.md	document / evidence
+architecture/organizations/CHANGE_RECORD_P6D4_2026-11-22.md	document / evidence
+architecture/organizations/evidence/P6D4_PROVIDER_LIVE_DISCONNECT_CAPABILITY_2026-11-22.md	document / evidence
+architecture/platform-admin/contradictions/KNOWLEDGE_GAPS.md	document / evidence
+architecture/platform-admin/operations/SOURCE_FRESHNESS_AUTHORITY_MATRIX.md	document / evidence
+architecture/platform-product-catalog/evidence/P3_PR1_MIGRATION_EVIDENCE_2026-11-17.md	document / evidence
+architecture/platform-reorientation/PROGRESS_LEDGER.md	document / evidence
+architecture/platform-reorientation/evidence/P5_B2_MA_MFA_ROUTE_COVERAGE_2026-11-18.md	document / evidence
+architecture/platform-reorientation/evidence/P6E_ORGANIZATIONS_REPOSITORY_AUDIT_SEAL_2026-11-22.md	document / evidence
+architecture/service-events-compliance/AGENT_CONTRACT.md	document / evidence
+architecture/service-events-compliance/AUDIT_MANIFEST.md	document / evidence
+architecture/service-events-compliance/CURRENT_STATE.md	document / evidence
+architecture/service-events-compliance/README.md	document / evidence
+architecture/service-events-compliance/decisions/DECISION_REGISTER.md	document / evidence
+architecture/service-events-compliance/evidence/PRODUCTION_BASELINE.md	document / evidence
+architecture/service-events-compliance/research/CHANGE_LEDGER.md	document / evidence
+architecture/trip-detection-lifecycle/evidence/TDL_PHASE_5_AUTHORITY_PROMOTION_AUDIT_2026-09-26.md	document / evidence
+architecture/trip-detection-lifecycle/graph/nodes.yaml	document / evidence
+architecture/users-and-invites/evidence/USR_P2_SEMANTIC_REQUIREMENTS_CROSSWALK.md	document / evidence
+architecture/vehicle-device-connectivity/AGENT_CONTRACT.md	document / evidence
+architecture/vehicle-device-connectivity/CURRENT_STATE.md	document / evidence
+architecture/vehicle-device-connectivity/README.md	document / evidence
+architecture/vehicle-device-connectivity/evidence/GT_R1_UNPLUG_WEBHOOK_FAILURE_FORENSICS_2026-09-12.md	document / evidence
+architecture/vehicle-device-connectivity/evidence/REPOSITORY_INVENTORY.md	document / evidence
+architecture/vehicle-device-connectivity/graph/nodes.yaml	document / evidence
+architecture/vehicle-device-connectivity/lifecycle/CURRENT_SEMANTIC_MAP.md	document / evidence
+architecture/vehicle-device-connectivity/operations/POLLING_AND_SCHEDULERS.md	document / evidence
+architecture/vehicle-device-connectivity/providers/high-mobility/README.md	document / evidence
+architecture/vehicle-device-connectivity/providers/high-mobility/REPOSITORY_AUDIT.md	document / evidence
+architecture/vehicle-device-connectivity/reconciliation/PHASE3_RECONCILIATION.md	document / evidence
+architecture/vehicle-device-connectivity/reconciliation/TARGET_SEMANTIC_MODEL.md	document / evidence
+architecture/vehicle-device-connectivity/signals/SIGNAL_AUTHORITY.md	document / evidence
+architecture/vehicle-onboarding/AUDIT_MANIFEST.md	document / evidence
+architecture/vehicle-onboarding/CURRENT_STATE.md	document / evidence
+architecture/vehicle-onboarding/KNOWLEDGE_GRAPH.md	document / evidence
+architecture/vehicle-onboarding/README.md	document / evidence
+architecture/vehicle-onboarding/TARGET_ARCHITECTURE.md	document / evidence
+architecture/vehicle-onboarding/contradictions/KNOWLEDGE_GAPS.md	document / evidence
+architecture/vehicle-onboarding/decisions/DECISION_REGISTER.md	document / evidence
+architecture/vehicle-onboarding/evidence/CURRENT_RUNTIME_ACTIVATION_MATRIX.md	document / evidence
+architecture/vehicle-onboarding/evidence/EVIDENCE_INDEX.md	document / evidence
+architecture/vehicle-onboarding/evidence/V2A_REGISTRATION_BILLING_SAFETY_2026-11-22.md	document / evidence
+architecture/vehicle-onboarding/evidence/V2B_CANONICAL_REGISTRATION_CONVERGENCE_PLAN_2026-11-22.md	document / evidence
+architecture/vehicle-onboarding/evidence/V2B_PR1_CONVERGENCE_FOUNDATION_2026-11-22.md	document / evidence
+architecture/vehicle-onboarding/evidence/V2B_PR2_HM_ONLY_CANONICAL_2026-11-23.md	document / evidence
+architecture/vehicle-onboarding/evidence/V2B_PR3_PG03_HM_ONLY_CANONICAL_2026-11-23.md	document / evidence
+architecture/vehicle-onboarding/evidence/V2B_PR4_MANUAL_REGISTRATION_REMOVAL_2026-11-24.md	document / evidence
+architecture/vehicle-onboarding/evidence/V2B_PR5_PROVIDER_BILLING_OUTBOX_PARITY_2026-11-24.md	document / evidence
+architecture/vehicle-onboarding/evidence/V2B_PR6_SINGLE_BILLING_AUTHORITY_2026-11-24.md	document / evidence
+architecture/vehicle-onboarding/evidence/V2B_PR7_HM_CANONICAL_READINESS_OBSERVABILITY_2026-11-24.md	document / evidence
+architecture/vehicle-onboarding/evidence/V2B_PR8_DIRECT_CUTOVER_POLICY_2026-11-24.md	document / evidence
+architecture/vehicle-onboarding/evidence/V2B_PR8_OWNER_ATTESTATION_2026-11-24.md	document / evidence
+architecture/vehicle-onboarding/evidence/V2B_PR8_OWNER_DECISION_READINESS_2026-11-24.md	document / evidence
+architecture/vehicle-onboarding/evidence/V2B_PR9A_DIRECT_PRODUCTION_READINESS_2026-11-24.md	document / evidence
+architecture/vehicle-onboarding/evidence/V2B_PR9A_LEGACY_FLEET_INVENTORY_QUERIES.sql	document / evidence
+architecture/vehicle-onboarding/evidence/VO2_VIN_NULLABLE_PG.md	document / evidence
+architecture/vehicle-onboarding/evidence/VO3_2_FINAL_RUNTIME_SEAL.md	document / evidence
+architecture/vehicle-onboarding/evidence/VO3_ORCHESTRATOR_ACTIVATION.md	document / evidence
+architecture/vehicle-onboarding/evidence/VO410_PROVIDER_CANDIDATE_DISCOVERY.md	document / evidence
+architecture/vehicle-onboarding/evidence/VO49_MASTER_ADMIN_SOURCE_ADOPTION_API.md	document / evidence
+architecture/vehicle-onboarding/evidence/VO4_READINESS_AUTHORITY.md	document / evidence
+architecture/vehicle-onboarding/evidence/VO5A_OFFBOARDING_FOUNDATION.md	document / evidence
+architecture/vehicle-onboarding/evidence/VO_SIG_01_B1_LEGACY_CONNECTION_IDENTITY_RECONCILIATION.md	document / evidence
+architecture/vehicle-onboarding/evidence/VO_SIG_01_CONNECTION_IDENTITY_AUDIT.md	document / evidence
+architecture/vehicle-onboarding/evidence/VO_SIG_01_P2_MASTER_DIMO_CANONICAL_REGISTRATION.md	document / evidence
+architecture/vehicle-onboarding/evidence/VO_SIG_01_P2_MASTER_DIMO_FIELD_PARITY.md	document / evidence
+architecture/vehicle-onboarding/governance/AUTHORITY_BOUNDARIES.md	document / evidence
+architecture/vehicle-onboarding/graph/nodes.yaml	document / evidence
+architecture/vehicle-onboarding/research/CHANGE_LEDGER.md	document / evidence
+architecture/vehicle-onboarding/research/OPEN_QUESTIONS.md	document / evidence
+architecture/vehicle-onboarding/research/VO1_QUESTION_RESOLUTIONS.md	document / evidence
+architecture/vehicle-onboarding/research/VO_NEXT_PHASE_REGISTRATION_PATH_AUDIT.md	document / evidence
+architecture/vehicle-onboarding/research/VO_SIG_01_DATA_REPAIR_PLAN.md	document / evidence
+architecture/vehicle-signal-intelligence/VSI_CROSS_WORKSTREAM_CONTRACTS.md	document / evidence
+backend/.env.example	ops / config / other reference
+backend/certs/hm-health-app/snippet.txt	path only; not opened
+backend/docs/twilio-setup.md	document / evidence
+backend/package-lock.json	ops / config / other reference
+backend/package.json	ops / config / other reference
+backend/prisma/migrations/20260408120000_high_mobility_phase1/migration.sql	historical migration
+backend/prisma/migrations/20260408140000_high_mobility_phase2/migration.sql	historical migration
+backend/prisma/migrations/20260409120000_hm_signal_group_state/migration.sql	historical migration
+backend/prisma/migrations/20260412013110_hm_dual_app_container_type/migration.sql	historical migration
+backend/prisma/migrations/20260412020000_hm_latest_state_tables/migration.sql	historical migration
+backend/prisma/migrations/20260412025000_ci_r3b_historical_predecessor_slot1/migration.sql	historical migration
+backend/prisma/migrations/20260412030000_platform_hardening_phase1/migration.sql	historical migration
+backend/prisma/migrations/20260412040000_audit_consent_provenance/migration.sql	historical migration
+backend/prisma/migrations/20260413201500_ci_r3b_historical_predecessor_slot3/migration.sql	historical migration
+backend/prisma/migrations/20260417160000_add_mqtt_only_hm_sync_status/migration.sql	historical migration
+backend/prisma/migrations/20260417170000_ci_r3b_historical_predecessor_slot5/migration.sql	historical migration
+backend/prisma/migrations/20260420060000_hm_compatibility_matrix/migration.sql	historical migration
+backend/prisma/migrations/20260609000000_autovacuum_tuning/migration.sql	historical migration
+backend/prisma/migrations/20260614120300_battery_health_tables_guard/migration.sql	historical migration
+backend/prisma/migrations/20260617200000_hm_service_no_tracking_insight/migration.sql	historical migration
+backend/prisma/migrations/20260617203000_ci_r3b_post_vendor_predecessor_slot10/migration.sql	historical migration
+backend/prisma/migrations/20260716190000_tire_odometer_anchor/migration.sql	historical migration
+backend/prisma/migrations/20260723245000_ci_r3b_post_vendor_predecessor_slot15/migration.sql	historical migration
+backend/prisma/migrations/20260825180000_dimo_provider_link_dimo_vehicle_fk/migration.sql	historical migration
+backend/prisma/migrations/20260930130000_vehicle_onboarding_vo2_persistence/migration.sql	historical migration
+backend/prisma/schema.prisma	schema / seed
+backend/scripts/ops/audit-tire-odometer-anchor-candidates.ts	ops / config / other reference
+backend/scripts/ops/backfill-dimo-vehicle-data-source-links.ts	ops / config / other reference
+backend/scripts/ops/backfill-dimo-vehicle-provider-consents.ts	ops / config / other reference
+backend/scripts/ops/di-v0-s4-tiny-staging-production/di-v0-s4-tiny-staging-production-cli.ts	ops / config / other reference
+backend/scripts/ops/di-v0-s4-tiny-staging-production/di-v0-s4-tiny-staging-production.lib.ts	ops / config / other reference
+backend/scripts/ops/dimo-consent-phase2-forensic-readonly.ts	ops / config / other reference
+backend/scripts/ops/forensic-vehicle-connectivity-readonly.ts	ops / config / other reference
+backend/scripts/ops/fsd-lifecycle-deactivate-dimo-source-link.ts	ops / config / other reference
+backend/scripts/ops/keys/synqdrive-backup-recovery.pub.asc	ops / config / other reference
+backend/scripts/ops/lib/di-v0-s4-tiny-staging-production.lib.sh	ops / config / other reference
+backend/scripts/ops/lib/production-database-migration-authority-stamp.mjs	ops / config / other reference
+backend/scripts/ops/pg-reclaim-bloat.sql	ops / config / other reference
+backend/scripts/ops/pg-repack.sh	ops / config / other reference
+backend/scripts/ops/r9-permission-root-cause-audit.mjs	ops / config / other reference
+backend/scripts/ops/rfrf-settled-post/rfrf-oq014-r4a-event-accounting.ts	ops / config / other reference
+backend/scripts/ops/smoke-pr1290-dimo-provider-link-migration.sh	ops / config / other reference
+backend/scripts/ops/smoke-pr1290-post-migration-tests.sql	ops / config / other reference
+backend/scripts/ops/smoke-pr1290-pre-migration-schema.sql	ops / config / other reference
+backend/scripts/ops/smoke-pr1290-seed-fixtures.sql	ops / config / other reference
+backend/scripts/ops/vo-sig-01-backfill-dry-run.lib.cjs	ops / config / other reference
+backend/scripts/ops/vo-sig-01-backfill-dry-run.mjs	ops / config / other reference
+backend/scripts/ops/vo-sig-01-readonly-inventory.mjs	ops / config / other reference
+backend/scripts/ops/vps-post-remediation-ops.sh	ops / config / other reference
+backend/scripts/seed-hm-compatibility.ts	ops / config / other reference
+backend/scripts/test/production-database-guard-postgres-gate.sh	test / fixture / test support
+backend/scripts/test/rfrf-f10-dotenv-safety-tests.sh	test / fixture / test support
+backend/scripts/test/rfrf-f10-operational-script-contracts.sh	test / fixture / test support
+backend/scripts/test/vo2-pre-vo2-fixture-ids.json	test / fixture / test support
+backend/scripts/test/vo2-pre-vo2-fixture.sql	test / fixture / test support
+backend/scripts/test/vo2-vehicle-onboarding-migration-legacy-upgrade.sh	test / fixture / test support
+backend/scripts/test/vo5b-vehicle-onboarding-postgres-ci.sh	test / fixture / test support
+backend/src/app.module.ts	backend reference
+backend/src/config/ai.config.ts	backend reference
+backend/src/config/didit.config.ts	backend reference
+backend/src/config/high-mobility.config.ts	backend reference
+backend/src/config/index.ts	backend reference
+backend/src/config/retention.config.ts	backend reference
+backend/src/config/vehicle-registration-convergence.config.spec.ts	test / fixture / test support
+backend/src/config/vehicle-registration-convergence.config.ts	backend reference
+backend/src/main.ts	backend reference
+backend/src/modules/activity-log/master-admin-audit.policy.ts	backend reference
+backend/src/modules/ai/tools/get-vehicle-health-summary/ai-get-vehicle-health-summary.spec.ts	test / fixture / test support
+backend/src/modules/ai/tools/get-vehicle-health-summary/ai-get-vehicle-health-summary.tool.ts	backend reference
+backend/src/modules/ai/tools/get-vehicle-telemetry-status/ai-get-vehicle-telemetry-status.spec.ts	test / fixture / test support
+backend/src/modules/ai/tools/get-vehicle-telemetry-status/ai-get-vehicle-telemetry-status.tool.ts	backend reference
+backend/src/modules/billing/billable-vehicles.characterization.spec.ts	test / fixture / test support
+backend/src/modules/billing/billable-vehicles.service.spec.ts	test / fixture / test support
+backend/src/modules/billing/billable-vehicles.service.ts	backend reference
+backend/src/modules/billing/registry-lifecycle/assert-registry-offboard-idempotency.ts	backend reference
+backend/src/modules/billing/registry-lifecycle/billing-vehicle-registry-offboard.projection.spec.ts	test / fixture / test support
+backend/src/modules/billing/registry-lifecycle/billing-vehicle-registry-offboard.projection.ts	backend reference
+backend/src/modules/billing/registry-lifecycle/registry-billing-permanent-integrity.error.ts	backend reference
+backend/src/modules/billing/registry-lifecycle/validate-vehicle-activated-registry-event.spec.ts	test / fixture / test support
+backend/src/modules/billing/registry-lifecycle/validate-vehicle-activated-registry-event.ts	backend reference
+backend/src/modules/billing/registry-lifecycle/validate-vehicle-offboarded-registry-event.spec.ts	test / fixture / test support
+backend/src/modules/billing/registry-lifecycle/validate-vehicle-offboarded-registry-event.ts	backend reference
+backend/src/modules/billing/tenant-billable-vehicles-list.service.ts	backend reference
+backend/src/modules/business-insights/business-insights.service.ts	backend reference
+backend/src/modules/business-insights/detectors/compliance-operational.detector.ts	backend reference
+backend/src/modules/business-insights/detectors/service-before-booking.detector.ts	backend reference
+backend/src/modules/business-insights/detectors/service-window.detector.ts	backend reference
+backend/src/modules/business-insights/insight-formatter.service.ts	backend reference
+backend/src/modules/business-insights/insight-ranking.service.ts	backend reference
+backend/src/modules/business-insights/insight.types.ts	backend reference
+backend/src/modules/customer-verification/providers/didit/didit-signature.service.spec.ts	test / fixture / test support
+backend/src/modules/data-analyse/data-analyse-signal-catalog.ts	backend reference
+backend/src/modules/data-analyse/data-analyse.service.ts	backend reference
+backend/src/modules/data-authorizations/data-authorization-enforcement.service.ts	backend reference
+backend/src/modules/dimo/device-connection-episode-resolution/vehicle-connectivity-runtime-projection.service.ts	backend reference
+backend/src/modules/dimo/dimo-provider-link-operational-regression.spec.ts	test / fixture / test support
+backend/src/modules/dimo/dimo-tire-pressure.normalizer.ts	backend reference
+backend/src/modules/dimo/dimo-vehicle-data-source-link.contract.ts	backend reference
+backend/src/modules/dimo/dimo-vehicle-data-source-link.service.spec.ts	test / fixture / test support
+backend/src/modules/dimo/dimo-vehicle-data-source-link.service.ts	backend reference
+backend/src/modules/dimo/dimo-webhook.controller.spec.ts	test / fixture / test support
+backend/src/modules/dimo/dimo-webhook.controller.ts	backend reference
+backend/src/modules/dimo/provider/dimo-provider-limiter.redis-scripts.ts	backend reference
+backend/src/modules/dimo/vehicle-data-source-link-provider-reference.check.spec.ts	test / fixture / test support
+backend/src/modules/dimo/vehicle-data-source-link-provider-reference.check.ts	backend reference
+backend/src/modules/evaluations-analytics/e4/evaluations-insights.service.spec.ts	test / fixture / test support
+backend/src/modules/evaluations-analytics/privacy/evaluations-privacy.policy.ts	backend reference
+backend/src/modules/evaluations-metrics/evaluations-metric.definitions.ts	backend reference
+backend/src/modules/evaluations-metrics/insight-calculation-provenance.ts	backend reference
+backend/src/modules/high-mobility/compatibility/hm-compatibility.controller.ts	provider module
+backend/src/modules/high-mobility/compatibility/hm-compatibility.dto.ts	provider module
+backend/src/modules/high-mobility/compatibility/hm-compatibility.service.ts	provider module
+backend/src/modules/high-mobility/compatibility/hm-compatibility.types.ts	provider module
+backend/src/modules/high-mobility/dto/high-mobility.dto.ts	provider module
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	provider module
+backend/src/modules/high-mobility/high-mobility-app-config.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-auth.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-diagnostics.controller.ts	provider module
+backend/src/modules/high-mobility/high-mobility-eligibility.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-fleet.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-health-app-auth.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-health-app-ingestion.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-health-app-mqtt-consumer.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-health-fetch.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-mqtt-base.ts	provider module
+backend/src/modules/high-mobility/high-mobility-mqtt-consumer.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-mqtt-payload.util.spec.ts	test / fixture / test support
+backend/src/modules/high-mobility/high-mobility-mqtt-payload.util.ts	provider module
+backend/src/modules/high-mobility/high-mobility-mqtt-v2.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-oem-routing.ts	provider module
+backend/src/modules/high-mobility/high-mobility-registration.convergence-routing.spec.ts	test / fixture / test support
+backend/src/modules/high-mobility/high-mobility-registration.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-registration.shadow-observation.spec.ts	test / fixture / test support
+backend/src/modules/high-mobility/high-mobility-signal-usage.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-stream-config.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-telemetry-app-auth.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-telemetry-app-fleet.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-telemetry-app-ingestion.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-telemetry-app-mqtt-consumer.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-telemetry-ingestion.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-telemetry-routing.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-tenant-access.policy.spec.ts	test / fixture / test support
+backend/src/modules/high-mobility/high-mobility-tenant-access.policy.ts	provider module
+backend/src/modules/high-mobility/high-mobility-vehicle-activation.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-vehicle-link.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility-vehicle-reference.util.spec.ts	test / fixture / test support
+backend/src/modules/high-mobility/high-mobility-vehicle-reference.util.ts	provider module
+backend/src/modules/high-mobility/high-mobility-vehicle-register.controller.ts	provider module
+backend/src/modules/high-mobility/high-mobility-vehicle-register.http-security.integration.spec.ts	test / fixture / test support
+backend/src/modules/high-mobility/high-mobility-webhook.controller.ts	provider module
+backend/src/modules/high-mobility/high-mobility-webhook.service.ts	provider module
+backend/src/modules/high-mobility/high-mobility.module.ts	provider module
+backend/src/modules/notifications/adapters/notification-producer.ingest.service.ts	backend reference
+backend/src/modules/notifications/adapters/service-compliance-notification-blocking-parity.spec.ts	test / fixture / test support
+backend/src/modules/notifications/adapters/service-compliance-notification.spec.ts	test / fixture / test support
+backend/src/modules/notifications/adapters/vehicle-health-recovery.policy.spec.ts	test / fixture / test support
+backend/src/modules/notifications/insight-candidate.mapper.ts	backend reference
+backend/src/modules/notifications/registry/notification-event-registry.definitions.ts	backend reference
+backend/src/modules/notifications/registry/notification-event-registry.spec.ts	test / fixture / test support
+backend/src/modules/organizations/offboarding/organization-offboard-preflight.lifecycle.spec.ts	test / fixture / test support
+backend/src/modules/organizations/offboarding/organization-offboard-preflight.self-exclusion.spec.ts	test / fixture / test support
+backend/src/modules/organizations/offboarding/organization-offboard-preflight.service.ts	backend reference
+backend/src/modules/organizations/offboarding/organization-offboarding-dimo-live-disconnect.adapter.spec.ts	test / fixture / test support
+backend/src/modules/organizations/offboarding/organization-offboarding-dimo-live-disconnect.adapter.ts	backend reference
+backend/src/modules/organizations/offboarding/organization-offboarding-dimo-privilege.service.spec.ts	test / fixture / test support
+backend/src/modules/organizations/offboarding/organization-offboarding-dimo-privilege.service.ts	backend reference
+backend/src/modules/organizations/offboarding/organization-offboarding-dimo-progress-concurrency.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/organizations/offboarding/organization-offboarding-execution.phase-retry.spec.ts	test / fixture / test support
+backend/src/modules/organizations/offboarding/organization-offboarding-execution.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/organizations/offboarding/organization-offboarding-execution.progress.ts	backend reference
+backend/src/modules/organizations/offboarding/organization-offboarding-execution.service.spec.ts	test / fixture / test support
+backend/src/modules/organizations/offboarding/organization-offboarding-execution.service.ts	backend reference
+backend/src/modules/organizations/offboarding/organization-offboarding-finalization.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/organizations/offboarding/organization-offboarding-finalization.service.ts	backend reference
+backend/src/modules/organizations/offboarding/organization-offboarding-hm-live-disconnect.adapter.spec.ts	test / fixture / test support
+backend/src/modules/organizations/offboarding/organization-offboarding-hm-live-disconnect.adapter.ts	backend reference
+backend/src/modules/organizations/offboarding/organization-offboarding-provider-disconnect.live.spec.ts	test / fixture / test support
+backend/src/modules/organizations/offboarding/organization-offboarding-provider-disconnect.multi-org.spec.ts	test / fixture / test support
+backend/src/modules/organizations/offboarding/organization-offboarding-provider-disconnect.safety-closeout.spec.ts	test / fixture / test support
+backend/src/modules/organizations/offboarding/organization-offboarding-provider-disconnect.service.spec.ts	test / fixture / test support
+backend/src/modules/organizations/offboarding/organization-offboarding-provider-disconnect.service.ts	backend reference
+backend/src/modules/organizations/offboarding/organization-offboarding-provider-live.types.ts	backend reference
+backend/src/modules/organizations/offboarding/organization-offboarding-provider-mock.policy.ts	backend reference
+backend/src/modules/organizations/offboarding/organization-offboarding.service.spec.ts	test / fixture / test support
+backend/src/modules/organizations/offboarding/organization-offboarding.types.ts	backend reference
+backend/src/modules/organizations/organizations.module.ts	backend reference
+backend/src/modules/organizations/policies/organization-routine-polling.policy.spec.ts	test / fixture / test support
+backend/src/modules/organizations/policies/organization-routine-polling.policy.ts	backend reference
+backend/src/modules/physical-device-inventory/pdi-p1b7-operator-cli.fixture.ts	backend reference
+backend/src/modules/physical-device-inventory/physical-device-inventory.p1b1.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/platform-admin/platform-admin.module.ts	backend reference
+backend/src/modules/platform-admin/platform-integrations.service.spec.ts	test / fixture / test support
+backend/src/modules/platform-admin/platform-integrations.service.ts	backend reference
+backend/src/modules/platform-admin/platform-ops.service.ts	backend reference
+backend/src/modules/rental-health/rental-health.module.ts	backend reference
+backend/src/modules/rental-health/rental-health.service.spec.ts	test / fixture / test support
+backend/src/modules/rental-health/rental-health.service.ts	backend reference
+backend/src/modules/rental-health/rental-health.types.ts	backend reference
+backend/src/modules/rental-health/tire-rental-health.policy.spec.ts	test / fixture / test support
+backend/src/modules/rental-health/tire-rental-health.policy.ts	backend reference
+backend/src/modules/rental-health/tire-rental-health.types.ts	backend reference
+backend/src/modules/vehicle-intelligence/__tests__/trip-gps-speed-evaluation-v2.http-security.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/battery-health/battery-alert.policy.ts	backend reference
+backend/src/modules/vehicle-intelligence/battery-health/canonical-battery/canonical-battery-read.adapter.ts	backend reference
+backend/src/modules/vehicle-intelligence/battery-health/hv-h1/m3-3-hv-h1.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/battery-health/hv-h3/m3-3-hv-h3-longitudinal-trend-report.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/battery-health/hv-h3/m3-3-hv-h3.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/battery-health/retention/battery-v2-retention.types.ts	backend reference
+backend/src/modules/vehicle-intelligence/brakes/brake-dtc-evidence.producer.ts	backend reference
+backend/src/modules/vehicle-intelligence/brakes/brake-lifecycle-test.harness.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/dashboard-warning-lights/dashboard-warning-lights.parsing.ts	backend reference
+backend/src/modules/vehicle-intelligence/dashboard-warning-lights/dashboard-warning-lights.service.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/dashboard-warning-lights/dashboard-warning-lights.service.ts	backend reference
+backend/src/modules/vehicle-intelligence/dashboard-warning-lights/dashboard-warning-lights.types.ts	backend reference
+backend/src/modules/vehicle-intelligence/dashboard-warning-lights/vehicle-alerts-rental-health-blocking-parity.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/dashboard-warning-lights/vehicle-alerts-rental-health.projector.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/dashboard-warning-lights/vehicle-alerts-rental-health.projector.ts	backend reference
+backend/src/modules/vehicle-intelligence/fsd-integration/ops/p6d/__tests__/fsd-p6d-catalog-only-first-run.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/fsd-integration/ops/p6d/__tests__/fsd-p6d-closeout-adversarial.v1.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/fsd-integration/ops/p6d/__tests__/fsd-p6d-fleet-four-vehicle-mock-transport.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/fsd-integration/ops/p6d/fsd-p6d-fleet-prepare-artifact-auth.v1.ts	backend reference
+backend/src/modules/vehicle-intelligence/health-summary/ai-health-care-aggregation.service.ts	backend reference
+backend/src/modules/vehicle-intelligence/health-summary/vehicle-health-tab-summary.service.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/health-summary/vehicle-health-tab-summary.service.ts	backend reference
+backend/src/modules/vehicle-intelligence/health-summary/vehicle-health-tab-summary.types.ts	backend reference
+backend/src/modules/vehicle-intelligence/service-compliance/compliance-display.mapper.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/service-compliance/compliance-display.mapper.ts	backend reference
+backend/src/modules/vehicle-intelligence/service-compliance/maintenance-forecast/maintenance-forecast.engine.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/service-compliance/maintenance-forecast/maintenance-forecast.engine.ts	backend reference
+backend/src/modules/vehicle-intelligence/service-compliance/maintenance-forecast/maintenance-forecast.types.ts	backend reference
+backend/src/modules/vehicle-intelligence/service-compliance/service-compliance-operational.signals.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/service-compliance/service-compliance-operational.signals.ts	backend reference
+backend/src/modules/vehicle-intelligence/service-compliance/service-compliance-rental-blocking.policy.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/service-compliance/service-compliance-rental-blocking.policy.ts	backend reference
+backend/src/modules/vehicle-intelligence/service-compliance/service-compliance.config.ts	backend reference
+backend/src/modules/vehicle-intelligence/service-compliance/service-compliance.service.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/service-compliance/service-compliance.service.ts	backend reference
+backend/src/modules/vehicle-intelligence/service-compliance/service-compliance.types.ts	backend reference
+backend/src/modules/vehicle-intelligence/service-compliance/service-info-opus-remediation.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/service-compliance/service-overdue-task.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/service-compliance/service-overdue-task.rules.ts	backend reference
+backend/src/modules/vehicle-intelligence/service-compliance/service-overdue-task.service.ts	backend reference
+backend/src/modules/vehicle-intelligence/service-compliance/service-overdue-task.util.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/service-compliance/service-overdue-task.util.ts	backend reference
+backend/src/modules/vehicle-intelligence/service-events/service-events.service.ts	backend reference
+backend/src/modules/vehicle-intelligence/tires/tire-dimo-context.builder.ts	backend reference
+backend/src/modules/vehicle-intelligence/tires/tire-dimo-context.types.ts	backend reference
+backend/src/modules/vehicle-intelligence/tires/tire-health-alert.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/tires/tire-health-regression-matrix.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/tires/tire-health.service.ts	backend reference
+backend/src/modules/vehicle-intelligence/tires/tire-odometer-anchor-backfill-apply.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/tires/tire-odometer-anchor-backfill-apply.ts	backend reference
+backend/src/modules/vehicle-intelligence/tires/tire-odometer-anchor-backfill-audit.loader.ts	backend reference
+backend/src/modules/vehicle-intelligence/tires/tire-odometer-anchor-backfill-audit.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/tires/tire-odometer-anchor-backfill-audit.ts	backend reference
+backend/src/modules/vehicle-intelligence/tires/tire-odometer-anchor-backfill.service.ts	backend reference
+backend/src/modules/vehicle-intelligence/tires/tire-odometer-anchor.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/tires/tire-odometer-anchor.ts	backend reference
+backend/src/modules/vehicle-intelligence/tires/tire-pressure-canonical.util.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/tires/tire-pressure-canonical.util.ts	backend reference
+backend/src/modules/vehicle-intelligence/tires/tire-pressure-context.builder.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/tires/tire-pressure-context.builder.ts	backend reference
+backend/src/modules/vehicle-intelligence/tires/tire-pressure-context.types.ts	backend reference
+backend/src/modules/vehicle-intelligence/tires/tire-schema.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/vehicle-intelligence.controller.ts	backend reference
+backend/src/modules/vehicle-intelligence/vehicle-intelligence.module.ts	backend reference
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts	backend reference
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vehicle-signal-evidence.contract.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vehicle-signal-evidence.contract.ts	backend reference
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-apds-p5-historical-attribution.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-connection-identity-projection.ts	backend reference
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-declared-catalog.resolver.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-lv-standby-transmission-evidence.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-p2c-postgres.fixture.ts	backend reference
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-p5h1-profile-revision-history.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-profile-lifecycle.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-profile-materialization.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-provider-source-observation.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-readonly-composer.engine.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-readonly-composer.engine.ts	backend reference
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-readonly-composer.evidence.ts	backend reference
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-readonly-composer.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-readonly-composer.service.ts	backend reference
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-readonly-composer.types.ts	backend reference
+backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-snapshot-native-discovery.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/__tests__/composite-vin-consistency.unit.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/__tests__/hm-onboarding-source.adapter.unit.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/__tests__/provider-candidate-disposition.authority.unit.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/__tests__/provider-candidate-list.cursor.unit.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/__tests__/readiness-fingerprint.unit.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/__tests__/source-adoption-request.validation.unit.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/__tests__/source-adoption.authority.unit.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/__tests__/vehicle-connection-identity.unit.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/__tests__/vehicle-onboarding-source-adoption.controller.http-boundary.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/__tests__/vo3-legacy-paths.characterization.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/adapters/connection-scope.constants.ts	backend reference
+backend/src/modules/vehicle-onboarding/adapters/high-mobility-onboarding-source.adapter.ts	backend reference
+backend/src/modules/vehicle-onboarding/characterization/v2a-registration-billing-safety.characterization.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/connection-identity/activation-connection-identity.assertions.ts	backend reference
+backend/src/modules/vehicle-onboarding/connection-identity/connection-modality-verification.ts	backend reference
+backend/src/modules/vehicle-onboarding/connection-identity/high-mobility-data-source-link.contract.ts	backend reference
+backend/src/modules/vehicle-onboarding/connection-identity/index.ts	backend reference
+backend/src/modules/vehicle-onboarding/connection-identity/legacy-reconciliation/legacy-connection-identity-reconcile.service.ts	backend reference
+backend/src/modules/vehicle-onboarding/connection-identity/legacy-reconciliation/legacy-connection-identity-reconcile.types.ts	backend reference
+backend/src/modules/vehicle-onboarding/connection-identity/legacy-reconciliation/legacy-reconcile-consent.ts	backend reference
+backend/src/modules/vehicle-onboarding/connection-identity/legacy-reconciliation/legacy-reconcile-link-guards.ts	backend reference
+backend/src/modules/vehicle-onboarding/connection-identity/legacy-reconciliation/legacy-reconcile-transaction-locks.ts	backend reference
+backend/src/modules/vehicle-onboarding/connection-identity/legacy-reconciliation/legacy-reconciliation-postgres.fixture.ts	backend reference
+backend/src/modules/vehicle-onboarding/connection-identity/source-link-connection-identity.metadata.ts	backend reference
+backend/src/modules/vehicle-onboarding/connection-identity/vehicle-connection-identity.classifier.ts	backend reference
+backend/src/modules/vehicle-onboarding/contracts/onboarding-source-snapshot.v1.ts	backend reference
+backend/src/modules/vehicle-onboarding/convergence/v2b-pr6-single-billing-authority.characterization.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/convergence/v2b-provider-billing-parity.characterization.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/convergence/vehicle-registration-convergence.foundation.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/convergence/vehicle-registration-convergence.idempotency.ts	backend reference
+backend/src/modules/vehicle-onboarding/convergence/vehicle-registration-convergence.module.ts	backend reference
+backend/src/modules/vehicle-onboarding/convergence/vehicle-registration-convergence.port.ts	backend reference
+backend/src/modules/vehicle-onboarding/convergence/vehicle-registration-convergence.routing.ts	backend reference
+backend/src/modules/vehicle-onboarding/convergence/vehicle-registration-convergence.security.ts	backend reference
+backend/src/modules/vehicle-onboarding/convergence/vehicle-registration-convergence.service.ts	backend reference
+backend/src/modules/vehicle-onboarding/convergence/vehicle-registration-convergence.types.ts	backend reference
+backend/src/modules/vehicle-onboarding/errors/vehicle-onboarding.errors.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-activation-billing-prediction.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-admission.classifier.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-document-substantiation.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-document-substantiation.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-evidence.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-evidence.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-observation-concurrency.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-observation-concurrency.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-observation-divergence.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-observation-divergence.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-observation-readonly-tx.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-observation-snapshot.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-provider-admission.authority.contract.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-provider-admission.authority.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observability.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.types.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-projection.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration-resume.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration-resume.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.mapper.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.mapper.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.types.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-tenant-access.guard.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-tenant-security.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-legacy-admission.classifier.ts	backend reference
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-operator-identity.validation.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-operator-identity.validation.ts	backend reference
+backend/src/modules/vehicle-onboarding/policy/provider-candidate-list.cursor.ts	backend reference
+backend/src/modules/vehicle-onboarding/policy/source-adoption-request.validation.ts	backend reference
+backend/src/modules/vehicle-onboarding/policy/source-set-invariant.ts	backend reference
+backend/src/modules/vehicle-onboarding/post-commit/post-activation-initialization.plan.ts	backend reference
+backend/src/modules/vehicle-onboarding/readiness/profiles/fleet-onboarding.profile.ts	backend reference
+backend/src/modules/vehicle-onboarding/readiness/profiles/rental-onboarding.profile.ts	backend reference
+backend/src/modules/vehicle-onboarding/readiness/profiles/vehicle-onboarding-readiness-profile.v1.ts	backend reference
+backend/src/modules/vehicle-onboarding/readiness/readiness-rule-engine.ts	backend reference
+backend/src/modules/vehicle-onboarding/readiness/readiness-rule-ids.ts	backend reference
+backend/src/modules/vehicle-onboarding/readiness/vehicle-onboarding-readiness-authority.ts	backend reference
+backend/src/modules/vehicle-onboarding/readiness/vehicle-onboarding-readiness.tokens.ts	backend reference
+backend/src/modules/vehicle-onboarding/registry-lifecycle/vehicle-registry-lifecycle-outbox.constants.ts	backend reference
+backend/src/modules/vehicle-onboarding/registry-lifecycle/vehicle-registry-lifecycle-outbox.processor.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/registry-lifecycle/vehicle-registry-lifecycle-outbox.processor.ts	backend reference
+backend/src/modules/vehicle-onboarding/registry-lifecycle/vehicle-registry-lifecycle-outbox.repository.ts	backend reference
+backend/src/modules/vehicle-onboarding/registry-lifecycle/vehicle-registry-lifecycle-outbox.worker.ts	backend reference
+backend/src/modules/vehicle-onboarding/services/dimo-source-link-audited-deactivation.service.ts	backend reference
+backend/src/modules/vehicle-onboarding/services/hm-canonical-activation.binding.ts	backend reference
+backend/src/modules/vehicle-onboarding/services/vehicle-offboarding.service.ts	backend reference
+backend/src/modules/vehicle-onboarding/services/vehicle-onboarding-activation.service.ts	backend reference
+backend/src/modules/vehicle-onboarding/services/vehicle-onboarding-case.service.ts	backend reference
+backend/src/modules/vehicle-onboarding/services/vehicle-onboarding-consent.writer.ts	backend reference
+backend/src/modules/vehicle-onboarding/services/vehicle-onboarding-provider-candidate.service.ts	backend reference
+backend/src/modules/vehicle-onboarding/services/vehicle-onboarding-readiness.service.ts	backend reference
+backend/src/modules/vehicle-onboarding/services/vehicle-onboarding-source-adoption.service.ts	backend reference
+backend/src/modules/vehicle-onboarding/source-adoption/activation-current-source-revalidation.ts	backend reference
+backend/src/modules/vehicle-onboarding/source-adoption/activation-source-identity-continuity.ts	backend reference
+backend/src/modules/vehicle-onboarding/source-adoption/canonical-source-suppression.authority.ts	backend reference
+backend/src/modules/vehicle-onboarding/source-adoption/source-claim-lock.ts	backend reference
+backend/src/modules/vehicle-onboarding/source-adoption/vehicle-onboarding-source-adoption.authority.ts	backend reference
+backend/src/modules/vehicle-onboarding/testing/v2b-hm-observation-db-fingerprint.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/testing/v2b-hm-only-canonical-pg.harness.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/v2b-hm-canonical-readiness-observation.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/v2b-hm-only-canonical-convergence.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/v2b-hm-shadow-legacy-registration.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/v2b-provider-billing-outbox-parity.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/vo-sig-01-b1-legacy-reconciliation.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/vo-sig-01-connection-identity.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/vo-sig-p2-master-dimo-registration.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/vo3-orchestrator.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/vo4-activation-races.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/vo4-readiness.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/vo410-provider-candidate.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/vo46-baseline-integrity.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/vo49-source-adoption-integrity.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/vo49-source-adoption.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/vo49-source-identity-continuity.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicle-onboarding/vo5a-offboarding.postgres.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicles/connectivity/connectivity-consumer-migration.spec.ts	test / fixture / test support
+backend/src/modules/vehicles/connectivity/domain/provider-link-evidence.assembler.spec.ts	test / fixture / test support
+backend/src/modules/vehicles/connectivity/domain/provider-link-evidence.assembler.ts	backend reference
+backend/src/modules/vehicles/connectivity/domain/provider-link-state.types.ts	backend reference
+backend/src/modules/vehicles/connectivity/domain/vehicle-connectivity-runtime-state.builder.ts	backend reference
+backend/src/modules/vehicles/connectivity/vehicle-connectivity-runtime-batch.assembler.ts	backend reference
+backend/src/modules/vehicles/dimo-provider-consent-backfill.service.spec.ts	test / fixture / test support
+backend/src/modules/vehicles/dimo-provider-consent-backfill.service.ts	backend reference
+backend/src/modules/vehicles/fleet-connectivity.util.ts	backend reference
+backend/src/modules/vehicles/fleet-data-coverage.ts	backend reference
+backend/src/modules/vehicles/fleet-data-coverage.types.ts	backend reference
+backend/src/modules/vehicles/legacy-manual-vehicle-registration.errors.ts	backend reference
+backend/src/modules/vehicles/operational/fleet-health-evaluation.fleet-map.spec.ts	test / fixture / test support
+backend/src/modules/vehicles/operational/fleet-operational-availability.fleet-map.spec.ts	test / fixture / test support
+backend/src/modules/vehicles/operational/projection/health-evidence-applicability.spec.ts	test / fixture / test support
+backend/src/modules/vehicles/operational/projection/vehicle-operational-projection.fixtures.ts	backend reference
+backend/src/modules/vehicles/vehicle-provider-consent.service.ts	backend reference
+backend/src/modules/vehicles/vehicles-manual-registration-retired.http-security.integration.spec.ts	test / fixture / test support
+backend/src/modules/vehicles/vehicles.module.ts	backend reference
+backend/src/modules/vehicles/vehicles.service.ts	backend reference
+backend/src/shared/auth/auth.guard.ts	backend reference
+backend/src/shared/auth/iam-endpoint-enforcement-triage.security.spec.ts	test / fixture / test support
+backend/src/shared/auth/master-admin-mfa.guard.spec.ts	test / fixture / test support
+backend/src/shared/auth/master-admin-mfa.guard.ts	backend reference
+backend/src/shared/auth/master-admin-remaining-mfa.coverage.spec.ts	test / fixture / test support
+backend/src/shared/auth/vehicle-ownership.guard.spec.ts	test / fixture / test support
+backend/src/shared/auth/vehicle-ownership.guard.ts	backend reference
+backend/src/shared/interceptors/audit.interceptor.ts	backend reference
+backend/src/shared/scheduler-leader/scheduler-leader.registry.ts	backend reference
+backend/src/shared/utils/json-payload.util.ts	backend reference
+backend/src/synq/evaluations-metrics/evaluations-metric.i18n.ts	backend reference
+backend/src/workers/schedulers/data-retention.scheduler.ts	backend reference
+backend/src/workers/schedulers/dimo-snapshot.scheduler.ts	backend reference
+backend/src/workers/schedulers/hm-health-polling.scheduler.ts	backend reference
+backend/src/workers/schedulers/snapshot-polling/adaptive-polling-shadow/apd-shadow-activation-epoch.types.ts	backend reference
+backend/src/workers/schedulers/snapshot-polling/adaptive-polling-shadow/apd-shadow-operator-output.sanitize.ts	backend reference
+backend/src/workers/workers.module.ts	backend reference
+backend/typecheck/generated/modules-shard-3/tsconfig.json	ops / config / other reference
+backend/typecheck/generated/partition-inventory.json	ops / config / other reference
+docs/architecture/analytics/evaluations-kpi-taxonomy.md	document / evidence
+docs/architecture/battery-health-v2-rollout-flags.md	document / evidence
+docs/architecture/battery-health-v2.md	document / evidence
+docs/architecture/fleet-health-service-domain-boundaries.md	document / evidence
+docs/audits/ai-agent-domain-grounding-working-notes-2026-07.md	document / evidence
+docs/audits/battery-measurement-domain-decision.md	document / evidence
+docs/audits/battery-runtime-topology.md	document / evidence
+docs/audits/brake-health-production-readiness-2026-07.md	document / evidence
+docs/audits/ci-recovery/ci-r3b1a1-historical-dependency-authority-hardening-2026-08.md	document / evidence
+docs/audits/ci-recovery/ci-r3b1a2-analyzer-ddl-contract-remediation-2026-08.md	document / evidence
+docs/audits/ci-recovery/ci-r3b1b-historical-predecessor-repair-full-replay-2026-08.md	document / evidence
+docs/audits/ci-recovery/ci-r3b1d-post-target-historical-dependency-sweep-vendor-authority-2026-08.md	document / evidence
+docs/audits/ci-recovery/ci-r3b1e-post-vendor-repair-implementation-full-replay-2026-08.md	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1a1-full-migration-dependency-matrix-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1a1-predecessor-ddl-contracts-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1a2-full-migration-dependency-matrix-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1a2-predecessor-ddl-contracts-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1a3-final-repair-topology-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1a3-predecessor-ddl-contracts-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1a31-final-repair-topology-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1a32-final-repair-topology-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1a32-predecessor-ddl-contracts-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1b-post-migration-manifest-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1b-pre-migration-manifest-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1b-repair-migration-manifest-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1d-post-vendor-dependency-matrix-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1d-post-vendor-repair-topology-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1d-remaining-predecessor-ddl-contracts-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1d-replay-harness-authority-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1d1-post-vendor-repair-topology-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1e-migration-order-proof-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1e-post-vendor-repair-migration-manifest-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1e-preexisting-migration-sha-manifest-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1e-replay-input-manifest-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1g-preexisting-migration-sha-manifest-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1g-replay-input-manifest-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1h-targeted-iam-consumer-proof-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1i-preexisting-migration-sha-manifest-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1i-replay-input-manifest-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1k-preexisting-migration-sha-manifest-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1k-replay-input-manifest-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1l-replay-input-manifest-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1l1-prisma-schema-db-diff-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1l1-prisma-schema-db-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1l1-replay-input-manifest-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1l2-complete-prisma-diff-classification-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1l21-complete-prisma-diff-classification-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1l21-independent-parser-coverage-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1m-final-migration-recovery-acceptance-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1m-final-prisma-diff-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1m-final-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1m-final-prisma-diff-classification-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1m-independent-parser-coverage-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1m-index-owner-inventory-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1m-post-alignment-diff-classification-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1m-post-alignment-prisma-diff-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1m-post-alignment-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1m-preflight-prisma-diff-classification-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1m-preflight-summary-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1n-final-production-exposure-summary-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1n-production-ledger-vs-recovery-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1n-production-prisma-ledger-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1n1-checksum-provenance-classification-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1n1-four-way-migration-provenance-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1n1-prisma-checksum-semantics-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1n2-checksum-provenance-closure-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1n2-prisma-checksum-representation-analysis-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o-checksum-provenance-preflight-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o-golden-tests-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o1-final-winning-twin-prisma-diff-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o1-final-winning-twin-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o1-production-data-dependency-risk-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o1-r3b1p-data-risk-input-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o2-diff-classifier-closure-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o2-final-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o2-final-prisma-diff-classification-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o2-r3b1p-data-risk-input-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o3-corrective-final-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o3-corrective-final-prisma-diff-attribution-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o3-corrective-golden-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o3-final-prisma-diff-classification-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o3-final-winning-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o3-golden-baseline-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-ambiguity-corrective-execution-set-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-ambiguity-corrective-expected-catalog-deltas-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-ambiguity-corrective-expected-catalog-effects-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-ambiguity-corrective-final-catalog-inventory-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-ambiguity-corrective-final-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-ambiguity-corrective-final-prisma-diff-attribution-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-ambiguity-corrective-golden-catalog-inventory-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-ambiguity-corrective-golden-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-ambiguity-corrective-r3b1p-data-risk-input-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-binding-corrective-execution-set-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-binding-corrective-expected-catalog-deltas-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-binding-corrective-final-catalog-inventory-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-binding-corrective-final-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-binding-corrective-final-prisma-diff-attribution-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-binding-corrective-golden-catalog-inventory-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-binding-corrective-golden-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-binding-corrective-r3b1p-data-risk-input-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-corrective-final-catalog-inventory-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-corrective-final-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-corrective-final-prisma-diff-attribution-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-corrective-golden-catalog-inventory-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-corrective-golden-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-corrective-r3b1p-data-risk-input-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-final-corrective-execution-set-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-final-corrective-expected-catalog-deltas-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-final-corrective-final-catalog-inventory-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-final-corrective-golden-catalog-inventory-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-final-corrective-r3b1p-data-risk-input-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-final-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-final-prisma-diff-attribution-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-golden-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1o4-r3b1p-data-risk-input-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1p-production-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1p-production-prisma-diff-attribution-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1p3-live-production-prisma-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1p3-live-production-prisma-diff-attribution-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1p3-production-catalog-before-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1q1-pr-target-live-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1q2-pr-target-live-diff-2026-08.sql	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1r-assessment-raw-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1r3-assessment-raw-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1r31-assessment-raw-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1r31-main-backend-audit.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1r31-pre-backend-audit.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1r32-assessment-raw-2026-08.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1r33-current-backend-audit.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1r33-openapi-baseline.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1r33-openapi-candidate-spike.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1r4-base-backend.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1r4-baseline-regression-report.json	document / evidence
+docs/audits/ci-recovery/data/ci-r3b1r4-pr-backend.json	document / evidence
+docs/audits/ci-recovery/tooling/ci_r3b1a1_build_dependency_matrix.py	document / evidence
+docs/audits/ci-recovery/tooling/ci_r3b1a2_build_dependency_matrix.py	document / evidence
+docs/audits/ci-recovery/tooling/ci_r3b1b_migration_manifest.py	document / evidence
+docs/audits/ci-recovery/tooling/ci_r3b1b_run_validations.py	document / evidence
+docs/audits/ci-recovery/tooling/ci_r3b1o_constants.py	document / evidence
+docs/audits/ci-recovery/tooling/ci_r3b1o_golden_tests.py	document / evidence
+docs/audits/ci-recovery/tooling/repair_closure.py	document / evidence
+docs/audits/communication-center-canonical-architecture-audit-2026-08.md	document / evidence
+docs/audits/connectivity-hmue-c-215-forensic-verification-2026-08.md	document / evidence
+docs/audits/connectivity-long-offline-reference-matrix-2026-08.md	document / evidence
+docs/audits/connectivity-production-processing-gate-2026-08.md	document / evidence
+docs/audits/data/brake-health-test-coverage-2026-07.csv	document / evidence
+docs/audits/data/fleet-connectivity-alert-resolution-matrix-2026-07.csv	document / evidence
+docs/audits/data/fleet-connectivity-code-map-2026-07.csv	document / evidence
+docs/audits/data/fleet-connectivity-consumer-wiring-2026-07.csv	document / evidence
+docs/audits/data/fleet-connectivity-incident-timeline-2026-07.csv	document / evidence
+docs/audits/data/fleet-connectivity-integrity-findings-2026-07.json	document / evidence
+docs/audits/data/fleet-connectivity-operational-impact-matrix-2026-07.csv	document / evidence
+docs/audits/data/fleet-connectivity-provider-link-integrity-2026-07.csv	document / evidence
+docs/audits/data/fleet-connectivity-state-rule-map-2026-07.csv	document / evidence
+docs/audits/data/iam-endpoint-enforcement-matrix-2026-07.csv	document / evidence
+docs/audits/data/iam-privileged-account-controls-2026-07.csv	document / evidence
+docs/audits/data/tire-health-code-map-2026-07.csv	document / evidence
+docs/audits/data/tire-health-consumer-wiring-2026-07.csv	document / evidence
+docs/audits/data/tire-health-integrity-findings-2026-07.json	document / evidence
+docs/audits/data/tire-health-test-coverage-2026-07.csv	document / evidence
+docs/audits/data/tire-odometer-anchor-backfill-candidates-2026-07.json	document / evidence
+docs/audits/dimo-hmue-c-215-signal-inventory-gap-analysis-2026-08-30.md	document / evidence
+docs/audits/dimo-phase-2a-current-query-surface-audit-2026-08-31.md	document / evidence
+docs/audits/dimo-phase-2b-four-vehicle-capability-gap-matrix-2026-08-31.md	document / evidence
+docs/audits/dimo-phase-2d-signal-value-physics-matrix-2026-08-31.md	document / evidence
+docs/audits/dimo-phase-2e-redundancy-canonicalization-2026-08-31.md	document / evidence
+docs/audits/dimo-phase-2f-capability-first-acquisition-strategy-2026-08-31.md	document / evidence
+docs/audits/dimo-phase-2f1-lte-r1-reference-manifest-2026-08-31.md	document / evidence
+docs/audits/dimo-phase-3a2-production-preflight-canary-2026-08-31.md	document / evidence
+docs/audits/dimo-vehicle-provider-consent-backfill-phase1-2026-08.md	document / evidence
+docs/audits/driving-intelligence-evidence-registry.md	document / evidence
+docs/audits/driving-intelligence-reconstruction-master-plan-2026-08-30.md	document / evidence
+docs/audits/eed-rfrf-f10-2-1-preflight-dotenv-closure-2026-09-16.md	document / evidence
+docs/audits/evaluations/evaluations-data-flow-map-2026-07.md	document / evidence
+docs/audits/evaluations/evaluations-technical-inventory-2026-07.md	document / evidence
+docs/audits/fleet-connectivity-production-readiness-2026-07.md	document / evidence
+docs/audits/fleet-health-service-production-reality.md	document / evidence
+docs/audits/fleet-health-service-workflow-ux-test-matrix.md	document / evidence
+docs/audits/fleet-readiness-notification-parity-2026-08.md	document / evidence
+docs/audits/hmue-c215-operational-state-forensic-2026-08.md	document / evidence
+docs/audits/manifests/dimo-lte-r1-reference-manifest-v1.json	document / evidence
+docs/audits/pr-recovery/phase3-e5-1-final-quality-privacy-audit-acceptance-2026-08.md	document / evidence
+docs/audits/pr-recovery/phase3-e5-1b-privacy-audit-hardening-test-report-2026-08.md	document / evidence
+docs/audits/pr-recovery/phase3-e5-2-1-driver-role-authorization-closure-2026-08.md	document / evidence
+docs/audits/pr-recovery/phase3-e5-2-pseudonym-secret-validity-closure-2026-08.md	document / evidence
+docs/audits/pr-recovery/phase3-e5-authorization-matrix-2026-08.csv	document / evidence
+docs/audits/pr-recovery/phase3-e5-final-quality-privacy-authorization-audit-implementation-2026-08.md	document / evidence
+docs/audits/pr-recovery/phase3-e5-final-quality-privacy-authorization-audit-test-report-2026-08.md	document / evidence
+docs/audits/pr-recovery/phase3-e5b-privacy-authorization-implementation-2026-08.md	document / evidence
+docs/audits/pr-recovery/phase3-e5b-privacy-authorization-test-report-2026-08.md	document / evidence
+docs/audits/provider-link-authority-production-population-2026-08.md	document / evidence
+docs/audits/task-management-inventory.md	document / evidence
+docs/audits/tire-health-post-remediation-readiness-2026-07.md	document / evidence
+docs/audits/tire-health-production-readiness-2026-07.md	document / evidence
+docs/audits/tire-odometer-anchor-backfill-candidates-2026-07.md	document / evidence
+docs/audits/vehicle-cross-surface-state-health-consumer-consistency-audit-2026-08.md	document / evidence
+docs/audits/vehicle-data-source-link-source-reference-fk-forensic-2026-08.md	document / evidence
+docs/audits/vehicle-operational-state-frontend-consumer-ui-projection-audit-2026-08.md	document / evidence
+docs/billing/billing-current-state.md	document / evidence
+docs/didit-setup.md	document / evidence
+docs/final/master-admin-production-deploy-2026-07-26.md	document / evidence
+docs/implementation/brake-health-production-readiness-remediation-2026-07.md	document / evidence
+docs/implementation/fleet-connectivity-production-readiness-remediation-2026-07.md	document / evidence
+docs/implementation/fleet-health-service-callsite-baseline.md	document / evidence
+docs/implementation/tire-health-production-readiness-remediation-2026-07.md	document / evidence
+docs/notification-engine-current-state.md	document / evidence
+docs/notification-engine-production-readiness.md	document / evidence
+docs/operational-issue-normalization.md	document / evidence
+docs/remediation/database-integrity-review.md	document / evidence
+docs/remediation/master-admin-mfa.md	document / evidence
+docs/remediation/master-admin-privileged-access.md	document / evidence
+docs/remediation/observability-architecture.md	document / evidence
+docs/remediation/organization-hard-delete-safety-p1.md	document / evidence
+docs/remediation/organization-p5b2-hm-whatsapp-security.md	document / evidence
+docs/remediation/stripe-webhook-hardening.md	document / evidence
+docs/remediation/tenant-production-readiness.md	document / evidence
+docs/ui/master-admin-app-shell-framework-audit.md	document / evidence
+docs/ui/master-admin-canonical-connected-vehicles-dimo-blueprint.md	document / evidence
+docs/ui/master-admin-canonical-integrations-system-config-blueprint.md	document / evidence
+docs/ui/master-admin-canonical-navigation-blueprint.md	document / evidence
+docs/ui/master-admin-canonical-page-framework.md	document / evidence
+docs/ui/master-admin-canonical-platform-operations-blueprint.md	document / evidence
+docs/ui/master-admin-connected-vehicles-dimo-deep-audit.md	document / evidence
+docs/ui/master-admin-connected-vehicles-dimo-post-remediation.md	document / evidence
+docs/ui/master-admin-dashboard-deep-audit.md	document / evidence
+docs/ui/master-admin-final-consistency-post-remediation.md	document / evidence
+docs/ui/master-admin-final-cross-page-consistency-audit.md	document / evidence
+docs/ui/master-admin-final-ui-production-certification.md	document / evidence
+docs/ui/master-admin-information-architecture-audit.md	document / evidence
+docs/ui/master-admin-integrations-system-config-deep-audit.md	document / evidence
+docs/ui/master-admin-integrations-system-config-post-remediation.md	document / evidence
+docs/ui/master-admin-organizations-deep-audit.md	document / evidence
+docs/ui/master-admin-page-framework-post-remediation.md	document / evidence
+docs/ui/master-admin-platform-operations-deep-audit.md	document / evidence
+docs/ui/master-admin-sidebar-navigation-audit.md	document / evidence
+docs/ui/master-admin-sidebar-navigation-post-remediation.md	document / evidence
+frontend/e2e/fleet-health-service-fixtures.ts	ops / config / other reference
+frontend/e2e/health-errors-service-modal-e2e-fixtures.ts	ops / config / other reference
+frontend/e2e/master-sidebar-v1-visual.spec.ts	test / fixture / test support
+frontend/e2e/vehicle-detail-baseline-fixtures.ts	ops / config / other reference
+frontend/e2e/vehicle-detail-fixtures.ts	ops / config / other reference
+frontend/scripts/fix-master-admin-syntax.mjs	ops / config / other reference
+frontend/scripts/migrate-master-admin-pass2.mjs	ops / config / other reference
+frontend/scripts/migrate-master-admin-pass3.mjs	ops / config / other reference
+frontend/scripts/migrate-master-admin-views.mjs	ops / config / other reference
+frontend/src/components/patterns/index.ts	frontend reference
+frontend/src/components/patterns/status-utils.ts	frontend reference
+frontend/src/i18n/hardcoded-copy-inventory.json	frontend reference
+frontend/src/i18n/translations/cs.ts	frontend reference
+frontend/src/i18n/translations/de.ts	frontend reference
+frontend/src/i18n/translations/en.ts	frontend reference
+frontend/src/i18n/translations/es.ts	frontend reference
+frontend/src/i18n/translations/fr.ts	frontend reference
+frontend/src/i18n/translations/it.ts	frontend reference
+frontend/src/i18n/translations/master-dashboard-p2c1-i18n-pack.ts	frontend reference
+frontend/src/i18n/translations/master-dashboard-p2c1-keys.de.ts	frontend reference
+frontend/src/i18n/translations/master-dashboard-p2c1-keys.ts	frontend reference
+frontend/src/i18n/translations/master.cv.technicalSpecs.cs.ts	frontend reference
+frontend/src/i18n/translations/nl.ts	frontend reference
+frontend/src/i18n/translations/pl.ts	frontend reference
+frontend/src/i18n/translations/service-intelligence.cs.ts	frontend reference
+frontend/src/i18n/translations/service-intelligence.de.ts	frontend reference
+frontend/src/i18n/translations/service-intelligence.en.ts	frontend reference
+frontend/src/i18n/translations/service-intelligence.es.ts	frontend reference
+frontend/src/i18n/translations/service-intelligence.fr.ts	frontend reference
+frontend/src/i18n/translations/service-intelligence.it.ts	frontend reference
+frontend/src/i18n/translations/service-intelligence.nl.ts	frontend reference
+frontend/src/i18n/translations/service-intelligence.pl.ts	frontend reference
+frontend/src/i18n/translations/service-intelligence.tr.ts	frontend reference
+frontend/src/i18n/translations/tr.ts	frontend reference
+frontend/src/lib/api.ts	frontend reference
+frontend/src/master/App.tsx	frontend reference
+frontend/src/master/components/ArchitekturView.tsx	frontend reference
+frontend/src/master/components/ChangesView.tsx	frontend reference
+frontend/src/master/components/HighMobilityCompatibilityView.tsx	frontend reference
+frontend/src/master/components/HighMobilityDataView.tsx	frontend reference
+frontend/src/master/components/Sidebar.v1.ui.test.tsx	test / fixture / test support
+frontend/src/master/components/VehicleRegistrationModal.connection-identity.test.tsx	test / fixture / test support
+frontend/src/master/components/VehicleRegistrationModal.hv-legacy-display.test.tsx	test / fixture / test support
+frontend/src/master/components/VehicleRegistrationModal.mobile-shell.test.tsx	test / fixture / test support
+frontend/src/master/components/VehicleRegistrationModal.motion-physics-save.test.tsx	test / fixture / test support
+frontend/src/master/components/VehicleRegistrationModal.nested-dialog-stacking.test.tsx	test / fixture / test support
+frontend/src/master/components/VehicleRegistrationModal.oneauto.test.tsx	test / fixture / test support
+frontend/src/master/components/VehicleRegistrationModal.tsx	frontend reference
+frontend/src/master/components/VehicleRegistrationModal.zb1-additive.test.tsx	test / fixture / test support
+frontend/src/master/components/VehicleRegistrationModal.zb1-flag-off.test.tsx	test / fixture / test support
+frontend/src/master/connected-vehicles/connected-vehicles-hub-specs-edit-body-lock.test.tsx	test / fixture / test support
+frontend/src/master/connected-vehicles/master-vehicle-registration.ts	frontend reference
+frontend/src/master/intelligence/master-intelligence.test.ts	test / fixture / test support
+frontend/src/master/navigation/master-nav-sidebar-v1.test.ts	test / fixture / test support
+frontend/src/master/navigation/master-nav-url.test.ts	test / fixture / test support
+frontend/src/master/navigation/master-nav-url.ts	frontend reference
+frontend/src/master/navigation/master-nav.config.ts	frontend reference
+frontend/src/master/navigation/master-nav.types.ts	frontend reference
+frontend/src/master/navigation/useMasterNavBadges.ts	frontend reference
+frontend/src/master/security-access/security-access-nav-parity.test.ts	test / fixture / test support
+frontend/src/rental/components/FleetConditionDetailView.tsx	frontend reference
+frontend/src/rental/components/HealthErrorsView.tsx	frontend reference
+frontend/src/rental/components/dashboard/actionQueueBuilder.ts	frontend reference
+frontend/src/rental/components/dashboard/actionQueueGrouping.test.ts	test / fixture / test support
+frontend/src/rental/components/dashboard/actionQueueGrouping.ts	frontend reference
+frontend/src/rental/components/dashboard/attentionItemDisplay.test.ts	test / fixture / test support
+frontend/src/rental/components/dashboard/dashboardAttentionBuilder.test.ts	test / fixture / test support
+frontend/src/rental/components/dashboard/dashboardDrawerNormalize.test.ts	test / fixture / test support
+frontend/src/rental/components/dashboard/hmOemServiceTrackingDataNote.ts	frontend reference
+frontend/src/rental/components/dashboard/notifications/notification-issue-copy.ts	frontend reference
+frontend/src/rental/components/dashboard/notifications/notification-panel-counts.ts	frontend reference
+frontend/src/rental/components/dashboard/notifications/notificationPanel.test.ts	test / fixture / test support
+frontend/src/rental/components/dashboard/notifications/notificationPanelFilters.ts	frontend reference
+frontend/src/rental/components/dashboard/reasonDisplay.test.ts	test / fixture / test support
+frontend/src/rental/components/dashboard/reasonDisplay.ts	frontend reference
+frontend/src/rental/components/dashboard/runtime/dashboardRuntime.test.ts	test / fixture / test support
+frontend/src/rental/components/dashboard/runtime/dashboardRuntimeReasons.ts	frontend reference
+frontend/src/rental/components/dashboard/runtime/vehicleRuntimeStateBuilder.ts	frontend reference
+frontend/src/rental/components/fleet-connectivity/FleetConnectivityDetailSections.tsx	frontend reference
+frontend/src/rental/components/health/DashboardWarningLightsDetailDrawer.tsx	frontend reference
+frontend/src/rental/components/health/ServiceMaintenanceForecastPanel.test.tsx	test / fixture / test support
+frontend/src/rental/components/health/ServiceMaintenanceForecastPanel.tsx	frontend reference
+frontend/src/rental/components/health/service-info-v3-fixture-data.ts	frontend reference
+frontend/src/rental/components/vehicle-detail/vehicle-health-box.mapper.ts	frontend reference
+frontend/src/rental/components/vehicle-forecast-engine.ts	frontend reference
+frontend/src/rental/components/vehicle-insights-logic.ts	frontend reference
+frontend/src/rental/lib/dashboard-warning-lights-display.test.ts	test / fixture / test support
+frontend/src/rental/lib/dashboard-warning-lights-display.ts	frontend reference
+frontend/src/rental/lib/fleet-health-control-center.ts	frontend reference
+frontend/src/rental/lib/fleet-operator-panel.test.ts	test / fixture / test support
+frontend/src/rental/lib/health-tab-summary-ui.ts	frontend reference
+frontend/src/rental/lib/notifications/map-notification-api-to-view-model.ts	frontend reference
+frontend/src/rental/lib/operational-issues/normalizeOperationalIssues.ts	frontend reference
+frontend/src/rental/lib/operational-issues/operationalIssueLabels.ts	frontend reference
+frontend/src/rental/lib/operational-issues/operationalIssueTaxonomy.ts	frontend reference
+frontend/src/rental/lib/operational-issues/operationalIssues.test.ts	test / fixture / test support
+frontend/src/rental/lib/operational-projection/map-fleet-map-to-canonical.test.ts	test / fixture / test support
+frontend/src/rental/lib/service-info-display.ts	frontend reference
+frontend/src/rental/lib/vehicle-cross-surface-stage5-final.test.ts	test / fixture / test support
+frontend/src/rental/lib/vehicle-detail-row-alignment.test.ts	test / fixture / test support
+frontend/src/rental/lib/vehicle-health-finding-presentation.test.ts	test / fixture / test support
+frontend/src/rental/lib/vehicle-row-health-consumer-cutover.test.ts	test / fixture / test support
+frontend/src/rental/lib/vehicle-row-operational-projection.test.ts	test / fixture / test support
+frontend/src/styles/LIGHT_MODE_SURFACE_CUTOVER_AUDIT.md	document / evidence
+frontend/src/styles/LIGHT_MODE_TEXT_NEUTRALIZATION_AUDIT.md	document / evidence
+frontend/src/styles/THEME_COLOR_CONTRACT.md	document / evidence
+research/driving-intelligence/VEHICLE_PHYSICS_PHASE2_IMPLEMENTATION_PLAN.md	document / evidence
+scripts/audits/audit-fleet-connectivity-production-readiness.ts	ops / config / other reference
+shared/evaluations-metrics/evaluations-metric.i18n.ts	ops / config / other reference

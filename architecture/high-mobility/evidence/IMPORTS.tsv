@@ -1,0 +1,511 @@
+importer	line	module	bindings
+backend/src/app.module.ts	80	@modules/high-mobility/high-mobility.module	{ HighMobilityModule }
+backend/src/config/high-mobility.config.ts	1	crypto	{ randomBytes }
+backend/src/config/high-mobility.config.ts	2	@nestjs/config	{ registerAs }
+backend/src/config/high-mobility.config.ts	3	@nestjs/common	{ Logger }
+backend/src/config/vehicle-registration-convergence.config.spec.ts	8	@modules/vehicle-onboarding/convergence/vehicle-registration-convergence.routing	{ isHmOnlyCanonicalRoutingEnabled, isHmOnlyShadowCompareEnabled, }
+backend/src/modules/dimo/vehicle-data-source-link-provider-reference.check.spec.ts	1	./vehicle-data-source-link-provider-reference.check	{ evaluateProviderReferenceCheck, productionLegacyHmRowPassesCheck, }
+backend/src/modules/high-mobility/compatibility/hm-compatibility.controller.ts	1	@nestjs/common	{ BadRequestException, Controller, Get, Query, UseGuards, }
+backend/src/modules/high-mobility/compatibility/hm-compatibility.controller.ts	8	@shared/auth/roles.guard	{ RolesGuard }
+backend/src/modules/high-mobility/compatibility/hm-compatibility.controller.ts	9	@shared/auth/master-admin-mfa.guard	{ MasterAdminMfaGuard }
+backend/src/modules/high-mobility/compatibility/hm-compatibility.controller.ts	10	@shared/decorators/roles.decorator	{ Roles }
+backend/src/modules/high-mobility/compatibility/hm-compatibility.controller.ts	11	./hm-compatibility.service	{ HighMobilityCompatibilityService }
+backend/src/modules/high-mobility/compatibility/hm-compatibility.controller.ts	12	./hm-compatibility.types	type { CompatibilityBrandOption, CompatibilityCheckResponse, CompatibilityModelOption, }
+backend/src/modules/high-mobility/compatibility/hm-compatibility.service.ts	1	@nestjs/common	{ Injectable, Logger }
+backend/src/modules/high-mobility/compatibility/hm-compatibility.service.ts	2	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/high-mobility/compatibility/hm-compatibility.service.ts	3	@prisma/client	type { HighMobilityCompatibilityRecord, HighMobilityCompatibilitySignal, HmCompatibilityApp, Prisma, }
+backend/src/modules/high-mobility/compatibility/hm-compatibility.service.ts	9	../high-mobility-oem-routing	{ getOemPath, getOemRoutingNote, normalizeToHmBrand, }
+backend/src/modules/high-mobility/compatibility/hm-compatibility.service.ts	14	./hm-compatibility.types	{ AppCoverageSummary, CompatibilityAppStatus, CompatibilityBrandOption, CompatibilityCheckResponse, CompatibilityEligibilityMode, CompatibilityModelOption, CompatibilityOnboardingInfo, CompatibilityOnboardingMode, CompatibilityOverall, CompatibilitySourceInfo, CompatibilitySummary, NOT_RECOMMENDED_RATIO, PRESENT_COVERAGES, SignalCoverageItem, SUPPORTED_RATIO, }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	1	@nestjs/common	{ Controller, Get, Post, Delete, Body, Param, Query, UseGuards, HttpCode, HttpStatus, BadRequestException, Req, }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	15	@shared/auth/roles.guard	{ RolesGuard }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	16	@shared/decorators/roles.decorator	{ Roles }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	17	./high-mobility-eligibility.service	{ HighMobilityEligibilityService }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	18	./high-mobility-fleet.service	{ HighMobilityFleetService }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	19	./high-mobility-telemetry-app-fleet.service	{ HighMobilityTelemetryAppFleetService }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	20	./high-mobility-vehicle-link.service	{ HighMobilityVehicleLinkService }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	21	./high-mobility-health-fetch.service	{ HighMobilityHealthFetchService }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	22	./high-mobility-registration.service	{ HighMobilityRegistrationService }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	23	./high-mobility-stream-config.service	{ HighMobilityStreamConfigService }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	24	./high-mobility-health-app-mqtt-consumer.service	{ HighMobilityHealthAppMqttConsumerService }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	25	./high-mobility-telemetry-app-mqtt-consumer.service	{ HighMobilityTelemetryAppMqttConsumerService }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	26	./high-mobility-health-app-ingestion.service	{ HighMobilityHealthAppIngestionService }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	27	./high-mobility-telemetry-app-ingestion.service	{ HighMobilityTelemetryAppIngestionService }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	28	./high-mobility-app-config.service	{ HighMobilityAppConfigService }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	29	./dto/high-mobility.dto	type { CheckEligibilityDto, CreateHmVehicleDto, HmPackageType, HmClearanceStatus, HmSourceMode, HmEligibilityStatus, RegisterHmOnlyVehicleDto, }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	38	@shared/auth/master-admin-mfa.guard	{ MasterAdminMfaGuard }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	39	@shared/decorators/require-master-admin-mfa.decorator	{ RequireMasterAdminMfa }
+backend/src/modules/high-mobility/high-mobility-admin.controller.ts	40	@modules/iam-mfa/iam-mfa.policy	{ STEP_UP_ACTION }
+backend/src/modules/high-mobility/high-mobility-app-config.service.ts	1	@nestjs/common	{ Injectable }
+backend/src/modules/high-mobility/high-mobility-app-config.service.ts	2	@nestjs/config	{ ConfigService }
+backend/src/modules/high-mobility/high-mobility-app-config.service.ts	3	@config/high-mobility.config	type { HmAppConfig, HmDualAppConfig }
+backend/src/modules/high-mobility/high-mobility-auth.service.ts	1	@nestjs/common	{ Injectable }
+backend/src/modules/high-mobility/high-mobility-auth.service.ts	2	./high-mobility-health-app-auth.service	{ HighMobilityHealthAppAuthService }
+backend/src/modules/high-mobility/high-mobility-diagnostics.controller.ts	1	@nestjs/common	{ Controller, Get, Query, UseGuards }
+backend/src/modules/high-mobility/high-mobility-diagnostics.controller.ts	2	@shared/auth/roles.guard	{ RolesGuard }
+backend/src/modules/high-mobility/high-mobility-diagnostics.controller.ts	3	@shared/decorators/roles.decorator	{ Roles }
+backend/src/modules/high-mobility/high-mobility-diagnostics.controller.ts	4	./high-mobility-health-app-mqtt-consumer.service	{ HighMobilityHealthAppMqttConsumerService }
+backend/src/modules/high-mobility/high-mobility-diagnostics.controller.ts	5	./high-mobility-telemetry-app-mqtt-consumer.service	{ HighMobilityTelemetryAppMqttConsumerService }
+backend/src/modules/high-mobility/high-mobility-diagnostics.controller.ts	6	./high-mobility-health-app-ingestion.service	{ HighMobilityHealthAppIngestionService }
+backend/src/modules/high-mobility/high-mobility-diagnostics.controller.ts	7	./high-mobility-telemetry-app-ingestion.service	{ HighMobilityTelemetryAppIngestionService }
+backend/src/modules/high-mobility/high-mobility-diagnostics.controller.ts	8	./high-mobility-stream-config.service	{ HighMobilityStreamConfigService }
+backend/src/modules/high-mobility/high-mobility-diagnostics.controller.ts	9	./high-mobility-app-config.service	{ HighMobilityAppConfigService }
+backend/src/modules/high-mobility/high-mobility-diagnostics.controller.ts	10	./high-mobility-mqtt-v2.service	{ HighMobilityMqttV2Service }
+backend/src/modules/high-mobility/high-mobility-eligibility.service.ts	1	@nestjs/common	{ Injectable, Logger }
+backend/src/modules/high-mobility/high-mobility-eligibility.service.ts	2	@nestjs/config	{ ConfigService }
+backend/src/modules/high-mobility/high-mobility-eligibility.service.ts	3	axios	axios
+backend/src/modules/high-mobility/high-mobility-eligibility.service.ts	4	@prisma/client	{ Prisma }
+backend/src/modules/high-mobility/high-mobility-eligibility.service.ts	5	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/high-mobility/high-mobility-eligibility.service.ts	6	./high-mobility-auth.service	{ HighMobilityAuthService }
+backend/src/modules/high-mobility/high-mobility-eligibility.service.ts	7	./dto/high-mobility.dto	type { CheckEligibilityDto, EligibilityResultDto, HmEligibilityStatus, HmDeliveryMode, }
+backend/src/modules/high-mobility/high-mobility-eligibility.service.ts	13	./high-mobility-oem-routing	{ normalizeToHmBrand }
+backend/src/modules/high-mobility/high-mobility-fleet.service.ts	1	@nestjs/common	{ Injectable, Logger, NotFoundException, ConflictException }
+backend/src/modules/high-mobility/high-mobility-fleet.service.ts	2	axios	axios
+backend/src/modules/high-mobility/high-mobility-fleet.service.ts	3	@prisma/client	{ Prisma }
+backend/src/modules/high-mobility/high-mobility-fleet.service.ts	4	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/high-mobility/high-mobility-fleet.service.ts	5	./high-mobility-health-app-auth.service	{ HighMobilityHealthAppAuthService }
+backend/src/modules/high-mobility/high-mobility-fleet.service.ts	6	./high-mobility-app-config.service	{ HighMobilityAppConfigService }
+backend/src/modules/high-mobility/high-mobility-fleet.service.ts	7	./dto/high-mobility.dto	type { CreateHmVehicleDto, HmVehicleDto, HmVehicleListDto, HmClearanceStatus, HmPackageType, HmSourceMode, HmDeliveryMode, HmEligibilityStatus, HmRegistrationState, HmStreamingState, }
+backend/src/modules/high-mobility/high-mobility-fleet.service.ts	19	./high-mobility-signal-usage.service	{ HmSignalUsageService }
+backend/src/modules/high-mobility/high-mobility-fleet.service.ts	20	./high-mobility-vehicle-reference.util	{ extractHmProviderVehicleReference, isUsableHmCommandVehicleReference }
+backend/src/modules/high-mobility/high-mobility-fleet.service.ts	21	./high-mobility-oem-routing	{ normalizeToHmBrand, getFleetClearanceTags }
+backend/src/modules/high-mobility/high-mobility-health-app-auth.service.ts	1	@nestjs/common	{ Injectable, Logger }
+backend/src/modules/high-mobility/high-mobility-health-app-auth.service.ts	2	axios	axios
+backend/src/modules/high-mobility/high-mobility-health-app-auth.service.ts	3	./high-mobility-app-config.service	{ HighMobilityAppConfigService }
+backend/src/modules/high-mobility/high-mobility-health-app-ingestion.service.ts	1	@nestjs/common	{ Injectable, Logger }
+backend/src/modules/high-mobility/high-mobility-health-app-ingestion.service.ts	2	@prisma/client	{ Prisma }
+backend/src/modules/high-mobility/high-mobility-health-app-ingestion.service.ts	3	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/high-mobility/high-mobility-health-app-ingestion.service.ts	4	./dto/high-mobility.dto	type { HmNormalizedTelemetryDto, HmStreamSyncLogDto }
+backend/src/modules/high-mobility/high-mobility-health-app-ingestion.service.ts	5	./high-mobility-mqtt-payload.util	{ extractHmSignalData, extractHmSignalValue, resolveHmSignalEntry, normalizeHmTirePressures, normalizeHmTirePressureStatuses, }
+backend/src/modules/high-mobility/high-mobility-health-app-ingestion.service.ts	12	./high-mobility-signal-usage.service	{ HmSignalUsageService }
+backend/src/modules/high-mobility/high-mobility-health-app-ingestion.service.ts	13	@shared/utils/json-payload.util	{ capRawPayload }
+backend/src/modules/high-mobility/high-mobility-health-app-mqtt-consumer.service.ts	1	@nestjs/common	{ Injectable, Logger, OnModuleInit, OnModuleDestroy }
+backend/src/modules/high-mobility/high-mobility-health-app-mqtt-consumer.service.ts	2	fs	* as fs
+backend/src/modules/high-mobility/high-mobility-health-app-mqtt-consumer.service.ts	3	path	* as path
+backend/src/modules/high-mobility/high-mobility-health-app-mqtt-consumer.service.ts	4	mqtt	type { MqttClient }
+backend/src/modules/high-mobility/high-mobility-health-app-mqtt-consumer.service.ts	5	./high-mobility-app-config.service	{ HighMobilityAppConfigService }
+backend/src/modules/high-mobility/high-mobility-health-app-mqtt-consumer.service.ts	6	./high-mobility-stream-config.service	{ HighMobilityStreamConfigService }
+backend/src/modules/high-mobility/high-mobility-health-app-mqtt-consumer.service.ts	7	./high-mobility-health-app-ingestion.service	{ HighMobilityHealthAppIngestionService }
+backend/src/modules/high-mobility/high-mobility-health-app-mqtt-consumer.service.ts	8	./high-mobility-telemetry-routing.service	{ HighMobilityTelemetryRoutingService }
+backend/src/modules/high-mobility/high-mobility-health-app-mqtt-consumer.service.ts	9	./high-mobility-mqtt-base	{ createHmMqttClient, extractMessageId }
+backend/src/modules/high-mobility/high-mobility-health-app-mqtt-consumer.service.ts	10	./high-mobility-mqtt-v2.service	{ HighMobilityMqttV2Service }
+backend/src/modules/high-mobility/high-mobility-health-fetch.service.ts	1	@nestjs/common	{ Injectable, Logger, NotFoundException }
+backend/src/modules/high-mobility/high-mobility-health-fetch.service.ts	2	axios	axios
+backend/src/modules/high-mobility/high-mobility-health-fetch.service.ts	3	@prisma/client	{ Prisma }
+backend/src/modules/high-mobility/high-mobility-health-fetch.service.ts	4	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/high-mobility/high-mobility-health-fetch.service.ts	5	./high-mobility-health-app-auth.service	{ HighMobilityHealthAppAuthService }
+backend/src/modules/high-mobility/high-mobility-health-fetch.service.ts	6	./high-mobility-app-config.service	{ HighMobilityAppConfigService }
+backend/src/modules/high-mobility/high-mobility-health-fetch.service.ts	7	./high-mobility-vehicle-reference.util	{ extractHmProviderVehicleReference, isUsableHmCommandVehicleReference }
+backend/src/modules/high-mobility/high-mobility-health-fetch.service.ts	8	./high-mobility-mqtt-payload.util	{ normalizeHmTirePressures, normalizeHmTirePressureStatuses, }
+backend/src/modules/high-mobility/high-mobility-health-fetch.service.ts	12	./dto/high-mobility.dto	type { HmHealthDataDto, HmHealthSignalDto, HmTirePressureDto, HmTirePressureStatusesDto, HmServiceInfoDto, HmSyncType, HmSyncStatus, }
+backend/src/modules/high-mobility/high-mobility-mqtt-base.ts	1	@nestjs/common	{ Logger }
+backend/src/modules/high-mobility/high-mobility-mqtt-base.ts	2	mqtt	* as mqtt
+backend/src/modules/high-mobility/high-mobility-mqtt-base.ts	3	mqtt	type { MqttClient }
+backend/src/modules/high-mobility/high-mobility-mqtt-base.ts	4	@config/high-mobility.config	type { HmMqttAppConfig }
+backend/src/modules/high-mobility/high-mobility-mqtt-base.ts	5	./high-mobility-mqtt-v2.service	type { HighMobilityMqttV2Service }
+backend/src/modules/high-mobility/high-mobility-mqtt-base.ts	6	./high-mobility-stream-config.service	type { HmStreamApp }
+backend/src/modules/high-mobility/high-mobility-mqtt-base.ts	7	./high-mobility-mqtt-payload.util	{ extractHmMqttJsonPreview }
+backend/src/modules/high-mobility/high-mobility-mqtt-consumer.service.ts	1	@nestjs/common	{ Injectable }
+backend/src/modules/high-mobility/high-mobility-mqtt-consumer.service.ts	2	./high-mobility-health-app-mqtt-consumer.service	{ HighMobilityHealthAppMqttConsumerService }
+backend/src/modules/high-mobility/high-mobility-mqtt-payload.util.spec.ts	1	./high-mobility-mqtt-payload.util	{ extractHmMqttJsonPreview, extractHmSignalData, extractHmSignalValue, getNestedValue, hasNestedPath, resolveHmSignalEntry, toHmSignalPath, }
+backend/src/modules/high-mobility/high-mobility-mqtt-v2.service.ts	1	@nestjs/common	{ Injectable, Logger }
+backend/src/modules/high-mobility/high-mobility-mqtt-v2.service.ts	2	./high-mobility-stream-config.service	type { HmStreamApp }
+backend/src/modules/high-mobility/high-mobility-registration.convergence-routing.spec.ts	1	@nestjs/common	{ ServiceUnavailableException }
+backend/src/modules/high-mobility/high-mobility-registration.convergence-routing.spec.ts	2	./high-mobility-registration.service	{ HighMobilityRegistrationService }
+backend/src/modules/high-mobility/high-mobility-registration.service.ts	1	@nestjs/common	{ Inject, Injectable, Logger, NotFoundException, ConflictException, BadRequestException, Optional, ServiceUnavailableException, }
+backend/src/modules/high-mobility/high-mobility-registration.service.ts	11	@nestjs/config	{ ConfigService }
+backend/src/modules/high-mobility/high-mobility-registration.service.ts	12	@config/vehicle-registration-convergence.config	type { VehicleRegistrationConvergenceConfig }
+backend/src/modules/high-mobility/high-mobility-registration.service.ts	13	@modules/vehicle-onboarding/convergence/vehicle-registration-convergence.port	{ VEHICLE_REGISTRATION_CONVERGENCE_PORT }
+backend/src/modules/high-mobility/high-mobility-registration.service.ts	14	@modules/vehicle-onboarding/convergence/vehicle-registration-convergence.port	type { VehicleRegistrationConvergencePort }
+backend/src/modules/high-mobility/high-mobility-registration.service.ts	15	@modules/vehicle-onboarding/convergence/vehicle-registration-convergence.routing	{ isHmOnlyCanonicalRoutingEnabled, isHmOnlyShadowCompareEnabled, }
+backend/src/modules/high-mobility/high-mobility-registration.service.ts	19	@modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service	{ HmOnlyCanonicalReadinessObservationService }
+backend/src/modules/high-mobility/high-mobility-registration.service.ts	20	@modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observability	{ sanitizeObservationErrorCode }
+backend/src/modules/high-mobility/high-mobility-registration.service.ts	21	./high-mobility-tenant-access.policy	{ assertHighMobilityRecordTenantAccess, assertHighMobilityTenantOperationalOrganization, highMobilityRecordOrgWhere, }
+backend/src/modules/high-mobility/high-mobility-registration.service.ts	26	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/high-mobility/high-mobility-registration.service.ts	27	@prisma/client	type { HighMobilityVehicle }
+backend/src/modules/high-mobility/high-mobility-registration.service.ts	28	./dto/high-mobility.dto	type { RegisterHmOnlyVehicleDto, HmOnlyRegistrationResultDto, }
+backend/src/modules/high-mobility/high-mobility-registration.shadow-observation.spec.ts	1	./high-mobility-registration.service	{ HighMobilityRegistrationService }
+backend/src/modules/high-mobility/high-mobility-signal-usage.service.ts	1	@nestjs/common	{ Injectable, Logger }
+backend/src/modules/high-mobility/high-mobility-signal-usage.service.ts	2	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/high-mobility/high-mobility-signal-usage.service.ts	3	@modules/vehicle-onboarding/registry/vehicle-registry-operational.util	{ isVehicleRegistryOperationalActive }
+backend/src/modules/high-mobility/high-mobility-signal-usage.service.ts	4	./high-mobility-health-fetch.service	{ HighMobilityHealthFetchService }
+backend/src/modules/high-mobility/high-mobility-signal-usage.service.ts	5	./dto/high-mobility.dto	type { HmHealthDataDto }
+backend/src/modules/high-mobility/high-mobility-signal-usage.service.ts	6	./high-mobility-mqtt-payload.util	{ extractHmSignalData, extractHmSignalValue, resolveHmSignalEntry, normalizeHmTirePressures, normalizeHmTirePressureStatuses, }
+backend/src/modules/high-mobility/high-mobility-stream-config.service.ts	1	@nestjs/common	{ Injectable, Logger }
+backend/src/modules/high-mobility/high-mobility-stream-config.service.ts	2	fs	* as fs
+backend/src/modules/high-mobility/high-mobility-stream-config.service.ts	3	path	* as path
+backend/src/modules/high-mobility/high-mobility-stream-config.service.ts	4	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/high-mobility/high-mobility-stream-config.service.ts	5	./high-mobility-app-config.service	{ HighMobilityAppConfigService }
+backend/src/modules/high-mobility/high-mobility-stream-config.service.ts	6	@config/high-mobility.config	type { HmMqttAppConfig }
+backend/src/modules/high-mobility/high-mobility-stream-config.service.ts	7	./dto/high-mobility.dto	type { HmStreamingReadinessDto, HmMqttConsumerStatusDto, HmPackageType, HmClearanceStatus, HmStreamingState, HmMqttConnectionState, }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-auth.service.ts	1	@nestjs/common	{ Injectable, Logger }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-auth.service.ts	2	axios	axios
+backend/src/modules/high-mobility/high-mobility-telemetry-app-auth.service.ts	3	./high-mobility-app-config.service	{ HighMobilityAppConfigService }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-fleet.service.ts	1	@nestjs/common	{ Injectable, Logger, NotFoundException, ConflictException }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-fleet.service.ts	2	axios	axios
+backend/src/modules/high-mobility/high-mobility-telemetry-app-fleet.service.ts	3	@prisma/client	{ Prisma }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-fleet.service.ts	4	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-fleet.service.ts	5	./high-mobility-telemetry-app-auth.service	{ HighMobilityTelemetryAppAuthService }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-fleet.service.ts	6	./high-mobility-app-config.service	{ HighMobilityAppConfigService }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-fleet.service.ts	7	./dto/high-mobility.dto	type { HmVehicleDto, HmVehicleListDto, HmClearanceStatus, HmPackageType, HmSourceMode, HmDeliveryMode, HmEligibilityStatus, HmRegistrationState, HmStreamingState, }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-fleet.service.ts	18	./high-mobility-oem-routing	{ getFleetClearanceTags, normalizeToHmBrand }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-ingestion.service.ts	1	@nestjs/common	{ Injectable, Logger }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-ingestion.service.ts	2	@prisma/client	{ Prisma }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-ingestion.service.ts	3	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-ingestion.service.ts	4	./dto/high-mobility.dto	type { HmNormalizedTelemetryDto, HmStreamSyncLogDto }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-ingestion.service.ts	5	./high-mobility-mqtt-payload.util	{ extractHmSignalValue, resolveHmSignalEntry }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-ingestion.service.ts	6	@shared/utils/json-payload.util	{ capRawPayload }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-mqtt-consumer.service.ts	1	@nestjs/common	{ Injectable, Logger, OnModuleInit, OnModuleDestroy }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-mqtt-consumer.service.ts	2	fs	* as fs
+backend/src/modules/high-mobility/high-mobility-telemetry-app-mqtt-consumer.service.ts	3	path	* as path
+backend/src/modules/high-mobility/high-mobility-telemetry-app-mqtt-consumer.service.ts	4	mqtt	type { MqttClient }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-mqtt-consumer.service.ts	5	./high-mobility-app-config.service	{ HighMobilityAppConfigService }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-mqtt-consumer.service.ts	6	./high-mobility-stream-config.service	{ HighMobilityStreamConfigService }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-mqtt-consumer.service.ts	7	./high-mobility-telemetry-app-ingestion.service	{ HighMobilityTelemetryAppIngestionService }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-mqtt-consumer.service.ts	8	./high-mobility-telemetry-routing.service	{ HighMobilityTelemetryRoutingService }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-mqtt-consumer.service.ts	9	./high-mobility-mqtt-base	{ createHmMqttClient, extractMessageId }
+backend/src/modules/high-mobility/high-mobility-telemetry-app-mqtt-consumer.service.ts	10	./high-mobility-mqtt-v2.service	{ HighMobilityMqttV2Service }
+backend/src/modules/high-mobility/high-mobility-telemetry-ingestion.service.ts	1	@nestjs/common	{ Injectable, Logger }
+backend/src/modules/high-mobility/high-mobility-telemetry-ingestion.service.ts	2	@prisma/client	{ Prisma }
+backend/src/modules/high-mobility/high-mobility-telemetry-ingestion.service.ts	3	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/high-mobility/high-mobility-telemetry-ingestion.service.ts	4	./dto/high-mobility.dto	type { HmNormalizedTelemetryDto, HmStreamSyncLogDto, }
+backend/src/modules/high-mobility/high-mobility-telemetry-routing.service.ts	1	@nestjs/common	{ Injectable, Logger }
+backend/src/modules/high-mobility/high-mobility-telemetry-routing.service.ts	2	./dto/high-mobility.dto	type { HmNormalizedTelemetryDto }
+backend/src/modules/high-mobility/high-mobility-tenant-access.policy.spec.ts	1	@nestjs/common	{ ForbiddenException }
+backend/src/modules/high-mobility/high-mobility-tenant-access.policy.spec.ts	2	./high-mobility-tenant-access.policy	{ assertHighMobilityRecordTenantAccess, resolveHighMobilityTenantOrganizationId, }
+backend/src/modules/high-mobility/high-mobility-tenant-access.policy.ts	1	@nestjs/common	{ BadRequestException, ForbiddenException, NotFoundException }
+backend/src/modules/high-mobility/high-mobility-tenant-access.policy.ts	2	@prisma/client	{ OrganizationStatus }
+backend/src/modules/high-mobility/high-mobility-tenant-access.policy.ts	3	@shared/auth/organization-lifecycle-access.policy	{ assertOrganizationAllowsTenantSurface }
+backend/src/modules/high-mobility/high-mobility-tenant-access.policy.ts	4	@shared/database/prisma.service	type { PrismaService }
+backend/src/modules/high-mobility/high-mobility-vehicle-activation.service.ts	1	@nestjs/common	{ Injectable, Logger, NotFoundException }
+backend/src/modules/high-mobility/high-mobility-vehicle-activation.service.ts	2	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/high-mobility/high-mobility-vehicle-activation.service.ts	3	./high-mobility-vehicle-link.service	{ HighMobilityVehicleLinkService }
+backend/src/modules/high-mobility/high-mobility-vehicle-activation.service.ts	4	./high-mobility-eligibility.service	{ HighMobilityEligibilityService }
+backend/src/modules/high-mobility/high-mobility-vehicle-activation.service.ts	5	./high-mobility-fleet.service	{ HighMobilityFleetService }
+backend/src/modules/high-mobility/high-mobility-vehicle-activation.service.ts	6	./high-mobility-oem-routing	{ getOemPath, supportsEligibility, usesDirectFleetClearance, getOemRoutingNote, type HmOemPath, }
+backend/src/modules/high-mobility/high-mobility-vehicle-link.service.ts	1	@nestjs/common	{ Injectable, Logger, NotFoundException, ConflictException, BadRequestException, }
+backend/src/modules/high-mobility/high-mobility-vehicle-link.service.ts	8	./high-mobility-tenant-access.policy	{ assertHighMobilityRecordTenantAccess, }
+backend/src/modules/high-mobility/high-mobility-vehicle-link.service.ts	11	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/high-mobility/high-mobility-vehicle-link.service.ts	12	./dto/high-mobility.dto	type { HmAvailabilityDto }
+backend/src/modules/high-mobility/high-mobility-vehicle-link.service.ts	13	./high-mobility-signal-usage.service	{ HmSignalUsageService }
+backend/src/modules/high-mobility/high-mobility-vehicle-link.service.ts	14	@modules/vehicle-onboarding/registry/vehicle-registry-operational.util	{ isVehicleRegistryOperationalActive }
+backend/src/modules/high-mobility/high-mobility-vehicle-reference.util.spec.ts	1	./high-mobility-vehicle-reference.util	{ extractHmProviderVehicleReference, isUsableHmCommandVehicleReference, }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.controller.ts	1	@nestjs/common	{ Controller, Get, Post, Param, Query, Body, UseGuards, BadRequestException, HttpCode, HttpStatus, Req, }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.controller.ts	14	@shared/auth/roles.guard	{ RolesGuard }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.controller.ts	15	@shared/auth/vehicle-ownership.guard	{ VehicleOwnershipGuard }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.controller.ts	16	@shared/auth/permissions.guard	{ PermissionsGuard }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.controller.ts	17	@shared/decorators/require-permission.decorator	{ RequirePermission }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.controller.ts	18	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.controller.ts	19	./high-mobility-vehicle-link.service	{ HighMobilityVehicleLinkService }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.controller.ts	20	./high-mobility-registration.service	{ HighMobilityRegistrationService }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.controller.ts	21	./dto/high-mobility.dto	type { RegisterHmOnlyVehicleDto }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.controller.ts	22	./high-mobility-tenant-access.policy	{ assertHighMobilityTenantOperationalOrganization, isMasterAdminActor, resolveHighMobilityTenantOrganizationId, resolveHighMobilityVehicleScopedAccess, }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.http-security.integration.spec.ts	1	@nestjs/common	{ INestApplication }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.http-security.integration.spec.ts	2	@nestjs/core	{ APP_GUARD, Reflector }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.http-security.integration.spec.ts	3	@nestjs/testing	{ Test }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.http-security.integration.spec.ts	4	@prisma/client	{ OrganizationStatus, UserPlatformRole }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.http-security.integration.spec.ts	5	supertest	* as request
+backend/src/modules/high-mobility/high-mobility-vehicle-register.http-security.integration.spec.ts	6	@shared/auth/auth.guard	{ AuthGuard }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.http-security.integration.spec.ts	7	@shared/auth/permissions.guard	{ PermissionsGuard }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.http-security.integration.spec.ts	8	@shared/auth/roles.guard	{ RolesGuard }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.http-security.integration.spec.ts	9	@shared/auth/vehicle-ownership.guard	{ VehicleOwnershipGuard }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.http-security.integration.spec.ts	10	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.http-security.integration.spec.ts	11	./high-mobility-vehicle-register.controller	{ HighMobilityVehicleRegisterController }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.http-security.integration.spec.ts	12	./high-mobility-vehicle-link.service	{ HighMobilityVehicleLinkService }
+backend/src/modules/high-mobility/high-mobility-vehicle-register.http-security.integration.spec.ts	13	./high-mobility-registration.service	{ HighMobilityRegistrationService }
+backend/src/modules/high-mobility/high-mobility-webhook.controller.ts	1	@nestjs/common	{ Controller, Post, Req, Headers, RawBodyRequest, HttpCode, HttpStatus, Logger, }
+backend/src/modules/high-mobility/high-mobility-webhook.controller.ts	11	express	type { Request }
+backend/src/modules/high-mobility/high-mobility-webhook.controller.ts	12	./high-mobility-webhook.service	{ HighMobilityWebhookService }
+backend/src/modules/high-mobility/high-mobility-webhook.controller.ts	13	./dto/high-mobility.dto	type { HmWebhookPayloadDto }
+backend/src/modules/high-mobility/high-mobility-webhook.service.ts	1	@nestjs/common	{ Injectable, Logger, UnauthorizedException }
+backend/src/modules/high-mobility/high-mobility-webhook.service.ts	2	crypto	* as crypto
+backend/src/modules/high-mobility/high-mobility-webhook.service.ts	3	@prisma/client	{ Prisma }
+backend/src/modules/high-mobility/high-mobility-webhook.service.ts	4	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/high-mobility/high-mobility-webhook.service.ts	5	./dto/high-mobility.dto	type { HmWebhookPayloadDto }
+backend/src/modules/high-mobility/high-mobility-webhook.service.ts	6	./high-mobility-signal-usage.service	{ HmSignalUsageService }
+backend/src/modules/high-mobility/high-mobility-webhook.service.ts	7	./high-mobility-app-config.service	{ HighMobilityAppConfigService }
+backend/src/modules/high-mobility/high-mobility-webhook.service.ts	8	./high-mobility-vehicle-reference.util	{ extractHmProviderVehicleReference }
+backend/src/modules/high-mobility/high-mobility-webhook.service.ts	9	@modules/vehicles/vehicle-provider-consent.service	{ VehicleProviderConsentService }
+backend/src/modules/high-mobility/high-mobility-webhook.service.ts	10	@modules/activity-log/audit.service	{ AuditService }
+backend/src/modules/high-mobility/high-mobility-webhook.service.ts	11	@prisma/client	{ ActivityAction, ActivityEntity }
+backend/src/modules/high-mobility/high-mobility-webhook.service.ts	12	@modules/vehicle-onboarding/registry/vehicle-registry-operational.util	{ isVehicleRegistryOperationalActive }
+backend/src/modules/high-mobility/high-mobility.module.ts	1	@nestjs/common	{ Module }
+backend/src/modules/high-mobility/high-mobility.module.ts	2	@nestjs/config	{ ConfigModule }
+backend/src/modules/high-mobility/high-mobility.module.ts	3	@config/high-mobility.config	highMobilityConfig
+backend/src/modules/high-mobility/high-mobility.module.ts	4	@modules/vehicles/vehicle-provider-consent.service	{ VehicleProviderConsentService }
+backend/src/modules/high-mobility/high-mobility.module.ts	7	./high-mobility-app-config.service	{ HighMobilityAppConfigService }
+backend/src/modules/high-mobility/high-mobility.module.ts	10	./high-mobility-health-app-auth.service	{ HighMobilityHealthAppAuthService }
+backend/src/modules/high-mobility/high-mobility.module.ts	11	./high-mobility-health-app-ingestion.service	{ HighMobilityHealthAppIngestionService }
+backend/src/modules/high-mobility/high-mobility.module.ts	12	./high-mobility-health-app-mqtt-consumer.service	{ HighMobilityHealthAppMqttConsumerService }
+backend/src/modules/high-mobility/high-mobility.module.ts	13	./high-mobility-health-fetch.service	{ HighMobilityHealthFetchService }
+backend/src/modules/high-mobility/high-mobility.module.ts	16	./high-mobility-telemetry-app-auth.service	{ HighMobilityTelemetryAppAuthService }
+backend/src/modules/high-mobility/high-mobility.module.ts	17	./high-mobility-telemetry-app-fleet.service	{ HighMobilityTelemetryAppFleetService }
+backend/src/modules/high-mobility/high-mobility.module.ts	18	./high-mobility-telemetry-app-ingestion.service	{ HighMobilityTelemetryAppIngestionService }
+backend/src/modules/high-mobility/high-mobility.module.ts	19	./high-mobility-telemetry-app-mqtt-consumer.service	{ HighMobilityTelemetryAppMqttConsumerService }
+backend/src/modules/high-mobility/high-mobility.module.ts	22	./high-mobility-auth.service	{ HighMobilityAuthService }
+backend/src/modules/high-mobility/high-mobility.module.ts	23	./high-mobility-eligibility.service	{ HighMobilityEligibilityService }
+backend/src/modules/high-mobility/high-mobility.module.ts	24	./high-mobility-fleet.service	{ HighMobilityFleetService }
+backend/src/modules/high-mobility/high-mobility.module.ts	25	./high-mobility-vehicle-link.service	{ HighMobilityVehicleLinkService }
+backend/src/modules/high-mobility/high-mobility.module.ts	26	./high-mobility-webhook.service	{ HighMobilityWebhookService }
+backend/src/modules/high-mobility/high-mobility.module.ts	27	./high-mobility-registration.service	{ HighMobilityRegistrationService }
+backend/src/modules/high-mobility/high-mobility.module.ts	28	./high-mobility-stream-config.service	{ HighMobilityStreamConfigService }
+backend/src/modules/high-mobility/high-mobility.module.ts	29	./high-mobility-mqtt-consumer.service	{ HighMobilityMqttConsumerService }
+backend/src/modules/high-mobility/high-mobility.module.ts	30	./high-mobility-mqtt-v2.service	{ HighMobilityMqttV2Service }
+backend/src/modules/high-mobility/high-mobility.module.ts	31	./high-mobility-telemetry-ingestion.service	{ HighMobilityTelemetryIngestionService }
+backend/src/modules/high-mobility/high-mobility.module.ts	32	./high-mobility-telemetry-routing.service	{ HighMobilityTelemetryRoutingService }
+backend/src/modules/high-mobility/high-mobility.module.ts	33	./high-mobility-vehicle-activation.service	{ HmVehicleActivationService }
+backend/src/modules/high-mobility/high-mobility.module.ts	34	./high-mobility-signal-usage.service	{ HmSignalUsageService }
+backend/src/modules/high-mobility/high-mobility.module.ts	37	./high-mobility-admin.controller	{ HighMobilityAdminController }
+backend/src/modules/high-mobility/high-mobility.module.ts	38	./high-mobility-webhook.controller	{ HighMobilityWebhookController }
+backend/src/modules/high-mobility/high-mobility.module.ts	39	./high-mobility-vehicle-register.controller	{ HighMobilityVehicleRegisterController }
+backend/src/modules/high-mobility/high-mobility.module.ts	40	./high-mobility-diagnostics.controller	{ HighMobilityDiagnosticsController }
+backend/src/modules/high-mobility/high-mobility.module.ts	43	./compatibility/hm-compatibility.controller	{ HighMobilityCompatibilityController }
+backend/src/modules/high-mobility/high-mobility.module.ts	44	./compatibility/hm-compatibility.service	{ HighMobilityCompatibilityService }
+backend/src/modules/high-mobility/high-mobility.module.ts	45	@modules/vehicle-onboarding/convergence/vehicle-registration-convergence.module	{ VehicleRegistrationConvergenceModule }
+backend/src/modules/organizations/offboarding/organization-offboarding-hm-live-disconnect.adapter.spec.ts	2	./organization-offboarding-hm-live-disconnect.adapter	{ OrganizationOffboardingHmLiveDisconnectAdapter }
+backend/src/modules/organizations/offboarding/organization-offboarding-hm-live-disconnect.adapter.ts	4	@modules/high-mobility/high-mobility-health-app-auth.service	{ HighMobilityHealthAppAuthService }
+backend/src/modules/organizations/offboarding/organization-offboarding-hm-live-disconnect.adapter.ts	5	@modules/high-mobility/high-mobility-app-config.service	{ HighMobilityAppConfigService }
+backend/src/modules/organizations/offboarding/organization-offboarding-provider-disconnect.service.ts	7	./organization-offboarding-hm-live-disconnect.adapter	{ OrganizationOffboardingHmLiveDisconnectAdapter }
+backend/src/modules/organizations/organizations.module.ts	4	@modules/high-mobility/high-mobility.module	{ HighMobilityModule }
+backend/src/modules/organizations/organizations.module.ts	25	./offboarding/organization-offboarding-hm-live-disconnect.adapter	{ OrganizationOffboardingHmLiveDisconnectAdapter }
+backend/src/modules/platform-admin/platform-admin.module.ts	31	../high-mobility/high-mobility.module	{ HighMobilityModule }
+backend/src/modules/platform-admin/platform-integrations.service.spec.ts	9	@modules/high-mobility/high-mobility-app-config.service	{ HighMobilityAppConfigService }
+backend/src/modules/platform-admin/platform-integrations.service.ts	8	@modules/high-mobility/high-mobility-app-config.service	{ HighMobilityAppConfigService }
+backend/src/modules/rental-health/rental-health.module.ts	12	../high-mobility/high-mobility.module	{ HighMobilityModule }
+backend/src/modules/rental-health/rental-health.service.ts	17	../high-mobility/high-mobility-signal-usage.service	{ HmSignalUsageService }
+backend/src/modules/vehicle-intelligence/__tests__/trip-gps-speed-evaluation-v2.http-security.integration.spec.ts	56	../../high-mobility/high-mobility-vehicle-activation.service	{ HmVehicleActivationService }
+backend/src/modules/vehicle-intelligence/__tests__/trip-gps-speed-evaluation-v2.http-security.integration.spec.ts	57	../../high-mobility/high-mobility-signal-usage.service	{ HmSignalUsageService }
+backend/src/modules/vehicle-intelligence/dashboard-warning-lights/dashboard-warning-lights.parsing.ts	1	./dashboard-warning-lights.types	type { DashboardFreshness, DashboardRentalImpact, DashboardWarningLight, DashboardWarningLightState, DashboardWarningSeverity, HmSignalEntry, }
+backend/src/modules/vehicle-intelligence/dashboard-warning-lights/dashboard-warning-lights.service.spec.ts	2	../../high-mobility/high-mobility-signal-usage.service	type { HmAiHealthCareRawState }
+backend/src/modules/vehicle-intelligence/dashboard-warning-lights/dashboard-warning-lights.service.ts	3	../../high-mobility/high-mobility-signal-usage.service	{ HmSignalUsageService, type HmAiHealthCareRawState, type HmSignalEntry, }
+backend/src/modules/vehicle-intelligence/health-summary/ai-health-care-aggregation.service.ts	5	../../high-mobility/high-mobility-signal-usage.service	{ HmSignalUsageService, HmAiHealthCareSignals }
+backend/src/modules/vehicle-intelligence/health-summary/vehicle-health-tab-summary.service.ts	16	../../high-mobility/high-mobility-signal-usage.service	{ HmSignalUsageService }
+backend/src/modules/vehicle-intelligence/health-summary/vehicle-health-tab-summary.service.ts	17	./vehicle-health-tab-summary.types	type { VehicleHealthDataQualityLevel, VehicleHealthDimoFreshness, VehicleHealthFindingSeverity, VehicleHealthHmFreshness, VehicleHealthModuleState, VehicleHealthSummaryState, VehicleHealthTabSummaryDto, VehicleHealthTargetModalKey, ServiceComplianceModuleState, VehicleHealthComplianceDateState, VehicleHealthModuleStateBase, }
+backend/src/modules/vehicle-intelligence/service-compliance/service-compliance-rental-blocking.policy.spec.ts	1	./service-compliance-rental-blocking.policy	{ evaluateServiceComplianceRentalBlocking, isHmServiceOverdue, }
+backend/src/modules/vehicle-intelligence/service-compliance/service-compliance.service.ts	3	../../high-mobility/high-mobility-signal-usage.service	{ HmSignalUsageService }
+backend/src/modules/vehicle-intelligence/service-compliance/service-compliance.service.ts	32	./maintenance-forecast/maintenance-forecast.types	type { MaintenanceForecastResult, MaintenanceHmSignal, MaintenancePositionForecast, }
+backend/src/modules/vehicle-intelligence/service-compliance/service-info-opus-remediation.spec.ts	2	./service-compliance-rental-blocking.policy	{ evaluateServiceComplianceRentalBlocking, isHmServiceOverdue, }
+backend/src/modules/vehicle-intelligence/tires/tire-health.service.ts	87	../../high-mobility/high-mobility-signal-usage.service	type { HmTirePressureSignals }
+backend/src/modules/vehicle-intelligence/tires/tire-odometer-anchor-backfill.service.ts	17	./tire-odometer-anchor-backfill-audit.loader	{ buildSetupAuditInputFromRaw, type RawHandoverRow, type RawHmRow, type RawMeasurementRow, type RawSetupRow, type RawSiblingSetupRow, type RawSnapshotRow, type RawTripRow, type RawWorkshopDocRow, }
+backend/src/modules/vehicle-intelligence/tires/tire-pressure-context.builder.spec.ts	1	./tire-pressure-context.builder	{ buildTirePressureContext, isHmStatusIssueToken, selectWheelCandidate, }
+backend/src/modules/vehicle-intelligence/tires/tire-pressure-context.builder.ts	7	./tire-pressure-context.types	type { BuildTirePressureContextInput, DimoPressureSnapshotInput, HmPressureSnapshotInput, TirePressureContext, TirePressureCoverage, TirePressureFreshness, TirePressureSourceType, TirePressureTpmsWarningSource, TirePressureWearEligibility, TirePressureWheelPosition, TirePressureWheelProvider, TirePressureWheelReading, }
+backend/src/modules/vehicle-intelligence/vehicle-intelligence.controller.ts	68	../high-mobility/high-mobility-vehicle-activation.service	{ HmVehicleActivationService }
+backend/src/modules/vehicle-intelligence/vehicle-intelligence.controller.ts	69	../high-mobility/high-mobility-signal-usage.service	{ HmSignalUsageService }
+backend/src/modules/vehicle-intelligence/vehicle-intelligence.module.ts	249	../high-mobility/high-mobility.module	{ HighMobilityModule }
+backend/src/modules/vehicle-onboarding/__tests__/hm-onboarding-source.adapter.unit.spec.ts	1	../adapters/high-mobility-onboarding-source.adapter	{ buildHmOnboardingSourceSnapshot, resolveHmExternalVehicleIdentity }
+backend/src/modules/vehicle-onboarding/__tests__/hm-onboarding-source.adapter.unit.spec.ts	2	../adapters/connection-scope.constants	{ HM_MIRROR_SURROGATE_PREFIX }
+backend/src/modules/vehicle-onboarding/__tests__/vehicle-connection-identity.unit.spec.ts	2	../adapters/high-mobility-onboarding-source.adapter	{ buildHmOnboardingSourceSnapshot }
+backend/src/modules/vehicle-onboarding/adapters/high-mobility-onboarding-source.adapter.ts	1	@prisma/client	type { HighMobilityVehicle }
+backend/src/modules/vehicle-onboarding/adapters/high-mobility-onboarding-source.adapter.ts	2	../contracts/onboarding-source-snapshot.v1	type { OnboardingSourceSnapshotV1 }
+backend/src/modules/vehicle-onboarding/adapters/high-mobility-onboarding-source.adapter.ts	3	./connection-scope.constants	{ HM_MIRROR_SURROGATE_PREFIX, hmConnectionScopeForOrganization, }
+backend/src/modules/vehicle-onboarding/adapters/high-mobility-onboarding-source.adapter.ts	7	../connection-identity/vehicle-connection-identity.classifier	{ proposeDefaultConnectionModality }
+backend/src/modules/vehicle-onboarding/adapters/high-mobility-onboarding-source.adapter.ts	8	../connection-identity/connection-modality-verification	{ applyVerifiedConnectionIdentityToSnapshot, mergeProposedOnly, verifyHighMobilityConnectionFromMirrorEvidence, }
+backend/src/modules/vehicle-onboarding/characterization/v2a-registration-billing-safety.characterization.spec.ts	8	@modules/high-mobility/high-mobility-registration.service	{ HighMobilityRegistrationService }
+backend/src/modules/vehicle-onboarding/connection-identity/activation-connection-identity.assertions.ts	4	./high-mobility-data-source-link.contract	{ HIGH_MOBILITY_DATA_SOURCE_PROVIDER }
+backend/src/modules/vehicle-onboarding/connection-identity/activation-connection-identity.assertions.ts	10	./connection-modality-verification	{ getVerifiedModalityFromSnapshot, verifyDimoConnectionFromMirrorEvidence, verifyHighMobilityConnectionFromMirrorEvidence, type DeviceBindingEvidence, }
+backend/src/modules/vehicle-onboarding/convergence/v2b-pr6-single-billing-authority.characterization.spec.ts	4	./vehicle-registration-convergence.routing	{ isHmOnlyCanonicalRoutingEnabled, shouldSuppressLegacyVehicleCreateBillingHook, }
+backend/src/modules/vehicle-onboarding/convergence/vehicle-registration-convergence.foundation.spec.ts	8	./vehicle-registration-convergence.routing	{ isHmOnlyCanonicalRoutingEnabled, shouldSuppressLegacyVehicleCreateBillingHook, }
+backend/src/modules/vehicle-onboarding/convergence/vehicle-registration-convergence.module.ts	3	../hm-only-canonical/hm-only-canonical-registration.service	{ HmOnlyCanonicalRegistrationService }
+backend/src/modules/vehicle-onboarding/convergence/vehicle-registration-convergence.module.ts	4	../hm-only-canonical/hm-only-canonical-readiness-observation.service	{ HmOnlyCanonicalReadinessObservationService }
+backend/src/modules/vehicle-onboarding/convergence/vehicle-registration-convergence.port.ts	1	./vehicle-registration-convergence.types	type { HmOnlyCanonicalRegistrationInput, HmOnlyCanonicalRegistrationResult, }
+backend/src/modules/vehicle-onboarding/convergence/vehicle-registration-convergence.service.ts	3	./vehicle-registration-convergence.types	type { HmOnlyCanonicalRegistrationInput, HmOnlyCanonicalRegistrationResult, }
+backend/src/modules/vehicle-onboarding/convergence/vehicle-registration-convergence.service.ts	8	../hm-only-canonical/hm-only-canonical-registration.service	{ HmOnlyCanonicalRegistrationService }
+backend/src/modules/vehicle-onboarding/convergence/vehicle-registration-convergence.types.ts	1	@modules/high-mobility/dto/high-mobility.dto	type { HmOnlyRegistrationResultDto, RegisterHmOnlyVehicleDto, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-activation-billing-prediction.ts	1	@prisma/client	type { PrismaClient }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-activation-billing-prediction.ts	2	@modules/billing/billable-vehicles.service	{ BillableVehiclesService }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-activation-billing-prediction.ts	3	@modules/billing/domain/billable-vehicle-policy	{ BillableVehicleExclusionReason, evaluateBillableVehiclePolicy, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-activation-billing-prediction.ts	7	./hm-only-canonical-readiness-observation.types	type { HmCanonicalAdmissionVerdict, HmCanonicalReadinessVerdict, HmExpectedBillingClassification, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-admission.classifier.ts	1	@prisma/client	type { HighMobilityVehicle }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-admission.classifier.ts	2	@modules/high-mobility/dto/high-mobility.dto	type { RegisterHmOnlyVehicleDto }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-admission.classifier.ts	3	@shared/database/prisma.service	type { PrismaService }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-admission.classifier.ts	4	./hm-only-canonical-provider-admission.authority	{ evaluateHmOnlyCanonicalResumeAdmissionVerdict, evaluateHmOnlyProviderAdmissionBlockers, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-admission.classifier.ts	8	./hm-only-canonical-readiness-observation.types	type { HmCanonicalAdmissionVerdict }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-document-substantiation.spec.ts	1	@prisma/client	{ DocumentExtractionStatus, DocumentExtractionType }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-document-substantiation.spec.ts	2	@modules/vehicle-intelligence/battery-health/battery-v2-domain	{ BatteryReferenceCapacitySource }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-document-substantiation.spec.ts	3	../errors/vehicle-onboarding.errors	{ VehicleOnboardingError }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-document-substantiation.spec.ts	4	./hm-only-canonical-battery-document-substantiation	{ assertHmOnlyBatteryInputContract, resolveHmOnlyHvBatteryReference, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-document-substantiation.ts	1	@shared/database/prisma.service	type { PrismaService }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-document-substantiation.ts	2	@prisma/client	{ DocumentExtractionStatus, DocumentExtractionType }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-document-substantiation.ts	3	@modules/high-mobility/dto/high-mobility.dto	type { RegisterHmOnlyVehicleDto }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-document-substantiation.ts	4	@modules/vehicle-intelligence/battery-health/battery-v2-domain	{ BatteryReferenceCapacitySource, BatteryReferenceCapacityType, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-document-substantiation.ts	8	@modules/vehicle-intelligence/battery-health/reference-capacity/vehicle-battery-reference-capacity.policy	{ evaluateReferenceCapacityCreate, isAllowedReferenceCapacitySource, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-document-substantiation.ts	12	../contracts/vehicle-technical-baseline-draft.v2	type { VehicleOnboardingHvBatteryReferenceDraft }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-document-substantiation.ts	13	../errors/vehicle-onboarding.errors	{ VehicleOnboardingError }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-document-substantiation.ts	14	@modules/document-extraction/document-battery-extraction.rules	{ readBatteryScope, readCapacityKwh, readSohSource, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-evidence.spec.ts	1	@modules/vehicle-intelligence/battery-health/battery-v2-domain	{ BatteryReferenceCapacitySource }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-evidence.spec.ts	2	./hm-only-canonical-battery-evidence	{ buildGovernedHmOnlyHvBatteryReference }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-evidence.ts	1	@modules/high-mobility/dto/high-mobility.dto	type { RegisterHmOnlyVehicleDto }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-evidence.ts	2	../contracts/vehicle-technical-baseline-draft.v2	type { VehicleOnboardingHvBatteryReferenceDraft }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-evidence.ts	3	@modules/vehicle-intelligence/battery-health/battery-v2-domain	{ BatteryReferenceCapacitySource, BatteryReferenceCapacityType, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-evidence.ts	7	@modules/vehicle-intelligence/battery-health/reference-capacity/vehicle-battery-reference-capacity.policy	{ evaluateReferenceCapacityCreate, isAllowedReferenceCapacitySource, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-battery-evidence.ts	11	./hm-only-canonical-battery-document-substantiation	{ HM_BATTERY_HIGH_TRUST_SOURCES }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-observation-concurrency.spec.ts	1	./hm-only-canonical-observation-concurrency	{ getHmObservationInFlightCount, HM_OBSERVATION_TIMEOUT_MS, resetHmObservationConcurrencyForTests, runHmObservationEvaluation, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-observation-divergence.spec.ts	1	./hm-only-canonical-observation-divergence	{ classifyHmObservationDivergence }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-observation-divergence.ts	1	./hm-only-canonical-readiness-observation.types	type { HmCanonicalAdmissionVerdict, HmCanonicalReadinessVerdict, HmEvaluationCompleteness, HmLegacyAdmissionVerdict, HmObservationDivergenceClassification, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-observation-readonly-tx.ts	1	@prisma/client	{ Prisma }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-observation-readonly-tx.ts	2	@shared/database/prisma.service	type { PrismaService }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-observation-snapshot.ts	1	@prisma/client	type { HighMobilityVehicle }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-observation-snapshot.ts	2	@shared/database/prisma.service	type { PrismaService }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-observation-snapshot.ts	3	./hm-only-canonical-observation-readonly-tx	type { HmObservationReadDb }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-provider-admission.authority.contract.spec.ts	1	@nestjs/common	{ BadRequestException, ConflictException, NotFoundException }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-provider-admission.authority.contract.spec.ts	2	../errors/vehicle-onboarding.errors	{ VehicleOnboardingError }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-provider-admission.authority.contract.spec.ts	3	./hm-only-canonical-registration-resume	{ assertHmOnlyCanonicalProviderRecord }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-provider-admission.authority.ts	1	@prisma/client	{ VehicleRegistryLifecycle, type HighMobilityVehicle }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-provider-admission.authority.ts	2	@modules/high-mobility/dto/high-mobility.dto	type { RegisterHmOnlyVehicleDto }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-provider-admission.authority.ts	3	@shared/database/prisma.service	type { PrismaService }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-provider-admission.authority.ts	4	@modules/high-mobility/high-mobility-tenant-access.policy	{ assertHighMobilityTenantOperationalOrganization }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-provider-admission.authority.ts	5	./hm-only-canonical-registration.types	{ hmOnlyCanonicalRegistrationIdempotencyKey }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-provider-admission.authority.ts	6	./hm-only-canonical-readiness-observation.types	type { HmCanonicalAdmissionVerdict }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observability.ts	1	@nestjs/common	{ Logger }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observability.ts	2	@nestjs/common	{ NotFoundException }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observability.ts	3	../errors/vehicle-onboarding.errors	{ VehicleOnboardingError }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observability.ts	4	./hm-only-canonical-readiness-observation.types	type { HmOnlyReadinessObservationResult }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.spec.ts	1	./hm-only-canonical-readiness-observation.service	{ HmOnlyCanonicalReadinessObservationService }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.spec.ts	2	./hm-only-canonical-readiness-observability	{ getHmReadinessObservationMetric, resetHmReadinessObservationMetricsForTests, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	1	@nestjs/common	{ Injectable }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	2	@prisma/client	type { HighMobilityVehicle }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	3	@modules/high-mobility/dto/high-mobility.dto	type { RegisterHmOnlyVehicleDto }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	4	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	5	@prisma/client	{ OrganizationStatus, type ProductSlug }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	6	../master-dimo/master-dimo-readiness-product	{ resolveMasterDimoReadinessProduct }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	7	../readiness/product-entitlement.authority	{ isOrganizationProductEntitled }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	8	../errors/vehicle-onboarding.errors	{ VehicleOnboardingError }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	9	./hm-only-canonical-battery-document-substantiation	{ assertHmOnlyBatteryInputContract, resolveHmOnlyHvBatteryReference, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	13	./hm-only-legacy-admission.classifier	{ classifyHmOnlyLegacyAdmission }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	14	./hm-only-canonical-readiness-projection	{ buildProjectedHmOnlyOnboardingCase, evaluateProjectedHmOnlyCanonicalReadiness, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	18	./hm-only-canonical-registration.mapper	{ normalizeHmOnlyFuelType }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	19	./hm-only-canonical-readiness-observation.types	{ type HmOnlyReadinessObservationResult }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	20	./hm-only-canonical-readiness-observability	{ recordHmReadinessObservation, sanitizeObservationErrorCode, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	24	./hm-only-operator-identity.validation	{ parseHmOnlyOperatorIdentityCapture }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	25	./hm-only-canonical-tenant-access.guard	{ assertHmObservationAuthenticatedOrgScope, assertHmObservationRecordTenantScope, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	29	./hm-only-canonical-admission.classifier	{ classifyHmOnlyCanonicalAdmission }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	30	./hm-only-canonical-activation-billing-prediction	{ predictHmOnlyActivationBilling }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	31	./hm-only-canonical-observation-snapshot	{ assertHmPreRegistrationSnapshotUnchanged, buildHmObservationEvaluationSnapshot, type HmPreRegistrationObservationSnapshot, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	36	./hm-only-canonical-observation-concurrency	{ runHmObservationEvaluation }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	37	./hm-only-canonical-observation-readonly-tx	{ runHmObservationInReadOnlyTransaction, type HmObservationReadDb }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.service.ts	38	./hm-only-canonical-observation-divergence	{ classifyHmObservationDivergence }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-observation.types.ts	1	@prisma/client	type { ProductSlug }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-projection.ts	1	@prisma/client	{ OnboardingCaseSourceMode, OnboardingCaseStatus, type FuelType, type HighMobilityVehicle, type Organization, type ProductSlug, type VehicleOnboardingCase, type VehicleOnboardingCaseSourceRef, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-projection.ts	11	@modules/high-mobility/dto/high-mobility.dto	type { RegisterHmOnlyVehicleDto }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-projection.ts	12	../contracts/vo-document-versions	{ ONBOARDING_SOURCE_SNAPSHOT_VERSION, VEHICLE_IDENTITY_DRAFT_VERSION, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-projection.ts	16	../adapters/high-mobility-onboarding-source.adapter	{ buildHmOnboardingSourceSnapshot }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-projection.ts	17	../readiness/readiness-rule-engine	{ evaluateReadinessRules }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-projection.ts	18	../readiness/profiles/profile-registry	{ resolveReadinessProfileForSelectedProduct }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-projection.ts	19	../readiness/jurisdiction-authority	{ resolveJurisdictionContext }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-projection.ts	20	../readiness/powertrain-classification	{ classifyPowertrainFromFuelType }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-projection.ts	21	./hm-only-operator-identity.validation	{ parseHmOnlyOperatorIdentityCapture }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-projection.ts	22	./hm-only-canonical-registration.mapper	{ buildHmOnlyAdminBaselineDraft, buildHmOnlyTechnicalBaselineDraft, normalizeHmOnlyFuelType, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-readiness-projection.ts	27	../contracts/vehicle-technical-baseline-draft.v2	type { VehicleOnboardingHvBatteryReferenceDraft }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration-resume.spec.ts	1	../errors/vehicle-onboarding.errors	{ VehicleOnboardingError }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration-resume.spec.ts	2	./hm-only-canonical-registration-resume	{ tryResumeHmOnlyCanonicalRegistration }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration-resume.ts	1	@prisma/client	{ VehicleRegistryLifecycle }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration-resume.ts	2	@shared/database/prisma.service	type { PrismaService }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration-resume.ts	3	@nestjs/common	{ BadRequestException, ConflictException, NotFoundException, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration-resume.ts	8	@modules/high-mobility/high-mobility-tenant-access.policy	{ assertHighMobilityRecordTenantAccess, assertHighMobilityTenantOperationalOrganization, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration-resume.ts	12	../errors/vehicle-onboarding.errors	{ VehicleOnboardingError }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration-resume.ts	13	./hm-only-canonical-registration.types	{ type HmOnlyCanonicalOrchestrationInput, type HmOnlyCanonicalOrchestrationResult, hmOnlyCanonicalRegistrationIdempotencyKey, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration-resume.ts	18	./hm-only-canonical-provider-admission.authority	{ evaluateHmOnlyCanonicalResumeAdmissionVerdict }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.mapper.spec.ts	1	@prisma/client	{ FuelType }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.mapper.spec.ts	2	@modules/vehicle-intelligence/battery-health/battery-v2-domain	{ BatteryReferenceCapacitySource, BatteryReferenceCapacityType }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.mapper.spec.ts	3	./hm-only-canonical-registration.mapper	{ buildHmOnlyTechnicalBaselineDraft, normalizeHmOnlyFuelType, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.mapper.ts	1	@prisma/client	{ FuelType, VehicleType }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.mapper.ts	2	@modules/high-mobility/dto/high-mobility.dto	type { RegisterHmOnlyVehicleDto }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.mapper.ts	3	@prisma/client	type { HighMobilityVehicle }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.mapper.ts	4	../contracts/vo-document-versions	{ VEHICLE_ADMIN_BASELINE_DRAFT_VERSION, VEHICLE_TECHNICAL_BASELINE_DRAFT_VERSION_V2, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.mapper.ts	8	../policy/activation-field-resolution	{ resolveFuelTypeStrict }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.mapper.ts	9	../contracts/vehicle-technical-baseline-draft.v2	type { VehicleTechnicalBaselineDraftV2 }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.mapper.ts	10	../contracts/vehicle-technical-baseline-draft.v2	type { VehicleOnboardingHvBatteryReferenceDraft }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.spec.ts	1	@nestjs/common	{ ConflictException, NotFoundException }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.spec.ts	2	@prisma/client	{ DocumentExtractionStatus, DocumentExtractionType }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.spec.ts	3	../errors/vehicle-onboarding.errors	{ VehicleOnboardingError }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.spec.ts	4	@modules/vehicle-intelligence/battery-health/battery-v2-domain	{ BatteryReferenceCapacitySource }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.spec.ts	5	./hm-only-canonical-registration.service	{ HmOnlyCanonicalRegistrationService }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.ts	1	@nestjs/common	{ Injectable }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.ts	2	@shared/database/prisma.service	{ PrismaService }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.ts	3	../services/vehicle-onboarding-source-adoption.service	{ VehicleOnboardingSourceAdoptionService }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.ts	4	../services/vehicle-onboarding-capture.service	{ VehicleOnboardingCaptureService }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.ts	5	../services/vehicle-onboarding-readiness.service	{ VehicleOnboardingReadinessService }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.ts	6	../services/vehicle-onboarding-activation.service	{ VehicleOnboardingActivationService }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.ts	7	../errors/vehicle-onboarding.errors	{ VehicleOnboardingError }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.ts	8	../http/vehicle-onboarding-http.util	{ runVehicleOnboardingHttp }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.ts	9	../master-dimo/master-dimo-readiness-product	{ resolveMasterDimoReadinessProduct }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.ts	10	./hm-only-canonical-registration.types	{ type HmOnlyCanonicalOrchestrationInput, type HmOnlyCanonicalOrchestrationResult, hmOnlyCanonicalRegistrationIdempotencyKey, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.ts	15	./hm-only-canonical-registration.mapper	{ buildHmOnlyAdminBaselineDraft, buildHmOnlyTechnicalBaselineDraft, normalizeHmOnlyFuelType, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.ts	20	./hm-only-canonical-battery-document-substantiation	{ resolveHmOnlyHvBatteryReference }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.ts	21	./hm-only-operator-identity.validation	{ parseHmOnlyOperatorIdentityCapture }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.service.ts	22	./hm-only-canonical-registration-resume	{ assertHmOnlyCanonicalProviderRecord, buildHmOnlySuccessResult, tryResumeHmOnlyCanonicalRegistration, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.types.ts	1	@modules/high-mobility/dto/high-mobility.dto	type { HmOnlyRegistrationResultDto, RegisterHmOnlyVehicleDto, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-registration.types.ts	5	../convergence/vehicle-registration-convergence.types	type { ConvergenceTenantAccess }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-tenant-access.guard.ts	1	@modules/high-mobility/dto/high-mobility.dto	type { RegisterHmOnlyVehicleDto }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-tenant-access.guard.ts	2	@prisma/client	type { HighMobilityVehicle }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-tenant-access.guard.ts	3	@modules/high-mobility/high-mobility-tenant-access.policy	{ assertHighMobilityRecordTenantAccess, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-canonical-tenant-security.spec.ts	1	./hm-only-canonical-readiness-observation.service	{ HmOnlyCanonicalReadinessObservationService }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-legacy-admission.classifier.ts	1	@prisma/client	{ VehicleRegistryLifecycle }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-legacy-admission.classifier.ts	2	@modules/high-mobility/dto/high-mobility.dto	type { RegisterHmOnlyVehicleDto }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-legacy-admission.classifier.ts	3	@prisma/client	type { HighMobilityVehicle }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-legacy-admission.classifier.ts	4	@shared/database/prisma.service	type { PrismaService }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-legacy-admission.classifier.ts	5	@modules/high-mobility/high-mobility-tenant-access.policy	{ assertHighMobilityRecordTenantAccess, assertHighMobilityTenantOperationalOrganization, }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-operator-identity.validation.spec.ts	1	../errors/vehicle-onboarding.errors	{ VehicleOnboardingError }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-operator-identity.validation.spec.ts	2	./hm-only-operator-identity.validation	{ parseHmOnlyOperatorIdentityCapture }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-operator-identity.validation.ts	1	@modules/high-mobility/dto/high-mobility.dto	type { RegisterHmOnlyVehicleDto }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-operator-identity.validation.ts	2	../errors/vehicle-onboarding.errors	{ VehicleOnboardingError }
+backend/src/modules/vehicle-onboarding/hm-only-canonical/hm-only-operator-identity.validation.ts	3	../policy/activation-field-resolution	{ validateActivationYear }
+backend/src/modules/vehicle-onboarding/services/hm-canonical-activation.binding.ts	2	@prisma/client	type { HighMobilityVehicle }
+backend/src/modules/vehicle-onboarding/services/vehicle-onboarding-activation.service.ts	25	./vehicle-onboarding-consent.writer	{ materializeDimoConsentIdempotent, materializeHmConsentIdempotent, }
+backend/src/modules/vehicle-onboarding/services/vehicle-onboarding-activation.service.ts	30	./hm-canonical-activation.binding	{ appendHmCanonicalRegistrationHistoryIfNeeded }
+backend/src/modules/vehicle-onboarding/services/vehicle-onboarding-activation.service.ts	31	../connection-identity/high-mobility-data-source-link.contract	{ HIGH_MOBILITY_DATA_SOURCE_PROVIDER, HIGH_MOBILITY_DATA_SOURCE_TYPE, }
+backend/src/modules/vehicle-onboarding/services/vehicle-onboarding-case.service.ts	16	../adapters/high-mobility-onboarding-source.adapter	{ buildHmOnboardingSourceSnapshot, identityDraftFromHmSnapshot, }
+backend/src/modules/vehicle-onboarding/services/vehicle-onboarding-provider-candidate.service.ts	2	@prisma/client	type { DimoVehicle, HighMobilityVehicle, Prisma }
+backend/src/modules/vehicle-onboarding/services/vehicle-onboarding-provider-candidate.service.ts	5	../adapters/high-mobility-onboarding-source.adapter	{ buildHmOnboardingSourceSnapshot }
+backend/src/modules/vehicle-onboarding/services/vehicle-onboarding-provider-candidate.service.ts	13	../policy/provider-candidate-list.cursor	{ combinedCursor, hmPhaseStartCursor, type ProviderCandidateCursorPhase, type ProviderCandidateListCursor, providerScopedCursor, scanAfterMirrorId, }
+backend/src/modules/vehicle-onboarding/services/vehicle-onboarding-source-adoption.service.ts	15	../adapters/high-mobility-onboarding-source.adapter	{ buildHmOnboardingSourceSnapshot }
+backend/src/modules/vehicle-onboarding/source-adoption/activation-current-source-revalidation.ts	4	./activation-source-identity-continuity	{ assertDimoSourceIdentityContinuity, assertHighMobilitySourceIdentityContinuity, }
+backend/src/modules/vehicle-onboarding/source-adoption/vehicle-onboarding-source-adoption.authority.ts	1	@prisma/client	type { DimoVehicle, HighMobilityVehicle, HmClearanceStatus }
+backend/src/modules/vehicle-onboarding/testing/v2b-hm-only-canonical-pg.harness.ts	2	../hm-only-canonical/hm-only-canonical-registration.service	{ HmOnlyCanonicalRegistrationService }
+backend/src/modules/vehicle-onboarding/v2b-hm-canonical-readiness-observation.postgres.integration.spec.ts	18	./hm-only-canonical/hm-only-canonical-readiness-observation.service	{ HmOnlyCanonicalReadinessObservationService }
+backend/src/modules/vehicle-onboarding/v2b-hm-canonical-readiness-observation.postgres.integration.spec.ts	19	@modules/high-mobility/dto/high-mobility.dto	type { RegisterHmOnlyVehicleDto }
+backend/src/modules/vehicle-onboarding/v2b-hm-canonical-readiness-observation.postgres.integration.spec.ts	20	./testing/v2b-hm-observation-db-fingerprint	{ assertHmObservationFingerprintsEqual, captureHmObservationDbFingerprint, }
+backend/src/modules/vehicle-onboarding/v2b-hm-canonical-readiness-observation.postgres.integration.spec.ts	24	./hm-only-canonical/hm-only-canonical-registration.types	{ hmOnlyCanonicalRegistrationIdempotencyKey }
+backend/src/modules/vehicle-onboarding/v2b-hm-canonical-readiness-observation.postgres.integration.spec.ts	25	./hm-only-canonical/hm-only-canonical-observation-snapshot	{ assertHmPreRegistrationSnapshotUnchanged, buildHmObservationEvaluationSnapshot, }
+backend/src/modules/vehicle-onboarding/v2b-hm-canonical-readiness-observation.postgres.integration.spec.ts	29	./hm-only-canonical/hm-only-canonical-observation-readonly-tx	{ HM_OBSERVATION_PRISMA_ISOLATION, runHmObservationInReadOnlyTransaction, }
+backend/src/modules/vehicle-onboarding/v2b-hm-canonical-readiness-observation.postgres.integration.spec.ts	35	./testing/v2b-hm-only-canonical-pg.harness	{ createHmOnlyCanonicalPgHarness }
+backend/src/modules/vehicle-onboarding/v2b-hm-only-canonical-convergence.postgres.integration.spec.ts	24	./testing/v2b-hm-only-canonical-pg.harness	{ createHmOnlyCanonicalPgHarness }
+backend/src/modules/vehicle-onboarding/v2b-hm-only-canonical-convergence.postgres.integration.spec.ts	28	./hm-only-canonical/hm-only-canonical-registration.types	{ hmOnlyCanonicalRegistrationIdempotencyKey }
+backend/src/modules/vehicle-onboarding/v2b-hm-only-canonical-convergence.postgres.integration.spec.ts	37	./hm-only-canonical/hm-only-canonical-registration.mapper	{ buildHmOnlyAdminBaselineDraft }
+backend/src/modules/vehicle-onboarding/v2b-hm-only-canonical-convergence.postgres.integration.spec.ts	38	@modules/high-mobility/dto/high-mobility.dto	type { RegisterHmOnlyVehicleDto }
+backend/src/modules/vehicle-onboarding/v2b-hm-shadow-legacy-registration.postgres.integration.spec.ts	16	@modules/high-mobility/high-mobility-registration.service	{ HighMobilityRegistrationService }
+backend/src/modules/vehicle-onboarding/v2b-hm-shadow-legacy-registration.postgres.integration.spec.ts	17	./hm-only-canonical/hm-only-canonical-readiness-observation.service	{ HmOnlyCanonicalReadinessObservationService }
+backend/src/modules/vehicle-onboarding/v2b-provider-billing-outbox-parity.postgres.integration.spec.ts	17	@modules/high-mobility/high-mobility-registration.service	{ HighMobilityRegistrationService }
+backend/src/modules/vehicle-onboarding/v2b-provider-billing-outbox-parity.postgres.integration.spec.ts	18	@modules/high-mobility/dto/high-mobility.dto	type { RegisterHmOnlyVehicleDto }
+backend/src/modules/vehicle-onboarding/v2b-provider-billing-outbox-parity.postgres.integration.spec.ts	22	./testing/v2b-hm-only-canonical-pg.harness	{ createHmOnlyCanonicalPgHarness }
+backend/src/modules/vehicle-onboarding/vo49-source-identity-continuity.postgres.integration.spec.ts	4	@prisma/client	{ BusinessType, HmAppContainerType, HmPackageType, HmSourceMode, Prisma, PrismaClient, ProductSlug, }
+backend/src/modules/vehicles/dimo-provider-consent-backfill.service.spec.ts	2	./dimo-provider-consent-backfill.service	{ DimoProviderConsentBackfillService }
+backend/src/modules/vehicles/dimo-provider-consent-backfill.service.ts	9	./dimo-provider-consent-backfill.types	{ DimoConsentBackfillApplyResult, DimoConsentBackfillSummary, DimoConsentBackfillVehiclePlan, type DimoConsentBackfillProposedConsent, }
+backend/src/modules/vehicles/vehicles.module.ts	7	./vehicle-provider-consent.service	{ VehicleProviderConsentService }
+backend/src/modules/vehicles/vehicles.service.ts	34	./vehicle-provider-consent.service	{ VehicleProviderConsentService }
+backend/src/shared/auth/master-admin-remaining-mfa.coverage.spec.ts	8	@modules/high-mobility/compatibility/hm-compatibility.controller	{ HighMobilityCompatibilityController }
+backend/src/workers/schedulers/hm-health-polling.scheduler.ts	1	@nestjs/common	{ Injectable, Logger }
+backend/src/workers/schedulers/hm-health-polling.scheduler.ts	2	@modules/organizations/policies/organization-routine-polling.policy	{ organizationAllowsRoutineProviderPolling }
+backend/src/workers/schedulers/hm-health-polling.scheduler.ts	3	@nestjs/schedule	{ Interval }
+backend/src/workers/schedulers/hm-health-polling.scheduler.ts	4	@shared/database/prisma.service	{ PrismaService }
+backend/src/workers/schedulers/hm-health-polling.scheduler.ts	5	../../modules/high-mobility/high-mobility-signal-usage.service	{ HmSignalUsageService, HmSignalGroupKey }
+backend/src/workers/schedulers/hm-health-polling.scheduler.ts	6	@shared/scheduler-leader/scheduler-leader-guard.service	{ SchedulerLeaderGuardService }
+backend/src/workers/workers.module.ts	8	@modules/high-mobility/high-mobility.module	{ HighMobilityModule }
+backend/src/workers/workers.module.ts	80	./schedulers/hm-health-polling.scheduler	{ HmHealthPollingScheduler }
+frontend/src/master/App.tsx	26	./components/HighMobilityDataView	{ HighMobilityDataView }
+frontend/src/master/components/HighMobilityCompatibilityView.tsx	1	react	{ useCallback, useEffect, useMemo, useRef, useState }
+frontend/src/master/components/HighMobilityCompatibilityView.tsx	2	lucide-react	{ Search, Loader2, ShieldCheck, AlertTriangle, CheckCircle2, XCircle, Activity, Zap, Calendar, Info, Link2, RotateCcw, Wrench, HelpCircle, }
+frontend/src/master/components/HighMobilityCompatibilityView.tsx	18	../../lib/api	{ api }
+frontend/src/master/components/HighMobilityCompatibilityView.tsx	19	../../lib/api	type { HmAppCoverageSummary, HmCompatibilityAppStatus, HmCompatibilityBrandOption, HmCompatibilityCheckResponse, HmCompatibilityConfidence, HmCompatibilityEligibilityMode, HmCompatibilityModelOption, HmCompatibilityOnboardingMode, HmCompatibilityOverall, HmSignalCoverage, HmSignalCoverageItem, }
+frontend/src/master/components/HighMobilityDataView.tsx	1	react	{ useState, useEffect, useCallback }
+frontend/src/master/components/HighMobilityDataView.tsx	2	../../components/patterns	{ DataTable, MetricCard, DataCard, EmptyState, StatusChip, SectionHeader }
+frontend/src/master/components/HighMobilityDataView.tsx	3	../shell	{ MasterPageHeader, type MasterPageTab }
+frontend/src/master/components/HighMobilityDataView.tsx	4	lucide-react	{ Radio, Search, RefreshCw, Plus, Trash2, CheckCircle2, XCircle, Clock, AlertTriangle, ChevronDown, ChevronUp, Loader2, Shield, Activity, Filter, Eye, Link2, Zap, Package, RotateCcw, Wifi, WifiOff, Database, Terminal, Signal, SignalLow }
+frontend/src/master/components/HighMobilityDataView.tsx	10	../../lib/api	{ api }
+frontend/src/master/components/HighMobilityDataView.tsx	11	../../lib/api	type { HmVehicleDto, HmVehicleListDto, HmEligibilityResultDto, HmPackageType, HmClearanceStatus, HmSourceMode, HmEligibilityStatus, HmDeliveryMode, HmStatusHistoryDto, HmRegistrationState, HmStreamingState, HmMqttConnectionState, HmMqttConsumerStatusDto, HmStreamSyncLogDto, HmStreamingReadinessDto }
+frontend/src/master/components/HighMobilityDataView.tsx	18	sonner	{ toast }
+frontend/src/master/components/VehicleRegistrationModal.tsx	11	../../lib/api	type { AgentStep, AiSpecsStreamEvent, AiTireSpecsStreamEvent, HmAvailabilityDto }
+frontend/src/rental/components/dashboard/actionQueueBuilder.ts	41	./hmOemServiceTrackingDataNote	{ buildHmOemServiceTrackingGroupedDataNote, isIndividualHmOemServiceTrackingQueueItem, partitionHmOemServiceTrackingIssues, }
+frontend/src/rental/components/dashboard/actionQueueGrouping.ts	12	./hmOemServiceTrackingDataNote	{ isGroupedHmOemServiceTrackingDataNote }
+frontend/src/rental/components/dashboard/hmOemServiceTrackingDataNote.ts	1	../../lib/operational-issues	{ HM_OEM_SERVICE_TRACKING_MISSING_ORG_KEY, collectHmOemServiceTrackingVehicleIds, formatHmOemServiceTrackingGroupedTitle, hmOemServiceTrackingDataNoteSubtitle, isHmOemServiceTrackingMissingIssue, isHmOemServiceTrackingMissingText, isOverdueIssueText, type OperationalIssue, }
+frontend/src/rental/components/vehicle-insights-logic.ts	9	../lib/service-info-display	{ hmTrackedServiceDays, hmTrackedServiceKm, isHmServiceTracked }
+frontend/src/rental/lib/operational-issues/normalizeOperationalIssues.ts	21	./operationalIssueTaxonomy	{ applyCanonicalTaxonomyToDraft, applyCanonicalTaxonomyToIssue, isHmOemServiceTrackingMissingText, }

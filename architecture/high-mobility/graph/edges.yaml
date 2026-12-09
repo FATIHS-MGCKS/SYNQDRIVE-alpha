@@ -1,0 +1,25 @@
+edges:
+  - from: HM-MOD-CORE
+    to: HM-CFG-DUAL-APP
+    type: depends_on
+  - from: HM-MOD-CORE
+    to: HM-ING-MQTT-V2
+    type: depends_on
+  - from: HM-MOD-CORE
+    to: HM-ING-WEBHOOK
+    type: depends_on
+  - from: HM-MOD-CORE
+    to: HM-REG-CONVERGENCE
+    type: depends_on
+  - from: HM-ING-MQTT-V2
+    to: HM-RT-TELEMETRY-STUB
+    type: emits_to
+  - from: HM-REG-CONVERGENCE
+    to: HM-OUTBOX-BILLING
+    type: emits_to
+  - from: HM-GAP-SANDBOX
+    to: HM-F-001
+    type: documents
+  - from: HM-GAP-PROVIDER-DOCS
+    to: HM-GAP-SANDBOX
+    type: contradicts

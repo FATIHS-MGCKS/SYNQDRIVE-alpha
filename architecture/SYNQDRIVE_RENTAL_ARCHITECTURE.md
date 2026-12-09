@@ -64,7 +64,7 @@ Canonical overview of known modules. **Every row includes module name, mini desc
 | Evaluations Analytics | Entity-scoped evaluation analytics including insights, quality, and recommendation layers. | `NOT_STARTED` | N/A — inventory only | — |
 | Evaluations Finance | Financial evaluation analytics APIs for rental operational finance views. | `NOT_STARTED` | N/A — inventory only | — |
 | Fines | Traffic and parking fine record management for fleet operations. | `NOT_STARTED` | N/A — inventory only | — |
-| High Mobility Integration | HM telemetry ingestion, vehicle registration, compatibility intelligence, and webhooks. | `NOT_STARTED` | N/A — inventory only | — |
+| High Mobility Integration | HM telemetry ingestion, vehicle registration, compatibility intelligence, and webhooks. | `AUDIT_IN_PROGRESS` | P0 as-is audit bootstrap 2026-12-09 · Production **not** audited in P0 | [`architecture/high-mobility/`](high-mobility/) |
 | IAM Data Retention | GDPR user deletion, IAM retention policies, and master-admin deletion workflows. | `NOT_STARTED` | N/A — inventory only | — |
 | IAM MFA | Multi-factor authentication enrollment, step-up grants, and MFA administration. | `NOT_STARTED` | N/A — inventory only | — |
 | Insurances | Vehicle insurance policy management and insurance partner channel adapters. | `NOT_STARTED` | N/A — inventory only | — |
@@ -492,6 +492,21 @@ Detailed sections for modules with usable living authorities. See [Module invent
 | **Ownership boundary** | **OWNS** REFUEL detection; **ERD owns** physical EV/PHEV charging episode semantics (`HvChargeSession` semantic model; implementation code under Battery V2 tree). **OWNS** RECHARGE product projection contract (`VehicleEnergyEvent.RECHARGE` after E5 cutover). Coalescing, persist gates, fuel-rise derivation, sibling reconciliation, energy API/UI contracts. **KG-ATE** may trigger `detectEnergyEvents` only — EED owns meaning. **Battery V2** consumes canonical HV charge session evidence for battery analysis — does not own physical charging authority. Fuel station enrichment trust detail is downstream (Tankstellenerkennung consumes persisted REFUEL events). See [governance/AUTHORITY_BOUNDARIES.md](knowledge-graphs/energy-event-detection/governance/AUTHORITY_BOUNDARIES.md). |
 | **Mandatory entry documents** | [README.md](knowledge-graphs/energy-event-detection/README.md) · [GRAPH.yaml](knowledge-graphs/energy-event-detection/GRAPH.yaml) · [governance/AGENT_PROTOCOL.md](knowledge-graphs/energy-event-detection/governance/AGENT_PROTOCOL.md) · [governance/AUTHORITY_BOUNDARIES.md](knowledge-graphs/energy-event-detection/governance/AUTHORITY_BOUNDARIES.md) · [decisions/ERD-E1-CANONICAL-PHYSICAL-CHARGE-AUTHORITY-2026-09-24.md](knowledge-graphs/energy-event-detection/decisions/ERD-E1-CANONICAL-PHYSICAL-CHARGE-AUTHORITY-2026-09-24.md) · [graph/nodes.yaml](knowledge-graphs/energy-event-detection/graph/nodes.yaml) · [graph/edges.yaml](knowledge-graphs/energy-event-detection/graph/edges.yaml) · [graph/invariants.yaml](knowledge-graphs/energy-event-detection/graph/invariants.yaml) · [open-questions/OPEN_QUESTIONS.md](knowledge-graphs/energy-event-detection/open-questions/OPEN_QUESTIONS.md) |
 | **Validation** | `node architecture/knowledge-graphs/energy-event-detection/scripts/validate-graph.mjs` |
+
+---
+
+### High Mobility Integration
+
+| Field | Value |
+|-------|-------|
+| **Registry coverage status** | `AUDIT_IN_PROGRESS` — P0 comprehensive as-is audit bootstrap (2026-12-09); **not** `AUTHORITY_ACTIVE` |
+| **Scope** | Core **High Mobility** provider adapter: dual app-container OAuth REST (health + telemetry), fleet clearance, eligibility, MQTT V2 ingestion, signed webhooks, HM Master Admin APIs/UI, registration convergence hooks to Vehicle Onboarding. |
+| **Authority directory** | [`architecture/high-mobility/`](high-mobility/) |
+| **Authority-native status** | Bootstrap P0 · repository audit **COMPLETE** for declared scope · Production baseline **`PRODUCTION_ACCESS_UNAVAILABLE`** per P0 · sandbox certification **NOT_CLAIMED** |
+| **Ownership boundary** | **Owns** HM provider client/ingest/admin surfaces in `backend/src/modules/high-mobility/`. **Does not own** canonical vehicle registry lifecycle semantics (**Vehicle Onboarding**), billing quantity rules (**Billing**), DIMO trip boundaries (**Trip Detection** / **DIMO**), unified connectivity runtime (**Vehicle Device Connectivity**), Rental health aggregation rules (**Rental Health**). |
+| **Mandatory entry documents** | [README.md](high-mobility/README.md) · [AUDIT_MANIFEST.md](high-mobility/AUDIT_MANIFEST.md) · [CURRENT_STATE.md](high-mobility/CURRENT_STATE.md) · [AGENT_CONTRACT.md](high-mobility/AGENT_CONTRACT.md) · [KNOWLEDGE_GRAPH.md](high-mobility/KNOWLEDGE_GRAPH.md) · [decisions/DECISION_REGISTER.md](high-mobility/decisions/DECISION_REGISTER.md) · [evidence/EVIDENCE_INDEX.md](high-mobility/evidence/EVIDENCE_INDEX.md) · [evidence/PRODUCTION_BASELINE.md](high-mobility/evidence/PRODUCTION_BASELINE.md) · [plans/P0_FINDINGS.md](high-mobility/plans/P0_FINDINGS.md) |
+| **Validation** | `bash architecture/high-mobility/scripts/validate-graph.sh` · `bash architecture/scripts/validate-module-registry.sh` |
+| **Last updated** | 2026-12-09 — HM P0 audit registry row + detail section |
 
 ---
 

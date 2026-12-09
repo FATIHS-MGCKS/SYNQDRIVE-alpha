@@ -1,0 +1,17 @@
+invariants:
+  - id: HM-INV-001
+    statement: Production HM webhooks must reject requests when webhook secret is missing
+    status: CONFIRMED
+    source: high-mobility-webhook.service.ts
+  - id: HM-INV-002
+    statement: VEHICLE_REGISTRATION_CONVERGENCE_BILLING_SINGLE_RAIL must not be armable after V2B-PR4
+    status: CONFIRMED
+    source: vehicle-registration-convergence.config.ts
+  - id: HM-INV-003
+    statement: Core HM module must not import Rental business-logic services
+    status: CONFIRMED
+    source: monorepo guardrails / import census
+  - id: HM-INV-004
+    statement: Sandbox fleet certification is not claimed in P0
+    status: CONFIRMED
+    source: plans/P0_PLAN.md

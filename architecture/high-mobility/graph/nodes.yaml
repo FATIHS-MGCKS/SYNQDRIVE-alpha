@@ -1,0 +1,45 @@
+nodes:
+  - id: HM-MOD-CORE
+    type: domain
+    title: High Mobility NestJS module
+    status: IMPLEMENTED
+  - id: HM-CFG-DUAL-APP
+    type: config
+    title: HM_HEALTH_APP + HM_TELEMETRY_APP config
+    status: CONFIRMED
+  - id: HM-ING-MQTT-V2
+    type: pipeline
+    title: MQTT V2 consumers (health + telemetry)
+    status: IMPLEMENTED
+  - id: HM-ING-WEBHOOK
+    type: api
+    title: HM webhooks with HMAC verification
+    status: IMPLEMENTED
+  - id: HM-REG-CONVERGENCE
+    type: orchestrator
+    title: Vehicle registration convergence port (HM_ONLY)
+    status: IMPLEMENTED_INACTIVE
+  - id: HM-RT-TELEMETRY-STUB
+    type: pipeline
+    title: Telemetry routing Phase 2 stubs
+    status: IMPLEMENTED_INACTIVE
+  - id: HM-OUTBOX-BILLING
+    type: consumer
+    title: Vehicle registry lifecycle outbox to billing quantity
+    status: CONFIRMED
+    authority: vehicle-onboarding
+  - id: HM-GAP-SANDBOX
+    type: gap
+    title: Sandbox fleet not certified safe
+    status: OPEN
+    finding: HM-F-002
+  - id: HM-GAP-PROVIDER-DOCS
+    type: gap
+    title: Provider public docs not pin-verified
+    status: OPEN
+    finding: HM-F-003
+  - id: HM-F-001
+    type: gap
+    title: Default ENV live when unset
+    status: OPEN
+    finding: HM-F-001
