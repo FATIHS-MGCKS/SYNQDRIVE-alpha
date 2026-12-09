@@ -10,7 +10,8 @@
 | AUDIT_MODE | Repository bootstrap + disposable Postgres evidence index |
 | PRODUCTION_BASELINE | P1R owner-authorized read-only 2026-12-08: `EXPOSURE_FOUND`; sanitized evidence retained |
 | P1_CONTRACT | **REGISTERED** 2026-12-07 — [`contracts/`](contracts/) (implementation binding P2–P7) |
-| P2_IMPLEMENTATION | Integrity/atomicity backend branch; production rollout **BLOCKED** |
+| P2_IMPLEMENTATION | Integrity/atomicity merged PR #2566 @ `64b378753`; production rollout **BLOCKED** |
+| P3_P7_PLAN | **ADMITTED** 2026-12-09 — plan SHA `9993e65488c151a2612f809ce45091c00ade1635`; [`plans/BILLING_P3_P7_PLAN_ADMISSION_RECORD.md`](plans/BILLING_P3_P7_PLAN_ADMISSION_RECORD.md) |
 
 ## Scope (repository, confirmed)
 
