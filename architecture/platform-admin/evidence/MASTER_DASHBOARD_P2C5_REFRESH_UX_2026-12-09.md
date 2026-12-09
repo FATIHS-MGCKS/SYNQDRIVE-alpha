@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| Operation | `SYNQDRIVE_P2C5_PR2572_FINAL_ACCEPTANCE_AND_SYNC` |
+| Operation | `SYNQDRIVE_P2C5_PR2572_CONFLICT_AND_REGRESSION_REMEDIATION` |
 | PR | [#2572](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2572) |
 | Owner decision | OD-P2C-04 |
 | Branch | `cursor/master-dashboard-p2c5-refresh-ux-90d9` |
 | Pre-sync seal SHA | `92f64d3ddbfba0c4b5f12f5adea68e2025ba9d6b` |
-| Latest main (verified target) | `8e1e9bb9ae4b3caff0e6e620aecd5fb8b1870aef` |
+| Latest main (sync target) | `55b5ea0e42ef2e11f17aa5db4b6ad9150a0561b7` |
 | Refresh authority | `frontend/src/master/dashboard/operational-cache.ts` (`OperationalFetchIntent`, `refreshUi`) |
 
 ## P2C.4 baseline acceptance
@@ -17,7 +17,7 @@
 | Merged | PR #2568 → `f71adde0e868f8c08a411c0b9210d503da53b3e9` |
 | Pre-merge exact-head | `4073cf400e662290562e23eb9be3d7a4ca06e42c`, run `48187677529`, 15/15, `EVIDENCE_COMPLETE_OK` |
 | Post-merge main cert (superseded) | run `48250054448` on `f71adde0` — **`completed` / `cancelled`** (not valid admission) |
-| Successor main cert | run `48254048053` on `8e1e9bb9` — successor baseline for Billing P3–P7 merge on main |
+| Successor main cert (verified) | SHA `8e1e9bb9ae4b3caff0e6e620aecd5fb8b1870aef`, run `48254048053`, aggregate job `148214060544`, **15/15 PASS**, `EVIDENCE_COMPLETE_OK=YES` |
 
 ## Admission sequencing deviation (transparent)
 
@@ -27,6 +27,14 @@
 | Actual deviation | P2C.5 implementation began while `48250054448` was still **`queued`**, then concluded **`cancelled`** — not a completed 15/15 admission |
 | Truthful baseline | P2C.4 pre-merge seal on `4073cf400` remains authoritative for P2C.4; P2C.5 does not retroactively claim `48250054448` as admission |
 | P2C.5 certification | PR #2572 exact-head integrated certification after merge with `8e1e9bb9` (Billing P3–P7 governance preserved) |
+
+## CI regression remediation (workflow `48258906032` / job `148174986418`)
+
+| Test | Root cause | Fix |
+|------|------------|-----|
+| TIME21 / SEC14 (`operational-cache.p2b3-consumer-parity`) | Dispatch `finally` called `commitSnapshot()` without `atResponseReceipt`, marking `currentStatusExpired` true after successful fetch → `platformCritical` false in nav parity | `commitSnapshot({ atResponseReceipt: serverEvaluatedAtMs != null && verificationState === 'VERIFIED' })` on teardown (`f0cd62fb4`) |
+| EDGE-01 (`operational-projection.r2`) | Same: verified projection at HTTP response receipt overwritten by inflight teardown snapshot | Same fix |
+| SEAL-03 (`operational-projection.r2`) | Same: immediate post-fetch `currentStatusExpired` true before projection tick advance | Same fix |
 
 ## Force=true caller audit (UX intent)
 
