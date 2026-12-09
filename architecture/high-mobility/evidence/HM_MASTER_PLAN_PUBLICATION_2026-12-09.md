@@ -20,7 +20,6 @@
 | Security | `HM_MASTER_PLAN_INDEPENDENT_SECURITY_REVIEW.md` | PASS_PLAN_FOR_OWNER_REVIEW |
 | Execution governance | `HM_MASTER_PLAN_INDEPENDENT_EXECUTION_GOVERNANCE_REVIEW.md` | PASS_PLAN_FOR_OWNER_REVIEW |
 
-| FINAL_REMOTE_HEAD_SHA | `e30b0081cd9ecc3a92c0f9de4f11cbfe0ecca617` |
-| EXACT_HEAD_CI | **PENDING** at publication commit — subscription `sub_36b67b58-a46d-47ff-9a3f-360f4dbdf9d7` |
-
-Update CI row to SUCCESS when all mandatory checks complete without failures on published HEAD.
+| FINAL_REMOTE_HEAD_SHA | `764c921b0c9dd801c925a08358259f5dd79274d3` |
+| EXACT_HEAD_CI | **SUCCESS** — 18/18 checks completed without failures (2026-12-09 Europe/Berlin; subscription `sub_36b67b58-a46d-47ff-9a3f-360f4dbdf9d7`) |
+| FINAL_VERDICT_EXPORT | **PLAN_READY_FOR_OWNER_REVIEW** |
