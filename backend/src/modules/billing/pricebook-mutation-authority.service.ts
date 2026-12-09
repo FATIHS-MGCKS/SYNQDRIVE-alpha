@@ -21,6 +21,7 @@ import {
   tierValidationFailed,
   translatePricebookDatabaseError,
 } from './pricebook-mutation.errors';
+import { insertOutboxParentPriceVersionGuardReference } from './pricebook-version-guard-reference';
 
 export const PRICEBOOK_MUTATION_BUDGET_MS = 750;
 export const PRICEBOOK_MUTATION_CLEANUP_BUDGET_MS = 200;
@@ -601,20 +602,7 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
                )) +
            (SELECT count(*) FROM billing_organization_price_overrides WHERE price_version_id = $1) +
            (SELECT count(*) FROM billing_stripe_catalog_mappings WHERE price_version_id = $1) +
-           (SELECT count(*) FROM billing_domain_event_outbox o
-            WHERE o.aggregate_id = $1::text
-              AND o.status IN ('PENDING','PROCESSING','FAILED','DEAD_LETTER')) +
-           (SELECT count(*) FROM billing_domain_event_outbox_deliveries d
-            JOIN billing_domain_event_outbox o ON o.id = d.outbox_event_id
-            WHERE o.aggregate_id = $1::text
-              AND d.status IN ('PENDING','PROCESSING','DEAD_LETTER')) +
-           (SELECT count(*) FROM billing_commands c
-            WHERE c.status IN ('PENDING','PROCESSING','FAILED')
-              AND (
-                c.aggregate_id = $1::text
-                OR c.request_payload->>'priceVersionId' = $1::text
-                OR c.request_payload->>'priceVersionID' = $1::text
-              ))
+           (SELECT count(*) FROM billing_price_version_guard_references WHERE price_version_id = $1)
          )::text AS reference_count`,
         [priceVersionId],
       );
@@ -1516,21 +1504,29 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
       idempotencyKey,
       externalTarget: this.resolveExternalTarget(),
     };
-    await client.query(
+    const outboxId = randomUUID();
+    const inserted = await client.query(
       `INSERT INTO billing_domain_event_outbox (
          id, event_type, aggregate_type, aggregate_id, payload_version, payload,
          occurred_at, status, retry_count, idempotency_key, created_at
        ) VALUES ($1,'billing.price_version.published','BillingPriceVersion',$2,2,$3::jsonb,
                  $4,'PENDING',0,$5,transaction_timestamp())
-       ON CONFLICT (idempotency_key) DO NOTHING`,
+       ON CONFLICT (idempotency_key) DO NOTHING
+       RETURNING id`,
       [
-        randomUUID(),
+        outboxId,
         input.priceVersionId,
         JSON.stringify(payload),
         input.publishedAt,
         idempotencyKey,
       ],
     );
+    if ((inserted.rowCount ?? 0) > 0) {
+      await insertOutboxParentPriceVersionGuardReference(client, {
+        priceVersionId: input.priceVersionId,
+        outboxEventId: inserted.rows[0]?.id ?? outboxId,
+      });
+    }
     // P2 protocol isolation: no delivery row is created. The v1 billing.primary
     // consumer can only claim delivery rows and therefore cannot claim payload-v2.
   }
