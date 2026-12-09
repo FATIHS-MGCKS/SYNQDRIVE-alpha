@@ -17,6 +17,7 @@ import { Pool } from 'pg';
 import { PricebookMutationAuthorityService } from './pricebook-mutation-authority.service';
 import { PricebookService } from './pricebook.service';
 import { assertPricebookPublishDisposablePostgres } from './testing/pricebook-publish-disposable-postgres-preflight';
+import { syncPriceBookVersionCounterForTest } from './testing/pricebook-version-counter-test.util';
 
 const OPT_IN = 'PRICEBOOK_PUBLISH_POSTGRES_INTEGRATION';
 const LIVE = process.env[OPT_IN] === '1';
@@ -80,6 +81,7 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
       currency: 'EUR',
     },
   });
+  await syncPriceBookVersionCounterForTest(prisma, book.id);
   return { book, catalog };
 }
 
@@ -89,7 +91,7 @@ async function seedDraft(
   versionNumber = 1,
   unitPriceCents = 1000,
 ) {
-  return prisma.billingPriceVersion.create({
+  const version = await prisma.billingPriceVersion.create({
     data: {
       priceBookId: bookId,
       versionNumber,
@@ -109,6 +111,8 @@ async function seedDraft(
     },
     include: { tiers: true },
   });
+  await syncPriceBookVersionCounterForTest(prisma, bookId);
+  return version;
 }
 
 (LIVE ? describe : describe.skip)('P2 pricebook integrity and atomicity (postgres)', () => {

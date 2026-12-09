@@ -13,6 +13,7 @@ import { Pool } from 'pg';
 import { interceptPoolConnectQueries } from './testing/pricebook-pool-query-mock';
 import { PricebookMutationAuthorityService } from './pricebook-mutation-authority.service';
 import { assertPricebookPublishDisposablePostgres } from './testing/pricebook-publish-disposable-postgres-preflight';
+import { syncPriceBookVersionCounterForTest } from './testing/pricebook-version-counter-test.util';
 
 const OPT_IN = 'PRICEBOOK_PUBLISH_POSTGRES_INTEGRATION';
 const LIVE = process.env[OPT_IN] === '1';
@@ -58,6 +59,7 @@ async function seedBook(prisma: PrismaClient, prefix: string, catalogStatus: 'AC
       currency: 'EUR',
     },
   });
+  await syncPriceBookVersionCounterForTest(prisma, book.id);
   return { book, catalog };
 }
 
