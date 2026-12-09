@@ -1,0 +1,180 @@
+# USR-P3B.4 SEAL-D — permanent Security & Access Vitest + Playwright certification (PR #2554).
+name: USR-P3B.4 SEAL-D Security & Access frontend CI
+
+on:
+  pull_request:
+    paths:
+      - 'frontend/src/master/security-access/**'
+      - 'frontend/src/master/security-access/useMasterIdentityPrivilegedMutations.ts'
+      - 'frontend/src/master/security-access/master-security-governance-admission.ts'
+      - 'frontend/src/master/App.tsx'
+      - 'frontend/src/master/master-app-mfa-lifecycle.ts'
+      - 'frontend/src/master/master-mfa-step-up-orchestration.ts'
+      - 'frontend/src/master/master-step-up-retry-scope.ts'
+      - 'frontend/src/master/master-mfa-step-up-orchestration.test.ts'
+      - 'frontend/src/master/master-step-up-retry-scope.test.ts'
+      - 'frontend/src/master/master-app-mfa-lifecycle.integration.test.ts'
+      - 'frontend/src/lib/auth-api-transport.ts'
+      - 'frontend/src/lib/auth-api-transport.continuity.test.ts'
+      - 'frontend/src/lib/auth-session-refresh.ts'
+      - 'frontend/src/lib/mfa-step-up-admission.ts'
+      - 'frontend/src/lib/mfa.ts'
+      - 'frontend/src/lib/mfa-*.ts'
+      - 'frontend/src/components/mfa/**'
+      - 'backend/scripts/test/ci-playwright-install-chromium.sh'
+      - 'backend/scripts/test/usr-p3b4-seal-d-ci-gate.sh'
+      - 'frontend/e2e/master-security-access-*.spec.ts'
+      - 'frontend/e2e/security-access-*.ts'
+      - 'frontend/e2e/security-access-fixtures.ts'
+      - 'frontend/e2e/security-access-p3a3c-fixtures.ts'
+      - 'frontend/e2e/seal-c-evidence.ts'
+      - 'frontend/e2e/negative-harness-only/**'
+      - 'frontend/src/test-fixtures/negative-harness-only/**'
+      - 'frontend/e2e/playwright.config.ts'
+      - 'frontend/package.json'
+      - 'frontend/package-lock.json'
+      - 'frontend/vitest.config.ts'
+      - 'frontend/vitest.seal-d-negative-harness.config.ts'
+      - 'backend/scripts/test/usr-p3b4-seal-d-**'
+      - '.github/workflows/usr-p3b4-seal-d-frontend-ci.yml'
+  push:
+    branches:
+      - 'cursor/usr-p3b4-frontend-implementation-44c2'
+    paths:
+      - 'frontend/src/master/security-access/**'
+      - 'frontend/src/master/security-access/useMasterIdentityPrivilegedMutations.ts'
+      - 'frontend/src/master/security-access/master-security-governance-admission.ts'
+      - 'frontend/src/master/App.tsx'
+      - 'frontend/src/master/master-app-mfa-lifecycle.ts'
+      - 'frontend/src/master/master-mfa-step-up-orchestration.ts'
+      - 'frontend/src/master/master-step-up-retry-scope.ts'
+      - 'frontend/src/master/master-mfa-step-up-orchestration.test.ts'
+      - 'frontend/src/master/master-step-up-retry-scope.test.ts'
+      - 'frontend/src/master/master-app-mfa-lifecycle.integration.test.ts'
+      - 'frontend/src/lib/auth-api-transport.ts'
+      - 'frontend/src/lib/auth-api-transport.continuity.test.ts'
+      - 'frontend/src/lib/auth-session-refresh.ts'
+      - 'frontend/src/lib/mfa-step-up-admission.ts'
+      - 'frontend/src/lib/mfa.ts'
+      - 'frontend/src/lib/mfa-*.ts'
+      - 'frontend/src/components/mfa/**'
+      - 'backend/scripts/test/ci-playwright-install-chromium.sh'
+      - 'backend/scripts/test/usr-p3b4-seal-d-ci-gate.sh'
+      - 'frontend/e2e/master-security-access-*.spec.ts'
+      - 'frontend/e2e/security-access-*.ts'
+      - 'frontend/e2e/security-access-fixtures.ts'
+      - 'frontend/e2e/security-access-p3a3c-fixtures.ts'
+      - 'frontend/e2e/seal-c-evidence.ts'
+      - 'frontend/e2e/negative-harness-only/**'
+      - 'frontend/src/test-fixtures/negative-harness-only/**'
+      - 'frontend/e2e/playwright.config.ts'
+      - 'frontend/package.json'
+      - 'frontend/package-lock.json'
+      - 'frontend/vitest.config.ts'
+      - 'frontend/vitest.seal-d-negative-harness.config.ts'
+      - 'backend/scripts/test/usr-p3b4-seal-d-**'
+      - '.github/workflows/usr-p3b4-seal-d-frontend-ci.yml'
+      - 'architecture/platform-reorientation/PROGRESS_LEDGER.md'
+  workflow_dispatch:
+
+concurrency:
+  group: usr-p3b4-seal-d-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+
+# push + pull_request share path filters; PROGRESS_LEDGER listed on push so merge-main attestation re-triggers when PR sync is conflict-blocked.
+
+env:
+  NODE_VERSION: '20'
+
+jobs:
+  seal-d-gate-negative-harness:
+    name: USR-P3B.4 SEAL-D gate negative harness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: bash backend/scripts/test/usr-p3b4-seal-d-frontend-gate-negative-harness.sh
+
+  seal-d-vitest:
+    name: USR-P3B.4 SEAL-D Vitest (Security & Access expanded floor)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - name: Run expanded Vitest floor
+        run: bash backend/scripts/test/usr-p3b4-seal-d-vitest-gate.sh
+        env:
+          USR_P3B4_SEAL_D_VITEST_REPORT_DIR: ${{ github.workspace }}/usr-p3b4-seal-d-evidence/vitest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: usr-p3b4-seal-d-vitest-reports-${{ github.run_id }}
+          path: |
+            usr-p3b4-seal-d-evidence/vitest/**
+          retention-days: 14
+
+  seal-d-playwright:
+    name: USR-P3B.4 SEAL-D Playwright (Security & Access browser)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: bash ../backend/scripts/test/ci-playwright-install-chromium.sh
+        working-directory: frontend
+      - run: npx playwright install --with-deps webkit
+        working-directory: frontend
+      - name: Run mandatory Playwright matrix
+        run: bash backend/scripts/test/usr-p3b4-seal-d-playwright-gate.sh
+        env:
+          USR_P3B4_SEAL_D_PLAYWRIGHT_REPORT_DIR: ${{ github.workspace }}/usr-p3b4-seal-d-evidence/playwright
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: usr-p3b4-seal-d-playwright-reports-${{ github.run_id }}
+          path: |
+            usr-p3b4-seal-d-evidence/playwright/**
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: usr-p3b4-seal-d-playwright-diagnostics-${{ github.run_id }}
+          path: |
+            frontend/playwright-report/**
+            frontend/test-results/**
+          retention-days: 14
+
+  seal-d-ci-gate:
+    name: USR-P3B.4 SEAL-D CI gate
+    if: ${{ always() }}
+    needs:
+      - seal-d-gate-negative-harness
+      - seal-d-vitest
+      - seal-d-playwright
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Evaluate mandatory SEAL-D jobs
+        run: >-
+          bash backend/scripts/test/usr-p3b4-seal-d-ci-gate.sh
+          "${{ needs.seal-d-gate-negative-harness.result }}"
+          "${{ needs.seal-d-vitest.result }}"
+          "${{ needs.seal-d-playwright.result }}"

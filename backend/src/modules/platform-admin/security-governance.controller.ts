@@ -43,6 +43,7 @@ import {
 } from './dto/master-security-membership.dto';
 import { MasterSecurityMembershipRoleChangeDto } from './dto/master-security-membership-role.dto';
 import { MasterSecurityGlobalAccountLifecycleDto } from './dto/master-security-global-account-lifecycle.dto';
+import { MasterSecuritySessionRevokeDto } from './dto/master-security-session-revoke.dto';
 
 type AuthedRequest = SessionRevocationAuditRequest;
 
@@ -124,11 +125,13 @@ export class SecurityGovernanceController {
     @Param('userId') userId: string,
     @Param('sessionId') sessionId: string,
     @Req() req: AuthedRequest,
+    @Body() body?: MasterSecuritySessionRevokeDto,
   ) {
     const { revoked } = await this.sessionAudit.revokeTargetSessionWithAtomicAudit({
       req,
       targetUserId: userId,
       sessionId,
+      securityOperationId: body?.securityOperationId,
     });
     return { revoked };
   }
@@ -138,10 +141,15 @@ export class SecurityGovernanceController {
   @UseGuards(StepUpGuard)
   @RequireStepUp(STEP_UP_ACTION.REVOKE_OTHER_USER_SESSIONS)
   @HttpCode(HttpStatus.OK)
-  async revokeAllSessions(@Param('userId') userId: string, @Req() req: AuthedRequest) {
+  async revokeAllSessions(
+    @Param('userId') userId: string,
+    @Req() req: AuthedRequest,
+    @Body() body?: MasterSecuritySessionRevokeDto,
+  ) {
     await this.sessionAudit.revokeAllTargetSessionsWithAtomicAudit({
       req,
       targetUserId: userId,
+      securityOperationId: body?.securityOperationId,
     });
     return { revoked: true };
   }

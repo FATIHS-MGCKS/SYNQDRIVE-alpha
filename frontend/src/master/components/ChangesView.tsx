@@ -36,6 +36,24 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'usr-p3b4c-defect-remediation-2026-12-09',
+    version: '4.9.5042',
+    title: 'USR-P3B.4C — MFA HTTP PG fixture + governed deletion UI reactivity',
+    summary: [
+      'R10-MFA positive HTTP PostgreSQL case uses challenge-issued GLOBAL step-up grant (dual MasterAdminMfaGuard + StepUpGuard stack); scoped-only MFA_RESET_OTHER_USER grant was invalid fixture (403).',
+      'Governed deletion unresolved store notifies React subscribers; UserDetailDrawer disables delete after ambiguous transport without stale enabled button (SEAL-B1 D01).',
+      'Prior closeout FAIL @ c73c023 preserved in evidence; new exact-head CI required on remediation SHA.',
+    ],
+    reason: 'P0 acceptance blockers in USR P3B.4 SEAL-D Vitest and USR-P3A PostgreSQL R10-MFA scenarios.',
+    previousBehavior:
+      'MFA HTTP test minted action-scoped grant incompatible with MasterAdminMfaGuard; external deletion store updated without re-rendering drawer footer.',
+    details:
+      'architecture/users-and-invites/evidence/USR_P3B4C_INDEPENDENT_FINAL_ACCEPTANCE.md; usr-p3b4-http-contract.postgres.integration.spec.ts; governed-deletion-unresolved-store.ts; UserDetailDrawer.tsx',
+    affectsArchitecture: true,
+    module: 'Users & Invites',
+    createdAt: '2026-12-09T07:25:00.000Z',
+  },
+  {
     id: 'v2b-pr5-provider-billing-outbox-parity-2026-11-24',
     version: '4.9.5041',
     title: 'V2B-PR5 — provider billing / outbox parity certification (DIMO vs HM canonical)',

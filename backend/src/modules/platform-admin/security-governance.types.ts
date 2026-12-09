@@ -59,8 +59,11 @@ export interface GovernanceGlobalProfileDto {
 }
 
 export interface GovernanceUserMembershipDto {
+  membershipId: string;
   organizationId: string;
   organizationName: string;
+  organizationStatus: string | null;
+  organizationRoleId: string | null;
   role: string;
   roleLabel: string;
   status: string;

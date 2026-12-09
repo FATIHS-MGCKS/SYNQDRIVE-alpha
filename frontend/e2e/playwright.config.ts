@@ -6,16 +6,23 @@ const mobileChromium = {
 };
 
 const p2b5PlaywrightJsonReport = process.env.MASTER_DASHBOARD_P2B5_PLAYWRIGHT_JSON_REPORT;
+/** SEAL-D (`USR_P3B4_SEAL_D_PLAYWRIGHT_JSON_REPORT`) supplies per-suite JSON; P2B5 may set its own path. */
+const sealDPlaywrightJsonReport = process.env.USR_P3B4_SEAL_D_PLAYWRIGHT_JSON_REPORT;
 const reporters: Parameters<typeof defineConfig>[0]['reporter'] = [
   ['list'],
   ['html', { open: 'never', outputFolder: 'playwright-report' }],
 ];
-if (p2b5PlaywrightJsonReport) {
-  reporters.push(['json', { outputFile: p2b5PlaywrightJsonReport }]);
+const playwrightJsonReport = p2b5PlaywrightJsonReport ?? sealDPlaywrightJsonReport;
+if (playwrightJsonReport) {
+  reporters.push(['json', { outputFile: playwrightJsonReport }]);
 }
 
 export default defineConfig({
   testDir: '.',
+  testIgnore:
+    process.env.USR_P3B4_SEAL_D_INCLUDE_NEGATIVE_HARNESS === '1'
+      ? []
+      : ['**/negative-harness-only/**'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

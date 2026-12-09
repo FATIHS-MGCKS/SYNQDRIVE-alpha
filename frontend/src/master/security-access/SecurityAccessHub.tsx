@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { AuthoritativeUsersListReadResult } from './security-access-read-result';
 import { Download, RefreshCw } from 'lucide-react';
 import { MasterPageHeader } from '../shell';
 import { useSecurityAttentionSummary } from './useSecurityAccess';
@@ -32,7 +33,15 @@ export function SecurityAccessHub({ onOpenOrganization, identityMutations }: Sec
   const [location, setLocation] = useState<SecurityAccessLocation>(initial);
   const [exportOpen, setExportOpen] = useState(false);
   const [createUserOpen, setCreateUserOpen] = useState(false);
-  const [usersListGeneration, setUsersListGeneration] = useState(0);
+  const usersListRefreshRef = useRef<(() => Promise<AuthoritativeUsersListReadResult>) | null>(null);
+  const registerUsersListRefresh = useCallback((fn: (() => Promise<AuthoritativeUsersListReadResult>) | null) => {
+    usersListRefreshRef.current = fn;
+  }, []);
+  const refreshUsersListAuthoritative = useCallback(async (): Promise<AuthoritativeUsersListReadResult> => {
+    const fn = usersListRefreshRef.current;
+    if (!fn) return { status: 'not_required' };
+    return fn();
+  }, []);
   const summary = useSecurityAttentionSummary(loadError);
 
   const navigate = useCallback((patch: Partial<SecurityAccessLocation>, replace = false) => {
@@ -115,16 +124,20 @@ export function SecurityAccessHub({ onOpenOrganization, identityMutations }: Sec
 
       {location.section === 'users' && (
         <SecurityUsersTab
-          key={usersListGeneration}
           variant="users"
           organizationId={location.organizationId}
           onOpenUser={(userId) => navigate({ userId })}
           onCreateUser={() => setCreateUserOpen(true)}
+          registerListRefresh={registerUsersListRefresh}
         />
       )}
 
       {location.section === 'master-admins' && (
-        <SecurityUsersTab variant="master-admins" onOpenUser={(userId) => navigate({ userId })} />
+        <SecurityUsersTab
+          variant="master-admins"
+          onOpenUser={(userId) => navigate({ userId })}
+          registerListRefresh={registerUsersListRefresh}
+        />
       )}
 
       {location.section === 'roles' && (
@@ -156,19 +169,23 @@ export function SecurityAccessHub({ onOpenOrganization, identityMutations }: Sec
         />
       )}
 
-      <UserDetailDrawer
-        userId={location.userId}
-        contextLabel={
-          location.section === 'master-admins'
-            ? t('master.securityAccess.hub.contextPlatformAdmin')
-            : t('master.securityAccess.hub.contextUser')
-        }
-        onClose={() => navigate({ userId: null }, true)}
-        onOpenAudit={(id) => navigate({ section: 'audit', auditId: id, userId: null })}
-        onOpenOrganization={onOpenOrganization}
-        onUserDeleted={() => navigate({ userId: null }, true)}
-        identityMutations={identityMutations}
-      />
+      {identityMutations && (
+        <UserDetailDrawer
+          userId={location.userId}
+          contextLabel={
+            location.section === 'master-admins'
+              ? t('master.securityAccess.hub.contextPlatformAdmin')
+              : t('master.securityAccess.hub.contextUser')
+          }
+          onClose={() => navigate({ userId: null }, true)}
+          onOpenAudit={(id) => navigate({ section: 'audit', auditId: id, userId: null })}
+          onOpenOrganization={onOpenOrganization}
+          onUserDeleted={() => navigate({ userId: null }, true)}
+          onUsersListRefresh={refreshUsersListAuthoritative}
+          onAttentionRefresh={() => summary.refreshAuthoritative()}
+          identityMutations={identityMutations}
+        />
+      )}
 
       <RoleDetailDrawer
         roleId={location.roleId}
@@ -192,9 +209,9 @@ export function SecurityAccessHub({ onOpenOrganization, identityMutations }: Sec
       <CreateGlobalUserDialog
         open={createUserOpen}
         onOpenChange={setCreateUserOpen}
-        onListRefresh={() => setUsersListGeneration((g) => g + 1)}
+        onListRefresh={() => void refreshUsersListAuthoritative()}
         onOpenCreatedUser={(userId) => {
-          setUsersListGeneration((g) => g + 1);
+          void refreshUsersListAuthoritative();
           navigate({ userId });
           setCreateUserOpen(false);
         }}

@@ -69,4 +69,39 @@
 
 **Evidence:** [USR_P3B3_GLOBAL_ACCOUNT_LIFECYCLE.md](../evidence/USR_P3B3_GLOBAL_ACCOUNT_LIFECYCLE.md).
 
+## USR-P3B.4 frontend integration (2026-12-01)
+
+| ID | Status | Decision |
+|----|--------|----------|
+| **USR-P3B4-OWN-01** | **OWNER_APPROVED** | `EXISTING_DELETION_SECURITY_PARITY` — retain governed `DELETE /admin/users/:id` via retention module; integrate into canonical privileged orchestration; **no** new comprehensive privacy-management or deletion-assessment dashboard |
+| **USR-P3B4-OWN-02** | **OWNER_APPROVED** | `MASTER_BILLING_OUT_OF_SCOPE` — **no** platform-wide MASTER_BILLING grant/revoke UI in P3B.4; existing backend and authorized surfaces unchanged |
+
+**Verbatim owner attestation (2026-12-01):**
+
+> Ich genehmige USR-P3B4-OWN-01: EXISTING_DELETION_SECURITY_PARITY sowie USR-P3B4-OWN-02: MASTER_BILLING_OUT_OF_SCOPE. Ich autorisiere die vollständige P3B.4B-Implementierung in einem zusammenhängenden PR einschließlich der identifizierten API-Vertragskorrekturen. Keine neue IAM-Architektur, kein Merge, kein Deployment, kein Produktionszugriff und keine Feature-Flag-Aktivierung. Erstelle den vollständigen Cursor-Prompt.
+
+## USR-P3B.4 SEAL-C CI heap configuration (2026-12-06)
+
+| ID | Status | Decision |
+|----|--------|----------|
+| **OWN-CI-01** | **OWNER_APPROVED** | `RETAIN_TYPECHECK_HEAP_CONFIGURATION` — retain existing V8 heap limits only: Dashboard P2B5 gate manifest **12288** MB; Vehicle Detail production-readiness workflow backend typecheck **8192** MB; Legal Documents production-readiness workflow backend typecheck **8192** MB; conditional on sufficient GitHub runner resources; **no** further heap increases, runner-size changes, disabled typechecks, or additional workflow YAML |
+
+**Verbatim owner attestation (2026-12-06):**
+
+> Ich genehmige OWN-CI-01: RETAIN_TYPECHECK_HEAP_CONFIGURATION mit Dashboard 12288 MB sowie Vehicle und Legal jeweils 8192 MB, unter der Voraussetzung ausreichender Runner-Ressourcen. Keine weiteren Workflow-Änderungen, kein Merge, kein Deployment und kein Produktionszugriff. Erstelle den abschließenden SEAL-C Cursor-Prompt.
+
+**OWN-CI-01 heap impact (`33ce3be38` vs prior shell-only backend `tsc`):** Before, P2B5 `GATE_TYPECHECK` applied `NODE_OPTIONS=--max-old-space-size=12288` only to `backend` `npx tsc --noEmit`. After `33ce3be38`, the same **12288** MB cap applies to the **entire** manifest shell (backend `tsc` + frontend `npm ci` + `npx tsc -b`). CI attestation on `33ce3be38`: P2B5 + critical gates green once; empty-commit retriggers still OOM-flake at authorized caps. **Owner decision open (not implemented):** whether to export the 12288 shell-wide pattern to other workflows or revert to backend-only export — no further manifest edits in SEAL-C closeout.
+
+**#2554 ↔ `main` after #2559 merge (2026-12-07):** PR #2554 integrates merged **#2559** `bounded-typecheck.mjs --ci` for `GATE_TYPECHECK` — **no** remaining dashboard-manifest deviation vs `main` for typecheck; **no** shell-wide `12288` export on #2554 (Vehicle/Legal workflow YAML restored to `main` caps). Shell-wide export question **moot** for dashboard gate on current `main` lineage.
+
+**Approved paths (frozen under this decision):**
+
+- `backend/scripts/test/master-dashboard-p2b5-gate-suite-manifest.json` — `GATE_TYPECHECK` `NODE_OPTIONS=--max-old-space-size=12288` (exported for backend **and** frontend `tsc` legs; same approved cap)
+- `.github/workflows/vehicle-detail-production-readiness.yml` — backend typecheck `NODE_OPTIONS=--max-old-space-size=8192`
+- `.github/workflows/legal-documents-production-readiness.yml` — backend typecheck `NODE_OPTIONS=--max-old-space-size=8192`
+
+**Not authorized:** further workflow mutations, gate weakening, merge, deploy, production access.
+
+**Operational evidence:** successful exact-HEAD certification at `5b3cf4c7a1ca62f83843210a51958ce42e6c84f8` (see PR #2554 SEAL-C attestation). Original OOM at 6144 MB (Typecheck) documented on predecessor SHAs; PG harness MFA TOTP window correction at `8cce18e3534d241dacda723a4102d082d015a7f7` preserved.
+
 Historical org/IAM decisions remain in `architecture/organizations/` and flat `architecture/IAM_*.md`.

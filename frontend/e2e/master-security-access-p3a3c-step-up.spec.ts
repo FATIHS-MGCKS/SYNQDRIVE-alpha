@@ -17,7 +17,7 @@ import {
   resetP3a3cFixtureState,
 } from './security-access-p3a3c-fixtures';
 
-const EVIDENCE_DIR = '/opt/cursor/artifacts';
+import { ensureSealCEvidenceDir, sealCEvidencePath } from './seal-c-evidence';
 
 async function seedStepUpAuth(page: Page, locale: 'de' | 'en' = 'en') {
   const token = buildSyntheticAccessJwt(mockMasterSidebarAdmin.id, 'fam-e2e-master');
@@ -34,6 +34,10 @@ const viewports = [
 ] as const;
 
 test.describe.configure({ timeout: 120_000 });
+
+test.beforeAll(async () => {
+  await ensureSealCEvidenceDir();
+});
 
 async function openCreateForm(page: Page) {
   await page.getByTestId('security-access-tab-users').click();
@@ -125,7 +129,7 @@ for (const vp of viewports) {
       expect(attempts[1]?.headers['x-step-up-token']).toBe('fixture-step-up-grant');
       expect(attempts[0]?.body).toEqual(attempts[1]?.body);
       if (vp.name === 'desktop' && theme === 'light') {
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'p3a3c-step-up-create-result.png') });
+        await page.screenshot({ path: sealCEvidencePath( 'p3a3c-step-up-create-result.png') });
       }
     });
   }
@@ -183,7 +187,7 @@ for (const vp of viewports) {
       expect(patches[1]?.headers['x-step-up-token']).toBe('fixture-step-up-grant');
       expect(patches[0]?.body).toEqual(patches[1]?.body);
       if (vp.name === 'desktop' && theme === 'light') {
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'p3a3c-step-up-profile.png') });
+        await page.screenshot({ path: sealCEvidencePath( 'p3a3c-step-up-profile.png') });
       }
     });
 

@@ -13,6 +13,14 @@ import type {
   PlatformRoleSummaryDto,
   SecurityAttentionSummaryDto,
 } from './types';
+import type {
+  AuthoritativeAttentionReadResult,
+  AuthoritativeSessionsReadResult,
+  AuthoritativeUserDetailReadResult,
+  AuthoritativeUsersListReadResult,
+} from './security-access-read-result';
+import { hasUnresolvedGovernedDeletion } from './governed-deletion-unresolved-store';
+import { parseHttpErrorStatusFromUnknown } from '../../lib/http-error-code';
 
 type LoadErrorKey = 'attention' | 'users' | 'userDetail' | 'platformRoles' | 'orgRoles' | 'auditLog' | 'own';
 
@@ -23,22 +31,30 @@ export function useSecurityAttentionSummary(loadError: (k: LoadErrorKey) => stri
   const [fetchedAt, setFetchedAt] = useState<number | null>(null);
   const requestIdRef = useRef(0);
 
-  const load = useCallback(async () => {
+  const refreshAuthoritative = useCallback(async (): Promise<AuthoritativeAttentionReadResult> => {
     const requestId = ++requestIdRef.current;
     setLoading(true);
     setError(null);
     try {
       const res = await api.admin.securityAccess.attentionSummary();
-      if (requestId !== requestIdRef.current) return;
+      if (requestId !== requestIdRef.current) return { status: 'stale' };
       setData(res);
       setFetchedAt(Date.now());
+      setError(null);
+      return { status: 'success', data: res };
     } catch (e: unknown) {
-      if (requestId !== requestIdRef.current) return;
-      setError(getErrorMessage(e, loadError('attention')));
+      if (requestId !== requestIdRef.current) return { status: 'stale' };
+      const message = getErrorMessage(e, loadError('attention'));
+      setError(message);
+      return { status: 'failed', error: message };
     } finally {
       if (requestId === requestIdRef.current) setLoading(false);
     }
   }, [loadError]);
+
+  const load = useCallback(async () => {
+    await refreshAuthoritative();
+  }, [refreshAuthoritative]);
 
   useEffect(() => {
     void load();
@@ -48,7 +64,7 @@ export function useSecurityAttentionSummary(loadError: (k: LoadErrorKey) => stri
 
   const isStale = fetchedAt != null && Date.now() - fetchedAt > SECURITY_ACCESS_STALE_MS;
 
-  return { data, loading, error, isStale, refresh: load };
+  return { data, loading, error, isStale, refresh: load, refreshAuthoritative };
 }
 
 export interface SecurityUsersQuery {
@@ -66,31 +82,39 @@ export function useSecurityUsers(query: SecurityUsersQuery, enabled: boolean, lo
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const requestIdRef = useRef(0);
-  const queryKey = JSON.stringify(query);
 
-  const load = useCallback(async () => {
-    if (!enabled) return;
+  const refreshAuthoritative = useCallback(async (): Promise<AuthoritativeUsersListReadResult> => {
+    if (!enabled) return { status: 'not_required' };
     const requestId = ++requestIdRef.current;
+    const queryAtRequest = query;
+    const queryKeyAtRequest = JSON.stringify(queryAtRequest);
     setLoading(true);
     setError(null);
     try {
-      const res = await api.admin.securityAccess.listUsers(query);
-      if (requestId !== requestIdRef.current) return;
+      const res = await api.admin.securityAccess.listUsers(queryAtRequest);
+      if (requestId !== requestIdRef.current) return { status: 'stale' };
+      if (JSON.stringify(query) !== queryKeyAtRequest) return { status: 'stale' };
       setResult(res);
+      return { status: 'success' };
     } catch (e: unknown) {
-      if (requestId !== requestIdRef.current) return;
-      setError(getErrorMessage(e, loadError('users')));
-      setResult(null);
+      if (requestId !== requestIdRef.current) return { status: 'stale' };
+      const message = getErrorMessage(e, loadError('users'));
+      setError(message);
+      return { status: 'failed', error: message };
     } finally {
       if (requestId === requestIdRef.current) setLoading(false);
     }
-  }, [enabled, loadError, queryKey]);
+  }, [enabled, loadError, query]);
+
+  const load = useCallback(async () => {
+    await refreshAuthoritative();
+  }, [refreshAuthoritative]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  return { result, loading, error, refresh: load };
+  return { result, loading, error, refresh: load, refreshAuthoritative };
 }
 
 export function useSecurityUserDetail(userId: string | null, loadError: (k: LoadErrorKey) => string) {
@@ -100,6 +124,8 @@ export function useSecurityUserDetail(userId: string | null, loadError: (k: Load
   const [sessionsLoading, setSessionsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sessionsError, setSessionsError] = useState<string | null>(null);
+  const [detailAuthoritativeStale, setDetailAuthoritativeStale] = useState(false);
+  const [detailRefreshError, setDetailRefreshError] = useState<string | null>(null);
   const detailRequestRef = useRef(0);
   const sessionsRequestRef = useRef(0);
 
@@ -110,9 +136,72 @@ export function useSecurityUserDetail(userId: string | null, loadError: (k: Load
     setSessions([]);
     setError(null);
     setSessionsError(null);
+    setDetailAuthoritativeStale(false);
+    setDetailRefreshError(null);
     setLoading(!!userId);
     setSessionsLoading(!!userId);
   }, [userId]);
+
+  const refreshAuthoritative = useCallback(
+    async (options?: { preserveDetailOnError?: boolean }): Promise<AuthoritativeUserDetailReadResult> => {
+    if (!userId) {
+      return { status: 'stale', targetUserId: '' };
+    }
+    const targetUserId = userId;
+    const preserveDetailOnError =
+      Boolean(options?.preserveDetailOnError) || hasUnresolvedGovernedDeletion(targetUserId);
+    const markAuthoritativeStaleOnError = Boolean(options?.preserveDetailOnError);
+    const requestId = ++detailRequestRef.current;
+    setLoading(true);
+    if (!preserveDetailOnError) setError(null);
+    try {
+      const res = await api.admin.securityAccess.getUser(targetUserId);
+      if (requestId !== detailRequestRef.current) {
+        return { status: 'stale', targetUserId };
+      }
+      if (res.id !== targetUserId) {
+        const message = 'USER_DETAIL_IDENTITY_MISMATCH';
+        setError(message);
+        setDetail(null);
+        setDetailAuthoritativeStale(false);
+        setDetailRefreshError(null);
+        return { status: 'failed', targetUserId, error: message };
+      }
+      setDetail(res);
+      setError(null);
+      setDetailAuthoritativeStale(false);
+      setDetailRefreshError(null);
+      return { status: 'success', targetUserId, detail: res };
+    } catch (e: unknown) {
+      if (requestId !== detailRequestRef.current) {
+        return { status: 'stale', targetUserId };
+      }
+      const status = parseHttpErrorStatusFromUnknown(e);
+      const message = getErrorMessage(e, loadError('userDetail'));
+      if (status === 404) {
+        if (!preserveDetailOnError) {
+          setError(message);
+          setDetail(null);
+        } else {
+          if (markAuthoritativeStaleOnError) setDetailAuthoritativeStale(true);
+          setDetailRefreshError(message);
+        }
+        return { status: 'not_found', targetUserId };
+      }
+      if (!preserveDetailOnError) {
+        setError(message);
+        setDetail(null);
+      } else {
+        if (markAuthoritativeStaleOnError) setDetailAuthoritativeStale(true);
+        setDetailRefreshError(message);
+      }
+      return { status: 'failed', targetUserId, error: message };
+    } finally {
+      if (requestId === detailRequestRef.current) setLoading(false);
+    }
+  },
+  [userId, loadError],
+  );
 
   const load = useCallback(async () => {
     if (!userId) {
@@ -123,39 +212,39 @@ export function useSecurityUserDetail(userId: string | null, loadError: (k: Load
       setSessionsLoading(false);
       return;
     }
-    const requestId = ++detailRequestRef.current;
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await api.admin.securityAccess.getUser(userId);
-      if (requestId !== detailRequestRef.current) return;
-      setDetail(res);
-    } catch (e: unknown) {
-      if (requestId !== detailRequestRef.current) return;
-      setError(getErrorMessage(e, loadError('userDetail')));
-      setDetail(null);
-    } finally {
-      if (requestId === detailRequestRef.current) setLoading(false);
-    }
-  }, [userId, loadError]);
+    await refreshAuthoritative();
+  }, [userId, refreshAuthoritative]);
 
-  const loadSessions = useCallback(async () => {
-    if (!userId) return;
+  const refreshSessionsAuthoritative = useCallback(async (): Promise<AuthoritativeSessionsReadResult> => {
+    if (!userId) return { status: 'not_required' };
+    const targetUserId = userId;
     const requestId = ++sessionsRequestRef.current;
     setSessionsLoading(true);
     setSessionsError(null);
     try {
-      const res = await api.admin.securityAccess.listUserSessions(userId);
-      if (requestId !== sessionsRequestRef.current) return;
+      const res = await api.admin.securityAccess.listUserSessions(targetUserId);
+      if (requestId !== sessionsRequestRef.current) {
+        return { status: 'stale', targetUserId };
+      }
       setSessions(res);
+      setSessionsError(null);
+      return { status: 'success', targetUserId, sessions: res };
     } catch (e: unknown) {
-      if (requestId !== sessionsRequestRef.current) return;
-      setSessionsError(getErrorMessage(e, loadError('users')));
+      if (requestId !== sessionsRequestRef.current) {
+        return { status: 'stale', targetUserId };
+      }
+      const message = getErrorMessage(e, loadError('users'));
+      setSessionsError(message);
       setSessions([]);
+      return { status: 'failed', targetUserId, error: message };
     } finally {
       if (requestId === sessionsRequestRef.current) setSessionsLoading(false);
     }
   }, [userId, loadError]);
+
+  const loadSessions = useCallback(async () => {
+    await refreshSessionsAuthoritative();
+  }, [refreshSessionsAuthoritative]);
 
   useEffect(() => {
     void load();
@@ -172,8 +261,12 @@ export function useSecurityUserDetail(userId: string | null, loadError: (k: Load
     sessionsLoading,
     error,
     sessionsError,
+    detailAuthoritativeStale,
+    detailRefreshError,
     refresh: load,
+    refreshAuthoritative,
     refreshSessions: loadSessions,
+    refreshSessionsAuthoritative,
   };
 }
 

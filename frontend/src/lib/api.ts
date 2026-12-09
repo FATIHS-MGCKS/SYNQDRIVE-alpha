@@ -4294,10 +4294,89 @@ export const api = {
         get<import('../master/security-access/types').GovernanceUserSessionDto[]>(
           `/admin/security/users/${userId}/sessions`,
         ),
-      revokeSession: (userId: string, sessionId: string) =>
-        post<{ revoked: boolean }>(`/admin/security/users/${userId}/sessions/${sessionId}/revoke`, {}),
-      revokeAllSessions: (userId: string) =>
-        post<{ revoked: boolean }>(`/admin/security/users/${userId}/sessions/revoke-all`, {}),
+      revokeSession: (
+        userId: string,
+        sessionId: string,
+        body?: { securityOperationId?: string },
+      ) =>
+        post<{ revoked: boolean }>(`/admin/security/users/${userId}/sessions/${sessionId}/revoke`, body ?? {}),
+      revokeAllSessions: (userId: string, body?: { securityOperationId?: string }) =>
+        post<{ revoked: boolean }>(`/admin/security/users/${userId}/sessions/revoke-all`, body ?? {}),
+      deactivateGlobalAccount: (
+        userId: string,
+        body: { idempotencyKey: string; reason?: string },
+      ) =>
+        post<Record<string, unknown>>(`/admin/security/users/${userId}/deactivate`, body),
+      suspendGlobalAccount: (userId: string, body: { idempotencyKey: string; reason?: string }) =>
+        post<Record<string, unknown>>(`/admin/security/users/${userId}/suspend`, body),
+      reactivateGlobalAccount: (userId: string, body: { idempotencyKey: string; reason?: string }) =>
+        post<Record<string, unknown>>(`/admin/security/users/${userId}/reactivate`, body),
+      assignMembership: (
+        userId: string,
+        body: {
+          idempotencyKey: string;
+          organizationId: string;
+          membershipRole: string;
+          organizationRoleId?: string;
+          reason?: string;
+        },
+      ) => post<Record<string, unknown>>(`/admin/security/users/${userId}/memberships/assign`, body),
+      inviteMembership: (
+        userId: string,
+        body: {
+          idempotencyKey: string;
+          organizationId: string;
+          membershipRole?: string;
+          organizationRoleId?: string;
+          reason?: string;
+        },
+      ) => post<Record<string, unknown>>(`/admin/security/users/${userId}/memberships/invite`, body),
+      suspendMembership: (
+        userId: string,
+        membershipId: string,
+        body: { idempotencyKey: string; reason?: string },
+      ) =>
+        post<Record<string, unknown>>(
+          `/admin/security/users/${userId}/memberships/${membershipId}/suspend`,
+          body,
+        ),
+      reactivateMembership: (
+        userId: string,
+        membershipId: string,
+        body: { idempotencyKey: string; reason?: string },
+      ) =>
+        post<Record<string, unknown>>(
+          `/admin/security/users/${userId}/memberships/${membershipId}/reactivate`,
+          body,
+        ),
+      removeMembership: (
+        userId: string,
+        membershipId: string,
+        body: { idempotencyKey: string; reason?: string },
+      ) =>
+        post<Record<string, unknown>>(
+          `/admin/security/users/${userId}/memberships/${membershipId}/remove`,
+          body,
+        ),
+      changeMembershipRole: (
+        userId: string,
+        membershipId: string,
+        body: {
+          idempotencyKey: string;
+          organizationRoleId: string;
+          assignmentMode?: string;
+          pinnedRoleVersionId?: string;
+          reason?: string;
+        },
+      ) =>
+        post<Record<string, unknown>>(
+          `/admin/security/users/${userId}/memberships/${membershipId}/role`,
+          body,
+        ),
+      getMembershipRoleAccess: (userId: string, membershipId: string) =>
+        get<import('../master/security-access/types').GovernanceMembershipRoleAccessDto>(
+          `/admin/security/users/${userId}/memberships/${membershipId}/role-access`,
+        ),
       resetUserMfa: (userId: string, body: { reason: string; idempotencyKey?: string }) =>
         post<{ ok: boolean }>(`/admin/security/users/${userId}/mfa/reset`, body),
       listPlatformRoles: () =>

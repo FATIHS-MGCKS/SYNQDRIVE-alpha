@@ -266,6 +266,7 @@ export async function issueMasterPrivilegedHttpSession(
     where: { userId: input.userId, factorType: MfaFactorType.TOTP },
     data: { lastTotpStep: null },
   });
+  const loginCode = authenticator.generate(input.secret);
   const login = await ctx.authMfaLogin.completeLoginMfa({
     mfaPendingToken: ctx.authMfaLogin.signMfaPendingToken({
       userId: input.userId,
@@ -273,12 +274,18 @@ export async function issueMasterPrivilegedHttpSession(
       securityVersion: live.securityVersion,
       platformRole: UserPlatformRole.MASTER_ADMIN,
     }),
-    code: authenticator.generate(input.secret),
+    code: loginCode,
   });
   const rotated = await ctx.refresh.rotate(login.refreshToken);
   const decoded = jwt.verify(rotated.accessToken, USR_P3A3_HTTP_JWT_SECRET) as jwt.JwtPayload;
   const family = String(decoded.tokenFamily);
-  const code2 = authenticator.generate(input.secret);
+  let code2 = authenticator.generate(input.secret);
+  if (code2 === loginCode) {
+    const msIntoWindow = (Date.now() / 1000) % 30;
+    const waitMs = Math.ceil((30 - msIntoWindow) * 1000) + 50;
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
+    code2 = authenticator.generate(input.secret);
+  }
   const step2 = resolveAcceptedTotpStep(code2, input.secret);
   const factor = await ctx.prisma.userMfaFactor.findFirstOrThrow({ where: { userId: input.userId } });
   if (factor.lastTotpStep !== null && factor.lastTotpStep >= step2) {
