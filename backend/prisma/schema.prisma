@@ -936,6 +936,12 @@ enum BillingCommandStatus {
   FAILED
 }
 
+enum BillingPriceVersionGuardReferenceKind {
+  COMMAND
+  OUTBOX_PARENT
+  OUTBOX_DELIVERY
+}
+
 enum BillingReconciliationDriftType {
   LOCAL_SUBSCRIPTION_WITHOUT_STRIPE
   STRIPE_SUBSCRIPTION_WITHOUT_LOCAL
@@ -5645,6 +5651,7 @@ model BillingPriceVersion {
   subscriptions         BillingSubscription[]
   subscriptionItems     BillingSubscriptionItem[]
   stripeCatalogMappings BillingStripeCatalogMapping[]
+  guardReferences       BillingPriceVersionGuardReference[]
 
   @@unique([priceBookId, versionNumber])
   @@index([priceBookId, status])
@@ -5658,6 +5665,25 @@ model BillingPriceBookVersionCounter {
   priceBook         BillingPriceBook @relation(fields: [priceBookId], references: [id], onDelete: Cascade)
 
   @@map("billing_price_book_version_counters")
+}
+
+/// Normalized durable RESTRICT references protecting price versions from deletion while commands/outbox/deliveries are replayable.
+model BillingPriceVersionGuardReference {
+  id               String                                @id @default(uuid())
+  priceVersionId   String                                @map("price_version_id")
+  sourceKind       BillingPriceVersionGuardReferenceKind @map("source_kind")
+  commandId        String?                               @unique @map("command_id")
+  outboxEventId    String?                               @unique @map("outbox_event_id")
+  outboxDeliveryId String?                               @unique @map("outbox_delivery_id")
+  createdAt        DateTime                              @default(now()) @map("created_at")
+
+  priceVersion   BillingPriceVersion                   @relation(fields: [priceVersionId], references: [id], onDelete: Restrict)
+  command        BillingCommand?                       @relation(fields: [commandId], references: [id], onDelete: Cascade)
+  outboxEvent    BillingDomainEventOutbox?             @relation(fields: [outboxEventId], references: [id], onDelete: Cascade)
+  outboxDelivery BillingDomainEventOutboxDelivery?     @relation(fields: [outboxDeliveryId], references: [id], onDelete: Cascade)
+
+  @@index([priceVersionId])
+  @@map("billing_price_version_guard_references")
 }
 
 /// Quantity tiers for a price version. `minVehicles`/`maxVehicles` are the billable quantity axis for per-vehicle SaaS pricing.
@@ -5725,7 +5751,7 @@ model BillingStripeCatalogMapping {
   updatedAt          DateTime                   @updatedAt @map("updated_at")
 
   billingProduct BillingCatalogProduct @relation(fields: [billingProductId], references: [id], onDelete: Restrict)
-  priceVersion   BillingPriceVersion   @relation(fields: [priceVersionId], references: [id], onDelete: Cascade)
+  priceVersion   BillingPriceVersion   @relation(fields: [priceVersionId], references: [id], onDelete: Restrict)
   priceBook      BillingPriceBook      @relation(fields: [priceBookId], references: [id], onDelete: Cascade)
 
   @@unique([priceVersionId, stripeMode])
@@ -5766,7 +5792,7 @@ model BillingSubscription {
 
   organization   Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   priceBook      BillingPriceBook?         @relation(fields: [priceBookId], references: [id], onDelete: SetNull)
-  priceVersion   BillingPriceVersion?      @relation(fields: [priceVersionId], references: [id], onDelete: SetNull)
+  priceVersion   BillingPriceVersion?      @relation(fields: [priceVersionId], references: [id], onDelete: Restrict)
   createdByUser  User?                     @relation("BillingSubscriptionsCreated", fields: [createdByUserId], references: [id], onDelete: SetNull)
   updatedByUser  User?                     @relation("BillingSubscriptionsUpdated", fields: [updatedByUserId], references: [id], onDelete: SetNull)
   invoices       BillingInvoice[]
@@ -5811,8 +5837,8 @@ model BillingSubscriptionItem {
   organization               Organization                       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   billingProduct             BillingCatalogProduct              @relation(fields: [billingProductId], references: [id], onDelete: Restrict)
   priceBook                  BillingPriceBook?                  @relation(fields: [priceBookId], references: [id], onDelete: SetNull)
-  priceVersion               BillingPriceVersion?               @relation(fields: [priceVersionId], references: [id], onDelete: SetNull)
-  priceTier                  BillingPriceTier?                  @relation(fields: [priceTierId], references: [id], onDelete: SetNull)
+  priceVersion               BillingPriceVersion?               @relation(fields: [priceVersionId], references: [id], onDelete: Restrict)
+  priceTier                  BillingPriceTier?                  @relation(fields: [priceTierId], references: [id], onDelete: Restrict)
   discounts                  BillingDiscount[]
   quantityEvents             BillingQuantityEvent[]
   usageSnapshots             BillingUsageSnapshot[]
@@ -5975,8 +6001,8 @@ model BillingUsageSnapshot {
   organization     Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   subscriptionItem BillingSubscriptionItem? @relation(fields: [subscriptionItemId], references: [id], onDelete: SetNull)
   priceBook        BillingPriceBook?        @relation(fields: [priceBookId], references: [id], onDelete: SetNull)
-  priceVersion     BillingPriceVersion?     @relation(fields: [priceVersionId], references: [id], onDelete: SetNull)
-  priceTier        BillingPriceTier?        @relation(fields: [priceTierId], references: [id], onDelete: SetNull)
+  priceVersion     BillingPriceVersion?     @relation(fields: [priceVersionId], references: [id], onDelete: Restrict)
+  priceTier        BillingPriceTier?        @relation(fields: [priceTierId], references: [id], onDelete: Restrict)
   createdByUser    User?                    @relation("BillingUsageSnapshotsCreated", fields: [createdByUserId], references: [id], onDelete: SetNull)
   invoiceLines     BillingInvoiceLine[]
 
@@ -6211,7 +6237,8 @@ model BillingDomainEventOutbox {
   idempotencyKey String                         @unique @map("idempotency_key")
   createdAt      DateTime                       @default(now()) @map("created_at")
 
-  deliveries BillingDomainEventOutboxDelivery[]
+  deliveries      BillingDomainEventOutboxDelivery[]
+  guardReferences BillingPriceVersionGuardReference[]
 
   @@index([status, occurredAt])
   @@index([status, nextRetryAt])
@@ -6236,8 +6263,9 @@ model BillingDomainEventOutboxDelivery {
   createdAt     DateTime                               @default(now()) @map("created_at")
   updatedAt     DateTime                               @updatedAt @map("updated_at")
 
-  outboxEvent    BillingDomainEventOutbox @relation(fields: [outboxEventId], references: [id], onDelete: Cascade)
-  outboundEmails OutboundEmail[]
+  outboxEvent     BillingDomainEventOutbox @relation(fields: [outboxEventId], references: [id], onDelete: Cascade)
+  outboundEmails  OutboundEmail[]
+  guardReferences BillingPriceVersionGuardReference[]
 
   @@unique([outboxEventId, consumerId])
   @@index([status, nextRetryAt])
@@ -6390,7 +6418,8 @@ model BillingCommand {
   completedAt     DateTime?            @map("completed_at")
   failedAt        DateTime?            @map("failed_at")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization    Organization                       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  guardReferences BillingPriceVersionGuardReference[]
 
   @@unique([organizationId, idempotencyKey])
   @@index([organizationId, commandType, createdAt])
@@ -6415,7 +6444,7 @@ model BillingOrganizationPriceOverride {
 
   organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   priceBook    BillingPriceBook?    @relation(fields: [priceBookId], references: [id], onDelete: SetNull)
-  priceVersion BillingPriceVersion? @relation(fields: [priceVersionId], references: [id], onDelete: SetNull)
+  priceVersion BillingPriceVersion? @relation(fields: [priceVersionId], references: [id], onDelete: Restrict)
 
   @@index([organizationId, status])
   @@map("billing_organization_price_overrides")

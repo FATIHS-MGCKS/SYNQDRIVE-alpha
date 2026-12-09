@@ -1,6 +1,6 @@
 # Users & Invites — current state (USR_P0 seal + USR-P1A delta)
 
-**Epistemic baseline:** Repository @ `origin/main` post PR #2534 merge `87e2172a` (USR-P2 **MERGED**; R-008 **REMEDIATED_REPO**) + **USR-P1B** frontend shell/i18n on feature branch. Production runtime **NOT_VERIFIED**.
+**Epistemic baseline:** Repository @ `origin/main` post PR #2554 merge `d551bda62` (USR-P3B.4 **MERGED** @ certified HEAD `8ded1f6d`; P3B4C acceptance **PASS**) + concurrent billing docs/commits on `main`. Production runtime **NOT_VERIFIED** for USR-P3B.4 deploy.
 
 **Owner policies (2026-11-25):** USR-OWN-01–04 **OWNER_APPROVED** — documented in [USR_P0_OWNER_ATTESTATION_2026-11-25.md](evidence/USR_P0_OWNER_ATTESTATION_2026-11-25.md). **Not implemented** in repository by this attestation; **no** deploy/flag/prod authorization.
 
@@ -17,7 +17,7 @@
 | Central MA org membership lifecycle | **IMPLEMENTED + TESTED (repo, P3B.1 seal)** — five HTTP ops; S01 token-family + S02 last-admin in-tx; combined gate **≥202** tests (local **204** @ seal commit); GitHub CI **pending re-cert** | [USR_P3B1 evidence](evidence/USR_P3B1_CENTRAL_MEMBERSHIP.md) |
 | Central MA membership role + effective access | **IMPLEMENTED + TESTED (repo, P3B.2 seal)** — `GET/POST …/memberships/:id/role-access|role`; local PG gate **8 suites / 36** cases; RP01–RP30 **PASS**; mandatory GitHub CI **NOT_WIRED** | [USR_P3B2 evidence](evidence/USR_P3B2_CENTRAL_ROLES_AND_PERMISSIONS.md) |
 | Central MA global account lifecycle | **IMPLEMENTED + TESTED (repo, merged PR #2551)** — `POST …/users/:id/deactivate|suspend|reactivate`; four-segment gate **369/51** | [USR_P3B3 evidence](evidence/USR_P3B3_GLOBAL_ACCOUNT_LIFECYCLE.md) |
-| Central MA Security & Access governance UI (P3B.4) | **IMPLEMENTED + TESTED (repo, PR #2554 branch)** — B1/B2 **certified** (vitest); SEAL-C **browser certified** (Playwright + C0 stateful); FA01–FA50 crosswalk **50/50 PASS** mapped to vitest/Playwright/PG evidence — **NOT MERGED**; **NOT DEPLOYED** | [USR_P3B4](evidence/USR_P3B4_FRONTEND_INTEGRATION.md) · [SEAL-C](evidence/USR_P3B4_SEAL_C_BROWSER_CERTIFICATION.md) · [FA crosswalk](evidence/USR_P3B4_FA01_FA50_CROSSWALK.md) · [SEAL-D](evidence/USR_P3B4_SEAL_D_PERMANENT_FRONTEND_CI.md) |
+| Central MA Security & Access governance UI (P3B.4) | **MERGED** (PR #2554 @ merge `d551bda62`, certified HEAD `8ded1f6d`) — B1/B2 **certified** (vitest); SEAL-C **browser certified**; SEAL-D + P3B4C **PASS** @ PR-head five-workflow CI — **NOT DEPLOYED**; registry **`AUDIT_IN_PROGRESS`** | [USR_P3B4](evidence/USR_P3B4_FRONTEND_INTEGRATION.md) · [SEAL-C](evidence/USR_P3B4_SEAL_C_BROWSER_CERTIFICATION.md) · [P3B4C acceptance](evidence/USR_P3B4C_INDEPENDENT_FINAL_ACCEPTANCE.md) · [post-merge closeout](evidence/USR_P3B4_POST_MERGE_CLOSEOUT_2026-12-09.md) |
 | Invite initial credential (FL-01/FL-02) | **IMPLEMENTED + TESTED (repo, disposable PG)** — provision binding on invite row; atomic first-password CAS; preview/accept parity | USR-P3A.3A security edge (PR #2544) |
 | i18n (Security & Access) | **IMPLEMENTED (repo)** — 9-locale `master.securityAccess.*` (USR-P1B); native review debt non-EN | USR-P1B |
 | Session-audit HTTP security tests | **IMPLEMENTED + TESTED (repo)** — harness + real-guard HTTP specs | USR-P1A closes F-003 |
