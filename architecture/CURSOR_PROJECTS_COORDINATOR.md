@@ -1,6 +1,6 @@
 # Cursor Projects Coordinator — execution governance (binding upon activation)
 
-**Status:** `PROPOSED` — binding for Cursor Projects coordination **after** explicit Owner review and merge of the introducing governance PR. Until then, treat this document as the **draft contract** referenced by open governance workstreams.
+**Status:** `ACTIVE` — binding for Cursor Projects coordination on `main` since Owner-approved merge of [#2569](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2569) @ `377412a4c0b697b7a390a82b11728d395411f24b` (2026-12-08 UTC). Prior `PROPOSED` drafts on feature branches are historical only.
 
 **Scope:** Repository-wide operational governance for **autonomous Cursor Projects** coordination within **SYNQDRIVE-alpha** (and delegated work in granted repositories). This document **does not** replace registered module authorities, the central module registry, platform master plan, DSRG production rules, or `.cursor/rules/*`.
 
@@ -27,7 +27,7 @@ Passing selected instructions, summaries, or partial rule packs to delegated age
 | All agents (baseline) | Root [`AGENTS.md`](../AGENTS.md), [`.cursor/rules/`](../.cursor/rules/) |
 | Production deploy | [`dsrg/DEPLOYMENT_AUTHORIZATION.md`](dsrg/DEPLOYMENT_AUTHORIZATION.md), [`dsrg/PRODUCTION_VPS_ACCESS_AND_DEPLOY_RUNBOOK.md`](dsrg/PRODUCTION_VPS_ACCESS_AND_DEPLOY_RUNBOOK.md) |
 | Compliance engineering targets | [`compliance/ENGINEERING_COMPLIANCE_STANDARD.md`](compliance/ENGINEERING_COMPLIANCE_STANDARD.md) |
-| **Cursor Projects orchestration** | **This document** (when activated) |
+| **Cursor Projects orchestration** | **This document** (`ACTIVE`) |
 
 **Related operational docs (unchanged):** Cloud Agent environment bootstrap (`.cursor/environment.json`, secrets, SSH paths) remains documented in [`AGENTS.md`](../AGENTS.md) § Cursor Cloud Agent setup and DSRG runbooks — not duplicated here.
 
@@ -394,6 +394,15 @@ BLOCKERS=<none|list>
 | Initial activation | Owner approval of governance PR; append ledger row with merge SHA |
 | Amendment | **Any** change to binding Coordinator governance or mandatory `AGENTS.md` Coordinator section — docs-only PR, **explicit Owner approval**, **no** Coordinator-autonomous merge unless a **specific** admitted plan authorizes that PR (§13.1) |
 | Supersession | New document version with explicit `SUPERSEDED` pointer; preserve history |
+
+### 15.1 Activation record (immutable)
+
+| Field | Value |
+|-------|-------|
+| Introducing PR | [#2569](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2569) |
+| Verified merge SHA | `377412a4c0b697b7a390a82b11728d395411f24b` |
+| Owner approval | Recorded via merge attestation (2026-12-08 UTC) |
+| Lifecycle closeout evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_ACTIVATION_CLOSEOUT_2026-12-08.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_ACTIVATION_CLOSEOUT_2026-12-08.md) |
 
 ---
 

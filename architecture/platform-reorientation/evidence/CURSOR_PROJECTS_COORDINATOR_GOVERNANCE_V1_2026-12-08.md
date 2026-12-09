@@ -55,3 +55,11 @@ F01–F04 final integrity corrections: [`CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_
 
 - Branch: `docs/cursor-projects-coordinator-governance`
 - Base `main` SHA at branch creation: `9651fc48ad13732558e1f2072ed87e49d7ff0d0f`
+
+## Activation closeout (append-only — 2026-12-08 UTC)
+
+| Field | Value |
+|-------|-------|
+| Owner merge | [#2569](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2569) @ `377412a4c0b697b7a390a82b11728d395411f24b` |
+| Lifecycle reconciliation | [`CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_ACTIVATION_CLOSEOUT_2026-12-08.md`](CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_ACTIVATION_CLOSEOUT_2026-12-08.md) |
+| Binding status on `main` | **ACTIVE** (post closeout PR merge) |
