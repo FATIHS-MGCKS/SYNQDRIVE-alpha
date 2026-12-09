@@ -275,13 +275,14 @@ async function seedOrg(prisma: PrismaClient) {
     const outboxId = randomUUID();
     const deliveryId = randomUUID();
     const publishedAt = new Date().toISOString();
+    const idempotencyKey = `p3-del-${deliveryId}`;
     const payload = JSON.stringify({
       payloadVersion: 2,
       priceVersionId: draft.id,
       priceBookId: book.id,
       transitionAt: publishedAt,
       publishedAt,
-      idempotencyKey: `p3-del-outbox-${deliveryId}`,
+      idempotencyKey,
       externalTarget: { kind: 'NONE', reason: 'STRIPE_NOT_CONFIGURED' },
     });
     await prisma.$executeRawUnsafe(
@@ -292,7 +293,7 @@ async function seedOrg(prisma: PrismaClient) {
                  $5::timestamp,'PENDING'::"BillingDomainEventOutboxStatus",0,$3,now())`,
       outboxId,
       draft.id,
-      `p3-del-${deliveryId}`,
+      idempotencyKey,
       payload,
       publishedAt,
     );
