@@ -5,7 +5,7 @@
 | Reviewer role | Independent (not implementer) |
 | Review date | 2026-12-09 |
 | Verdict | **PASS** |
-| Head SHA | `d2bd2c84bf2e5f760fed36c4d838e662b7af66b1` |
+| Head SHA | `982bcdbd1ded75bd46284241eb751fb74a83b573` |
 | Branch | `cursor/billing-p3-delete-admission-42a5` |
 | Base | `main` @ `7d1476d7e4ddc283dc95cee07f60a58311e2b63e` (post–#2578) |
 | Implementer evidence | `architecture/billing-saas/evidence/P3_PR4_DRAFT_DELETE_ADMISSION_2026-12-09.md` |
