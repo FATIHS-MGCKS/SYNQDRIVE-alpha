@@ -2,6 +2,7 @@
 
 | Date | Record |
 |------|--------|
+| 2026-12-09 | USR-P3B.4 **MERGED** PR #2554 @ `d551bda62` (certified HEAD `8ded1f6d`); P3B4C **PASS**; post-merge administrative closeout evidence `USR_P3B4_POST_MERGE_CLOSEOUT_2026-12-09.md`; ledger row `USR-P3B4-MERGED`; **NOT_DEPLOYED** |
 | 2026-12-09 | USR-P3B.4C defect remediation — merge `main`; DEFECT-01 MFA HTTP PG GLOBAL grant fixture (B); DEFECT-02 governed-deletion `useSyncExternalStore` (A); evidence `USR_P3B4C_DEFECT_REMEDIATION_2026-12-09.md`; SynqDrive Code Changes/Architektur |
 | 2026-12-06 | USR-P3B4 SEAL-C — C0 live stale ref (`UserDetailDrawer`), list in-flight promise ownership (`SecurityUsersTab`), stateful C0-A/B/C tests, Playwright `master-security-access-seal-c-acceptance.spec.ts`, FA crosswalk 50/50, evidence `USR_P3B4_SEAL_C_BROWSER_CERTIFICATION.md` |
 | 2026-12-01 | USR-P3B.4 — Security & Access central governance UI; B01 membershipId + session operationId; USR-P3B4-OWN-01/02; evidence `USR_P3B4_FRONTEND_INTEGRATION.md` |
