@@ -39,7 +39,8 @@ async function executePg(sql: string) {
 }
 
 async function seedCatalog(prisma: PrismaClient, prefix: string) {
-  const key = `${prefix}_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+  // createPriceBook resolves catalog keys with trim().toUpperCase() — seed must match.
+  const key = `${prefix}_${Date.now()}_${Math.random().toString(16).slice(2)}`.toUpperCase();
   return prisma.billingCatalogProduct.create({
     data: {
       key,
