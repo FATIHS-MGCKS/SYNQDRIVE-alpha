@@ -78,7 +78,8 @@
   --secondary: #EAEDF1;
   --secondary-foreground: #171717;
   --muted: #EAEDF1;
-  --muted-foreground: #737373;
+  /* WCAG 2.2 AA body text on card/muted surfaces (dashboard P2C.4) */
+  --muted-foreground: #525252;
   --accent: #EEF3FA;
   --accent-foreground: #171717;
   --destructive: #EF4444;
@@ -130,6 +131,18 @@
   --status-nodata-soft: rgba(124, 132, 144, 0.09);
   --status-ai: #7C3AED;
   --status-ai-soft: rgba(124, 58, 237, 0.09);
+
+  /* Status chip labels on *-soft fills — AA 4.5:1 on computed chip background (P2C.4) */
+  --status-chip-positive-fg: #166534;
+  --status-chip-watch-fg: #92400E;
+  --status-chip-warning-fg: #9A3412;
+  --status-chip-critical-fg: #B91C1C;
+  --status-chip-info-fg: #374151;
+  --status-chip-nodata-fg: #4B5563;
+  --status-chip-neutral-fg: #3F3F46;
+  --status-chip-ai-fg: #6D28D9;
+  /* Emphasis critical copy on card/muted surfaces (AA); not identical to --status-critical brand hue */
+  --status-critical-ink: var(--status-chip-critical-fg);
 
   /* ── Elevation — soft graphite shadows (light V2) ── */
   --shadow-xs:      0 1px 2px rgba(17, 24, 39, 0.04);
@@ -253,7 +266,7 @@
   --secondary: #181A1D;
   --secondary-foreground: #E5E7EB;
   --muted: #181A1D;
-  --muted-foreground: #8F98A6;
+  --muted-foreground: #B8BFCA;
   --accent: #1E2024;
   --accent-foreground: #F3F4F6;
   --destructive: #F87171;
@@ -291,6 +304,16 @@
   --status-nodata-soft: rgba(115, 123, 137, 0.12);
   --status-ai: #A78BFA;
   --status-ai-soft: rgba(167, 139, 250, 0.14);
+
+  --status-chip-positive-fg: #86EFAC;
+  --status-chip-watch-fg: #FCD34D;
+  --status-chip-warning-fg: #FDBA74;
+  --status-chip-critical-fg: #FCA5A5;
+  --status-chip-info-fg: #D1D9E3;
+  --status-chip-nodata-fg: #C4CAD3;
+  --status-chip-neutral-fg: #E5E7EB;
+  --status-chip-ai-fg: #DDD6FE;
+  --status-critical-ink: var(--status-chip-critical-fg);
 
   /* ── Elevation — dark ── */
   --shadow-xs:      0 1px 2px rgba(0, 0, 0, 0.25);
@@ -2141,24 +2164,24 @@
   line-height: 1.4;
   border: 1px solid transparent;
 }
-.sq-chip-info     { background: var(--status-info-soft);     color: var(--status-info); }
-.sq-chip-success  { background: var(--status-positive-soft); color: var(--status-positive); }
-.sq-chip-watch    { background: var(--status-watch-soft);    color: var(--status-watch); }
-.sq-chip-warning  { background: var(--status-warning-soft);  color: var(--status-warning); }
-.sq-chip-critical { background: var(--status-critical-soft); color: var(--status-critical); }
-.sq-chip-neutral  { background: var(--muted); color: var(--muted-foreground); }
-.sq-chip-nodata   { background: var(--status-nodata-soft);   color: var(--status-nodata); }
-.sq-chip-ai       { background: var(--status-ai-soft);       color: var(--status-ai); }
+.sq-chip-info     { background: var(--status-info-soft);     color: var(--status-chip-info-fg); }
+.sq-chip-success  { background: var(--status-positive-soft); color: var(--status-chip-positive-fg); }
+.sq-chip-watch    { background: var(--status-watch-soft);    color: var(--status-chip-watch-fg); }
+.sq-chip-warning  { background: var(--status-warning-soft);  color: var(--status-chip-warning-fg); }
+.sq-chip-critical { background: var(--status-critical-soft); color: var(--status-chip-critical-fg); }
+.sq-chip-neutral  { background: var(--muted); color: var(--status-chip-neutral-fg); }
+.sq-chip-nodata   { background: var(--status-nodata-soft);   color: var(--status-chip-nodata-fg); }
+.sq-chip-ai       { background: var(--status-ai-soft);       color: var(--status-chip-ai-fg); }
 
 /* ── Tonal tint utilities — pair bg + fg without forcing chip layout ── */
-.sq-tone-info     { background: var(--status-info-soft);     color: var(--status-info); }
-.sq-tone-success  { background: var(--status-positive-soft); color: var(--status-positive); }
-.sq-tone-watch    { background: var(--status-watch-soft);    color: var(--status-watch); }
-.sq-tone-warning  { background: var(--status-warning-soft);  color: var(--status-warning); }
-.sq-tone-critical { background: var(--status-critical-soft); color: var(--status-critical); }
-.sq-tone-neutral  { background: var(--muted); color: var(--muted-foreground); }
-.sq-tone-nodata   { background: var(--status-nodata-soft);   color: var(--status-nodata); }
-.sq-tone-ai       { background: var(--status-ai-soft);       color: var(--status-ai); }
+.sq-tone-info     { background: var(--status-info-soft);     color: var(--status-chip-info-fg); }
+.sq-tone-success  { background: var(--status-positive-soft); color: var(--status-chip-positive-fg); }
+.sq-tone-watch    { background: var(--status-watch-soft);    color: var(--status-chip-watch-fg); }
+.sq-tone-warning  { background: var(--status-warning-soft);  color: var(--status-chip-warning-fg); }
+.sq-tone-critical { background: var(--status-critical-soft); color: var(--status-chip-critical-fg); }
+.sq-tone-neutral  { background: var(--muted); color: var(--status-chip-neutral-fg); }
+.sq-tone-nodata   { background: var(--status-nodata-soft);   color: var(--status-chip-nodata-fg); }
+.sq-tone-ai       { background: var(--status-ai-soft);       color: var(--status-chip-ai-fg); }
 .sq-tone-brand    { background: var(--brand-soft); color: var(--brand); }
 
 /* ── Solid status dots — tiny indicators that read at a glance ── */
@@ -2399,7 +2422,7 @@
 
 .dark .sq-chip-neutral {
   background: var(--muted);
-  color: var(--muted-foreground);
+  color: var(--status-chip-neutral-fg);
 }
 
 .dark .glass-card,

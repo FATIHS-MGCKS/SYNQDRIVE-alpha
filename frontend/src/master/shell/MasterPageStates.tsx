@@ -62,7 +62,7 @@ export function MasterStaleDataHint({ label, refreshLabel, onRefresh }: MasterSt
   const { t } = useLanguage();
   const resolvedRefresh = refreshLabel ?? t('master.shell.refresh');
   return (
-    <p className="text-[12px] text-muted-foreground" aria-live="polite">
+    <p className="text-[12px] text-foreground/80" aria-live="polite">
       {label}
       {onRefresh && (
         <>
