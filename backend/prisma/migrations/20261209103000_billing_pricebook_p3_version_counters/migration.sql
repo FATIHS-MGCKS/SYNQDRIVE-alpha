@@ -2,7 +2,7 @@
 -- Re-enabling MAX(version_number)+1 allocators after this migration is forbidden.
 
 CREATE TABLE billing_price_book_version_counters (
-  price_book_id UUID NOT NULL,
+  price_book_id TEXT NOT NULL,
   next_version_number INTEGER NOT NULL,
   CONSTRAINT billing_price_book_version_counters_pkey PRIMARY KEY (price_book_id),
   CONSTRAINT billing_price_book_version_counters_price_book_id_fkey
