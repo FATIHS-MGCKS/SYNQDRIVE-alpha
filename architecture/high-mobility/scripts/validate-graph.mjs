@@ -72,8 +72,8 @@ if (edgesDoc?.edges) {
 const findingsText = fs.readFileSync(path.join(authorityDir, 'plans/P0_FINDINGS.md'), 'utf8');
 const findingIds = [...findingsText.matchAll(/HM-F-\d+/g)].map((m) => m[0]);
 const uniqueFindings = new Set(findingIds);
-if (uniqueFindings.size < 10) {
-  fail(`Expected substantial HM-F register, found ${uniqueFindings.size} unique IDs`);
+if (uniqueFindings.size < 24) {
+  fail(`Expected HM-F register >= 24, found ${uniqueFindings.size} unique IDs`);
 }
 
 if (errors.length) {

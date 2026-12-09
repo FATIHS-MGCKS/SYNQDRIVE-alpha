@@ -43,3 +43,13 @@ nodes:
     title: Default ENV live when unset
     status: OPEN
     finding: HM-F-001
+  - id: HM-F-025
+    type: gap
+    title: Webhook X-HM-Signature-256 header not used
+    status: OPEN
+    finding: HM-F-025
+  - id: HM-F-026
+    type: gap
+    title: Webhook delivery id / replay protection absent
+    status: OPEN
+    finding: HM-F-026

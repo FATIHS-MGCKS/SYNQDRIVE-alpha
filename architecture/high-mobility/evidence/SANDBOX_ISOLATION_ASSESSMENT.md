@@ -14,7 +14,7 @@
 | OAuth identities | Separate sandbox apps | Separate env prefixes supported | Operator must provision; no CI guard |
 | MQTT broker/topic | Sandbox topic namespace | Broker host **not** auto-switched; topic from env/snippet | Risk of live topic with sandbox REST or vice versa (HM-F-016) |
 | Postgres HM rows | Tenant-scoped | `organization_id` on HM vehicles/links | Shared DB — sandbox + live data **can** coexist (HM-F-002) |
-| Stripe / quantity billing | No charge in sandbox | Activation → lifecycle outbox → `onVehicleProvisioned` **`retroactiveAuthorized: true`** | **Commercial side effect** unless billing harness mocks/disabled (HM-F-007) |
+| Stripe / quantity billing | No charge in sandbox | Activation → lifecycle outbox → quantity billing path (see HM-F-007) | **Commercial side effect** unless billing sandbox policy/mocks (HM-F-007) |
 | Fleet DELETE on offboarding | Provider revoke | `ORGANIZATION_OFFBOARDING_PROVIDER_DISCONNECT_LIVE` gates live DELETE | Live path exists when armed (HM-F-014) |
 | Webhooks | Signature required | Prod fail-closed; dev may skip if secret missing (HM-F-008) | Dev/staging misconfig can accept unsigned traffic |
 

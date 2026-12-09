@@ -5,7 +5,7 @@
 | **MODULE** | High Mobility Integration |
 | **MODULE_SLUG** | `high-mobility` |
 | **AUDIT_STARTED_AT** | 2026-12-09T16:00:00Z |
-| **AUDIT_COMPLETED_AT** | `IN_PROGRESS` (P0 docs PR — promotion to `AUTHORITY_ACTIVE` **denied**) |
+| **AUDIT_COMPLETED_AT** | `2026-12-09` P0 + final seal docs complete — registry remains `AUDIT_IN_PROGRESS`; merge **HOLD** |
 | **REGISTRY_STATUS_AT_START** | `NOT_STARTED` |
 | **REGISTRY_STATUS_AT_END** | `AUDIT_IN_PROGRESS` |
 | **REPOSITORY** | FATIHS-MGCKS/SYNQDRIVE-alpha |

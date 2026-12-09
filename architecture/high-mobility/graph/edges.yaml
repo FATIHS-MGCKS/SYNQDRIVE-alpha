@@ -23,3 +23,9 @@ edges:
   - from: HM-GAP-PROVIDER-DOCS
     to: HM-GAP-SANDBOX
     type: contradicts
+  - from: HM-ING-WEBHOOK
+    to: HM-F-025
+    type: documents
+  - from: HM-ING-WEBHOOK
+    to: HM-F-026
+    type: documents

@@ -36,7 +36,7 @@ SynqDrive implements HM **per app container** (`HM_HEALTH_APP_*`, `HM_TELEMETRY_
 |---------------------|------------------------------------------|---------------------------|------------|
 | OAuth2 client credentials | Per-app client id/secret; token endpoint | `HighMobilityAuthService` + per-app config; `oauthReady` gate | **ALIGNED** (code) — live credentials **not tested** |
 | Fleet clearance CRUD | REST fleet vehicles; eligibility | `HighMobilityFleetService`, eligibility admin routes | **ALIGNED** (code) — provider responses **not verified** |
-| Webhooks `x-hm-signature` | HMAC-SHA256 over raw body | `HighMobilityWebhookService.verifySignature` | **ALIGNED** (code) |
+| Webhooks `X-HM-Signature-256` | HMAC-SHA256 over raw body | Controller reads `x-hm-signature` only — see `WEBHOOK_CONTRACT_INVESTIGATION.md` | **PARTIAL_MISMATCH** (HM-F-025) |
 | MQTT V2 mTLS stream | Broker + client certs + shared subscription topic | `high-mobility-mqtt-v2.service.ts`, dual consumers | **ALIGNED** (code) — **no P0 live connection** |
 | Sandbox vs live billing | Provider docs: sandbox vehicles ≠ production charges | **UNKNOWN** — public pricing/activation pages not pin-fetched in P0 | **GAP** (HM-F-003, HM-F-012) |
 | Simulator / replay automation | HM marketing/docs reference sandbox testing | No dedicated HM simulator client in repo; admin “test connection” only | **GAP** (HM-F-013) |
