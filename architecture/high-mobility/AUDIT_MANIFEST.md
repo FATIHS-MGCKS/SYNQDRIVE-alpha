@@ -11,7 +11,7 @@
 | **REPOSITORY** | FATIHS-MGCKS/SYNQDRIVE-alpha |
 | **REPO_BASE_BRANCH** | `main` |
 | **ORIGIN_MAIN_SHA** | `7d22e19dd29733bfeabced937f9135e99ea7e416` |
-| **AUDIT_BRANCH_SHA** | `6441ca025c44c256261d2a858ac29163bb7f5c3d` |
+| **AUDIT_BRANCH_SHA** | `2c4a50db2a8e54e8965e6bebafeab4328944cecb` |
 | **PRODUCTION_AUDITED_AT** | `N/A` |
 | **PRODUCTION_ACCESS** | `PRODUCTION_ACCESS_UNAVAILABLE` (explicit P0 non-goal) |
 | **PRODUCTION_RELEASE_SHA** | `N/A` |
@@ -19,7 +19,7 @@
 | **REPO_PRODUCTION_DRIFT** | **UNKNOWN** — no Production read performed |
 | **RUNTIME_FOOTPRINT** | Backend HM module (43 TS files), workers MQTT + scheduler, Prisma HM models, Master Admin React views |
 | **AUDIT_MODE** | `READ_ONLY` |
-| **VALIDATION_STATUS** | HM `validate-graph.sh` PASS; central `validate-module-registry.sh` PASS; GitHub branch CI **18/18 SUCCESS** @ `1cfb1a795` — see `evidence/P0_EXACT_HEAD_CI_2026-12-09.md` |
+| **VALIDATION_STATUS** | HM `validate-graph.sh` PASS; central `validate-module-registry.sh` PASS; CI in `evidence/P0_EXACT_HEAD_CI_2026-12-09.md` + post-acceptance row when green |
 | **REMAINING_LIMITATIONS** | No credentialed HM provider tests; public docs pin incomplete; SynqDrive Code views not updated (docs-only) |
 
 ## Audit coverage matrix

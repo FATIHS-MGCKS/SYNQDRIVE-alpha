@@ -5,12 +5,11 @@
 | **Gap ID** | HM-GAP-CODE-VIEWS-001 |
 | **Rule** | `.cursor/rules/Architectur-Updates.mdc` — update `ChangesView` / `ArchitekturView` after meaningful implementation |
 | **P0 scope** | Documentation-only audit — **no** product code changes |
-| **Status** | **OUTSTANDING_OWNER_ACCEPTANCE** for P0 PR |
+| **Status** | **ACCEPT_DOCS_ONLY_DEFERRAL** (Owner 2026-12-09) — see `P0_OWNER_ACCEPTANCE_G10_2026-12-09.md` |
 | **Rationale** | Updating `frontend/src/master/components/ChangesView.tsx` (large generated/historical file) in the same PR would mix docs with product surface and trigger unrelated FE CI scope; tires authority precedent (`TIRE-GAP-CODE-VIEWS-NOT-UPDATED-001`) |
 
-## Owner acceptance options (not decided in P0)
+## Owner decision (binding)
 
-1. **Accept** docs-only P0 without Code view rows; require HM-P1 implementation PR to add Changes + Architektur entries.
-2. **Require** follow-up docs-only PR with Code view rows before merge of #2580.
+**ACCEPT_DOCS_ONLY_DEFERRAL** — Code view updates deferred to first HM implementation PR. Closure criteria in `P0_OWNER_ACCEPTANCE_G10_2026-12-09.md`.
 
-**P0 seal:** Does not approve HM-DEC-P1-*; does not self-certify Owner choice.
+**Tracked debt:** HM-GAP-CODE-VIEWS-001 remains **OPEN** until implementation PR satisfies closure criteria.

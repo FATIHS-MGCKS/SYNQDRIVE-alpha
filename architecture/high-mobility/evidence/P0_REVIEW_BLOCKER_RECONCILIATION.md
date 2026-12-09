@@ -25,7 +25,7 @@
 | G7 | **PASS** | P0 repo scope complete; Production N/A by policy |
 | G8 | **PASS** | Interim + `P0_INDEPENDENT_TECHNICAL_REVIEW_FINAL.md` on branch |
 | G9 | **PASS** | Architecture review on branch; **final** review separate file |
-| G10 | **HOLD** | SynqDrive Code views — Owner acceptance documented (`OWNER_ACCEPTANCE_SYNQDRIVE_CODE_VIEWS.md`) |
+| G10 | **PASS** | Owner **ACCEPT_DOCS_ONLY_DEFERRAL** — `P0_OWNER_ACCEPTANCE_G10_2026-12-09.md`; debt HM-GAP-CODE-VIEWS-001 tracked |
 | G11 | **PASS** | Ledger append-only |
 | G12 | **PASS** | No master plan edit |
 | G13 | **PASS** | Merge/deploy/provider denied |
