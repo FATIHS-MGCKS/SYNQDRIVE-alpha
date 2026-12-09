@@ -37,6 +37,14 @@ AS $$
 DECLARE
   transition_allowed BOOLEAN := FALSE;
 BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.published_at IS NOT NULL OR NEW.status <> 'DRAFT' THEN
+      RAISE EXCEPTION 'Billing price versions must be created as unpublished drafts'
+        USING ERRCODE = '23506';
+    END IF;
+    RETURN NEW;
+  END IF;
+
   IF TG_OP = 'DELETE' THEN
     IF OLD.published_at IS NOT NULL THEN
       RAISE EXCEPTION 'Ever-published billing price version % cannot be deleted', OLD.id
@@ -46,7 +54,35 @@ BEGIN
   END IF;
 
   IF OLD.published_at IS NULL THEN
-    RETURN NEW;
+    IF OLD.status = 'DRAFT' AND NEW.status = 'ARCHIVED' THEN
+      IF NEW.published_at IS NOT NULL OR NEW.published_by_user_id IS NOT NULL THEN
+        RAISE EXCEPTION 'Unpublished archived billing price version % cannot carry publication metadata', OLD.id
+          USING ERRCODE = '23506';
+      END IF;
+      RETURN NEW;
+    END IF;
+
+    IF NEW.published_at IS NOT NULL OR (NEW.status = 'ACTIVE' AND OLD.status = 'DRAFT') THEN
+      IF NOT (
+        OLD.status = 'DRAFT'
+        AND NEW.status = 'ACTIVE'
+        AND NEW.published_at IS NOT NULL
+      ) THEN
+        RAISE EXCEPTION
+          'Never-published billing price version % may only transition DRAFT to ACTIVE with publication metadata in one update',
+          OLD.id
+          USING ERRCODE = '23506';
+      END IF;
+      PERFORM billing_assert_publishable_draft_tiers(OLD.id);
+      RETURN NEW;
+    END IF;
+
+    IF OLD.status = 'DRAFT' AND NEW.status = 'DRAFT' THEN
+      RETURN NEW;
+    END IF;
+
+    RAISE EXCEPTION 'Illegal never-published billing price version transition for %', OLD.id
+      USING ERRCODE = '23506';
   END IF;
 
   IF NEW.price_book_id IS DISTINCT FROM OLD.price_book_id
@@ -151,7 +187,7 @@ $$;
 
 DROP TRIGGER IF EXISTS billing_guard_published_price_version_v3 ON billing_price_versions;
 CREATE TRIGGER billing_guard_published_price_version_v4
-BEFORE UPDATE OR DELETE ON billing_price_versions
+BEFORE INSERT OR UPDATE OR DELETE ON billing_price_versions
 FOR EACH ROW EXECUTE FUNCTION billing_guard_published_price_version_v4();
 
 CREATE OR REPLACE FUNCTION billing_guard_effective_windows_v4()

@@ -99,7 +99,7 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
             `UPDATE billing_price_versions
              SET status = 'ACTIVE',
                  published_at = transaction_timestamp(),
-                 published_by_user_id = 'adversary',
+                 published_by_user_id = NULL,
                  updated_at = transaction_timestamp()
              WHERE id = $1`,
             [draft.id],
