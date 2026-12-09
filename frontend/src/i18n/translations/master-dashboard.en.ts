@@ -1,5 +1,6 @@
 import { masterDashboardP2c1KeysEn } from './master-dashboard-p2c1-keys';
 import { masterDashboardP2c3KeysEn } from './master-dashboard-p2c3-keys';
+import { masterDashboardP2c5KeysEn } from './master-dashboard-p2c5-keys';
 
 export const masterDashboardEn = {
   'master.dashboard.page.title': 'Platform overview',
@@ -97,4 +98,5 @@ export const masterDashboardEn = {
   'master.platformOps.tools.metricsDisabledHint': 'Host metrics collection is not fully configured.',
   ...masterDashboardP2c1KeysEn,
   ...masterDashboardP2c3KeysEn,
+  ...masterDashboardP2c5KeysEn,
 } as const;

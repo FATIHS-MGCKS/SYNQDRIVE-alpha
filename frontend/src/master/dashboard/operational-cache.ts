@@ -62,6 +62,14 @@ const PROJECTION_TICK_MS = 30_000;
 
 type Listener = () => void;
 
+export type OperationalFetchIntent = 'initial' | 'manual' | 'background';
+
+export interface OperationalDashboardRefreshUiState {
+  manualInFlight: boolean;
+  backgroundInFlight: boolean;
+  initialInFlight: boolean;
+}
+
 export interface OperationalDashboardSnapshot {
   data: MasterDashboardOperationalDto | null;
   fetchedAt: number;
@@ -70,6 +78,7 @@ export interface OperationalDashboardSnapshot {
   projection: OperationalClientProjection | null;
   fetchError: string | null;
   identityKey: string | null;
+  refreshUi: OperationalDashboardRefreshUiState;
 }
 
 let cached: MasterDashboardOperationalDto | null = null;
@@ -82,6 +91,7 @@ interface OperationalDispatchLifecycle {
   requestGen: number;
   identityKey: string;
   identity: OperationalDashboardIdentity;
+  fetchIntent: OperationalFetchIntent;
   deadlineMs: number;
   deadlineAtMonotonicMs: number;
   outcome: OperationalInflightDispatchReason;
@@ -91,6 +101,15 @@ interface OperationalDispatchLifecycle {
   transportAbort: AbortController;
   /** Settles the caller independently of the transport, which may ignore its AbortSignal. */
   releaseCaller: ((value: null) => void) | null;
+}
+
+function operationalRefreshUiFromDispatch(): OperationalDashboardRefreshUiState {
+  const intent = activeOperationalDispatch?.fetchIntent ?? null;
+  return {
+    manualInFlight: intent === 'manual',
+    backgroundInFlight: intent === 'background',
+    initialInFlight: intent === 'initial',
+  };
 }
 
 function releaseIntentionallyCancelledDispatch(
@@ -164,6 +183,11 @@ let snapshot: OperationalDashboardSnapshot = {
   projection: null,
   fetchError: null,
   identityKey: null,
+  refreshUi: {
+    manualInFlight: false,
+    backgroundInFlight: false,
+    initialInFlight: false,
+  },
 };
 
 function serverEvaluatedAtFromDto(data: MasterDashboardOperationalDto | null): number | null {
@@ -222,6 +246,7 @@ function commitSnapshot(options?: { atResponseReceipt?: boolean }): void {
     projection: buildProjection(cached, lastAttemptAt, options?.atResponseReceipt === true),
     fetchError: lastFetchError,
     identityKey: boundIdentityKey,
+    refreshUi: operationalRefreshUiFromDispatch(),
   };
 }
 
@@ -508,6 +533,7 @@ function isStillCurrentDispatch(requestGen: number, dispatchIdentityKey: string)
 
 export async function fetchOperationalDashboard(
   force = false,
+  intent: OperationalFetchIntent = force ? 'manual' : 'initial',
 ): Promise<MasterDashboardOperationalDto | null> {
   const identity = assertIdentityBoundary();
   if (!identity || !canAccessOperationalDashboardCache(identity)) {
@@ -543,6 +569,7 @@ export async function fetchOperationalDashboard(
     requestGen,
     identityKey: dispatchIdentityKey,
     identity: dispatchIdentity,
+    fetchIntent: intent,
     deadlineMs,
     deadlineAtMonotonicMs: startedMonotonic + deadlineMs,
     outcome: 'active',
@@ -553,6 +580,8 @@ export async function fetchOperationalDashboard(
     releaseCaller: null,
   };
   activeOperationalDispatch = lifecycle;
+  commitSnapshot();
+  notify();
   detachPreviousInflightTransportOnly();
   inflightAbort = lifecycle.transportAbort;
 
@@ -645,6 +674,10 @@ export async function fetchOperationalDashboard(
         activeOperationalDispatch = null;
       }
       clearInflightIfCurrent(requestGen);
+      commitSnapshot({
+        atResponseReceipt: serverEvaluatedAtMs != null && verificationState === 'VERIFIED',
+      });
+      notify();
     });
   inflight = transportPromise;
 
@@ -771,6 +804,14 @@ export function __hasOperationalInflightForTests(): boolean {
   return inflight != null;
 }
 
+export function __getOperationalRefreshUiForTests(): OperationalDashboardRefreshUiState {
+  return getOperationalDashboardSnapshot().refreshUi;
+}
+
+export function __getActiveOperationalFetchIntentForTests(): OperationalFetchIntent | null {
+  return activeOperationalDispatch?.fetchIntent ?? null;
+}
+
 export function __setOperationalApiImportDelayForTests(ms: number): void {
   operationalApiImportDelayMs = Math.max(0, ms);
 }
@@ -806,6 +847,11 @@ export function __resetOperationalDashboardForTests(): void {
     projection: null,
     fetchError: null,
     identityKey: null,
+    refreshUi: {
+      manualInFlight: false,
+      backgroundInFlight: false,
+      initialInFlight: false,
+    },
   };
   listeners.clear();
 }

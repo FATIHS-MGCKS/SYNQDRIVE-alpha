@@ -1,5 +1,6 @@
 import { masterDashboardP2c1Es } from './master-dashboard-p2c1-i18n-pack';
 import { masterDashboardP2c3Es } from './master-dashboard-p2c3-i18n-pack';
+import { masterDashboardP2c5Es } from './master-dashboard-p2c5-i18n-pack';
 
 export const masterDashboardEs = {
   'master.dashboard.page.title': 'Resumen de la plataforma',
@@ -96,4 +97,5 @@ export const masterDashboardEs = {
   'master.platformOps.tools.metricsDisabledHint': 'La recopilación de métricas del host no está completamente configurada.',
   ...masterDashboardP2c1Es,
   ...masterDashboardP2c3Es,
+  ...masterDashboardP2c5Es,
 } as const;

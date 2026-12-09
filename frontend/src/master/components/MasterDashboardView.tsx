@@ -129,6 +129,8 @@ function StatusHero({
   showLastKnownCritical,
   retainedCriticalSignals,
   isStale,
+  isManualRefreshing,
+  isBackgroundRefreshing,
   onRefresh,
   onNavigate,
   t,
@@ -146,6 +148,8 @@ function StatusHero({
   }>;
   locale: import('../../i18n/locales').SupportedLocale;
   isStale: boolean;
+  isManualRefreshing: boolean;
+  isBackgroundRefreshing: boolean;
   onRefresh: () => void;
   onNavigate: (view: string, params?: Record<string, string>) => void;
   t: MasterDashboardTranslate;
@@ -183,6 +187,15 @@ function StatusHero({
                   t('master.dashboard.relative.unavailable'),
               })}
             </span>
+            {isBackgroundRefreshing && !isManualRefreshing ? (
+              <span
+                className="text-xs text-muted-foreground/80"
+                aria-hidden="true"
+                data-testid="dashboard-background-refresh-indicator"
+              >
+                {t('master.dashboard.refresh.backgroundIndicator')}
+              </span>
+            ) : null}
             {isStale && (
               <MasterStaleDataHint
                 label={t('master.dashboard.staleHint')}
@@ -255,12 +268,31 @@ function StatusHero({
 
         <button
           type="button"
-          onClick={onRefresh}
-          className="sq-btn-secondary flex items-center gap-2 rounded-xl px-3 py-2 text-xs"
-          aria-label={t('master.dashboard.refresh')}
+          onClick={() => {
+            if (isManualRefreshing) return;
+            onRefresh();
+          }}
+          aria-disabled={isManualRefreshing}
+          aria-busy={isManualRefreshing}
+          className="sq-btn-secondary flex min-w-[11.5rem] items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs aria-disabled:pointer-events-none aria-disabled:opacity-70"
+          aria-label={
+            isManualRefreshing
+              ? t('master.dashboard.refresh.inProgress')
+              : t('master.dashboard.refresh')
+          }
+          data-testid="dashboard-manual-refresh-button"
         >
-          <RefreshCw className="h-3.5 w-3.5" />
-          {t('master.dashboard.refresh')}
+          <RefreshCw
+            className={`h-3.5 w-3.5 shrink-0${
+              isManualRefreshing ? ' animate-spin motion-reduce:animate-none' : ''
+            }`}
+            aria-hidden
+          />
+          <span className="truncate">
+            {isManualRefreshing
+              ? t('master.dashboard.refresh.inProgress')
+              : t('master.dashboard.refresh')}
+          </span>
         </button>
       </div>
 
@@ -941,8 +973,17 @@ export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) 
   const { t, locale } = useLanguage();
   const tDash: MasterDashboardTranslate = (key, vars) =>
     t(key as Parameters<typeof t>[0], vars);
-  const { data, loading, error, isStale, refresh, effectiveOverallStatus, projection } =
-    useMasterDashboardOperational();
+  const {
+    data,
+    loading,
+    error,
+    isStale,
+    refresh,
+    effectiveOverallStatus,
+    projection,
+    isManualRefreshing,
+    isBackgroundRefreshing,
+  } = useMasterDashboardOperational();
 
   const go = (view: string, params?: Record<string, string>) => navigate(onViewChange, view, params);
 
@@ -1013,6 +1054,8 @@ export function MasterDashboardView({ onViewChange }: MasterDashboardViewProps) 
           })) ?? []
         }
         isStale={isStale}
+        isManualRefreshing={isManualRefreshing}
+        isBackgroundRefreshing={isBackgroundRefreshing}
         onRefresh={() => void refresh()}
         onNavigate={go}
         t={tDash}

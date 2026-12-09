@@ -113,4 +113,8 @@ uploads/
 backend/*-output.txt
 backend/analyze-*.txt
 tmp/
+
+# Master Dashboard P2B.5 local certification outputs (CI writes via MASTER_DASHBOARD_P2B5_EVIDENCE_DIR)
+master-dashboard-p2b5-cert-evidence/
+
 usr-p3b4-seal-d-evidence/
