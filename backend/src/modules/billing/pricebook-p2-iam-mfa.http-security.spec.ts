@@ -23,7 +23,11 @@ describe('P2 pricebook IAM/MFA — HTTP', () => {
     id: '00000000-0000-0000-0000-000000000002',
     lockVersion: 0,
   });
-  const pricebook = { saveDraftVersion, duplicatePublishedAsDraft };
+  const cancelScheduledPriceVersion = jest.fn().mockResolvedValue({
+    id: '00000000-0000-0000-0000-000000000003',
+    cancelledAt: new Date().toISOString(),
+  });
+  const pricebook = { saveDraftVersion, duplicatePublishedAsDraft, cancelScheduledPriceVersion };
   const prisma = {
     userMfaFactor: { findFirst: jest.fn().mockResolvedValue({ id: 'factor-1' }) },
   };
@@ -132,6 +136,26 @@ describe('P2 pricebook IAM/MFA — HTTP', () => {
         .send(body)
         .expect(403);
       expect(saveDraftVersion).not.toHaveBeenCalled();
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('applies MASTER_ADMIN-only admission to cancel-scheduled', async () => {
+    process.env.IAM_MFA_MASTER_ADMIN_ENABLED = 'false';
+    const app = await createApp();
+    try {
+      await request(app.getHttpServer())
+        .post('/admin/billing/price-versions/version-1/cancel-scheduled')
+        .set('Authorization', 'Bearer master')
+        .send({})
+        .expect(201);
+      await request(app.getHttpServer())
+        .post('/admin/billing/price-versions/version-1/cancel-scheduled')
+        .set('Authorization', 'Bearer delegate')
+        .send({})
+        .expect(403);
+      expect(cancelScheduledPriceVersion).toHaveBeenCalledTimes(1);
     } finally {
       await app.close();
     }

@@ -1586,6 +1586,24 @@ export class BillingController {
 
 
 
+  @Post('admin/billing/price-versions/:versionId/cancel-scheduled')
+
+  @Roles('MASTER_ADMIN')
+
+  async cancelScheduledPriceVersion(
+
+    @Param('versionId') versionId: string,
+
+    @Req() req: any,
+
+  ) {
+
+    return this.pricebookService.cancelScheduledPriceVersion(versionId, req?.user?.id);
+
+  }
+
+
+
   @Get('admin/billing/catalog-products')
 
   @Roles('MASTER_ADMIN')
