@@ -11,7 +11,7 @@
 | **REPOSITORY** | FATIHS-MGCKS/SYNQDRIVE-alpha |
 | **REPO_BASE_BRANCH** | `main` |
 | **ORIGIN_MAIN_SHA** | `7d22e19dd29733bfeabced937f9135e99ea7e416` |
-| **AUDIT_BRANCH_SHA** | `750514ea49325caef1002201e0d79b54e0d2da87` |
+| **AUDIT_BRANCH_SHA** | `84fb49f71596eaae9129c27c8b547eff480795e4` |
 | **PRODUCTION_AUDITED_AT** | `N/A` |
 | **PRODUCTION_ACCESS** | `PRODUCTION_ACCESS_UNAVAILABLE` (explicit P0 non-goal) |
 | **PRODUCTION_RELEASE_SHA** | `N/A` |
@@ -19,7 +19,7 @@
 | **REPO_PRODUCTION_DRIFT** | **UNKNOWN** — no Production read performed |
 | **RUNTIME_FOOTPRINT** | Backend HM module (43 TS files), workers MQTT + scheduler, Prisma HM models, Master Admin React views |
 | **AUDIT_MODE** | `READ_ONLY` |
-| **VALIDATION_STATUS** | Pending graph + registry validators on PR head |
+| **VALIDATION_STATUS** | HM `validate-graph.sh` PASS; central `validate-module-registry.sh` PASS @ audit commit |
 | **REMAINING_LIMITATIONS** | No credentialed HM provider tests; public docs pin incomplete; SynqDrive Code views not updated (docs-only) |
 
 ## Audit coverage matrix
