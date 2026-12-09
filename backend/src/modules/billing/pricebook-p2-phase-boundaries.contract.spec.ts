@@ -6,16 +6,30 @@ function read(relativePath: string) {
 }
 
 describe('P2 pricebook phase boundaries', () => {
-  it('keeps P3 draft deletion and monotonic counter outside P2', () => {
+  it('keeps P3 draft deletion HTTP route outside P3-PR1 scope', () => {
     const controller = read('src/modules/billing/billing.controller.ts');
-    const schema = read('prisma/schema.prisma');
-    const migration = read(
+    const p2Migration = read(
       'prisma/migrations/20261208110000_billing_pricebook_p2_integrity_atomicity/migration.sql',
     );
 
     expect(controller).not.toMatch(/@Delete\(['"]admin\/billing\/price-versions\/:versionId/);
-    expect(schema).not.toMatch(/nextPriceVersionNumber|next_version_number/);
-    expect(migration).not.toMatch(/next_price_version_number|cancelled_at/);
+    expect(p2Migration).not.toMatch(/next_price_version_number|cancelled_at/);
+  });
+
+  it('registers P3 monotonic counter schema without P3 cancellation marker', () => {
+    const schema = read('prisma/schema.prisma');
+    const p3Migration = read(
+      'prisma/migrations/20261209103000_billing_pricebook_p3_version_counters/migration.sql',
+    );
+    const authority = read('src/modules/billing/pricebook-mutation-authority.service.ts');
+
+    expect(schema).toContain('billing_price_book_version_counters');
+    expect(p3Migration).toContain('billing_price_book_version_counters');
+    expect(p3Migration).not.toContain('cancelled_at');
+    expect(authority).toContain('billing_price_book_version_counters');
+    expect(authority).not.toMatch(
+      /versions\.reduce\(\(max, row\) => Math\.max\(max, row\.version_number\), 0\) \+ 1/,
+    );
   });
 
   it('keeps P5 Stripe provider writes and payload-v2 consumer activation outside P2', () => {

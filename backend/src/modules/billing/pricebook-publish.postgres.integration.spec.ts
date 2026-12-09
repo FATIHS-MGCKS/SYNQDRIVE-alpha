@@ -14,6 +14,7 @@ import { ConflictException } from '@nestjs/common';
 import { PricebookService } from './pricebook.service';
 import { PricebookMutationAuthorityService } from './pricebook-mutation-authority.service';
 import { assertPricebookPublishDisposablePostgres } from './testing/pricebook-publish-disposable-postgres-preflight';
+import { syncPriceBookVersionCounterForTest } from './testing/pricebook-version-counter-test.util';
 
 const OPT_IN = 'PRICEBOOK_PUBLISH_POSTGRES_INTEGRATION';
 const LIVE = process.env[OPT_IN] === '1';
@@ -37,7 +38,7 @@ async function createPublishedActiveVersion(
       },
     },
   });
-  return prisma.billingPriceVersion.update({
+  const published = await prisma.billingPriceVersion.update({
     where: { id: draft.id },
     data: {
       status: BillingPriceVersionStatus.ACTIVE,
@@ -46,6 +47,31 @@ async function createPublishedActiveVersion(
     },
     include: { tiers: true },
   });
+  await syncPriceBookVersionCounterForTest(prisma, bookId);
+  return published;
+}
+
+async function seedPrismaDraft(
+  prisma: PrismaClient,
+  bookId: string,
+  versionNumber: number,
+  versionLabel: string,
+  unitPriceCents: number,
+) {
+  const draft = await prisma.billingPriceVersion.create({
+    data: {
+      priceBookId: bookId,
+      versionNumber,
+      versionLabel,
+      status: BillingPriceVersionStatus.DRAFT,
+      tierMode: BillingTierMode.VOLUME,
+      tiers: {
+        create: [{ minVehicles: 1, maxVehicles: null, unitPriceCents, sortOrder: 0 }],
+      },
+    },
+  });
+  await syncPriceBookVersionCounterForTest(prisma, bookId);
+  return draft;
 }
 
 async function seedBook(prisma: PrismaClient, prefix: string) {
@@ -65,6 +91,7 @@ async function seedBook(prisma: PrismaClient, prefix: string) {
       currency: 'EUR',
     },
   });
+  await syncPriceBookVersionCounterForTest(prisma, book.id);
   return { key, catalogId: catalog.id, bookId: book.id };
 }
 

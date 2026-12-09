@@ -294,6 +294,11 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
         ],
       );
       const book = mapBook(inserted.rows[0]);
+      await client.query(
+        `INSERT INTO billing_price_book_version_counters (price_book_id, next_version_number)
+         VALUES ($1, 1)`,
+        [id],
+      );
       await this.insertAudit(client, {
         actorUserId,
         action: 'PRICEBOOK_CREATED',
@@ -317,8 +322,8 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
       async (client) => {
       const book = await this.lockBook(client, priceBookId);
       await this.assertActiveCatalogForBook(client, book);
-      const versions = await this.lockAllVersions(client, priceBookId);
-      const versionNumber = versions.reduce((max, row) => Math.max(max, row.version_number), 0) + 1;
+      await this.lockAllVersions(client, priceBookId);
+      const versionNumber = await this.allocateNextVersionNumber(client, priceBookId);
       const id = randomUUID();
       const label = (input.versionLabel ?? `v${versionNumber}`).trim();
       if (!label) {
@@ -521,7 +526,7 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
         );
       }
       const sourceTiers = await this.loadTiers(client, source.id);
-      const versionNumber = versions.reduce((max, row) => Math.max(max, row.version_number), 0) + 1;
+      const versionNumber = await this.allocateNextVersionNumber(client, priceBookId);
       const duplicateId = randomUUID();
       const duplicateLabel = this.validateVersionLabel(
         source.version_label ?? `v${source.version_number}`,
@@ -1282,6 +1287,26 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
       [priceBookId],
     );
     return result.rows;
+  }
+
+  private async allocateNextVersionNumber(
+    client: PoolClient,
+    priceBookId: string,
+  ): Promise<number> {
+    const result = await client.query<{ allocated: number }>(
+      `UPDATE billing_price_book_version_counters
+       SET next_version_number = next_version_number + 1
+       WHERE price_book_id = $1
+       RETURNING next_version_number - 1 AS allocated`,
+      [priceBookId],
+    );
+    if (result.rowCount !== 1 || result.rows[0]?.allocated == null) {
+      throw pricebookConflict(
+        'PRICE_VERSION_COUNTER_NOT_INITIALIZED',
+        'Price book version counter is not initialized.',
+      );
+    }
+    return result.rows[0].allocated;
   }
 
   private async lockVersionContext(
