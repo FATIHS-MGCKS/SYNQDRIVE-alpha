@@ -18,6 +18,7 @@ import { UsageSnapshotService } from './usage-snapshot.service';
 import { BillingCommandType } from './domain/billing-command';
 import { SubscriptionLifecycleErrorCode } from './domain/subscription-lifecycle';
 import { calculateProration } from './domain/proration-calculator';
+import { PriceVersionAssignabilityService } from './price-version-assignability.service';
 
 export const MasterSubscriptionAdminErrorCode = {
   ORGANIZATION_NOT_FOUND: 'ORGANIZATION_NOT_FOUND',
@@ -42,6 +43,7 @@ export class BillingSubscriptionAdminService {
     private readonly pricePreview: SubscriptionPricePreviewService,
     private readonly usageSnapshots: UsageSnapshotService,
     private readonly periodResolver: BillingPeriodResolverService,
+    private readonly priceVersionAssignability: PriceVersionAssignabilityService,
   ) {}
 
   async getContract(organizationId: string) {
@@ -118,16 +120,13 @@ export class BillingSubscriptionAdminService {
         const baseItem = await this.requireMutableBaseItem(organizationId);
         const before = { priceVersionId: baseItem.priceVersionId, priceBookId: baseItem.priceBookId };
 
-        const version = await this.prisma.billingPriceVersion.findUnique({
-          where: { id: priceVersionId },
-          select: { id: true, priceBookId: true, status: true },
-        });
-        if (!version || version.status === 'ARCHIVED') {
-          throw new ConflictException({
-            code: SubscriptionLifecycleErrorCode.PRICE_VERSION_ARCHIVED,
-            message: SubscriptionLifecycleErrorCode.PRICE_VERSION_ARCHIVED,
-          });
-        }
+        const version = await this.priceVersionAssignability.assertPriceVersionAssignable(
+          priceVersionId,
+          {
+            priceBookId: priceBookId ?? baseItem.priceBookId,
+            assignAt: new Date(),
+          },
+        );
 
         await this.prisma.billingSubscriptionItem.update({
           where: { id: baseItem.id },
