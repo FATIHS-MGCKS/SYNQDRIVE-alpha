@@ -199,7 +199,7 @@ describe('P2C.5 — refresh UX lifecycle (OD-P2C-04)', () => {
         btn.click();
       });
       await waitForHook(() => btn.getAttribute('aria-busy') === 'true');
-      expect(btn.disabled).toBe(true);
+      expect(btn.getAttribute('aria-disabled')).toBe('true');
       expect(btn.getAttribute('aria-label')).toBe(
         translateKey('en', 'master.dashboard.refresh.inProgress' as never).text,
       );

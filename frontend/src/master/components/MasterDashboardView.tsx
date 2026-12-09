@@ -268,10 +268,13 @@ function StatusHero({
 
         <button
           type="button"
-          onClick={onRefresh}
-          disabled={isManualRefreshing}
+          onClick={() => {
+            if (isManualRefreshing) return;
+            onRefresh();
+          }}
+          aria-disabled={isManualRefreshing}
           aria-busy={isManualRefreshing}
-          className="sq-btn-secondary flex items-center gap-2 rounded-xl px-3 py-2 text-xs disabled:opacity-70"
+          className="sq-btn-secondary flex min-w-[11.5rem] items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs aria-disabled:pointer-events-none aria-disabled:opacity-70"
           aria-label={
             isManualRefreshing
               ? t('master.dashboard.refresh.inProgress')
@@ -280,12 +283,16 @@ function StatusHero({
           data-testid="dashboard-manual-refresh-button"
         >
           <RefreshCw
-            className={`h-3.5 w-3.5${isManualRefreshing ? ' animate-spin' : ''}`}
+            className={`h-3.5 w-3.5 shrink-0${
+              isManualRefreshing ? ' animate-spin motion-reduce:animate-none' : ''
+            }`}
             aria-hidden
           />
-          {isManualRefreshing
-            ? t('master.dashboard.refresh.inProgress')
-            : t('master.dashboard.refresh')}
+          <span className="truncate">
+            {isManualRefreshing
+              ? t('master.dashboard.refresh.inProgress')
+              : t('master.dashboard.refresh')}
+          </span>
         </button>
       </div>
 

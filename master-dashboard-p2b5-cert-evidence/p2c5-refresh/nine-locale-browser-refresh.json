@@ -1,0 +1,41 @@
+{
+  "localeResults": [
+    {
+      "locale": "de",
+      "pass": true
+    },
+    {
+      "locale": "en",
+      "pass": true
+    },
+    {
+      "locale": "pl",
+      "pass": true
+    },
+    {
+      "locale": "fr",
+      "pass": true
+    },
+    {
+      "locale": "cs",
+      "pass": true
+    },
+    {
+      "locale": "nl",
+      "pass": true
+    },
+    {
+      "locale": "es",
+      "pass": true
+    },
+    {
+      "locale": "tr",
+      "pass": true
+    },
+    {
+      "locale": "it",
+      "pass": true
+    }
+  ],
+  "pass": true
+}

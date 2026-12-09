@@ -806,6 +806,10 @@ export function __getOperationalRefreshUiForTests(): OperationalDashboardRefresh
   return getOperationalDashboardSnapshot().refreshUi;
 }
 
+export function __getActiveOperationalFetchIntentForTests(): OperationalFetchIntent | null {
+  return activeOperationalDispatch?.fetchIntent ?? null;
+}
+
 export function __setOperationalApiImportDelayForTests(ms: number): void {
   operationalApiImportDelayMs = Math.max(0, ms);
 }
