@@ -19,3 +19,4 @@
 | [plans/P0_PLAN.md](../plans/P0_PLAN.md) | Owner execution contract |
 | [P0_INDEPENDENT_TECHNICAL_REVIEW.md](P0_INDEPENDENT_TECHNICAL_REVIEW.md) | Independent review A |
 | [P0_INDEPENDENT_ARCHITECTURE_REVIEW.md](P0_INDEPENDENT_ARCHITECTURE_REVIEW.md) | Independent review B |
+| [P0_EXACT_HEAD_CI_2026-12-09.md](P0_EXACT_HEAD_CI_2026-12-09.md) | Branch CI 18/18 @ PR head |
