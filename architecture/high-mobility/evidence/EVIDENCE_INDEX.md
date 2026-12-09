@@ -17,6 +17,10 @@
 | [plans/P0_FINDINGS.md](../plans/P0_FINDINGS.md) | HM-F register |
 | [plans/P0_ADMISSION.md](../plans/P0_ADMISSION.md) | Admission record |
 | [plans/P0_PLAN.md](../plans/P0_PLAN.md) | Owner execution contract |
+| [plans/HM_MASTER_IMPLEMENTATION_PLAN.md](../plans/HM_MASTER_IMPLEMENTATION_PLAN.md) | Candidate master plan v1.0 |
+| [plans/HM_PLAN_ADMISSION_RECORD.md](../plans/HM_PLAN_ADMISSION_RECORD.md) | Admission template (NOT_ADMITTED) |
+| [HM_MASTER_PLAN_CONTENT_PIN.md](HM_MASTER_PLAN_CONTENT_PIN.md) | Immutable plan SHA + SHA-256 |
+| [P0_MERGE_RECONCILIATION_2026-12-09.md](P0_MERGE_RECONCILIATION_2026-12-09.md) | P0 merge facts |
 | [P0_INDEPENDENT_TECHNICAL_REVIEW.md](P0_INDEPENDENT_TECHNICAL_REVIEW.md) | Independent review A |
 | [P0_INDEPENDENT_ARCHITECTURE_REVIEW.md](P0_INDEPENDENT_ARCHITECTURE_REVIEW.md) | Independent review B |
 | [P0_EXACT_HEAD_CI_2026-12-09.md](P0_EXACT_HEAD_CI_2026-12-09.md) | CI 18/18 @ `1cfb1a795` (prior head) |
