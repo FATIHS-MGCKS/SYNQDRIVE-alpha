@@ -674,7 +674,9 @@ export async function fetchOperationalDashboard(
         activeOperationalDispatch = null;
       }
       clearInflightIfCurrent(requestGen);
-      commitSnapshot();
+      commitSnapshot({
+        atResponseReceipt: serverEvaluatedAtMs != null && verificationState === 'VERIFIED',
+      });
       notify();
     });
   inflight = transportPromise;
