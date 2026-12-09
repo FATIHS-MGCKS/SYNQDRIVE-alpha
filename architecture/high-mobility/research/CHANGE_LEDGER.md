@@ -8,3 +8,4 @@
 | 2026-12-09 | P0 PR #2580 merged `63064a4d`; reconciliation evidence | `evidence/P0_MERGE_RECONCILIATION_2026-12-09.md` |
 | 2026-12-09 | HM Master Implementation Plan candidate + HM-OWN-01..36 register; admission template `NOT_ADMITTED` | `plans/HM_MASTER_IMPLEMENTATION_PLAN.md` |
 | 2026-12-09 | Plan PR #2582 merged `f64c6ad6`; admission prep branch (candidate record + autonomous matrix inactive) | `plans/HM_PLAN_ADMISSION_RECORD.md` |
+| 2026-12-10 | Owner HM-OD-PLAN-ADMIT APPROVED; admission record + matrix updated on PR #2584 (pending merge) | `evidence/HM_OWNER_ADMISSION_HM_OD_PLAN_ADMIT_2026-12-10.md` |
