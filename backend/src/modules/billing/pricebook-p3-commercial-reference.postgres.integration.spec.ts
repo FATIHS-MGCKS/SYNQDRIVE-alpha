@@ -19,15 +19,25 @@ import { syncPriceBookVersionCounterForTest } from './testing/pricebook-version-
 const OPT_IN = 'PRICEBOOK_PUBLISH_POSTGRES_INTEGRATION';
 const LIVE = process.env[OPT_IN] === '1';
 
-async function seedBook(prisma: PrismaClient, prefix: string) {
-  const key = `${prefix}_${Date.now()}_${Math.random().toString(16).slice(2)}`;
-  const catalog = await prisma.billingCatalogProduct.create({
-    data: { key, name: key, productRole: BillingProductRole.BASE_PLAN },
+async function rentalCatalog(prisma: PrismaClient) {
+  return prisma.billingCatalogProduct.upsert({
+    where: { key: 'RENTAL' },
+    create: {
+      key: 'RENTAL',
+      name: 'RENTAL',
+      productRole: BillingProductRole.BASE_PLAN,
+    },
+    update: {},
   });
+}
+
+async function seedBook(prisma: PrismaClient, prefix: string) {
+  const catalog = await rentalCatalog(prisma);
+  const name = `${prefix}_${Date.now()}_${Math.random().toString(16).slice(2)}`;
   const book = await prisma.billingPriceBook.create({
     data: {
-      name: key,
-      productKey: key,
+      name,
+      productKey: 'RENTAL',
       billingProductId: catalog.id,
       currency: 'EUR',
     },
@@ -264,15 +274,27 @@ async function seedOrg(prisma: PrismaClient) {
     const draft = await seedDraft(prisma, book.id);
     const outboxId = randomUUID();
     const deliveryId = randomUUID();
+    const publishedAt = new Date().toISOString();
+    const payload = JSON.stringify({
+      payloadVersion: 2,
+      priceVersionId: draft.id,
+      priceBookId: book.id,
+      transitionAt: publishedAt,
+      publishedAt,
+      idempotencyKey: `p3-del-outbox-${deliveryId}`,
+      externalTarget: { kind: 'NONE', reason: 'STRIPE_NOT_CONFIGURED' },
+    });
     await prisma.$executeRawUnsafe(
       `INSERT INTO billing_domain_event_outbox (
          id, event_type, aggregate_type, aggregate_id, payload_version, payload,
          occurred_at, status, retry_count, idempotency_key, created_at
-       ) VALUES ($1,'billing.price_version.published','BillingPriceVersion',$2,2,'{}'::jsonb,
-                 now(),'PENDING'::"BillingDomainEventOutboxStatus",0,$3,now())`,
+       ) VALUES ($1,'billing.price_version.published','BillingPriceVersion',$2,2,$4::jsonb,
+                 $5::timestamp,'PENDING'::"BillingDomainEventOutboxStatus",0,$3,now())`,
       outboxId,
       draft.id,
       `p3-del-${deliveryId}`,
+      payload,
+      publishedAt,
     );
     await prisma.$executeRawUnsafe(
       `INSERT INTO billing_domain_event_outbox_deliveries (
