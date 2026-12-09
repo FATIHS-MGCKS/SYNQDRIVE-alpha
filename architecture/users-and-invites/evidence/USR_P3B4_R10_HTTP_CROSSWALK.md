@@ -11,7 +11,7 @@
 | C | `R10-C — additive membership fields preserve global account lifecycle contract` | `globalAccountStatus`, lifecycle flags, membership `role`/`status` |
 | D | `R10-D — scoped grant validates…`; `unconsumed scoped-only grant denied…`; `MASTER_USER_MANAGEMENT grant cannot satisfy…`; `challenge-issued GLOBAL grant admits…` | Separate fresh grants per arm; no pre-consumption before HTTP; stale-assurance fixture; exact denial `code`/`action`; challenge `actionScope=GLOBAL`; single-use consumption |
 | E–J | Session `securityOperationId` + revoke arms (`R10-E`…`R10-G`, `R10-K`…`R10-L`) | Unchanged coverage |
-| MFA | `R10-MFA — HTTP MFA reset with MFA_RESET_OTHER_USER step-up…`; `R10-MFA — REVOKE grant cannot satisfy…` | HTTP `POST …/mfa/reset`; factors removed; `securityVersion` increment; target sessions invalidated; step-up consumption; wrong action denied |
+| MFA | `R10-MFA — HTTP MFA reset with MFA_RESET_OTHER_USER step-up…`; `R10-MFA — REVOKE grant cannot satisfy…` | HTTP `POST …/mfa/reset`; **GLOBAL** challenge grant admits dual-guard stack (same as R10-D); factors removed; `securityVersion` increment; target sessions invalidated; step-up consumption; wrong scoped grant denied |
 | K | `R10-K01…K04`, `R10-K03a/b` | Cross-session/user/action/actor; K03 both directions |
 | L | `R10-L — audit delivery failure…` | Delivery fault + processor recovery |
 

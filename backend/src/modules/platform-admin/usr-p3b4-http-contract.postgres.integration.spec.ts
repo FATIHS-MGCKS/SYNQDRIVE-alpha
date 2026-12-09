@@ -171,18 +171,12 @@ async function issueRevokeStepUpSession(
   return { ...base, stepUpToken: grant.stepUpToken };
 }
 
+/** Dual-guard MFA reset HTTP requires GLOBAL challenge grant (MASTER_USER_MANAGEMENT + MFA_RESET_OTHER_USER). */
 async function issueMfaResetStepUpSession(
   ctx: UsrP3b3GlobalAccountHttpContext,
   master: { userId: string; email: string; secret: string },
 ) {
-  const base = await issueMasterPrivilegedHttpSession(ctx, master);
-  const grant = await ctx.stepUp.createGrant({
-    userId: master.userId,
-    actionScope: STEP_UP_ACTION.MFA_RESET_OTHER_USER,
-    claims: buildMfaClaims({ securityVersion: base.binding.securityVersion }),
-    binding: base.binding,
-  });
-  return { ...base, stepUpToken: grant.stepUpToken };
+  return issueRevokeStepUpSession(ctx, master, 'GLOBAL');
 }
 
 function buildPlatformGrantContext(binding: StepUpGrantBinding, family: string) {

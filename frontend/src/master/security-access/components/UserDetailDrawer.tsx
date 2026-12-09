@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { RefreshCw, ShieldOff, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { DetailDrawer } from '../../../components/patterns/detail-drawer';
@@ -29,7 +29,9 @@ import { isAmbiguousPrivilegedTransportFailure } from '../master-security-privil
 import { PrivilegedOperationRecoveryBanner } from './PrivilegedOperationRecoveryBanner';
 import {
   clearGovernedDeletionUnresolved,
+  getGovernedDeletionUnresolvedStoreRevision,
   getUnresolvedGovernedDeletion,
+  subscribeGovernedDeletionUnresolved,
 } from '../governed-deletion-unresolved-store';
 import {
   createPrivilegedDialogAdmission,
@@ -306,6 +308,11 @@ export function UserDetailDrawer({
     setUnresolvedDeleteRevision((n) => n + 1);
   };
 
+  useSyncExternalStore(
+    subscribeGovernedDeletionUnresolved,
+    getGovernedDeletionUnresolvedStoreRevision,
+    getGovernedDeletionUnresolvedStoreRevision,
+  );
   const unresolvedDeletion = userId ? getUnresolvedGovernedDeletion(userId) : null;
   const deleteOutcomeUnresolved = Boolean(unresolvedDeletion);
   void unresolvedDeleteRevision;

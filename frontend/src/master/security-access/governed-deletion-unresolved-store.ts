@@ -20,6 +20,28 @@ export type UnresolvedGovernedDeletion = {
 
 const unresolvedByKey = new Map<string, UnresolvedGovernedDeletion>();
 
+type GovernedDeletionStoreListener = () => void;
+const governedDeletionListeners = new Set<GovernedDeletionStoreListener>();
+let governedDeletionStoreRevision = 0;
+
+function notifyGovernedDeletionStoreChanged(): void {
+  governedDeletionStoreRevision += 1;
+  governedDeletionListeners.forEach((listener) => listener());
+}
+
+export function subscribeGovernedDeletionUnresolved(
+  listener: GovernedDeletionStoreListener,
+): () => void {
+  governedDeletionListeners.add(listener);
+  return () => {
+    governedDeletionListeners.delete(listener);
+  };
+}
+
+export function getGovernedDeletionUnresolvedStoreRevision(): number {
+  return governedDeletionStoreRevision;
+}
+
 export function actorBindingFromDispatchIdentity(auth: AuthRequestDispatchIdentity): GovernedDeletionActorBinding {
   return {
     principalId: auth.principalId,
@@ -40,6 +62,7 @@ function currentActorBinding(): GovernedDeletionActorBinding | null {
 
 export function resetGovernedDeletionUnresolvedStoreForTests(): void {
   unresolvedByKey.clear();
+  notifyGovernedDeletionStoreChanged();
 }
 
 /** Returns unresolved state for the current authenticated principal only. */
@@ -67,6 +90,7 @@ export function recordGovernedDeletionUncertainOutcome(input: {
     actorBinding: input.actorBinding,
     recordedAtMs: Date.now(),
   });
+  notifyGovernedDeletionStoreChanged();
 }
 
 export function assertGovernedDeletionDispatchAllowed(userId: string): void {
@@ -80,6 +104,7 @@ export function clearGovernedDeletionUnresolved(userId: string): void {
   const actor = currentActorBinding();
   if (!actor) return;
   unresolvedByKey.delete(storeKey(actor, userId));
+  notifyGovernedDeletionStoreChanged();
 }
 
 /**

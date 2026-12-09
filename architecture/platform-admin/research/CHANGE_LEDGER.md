@@ -2,7 +2,9 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
-| 2026-12-08 | P2C.3: status presentation authority (`master-dashboard-status-presentation.ts`); OD-P2C-03 evidence; P2C.3 i18n packs | branch `cursor/master-dashboard-p2c3-status-localization-90d9` |
+| 2026-12-08 | P2C.4: contrast tokens (`--status-chip-*-fg`, muted-foreground); axe baseline retired; OD-P2C-01 evidence | branch `cursor/master-dashboard-p2c4-contrast-remediation-90d9` |
+| 2026-12-08 | P2C.3 merged: status presentation + nine-locale status/a11y; OD-P2C-03 evidence | [#2565](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2565) `9651fc48a` |
+| 2026-12-08 | P2C.3: status presentation authority (`master-dashboard-status-presentation.ts`); OD-P2C-03 evidence; P2C.3 i18n packs | [#2565](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2565) |
 | 2026-12-08 | P2C.2 merged: Master Dashboard Intl formatters; OD-P2C-02 evidence | [#2564](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2564) `6f31fde91` |
 | 2026-12-07 | P2C.1: Master Dashboard + shell nine-locale i18n (P2C.1 key packs); dashboard utils localized formatters; nl/it/tr master-dashboard base locale repair; OD-P2C-01..04; CI ledger reconciliation | [#2562](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2562) merged `8e46a6e24` |
 | 2026-12-07 | OWN-06: `GATE_PLAYWRIGHT_ORGANIZATIONS_NAV` in P2B.5 mandatory gate manifest + `master-dashboard-certification.yml` (32 Playwright cases, four projects); contract suite `mauxOrganizationsNav` | PR #2561 |

@@ -59,7 +59,17 @@ Authorized remediation per `SYNQDRIVE_MASTER_USERS_P3B4C_FINAL_ACCEPTANCE_REMEDI
 
 **PASS** only when F-01–F-06 closed, R1–R5 **PASS**, five-workflow exact-head green, PR mergeable with `main`, OWN-CI-01 preserved, registry remains `AUDIT_IN_PROGRESS`.
 
+## P3B.4C defect remediation (2026-12-09)
+
+Closeout @ `c73c023` recorded **FAIL** (R10-MFA 403; SEAL-D D01). Remediation branch integrates latest `main` and applies:
+
+- **DEFECT-01 (B):** MFA HTTP PG fixture → GLOBAL challenge grant — see [USR_P3B4C_DEFECT_REMEDIATION_2026-12-09.md](USR_P3B4C_DEFECT_REMEDIATION_2026-12-09.md).
+- **DEFECT-02 (A):** Governed deletion store React subscription — same document.
+
+**SynqDrive Code:** `ChangesView` + `ArchitekturView` updated (USR-P3B.4C entry).
+
 ## Outstanding (non-blocking)
 
 - Production IAM posture **UNKNOWN** (`CURRENT_STATE.md`) — requires separate Production read-only audit per module standard.
 - Native i18n review debt (non-EN) — documented USR-P1B; not P3B.4C blocker.
+- **Exact-head five-workflow CI** — required on final remediation SHA (not pre-filled here).

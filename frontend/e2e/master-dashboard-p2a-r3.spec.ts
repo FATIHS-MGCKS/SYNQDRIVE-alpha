@@ -227,7 +227,28 @@ test('P2A axe E03 baseline comparison (no new serious/critical)', async ({ page 
   );
   expect(newRuleIds).toHaveLength(0);
   expect(newFingerprints).toHaveLength(0);
+  expect(currentSerious.length + currentCritical.length).toBe(0);
   await assertKeyboardRefresh(page);
+
+  await preparePage(page, 'E03', 'en', 'dark');
+  await openMasterSidebarView(page, 'dashboard', { width: 1440, height: 900, theme: 'dark' });
+  const darkResults = await new AxeBuilder({ page }).withTags(['wcag2aa']).analyze();
+  const darkSeriousCritical = darkResults.violations.filter(
+    (v) => v.impact === 'serious' || v.impact === 'critical',
+  );
+  await fs.writeFile(
+    path.join(EVIDENCE_DIR, 'axe-e03-dark-p2c4.json'),
+    JSON.stringify(
+      {
+        theme: 'dark',
+        violationIds: darkSeriousCritical.map((v) => v.id),
+        fingerprints: seriousCriticalFingerprints(darkResults.violations),
+      },
+      null,
+      2,
+    ),
+  );
+  expect(darkSeriousCritical).toHaveLength(0);
 });
 
 test.afterAll(async () => {
