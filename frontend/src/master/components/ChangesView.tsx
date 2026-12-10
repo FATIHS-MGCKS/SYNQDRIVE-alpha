@@ -36,6 +36,23 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p3-pr2-section-readers-2026-12-11',
+    version: '4.9.5044',
+    title: 'MA-DASH P3-PR2 — V2 connectivity section readers (health / queue / DIMO token)',
+    summary: [
+      'Read-model readers for operational signal rows 1–3, 6, and 10 with TTL-based freshness (fail-closed).',
+      '`MasterDashboardReadModelComposer.composeEnvelope` exposes `technical` section; delegate `previewMasterDashboardV2Envelope` on dashboard service.',
+      'Legacy operational dashboard composition path unchanged.',
+    ],
+    reason: 'Master Dashboard V2 P3–P9 DAG P3-PR2 after P3-PR1 merge on main.',
+    previousBehavior: 'V2 composer scaffold only; no live signal readers.',
+    details:
+      'architecture/platform-admin/evidence/P3_PR2_SECTION_READERS_2026-12-11.md; master-dashboard-signal.mapper.spec.ts',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-11T00:00:00.000Z',
+  },
+  {
     id: 'ma-dash-p3-pr1-read-model-scaffold-2026-12-10',
     version: '4.9.5043',
     title: 'MA-DASH P3-PR1 — Master Dashboard V2 read-model scaffold + envelope contract v1.0.0',

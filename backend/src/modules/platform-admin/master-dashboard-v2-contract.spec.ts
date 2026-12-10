@@ -31,7 +31,10 @@ describe('master-dashboard-v2-contract (P3-CON-01)', () => {
   });
 
   it('validates scaffold composer output against envelope schema', () => {
-    const composer = new MasterDashboardReadModelComposer();
+    const reader = {
+      readTechnicalConnectivitySection: jest.fn(),
+    };
+    const composer = new MasterDashboardReadModelComposer(reader as any);
     const envelope = composer.composeScaffoldEnvelope({
       correlationId: 'md-v2-composer-unit-test',
       now: new Date('2026-12-10T16:30:00.000Z'),

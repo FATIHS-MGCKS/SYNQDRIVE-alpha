@@ -10,6 +10,7 @@ import { PlatformAdminService } from './platform-admin.service';
 import { BillingAdminService } from '../billing/billing-admin.service';
 import { SupportService } from '../support/support.service';
 import { PrismaService } from '../../shared/database/prisma.service';
+import { MasterDashboardReadModelComposer } from './master-dashboard-read-model/master-dashboard-read-model.composer';
 
 const EVAL_AT = '2026-11-30T10:00:00.000Z';
 
@@ -82,6 +83,13 @@ describe('PlatformDashboardService.getOperationalDashboard composer contract', (
         { provide: SupportService, useValue: supportService },
         { provide: PlatformResilienceStatusService, useValue: resilienceStatus },
         { provide: PlatformConnectivitySummaryService, useValue: connectivitySummary },
+        {
+          provide: MasterDashboardReadModelComposer,
+          useValue: {
+            composeEnvelope: jest.fn(),
+            composeScaffoldEnvelope: jest.fn(),
+          },
+        },
       ],
     }).compile();
     service = module.get(PlatformDashboardService);
