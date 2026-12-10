@@ -90,7 +90,7 @@ See [`PDI_PHASE_DEPENDENCY_GRAPH.md`](PDI_PHASE_DEPENDENCY_GRAPH.md).
 | PDI-T-701 | P7 | Playwright hub/drawer desktop/mobile |
 | PDI-T-801 | P8 | Authority + progress ledger + final evidence |
 
-**TOTAL_IMPLEMENTATION_TASKS:** 40+ enumerated in [`PDI_FINDINGS_IMPLEMENTATION_COVERAGE_MATRIX.md`](PDI_FINDINGS_IMPLEMENTATION_COVERAGE_MATRIX.md) (including per-finding subtasks).
+**TOTAL_IMPLEMENTATION_TASKS:** 38 — 12 indexed `PDI-T-*` tasks plus 19 finding/requirement rows in [`PDI_FINDINGS_IMPLEMENTATION_COVERAGE_MATRIX.md`](PDI_FINDINGS_IMPLEMENTATION_COVERAGE_MATRIX.md) (some shared tasks).
 
 ## 4. Phase executable contracts
 
