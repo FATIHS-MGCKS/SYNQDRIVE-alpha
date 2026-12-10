@@ -9,7 +9,7 @@
 | Predecessor | PR [#2604](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2604) merged → `ae68a7f51` (same as main) |
 | Predecessor seal HEAD | `4d52db5b17b4e7cb482ec90d28cbad1158868066` |
 | Predecessor HEAD CI | 16 success, 2 skipped, 0 failure (GitHub check runs on `4d52db5b`) |
-| Owner decisions recorded | 6 (OD-001..005 + VDC boundary) |
+| Owner decisions recorded | 9 (OD-001..005 + VDC + SEC-GAP-001–003) |
 | Findings traceability | 16/16 |
 | Runtime code changed | NO |
 | Production access | NO |
@@ -41,14 +41,10 @@ bash architecture/scripts/validate-module-registry.sh
 
 Record output in PR CI when available.
 
-## New Owner decisions required
+## Open technical dependencies (not Owner decisions)
 
-| ID | Topic |
-|----|-------|
-| PDI-SEC-GAP-001 | IAM field policy for license plate on PDI |
-| PDI-SEC-GAP-002 | MFA step-up for PDI intelligence read |
-| PDI-SEC-GAP-003 | Vehicle picker breadth vs typeahead |
+PDI-TD-IAM-PLATE-001, PDI-TD-IAM-MFA-001, PDI-TD-VO-SEARCH-001 — see security contract.
 
 ## Independent review
 
-Pending per PR policy — target architecture documentation.
+[PDI_P1_INDEPENDENT_SECURITY_REVIEW.md](PDI_P1_INDEPENDENT_SECURITY_REVIEW.md) · [PDI_P1_FINAL_SECURITY_DECISION_SEAL.md](PDI_P1_FINAL_SECURITY_DECISION_SEAL.md)
