@@ -6788,6 +6788,12 @@ export const api = {
     },
     pricebooks: () => get<any[]>('/admin/billing/pricebooks'),
     pricebookConfig: () => get<any>('/admin/billing/pricebooks/config'),
+    pricebookMutationCapabilities: () =>
+      get<{
+        compositeSaveDraft: boolean;
+        draftDeleteHttp: boolean;
+        lockVersionRequired: boolean;
+      }>('/admin/billing/pricebooks/mutation-capabilities'),
     pricebook: (id: string) => get<any>(`/admin/billing/pricebooks/${id}`),
     pricebookVersions: (id: string) => get<any[]>(`/admin/billing/pricebooks/${id}/versions`),
     createPricebook: (body: {
@@ -6800,8 +6806,30 @@ export const api = {
       post<any>(`/admin/billing/pricebooks/${priceBookId}/versions`, body ?? {}),
     updatePriceVersion: (
       versionId: string,
-      body: { versionLabel?: string; effectiveFrom?: string; tierMode?: 'VOLUME' | 'GRADUATED' },
+      body: {
+        lockVersion?: number;
+        versionLabel?: string;
+        effectiveFrom?: string | null;
+        tierMode?: 'VOLUME' | 'GRADUATED';
+      },
     ) => patch<any>(`/admin/billing/price-versions/${versionId}`, body),
+    saveDraftPriceVersion: (
+      versionId: string,
+      body: {
+        lockVersion: number;
+        versionLabel: string;
+        effectiveFrom: string | null;
+        tierMode: 'VOLUME' | 'GRADUATED';
+        tiers: Array<{
+          minVehicles: number;
+          maxVehicles?: number | null;
+          unitPriceCents?: number | null;
+          sortOrder?: number;
+        }>;
+      },
+    ) => put<any>(`/admin/billing/price-versions/${versionId}/draft`, body),
+    duplicatePriceVersion: (versionId: string) =>
+      post<any>(`/admin/billing/price-versions/${versionId}/duplicate`, {}),
     replacePriceTiers: (
       versionId: string,
       tiers: Array<{

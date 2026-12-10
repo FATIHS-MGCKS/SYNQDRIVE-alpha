@@ -12,17 +12,19 @@ Physical Device Inventory tracks **warehouse/hardware units** (Ruptela R1 and re
 
 It is **not** the Vehicle & Device Connectivity runtime projection (`PhysicalDeviceState` on fleet connectivity) and **not** OEM/cloud provider onboarding (Vehicle Onboarding / HM / Smartcar).
 
-## Mandatory entry documents (PDI-P0)
+## Mandatory entry documents
 
 | Document | Role |
 |----------|------|
 | [AUDIT_MANIFEST.md](AUDIT_MANIFEST.md) | Scope, baseline SHA, audit phases |
 | [CURRENT_STATE.md](CURRENT_STATE.md) | Repository current-state summary |
 | [AGENT_CONTRACT.md](AGENT_CONTRACT.md) | Agent read-first and change duties |
+| [decisions/DECISION_REGISTER.md](decisions/DECISION_REGISTER.md) | Owner decisions (OD-PDI-001–005) |
+| [PDI_V2_TARGET_ARCHITECTURE.md](PDI_V2_TARGET_ARCHITECTURE.md) | **P1 target architecture index** |
 | [governance/AUTHORITY_BOUNDARIES.md](governance/AUTHORITY_BOUNDARIES.md) | Cross-module ownership |
 | [evidence/PDI_P0_FINDINGS_REGISTER.md](evidence/PDI_P0_FINDINGS_REGISTER.md) | P0 findings (canonical register) |
-| [evidence/PDI_P0_COMPLETION_EVIDENCE.md](evidence/PDI_P0_COMPLETION_EVIDENCE.md) | P0 validator outputs |
-| [evidence/PDI_P0_FINAL_AUDIT_SEAL.md](evidence/PDI_P0_FINAL_AUDIT_SEAL.md) | **P0 final audit seal (authoritative closeout)** |
+| [evidence/PDI_P0_FINAL_AUDIT_SEAL.md](evidence/PDI_P0_FINAL_AUDIT_SEAL.md) | P0 final audit seal |
+| [evidence/PDI_P1_COMPLETION_EVIDENCE.md](evidence/PDI_P1_COMPLETION_EVIDENCE.md) | P1 closeout evidence |
 
 ## Validation
 

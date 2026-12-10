@@ -20,6 +20,7 @@ import { masterProductCommercialEs } from './master.productCommercial.es';
 import { masterProductCatalogEs } from './master.productCatalog.es';
 import { masterCreditManagementEs } from './master.creditManagement.es';
 import { masterBillingInvoicesEs } from './master.billing.invoices.es';
+import { masterBillingPricingEs } from './master.billing.pricing.es';
 import { masterCvTechnicalSpecsEs } from './master.cv.technicalSpecs.es';
 import { masterCvDimoPrivilegeEs } from './master.cv.dimoPrivilege.es';
 import { masterCvOemSpecsEs } from './master.cv.oemSpecs.es';
@@ -232,6 +233,7 @@ export const es = {
   ...masterProductCatalogEs,
   ...masterCreditManagementEs,
   ...masterBillingInvoicesEs,
+  ...masterBillingPricingEs,
   ...masterCvTechnicalSpecsEs,
   ...masterCvDimoPrivilegeEs,
   ...masterCvOemSpecsEs,

@@ -32,6 +32,20 @@ git diff origin/main --stat -- ':!architecture/'
 
 Expected: **empty** (documentation-only).
 
+## Merge conflict resolution (2026-12-10)
+
+Integrated `origin/main` @ `b449559859ff4e40ace06e40e77354d90975e2b7` into PR #2606 branch.
+
+| Item | Result |
+|------|--------|
+| Conflicting files | `architecture/platform-reorientation/PROGRESS_LEDGER.md` only |
+| Resolution | Preserved **main** PDI-P0 frozen + PDI-P0-MERGED + PDI-P1 rows; retained **PRS-P0** row |
+| `SYNQDRIVE_RENTAL_ARCHITECTURE.md` | Auto-merged (PDI overview + Prospects section both present) |
+| Prospects product delta on `main` since audit baseline `ae68a7f51` | **None** — audit evidence still valid |
+| Product diff vs merged `main` | **Empty** (architecture/docs only) |
+
+Recertification CI runs on post-merge HEAD (not `3618f61ef`).
+
 ## Exact-head CI
 
-Recorded below after push on seal commit SHA.
+Recorded after push on post-merge HEAD SHA.
