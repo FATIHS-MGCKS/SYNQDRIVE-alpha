@@ -1,0 +1,51 @@
+# HM-P2 P2-A implementation slice (config / transport guards)
+
+| Field | Value |
+|-------|-------|
+| **Phase** | HM-P2 deliverable P2-A (partial) |
+| **Branch** | `cursor/hm-p2-config-transport-security-4ad4` |
+| **Prerequisite** | `P1_CONTRACTS_SEALED=YES` @ `main` `56bcba3e0` |
+| **Credentialed / production** | **DENIED** — no provider calls |
+
+## Single-app feasibility gate (HM-F-009)
+
+| Check | Result |
+|-------|--------|
+| `assessSingleAppFeasibility()` pure contract | **IMPLEMENTED** |
+| Boot `HighMobilityRuntimeGuardService` logs gate verdict | **IMPLEMENTED** |
+| Optional `HM_CONFIG_VALIDATION_FAIL_CLOSED=1` | **IMPLEMENTED** |
+
+## P2-A contract coverage (this slice)
+
+| NC / finding | Change |
+|--------------|--------|
+| NC-01 / HM-F-009 | `HM_APP_*` unified config + feasibility assessment |
+| NC-02 / HM-F-001 | `envExplicit` + validation issue `ENV_IMPLICIT_LIVE_DEFAULT` |
+| NC-02 / HM-F-002 | `SANDBOX_CREDENTIALS_ON_PRODUCTION_NODE` validation |
+| NC-03 / HM-F-008 | Webhook fail-closed when OAuth/MQTT capable without secret |
+| NC-03 / HM-F-025 | `X-HM-Signature-256` header support |
+| NC-05.3 / HM-F-014 | Block live fleet DELETE path when HM ENV is sandbox or dual ENV conflict |
+
+## Out of scope (later P2 PRs)
+
+- P2-B PostgreSQL webhook delivery inbox / duplicate persistence (HM-F-026)
+- P2-B nested `fleet_clearance_changed` parser (HM-F-027)
+- Full dual-container runtime consolidation to single HM_APP consumers
+- MQTT lifecycle hardening (P2-C subset HM-F-016)
+
+## Tests
+
+| Suite | Path |
+|-------|------|
+| Config contract | `backend/src/modules/high-mobility/config/high-mobility-config.contract.spec.ts` |
+| Webhook signature | `high-mobility-webhook-signature.util.spec.ts` |
+| Webhook verification | `high-mobility-webhook.service.spec.ts` |
+
+## Remaining holds
+
+| Hold | Notes |
+|------|-------|
+| `ADMISSION_MERGE_COMMIT_CI` @ `1091533de` | Historical; not a P2 gate |
+| `AUTONOMOUS_EXECUTION_ACTIVE` | **YES** per admission record |
+| Independent P2 security review | **PENDING** after PR CI green |
+| P8 shared-server proof | **OPEN** |

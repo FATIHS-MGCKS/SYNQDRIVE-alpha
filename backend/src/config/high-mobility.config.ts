@@ -77,6 +77,8 @@ function readGlobalHmMqttV2Env(): {
 export interface HmAppConfig {
   /** 'live' | 'sandbox' */
   env: string;
+  /** false when HM_*_ENV was unset and defaulted to live */
+  envExplicit: boolean;
   apiBaseUrl: string;
   tokenUrl: string;
   clientId: string;
@@ -94,6 +96,8 @@ export interface HmAppConfig {
 export interface HmDualAppConfig {
   healthApp: HmAppConfig;
   telemetryApp: HmAppConfig;
+  /** Present when `HM_APP_*` unified credentials are configured (NC-01 target). */
+  unifiedApp: HmAppConfig | null;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -109,7 +113,13 @@ function buildAppConfig(prefix: string, logger: Logger): HmAppConfig {
       ? process.env[`${prefix}_${key}`] === 'true'
       : def;
 
-  const env = (e('ENV') || 'live') as 'live' | 'sandbox';
+  const rawEnv = e('ENV');
+  const env = (rawEnv?.trim() ? rawEnv.trim() : 'live') as 'live' | 'sandbox';
+  if (!rawEnv?.trim()) {
+    logger.warn(
+      `[${prefix}] HM ENV unset — defaulting to "live" (HM-F-001). Set ${prefix}_ENV=sandbox for non-production HM.`,
+    );
+  }
   const clientId = e('CLIENT_ID');
   const clientSecret = e('CLIENT_SECRET');
 
@@ -169,6 +179,7 @@ function buildAppConfig(prefix: string, logger: Logger): HmAppConfig {
 
   return {
     env,
+    envExplicit: Boolean(rawEnv?.trim()),
     apiBaseUrl: resolvedApiBaseUrl,
     tokenUrl,
     clientId,
@@ -209,11 +220,19 @@ export default registerAs('highMobility', (): HmDualAppConfig => {
 
   const healthApp = buildAppConfig('HM_HEALTH_APP', logger);
   const telemetryApp = buildAppConfig('HM_TELEMETRY_APP', logger);
+  const unifiedCandidate = buildAppConfig('HM_APP', logger);
+  const unifiedApp = unifiedCandidate.oauthReady ? unifiedCandidate : null;
+
+  if (unifiedApp) {
+    logger.log(
+      `HM unified HM_APP configured (env=${unifiedApp.env}) — dual containers remain for legacy readers until consolidation completes.`,
+    );
+  }
 
   logger.log(
     `HM Health-APP: oauth=${healthApp.oauthReady} mqtt=${healthApp.mqttReady} | ` +
     `HM Telemetry-APP: oauth=${telemetryApp.oauthReady} mqtt=${telemetryApp.mqttReady}`,
   );
 
-  return { healthApp, telemetryApp };
+  return { healthApp, telemetryApp, unifiedApp };
 });
