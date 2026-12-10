@@ -1,6 +1,6 @@
 # PDI — Authority boundaries
 
-**Status:** `PROPOSED` (PDI-P0) — normative when PDI authority reaches `AUTHORITY_ACTIVE` with Owner acceptance of boundary split.
+**Status:** `APPROVED` (PDI-P1 Owner) — normative target boundary for PDI V2; registry remains `AUDIT_IN_PROGRESS` until MAS production gates satisfied (OD-PDI-005).
 
 ## Physical Device Inventory (this module)
 
@@ -29,7 +29,7 @@
 
 ## Vehicle & Device Connectivity
 
-**Owner acceptance:** **PENDING** — this boundary is documented in PDI-P0 evidence only; it does not constitute Owner approval to merge inventory and connectivity semantics.
+**Owner acceptance:** **APPROVED** (2026-12-10) — PDI-DEC-VDC-BOUNDARY-001 in [decisions/DECISION_REGISTER.md](../decisions/DECISION_REGISTER.md). Does **not** authorize implementation or production activation.
 
 **Cross-reference (VDC authority):** [`architecture/vehicle-device-connectivity/lifecycle/CURRENT_SEMANTIC_MAP.md`](../../vehicle-device-connectivity/lifecycle/CURRENT_SEMANTIC_MAP.md) (`PhysicalDeviceState`) · [`architecture/vehicle-device-connectivity/lifecycle/EVIDENCE_HIERARCHY.md`](../../vehicle-device-connectivity/lifecycle/EVIDENCE_HIERARCHY.md)
 
@@ -51,5 +51,5 @@ PDI identity verify and monitoring **read** DIMO mirror serial fields; PDI write
 
 | ID | Topic | Status |
 |----|-------|--------|
-| PDI-GAP-001 | Whether `licensePlate` should appear on standard inventory detail for all Master roles | Owner decision — see [evidence/PDI_P0_OPEN_OWNER_DECISIONS.md](../evidence/PDI_P0_OPEN_OWNER_DECISIONS.md) |
-| PDI-GAP-002 | Single-page vs tabbed IA for stock vs identity monitoring | Owner decision (PDI-V2 IA) |
+| PDI-GAP-001 | Field-level IAM mapping for `licensePlate` on PDI surfaces | **OPEN** — OD-PDI-002 approved permission-based display; see [PDI_P1_SECURITY_PRIVACY_AUTHORIZATION_CONTRACT.md](../evidence/PDI_P1_SECURITY_PRIVACY_AUTHORIZATION_CONTRACT.md) PDI-SEC-GAP-001 |
+| PDI-GAP-002 | Single-page vs tabbed IA | **CLOSED** — OD-PDI-001 unified hub |
