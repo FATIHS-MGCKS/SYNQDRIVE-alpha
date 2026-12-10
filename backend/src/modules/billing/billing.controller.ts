@@ -1344,6 +1344,26 @@ export class BillingController {
 
 
 
+  @Get('admin/billing/pricebooks/mutation-capabilities')
+
+  @Roles('MASTER_ADMIN')
+
+  getPricebookMutationCapabilities() {
+
+    return {
+
+      compositeSaveDraft: true,
+
+      draftDeleteHttp: this.safeDeleteAttestation.isHttpDeleteEnabled(),
+
+      lockVersionRequired: true,
+
+    };
+
+  }
+
+
+
   @Get('admin/billing/pricebooks/:id')
 
   @Roles('MASTER_ADMIN')
