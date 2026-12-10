@@ -72,7 +72,8 @@ Recorded only in `MASTER_DASHBOARD_V2_P3_P9_PLAN_ADMISSION_RECORD.md` — **not*
 
 | ID | Treatment |
 |----|-----------|
-| **OD-MD-EXT-BILLING** | P5 merge frozen until gate script passes — **not** Owner waiver |
+| **OD-MD-BILLING-BILATERAL** | Authorize Billing producer amendment for KPI port v1 | reject / **authorize bilateral** | separate Billing WS | blocks P5 merge |
+| **OD-MD-EXT-BILLING** | P5 merge frozen until gate script + producer contract — **not** Owner waiver |
 | **OD-MD-EXT-HM** | P6-PR4 absent from manifest until HM admitted |
 | **OD-MD-EXT-PPC** | P5-KPI-07 BLOCKED until catalog acceptance |
 

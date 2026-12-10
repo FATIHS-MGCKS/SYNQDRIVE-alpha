@@ -24,6 +24,8 @@
 | P7-PR2 | Expand: aggregate tables; dual-read optional |
 | P7-PR3 | Contract: drop deprecated columns only after `mixedVersionMin` past |
 
+**mixedVersionMin (proposed):** all production backend replicas report application version ≥ introducing version for **≥ 72 hours** (3 rolling deploy cycles) **and** zero active pods on prior version per deployment attestation — not elapsed time alone.
+
 **Mixed-version:** during deploy, old replicas ignore new tables; new replicas write facts — scheduler leadership prevents duplicate aggregation (P7-SCHED-01).
 
 ## 4. Idempotent aggregation

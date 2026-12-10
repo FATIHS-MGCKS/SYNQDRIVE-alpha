@@ -2,14 +2,15 @@
 
 | Field | Value |
 |-------|-------|
-| Status | `CANDIDATE_R1` — remediated from independent review HOLD; **not admitted** |
+| Status | `CANDIDATE_R2` — consolidated technical + architecture review remediation; **not admitted** |
 | Repository | `FATIHS-MGCKS/SYNQDRIVE-alpha` |
 | Plan branch (this document) | `cursor/master-dashboard-v2-p3-p9-execution-plan-90d9` |
 | Plan document path | `architecture/platform-admin/plans/MASTER_DASHBOARD_V2_P3_P9_EXECUTION_PLAN.md` |
 | Admitted SHA | **External only:** [`MASTER_DASHBOARD_V2_P3_P9_PLAN_ADMISSION_RECORD.md`](MASTER_DASHBOARD_V2_P3_P9_PLAN_ADMISSION_RECORD.md) |
 | P2 merge baseline | `e7c86ae2e2fdc674622772a34f6a89d2719d08ca` (PR #2581 P2C.6) |
 | Coordinator governance | [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](../../CURSOR_PROJECTS_COORDINATOR.md) |
-| Companion docs | FINDINGS_DISPOSITION · OPERATIONAL_SIGNAL_CONTRACT · KPI_DICTIONARY · MIGRATION_SAFETY · PR_DAG · PHASE_CERTIFICATION · OWNER_DECISIONS · ACCEPTANCE_MATRIX · DEPENDENCY_MATRIX |
+| Canonical inventory | [`MASTER_DASHBOARD_V2_P3_P9_CANONICAL_INVENTORY.json`](MASTER_DASHBOARD_V2_P3_P9_CANONICAL_INVENTORY.json) — **37 PRs**, **96** acceptance IDs |
+| Companion docs | OPERATIONAL_SIGNAL · CACHE_SECURITY · CI_GATE · KPI · MIGRATION · PR_DAG · PHASE_CERT · OWNER · ACCEPTANCE · DEPENDENCY |
 
 This document is an **execution contract proposal** for the Cursor Projects Coordinator. It **does not** authorize implementation, merge, deploy, or production access until Owner admission (**OD-MD-PLAN-ADMIT**).
 
@@ -33,7 +34,7 @@ Replace repetitive Owner-driven implementation prompts with a single **admitted*
 | P2C.6 merged | #2581 @ `e7c86ae2e2fdc674622772a34f6a89d2719d08ca` |
 | P2C.6 pre-merge cert | `33295a252` run `48399407249` job `148721270068` — 15/15 `EVIDENCE_COMPLETE_OK` |
 | CUR01–CUR05 | `master-dashboard-p2c2-currency-validation.test.ts` on `main` |
-| Post-merge main cert | Run `48430379279` @ `e7c86ae2e` — **pending** at plan preparation (see lifecycle attestation) |
+| Post-merge main cert | Run `48430379279` @ `e7c86ae2e` — **SUCCESS** 15/15 (see lifecycle attestation) |
 
 **P2C formal closeout:** Planning **allowed**; **execution admission blocked** until post-merge **15/15** on `e7c86ae2e` and holistic P2C independent acceptance seal (see [`evidence/MASTER_DASHBOARD_P2C_LIFECYCLE_ATTESTATION_2026-12-10.md`](../evidence/MASTER_DASHBOARD_P2C_LIFECYCLE_ATTESTATION_2026-12-10.md)).
 
@@ -81,7 +82,7 @@ Replace repetitive Owner-driven implementation prompts with a single **admitted*
 
 ### Bounded PRs
 
-See [`MASTER_DASHBOARD_V2_P3_P9_PR_DAG_AND_COLLISIONS.md`](MASTER_DASHBOARD_V2_P3_P9_PR_DAG_AND_COLLISIONS.md) — **34** implementation PRs.
+See canonical inventory — **37** implementation PRs (derived from full phase lists including P5-PR5, P6-PR6, P7-PR6, P8-PR7, P9-PR1..2).
 
 **P3 highlights:** P3-PR3 **combines** PAD-DEC-011 + PAD-DEC-012 (operational authority). P3-PR4 cache. P3-PR5 performance budgets (numeric § operational signal contract). P3-PR6 polling. P3-PR7 legacy API.
 
@@ -93,7 +94,7 @@ Each PR: phase acceptance IDs + `GATE_PHASE_Px_EXIT` incremental manifest; indep
 
 ## 6. P4 — Executive and organizational intelligence
 
-KPI dictionary: [`MASTER_DASHBOARD_V2_P3_P9_KPI_DICTIONARY.md`](MASTER_DASHBOARD_V2_P3_P9_KPI_DICTIONARY.md). Five PRs P4-PR1..PR4 (fleet + connectivity merged).
+KPI dictionary + **4** PRs P4-PR1..PR4 per canonical inventory.
 
 ---
 

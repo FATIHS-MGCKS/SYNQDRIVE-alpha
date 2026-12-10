@@ -16,44 +16,38 @@
 | 8 | `plans/MASTER_DASHBOARD_V2_P3_P9_OWNER_DECISIONS.md` |
 | 9 | `plans/MASTER_DASHBOARD_V2_P3_P9_DEPENDENCY_MATRIX.md` |
 | 10 | `plans/MASTER_DASHBOARD_V2_P3_P9_PHASE_CERTIFICATION.md` |
-| 11 | `contracts/master-dashboard-v2/billing-dashboard-kpi-port.v1.md` |
+| 11 | `plans/MASTER_DASHBOARD_V2_P3_P9_CI_GATE_CONTRACT.md` |
+| 12 | `plans/MASTER_DASHBOARD_V2_P3_P9_CACHE_SECURITY_CONTRACT.md` |
+| 13 | `plans/MASTER_DASHBOARD_V2_P3_P9_CANONICAL_INVENTORY.json` |
+| 14 | `contracts/master-dashboard-v2/billing-dashboard-kpi-port.v1.md` |
 
-**Verification command (at admission):**
+**Verification:**
 
 ```bash
 bash architecture/platform-admin/scripts/hash-master-dashboard-plan-bundle.sh <git-sha>
+bash architecture/platform-admin/scripts/validate-master-dashboard-canonical-inventory.sh
 ```
-
-Script to be added at plan admission merge (implementation); R1 defines paths only.
 
 | Field | Value |
 |-------|-------|
 | Owner admitted plan commit SHA | _TBD_ |
-| Bundle SHA-256 JSON | _TBD_ (map path→hash) |
+| Bundle SHA-256 JSON | _TBD_ (Owner pins at ADMIT only) |
 | Plan PR | [#2585](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2585) |
 | P2 baseline | `e7c86ae2e2fdc674622772a34f6a89d2719d08ca` |
 
-## Per-phase / per-PR autonomous merge matrix (all DENIED until OD-MD-PLAN-ADMIT)
+## Per-phase autonomous merge matrix (all DENIED until OD-MD-PLAN-ADMIT)
 
-| PR pattern | Autonomous merge | Preconditions |
-|------------|------------------|---------------|
-| P3-PR1 … P3-PR7 | DENIED | ADMIT + P2C execution gates + phase predecessor + GATE_PHASE_P3_EXIT partial per PR checklist |
-| P4-PR1 … P4-PR4 | DENIED | P3 exit + GATE_PHASE_P4_EXIT |
-| P5-PR1 … P5-PR4 | DENIED | P4-PR1 + billing gate + GATE_PHASE_P5_EXIT |
-| P6-PR1 … P6-PR5 | DENIED | P3 exit + GATE_PHASE_P6_EXIT |
-| P7-PR1 … P7-PR5 | DENIED | P6-PR3 + GATE_PHASE_P7_EXIT |
-| P8-PR1 … P8-PR6 | DENIED | APIs for section + GATE_PHASE_P8_EXIT |
-| P9-PR1 … P9-PR2 | DENIED | P8 exit + independent reviews |
-
-Coordinator: resumable state via PROGRESS_LEDGER; blocked tracks continue per PR_DAG §2.
+Pattern: `P3-PR1` … `P9-PR2` per [`MASTER_DASHBOARD_V2_P3_P9_CANONICAL_INVENTORY.json`](MASTER_DASHBOARD_V2_P3_P9_CANONICAL_INVENTORY.json) — **37** rows, all **DENIED**.
 
 ## Independent review
 
-| Review | Artifact |
-|--------|----------|
-| Technical HOLD + R1 | `evidence/MASTER_DASHBOARD_V2_P3_P9_INDEPENDENT_TECHNICAL_REVIEW_2026-12-10.md` |
-| Second pass | **PENDING** — not self-certified |
+| Review | Artifact | Verdict |
+|--------|----------|---------|
+| Technical R1 | `MASTER_DASHBOARD_V2_P3_P9_INDEPENDENT_TECHNICAL_REVIEW_2026-12-10.md` | HOLD |
+| Technical R2 | User transcript + `MASTER_DASHBOARD_V2_P3_P9_REVIEW_FINDINGS_DISPOSITION_R2.md` | HOLD |
+| Architecture | `MASTER_DASHBOARD_V2_P3_P9_INDEPENDENT_ARCHITECTURE_REVIEW_2026-12-10.md` | HOLD |
+| Third pass | **PENDING** after R2 consolidation merge |
 
 ## Production
 
-All **DENIED** — see OWNER_DECISIONS §I.
+All **DENIED**

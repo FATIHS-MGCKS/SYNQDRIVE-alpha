@@ -37,15 +37,40 @@ TTL columns are **proposed defaults** for OD-MD-SIGNAL-TTL-BUNDLE — until Owne
 | 18 | Offsite backup | resilience JSON | `lastSyncAt` | n/a | Yes | UNKNOWN (no fabrication) | P6-BAK-01 |
 | 19 | Restore validation | resilience JSON | `lastRunAt` | n/a | Yes | UNKNOWN; ok ≠ healthy overall | P6-BAK-01 |
 
-## 3. Prometheus expected target set (PAD-DEC-012)
+## 3. Expected backend replica inventory (PAD-DEC-012) — authoritative membership
 
-| Target | Label selectors | Minimum for COMPLETE | Evidence |
-|--------|-----------------|----------------------|----------|
-| Backend replicas | `job="synqdrive-backend"`, `env="$CI_ENV"` | All registered replicas `up==1` | P3-COV-01 integration with fixture prom text |
-| Node exporter (backup) | `job="node"` optional | Not required for backend HEALTHY | P6-BAK-02 |
-| Alertmanager | `job="alertmanager"` | Optional for aggregate; required for alert-sourced incidents | P3-SIG-12 |
+**Source of expected membership (not Prometheus discovery alone):**
 
-**Replica coverage rule:** `coverage = COMPLETE` iff expected backend targets ⊆ `up==1` set; any missing → `INCOMPLETE` → aggregate **≠ HEALTHY**.
+1. **Production / staging:** `SYNQDRIVE_EXPECTED_BACKEND_TARGETS` JSON array of `{ "instance", "job", "replicaId" }` — materialized from deployment config (VPS replica A/B ports 3001/3002) during **read-only attestation** (§11).
+2. **CI / disposable:** Fixture file `backend/scripts/test/fixtures/prometheus/expected-backend-targets.json` checked into repo.
+
+**Coverage dimensions (all persisted on composition DTO):**
+
+| Field | Meaning |
+|-------|---------|
+| `expectedMembership` | Targets from §3.1 registry |
+| `discoveredTargets` | Present in Prometheus SD / static scrape config |
+| `reachableTargets` | `up==1` at observation time |
+| `failedTargets` | Discovered & expected but `up==0` (negative evidence retained) |
+| `missingTargets` | Expected but not in discovered set |
+| `staleObservation` | Scrape timestamp older than signal TTL |
+
+**Rules (fail-closed):**
+
+- If `expectedMembership.length === 0` → `coverage=INCOMPLETE` (**never** COMPLETE).
+- If any **missing** or **failed** expected target → `coverage=INCOMPLETE`; failed targets listed in `coverageEvidence.failed[]` even when other gaps exist.
+- `coverage=COMPLETE` only when every expected target is reachable and observation fresh.
+- Aggregate **HEALTHY** requires `COMPLETE` + required signals FRESH (§1).
+
+### 3.1 Prometheus label selectors (discovery assist only)
+
+| Target | Label selectors | Role |
+|--------|-----------------|------|
+| Backend replicas | `job="synqdrive-backend"`, `env="$CI_ENV"` | Reachability check vs expected registry |
+| Node exporter (backup) | `job="node"` optional | Backup signal row 17 only |
+| Alertmanager | `job="alertmanager"` | Required when incident source = alert (row 16); else `alertmanagerCompleteness=NOT_CONFIGURED` |
+
+**Alertmanager unavailable:** `alertmanagerCompleteness=UNAVAILABLE`; alert-derived incidents omitted; **do not** substitute historical alerts as FRESH (row 16 → UNKNOWN for alert-sourced freshness).
 
 ## 4. Redis backlog vs worker liveness
 
@@ -63,7 +88,28 @@ TTL columns are **proposed defaults** for OD-MD-SIGNAL-TTL-BUNDLE — until Owne
 - Set `observations.monitoringCollectedInComposition=false` when only historical SQL used.
 - Tests: extend F05 + new `master-dashboard-monitoring-observation.p3.spec.ts` (disposable PG + mocked clock).
 
-## 6. Backup & queue threshold alignment (Owner proposals — not approved)
+## 6. Per-signal PR and acceptance binding (19 rows)
+
+| Row | Introducing PR | Acceptance IDs |
+|-----|----------------|----------------|
+| 1–3 | P3-PR2 | P3-SIG-01..03 |
+| 4 | P3-PR3 | P3-SIG-04 |
+| 5 | P3-PR3 | P3-SIG-05, P3-COV-01..04 |
+| 6 | P3-PR2 | P3-SIG-06, P6-QUE-01 |
+| 7 | P3-PR3 | P3-SIG-07 |
+| 8 | P3-PR3 | P3-SIG-08 |
+| 9 | P3-PR3 | P3-SIG-09 |
+| 10 | P3-PR2 | P3-SIG-10 |
+| 11 | P3-PR3 | P3-SIG-11 |
+| 12 | P3-PR3 | P3-SIG-12, P6-ACT-02 |
+| 13 | P6-PR4 | P6-HM-02 (BLOCKED_EXTERNAL when HM gate closed) |
+| 14–15 | P6-PR2 | P6-SEP-03, P5-KPI-08 |
+| 16 | P6-PR5 | P6-ACT-02 |
+| 17–19 | P6-PR5 | P3-SIG-17, P6-BAK-01, P6-BAK-02 |
+
+Canonical inventory: [`MASTER_DASHBOARD_V2_P3_P9_CANONICAL_INVENTORY.json`](MASTER_DASHBOARD_V2_P3_P9_CANONICAL_INVENTORY.json).
+
+## 7. Backup & queue threshold alignment (Owner proposals — not approved)
 
 ### OD-MD-BACKUP-THRESHOLD-ALIGN
 
@@ -85,7 +131,13 @@ TTL columns are **proposed defaults** for OD-MD-SIGNAL-TTL-BUNDLE — until Owne
 
 **Blocking:** P3-PR3 queue facet tests.
 
-## 7. Removing temporary verified-HEALTHY restriction
+**Threshold-policy disagreement:** When code thresholds ≠ alert thresholds and Owner has not approved alignment → backup/queue domain status **UNKNOWN** with **negative evidence** preserved (`lastKnownCritical`, failed target lists, queue depth snapshot). **Never** HEALTHY.
+
+### PAD-CON-002 (degraded vs critical)
+
+Binding: `shared/platform-operational-status/operational-status-contract.ts` — **DEGRADED is not promoted to CRITICAL** without fresh confirmed severity. P3-DOM-01 regression enforces; no Owner override unless new OD explicitly maps a domain (none today).
+
+## 8. Removing temporary verified-HEALTHY restriction
 
 **Preconditions (all required):**
 
@@ -97,7 +149,7 @@ TTL columns are **proposed defaults** for OD-MD-SIGNAL-TTL-BUNDLE — until Owne
 
 Until then, P2A **S07/S08** invariants remain binding.
 
-## 8. Performance budgets (R03-005 / R02-002)
+## 9. Performance budgets (R03-005 / R02-002)
 
 Measured in **disposable PostgreSQL CI** + mocked externals; p95 over 50 sequential requests @ concurrency 1.
 
@@ -110,33 +162,18 @@ Measured in **disposable PostgreSQL CI** + mocked externals; p95 over 50 sequent
 
 Regression: fail if budget exceeded by >15% vs baseline captured at P3-PR5 merge.
 
-## 9. Redis cache (read model)
+## 10. Redis cache
 
-### Key structure
+Normative detail: [`MASTER_DASHBOARD_V2_P3_P9_CACHE_SECURITY_CONTRACT.md`](MASTER_DASHBOARD_V2_P3_P9_CACHE_SECURITY_CONTRACT.md) (P3-PR4).
 
-`md:v1:{section}:{scopeHash}:{paramHash}` where `scopeHash = SHA256(MASTER_ADMIN platformRole + sessionEpoch)` — **no orgId in key** (platform-scoped dashboard).
+## 11. Production read-only attestation template (no production access in planning)
 
-### Authorization
+**Artifact:** `architecture/platform-admin/evidence/templates/PRODUCTION_PROM_TARGET_ATTESTATION_TEMPLATE.md`  
+**Process:** Owner-authorized read-only SSH captures `SYNQDRIVE_EXPECTED_BACKEND_TARGETS` + Prometheus `up` query output; attaches to PAD-EV record; satisfies P3-COV-03 **only** when signed — not required for repo CI (fixtures suffice).
 
-- Populate only after `RolesGuard` MASTER_ADMIN success on route (P2B.1 preserved).
-- Reject cache read if session epoch ≠ request epoch (P2B.2).
+## 12. Incident identity & recovery (PAD-DEC-014/015)
 
-### Invalidation events
-
-| Event | Sections invalidated |
-|-------|---------------------|
-| Manual dashboard refresh (force) | all `md:v1:*` for session |
-| MFA step-up / role change | all for session |
-| Billing publish fact (webhook hook) | `billing`, `executive` |
-| Org status change (platform event) | `organizations` |
-
-### Max staleness
-
-Per-section `maxStaleMs` ≤ signal TTL from §2; never serve stale beyond TTL without `stale=true` flag on DTO.
-
-**Owner proposal OD-MD-CACHE-POLICY:** adopt §9 as default; Option B shorter TTLs for `billing` (30s) — recommended.
-
-## 10. Incident identity & recovery (PAD-DEC-014/015)
+**PR:** P6-PR6 (canonical inventory).
 
 Stable `sourceId` format: `{domain}:{signalRow}:{stableKey}` (hash stable fields only).  
 Same-signal recovery: when row returns FRESH healthy, incident auto-resolves in Action Center without new persistence layer — **projection-only** state machine tests P6-INC-01.

@@ -41,6 +41,14 @@ Verified on merge SHA: `isDashboardIso4217Currency` fail-closed via `Intl.suppor
 - `PROGRESS_LEDGER.md` row `MA-DASH-P2C6-INDEPENDENT-CLOSURE` superseded by merge row (appended in same workstream).
 - `MASTER_DASHBOARD_P2C6_INDEPENDENT_CLOSURE_2026-12-09.md` remains historical branch evidence; this attestation links merge/main cert without rewriting body.
 
-## R1 plan remediation note (append-only)
+## R2 P2C certification (append-only)
 
-Post-merge run `48430379279` still **queued** as of R1 documentation — P2C formal closeout and `OD-MD-PLAN-ADMIT` remain blocked. Holistic P2C acceptance evidence file still **not authored** (`MASTER_DASHBOARD_P2C_HOLISTIC_ACCEPTANCE` — proposed at P9 or separate Owner scope).
+| Field | Value |
+|-------|-------|
+| Merge SHA | `e7c86ae2e2fdc674622772a34f6a89d2719d08ca` |
+| Run | `48430379279` |
+| Aggregate job | `148786066906` — **SUCCESS** |
+| Mandatory gates | **15/15 PASS** |
+| `EVIDENCE_COMPLETE_OK` | **YES** |
+
+Holistic independent acceptance: see [`MASTER_DASHBOARD_P2C_HOLISTIC_ACCEPTANCE_TASK.md`](MASTER_DASHBOARD_P2C_HOLISTIC_ACCEPTANCE_TASK.md) — **not sealed** by remediation agent.
