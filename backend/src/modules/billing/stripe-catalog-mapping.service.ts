@@ -279,6 +279,26 @@ export class StripeCatalogMappingService {
   }
 
   async deactivateMapping(mappingId: string): Promise<StripeCatalogMappingView> {
+    const existing = await this.prisma.billingStripeCatalogMapping.findUnique({
+      where: { id: mappingId },
+    });
+    if (!existing) {
+      throw new NotFoundException({
+        code: StripeCatalogMappingErrorCode.MAPPING_NOT_FOUND,
+        message: StripeCatalogMappingErrorCode.MAPPING_NOT_FOUND,
+      });
+    }
+
+    const directSubscriptionRefs = await this.prisma.billingSubscription.count({
+      where: { priceVersionId: existing.priceVersionId },
+    });
+    if (directSubscriptionRefs > 0) {
+      throw new ConflictException({
+        code: StripeCatalogMappingErrorCode.DIRECT_SUBSCRIPTION_REF,
+        message: StripeCatalogMappingErrorCode.DIRECT_SUBSCRIPTION_REF,
+      });
+    }
+
     const row = await this.prisma.billingStripeCatalogMapping.update({
       where: { id: mappingId },
       data: {

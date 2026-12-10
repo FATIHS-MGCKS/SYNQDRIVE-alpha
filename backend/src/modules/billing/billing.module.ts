@@ -59,6 +59,8 @@ import { BillingDomainEventOutboxService } from './billing-domain-event-outbox.s
 import { BillingDomainEventOutboxRepository } from './billing-domain-event-outbox.repository';
 import { BillingDomainEventOutboxProcessorService } from './billing-domain-event-outbox.processor.service';
 import { BillingDomainEventOutboxWorkerService } from './billing-domain-event-outbox.worker.service';
+import { BillingStripeCatalogV2OutboxProcessorService } from './billing-stripe-catalog-v2-outbox.processor.service';
+import { BillingStripeCatalogV2OutboxWorkerService } from './billing-stripe-catalog-v2-outbox.worker.service';
 import { BillingEmailContextService } from './email/billing-email-context.service';
 import { BillingEmailSenderService } from './email/billing-email-sender.service';
 import { BillingDomainEventEmailProcessorService } from './email/billing-domain-event-email.processor.service';
@@ -141,6 +143,8 @@ import { StripeWebhookProcessorService } from './stripe-webhook.processor';
     BillingDomainEventOutboxRepository,
     BillingDomainEventOutboxProcessorService,
     BillingDomainEventOutboxWorkerService,
+    BillingStripeCatalogV2OutboxProcessorService,
+    BillingStripeCatalogV2OutboxWorkerService,
     BillingEmailContextService,
     BillingEmailSenderService,
     BillingEmailRecipientService,
@@ -214,6 +218,8 @@ import { StripeWebhookProcessorService } from './stripe-webhook.processor';
     BillingDomainEventOutboxRepository,
     BillingDomainEventOutboxProcessorService,
     BillingDomainEventOutboxWorkerService,
+    BillingStripeCatalogV2OutboxProcessorService,
+    BillingStripeCatalogV2OutboxWorkerService,
     BillingEmailContextService,
     BillingEmailSenderService,
     BillingEmailRecipientService,

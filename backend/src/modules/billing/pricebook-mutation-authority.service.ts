@@ -22,6 +22,7 @@ import {
   translatePricebookDatabaseError,
 } from './pricebook-mutation.errors';
 import { insertOutboxParentPriceVersionGuardReference } from './pricebook-version-guard-reference';
+import { resolveStripeCatalogExternalTarget } from './domain/billing-stripe-catalog-v2-consumer';
 
 export const PRICEBOOK_MUTATION_BUDGET_MS = 750;
 export const PRICEBOOK_MUTATION_CLEANUP_BUDGET_MS = 200;
@@ -1616,21 +1617,8 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
     );
   }
 
-  private resolveExternalTarget(): {
-    kind: 'NONE';
-    reason: 'STRIPE_NOT_CONFIGURED' | 'STRIPE_TARGET_UNVERIFIED' | 'STRIPE_CONSUMER_DISABLED';
-  } {
-    const secretKey = process.env.STRIPE_SECRET_KEY?.trim() ?? '';
-    if (!secretKey) {
-      return { kind: 'NONE', reason: 'STRIPE_NOT_CONFIGURED' };
-    }
-    if (process.env.BILLING_STRIPE_CATALOG_V2_CONSUMER_ENABLED !== 'true') {
-      return { kind: 'NONE', reason: 'STRIPE_CONSUMER_DISABLED' };
-    }
-    // P2 deliberately has no authenticated Stripe Account verifier or v2
-    // consumer. Environment assertions alone cannot make an immutable target
-    // verified; P5 may add the STRIPE branch after provider identity attestation.
-    return { kind: 'NONE', reason: 'STRIPE_TARGET_UNVERIFIED' };
+  private resolveExternalTarget() {
+    return resolveStripeCatalogExternalTarget(process.env);
   }
 
   private async insertPublishFact(

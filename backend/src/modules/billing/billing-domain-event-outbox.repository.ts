@@ -13,6 +13,23 @@ import {
   computeBillingOutboxNextRetryAt,
   truncateBillingOutboxError,
 } from './domain/billing-outbox';
+import { BillingDomainEventType } from './domain/billing-domain.events';
+import {
+  BILLING_STRIPE_CATALOG_V2_OUTBOX_PAYLOAD_VERSION,
+} from './domain/billing-stripe-catalog-v2-consumer';
+
+export interface ClaimedStripeCatalogV2OutboxEvent {
+  id: string;
+  eventType: string;
+  aggregateType: string;
+  aggregateId: string;
+  organizationId: string | null;
+  payload: Prisma.JsonValue;
+  payloadVersion: number;
+  occurredAt: Date;
+  status: BillingDomainEventOutboxStatus;
+  idempotencyKey: string;
+}
 
 export interface ClaimedBillingOutboxDelivery {
   id: string;
@@ -36,6 +53,122 @@ export interface ClaimedBillingOutboxDelivery {
 @Injectable()
 export class BillingDomainEventOutboxRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  async claimPendingStripeCatalogV2OutboxEvents(
+    workerId: string,
+    limit = BILLING_OUTBOX_BATCH_SIZE,
+    now = new Date(),
+  ): Promise<ClaimedStripeCatalogV2OutboxEvent[]> {
+    const candidates = await this.prisma.billingDomainEventOutbox.findMany({
+      where: {
+        eventType: BillingDomainEventType.PRICE_VERSION_PUBLISHED,
+        payloadVersion: BILLING_STRIPE_CATALOG_V2_OUTBOX_PAYLOAD_VERSION,
+        status: {
+          in: [BillingDomainEventOutboxStatus.PENDING, BillingDomainEventOutboxStatus.FAILED],
+        },
+        OR: [{ nextRetryAt: null }, { nextRetryAt: { lte: now } }],
+      },
+      orderBy: { occurredAt: 'asc' },
+      take: limit,
+    });
+
+    const claimed: ClaimedStripeCatalogV2OutboxEvent[] = [];
+    for (const candidate of candidates) {
+      const result = await this.prisma.billingDomainEventOutbox.updateMany({
+        where: {
+          id: candidate.id,
+          status: {
+            in: [BillingDomainEventOutboxStatus.PENDING, BillingDomainEventOutboxStatus.FAILED],
+          },
+          lockOwner: null,
+        },
+        data: {
+          status: BillingDomainEventOutboxStatus.PROCESSING,
+          lockOwner: workerId,
+          lockedAt: now,
+        },
+      });
+      if (result.count > 0) {
+        claimed.push({
+          id: candidate.id,
+          eventType: candidate.eventType,
+          aggregateType: candidate.aggregateType,
+          aggregateId: candidate.aggregateId,
+          organizationId: candidate.organizationId,
+          payload: candidate.payload,
+          payloadVersion: candidate.payloadVersion,
+          occurredAt: candidate.occurredAt,
+          status: candidate.status,
+          idempotencyKey: candidate.idempotencyKey,
+        });
+      }
+    }
+    return claimed;
+  }
+
+  async markStripeCatalogV2OutboxPublished(outboxEventId: string) {
+    const now = new Date();
+    return this.prisma.billingDomainEventOutbox.update({
+      where: { id: outboxEventId },
+      data: {
+        status: BillingDomainEventOutboxStatus.PUBLISHED,
+        publishedAt: now,
+        lockOwner: null,
+        lockedAt: null,
+        lastError: null,
+      },
+    });
+  }
+
+  async markStripeCatalogV2OutboxSkipped(outboxEventId: string, reason: string) {
+    return this.prisma.billingDomainEventOutbox.update({
+      where: { id: outboxEventId },
+      data: {
+        status: BillingDomainEventOutboxStatus.PUBLISHED,
+        publishedAt: new Date(),
+        lockOwner: null,
+        lockedAt: null,
+        lastError: truncateBillingOutboxError(reason),
+      },
+    });
+  }
+
+  async markStripeCatalogV2OutboxRetry(outboxEventId: string, error: string) {
+    const row = await this.prisma.billingDomainEventOutbox.findUnique({
+      where: { id: outboxEventId },
+    });
+    if (!row) return { outcome: 'missing' as const };
+
+    const nextRetryCount = (row.retryCount ?? 0) + 1;
+    const safeError = truncateBillingOutboxError(error);
+    if (nextRetryCount >= BILLING_OUTBOX_MAX_RETRIES) {
+      await this.prisma.billingDomainEventOutbox.update({
+        where: { id: outboxEventId },
+        data: {
+          status: BillingDomainEventOutboxStatus.DEAD_LETTER,
+          retryCount: nextRetryCount,
+          lastError: safeError,
+          lockOwner: null,
+          lockedAt: null,
+        },
+      });
+      return { outcome: 'dead_letter' as const, retryCount: nextRetryCount };
+    }
+
+    const nextRetryAt = computeBillingOutboxNextRetryAt(nextRetryCount);
+    await this.prisma.billingDomainEventOutbox.update({
+      where: { id: outboxEventId },
+      data: {
+        status: BillingDomainEventOutboxStatus.FAILED,
+        retryCount: nextRetryCount,
+        nextRetryAt,
+        lastError: safeError,
+        lockOwner: null,
+        lockedAt: null,
+      },
+    });
+    return { outcome: 'retry' as const, retryCount: nextRetryCount, nextRetryAt };
+  }
 
   async claimPendingDeliveries(
     limit = BILLING_OUTBOX_BATCH_SIZE,
