@@ -187,9 +187,9 @@ async function seedOrg(prisma: PrismaClient) {
     const mappingId = randomUUID();
     await prisma.$executeRawUnsafe(
       `INSERT INTO billing_stripe_catalog_mappings (
-         id, billing_product_id, price_version_id, price_book_id, stripe_mode,
+         id, billing_product_id, price_version_id, price_book_id, stripe_mode, stripe_account_id,
          stripe_product_id, stripe_price_id, currency, billing_interval, updated_at
-       ) VALUES ($1,$2,$3,$4,'TEST'::"BillingStripeMode",$5,$6,'EUR','MONTHLY'::"BillingInterval",now())`,
+       ) VALUES ($1,$2,$3,$4,'TEST'::"BillingStripeMode",'UNVERIFIED',$5,$6,'EUR','MONTHLY'::"BillingInterval",now())`,
       mappingId,
       catalog.id,
       draft.id,
