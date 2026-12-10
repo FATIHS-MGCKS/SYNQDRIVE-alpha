@@ -1,6 +1,6 @@
 # HM implementation roadmap (PROPOSED — gated, post-P0)
 
-**Merge / deploy / provider activation: DENIED** until separate Owner admission per phase.
+**Historical P0 roadmap** — phase numbering and exit gates are **superseded** by [`HM_MASTER_IMPLEMENTATION_PLAN.md`](HM_MASTER_IMPLEMENTATION_PLAN.md) §4 (admitted pin `f64c6ad6`). **HM-P1..P7** authorized after admission merge `1091533de`; P8-B/C/D remain Owner-gated.
 
 | Phase | Goal | Writes | Acceptance | Conflicts |
 |-------|------|--------|------------|-----------|

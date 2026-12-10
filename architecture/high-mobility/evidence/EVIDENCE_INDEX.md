@@ -18,7 +18,10 @@
 | [plans/P0_ADMISSION.md](../plans/P0_ADMISSION.md) | Admission record |
 | [plans/P0_PLAN.md](../plans/P0_PLAN.md) | Owner execution contract |
 | [plans/HM_MASTER_IMPLEMENTATION_PLAN.md](../plans/HM_MASTER_IMPLEMENTATION_PLAN.md) | Candidate master plan v1.0 |
-| [plans/HM_PLAN_ADMISSION_RECORD.md](../plans/HM_PLAN_ADMISSION_RECORD.md) | Admission template (NOT_ADMITTED) |
+| [plans/HM_PLAN_ADMISSION_RECORD.md](../plans/HM_PLAN_ADMISSION_RECORD.md) | Admission record (`ADMITTED_ON_MAIN`) |
+| [HM_ADMISSION_ACTIVATION_2026-12-10.md](HM_ADMISSION_ACTIVATION_2026-12-10.md) | Post-merge activation gates |
+| [P1_NORMATIVE_CONTRACTS_2026-12-10.md](P1_NORMATIVE_CONTRACTS_2026-12-10.md) | HM-P1 normative contracts NC-01..11 |
+| [P1_PHASE_EXIT_2026-12-10.md](P1_PHASE_EXIT_2026-12-10.md) | P1 exit attestation |
 | [HM_MASTER_PLAN_CONTENT_PIN.md](HM_MASTER_PLAN_CONTENT_PIN.md) | Immutable plan SHA + SHA-256 |
 | [P0_MERGE_RECONCILIATION_2026-12-09.md](P0_MERGE_RECONCILIATION_2026-12-09.md) | P0 merge facts |
 | [HM_MASTER_PLAN_INDEPENDENT_*_REVIEW.md](.) | Four independent plan reviews |
