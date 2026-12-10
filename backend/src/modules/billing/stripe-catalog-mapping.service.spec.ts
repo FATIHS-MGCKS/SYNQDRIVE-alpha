@@ -7,7 +7,10 @@ import {
   BillingStripeMode,
 } from '@prisma/client';
 import { StripeCatalogMappingService } from './stripe-catalog-mapping.service';
-import { StripeCatalogMappingErrorCode } from './domain/stripe-catalog-mapping';
+import {
+  STRIPE_CATALOG_HISTORIC_ACCOUNT_ID,
+  StripeCatalogMappingErrorCode,
+} from './domain/stripe-catalog-mapping';
 
 describe('StripeCatalogMappingService', () => {
   const productId = 'bprod-rental';
@@ -40,21 +43,25 @@ describe('StripeCatalogMappingService', () => {
             priceBook: version?.priceBook,
           };
         }
-        if (where.priceVersionId_stripeMode) {
-          const key = where.priceVersionId_stripeMode;
+        if (where.priceVersionId_stripeMode_stripeAccountId) {
+          const key = where.priceVersionId_stripeMode_stripeAccountId;
           return (
             mappings.find(
               (row) =>
-                row.priceVersionId === key.priceVersionId && row.stripeMode === key.stripeMode,
+                row.priceVersionId === key.priceVersionId &&
+                row.stripeMode === key.stripeMode &&
+                row.stripeAccountId === key.stripeAccountId,
             ) ?? null
           );
         }
-        if (where.stripePriceId_stripeMode) {
-          const key = where.stripePriceId_stripeMode;
+        if (where.stripePriceId_stripeMode_stripeAccountId) {
+          const key = where.stripePriceId_stripeMode_stripeAccountId;
           return (
             mappings.find(
               (row) =>
-                row.stripePriceId === key.stripePriceId && row.stripeMode === key.stripeMode,
+                row.stripePriceId === key.stripePriceId &&
+                row.stripeMode === key.stripeMode &&
+                row.stripeAccountId === key.stripeAccountId,
             ) ?? null
           );
         }
@@ -64,6 +71,7 @@ describe('StripeCatalogMappingService', () => {
         mappings.find((row) => {
           if (where.priceVersionId && row.priceVersionId !== where.priceVersionId) return false;
           if (where.stripeMode && row.stripeMode !== where.stripeMode) return false;
+          if (where.stripeAccountId && row.stripeAccountId !== where.stripeAccountId) return false;
           if (where.disabledAt === null && row.disabledAt != null) return false;
           if (where.billingProductId && row.billingProductId !== where.billingProductId) return false;
           if (where.mappingStatus?.in && !where.mappingStatus.in.includes(row.mappingStatus)) {
@@ -286,6 +294,7 @@ describe('StripeCatalogMappingService', () => {
       priceVersionId: versionId,
       priceBookId: bookId,
       stripeMode: BillingStripeMode.TEST,
+      stripeAccountId: STRIPE_CATALOG_HISTORIC_ACCOUNT_ID,
       stripeProductId: 'prod_test_1',
       stripePriceId: 'price_test_1',
       currency: 'EUR',

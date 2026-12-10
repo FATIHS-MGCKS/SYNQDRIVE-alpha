@@ -36,8 +36,9 @@ describe('Stripe catalog mapping schema (Prompt 20)', () => {
     expect(schema).toMatch(/model BillingStripeCatalogMapping[\s\S]*?stripeProductId/);
     expect(schema).toMatch(/model BillingStripeCatalogMapping[\s\S]*?stripePriceId/);
     expect(schema).toMatch(/model BillingStripeCatalogMapping[\s\S]*?lastVerifiedAt/);
-    expect(schema).toContain('@@unique([priceVersionId, stripeMode])');
-    expect(schema).toContain('@@unique([stripePriceId, stripeMode])');
+    expect(schema).toContain('stripeAccountId');
+    expect(schema).toContain('@@unique([priceVersionId, stripeMode, stripeAccountId])');
+    expect(schema).toContain('@@unique([stripePriceId, stripeMode, stripeAccountId])');
     expect(schema).toContain('@@map("billing_stripe_catalog_mappings")');
   });
 

@@ -5738,6 +5738,7 @@ model BillingStripeCatalogMapping {
   priceVersionId     String                     @map("price_version_id")
   priceBookId        String                     @map("price_book_id")
   stripeMode         BillingStripeMode          @map("stripe_mode")
+  stripeAccountId    String                     @map("stripe_account_id")
   stripeProductId    String                     @map("stripe_product_id")
   stripePriceId      String                     @map("stripe_price_id")
   currency           String                     @db.Char(3)
@@ -5755,8 +5756,8 @@ model BillingStripeCatalogMapping {
   priceVersion   BillingPriceVersion   @relation(fields: [priceVersionId], references: [id], onDelete: Restrict)
   priceBook      BillingPriceBook      @relation(fields: [priceBookId], references: [id], onDelete: Cascade)
 
-  @@unique([priceVersionId, stripeMode])
-  @@unique([stripePriceId, stripeMode])
+  @@unique([priceVersionId, stripeMode, stripeAccountId])
+  @@unique([stripePriceId, stripeMode, stripeAccountId])
   @@index([billingProductId, stripeMode])
   @@index([priceBookId, stripeMode])
   @@index([mappingStatus])
