@@ -80,6 +80,7 @@ Canonical overview of known modules. **Every row includes module name, mini desc
 | Outbound Email | Resend-based outbound email for org, platform, and booking-document delivery. | `NOT_STARTED` | N/A — inventory only | — |
 | Parts & Accessories | Parts procurement integrations including Alzura and eBay marketplace adapters. | `NOT_STARTED` | N/A — inventory only | — |
 | Payments (Rental Collections) | Stripe Connect payment collection for booking and organization payment requests. | `NOT_STARTED` | N/A — inventory only | — |
+| Physical Device Inventory | Master Admin warehouse hardware inventory (Ruptela R1+), assignments to vehicles, lifecycle, R1 DIMO identity monitoring, and PDI master-intelligence reads. Distinct from VDC `PhysicalDeviceState` runtime projection. | `AUDIT_IN_PROGRESS` | PDI-P0 full discovery audit 2026-12-10 @ `33e456a13` · Production **NOT_STARTED** | [`architecture/physical-device-inventory/`](physical-device-inventory/) |
 | Platform Admin | Master-admin operations dashboard, Platform Operations hub, operational status composition, and cross-tenant platform admin APIs (`backend/src/modules/platform-admin/`). | `AUDIT_IN_PROGRESS` | P1 authority bootstrap 2026-11-29 · Production **VERIFIED_READ_ONLY** (bounded) | [`architecture/platform-admin/`](platform-admin/) |
 | Pricing & Deposits | Rental tariff pricing rules, publish flow, and deposit resolution for checkout. | `NOT_STARTED` | N/A — inventory only | — |
 | Products (Platform catalog) | Platform product catalog (`ProductSlug`, catalog status) and org product assignments; Alpha central platform (Master Admin + Rental). | `AUDIT_IN_PROGRESS` | P2-PR1 foundation 2026-11-16 · Core extraction **PAUSED** | [`architecture/platform-product-catalog/`](platform-product-catalog/) |
@@ -359,6 +360,21 @@ Detailed sections for modules with usable living authorities. See [Module invent
 | **Reconstruction status** | Phase **0–3** complete; Phase **4** graph validators active; Phase **5** promotion gate satisfied (authority coverage). Remaining **product debt**: partial locales, 1,658 enforce-clean findings (current scan), Master surface migration, no per-locale Production UX probe. |
 | **Mandatory entry documents** | [README.md](internationalization/README.md) · [AUDIT_MANIFEST.md](internationalization/AUDIT_MANIFEST.md) · [CURRENT_STATE.md](internationalization/CURRENT_STATE.md) · [AGENT_CONTRACT.md](internationalization/AGENT_CONTRACT.md) · [KNOWLEDGE_GRAPH.md](internationalization/KNOWLEDGE_GRAPH.md) · [decisions/DECISION_REGISTER.md](internationalization/decisions/DECISION_REGISTER.md) · [evidence/EVIDENCE_INDEX.md](internationalization/evidence/EVIDENCE_INDEX.md) · [evidence/PRODUCTION_BASELINE.md](internationalization/evidence/PRODUCTION_BASELINE.md) |
 | **Validation** | `bash architecture/internationalization/scripts/validate-graph.sh` · `bash architecture/scripts/validate-module-registry.sh` · `cd frontend && npm run i18n:check:ci && npm run i18n:pr-gate:test` |
+
+---
+
+### Physical Device Inventory
+
+| Field | Value |
+|-------|-------|
+| **Registry coverage status** | `AUDIT_IN_PROGRESS` — PDI-P0 bootstrap (from unregistered implementation, 2026-12-10) |
+| **Module key** | `PHYSICAL_DEVICE_INVENTORY` |
+| **Scope** | `PhysicalDevice` persistence, warehouse lifecycle, hardware↔vehicle assignments, inventory audit events, Master Admin inventory UI, R1 identity monitoring against DIMO mirrors, PDI master-intelligence read APIs. **Does not** own canonical `Vehicle` registry, DIMO/HM provider transport, VDC connectivity `PhysicalDeviceState`, billing, or trip/signal semantics. |
+| **Authority directory** | [`architecture/physical-device-inventory/`](physical-device-inventory/) |
+| **Authority-native status** | PDI-P0 repository audit **COMPLETE** · Production read-only **NOT_STARTED** |
+| **Ownership boundary** | **Owns** hardware inventory tables and Master Admin operational flows (flag-gated writes). **Consumes** `Vehicle` / org IDs and provider binding reads. **Does not mutate** DIMO link tables or VO registration (CI firewalls). Historical delivery evidence also in [`vehicle-onboarding/research/CHANGE_LEDGER.md`](vehicle-onboarding/research/CHANGE_LEDGER.md). |
+| **Mandatory entry documents (partial)** | [README.md](physical-device-inventory/README.md) · [AUDIT_MANIFEST.md](physical-device-inventory/AUDIT_MANIFEST.md) · [CURRENT_STATE.md](physical-device-inventory/CURRENT_STATE.md) · [AGENT_CONTRACT.md](physical-device-inventory/AGENT_CONTRACT.md) · [governance/AUTHORITY_BOUNDARIES.md](physical-device-inventory/governance/AUTHORITY_BOUNDARIES.md) · [evidence/PDI_P0_FINDINGS_REGISTER.md](physical-device-inventory/evidence/PDI_P0_FINDINGS_REGISTER.md) · [evidence/PRODUCTION_BASELINE.md](physical-device-inventory/evidence/PRODUCTION_BASELINE.md) |
+| **Validation** | `bash architecture/scripts/validate-module-registry.sh` |
 
 ---
 
