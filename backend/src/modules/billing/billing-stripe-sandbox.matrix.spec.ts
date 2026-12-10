@@ -16,10 +16,10 @@ import {
 const repoRoot = resolve(__dirname, '../../../../');
 
 describe('Billing Stripe sandbox scenario matrix', () => {
-  it('defines exactly 32 scenarios', () => {
-    expect(SANDBOX_SCENARIO_COUNT).toBe(32);
+  it('defines exactly 33 scenarios', () => {
+    expect(SANDBOX_SCENARIO_COUNT).toBe(33);
     const ids = BILLING_STRIPE_SANDBOX_SCENARIOS.map((scenario) => scenario.id);
-    expect(ids).toEqual(Array.from({ length: 32 }, (_, index) => index + 1));
+    expect(ids).toEqual(Array.from({ length: 33 }, (_, index) => index + 1));
   });
 
   it.each(BILLING_STRIPE_SANDBOX_SCENARIOS)(

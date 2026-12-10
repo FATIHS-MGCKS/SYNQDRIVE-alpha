@@ -427,6 +427,20 @@ export const BILLING_STRIPE_SANDBOX_SCENARIOS: BillingStripeSandboxScenario[] = 
     requiresLiveStripe: false,
     ciSafe: true,
   },
+  {
+    id: 33,
+    key: 'p5-stripe-base-parity',
+    title: 'P5 tiered price base parity (mock)',
+    tier: 'ci-mock',
+    automatedTests: [
+      'backend/src/modules/billing/pricebook-p5-stripe-parity.contract.spec.ts',
+      'backend/src/modules/billing/domain/stripe-price-parity.spec.ts',
+      'backend/src/modules/billing/stripe-catalog-sync.service.spec.ts',
+    ],
+    manualSection: '§P5-PR2',
+    requiresLiveStripe: false,
+    ciSafe: true,
+  },
 ];
 
 export const SANDBOX_SCENARIO_COUNT = BILLING_STRIPE_SANDBOX_SCENARIOS.length;

@@ -171,7 +171,9 @@ describe('StripeCatalogSyncService', () => {
     id: 'price_test_1',
     active: true,
     currency: 'eur',
-    unit_amount: 1500,
+    billing_scheme: 'tiered' as const,
+    tiers_mode: 'volume' as const,
+    tiers: [{ up_to: 10, unit_amount: 1500 }],
     product: 'prod_test_1',
     recurring: { interval: 'month' },
     metadata: priceMetadata,
@@ -264,7 +266,9 @@ describe('StripeCatalogSyncService', () => {
     );
     expect(stripeMock.prices.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        unit_amount: 1500,
+        billing_scheme: 'tiered',
+        tiers_mode: 'volume',
+        tiers: [{ up_to: 10, unit_amount: 1500 }],
         recurring: { interval: 'month' },
         metadata: priceMetadata,
       }),
@@ -385,7 +389,7 @@ describe('StripeCatalogSyncService', () => {
     );
     stripeMock.prices.retrieve.mockResolvedValue({
       ...stripePrice,
-      unit_amount: 1200,
+      tiers: [{ up_to: 10, unit_amount: 1200 }],
     });
 
     await expect(runSync()).rejects.toMatchObject({

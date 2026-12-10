@@ -3,6 +3,7 @@ import {
   BillingPriceVersionStatus,
   BillingStripeMappingStatus,
   BillingStripeMode,
+  BillingTierMode,
   Prisma,
 } from '@prisma/client';
 import {
@@ -28,20 +29,28 @@ import {
   STRIPE_CATALOG_SYNC_MAX_RETRIES,
   STRIPE_CATALOG_SYNC_RATE_LIMIT_DELAY_MS,
   assertStripeMetadataMatches,
-  assertStripePriceMatchesLocal,
   buildStripeCatalogPriceIdempotencyKey,
   buildStripeCatalogPriceMetadata,
   buildStripeCatalogProductIdempotencyKey,
   buildStripeCatalogProductMetadata,
-  resolveCatalogStripeUnitAmountCents,
   truncateSyncErrorMessage,
   translateStripeProviderError,
 } from './domain/stripe-catalog-sync';
+import {
+  assertExternalCatalogSyncChargeSupported,
+  assertSingleBookCurrency,
+  assertStripeTieredPriceMatchesLocal,
+  assertTiersReadyForStripeParity,
+  buildStripeTieredPriceCreateParams,
+  StripeCatalogSyncChargeFlags,
+  StripePriceParityErrorCode,
+} from './domain/stripe-price-parity';
 
 export interface SyncStripeCatalogInput {
   priceVersionId: string;
   stripeMode?: BillingStripeMode;
   actorUserId?: string | null;
+  chargeFlags?: StripeCatalogSyncChargeFlags;
 }
 
 export interface ScanStaleStripeCatalogMappingsResult {
@@ -67,9 +76,26 @@ export class StripeCatalogSyncService {
     this.guardConflict(() => assertRuntimeStripeMode(stripeMode, this.catalogMappings.getRuntimeStripeMode()));
 
     const stripe = this.requireStripe();
-    const expectedUnitAmountCents = resolveCatalogStripeUnitAmountCents(context.version.tiers);
+    const tierSchedule = context.version.tiers.map((tier) => ({
+      id: tier.id,
+      minVehicles: tier.minVehicles,
+      maxVehicles: tier.maxVehicles,
+      unitPriceCents: tier.unitPriceCents,
+      sortOrder: tier.sortOrder,
+    }));
+    assertTiersReadyForStripeParity(tierSchedule);
+    assertSingleBookCurrency(context.priceBook.currency, tierSchedule);
+    assertExternalCatalogSyncChargeSupported(input.chargeFlags ?? {});
+
+    const tierMode = context.version.tierMode ?? BillingTierMode.VOLUME;
     const expectedInterval = mapBillingIntervalToStripe(context.priceBook.interval);
     const currency = normalizeCurrency(context.priceBook.currency);
+    const tieredPriceParams = buildStripeTieredPriceCreateParams({
+      tiers: tierSchedule,
+      tierMode,
+      currency,
+      interval: expectedInterval,
+    });
     const billingProduct = context.priceBook.billingProduct;
 
     if (!billingProduct) {
@@ -128,22 +154,27 @@ export class StripeCatalogSyncService {
         stripeMode,
         priceVersionId: context.version.id,
         currency,
+        tierMode,
+        tierSchedule,
         expectedInterval,
-        expectedUnitAmountCents,
+        tieredPriceParams,
         priceMetadata,
         existingPriceId: existingMapping?.stripePriceId ?? null,
       });
       createdPrice = created;
 
       const stripePrice = await this.executeStripeCall(() =>
-        stripe.prices.retrieve(stripePriceId),
+        stripe.prices.retrieve(stripePriceId, { expand: ['tiers'] }),
       );
-      assertStripePriceMatchesLocal({
+      assertStripeTieredPriceMatchesLocal({
         stripePrice: stripePrice as never,
-        expectedUnitAmountCents,
-        expectedCurrency: currency,
-        expectedInterval,
-        expectedProductId: stripeProductId,
+        expected: {
+          tiers: tierSchedule,
+          tierMode,
+          currency,
+          interval: expectedInterval,
+          productId: stripeProductId,
+        },
       });
       assertStripeMetadataMatches(stripePrice.metadata ?? {}, priceMetadata);
 
@@ -357,30 +388,38 @@ export class StripeCatalogSyncService {
     stripeMode: BillingStripeMode;
     priceVersionId: string;
     currency: string;
+    tierMode: BillingTierMode;
+    tierSchedule: {
+      id: string;
+      minVehicles: number;
+      maxVehicles: number | null;
+      unitPriceCents: number | null;
+      sortOrder: number;
+    }[];
     expectedInterval: 'month' | 'year';
-    expectedUnitAmountCents: number;
+    tieredPriceParams: ReturnType<typeof buildStripeTieredPriceCreateParams>;
     priceMetadata: Record<string, string>;
     existingPriceId: string | null;
   }): Promise<{ stripePriceId: string; created: boolean }> {
     if (input.existingPriceId) {
       const stripePrice = await this.executeStripeCall(() =>
-        input.stripe.prices.retrieve(input.existingPriceId!),
+        input.stripe.prices.retrieve(input.existingPriceId!, { expand: ['tiers'] }),
       );
 
       try {
-        assertStripePriceMatchesLocal({
-          stripePrice: stripePrice as never,
-          expectedUnitAmountCents: input.expectedUnitAmountCents,
-          expectedCurrency: input.currency,
-          expectedInterval: input.expectedInterval,
-          expectedProductId: input.stripeProductId,
-        });
         assertStripeMetadataMatches(stripePrice.metadata ?? {}, input.priceMetadata);
+        assertStripeTieredPriceMatchesLocal({
+          stripePrice: stripePrice as never,
+          expected: {
+            tiers: input.tierSchedule,
+            tierMode: input.tierMode,
+            currency: input.currency,
+            interval: input.expectedInterval,
+            productId: input.stripeProductId,
+          },
+        });
       } catch (error) {
-        const translated = this.translateError(error);
-        if (translated.code === StripeCatalogSyncErrorCode.PRICE_AMOUNT_DRIFT) {
-          throw this.toHttpException(translated);
-        }
+        const translated = this.translateParityOrSyncError(error);
         throw this.toHttpException(translated);
       }
 
@@ -391,9 +430,11 @@ export class StripeCatalogSyncService {
       input.stripe.prices.create(
         {
           product: input.stripeProductId,
-          currency: input.currency.toLowerCase(),
-          unit_amount: input.expectedUnitAmountCents,
-          recurring: { interval: input.expectedInterval },
+          currency: input.tieredPriceParams.currency,
+          billing_scheme: input.tieredPriceParams.billing_scheme,
+          tiers_mode: input.tieredPriceParams.tiers_mode,
+          tiers: input.tieredPriceParams.tiers,
+          recurring: input.tieredPriceParams.recurring,
           metadata: input.priceMetadata,
         },
         {
@@ -491,6 +532,37 @@ export class StripeCatalogSyncService {
         lastError: truncateSyncErrorMessage(message),
       },
     });
+  }
+
+  private translateParityOrSyncError(error: unknown): { code: string; message: string } {
+    if (error && typeof error === 'object' && 'code' in error) {
+      const code = String((error as { code: string }).code);
+      if (code === StripePriceParityErrorCode.PARITY_NOT_SUPPORTED) {
+        return {
+          code: StripeCatalogSyncErrorCode.PARITY_NOT_SUPPORTED,
+          message: StripeCatalogSyncErrorCode.PARITY_NOT_SUPPORTED,
+        };
+      }
+      if (
+        code === StripePriceParityErrorCode.PARITY_INCOMPLETE ||
+        code === StripePriceParityErrorCode.PARITY_NULL_TIER_PRICE
+      ) {
+        return {
+          code: StripeCatalogSyncErrorCode.PARITY_INCOMPLETE,
+          message: StripeCatalogSyncErrorCode.PARITY_INCOMPLETE,
+        };
+      }
+      if (
+        code === StripePriceParityErrorCode.PARITY_STRUCTURE_MISMATCH ||
+        code === StripePriceParityErrorCode.PARITY_AMOUNT_MISMATCH
+      ) {
+        return {
+          code: StripeCatalogSyncErrorCode.PRICE_AMOUNT_DRIFT,
+          message: StripeCatalogSyncErrorCode.PRICE_AMOUNT_DRIFT,
+        };
+      }
+    }
+    return this.translateError(error);
   }
 
   private translateError(error: unknown): { code: string; message: string } {
