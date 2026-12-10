@@ -20,7 +20,7 @@ Commands discovered from repository conventions — **run on PR HEAD** unless no
 | F-008 fresh/stale/boundary mirror | Boundary | `cd backend && npm test -- pdi-identity-monitoring.service.spec.ts` |
 | List pagination stable sort | Positive | module integration + manual API test |
 | Vehicle/org projection present | Positive | service unit tests |
-| Plate absent pre-serializer | Negative | assert no `licensePlate` in fixture response when serializer on |
+| PDI-T-303 baseline omission (list/detail/monitoring/history) | Negative | no `licensePlate` or plate-derived display fields on **P3 PR HEAD** before merge |
 
 ## Phase P4
 

@@ -1,6 +1,6 @@
 # SYNQDRIVE — Physical Device Inventory V2 Master Implementation Plan
 
-**Version:** 1.0 — candidate execution contract  
+**Version:** 1.1 — candidate execution contract (P2 final seal reconciliations)  
 **Date:** 2026-12-10  
 **Repository:** `FATIHS-MGCKS/SYNQDRIVE-alpha`  
 **Canonical path:** `architecture/physical-device-inventory/plans/PDI_MASTER_IMPLEMENTATION_PLAN.md`  
@@ -32,7 +32,10 @@ Deliver Master Admin **Physical Device Inventory V2**: unified hub, permission-a
 | 1 | This file |
 | 2 | Immutable baselines — §1 below + P0/P1 evidence links |
 | 3 | [`PDI_OWNER_DECISION_IMPLEMENTATION_MATRIX.md`](PDI_OWNER_DECISION_IMPLEMENTATION_MATRIX.md) |
-| 4 | [`PDI_FINDINGS_IMPLEMENTATION_COVERAGE_MATRIX.md`](PDI_FINDINGS_IMPLEMENTATION_COVERAGE_MATRIX.md) |
+| 4 | [`PDI_FINDINGS_IMPLEMENTATION_COVERAGE_MATRIX.md`](PDI_FINDINGS_IMPLEMENTATION_COVERAGE_MATRIX.md) — traceability rows only |
+| 4a | [`PDI_IMPLEMENTATION_TASK_INVENTORY.md`](PDI_IMPLEMENTATION_TASK_INVENTORY.md) — **13 unique tasks** |
+| 4b | [`PDI_CERTIFICATION_LIFECYCLE_DEFINITIONS.md`](PDI_CERTIFICATION_LIFECYCLE_DEFINITIONS.md) |
+| 4c | [`PDI_NORMATIVE_PLAN_MANIFEST.md`](PDI_NORMATIVE_PLAN_MANIFEST.md) — bundle integrity (excludes admission record) |
 | 5 | [`PDI_PHASE_DEPENDENCY_GRAPH.md`](PDI_PHASE_DEPENDENCY_GRAPH.md) |
 | 6 | Phase contracts — §4 (P3–P8) |
 | 7 | [`PDI_PR_WRITE_OWNERSHIP_MATRIX.md`](PDI_PR_WRITE_OWNERSHIP_MATRIX.md) |
@@ -64,33 +67,34 @@ Coordinator governance: [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](../../CU
 
 | Phase | Objective | Entry gate | Exit gate |
 |-------|-----------|------------|-----------|
-| **PDI-P3** | Backend read models, pagination, projections, F-008 tests | Plan admission + branch from `main` | APIs + unit tests green; no unauthorized plate in JSON |
-| **PDI-P4** | Security: serializer, MFA intelligence, mutation revalidation | P3 list/detail contracts stable | Security specs + fail-closed intel until IAM maps action |
+| **PDI-P3** | Backend read models, pagination, projections, F-008 tests, **baseline plate omission (PDI-T-303)** | Plan admission + branch from `main`; no **PDI-incompatible** shared schema conflict | APIs + unit tests green; **PDI-T-303** negative tests pass on PR HEAD before merge |
+| **PDI-P4** | Security: full serializer (PDI-T-401), MFA intelligence, install search + mutation revalidation | P3 merged with T-303 verified | Security specs; intel fail-closed until IAM maps action; picker/search per TD-VO |
 | **PDI-P5** | Unified hub UI | P3 list/summary enriched | Parity checklist hub rows; i18n hub keys |
 | **PDI-P6** | DetailDrawer + vehicle typeahead | P3 detail + P4 + VO search contract | Drawer a11y; no `listAll(300)` |
-| **PDI-P7** | Integration & certification | P5–P6 merged | Playwright + cert matrix scenarios |
-| **PDI-P8** | Closeout, review, ledger | P7 pass | Independent final review + exact-HEAD CI |
+| **PDI-P7** | Integration & certification | P5–P6 merged | Playwright + cert matrix; **IMPLEMENTATION_PARTIAL** / **DEPENDENCY_HOLD** documented per lifecycle defs |
+| **PDI-P8** | Closeout, review, ledger | P7 pass | **`CERTIFIED_REPOSITORY_SCOPE`** only — see [`PDI_CERTIFICATION_LIFECYCLE_DEFINITIONS.md`](PDI_CERTIFICATION_LIFECYCLE_DEFINITIONS.md) |
 
 See [`PDI_PHASE_DEPENDENCY_GRAPH.md`](PDI_PHASE_DEPENDENCY_GRAPH.md).
 
-## 3. Task index (representative — full mapping in findings matrix)
+## 3. Task index (canonical)
+
+**Authoritative inventory:** [`PDI_IMPLEMENTATION_TASK_INVENTORY.md`](PDI_IMPLEMENTATION_TASK_INVENTORY.md) — **13 unique `PDI-T-*` tasks**. Findings matrix rows are traceability only, not additional tasks.
 
 | Task ID | Phase | Summary |
 |---------|-------|---------|
-| PDI-T-008 | P3 | F-008 deterministic monitoring tests (fake timers / injectable clock) |
-| PDI-T-301 | P3 | Vehicle/org projection on list/detail DTOs |
-| PDI-T-302 | P3 | Summary fields surfaced; stable sort + pagination contract |
-| PDI-T-401 | P4 | `licensePlate` omission serializer (PDI-TD-IAM-PLATE-001) |
-| PDI-T-402 | P4 | Intelligence `@RequireStepUp` (PDI-TD-IAM-MFA-001) |
-| PDI-T-403 | P4 | Install mutation revalidation |
-| PDI-T-404 | P4 | `GET .../vehicle-install-search` (PDI-TD-VO-SEARCH-001) |
-| PDI-T-501 | P5 | Replace tab hub with unified page |
-| PDI-T-601 | P6 | DetailDrawer refactor |
-| PDI-T-602 | P6 | Typeahead UI + localized audit enums |
-| PDI-T-701 | P7 | Playwright hub/drawer desktop/mobile |
-| PDI-T-801 | P8 | Authority + progress ledger + final evidence |
-
-**TOTAL_IMPLEMENTATION_TASKS:** 38 — 12 indexed `PDI-T-*` tasks plus 19 finding/requirement rows in [`PDI_FINDINGS_IMPLEMENTATION_COVERAGE_MATRIX.md`](PDI_FINDINGS_IMPLEMENTATION_COVERAGE_MATRIX.md) (some shared tasks).
+| PDI-T-008 | P3 | F-008 deterministic monitoring tests |
+| PDI-T-301 | P3 | Vehicle/org projections + assignment history |
+| PDI-T-302 | P3 | Summary, stable sort, pagination contract |
+| PDI-T-303 | P3 | **Baseline default-deny** plate + derived-label omission on all new/changed read JSON |
+| PDI-T-401 | P4 | Full serializer + IAM hook when proven (PDI-TD-IAM-PLATE-001) |
+| PDI-T-402 | P4 | Intelligence step-up / fail-closed (PDI-TD-IAM-MFA-001) |
+| PDI-T-403 | P4 | Mutation revalidation (owner: PDI-PR-004C) |
+| PDI-T-404 | P4 | Vehicle install search API (PDI-TD-VO-SEARCH-001) |
+| PDI-T-501 | P5 | Unified hub UI |
+| PDI-T-601 | P6 | DetailDrawer |
+| PDI-T-602 | P6 | Typeahead + localized audit enums |
+| PDI-T-701 | P7 | Certification test execution |
+| PDI-T-801 | P8 | Closeout + production handoff doc |
 
 ## 4. Phase executable contracts
 
@@ -98,23 +102,23 @@ See [`PDI_PHASE_DEPENDENCY_GRAPH.md`](PDI_PHASE_DEPENDENCY_GRAPH.md).
 
 **Objective:** Server-backed list/detail/summary with vehicle/org projections; F-008 remediation.
 
-**Entry gates:** Admitted plan SHA; `main` refreshed; no concurrent `schema.prisma` PR.
+**Entry gates:** Admitted plan SHA; `main` refreshed; classify concurrent `schema.prisma` PRs per collision protocol (**unrelated migration = NON_BLOCKING**).
 
 **Scope:** `backend/src/modules/physical-device-inventory/*`, `frontend/src/lib/physical-device-inventory.types.ts`.
 
-**Non-goals:** Prisma migrations; plate exposure; intelligence MFA.
+**Non-goals:** Prisma migrations; **any** `licensePlate` or plate-derived label in JSON without proven IAM permission; intelligence MFA.
 
-**Allowed:** Batch vehicle/org lookups; additive JSON fields; tests under module tree.
+**Allowed:** Batch vehicle/org lookups; additive JSON fields; centralized omission/mapping helpers for PDI-T-303; tests under module tree.
 
-**Prohibited:** VDC/DIMO/HM write paths; IAM policy files.
+**Prohibited:** VDC/DIMO/HM write paths; IAM policy files; feature flags that expose plates while claiming omission tests pass.
 
-**Key tasks:** PDI-T-008, PDI-T-301, PDI-T-302.
+**Key tasks:** PDI-T-008, PDI-T-301, PDI-T-302, **PDI-T-303**.
 
-**Tests:** `npm test -- pdi-identity-monitoring`, module integration specs; `physical-device-inventory-postgres-ci.sh` when touched.
+**Tests:** `npm test -- pdi-identity-monitoring`, module integration specs; **PDI-T-303** negative JSON tests on every affected endpoint; postgres CI when SQL paths touched.
 
-**Acceptance:** List returns projections; pagination `total`/`hasMore`; F-008 passes on any calendar day; plate absent until P4 serializer.
+**Acceptance:** List returns projections; pagination `total`/`hasMore`; F-008 passes on any calendar day; **no unauthorized plate leakage in merged P3 state** (T-303 must ship with read-model PR).
 
-**Proposed PR:** `PDI-PR-003-BE-READ-MODELS` (may split F-008 as `PDI-PR-003A-F008`).
+**Proposed PR:** `PDI-PR-003A-F008`; `PDI-PR-003B-READ-MODELS` (**includes PDI-T-303** — not mergeable without omission tests).
 
 **Exit:** Coordinator sign-off + independent review + exact-HEAD CI per merge matrix.
 
@@ -128,15 +132,15 @@ See [`PDI_PHASE_DEPENDENCY_GRAPH.md`](PDI_PHASE_DEPENDENCY_GRAPH.md).
 
 **Non-goals:** New permission system; weakening guards.
 
-**PDI-TD-IAM-PLATE-001:** Omit plate unless proven permission — **non-blocking** for core inventory.
+**PDI-TD-IAM-PLATE-001:** PDI-T-303 enforces minimum omit in P3; PDI-T-401 completes all surfaces + IAM wiring when proven — **non-blocking** for core inventory merge after P3.
 
-**PDI-TD-IAM-MFA-001:** **Blocks intelligence GA** until mapped.
+**PDI-TD-IAM-MFA-001:** **DEPENDENCY_HOLD** for intelligence certification until PDI-T-402 mapped.
 
-**PDI-TD-VO-SEARCH-001:** **Blocks install picker GA** until endpoint live.
+**PDI-TD-VO-SEARCH-001:** **DEPENDENCY_HOLD** for picker certification until PDI-T-404 live.
 
-**Tests:** Extend `physical-device-inventory.controller.security.spec.ts`, `pdi-master-intelligence-read.controller.security.spec.ts`; field omission tests.
+**Tests:** Extend security specs; derived-label/metadata leakage cases; no disabled-enforcement pass hacks.
 
-**Exit:** Negative tests documented in cert matrix pass; intelligence fail-closed or step-up verified.
+**Exit:** PDI-T-401 completes serializer audit; intel fail-closed or step-up verified; **MUTATION_REVALIDATION** verified under PDI-PR-004C (PDI-T-403).
 
 ### PDI-P5 — Unified inventory hub
 
@@ -170,17 +174,17 @@ See [`PDI_PHASE_DEPENDENCY_GRAPH.md`](PDI_PHASE_DEPENDENCY_GRAPH.md).
 
 **Tests:** Playwright Master Admin paths; full backend cert matrix on PR HEAD.
 
-**Exit:** No open **blocking** findings in implementation scope; phase-specific blockers documented as fail-closed.
+**Exit:** No open **blocking** findings in implementation scope; unresolved `PDI-TD-*` labeled **DEPENDENCY_HOLD** per lifecycle defs — not waived.
 
 ### PDI-P8 — Final certification and implementation closeout
 
 **Objective:** Independent final review, exact-HEAD CI, authority/ledger, production handoff doc.
 
-**Entry gates:** P7 complete.
+**Entry gates:** P7 complete; **IMPLEMENTATION_COMPLETE** for all 13 tasks or documented fail-closed shippers that do not claim waived scope.
 
-**Non-goals:** Production deploy; AUTHORITY_ACTIVE without production audit.
+**Non-goals:** Production deploy; AUTHORITY_ACTIVE without production audit; **PRODUCTION_VERIFIED**.
 
-**Exit:** `PDI_IMPLEMENTATION_CLOSEOUT` evidence; **CERTIFIED** vocabulary only for admitted scope — not production verified.
+**Exit:** `CERTIFIED_REPOSITORY_SCOPE` evidence; F-016 handoff doc only — production audit remains separate operation.
 
 ## 5. Lifecycle vocabulary (binding)
 

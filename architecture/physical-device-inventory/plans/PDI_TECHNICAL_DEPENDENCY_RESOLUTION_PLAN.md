@@ -8,8 +8,8 @@
 | Owner policy | SEC-GAP-001 APPROVED |
 | Plan | Inspect Users & Invites / platform permissions for field-level vehicle plate disclosure |
 | If found | Wire PDI serializer to permission hook only when proven |
-| If not found | **Omit** `licensePlate` on all PDI JSON surfaces (monitoring transition documented) |
-| Forbidden | Invent permission; MASTER_ADMIN implicit grant |
+| If not found | **Omit** `licensePlate` on all PDI JSON surfaces — **PDI-T-303 ships with P3 read-model PR**; PDI-T-401 audits remaining surfaces |
+| Forbidden | Invent permission; MASTER_ADMIN implicit grant; merging P3 read projections without T-303 |
 | Coordinator | Ship core inventory without plate; track optional future IAM PR separately |
 
 ## PDI-TD-IAM-MFA-001

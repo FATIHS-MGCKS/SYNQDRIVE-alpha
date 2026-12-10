@@ -8,7 +8,7 @@
 | OD-PDI-004 | Writes default-off | No prod flag activation in PDI PRs | Negative mutation tests | P4, P7 |
 | OD-PDI-005 | No premature AUTHORITY_ACTIVE | Stay AUDIT_IN_PROGRESS until prod audit | Governance report only | P8 |
 | PDI-VDC-BOUNDARY | PDI vs VDC split | No PhysicalDeviceState in PDI tables; firewall tests | Existing module firewall specs | P7 |
-| PDI-SEC-GAP-001 | Plate default-deny | Omit `licensePlate` JSON unless IAM proves | Field omission tests all surfaces | P4 |
+| PDI-SEC-GAP-001 | Plate default-deny | PDI-T-303 (P3 minimum) + PDI-T-401 (full surfaces) | Field omission tests; no intermediate exposure | P3, P4 |
 | PDI-SEC-GAP-002 | Intel step-up | Sensitive routes guarded; fail-closed until mapped | intel controller security spec | P4 |
 | PDI-SEC-GAP-003 | Server typeahead | `vehicle-install-search`; mutation revalidation | Search + install negative tests | P4, P6 |
 
