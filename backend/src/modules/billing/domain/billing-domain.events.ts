@@ -7,6 +7,7 @@ export const BillingDomainEventType = {
   SUBSCRIPTION_CREATED: 'billing.subscription.created',
   SUBSCRIPTION_ACTIVATED: 'billing.subscription.activated',
   SUBSCRIPTION_CHANGED: 'billing.subscription.changed',
+  SUBSCRIPTION_PRICE_VERSION_SCHEDULED: 'billing.subscription.price_version_scheduled',
   SUBSCRIPTION_CANCEL_SCHEDULED: 'billing.subscription.cancel_scheduled',
   SUBSCRIPTION_CANCELLED: 'billing.subscription.cancelled',
   TRIAL_ENDING: 'billing.subscription.trial_ending',

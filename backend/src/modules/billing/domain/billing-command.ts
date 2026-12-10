@@ -14,6 +14,7 @@ export const BillingCommandType = {
   MASTER_SUBSCRIPTION_REVOKE_CANCEL: 'master_subscription.revoke_cancel',
   MASTER_SUBSCRIPTION_SCHEDULE_TARIFF_CHANGE: 'master_subscription.schedule_tariff_change',
   MASTER_SUBSCRIPTION_SCHEDULE_PRICE_VERSION_CHANGE: 'master_subscription.schedule_price_version_change',
+  MASTER_SUBSCRIPTION_EXECUTE_SCHEDULED_PRICE_VERSION: 'master_subscription.execute_scheduled_price_version',
   MASTER_SUBSCRIPTION_ADD_DISCOUNT: 'master_subscription.add_discount',
   MASTER_SUBSCRIPTION_UPDATE_DISCOUNT: 'master_subscription.update_discount',
   MASTER_SUBSCRIPTION_END_DISCOUNT: 'master_subscription.end_discount',
