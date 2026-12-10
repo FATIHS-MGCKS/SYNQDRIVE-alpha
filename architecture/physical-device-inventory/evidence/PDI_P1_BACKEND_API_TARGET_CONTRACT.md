@@ -74,10 +74,27 @@ type IdentityMonitoringProjection = {
 - No client-side cache of list across pages beyond React query staleTime 0 for ops accuracy.
 - Server: no Redis requirement for P2; optional short TTL on summary only if measured need.
 
+## Vehicle install search (PDI-SEC-GAP-003)
+
+**Proposed:** `GET admin/physical-device-inventory/vehicle-install-search`
+
+| Param | Purpose |
+|-------|---------|
+| `q` | Server-side search string (debounced client) |
+| `page` / `limit` | Bounded pagination (max limit TBD ≤ 50) |
+| `organizationId` | Optional scope filter |
+
+**Response:** Minimal projection: `vehicleId`, `displayLabel`, `organizationId`, `organizationName`, optional `licensePlate` **only** if IAM permits (default omit).
+
+**Implementation:** Delegate to Vehicle Onboarding operational read (`admin/vehicles/operational`) or shared VO service — **VO coordination** if eligibility filter missing. **IMPLEMENTATION_PENDING** in PDI-P1.
+
+**Mutations:** Install POST unchanged path; **must** revalidate vehicle/device independent of search results.
+
 ## Backward compatibility
 
 - Additive JSON fields only; existing clients ignore new fields.
 - UI V2 requires new fields — version gate in frontend only.
+- `licensePlate` may disappear from monitoring JSON when serializer enforced — breaking for clients relying on plate; acceptable under Owner default-deny policy.
 
 ## Schema change assessment
 

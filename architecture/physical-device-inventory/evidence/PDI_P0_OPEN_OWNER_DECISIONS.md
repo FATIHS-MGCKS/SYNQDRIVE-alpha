@@ -10,12 +10,6 @@
 | OD-PDI-004 | Production writes | **APPROVED** — default-off |
 | OD-PDI-005 | Authority promotion | **APPROVED** — stay AUDIT_IN_PROGRESS until production evidence |
 
-## Still open (requires further Owner / IAM decision)
+## Security policy (sealed 2026-12-10)
 
-| ID | Topic | Record |
-|----|-------|--------|
-| PDI-SEC-GAP-001 | IAM field policy for license plate on PDI | [PDI_P1_SECURITY_PRIVACY_AUTHORIZATION_CONTRACT.md](PDI_P1_SECURITY_PRIVACY_AUTHORIZATION_CONTRACT.md) |
-| PDI-SEC-GAP-002 | Step-up classification for PDI intelligence read | Same |
-| PDI-SEC-GAP-003 | Vehicle picker breadth (`listAll` 300) | Same |
-
-P1 target architecture does **not** invent approval for open security gaps.
+Owner approved **PDI-SEC-GAP-001/002/003** — see [decisions/DECISION_REGISTER.md](../decisions/DECISION_REGISTER.md). Technical IAM/VO mappings remain **IMPLEMENTATION_PENDING** — [PDI_P1_FINAL_SECURITY_DECISION_SEAL.md](PDI_P1_FINAL_SECURITY_DECISION_SEAL.md).

@@ -16,7 +16,8 @@ Legend: **Dest** = destination in unified hub · **AC** = acceptance criterion
 | Manual intake | Y | N | Header action | Unchanged mutation gates |
 | Refresh | Y | Y | Header + optional auto | |
 | Identity drift evaluation | N | Y | Columns + filter | Uses live snapshot or list enrichment |
-| Vehicle label + plate | N | Y | Vehicle column | Plate per OD-002 authorization |
+| Vehicle label + plate | N | Y | Vehicle column | Label always; plate **PDI-SEC-GAP-001** default-deny |
+| Broad vehicle list picker | Y (detail) | N | Install typeahead | **PDI-P1-REQ-VPICKER-001** replaces `listAll(300)` |
 | DIMO token column | N | Y | Optional column / detail | Authorized only |
 | Serial compare | P | Y | Detail + optional column | Masking preserved |
 | Deep link open detail | Y | N | URL query on hub | Preserved |

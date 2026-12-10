@@ -22,7 +22,7 @@
 6. **Connections & providers** (read-only) — bindings panel (existing intelligence); **no** credential mutation
 7. **VDC observations** (optional link) — link to connectivity view if authorized; no inline runtime state machine
 8. **History** — tabs: Assignments \| Audit
-9. **Actions** — sticky footer: verify, install, uninstall, return, defective, lost, retire (flag-gated)
+9. **Actions** — sticky footer: verify, install (vehicle **typeahead** per PDI-SEC-GAP-003), uninstall, return, defective, lost, retire (flag-gated)
 
 ## Field contract (representative)
 
@@ -32,7 +32,7 @@
 | `serialNumber` | PDI API | masked string | masked | MASTER_ADMIN | server mask | — | n/a | yes | — |
 | `inventoryStatus` | PDI enum | lifecycle enum | status badge | MASTER_ADMIN | — | — | n/a | yes | — |
 | `currentVehicleId` | PDI assignment | uuid + projection | entity chip | MASTER_ADMIN + vehicle read | label not id | “Unassigned” | refresh on open | yes | vehicle detail |
-| `licensePlate` | Vehicle projection | optional string | secondary line | **field policy** | hidden if denied | hidden | show cached+stale indicator | yes | — |
+| `licensePlate` | Vehicle projection | optional string | secondary line | **IAM field policy (PDI-SEC-GAP-001)** | **server omit** if unmapped | hidden | show cached+stale indicator | yes | — |
 | `ownerOrganizationId` | PDI | uuid + projection | chip | MASTER_ADMIN | name | — | n/a | yes | org detail |
 | `assignment.organizationId` | Assignment row | uuid + projection | chip | MASTER_ADMIN | name | — | n/a | yes | org detail |
 | `drift.reasonCode` | Monitoring evaluator | enum | warning badge | MASTER_ADMIN | — | “Not evaluated” | show evaluatedAt | yes | — |

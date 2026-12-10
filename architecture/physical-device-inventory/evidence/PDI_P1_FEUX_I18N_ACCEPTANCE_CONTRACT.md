@@ -37,6 +37,7 @@ Canonical: `frontend/src/i18n/locales.ts` — `de`, `en`, `pl`, `fr`, `cs`, `nl`
 | Errors | `errors.listLoad`, `errors.detailLoad`, permission denied |
 | Empty states | hub + history empty |
 | Tooltips | masking explanation, drift help, flag-gated actions |
+| Vehicle typeahead | search placeholder, empty, error, permission-denied, debounce loading |
 
 ### Rules
 

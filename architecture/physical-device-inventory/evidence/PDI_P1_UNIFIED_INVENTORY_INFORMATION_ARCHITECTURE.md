@@ -24,7 +24,7 @@
 | Lifecycle status | PDI `inventoryStatus` | Distinct badge token from drift |
 | Identity status | Monitoring projection | `PdiIdentityDriftReasonCode` — **not** interchangeable with lifecycle badge |
 | Masked serial / IMEI | PDI API masking | |
-| Vehicle | VO projection | Label + link; plate sub-line if authorized |
+| Vehicle | VO projection | Label + link; plate sub-line **only** if IAM permits (else omitted) |
 | Hardware owner org | Org projection | |
 | Assigned org | Assignment projection | When different from owner |
 | Warehouse location | PDI | |
