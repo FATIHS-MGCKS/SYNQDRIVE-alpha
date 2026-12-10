@@ -39,6 +39,10 @@
 - [x] Open Owner decisions
 - [x] Production baseline placeholder
 
+## Findings distribution (seal-reconciled)
+
+**TOTAL=16 · P0=0 · P1=3 · P2=11 · P3=2** — see [PDI_P0_FINDINGS_REGISTER.md](PDI_P0_FINDINGS_REGISTER.md).
+
 ## P0 audit verdict
 
-**COMPLETE (repository scope)** — sufficient foundation for **PDI-P1** target architecture pending Owner decisions OD-PDI-001–005. Production verification and failing backend unit test remain explicit gaps.
+**COMPLETE (repository scope)** — superseded for closeout by [PDI_P0_FINAL_AUDIT_SEAL.md](PDI_P0_FINAL_AUDIT_SEAL.md). Production verification and baseline monitoring unit-test staleness (PDI-P0-F-008) remain explicit gaps — not fixed in P0.

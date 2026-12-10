@@ -29,13 +29,19 @@
 
 ## Vehicle & Device Connectivity
 
+**Owner acceptance:** **PENDING** — this boundary is documented in PDI-P0 evidence only; it does not constitute Owner approval to merge inventory and connectivity semantics.
+
+**Cross-reference (VDC authority):** [`architecture/vehicle-device-connectivity/lifecycle/CURRENT_SEMANTIC_MAP.md`](../../vehicle-device-connectivity/lifecycle/CURRENT_SEMANTIC_MAP.md) (`PhysicalDeviceState`) · [`architecture/vehicle-device-connectivity/lifecycle/EVIDENCE_HIERARCHY.md`](../../vehicle-device-connectivity/lifecycle/EVIDENCE_HIERARCHY.md)
+
 **Semantic distinction (mandatory):**
 
 | Concept | PDI (`PhysicalDevice`) | VDC (`PhysicalDeviceState`) |
 |---------|------------------------|-----------------------------|
+| Module / registry | **Physical Device Inventory** (`physical_devices` tables) | **Vehicle & Device Connectivity** (`AUDIT_IN_PROGRESS`) |
 | Purpose | Warehouse asset + install assignment | Telemetry-derived plug/OBD presence |
-| Persistence | Dedicated tables | Connectivity projection / episodes |
-| Master UI | Device Inventory hub | Connected vehicles / connectivity runtime |
+| Persistence | `PhysicalDevice`, `PhysicalDeviceAssignment` | Connectivity projection / episodes (not inventory tables) |
+| Code anchors | `backend/src/modules/physical-device-inventory/*` | `backend/src/modules/vehicles/connectivity/domain/physical-device-evidence.ts` |
+| Master UI | Device Inventory hub (`view=device-inventory`) | Connected vehicles / connectivity runtime |
 
 ## DIMO
 

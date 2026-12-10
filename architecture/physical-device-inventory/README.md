@@ -21,7 +21,8 @@ It is **not** the Vehicle & Device Connectivity runtime projection (`PhysicalDev
 | [AGENT_CONTRACT.md](AGENT_CONTRACT.md) | Agent read-first and change duties |
 | [governance/AUTHORITY_BOUNDARIES.md](governance/AUTHORITY_BOUNDARIES.md) | Cross-module ownership |
 | [evidence/PDI_P0_FINDINGS_REGISTER.md](evidence/PDI_P0_FINDINGS_REGISTER.md) | P0 findings (canonical register) |
-| [evidence/PDI_P0_COMPLETION_EVIDENCE.md](evidence/PDI_P0_COMPLETION_EVIDENCE.md) | P0 seal and validator outputs |
+| [evidence/PDI_P0_COMPLETION_EVIDENCE.md](evidence/PDI_P0_COMPLETION_EVIDENCE.md) | P0 validator outputs |
+| [evidence/PDI_P0_FINAL_AUDIT_SEAL.md](evidence/PDI_P0_FINAL_AUDIT_SEAL.md) | **P0 final audit seal (authoritative closeout)** |
 
 ## Validation
 

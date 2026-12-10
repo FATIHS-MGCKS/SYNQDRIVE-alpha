@@ -114,12 +114,14 @@ Severity: **P0** critical/blocking · **P1** high · **P2** medium · **P3** low
 | Field | Value |
 |-------|-------|
 | Severity | P2 |
-| Classification | CONFIRMED_DEFECT (test) |
+| Classification | CONFIRMED_DEFECT (test harness / fixture staleness) |
 | Verification | **VERIFIED** |
 | Title | `PdiIdentityMonitoringService` unit test failure on baseline |
 | Observed | `matchCount` expected 1 received 0 — [`pdi-identity-monitoring.service.spec.ts`](../../../backend/src/modules/physical-device-inventory/pdi-identity-monitoring.service.spec.ts) |
-| Evidence | `npm test -- --testPathPatterns=physical-device-inventory` 2026-12-10 (1 failed, 3 suites failed) |
-| Impact | CI signal degradation for monitoring service |
+| Root cause confidence | **HIGH** — fixture `mirror_synced_at` fixed at `2026-10-22`; evaluator treats mirror older than `PDI_IDENTITY_DRIFT_MIRROR_MAX_AGE_MS` (25h) as stale vs real `Date.now()` at test run ([`pdi-identity-drift-shadow.evaluator.ts`](../../../backend/src/modules/physical-device-inventory/pdi-identity-drift-shadow.evaluator.ts) L64–66). Yields `IDENTITY_UNCONFIRMED`, not `MATCH`. |
+| Baseline attribution | **Pre-existing on `origin/main` @ `33e456a13`** — reproduced on clean `main` checkout; **not introduced by PR #2604** (docs-only). |
+| Evidence | Local Jest 2026-12-10; seal re-run on `main` 2026-12-10 — same failure |
+| Impact | Monitoring service unit signal unreliable on main over calendar time; may or may not surface in CI matrices that execute this spec |
 
 ### PDI-P0-F-009
 
@@ -211,6 +213,8 @@ Severity: **P0** critical/blocking · **P1** high · **P2** medium · **P3** low
 |----------|------:|
 | P0 | 0 |
 | P1 | 3 (PDI-F04, F05, F07) |
-| P2 | 10 |
-| P3 | 2 |
-| **Total** | **16** (7 Owner IDs + 9 discovered; Owner IDs F01–F07 overlap classifications) |
+| P2 | 11 (PDI-F01, F02, F03, F06; PDI-P0-F-008 … F-010, F-012, F-013, F-014, F-016) |
+| P3 | 2 (PDI-P0-F-011, F-015) |
+| **Total** | **16** |
+
+**Distribution check:** 0 + 3 + 11 + 2 = 16.
