@@ -1,0 +1,6 @@
+# PDI — Change ledger (append-only)
+
+| Date | Change | Scope |
+|------|--------|-------|
+| 2026-12-10 | **PDI-P0** — Full discovery audit; new `architecture/physical-device-inventory/` authority bootstrap (`AUDIT_IN_PROGRESS`); findings register; collision matrix; no runtime code changes | Documentation only · baseline `33e456a13` |
+| 2026-12-10 | **PDI-P0 final seal** — Findings P2 count reconciled (11); final seal evidence; monitoring test root-cause attribution; i18n workflow discrepancy resolved; VDC boundary cross-links | Documentation only · PR #2604 HEAD `6a363269e` |
