@@ -6,6 +6,14 @@
 | **Branch** | `cursor/hm-p2-config-transport-security-4ad4` |
 | **Prerequisite** | `P1_CONTRACTS_SEALED=YES` @ `main` `56bcba3e0` |
 | **Credentialed / production** | **DENIED** — no provider calls |
+| **PR** | [#2591](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2591) |
+| **PR HEAD** | `dca3ace60522e4243bee767eb6965363bf7eaac2` |
+
+## Exact-head CI
+
+| HEAD | Workflow | Result |
+|------|----------|--------|
+| `dca3ace60` | [48476809247](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48476809247) | **SUCCESS** (52 checks, incl. CI gate) |
 
 ## Single-app feasibility gate (HM-F-009)
 
@@ -47,5 +55,6 @@
 |------|-------|
 | `ADMISSION_MERGE_COMMIT_CI` @ `1091533de` | Historical; not a P2 gate |
 | `AUTONOMOUS_EXECUTION_ACTIVE` | **YES** per admission record |
-| Independent P2 security review | **PENDING** after PR CI green |
+| Independent P2 technical + security review | **PENDING** — CI green; merge gate per matrix |
+| **#2591 merge** | **OPEN** — await independent review(s) or coordinator merge auth |
 | P8 shared-server proof | **OPEN** |
