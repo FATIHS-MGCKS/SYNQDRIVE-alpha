@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **CI state @ attestation** | **IN_PROGRESS** |
-| **Failed checks observed** | **0** (in-progress only) |
-| **Terminal SUCCESS claimed** | **NO** — update this file when GitHub Actions completes |
+| **CI state @ closeout refresh** | **NOT_CLEAN** — mixed `cancelled` jobs + `failure` on **CI gate (Master Dashboard certification)** on commit `1091533de` (52 check runs: 37 success, 15 non-success) |
+| **PR #2586 base validation** | Exact-head CI **SUCCESS** 18/18 @ `96b3017c` on branch targeting this `main` base — see [`HM_ADMISSION_P1_PR_EXACT_HEAD_CI_2026-12-10.md`](HM_ADMISSION_P1_PR_EXACT_HEAD_CI_2026-12-10.md) |
+| **Terminal SUCCESS on merge commit alone** | **NO** — do not equate PR-green with admission-merge-commit gate replay |
 
 ## Method
 
