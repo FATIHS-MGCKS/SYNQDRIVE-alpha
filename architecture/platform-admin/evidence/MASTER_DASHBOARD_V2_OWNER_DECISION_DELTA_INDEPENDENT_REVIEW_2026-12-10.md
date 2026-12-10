@@ -22,7 +22,7 @@
 
 ## Validator spot-check (post-change workspace)
 
-Planned: `validate-master-dashboard-canonical-inventory.sh`, bundle tests, `validate-module-registry.sh` on seal commit.
+Executed: inventory validator **PASS**; hash bundle positive/negative tests **PASS**; inventory negative tests **PASS**; module registry **PASS**; FEUX graph **PASS**.
 
 ## Verdict
 
