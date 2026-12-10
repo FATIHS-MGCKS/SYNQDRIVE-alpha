@@ -84,7 +84,7 @@ Canonical overview of known modules. **Every row includes module name, mini desc
 | Platform Admin | Master-admin operations dashboard, Platform Operations hub, operational status composition, and cross-tenant platform admin APIs (`backend/src/modules/platform-admin/`). | `AUDIT_IN_PROGRESS` | P1 authority bootstrap 2026-11-29 · Production **VERIFIED_READ_ONLY** (bounded) | [`architecture/platform-admin/`](platform-admin/) |
 | Pricing & Deposits | Rental tariff pricing rules, publish flow, and deposit resolution for checkout. | `NOT_STARTED` | N/A — inventory only | — |
 | Products (Platform catalog) | Platform product catalog (`ProductSlug`, catalog status) and org product assignments; Alpha central platform (Master Admin + Rental). | `AUDIT_IN_PROGRESS` | P2-PR1 foundation 2026-11-16 · Core extraction **PAUSED** | [`architecture/platform-product-catalog/`](platform-product-catalog/) |
-| Prospects | Pre-customer prospect and lead records for master-admin sales pipeline. | `NOT_STARTED` | N/A — inventory only | — |
+| Prospects | Pre-customer prospect and lead records for master-admin sales pipeline (Acquisition Center). | `AUDIT_IN_PROGRESS` | PRS-P0 full current-state audit 2026-12-10 @ `ae68a7f51` · Production **NOT_STARTED** | [`architecture/prospects/`](prospects/) |
 | Rental Driving Analysis | Rental-period driving analysis aggregation for bookings and drivers consuming trip intelligence. | `AUDIT_IN_PROGRESS` | Bootstrap V0.1 · Consumer Audit V1 traceability · DS4 consumer PR-6 | [`architecture/rental-driving-analysis/`](rental-driving-analysis/) |
 | Rental Health | Fleet-level health aggregation consuming source vehicle health modules without recalculating. | `AUDIT_IN_PROGRESS` | Bootstrap V0.1 · DS4 cross-module governance PR-0 | [`architecture/rental-health/`](rental-health/) |
 | Rental Rules | Org-level rental policy and rules configuration governing bookings and operations. | `NOT_STARTED` | N/A — inventory only | — |
@@ -360,6 +360,21 @@ Detailed sections for modules with usable living authorities. See [Module invent
 | **Reconstruction status** | Phase **0–3** complete; Phase **4** graph validators active; Phase **5** promotion gate satisfied (authority coverage). Remaining **product debt**: partial locales, 1,658 enforce-clean findings (current scan), Master surface migration, no per-locale Production UX probe. |
 | **Mandatory entry documents** | [README.md](internationalization/README.md) · [AUDIT_MANIFEST.md](internationalization/AUDIT_MANIFEST.md) · [CURRENT_STATE.md](internationalization/CURRENT_STATE.md) · [AGENT_CONTRACT.md](internationalization/AGENT_CONTRACT.md) · [KNOWLEDGE_GRAPH.md](internationalization/KNOWLEDGE_GRAPH.md) · [decisions/DECISION_REGISTER.md](internationalization/decisions/DECISION_REGISTER.md) · [evidence/EVIDENCE_INDEX.md](internationalization/evidence/EVIDENCE_INDEX.md) · [evidence/PRODUCTION_BASELINE.md](internationalization/evidence/PRODUCTION_BASELINE.md) |
 | **Validation** | `bash architecture/internationalization/scripts/validate-graph.sh` · `bash architecture/scripts/validate-module-registry.sh` · `cd frontend && npm run i18n:check:ci && npm run i18n:pr-gate:test` |
+
+---
+
+### Prospects (Acquisition Center)
+
+| Field | Value |
+|-------|-------|
+| **Registry coverage status** | `AUDIT_IN_PROGRESS` — PRS-P0 bootstrap (from `NOT_STARTED`, 2026-12-10) |
+| **Module key** | `PROSPECTS` |
+| **Scope** | Master Admin pre-customer research, qualification, acquisition, and conversion pipeline: `Prospect` persistence, import/convert APIs, Acquisition Center UI (`?view=prospects`). **Does not** own Organizations lifecycle, IAM invites, billing/subscriptions, or automated marketing sends. |
+| **Authority directory** | [`architecture/prospects/`](prospects/) |
+| **Authority-native status** | PRS-P0 repository audit **COMPLETE** · Production read-only **NOT_EXECUTED** |
+| **Ownership boundary** | **Owns** `prospects` table and MA acquisition UX/API. **Must consume** Organizations & Tenancy for conversion (today: direct Prisma — documented gap PRS-F-011). **Must not** duplicate billing or catalog assignment logic. |
+| **Mandatory entry documents (partial)** | [README.md](prospects/README.md) · [CURRENT_STATE.md](prospects/CURRENT_STATE.md) · [IMPLEMENTATION_INVENTORY.md](prospects/IMPLEMENTATION_INVENTORY.md) · [FINDINGS_REGISTER.md](prospects/FINDINGS_REGISTER.md) · [FIELD_MAPPING_MATRIX.md](prospects/FIELD_MAPPING_MATRIX.md) · [CSV_CONTRACT_AUDIT.md](prospects/CSV_CONTRACT_AUDIT.md) · [AI_ENRICHMENT_AUDIT.md](prospects/AI_ENRICHMENT_AUDIT.md) · [UI_UX_AUDIT.md](prospects/UI_UX_AUDIT.md) · [SECURITY_COMPLIANCE_AUDIT.md](prospects/SECURITY_COMPLIANCE_AUDIT.md) · [DEPENDENCY_MATRIX.md](prospects/DEPENDENCY_MATRIX.md) · [decisions/DECISION_REGISTER.md](prospects/decisions/DECISION_REGISTER.md) · [evidence/P0_AUDIT_EVIDENCE.md](prospects/evidence/P0_AUDIT_EVIDENCE.md) |
+| **Validation** | `bash architecture/scripts/validate-module-registry.sh` |
 
 ---
 

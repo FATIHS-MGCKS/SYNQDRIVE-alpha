@@ -1,0 +1,66 @@
+# Prospects & Acquisition Center — current state
+
+**Epistemic:** repository-inspected `CONFIRMED` · Production runtime `UNKNOWN` (read-only VPS audit **NOT_EXECUTED**)
+
+**Baseline:** `ae68a7f51713c54e210d448df42cfca48fcb8c0a`
+
+## Executive summary
+
+The product presents a **fully featured Master Admin “Prospects / Acquisition center” UI** (`ProspectsView.tsx`), but that surface is a **client-only prototype**: it does not call `api.prospects`, does not parse uploaded files, and seeds demo rows only after mock import/enrich actions.
+
+In parallel, the backend exposes a **real Master Admin REST API** and **`prospects` Postgres table** with CRUD, JSON batch `import`, `convert` → `organization` creation, MFA step-up, and catalog semantic audit — **not wired to the frontend**.
+
+Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md) (PRS-F-001, PRS-F-002, PRS-F-003, PRS-F-004).
+
+## Product surface
+
+| Item | Evidence |
+|------|----------|
+| Nav label (9 locales) | `master.nav.prospects` — e.g. DE “Akquise Center”, EN “Acquisition center” |
+| Route | Master SPA `?view=prospects` ([`master-nav-url.ts`](../../frontend/src/master/navigation/master-nav-url.ts)) |
+| View component | [`ProspectsView.tsx`](../../frontend/src/master/components/ProspectsView.tsx) — single-page table/map + `DetailDrawer` (no dedicated detail URL) |
+| Page title (UI) | Hardcoded English `"Prospects"` in `MasterPageHeader` (not `master.nav.prospects`) |
+| Dashboard KPI | [`platform-dashboard.service.ts`](../../backend/src/modules/platform-admin/platform-dashboard.service.ts) counts `prisma.prospect.count()` — **can be non-zero while UI list stays empty** |
+
+## Backend surface
+
+| Item | Evidence |
+|------|----------|
+| Module | [`prospects.module.ts`](../../backend/src/modules/prospects/prospects.module.ts) registered in [`app.module.ts`](../../backend/src/app.module.ts) |
+| Controller | `GET/POST/PATCH/DELETE /api/v1/admin/prospects`, `POST .../import`, `POST .../:id/convert`, `GET .../:id/activity`, `GET .../:id/contacts` |
+| Guards | `@Roles('MASTER_ADMIN')`, `MasterAdminMfaGuard`, `@RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_PLATFORM_SETTINGS)` on **entire** controller |
+| Persistence | [`Prospect` model](`../../backend/prisma/schema.prisma`) — 15 business columns; flat `notes` string; no research-provenance columns |
+| Seed | [`seed.ts`](../../backend/prisma/seed.ts) — master admin data **empty** for prospects |
+| Tests | [`prospects-catalog-admin-audit.http-security.spec.ts`](../../backend/src/modules/prospects/prospects-catalog-admin-audit.http-security.spec.ts) — audit on CREATE/IMPORT/CONVERT only (4/4 PASS local) |
+
+## Contract drift (high level)
+
+| Dimension | Frontend (`ProspectsView`) | Backend (`Prospect` / API) |
+|-----------|---------------------------|---------------------------|
+| Data source | `useState([])` only | Postgres via REST |
+| Status values | 8 UI labels (`New`, `Enriched`, …) | Enum `NEW`, `CONTACTED`, `QUALIFIED`, `NEGOTIATION`, `CONVERTED`, `LOST` |
+| Business type | Free-text select (“Taxi Company”, …) | Enum `RENTAL`, `FLEET`, `TAXI`, `LOGISTICS`, `OTHER` |
+| Import | Mock filename + demo rows | JSON array `ProspectCreateInput[]` — **no CSV** |
+| AI enrichment | `setTimeout` + toast | **Not implemented** |
+| Conversion | Toast + local status | Creates `Organization` via Prisma; sets `convertedOrgId` |
+| Pagination | N/A (in-memory) | `PaginatedResult` from `findAll` |
+| API client | **Unused** | [`api.prospects`](../../frontend/src/lib/api.ts) — missing `import` method |
+
+## Acquisition lifecycle (as implemented)
+
+| Capability | Frontend | Backend |
+|------------|----------|---------|
+| Lifecycle stages | Rich UI labels | Narrow enum |
+| Lead scoring | None | None |
+| Activities / notes | In-memory arrays | Single `notes` text; `lastContactedAt` |
+| Tasks / reminders | `nextAction` string (UI only) | None |
+| Assignment | `assignedTo` (UI only) | None |
+| Suppression / lost reasons | UI “Not Interested” | `LOST` status only |
+| Duplicate prevention | Import preview fiction | None on import |
+| Conversion | UI toast points to Organizations | Direct `organization.create` |
+
+## P0 verdict
+
+**Not ready** as canonical acquisition authority. P1 must **either** wire frontend to backend **or** explicitly demote UI mock and rebuild against target contracts.
+
+See [decisions/DECISION_REGISTER.md](decisions/DECISION_REGISTER.md) for pending Owner decisions.
