@@ -1,0 +1,1419 @@
+{
+  "schemaVersion": 1,
+  "inventoryId": "MASTER_DASHBOARD_V2_P3_P9",
+  "status": "FINAL_CANDIDATE_PRE_MERGE_OWNER_DECISIONS_2026-12-10",
+  "baselineMainSha": "e7c86ae2e2fdc674622772a34f6a89d2719d08ca",
+  "derivedCounts": {
+    "implementationPrs": 37,
+    "acceptanceIds": 96,
+    "mandatoryP2Gates": 15,
+    "phaseExitGatesPlanned": 7
+  },
+  "implementationPrs": [
+    {
+      "id": "P3-PR1",
+      "phase": "P3",
+      "title": "Read-model scaffold + contracts v1 + arch-boundary test stub",
+      "predecessors": [],
+      "writeScope": [
+        "backend/src/modules/platform-admin/master-dashboard-read-model/**",
+        "architecture/platform-admin/contracts/master-dashboard-v2/**",
+        "backend/src/modules/platform-admin/testing/master-dashboard-arch-boundary.spec.ts"
+      ],
+      "gates": [
+        "GATE_EXECUTION_AUTHORITY",
+        "GATE_MODULE_REGISTRY",
+        "15/15 P2B.5"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P3-ARC-01",
+        "P3-ARC-02",
+        "P3-CON-01"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P3-PR2",
+      "phase": "P3",
+      "title": "Section readers health/queue/connectivity",
+      "predecessors": [
+        "P3-PR1"
+      ],
+      "writeScope": [
+        "master-dashboard-read-model/readers/**",
+        "platform-dashboard.service.ts delegate-only"
+      ],
+      "gates": [
+        "PR-local + 15/15"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P3-DOM-01",
+        "P3-SIG-01",
+        "P3-SIG-02",
+        "P3-SIG-03",
+        "P3-SIG-06",
+        "P3-SIG-10"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P3-PR3",
+      "phase": "P3",
+      "title": "Operational authority PAD-DEC-011/012 + replica coverage",
+      "predecessors": [
+        "P3-PR2"
+      ],
+      "writeScope": [
+        "platform-operational-status.projection.ts",
+        "shared/platform-operational-status/**"
+      ],
+      "gates": [
+        "PR-local + 15/15"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P3-ARC-03",
+        "P3-COV-01",
+        "P3-COV-02",
+        "P3-COV-03",
+        "P3-COV-04",
+        "P3-SIG-04",
+        "P3-SIG-05",
+        "P3-SIG-07",
+        "P3-SIG-08",
+        "P3-SIG-09",
+        "P3-SIG-11",
+        "P3-SIG-12",
+        "P3-SIG-17",
+        "P6-BAK-02",
+        "P6-QUE-02"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P3-PR4",
+      "phase": "P3",
+      "title": "Redis read-model cache \u00a79",
+      "predecessors": [
+        "P3-PR3"
+      ],
+      "writeScope": [
+        "master-dashboard-read-model/cache/**"
+      ],
+      "gates": [
+        "PR-local + 15/15"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P3-CACHE-01",
+        "P3-CACHE-02"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P3-PR5",
+      "phase": "P3",
+      "title": "Performance budgets",
+      "predecessors": [
+        "P3-PR2"
+      ],
+      "writeScope": [
+        "master-dashboard-read-model/** perf tests"
+      ],
+      "gates": [
+        "PR-local + 15/15"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P3-PERF-01",
+        "P3-PERF-02",
+        "P3-PERF-03"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P3-PR6",
+      "phase": "P3",
+      "title": "Polling optimization",
+      "predecessors": [
+        "P3-PR4"
+      ],
+      "writeScope": [
+        "dashboard polling config"
+      ],
+      "gates": [
+        "PR-local + 15/15"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P3-POLL-01"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P3-PR7",
+      "phase": "P3",
+      "title": "Legacy API compatibility",
+      "predecessors": [
+        "P3-PR3",
+        "P3-PR5",
+        "P3-PR6"
+      ],
+      "writeScope": [
+        "platform-dashboard routes"
+      ],
+      "gates": [
+        "PR-local + 15/15 + GATE_PHASE_P3_EXIT"
+      ],
+      "phaseExitGate": "GATE_PHASE_P3_EXIT",
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P3-LEG-01"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P4-PR1",
+      "phase": "P4",
+      "title": "Executive overview KPIs",
+      "predecessors": [
+        "P3-PR7"
+      ],
+      "writeScope": [
+        "master-dashboard-read-model/executive/**"
+      ],
+      "gates": [
+        "PR-local + 15/15"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P4-KPI-01",
+        "P4-KPI-02"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P4-PR2",
+      "phase": "P4",
+      "title": "Org lifecycle + attention",
+      "predecessors": [
+        "P4-PR1"
+      ],
+      "writeScope": [
+        "master-dashboard-read-model/organizations/**"
+      ],
+      "gates": [
+        "PR-local + 15/15"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P4-KPI-03",
+        "P4-KPI-04",
+        "P4-ORG-01",
+        "P4-ORG-02"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P4-PR3",
+      "phase": "P4",
+      "title": "Identities / memberships",
+      "predecessors": [
+        "P4-PR2"
+      ],
+      "writeScope": [
+        "master-dashboard-read-model/identities/**"
+      ],
+      "gates": [
+        "PR-local + 15/15"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P4-ID-01",
+        "P4-ID-02"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P4-PR4",
+      "phase": "P4",
+      "title": "Fleet + telemetry readiness",
+      "predecessors": [
+        "P4-PR3"
+      ],
+      "writeScope": [
+        "master-dashboard-read-model/fleet/**"
+      ],
+      "gates": [
+        "PR-local + 15/15 + GATE_PHASE_P4_EXIT"
+      ],
+      "phaseExitGate": "GATE_PHASE_P4_EXIT",
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P4-CON-01",
+        "P4-FLT-01",
+        "P4-KPI-05",
+        "P4-KPI-06",
+        "P4-PERF-01"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P5-PR1",
+      "phase": "P5",
+      "title": "BillingDashboardKpiPort consumer + dependency gate script",
+      "predecessors": [
+        "P4-PR1"
+      ],
+      "writeScope": [
+        "master-dashboard-read-model/ports/**",
+        "backend/scripts/ci/verify-billing-dashboard-kpi-gate.sh"
+      ],
+      "gates": [
+        "PR-local + 15/15"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [
+        "BILLING_KPI_BILATERAL_AMENDMENT_ACCEPTED"
+      ],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P5-GATE-01",
+        "P5-IAM-01",
+        "P5-IAM-02",
+        "P5-IAM-03",
+        "P5-PRD-01"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P5-PR2",
+      "phase": "P5",
+      "title": "MRR + invoiced recurring surfaces",
+      "predecessors": [
+        "P5-PR1"
+      ],
+      "writeScope": [
+        "master-dashboard financial read DTO"
+      ],
+      "gates": [
+        "PR-local + verify-billing-dashboard-kpi-gate"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [
+        "BLOCKED_EXTERNAL until producer port live"
+      ],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P5-FIN-01",
+        "P5-FIN-02"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P5-PR3",
+      "phase": "P5",
+      "title": "Cash + receivables + usage",
+      "predecessors": [
+        "P5-PR2"
+      ],
+      "writeScope": [
+        "master-dashboard financial sections"
+      ],
+      "gates": [
+        "PR-local + billing gate"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [
+        "BLOCKED_EXTERNAL until producer port live"
+      ],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P5-FIN-03",
+        "P5-FIN-04",
+        "P5-FIN-05",
+        "P5-KPI-08"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P5-PR4",
+      "phase": "P5",
+      "title": "Commercial classification + Stripe mode separation",
+      "predecessors": [
+        "P5-PR3"
+      ],
+      "writeScope": [
+        "master-dashboard commercial DTO"
+      ],
+      "gates": [
+        "PR-local + billing gate"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [
+        "BLOCKED_EXTERNAL until producer port live"
+      ],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P5-FIN-06"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P5-PR5",
+      "phase": "P5",
+      "title": "Product attribution",
+      "predecessors": [
+        "P5-PR4"
+      ],
+      "writeScope": [
+        "master-dashboard product attribution"
+      ],
+      "gates": [
+        "PR-local + billing gate + GATE_PHASE_P5_EXIT"
+      ],
+      "phaseExitGate": "GATE_PHASE_P5_EXIT",
+      "externalDeps": [
+        "BLOCKED_EXTERNAL PPC catalog gate"
+      ],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P5-KPI-07"
+      ],
+      "regressionAcceptanceIds": [
+        "P5-PRD-01"
+      ]
+    },
+    {
+      "id": "P6-PR1",
+      "phase": "P6",
+      "title": "Action Center contract",
+      "predecessors": [
+        "P3-PR7"
+      ],
+      "writeScope": [
+        "master-dashboard action center read"
+      ],
+      "gates": [
+        "PR-local + 15/15"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P6-ACT-01"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P6-PR2",
+      "phase": "P6",
+      "title": "Commercial vs technical separation",
+      "predecessors": [
+        "P6-PR1"
+      ],
+      "writeScope": [
+        "projection channels"
+      ],
+      "gates": [
+        "PR-local + 15/15"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P3-SIG-14",
+        "P3-SIG-15",
+        "P6-SEP-01",
+        "P6-SEP-02",
+        "P6-SEP-03"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P6-PR3",
+      "phase": "P6",
+      "title": "Queues + workers presentation",
+      "predecessors": [
+        "P6-PR2"
+      ],
+      "writeScope": [
+        "queue/worker readers"
+      ],
+      "gates": [
+        "PR-local + 15/15"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P6-QUE-01"
+      ],
+      "regressionAcceptanceIds": [
+        "P6-QUE-02"
+      ]
+    },
+    {
+      "id": "P6-PR4",
+      "phase": "P6",
+      "title": "HM/DIMO signal consumption",
+      "predecessors": [
+        "P6-PR3"
+      ],
+      "writeScope": [
+        "connectivity readers"
+      ],
+      "gates": [
+        "BLOCKED_EXTERNAL NOT_IN_MANIFEST when HM gate closed"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [
+        "HM_ADMISSION"
+      ],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P3-SIG-13",
+        "P6-HM-01",
+        "P6-HM-02"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P6-PR5",
+      "phase": "P6",
+      "title": "Backup / recoverability",
+      "predecessors": [
+        "P6-PR3"
+      ],
+      "writeScope": [
+        "resilience presentation"
+      ],
+      "gates": [
+        "PR-local + 15/15"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P3-SIG-16",
+        "P3-SIG-18",
+        "P3-SIG-19",
+        "P6-ACT-02",
+        "P6-BAK-01"
+      ],
+      "regressionAcceptanceIds": [
+        "P6-BAK-02"
+      ]
+    },
+    {
+      "id": "P6-PR6",
+      "phase": "P6",
+      "title": "Incident identity + same-signal resolution PAD-DEC-014/015",
+      "predecessors": [
+        "P6-PR1",
+        "P6-PR3",
+        "P6-PR4",
+        "P6-PR5"
+      ],
+      "writeScope": [
+        "incident projection"
+      ],
+      "gates": [
+        "PR-local + 15/15 + GATE_PHASE_P6_EXIT"
+      ],
+      "phaseExitGate": "GATE_PHASE_P6_EXIT",
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P6-INC-01"
+      ],
+      "regressionAcceptanceIds": [],
+      "phaseExitPartialTrackAllowed": true,
+      "phaseExitBlockedExternalPredecessors": [
+        "P6-PR4"
+      ]
+    },
+    {
+      "id": "P7-PR1",
+      "phase": "P7",
+      "title": "Historical schema expand + contracts",
+      "predecessors": [
+        "P6-PR3"
+      ],
+      "writeScope": [
+        "prisma migrations expand",
+        "historical contracts"
+      ],
+      "gates": [
+        "PR-local + migrate job"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P7-HIS-01",
+        "P7-MIG-01",
+        "P7-MIG-02"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P7-PR2",
+      "phase": "P7",
+      "title": "Daily/monthly aggregation",
+      "predecessors": [
+        "P7-PR1"
+      ],
+      "writeScope": [
+        "aggregation workers"
+      ],
+      "gates": [
+        "PR-local + PG"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P7-AGG-01",
+        "P7-MISS-01"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P7-PR3",
+      "phase": "P7",
+      "title": "Retention + erasure",
+      "predecessors": [
+        "P7-PR2"
+      ],
+      "writeScope": [
+        "retention jobs"
+      ],
+      "gates": [
+        "PR-local + OD-MD-P7-RETENTION"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [
+        "OWNER_DECISION_PENDING retention"
+      ],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P7-PRIV-01",
+        "P7-RET-01"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P7-PR4",
+      "phase": "P7",
+      "title": "Bounded backfill",
+      "predecessors": [
+        "P7-PR2"
+      ],
+      "writeScope": [
+        "backfill worker"
+      ],
+      "gates": [
+        "PR-local + kill switch test"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [
+        "OWNER_DECISION_PENDING backfill"
+      ],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P7-MIG-03",
+        "P7-MIG-04"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P7-PR5",
+      "phase": "P7",
+      "title": "Trend APIs",
+      "predecessors": [
+        "P7-PR2"
+      ],
+      "writeScope": [
+        "historical HTTP APIs"
+      ],
+      "gates": [
+        "PR-local"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P7-PR6",
+      "phase": "P7",
+      "title": "Scheduler leadership / multi-replica safety",
+      "predecessors": [
+        "P7-PR3",
+        "P7-PR4",
+        "P7-PR5"
+      ],
+      "writeScope": [
+        "scheduler lease tests"
+      ],
+      "gates": [
+        "PR-local + GATE_PHASE_P7_EXIT"
+      ],
+      "phaseExitGate": "GATE_PHASE_P7_EXIT",
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P7-SCHED-01"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P8-PR1",
+      "phase": "P8",
+      "title": "IA routes + nav",
+      "predecessors": [
+        "P4-PR4"
+      ],
+      "writeScope": [
+        "frontend master dashboard routes"
+      ],
+      "gates": [
+        "Playwright smoke"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P8-IA-01",
+        "P8-PERM-01"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P8-PR2",
+      "phase": "P8",
+      "title": "Executive KPI UI",
+      "predecessors": [
+        "P8-PR1",
+        "P4-PR4"
+      ],
+      "writeScope": [
+        "overview hub"
+      ],
+      "gates": [
+        "Playwright + axe"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P8-FEUX-01",
+        "P8-UX-01",
+        "P8-UX-02"
+      ],
+      "regressionAcceptanceIds": [
+        "P8-A11Y-01"
+      ]
+    },
+    {
+      "id": "P8-PR3",
+      "phase": "P8",
+      "title": "Action Center UI",
+      "predecessors": [
+        "P8-PR1",
+        "P6-PR6"
+      ],
+      "writeScope": [
+        "actions hub"
+      ],
+      "gates": [
+        "Playwright"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [],
+      "regressionAcceptanceIds": [
+        "P8-UX-01"
+      ]
+    },
+    {
+      "id": "P8-PR4",
+      "phase": "P8",
+      "title": "Business hub",
+      "predecessors": [
+        "P8-PR1",
+        "P5-PR2"
+      ],
+      "writeScope": [
+        "business hub"
+      ],
+      "gates": [
+        "BLOCKED_EXTERNAL if P5 blocked"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [
+        "P5 financial APIs"
+      ],
+      "independentReview": true,
+      "primaryAcceptanceIds": [],
+      "regressionAcceptanceIds": [
+        "P8-I18N-01",
+        "P8-UX-01"
+      ]
+    },
+    {
+      "id": "P8-PR5",
+      "phase": "P8",
+      "title": "Technical hub",
+      "predecessors": [
+        "P8-PR1",
+        "P6-PR6"
+      ],
+      "writeScope": [
+        "technical hub"
+      ],
+      "gates": [
+        "Playwright"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [],
+      "regressionAcceptanceIds": [
+        "P8-A11Y-01",
+        "P8-UX-01"
+      ]
+    },
+    {
+      "id": "P8-PR6",
+      "phase": "P8",
+      "title": "Historical charts",
+      "predecessors": [
+        "P8-PR1",
+        "P7-PR5"
+      ],
+      "writeScope": [
+        "chart components"
+      ],
+      "gates": [
+        "Playwright"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [
+        "P7 trend APIs"
+      ],
+      "independentReview": true,
+      "primaryAcceptanceIds": [],
+      "regressionAcceptanceIds": [
+        "P8-UX-01"
+      ]
+    },
+    {
+      "id": "P8-PR7",
+      "phase": "P8",
+      "title": "Responsive + a11y + nine-locale completion",
+      "predecessors": [
+        "P8-PR2",
+        "P8-PR3",
+        "P8-PR4",
+        "P8-PR5",
+        "P8-PR6"
+      ],
+      "writeScope": [
+        "frontend polish"
+      ],
+      "gates": [
+        "i18n:check:ci + GATE_PHASE_P8_EXIT"
+      ],
+      "phaseExitGate": "GATE_PHASE_P8_EXIT",
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P8-A11Y-01",
+        "P8-I18N-01"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P9-PR1",
+      "phase": "P9",
+      "title": "Cert harness + traceability scripts + manifest rollup",
+      "predecessors": [
+        "P8-PR7"
+      ],
+      "writeScope": [
+        "gate manifest",
+        "verify-p3-p9-acceptance-trace.sh"
+      ],
+      "gates": [
+        "PR-local scripts"
+      ],
+      "phaseExitGate": null,
+      "externalDeps": [],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P9-CERT-01"
+      ],
+      "regressionAcceptanceIds": []
+    },
+    {
+      "id": "P9-PR2",
+      "phase": "P9",
+      "title": "Independent acceptance evidence + RELEASE_READY seal",
+      "predecessors": [
+        "P9-PR1"
+      ],
+      "writeScope": [
+        "evidence only"
+      ],
+      "gates": [
+        "All GATE_PHASE_* + 15/15"
+      ],
+      "phaseExitGate": "GATE_PHASE_P9_EXIT",
+      "externalDeps": [
+        "P5 unblocked for financial completeness"
+      ],
+      "independentReview": true,
+      "primaryAcceptanceIds": [
+        "P9-CERT-02",
+        "P9-CERT-03",
+        "P9-CERT-04",
+        "P9-NO-01",
+        "P9-REL-01"
+      ],
+      "regressionAcceptanceIds": [],
+      "mandatoryExternalCapabilities": [
+        "BILLING_KPI_PRODUCER",
+        "HM_CONNECTIVITY_OPTIONAL",
+        "PRODUCT_CATALOG_ATTRIBUTION"
+      ]
+    }
+  ],
+  "acceptanceIds": [
+    "P3-ARC-01",
+    "P3-ARC-02",
+    "P3-ARC-03",
+    "P3-CON-01",
+    "P3-SIG-01",
+    "P3-SIG-02",
+    "P3-SIG-03",
+    "P3-SIG-04",
+    "P3-SIG-05",
+    "P3-SIG-06",
+    "P3-SIG-07",
+    "P3-SIG-08",
+    "P3-SIG-09",
+    "P3-SIG-10",
+    "P3-SIG-11",
+    "P3-SIG-12",
+    "P3-SIG-13",
+    "P3-SIG-14",
+    "P3-SIG-15",
+    "P3-SIG-16",
+    "P3-SIG-17",
+    "P3-SIG-18",
+    "P3-SIG-19",
+    "P3-COV-01",
+    "P3-COV-02",
+    "P3-COV-03",
+    "P3-COV-04",
+    "P3-CACHE-01",
+    "P3-CACHE-02",
+    "P3-PERF-01",
+    "P3-PERF-02",
+    "P3-PERF-03",
+    "P3-POLL-01",
+    "P3-DOM-01",
+    "P3-LEG-01",
+    "P4-KPI-01",
+    "P4-KPI-02",
+    "P4-KPI-03",
+    "P4-KPI-04",
+    "P4-KPI-05",
+    "P4-KPI-06",
+    "P4-ORG-01",
+    "P4-ORG-02",
+    "P4-ID-01",
+    "P4-ID-02",
+    "P4-FLT-01",
+    "P4-CON-01",
+    "P4-PERF-01",
+    "P5-GATE-01",
+    "P5-FIN-01",
+    "P5-FIN-02",
+    "P5-FIN-03",
+    "P5-FIN-04",
+    "P5-FIN-05",
+    "P5-FIN-06",
+    "P5-KPI-07",
+    "P5-KPI-08",
+    "P5-PRD-01",
+    "P5-IAM-01",
+    "P5-IAM-02",
+    "P5-IAM-03",
+    "P6-ACT-01",
+    "P6-ACT-02",
+    "P6-INC-01",
+    "P6-SEP-01",
+    "P6-SEP-02",
+    "P6-SEP-03",
+    "P6-QUE-01",
+    "P6-QUE-02",
+    "P6-BAK-01",
+    "P6-BAK-02",
+    "P6-HM-01",
+    "P6-HM-02",
+    "P7-HIS-01",
+    "P7-AGG-01",
+    "P7-MISS-01",
+    "P7-RET-01",
+    "P7-SCHED-01",
+    "P7-MIG-01",
+    "P7-MIG-02",
+    "P7-MIG-03",
+    "P7-MIG-04",
+    "P7-PRIV-01",
+    "P8-IA-01",
+    "P8-UX-01",
+    "P8-UX-02",
+    "P8-I18N-01",
+    "P8-A11Y-01",
+    "P8-FEUX-01",
+    "P8-PERM-01",
+    "P9-CERT-01",
+    "P9-CERT-02",
+    "P9-CERT-03",
+    "P9-CERT-04",
+    "P9-REL-01",
+    "P9-NO-01"
+  ],
+  "acceptanceOwnership": {
+    "P3-ARC-01": {
+      "primaryPr": "P3-PR1",
+      "regressionPrs": []
+    },
+    "P3-ARC-02": {
+      "primaryPr": "P3-PR1",
+      "regressionPrs": []
+    },
+    "P3-ARC-03": {
+      "primaryPr": "P3-PR3",
+      "regressionPrs": []
+    },
+    "P3-CACHE-01": {
+      "primaryPr": "P3-PR4",
+      "regressionPrs": []
+    },
+    "P3-CACHE-02": {
+      "primaryPr": "P3-PR4",
+      "regressionPrs": []
+    },
+    "P3-CON-01": {
+      "primaryPr": "P3-PR1",
+      "regressionPrs": []
+    },
+    "P3-COV-01": {
+      "primaryPr": "P3-PR3",
+      "regressionPrs": []
+    },
+    "P3-COV-02": {
+      "primaryPr": "P3-PR3",
+      "regressionPrs": []
+    },
+    "P3-COV-03": {
+      "primaryPr": "P3-PR3",
+      "regressionPrs": []
+    },
+    "P3-COV-04": {
+      "primaryPr": "P3-PR3",
+      "regressionPrs": []
+    },
+    "P3-DOM-01": {
+      "primaryPr": "P3-PR2",
+      "regressionPrs": []
+    },
+    "P3-LEG-01": {
+      "primaryPr": "P3-PR7",
+      "regressionPrs": []
+    },
+    "P3-PERF-01": {
+      "primaryPr": "P3-PR5",
+      "regressionPrs": []
+    },
+    "P3-PERF-02": {
+      "primaryPr": "P3-PR5",
+      "regressionPrs": []
+    },
+    "P3-PERF-03": {
+      "primaryPr": "P3-PR5",
+      "regressionPrs": []
+    },
+    "P3-POLL-01": {
+      "primaryPr": "P3-PR6",
+      "regressionPrs": []
+    },
+    "P3-SIG-01": {
+      "primaryPr": "P3-PR2",
+      "regressionPrs": []
+    },
+    "P3-SIG-02": {
+      "primaryPr": "P3-PR2",
+      "regressionPrs": []
+    },
+    "P3-SIG-03": {
+      "primaryPr": "P3-PR2",
+      "regressionPrs": []
+    },
+    "P3-SIG-04": {
+      "primaryPr": "P3-PR3",
+      "regressionPrs": []
+    },
+    "P3-SIG-05": {
+      "primaryPr": "P3-PR3",
+      "regressionPrs": []
+    },
+    "P3-SIG-06": {
+      "primaryPr": "P3-PR2",
+      "regressionPrs": []
+    },
+    "P3-SIG-07": {
+      "primaryPr": "P3-PR3",
+      "regressionPrs": []
+    },
+    "P3-SIG-08": {
+      "primaryPr": "P3-PR3",
+      "regressionPrs": []
+    },
+    "P3-SIG-09": {
+      "primaryPr": "P3-PR3",
+      "regressionPrs": []
+    },
+    "P3-SIG-10": {
+      "primaryPr": "P3-PR2",
+      "regressionPrs": []
+    },
+    "P3-SIG-11": {
+      "primaryPr": "P3-PR3",
+      "regressionPrs": []
+    },
+    "P3-SIG-12": {
+      "primaryPr": "P3-PR3",
+      "regressionPrs": []
+    },
+    "P3-SIG-13": {
+      "primaryPr": "P6-PR4",
+      "regressionPrs": []
+    },
+    "P3-SIG-14": {
+      "primaryPr": "P6-PR2",
+      "regressionPrs": []
+    },
+    "P3-SIG-15": {
+      "primaryPr": "P6-PR2",
+      "regressionPrs": []
+    },
+    "P3-SIG-16": {
+      "primaryPr": "P6-PR5",
+      "regressionPrs": []
+    },
+    "P3-SIG-17": {
+      "primaryPr": "P3-PR3",
+      "regressionPrs": []
+    },
+    "P3-SIG-18": {
+      "primaryPr": "P6-PR5",
+      "regressionPrs": []
+    },
+    "P3-SIG-19": {
+      "primaryPr": "P6-PR5",
+      "regressionPrs": []
+    },
+    "P4-CON-01": {
+      "primaryPr": "P4-PR4",
+      "regressionPrs": []
+    },
+    "P4-FLT-01": {
+      "primaryPr": "P4-PR4",
+      "regressionPrs": []
+    },
+    "P4-ID-01": {
+      "primaryPr": "P4-PR3",
+      "regressionPrs": []
+    },
+    "P4-ID-02": {
+      "primaryPr": "P4-PR3",
+      "regressionPrs": []
+    },
+    "P4-KPI-01": {
+      "primaryPr": "P4-PR1",
+      "regressionPrs": []
+    },
+    "P4-KPI-02": {
+      "primaryPr": "P4-PR1",
+      "regressionPrs": []
+    },
+    "P4-KPI-03": {
+      "primaryPr": "P4-PR2",
+      "regressionPrs": []
+    },
+    "P4-KPI-04": {
+      "primaryPr": "P4-PR2",
+      "regressionPrs": []
+    },
+    "P4-KPI-05": {
+      "primaryPr": "P4-PR4",
+      "regressionPrs": []
+    },
+    "P4-KPI-06": {
+      "primaryPr": "P4-PR4",
+      "regressionPrs": []
+    },
+    "P4-ORG-01": {
+      "primaryPr": "P4-PR2",
+      "regressionPrs": []
+    },
+    "P4-ORG-02": {
+      "primaryPr": "P4-PR2",
+      "regressionPrs": []
+    },
+    "P4-PERF-01": {
+      "primaryPr": "P4-PR4",
+      "regressionPrs": []
+    },
+    "P5-FIN-01": {
+      "primaryPr": "P5-PR2",
+      "regressionPrs": []
+    },
+    "P5-FIN-02": {
+      "primaryPr": "P5-PR2",
+      "regressionPrs": []
+    },
+    "P5-FIN-03": {
+      "primaryPr": "P5-PR3",
+      "regressionPrs": []
+    },
+    "P5-FIN-04": {
+      "primaryPr": "P5-PR3",
+      "regressionPrs": []
+    },
+    "P5-FIN-05": {
+      "primaryPr": "P5-PR3",
+      "regressionPrs": []
+    },
+    "P5-FIN-06": {
+      "primaryPr": "P5-PR4",
+      "regressionPrs": []
+    },
+    "P5-GATE-01": {
+      "primaryPr": "P5-PR1",
+      "regressionPrs": []
+    },
+    "P5-IAM-01": {
+      "primaryPr": "P5-PR1",
+      "regressionPrs": []
+    },
+    "P5-IAM-02": {
+      "primaryPr": "P5-PR1",
+      "regressionPrs": []
+    },
+    "P5-IAM-03": {
+      "primaryPr": "P5-PR1",
+      "regressionPrs": []
+    },
+    "P5-KPI-07": {
+      "primaryPr": "P5-PR5",
+      "regressionPrs": []
+    },
+    "P5-KPI-08": {
+      "primaryPr": "P5-PR3",
+      "regressionPrs": []
+    },
+    "P5-PRD-01": {
+      "primaryPr": "P5-PR1",
+      "regressionPrs": [
+        "P5-PR5"
+      ]
+    },
+    "P6-ACT-01": {
+      "primaryPr": "P6-PR1",
+      "regressionPrs": []
+    },
+    "P6-ACT-02": {
+      "primaryPr": "P6-PR5",
+      "regressionPrs": []
+    },
+    "P6-BAK-01": {
+      "primaryPr": "P6-PR5",
+      "regressionPrs": []
+    },
+    "P6-BAK-02": {
+      "primaryPr": "P3-PR3",
+      "regressionPrs": [
+        "P6-PR5"
+      ]
+    },
+    "P6-HM-01": {
+      "primaryPr": "P6-PR4",
+      "regressionPrs": []
+    },
+    "P6-HM-02": {
+      "primaryPr": "P6-PR4",
+      "regressionPrs": []
+    },
+    "P6-INC-01": {
+      "primaryPr": "P6-PR6",
+      "regressionPrs": []
+    },
+    "P6-QUE-01": {
+      "primaryPr": "P6-PR3",
+      "regressionPrs": []
+    },
+    "P6-QUE-02": {
+      "primaryPr": "P3-PR3",
+      "regressionPrs": [
+        "P6-PR3"
+      ]
+    },
+    "P6-SEP-01": {
+      "primaryPr": "P6-PR2",
+      "regressionPrs": []
+    },
+    "P6-SEP-02": {
+      "primaryPr": "P6-PR2",
+      "regressionPrs": []
+    },
+    "P6-SEP-03": {
+      "primaryPr": "P6-PR2",
+      "regressionPrs": []
+    },
+    "P7-AGG-01": {
+      "primaryPr": "P7-PR2",
+      "regressionPrs": []
+    },
+    "P7-HIS-01": {
+      "primaryPr": "P7-PR1",
+      "regressionPrs": []
+    },
+    "P7-MIG-01": {
+      "primaryPr": "P7-PR1",
+      "regressionPrs": []
+    },
+    "P7-MIG-02": {
+      "primaryPr": "P7-PR1",
+      "regressionPrs": []
+    },
+    "P7-MIG-03": {
+      "primaryPr": "P7-PR4",
+      "regressionPrs": []
+    },
+    "P7-MIG-04": {
+      "primaryPr": "P7-PR4",
+      "regressionPrs": []
+    },
+    "P7-MISS-01": {
+      "primaryPr": "P7-PR2",
+      "regressionPrs": []
+    },
+    "P7-PRIV-01": {
+      "primaryPr": "P7-PR3",
+      "regressionPrs": []
+    },
+    "P7-RET-01": {
+      "primaryPr": "P7-PR3",
+      "regressionPrs": []
+    },
+    "P7-SCHED-01": {
+      "primaryPr": "P7-PR6",
+      "regressionPrs": []
+    },
+    "P8-A11Y-01": {
+      "primaryPr": "P8-PR7",
+      "regressionPrs": [
+        "P8-PR2",
+        "P8-PR5"
+      ]
+    },
+    "P8-FEUX-01": {
+      "primaryPr": "P8-PR2",
+      "regressionPrs": []
+    },
+    "P8-I18N-01": {
+      "primaryPr": "P8-PR7",
+      "regressionPrs": [
+        "P8-PR4"
+      ]
+    },
+    "P8-IA-01": {
+      "primaryPr": "P8-PR1",
+      "regressionPrs": []
+    },
+    "P8-PERM-01": {
+      "primaryPr": "P8-PR1",
+      "regressionPrs": []
+    },
+    "P8-UX-01": {
+      "primaryPr": "P8-PR2",
+      "regressionPrs": [
+        "P8-PR3",
+        "P8-PR4",
+        "P8-PR5",
+        "P8-PR6"
+      ]
+    },
+    "P8-UX-02": {
+      "primaryPr": "P8-PR2",
+      "regressionPrs": []
+    },
+    "P9-CERT-01": {
+      "primaryPr": "P9-PR1",
+      "regressionPrs": []
+    },
+    "P9-CERT-02": {
+      "primaryPr": "P9-PR2",
+      "regressionPrs": []
+    },
+    "P9-CERT-03": {
+      "primaryPr": "P9-PR2",
+      "regressionPrs": []
+    },
+    "P9-CERT-04": {
+      "primaryPr": "P9-PR2",
+      "regressionPrs": []
+    },
+    "P9-NO-01": {
+      "primaryPr": "P9-PR2",
+      "regressionPrs": []
+    },
+    "P9-REL-01": {
+      "primaryPr": "P9-PR2",
+      "regressionPrs": []
+    }
+  },
+  "phaseExitActivationRule": "Each GATE_PHASE_* activates only on the single inventory PR with phaseExitGate; gate must PASS on introducing PR exact HEAD before merge, then again on main after merge.",
+  "phaseAcceptanceVsPartialTrack": "Tracks may merge while BLOCKED_EXTERNAL; never GATE_PHASE_* PASS while mandatory phase criteria remain BLOCKED_EXTERNAL except P6-PR6 optional HM predecessor per NOT_IN_MANIFEST. P9 final release never PASS with mandatory externals blocked."
+}
