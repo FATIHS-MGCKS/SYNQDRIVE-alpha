@@ -7,7 +7,7 @@
 | **Admission PR** | [#2584](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2584) |
 | **Admission effective on `main`** | **YES** — merge `1091533de` verified 2026-12-10 |
 | **Implementation started** | **YES** — HM-P1 docs @ `cursor/hm-admission-activation-p1-4ad4` |
-| **Autonomous execution on `main`** | **CONDITIONAL** — matrix active; `main` CI seal pending |
+| **Autonomous execution on `main`** | **YES** (HM-P1 sealed; HM-P2+ per matrix; P8-B/C/D denied) |
 | **Plan document (immutable body)** | [`HM_MASTER_IMPLEMENTATION_PLAN.md`](HM_MASTER_IMPLEMENTATION_PLAN.md) |
 | **Repository** | `FATIHS-MGCKS/SYNQDRIVE-alpha` |
 
@@ -72,4 +72,4 @@ Plan PR #2582 final HEAD `d015ffb0f` and admission prep `8b3fa3690` / `c94a33f27
 | **Independent activation review** | [`../evidence/HM_ADMISSION_ACTIVATION_INDEPENDENT_REVIEW_2026-12-10.md`](../evidence/HM_ADMISSION_ACTIVATION_INDEPENDENT_REVIEW_2026-12-10.md) |
 | **`main` CI attestation** | [`../evidence/HM_ADMISSION_MAIN_EXACT_HEAD_CI_2026-12-10.md`](../evidence/HM_ADMISSION_MAIN_EXACT_HEAD_CI_2026-12-10.md) |
 
-**Current:** `ADMISSION_EFFECTIVE_ON_MAIN=YES` · `AUTONOMOUS_EXECUTION_ACTIVE=CONDITIONAL_ON_MAIN_CI` · `IMPLEMENTATION_STARTED=YES`
+**Current:** `ADMISSION_EFFECTIVE_ON_MAIN=YES` · `AUTONOMOUS_EXECUTION_ACTIVE=YES` · `P1_CONTRACTS_SEALED=YES` · `HM-P2_ELIGIBLE=YES`

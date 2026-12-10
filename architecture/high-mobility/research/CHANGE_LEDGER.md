@@ -11,3 +11,5 @@
 | 2026-12-10 | Owner HM-OD-PLAN-ADMIT APPROVED; admission record + matrix updated on PR #2584 (pending merge) | `evidence/HM_OWNER_ADMISSION_HM_OD_PLAN_ADMIT_2026-12-10.md` |
 | 2026-12-10 | Admission PR #2584 merged `1091533de`; activation evidence + independent review; `main` CI attestation | `evidence/HM_ADMISSION_ACTIVATION_2026-12-10.md` |
 | 2026-12-10 | HM-P1 contract seal docs (normative contracts, disposition 28/28, baseline refresh, provider pin refresh) | `evidence/P1_NORMATIVE_CONTRACTS_2026-12-10.md` |
+| 2026-12-10 | Independent P1 contract review PASS merged via PR #2590 `80ec9e748` | `evidence/HM_P1_INDEPENDENT_CONTRACT_REVIEW_2026-12-10.md` |
+| 2026-12-10 | P1 sealed + merge closeout + HM-P2 kickoff scope (pending #2586 merge) | `evidence/HM_P1_MERGE_CLOSEOUT_2026-12-10.md` |

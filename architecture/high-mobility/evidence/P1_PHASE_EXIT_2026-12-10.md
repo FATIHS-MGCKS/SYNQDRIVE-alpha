@@ -27,15 +27,17 @@
 
 | Field | Value |
 |-------|-------|
-| **Required** | Plan §7 — separate reviewer from contract author |
-| **Status** | **PENDING** — Coordinator to attach `HM_P1_INDEPENDENT_*_REVIEW` or delegate Reviewer agent before merge authorization |
+| **Artifact** | [`HM_P1_INDEPENDENT_CONTRACT_REVIEW_2026-12-10.md`](HM_P1_INDEPENDENT_CONTRACT_REVIEW_2026-12-10.md) |
+| **Review PR** | [#2590](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2590) merged `80ec9e7482329e7e335d0828c4f4701dacff407b` |
+| **Verdict** | **PASS** (reviewer `bc-dfe24b59`, not #2586 author) |
 
 ## Exact-head CI (PR #2586)
 
 | HEAD | CI |
 |------|-----|
-| `96b3017c99f00570426e571df24cdc6d3281ca49` | **SUCCESS** 18/18 — [`HM_ADMISSION_P1_PR_EXACT_HEAD_CI_2026-12-10.md`](HM_ADMISSION_P1_PR_EXACT_HEAD_CI_2026-12-10.md) |
+| `96b3017c99f00570426e571df24cdc6d3281ca49` | **SUCCESS** 18/18 — workflow [48442004450](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48442004450) |
+| Rebased final HEAD | Attest in [`HM_P1_MERGE_CLOSEOUT_2026-12-10.md`](HM_P1_MERGE_CLOSEOUT_2026-12-10.md) after merge |
 
 ## Verdict
 
-**`P1_CONTRACTS_SEALED=CONDITIONAL`** — contracts/dispositions + PR CI complete; **merge HOLD** until independent P1 contract review PASS.
+**`P1_CONTRACTS_SEALED=YES`** — contracts, 28/28 dispositions, independent review PASS, merge pending #2586 exact-head CI.

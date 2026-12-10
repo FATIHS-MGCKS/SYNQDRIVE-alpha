@@ -8,12 +8,12 @@
 | **Effective on `main`** | **YES** — admission merge `1091533de` verified 2026-12-10 |
 | **Matrix status** | **`ACTIVE_ON_MAIN`** (per-phase gates + `main` CI seal for admission merge) |
 
-Per-phase autonomous execution and merge is **Owner-authorized** below but **inactive** until admission record is on `main`. Every PR still requires predecessor exit gates, disjoint write scopes, independent reviews, exact-HEAD CI, validators, and `ARCHITECTURE_GOVERNANCE`.
+Per-phase autonomous execution is **Owner-authorized** on `main` (admission merge `1091533de`; HM-P1 sealed per [`../evidence/P1_PHASE_EXIT_2026-12-10.md`](../evidence/P1_PHASE_EXIT_2026-12-10.md)). Every PR still requires predecessor exit gates, disjoint write scopes, independent reviews, exact-HEAD CI, validators, and `ARCHITECTURE_GOVERNANCE`.
 
 | Phase | Owner authorization | Effective |
 |-------|---------------------|-----------|
-| **HM-P1** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | **ELIGIBLE** — docs branch open |
-| **HM-P2** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | After admission merge |
+| **HM-P1** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | **SEALED** — closeout PR #2586 |
+| **HM-P2** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | **ELIGIBLE** — see [`../evidence/HM_P2_KICKOFF_SCOPE_2026-12-10.md`](../evidence/HM_P2_KICKOFF_SCOPE_2026-12-10.md) |
 | **HM-P3** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | After admission merge |
 | **HM-P4** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | After admission merge |
 | **HM-P5** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | After admission merge |
