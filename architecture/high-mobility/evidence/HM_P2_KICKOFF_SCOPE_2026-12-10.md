@@ -5,7 +5,7 @@
 | **Prerequisite** | **`P1_CONTRACTS_SEALED=YES`** on `main` |
 | **Plan pin** | `f64c6ad6fec994689f202c7781cef9c6d46475d9` |
 | **Normative contracts** | [`P1_NORMATIVE_CONTRACTS_2026-12-10.md`](P1_NORMATIVE_CONTRACTS_2026-12-10.md) (NC-01..NC-11) |
-| **Status** | **SCOPE_DEFINED** — await bounded HM-P2 implementation PR(s) |
+| **Status** | **IN_PROGRESS** — P2-A bounded PR open (`cursor/hm-p2-config-transport-security-4ad4`) |
 
 ## Objective (master plan §4 HM-P2)
 

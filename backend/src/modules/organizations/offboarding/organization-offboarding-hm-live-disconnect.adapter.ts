@@ -3,6 +3,7 @@ import { PrismaService } from '@shared/database/prisma.service';
 import axios from 'axios';
 import { HighMobilityHealthAppAuthService } from '@modules/high-mobility/high-mobility-health-app-auth.service';
 import { HighMobilityAppConfigService } from '@modules/high-mobility/high-mobility-app-config.service';
+import { normalizeHmEnv } from '@modules/high-mobility/config/high-mobility-config.contract';
 import type { OrganizationProviderLiveChannelResult } from './organization-offboarding-provider-live.types';
 
 const HM_TERMINAL_CLEARANCE = new Set(['REVOKED', 'CANCELED', 'REJECTED', 'DRAFT']);
@@ -39,6 +40,36 @@ export class OrganizationOffboardingHmLiveDisconnectAdapter {
   async disconnectOrganization(organizationId: string): Promise<OrganizationProviderLiveChannelResult> {
     const attemptedAt = new Date().toISOString();
     const operations: Array<Record<string, unknown>> = [];
+
+    const feasibility = this.hmConfig.assessSingleAppFeasibility();
+    if (feasibility.verdict === 'FAIL') {
+      return {
+        outcome: 'REVIEW_REQUIRED',
+        detailCode: 'HM_LIVE_DISCONNECT_BLOCKED_DUAL_ENV',
+        providerEvidence: {
+          attemptedAt,
+          organizationId,
+          provider: 'HIGH_MOBILITY',
+          operations: [{ action: 'HM_SINGLE_APP_FEASIBILITY', feasibility }],
+          summary: { feasibility: feasibility.verdict },
+        },
+      };
+    }
+
+    const outbound = this.hmConfig.preferredOutboundApp();
+    if (normalizeHmEnv(outbound.env) === 'sandbox') {
+      return {
+        outcome: 'REVIEW_REQUIRED',
+        detailCode: 'HM_LIVE_DISCONNECT_BLOCKED_SANDBOX_ENV',
+        providerEvidence: {
+          attemptedAt,
+          organizationId,
+          provider: 'HIGH_MOBILITY',
+          operations: [{ action: 'HM_ENV_GUARD', env: outbound.env }],
+          summary: { env: outbound.env },
+        },
+      };
+    }
 
     if (!this.auth.isConfigured()) {
       return {

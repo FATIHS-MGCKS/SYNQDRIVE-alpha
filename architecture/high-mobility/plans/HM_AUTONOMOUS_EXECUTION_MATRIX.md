@@ -13,7 +13,7 @@ Per-phase autonomous execution is **Owner-authorized** on `main` (admission merg
 | Phase | Owner authorization | Effective |
 |-------|---------------------|-----------|
 | **HM-P1** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | **SEALED** — closeout PR #2586 |
-| **HM-P2** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | **ELIGIBLE** — see [`../evidence/HM_P2_KICKOFF_SCOPE_2026-12-10.md`](../evidence/HM_P2_KICKOFF_SCOPE_2026-12-10.md) |
+| **HM-P2** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | **IN_PROGRESS** — P2-A slice PR; see [`../evidence/HM_P2_P2A_IMPLEMENTATION_2026-12-10.md`](../evidence/HM_P2_P2A_IMPLEMENTATION_2026-12-10.md) |
 | **HM-P3** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | After admission merge |
 | **HM-P4** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | After admission merge |
 | **HM-P5** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | After admission merge |

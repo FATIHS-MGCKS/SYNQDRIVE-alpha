@@ -2,7 +2,6 @@ import {
   Controller,
   Post,
   Req,
-  Headers,
   RawBodyRequest,
   HttpCode,
   HttpStatus,
@@ -11,6 +10,10 @@ import {
 import type { Request } from 'express';
 import { HighMobilityWebhookService } from './high-mobility-webhook.service';
 import type { HmWebhookPayloadDto } from './dto/high-mobility.dto';
+import {
+  resolveHmWebhookDeliveryId,
+  resolveHmWebhookSignatureHeader,
+} from './high-mobility-webhook-signature.util';
 
 /** Public webhook endpoints — no RolesGuard; signatures verified per app-container secret */
 @Controller('integrations/high-mobility')
@@ -26,11 +29,13 @@ export class HighMobilityWebhookController {
    */
   @Post('webhook')
   @HttpCode(HttpStatus.OK)
-  async handleWebhook(
-    @Req() req: RawBodyRequest<Request>,
-    @Headers('x-hm-signature') signature: string | undefined,
-  ) {
+  async handleWebhook(@Req() req: RawBodyRequest<Request>) {
     const rawBody = req.rawBody ?? Buffer.from(JSON.stringify(req.body));
+    const signature = resolveHmWebhookSignatureHeader(req.headers as Record<string, string | string[] | undefined>);
+    const deliveryId = resolveHmWebhookDeliveryId(req.headers as Record<string, string | string[] | undefined>);
+    if (deliveryId) {
+      this.logger.debug(`HM webhook legacy path delivery=${deliveryId}`);
+    }
     this.webhookService.verifySignature(rawBody, signature, 'healthApp');
     const payload: HmWebhookPayloadDto = req.body as HmWebhookPayloadDto;
     await this.webhookService.processWebhook(payload, 'healthApp');
@@ -44,11 +49,9 @@ export class HighMobilityWebhookController {
    */
   @Post('webhook/health')
   @HttpCode(HttpStatus.OK)
-  async handleHealthAppWebhook(
-    @Req() req: RawBodyRequest<Request>,
-    @Headers('x-hm-signature') signature: string | undefined,
-  ) {
+  async handleHealthAppWebhook(@Req() req: RawBodyRequest<Request>) {
     const rawBody = req.rawBody ?? Buffer.from(JSON.stringify(req.body));
+    const signature = resolveHmWebhookSignatureHeader(req.headers as Record<string, string | string[] | undefined>);
     this.webhookService.verifySignature(rawBody, signature, 'healthApp');
     const payload: HmWebhookPayloadDto = req.body as HmWebhookPayloadDto;
     await this.webhookService.processWebhook(payload, 'healthApp');
@@ -62,11 +65,9 @@ export class HighMobilityWebhookController {
    */
   @Post('webhook/telemetry')
   @HttpCode(HttpStatus.OK)
-  async handleTelemetryAppWebhook(
-    @Req() req: RawBodyRequest<Request>,
-    @Headers('x-hm-signature') signature: string | undefined,
-  ) {
+  async handleTelemetryAppWebhook(@Req() req: RawBodyRequest<Request>) {
     const rawBody = req.rawBody ?? Buffer.from(JSON.stringify(req.body));
+    const signature = resolveHmWebhookSignatureHeader(req.headers as Record<string, string | string[] | undefined>);
     this.webhookService.verifySignature(rawBody, signature, 'telemetryApp');
     const payload: HmWebhookPayloadDto = req.body as HmWebhookPayloadDto;
     await this.webhookService.processWebhook(payload, 'telemetryApp');

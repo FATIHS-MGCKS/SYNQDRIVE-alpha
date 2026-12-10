@@ -40,4 +40,4 @@
 
 ## Verdict
 
-**`P1_CONTRACTS_SEALED=YES`** — contracts, 28/28 dispositions, independent review PASS, merge pending #2586 exact-head CI.
+**`P1_CONTRACTS_SEALED=YES`** — contracts, 28/28 dispositions, independent review PASS; [#2586](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2586) merged `56bcba3e03bcf250a47e380f83aa08e2df97b7ed` (PR HEAD `187bd3db9`, CI [48465775763](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48465775763)).

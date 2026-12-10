@@ -41,15 +41,19 @@ export class HighMobilityWebhookService {
     signatureHeader: string | undefined,
     appContainer: HmAppContainerKey = 'healthApp',
   ): void {
-    const secret = this.hmConfig[appContainer].webhookSecret;
+    const app = this.hmConfig[appContainer];
+    const secret = app.webhookSecret;
     const isProduction = process.env.NODE_ENV === 'production';
+    const outboundCapable = app.oauthReady || app.mqttReady;
 
     if (!secret) {
-      if (isProduction) {
-        this.logger.error(`HM webhook [${appContainer}]: secret not configured in production — rejecting request`);
+      if (isProduction || outboundCapable) {
+        this.logger.error(
+          `HM webhook [${appContainer}]: secret not configured while HM outbound is or may be active — rejecting`,
+        );
         throw new UnauthorizedException(`HM webhook verification not configured for ${appContainer}`);
       }
-      this.logger.warn(`HM webhook [${appContainer}]: skipping signature check (secret not configured, non-production)`);
+      this.logger.warn(`HM webhook [${appContainer}]: skipping signature check (degraded / no credentials)`);
       return;
     }
 
