@@ -36,6 +36,7 @@ import {
   resolveSubscriptionLifecycleOutboxEvent,
 } from './domain/billing-outbox';
 import { buildQuantityIdempotencyKey } from './domain/billing-quantity-ledger';
+import { PriceVersionAssignabilityService } from './price-version-assignability.service';
 
 type BaseProductKey = 'RENTAL' | 'FLEET';
 
@@ -88,6 +89,7 @@ export class SubscriptionLifecycleService {
     private readonly audit: BillingAuditService,
     private readonly outbox: BillingDomainEventOutboxService,
     private readonly quantityLedger: BillingQuantityService,
+    private readonly priceVersionAssignability: PriceVersionAssignabilityService,
   ) {}
 
   async createDraft(input: CreateDraftSubscriptionInput) {
@@ -597,7 +599,12 @@ export class SubscriptionLifecycleService {
     const now = new Date();
     const effectiveAt = input.effectiveAt;
     const priceVersion = input.priceVersionId
-      ? await this.requireActivatablePriceVersion(input.priceVersionId, effectiveAt)
+      ? await this.requireActivatablePriceVersion(
+          input.priceVersionId,
+          effectiveAt,
+          this.prisma,
+          baseItem.priceBookId,
+        )
       : null;
 
     const product = input.productKey
@@ -826,61 +833,21 @@ export class SubscriptionLifecycleService {
     priceVersionId: string,
     asOf: Date,
     tx: Prisma.TransactionClient | PrismaService = this.prisma,
+    priceBookId?: string | null,
   ) {
-    if (!priceVersionId) {
-      throw new ConflictException({
-        code: SubscriptionLifecycleErrorCode.PRICE_VERSION_REQUIRED,
-        message: SubscriptionLifecycleErrorCode.PRICE_VERSION_REQUIRED,
-      });
-    }
+    const version = await this.priceVersionAssignability.assertPriceVersionAssignable(
+      priceVersionId,
+      { assignAt: asOf, priceBookId },
+      tx,
+    );
 
-    const version = await tx.billingPriceVersion.findUnique({
-      where: { id: priceVersionId },
-      select: {
-        id: true,
-        priceBookId: true,
-        status: true,
-        effectiveFrom: true,
-        effectiveTo: true,
-      },
-    });
-
-    if (!version) {
-      throw new NotFoundException({
-        code: SubscriptionLifecycleErrorCode.PRICE_VERSION_NOT_FOUND,
-        message: SubscriptionLifecycleErrorCode.PRICE_VERSION_NOT_FOUND,
-      });
-    }
-
-    if (version.status === BillingPriceVersionStatus.ARCHIVED) {
-      throw new ConflictException({
-        code: SubscriptionLifecycleErrorCode.PRICE_VERSION_ARCHIVED,
-        message: SubscriptionLifecycleErrorCode.PRICE_VERSION_ARCHIVED,
-      });
-    }
-
-    if (version.status !== BillingPriceVersionStatus.ACTIVE) {
-      throw new ConflictException({
-        code: SubscriptionLifecycleErrorCode.PRICE_VERSION_NOT_ACTIVE,
-        message: SubscriptionLifecycleErrorCode.PRICE_VERSION_NOT_ACTIVE,
-      });
-    }
-
-    if (version.effectiveFrom && version.effectiveFrom > asOf) {
-      throw new ConflictException({
-        code: SubscriptionLifecycleErrorCode.PRICE_VERSION_NOT_ACTIVE,
-        message: SubscriptionLifecycleErrorCode.PRICE_VERSION_NOT_ACTIVE,
-      });
-    }
-
-    if (version.effectiveTo && version.effectiveTo < asOf) {
-      throw new ConflictException({
-        code: SubscriptionLifecycleErrorCode.PRICE_VERSION_NOT_ACTIVE,
-        message: SubscriptionLifecycleErrorCode.PRICE_VERSION_NOT_ACTIVE,
-      });
-    }
-
-    return version;
+    return {
+      id: version.id,
+      priceBookId: version.priceBookId,
+      status: version.status,
+      effectiveFrom: version.effectiveFrom,
+      effectiveTo: version.effectiveTo,
+    };
   }
 
   private async requireSubscription(subscriptionId: string) {

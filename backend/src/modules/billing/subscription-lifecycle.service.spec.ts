@@ -11,6 +11,7 @@ import {
 import { SubscriptionStatus } from './domain/billing-domain.types';
 import { SubscriptionLifecycleErrorCode } from './domain/subscription-lifecycle';
 import { SubscriptionLifecycleService } from './subscription-lifecycle.service';
+import { PriceVersionAssignabilityService } from './price-version-assignability.service';
 
 describe('SubscriptionLifecycleService', () => {
   const orgId = 'org-1';
@@ -100,7 +101,16 @@ describe('SubscriptionLifecycleService', () => {
       }),
     },
     billingPriceVersion: {
-      findUnique: jest.fn(async ({ where }: any) => priceVersions.get(where.id) ?? null),
+      findUnique: jest.fn(async ({ where }: any) => {
+        const row = priceVersions.get(where.id);
+        if (!row) return null;
+        return {
+          ...row,
+          publishedAt: row.publishedAt ?? null,
+          cancelledAt: row.cancelledAt ?? null,
+          tiers: row.tiers ?? [],
+        };
+      }),
     },
     billingAuditLog: {
       findMany: jest.fn(async () => auditLogs),
@@ -129,8 +139,11 @@ describe('SubscriptionLifecycleService', () => {
     id: priceVersionId,
     priceBookId: 'book-1',
     status: BillingPriceVersionStatus.ACTIVE,
+    publishedAt: new Date('2026-01-01'),
+    cancelledAt: null,
     effectiveFrom: new Date('2026-01-01'),
     effectiveTo: null,
+    tiers: [{ unitPriceCents: 990 }],
   };
 
   beforeEach(() => {
@@ -161,6 +174,7 @@ describe('SubscriptionLifecycleService', () => {
       audit as never,
       outbox as never,
       quantityLedger as never,
+      new PriceVersionAssignabilityService(prisma as never),
     );
   });
 
@@ -193,7 +207,7 @@ describe('SubscriptionLifecycleService', () => {
     await expect(
       service.activate({ subscriptionId: subId, priceVersionId: 'ver-archived' }),
     ).rejects.toMatchObject({
-      response: { code: SubscriptionLifecycleErrorCode.PRICE_VERSION_ARCHIVED },
+      response: { code: SubscriptionLifecycleErrorCode.PRICE_VERSION_NOT_ASSIGNABLE },
     });
 
     const activated = await service.activate({

@@ -97,6 +97,13 @@ describe('BillingSubscriptionAdminService', () => {
     execute: jest.fn(),
   };
 
+  const priceVersionAssignability = {
+    assertPriceVersionAssignable: jest.fn(async (id: string) => ({
+      id,
+      priceBookId: 'book-1',
+    })),
+  };
+
   let service: BillingSubscriptionAdminService;
 
   beforeEach(() => {
@@ -115,6 +122,7 @@ describe('BillingSubscriptionAdminService', () => {
       pricePreview as never,
       usageSnapshots as never,
       periodResolver as never,
+      priceVersionAssignability as never,
     );
   });
 
