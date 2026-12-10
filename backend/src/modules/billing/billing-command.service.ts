@@ -29,6 +29,9 @@ export interface BillingCommandOutboxEventInput {
   aggregateType: string;
   aggregateId: string;
   payload: Record<string, unknown>;
+  idempotencyKey?: string;
+  organizationId?: string | null;
+  consumerIds?: string[];
 }
 
 export interface ExecuteBillingCommandInput<TResult> {
@@ -49,13 +52,22 @@ export interface ExecuteBillingCommandInput<TResult> {
     result: TResult,
     commandId: string,
   ) => BillingCommandOutboxEventInput[];
-    handler: () => Promise<{
-      result: TResult;
-      after?: unknown;
-      before?: unknown;
-      aggregateId?: string;
-      resultReference?: string;
-    }>;
+  handler?: () => Promise<{
+    result: TResult;
+    after?: unknown;
+    before?: unknown;
+    aggregateId?: string;
+    resultReference?: string;
+  }>;
+  handlerInTransaction?: (
+    tx: Prisma.TransactionClient,
+  ) => Promise<{
+    result: TResult;
+    after?: unknown;
+    before?: unknown;
+    aggregateId?: string;
+    resultReference?: string;
+  }>;
 }
 
 export interface ExecuteBillingCommandResult<TResult> {
@@ -108,18 +120,46 @@ export class BillingCommandService {
       };
     }
 
-    try {
-      const handlerResult = await input.handler();
-      const finalized = await this.finalizeCommand({
-        commandId: claim.commandId,
-        organizationId: input.organizationId,
-        idempotencyKey,
-        actorUserId: input.actor.actorUserId,
-        requestId: input.actor.requestId,
-        audit: input.audit,
-        handlerResult,
-        buildOutboxEvents: input.buildOutboxEvents,
+    if (!input.handler && !input.handlerInTransaction) {
+      throw new BadRequestException({
+        code: BillingCommandErrorCode.COMMAND_FINALIZE_FAILED,
+        message: 'Billing command requires handler or handlerInTransaction',
       });
+    }
+
+    try {
+      const handlerResult = input.handlerInTransaction
+        ? await this.prisma.$transaction(
+            async (tx) => {
+              const result = await input.handlerInTransaction!(tx);
+              await this.finalizeCommandInTransaction(tx, {
+                commandId: claim.commandId,
+                organizationId: input.organizationId,
+                idempotencyKey,
+                actorUserId: input.actor.actorUserId,
+                requestId: input.actor.requestId,
+                audit: input.audit,
+                handlerResult: result,
+                buildOutboxEvents: input.buildOutboxEvents,
+              });
+              return result;
+            },
+            { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+          )
+        : await input.handler!();
+
+      const finalized = input.handlerInTransaction
+        ? { commandId: claim.commandId }
+        : await this.finalizeCommand({
+            commandId: claim.commandId,
+            organizationId: input.organizationId,
+            idempotencyKey,
+            actorUserId: input.actor.actorUserId,
+            requestId: input.actor.requestId,
+            audit: input.audit,
+            handlerResult,
+            buildOutboxEvents: input.buildOutboxEvents,
+          });
 
       return {
         created: claim.created,
@@ -222,6 +262,86 @@ export class BillingCommandService {
     });
   }
 
+  private async finalizeCommandInTransaction<TResult>(
+    tx: Prisma.TransactionClient,
+    params: {
+      commandId: string;
+      organizationId: string;
+      idempotencyKey: string;
+      actorUserId?: string | null;
+      requestId?: string | null;
+      audit: ExecuteBillingCommandInput<TResult>['audit'];
+      handlerResult: {
+        result: TResult;
+        after?: unknown;
+        before?: unknown;
+        aggregateId?: string;
+        resultReference?: string;
+      };
+      buildOutboxEvents?: ExecuteBillingCommandInput<TResult>['buildOutboxEvents'];
+    },
+  ) {
+    const command = await tx.billingCommand.findUniqueOrThrow({
+      where: { id: params.commandId },
+    });
+
+    if (
+      command.status === BillingCommandStatus.COMPLETED &&
+      command.resultJson != null
+    ) {
+      return { commandId: command.id };
+    }
+
+    const aggregateId =
+      params.handlerResult.aggregateId ??
+      params.handlerResult.resultReference ??
+      command.aggregateId ??
+      params.organizationId;
+
+    await this.audit.logInTransaction(tx, {
+      organizationId: params.organizationId,
+      actorUserId: params.actorUserId,
+      action: params.audit.action,
+      entityType: params.audit.entityType,
+      entityId: params.audit.entityId ?? aggregateId,
+      before: params.handlerResult.before ?? params.audit.before,
+      after: params.handlerResult.after ?? params.handlerResult.result,
+      requestId: params.requestId,
+      idempotencyKey: params.idempotencyKey,
+      reason: params.audit.reason,
+      changedFields: params.audit.changedFields,
+    });
+
+    const outboxEvents =
+      params.buildOutboxEvents?.(params.handlerResult.result, params.commandId) ?? [];
+
+    for (const event of outboxEvents) {
+      await this.outbox.enqueue(tx, {
+        ...event,
+        organizationId: event.organizationId ?? params.organizationId,
+        idempotencyKey:
+          event.idempotencyKey ??
+          buildBillingCommandOutboxIdempotencyKey(params.commandId, event.eventType),
+      });
+    }
+
+    await tx.billingCommand.update({
+      where: { id: params.commandId },
+      data: {
+        status: BillingCommandStatus.COMPLETED,
+        resultJson: sanitizeBillingAuditPayload(
+          params.handlerResult.result,
+        ) as Prisma.InputJsonValue,
+        resultReference:
+          params.handlerResult.resultReference ?? aggregateId ?? null,
+        aggregateId: params.handlerResult.aggregateId ?? command.aggregateId,
+        completedAt: new Date(),
+      },
+    });
+
+    return { commandId: params.commandId };
+  }
+
   private async finalizeCommand<TResult>(params: {
     commandId: string;
     organizationId: string;
@@ -288,10 +408,10 @@ export class BillingCommandService {
       for (const event of outboxEvents) {
         await this.outbox.enqueue(tx, {
           ...event,
-          idempotencyKey: buildBillingCommandOutboxIdempotencyKey(
-            params.commandId,
-            event.eventType,
-          ),
+          organizationId: event.organizationId ?? params.organizationId,
+          idempotencyKey:
+            event.idempotencyKey ??
+            buildBillingCommandOutboxIdempotencyKey(params.commandId, event.eventType),
         });
       }
 

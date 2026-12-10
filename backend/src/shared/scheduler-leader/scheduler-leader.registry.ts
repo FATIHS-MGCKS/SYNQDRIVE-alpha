@@ -56,6 +56,7 @@ export const SINGLETON_GLOBAL_SCHEDULER_NAMES = [
   'booking_eligibility_recheck',
   'billing_domain_event_outbox',
   'billing_domain_event_email',
+  'billing_scheduled_price_assignment',
   'vehicle_registry_lifecycle_outbox',
   'vsi_profile_lifecycle_outbox',
   'reference_capture_retention',

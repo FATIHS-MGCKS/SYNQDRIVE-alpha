@@ -174,6 +174,7 @@ describe('BillingController tenant org isolation characterization', () => {
   const manualPaymentService = { recordManualPayment: jest.fn() };
   const reconciliationService = { runBatch: jest.fn(), listOpenDrifts: jest.fn() };
   const operationalSubscriptionsService = {};
+  const safeDeleteAttestation = { assertEnabled: jest.fn() };
   const prisma = {
     billingInvoice: { findUnique: jest.fn() },
   };
@@ -206,6 +207,7 @@ describe('BillingController tenant org isolation characterization', () => {
       reconciliationService as never,
       operationalSubscriptionsService as never,
       prisma as never,
+      safeDeleteAttestation as never,
     );
   });
 

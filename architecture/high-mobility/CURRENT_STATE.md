@@ -1,6 +1,6 @@
 # CURRENT_STATE — High Mobility Integration
 
-**Timestamp:** 2026-12-09 (Europe/Berlin). **Baseline:** `origin/main` @ `7d22e19dd29733bfeabced937f9135e99ea7e416`.
+**Timestamp:** 2026-12-10 (Europe/Berlin). **Baseline:** `origin/main` @ `56bcba3e03bcf250a47e380f83aa08e2df97b7ed` (HM-P1 sealed). **P2-A in flight:** config contract validation, single-app feasibility gate, webhook header hardening — see [`evidence/HM_P2_P2A_IMPLEMENTATION_2026-12-10.md`](evidence/HM_P2_P2A_IMPLEMENTATION_2026-12-10.md).
 
 ## Executive summary
 

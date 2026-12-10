@@ -12,6 +12,7 @@ import { PrismaService } from '@shared/database/prisma.service';
 import { IamMfaStepUpService } from '@modules/iam-mfa/iam-mfa-step-up.service';
 import { IamMetricsService } from '@modules/iam-observability/iam-metrics.service';
 import { MasterAdminAuditService } from '@modules/activity-log/master-admin-audit.service';
+import { PricebookSafeDeleteRuntimeAttestationService } from './pricebook-safe-delete-runtime-attestation.service';
 
 describe('P2 pricebook IAM/MFA — HTTP', () => {
   const originalEnv = process.env;
@@ -27,7 +28,17 @@ describe('P2 pricebook IAM/MFA — HTTP', () => {
     id: '00000000-0000-0000-0000-000000000003',
     cancelledAt: new Date().toISOString(),
   });
-  const pricebook = { saveDraftVersion, duplicatePublishedAsDraft, cancelScheduledPriceVersion };
+  const deleteDraftVersion = jest.fn().mockResolvedValue({
+    id: '00000000-0000-0000-0000-000000000004',
+    deleted: true,
+  });
+  const pricebook = {
+    saveDraftVersion,
+    duplicatePublishedAsDraft,
+    cancelScheduledPriceVersion,
+    deleteDraftVersion,
+  };
+  const safeDeleteAttestation = { isHttpDeleteEnabled: jest.fn().mockReturnValue(true) };
   const prisma = {
     userMfaFactor: { findFirst: jest.fn().mockResolvedValue({ id: 'factor-1' }) },
   };
@@ -84,6 +95,7 @@ describe('P2 pricebook IAM/MFA — HTTP', () => {
         MasterAdminMfaGuard,
         MasterBillingDelegateMfaGuard,
         { provide: PricebookService, useValue: pricebook },
+        { provide: PricebookSafeDeleteRuntimeAttestationService, useValue: safeDeleteAttestation },
         { provide: PrismaService, useValue: prisma },
         { provide: IamMfaStepUpService, useValue: stepUp },
         {
@@ -136,6 +148,24 @@ describe('P2 pricebook IAM/MFA — HTTP', () => {
         .send(body)
         .expect(403);
       expect(saveDraftVersion).not.toHaveBeenCalled();
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('applies MASTER_ADMIN-only admission to draft DELETE (P4-PR3)', async () => {
+    process.env.IAM_MFA_MASTER_ADMIN_ENABLED = 'false';
+    const app = await createApp();
+    try {
+      await request(app.getHttpServer())
+        .delete('/admin/billing/price-versions/version-1')
+        .set('Authorization', 'Bearer master')
+        .expect(200);
+      await request(app.getHttpServer())
+        .delete('/admin/billing/price-versions/version-1')
+        .set('Authorization', 'Bearer delegate')
+        .expect(403);
+      expect(deleteDraftVersion).toHaveBeenCalledTimes(1);
     } finally {
       await app.close();
     }

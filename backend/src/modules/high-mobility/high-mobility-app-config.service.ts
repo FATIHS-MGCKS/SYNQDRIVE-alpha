@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { HmAppConfig, HmDualAppConfig } from '@config/high-mobility.config';
+import {
+  assessSingleAppFeasibility,
+  type HmSingleAppFeasibility,
+} from './config/high-mobility-config.contract';
 
 /**
  * HighMobilityAppConfigService
@@ -43,5 +47,23 @@ export class HighMobilityAppConfigService {
 
   isTelemetryAppMqttReady(): boolean {
     return this.telemetryApp.mqttReady;
+  }
+
+  /** Unified HM_APP container when configured (NC-01). */
+  get unifiedApp(): HmAppConfig | null {
+    return this.dual.unifiedApp;
+  }
+
+  snapshot(): HmDualAppConfig {
+    return this.dual;
+  }
+
+  assessSingleAppFeasibility(): HmSingleAppFeasibility {
+    return assessSingleAppFeasibility(this.dual);
+  }
+
+  /** Preferred outbound app: unified → telemetry → health. */
+  preferredOutboundApp(): HmAppConfig {
+    return this.unifiedApp ?? this.telemetryApp ?? this.healthApp;
   }
 }

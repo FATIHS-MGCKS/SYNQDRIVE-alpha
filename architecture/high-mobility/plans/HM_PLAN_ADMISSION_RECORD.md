@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Status** | **`OWNER_APPROVED_PENDING_ADMISSION_MERGE`** |
+| **Status** | **`ADMITTED_ON_MAIN`** |
 | **Owner decision** | **HM-OD-PLAN-ADMIT: APPROVED** — [`../evidence/HM_OWNER_ADMISSION_HM_OD_PLAN_ADMIT_2026-12-10.md`](../evidence/HM_OWNER_ADMISSION_HM_OD_PLAN_ADMIT_2026-12-10.md) |
 | **Admission PR** | [#2584](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2584) |
-| **Admission effective on `main`** | **NO** until this record is merged and verified |
-| **Implementation started** | **NO** |
-| **Autonomous execution on `main`** | **NO** until admission merge verified |
+| **Admission effective on `main`** | **YES** — merge `1091533de` verified 2026-12-10 |
+| **Implementation started** | **YES** — HM-P1 docs @ `cursor/hm-admission-activation-p1-4ad4` |
+| **Autonomous execution on `main`** | **YES** (HM-P1 sealed; HM-P2+ per matrix; P8-B/C/D denied) |
 | **Plan document (immutable body)** | [`HM_MASTER_IMPLEMENTATION_PLAN.md`](HM_MASTER_IMPLEMENTATION_PLAN.md) |
 | **Repository** | `FATIHS-MGCKS/SYNQDRIVE-alpha` |
 
@@ -60,4 +60,16 @@ Plan PR #2582 final HEAD `d015ffb0f` and admission prep `8b3fa3690` / `c94a33f27
 2. Verify merge SHA on `main`; re-verify plan SHA-256 unchanged.
 3. Coordinator may open HM-P1 **only** under admitted pin and matrix; P8-B/C/D remain denied.
 
-**Current:** `ADMISSION_EFFECTIVE_ON_MAIN=NO` · `AUTONOMOUS_EXECUTION_ACTIVE=NO` · `IMPLEMENTATION_STARTED=NO`
+**Historical (pre-merge @ PR #2584 prep):** `ADMISSION_EFFECTIVE_ON_MAIN=NO` · `AUTONOMOUS_EXECUTION_ACTIVE=NO` · `IMPLEMENTATION_STARTED=NO`
+
+---
+
+## Activation closeout (append-only) — 2026-12-10
+
+| Field | Value |
+|-------|-------|
+| **Activation evidence** | [`../evidence/HM_ADMISSION_ACTIVATION_2026-12-10.md`](../evidence/HM_ADMISSION_ACTIVATION_2026-12-10.md) |
+| **Independent activation review** | [`../evidence/HM_ADMISSION_ACTIVATION_INDEPENDENT_REVIEW_2026-12-10.md`](../evidence/HM_ADMISSION_ACTIVATION_INDEPENDENT_REVIEW_2026-12-10.md) |
+| **`main` CI attestation** | [`../evidence/HM_ADMISSION_MAIN_EXACT_HEAD_CI_2026-12-10.md`](../evidence/HM_ADMISSION_MAIN_EXACT_HEAD_CI_2026-12-10.md) |
+
+**Current:** `ADMISSION_EFFECTIVE_ON_MAIN=YES` · `AUTONOMOUS_EXECUTION_ACTIVE=YES` · `P1_CONTRACTS_SEALED=YES` · `HM-P2_ELIGIBLE=YES`

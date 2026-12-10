@@ -97,6 +97,24 @@ describe('BillingSubscriptionAdminService', () => {
     execute: jest.fn(),
   };
 
+  const priceVersionAssignability = {
+    assertPriceVersionAssignable: jest.fn(async (id: string) => ({
+      id,
+      priceBookId: 'book-1',
+    })),
+  };
+
+  const priceAssignment = {
+    revalidateAssignable: jest.fn(),
+    persistItemAndSubscriptionPricePointers: jest.fn(),
+    enqueueSubscriptionChanged: jest.fn(),
+  };
+
+  const lifecycleWithTx = {
+    ...lifecycle,
+    getContractStateInTransaction: jest.fn(),
+  };
+
   let service: BillingSubscriptionAdminService;
 
   beforeEach(() => {
@@ -111,10 +129,12 @@ describe('BillingSubscriptionAdminService', () => {
     service = new BillingSubscriptionAdminService(
       prisma as never,
       commands as never,
-      lifecycle as never,
+      lifecycleWithTx as never,
       pricePreview as never,
       usageSnapshots as never,
       periodResolver as never,
+      priceVersionAssignability as never,
+      priceAssignment as never,
     );
   });
 

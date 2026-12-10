@@ -18,6 +18,8 @@ import { UsageSnapshotService } from './usage-snapshot.service';
 import { BillingCommandType } from './domain/billing-command';
 import { SubscriptionLifecycleErrorCode } from './domain/subscription-lifecycle';
 import { calculateProration } from './domain/proration-calculator';
+import { PriceVersionAssignabilityService } from './price-version-assignability.service';
+import { SubscriptionPriceAssignmentService } from './subscription-price-assignment.service';
 
 export const MasterSubscriptionAdminErrorCode = {
   ORGANIZATION_NOT_FOUND: 'ORGANIZATION_NOT_FOUND',
@@ -42,6 +44,8 @@ export class BillingSubscriptionAdminService {
     private readonly pricePreview: SubscriptionPricePreviewService,
     private readonly usageSnapshots: UsageSnapshotService,
     private readonly periodResolver: BillingPeriodResolverService,
+    private readonly priceVersionAssignability: PriceVersionAssignabilityService,
+    private readonly priceAssignment: SubscriptionPriceAssignmentService,
   ) {}
 
   async getContract(organizationId: string) {
@@ -113,42 +117,54 @@ export class BillingSubscriptionAdminService {
         entityType: 'BillingSubscriptionItem',
         changedFields: ['priceVersionId', 'priceBookId'],
       },
-      handler: async () => {
+      handlerInTransaction: async (tx) => {
         const subscription = await this.requireSubscriptionForOrg(organizationId);
         const baseItem = await this.requireMutableBaseItem(organizationId);
         const before = { priceVersionId: baseItem.priceVersionId, priceBookId: baseItem.priceBookId };
+        const assignAt = new Date();
 
-        const version = await this.prisma.billingPriceVersion.findUnique({
-          where: { id: priceVersionId },
-          select: { id: true, priceBookId: true, status: true },
+        const version = await this.priceAssignment.revalidateAssignable(tx, priceVersionId, {
+          priceBookId: priceBookId ?? baseItem.priceBookId,
+          assignAt,
         });
-        if (!version || version.status === 'ARCHIVED') {
-          throw new ConflictException({
-            code: SubscriptionLifecycleErrorCode.PRICE_VERSION_ARCHIVED,
-            message: SubscriptionLifecycleErrorCode.PRICE_VERSION_ARCHIVED,
-          });
-        }
 
-        await this.prisma.billingSubscriptionItem.update({
-          where: { id: baseItem.id },
-          data: {
-            priceVersionId: version.id,
-            priceBookId: priceBookId ?? version.priceBookId ?? baseItem.priceBookId,
-          },
+        const resolvedPriceBookId =
+          priceBookId ?? version.priceBookId ?? baseItem.priceBookId ?? null;
+
+        const { subscriptionRevision } =
+          await this.priceAssignment.persistItemAndSubscriptionPricePointers(tx, {
+            subscriptionId: subscription.id,
+            subscriptionItemId: baseItem.id,
+            targetPriceVersionId: version.id,
+            priceBookId: resolvedPriceBookId,
+            expectedLockVersion: actor.lockVersion ?? subscription.lockVersion,
+          });
+
+        await this.priceAssignment.enqueueSubscriptionChanged(tx, {
+          organizationId,
+          subscriptionId: subscription.id,
+          subscriptionItemId: baseItem.id,
+          targetPriceVersionId: version.id,
+          priceBookId: resolvedPriceBookId,
+          assignAt,
+          actorUserId: actor.actorUserId,
+          previousPriceVersionId: baseItem.priceVersionId,
+          subscriptionRevision,
         });
 
         const result = this.wrapContract(
           organizationId,
-          await this.lifecycle.getContractState(subscription.id),
+          await this.lifecycle.getContractStateInTransaction(tx, subscription.id),
         );
         return {
           result,
-          after: { priceVersionId: version.id },
+          after: { priceVersionId: version.id, subscriptionRevision },
           before,
           aggregateId: subscription.id,
           resultReference: subscription.id,
         };
       },
+      buildOutboxEvents: () => [],
     });
   }
 
