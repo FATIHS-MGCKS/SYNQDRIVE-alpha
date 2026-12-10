@@ -42,9 +42,11 @@ import { BatteryV2LvMeasuredIntelligenceAdminService } from './battery-v2-lv-mea
 import { BatteryV2LvEstimatedHealthShadowAdminService } from './battery-v2-lv-estimated-health-shadow.admin.service';
 import { BatteryV2HvBatteryAdminService } from './battery-v2-hv-battery.admin.service';
 import { DimoR9WebhookHealthService } from './dimo-r9-webhook-health/dimo-r9-webhook-health.service';
+import { MasterDashboardReadModelModule } from './master-dashboard-read-model';
 
 @Module({
   imports: [
+    MasterDashboardReadModelModule,
     ConfigModule.forFeature(dimoR9WebhookHealthConfig),
     ConfigModule.forFeature(masterDashboardP2b3Config),
     RedisModule,
