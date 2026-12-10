@@ -204,11 +204,10 @@ async function seedDraft(prisma: PrismaClient, bookId: string, versionNumber = 1
     const { book, catalog } = await seedBook(prisma, 'P4_S6');
     const v1Draft = await seedDraft(prisma, book.id, 1);
     const v1 = await pricebook.publishVersion(v1Draft.id, 'actor', new Date(Date.now() - 120_000));
-    const v2Draft = await seedDraft(prisma, book.id, 2);
-    const effectiveAt = new Date(Date.now() + 2_000);
-    const v2 = await pricebook.publishVersion(v2Draft.id, 'actor', effectiveAt);
+    const staleTargetDraft = await seedDraft(prisma, book.id, 2);
 
     const org = await seedOrg(prisma);
+    const effectiveAt = new Date(Date.now() - 1_000);
     const subscription = await prisma.billingSubscription.create({
       data: {
         organizationId: org.id,
@@ -218,7 +217,7 @@ async function seedDraft(prisma: PrismaClient, bookId: string, versionNumber = 1
         lockVersion: 0,
       },
     });
-    await prisma.billingSubscriptionItem.create({
+    const activeItem = await prisma.billingSubscriptionItem.create({
       data: {
         subscriptionId: subscription.id,
         organizationId: org.id,
@@ -231,25 +230,44 @@ async function seedDraft(prisma: PrismaClient, bookId: string, versionNumber = 1
         status: BillingSubscriptionItemStatus.ACTIVE,
       },
     });
-
-    await lifecycle.schedulePriceVersionChange({
-      subscriptionId: subscription.id,
-      priceVersionId: v2.id,
-      effectiveAt,
-      actorUserId: 'actor',
-    });
-
-    await authority.cancelScheduledPriceVersion(v2.id, 'actor');
-
-    const executionCommand = await prisma.billingCommand.findFirstOrThrow({
-      where: {
+    const replacementItem = await prisma.billingSubscriptionItem.create({
+      data: {
+        subscriptionId: subscription.id,
         organizationId: org.id,
-        commandType: BillingCommandType.MASTER_SUBSCRIPTION_EXECUTE_SCHEDULED_PRICE_VERSION,
-        status: BillingCommandStatus.PROCESSING,
+        billingProductId: catalog.id,
+        itemRole: BillingSubscriptionItemRole.BASE_PLAN,
+        priceBookId: book.id,
+        priceVersionId: staleTargetDraft.id,
+        quantity: 1,
+        validFrom: effectiveAt,
+        status: BillingSubscriptionItemStatus.DRAFT,
       },
     });
 
-    await new Promise((resolve) => setTimeout(resolve, 2_500));
+    const executionPayload =
+      SubscriptionScheduledPriceAssignmentExecutorService.buildExecutionCommandPayload({
+        subscriptionId: subscription.id,
+        subscriptionItemId: replacementItem.id,
+        priceVersionId: staleTargetDraft.id,
+        effectiveAt: effectiveAt.toISOString(),
+        previousItemId: activeItem.id,
+      });
+
+    const executionCommand = await prisma.billingCommand.create({
+      data: {
+        organizationId: org.id,
+        commandType: BillingCommandType.MASTER_SUBSCRIPTION_EXECUTE_SCHEDULED_PRICE_VERSION,
+        idempotencyKey: `scheduled-price-version-exec:${replacementItem.id}`,
+        requestHash: SubscriptionScheduledPriceAssignmentExecutorService.executionRequestHash(
+          executionPayload,
+        ),
+        requestPayload: executionPayload as never,
+        status: BillingCommandStatus.PROCESSING,
+        aggregateId: subscription.id,
+        actorUserId: 'actor',
+      },
+    });
+
     await executor.executeScheduledCommand(executionCommand.id);
 
     const commandAfter = await prisma.billingCommand.findUniqueOrThrow({
