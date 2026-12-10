@@ -36,6 +36,23 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p3-pr1-read-model-scaffold-2026-12-10',
+    version: '4.9.5043',
+    title: 'MA-DASH P3-PR1 — Master Dashboard V2 read-model scaffold + envelope contract v1.0.0',
+    summary: [
+      'Nest module `master-dashboard-read-model` with single `MasterDashboardReadModelComposer` scaffold (NOT_IMPLEMENTED operational slot).',
+      'JSON Schema `envelope.schema.json` v1.0.0 + AJV contract tests; arch-boundary jest forbids Rental/Billing-admin imports in read-model.',
+      'Legacy `PlatformDashboardService.getOperationalDashboard` unchanged.',
+    ],
+    reason: 'Admitted Master Dashboard V2 P3–P9 execution (plan #2585, admission #2596).',
+    previousBehavior: 'No versioned V2 read-model module or envelope schema in repository.',
+    details:
+      'architecture/platform-admin/evidence/P3_PR1_READ_MODEL_SCAFFOLD_2026-12-10.md; master-dashboard-v2-contract.spec.ts',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-10T16:45:00.000Z',
+  },
+  {
     id: 'usr-p3b4c-defect-remediation-2026-12-09',
     version: '4.9.5042',
     title: 'USR-P3B.4C — MFA HTTP PG fixture + governed deletion UI reactivity',

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synqdrive.eu/schemas/platform-admin/master-dashboard-v2/sections/envelope.schema.json",
+  "title": "MasterDashboardV2ReadModelEnvelopeV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractVersion",
+    "generatedAt",
+    "correlationId",
+    "sections",
+    "observations"
+  ],
+  "properties": {
+    "contractVersion": {
+      "const": "1.0.0"
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operational": {
+          "$ref": "#/$defs/sectionSlot"
+        },
+        "executive": {
+          "$ref": "#/$defs/sectionSlot"
+        },
+        "organizations": {
+          "$ref": "#/$defs/sectionSlot"
+        },
+        "billing_snapshot": {
+          "$ref": "#/$defs/sectionSlot"
+        },
+        "technical": {
+          "$ref": "#/$defs/sectionSlot"
+        }
+      }
+    },
+    "observations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "clientMustNotTreatGeneratedAtAsSourceObservation": {
+          "type": "boolean"
+        },
+        "compositionVerifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "moduleErrors": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "sectionSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["availability", "payload"],
+      "properties": {
+        "availability": {
+          "enum": ["READY", "BLOCKED_EXTERNAL", "UNAVAILABLE", "NOT_IMPLEMENTED"]
+        },
+        "payload": {
+          "type": ["object", "null"]
+        },
+        "cacheGeneration": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

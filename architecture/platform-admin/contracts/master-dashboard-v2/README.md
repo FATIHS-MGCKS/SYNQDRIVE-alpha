@@ -1,4 +1,4 @@
-# Master Dashboard V2 — versioned contracts (candidate 1.0.0)
+# Master Dashboard V2 — versioned contracts (1.0.0)
 
 | Artifact | Version | PR introducing |
 |----------|---------|----------------|
