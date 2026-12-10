@@ -21,14 +21,14 @@
 | Producer phase / PR | **Billing plan extension** — propose `BILLING-Px-PR-DASH-KPI-01` (not in admitted Billing plan) |
 | Interface | [`billing-dashboard-kpi-port.v1.md`](billing-dashboard-kpi-port.v1.md) SHA-pinned |
 | KPI definitions | [`MASTER_DASHBOARD_V2_P3_P9_KPI_DICTIONARY.md`](../../plans/MASTER_DASHBOARD_V2_P3_P9_KPI_DICTIONARY.md) P5-* rows |
-| Security | Reuse OWN-04; read-only routes; delegate `master-billing` read via existing grants; MFA on billing **mutations** only |
+| Security | Reuse Billing OWN-04 / Master IAM grants; **read-only** dashboard KPI routes require `master-billing` **read** delegate — **no MFA exemption**; MFA remains mandatory on billing **mutations** (`MASTER_BILLING` write). **Do not** widen producer port to mutation APIs |
 | Consumer gate | `verify-billing-dashboard-kpi-gate.sh` (P5-PR1) checks producer admission row + contract hash |
 | Acceptance | Producer integration tests + consumer port mock contract tests |
 | Sequencing | Producer merged before Dashboard P5-PR2; P5-PR1 may land port **stub** + gate failing closed |
 
 ## Required Owner authorization
 
-**OD-MD-BILLING-BILATERAL-AMEND** — Authorize separate Billing workstream amendment (not silent plan edit).
+**OD-MD-BILLING-BILATERAL** — Authorize separate Billing workstream amendment (not silent plan edit). **Status: PROPOSED** — pending explicit Owner authorization; rejects MFA exemption and read-port access expansion.
 
 ## Consumer-only preparation (authorized)
 

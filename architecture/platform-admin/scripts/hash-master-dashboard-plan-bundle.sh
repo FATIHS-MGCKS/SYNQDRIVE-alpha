@@ -43,33 +43,53 @@ for rel in "${rel_paths[@]}"; do
     exit 3
   fi
 done
+
+bundle_json() {
+  echo "{"
+  echo "  \"commit\": \"${SHA}\","
+  echo "  \"files\": {"
+  local first=1 rel hash
+  for rel in "${rel_paths[@]}"; do
+    hash=$(git show "${SHA}:${rel}" | sha256sum | awk '{print $1}')
+    [[ $first -eq 1 ]] || echo ","
+    first=0
+    printf '    \"%s\": \"%s\"' "$rel" "$hash"
+  done
+  echo ""
+  echo "  }"
+  echo "}"
+}
+
+BUNDLE_OUT=$(bundle_json)
+echo "$BUNDLE_OUT"
+
 if [[ -n "${MASTER_DASHBOARD_EXPECTED_BUNDLE_SHA256_JSON:-}" ]]; then
   if [[ ! -f "$MASTER_DASHBOARD_EXPECTED_BUNDLE_SHA256_JSON" ]]; then
     echo "Expected hash file not found: $MASTER_DASHBOARD_EXPECTED_BUNDLE_SHA256_JSON" >&2
     exit 5
   fi
-fi
-echo "{"
-echo "  \"commit\": \"${SHA}\","
-echo "  \"files\": {"
-first=1
-for rel in "${rel_paths[@]}"; do
-  hash=$(git show "${SHA}:${rel}" | sha256sum | awk '{print $1}')
-  [[ $first -eq 1 ]] || echo ","
-  first=0
-  printf '    \"%s\": \"%s\"' "$rel" "$hash"
-done
-echo ""
-echo "  }"
-echo "}"
-if [[ -n "${MASTER_DASHBOARD_EXPECTED_BUNDLE_SHA256_JSON:-}" ]]; then
-  tmp=$(mktemp)
-  trap 'rm -f "$tmp"' EXIT
-  bash "$0" "$SHA" | python3 -c "
-import json,sys
-got=json.load(sys.stdin)
-exp=json.load(open('${MASTER_DASHBOARD_EXPECTED_BUNDLE_SHA256_JSON}'))
-if got.get('commit')!=exp.get('commit') or got.get('files')!=exp.get('files'):
+  export MASTER_DASHBOARD_EXPECTED_BUNDLE_SHA256_JSON
+  export MASTER_DASHBOARD_GOT_BUNDLE_JSON="$BUNDLE_OUT"
+  if ! python3 <<'PY'
+import json, os, sys
+got = json.loads(os.environ["MASTER_DASHBOARD_GOT_BUNDLE_JSON"])
+exp_path = os.environ["MASTER_DASHBOARD_EXPECTED_BUNDLE_SHA256_JSON"]
+try:
+    with open(exp_path, encoding="utf-8") as f:
+        exp = json.load(f)
+except json.JSONDecodeError:
+    sys.exit(7)
+if got.get("commit") != exp.get("commit"):
     sys.exit(6)
-"
+gf, ef = got.get("files") or {}, exp.get("files") or {}
+if set(gf) != set(ef):
+    sys.exit(6)
+for k in gf:
+    if gf[k] != ef.get(k):
+        sys.exit(6)
+PY
+  then
+    echo "Bundle hash mismatch vs expected file" >&2
+    exit 6
+  fi
 fi

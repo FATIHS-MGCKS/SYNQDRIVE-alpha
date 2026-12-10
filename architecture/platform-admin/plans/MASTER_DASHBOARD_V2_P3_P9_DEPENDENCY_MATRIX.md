@@ -20,7 +20,7 @@
 
 ## Phase dependency graph
 
-**Authoritative DAG:** [`MASTER_DASHBOARD_V2_P3_P9_PR_DAG_AND_COLLISIONS.md`](MASTER_DASHBOARD_V2_P3_P9_PR_DAG_AND_COLLISIONS.md) (parallel tracks + 34 PRs).
+**Authoritative DAG + inventory:** [`MASTER_DASHBOARD_V2_P3_P9_CANONICAL_INVENTORY.json`](MASTER_DASHBOARD_V2_P3_P9_CANONICAL_INVENTORY.json) (**37** PRs, **96** acceptance IDs, `acceptanceOwnership` primaries) and [`MASTER_DASHBOARD_V2_P3_P9_PR_DAG_AND_COLLISIONS.md`](MASTER_DASHBOARD_V2_P3_P9_PR_DAG_AND_COLLISIONS.md). **P3 exit:** `GATE_PHASE_P3_EXIT` only on **P3-PR7** (requires **P3-PR5** perf). **P6 exit:** **P6-PR6** lists **P6-PR4** HM predecessor (optional when `BLOCKED_EXTERNAL`). **P7 exit:** **P7-PR6** requires **P7-PR3** retention. **P9:** `mandatoryExternalCapabilities` on **P9-PR2**.
 
 ```mermaid
 flowchart LR

@@ -13,7 +13,7 @@
 
 | Phase | Manifest gate ID | Jobs / tests added | Pass condition |
 |-------|------------------|-------------------|----------------|
-| P3 | `GATE_PHASE_P3_EXIT` | arch-boundary, monitoring-observation p3 spec, P3-SIG smoke (19 ids), P3-PERF budgets | all green + 15/15 baseline |
+| P3 | `GATE_PHASE_P3_EXIT` (**P3-PR7** only) | arch-boundary, monitoring-observation p3 spec, P3-SIG smoke, P3-PERF budgets (incl. P3-PR5), legacy compat | all green + 15/15 baseline; never PASS while mandatory P3 criteria BLOCKED_EXTERNAL |
 | P4 | `GATE_PHASE_P4_EXIT` | P4-KPI jest suite + PG denominators | green |
 | P5 | `GATE_PHASE_P5_EXIT` | verify-billing-dashboard-kpi-gate + P5-FIN suite + no-billing-prisma | green |
 | P6 | `GATE_PHASE_P6_EXIT` | P6-SEP + action center + P6-BAK | HM tests N/A not in manifest until unblocked |

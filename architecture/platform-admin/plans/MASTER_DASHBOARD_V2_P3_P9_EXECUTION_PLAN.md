@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | `CANDIDATE_R2` — consolidated technical + architecture review remediation; **not admitted** |
+| Status | `CANDIDATE_R2_TARGETED_SEAL` — FIX01–FIX06 plan corrections; **not admitted** |
 | Repository | `FATIHS-MGCKS/SYNQDRIVE-alpha` |
 | Plan branch (this document) | `cursor/master-dashboard-v2-p3-p9-execution-plan-90d9` |
 | Plan document path | `architecture/platform-admin/plans/MASTER_DASHBOARD_V2_P3_P9_EXECUTION_PLAN.md` |

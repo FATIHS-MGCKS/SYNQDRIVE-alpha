@@ -39,6 +39,8 @@ A phase-exit gate runs **only** after the PR that lands the phase’s **last** s
 |--------|----------------------|
 | `hash-master-dashboard-plan-bundle.sh` | **EXISTING** |
 | `validate-master-dashboard-canonical-inventory.sh` | **EXISTING** |
+| `scripts/test/hash-master-dashboard-plan-bundle.test.sh` | **EXISTING** — bounded positive/negative bundle hash |
+| `scripts/test/validate-master-dashboard-canonical-inventory.test.sh` | **EXISTING** — negative inventory guards |
 | Expected bundle JSON at admit | **Owner pins post ADMIT** — not populated pre-admit |
 
 ## 6. Skip semantics
