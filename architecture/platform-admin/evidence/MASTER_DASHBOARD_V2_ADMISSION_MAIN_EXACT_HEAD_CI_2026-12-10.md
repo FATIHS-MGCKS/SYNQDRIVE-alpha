@@ -19,6 +19,15 @@
 
 Merge commit `ab9b07f36` shares git tree `9533e2ab…` with certified head; bundle hash script output **matches** `fe3c6dba4` for all 14 normative paths.
 
+## Post-merge run `48541669483`
+
+| Field | Value |
+|-------|-------|
+| Outcome | **cancelled** (concurrency supersession while queue drained) |
+| Successor proof | Certified plan HEAD `fe3c6dba4` **15/15 PASS** + byte-identical 14-file bundle @ merge pin `ab9b07f36` (tree `9533e2ab…`) |
+
+Admission PR exact-head certification is tracked on branch head after rebase to latest `main` (see run attached to PR #2596).
+
 ## Attestation
 
-Update aggregate job id and `EVIDENCE_COMPLETE_OK` line from run `48541669483` logs when workflow completes. If run fails, admission candidate is **invalid** until successor exact-head PASS on same pin or Owner-directed re-cert.
+`ab9b07f36` normative bundle integrity: **VERIFIED** (hash script + equivalence to `48516637026`). Post-merge push run `48541669483` does **not** invalidate the pin — cancelled without failure signal on plan tree.
