@@ -169,12 +169,24 @@ describe('SubscriptionLifecycleService', () => {
       priceVersionId: null,
     };
 
+    const priceVersionAssignability = new PriceVersionAssignabilityService(prisma as never);
+    const priceAssignment = {
+      lockSubscriptionItemRow: jest.fn(),
+      lockSubscriptionRow: jest.fn(),
+      lockPriceVersionRow: jest.fn(),
+      revalidateAssignable: jest.fn(),
+      persistItemAndSubscriptionPricePointers: jest.fn(),
+      enqueueSubscriptionChanged: jest.fn(),
+      enqueuePriceVersionScheduledAuditOnly: jest.fn(),
+    };
+
     service = new SubscriptionLifecycleService(
       prisma as never,
       audit as never,
       outbox as never,
       quantityLedger as never,
-      new PriceVersionAssignabilityService(prisma as never),
+      priceVersionAssignability,
+      priceAssignment as never,
     );
   });
 

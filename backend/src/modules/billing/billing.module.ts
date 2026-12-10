@@ -6,6 +6,9 @@ import { BillingService } from './billing.service';
 import { PricebookService } from './pricebook.service';
 import { PricebookMutationAuthorityService } from './pricebook-mutation-authority.service';
 import { PriceVersionAssignabilityService } from './price-version-assignability.service';
+import { SubscriptionPriceAssignmentService } from './subscription-price-assignment.service';
+import { SubscriptionScheduledPriceAssignmentExecutorService } from './subscription-scheduled-price-assignment.executor.service';
+import { SubscriptionScheduledPriceAssignmentWorkerService } from './subscription-scheduled-price-assignment.worker.service';
 import { BillingUsageService } from './billing-usage.service';
 import { BillingAuditService } from './billing-audit.service';
 import { BillableVehiclesService } from './billable-vehicles.service';
@@ -87,6 +90,9 @@ import { StripeWebhookProcessorService } from './stripe-webhook.processor';
     PricebookService,
     PricebookMutationAuthorityService,
     PriceVersionAssignabilityService,
+    SubscriptionPriceAssignmentService,
+    SubscriptionScheduledPriceAssignmentExecutorService,
+    SubscriptionScheduledPriceAssignmentWorkerService,
     BillingUsageService,
     BillingAuditService,
     BillableVehiclesService,

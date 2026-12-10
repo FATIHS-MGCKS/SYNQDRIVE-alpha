@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  BillingCommandStatus,
   BillingPriceVersionStatus,
   BillingStatus,
   BillingSubscriptionItemRole,
@@ -37,6 +38,13 @@ import {
 } from './domain/billing-outbox';
 import { buildQuantityIdempotencyKey } from './domain/billing-quantity-ledger';
 import { PriceVersionAssignabilityService } from './price-version-assignability.service';
+import { SubscriptionPriceAssignmentService } from './subscription-price-assignment.service';
+import { SubscriptionScheduledPriceAssignmentExecutorService } from './subscription-scheduled-price-assignment.executor.service';
+import {
+  BillingCommandType,
+  hashBillingCommandRequest,
+} from './domain/billing-command';
+import { buildScheduledPriceVersionExecutionCommandKey } from './domain/subscription-price-assignment';
 
 type BaseProductKey = 'RENTAL' | 'FLEET';
 
@@ -90,6 +98,7 @@ export class SubscriptionLifecycleService {
     private readonly outbox: BillingDomainEventOutboxService,
     private readonly quantityLedger: BillingQuantityService,
     private readonly priceVersionAssignability: PriceVersionAssignabilityService,
+    private readonly priceAssignment: SubscriptionPriceAssignmentService,
   ) {}
 
   async createDraft(input: CreateDraftSubscriptionInput) {
@@ -598,15 +607,6 @@ export class SubscriptionLifecycleService {
 
     const now = new Date();
     const effectiveAt = input.effectiveAt;
-    const priceVersion = input.priceVersionId
-      ? await this.requireActivatablePriceVersion(
-          input.priceVersionId,
-          effectiveAt,
-          this.prisma,
-          baseItem.priceBookId,
-        )
-      : null;
-
     const product = input.productKey
       ? await this.prisma.billingCatalogProduct.findUniqueOrThrow({
           where: { key: input.productKey },
@@ -614,79 +614,138 @@ export class SubscriptionLifecycleService {
         })
       : null;
 
-    const result = await this.prisma.$transaction(async (tx) => {
-      await tx.billingSubscriptionItem.update({
-        where: { id: baseItem.id },
-        data: {
-          validTo: effectiveAt,
-          status:
-            effectiveAt <= now
-              ? BillingSubscriptionItemStatus.ENDED
-              : baseItem.status,
-        },
-      });
+  const result = await this.prisma.$transaction(
+      async (tx) => {
+        const priceVersion = input.priceVersionId
+          ? await this.requireActivatablePriceVersion(
+              input.priceVersionId,
+              effectiveAt,
+              tx,
+              baseItem.priceBookId,
+            )
+          : null;
 
-      const replacement = await tx.billingSubscriptionItem.create({
-        data: {
-          subscriptionId: subscription.id,
-          organizationId: subscription.organizationId,
-          billingProductId: product?.id ?? baseItem.billingProductId,
-          itemRole: BillingSubscriptionItemRole.BASE_PLAN,
-          priceBookId: priceVersion?.priceBookId ?? baseItem.priceBookId,
-          priceVersionId: priceVersion?.id ?? baseItem.priceVersionId,
-          quantity: baseItem.quantity,
-          validFrom: effectiveAt,
-          status:
-            effectiveAt <= now
-              ? BillingSubscriptionItemStatus.ACTIVE
-              : BillingSubscriptionItemStatus.DRAFT,
-          metadata: {
-            scheduledReplacementOf: baseItem.id,
-            scheduledAt: now.toISOString(),
-          } as Prisma.InputJsonValue,
-        },
-      });
+        await this.priceAssignment.lockSubscriptionItemRow(tx, baseItem.id);
 
-      if (effectiveAt <= now) {
-        await this.quantityLedger.recordBasePlanChanged({
-          organizationId: subscription.organizationId,
-          subscriptionId: subscription.id,
-          subscriptionItemId: replacement.id,
-          quantityDelta: 0,
-          effectiveAt,
-          actorUserId: input.actorUserId,
-          reason: 'Base plan changed',
-          idempotencyKey: buildQuantityIdempotencyKey([
-            'base-plan-changed',
-            subscription.id,
-            replacement.id,
-          ]),
-          retroactiveAuthorized: true,
-        });
-      }
-
-      if (priceVersion) {
-        await tx.billingSubscription.update({
-          where: { id: subscription.id },
+        await tx.billingSubscriptionItem.update({
+          where: { id: baseItem.id },
           data: {
-            priceBookId: priceVersion.priceBookId,
-            priceVersionId: priceVersion.id,
-            lockVersion: { increment: 1 },
+            validTo: effectiveAt,
+            status:
+              effectiveAt <= now
+                ? BillingSubscriptionItemStatus.ENDED
+                : baseItem.status,
           },
         });
-      }
 
-      return replacement;
-    });
+        const replacement = await tx.billingSubscriptionItem.create({
+          data: {
+            subscriptionId: subscription.id,
+            organizationId: subscription.organizationId,
+            billingProductId: product?.id ?? baseItem.billingProductId,
+            itemRole: BillingSubscriptionItemRole.BASE_PLAN,
+            priceBookId: priceVersion?.priceBookId ?? baseItem.priceBookId,
+            priceVersionId: priceVersion?.id ?? baseItem.priceVersionId,
+            quantity: baseItem.quantity,
+            validFrom: effectiveAt,
+            status:
+              effectiveAt <= now
+                ? BillingSubscriptionItemStatus.ACTIVE
+                : BillingSubscriptionItemStatus.DRAFT,
+            metadata: {
+              scheduledReplacementOf: baseItem.id,
+              scheduledAt: now.toISOString(),
+            } as Prisma.InputJsonValue,
+          },
+        });
 
-    await this.audit.log({
-      organizationId: subscription.organizationId,
-      actorUserId: input.actorUserId,
-      action: 'SUBSCRIPTION_PLAN_CHANGE_SCHEDULED',
-      entityType: 'BillingSubscriptionItem',
-      entityId: result.id,
-      after: result,
-    });
+        await this.audit.logInTransaction(tx, {
+          organizationId: subscription.organizationId,
+          actorUserId: input.actorUserId,
+          action: 'SUBSCRIPTION_PLAN_CHANGE_SCHEDULED',
+          entityType: 'BillingSubscriptionItem',
+          entityId: replacement.id,
+          after: replacement,
+        });
+
+        if (priceVersion && effectiveAt > now) {
+          const executionPayload =
+            SubscriptionScheduledPriceAssignmentExecutorService.buildExecutionCommandPayload({
+              subscriptionId: subscription.id,
+              subscriptionItemId: replacement.id,
+              priceVersionId: priceVersion.id,
+              effectiveAt: effectiveAt.toISOString(),
+              previousItemId: baseItem.id,
+            });
+
+          await tx.billingCommand.create({
+            data: {
+              organizationId: subscription.organizationId,
+              commandType:
+                BillingCommandType.MASTER_SUBSCRIPTION_EXECUTE_SCHEDULED_PRICE_VERSION,
+              idempotencyKey: buildScheduledPriceVersionExecutionCommandKey(replacement.id),
+              requestHash: hashBillingCommandRequest(executionPayload),
+              requestPayload: executionPayload as Prisma.InputJsonValue,
+              status: BillingCommandStatus.PROCESSING,
+              aggregateId: subscription.id,
+              actorUserId: input.actorUserId ?? null,
+              lockVersion: input.lockVersion ?? subscription.lockVersion,
+            },
+          });
+
+          await this.priceAssignment.enqueuePriceVersionScheduledAuditOnly(tx, {
+            organizationId: subscription.organizationId,
+            subscriptionId: subscription.id,
+            subscriptionItemId: replacement.id,
+            targetPriceVersionId: priceVersion.id,
+            effectiveAt,
+            actorUserId: input.actorUserId,
+          });
+        }
+
+        if (effectiveAt <= now && priceVersion) {
+          await this.quantityLedger.recordBasePlanChanged({
+              organizationId: subscription.organizationId,
+              subscriptionId: subscription.id,
+              subscriptionItemId: replacement.id,
+              quantityDelta: 0,
+              effectiveAt,
+              actorUserId: input.actorUserId,
+              reason: 'Base plan changed',
+              idempotencyKey: buildQuantityIdempotencyKey([
+                'base-plan-changed',
+                subscription.id,
+                replacement.id,
+              ]),
+              retroactiveAuthorized: true,
+            });
+
+          const { subscriptionRevision } =
+            await this.priceAssignment.persistItemAndSubscriptionPricePointers(tx, {
+              subscriptionId: subscription.id,
+              subscriptionItemId: replacement.id,
+              targetPriceVersionId: priceVersion.id,
+              priceBookId: priceVersion.priceBookId,
+              expectedLockVersion: input.lockVersion ?? subscription.lockVersion,
+            });
+
+          await this.priceAssignment.enqueueSubscriptionChanged(tx, {
+            organizationId: subscription.organizationId,
+            subscriptionId: subscription.id,
+            subscriptionItemId: replacement.id,
+            targetPriceVersionId: priceVersion.id,
+            priceBookId: priceVersion.priceBookId,
+            assignAt: effectiveAt,
+            actorUserId: input.actorUserId,
+            previousPriceVersionId: baseItem.priceVersionId,
+            subscriptionRevision,
+          });
+        }
+
+        return replacement;
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
 
     return this.loadContract(subscription.id);
   }
@@ -911,19 +970,51 @@ export class SubscriptionLifecycleService {
     return this.loadContract(subscriptionId);
   }
 
-  private async loadContract(subscriptionId: string) {
-    const subscription = await this.requireSubscription(subscriptionId);
-    const [baseItem, items] = await Promise.all([
-      this.findActiveBaseItem(subscription.organizationId),
-      this.prisma.billingSubscriptionItem.findMany({
-        where: { subscriptionId },
-        include: {
-          billingProduct: { select: { key: true, name: true } },
-          priceVersion: { select: { id: true, versionNumber: true, status: true } },
+  async getContractStateInTransaction(
+    tx: Prisma.TransactionClient,
+    subscriptionId: string,
+  ) {
+    return this.loadContract(subscriptionId, tx);
+  }
+
+  private async loadContract(
+    subscriptionId: string,
+    client: Prisma.TransactionClient | PrismaService = this.prisma,
+  ) {
+    const subscription = await client.billingSubscription.findUnique({
+      where: { id: subscriptionId },
+    });
+    if (!subscription) {
+      throw new NotFoundException({
+        code: SubscriptionLifecycleErrorCode.SUBSCRIPTION_NOT_FOUND,
+        message: SubscriptionLifecycleErrorCode.SUBSCRIPTION_NOT_FOUND,
+      });
+    }
+
+    const baseItem = await client.billingSubscriptionItem.findFirst({
+      where: {
+        organizationId: subscription.organizationId,
+        itemRole: BillingSubscriptionItemRole.BASE_PLAN,
+        status: {
+          in: [
+            BillingSubscriptionItemStatus.DRAFT,
+            BillingSubscriptionItemStatus.TRIALING,
+            BillingSubscriptionItemStatus.ACTIVE,
+            BillingSubscriptionItemStatus.PAUSED,
+          ],
         },
-        orderBy: { validFrom: 'desc' },
-      }),
-    ]);
+      },
+      orderBy: { validFrom: 'desc' },
+    });
+
+    const items = await client.billingSubscriptionItem.findMany({
+      where: { subscriptionId },
+      include: {
+        billingProduct: { select: { key: true, name: true } },
+        priceVersion: { select: { id: true, versionNumber: true, status: true } },
+      },
+      orderBy: { validFrom: 'desc' },
+    });
 
     const domainStatus = this.resolveStatusFromParts(subscription, baseItem?.status ?? null);
 
@@ -935,6 +1026,7 @@ export class SubscriptionLifecycleService {
       lockVersion: subscription.lockVersion,
     };
   }
+
 }
 
 export { SubscriptionLifecycleTransitionError };
