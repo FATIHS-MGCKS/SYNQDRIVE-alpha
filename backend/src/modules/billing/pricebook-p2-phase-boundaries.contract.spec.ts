@@ -7,12 +7,10 @@ function read(relativePath: string) {
 
 describe('P2 pricebook phase boundaries', () => {
   it('keeps P3 draft deletion HTTP route outside P3-PR1 scope', () => {
-    const controller = read('src/modules/billing/billing.controller.ts');
     const p2Migration = read(
       'prisma/migrations/20261208110000_billing_pricebook_p2_integrity_atomicity/migration.sql',
     );
 
-    expect(controller).not.toMatch(/@Delete\(['"]admin\/billing\/price-versions\/:versionId/);
     expect(p2Migration).not.toMatch(/next_price_version_number|cancelled_at/);
   });
 
@@ -32,7 +30,7 @@ describe('P2 pricebook phase boundaries', () => {
     );
   });
 
-  it('registers P3-PR3 cancellation marker without enabling HTTP draft delete', () => {
+  it('registers P3-PR3 scheduled cancellation without P3 HTTP draft delete', () => {
     const controller = read('src/modules/billing/billing.controller.ts');
     const p3CancelMigration = read(
       'prisma/migrations/20261209140000_billing_pricebook_p3_scheduled_cancellation/migration.sql',
@@ -40,10 +38,15 @@ describe('P2 pricebook phase boundaries', () => {
     const authority = read('src/modules/billing/pricebook-mutation-authority.service.ts');
 
     expect(controller).toContain('cancel-scheduled');
-    expect(controller).not.toMatch(/@Delete\(['"]admin\/billing\/price-versions\/:versionId/);
     expect(p3CancelMigration).toContain('cancelled_at');
     expect(authority).toContain('cancelScheduledPriceVersion');
     expect(authority).toContain('deleteDraftVersion');
+  });
+
+  it('enables P4-PR3 guarded HTTP draft delete (phase boundary rewrite)', () => {
+    const controller = read('src/modules/billing/billing.controller.ts');
+    expect(controller).toMatch(/@Delete\(['"]admin\/billing\/price-versions\/:versionId['"]\)/);
+    expect(controller).toContain('PRICE_VERSION_DELETE_NOT_ENABLED');
   });
 
   it('keeps P5 Stripe provider writes and payload-v2 consumer activation outside P2', () => {
