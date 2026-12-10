@@ -19,10 +19,10 @@ All items under `architecture/physical-device-inventory/plans/` listed in master
 
 ## Plan integrity (candidate — pin at Owner Admission)
 
-**Candidate digest (master plan body only @ `4d1679d5b`; unchanged on evidence-only commits):**  
-`PLAN_CONTENT_SHA256=595133731e29739ffc7e63e1a39abb7aa970f0afd7c7c92088f050ac26fbcea9`
+**Candidate normative bundle @ `aa51c4f43`:**  
+`PLAN_BUNDLE_SHA256=9171603406d4e609f24353696ca41f241bd86e3ee87f852b95c8804803d4fcf1` (14 files per [`PDI_NORMATIVE_PLAN_MANIFEST.md`](../plans/PDI_NORMATIVE_PLAN_MANIFEST.md))
 
-Owner Admission must re-verify digest on pinned `ADMITTED_PLAN_COMMIT_SHA` — this value is **not** an admission pin.
+Owner Admission must re-verify `PLAN_BUNDLE_SHA256` on pinned `ADMITTED_PLAN_COMMIT_SHA` — this value is **not** an admission pin.
 
 ## Validators
 
