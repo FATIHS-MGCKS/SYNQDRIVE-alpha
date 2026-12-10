@@ -22,6 +22,20 @@ export const STRIPE_LEGACY_DEFAULT_PRICE_ENV = 'STRIPE_DEFAULT_PRICE_ID' as cons
 
 export const STRIPE_PRESENTATION_PER_UNIT = 'recurring_per_unit' as const;
 
+/** Historic rows and connects without verified authenticated account identity (F08; no guessing). */
+export const STRIPE_CATALOG_HISTORIC_ACCOUNT_ID = 'UNVERIFIED' as const;
+
+export function resolvePersistedStripeCatalogAccountId(input: {
+  configuredAccountId?: string | null;
+  accountIdVerified?: boolean | null;
+}): string {
+  const id = input.configuredAccountId?.trim();
+  if (id && input.accountIdVerified) {
+    return id;
+  }
+  return STRIPE_CATALOG_HISTORIC_ACCOUNT_ID;
+}
+
 export interface StripeCatalogMappingView {
   id: string;
   billingProductId: string;
@@ -29,6 +43,7 @@ export interface StripeCatalogMappingView {
   priceVersionId: string;
   priceBookId: string;
   stripeMode: BillingStripeMode;
+  stripeAccountId: string;
   stripeProductId: string;
   stripePriceId: string;
   currency: string;

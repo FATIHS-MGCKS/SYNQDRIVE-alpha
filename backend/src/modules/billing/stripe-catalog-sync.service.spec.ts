@@ -8,6 +8,7 @@ import {
 } from '@prisma/client';
 import * as stripeClientUtil from './stripe-client.util';
 import { StripeCatalogMappingService } from './stripe-catalog-mapping.service';
+import { STRIPE_CATALOG_HISTORIC_ACCOUNT_ID } from './domain/stripe-catalog-mapping';
 import { StripeCatalogSyncService } from './stripe-catalog-sync.service';
 import { StripeCatalogMappingErrorCode } from './domain/stripe-catalog-mapping';
 import {
@@ -56,12 +57,14 @@ describe('StripeCatalogSyncService', () => {
         }) ?? null,
       ),
       findUnique: jest.fn(async ({ where }: any) => {
-        if (where.priceVersionId_stripeMode) {
-          const key = where.priceVersionId_stripeMode;
+        if (where.priceVersionId_stripeMode_stripeAccountId) {
+          const key = where.priceVersionId_stripeMode_stripeAccountId;
           const row =
             mappings.find(
               (item) =>
-                item.priceVersionId === key.priceVersionId && item.stripeMode === key.stripeMode,
+                item.priceVersionId === key.priceVersionId &&
+                item.stripeMode === key.stripeMode &&
+                item.stripeAccountId === key.stripeAccountId,
             ) ?? null;
           if (!row) return null;
           return {
@@ -69,12 +72,14 @@ describe('StripeCatalogSyncService', () => {
             billingProduct: row.billingProduct ?? { key: 'RENTAL' },
           };
         }
-        if (where.stripePriceId_stripeMode) {
-          const key = where.stripePriceId_stripeMode;
+        if (where.stripePriceId_stripeMode_stripeAccountId) {
+          const key = where.stripePriceId_stripeMode_stripeAccountId;
           return (
             mappings.find(
               (row) =>
-                row.stripePriceId === key.stripePriceId && row.stripeMode === key.stripeMode,
+                row.stripePriceId === key.stripePriceId &&
+                row.stripeMode === key.stripeMode &&
+                row.stripeAccountId === key.stripeAccountId,
             ) ?? null
           );
         }
@@ -140,6 +145,7 @@ describe('StripeCatalogSyncService', () => {
     billingProductId: productId,
     priceBookId: bookId,
     stripeMode: BillingStripeMode.TEST,
+    stripeAccountId: STRIPE_CATALOG_HISTORIC_ACCOUNT_ID,
     currency: 'EUR',
     billingInterval: BillingInterval.MONTHLY,
     billingModel: BillingModel.PER_CONNECTED_VEHICLE,

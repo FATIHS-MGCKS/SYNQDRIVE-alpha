@@ -24,6 +24,7 @@ import {
   isModernBillingContract,
   mapBillingIntervalToStripe,
   normalizeCurrency,
+  resolvePersistedStripeCatalogAccountId,
   STRIPE_LEGACY_DEFAULT_PRICE_ENV,
 } from './domain/stripe-catalog-mapping';
 
@@ -58,6 +59,23 @@ export class StripeCatalogMappingService {
     return resolveStripeModeFromSecretKey(this.configService.get<string>('stripe.secretKey'));
   }
 
+  resolvePersistedStripeAccountId(): string {
+    return resolvePersistedStripeCatalogAccountId({
+      configuredAccountId: this.configService.get<string>('STRIPE_ACCOUNT_ID'),
+      accountIdVerified: this.configService.get<string>('STRIPE_ACCOUNT_ID_VERIFIED') === 'true',
+    });
+  }
+
+  private versionStripeAccountWhere(priceVersionId: string, stripeMode: BillingStripeMode) {
+    return {
+      priceVersionId_stripeMode_stripeAccountId: {
+        priceVersionId,
+        stripeMode,
+        stripeAccountId: this.resolvePersistedStripeAccountId(),
+      },
+    };
+  }
+
   async listMappings(filters?: {
     priceVersionId?: string;
     priceBookId?: string;
@@ -76,7 +94,7 @@ export class StripeCatalogMappingService {
       include: {
         billingProduct: { select: { key: true } },
       },
-      orderBy: [{ priceVersionId: 'asc' }, { stripeMode: 'asc' }],
+      orderBy: [{ priceVersionId: 'asc' }, { stripeMode: 'asc' }, { stripeAccountId: 'asc' }],
     });
     return rows.map((row) => this.toView(row));
   }
@@ -100,9 +118,7 @@ export class StripeCatalogMappingService {
     stripeMode: BillingStripeMode,
   ): Promise<StripeCatalogMappingView | null> {
     const row = await this.prisma.billingStripeCatalogMapping.findUnique({
-      where: {
-        priceVersionId_stripeMode: { priceVersionId, stripeMode },
-      },
+      where: this.versionStripeAccountWhere(priceVersionId, stripeMode),
       include: { billingProduct: { select: { key: true } } },
     });
     return row ? this.toView(row) : null;
@@ -142,11 +158,14 @@ export class StripeCatalogMappingService {
     this.guardConflict(() => assertIntervalMatches(context.priceBook.interval, billingInterval));
     this.guardConflict(() => assertRuntimeStripeMode(input.stripeMode, this.getRuntimeStripeMode()));
 
+    const stripeAccountId = this.resolvePersistedStripeAccountId();
+
     const duplicate = await this.prisma.billingStripeCatalogMapping.findUnique({
       where: {
-        stripePriceId_stripeMode: {
+        stripePriceId_stripeMode_stripeAccountId: {
           stripePriceId: input.stripePriceId,
           stripeMode: input.stripeMode,
+          stripeAccountId,
         },
       },
     });
@@ -159,9 +178,10 @@ export class StripeCatalogMappingService {
 
     const existing = await this.prisma.billingStripeCatalogMapping.findUnique({
       where: {
-        priceVersionId_stripeMode: {
+        priceVersionId_stripeMode_stripeAccountId: {
           priceVersionId: input.priceVersionId,
           stripeMode: input.stripeMode,
+          stripeAccountId,
         },
       },
     });
@@ -178,6 +198,7 @@ export class StripeCatalogMappingService {
       priceVersionId: input.priceVersionId,
       priceBookId: context.version.priceBookId,
       stripeMode: input.stripeMode,
+      stripeAccountId,
       stripeProductId: input.stripeProductId,
       stripePriceId: input.stripePriceId,
       currency,
@@ -289,6 +310,7 @@ export class StripeCatalogMappingService {
       where: {
         priceVersionId: input.priceVersionId,
         stripeMode: runtimeMode,
+        stripeAccountId: this.resolvePersistedStripeAccountId(),
         disabledAt: null,
         mappingStatus: {
           in: [BillingStripeMappingStatus.SYNCED, BillingStripeMappingStatus.PENDING],
@@ -420,6 +442,7 @@ export class StripeCatalogMappingService {
       priceVersionId: row.priceVersionId,
       priceBookId: row.priceBookId,
       stripeMode: row.stripeMode,
+      stripeAccountId: row.stripeAccountId,
       stripeProductId: row.stripeProductId,
       stripePriceId: row.stripePriceId,
       currency: row.currency,
