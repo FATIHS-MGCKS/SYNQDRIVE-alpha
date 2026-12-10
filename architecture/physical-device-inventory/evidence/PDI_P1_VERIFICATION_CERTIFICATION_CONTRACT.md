@@ -1,0 +1,42 @@
+# PDI-P1 — Verification and certification contract
+
+**Purpose:** Future implementation (PDI-P2+) must satisfy these gates before Owner considers production activation.
+
+## Test layers
+
+| Layer | Scope | Mandatory scenarios |
+|-------|-------|---------------------|
+| BE unit | Services, evaluator, serializers | F-008 clock tests; mask serialization; drift classification |
+| BE integration | Controllers + guards | Role denial; step-up on writes; projection omit for denied plate |
+| BE Postgres disposable | `physical-device-inventory-postgres-ci.sh` | Lifecycle + list pagination queries |
+| FE Vitest | Hub, drawer components | Error i18n key; column render |
+| Playwright | Master Admin | Hub load, filter, pagination, open drawer, mobile viewport |
+| Security | Existing PDI security spec + IDOR | Non-Master 403; cross-device id guess |
+| MFA | iam-mfa + PDI controllers | Write step-up; document read per gap resolution |
+| Feature parity | Matrix checklist | Every P0 **Y** capability |
+| i18n | `npm run i18n:check` | 9 locales new keys |
+| a11y | Drawer focus | axe / manual keyboard |
+| Architecture | `validate-module-registry.sh` | Authority updates in same PR |
+| FEUX | `validate-graph.sh` | Master product graph |
+| CI | Exact HEAD certification matrix | All critical jobs success |
+
+## Scenario classes
+
+- **Positive:** Authorized Master sees labels, opens drawer, navigates to vehicle.
+- **Negative:** Flags off → mutation disabled; unauthorized field absent from JSON.
+- **Boundary:** Pagination at limit 200; drift mirror 25h boundary (F-008).
+- **Regression:** VDC firewall tests; DIMO mirror write firewall; HM unchanged.
+
+## Certification gates (implementation admission)
+
+1. PDI-P2 plan Owner admission (separate from P1).
+2. All P1 **OPEN** security gaps resolved or explicitly accepted in writing.
+3. Playwright coverage for hub + drawer (closes F-015 partial).
+4. No open P1 findings downgraded without evidence.
+5. Exact-HEAD CI green on implementation PR.
+6. Independent architecture review when required by coordinator governance.
+7. Production read-only audit **not** required for merge to main — required for `AUTHORITY_ACTIVE`.
+
+## Mock-only evidence rule
+
+Integration and Playwright tests must hit real Nest + Vite behavior where feasible. Evaluator unit tests may be isolated; list projection tests must use service integration with mocked Prisma **only** if disposable Postgres suite covers same SQL paths.
