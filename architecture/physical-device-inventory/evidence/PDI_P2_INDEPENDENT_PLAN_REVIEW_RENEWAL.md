@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **reviewer_id** | `independent-plan-reviewer-renewal` |
-| **reviewed_commit_sha** | _Set at commit — post seal-reconciliation bundle on branch_ |
+| **reviewed_commit_sha** | `aa51c4f43e0c3ddb8cb84c00d4cb108b56575fc8` |
 | **prior_review_sha** | `05f6ae525` — [`PDI_P2_INDEPENDENT_PLAN_REVIEW.md`](PDI_P2_INDEPENDENT_PLAN_REVIEW.md) (**PASS**) |
 | **reviewed_branch** | `cursor/pdi-p2-master-implementation-plan-b41f` |
 | **reviewer_stance** | Independent; did not author PDI-P2 seal reconciliations |
@@ -34,7 +34,7 @@ The **14-file normative bundle** is complete, internally consistent, and **fail-
 - Phase graph, merge matrix, PR ownership, findings traceability, TD plan, coordination protocol (**PLAN-GAP-006**), owner matrix aligned to **T-303 (P3) / T-401 (P4)** split.
 - Evidence: [`PDI_P2_FINAL_MASTER_PLAN_SEAL.md`](PDI_P2_FINAL_MASTER_PLAN_SEAL.md) (candidate digests; excluded from bundle hash).
 
-**Evidence-only after reviewed commit:** This renewal file; acceptance-matrix T-401 section fix; seal/completion evidence updates from reviewer commit.
+**Evidence-only after reviewed commit `aa51c4f43`:** Digest line updates in this file, seal evidence, and completion evidence HEAD pointer (same commit amend follow-up).
 
 ---
 
@@ -75,7 +75,8 @@ Per [`PDI_NORMATIVE_PLAN_MANIFEST.md`](../plans/PDI_NORMATIVE_PLAN_MANIFEST.md) 
 |-------|-------|
 | `IMMUTABLE_BUNDLE_ARTIFACT_COUNT` | 14 |
 | `MASTER_PLAN_FILE_SHA256` | `d1be0e3737dadcba59810905eca0f139b934c1c23de7e119490dd7af201ebd77` |
-| `PLAN_BUNDLE_SHA256` | `ebf4b10ab7f91f7eba7999e5df0e5479548c469d160f27d87922e2bd495a6c0c` |
+| `PLAN_BUNDLE_SHA256` | `9171603406d4e609f24353696ca41f241bd86e3ee87f852b95c8804803d4fcf1` |
+| `CANDIDATE_PLAN_COMMIT_SHA` | `aa51c4f43e0c3ddb8cb84c00d4cb108b56575fc8` |
 
 ---
 
