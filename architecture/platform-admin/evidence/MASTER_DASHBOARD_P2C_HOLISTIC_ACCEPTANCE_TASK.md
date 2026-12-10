@@ -8,6 +8,10 @@
 
 ## Holistic seal status
 
+**SEALED** — see [`MASTER_DASHBOARD_P2C_HOLISTIC_ACCEPTANCE_2026-12-10.md`](MASTER_DASHBOARD_P2C_HOLISTIC_ACCEPTANCE_2026-12-10.md) (Owner decision recording operation 2026-12-10).
+
+Historical task text (pre-seal):
+
 **NOT SEALED** — requires a **distinct reviewer execution** (not the R2 remediation agent) to author `MASTER_DASHBOARD_P2C_HOLISTIC_ACCEPTANCE_<date>.md` attesting:
 
 1. Post-merge cert evidence ingested for `e7c86ae2e`.

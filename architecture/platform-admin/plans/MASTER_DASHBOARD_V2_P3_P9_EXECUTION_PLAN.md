@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | `CANDIDATE_R2_TARGETED_SEAL` — FIX01–FIX06 plan corrections; **not admitted** |
+| Status | `FINAL_CANDIDATE_PRE_MERGE` — Owner decisions recorded 2026-12-10; **not admitted** until merge + bundle pin |
 | Repository | `FATIHS-MGCKS/SYNQDRIVE-alpha` |
 | Plan branch (this document) | `cursor/master-dashboard-v2-p3-p9-execution-plan-90d9` |
 | Plan document path | `architecture/platform-admin/plans/MASTER_DASHBOARD_V2_P3_P9_EXECUTION_PLAN.md` |
@@ -12,7 +12,7 @@
 | Canonical inventory | [`MASTER_DASHBOARD_V2_P3_P9_CANONICAL_INVENTORY.json`](MASTER_DASHBOARD_V2_P3_P9_CANONICAL_INVENTORY.json) — **37 PRs**, **96** acceptance IDs |
 | Companion docs | OPERATIONAL_SIGNAL · CACHE_SECURITY · CI_GATE · KPI · MIGRATION · PR_DAG · PHASE_CERT · OWNER · ACCEPTANCE · DEPENDENCY |
 
-This document is an **execution contract proposal** for the Cursor Projects Coordinator. It **does not** authorize implementation, merge, deploy, or production access until Owner admission (**OD-MD-PLAN-ADMIT**).
+This document is an **execution contract proposal** for the Cursor Projects Coordinator. **OD-MD-PLAN-ADMIT=OWNER_APPROVED_CONDITIONAL** and **OD-MD-MERGE-MATRIX=OWNER_APPROVED_CONDITIONAL** are recorded in [`MASTER_DASHBOARD_V2_P3_P9_OWNER_DECISIONS.md`](MASTER_DASHBOARD_V2_P3_P9_OWNER_DECISIONS.md) §L — effective only after plan PR merge, immutable bundle pin, and formal admission record activation. **No** production access or deployment authorization.
 
 ---
 
@@ -36,7 +36,7 @@ Replace repetitive Owner-driven implementation prompts with a single **admitted*
 | CUR01–CUR05 | `master-dashboard-p2c2-currency-validation.test.ts` on `main` |
 | Post-merge main cert | Run `48430379279` @ `e7c86ae2e` — **SUCCESS** 15/15 (see lifecycle attestation) |
 
-**P2C formal closeout:** Planning **allowed**; **execution admission blocked** until post-merge **15/15** on `e7c86ae2e` and holistic P2C independent acceptance seal (see [`evidence/MASTER_DASHBOARD_P2C_LIFECYCLE_ATTESTATION_2026-12-10.md`](../evidence/MASTER_DASHBOARD_P2C_LIFECYCLE_ATTESTATION_2026-12-10.md)).
+**P2C formal closeout:** **CLOSED** — holistic acceptance [`MASTER_DASHBOARD_P2C_HOLISTIC_ACCEPTANCE_2026-12-10.md`](../evidence/MASTER_DASHBOARD_P2C_HOLISTIC_ACCEPTANCE_2026-12-10.md); post-merge **15/15** on `e7c86ae2e` verified. P3–P9 **plan execution** still requires formal plan admission after PR #2585 merge.
 
 **Preserved admission deviations:** P2C.4/P2C.5 cancelled merge-push runs documented — not rewritten.
 
@@ -84,7 +84,7 @@ Replace repetitive Owner-driven implementation prompts with a single **admitted*
 
 See canonical inventory — **37** implementation PRs (derived from full phase lists including P5-PR5, P6-PR6, P7-PR6, P8-PR7, P9-PR1..2).
 
-**P3 highlights:** P3-PR3 **combines** PAD-DEC-011 + PAD-DEC-012 (operational authority). P3-PR4 cache. P3-PR5 performance budgets (numeric § operational signal contract). P3-PR6 polling. P3-PR7 legacy API.
+**P3 highlights:** P3-PR3 **combines** PAD-DEC-011 + PAD-DEC-012 (operational authority). P3-PR4 cache (OD-MD-CACHE-POLICY §7). P3-PR5 performance budgets (numeric § operational signal contract). P3-PR6 **internal** polling/DB/redis optimization only (**OD-MD-P3-POLL-BUDGET** — no DIMO/HM/telemetry/trip/provider cadence changes). P3-PR7 legacy API.
 
 **Operational contract:** [`MASTER_DASHBOARD_V2_P3_P9_OPERATIONAL_SIGNAL_CONTRACT.md`](MASTER_DASHBOARD_V2_P3_P9_OPERATIONAL_SIGNAL_CONTRACT.md)
 

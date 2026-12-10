@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "inventoryId": "MASTER_DASHBOARD_V2_P3_P9",
-  "status": "CANDIDATE_R2_TARGETED_SEAL",
+  "status": "FINAL_CANDIDATE_PRE_MERGE_OWNER_DECISIONS_2026-12-10",
   "baselineMainSha": "e7c86ae2e2fdc674622772a34f6a89d2719d08ca",
   "derivedCounts": {
     "implementationPrs": 37,

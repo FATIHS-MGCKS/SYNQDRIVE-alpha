@@ -2,6 +2,8 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-10 | Owner decision seal; independent final acceptance; P2C holistic close; main sync | PR #2585 |
+| 2026-12-10 | P3–P9 targeted seal FIX01–FIX06; canonical inventory ownership | PR #2585 @ `5d5809601` |
 | 2026-12-10 | P3–P9 plan remediation R1; independent review evidence; 34 PR DAG | PR #2585 |
 | 2026-12-10 | P3–P9 execution plan pack (candidate); admission record NOT_ADMITTED; P2C lifecycle attestation | branch `cursor/master-dashboard-v2-p3-p9-execution-plan-90d9` |
 | 2026-12-10 | P2C.6 merged #2581 → `e7c86ae2e`; CUR01–CUR05 on main | `main` |

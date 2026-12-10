@@ -1,15 +1,17 @@
-# Master Dashboard V2 P3–P9 — Owner decision bundle (targeted seal)
+# Master Dashboard V2 P3–P9 — Owner decision bundle (final seal)
 
-**Status:** Proposals only — **no Owner approval fabricated.**  
-**Production / deploy / OD-MD-PLAN-ADMIT:** separate; default **DENIED**.  
-**Policy decision count (genuine Owner choices only):** **18** — see §K; technical obligations and external gates excluded.
+**Status:** Owner decisions **recorded** 2026-12-10 — see §L.  
+**Plan admission (`PLAN_ADMITTED`):** **NO** until PR #2585 merge + immutable bundle pin in admission record.  
+**Autonomous merge:** **CONDITIONAL** — effective only after formal admission activation (§L).  
+**Production / deploy:** **DENIED** (§I).  
+**Policy decision count:** **18** — §K parameters, §L Owner disposition.
 
 ## A. Plan admission & execution
 
 | ID | Alternatives | Recommended | Parameters | Risk | Blocks |
 |----|--------------|-------------|------------|------|--------|
-| **OD-MD-PLAN-ADMIT** | HOLD / ADMIT after R1+rereview | **HOLD** until 2nd independent review PASS + post-merge P2C cert | pin SHA bundle §B | scope creep | all implementation |
-| **OD-MD-MERGE-MATRIX** | per-phase AUTHORIZED / DENIED | **DENIED** until ADMIT; then per-phase AUTHORIZED like Billing | admission record table | merge blast | autonomous merge |
+| **OD-MD-PLAN-ADMIT** | HOLD / CONDITIONAL / ADMIT | **OWNER_APPROVED_CONDITIONAL** — effective after plan merge + bundle pin | pin SHA bundle §B | scope creep | until admission record activated |
+| **OD-MD-MERGE-MATRIX** | per-phase AUTHORIZED / DENIED | **OWNER_APPROVED_CONDITIONAL** after admission activation | 37 PR rows admission record | merge blast | until formal ADMIT |
 
 ## B. Companion document integrity (admission pin)
 
@@ -37,10 +39,10 @@ Recorded only in `MASTER_DASHBOARD_V2_P3_P9_PLAN_ADMISSION_RECORD.md` — **not*
 | ID | Alternatives | Recommended | Parameters | Blocks |
 |----|--------------|-------------|------------|--------|
 | **OD-MD-SIGNAL-TTL-BUNDLE** | Approve §2 candidates / UNKNOWN-only / custom | Approve candidates for CI; prod UNKNOWN until prod audit | TTL column §2 | P3-PR3 exit |
-| **OD-MD-CACHE-POLICY** | §9 default / shorter billing TTL / no cache | §9 default; billing 30s maxStale | invalidation table §9 | P3-PR4 |
-| **OD-MD-P3-POLL-BUDGET** | keep P2 intervals / −15% poll / owner table | measure in P3-PR6; adopt only if PAD-DEC-025 passes | TIME matrix | P3-PR6 |
-| **OD-MD-BACKUP-THRESHOLD-ALIGN** | A align code 48h / B align alerts / C UNKNOWN | **A** | see operational contract §6 | P3-PR3 |
-| **OD-MD-QUEUE-THRESHOLD-ALIGN** | A code truth / B alert truth / C UNKNOWN | **A** | delayed>50 crit | P3-PR3 |
+| **OD-MD-CACHE-POLICY** | §9 default / load-reduction targets | **APPROVED_WITH_MODIFICATIONS** — see CACHE_SECURITY §7 | invalidation fail-closed | P3-PR4 |
+| **OD-MD-P3-POLL-BUDGET** | internal only / provider change | **APPROVED** internal dashboard optimization; **non-goals:** DIMO/HM/telemetry/trip/provider cadence | PAD-DEC-025 | P3-PR6 |
+| **OD-MD-BACKUP-THRESHOLD-ALIGN** | A / B / UNKNOWN | **APPROVED_WITH_CONSTRAINTS** — single authority; no silent healthy extension | §6 | P3-PR3 |
+| **OD-MD-QUEUE-THRESHOLD-ALIGN** | A code / B alert | **APPROVED** warn delayed>10 or waiting>100; crit delayed>50 | §6 | P3-PR3 |
 
 ## D. P4 / P5 financial
 
@@ -76,7 +78,7 @@ Recorded only in `MASTER_DASHBOARD_V2_P3_P9_PLAN_ADMISSION_RECORD.md` — **not*
 
 | ID | Type | Recommended | Notes |
 |----|------|-------------|-------|
-| **OD-MD-BILLING-BILATERAL** | **Policy** | **HOLD** until Owner authorizes separate Billing WS amendment | Aligns with [`BILLING_DASHBOARD_KPI_BILATERAL_AMENDMENT_PROPOSAL.md`](../contracts/master-dashboard-v2/BILLING_DASHBOARD_KPI_BILATERAL_AMENDMENT_PROPOSAL.md); **PROPOSED**; no MFA exemption; read delegate only |
+| **OD-MD-BILLING-BILATERAL** | **Policy** | **OWNER_APPROVED** — prepare separate Billing producer amendment | Handoff §L; admitted Billing plan unchanged; Dashboard P5 remains dependency-gated |
 | **OD-MD-EXT-BILLING** | Technical obligation | fail-closed gate | Not an Owner waiver — P5 frozen until producer + `verify-billing-dashboard-kpi-gate.sh` |
 | **OD-MD-EXT-HM** | Technical obligation | NOT_IN_MANIFEST until HM admitted | P6-PR4 optional track; P6 phase exit partial allowed |
 | **OD-MD-EXT-PPC** | Technical obligation | BLOCKED until PPC catalog acceptance | P5-KPI-07 |
@@ -96,23 +98,69 @@ PAD-DEC-001..028, OD-P2C-01..04, OD-R2-01..05 — see FINDINGS_DISPOSITION §D.
 
 | ID | Recommended choice | Key parameters |
 |----|-------------------|----------------|
-| OD-MD-PLAN-ADMIT | **HOLD** | 2nd independent review PASS + pinned 14-file bundle SHA |
-| OD-MD-MERGE-MATRIX | **DENIED** until ADMIT | per-phase AUTHORIZED after admission record |
-| OD-MD-SIGNAL-TTL-BUNDLE | Approve §2 CI candidates | prod UNKNOWN until audit |
-| OD-MD-CACHE-POLICY | §9 default | billing maxStale 30s |
-| OD-MD-P3-POLL-BUDGET | measure P3-PR6 first | adopt only if PAD-DEC-025 passes |
-| OD-MD-BACKUP-THRESHOLD-ALIGN | **A** code 48h | — |
-| OD-MD-QUEUE-THRESHOLD-ALIGN | **A** code thresholds | delayed>50 crit |
-| OD-MD-P4-DENOMINATOR | enum required | KNOWN/UNKNOWN/N/A |
-| OD-MD-P5-BILLING-KPI-SCOPE | v1 subset | KPI P5-KPI-01..08 |
-| OD-MD-P5-CURRENCY-DISPLAY | fail-closed CUR | — |
-| OD-MD-STRIPE-MODE-DISPLAY | separate sums | TEST watermark |
-| OD-MD-COMMERCIAL-VS-TECH | separate DTO channels | P6-SEP |
-| OD-MD-P7-RETENTION | **24mo** operational aggregates | erasure hooks |
-| OD-MD-P7-REPORTING-TZ | **Europe/Berlin** API default | storage UTC |
-| OD-MD-P7-BACKFILL | bounded | 31d×500k rows |
-| OD-MD-P7-ROLLBACK-STRATEGY | flag-off default | — |
-| OD-MD-P8-IA | **3-hub** Overview default | — |
-| OD-MD-BILLING-BILATERAL | **HOLD** (PROPOSED amendment) | separate Billing WS; no admitted-plan edit |
+| OD-MD-PLAN-ADMIT | **OWNER_APPROVED_CONDITIONAL** | Independent PASS recorded; activate after merge + bundle pin |
+| OD-MD-MERGE-MATRIX | **OWNER_APPROVED_CONDITIONAL** | Autonomous P3–P9 merges after admission; gates non-bypassable |
+| OD-MD-SIGNAL-TTL-BUNDLE | **APPROVED** | §2 TTL candidates; UNKNOWN never HEALTHY |
+| OD-MD-CACHE-POLICY | **APPROVED_WITH_MODIFICATIONS** | 60s financial/org/user/vehicle; 15–30s technical; incident/security immediate invalidation |
+| OD-MD-P3-POLL-BUDGET | **APPROVED** | Internal polling/DB/cache only; provider non-goals listed §L |
+| OD-MD-BACKUP-THRESHOLD-ALIGN | **APPROVED_WITH_CONSTRAINTS** | No weaken warnings; UNKNOWN if contradictory |
+| OD-MD-QUEUE-THRESHOLD-ALIGN | **APPROVED** | warn delayed>10 or waiting>100; crit delayed>50 |
+| OD-MD-P4-DENOMINATOR | **APPROVED** | KNOWN / UNKNOWN / NOT_APPLICABLE |
+| OD-MD-P5-BILLING-KPI-SCOPE | **APPROVED** | P5-KPI-01..08; Billing authoritative calculations |
+| OD-MD-P5-CURRENCY-DISPLAY | **APPROVED** | No dashboard conversion; fail-closed CUR |
+| OD-MD-STRIPE-MODE-DISPLAY | **APPROVED** | LIVE/TEST separate; TEST watermark |
+| OD-MD-COMMERCIAL-VS-TECH | **APPROVED** | Separate commercial vs technical channels |
+| OD-MD-P7-RETENTION | **APPROVED** | 24mo operational aggregates; 12mo PII metrics; financial records Billing-only |
+| OD-MD-P7-REPORTING-TZ | **APPROVED** | UTC storage; Europe/Berlin reporting default |
+| OD-MD-P7-BACKFILL | **APPROVED** | 31d window; 500k rows/run; checkpointed idempotent |
+| OD-MD-P7-ROLLBACK-STRATEGY | **APPROVED** | Feature-off forward recovery; no unauthorized destructive DB ops |
+| OD-MD-P8-IA | **APPROVED** | Overview / Business / Technical; Overview default |
+| OD-MD-BILLING-BILATERAL | **OWNER_APPROVED** | Separate Billing amendment WS + SHA pin; no silent admitted-plan edit |
 
-**Not Owner policy decisions (tracked elsewhere):** OD-MD-EXT-* technical fail-closed gates; OD-MD-RELEASE-AUTH / OD-MD-PROD-PROM-COVERAGE production authorization (§I, default DENIED); P2C holistic acceptance (distinct reviewer task).
+**Not Owner policy decisions (tracked elsewhere):** OD-MD-EXT-* technical fail-closed gates; OD-MD-RELEASE-AUTH / OD-MD-PROD-PROM-COVERAGE (§I, DENIED).
+
+## L. Owner approval record (2026-12-10)
+
+| ID | Owner disposition |
+|----|-------------------|
+| OD-MD-SIGNAL-TTL-BUNDLE | **APPROVED** |
+| OD-MD-CACHE-POLICY | **APPROVED_WITH_MODIFICATIONS** (§7 CACHE_SECURITY_CONTRACT) |
+| OD-MD-P3-POLL-BUDGET | **APPROVED** — internal dashboard scope only |
+| OD-MD-BACKUP-THRESHOLD-ALIGN | **APPROVED_WITH_CONSTRAINTS** |
+| OD-MD-QUEUE-THRESHOLD-ALIGN | **APPROVED** |
+| OD-MD-P4-DENOMINATOR | **APPROVED** |
+| OD-MD-P5-BILLING-KPI-SCOPE | **APPROVED** |
+| OD-MD-P5-CURRENCY-DISPLAY | **APPROVED** |
+| OD-MD-STRIPE-MODE-DISPLAY | **APPROVED** |
+| OD-MD-COMMERCIAL-VS-TECH | **APPROVED** |
+| OD-MD-P7-RETENTION | **APPROVED** |
+| OD-MD-P7-REPORTING-TZ | **APPROVED** |
+| OD-MD-P7-BACKFILL | **APPROVED** |
+| OD-MD-P7-ROLLBACK-STRATEGY | **APPROVED** |
+| OD-MD-P8-IA | **APPROVED** |
+| OD-MD-BILLING-BILATERAL | **OWNER_APPROVED** (amendment handoff) |
+| OD-MD-PLAN-ADMIT | **OWNER_APPROVED_CONDITIONAL** |
+| OD-MD-MERGE-MATRIX | **OWNER_APPROVED_CONDITIONAL** |
+
+**OD-MD-P3-POLL-BUDGET explicit non-goals:** no DIMO polling changes; no High Mobility polling changes; no vehicle telemetry polling changes; no Trip Detection changes; no provider ingestion cadence changes.
+
+**Billing bilateral handoff:** Billing workstream prepares reviewed producer contract amendment with immutable SHA and separate admission authorization. Dashboard financial implementation remains **BLOCKED_EXTERNAL** until canonical producer is certified.
+
+## M. Independent acceptance attestation (recorded)
+
+| Field | Value |
+|-------|-------|
+| Technical final verdict | **PASS** |
+| Architecture final verdict | **PASS** |
+| P2C holistic acceptance | **PASS** (certified scope only) |
+| Canonical inventory | **37** PRs / **96** acceptance IDs |
+| Bundle integrity | **14** normative files **PASS** |
+| P2C main cert | run `48430379279` job `148786066906` **15/15** `EVIDENCE_COMPLETE_OK=YES` @ `e7c86ae2e` |
+| Evidence | [`MASTER_DASHBOARD_V2_INDEPENDENT_FINAL_ACCEPTANCE_2026-12-10.md`](../evidence/MASTER_DASHBOARD_V2_INDEPENDENT_FINAL_ACCEPTANCE_2026-12-10.md) |
+| P2C seal | [`MASTER_DASHBOARD_P2C_HOLISTIC_ACCEPTANCE_2026-12-10.md`](../evidence/MASTER_DASHBOARD_P2C_HOLISTIC_ACCEPTANCE_2026-12-10.md) |
+
+Deferred P3 architectural items (F05, PAD-CON-001, prod partial observability) remain **out of P2C defect scope**. Historical P2C admission deviations **preserved**.
+
+## N. Autonomous execution contract (post-admission only)
+
+Preserves [`CURSOR_PROJECTS_COORDINATOR.md`](../../CURSOR_PROJECTS_COORDINATOR.md) governance. Independent tracks continue while Billing, HM, or Product Catalog dependencies are **BLOCKED_EXTERNAL**; partial track completion ≠ complete phase certification. No repetitive Owner approval between already-authorized phases after admission activation. **No scope expansion** without Owner approval. Production access, deployment, production migrations, and feature activation remain **DENIED** until separate Owner authorization.

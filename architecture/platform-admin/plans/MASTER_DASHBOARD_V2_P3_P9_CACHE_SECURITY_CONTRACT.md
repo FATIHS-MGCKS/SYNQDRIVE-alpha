@@ -21,7 +21,7 @@
 |-------|-----------|--------------|
 | Platform-global sanitized operational aggregates | Yes, per identity fingerprint | MFA step-up, role change, sessionVersion bump |
 | Identity-scoped attention lists | Yes, same fingerprint | Same + org permission revocation |
-| Billing KPI port responses | Yes, shorter TTL (≤30s proposed) | Billing publish webhook + delegate grant revoke |
+| Billing KPI port responses | Yes, **60s target** (OD-MD-CACHE-POLICY) — never exceeds source freshness | Billing publish webhook + delegate grant revoke |
 | Raw JWT or MFA secrets | **Forbidden** | — |
 
 ## 3. Authorization transitions
@@ -55,3 +55,18 @@ Invalidation publish failure → fail-closed: next read bypasses cache (do not s
 ## 6. Introducing PR
 
 **P3-PR4** implements; tests in `master-dashboard-cache-security.p3.spec.ts` (planned at P3-PR4, not pre-admission executable).
+
+## 7. Target cache durations (OD-MD-CACHE-POLICY — Owner approved with modifications)
+
+Targets prioritize **system load reduction**; they are **not** permission to override stricter source freshness or signal TTL requirements.
+
+| Surface | Target `maxStale` | Notes |
+|---------|-------------------|-------|
+| Financial KPIs | **60s** | Billing port + executive financial slices |
+| Organization KPIs | **60s** | Org lifecycle / attention aggregates |
+| User statistics | **60s** | Identity/membership metrics |
+| Vehicle statistics | **60s** | Fleet readiness summaries |
+| Technical status | **15–30s** | Bounded by operational signal freshness |
+| Critical incidents | **immediate invalidation** | Authoritative incident/event available → bypass cache |
+
+**Fail-closed invalidation (mandatory):** authorization revocation, `sessionVersion` bump, MFA/step-up, security events, billing delegate revoke → **immediate** cross-replica invalidation (generation fence + delete-by-fingerprint); never serve stale privileged payloads.

@@ -1,6 +1,6 @@
 # Bilateral amendment proposal — BillingDashboardKpiPort v1 (Dashboard consumer)
 
-**Status:** `PROPOSED` — **does not amend** admitted [`BILLING_PRICEBOOK_STRIPE_P3_P7_EXECUTION_PLAN.md`](../../../billing-saas/plans/BILLING_PRICEBOOK_STRIPE_P3_P7_EXECUTION_PLAN.md) without separate Owner authorization.
+**Status:** `OWNER_AUTHORIZED_PREP` — **OD-MD-BILLING-BILATERAL=OWNER_APPROVED** (2026-12-10). **Does not amend** admitted [`BILLING_PRICEBOOK_STRIPE_P3_P7_EXECUTION_PLAN.md`](../../../billing-saas/plans/BILLING_PRICEBOOK_STRIPE_P3_P7_EXECUTION_PLAN.md). Billing workstream must produce separate reviewed contract, immutable SHA, and **its own** admission authorization before producer implementation.
 
 ## Verdict (read-only investigation @ `e7c86ae2e`)
 
@@ -28,7 +28,7 @@
 
 ## Required Owner authorization
 
-**OD-MD-BILLING-BILATERAL** — Authorize separate Billing workstream amendment (not silent plan edit). **Status: PROPOSED** — pending explicit Owner authorization; rejects MFA exemption and read-port access expansion.
+**OD-MD-BILLING-BILATERAL** — Owner authorized preparation of separate Billing workstream amendment (not silent plan edit). MFA exemption **rejected**; read-port access expansion **rejected**. Dashboard P5 remains **dependency-gated** until producer is certified.
 
 ## Consumer-only preparation (authorized)
 

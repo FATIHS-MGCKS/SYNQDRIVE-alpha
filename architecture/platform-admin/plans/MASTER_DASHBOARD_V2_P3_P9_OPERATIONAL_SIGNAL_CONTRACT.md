@@ -13,7 +13,7 @@
 
 ## 2. Per-signal contract (dashboard-relevant rows)
 
-TTL columns are **proposed defaults** for OD-MD-SIGNAL-TTL-BUNDLE — until Owner approves, runtime uses **UNKNOWN** after TTL candidate exceeded (not HEALTHY).
+TTL columns are **Owner-approved** defaults (**OD-MD-SIGNAL-TTL-BUNDLE=APPROVED**) subject to authoritative observation timestamps and production verification. **UNKNOWN must never become HEALTHY** when freshness or coverage is insufficient.
 
 | Row | Signal | Authoritative source | Observation field | Proposed TTL | Required? | Missing behavior | Acceptance IDs |
 |-----|--------|---------------------|-------------------|--------------|-----------|------------------|----------------|

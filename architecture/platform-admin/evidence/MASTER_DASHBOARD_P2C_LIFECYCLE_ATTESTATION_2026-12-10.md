@@ -51,4 +51,4 @@ Verified on merge SHA: `isDashboardIso4217Currency` fail-closed via `Intl.suppor
 | Mandatory gates | **15/15 PASS** |
 | `EVIDENCE_COMPLETE_OK` | **YES** |
 
-Holistic independent acceptance: see [`MASTER_DASHBOARD_P2C_HOLISTIC_ACCEPTANCE_TASK.md`](MASTER_DASHBOARD_P2C_HOLISTIC_ACCEPTANCE_TASK.md) — **not sealed** by remediation agent.
+Holistic independent acceptance: [`MASTER_DASHBOARD_P2C_HOLISTIC_ACCEPTANCE_2026-12-10.md`](MASTER_DASHBOARD_P2C_HOLISTIC_ACCEPTANCE_2026-12-10.md) — **SEALED** 2026-12-10 (Owner decision recording operation). Historical task pointer preserved in [`MASTER_DASHBOARD_P2C_HOLISTIC_ACCEPTANCE_TASK.md`](MASTER_DASHBOARD_P2C_HOLISTIC_ACCEPTANCE_TASK.md).

@@ -33,7 +33,7 @@
 - Natural key: `(factType, subjectId, bucketStartUtc, bucketGrain)`.
 - Upsert on conflict; replay-safe worker with checkpoint table `historical_agg_checkpoint`.
 
-## 5. Bounded backfill (Owner proposal — not approved)
+## 5. Bounded backfill (OD-MD-P7-BACKFILL — Owner approved)
 
 | Parameter | Proposed default | OD |
 |-----------|------------------|-----|
@@ -42,7 +42,7 @@
 | Concurrency | 1 per leader | — |
 | Kill switch env | `MASTER_DASHBOARD_HISTORICAL_AGG_DISABLED=1` | — |
 
-## 6. Retention & privacy (proposed, statutory not assumed)
+## 6. Retention & privacy (OD-MD-P7-RETENTION — Owner approved; statutory not assumed)
 
 | Class | Proposed retention | Erasure |
 |-------|-------------------|---------|
@@ -50,7 +50,7 @@
 | PII-bearing counts | 12 months | GDPR erasure worker hook P7-PR3 |
 | Legally retained financial facts | **not stored in dashboard historical tables** — link to Billing records only | Billing authority |
 
-OD-MD-P7-RETENTION bundles above for Owner approval.
+PII-bearing metrics: **12 months** maximum (purpose limitation; mandatory erasure hooks). Legally retained financial records remain under **Billing authority** only — not duplicated in dashboard historical tables.
 
 ## 7. Rollback limitations
 
