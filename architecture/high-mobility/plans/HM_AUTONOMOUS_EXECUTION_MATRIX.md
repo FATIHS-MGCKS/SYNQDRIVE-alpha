@@ -1,0 +1,27 @@
+# HM autonomous execution matrix
+
+| Field | Value |
+|-------|-------|
+| **Owner decision** | **HM-OD-PLAN-ADMIT: APPROVED** |
+| **Admitted plan pin** | `f64c6ad6fec994689f202c7781cef9c6d46475d9` |
+| **Plan content SHA-256** | `483550f08b1abb253561c7b40d8c38ce9dad0262cbc930748b5c7e9087c185b7` |
+| **Effective on `main`** | **NO** until [`HM_PLAN_ADMISSION_RECORD.md`](HM_PLAN_ADMISSION_RECORD.md) merge verified |
+| **Matrix status** | **`AUTHORIZED_PENDING_MAIN_MERGE`** |
+
+Per-phase autonomous execution and merge is **Owner-authorized** below but **inactive** until admission record is on `main`. Every PR still requires predecessor exit gates, disjoint write scopes, independent reviews, exact-HEAD CI, validators, and `ARCHITECTURE_GOVERNANCE`.
+
+| Phase | Owner authorization | Effective |
+|-------|---------------------|-----------|
+| **HM-P1** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | After admission merge |
+| **HM-P2** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | After admission merge |
+| **HM-P3** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | After admission merge |
+| **HM-P4** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | After admission merge |
+| **HM-P5** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | After admission merge |
+| **HM-P6** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | After admission merge |
+| **HM-P7** | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED | After admission merge |
+| **HM-P8-A** | DOCS_ONLY_RELEASE_PREPARATION_AUTHORIZED | After admission merge |
+| **HM-P8-B** | DENIED — separate Owner authorization | — |
+| **HM-P8-C** | DENIED — separate Owner authorization | — |
+| **HM-P8-D** | DENIED — separate Owner authorization | — |
+
+**Denied:** plan body changes without new Owner decision; governance weakening; agent merge of #2584; P8 ops without separate task; production; provider mutations; paid activation.

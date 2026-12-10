@@ -1,21 +1,63 @@
-# HM Master Implementation Plan — admission record (template)
+# HM Master Implementation Plan — admission record
 
 | Field | Value |
 |-------|-------|
-| **Status** | **`NOT_ADMITTED`** |
-| **Plan document** | [`HM_MASTER_IMPLEMENTATION_PLAN.md`](HM_MASTER_IMPLEMENTATION_PLAN.md) |
-| **Candidate plan PR** | _TBD — docs-only plan review PR_ |
-| **Admitted immutable plan commit SHA** | _TBD — 40-char pin after Owner merge authorization_ |
-| **Admitted plan content SHA-256** | _TBD — hash of plan file at admitted commit_ |
-| **Owner admission authorization** | **DENIED** until explicit Owner instruction |
-| **Implementation authorization** | **DENIED** |
-| **Autonomous merge matrix** | **NOT ACTIVE** — see plan §7.2 |
-| **Per-phase merge authority** | **NONE** until admission record validated and Owner-approved |
+| **Status** | **`OWNER_APPROVED_PENDING_ADMISSION_MERGE`** |
+| **Owner decision** | **HM-OD-PLAN-ADMIT: APPROVED** — [`../evidence/HM_OWNER_ADMISSION_HM_OD_PLAN_ADMIT_2026-12-10.md`](../evidence/HM_OWNER_ADMISSION_HM_OD_PLAN_ADMIT_2026-12-10.md) |
+| **Admission PR** | [#2584](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2584) |
+| **Admission effective on `main`** | **NO** until this record is merged and verified |
+| **Implementation started** | **NO** |
+| **Autonomous execution on `main`** | **NO** until admission merge verified |
+| **Plan document (immutable body)** | [`HM_MASTER_IMPLEMENTATION_PLAN.md`](HM_MASTER_IMPLEMENTATION_PLAN.md) |
+| **Repository** | `FATIHS-MGCKS/SYNQDRIVE-alpha` |
 
-## Admission checklist (future)
+## Admitted immutable plan pin
 
-1. Plan PR merged with independent plan review **PASS** and exact-head CI on plan PR HEAD.
-2. Owner authorizes admission record merge with verified plan SHA-256 match.
-3. Coordinator launches with admitted pin only; P8 operational lanes remain separately Owner-gated.
+| Field | Value |
+|-------|-------|
+| **ADMITTED_PLAN_COMMIT_SHA** | `f64c6ad6fec994689f202c7781cef9c6d46475d9` |
+| **PLAN_CONTENT_SHA256** | `483550f08b1abb253561c7b40d8c38ce9dad0262cbc930748b5c7e9087c185b7` |
+| **Plan PR** | [#2582](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2582) merged `2026-12-09T20:30:26Z` |
+| **Reviewed plan content commit** | `0e1ac297ce16568e8aff7be288c08ccf3132f671` |
 
-Do not treat this file's existence as admission.
+## Owner decisions and findings (preserved)
+
+| Coverage | Reference |
+|----------|-----------|
+| **HM-OWN-01 … HM-OWN-36** | [`../decisions/OWNER_DECISION_REGISTER_HM_OWN_01_36.md`](../decisions/OWNER_DECISION_REGISTER_HM_OWN_01_36.md) |
+| **HM-F-001 … HM-F-028** | [`P0_FINDINGS.md`](P0_FINDINGS.md) + master plan §5 disposition matrix |
+| **HM-OD-PLAN-ADMIT** | This admission + Owner evidence file above |
+
+## Autonomous authorization matrix
+
+See [`HM_AUTONOMOUS_EXECUTION_MATRIX.md`](HM_AUTONOMOUS_EXECUTION_MATRIX.md). **Authorized by Owner; active on `main` only after admission merge.**
+
+| Phase | Owner authorization |
+|-------|---------------------|
+| HM-P1–P7 | AUTONOMOUS_EXECUTION_AND_MERGE_AUTHORIZED (gated) |
+| HM-P8-A | DOCS_ONLY_RELEASE_PREPARATION_AUTHORIZED (gated) |
+| HM-P8-B/C/D | DENIED_PENDING_SEPARATE_OWNER_AUTHORIZATION |
+
+## Phase DAG, gates, authorities
+
+Master plan §4 (HM-P1…P8), §6 acceptance matrix, §7 governance. Coordinator: `architecture/CURSOR_PROJECTS_COORDINATOR.md`. Cross-workstream: [`../evidence/HM_ADMISSION_CROSS_WORKSTREAM_SNAPSHOT_2026-12-09.md`](../evidence/HM_ADMISSION_CROSS_WORKSTREAM_SNAPSHOT_2026-12-09.md).
+
+## Independent reviews (preserved + admission)
+
+| Lane | Artifact |
+|------|----------|
+| Plan (technical / architecture / security / execution) | `../evidence/HM_MASTER_PLAN_INDEPENDENT_*_REVIEW.md` |
+| Admission candidate | `../evidence/HM_MASTER_PLAN_INDEPENDENT_ADMISSION_REVIEW.md` |
+| Final admission delta | `../evidence/HM_MASTER_PLAN_INDEPENDENT_FINAL_ADMISSION_REVIEW.md` |
+
+## CI evidence (historical; no recursive attestation commits)
+
+Plan PR #2582 final HEAD `d015ffb0f` and admission prep `8b3fa3690` / `c94a33f27`: **SUCCESS** 18/18 documented in `../evidence/HM_*_CI*.md`. Final merge gate: exact-head on **PR #2584 remote HEAD** at Owner merge time (reported in closeout, not via new CI-only commit).
+
+## Activation sequence
+
+1. Owner merges admission PR **#2584** (explicit merge authorization; not agent-executed).
+2. Verify merge SHA on `main`; re-verify plan SHA-256 unchanged.
+3. Coordinator may open HM-P1 **only** under admitted pin and matrix; P8-B/C/D remain denied.
+
+**Current:** `ADMISSION_EFFECTIVE_ON_MAIN=NO` · `AUTONOMOUS_EXECUTION_ACTIVE=NO` · `IMPLEMENTATION_STARTED=NO`
