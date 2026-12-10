@@ -158,3 +158,25 @@ The PDI-P1 documentation set is substantially complete: nine Owner decisions are
 ---
 
 *This review is evidence for [`PDI_P1_FINAL_SECURITY_DECISION_SEAL.md`](PDI_P1_FINAL_SECURITY_DECISION_SEAL.md) § Independent review and [`PDI_P1_COMPLETION_EVIDENCE.md`](PDI_P1_COMPLETION_EVIDENCE.md).*
+
+---
+
+## Re-review after reconciliation
+
+| Field | Value |
+|-------|-------|
+| **reviewed_commit_sha** | `14a93e0c97a2fce7813c5a98b282a1f0a2750b6f` |
+| **reviewed_branch** | `cursor/pdi-p1-target-architecture-b41f` |
+| **blocker PDI-P1-REV-BLOCK-001 RESOLVED** | **yes** |
+
+### Verification (OD-003 ↔ SEC-GAP-002 ↔ security contract)
+
+At this commit, **PDI-DEC-OD-003** `REMAINING_GAPS` in [`DECISION_REGISTER.md`](../decisions/DECISION_REGISTER.md) no longer implies undecided sensitive-read **classification**. It states that sensitivity is **classified** in [`PDI_P1_SECURITY_PRIVACY_AUTHORIZATION_CONTRACT.md`](PDI_P1_SECURITY_PRIVACY_AUTHORIZATION_CONTRACT.md) (intelligence + connection episodes = **Sensitive**), and that **IAM `STEP_UP_ACTION` assignment** alone remains **IMPLEMENTATION_PENDING** (`PDI-TD-IAM-MFA-001`) **per PDI-DEC-SEC-GAP-002**.
+
+That matches **PDI-DEC-SEC-GAP-002** (policy sealed; operation matrix in security contract; fail-closed until IAM maps step-up) and the contract operation matrix (device intelligence and connection episodes marked **Sensitive** with **CROSS_AUTHORITY_DEPENDENCY** for step-up mapping). The prior governance conflict (OPEN classification vs sealed SEC-GAP-002 policy) is **absent**; residual OPEN work is technical IAM coordination only, as expected for P1.
+
+Checklist item **#7** (cross-document consistency: decisions ↔ security contract ↔ traceability) would read **PASS** on re-review. Prior **HOLD** rationale is satisfied without code changes.
+
+### final_verdict
+
+**PASS**
