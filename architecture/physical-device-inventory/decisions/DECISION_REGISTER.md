@@ -52,7 +52,7 @@ Canonical Owner decisions and architecture decisions for PDI. Graph prefix: `PDI
 | **CHANGE** | Reuse **existing** IAM/MFA authorities only — no PDI-specific auth stack; standard authorized non-sensitive reads without extra step-up unless platform policy already mandates; sensitive reads per existing classification; mutations per existing guards + step-up |
 | **EXPECTED_EFFECT** | Consistent platform MFA story for PDI |
 | **VALIDATION** | MFA security specs; operation matrix in P1 security contract |
-| **REMAINING_GAPS** | **OPEN:** classify PDI intelligence aggregate read vs per-device inventory list/detail for step-up — escalate if no IAM mapping exists |
+| **REMAINING_GAPS** | Sensitivity **classified** in [PDI_P1_SECURITY_PRIVACY_AUTHORIZATION_CONTRACT.md](../evidence/PDI_P1_SECURITY_PRIVACY_AUTHORIZATION_CONTRACT.md) (intelligence + episodes = Sensitive); **IAM `STEP_UP_ACTION` assignment** remains **IMPLEMENTATION_PENDING** (PDI-TD-IAM-MFA-001) per PDI-DEC-SEC-GAP-002 |
 | **EVIDENCE** | [`iam-mfa.policy.ts`](../../../backend/src/modules/iam-mfa/iam-mfa.policy.ts) · PDI-P0-F-013 |
 
 ---
