@@ -1,20 +1,37 @@
 # PRS — findings register (P0)
 
-**Classification:** `VERIFIED` = reproduced or proven by repository/runtime evidence · `HYPOTHESIS` = plausible, not fully exercised · `UNVERIFIED` = blocked environment
+## Finding classes (mutually exclusive buckets)
 
-## Severity counts (verified)
+| Class | IDs | Count | Meaning |
+|-------|-----|------:|---------|
+| **NEGATIVE** (verified defect/gap) | PRS-F-001 … PRS-F-023 | **23** | Reproduced or proven by repository evidence |
+| **POSITIVE_SECURITY** | PRS-F-024 | **1** | Verified control behaving as intended |
+| **HYPOTHESIS** | PRS-F-025 | **1** | Plausible; not proven |
+| **UNVERIFIED** | PRS-F-026 | **1** | Blocked verification; see [DEFERRED_VERIFICATION_REGISTER.md](evidence/DEFERRED_VERIFICATION_REGISTER.md) |
 
-| Severity | Count |
-|----------|------:|
-| CRITICAL | 5 |
-| HIGH | 8 |
-| MEDIUM | 9 |
-| LOW | 4 |
-| UNVERIFIED / HYPOTHESIS | 3 |
+**Reconciliation note (P0 final seal):** An earlier terminal report incorrectly cited **26** negative findings (`5+8+9+4`). The register has always listed **23** negative IDs (F-001–F-023). The erroneous **HIGH=8** and **MEDIUM=9** totals double-counted severities; correct negative breakdown is **CRITICAL=5, HIGH=6, MEDIUM=8, LOW=4**.
+
+### Negative findings by severity
+
+| Severity | Count | IDs |
+|----------|------:|-----|
+| CRITICAL | 5 | F-001, F-002, F-005, F-006, F-007 |
+| HIGH | 6 | F-003, F-004, F-008, F-009, F-010, F-011 |
+| MEDIUM | 8 | F-012, F-013, F-014, F-015, F-016, F-017, F-018, F-019 |
+| LOW | 4 | F-020, F-021, F-022, F-023 |
+
+## Owner observation traceability
+
+| Observation | Primary findings | Related |
+|-------------|------------------|---------|
+| OWNER-OBS-01 (`prospects_batch_13.csv`) | **PRS-F-002** | PRS-F-008, PRS-F-020 |
+| OWNER-OBS-02 (empty CSV template) | **PRS-F-003** | PRS-F-009; PRS-OD-002 |
+| OWNER-OBS-03 (AI enrichment unknown) | **PRS-F-004** | PRS-OD-004 |
+| OWNER-OBS-04 (no visible prospects) | **PRS-F-005** | **PRS-F-001** (root cause), PRS-F-015 |
 
 ---
 
-### PRS-F-001 · CRITICAL · UI/Integration
+### PRS-F-001 · NEGATIVE · CRITICAL · UI/Integration
 
 | Field | Value |
 |-------|-------|
@@ -34,7 +51,7 @@
 
 ---
 
-### PRS-F-002 · CRITICAL · OWNER-OBS-01 / CSV UI
+### PRS-F-002 · NEGATIVE · CRITICAL · OWNER-OBS-01 / CSV UI
 
 | Field | Value |
 |-------|-------|
@@ -53,7 +70,7 @@
 
 ---
 
-### PRS-F-003 · HIGH · OWNER-OBS-02
+### PRS-F-003 · NEGATIVE · HIGH · OWNER-OBS-02
 
 | Field | Value |
 |-------|-------|
@@ -63,12 +80,12 @@
 | Root cause | Feature not implemented. |
 | Evidence | Full-repo grep; `IMPLEMENTATION_INVENTORY.md` |
 | Remediation | P1: versioned template generator endpoint or static asset + download button. |
-| Owner decision | PRS-OD-003 column set for template v1 |
+| Owner decision | PRS-OD-002 template + import contract |
 | Regression | Snapshot of template headers + encoding |
 
 ---
 
-### PRS-F-004 · HIGH · OWNER-OBS-03 / AI
+### PRS-F-004 · NEGATIVE · HIGH · OWNER-OBS-03 / AI
 
 | Field | Value |
 |-------|-------|
@@ -83,7 +100,7 @@
 
 ---
 
-### PRS-F-005 · CRITICAL · OWNER-OBS-04
+### PRS-F-005 · NEGATIVE · CRITICAL · OWNER-OBS-04
 
 | Field | Value |
 |-------|-------|
@@ -98,7 +115,7 @@
 
 ---
 
-### PRS-F-006 · CRITICAL · Data contract
+### PRS-F-006 · NEGATIVE · CRITICAL · Data contract
 
 | Field | Value |
 |-------|-------|
@@ -114,7 +131,7 @@
 
 ---
 
-### PRS-F-007 · CRITICAL · Data contract
+### PRS-F-007 · NEGATIVE · CRITICAL · Data contract
 
 | Field | Value |
 |-------|-------|
@@ -128,7 +145,7 @@
 
 ---
 
-### PRS-F-008 · HIGH · Import
+### PRS-F-008 · NEGATIVE · HIGH · Import
 
 | Field | Value |
 |-------|-------|
@@ -141,7 +158,7 @@
 
 ---
 
-### PRS-F-009 · HIGH · Data model
+### PRS-F-009 · NEGATIVE · HIGH · Data model
 
 | Field | Value |
 |-------|-------|
@@ -155,7 +172,7 @@
 
 ---
 
-### PRS-F-010 · HIGH · Navigation
+### PRS-F-010 · NEGATIVE · HIGH · Navigation
 
 | Field | Value |
 |-------|-------|
@@ -168,7 +185,7 @@
 
 ---
 
-### PRS-F-011 · HIGH · Conversion
+### PRS-F-011 · NEGATIVE · HIGH · Conversion
 
 | Field | Value |
 |-------|-------|
@@ -183,7 +200,7 @@
 
 ---
 
-### PRS-F-012 · MEDIUM · API client
+### PRS-F-012 · NEGATIVE · MEDIUM · API client
 
 | Field | Value |
 |-------|-------|
@@ -191,10 +208,13 @@
 | Current behavior | `api.prospects` lacks `import` method; `list` typed as `any[]` but API returns paginated object. |
 | Evidence | `api.ts` L8069–8075; `prospects.service.ts` `findAll` |
 | Remediation | Typed client + pagination helpers |
+| Dependencies | PRS-F-001 |
+| Owner decision | PRS-OD-001 |
+| Regression | API client unit tests |
 
 ---
 
-### PRS-F-013 · MEDIUM · Import semantics
+### PRS-F-013 · NEGATIVE · MEDIUM · Import semantics
 
 | Field | Value |
 |-------|-------|
@@ -202,10 +222,13 @@
 | Current behavior | `createMany` with no `skipDuplicates`, no transaction wrapper, no per-row error report. |
 | Evidence | `prospects.service.ts` L57–59 |
 | Remediation | Idempotency keys, batch transaction policy |
+| Dependencies | PRS-F-008 |
+| Owner decision | PRS-OD-002 |
+| Regression | Import integration tests with duplicate rows |
 
 ---
 
-### PRS-F-014 · MEDIUM · i18n
+### PRS-F-014 · NEGATIVE · MEDIUM · i18n
 
 | Field | Value |
 |-------|-------|
@@ -213,20 +236,25 @@
 | Current behavior | ProspectsView strings hardcoded English (title, KPIs, filters, modals). |
 | Evidence | `ProspectsView.tsx`; `hardcoded-copy-inventory.json` |
 | Remediation | 9-locale keys per i18n rule |
+| Dependencies | PRS-OD-001 |
+| Regression | `npm run i18n:check` + Prospects string coverage |
 
 ---
 
-### PRS-F-015 · MEDIUM · UX
+### PRS-F-015 · NEGATIVE · MEDIUM · UX
 
 | Field | Value |
 |-------|-------|
 | Category | Empty state |
 | Current behavior | `EmptyState` imported but unused — blank table with no guidance. |
+| Remediation | Render `EmptyState` when `filtered.length === 0` |
+| Dependencies | PRS-F-005 |
+| Regression | Visual regression / Playwright empty state |
 | Evidence | `ProspectsView.tsx` L6, L256+ |
 
 ---
 
-### PRS-F-016 · MEDIUM · Map view
+### PRS-F-016 · NEGATIVE · MEDIUM · Map view
 
 | Field | Value |
 |-------|-------|
@@ -234,30 +262,38 @@
 | Current behavior | Map uses random/generated lat/lng — not geocoded addresses. |
 | Evidence | `ProspectsView.tsx` L159, L296+ |
 | DB | No lat/lng on `Prospect` |
+| Remediation | Geocode pipeline or remove map until coords stored |
+| Owner decision | PRS-OD-003 |
+| Regression | Map pins match geocoded fixtures |
 
 ---
 
-### PRS-F-017 · MEDIUM · Notes model
+### PRS-F-017 · NEGATIVE · MEDIUM · Notes model
 
 | Field | Value |
 |-------|-------|
 | Category | CRM |
 | Current behavior | UI structured notes; DB single `notes` string on prospect. |
+| Remediation | Notes table or append-only activity JSON |
+| Owner decision | PRS-OD-003 |
+| Regression | Multi-note persistence test |
 | Evidence | schema vs `ProspectNote` interface |
 
 ---
 
-### PRS-F-018 · MEDIUM · Activity
+### PRS-F-018 · NEGATIVE · MEDIUM · Activity
 
 | Field | Value |
 |-------|-------|
 | Category | Audit/history |
 | Current behavior | `getActivityLog` returns `lastContactedAt` + `notes` only — not full activity stream. |
+| Remediation | Activity feed API or integration with activity-log |
+| Regression | API contract test for activity timeline |
 | Evidence | `prospects.controller.ts` L125–129 |
 
 ---
 
-### PRS-F-019 · MEDIUM · Controller routing
+### PRS-F-019 · NEGATIVE · MEDIUM · Controller routing
 
 | Field | Value |
 |-------|-------|
@@ -265,40 +301,48 @@
 | Current behavior | `POST import` registered after `GET :id` — `GET /prospects/import` would bind to `:id` (edge). |
 | Evidence | `prospects.controller.ts` route order |
 | Remediation | Register static paths before param routes |
+| Regression | Nest route registration test |
 
 ---
 
-### PRS-F-020 · LOW · Mock import data
+### PRS-F-020 · NEGATIVE · LOW · Mock import data
 
 | Field | Value |
 |-------|-------|
 | Category | Demo content |
 | Current behavior | `handleImport` injects fictional Dortmund/Essen companies. |
+| Remediation | Remove demo inject; use API import results |
+| Dependencies | PRS-F-001, PRS-F-008 |
+| Regression | Import E2E shows only CSV rows |
 | Evidence | `ProspectsView.tsx` L174–177 |
 
 ---
 
-### PRS-F-021 · LOW · Identity fiction
+### PRS-F-021 · NEGATIVE · LOW · Identity fiction
 
 | Field | Value |
 |-------|-------|
 | Category | UX |
 | Current behavior | Notes attributed to hardcoded `"Marcus Weber"`. |
+| Remediation | Use authenticated user display name from session |
+| Regression | Note author matches session user |
 | Evidence | `ProspectsView.tsx` L139, L157 |
 
 ---
 
-### PRS-F-022 · LOW · Priority enum
+### PRS-F-022 · NEGATIVE · LOW · Priority enum
 
 | Field | Value |
 |-------|-------|
 | Category | Data contract |
 | Current behavior | UI omits `URGENT` present in `ProspectPriority` enum. |
+| Remediation | Expose full `ProspectPriority` enum in UI |
+| Regression | Contract test all enum values selectable |
 | Evidence | schema vs UI select options |
 
 ---
 
-### PRS-F-023 · LOW · Registry
+### PRS-F-023 · NEGATIVE · LOW · Registry
 
 | Field | Value |
 |-------|-------|
@@ -308,7 +352,7 @@
 
 ---
 
-### PRS-F-024 · VERIFIED · Security (positive)
+### PRS-F-024 · POSITIVE_SECURITY · Authorization
 
 | Field | Value |
 |-------|-------|
@@ -318,7 +362,7 @@
 
 ---
 
-### PRS-F-025 · HYPOTHESIS · Production data
+### PRS-F-025 · HYPOTHESIS · Production data · Deferred PRS-DV-004
 
 | Field | Value |
 |-------|-------|
@@ -328,7 +372,7 @@
 
 ---
 
-### PRS-F-026 · UNVERIFIED · CSV round-trip DB
+### PRS-F-026 · UNVERIFIED · CSV round-trip DB · Deferred PRS-DV-002
 
 | Field | Value |
 |-------|-------|

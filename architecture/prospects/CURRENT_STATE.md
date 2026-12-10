@@ -10,7 +10,7 @@ The product presents a **fully featured Master Admin “Prospects / Acquisition 
 
 In parallel, the backend exposes a **real Master Admin REST API** and **`prospects` Postgres table** with CRUD, JSON batch `import`, `convert` → `organization` creation, MFA step-up, and catalog semantic audit — **not wired to the frontend**.
 
-Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md) (PRS-F-001, PRS-F-002, PRS-F-003, PRS-F-004).
+Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md) — see **Owner observation traceability** table (OBS-01→F-002; OBS-02→F-003; OBS-03→F-004; OBS-04→F-005 with F-001 root cause).
 
 ## Product surface
 

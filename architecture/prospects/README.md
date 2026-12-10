@@ -24,6 +24,8 @@
 | [DEPENDENCY_MATRIX.md](DEPENDENCY_MATRIX.md) | Cross-module ownership |
 | [decisions/DECISION_REGISTER.md](decisions/DECISION_REGISTER.md) | Pending Owner decisions |
 | [evidence/P0_AUDIT_EVIDENCE.md](evidence/P0_AUDIT_EVIDENCE.md) | Commands, tests, reproductions |
+| [evidence/DEFERRED_VERIFICATION_REGISTER.md](evidence/DEFERRED_VERIFICATION_REGISTER.md) | Blocked / unexecuted verification |
+| [evidence/P0_FINAL_SEAL_EVIDENCE.md](evidence/P0_FINAL_SEAL_EVIDENCE.md) | Final reconciliation & CI seal |
 | [PROGRESS_LEDGER.md](PROGRESS_LEDGER.md) | Workstream-local ledger (append-only) |
 
 ## Validation

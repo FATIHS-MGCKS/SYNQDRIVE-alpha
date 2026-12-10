@@ -97,4 +97,8 @@ bash architecture/scripts/validate-module-registry.sh
 
 ## CI
 
-Exact-head CI run ID: _recorded on PR push_ (GitHub Actions).
+Initial P0 push CI: GitHub Actions on `6765dee36`. Final seal CI: recorded in [P0_FINAL_SEAL_EVIDENCE.md](P0_FINAL_SEAL_EVIDENCE.md).
+
+## Follow-up seal
+
+**SYNQDRIVE_PRS_P0_FINAL_AUDIT_SEAL** reconciliation: see [P0_FINAL_SEAL_EVIDENCE.md](P0_FINAL_SEAL_EVIDENCE.md) and [DEFERRED_VERIFICATION_REGISTER.md](DEFERRED_VERIFICATION_REGISTER.md).
