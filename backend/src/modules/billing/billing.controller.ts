@@ -28,6 +28,8 @@ import {
 
   BadRequestException,
 
+  ServiceUnavailableException,
+
 } from '@nestjs/common';
 
 import { BillingService } from './billing.service';
@@ -117,6 +119,7 @@ import {
 
 } from './dto/billing.dto';
 import { draftRevisionRequired } from './pricebook-mutation.errors';
+import { PricebookSafeDeleteRuntimeAttestationService } from './pricebook-safe-delete-runtime-attestation.service';
 
 import { TenantInvoiceQueryDto } from './dto/tenant-billing-invoices.dto';
 import {
@@ -188,6 +191,8 @@ export class BillingController {
     private readonly operationalSubscriptionsService: BillingSubscriptionsOperationalService,
 
     private readonly prisma: PrismaService,
+
+    private readonly safeDeleteAttestation: PricebookSafeDeleteRuntimeAttestationService,
 
   ) {}
 
@@ -1599,6 +1604,36 @@ export class BillingController {
   ) {
 
     return this.pricebookService.cancelScheduledPriceVersion(versionId, req?.user?.id);
+
+  }
+
+
+
+  @Delete('admin/billing/price-versions/:versionId')
+
+  @Roles('MASTER_ADMIN')
+
+  async deleteDraftPriceVersion(
+
+    @Param('versionId') versionId: string,
+
+    @Req() req: any,
+
+  ) {
+
+    if (!this.safeDeleteAttestation.isHttpDeleteEnabled()) {
+
+      throw new ServiceUnavailableException({
+
+        code: 'PRICE_VERSION_DELETE_NOT_ENABLED',
+
+        message: 'PRICE_VERSION_DELETE_NOT_ENABLED',
+
+      });
+
+    }
+
+    return this.pricebookService.deleteDraftVersion(versionId, req?.user?.id);
 
   }
 

@@ -23,12 +23,10 @@ function listBillingSources(): string[] {
 }
 
 describe('P3-PR4 draft delete admission boundaries', () => {
-  it('keeps HTTP DELETE disabled while exposing deleteDraftVersion on the authority only', () => {
-    const controller = read('src/modules/billing/billing.controller.ts');
+  it('exposes deleteDraftVersion on authority while HTTP enablement is P4-PR3 gated', () => {
     const service = read('src/modules/billing/pricebook.service.ts');
     const authority = read('src/modules/billing/pricebook-mutation-authority.service.ts');
 
-    expect(controller).not.toMatch(/@Delete\(['"]admin\/billing\/price-versions\/:versionId/);
     expect(service).toContain('deleteDraftVersion');
     expect(authority).toContain('PRICE_VERSION_DRAFT_DELETED');
     expect(authority).toContain('async deleteDraftVersion');
@@ -38,6 +36,7 @@ describe('P3-PR4 draft delete admission boundaries', () => {
     const allowed = new Set([
       'pricebook.service.ts',
       'pricebook-mutation-authority.service.ts',
+      'billing.controller.ts',
     ]);
     const offenders = listBillingSources().filter((absolute) => {
       const name = absolute.split('/').pop() ?? '';
@@ -48,6 +47,5 @@ describe('P3-PR4 draft delete admission boundaries', () => {
     });
     expect(offenders).toEqual([]);
     expect(read('src/modules/billing/billing.module.ts')).not.toContain('deleteDraftVersion');
-    expect(read('src/modules/billing/billing.controller.ts')).not.toContain('deleteDraftVersion');
   });
 });
