@@ -31,19 +31,19 @@ export class SubscriptionPriceAssignmentService {
 
   async lockSubscriptionRow(tx: Prisma.TransactionClient, subscriptionId: string): Promise<void> {
     await tx.$executeRaw`
-      SELECT id FROM billing_subscriptions WHERE id = ${subscriptionId}::uuid FOR UPDATE
+      SELECT id FROM billing_subscriptions WHERE id = ${subscriptionId} FOR UPDATE
     `;
   }
 
   async lockSubscriptionItemRow(tx: Prisma.TransactionClient, itemId: string): Promise<void> {
     await tx.$executeRaw`
-      SELECT id FROM billing_subscription_items WHERE id = ${itemId}::uuid FOR UPDATE
+      SELECT id FROM billing_subscription_items WHERE id = ${itemId} FOR UPDATE
     `;
   }
 
   async lockPriceVersionRow(tx: Prisma.TransactionClient, priceVersionId: string): Promise<void> {
     await tx.$executeRaw`
-      SELECT id FROM billing_price_versions WHERE id = ${priceVersionId}::uuid FOR KEY SHARE
+      SELECT id FROM billing_price_versions WHERE id = ${priceVersionId} FOR KEY SHARE
     `;
   }
 

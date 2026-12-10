@@ -57,7 +57,7 @@ export class SubscriptionScheduledPriceAssignmentExecutorService {
     await this.prisma.$transaction(
       async (tx) => {
         await tx.$executeRaw`
-          SELECT id FROM billing_commands WHERE id = ${commandId}::uuid FOR UPDATE
+          SELECT id FROM billing_commands WHERE id = ${commandId} FOR UPDATE
         `;
 
         const command = await tx.billingCommand.findUniqueOrThrow({

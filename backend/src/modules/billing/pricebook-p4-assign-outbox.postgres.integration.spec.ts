@@ -126,9 +126,9 @@ async function seedDraft(prisma: PrismaClient, bookId: string, versionNumber = 1
   it('F03: immediate assignment persists item pointer and SUBSCRIPTION_CHANGED outbox atomically', async () => {
     const { book, catalog } = await seedBook(prisma, 'P4_F03');
     const v1Draft = await seedDraft(prisma, book.id, 1);
-    const v1 = await pricebook.publishVersion(v1Draft.id, 'actor', new Date(Date.now() - 60_000));
+    const v1 = await pricebook.publishVersion(v1Draft.id, 'actor', new Date(Date.now() - 120_000));
     const v2Draft = await seedDraft(prisma, book.id, 2);
-    const v2 = await pricebook.publishVersion(v2Draft.id, 'actor', new Date(Date.now() - 30_000));
+    const v2 = await pricebook.publishVersion(v2Draft.id, 'actor', new Date());
 
     const org = await seedOrg(prisma);
     const subscription = await prisma.billingSubscription.create({
