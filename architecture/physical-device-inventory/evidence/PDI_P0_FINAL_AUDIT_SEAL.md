@@ -4,7 +4,7 @@
 |-------|-------|
 | **OPERATION** | `SYNQDRIVE_PDI_P0_FINAL_AUDIT_SEAL` |
 | **PR** | [#2604](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2604) |
-| **HEAD SHA** | `6a363269e24be4f38fac2823c41f4f80bd5d2187` |
+| **HEAD SHA (final)** | `b5dc2162dba2f899381c6fbff3a8ce8154b5fb15` (includes seal reconciliation commit atop `6a363269e`) |
 | **LATEST_MAIN_SHA** | `33e456a13b567d1178be9c05d363cb00a149fe2c` |
 | **Seal date (UTC)** | 2026-12-10 |
 
