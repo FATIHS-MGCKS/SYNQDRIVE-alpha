@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLanguage } from '../../../i18n/LanguageContext';
 import { api } from '../../../lib/api';
 import type {
   AdminBillingCatalogProductDto,
@@ -37,6 +38,14 @@ import {
   parseMasterBillingSubTab,
   type MasterBillingPricingTab,
 } from './master-billing-navigation';
+import {
+  applyServerSnapshotToForm,
+  draftFormFromVersion,
+  toSaveDraftBody,
+  type PricebookDraftForm,
+  type PricebookMutationCapabilitiesDto,
+} from './master-pricebook-draft-model';
+import { saveDraftPriceVersionComposite } from './master-pricebook-save-draft';
 
 interface BillingPricingTabProps {
   refreshToken?: number;
@@ -52,6 +61,7 @@ export function BillingPricingTab({
   focusProductKey,
   onSubTabChange,
 }: BillingPricingTabProps) {
+  const { t } = useLanguage();
   const pricingTab = parseMasterBillingSubTab(
     activeSubTab,
     MASTER_BILLING_PRICING_TABS.map((tab) => tab.id),
@@ -65,6 +75,10 @@ export function BillingPricingTab({
   const [versions, setVersions] = useState<AdminBillingPriceVersionDto[]>([]);
   const [selectedVersionId, setSelectedVersionId] = useState<string | null>(null);
   const [draftTiers, setDraftTiers] = useState<AdminBillingPriceTierDto[]>([]);
+  const [draftForm, setDraftForm] = useState<PricebookDraftForm | null>(null);
+  const [mutationCapabilities, setMutationCapabilities] =
+    useState<PricebookMutationCapabilitiesDto | null>(null);
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [detailLoading, setDetailLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -127,14 +141,21 @@ export function BillingPricingTab({
       setDetail(book as AdminBillingPricebookDto);
       const vlist = versionList as AdminBillingPriceVersionDto[];
       setVersions(vlist);
-      const draft = vlist.find((version) => version.status === 'DRAFT') ?? vlist[0];
-      if (draft) {
-        setSelectedVersionId(draft.id);
-        setDraftTiers(draft.tiers ?? []);
-      } else {
-        setSelectedVersionId(null);
+      setSelectedVersionId((current) => {
+        const resolved =
+          current && vlist.some((version) => version.id === current)
+            ? vlist.find((version) => version.id === current)
+            : (vlist.find((version) => version.status === 'DRAFT') ?? vlist[0]);
+        if (resolved) {
+          const tiers = resolved.tiers ?? [];
+          setDraftTiers(tiers);
+          setDraftForm(draftFormFromVersion(resolved, tiers));
+          return resolved.id;
+        }
         setDraftTiers([]);
-      }
+        setDraftForm(null);
+        return null;
+      });
     } finally {
       setDetailLoading(false);
     }
@@ -156,11 +177,21 @@ export function BillingPricingTab({
     }
   }, []);
 
+  const loadMutationCapabilities = useCallback(async () => {
+    try {
+      const capabilities = await api.billing.pricebookMutationCapabilities();
+      setMutationCapabilities(capabilities);
+    } catch {
+      setMutationCapabilities(null);
+    }
+  }, []);
+
   const reloadAll = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const [products, books] = await Promise.all([loadCatalog(), loadBooks()]);
+      await loadMutationCapabilities();
       setSelectedBookId((current) => {
         if (current && books.some((book) => book.id === current)) return current;
         const defaultBook =
@@ -174,7 +205,7 @@ export function BillingPricingTab({
     } finally {
       setLoading(false);
     }
-  }, [loadBooks, loadCatalog]);
+  }, [loadBooks, loadCatalog, loadMutationCapabilities]);
 
   useEffect(() => {
     void reloadAll();
@@ -211,9 +242,21 @@ export function BillingPricingTab({
   const selectVersion = (versionId: string) => {
     setSelectedVersionId(versionId);
     const version = versions.find((entry) => entry.id === versionId);
-    setDraftTiers(version?.tiers ?? []);
+    const tiers = version?.tiers ?? [];
+    setDraftTiers(tiers);
+    if (version) {
+      setDraftForm(draftFormFromVersion(version, tiers));
+    } else {
+      setDraftForm(null);
+    }
+    setSaveNotice(null);
     setSimulation(null);
     setStripeMessage(null);
+  };
+
+  const syncDraftTiers = (nextTiers: AdminBillingPriceTierDto[]) => {
+    setDraftTiers(nextTiers);
+    setDraftForm((prev) => (prev ? { ...prev, tiers: nextTiers } : prev));
   };
 
   const updateTierField = (
@@ -221,7 +264,11 @@ export function BillingPricingTab({
     field: keyof AdminBillingPriceTierDto,
     value: number | null,
   ) => {
-    setDraftTiers((prev) => prev.map((tier, i) => (i === index ? { ...tier, [field]: value } : tier)));
+    setDraftTiers((prev) => {
+      const next = prev.map((tier, i) => (i === index ? { ...tier, [field]: value } : tier));
+      setDraftForm((form) => (form ? { ...form, tiers: next } : form));
+      return next;
+    });
   };
 
   const updateTierEuroPrice = (index: number, euroValue: string) => {
@@ -231,37 +278,66 @@ export function BillingPricingTab({
   const addTier = () => {
     const last = draftTiers[draftTiers.length - 1];
     const nextMin = last ? (last.maxVehicles ?? last.minVehicles) + 1 : 1;
-    setDraftTiers((prev) => [
-      ...prev,
-      {
-        id: `new-${Date.now()}`,
-        minVehicles: nextMin,
-        maxVehicles: null,
-        unitPriceCents: null,
-        sortOrder: prev.length,
-      },
-    ]);
+    setDraftTiers((prev) => {
+      const next = [
+        ...prev,
+        {
+          id: `new-${Date.now()}`,
+          minVehicles: nextMin,
+          maxVehicles: null,
+          unitPriceCents: null,
+          sortOrder: prev.length,
+        },
+      ];
+      setDraftForm((form) => (form ? { ...form, tiers: next } : form));
+      return next;
+    });
   };
 
   const removeTier = (index: number) => {
-    setDraftTiers((prev) => prev.filter((_, i) => i !== index));
+    setDraftTiers((prev) => {
+      const next = prev.filter((_, i) => i !== index);
+      setDraftForm((form) => (form ? { ...form, tiers: next } : form));
+      return next;
+    });
   };
 
-  const saveTiers = async () => {
-    if (!selectedVersionId || !isDraft) return;
+  const saveDraftComposite = async () => {
+    if (!selectedVersionId || !isDraft || !draftForm) return;
+    if (mutationCapabilities && !mutationCapabilities.compositeSaveDraft) {
+      setError(t('master.billing.pricing.saveDraft.capabilityBlocked'));
+      return;
+    }
     setSaving(true);
     setError(null);
+    setSaveNotice(null);
     try {
-      await api.billing.replacePriceTiers(
+      const outcome = await saveDraftPriceVersionComposite(
         selectedVersionId,
-        draftTiers.map((tier, index) => ({
-          minVehicles: tier.minVehicles,
-          maxVehicles: tier.maxVehicles,
-          unitPriceCents: tier.unitPriceCents,
-          sortOrder: index,
-        })),
+        toSaveDraftBody(draftForm),
       );
-      if (selectedBookId) await loadDetail(selectedBookId);
+      if (outcome.kind === 'success') {
+        const tiers = outcome.version.tiers ?? draftForm.tiers;
+        setDraftTiers(tiers);
+        setDraftForm(draftFormFromVersion(outcome.version, tiers));
+        if (selectedBookId) await loadDetail(selectedBookId);
+        return;
+      }
+      if (outcome.kind === 'revision_required') {
+        setError(t('master.billing.pricing.saveDraft.revisionRequired'));
+        if (selectedBookId) await loadDetail(selectedBookId);
+        return;
+      }
+      if (outcome.kind === 'stale_revision') {
+        if (outcome.serverSnapshot) {
+          const merged = applyServerSnapshotToForm(outcome.serverSnapshot);
+          setDraftForm(merged);
+          setDraftTiers(merged.tiers);
+        }
+        setSaveNotice(t('master.billing.pricing.saveDraft.staleRevision'));
+        return;
+      }
+      setError(outcome.message);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -287,28 +363,12 @@ export function BillingPricingTab({
 
   const duplicatePublished = async () => {
     if (!selectedBookId) return;
-    const published = versions.find((version) => version.status === 'ACTIVE');
+      const published = versions.find((version) => version.status === 'ACTIVE');
     if (!published) return;
     setSaving(true);
     setError(null);
     try {
-      const draft = (await api.billing.createPriceVersion(selectedBookId, {
-        versionLabel: `Kopie ${published.versionLabel ?? `v${published.versionNumber}`}`,
-      })) as AdminBillingPriceVersionDto;
-      if (published.tiers?.length) {
-        await api.billing.replacePriceTiers(
-          draft.id,
-          published.tiers.map((tier, index) => ({
-            minVehicles: tier.minVehicles,
-            maxVehicles: tier.maxVehicles,
-            unitPriceCents: tier.unitPriceCents,
-            sortOrder: index,
-          })),
-        );
-        if (published.tierMode) {
-          await api.billing.updatePriceVersion(draft.id, { tierMode: published.tierMode as 'VOLUME' | 'GRADUATED' });
-        }
-      }
+      await api.billing.duplicatePriceVersion(published.id);
       await loadDetail(selectedBookId);
     } catch (e) {
       setError((e as Error).message);
@@ -690,20 +750,87 @@ export function BillingPricingTab({
               ))}
             </div>
 
+            {mutationCapabilities && !mutationCapabilities.compositeSaveDraft ? (
+              <p className="text-[11px] sq-tone-warning px-2 py-1 rounded">
+                {t('master.billing.pricing.saveDraft.capabilityBlocked')}
+              </p>
+            ) : null}
+
+            {saveNotice ? (
+              <p className="text-[11px] sq-tone-warning px-2 py-1 rounded">{saveNotice}</p>
+            ) : null}
+
+            {isDraft && draftForm ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <label className="text-xs space-y-1">
+                  <span className="text-muted-foreground">
+                    {t('master.billing.pricing.draft.versionLabel')}
+                  </span>
+                  <input
+                    type="text"
+                    value={draftForm.versionLabel}
+                    onChange={(event) =>
+                      setDraftForm((prev) =>
+                        prev ? { ...prev, versionLabel: event.target.value } : prev,
+                      )
+                    }
+                    className="w-full px-2 py-1.5 rounded border border-border/70 text-xs"
+                  />
+                </label>
+                <label className="text-xs space-y-1">
+                  <span className="text-muted-foreground">
+                    {t('master.billing.pricing.draft.effectiveFrom')}
+                  </span>
+                  <div className="flex gap-2">
+                    <input
+                      type="datetime-local"
+                      value={
+                        draftForm.effectiveFrom
+                          ? draftForm.effectiveFrom.slice(0, 16)
+                          : ''
+                      }
+                      onChange={(event) =>
+                        setDraftForm((prev) =>
+                          prev
+                            ? {
+                                ...prev,
+                                effectiveFrom: event.target.value
+                                  ? new Date(event.target.value).toISOString()
+                                  : null,
+                              }
+                            : prev,
+                        )
+                      }
+                      className="flex-1 px-2 py-1.5 rounded border border-border/70 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDraftForm((prev) => (prev ? { ...prev, effectiveFrom: null } : prev))
+                      }
+                      className="px-2 py-1 rounded border border-border/70 text-[10px]"
+                    >
+                      {t('master.billing.pricing.draft.clearEffectiveFrom')}
+                    </button>
+                  </div>
+                </label>
+              </div>
+            ) : null}
+
             {selectedVersion && (
               <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                 <span>
                   Modell:{' '}
-                  <strong className="text-foreground">{tierModeLabel(selectedVersion.tierMode)}</strong>
+                  <strong className="text-foreground">
+                    {tierModeLabel(draftForm?.tierMode ?? selectedVersion.tierMode)}
+                  </strong>
                 </span>
-                {isDraft ? (
+                {isDraft && draftForm ? (
                   <select
-                    value={selectedVersion.tierMode}
+                    value={draftForm.tierMode}
                     onChange={(event) => {
                       const tierMode = event.target.value as 'VOLUME' | 'GRADUATED';
-                      void api.billing
-                        .updatePriceVersion(selectedVersion.id, { tierMode })
-                        .then(() => (selectedBookId ? loadDetail(selectedBookId) : undefined));
+                      setDraftForm((prev) => (prev ? { ...prev, tierMode } : prev));
                     }}
                     className="px-2 py-1 rounded border border-border/70 text-xs"
                   >
@@ -828,11 +955,16 @@ export function BillingPricingTab({
                   </button>
                   <button
                     type="button"
-                    onClick={() => void saveTiers()}
-                    disabled={saving || tierIssues.some((issue) => issue.kind !== 'missing_price')}
+                    onClick={() => void saveDraftComposite()}
+                    disabled={
+                      saving ||
+                      !draftForm ||
+                      (mutationCapabilities != null && !mutationCapabilities.compositeSaveDraft) ||
+                      tierIssues.some((issue) => issue.kind !== 'missing_price')
+                    }
                     className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[var(--brand)] text-white"
                   >
-                    Entwurf speichern
+                    {t('master.billing.pricing.saveDraft.button')}
                   </button>
                   <button
                     type="button"

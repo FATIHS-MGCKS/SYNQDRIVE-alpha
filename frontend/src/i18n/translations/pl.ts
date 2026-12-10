@@ -20,6 +20,7 @@ import { masterProductCommercialPl } from './master.productCommercial.pl';
 import { masterProductCatalogPl } from './master.productCatalog.pl';
 import { masterCreditManagementPl } from './master.creditManagement.pl';
 import { masterBillingInvoicesPl } from './master.billing.invoices.pl';
+import { masterBillingPricingPl } from './master.billing.pricing.pl';
 import { masterCvTechnicalSpecsPl } from './master.cv.technicalSpecs.pl';
 import { masterCvDimoPrivilegePl } from './master.cv.dimoPrivilege.pl';
 import { masterCvOemSpecsPl } from './master.cv.oemSpecs.pl';
@@ -232,6 +233,7 @@ export const pl = {
   ...masterProductCatalogPl,
   ...masterCreditManagementPl,
   ...masterBillingInvoicesPl,
+  ...masterBillingPricingPl,
   ...masterCvTechnicalSpecsPl,
   ...masterCvDimoPrivilegePl,
   ...masterCvOemSpecsPl,

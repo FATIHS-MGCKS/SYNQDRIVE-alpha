@@ -20,6 +20,7 @@ import { masterProductCommercialIt } from './master.productCommercial.it';
 import { masterProductCatalogIt } from './master.productCatalog.it';
 import { masterCreditManagementIt } from './master.creditManagement.it';
 import { masterBillingInvoicesIt } from './master.billing.invoices.it';
+import { masterBillingPricingIt } from './master.billing.pricing.it';
 import { masterCvTechnicalSpecsIt } from './master.cv.technicalSpecs.it';
 import { masterCvDimoPrivilegeIt } from './master.cv.dimoPrivilege.it';
 import { masterCvOemSpecsIt } from './master.cv.oemSpecs.it';
@@ -232,6 +233,7 @@ export const it = {
   ...masterProductCatalogIt,
   ...masterCreditManagementIt,
   ...masterBillingInvoicesIt,
+  ...masterBillingPricingIt,
   ...masterCvTechnicalSpecsIt,
   ...masterCvDimoPrivilegeIt,
   ...masterCvOemSpecsIt,

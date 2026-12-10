@@ -105,6 +105,7 @@ export interface AdminBillingPriceVersionDto {
   versionLabel: string | null;
   status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED' | string;
   tierMode: string;
+  lockVersion?: number;
   effectiveFrom: string | null;
   effectiveTo?: string | null;
   publishedAt?: string | null;
