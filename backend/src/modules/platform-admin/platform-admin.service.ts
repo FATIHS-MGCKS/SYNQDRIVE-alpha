@@ -14,7 +14,12 @@ import {
   buildPlatformOperationalEvaluationInput,
   evaluateCanonicalPlatformOperationalStatus,
 } from './platform-operational-status.evaluator';
+import { PlatformOpsInfrastructureService } from './platform-ops-infrastructure.service';
 import { DimoAuthService } from '../dimo/dimo-auth.service';
+import {
+  evaluateBackendReplicaCoverage,
+  resolveExpectedBackendTargets,
+} from '../../synq/platform-operational-status';
 import { platformPruneDisabledException } from './platform-prune.errors';
 import {
   type ConsumerPlatformHealthDto,
@@ -58,6 +63,7 @@ export class PlatformAdminService {
     private readonly queueMonitoring: QueueMonitoringService,
     private readonly dimoAuth: DimoAuthService,
     private readonly config: ConfigService,
+    private readonly opsInfrastructure: PlatformOpsInfrastructureService,
   ) {}
 
   async getDashboardStats(): Promise<DashboardStats> {
@@ -210,6 +216,16 @@ export class PlatformAdminService {
   }
 
   // ── API & Worker Monitoring (Master Admin) ─────────────────────────────
+
+  /** PAD-DEC-011: newest successful poll timestamp (not bounded window aggregate). */
+  async getNewestSuccessfulPollObservation(): Promise<{ observedAt: string | null }> {
+    const row = await this.prisma.dimoPollLog.findFirst({
+      where: { status: DimoPollStatus.SUCCESS },
+      orderBy: { startedAt: 'desc' },
+      select: { startedAt: true },
+    });
+    return { observedAt: row?.startedAt ? row.startedAt.toISOString() : null };
+  }
 
   async getMonitoringSummary(params?: { from?: string; to?: string }) {
     const now = new Date();
@@ -509,7 +525,12 @@ export class PlatformAdminService {
     const now = new Date();
     const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
 
-    const [readiness, monitoring, alerts, queueSnapshot, dimoCounts] = await Promise.all([
+    const expectedBackendTargets = resolveExpectedBackendTargets(
+      this.config.get<string>('SYNQDRIVE_EXPECTED_BACKEND_TARGETS'),
+    );
+
+    const [readiness, monitoring, alerts, queueSnapshot, dimoCounts, livePollObservation, replicaUp] =
+      await Promise.all([
       this.healthService.checkReadiness(),
       this.getMonitoringSummary({
         from: oneHourAgo.toISOString(),
@@ -524,6 +545,8 @@ export class PlatformAdminService {
         this.prisma.dimoVehicle.count(),
         this.prisma.dimoVehicle.count({ where: { connectionStatus: 'CONNECTED' } }),
       ]),
+      this.getNewestSuccessfulPollObservation(),
+      this.opsInfrastructure.queryBackendReplicaUpSamples(),
     ]);
 
     const tokenHealth = this.dimoAuth.getHealthSnapshot();
@@ -544,9 +567,23 @@ export class PlatformAdminService {
       : null;
 
     const generatedAt = now.toISOString();
+    const monitoringObservedAt = livePollObservation.observedAt;
+    const monitoringCollectedInComposition = monitoringObservedAt != null;
+    const replicaCollectedInComposition = replicaUp != null && expectedBackendTargets.length > 0;
+    const backendReplica =
+      expectedBackendTargets.length > 0
+        ? evaluateBackendReplicaCoverage({
+            expectedMembership: expectedBackendTargets,
+            prometheusSamples: replicaUp?.samples ?? [],
+            observedAtIso: replicaUp?.observedAt ?? null,
+            evaluationNowMs: Date.parse(generatedAt),
+            collectedInComposition: replicaCollectedInComposition,
+          })
+        : null;
     const evaluation = evaluateCanonicalPlatformOperationalStatus(
       buildPlatformOperationalEvaluationInput({
         readinessStatus: readiness.status,
+        readinessObservedAt: readiness.checkedAt ?? generatedAt,
         readinessCollectedInComposition: true,
         queueSnapshot: queueSnapshot,
         queueCollectedInComposition: true,
@@ -554,13 +591,14 @@ export class PlatformAdminService {
         queueWarningCount: queueWarning,
         monitoringSystemHealth: monitoring.systemHealth,
         monitoringConfigured: true,
-        // A fresh database query does not make the bounded historical aggregate current.
-        monitoringCollectedInComposition: false,
+        monitoringObservedAt,
+        monitoringCollectedInComposition,
         monitoring,
         alerts,
         alertsLiveCompositionFetch: true,
         resilience: null,
         compositionGeneratedAt: generatedAt,
+        backendReplica,
       }),
     );
     const overallStatus: 'healthy' | 'warning' | 'critical' | 'unknown' = evaluation.overall;
@@ -569,6 +607,12 @@ export class PlatformAdminService {
       generatedAt,
       overallStatus,
       readiness,
+      observations: {
+        monitoringObservedAt,
+        monitoringCollectedInComposition,
+        monitoringHistoricalWindowQueriedInComposition: true,
+        backendReplicaCoverage: backendReplica?.evidence ?? null,
+      },
       monitoring,
       alerts: alerts.slice(0, 10),
       queues,

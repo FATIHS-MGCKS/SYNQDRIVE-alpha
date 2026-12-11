@@ -91,9 +91,10 @@ describe('master-dashboard-arch-boundary (P3-ARC-01, P3-ARC-02)', () => {
     expect(violations).toEqual([]);
   });
 
-  it('documents PAD-CON-001 ops projection import debt until P3-PR3 (not enforced on ops in P3-PR1)', () => {
+  it('P3-ARC-03: Platform Ops must not import legacy module-local projection shim', () => {
     const opsPath = join(repoRoot, 'backend/src/modules/platform-admin/platform-ops.service.ts');
     const opsSource = readFileSync(opsPath, 'utf8');
-    expect(opsSource).toContain("from './platform-operational-status.projection'");
+    expect(opsSource).not.toContain("from './platform-operational-status.projection'");
+    expect(opsSource).toContain('platform-operational-dashboard-projection');
   });
 });

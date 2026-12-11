@@ -16,7 +16,7 @@ import {
 import {
   buildDashboardIncidents,
   computeDomainStatus,
-} from './platform-operational-status.projection';
+} from '../../synq/platform-operational-status/platform-operational-dashboard-projection';
 import type { DashboardIncidentDto } from './platform-dashboard.types';
 import { PlatformOpsAlertmanagerService } from './platform-ops-alertmanager.service';
 import { PlatformOpsInfrastructureService } from './platform-ops-infrastructure.service';
