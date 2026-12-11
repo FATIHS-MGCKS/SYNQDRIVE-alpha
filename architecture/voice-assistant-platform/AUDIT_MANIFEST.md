@@ -2,7 +2,8 @@
 
 | Gate | Status |
 |------|--------|
-| P0 repository-wide discovery | **COMPLETE** (`SYNQDRIVE_VAI_P0_CURRENT_STATE_AND_AUTHORITY_AUDIT`) |
+| P0 repository-wide discovery | **COMPLETE** |
+| P0 final audit seal | **COMPLETE** (`SYNQDRIVE_VAI_P0_FINAL_AUDIT_SEAL` — `evidence/P0_FINAL_SEAL_EVIDENCE.md`) |
 | Historical audits reconciled | **COMPLETE** (see `CURRENT_STATE.md`) |
 | Provider inventory (Twilio + ElevenLabs) | **COMPLETE** (repo; provider live **UNVERIFIED**) |
 | Master Admin UX audit | **COMPLETE** (code-based) |

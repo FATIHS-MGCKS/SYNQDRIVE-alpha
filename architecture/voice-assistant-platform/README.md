@@ -6,6 +6,7 @@
 | **Registry coverage status** | `AUDIT_IN_PROGRESS` |
 | **Authority-native status** | P0 repository audit **COMPLETE** (2025-12-11) · Production baseline **PARTIAL** |
 | **Workstream ID** | `VAI` (provisional label for Cursor Projects) |
+| **P0 seal** | `evidence/P0_FINAL_SEAL_EVIDENCE.md` (2026-12-11) |
 
 ## Mandatory entry documents
 
@@ -18,6 +19,9 @@
 7. [decisions/DECISION_REGISTER.md](decisions/DECISION_REGISTER.md)
 8. [evidence/EVIDENCE_INDEX.md](evidence/EVIDENCE_INDEX.md)
 9. [research/CHANGE_LEDGER.md](research/CHANGE_LEDGER.md)
+10. [decisions/OWNER_REQUIREMENTS.md](decisions/OWNER_REQUIREMENTS.md)
+11. [evidence/P0_FINAL_SEAL_EVIDENCE.md](evidence/P0_FINAL_SEAL_EVIDENCE.md)
+12. [evidence/EVIDENCE_DEFERRAL_REGISTER.md](evidence/EVIDENCE_DEFERRAL_REGISTER.md)
 
 ## Supporting P0 audits
 

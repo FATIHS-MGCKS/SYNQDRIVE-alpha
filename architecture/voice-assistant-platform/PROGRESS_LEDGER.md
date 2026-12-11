@@ -17,4 +17,14 @@
 
 **Verdict:** P0 audit **COMPLETE** for declared repository scope; production voice **UNVERIFIED**; **P1 not started**.
 
-**CI (2025-12-11):** PR #2622 — all checks **pass**, including `Release isolation proof (exact head SHA)` and `CI gate (Master Dashboard certification)` (E-P0-11).
+**CI (2026-12-11):** PR #2622 @ `0e245f834` — P2B.5 gate **pass** (E-P0-11).
+
+## VAI-P0-SEAL-2026-12-11 — Final audit reconciliation
+
+| Field | Value |
+|-------|-------|
+| **Operation** | `SYNQDRIVE_VAI_P0_FINAL_AUDIT_SEAL` |
+| **Deliverables** | Findings/inventory reconciliation, security root-cause analysis, owner commercial requirements, evidence deferral register, `P0_FINAL_SEAL_EVIDENCE.md` |
+| **FINDINGS_TOTAL** | **27** (was erroneously reported as 36) |
+| **COMPONENTS_EXISTING_TOTAL** | **96** primary-status rows (was erroneously 118 multi-label) |
+| **Verdict** | **CONDITIONAL PASS** — docs seal only; production **NO-GO** preserved |

@@ -3,16 +3,16 @@
 **Workstream ID (provisional):** `VAI`  
 **Canonical module:** Voice Assistant Platform (**Core**)
 
-## Collision summary
+## Collision summary (reconciled — seal 2026-12-11)
 
-| Collision | Parties | SSOT today | Risk |
-|-----------|---------|------------|------|
-| COL-01 | `VoiceConversation` vs Communication canonical thread | Native row + C4 projection to `CommunicationConversation` | Duplicate UX if both lists exposed (mitigated: C13 removed org voice conversation list) |
-| COL-02 | `voice-billing` minute ledger vs platform `billing` addons | Separate modules; `addon.voice_agent` not wired to routes | Commercial bypass |
-| COL-03 | `TwilioWebhookEvent` vs `VoiceProviderWebhookEvent` | Both written on Twilio ingress | Audit reconciliation |
-| COL-04 | `ElevenLabsService` vs `ElevenLabsProviderAdapter` | Both in `VoiceAssistantService` paths | Schema drift |
-| COL-05 | Master `controlPlane.*` vs legacy `admin.overview` APIs | UI uses control plane only | Dead API surface |
-| COL-06 | Rental `BookingsService` vs `VOICE_BOOKING_READ_PORT` | Port for MCP reads (**closed**); entity resolver still Prisma booking reads | Boundary regression watch |
+| ID | Parties | SSOT implementation | Write paths | Impact | Findings | Owner decision |
+|----|---------|----------------------|-------------|--------|----------|----------------|
+| COL-01 | `VoiceConversation` vs CC thread | Native row authoritative; C4 projection read model | Webhook → lifecycle → projection | Low UX if dual lists (mitigated C13) | — | None — monitor |
+| COL-02 | `voice-billing` vs platform `billing` addon | **Split:** SKU in billing; minutes in voice-billing | Separate controllers | Commercial bypass / confusion | F-P1-001, F-P2-009 | ODC-VAI-003, ODC-VAI-COM-* |
+| COL-03 | `TwilioWebhookEvent` vs unified webhook event | Twilio always logs legacy; unified when ingestion **on** | `twilio-webhook.service.ts` | Duplicate audit rows | F-P2-001, F-P0-003 | Consolidate in P1 |
+| COL-04 | `ElevenLabsService` vs `ElevenLabsProviderAdapter` | Adapter intended SSOT; legacy service still injected | Assistant + admin paths | Drift | F-P2-002 | Deprecate legacy |
+| COL-05 | `controlPlane.*` vs `admin.overview` | Control plane SSOT for UI | Master admin HTTP | Dead routes | F-P3-004 | Remove or document |
+| COL-06 | `BookingsService` vs `VOICE_BOOKING_READ_PORT` | Port for MCP (**closed** V-P0-03); resolver uses Prisma | MCP tools | Regression risk | — | Watch entity resolver |
 
 ## Entity authority matrix
 

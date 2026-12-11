@@ -23,3 +23,25 @@ Append-only. P0 records **existing** binding decisions and **P1 Owner Decision c
 | ODC-VAI-006 | **Recording/transcript retention** | GDPR consent, retention periods, Communication Center vs native `VoiceConversation` |
 | ODC-VAI-007 | **Write-tool policy** | MCP controlled writes + human approval vs read-only gateway for initial production |
 | ODC-VAI-008 | **i18n policy for Master control plane** | German-only hardcoded UI vs 9-locale `master.voice.*` packs |
+
+### Commercial ODC expansion (parameters **unapproved**)
+
+Owner requirements **OR-VAI-CR-01..03** confirmed — see `OWNER_REQUIREMENTS.md`. Each row needs P1 Owner choice:
+
+| Candidate ID | Topic |
+|--------------|-------|
+| ODC-VAI-COM-01 | Free trial vs free test allowance (scoped test calls / minutes) |
+| ODC-VAI-COM-02 | Trial eligibility (plan tier, Master allowlist) |
+| ODC-VAI-COM-03 | Trial duration and included minutes |
+| ODC-VAI-COM-04 | Trial spending limits (provider cost caps) |
+| ODC-VAI-COM-05 | Fixed-price add-on vs usage-based overage |
+| ODC-VAI-COM-06 | Number recurring charges pass-through |
+| ODC-VAI-COM-07 | Subscription activation and trial-to-paid conversion |
+| ODC-VAI-COM-08 | Suspension after limits / non-payment |
+| ODC-VAI-COM-09 | Usage reconciliation (failed/abandoned/transfer calls) |
+| ODC-VAI-COM-10 | Currency, tax, Stripe Pricebook wiring (**canonical Billing authority**) |
+| ODC-VAI-COM-11 | Master Admin configurable Voice add-on pricing UI (OR-VAI-CR-03) |
+| ODC-VAI-COM-12 | Cost/margin visibility for Master Admin |
+| ODC-VAI-COM-13 | Abuse prevention on free test (concurrent calls, destination policy) |
+
+**Recommendation (coordinator, not Owner approval):** Implement commercial gates through existing **Billing & Pricebook** + `voice-billing` ledger; free test via **protection limits** + explicit trial SKU — not unlimited provider spend.

@@ -19,7 +19,11 @@
 7. Usage/billing (20 org cap)  
 8. Audit events  
 
-## UX verdict (Owner concern: **insufficient**)
+## Owner product position (recorded)
+
+The Owner has explicitly judged the current Master Admin Voice configuration experience **insufficient** for professional operations (raw technical fields, weak workflows). This is a **confirmed product requirement** for a future Voice Infrastructure Control Center (`ODC-VAI-004`, `OR-VAI-CR-03`) — **not** satisfied by P0 audit documentation alone.
+
+## UX verdict (code-based review)
 
 | Criteria | Rating | Notes |
 |----------|--------|-------|

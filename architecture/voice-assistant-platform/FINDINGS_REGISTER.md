@@ -43,6 +43,9 @@
 | VAI-F-P2-006 | API contract test drift | Characterization expects removed conversations list route | C13.4 removal | Update test |
 | VAI-F-P2-007 | Authority | Flat `architecture/VOICE_AI_*` docs vs `voice-assistant-platform/` partial authority | 20+ flat files | Consolidate navigation in authority |
 | VAI-F-P2-008 | Usage | Master usage tab loads billing for slice(0,20) orgs silently drops failures | `VoiceAssistantAdminView.tsx` | Pagination + errors |
+| VAI-F-P2-009 | Commercial | Dual enforcement: platform addon vs VoiceSubscription/policy | See `BILLING_AND_ENTITLEMENT_AUDIT.md` | Align commercial gates |
+| VAI-F-P2-010 | Security surface | MCP `/mcp/voice` JWT-exempt allowlist | `auth.guard.ts` | Document alternate bearer |
+| VAI-F-P2-011 | Security dev | Twilio signature skip when auth token empty (non-prod) | `twilio-webhook.service.ts` | Fail-closed in prod |
 
 ## P3 — Low
 
@@ -55,4 +58,28 @@
 
 ---
 
-**Totals (this register):** P0: 4 · P1: 8 · P2: 8 · P3: 4 · **36 findings**
+## Register reconciliation (final seal)
+
+| Artifact | Count | Notes |
+|----------|------:|-------|
+| **Unique findings** (`VAI-F-*`) | **27** | Severity sum = FINDINGS_TOTAL |
+| P0 / P1 / P2 / P3 | 4 / 8 / 11 / 4 | |
+| **Authority collisions** (`COL-*`) | **6** | `AUTHORITY_MAP.md` — **not** findings |
+| **Owner requirements** (`OR-VAI-CR-*`) | **3** | `decisions/OWNER_REQUIREMENTS.md` — **not** findings |
+| **Prior erroneous TOTAL=36** | — | Mistake: 24 findings + 6 collisions + 3 ORs + rounding |
+
+### Root-cause overlaps (findings)
+
+| Primary | Related |
+|---------|---------|
+| VAI-F-P1-001 | VAI-F-P2-009 |
+| VAI-F-P0-003 | VAI-F-P2-001 / COL-03 (dual webhook when ingestion on) |
+| VAI-F-P1-003 | Org lifecycle P3 guard vs stale voice characterization mocks |
+
+### Status
+
+| Status | IDs |
+|--------|-----|
+| **Open** | All `VAI-F-*` |
+| **Superseded** | None |
+| **Deferred** | Production verification items → `evidence/EVIDENCE_DEFERRAL_REGISTER.md` |
