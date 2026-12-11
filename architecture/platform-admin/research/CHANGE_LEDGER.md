@@ -2,6 +2,8 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-11 | P3-PR4: Redis read-model section cache (`md:v2` keys, generation fence, identity fingerprint, fail-closed invalidation); composer technical cache path; `master-dashboard-cache-security.p3.spec.ts` | P3-PR4 PR |
+| 2026-12-11 | P3-PR3 merge attestation + PROGRESS_LEDGER conflict reconciliation | #2619 |
 | 2026-12-11 | P3-PR3: synq operational projection; PAD-DEC-011 live poll observation; PAD-DEC-012 replica coverage + Prometheus up; arch-boundary flip; P3 contract tests | P3-PR3 PR |
 | 2026-12-11 | P3-PR2: connectivity section readers (SIG 01–03, 06, 10); composeEnvelope technical slot; checkReadiness checkedAt; DIMO domain map fix | P3-PR2 PR |
 | 2026-12-10 | P3-PR1: master-dashboard-read-model scaffold; envelope.schema.json v1.0.0; arch-boundary + v2 contract jest | P3-PR1 PR |

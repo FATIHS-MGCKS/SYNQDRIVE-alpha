@@ -268,10 +268,9 @@ export class PlatformDashboardService implements OnModuleInit {
   }
 
   /** P3-PR2 delegate-only entry: V2 envelope preview without mutating legacy operational dashboard. */
-  previewMasterDashboardV2Envelope(options?: {
-    correlationId?: string;
-    now?: Date;
-  }): Promise<MasterDashboardV2ReadModelEnvelope> {
+  previewMasterDashboardV2Envelope(
+    options?: import('./master-dashboard-read-model/master-dashboard-read-model.composer').MasterDashboardComposeEnvelopeOptions,
+  ): Promise<MasterDashboardV2ReadModelEnvelope> {
     return this.readModelComposer.composeEnvelope(options);
   }
 
