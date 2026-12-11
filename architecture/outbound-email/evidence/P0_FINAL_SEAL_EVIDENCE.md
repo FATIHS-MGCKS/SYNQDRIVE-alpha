@@ -4,7 +4,7 @@
 |-------|-------|
 | **Operation** | `SYNQDRIVE_EMI_P0_FINAL_AUDIT_SEAL` |
 | **PR** | [#2621](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2621) |
-| **PR HEAD SHA (exact-head for seal v2)** | `3c9b9481a2c40cafa5ec5f30e9078f8d68e23458` |
+| **PR HEAD SHA (exact-head)** | `a00d3f8e48b08efcd5ce16cf1e176731c6a881d2` |
 | **Base `origin/main`** | `c6279bac7fc176be8dc52b1ce1fd79302632218c` |
 | **Merge-base** | `c6279bac7fc176be8dc52b1ce1fd79302632218c` (branch is direct descendant of main) |
 | **Seal timestamp** | 2026-12-11 (Europe/Berlin) |
@@ -65,7 +65,7 @@ Historical finding IDs preserved; overlaps documented, not merged.
 | **GITHUB_MERGE_STATE_STATUS** | blocked (pending checks / branch protection) |
 | **Stale green certification** | **NOT APPLIED** |
 
-**External blocker note:** If checks remain queued beyond repository SLA, seal is **CONDITIONAL** until terminal CI on `74cf36b88`.
+**External blocker note:** Seal is **CONDITIONAL** until terminal SUCCESS on all required checks for `3c9b9481a`.
 
 ## Certification statement
 
