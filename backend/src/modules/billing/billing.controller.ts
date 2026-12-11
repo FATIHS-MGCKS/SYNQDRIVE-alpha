@@ -8,8 +8,6 @@ import {
 
   Put,
 
-  Patch,
-
   Delete,
 
   Body,
@@ -99,11 +97,7 @@ import {
 
   CreateSubscriptionDto,
 
-  PatchPriceVersionDto,
-
   PublishPriceVersionDto,
-
-  ReplaceTiersDto,
 
   SaveDraftPriceVersionDto,
 
@@ -1426,51 +1420,6 @@ export class BillingController {
 
 
 
-  @Patch('admin/billing/price-versions/:versionId')
-
-  @Roles('MASTER_ADMIN')
-
-  async patchPriceVersion(
-
-    @Param('versionId') versionId: string,
-
-    @Body() body: PatchPriceVersionDto,
-
-    @Req() req: any,
-
-  ) {
-
-    if (body.lockVersion == null) throw draftRevisionRequired();
-
-    return this.pricebookService.patchDraftVersion(
-
-      versionId,
-
-      {
-
-        lockVersion: body.lockVersion,
-
-        versionLabel: body.versionLabel,
-
-        effectiveFrom:
-          body.effectiveFrom === null
-            ? null
-            : body.effectiveFrom
-              ? new Date(body.effectiveFrom)
-              : undefined,
-
-        tierMode: body.tierMode,
-
-      },
-
-      req?.user?.id,
-
-    );
-
-  }
-
-
-
   @Put('admin/billing/price-versions/:versionId/draft')
 
   @Roles('MASTER_ADMIN')
@@ -1513,35 +1462,6 @@ export class BillingController {
 
 
 
-  @Put('admin/billing/price-versions/:versionId/tiers')
-
-  @Roles('MASTER_ADMIN')
-
-  async replaceDraftTiers(
-
-    @Param('versionId') versionId: string,
-
-    @Body() body: ReplaceTiersDto,
-
-    @Req() req: any,
-
-  ) {
-
-    if (body.lockVersion == null) throw draftRevisionRequired();
-
-    return this.pricebookService.replaceDraftTiers(
-
-      versionId,
-
-      body.lockVersion,
-
-      body.tiers,
-
-      req?.user?.id,
-
-    );
-
-  }
 
 
 
