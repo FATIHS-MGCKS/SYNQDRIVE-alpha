@@ -93,12 +93,6 @@ export interface SaveDraftMutationInput {
   tiers: PricebookTierMutationInput[];
 }
 
-export interface LegacyDraftPatchInput {
-  lockVersion: number;
-  versionLabel?: string;
-  effectiveFrom?: Date | null;
-  tierMode?: BillingTierMode;
-}
 
 export interface PublishPriceVersionInput {
   actorUserId?: string;
@@ -411,99 +405,6 @@ export class PricebookMutationAuthorityService implements OnModuleDestroy {
         before: mapVersion(before.version, before.tiers),
         after: mapVersion(after.version, after.tiers),
         changedFields: ['versionLabel', 'effectiveFrom', 'tierMode', 'tiers', 'lockVersion'],
-      });
-      return mapVersion(after.version, after.tiers);
-    },
-      executionDeadline,
-    );
-  }
-
-  async patchDraftVersionLegacy(
-    priceVersionId: string,
-    input: LegacyDraftPatchInput,
-    actorUserId?: string,
-  ) {
-    const executionDeadline = this.beginMutationExecutionBudget();
-    const priceBookId = await this.routePriceBookIdForVersion(priceVersionId, executionDeadline);
-    return this.withBookMutation(
-      priceBookId,
-      async (client) => {
-      const before = await this.lockVersionContext(client, priceVersionId, priceBookId);
-      this.assertEditableDraft(before.version);
-      await this.assertRevision(client, before.version, before.tiers, input.lockVersion);
-      const label = this.validateVersionLabel(
-        input.versionLabel ?? before.version.version_label ?? '',
-      );
-
-      await client.query(
-        `UPDATE billing_price_versions
-         SET version_label = $2,
-             effective_from = $3,
-             tier_mode = $4,
-             lock_version = lock_version + 1,
-             updated_at = transaction_timestamp()
-         WHERE id = $1`,
-        [
-          priceVersionId,
-          label,
-          input.effectiveFrom === undefined ? before.version.effective_from : input.effectiveFrom,
-          input.tierMode ?? before.version.tier_mode,
-        ],
-      );
-      const after = await this.loadVersion(client, priceVersionId, priceBookId);
-      await this.insertAudit(client, {
-        actorUserId,
-        action: 'PRICE_DRAFT_SAVED',
-        entityType: 'BillingPriceVersion',
-        entityId: priceVersionId,
-        before: mapVersion(before.version, before.tiers),
-        after: mapVersion(after.version, after.tiers),
-        reason: 'legacy_patch_adapter',
-        changedFields: ['versionLabel', 'effectiveFrom', 'tierMode', 'lockVersion'],
-      });
-      return mapVersion(after.version, after.tiers);
-    },
-      executionDeadline,
-    );
-  }
-
-  async replaceDraftTiersLegacy(
-    priceVersionId: string,
-    lockVersion: number,
-    tiersInput: PricebookTierMutationInput[],
-    actorUserId?: string,
-  ) {
-    const executionDeadline = this.beginMutationExecutionBudget();
-    const priceBookId = await this.routePriceBookIdForVersion(priceVersionId, executionDeadline);
-    return this.withBookMutation(
-      priceBookId,
-      async (client) => {
-      const before = await this.lockVersionContext(client, priceVersionId, priceBookId);
-      this.assertEditableDraft(before.version);
-      await this.assertRevision(client, before.version, before.tiers, lockVersion);
-      const tiers = this.validateTiers(tiersInput, before.book.currency);
-
-      await this.assertDraftTierReplacementAllowed(client, before.tiers);
-      await client.query('DELETE FROM billing_price_tiers WHERE price_version_id = $1', [
-        priceVersionId,
-      ]);
-      await this.insertTiers(client, priceVersionId, tiers);
-      await client.query(
-        `UPDATE billing_price_versions
-         SET lock_version = lock_version + 1, updated_at = transaction_timestamp()
-         WHERE id = $1`,
-        [priceVersionId],
-      );
-      const after = await this.loadVersion(client, priceVersionId, priceBookId);
-      await this.insertAudit(client, {
-        actorUserId,
-        action: 'PRICE_DRAFT_SAVED',
-        entityType: 'BillingPriceVersion',
-        entityId: priceVersionId,
-        before: mapVersion(before.version, before.tiers),
-        after: mapVersion(after.version, after.tiers),
-        reason: 'legacy_tiers_adapter',
-        changedFields: ['tiers', 'lockVersion'],
       });
       return mapVersion(after.version, after.tiers);
     },

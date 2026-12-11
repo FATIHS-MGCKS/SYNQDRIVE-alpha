@@ -56,5 +56,6 @@ psql -v ON_ERROR_STOP=1 -U "$PG_USER" -d "$EPHEMERAL_DB" \
 
 export PRICEBOOK_PUBLISH_POSTGRES_INTEGRATION=1
 npm run test:billing:pricebook-publish:postgres
+npm run test:billing:pricebook:p7:certification
 
 log 'PASS'

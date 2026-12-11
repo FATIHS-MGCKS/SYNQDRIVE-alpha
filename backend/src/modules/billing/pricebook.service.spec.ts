@@ -12,8 +12,6 @@ describe('PricebookService mutation delegation', () => {
     };
     mutations = {
       saveDraftVersion: jest.fn(),
-      patchDraftVersionLegacy: jest.fn(),
-      replaceDraftTiersLegacy: jest.fn(),
       publishVersion: jest.fn(),
       archiveDraftVersion: jest.fn(),
       duplicatePublishedAsDraft: jest.fn(),
@@ -21,24 +19,6 @@ describe('PricebookService mutation delegation', () => {
       createDraftVersion: jest.fn(),
     };
     svc = new PricebookService(prisma, mutations);
-  });
-
-  it('delegates legacy tiers with an explicit revision', async () => {
-    mutations.replaceDraftTiersLegacy.mockResolvedValue({ id: 'v1', lockVersion: 4 });
-    await expect(
-      svc.replaceDraftTiers(
-        'v1',
-        3,
-        [{ minVehicles: 1, maxVehicles: 10, unitPriceCents: 100 }],
-        'actor',
-      ),
-    ).resolves.toEqual({ id: 'v1', lockVersion: 4 });
-    expect(mutations.replaceDraftTiersLegacy).toHaveBeenCalledWith(
-      'v1',
-      3,
-      [{ minVehicles: 1, maxVehicles: 10, unitPriceCents: 100 }],
-      'actor',
-    );
   });
 
   it('delegates composite SaveDraft unchanged', async () => {

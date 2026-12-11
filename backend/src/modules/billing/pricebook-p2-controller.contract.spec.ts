@@ -1,4 +1,3 @@
-import { HttpStatus } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { ROLES_KEY } from '@shared/decorators/roles.decorator';
@@ -7,8 +6,6 @@ import { SaveDraftPriceVersionDto } from './dto/billing.dto';
 
 describe('P2 pricebook HTTP contract', () => {
   const pricebookService = {
-    patchDraftVersion: jest.fn(),
-    replaceDraftTiers: jest.fn(),
     saveDraftVersion: jest.fn(),
     duplicatePublishedAsDraft: jest.fn(),
   };
@@ -17,56 +14,6 @@ describe('P2 pricebook HTTP contract', () => {
   } as unknown as BillingController;
 
   beforeEach(() => jest.clearAllMocks());
-
-  it('returns 428 DRAFT_REVISION_REQUIRED when legacy PATCH omits lockVersion', async () => {
-    await expect(
-      BillingController.prototype.patchPriceVersion.call(
-        controller,
-        'version-1',
-        { versionLabel: 'changed' },
-        { user: { id: 'master' } },
-      ),
-    ).rejects.toMatchObject({
-      status: HttpStatus.PRECONDITION_REQUIRED,
-      response: expect.objectContaining({ code: 'DRAFT_REVISION_REQUIRED' }),
-    });
-    expect(pricebookService.patchDraftVersion).not.toHaveBeenCalled();
-  });
-
-  it('returns 428 DRAFT_REVISION_REQUIRED when legacy tier PUT omits lockVersion', async () => {
-    await expect(
-      BillingController.prototype.replaceDraftTiers.call(
-        controller,
-        'version-1',
-        { tiers: [{ minVehicles: 1, unitPriceCents: 100 }] },
-        { user: { id: 'master' } },
-      ),
-    ).rejects.toMatchObject({
-      status: HttpStatus.PRECONDITION_REQUIRED,
-      response: expect.objectContaining({ code: 'DRAFT_REVISION_REQUIRED' }),
-    });
-    expect(pricebookService.replaceDraftTiers).not.toHaveBeenCalled();
-  });
-
-  it('returns 428 DRAFT_REVISION_REQUIRED when composite SaveDraft omits lockVersion', async () => {
-    await expect(
-      BillingController.prototype.saveDraftPriceVersion.call(
-        controller,
-        'version-1',
-        {
-          versionLabel: 'v1',
-          effectiveFrom: null,
-          tierMode: 'VOLUME',
-          tiers: [{ minVehicles: 1, unitPriceCents: 100 }],
-        },
-        { user: { id: 'master' } },
-      ),
-    ).rejects.toMatchObject({
-      status: HttpStatus.PRECONDITION_REQUIRED,
-      response: expect.objectContaining({ code: 'DRAFT_REVISION_REQUIRED' }),
-    });
-    expect(pricebookService.saveDraftVersion).not.toHaveBeenCalled();
-  });
 
   it('passes explicit null effectiveFrom and the complete editor payload in one call', async () => {
     pricebookService.saveDraftVersion.mockResolvedValue({
@@ -118,8 +65,6 @@ describe('P2 pricebook HTTP contract', () => {
   it.each([
     'saveDraftPriceVersion',
     'duplicatePriceVersion',
-    'patchPriceVersion',
-    'replaceDraftTiers',
     'publishPriceVersion',
     'archivePriceVersion',
   ] as const)('%s remains MASTER_ADMIN-only', (method) => {
