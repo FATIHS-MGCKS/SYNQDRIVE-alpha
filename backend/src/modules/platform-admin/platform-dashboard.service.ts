@@ -35,6 +35,7 @@ import {
   type MasterDashboardP2b3Budget,
 } from '../../synq/master-dashboard/p2b3-deadline-budget.config';
 import { MasterDashboardReadModelComposer } from './master-dashboard-read-model/master-dashboard-read-model.composer';
+import { assertMasterDashboardP3PerfAgainstP2b3Deadlines } from './master-dashboard-read-model/perf/master-dashboard-p3-performance-p2b3-alignment';
 import type { MasterDashboardV2ReadModelEnvelope } from './master-dashboard-read-model/master-dashboard-read-model.types';
 
 const BACKUP_OK_MAX_AGE_MS = 26 * 60 * 60 * 1000;
@@ -253,6 +254,7 @@ export class PlatformDashboardService implements OnModuleInit {
       throw new Error('masterDashboardP2b3 Nest configuration is missing (register master-dashboard-p2b3.config)');
     }
     assertMasterDashboardP2b3Budgets(loaded.budgets);
+    assertMasterDashboardP3PerfAgainstP2b3Deadlines(loaded.budgets);
     if (!Number.isFinite(loaded.maxInFlightPerDependency) || loaded.maxInFlightPerDependency < 1) {
       throw new Error('masterDashboardP2b3 maxInFlightPerDependency must be a positive integer');
     }
