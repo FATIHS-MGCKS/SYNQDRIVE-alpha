@@ -23,21 +23,39 @@
 
 ## Signature authority resolution
 
-**Canonical write field:** `OrgEmailSettings.signatureHtml` (org email settings API).  
-**Legacy read fallback:** `Organization.emailSignature` used in `composeBodyHtml` chains (`booking-document-email.service.ts`, `payment-email-sender.service.ts`).
+**Canonical (target write):** `OrgEmailSettings.signatureHtml`  
+**Legacy (current dual-write/read):** `Organization.emailSignature`
 
-**Migration:**
+### Verified consumers (repository)
 
-1. On CC consolidation deploy, backfill `signatureHtml` from `emailSignature` where html empty and legacy non-empty.  
-2. Keep read fallback one release.  
-3. Stop writing `Organization.emailSignature` for new edits (UI writes only canonical).  
-4. Document deprecation in Org module authority.
+| Role | Path | Behavior |
+|------|------|----------|
+| **Write (canonical)** | `outbound-email-domain.service.ts`, `update-org-email-settings.dto.ts` | Persists `signatureHtml` |
+| **Write (legacy)** | `organizations.service.ts`, `update-tenant-organization-profile.dto.ts`, company profile UI | Persists `emailSignature` |
+| **Read (email compose)** | `booking-document-email.service.ts`, `payment-email-sender.service.ts`, `invoice-document-email.service.ts` | `signatureHtml?.trim() \|\| emailSignature?.trim()` |
+| **UI (org email)** | `EmailVersandTab.tsx` | Edits via org email API → `signatureHtml` |
+
+### Conflict resolution (migration, P2 — not authorized here)
+
+| Case | Resolution |
+|------|------------|
+| Only `signatureHtml` set | Use canonical (no change) |
+| Only `emailSignature` set | **Backfill** `signatureHtml` from legacy (idempotent) |
+| Both set, equal after trim | No-op backfill |
+| Both set, differ | **Prefer `signatureHtml`** for send path already; backfill only when `signatureHtml` empty; if both non-empty and differ, emit org-level admin warning + audit event (no silent overwrite of canonical) |
+| Empty both | No signature block |
+
+**Dual-write retirement:** CC canonical UI stops writing `emailSignature`; org profile may keep company signature field until Organizations workstream maps or hides duplicate control (coordinate EMI + Organizations).
+
+**Read fallback sunset:** One release minimum after backfill job; then remove legacy read only with parity tests green.
+
+**Rollback:** Feature flag off — no backfill job; read path unchanged.
 
 ## Legacy routes & bookmarks
 
 | Legacy | Target redirect |
 |--------|-----------------|
-| `/settings?tab=email-versand` (and variants) | Communication Center Email channel with query preserving org context |
+| Settings tab `email-versand` (see `settingsTypes.ts`, `rental-app-navigation.ts`) | `view=communication-center` + `communicationChannel=email` (+ existing CC query params) |
 | CC deep link to settings | In-channel panels |
 
 Remove duplicate menu entries **after** Playwright parity suite green.
