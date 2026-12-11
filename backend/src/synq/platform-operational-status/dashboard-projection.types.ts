@@ -36,10 +36,10 @@ export interface ResilienceStatusDto {
     status: 'ok' | 'stale' | 'failed' | 'unknown';
   };
   restoreValidation: {
-    status: 'ok' | 'stale' | 'failed' | 'unknown';
     lastRunAt: string | null;
+    status: 'passed' | 'failed' | 'overdue' | 'unknown';
   };
-  source?: string;
+  source: 'json' | 'prometheus_textfile' | 'none';
 }
 
 export interface PlatformHealthProjectionSource {
