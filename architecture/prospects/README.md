@@ -31,7 +31,7 @@
 | [API_CONTRACT.md](API_CONTRACT.md) | REST targets |
 | [INFRASTRUCTURE_CONTRACT.md](INFRASTRUCTURE_CONTRACT.md) | PG/Redis/BullMQ |
 | [FINDINGS_COVERAGE_MATRIX.md](FINDINGS_COVERAGE_MATRIX.md) | P0 traceability |
-| [OPEN_PARAMETERS_REGISTER.md](OPEN_PARAMETERS_REGISTER.md) | Unresolved parameters |
+| [OPEN_PARAMETERS_REGISTER.md](OPEN_PARAMETERS_REGISTER.md) | Parameters (P1 Owner **4/4** approved; legal/runtime open) |
 | [DEPENDENCY_MATRIX.md](DEPENDENCY_MATRIX.md) | Cross-module deps |
 
 ## P0 evidence (historical — preserved)

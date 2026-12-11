@@ -38,6 +38,8 @@ Not eight top-level nav roots — grouped tabs/sections inside Acquisition hub.
 - Loading/error/empty/unauthorized states per FEUX L0–L4.
 - Pagination server-side; filter persistence in URL query.
 - Import preview diff UI; AI `REVIEW_REQUIRED` comparison.
+- PRS AI budget panel: monthly EUR cap (default 30), consumption %, warning at 80%, batch cost estimate before submit.
+- Manual compliance: contact eligibility/objection fields; AI outreach **draft** editor only (no send button without separate legal admission).
 - 9 locales — keys under `master.prospects.*` (future).
 - Remove: hardcoded `prospects_batch_13.csv`, mock enrichment timers, static demo rows.
 

@@ -13,7 +13,7 @@
 1. **Platform `PROGRESS_LEDGER.md`** — resolved conflict markers; preserved MA-DASH + PDI + PRS rows.
 2. **CSV v1.1** — 46-column authoritative header; historical semantic preservation; validator script.
 3. **Lead score V1.1** — components sum to **100** (was 110 proposal).
-4. **Mistral capabilities A–D** — CAPABILITY-C **BLOCKED** without Owner-approved discovery path.
+4. **Mistral capabilities A–D** — superseded by [P1_OWNER_PARAMETER_CONSOLIDATION.md](P1_OWNER_PARAMETER_CONSOLIDATION.md): CAPABILITY-C **OUT_OF_SCOPE_BY_OWNER_DECISION**.
 5. **Durable research identity + import idempotency** contract.
 6. **Open parameters** — strategic vs parameter vs legal gates distinguished.
 7. **Independent review** — [P1_INDEPENDENT_ARCHITECTURE_REVIEW.md](P1_INDEPENDENT_ARCHITECTURE_REVIEW.md) (not self-certification).

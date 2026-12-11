@@ -73,15 +73,29 @@
 
 ---
 
-## PRS-OD-004 — FULL_AI_INTEGRATION (Option A) — **Overrides P0 Option C**
+## PRS-OD-004 — FULL_AI_INTEGRATION (Option A) — **Overrides P0 Option C** — **OWNER_AMENDED_SCOPE (2026-12-11)**
 
-**Approved semantics:** Genuine Mistral research (not simulated UI); discovery, enrichment, website/digital analysis, structured proposals, source-backed qualitative assessments, individual and batch research, sales intelligence within boundaries; remove simulated enrichment; **proposals only** until research ingestion admission; no autonomous CRM/lifecycle/outreach/conversion writes.
+**Historical approval (2026-12-11):** Full Mistral integration for acquisition intelligence (not simulated UI).
+
+**Owner amendment (PRS-OP-003 Option B, same date):** SYNQDRIVE does **not** require autonomous AI lead generation. Mistral research is **exclusive to already persisted prospects** after CSV/manual import and identity admission. Intended workflow:
+
+1. External research via ChatGPT or other manually controlled tools.
+2. Completion of canonical empty CSV template.
+3. Controlled CSV import.
+4. Prospect persistence after validation/entity resolution.
+5. **Optional** intensive Mistral research on **existing** `prospectId`(s).
+6. Human review of proposals.
+7. Authorized admission to canonical research records.
+
+**Amended semantics:** Intensive verification, enrichment, refresh, website/digital analysis, structured field proposals, source-backed assessments, contradiction detection, sales-intelligence drafts (non-authoritative), individual and **batch** jobs on existing prospects; native Mistral `web_search` where separately admitted for lawful operational use; **proposals only** until admission; **no** autonomous prospect record creation; **no** autonomous discovery of net-new prospects; no autonomous CRM/lifecycle/outreach/conversion writes.
 
 | | |
 |-|-|
 | **Findings** | F-004 |
-| **Dependencies** | PRS-OD-018; [MISTRAL_INTEGRATION_CONTRACT.md](../MISTRAL_INTEGRATION_CONTRACT.md) |
-| **Exclusions** | P0 recommendation to delete AI entirely |
+| **Dependencies** | PRS-OD-018; PRS-OP-003/004; [MISTRAL_INTEGRATION_CONTRACT.md](../MISTRAL_INTEGRATION_CONTRACT.md) |
+| **Exclusions** | P0 delete-AI recommendation; autonomous AI lead discovery (CAPABILITY-C) |
+
+**Amendment evidence:** [evidence/P1_OWNER_PARAMETER_CONSOLIDATION.md](../evidence/P1_OWNER_PARAMETER_CONSOLIDATION.md)
 
 ---
 
@@ -140,9 +154,20 @@
 
 ---
 
-## PRS-OD-010 — ASSISTED_OUTREACH (Option B)
+## PRS-OD-010 — ASSISTED_OUTREACH (Option B) — **OWNER_AMENDED_SCOPE (2026-12-11)**
 
-**Approved semantics:** Manual contact; tel/external email; AI draft prep; templates; manual activity log; channel eligibility server-enforced; fail closed; **no** auto campaigns or follow-ups.
+**Historical approval:** Assisted outreach with manual execution.
+
+**Owner amendment (PRS-OP-012 Option A — Manual Compliance, same date):** Lean manual contact-management workflow. **No** new automated channel-specific legal decision engine; **no** automated outbound messages or campaigns.
+
+**Amended semantics:** Manual contact initiation by authorized Master Admins; display authorized business contact data; **manual** documentation of contact eligibility, objections, and restrictions; manual activity recording; AI-assisted conversation preparation and **draft** texts only; existing IAM, MFA, audit, and **binding suppression** controls remain authoritative; Mistral must not issue legal contact approval; manual eligibility records do **not** establish legal permission alone.
+
+| | |
+|-|-|
+| **Dependencies** | [SECURITY_COMPLIANCE_CONTRACT.md](../SECURITY_COMPLIANCE_CONTRACT.md); [ACTIVITIES_TASKS_CONTRACT.md](../ACTIVITIES_TASKS_CONTRACT.md) |
+| **Exclusions** | Option B/C automated compliance engines; outbound integrations without legal admission |
+
+**Amendment evidence:** [evidence/P1_OWNER_PARAMETER_CONSOLIDATION.md](../evidence/P1_OWNER_PARAMETER_CONSOLIDATION.md)
 
 ---
 
@@ -232,6 +257,19 @@
 ## PRS-OD-020 — GOVERNED_AUTONOMOUS_EXECUTION (Option B)
 
 **Approved semantics:** Post-P2-admission Cursor Projects may implement/merge per recorded authorization; excludes scope expansion, provider replacement, new infra, legal approval, production without explicit gates. **P1/P2 doc PRs require Owner merge.**
+
+---
+
+## Owner parameter decisions (canonical — P1 consolidation 2026-12-11)
+
+| ID | Option | Name | Status |
+|----|--------|------|--------|
+| PRS-OP-003 | **B** | INTENSIVE_DEEP_RESEARCH_EXISTING_PROSPECTS_ONLY | **APPROVED** |
+| PRS-OP-004 | **B** | DEDICATED_CONFIGURABLE_PRS_BUDGET | **APPROVED** |
+| PRS-OP-012 | **A** | MANUAL_COMPLIANCE | **APPROVED** |
+| PRS-OP-016 | **C** | DEFERRED_PRODUCTION_DECISION | **APPROVED_DEFERRED_TO_P9** |
+
+Detail: [OPEN_PARAMETERS_REGISTER.md](../OPEN_PARAMETERS_REGISTER.md) · [evidence/P1_OWNER_PARAMETER_CONSOLIDATION.md](../evidence/P1_OWNER_PARAMETER_CONSOLIDATION.md)
 
 ---
 

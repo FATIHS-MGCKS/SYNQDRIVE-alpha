@@ -19,6 +19,11 @@
 | `createdByUserId` | actor |
 | `completedAt` | optional |
 
+## Manual compliance (PRS-OP-012)
+
+- Contact activities recorded **manually** by authorized MAs; eligibility/objection fields updated manually.
+- AI may suggest draft call/email text; **no** automated send or campaign scheduling.
+
 ## Rules
 
 - No fictional local actors; Clerk user ids only.

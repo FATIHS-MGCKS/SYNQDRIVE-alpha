@@ -17,8 +17,14 @@
 | PRS-OD-009 | Legal review gate | **Modified B+** certification-oriented compliance |
 | PRS-OD-018 | (P0 N/A) | **Modified B** existing Mistral only |
 
+## Owner parameter consolidation (2026-12-11)
+
+**4/4 approved:** PRS-OP-003 (B), PRS-OP-004 (B, EUR 30), PRS-OP-012 (A), PRS-OP-016 (C deferred to P9).  
+See [P1_OWNER_PARAMETER_CONSOLIDATION.md](P1_OWNER_PARAMETER_CONSOLIDATION.md).
+
 ## Admission boundaries recorded
 
 - P1 architecture & documentation: **AUTHORIZED**
 - Product implementation: **NOT GRANTED**
 - P2 autonomous plan: **NOT GRANTED** (requires separate admission per OD-012/020)
+- Production release: **NOT GRANTED** (PRS-OP-016 deferred to P9)

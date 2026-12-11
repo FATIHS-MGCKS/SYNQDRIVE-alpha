@@ -25,20 +25,26 @@ Platform-global prospects; **default deny** via existing IAM/RBAC/MFA — no par
 
 Coordinate new permission rows with IAM authority — **no IAM edits in P1 PR**.
 
-## Contact eligibility states
+## Contact eligibility — manual compliance (PRS-OP-012 Option A)
 
-`UNREVIEWED` → `ELIGIBLE` | `RESTRICTED` | `BLOCKED` (per channel: phone, email)
+**In scope:** Manual documentation of contact eligibility, objections, and channel restrictions by authorized Master Admins; manual contact initiation; manual activity logging; AI-generated **draft** preparation only.
 
-Server-side enforcement on any integrated outreach action; fail closed.
+**Out of scope:** New automated channel-specific legal decision engine; multilevel compliance approval system; automated lawful-marketing determination; separate compliance dashboard; automated campaigns.
+
+**States (documentation fields):** `UNREVIEWED` → `ELIGIBLE` | `RESTRICTED` | `BLOCKED` (per channel: phone, email) — **manual records**, not automated legal verdicts.
+
+**Distinction:** Manual eligibility documentation ≠ legal permission. Mistral must **never** assert authoritative legal contact approval. Binding suppression and IAM/MFA/audit controls from PRS-F-024 remain mandatory; integrated actions must respect recorded **BLOCKED** / objections or remain disabled until legally approved.
+
+**Automatic outreach:** PROHIBITED (no outbound integration in P1/P2 architecture without separate Owner + legal admission).
 
 ## Processing distinction
 
 | Activity | Gate |
 |----------|------|
-| Research storage | lawful basis documented — **LEGAL_APPROVAL_REQUIRED** before scale |
-| Marketing contact | eligibility + Owner/legal gates |
-| AI provider transmission | DPIA/processor assessment — **LEGAL_APPROVAL_REQUIRED** |
-| Outreach execution | manual + assisted only (PRS-OD-010) |
+| Research storage | lawful basis documented — **LEGAL_APPROVAL_REQUIRED** (PRS-OP-010) before scale |
+| Marketing contact | manual workflow + legal gates |
+| AI provider transmission | DPIA/processor assessment — **LEGAL_APPROVAL_REQUIRED** (PRS-OP-011) |
+| Outreach execution | manual + assisted drafts only (PRS-OD-010 amended) |
 
 ## Positive security preservation
 

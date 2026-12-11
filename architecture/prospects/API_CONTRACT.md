@@ -15,9 +15,12 @@
 | POST | `/admin/prospects/import/confirm` | Admit rows | import perm |
 | GET | `/admin/prospects/import/batches` | History | import perm |
 | GET | `/admin/prospects/export/research` | Research CSV export | export perm |
-| POST | `/admin/prospects/:id/ai/research` | Start Mistral job | ai perm |
+| POST | `/admin/prospects/:id/ai/research` | Start Mistral job (**existing prospect only**) | ai perm |
+| POST | `/admin/prospects/ai/research/batch` | Batch enrichment (`prospectId[]`, cap OP-005) | ai perm |
 | GET | `/admin/prospects/ai/jobs/:jobId` | Job status/result | ai perm |
 | POST | `/admin/prospects/:id/ai/admit` | Admit proposal | admit perm |
+| GET | `/admin/prospects/ai/budget` | Current month budget + consumption | ai admin perm |
+| PATCH | `/admin/prospects/ai/budget` | Configure monthly EUR cap (authorized MA) | ai admin perm |
 | POST | `/admin/prospects/:id/lifecycle/transition` | State machine | lifecycle perm |
 | GET/POST | `/admin/prospects/:id/activities` | Activities | activity perm |
 | GET/POST/PATCH | `/admin/prospects/:id/tasks` | Tasks | task perm |
@@ -27,7 +30,7 @@
 
 ## Error contract
 
-Reuse platform problem+json patterns; codes include `CRM_FIELD_PROTECTED`, `INVALID_LIFECYCLE_TRANSITION`, `IMPORT_STALE_PREVIEW`, `ENTITY_AMBIGUOUS`, `CONTACT_BLOCKED`.
+Reuse platform problem+json patterns; codes include `CRM_FIELD_PROTECTED`, `INVALID_LIFECYCLE_TRANSITION`, `IMPORT_STALE_PREVIEW`, `ENTITY_AMBIGUOUS`, `CONTACT_BLOCKED`, `PRS_BUDGET_EXHAUSTED`, `PRS_BUDGET_DISABLED`, `PROSPECT_REQUIRED_FOR_AI_JOB`.
 
 ## Pagination
 

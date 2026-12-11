@@ -42,19 +42,21 @@ Normative target for **Master Admin Prospects & Acquisition Center**: platform-g
 | [DEPENDENCY_MATRIX.md](DEPENDENCY_MATRIX.md) | Cross-workstream deps |
 | [decisions/DECISION_REGISTER.md](decisions/DECISION_REGISTER.md) | Owner decisions 001–020 |
 
-## Implementation phase skeleton (proposed for P2)
+## Implementation phase skeleton (governed lifecycle)
 
-```
-PRS-P3 → Data model, identity, security foundation
-PRS-P4 → CSV contract, import/export, entity resolution
-PRS-P5 → MA overview, detail, geographic view
-PRS-P6 → Mistral research, scoring, lifecycle, tasks
-PRS-P7 → Conversion, compliance integration
-PRS-P8 → Certification & regression evidence
-PRS-P9 → Production admission
-```
+| Phase | Owner gate | Scope |
+|-------|------------|-------|
+| **PRS-P1** | Documentation | Target architecture + **parameter consolidation** (complete) |
+| **PRS-P2** | **P2-ADMISSION** explicit Owner approval | Master implementation plan only |
+| **PRS-P3** | After P2 admission | Data model, identity, security foundation |
+| **PRS-P4** | After P2 admission | CSV contract, import/export, entity resolution |
+| **PRS-P5** | After P2 admission | MA overview, detail, geographic view |
+| **PRS-P6** | After P2 admission | Mistral existing-prospect research, scoring, lifecycle, tasks |
+| **PRS-P7** | After P2 admission | Conversion, manual compliance UI |
+| **PRS-P8** | After P2 admission | Certification & regression evidence |
+| **PRS-P9** | **Separate production release admission** (PRS-OP-016 Option C) | Production strategy, migration, cutover — **deferred**; readiness prep in P2–P8 |
 
-Refinement occurs in P2 master plan; sequence not immutable.
+Refinement occurs in P2 master plan; sequence not immutable. **No** autonomous P3–P8 product execution without P2 admission.
 
 ## Explicit prohibitions (Owner)
 
