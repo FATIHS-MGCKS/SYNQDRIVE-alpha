@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Workstream** | MOI |
-| **Phase** | P1 — target architecture + technical feasibility (**docs-only**); P0 merged [#2626](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2626) @ `d9ae5b4b` |
+| **Phase** | P1 **MERGED** [#2630](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2630) @ `aca1c0e7` · P2 admission **not** started; implementation **not** authorized |
 | **Registry coverage status** | `AUDIT_IN_PROGRESS` (from `NOT_STARTED`, 2026-12-11) |
 | **Authority-native status** | P0 repository + GitHub API audit **COMPLETE** · no runtime merge controller implemented |
 | **Baseline** | `origin/main` @ `ec513d97de11e73c204a4d29a463f19d1c303041` (audit branch HEAD) |
