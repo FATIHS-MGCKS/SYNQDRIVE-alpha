@@ -418,7 +418,7 @@ BLOCKERS=<none|list>
 
 | Field | Value |
 |-------|-------|
-| Amendment PR | _(pending — see introducing governance PR)_ |
+| Amendment PR | [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) |
 | Status until Owner merge | `PROPOSED` — §17–§23 not yet binding |
 | Evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_1_2026-12-11.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_1_2026-12-11.md) |
 | Incident driver | HM [#2594](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2594) / [#2595](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2595) stale-HEAD / mergeability stall (~24h) |
