@@ -1,15 +1,47 @@
-# WhatsApp Business — Architecture Authority (bootstrap, `AUDIT_IN_PROGRESS`)
+# WhatsApp Business Infrastructure (WBI) — Architecture Authority
 
 | Field | Value |
 |-------|-------|
-| **Logical domain** | **Core** platform (owner 2026-11-19) |
-| **Registry coverage status** | `AUDIT_IN_PROGRESS` (from `NOT_STARTED`, 2026-11-19 — POST-P6 boundary PR2) |
-| **Authority-native status** | Bootstrap V0.1 · repository audit **PARTIAL** (booking operational read port) |
-| **Production baseline** | **NOT_STARTED** (no VPS read in this workstream) |
+| **Logical domain** | **Core** platform (owner domain 2026-11-19) |
+| **Registry coverage status** | `AUDIT_IN_PROGRESS` |
+| **Authority-native status** | Bootstrap V0.1 → **WBI-P0 current-state audit** (2026-12-11) |
+| **Production baseline** | **NOT_STARTED** |
+| **Canonical path** | `architecture/whatsapp/` (do **not** create a parallel WhatsApp authority) |
 
-## Mandatory entry documents (partial)
+## Owner binding (WBI)
+
+- WhatsApp, Email, Telephony, and in-app communication must remain **operational without** the future Mistral AI Intelligence Center.
+- WBI owns **WhatsApp-specific** Meta integration, tenant configuration, webhooks, native persistence, and rule-based automation policy — **not** a second AI intelligence, billing, identity, or voice processing authority.
+- Future AI-assisted WhatsApp is a **separate workstream** consuming **approved** communication interfaces.
+
+## Mandatory entry documents
 
 1. [`AUDIT_MANIFEST.md`](AUDIT_MANIFEST.md)
 2. [`CURRENT_STATE.md`](CURRENT_STATE.md)
 3. [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md)
-4. [`research/CHANGE_LEDGER.md`](research/CHANGE_LEDGER.md)
+4. [`WBI_P0_FINDINGS_REGISTER.md`](WBI_P0_FINDINGS_REGISTER.md)
+5. [`WBI_CAPABILITY_COVERAGE_MATRIX.md`](WBI_CAPABILITY_COVERAGE_MATRIX.md)
+6. [`WBI_META_OFFICIAL_CAPABILITY_RESEARCH.md`](WBI_META_OFFICIAL_CAPABILITY_RESEARCH.md)
+7. [`WBI_AUTHORITY_BOUNDARY_MATRIX.md`](WBI_AUTHORITY_BOUNDARY_MATRIX.md)
+8. [`WBI_CROSS_WORKSTREAM_DEPENDENCY_MATRIX.md`](WBI_CROSS_WORKSTREAM_DEPENDENCY_MATRIX.md)
+9. [`research/WBI_EXISTING_AI_DECOUPLING_ANALYSIS.md`](research/WBI_EXISTING_AI_DECOUPLING_ANALYSIS.md)
+10. [`WBI_SECURITY_COMPLIANCE_GAP_ANALYSIS.md`](WBI_SECURITY_COMPLIANCE_GAP_ANALYSIS.md)
+11. [`WBI_OWNER_DECISION_CANDIDATES.md`](WBI_OWNER_DECISION_CANDIDATES.md)
+12. [`research/CHANGE_LEDGER.md`](research/CHANGE_LEDGER.md)
+
+## Implementation anchors (code)
+
+| Layer | Path |
+|-------|------|
+| WhatsApp module | `backend/src/modules/whatsapp/` |
+| Communication Center adapters | `backend/src/modules/communication/adapters/whatsapp/` |
+| Org admin UI (embedded in CC) | `frontend/src/rental/components/whatsapp/` |
+| Operational inbox | `frontend/src/rental/components/communication-center/` |
+
+## Related authorities (read-only for WBI)
+
+- **Communication Center** — `architecture/communication/` (canonical inbox / reply)
+- **Voice Assistant Platform (VAI)** — `architecture/voice-assistant-platform/` (telephony; not WhatsApp messaging)
+- **AI Platform** — `architecture/ai-platform/` (fleet/internal AI; not WBI Mistral scope)
+- **EMI** — `architecture/outbound-email/` (email channel only)
+- **Billing / Pricebook** — `architecture/billing-saas/` (`addon.whatsapp` catalog)
