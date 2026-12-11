@@ -1,0 +1,48 @@
+import Ajv2020 from 'ajv/dist/2020';
+import addFormats from 'ajv-formats';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { MasterDashboardReadModelComposer } from './master-dashboard-read-model/master-dashboard-read-model.composer';
+
+const repoRoot = join(process.cwd(), '..');
+
+function readJson(relativeFromRepoRoot: string): unknown {
+  return JSON.parse(readFileSync(join(repoRoot, relativeFromRepoRoot), 'utf8')) as unknown;
+}
+
+describe('master-dashboard-v2-contract (P3-CON-01)', () => {
+  const schema = readJson(
+    'architecture/platform-admin/contracts/master-dashboard-v2/sections/envelope.schema.json',
+  );
+  const fixture = readJson(
+    'architecture/platform-admin/contracts/master-dashboard-v2/fixtures/envelope.scaffold.v1.json',
+  );
+
+  const ajv = new Ajv2020({ allErrors: true, strict: false });
+  addFormats(ajv);
+  const validate = ajv.compile(schema as object);
+
+  it('validates published envelope.schema.json v1.0.0 fixture', () => {
+    const ok = validate(fixture);
+    if (!ok) {
+      throw new Error(ajv.errorsText(validate.errors));
+    }
+    expect(ok).toBe(true);
+  });
+
+  it('validates scaffold composer output against envelope schema', () => {
+    const reader = {
+      readTechnicalConnectivitySection: jest.fn(),
+    };
+    const composer = new MasterDashboardReadModelComposer(reader as any);
+    const envelope = composer.composeScaffoldEnvelope({
+      correlationId: 'md-v2-composer-unit-test',
+      now: new Date('2026-12-10T16:30:00.000Z'),
+    });
+    const ok = validate(envelope);
+    if (!ok) {
+      throw new Error(ajv.errorsText(validate.errors));
+    }
+    expect(envelope.contractVersion).toBe('1.0.0');
+  });
+});

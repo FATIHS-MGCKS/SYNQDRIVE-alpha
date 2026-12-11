@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { api } from '../../../lib/api';
 import type {
@@ -6,16 +6,19 @@ import type {
   AdminBillingPriceSimulationDto,
   AdminBillingPriceTierDto,
   AdminBillingPriceVersionDto,
+  AdminBillingPriceVersionUsageDto,
   AdminBillingPricebookDto,
+  AdminStripeCatalogMappingDto,
   AdminStripeCatalogMappingStatusDto,
 } from '../../types/admin-billing.types';
+import { ConfirmDialog, StatusChip } from '../../../components/patterns';
 import { EmptyState, ErrorState, SkeletonCard } from '../../../components/patterns/states';
 import {
   formatDateDe,
   formatMoneyCents,
   formatTierRange,
 } from './admin-billing.utils';
-import { BillingPublishModal } from './BillingPublishModal';
+import { BillingPublishModal, type BillingPublishConfirmOptions } from './BillingPublishModal';
 import { MasterPricingSubTabBar } from './MasterPricingSubTabBar';
 import {
   addonCatalogProducts,
@@ -32,7 +35,13 @@ import {
   resolvePriceVersionDisplayStatus,
   tierModeLabel,
   validateTierRows,
+  type PriceVersionDisplayStatus,
 } from './master-pricing.utils';
+import {
+  isCatalogVersionMappable,
+  isStripeModeRuntimeAligned,
+  stripeMappingStatusTone,
+} from './master-pricing-stripe-admission';
 import {
   MASTER_BILLING_PRICING_TABS,
   parseMasterBillingSubTab,
@@ -40,6 +49,8 @@ import {
 } from './master-billing-navigation';
 import {
   applyServerSnapshotToForm,
+  arePricebookDraftFormsEqual,
+  clonePricebookDraftForm,
   draftFormFromVersion,
   toSaveDraftBody,
   type PricebookDraftForm,
@@ -104,6 +115,16 @@ export function BillingPricingTab({
   const [stripePriceId, setStripePriceId] = useState('');
   const [stripeMode, setStripeMode] = useState<'TEST' | 'LIVE'>('TEST');
   const [stripeMessage, setStripeMessage] = useState<string | null>(null);
+  const [draftBaseline, setDraftBaseline] = useState<PricebookDraftForm | null>(null);
+  const [versionUsage, setVersionUsage] = useState<AdminBillingPriceVersionUsageDto | null>(null);
+  const [dirtyNavOpen, setDirtyNavOpen] = useState(false);
+  const [archiveConfirmOpen, setArchiveConfirmOpen] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [cancelScheduleConfirmOpen, setCancelScheduleConfirmOpen] = useState(false);
+  const [bookCatalogMappings, setBookCatalogMappings] = useState<AdminStripeCatalogMappingDto[]>(
+    [],
+  );
+  const dirtyNavActionRef = useRef<(() => void) | null>(null);
 
   const baseProducts = useMemo(() => baseCatalogProducts(catalogProducts), [catalogProducts]);
   const addonProducts = useMemo(() => addonCatalogProducts(catalogProducts), [catalogProducts]);
@@ -118,6 +139,45 @@ export function BillingPricingTab({
   const displayStatus = selectedVersion
     ? resolvePriceVersionDisplayStatus(selectedVersion)
     : null;
+  const selectedVersionLabel =
+    selectedVersion?.versionLabel?.trim() ||
+    (selectedVersion ? `v${selectedVersion.versionNumber}` : '');
+  const isDraftDirty =
+    Boolean(isDraft && draftForm && draftBaseline) &&
+    !arePricebookDraftFormsEqual(draftForm!, draftBaseline!);
+  const canDeleteDraft =
+    Boolean(versionUsage?.deletion?.eligible) &&
+    Boolean(mutationCapabilities?.draftDeleteHttp) &&
+    selectedVersion?.status === 'DRAFT';
+  const canCancelScheduled = displayStatus === 'SCHEDULED';
+  const stripeRuntimeMode =
+    stripeTestStatus?.runtimeStripeMode ?? stripeLiveStatus?.runtimeStripeMode ?? null;
+  const selectedVersionDisplayStatus: PriceVersionDisplayStatus = selectedVersion
+    ? resolvePriceVersionDisplayStatus(selectedVersion)
+    : 'DRAFT';
+
+  const stripeMappingStatusLabel = (status: string | null | undefined) => {
+    switch (status) {
+      case 'SYNCED':
+        return t('master.billing.pricing.stripe.mappingStatus.synced');
+      case 'PENDING':
+        return t('master.billing.pricing.stripe.mappingStatus.pending');
+      case 'FAILED':
+        return t('master.billing.pricing.stripe.mappingStatus.failed');
+      case 'DISABLED':
+        return t('master.billing.pricing.stripe.mappingStatus.disabled');
+      default:
+        return t('master.billing.pricing.stripe.mappingStatus.none');
+    }
+  };
+
+  const applyVersionToEditor = useCallback((version: AdminBillingPriceVersionDto) => {
+    const tiers = version.tiers ?? [];
+    const form = draftFormFromVersion(version, tiers);
+    setDraftTiers(tiers);
+    setDraftForm(form);
+    setDraftBaseline(clonePricebookDraftForm(form));
+  }, []);
 
   const loadCatalog = useCallback(async () => {
     const products = (await api.billing.catalogProducts()) as AdminBillingCatalogProductDto[];
@@ -142,24 +202,32 @@ export function BillingPricingTab({
       const vlist = versionList as AdminBillingPriceVersionDto[];
       setVersions(vlist);
       setSelectedVersionId((current) => {
-        const resolved =
-          current && vlist.some((version) => version.id === current)
-            ? vlist.find((version) => version.id === current)
-            : (vlist.find((version) => version.status === 'DRAFT') ?? vlist[0]);
+        if (current && vlist.some((version) => version.id === current)) {
+          const resolved = vlist.find((version) => version.id === current)!;
+          applyVersionToEditor(resolved);
+          return current;
+        }
+        if (current) {
+          setDraftTiers([]);
+          setDraftForm(null);
+          setDraftBaseline(null);
+          return null;
+        }
+        const sorted = [...vlist].sort((a, b) => b.versionNumber - a.versionNumber);
+        const resolved = sorted[0];
         if (resolved) {
-          const tiers = resolved.tiers ?? [];
-          setDraftTiers(tiers);
-          setDraftForm(draftFormFromVersion(resolved, tiers));
+          applyVersionToEditor(resolved);
           return resolved.id;
         }
         setDraftTiers([]);
         setDraftForm(null);
+        setDraftBaseline(null);
         return null;
       });
     } finally {
       setDetailLoading(false);
     }
-  }, []);
+  }, [applyVersionToEditor]);
 
   const loadStripeStatus = useCallback(async (versionId: string) => {
     setStripeLoading(true);
@@ -234,24 +302,99 @@ export function BillingPricingTab({
   }, [pricingTab, selectedVersionId, loadStripeStatus, refreshToken]);
 
   useEffect(() => {
+    if (pricingTab !== 'stripe' || !selectedBookId) {
+      setBookCatalogMappings([]);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      try {
+        const rows = (await api.billing.stripeCatalogMappings({
+          priceBookId: selectedBookId,
+          includeDisabled: true,
+        })) as AdminStripeCatalogMappingDto[];
+        if (!cancelled) setBookCatalogMappings(Array.isArray(rows) ? rows : []);
+      } catch {
+        if (!cancelled) setBookCatalogMappings([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [pricingTab, selectedBookId, refreshToken, stripeMessage]);
+
+  useEffect(() => {
+    if (!selectedVersionId) {
+      setVersionUsage(null);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      try {
+        const usage = (await api.billing.priceVersionUsage(
+          selectedVersionId,
+        )) as AdminBillingPriceVersionUsageDto;
+        if (!cancelled) setVersionUsage(usage);
+      } catch {
+        if (!cancelled) setVersionUsage(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedVersionId, refreshToken]);
+
+  useEffect(() => {
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!isDraftDirty) return;
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [isDraftDirty]);
+
+  useEffect(() => {
     if (creatableProducts.length > 0 && !creatableProducts.some((product) => product.key === newBookProductKey)) {
       setNewBookProductKey(creatableProducts[0].key);
     }
   }, [creatableProducts, newBookProductKey]);
 
-  const selectVersion = (versionId: string) => {
-    setSelectedVersionId(versionId);
-    const version = versions.find((entry) => entry.id === versionId);
-    const tiers = version?.tiers ?? [];
-    setDraftTiers(tiers);
-    if (version) {
-      setDraftForm(draftFormFromVersion(version, tiers));
-    } else {
-      setDraftForm(null);
+  const runWithDirtyGuard = (action: () => void) => {
+    if (isDraftDirty) {
+      dirtyNavActionRef.current = action;
+      setDirtyNavOpen(true);
+      return;
     }
-    setSaveNotice(null);
-    setSimulation(null);
-    setStripeMessage(null);
+    action();
+  };
+
+  const selectVersion = (versionId: string) => {
+    if (versionId === selectedVersionId) return;
+    runWithDirtyGuard(() => {
+      setSelectedVersionId(versionId);
+      const version = versions.find((entry) => entry.id === versionId);
+      if (version) {
+        applyVersionToEditor(version);
+      } else {
+        setDraftTiers([]);
+        setDraftForm(null);
+        setDraftBaseline(null);
+      }
+      setSaveNotice(null);
+      setSimulation(null);
+      setStripeMessage(null);
+    });
+  };
+
+  const requestSelectBook = (bookId: string) => {
+    if (bookId === selectedBookId) return;
+    runWithDirtyGuard(() => setSelectedBookId(bookId));
+  };
+
+  const handlePricingSubTabChange = (tab: MasterBillingPricingTab) => {
+    if (tab === pricingTab) return;
+    runWithDirtyGuard(() => onSubTabChange?.(tab));
   };
 
   const syncDraftTiers = (nextTiers: AdminBillingPriceTierDto[]) => {
@@ -318,8 +461,10 @@ export function BillingPricingTab({
       );
       if (outcome.kind === 'success') {
         const tiers = outcome.version.tiers ?? draftForm.tiers;
+        const savedForm = draftFormFromVersion(outcome.version, tiers);
         setDraftTiers(tiers);
-        setDraftForm(draftFormFromVersion(outcome.version, tiers));
+        setDraftForm(savedForm);
+        setDraftBaseline(clonePricebookDraftForm(savedForm));
         if (selectedBookId) await loadDetail(selectedBookId);
         return;
       }
@@ -377,12 +522,15 @@ export function BillingPricingTab({
     }
   };
 
-  const handlePublish = async (allowUnpriced: boolean) => {
+  const handlePublish = async (options: BillingPublishConfirmOptions) => {
     if (!selectedVersionId) return;
     setSaving(true);
     setError(null);
     try {
-      await api.billing.publishPriceVersion(selectedVersionId, { allowUnpriced });
+      await api.billing.publishPriceVersion(selectedVersionId, {
+        allowUnpriced: options.allowUnpriced,
+        ...(options.effectiveFrom ? { effectiveFrom: options.effectiveFrom } : {}),
+      });
       setPublishOpen(false);
       if (selectedBookId) await loadDetail(selectedBookId);
     } catch (e) {
@@ -392,12 +540,63 @@ export function BillingPricingTab({
     }
   };
 
+  const handleCancelScheduled = async () => {
+    if (!selectedVersionId || !canCancelScheduled) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await api.billing.cancelScheduledPriceVersion(selectedVersionId);
+      setCancelScheduleConfirmOpen(false);
+      if (selectedBookId) await loadDetail(selectedBookId);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const retryStripeMapping = async (mappingId: string) => {
+    setStripeLoading(true);
+    setStripeMessage(null);
+    try {
+      await api.billing.syncStripeCatalogMapping(mappingId);
+      setStripeMessage(t('master.billing.pricing.stripe.retrySync'));
+      if (selectedVersionId) await loadStripeStatus(selectedVersionId);
+    } catch (e) {
+      setStripeMessage(mapStripeCatalogError(e));
+    } finally {
+      setStripeLoading(false);
+    }
+  };
+
   const handleArchive = async () => {
     if (!selectedVersionId || (selectedVersion?.usageCount ?? 0) > 0) return;
     setSaving(true);
     setError(null);
     try {
       await api.billing.archivePriceVersion(selectedVersionId);
+      setArchiveConfirmOpen(false);
+      setDraftBaseline(null);
+      if (selectedBookId) await loadDetail(selectedBookId);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteDraft = async () => {
+    if (!selectedVersionId || !canDeleteDraft) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await api.billing.deleteDraftPriceVersion(selectedVersionId);
+      setDeleteConfirmOpen(false);
+      setSelectedVersionId(null);
+      setDraftTiers([]);
+      setDraftForm(null);
+      setDraftBaseline(null);
+      setVersionUsage(null);
       if (selectedBookId) await loadDetail(selectedBookId);
     } catch (e) {
       setError((e as Error).message);
@@ -515,7 +714,7 @@ export function BillingPricingTab({
           <button
             key={book.id}
             type="button"
-            onClick={() => setSelectedBookId(book.id)}
+            onClick={() => requestSelectBook(book.id)}
             className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-colors ${
               selectedBookId === book.id
                 ? 'bg-[var(--brand-soft)] text-[var(--brand)] font-semibold'
@@ -840,7 +1039,7 @@ export function BillingPricingTab({
                 ) : null}
                 {!isDraft ? (
                   <span className="sq-tone-warning px-2 py-0.5 rounded">
-                    Veröffentlichte Version — nur Lesen. Neue Version anlegen zum Bearbeiten.
+                    {t('master.billing.pricing.tier.readOnlyPublished')}
                   </span>
                 ) : null}
               </div>
@@ -856,14 +1055,23 @@ export function BillingPricingTab({
               </div>
             )}
 
-            <div className="overflow-x-auto rounded-xl border border-border/60">
+            <div className="overflow-x-auto rounded-xl border border-border/60 -mx-1 px-1">
               <table className="w-full min-w-[720px]">
                 <thead>
                   <tr className="bg-muted/40">
-                    {['Min', 'Max', 'Preis (€)', ''].map((header) => (
+                    {[
+                      t('master.billing.pricing.tier.min'),
+                      t('master.billing.pricing.tier.max'),
+                      t('master.billing.pricing.tier.price'),
+                      '',
+                    ].map((header) => (
                       <th
-                        key={header}
-                        className="text-left px-3 py-2 text-[10px] font-semibold uppercase text-muted-foreground"
+                        key={header || 'actions'}
+                        className={`text-left px-3 py-2 text-[10px] font-semibold uppercase text-muted-foreground ${
+                          header === t('master.billing.pricing.tier.min')
+                            ? 'sticky left-0 z-10 bg-muted/40'
+                            : ''
+                        }`}
                       >
                         {header}
                       </th>
@@ -878,7 +1086,7 @@ export function BillingPricingTab({
                         key={tier.id}
                         className={`border-t border-border/50 ${rowIssues.length ? 'bg-[var(--brand-soft)]/20' : ''}`}
                       >
-                        <td className="px-3 py-2">
+                        <td className="px-3 py-2 sticky left-0 z-10 bg-background">
                           <input
                             type="number"
                             disabled={!isDraft}
@@ -886,7 +1094,7 @@ export function BillingPricingTab({
                             onChange={(event) =>
                               updateTierField(index, 'minVehicles', Number(event.target.value))
                             }
-                            className="w-16 px-2 py-1 rounded border border-border/70 text-xs"
+                            className="w-16 min-h-11 px-2 py-2 rounded border border-border/70 text-xs"
                           />
                         </td>
                         <td className="px-3 py-2">
@@ -902,7 +1110,7 @@ export function BillingPricingTab({
                                 event.target.value ? Number(event.target.value) : null,
                               )
                             }
-                            className="w-16 px-2 py-1 rounded border border-border/70 text-xs"
+                            className="w-16 min-h-11 px-2 py-2 rounded border border-border/70 text-xs"
                           />
                         </td>
                         <td className="px-3 py-2">
@@ -913,7 +1121,7 @@ export function BillingPricingTab({
                             value={centsToEuroInput(tier.unitPriceCents)}
                             placeholder="—"
                             onChange={(event) => updateTierEuroPrice(index, event.target.value)}
-                            className="w-24 px-2 py-1 rounded border border-border/70 text-xs"
+                            className="w-28 min-h-11 px-2 py-2 rounded border border-border/70 text-xs"
                           />
                           {tier.unitPriceCents != null && (
                             <span className="text-[10px] text-muted-foreground ml-1">
@@ -926,9 +1134,9 @@ export function BillingPricingTab({
                             <button
                               type="button"
                               onClick={() => removeTier(index)}
-                              className="text-[10px] text-muted-foreground hover:text-foreground"
+                              className="min-h-11 px-2 text-[11px] text-muted-foreground hover:text-foreground"
                             >
-                              Entfernen
+                              {t('master.billing.pricing.tier.remove')}
                             </button>
                           ) : null}
                         </td>
@@ -949,9 +1157,9 @@ export function BillingPricingTab({
                   <button
                     type="button"
                     onClick={addTier}
-                    className="px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-border/70"
+                    className="min-h-11 px-3 py-2 rounded-lg text-[11px] font-semibold border border-border/70"
                   >
-                    Staffel hinzufügen
+                    {t('master.billing.pricing.tier.add')}
                   </button>
                   <button
                     type="button"
@@ -970,20 +1178,40 @@ export function BillingPricingTab({
                     type="button"
                     onClick={() => setPublishOpen(true)}
                     disabled={saving || draftTiers.length === 0}
-                    className="px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-[var(--brand)] text-[var(--brand)]"
+                    className="min-h-11 px-3 py-2 rounded-lg text-[11px] font-semibold border border-[var(--brand)] text-[var(--brand)]"
                   >
-                    Veröffentlichen
+                    {t('master.billing.pricing.tier.publish')}
                   </button>
                 </>
               ) : null}
               {selectedVersion?.status === 'DRAFT' && (selectedVersion.usageCount ?? 0) === 0 ? (
                 <button
                   type="button"
-                  onClick={() => void handleArchive()}
+                  onClick={() => setArchiveConfirmOpen(true)}
                   disabled={saving}
-                  className="px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-border/70"
+                  className="min-h-11 px-3 py-2 rounded-lg text-[11px] font-semibold border border-border/70"
                 >
-                  Entwurf archivieren
+                  {t('master.billing.pricing.archive.button')}
+                </button>
+              ) : null}
+              {canDeleteDraft ? (
+                <button
+                  type="button"
+                  onClick={() => setDeleteConfirmOpen(true)}
+                  disabled={saving}
+                  className="min-h-11 px-3 py-2 rounded-lg text-[11px] font-semibold border border-destructive/60 text-destructive"
+                >
+                  {t('master.billing.pricing.delete.button')}
+                </button>
+              ) : null}
+              {canCancelScheduled ? (
+                <button
+                  type="button"
+                  onClick={() => setCancelScheduleConfirmOpen(true)}
+                  disabled={saving}
+                  className="min-h-11 px-3 py-2 rounded-lg text-[11px] font-semibold border border-border/70"
+                >
+                  {t('master.billing.pricing.schedule.cancel.button')}
                 </button>
               ) : null}
             </div>
@@ -1122,56 +1350,93 @@ export function BillingPricingTab({
   const renderStripePanel = (
     mode: 'TEST' | 'LIVE',
     status: AdminStripeCatalogMappingStatusDto | null,
-  ) => (
-    <div className="rounded-xl border border-border/60 p-4 space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <h4 className="text-sm font-semibold">{mode === 'TEST' ? 'Test' : 'Live'}</h4>
-        <span className="text-[10px] text-muted-foreground">
-          Runtime: {status?.runtimeStripeMode ?? '—'}
-        </span>
-      </div>
-      {status?.mapping ? (
-        <div className="text-xs space-y-1">
-          <div>Product: <code>{status.mapping.stripeProductId}</code></div>
-          <div>Price: <code>{status.mapping.stripePriceId}</code></div>
-          <div>Status: {status.mapping.mappingStatus}</div>
-          {status.mapping.lastError ? (
-            <div className="sq-tone-warning px-2 py-1 rounded">{status.mapping.lastError}</div>
-          ) : null}
-          <div className="flex flex-wrap gap-2 pt-2">
+  ) => {
+    const versionMappable = isCatalogVersionMappable(selectedVersionDisplayStatus);
+    const runtimeAligned = isStripeModeRuntimeAligned(mode, status?.runtimeStripeMode);
+    const actionsDisabled = stripeLoading || !versionMappable || !runtimeAligned;
+    const modeLabel =
+      mode === 'TEST'
+        ? t('master.billing.pricing.stripe.modeTest')
+        : t('master.billing.pricing.stripe.modeLive');
+
+    return (
+      <div className="rounded-xl border border-border/60 p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h4 className="text-sm font-semibold">{modeLabel}</h4>
+          {status?.mapping ? (
+            <StatusChip tone={stripeMappingStatusTone(status.mapping.mappingStatus)}>
+              {stripeMappingStatusLabel(status.mapping.mappingStatus)}
+            </StatusChip>
+          ) : (
+            <StatusChip tone="neutral">{stripeMappingStatusLabel(null)}</StatusChip>
+          )}
+        </div>
+        {!versionMappable ? (
+          <p className="text-[11px] sq-tone-warning px-2 py-1 rounded">
+            {t('master.billing.pricing.stripe.draftBlocked')}
+          </p>
+        ) : null}
+        {!runtimeAligned && versionMappable ? (
+          <p className="text-[11px] sq-tone-warning px-2 py-1 rounded">
+            {t('master.billing.pricing.stripe.crossModeBlocked', { panelMode: modeLabel })}
+          </p>
+        ) : null}
+        {status?.mapping ? (
+          <div className="text-xs space-y-1">
+            <div>
+              Product: <code>{status.mapping.stripeProductId}</code>
+            </div>
+            <div>
+              Price: <code>{status.mapping.stripePriceId}</code>
+            </div>
+            {status.mapping.lastError ? (
+              <div className="sq-tone-warning px-2 py-1 rounded">{status.mapping.lastError}</div>
+            ) : null}
+            <div className="flex flex-wrap gap-2 pt-2">
+              <button
+                type="button"
+                disabled={actionsDisabled}
+                onClick={() => void validateStripeMapping(status.mapping!.id)}
+                className="min-h-11 px-3 py-2 rounded-lg text-[11px] font-semibold border border-border/70"
+              >
+                {t('master.billing.pricing.stripe.validate')}
+              </button>
+              <button
+                type="button"
+                disabled={actionsDisabled}
+                onClick={() => void createStripeCatalog(mode)}
+                className="min-h-11 px-3 py-2 rounded-lg text-[11px] font-semibold border border-border/70"
+              >
+                {t('master.billing.pricing.stripe.createSync')}
+              </button>
+              {status.mapping.mappingStatus === 'FAILED' && runtimeAligned ? (
+                <button
+                  type="button"
+                  disabled={stripeLoading}
+                  onClick={() => void retryStripeMapping(status.mapping!.id)}
+                  className="min-h-11 px-3 py-2 rounded-lg text-[11px] font-semibold border border-destructive/50 text-destructive"
+                >
+                  {t('master.billing.pricing.stripe.retrySync')}
+                </button>
+              ) : null}
+            </div>
+          </div>
+        ) : (
+          <div className="text-xs text-muted-foreground space-y-2">
+            <p>{t('master.billing.pricing.stripe.noMapping')}</p>
             <button
               type="button"
-              disabled={stripeLoading}
-              onClick={() => void validateStripeMapping(status.mapping!.id)}
-              className="px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-border/70"
-            >
-              Validieren
-            </button>
-            <button
-              type="button"
-              disabled={stripeLoading}
+              disabled={actionsDisabled}
               onClick={() => void createStripeCatalog(mode)}
-              className="px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-border/70"
+              className="min-h-11 px-3 py-2 rounded-lg text-[11px] font-semibold border border-border/70"
             >
-              Sync / Erstellen
+              {t('master.billing.pricing.stripe.createSync')}
             </button>
           </div>
-        </div>
-      ) : (
-        <div className="text-xs text-muted-foreground space-y-2">
-          <p>Kein Mapping vorhanden.</p>
-          <button
-            type="button"
-            disabled={stripeLoading || resolvePriceVersionDisplayStatus(selectedVersion ?? { status: 'DRAFT', effectiveFrom: null }) === 'DRAFT'}
-            onClick={() => void createStripeCatalog(mode)}
-            className="px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-border/70"
-          >
-            Stripe-Produkt/Preis erstellen
-          </button>
-        </div>
-      )}
-    </div>
-  );
+        )}
+      </div>
+    );
+  };
 
   const renderStripeTab = () => (
     <div className="grid grid-cols-1 xl:grid-cols-[260px_minmax(0,1fr)] gap-4">
@@ -1194,48 +1459,113 @@ export function BillingPricingTab({
           ))}
         </div>
 
+        {stripeRuntimeMode ? (
+          <p
+            className="text-xs font-semibold rounded-lg px-3 py-2 bg-[var(--brand-soft)] text-[var(--brand)]"
+            data-testid="master-pricing-stripe-runtime-banner"
+          >
+            {t('master.billing.pricing.stripe.runtimeBanner', { mode: stripeRuntimeMode })}
+          </p>
+        ) : null}
+
         {stripeMessage ? (
           <p className="text-xs rounded-lg px-3 py-2 bg-muted/30">{stripeMessage}</p>
         ) : null}
+
+        <div className="rounded-xl border border-border/60 p-4 space-y-3">
+          <h4 className="text-sm font-semibold">
+            {t('master.billing.pricing.stripe.versionSyncTitle')}
+          </h4>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[520px] text-xs">
+              <thead>
+                <tr className="bg-muted/40 text-left">
+                  <th className="px-2 py-2">Version</th>
+                  <th className="px-2 py-2">TEST</th>
+                  <th className="px-2 py-2">LIVE</th>
+                </tr>
+              </thead>
+              <tbody>
+                {versions
+                  .filter(
+                    (version) =>
+                      isCatalogVersionMappable(resolvePriceVersionDisplayStatus(version)),
+                  )
+                  .map((version) => {
+                    const testMapping = bookCatalogMappings.find(
+                      (row) => row.priceVersionId === version.id && row.stripeMode === 'TEST',
+                    );
+                    const liveMapping = bookCatalogMappings.find(
+                      (row) => row.priceVersionId === version.id && row.stripeMode === 'LIVE',
+                    );
+                    return (
+                      <tr key={version.id} className="border-t border-border/50">
+                        <td className="px-2 py-2 font-medium">
+                          {version.versionLabel ?? `v${version.versionNumber}`}
+                        </td>
+                        <td className="px-2 py-2">
+                          <StatusChip tone={stripeMappingStatusTone(testMapping?.mappingStatus)}>
+                            {stripeMappingStatusLabel(testMapping?.mappingStatus)}
+                          </StatusChip>
+                        </td>
+                        <td className="px-2 py-2">
+                          <StatusChip tone={stripeMappingStatusTone(liveMapping?.mappingStatus)}>
+                            {stripeMappingStatusLabel(liveMapping?.mappingStatus)}
+                          </StatusChip>
+                        </td>
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            </table>
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {renderStripePanel('TEST', stripeTestStatus)}
           {renderStripePanel('LIVE', stripeLiveStatus)}
         </div>
 
-        <div className="rounded-xl border border-border/60 p-4 space-y-3">
-          <h4 className="text-sm font-semibold">Manuelles Mapping</h4>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <details className="rounded-xl border border-border/60 p-4 group">
+          <summary className="text-sm font-semibold cursor-pointer list-none">
+            {t('master.billing.pricing.stripe.advancedTitle')}
+          </summary>
+          <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <select
               value={stripeMode}
               onChange={(event) => setStripeMode(event.target.value as 'TEST' | 'LIVE')}
-              className="px-3 py-2 rounded-xl border border-border/70 text-xs"
+              className="min-h-11 px-3 py-2 rounded-xl border border-border/70 text-xs"
             >
-              <option value="TEST">Test</option>
-              <option value="LIVE">Live</option>
+              <option value="TEST">{t('master.billing.pricing.stripe.modeTest')}</option>
+              <option value="LIVE">{t('master.billing.pricing.stripe.modeLive')}</option>
             </select>
             <input
               value={stripeProductId}
               onChange={(event) => setStripeProductId(event.target.value)}
               placeholder="Stripe Product ID"
-              className="px-3 py-2 rounded-xl border border-border/70 text-xs"
+              className="min-h-11 px-3 py-2 rounded-xl border border-border/70 text-xs"
             />
             <input
               value={stripePriceId}
               onChange={(event) => setStripePriceId(event.target.value)}
               placeholder="Stripe Price ID"
-              className="px-3 py-2 rounded-xl border border-border/70 text-xs"
+              className="min-h-11 px-3 py-2 rounded-xl border border-border/70 text-xs"
             />
           </div>
           <button
             type="button"
-            disabled={stripeLoading || !selectedVersionId}
+            disabled={
+              stripeLoading ||
+              !selectedVersionId ||
+              !isCatalogVersionMappable(selectedVersionDisplayStatus) ||
+              !isStripeModeRuntimeAligned(stripeMode, stripeRuntimeMode)
+            }
             onClick={() => void connectStripeMapping()}
-            className="px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--brand)] text-white"
+            className="mt-3 min-h-11 px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--brand)] text-white"
           >
-            Mapping verbinden
+            {t('master.billing.pricing.stripe.advancedConnect')}
           </button>
-        </div>
+        </details>
       </div>
     </div>
   );
@@ -1266,7 +1596,7 @@ export function BillingPricingTab({
     <div className="space-y-4" data-testid="master-pricing-tab">
       <MasterPricingSubTabBar
         activeTab={pricingTab}
-        onTabChange={(tab) => onSubTabChange?.(tab)}
+        onTabChange={handlePricingSubTabChange}
       />
 
       {error ? (
@@ -1282,10 +1612,71 @@ export function BillingPricingTab({
       <BillingPublishModal
         open={publishOpen}
         onOpenChange={setPublishOpen}
-        effectiveFrom={selectedVersion?.effectiveFrom}
+        draftEffectiveFrom={draftForm?.effectiveFrom ?? selectedVersion?.effectiveFrom}
         hasMissingPrices={draftTiers.some((tier) => tier.unitPriceCents == null)}
         onConfirm={handlePublish}
         loading={saving}
+      />
+
+      <ConfirmDialog
+        open={dirtyNavOpen}
+        onOpenChange={(open) => {
+          if (!open) dirtyNavActionRef.current = null;
+          setDirtyNavOpen(open);
+        }}
+        title={t('master.billing.pricing.dirty.title')}
+        description={t('master.billing.pricing.dirty.description')}
+        confirmLabel={t('master.billing.pricing.dirty.discard')}
+        cancelLabel={t('master.billing.pricing.dirty.stay')}
+        tone="critical"
+        onConfirm={() => {
+          const action = dirtyNavActionRef.current;
+          dirtyNavActionRef.current = null;
+          setDirtyNavOpen(false);
+          if (draftForm) {
+            setDraftForm(clonePricebookDraftForm(draftBaseline ?? draftForm));
+            setDraftTiers((draftBaseline ?? draftForm).tiers);
+          }
+          action?.();
+        }}
+      />
+
+      <ConfirmDialog
+        open={archiveConfirmOpen}
+        onOpenChange={setArchiveConfirmOpen}
+        title={t('master.billing.pricing.archive.title')}
+        description={t('master.billing.pricing.archive.description', {
+          label: selectedVersionLabel,
+        })}
+        confirmLabel={t('master.billing.pricing.archive.confirm')}
+        loading={saving}
+        onConfirm={() => void handleArchive()}
+      />
+
+      <ConfirmDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        title={t('master.billing.pricing.delete.title')}
+        description={t('master.billing.pricing.delete.description', {
+          label: selectedVersionLabel,
+        })}
+        confirmLabel={t('master.billing.pricing.delete.confirm')}
+        tone="critical"
+        loading={saving}
+        onConfirm={() => void handleDeleteDraft()}
+      />
+
+      <ConfirmDialog
+        open={cancelScheduleConfirmOpen}
+        onOpenChange={setCancelScheduleConfirmOpen}
+        title={t('master.billing.pricing.schedule.cancel.title')}
+        description={t('master.billing.pricing.schedule.cancel.description', {
+          label: selectedVersionLabel,
+        })}
+        confirmLabel={t('master.billing.pricing.schedule.cancel.confirm')}
+        tone="critical"
+        loading={saving}
+        onConfirm={() => void handleCancelScheduled()}
       />
 
       {createOpen ? (

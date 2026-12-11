@@ -1,4 +1,4 @@
-import { BillingTierMode } from '@prisma/client';
+import { BillingPriceVersionStatus, BillingTierMode } from '@prisma/client';
 import { PricebookService } from './pricebook.service';
 
 describe('PricebookService mutation delegation', () => {
@@ -89,20 +89,50 @@ describe('PricebookService simulation and usage', () => {
       billingSubscriptionItem: {
         count: jest.fn(),
       },
+      $queryRaw: jest.fn(),
     };
     svc = new PricebookService(prisma, {} as any);
   });
 
   it('returns usage counts for a version', async () => {
-    prisma.billingPriceVersion.findUnique.mockResolvedValue({ id: 'v1' });
+    prisma.billingPriceVersion.findUnique.mockResolvedValue({
+      id: 'v1',
+      status: BillingPriceVersionStatus.DRAFT,
+      publishedAt: null,
+    });
     prisma.billingSubscription.count.mockResolvedValue(2);
     prisma.billingSubscriptionItem.count.mockResolvedValue(3);
+    prisma.$queryRaw.mockResolvedValue([{ reference_count: BigInt(3) }]);
 
     await expect(svc.getVersionUsage('v1')).resolves.toEqual({
       priceVersionId: 'v1',
       subscriptions: 2,
       subscriptionItems: 3,
       total: 5,
+      deletion: {
+        eligible: false,
+        commercialReferences: 3,
+        reason: 'COMMERCIAL_REFERENCES_PRESENT',
+      },
+    });
+  });
+
+  it('marks editable drafts without commercial references as deletion-eligible', async () => {
+    prisma.billingPriceVersion.findUnique.mockResolvedValue({
+      id: 'v2',
+      status: BillingPriceVersionStatus.DRAFT,
+      publishedAt: null,
+    });
+    prisma.billingSubscription.count.mockResolvedValue(0);
+    prisma.billingSubscriptionItem.count.mockResolvedValue(0);
+    prisma.$queryRaw.mockResolvedValue([{ reference_count: BigInt(0) }]);
+
+    await expect(svc.getVersionUsage('v2')).resolves.toMatchObject({
+      deletion: {
+        eligible: true,
+        commercialReferences: 0,
+        reason: null,
+      },
     });
   });
 

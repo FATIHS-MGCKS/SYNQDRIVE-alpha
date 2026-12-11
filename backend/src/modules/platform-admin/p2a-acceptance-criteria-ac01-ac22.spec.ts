@@ -19,6 +19,7 @@ import { mapDimoDeveloperTokenStatus } from '../../synq/platform-operational-sta
 import { evaluatePlatformOperationalStatus } from '../../synq/platform-operational-status/platform-operational-evaluation';
 import { PlatformAdminController } from './platform-admin.controller';
 import { GUARDS_METADATA } from '@nestjs/common/constants';
+import { masterDashboardReadModelComposerMockProvider } from './testing/master-dashboard-read-model-composer.mock';
 
 const EVAL_AT = '2026-11-30T12:00:00.000Z';
 
@@ -216,6 +217,7 @@ describe('P2A acceptance criteria AC01–AC22 (producer-backed)', () => {
         { provide: SupportService, useValue: supportService },
         { provide: PlatformResilienceStatusService, useValue: resilienceStatus },
         { provide: PlatformConnectivitySummaryService, useValue: connectivitySummary },
+        masterDashboardReadModelComposerMockProvider,
       ],
     }).compile();
     const service = module.get(PlatformDashboardService);
@@ -288,6 +290,7 @@ describe('P2A acceptance criteria AC01–AC22 (producer-backed)', () => {
             }),
           },
         },
+        masterDashboardReadModelComposerMockProvider,
       ],
     }).compile();
     const service = module.get(PlatformDashboardService);

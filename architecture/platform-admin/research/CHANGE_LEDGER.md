@@ -2,6 +2,8 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-11 | P3-PR2: connectivity section readers (SIG 01–03, 06, 10); composeEnvelope technical slot; checkReadiness checkedAt; DIMO domain map fix | P3-PR2 PR |
+| 2026-12-10 | P3-PR1: master-dashboard-read-model scaffold; envelope.schema.json v1.0.0; arch-boundary + v2 contract jest | P3-PR1 PR |
 | 2026-12-10 | Owner decision seal; independent final acceptance; P2C holistic close; main sync | PR #2585 |
 | 2026-12-10 | P3–P9 targeted seal FIX01–FIX06; canonical inventory ownership | PR #2585 @ `5d5809601` |
 | 2026-12-10 | P3–P9 plan remediation R1; independent review evidence; 34 PR DAG | PR #2585 |

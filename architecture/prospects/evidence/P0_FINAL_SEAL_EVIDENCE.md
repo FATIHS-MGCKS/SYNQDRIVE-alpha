@@ -46,6 +46,16 @@ Integrated `origin/main` @ `b449559859ff4e40ace06e40e77354d90975e2b7` into PR #2
 
 Recertification CI runs on post-merge HEAD (not `3618f61ef`).
 
+## Merge conflict resolution (2026-12-11, second sync)
+
+Integrated `origin/main` @ `eda00ed23694c6240b9de27973a5c78bdbd6cf03`.
+
+| Item | Result |
+|------|--------|
+| Conflicting files | `architecture/platform-reorientation/PROGRESS_LEDGER.md` only |
+| Resolution | Preserved **all** new `main` rows (PDI-P1 frozen/MERGED, PDI-P2-PLAN, MA-DASH P3 admission + PR1/PR2 merges); **appended PRS-P0** |
+| Prospects product delta on `main` since audit baseline `ae68a7f51` | **None** |
+
 ## Exact-head CI
 
-Recorded after push on post-merge HEAD SHA.
+Recorded after push on latest post-merge HEAD SHA (new CI required; do not reuse `73fe2d24e` certification).

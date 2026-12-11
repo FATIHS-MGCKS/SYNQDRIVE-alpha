@@ -6,4 +6,6 @@
 | 2026-12-10 | **PDI-P0 final seal** — Findings P2 count reconciled (11); final seal evidence; monitoring test root-cause attribution; i18n workflow discrepancy resolved; VDC boundary cross-links | Documentation only · PR #2604 HEAD `6a363269e` |
 | 2026-12-10 | **PDI-P0 merged** — PR #2604 → main `ae68a7f51713c54e210d448df42cfca48fcb8c0a` | Documentation only |
 | 2026-12-10 | **PDI-P1** — Target architecture; Owner decision register; findings traceability (16); unified IA; drawer/API/security/FEUX contracts; P2 decomposition; F-008 test design | Documentation only · branch `cursor/pdi-p1-target-architecture-b41f` |
-| 2026-12-10 | **PDI-P1 security seal** — SEC-GAP-001–003 Owner decisions; security contract reconciliation; additional reqs; negative test design; final seal artifact | Documentation only · PR #2605 |
+| 2026-12-10 | **PDI-P1 security seal** — SEC-GAP-001–003 Owner decisions; security contract reconciliation; additional reqs; negative test design; final seal artifact | Documentation only · PR #2605 merged `b44955985` |
+| 2026-12-10 | **PDI-P2** — Master Implementation Plan (P3–P8), Coordinator contract, merge matrix, findings coverage, admission record (not admitted) | Documentation only |
+| 2026-12-10 | **PDI-P2 final seal** — 13-task inventory, normative bundle manifest, PDI-T-303/P4 security sequencing, certification lifecycle, renewal independent review PASS, PR #2608 | Documentation only |
