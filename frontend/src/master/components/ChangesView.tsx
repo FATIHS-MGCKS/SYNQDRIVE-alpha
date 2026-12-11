@@ -36,6 +36,23 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p3-pr3-operational-authority-2026-12-11',
+    version: '4.9.5045',
+    title: 'MA-DASH P3-PR3 — operational authority (live monitoring + replica coverage + synq projection)',
+    summary: [
+      'PAD-DEC-011: newest successful DIMO poll drives `monitoringCollectedInComposition` / observation timestamps (no historical-window FRESH).',
+      'PAD-DEC-012: Prometheus backend `up` + expected membership (`SYNQDRIVE_EXPECTED_BACKEND_TARGETS` or CI fixture) merged into canonical coverage.',
+      'P3-ARC-03: domain projection and ops imports live under `synq/platform-operational-status`; module-local projection is a shim only.',
+    ],
+    reason: 'Master Dashboard V2 P3–P9 DAG P3-PR3 after P3-PR2 merge on main.',
+    previousBehavior: 'Ops imported module-local projection; monitoring freshness could inherit poll-failure window timestamps.',
+    details:
+      'architecture/platform-admin/evidence/P3_PR3_OPERATIONAL_AUTHORITY_2026-12-11.md; master-dashboard-signal-contract.p3.spec.ts',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-11T04:20:00.000Z',
+  },
+  {
     id: 'ma-dash-p3-pr2-section-readers-2026-12-11',
     version: '4.9.5044',
     title: 'MA-DASH P3-PR2 — V2 connectivity section readers (health / queue / DIMO token)',

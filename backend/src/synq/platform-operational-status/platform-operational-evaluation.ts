@@ -1,6 +1,7 @@
 /** Canonical cross-runtime evaluator implementation (PAD-DEC-003). */
 import {
   aggregateOperationalHealthResult,
+  mergeReplicaCoverageWithOperationalCoverage,
   resolveObservationFreshness,
   type OperationalCoverageState,
   type OperationalHealthSignal,
@@ -45,6 +46,12 @@ export interface PlatformEvaluationInput {
   resilienceCollectedInComposition?: boolean;
   /** Readiness is replica-local unless platform scope is verified. */
   readinessScope?: 'replica' | 'platform';
+  /** PAD-DEC-012 backend replica coverage (P3-PR3). */
+  backendReplica?: {
+    signal: OperationalHealthSignal;
+    expectedCount: number;
+    coverageComplete: boolean;
+  } | null;
 }
 
 function readinessToState(status?: string | null): OperationalHealthState {
@@ -288,7 +295,20 @@ export function evaluatePlatformOperationalStatus(input: PlatformEvaluationInput
     });
   }
 
-  const { aggregate, coverage } = aggregateOperationalHealthResult(signals);
+  if (input.backendReplica?.signal) {
+    signals.push(input.backendReplica.signal);
+  }
+
+  const aggregated = aggregateOperationalHealthResult(signals);
+  let coverage: OperationalCoverageState = aggregated.coverage;
+  if (input.backendReplica) {
+    coverage = mergeReplicaCoverageWithOperationalCoverage(
+      aggregated.coverage,
+      input.backendReplica.coverageComplete,
+      input.backendReplica.expectedCount,
+    );
+  }
+  const aggregate = aggregated.aggregate;
   const overall = mapAggregateToDashboardOverall(aggregate);
 
   return { aggregate, overall, coverage, signals };

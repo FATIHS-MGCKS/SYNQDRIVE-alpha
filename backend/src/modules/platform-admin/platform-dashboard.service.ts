@@ -479,7 +479,9 @@ export class PlatformDashboardService implements OnModuleInit {
           platformHealth != null && !moduleErrors.platformHealth
             ? platformHealth.generatedAt ?? generatedAt
             : null,
-        monitoringObservedAt: null,
+        monitoringObservedAt:
+          (platformHealth as { observations?: { monitoringObservedAt?: string | null } } | null)
+            ?.observations?.monitoringObservedAt ?? null,
         alertsObservedAt:
           platformHealth != null && !moduleErrors.platformHealth
             ? (() => {
@@ -496,8 +498,12 @@ export class PlatformDashboardService implements OnModuleInit {
         queueObservedAt: qm?.observedAt ?? null,
         readinessCollectedInComposition: platformHealth != null && !moduleErrors.platformHealth,
         monitoringHistoricalWindowQueriedInComposition:
-          platformHealth != null && !moduleErrors.platformHealth,
-        monitoringCollectedInComposition: false,
+          (platformHealth as { observations?: { monitoringHistoricalWindowQueriedInComposition?: boolean } } | null)
+            ?.observations?.monitoringHistoricalWindowQueriedInComposition ??
+          (platformHealth != null && !moduleErrors.platformHealth),
+        monitoringCollectedInComposition:
+          (platformHealth as { observations?: { monitoringCollectedInComposition?: boolean } } | null)
+            ?.observations?.monitoringCollectedInComposition === true,
         alertsLiveCompositionFetch: platformHealth != null && !moduleErrors.platformHealth,
         incidentsListComplete: incidents.length <= 20,
         clientMustNotTreatGeneratedAtAsSourceObservation: true,
