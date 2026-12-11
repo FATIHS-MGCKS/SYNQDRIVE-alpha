@@ -1,0 +1,2 @@
+external_research_id,company_name,business_type,business_category,contact_name,email,phone,website,instagram,facebook,street,postal_code,city,state_region,country,brand_name,fleet_size_estimate,fleet_size_confidence,fleet_status,classified_ads_count,has_own_website,website_has_booking,external_booking_platform,booking_system,synqdrive_potential,research_notes,source_url_1,source_url_2,source_url_3,researched_at
+,INVALID_CO,NOT_A_REAL_ENUM,,,,,,,,,,,,,,-5,confirmed,,not-a-number,maybe,,,,,Fleet size equals classified ads mistake.,,,,
