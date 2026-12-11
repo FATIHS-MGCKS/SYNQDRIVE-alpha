@@ -16,10 +16,8 @@ import {
 } from './platform-operational-status.evaluator';
 import { PlatformOpsInfrastructureService } from './platform-ops-infrastructure.service';
 import { DimoAuthService } from '../dimo/dimo-auth.service';
-import {
-  evaluateBackendReplicaCoverage,
-  resolveExpectedBackendTargets,
-} from '../../synq/platform-operational-status';
+import { evaluateBackendReplicaCoverage } from '../../synq/platform-operational-status/backend-replica-coverage';
+import { resolveExpectedBackendTargets } from '../../synq/platform-operational-status/expected-backend-targets';
 import { platformPruneDisabledException } from './platform-prune.errors';
 import {
   type ConsumerPlatformHealthDto,
