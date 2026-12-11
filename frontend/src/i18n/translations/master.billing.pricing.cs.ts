@@ -1,3 +1,4 @@
+import { masterBillingPricingExtensionsCs } from './master.billing.pricing.extensions.cs';
 export const masterBillingPricingCs = {
   'master.billing.pricing.saveDraft.button': 'Uložit koncept',
   'master.billing.pricing.saveDraft.capabilityBlocked':
@@ -70,4 +71,5 @@ export const masterBillingPricingCs = {
   'master.billing.pricing.stripe.advancedConnect': 'Připojit mapování',
   'master.billing.pricing.stripe.modeTest': 'Test',
   'master.billing.pricing.stripe.modeLive': 'Live',
+  ...masterBillingPricingExtensionsCs,
 };

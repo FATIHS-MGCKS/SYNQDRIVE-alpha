@@ -1,3 +1,4 @@
+import type { TranslationKey } from '../../../i18n/translations/en';
 import type {
   AdminBillingCatalogProductDto,
   AdminBillingPriceTierDto,
@@ -53,18 +54,18 @@ export function resolvePriceVersionDisplayStatus(
   return 'DRAFT';
 }
 
-export function priceVersionDisplayStatusLabel(status: PriceVersionDisplayStatus): string {
+export function priceVersionDisplayStatusKey(status: PriceVersionDisplayStatus): TranslationKey {
   switch (status) {
     case 'DRAFT':
-      return 'Entwurf';
+      return 'master.billing.pricing.versionStatus.draft';
     case 'PUBLISHED':
-      return 'Veröffentlicht';
+      return 'master.billing.pricing.versionStatus.published';
     case 'SCHEDULED':
-      return 'Geplant';
+      return 'master.billing.pricing.versionStatus.scheduled';
     case 'ARCHIVED':
-      return 'Archiviert';
+      return 'master.billing.pricing.versionStatus.archived';
     default:
-      return status;
+      return 'master.billing.pricing.versionStatus.draft';
   }
 }
 
@@ -81,26 +82,26 @@ export function priceVersionDisplayStatusTone(status: PriceVersionDisplayStatus)
   }
 }
 
-export function pricingModelLabel(model: string): string {
-  if (model === 'GRADUATED') return 'Gestaffelt (Graduated)';
-  if (model === 'VOLUME') return 'Volumen (Volume)';
-  return model;
+export function pricingModelKey(model: string): TranslationKey {
+  if (model === 'GRADUATED') return 'master.billing.pricing.pricingModel.graduated';
+  if (model === 'VOLUME') return 'master.billing.pricing.pricingModel.volume';
+  return 'master.billing.pricing.pricingModel.unknown';
 }
 
-export function tierModeLabel(mode: string): string {
-  return pricingModelLabel(mode);
+export function tierModeKey(mode: string): TranslationKey {
+  return pricingModelKey(mode);
 }
 
-export function catalogProductRoleLabel(role: string): string {
-  if (role === 'BASE_PLAN') return 'Grundtarif';
-  if (role === 'ADDON') return 'Add-on';
-  return role;
+export function catalogProductRoleKey(role: string): TranslationKey {
+  if (role === 'BASE_PLAN') return 'master.billing.pricing.catalog.role.basePlan';
+  if (role === 'ADDON') return 'master.billing.pricing.catalog.role.addon';
+  return 'master.billing.pricing.catalog.role.unknown';
 }
 
-export function catalogProductStatusLabel(status: string): string {
-  if (status === 'ACTIVE') return 'Aktiv';
-  if (status === 'INACTIVE') return 'Inaktiv';
-  return status;
+export function catalogProductStatusKey(status: string): TranslationKey {
+  if (status === 'ACTIVE') return 'master.billing.pricing.catalog.status.active';
+  if (status === 'INACTIVE') return 'master.billing.pricing.catalog.status.inactive';
+  return 'master.billing.pricing.catalog.status.unknown';
 }
 
 export function isPublishedVersionEditable(
@@ -117,19 +118,37 @@ export function addonCatalogProducts(products: AdminBillingCatalogProductDto[]) 
   return products.filter((product) => product.productRole === 'ADDON');
 }
 
+export type TierValidationKind =
+  | 'overlap'
+  | 'gap'
+  | 'missing_price'
+  | 'invalid_range'
+  | 'first_tier'
+  | 'unlimited';
+
 export interface TierValidationIssue {
   tierIndex: number;
-  message: string;
-  kind: 'overlap' | 'gap' | 'missing_price' | 'invalid_range' | 'first_tier' | 'unlimited';
+  kind: TierValidationKind;
 }
 
-const TIER_ERROR_MESSAGES: Record<string, string> = {
-  TIER_GAP: 'Lücke zur vorherigen Staffel',
-  TIERS_OVERLAP: 'Überschneidung mit vorheriger Staffel',
-  FIRST_TIER_NOT_ONE: 'Erste Staffel muss bei 1 beginnen',
-  UNLIMITED_NOT_LAST: 'Unbegrenzte Staffel nur als letzte Zeile',
-  MULTIPLE_UNLIMITED_TIERS: 'Nur eine unbegrenzte Staffel erlaubt',
-};
+export function tierValidationIssueKey(kind: TierValidationKind): TranslationKey {
+  switch (kind) {
+    case 'gap':
+      return 'master.billing.pricing.tier.issue.gap';
+    case 'overlap':
+      return 'master.billing.pricing.tier.issue.overlap';
+    case 'missing_price':
+      return 'master.billing.pricing.tier.issue.missingPrice';
+    case 'invalid_range':
+      return 'master.billing.pricing.tier.issue.invalidRange';
+    case 'first_tier':
+      return 'master.billing.pricing.tier.issue.firstTier';
+    case 'unlimited':
+      return 'master.billing.pricing.tier.issue.unlimitedNotLast';
+    default:
+      return 'master.billing.pricing.tier.issue.gap';
+  }
+}
 
 export function validateTierRows(tiers: AdminBillingPriceTierDto[]): TierValidationIssue[] {
   const issues: TierValidationIssue[] = [];
@@ -138,7 +157,6 @@ export function validateTierRows(tiers: AdminBillingPriceTierDto[]): TierValidat
   if (sorted.length > 0 && sorted[0].minVehicles !== 1) {
     issues.push({
       tierIndex: tiers.indexOf(sorted[0]),
-      message: TIER_ERROR_MESSAGES.FIRST_TIER_NOT_ONE,
       kind: 'first_tier',
     });
   }
@@ -148,21 +166,18 @@ export function validateTierRows(tiers: AdminBillingPriceTierDto[]): TierValidat
     if (tier.maxVehicles != null && tier.maxVehicles < tier.minVehicles) {
       issues.push({
         tierIndex,
-        message: 'Max muss ≥ Min sein',
         kind: 'invalid_range',
       });
     }
     if (tier.unitPriceCents == null) {
       issues.push({
         tierIndex,
-        message: 'Preis noch nicht konfiguriert',
         kind: 'missing_price',
       });
     }
     if (tier.maxVehicles == null && tier !== sorted[sorted.length - 1]) {
       issues.push({
         tierIndex,
-        message: TIER_ERROR_MESSAGES.UNLIMITED_NOT_LAST,
         kind: 'unlimited',
       });
     }
@@ -171,13 +186,11 @@ export function validateTierRows(tiers: AdminBillingPriceTierDto[]): TierValidat
   for (let index = 1; index < sorted.length; index++) {
     const previous = sorted[index - 1];
     const current = sorted[index];
-    const previousIndex = tiers.indexOf(previous);
     const currentIndex = tiers.indexOf(current);
 
     if (previous.maxVehicles == null) {
       issues.push({
         tierIndex: currentIndex,
-        message: TIER_ERROR_MESSAGES.MULTIPLE_UNLIMITED_TIERS,
         kind: 'unlimited',
       });
       continue;
@@ -186,13 +199,11 @@ export function validateTierRows(tiers: AdminBillingPriceTierDto[]): TierValidat
     if (current.minVehicles <= previous.maxVehicles) {
       issues.push({
         tierIndex: currentIndex,
-        message: TIER_ERROR_MESSAGES.TIERS_OVERLAP,
         kind: 'overlap',
       });
     } else if (current.minVehicles !== previous.maxVehicles + 1) {
       issues.push({
         tierIndex: currentIndex,
-        message: TIER_ERROR_MESSAGES.TIER_GAP,
         kind: 'gap',
       });
     }
@@ -201,22 +212,22 @@ export function validateTierRows(tiers: AdminBillingPriceTierDto[]): TierValidat
   return issues;
 }
 
-export function mapStripeCatalogError(error: unknown): string {
+export function resolveStripeCatalogErrorKey(error: unknown): TranslationKey | null {
   const message = error instanceof Error ? error.message : String(error);
   if (message.includes('STRIPE_CATALOG_VERSION_NOT_PUBLISHED')) {
-    return 'Nur veröffentlichte Versionen können gemappt werden.';
+    return 'master.billing.pricing.stripe.error.notPublished';
   }
   if (message.includes('STRIPE_CATALOG_MODE_MISMATCH')) {
-    return 'Stripe-Modus passt nicht zur aktuellen API-Konfiguration.';
+    return 'master.billing.pricing.stripe.error.modeMismatch';
   }
   if (message.includes('STRIPE_CATALOG_DUPLICATE_PRICE_ID')) {
-    return 'Diese Stripe-Preis-ID ist bereits vergeben.';
+    return 'master.billing.pricing.stripe.error.duplicatePriceId';
   }
   if (message.includes('STRIPE_CATALOG_CURRENCY_MISMATCH')) {
-    return 'Währung stimmt nicht mit dem Pricebook überein.';
+    return 'master.billing.pricing.stripe.error.currencyMismatch';
   }
   if (message.includes('STRIPE_CATALOG_INTERVAL_MISMATCH')) {
-    return 'Abrechnungsintervall stimmt nicht überein.';
+    return 'master.billing.pricing.stripe.error.intervalMismatch';
   }
-  return message;
+  return null;
 }

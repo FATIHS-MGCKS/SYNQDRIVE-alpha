@@ -23,17 +23,18 @@ import { MasterPricingSubTabBar } from './MasterPricingSubTabBar';
 import {
   addonCatalogProducts,
   baseCatalogProducts,
-  catalogProductRoleLabel,
-  catalogProductStatusLabel,
+  catalogProductRoleKey,
+  catalogProductStatusKey,
   centsToEuroInput,
   isPublishedVersionEditable,
-  mapStripeCatalogError,
   parseEuroInput,
-  priceVersionDisplayStatusLabel,
+  priceVersionDisplayStatusKey,
   priceVersionDisplayStatusTone,
-  pricingModelLabel,
+  pricingModelKey,
   resolvePriceVersionDisplayStatus,
-  tierModeLabel,
+  resolveStripeCatalogErrorKey,
+  tierModeKey,
+  tierValidationIssueKey,
   validateTierRows,
   type PriceVersionDisplayStatus,
 } from './master-pricing.utils';
@@ -239,7 +240,8 @@ export function BillingPricingTab({
       setStripeTestStatus(testStatus as AdminStripeCatalogMappingStatusDto);
       setStripeLiveStatus(liveStatus as AdminStripeCatalogMappingStatusDto);
     } catch (e) {
-      setStripeMessage(mapStripeCatalogError(e));
+      const key = resolveStripeCatalogErrorKey(e);
+      setStripeMessage(key ? t(key) : e instanceof Error ? e.message : String(e));
     } finally {
       setStripeLoading(false);
     }
@@ -563,7 +565,8 @@ export function BillingPricingTab({
       setStripeMessage(t('master.billing.pricing.stripe.retrySync'));
       if (selectedVersionId) await loadStripeStatus(selectedVersionId);
     } catch (e) {
-      setStripeMessage(mapStripeCatalogError(e));
+      const key = resolveStripeCatalogErrorKey(e);
+      setStripeMessage(key ? t(key) : e instanceof Error ? e.message : String(e));
     } finally {
       setStripeLoading(false);
     }
@@ -657,10 +660,11 @@ export function BillingPricingTab({
         stripeProductId: stripeProductId.trim(),
         stripePriceId: stripePriceId.trim(),
       });
-      setStripeMessage('Stripe-Mapping gespeichert.');
+      setStripeMessage(t('master.billing.pricing.stripe.mappingSaved'));
       await loadStripeStatus(selectedVersionId);
     } catch (e) {
-      setStripeMessage(mapStripeCatalogError(e));
+      const key = resolveStripeCatalogErrorKey(e);
+      setStripeMessage(key ? t(key) : e instanceof Error ? e.message : String(e));
     } finally {
       setStripeLoading(false);
     }
@@ -671,10 +675,11 @@ export function BillingPricingTab({
     setStripeMessage(null);
     try {
       await api.billing.validateStripeCatalogMapping(mappingId);
-      setStripeMessage('Stripe-Mapping validiert.');
+      setStripeMessage(t('master.billing.pricing.stripe.mappingValidated'));
       if (selectedVersionId) await loadStripeStatus(selectedVersionId);
     } catch (e) {
-      setStripeMessage(mapStripeCatalogError(e));
+      const key = resolveStripeCatalogErrorKey(e);
+      setStripeMessage(key ? t(key) : e instanceof Error ? e.message : String(e));
     } finally {
       setStripeLoading(false);
     }
@@ -686,10 +691,18 @@ export function BillingPricingTab({
     setStripeMessage(null);
     try {
       await api.billing.syncStripePriceVersion(selectedVersionId, { stripeMode: mode });
-      setStripeMessage(`Stripe-Katalog (${mode}) erstellt.`);
+      setStripeMessage(
+        t('master.billing.pricing.stripe.catalogCreated', {
+          mode:
+            mode === 'TEST'
+              ? t('master.billing.pricing.stripe.modeTest')
+              : t('master.billing.pricing.stripe.modeLive'),
+        }),
+      );
       await loadStripeStatus(selectedVersionId);
     } catch (e) {
-      setStripeMessage(mapStripeCatalogError(e));
+      const key = resolveStripeCatalogErrorKey(e);
+      setStripeMessage(key ? t(key) : e instanceof Error ? e.message : String(e));
     } finally {
       setStripeLoading(false);
     }
@@ -698,17 +711,17 @@ export function BillingPricingTab({
   const renderBookPicker = () => (
     <div className="surface-premium p-4 space-y-2">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-semibold">Pricebooks</h3>
+        <h3 className="text-sm font-semibold">{t('master.billing.pricing.bookPicker.title')}</h3>
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
           className="text-[10px] font-semibold text-[var(--brand)]"
         >
-          + Neu
+          {t('master.billing.pricing.bookPicker.new')}
         </button>
       </div>
       {pricebooks.length === 0 ? (
-        <EmptyState compact title="Keine Pricebooks" />
+        <EmptyState compact title={t('master.billing.pricing.bookPicker.empty')} />
       ) : (
         pricebooks.map((book) => (
           <button
@@ -724,7 +737,7 @@ export function BillingPricingTab({
             <div>{book.name}</div>
             <div className="text-[10px] text-muted-foreground mt-0.5">
               {book.productKey} · {book.currency}
-              {book.isDefault ? ' · Standard' : ''}
+              {book.isDefault ? ` · ${t('master.billing.pricing.bookPicker.defaultBadge')}` : ''}
             </div>
           </button>
         ))
@@ -737,16 +750,24 @@ export function BillingPricingTab({
       <div className="space-y-4">
         <section className="surface-premium p-5 space-y-4">
           <div>
-            <h3 className="text-sm font-semibold">Grundtarife</h3>
+            <h3 className="text-sm font-semibold">{t('master.billing.pricing.products.basePlans.title')}</h3>
             <p className="text-[11px] text-muted-foreground mt-1">
-              Rental und Fleet mit zugeordneten Pricebooks.
+              {t('master.billing.pricing.products.basePlans.description')}
             </p>
           </div>
           <div className="overflow-x-auto rounded-xl border border-border/60">
             <table className="w-full min-w-[720px]">
               <thead>
                 <tr className="bg-muted/40">
-                  {['Produkt', 'Rolle', 'Status', 'Pricebooks', 'Verwendung'].map((header) => (
+                  {(
+                    [
+                      t('master.billing.pricing.table.product'),
+                      t('master.billing.pricing.table.role'),
+                      t('master.billing.pricing.table.status'),
+                      t('master.billing.pricing.table.pricebooks'),
+                      t('master.billing.pricing.table.usage'),
+                    ] as const
+                  ).map((header) => (
                     <th
                       key={header}
                       className="text-left px-3 py-2 text-[10px] font-semibold uppercase text-muted-foreground"
@@ -760,8 +781,8 @@ export function BillingPricingTab({
                 {baseProducts.map((product) => (
                   <tr key={product.id} className="border-t border-border/50">
                     <td className="px-3 py-2 text-xs font-medium">{product.name}</td>
-                    <td className="px-3 py-2 text-xs">{catalogProductRoleLabel(product.productRole)}</td>
-                    <td className="px-3 py-2 text-xs">{catalogProductStatusLabel(product.status)}</td>
+                    <td className="px-3 py-2 text-xs">{t(catalogProductRoleKey(product.productRole))}</td>
+                    <td className="px-3 py-2 text-xs">{t(catalogProductStatusKey(product.status))}</td>
                     <td className="px-3 py-2 text-xs tabular-nums">{product.priceBookCount}</td>
                     <td className="px-3 py-2 text-xs tabular-nums">{product.subscriptionItemCount}</td>
                   </tr>
@@ -773,16 +794,22 @@ export function BillingPricingTab({
 
         <section className="surface-premium p-5 space-y-4">
           <div>
-            <h3 className="text-sm font-semibold">Add-ons (vorbereitet)</h3>
+            <h3 className="text-sm font-semibold">{t('master.billing.pricing.products.addons.title')}</h3>
             <p className="text-[11px] text-muted-foreground mt-1">
-              Vorbereitete Zusatzprodukte — noch ohne eigene Staffel-Preislogik in diesem Screen.
+              {t('master.billing.pricing.products.addons.description')}
             </p>
           </div>
           <div className="overflow-x-auto rounded-xl border border-border/60">
             <table className="w-full min-w-[720px]">
               <thead>
                 <tr className="bg-muted/40">
-                  {['Add-on', 'Status', 'Verwendung'].map((header) => (
+                  {(
+                    [
+                      t('master.billing.pricing.table.addon'),
+                      t('master.billing.pricing.table.status'),
+                      t('master.billing.pricing.table.usage'),
+                    ] as const
+                  ).map((header) => (
                     <th
                       key={header}
                       className="text-left px-3 py-2 text-[10px] font-semibold uppercase text-muted-foreground"
@@ -796,14 +823,14 @@ export function BillingPricingTab({
                 {addonProducts.length === 0 ? (
                   <tr>
                     <td colSpan={3} className="px-3 py-4 text-xs text-muted-foreground">
-                      Keine Add-ons im Katalog.
+                      {t('master.billing.pricing.products.addons.empty')}
                     </td>
                   </tr>
                 ) : (
                   addonProducts.map((product) => (
                     <tr key={product.id} className="border-t border-border/50">
                       <td className="px-3 py-2 text-xs font-medium">{product.name}</td>
-                      <td className="px-3 py-2 text-xs">{catalogProductStatusLabel(product.status)}</td>
+                      <td className="px-3 py-2 text-xs">{t(catalogProductStatusKey(product.status))}</td>
                       <td className="px-3 py-2 text-xs tabular-nums">{product.subscriptionItemCount}</td>
                     </tr>
                   ))
@@ -839,7 +866,7 @@ export function BillingPricingTab({
                   disabled={saving}
                   className="px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-border/70 hover:bg-muted/40"
                 >
-                  Neue Version (Entwurf)
+                  {t('master.billing.pricing.versions.newDraft')}
                 </button>
                 <button
                   type="button"
@@ -847,7 +874,7 @@ export function BillingPricingTab({
                   disabled={saving || !versions.some((version) => version.status === 'ACTIVE')}
                   className="px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-border/70 hover:bg-muted/40"
                 >
-                  Veröffentlichte kopieren
+                  {t('master.billing.pricing.versions.duplicatePublished')}
                 </button>
               </div>
             </div>
@@ -857,13 +884,13 @@ export function BillingPricingTab({
                 <thead>
                   <tr className="bg-muted/40">
                     {[
-                      'Version',
-                      'Status',
-                      'Gültig ab',
-                      'Währung',
-                      'Intervall',
-                      'Modell',
-                      'Verwendung',
+                      t('master.billing.pricing.versions.table.version'),
+                      t('master.billing.pricing.versions.table.status'),
+                      t('master.billing.pricing.versions.table.effectiveFrom'),
+                      t('master.billing.pricing.versions.table.currency'),
+                      t('master.billing.pricing.versions.table.interval'),
+                      t('master.billing.pricing.versions.table.model'),
+                      t('master.billing.pricing.versions.table.usage'),
                       '',
                     ].map((header) => (
                       <th
@@ -885,13 +912,13 @@ export function BillingPricingTab({
                         </td>
                         <td className="px-3 py-2 text-xs">
                           <span className={`px-2 py-0.5 rounded ${priceVersionDisplayStatusTone(status)}`}>
-                            {priceVersionDisplayStatusLabel(status)}
+                            {t(priceVersionDisplayStatusKey(status))}
                           </span>
                         </td>
                         <td className="px-3 py-2 text-xs">{formatDateDe(version.effectiveFrom)}</td>
                         <td className="px-3 py-2 text-xs">{detail.currency}</td>
                         <td className="px-3 py-2 text-xs">{detail.interval}</td>
-                        <td className="px-3 py-2 text-xs">{tierModeLabel(version.tierMode)}</td>
+                        <td className="px-3 py-2 text-xs">{t(tierModeKey(version.tierMode))}</td>
                         <td className="px-3 py-2 text-xs tabular-nums">{version.usageCount ?? 0}</td>
                         <td className="px-3 py-2 text-xs">
                           <button
@@ -899,7 +926,7 @@ export function BillingPricingTab({
                             onClick={() => selectVersion(version.id)}
                             className="text-[var(--brand)] font-semibold"
                           >
-                            Auswählen
+                            {t('master.billing.pricing.versions.selectRow')}
                           </button>
                         </td>
                       </tr>
@@ -911,10 +938,11 @@ export function BillingPricingTab({
 
             {selectedVersion && (
               <p className="text-[11px] text-muted-foreground">
-                Ausgewählt: {selectedVersion.versionLabel ?? `v${selectedVersion.versionNumber}`} ·{' '}
-                {displayStatus ? priceVersionDisplayStatusLabel(displayStatus) : '—'} · Verwendung:{' '}
-                {selectedVersion.usageCount ?? 0}. Veröffentlichte Versionen sind schreibgeschützt — Änderungen
-                erfordern eine neue Version.
+                {t('master.billing.pricing.versions.selectedSummary', {
+                  label: selectedVersion.versionLabel ?? `v${selectedVersion.versionNumber}`,
+                  status: displayStatus ? t(priceVersionDisplayStatusKey(displayStatus)) : '—',
+                  usage: selectedVersion.usageCount ?? 0,
+                })}
               </p>
             )}
           </>
@@ -944,7 +972,7 @@ export function BillingPricingTab({
                   }`}
                 >
                   {version.versionLabel ?? `v${version.versionNumber}`} ·{' '}
-                  {priceVersionDisplayStatusLabel(resolvePriceVersionDisplayStatus(version))}
+                  {t(priceVersionDisplayStatusKey(resolvePriceVersionDisplayStatus(version)))}
                 </button>
               ))}
             </div>
@@ -1019,9 +1047,9 @@ export function BillingPricingTab({
             {selectedVersion && (
               <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                 <span>
-                  Modell:{' '}
+                  {t('master.billing.pricing.tier.modelLabel')}:{' '}
                   <strong className="text-foreground">
-                    {tierModeLabel(draftForm?.tierMode ?? selectedVersion.tierMode)}
+                    {t(tierModeKey(draftForm?.tierMode ?? selectedVersion.tierMode))}
                   </strong>
                 </span>
                 {isDraft && draftForm ? (
@@ -1033,8 +1061,8 @@ export function BillingPricingTab({
                     }}
                     className="px-2 py-1 rounded border border-border/70 text-xs"
                   >
-                    <option value="VOLUME">Volume</option>
-                    <option value="GRADUATED">Graduated</option>
+                    <option value="VOLUME">{t('master.billing.pricing.tier.mode.volume')}</option>
+                    <option value="GRADUATED">{t('master.billing.pricing.tier.mode.graduated')}</option>
                   </select>
                 ) : null}
                 {!isDraft ? (
@@ -1049,7 +1077,10 @@ export function BillingPricingTab({
               <div className="rounded-xl border border-border/70 bg-muted/20 p-3 space-y-1">
                 {tierIssues.map((issue, index) => (
                   <p key={`${issue.tierIndex}-${issue.kind}-${index}`} className="text-[11px] sq-tone-warning px-2 py-0.5 rounded">
-                    Staffel {issue.tierIndex + 1}: {issue.message}
+                    {t('master.billing.pricing.tier.issue.row', {
+                      index: issue.tierIndex + 1,
+                      detail: t(tierValidationIssueKey(issue.kind)),
+                    })}
                   </p>
                 ))}
               </div>
@@ -1148,7 +1179,7 @@ export function BillingPricingTab({
             </div>
 
             <p className="text-[11px] text-muted-foreground">
-              {formatTierRange(1, 8)} · {formatTierRange(9, 19)} · {formatTierRange(20, null)} — Max leer = unbegrenzt
+              {t('master.billing.pricing.tier.rangeHint')}
             </p>
 
             <div className="flex flex-wrap gap-2">
@@ -1244,7 +1275,7 @@ export function BillingPricingTab({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <label className="text-xs space-y-1">
-            <span className="text-muted-foreground">Fahrzeugmenge</span>
+            <span className="text-muted-foreground">{t('master.billing.pricing.simulation.vehicleCount')}</span>
             <input
               type="number"
               min={0}
@@ -1254,7 +1285,7 @@ export function BillingPricingTab({
             />
           </label>
           <label className="text-xs space-y-1">
-            <span className="text-muted-foreground">Rabatt (%)</span>
+            <span className="text-muted-foreground">{t('master.billing.pricing.simulation.discountPercent')}</span>
             <input
               type="text"
               inputMode="decimal"
@@ -1271,7 +1302,7 @@ export function BillingPricingTab({
               disabled={simulationLoading || !selectedVersionId}
               className="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--brand)] text-white"
             >
-              Simulation starten
+              {t('master.billing.pricing.simulation.start')}
             </button>
           </div>
         </div>
@@ -1279,13 +1310,15 @@ export function BillingPricingTab({
         {simulation ? (
           <div className="space-y-4">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              {[
-                ['Grundbetrag', simulation.baseAmountCents],
-                ['Rabatt', simulation.discountCents],
-                ['Netto', simulation.netCents],
-                ['Steuer', simulation.taxCents],
-                ['Brutto', simulation.grossCents],
-              ].map(([label, cents]) => (
+              {(
+                [
+                  [t('master.billing.pricing.simulation.metric.base'), simulation.baseAmountCents],
+                  [t('master.billing.pricing.simulation.metric.discount'), simulation.discountCents],
+                  [t('master.billing.pricing.simulation.metric.net'), simulation.netCents],
+                  [t('master.billing.pricing.simulation.metric.tax'), simulation.taxCents],
+                  [t('master.billing.pricing.simulation.metric.gross'), simulation.grossCents],
+                ] as const
+              ).map(([label, cents]) => (
                 <div key={label} className="rounded-xl border border-border/60 p-3">
                   <div className="text-[10px] uppercase text-muted-foreground">{label}</div>
                   <div className="text-sm font-semibold mt-1">
@@ -1298,20 +1331,32 @@ export function BillingPricingTab({
             </div>
 
             <div className="text-xs text-muted-foreground">
-              Modell: {pricingModelLabel(simulation.pricingModel)} · Status: {simulation.calculationStatus}
-              {simulation.matchedTier
-                ? ` · Staffel ${formatTierRange(
-                    simulation.matchedTier.minVehicles,
-                    simulation.matchedTier.maxVehicles,
-                  )}`
-                : ''}
+              {t('master.billing.pricing.simulation.resultSummary', {
+                model: t(pricingModelKey(simulation.pricingModel)),
+                status: simulation.calculationStatus,
+                tierSuffix: simulation.matchedTier
+                  ? t('master.billing.pricing.simulation.tierSuffix', {
+                      range: formatTierRange(
+                        simulation.matchedTier.minVehicles,
+                        simulation.matchedTier.maxVehicles,
+                      ),
+                    })
+                  : '',
+              })}
             </div>
 
             <div className="overflow-x-auto rounded-xl border border-border/60">
               <table className="w-full min-w-[640px]">
                 <thead>
                   <tr className="bg-muted/40">
-                    {['Staffel', 'Menge', 'Einzelpreis', 'Summe'].map((header) => (
+                    {(
+                      [
+                        t('master.billing.pricing.simulation.table.tier'),
+                        t('master.billing.pricing.simulation.table.quantity'),
+                        t('master.billing.pricing.simulation.table.unitPrice'),
+                        t('master.billing.pricing.simulation.table.total'),
+                      ] as const
+                    ).map((header) => (
                       <th
                         key={header}
                         className="text-left px-3 py-2 text-[10px] font-semibold uppercase text-muted-foreground"
@@ -1341,7 +1386,11 @@ export function BillingPricingTab({
             </div>
           </div>
         ) : (
-          <EmptyState compact title="Noch keine Simulation" description="Fahrzeugmenge eingeben und starten." />
+          <EmptyState
+            compact
+            title={t('master.billing.pricing.simulation.empty.title')}
+            description={t('master.billing.pricing.simulation.empty.description')}
+          />
         )}
       </div>
     </div>
@@ -1384,10 +1433,11 @@ export function BillingPricingTab({
         {status?.mapping ? (
           <div className="text-xs space-y-1">
             <div>
-              Product: <code>{status.mapping.stripeProductId}</code>
+              {t('master.billing.pricing.stripe.mappingProduct')}:{' '}
+              <code>{status.mapping.stripeProductId}</code>
             </div>
             <div>
-              Price: <code>{status.mapping.stripePriceId}</code>
+              {t('master.billing.pricing.stripe.mappingPrice')}: <code>{status.mapping.stripePriceId}</code>
             </div>
             {status.mapping.lastError ? (
               <div className="sq-tone-warning px-2 py-1 rounded">{status.mapping.lastError}</div>
@@ -1480,9 +1530,9 @@ export function BillingPricingTab({
             <table className="w-full min-w-[520px] text-xs">
               <thead>
                 <tr className="bg-muted/40 text-left">
-                  <th className="px-2 py-2">Version</th>
-                  <th className="px-2 py-2">TEST</th>
-                  <th className="px-2 py-2">LIVE</th>
+                  <th className="px-2 py-2">{t('master.billing.pricing.stripe.syncTable.version')}</th>
+                  <th className="px-2 py-2">{t('master.billing.pricing.stripe.syncTable.test')}</th>
+                  <th className="px-2 py-2">{t('master.billing.pricing.stripe.syncTable.live')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1542,13 +1592,13 @@ export function BillingPricingTab({
             <input
               value={stripeProductId}
               onChange={(event) => setStripeProductId(event.target.value)}
-              placeholder="Stripe Product ID"
+              placeholder={t('master.billing.pricing.stripe.placeholder.productId')}
               className="min-h-11 px-3 py-2 rounded-xl border border-border/70 text-xs"
             />
             <input
               value={stripePriceId}
               onChange={(event) => setStripePriceId(event.target.value)}
-              placeholder="Stripe Price ID"
+              placeholder={t('master.billing.pricing.stripe.placeholder.priceId')}
               className="min-h-11 px-3 py-2 rounded-xl border border-border/70 text-xs"
             />
           </div>
@@ -1585,7 +1635,7 @@ export function BillingPricingTab({
   if (error && !pricebooks.length && !catalogProducts.length) {
     return (
       <ErrorState
-        title="Tarife & Preise nicht verfügbar"
+        title={t('master.billing.pricing.loadError.title')}
         description={error}
         onRetry={() => void reloadAll()}
       />
@@ -1682,11 +1732,11 @@ export function BillingPricingTab({
       {createOpen ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="surface-premium p-5 w-full max-w-md space-y-4">
-            <h3 className="text-[15px] font-semibold">Pricebook erstellen</h3>
+            <h3 className="text-[15px] font-semibold">{t('master.billing.pricing.create.title')}</h3>
             <input
               value={newBookName}
               onChange={(event) => setNewBookName(event.target.value)}
-              placeholder="Name"
+              placeholder={t('master.billing.pricing.create.namePlaceholder')}
               className="w-full px-3 py-2 rounded-xl border border-border/70 text-xs"
             />
             <select
@@ -1706,7 +1756,7 @@ export function BillingPricingTab({
                 onClick={() => setCreateOpen(false)}
                 className="px-3 py-1.5 rounded-lg text-xs border border-border/70"
               >
-                Abbrechen
+                {t('master.billing.pricing.create.cancel')}
               </button>
               <button
                 type="button"
@@ -1714,7 +1764,7 @@ export function BillingPricingTab({
                 disabled={saving || creatableProducts.length === 0}
                 className="px-3 py-1.5 rounded-lg text-xs bg-[var(--brand)] text-white font-semibold"
               >
-                Erstellen
+                {t('master.billing.pricing.create.confirm')}
               </button>
             </div>
           </div>

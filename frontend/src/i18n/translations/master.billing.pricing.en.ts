@@ -1,3 +1,5 @@
+import { masterBillingPricingExtensionsEn } from './master.billing.pricing.extensions.en';
+
 export const masterBillingPricingEn = {
   'master.billing.pricing.saveDraft.button': 'Save draft',
   'master.billing.pricing.saveDraft.capabilityBlocked':
@@ -77,4 +79,5 @@ export const masterBillingPricingEn = {
   'master.billing.pricing.stripe.advancedConnect': 'Connect mapping',
   'master.billing.pricing.stripe.modeTest': 'Test',
   'master.billing.pricing.stripe.modeLive': 'Live',
+  ...masterBillingPricingExtensionsEn,
 };
