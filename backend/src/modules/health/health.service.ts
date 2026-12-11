@@ -35,6 +35,7 @@ export class HealthService {
   async checkReadiness(): Promise<{
     status: 'ok' | 'degraded';
     checks: Record<string, DependencyStatus>;
+    checkedAt: string;
   }> {
     const [postgres, redis, clickhouse, workers, documentExtraction, schedulerLeader, exp021ActivationScheduler] =
       await Promise.all([
@@ -60,8 +61,9 @@ export class HealthService {
     const hardChecks = [postgres, redis, workers, documentExtraction];
     const allHealthy = hardChecks.every((c) => c.status === 'ok');
     const status = allHealthy ? 'ok' : 'degraded';
+    const checkedAt = new Date().toISOString();
 
-    return { status, checks };
+    return { status, checks, checkedAt };
   }
 
   private async checkPostgres(): Promise<DependencyStatus> {

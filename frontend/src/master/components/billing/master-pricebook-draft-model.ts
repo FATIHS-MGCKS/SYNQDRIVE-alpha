@@ -65,3 +65,38 @@ export function applyServerSnapshotToForm(
 ): PricebookDraftForm {
   return draftFormFromVersion(snapshot, snapshot.tiers ?? []);
 }
+
+export function clonePricebookDraftForm(form: PricebookDraftForm): PricebookDraftForm {
+  return {
+    ...form,
+    tiers: form.tiers.map((tier) => ({ ...tier })),
+  };
+}
+
+export function arePricebookDraftFormsEqual(
+  a: PricebookDraftForm,
+  b: PricebookDraftForm,
+): boolean {
+  if (
+    a.versionLabel !== b.versionLabel ||
+    a.effectiveFrom !== b.effectiveFrom ||
+    a.tierMode !== b.tierMode ||
+    a.lockVersion !== b.lockVersion ||
+    a.tiers.length !== b.tiers.length
+  ) {
+    return false;
+  }
+  for (let index = 0; index < a.tiers.length; index += 1) {
+    const left = a.tiers[index];
+    const right = b.tiers[index];
+    if (
+      left.minVehicles !== right.minVehicles ||
+      left.maxVehicles !== right.maxVehicles ||
+      left.unitPriceCents !== right.unitPriceCents ||
+      left.sortOrder !== right.sortOrder
+    ) {
+      return false;
+    }
+  }
+  return true;
+}

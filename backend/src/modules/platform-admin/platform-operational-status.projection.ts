@@ -4,6 +4,7 @@
  */
 import type { PlatformAdminService } from './platform-admin.service';
 import type { BillingAdminService } from '../billing/billing-admin.service';
+import { mapDimoDeveloperTokenStatus } from '../../synq/platform-operational-status/operational-status-contract';
 import type {
   DashboardDomainStatusLevel,
   DashboardIncidentDto,
@@ -81,15 +82,10 @@ export function computeDomainStatus(input: {
     const dimoIntegration = platformHealth.integrations?.dimo;
     const total = dimoIntegration?.total ?? 0;
     const token = dimoIntegration?.tokenHealth as
-      | { developer?: { status?: string }; status?: string }
+      | { developer?: { status?: 'VALID' | 'EXPIRED' | 'ERROR' | 'NEVER_ACQUIRED' } }
       | undefined;
-    const developerStatus = token?.developer?.status ?? token?.status;
-    const tokenCritical =
-      developerStatus === 'ERROR' ||
-      developerStatus === 'EXPIRED' ||
-      developerStatus === 'critical' ||
-      developerStatus === 'error' ||
-      developerStatus === 'failed';
+    const mapped = mapDimoDeveloperTokenStatus(token?.developer?.status);
+    const tokenCritical = mapped === 'error' || mapped === 'expired';
     const disconnected = dimoIntegration?.disconnected ?? 0;
     if (tokenCritical) dimo = 'critical';
     else if (total > 0 && disconnected > 0) dimo = 'warning';

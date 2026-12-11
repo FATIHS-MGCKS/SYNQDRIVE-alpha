@@ -34,6 +34,8 @@ import {
   assertMasterDashboardP2b3Budgets,
   type MasterDashboardP2b3Budget,
 } from '../../synq/master-dashboard/p2b3-deadline-budget.config';
+import { MasterDashboardReadModelComposer } from './master-dashboard-read-model/master-dashboard-read-model.composer';
+import type { MasterDashboardV2ReadModelEnvelope } from './master-dashboard-read-model/master-dashboard-read-model.types';
 
 const BACKUP_OK_MAX_AGE_MS = 26 * 60 * 60 * 1000;
 const BACKUP_STALE_MAX_AGE_MS = 48 * 60 * 60 * 1000;
@@ -243,6 +245,7 @@ export class PlatformDashboardService implements OnModuleInit {
     private readonly supportService: SupportService,
     private readonly resilienceStatus: PlatformResilienceStatusService,
     private readonly connectivitySummary: PlatformConnectivitySummaryService,
+    private readonly readModelComposer: MasterDashboardReadModelComposer,
     private readonly config: ConfigService,
   ) {
     const loaded = this.config.get<MasterDashboardP2b3RuntimeConfig>('masterDashboardP2b3');
@@ -262,6 +265,14 @@ export class PlatformDashboardService implements OnModuleInit {
 
   private budgets(): MasterDashboardP2b3Budget {
     return this.p2b3.budgets;
+  }
+
+  /** P3-PR2 delegate-only entry: V2 envelope preview without mutating legacy operational dashboard. */
+  previewMasterDashboardV2Envelope(options?: {
+    correlationId?: string;
+    now?: Date;
+  }): Promise<MasterDashboardV2ReadModelEnvelope> {
+    return this.readModelComposer.composeEnvelope(options);
   }
 
   async getOperationalDashboard(): Promise<import('./platform-dashboard.types').DashboardOperationalDto> {

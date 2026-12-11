@@ -8,6 +8,7 @@ import {
 import { PlatformAdminService } from './platform-admin.service';
 import { BillingAdminService } from '../billing/billing-admin.service';
 import { SupportService } from '../support/support.service';
+import { masterDashboardReadModelComposerMockProvider } from './testing/master-dashboard-read-model-composer.mock';
 import { PrismaService } from '../../shared/database/prisma.service';
 import type { MasterDashboardP2b3Budget } from '../../synq/master-dashboard/p2b3-deadline-budget.config';
 import {
@@ -106,6 +107,7 @@ describe('Master Dashboard P2B.3 composer runtime boundaries (real composer + re
         { provide: BillingAdminService, useValue: billingAdmin },
         { provide: SupportService, useValue: supportService },
         { provide: PlatformResilienceStatusService, useValue: resilienceStatus },
+        masterDashboardReadModelComposerMockProvider,
       ],
     }).compile();
     service = moduleRef.get(PlatformDashboardService);
