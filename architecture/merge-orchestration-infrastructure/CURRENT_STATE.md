@@ -1,6 +1,6 @@
 # MOI — current state (verified 2026-12-11)
 
-**Epistemic baseline:** GitHub API/CLI observations on `FATIHS-MGCKS/SYNQDRIVE-alpha` plus repository governance documents on `origin/main` @ `dbe573fb31bca03c701ed3fd53205ac3270a551f` (includes merged #2617). **Not** production VPS audit.
+**Epistemic baseline:** GitHub API/CLI observations on `FATIHS-MGCKS/SYNQDRIVE-alpha` plus repository governance documents on `origin/main` @ `f223169f51c83190b63f477a1cffa677314f796b` (Coordinator **V1.1 ACTIVE**). **Not** production VPS audit.
 
 ## Executive summary
 
@@ -78,8 +78,9 @@ No repository-native mutex prevents concurrent `cursor[bot]` merges if multiple 
 | Dimension | Status |
 |-----------|--------|
 | PR [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) merge on `main` | **VERIFIED** @ `dbe573fb31bca03c701ed3fd53205ac3270a551f` |
-| §17–§23 text on `main` | **YES** |
-| Coordinator header/§15.2 binding lifecycle | Still records V1.1 **`PROPOSED`** for §17–§23 **binding** — **activation closeout not claimed complete** |
+| Activation closeout [#2627](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2627) | **VERIFIED** @ `f223169f51c83190b63f477a1cffa677314f796b` |
+| §17–§23 binding lifecycle on `main` | **`ACTIVE`** (coordinator header + §15.2) |
+| Evidence | [`CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_1_ACTIVATION_CLOSEOUT_2026-12-11.md`](../platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_1_ACTIVATION_CLOSEOUT_2026-12-11.md) |
 | MOI technical merge queue | **Not implemented** (unchanged) |
 
 ## Owner decisions (binding target — 2026-12-11)
@@ -90,7 +91,7 @@ No repository-native mutex prevents concurrent `cursor[bot]` merges if multiple 
 | Implementation | **NOT AUTHORIZED** |
 | MOI-P2 master plan | **NOT ADMITTED** |
 | MOI runtime | **NOT ACTIVE** |
-| Coordinator V1.1 | **MERGED** [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) @ `dbe573fb3`; **binding activation closeout** pending per coordinator doc |
+| Coordinator V1.1 | **ACTIVE** on `main` ([#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) + closeout [#2627](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2627)) |
 | Coordinator V1.2 (MOI binding) | **PROPOSED only** — not activated in P0 |
 | Additional budget | **EUR 0** |
 

@@ -2,7 +2,7 @@
 
 **Status:** `ACTIVE` (V1) — binding for Cursor Projects coordination on `main` since Owner-approved merge of [#2569](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2569) @ `377412a4c0b697b7a390a82b11728d395411f24b` (2026-12-08 UTC). Prior `PROPOSED` drafts on feature branches are historical only.
 
-**Amendment V1.1:** `PROPOSED` — sections **§17–§23** (§5.15–§5.21) are **draft obligations** until explicit Owner approval and merge of the introducing V1.1 governance PR per §13.1 and §15. **Until then, only V1 (§1–§16) is binding**; Coordinators **should** align practice with V1.1 where capability allows, but must not treat V1.1 text as waiving any V1 mandatory gate.
+**Amendment V1.1:** `ACTIVE` — sections **§17–§23** (§5.15–§5.21) are **binding** on `main` since Owner-approved merge of [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) @ `dbe573fb31bca03c701ed3fd53205ac3270a551f` (2026-12-11 UTC). Prior `PROPOSED` text on feature branches and frozen ledger rows are historical only.
 
 **Scope:** Repository-wide operational governance for **autonomous Cursor Projects** coordination within **SYNQDRIVE-alpha** (and delegated work in granted repositories). This document **does not** replace registered module authorities, the central module registry, platform master plan, DSRG production rules, or `.cursor/rules/*`.
 
@@ -419,8 +419,11 @@ BLOCKERS=<none|list>
 | Field | Value |
 |-------|-------|
 | Amendment PR | [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) |
-| Status until Owner merge | `PROPOSED` — §17–§23 not yet binding |
+| Verified merge SHA | `dbe573fb31bca03c701ed3fd53205ac3270a551f` |
+| Owner approval | Recorded via merge attestation (2026-12-11 UTC) |
+| Lifecycle | **ACTIVE** — §17–§23 binding on `main` |
 | Evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_1_2026-12-11.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_1_2026-12-11.md) |
+| Activation closeout evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_1_ACTIVATION_CLOSEOUT_2026-12-11.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_1_ACTIVATION_CLOSEOUT_2026-12-11.md) |
 | Incident driver | HM [#2594](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2594) / [#2595](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2595) stale-HEAD / mergeability stall (~24h) |
 
 ---

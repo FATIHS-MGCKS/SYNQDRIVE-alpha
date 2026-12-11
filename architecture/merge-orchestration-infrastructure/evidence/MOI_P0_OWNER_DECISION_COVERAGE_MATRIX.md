@@ -14,7 +14,7 @@
 | MOI-OD-008 | Free MOI App; EUR 0 budget | Cost policy | P1 billing verify; P7 | No incremental charges; fail-closed on cost risk | Billing snapshot; budget guard tests |
 | MOI-OD-009 | Ruleset audit via Owner export | Protection API 403 gap | P1 prerequisite | Positive/negative enforcement tests | Owner export + agent reconciliation |
 | MOI-OD-010 | ≥10 workstream design target | CI fan-out #2615 | P8 load cert | Measured concurrency on free resources | Load test report |
-| MOI-OD-011 | V1.1 via #2617; V1.2 proposed | Governance V1.1 PROPOSED | Post #2617 merge; V1.2 draft | No V1.2 activation in P0 | #2617 merge evidence; V1.2 doc only |
+| MOI-OD-011 | V1.1 via #2617; V1.2 proposed | V1.1 **ACTIVE** on main | V1.2 draft only | No V1.2 activation in P0 | #2617 `dbe573fb3`; #2627 `f223169f5`; closeout evidence |
 | MOI-OD-012 | Master plan before implementation | — | P2 admission | 100% OD + findings in admitted plan SHA | Admitted plan hash; Owner sign-off |
 | MOI-OD-013 | Normal vs Legacy Fallback | Business continuity | P1/P9 transition | Single active merge authority; safe revert | Mode transition drill |
 | MOI-OD-014 | Existing infra only | — | P1 | No prohibited external services | Architecture compliance checklist |

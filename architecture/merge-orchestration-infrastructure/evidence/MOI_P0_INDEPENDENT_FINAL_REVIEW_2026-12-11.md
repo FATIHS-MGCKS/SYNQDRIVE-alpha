@@ -30,7 +30,7 @@
 | Docs-only scope | **PASS** | No product/workflow/settings changes in diff intent |
 | Registry / architecture compliance | **PASS** | `AUDIT_IN_PROGRESS`; validator run on commit |
 | Premature implementation auth | **PASS** | `MOI_IMPLEMENTATION_AUTHORIZED=NO` throughout |
-| Governance V1.1 | **PASS** | #2617 **PROPOSED** — not marked ACTIVE |
+| Governance V1.1 | **PASS** (renewed) | #2617 + #2627 closeout → **ACTIVE** on `main`; MOI factual refs updated; binding Owner requirements unchanged |
 | Governance V1.2 | **PASS** | Proposed only; not activated |
 
 ## Non-blocking observations (P1+)

@@ -7,7 +7,7 @@
 | **Registry coverage status** | `AUDIT_IN_PROGRESS` (from `NOT_STARTED`, 2026-12-11) |
 | **Authority-native status** | P0 repository + GitHub API audit **COMPLETE** · no runtime merge controller implemented |
 | **Baseline** | `origin/main` @ `ec513d97de11e73c204a4d29a463f19d1c303041` (audit branch HEAD) |
-| **Binding governance (existing)** | [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](../CURSOR_PROJECTS_COORDINATOR.md) — **V1 ACTIVE**; **V1.1** merged [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) @ `dbe573fb3` (§17–§23 on `main`; binding lifecycle **activation closeout pending** per coordinator header) |
+| **Binding governance (existing)** | [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](../CURSOR_PROJECTS_COORDINATOR.md) — **V1 + V1.1 ACTIVE** on `main` ([#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) @ `dbe573fb3`; closeout [#2627](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2627) @ `f223169f5`) |
 
 MOI does **not** replace Coordinator governance, DSRG, module authorities, or the platform progress ledger. P0 is discovery and Owner decision preparation only.
 
@@ -33,6 +33,7 @@ MOI does **not** replace Coordinator governance, DSRG, module authorities, or th
 | [evidence/MOI_P0_INDEPENDENT_FINAL_REVIEW_2026-12-11.md](evidence/MOI_P0_INDEPENDENT_FINAL_REVIEW_2026-12-11.md) | Post-consolidation independent review |
 | [evidence/MOI_P0_FINAL_REPORT_2026-12-11.md](evidence/MOI_P0_FINAL_REPORT_2026-12-11.md) | Initial P0 audit closeout |
 | [evidence/MOI_P0_FINAL_CERTIFICATION_REPORT_2026-12-11.md](evidence/MOI_P0_FINAL_CERTIFICATION_REPORT_2026-12-11.md) | Consolidation certification block |
+| [evidence/MOI_P0_GOVERNANCE_V1_1_ACTIVE_CONVERGENCE_2026-12-11.md](evidence/MOI_P0_GOVERNANCE_V1_1_ACTIVE_CONVERGENCE_2026-12-11.md) | V1.1 ACTIVE merge recovery (#2627) |
 
 ## Validation
 
