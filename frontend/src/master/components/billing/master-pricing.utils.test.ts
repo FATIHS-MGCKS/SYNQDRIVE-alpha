@@ -3,8 +3,9 @@ import {
   centsToEuroInput,
   eurosToCents,
   isPublishedVersionEditable,
-  priceVersionDisplayStatusLabel,
+  priceVersionDisplayStatusKey,
   resolvePriceVersionDisplayStatus,
+  resolveStripeCatalogErrorKey,
   validateTierRows,
 } from './master-pricing.utils';
 
@@ -24,7 +25,9 @@ describe('master pricing utils', () => {
     expect(
       resolvePriceVersionDisplayStatus({ status: 'ACTIVE', effectiveFrom: '2020-01-01T00:00:00.000Z' }),
     ).toBe('PUBLISHED');
-    expect(priceVersionDisplayStatusLabel('SCHEDULED')).toBe('Geplant');
+    expect(priceVersionDisplayStatusKey('SCHEDULED')).toBe(
+      'master.billing.pricing.versionStatus.scheduled',
+    );
   });
 
   it('blocks editing published versions', () => {
@@ -45,5 +48,11 @@ describe('master pricing utils', () => {
       { id: '2', minVehicles: 8, maxVehicles: null, unitPriceCents: 800, sortOrder: 1 },
     ]);
     expect(overlapIssues.some((issue) => issue.kind === 'overlap')).toBe(true);
+  });
+
+  it('maps stripe catalog error codes to translation keys', () => {
+    expect(
+      resolveStripeCatalogErrorKey(new Error('STRIPE_CATALOG_VERSION_NOT_PUBLISHED')),
+    ).toBe('master.billing.pricing.stripe.error.notPublished');
   });
 });

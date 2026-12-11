@@ -1,3 +1,4 @@
+import { masterBillingPricingExtensionsEs } from './master.billing.pricing.extensions.es';
 export const masterBillingPricingEs = {
   'master.billing.pricing.saveDraft.button': 'Guardar borrador',
   'master.billing.pricing.saveDraft.capabilityBlocked':
@@ -70,4 +71,5 @@ export const masterBillingPricingEs = {
   'master.billing.pricing.stripe.advancedConnect': 'Conectar asignación',
   'master.billing.pricing.stripe.modeTest': 'Test',
   'master.billing.pricing.stripe.modeLive': 'Live',
+  ...masterBillingPricingExtensionsEs,
 };

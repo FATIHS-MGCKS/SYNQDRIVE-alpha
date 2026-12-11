@@ -1,3 +1,4 @@
+import { masterBillingPricingExtensionsTr } from './master.billing.pricing.extensions.tr';
 export const masterBillingPricingTr = {
   'master.billing.pricing.saveDraft.button': 'Taslağı kaydet',
   'master.billing.pricing.saveDraft.capabilityBlocked':
@@ -70,4 +71,5 @@ export const masterBillingPricingTr = {
   'master.billing.pricing.stripe.advancedConnect': 'Eşlemeyi bağla',
   'master.billing.pricing.stripe.modeTest': 'Test',
   'master.billing.pricing.stripe.modeLive': 'Live',
+  ...masterBillingPricingExtensionsTr,
 };

@@ -1,3 +1,4 @@
+import { masterBillingPricingExtensionsFr } from './master.billing.pricing.extensions.fr';
 export const masterBillingPricingFr = {
   'master.billing.pricing.saveDraft.button': 'Enregistrer le brouillon',
   'master.billing.pricing.saveDraft.capabilityBlocked':
@@ -70,4 +71,5 @@ export const masterBillingPricingFr = {
   'master.billing.pricing.stripe.advancedConnect': 'Connecter le mapping',
   'master.billing.pricing.stripe.modeTest': 'Test',
   'master.billing.pricing.stripe.modeLive': 'Live',
+  ...masterBillingPricingExtensionsFr,
 };
