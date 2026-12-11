@@ -1,0 +1,42 @@
+# Merge Orchestration Infrastructure (MOI)
+
+| Field | Value |
+|-------|-------|
+| **Workstream** | MOI |
+| **Phase** | P0 — current-state audit + **Owner decision consolidation (15/15)** + final certification candidate |
+| **Registry coverage status** | `AUDIT_IN_PROGRESS` (from `NOT_STARTED`, 2026-12-11) |
+| **Authority-native status** | P0 repository + GitHub API audit **COMPLETE** · no runtime merge controller implemented |
+| **Baseline** | `origin/main` @ `ec513d97de11e73c204a4d29a463f19d1c303041` (audit branch HEAD) |
+| **Binding governance (existing)** | [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](../CURSOR_PROJECTS_COORDINATOR.md) — **V1 + V1.1 ACTIVE** on `main` ([#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) @ `dbe573fb3`; closeout [#2627](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2627) @ `f223169f5`) |
+
+MOI does **not** replace Coordinator governance, DSRG, module authorities, or the platform progress ledger. P0 is discovery and Owner decision preparation only.
+
+## Mandatory entry documents (P0)
+
+| Document | Purpose |
+|----------|---------|
+| [CURRENT_STATE.md](CURRENT_STATE.md) | Verified merge/CI/coordination posture |
+| [evidence/MOI_P0_INCIDENT_EVIDENCE_2026-12-11.md](evidence/MOI_P0_INCIDENT_EVIDENCE_2026-12-11.md) | HM / Billing / Dashboard / Coordinator PR incidents |
+| [evidence/MOI_P0_GITHUB_INFRASTRUCTURE_AUDIT_2026-12-11.md](evidence/MOI_P0_GITHUB_INFRASTRUCTURE_AUDIT_2026-12-11.md) | Repo settings, rulesets, CI, identities |
+| [evidence/MOI_P0_CI_REEXECUTION_QUANTIFICATION_2026-12-11.md](evidence/MOI_P0_CI_REEXECUTION_QUANTIFICATION_2026-12-11.md) | CI invalidation and run pressure |
+| [MERGE_CONTENTION_ROOT_CAUSE_ANALYSIS.md](MERGE_CONTENTION_ROOT_CAUSE_ANALYSIS.md) | Root causes and hotspots |
+| [MERGE_ORCHESTRATION_OPTIONS_ANALYSIS.md](MERGE_ORCHESTRATION_OPTIONS_ANALYSIS.md) | Options A/B/C + recommendation |
+| [PROGRESS_LEDGER_ARCHITECTURE_AUDIT.md](PROGRESS_LEDGER_ARCHITECTURE_AUDIT.md) | Ledger conflict resistance |
+| [WATCHDOG_CAPABILITY_MATRIX.md](WATCHDOG_CAPABILITY_MATRIX.md) | Liveness monitoring capabilities |
+| [decisions/MOI_OWNER_DECISION_REGISTER.md](decisions/MOI_OWNER_DECISION_REGISTER.md) | MOI-OD-001–015 **APPROVED** (modified options) |
+| [evidence/MOI_P0_OWNER_DECISION_COVERAGE_MATRIX.md](evidence/MOI_P0_OWNER_DECISION_COVERAGE_MATRIX.md) | Decision → requirement → phase coverage |
+| [evidence/MOI_P0_CROSS_DECISION_CONSISTENCY_REVIEW.md](evidence/MOI_P0_CROSS_DECISION_CONSISTENCY_REVIEW.md) | C01–C20 reconciliation |
+| [evidence/MOI_P1_FEASIBILITY_INPUT_REQUIREMENTS.md](evidence/MOI_P1_FEASIBILITY_INPUT_REQUIREMENTS.md) | P1 inputs (execution not authorized) |
+| [evidence/MOI_CANDIDATE_IMPLEMENTATION_PHASES.md](evidence/MOI_CANDIDATE_IMPLEMENTATION_PHASES.md) | MOI-P0…P10 candidate structure |
+| [evidence/MOI_P0_FINDINGS_RECONCILIATION.md](evidence/MOI_P0_FINDINGS_RECONCILIATION.md) | RC1–RC6 vs Owner decisions |
+| [evidence/MOI_P0_INDEPENDENT_REVIEW_2026-12-11.md](evidence/MOI_P0_INDEPENDENT_REVIEW_2026-12-11.md) | P0 audit independent review |
+| [evidence/MOI_P0_INDEPENDENT_FINAL_REVIEW_2026-12-11.md](evidence/MOI_P0_INDEPENDENT_FINAL_REVIEW_2026-12-11.md) | Post-consolidation independent review |
+| [evidence/MOI_P0_FINAL_REPORT_2026-12-11.md](evidence/MOI_P0_FINAL_REPORT_2026-12-11.md) | Initial P0 audit closeout |
+| [evidence/MOI_P0_FINAL_CERTIFICATION_REPORT_2026-12-11.md](evidence/MOI_P0_FINAL_CERTIFICATION_REPORT_2026-12-11.md) | Consolidation certification block |
+| [evidence/MOI_P0_GOVERNANCE_V1_1_ACTIVE_CONVERGENCE_2026-12-11.md](evidence/MOI_P0_GOVERNANCE_V1_1_ACTIVE_CONVERGENCE_2026-12-11.md) | V1.1 ACTIVE merge recovery (#2627) |
+
+## Validation
+
+```bash
+bash architecture/scripts/validate-module-registry.sh
+```
