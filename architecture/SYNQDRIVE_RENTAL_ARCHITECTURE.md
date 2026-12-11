@@ -108,7 +108,7 @@ Canonical overview of known modules. **Every row includes module name, mini desc
 | Vehicle Signal Intelligence (VSI) | Per-link signal capability profiles: declared vs observed reconciliation, fingerprints, continuous capability maintenance; charter + P0–P7 roadmap. | `AUDIT_IN_PROGRESS` | P0+P1 **merged** #2034 · charter/roadmap 2026-10-15 | [`architecture/vehicle-signal-intelligence/`](vehicle-signal-intelligence/) |
 | Vehicles (Fleet Operations) | Core vehicle CRUD, fleet map, connectivity consent, and operational vehicle projections. | `NOT_STARTED` | N/A — inventory only | — |
 | Vendors | Third-party vendor and workshop directory including geocoding helpers for fleet operations. | `NOT_STARTED` | N/A — inventory only | — |
-| Voice Assistant Platform | **Core platform:** voice agent control plane, webhook ingestion, call orchestration, MCP gateway, billing, and protection (owner domain 2026-11-19). | `AUDIT_IN_PROGRESS` | Bootstrap V0.1 · POST-P6 boundary PR3 port slice · Production **NOT_STARTED** | [`architecture/voice-assistant-platform/`](voice-assistant-platform/) |
+| Voice Assistant Platform | **Core platform:** voice agent control plane, webhook ingestion, call orchestration, MCP gateway, billing, and protection (owner domain 2026-11-19). | `AUDIT_IN_PROGRESS` | P0 repository audit **COMPLETE** (VAI 2025-12-11) · Production baseline **PARTIAL** | [`architecture/voice-assistant-platform/`](voice-assistant-platform/) |
 | WhatsApp Business | **Core platform:** Meta WhatsApp Business API integration, webhooks, and tenant WhatsApp configuration (owner domain 2026-11-19). | `AUDIT_IN_PROGRESS` | Bootstrap V0.1 · POST-P6 boundary PR2 port slice · Production **NOT_STARTED** | [`architecture/whatsapp/`](whatsapp/) |
 | Workflows | Configurable workflow engine with maker-checker, shadow mode, rollout gates, and audit trails. | `NOT_STARTED` | N/A — inventory only | — |
 
@@ -553,6 +553,21 @@ Detailed sections for modules with usable living authorities. See [Module invent
 | **Reconstruction status** | Repository audit + read-only Production baseline complete for P1 scope; V2 ↔ DS4 comparison and target architecture documented; promotion gate open (setup-count reconciliation, DI graph DS4 node, post-adapter Production baseline). |
 | **Mandatory entry documents (partial)** | [README.md](tires/README.md) · [AUDIT_MANIFEST.md](tires/AUDIT_MANIFEST.md) · [CURRENT_STATE.md](tires/CURRENT_STATE.md) · [integration/DS4_MOTION_INTEGRATION_AUDIT.md](tires/integration/DS4_MOTION_INTEGRATION_AUDIT.md) · [AGENT_CONTRACT.md](tires/AGENT_CONTRACT.md) · [KNOWLEDGE_GRAPH.md](tires/KNOWLEDGE_GRAPH.md) · [decisions/DECISION_REGISTER.md](tires/decisions/DECISION_REGISTER.md) · [evidence/EVIDENCE_INDEX.md](tires/evidence/EVIDENCE_INDEX.md) · [evidence/PRODUCTION_BASELINE.md](tires/evidence/PRODUCTION_BASELINE.md) · [contradictions/KNOWLEDGE_GAPS.md](tires/contradictions/KNOWLEDGE_GAPS.md) · [contradictions/OPEN_CONTRADICTIONS.md](tires/contradictions/OPEN_CONTRADICTIONS.md) |
 | **Validation** | `bash architecture/tires/scripts/validate-graph.sh` |
+
+---
+
+### Voice Assistant Platform
+
+| Field | Value |
+|-------|-------|
+| **Registry coverage status** | `AUDIT_IN_PROGRESS` — P0 audit **COMPLETE** 2025-12-11; **not** `AUTHORITY_ACTIVE` |
+| **Scope** | Twilio + ElevenLabs integrations, voice assistant CRUD, control plane, webhook ingestion, call orchestration, MCP gateway, voice billing ledger, protection, Communication Center voice projection consumers. |
+| **Authority directory** | [`architecture/voice-assistant-platform/`](voice-assistant-platform/) |
+| **Authority-native status** | P0 evidence package · Production **PARTIAL** (`evidence/PRODUCTION_BASELINE.md`) |
+| **Ownership boundary** | **Core** — owns voice runtime and provider adapters. **Does not own** Communication canonical inbox semantics (**Communication Center**), platform Stripe subscription catalog (**Billing**), Rental booking mutations (**Bookings** — via ports only). |
+| **Mandatory entry documents** | [README.md](voice-assistant-platform/README.md) · [AUDIT_MANIFEST.md](voice-assistant-platform/AUDIT_MANIFEST.md) · [CURRENT_STATE.md](voice-assistant-platform/CURRENT_STATE.md) · [AUTHORITY_MAP.md](voice-assistant-platform/AUTHORITY_MAP.md) · [FINDINGS_REGISTER.md](voice-assistant-platform/FINDINGS_REGISTER.md) · [evidence/EVIDENCE_INDEX.md](voice-assistant-platform/evidence/EVIDENCE_INDEX.md) |
+| **Validation** | `bash architecture/scripts/validate-module-registry.sh` |
+| **Last updated** | 2025-12-11 — VAI P0 current state & authority audit |
 
 ---
 

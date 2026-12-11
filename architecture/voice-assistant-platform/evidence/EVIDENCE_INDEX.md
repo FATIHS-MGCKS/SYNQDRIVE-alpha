@@ -1,0 +1,16 @@
+# Voice Assistant Platform — P0 evidence index
+
+| ID | Date (UTC) | Class | Description | Location |
+|----|------------|-------|-------------|----------|
+| E-P0-01 | 2025-12-11 | Repository | `main` HEAD SHA | `c6279bac7fc176be8dc52b1ce1fd79302632218c` |
+| E-P0-02 | 2025-12-11 | Repository | Branch | `cursor/vai-p0-current-state-audit-2e4d` |
+| E-P0-03 | 2025-12-11 | Test | `npm run test:voice:security` — 11/12 suites pass, 3 failures | `backend/shared/auth/org-scoping.voice.characterization.spec.ts` |
+| E-P0-04 | 2025-12-11 | Production (read-only) | Public health `200` | `https://app.synqdrive.eu/api/v1/health` |
+| E-P0-05 | 2025-12-11 | Production (read-only) | VPS `current` git HEAD | `1f8e09136a367354eb57c309d3b20152e50e30f5` (behind E-P0-01) |
+| E-P0-06 | 2025-12-11 | Production (read-only) | Voice env key presence on VPS | **UNVERIFIED** — `.env` permission denied for `synqdrive-admin` |
+| E-P0-07 | 2026-07-18 | Historical | Post-deployment acceptance audit NO-GO | `architecture/VOICE_AI_POST_DEPLOYMENT_ACCEPTANCE_AUDIT_2026-07-18.md` |
+| E-P0-08 | 2026-07-17 | Historical | Production architecture ADR | `architecture/VOICE_AI_PRODUCTION_ARCHITECTURE_ADR_2026-07-17.md` |
+| E-P0-09 | 2026-07-17 | Historical | Runtime baseline | `architecture/VOICE_AI_RUNTIME_BASELINE_2026-07-17.md` |
+| E-P0-10 | 2025-12-11 | Coordinator | Cursor Projects Coordinator governance | `architecture/CURSOR_PROJECTS_COORDINATOR.md` @ ACTIVE (`377412a4`) |
+
+**Redaction:** No secrets, transcripts, or full provider SIDs in P0 artifacts.
