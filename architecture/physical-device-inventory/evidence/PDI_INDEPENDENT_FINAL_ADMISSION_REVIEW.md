@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **reviewer_id** | `independent-admission-reviewer` |
-| **reviewed_commit_sha** | `TBD_COMMIT` _(coordinator fills after admission-package commit)_ |
+| **reviewed_commit_sha** | `e88a90720f0a14436ae49292545505397cd85ff0` |
 | **plan_pin_commit_sha** | `eda00ed23694c6240b9de27973a5c78bdbd6cf03` |
 | **reviewer_stance** | Independent; did not author admission docs or normative plan bundle |
 | **decision_under_review** | **PDI-OD-PLAN-ADMIT** (Owner APPROVED 2026-12-11; effective on `main` only after dedicated admission PR merge) |
