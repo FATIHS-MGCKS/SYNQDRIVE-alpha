@@ -59,8 +59,8 @@ _Updated on commit pushing this file._
 
 | Field | Value |
 |-------|-------|
-| **`main` @ rebase** | `d9ae5b4b81c83190b63f477a1cffa677314f796b` (#2626 MOI P0 merged) |
-| **PR HEAD after rebase + push** | `4194db2dd625d02b1e4c4100fe4fc0c238d6e85d` |
+| **`main` @ rebase** | `aca1c0e71616096a89f1a760fbbd21dc2d567aec` (#2630 MOI P1 merged; includes #2626) |
+| **PR HEAD after rebase + push** | _see terminal certification on latest push_ |
 | **Merge conflicts** | **1** file — `architecture/platform-reorientation/PROGRESS_LEDGER.md` (2 hunk passes during rebase) |
 | **Concurrent workstreams preserved** | CURSOR-COORD-GOV V1.1 rows; MOI-P0 rows; MOI #2626 merge row appended as **MOI-P0-OWNER-DECISIONS-MERGED** |
 | **EMI preserved** | **EMI-P0-MERGED**, **EMI-P1** (#2625), all P1 contracts + **10/10** `DECISION_REGISTER.md` |
