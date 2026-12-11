@@ -16,3 +16,5 @@
 **Evidence:** E-P0-01 through E-P0-10 in `evidence/EVIDENCE_INDEX.md`.
 
 **Verdict:** P0 audit **COMPLETE** for declared repository scope; production voice **UNVERIFIED**; **P1 not started**.
+
+**CI (2025-12-11):** PR #2622 — all checks **pass**, including `Release isolation proof (exact head SHA)` and `CI gate (Master Dashboard certification)` (E-P0-11).

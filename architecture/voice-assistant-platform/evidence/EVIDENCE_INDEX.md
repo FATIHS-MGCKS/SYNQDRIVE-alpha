@@ -12,5 +12,6 @@
 | E-P0-08 | 2026-07-17 | Historical | Production architecture ADR | `architecture/VOICE_AI_PRODUCTION_ARCHITECTURE_ADR_2026-07-17.md` |
 | E-P0-09 | 2026-07-17 | Historical | Runtime baseline | `architecture/VOICE_AI_RUNTIME_BASELINE_2026-07-17.md` |
 | E-P0-10 | 2025-12-11 | Coordinator | Cursor Projects Coordinator governance | `architecture/CURSOR_PROJECTS_COORDINATOR.md` @ ACTIVE (`377412a4`) |
+| E-P0-11 | 2025-12-11 | CI | P2B.5 gate + exact-head SHA on PR #2622 @ `0e245f834` | GitHub Actions run `48827828967` — **success** |
 
 **Redaction:** No secrets, transcripts, or full provider SIDs in P0 artifacts.
