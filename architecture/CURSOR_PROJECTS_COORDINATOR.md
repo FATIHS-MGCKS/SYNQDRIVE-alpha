@@ -1,6 +1,8 @@
 # Cursor Projects Coordinator — execution governance (binding upon activation)
 
-**Status:** `ACTIVE` — binding for Cursor Projects coordination on `main` since Owner-approved merge of [#2569](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2569) @ `377412a4c0b697b7a390a82b11728d395411f24b` (2026-12-08 UTC). Prior `PROPOSED` drafts on feature branches are historical only.
+**Status:** `ACTIVE` (V1) — binding for Cursor Projects coordination on `main` since Owner-approved merge of [#2569](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2569) @ `377412a4c0b697b7a390a82b11728d395411f24b` (2026-12-08 UTC). Prior `PROPOSED` drafts on feature branches are historical only.
+
+**Amendment V1.1:** `PROPOSED` — sections **§17–§23** (§5.15–§5.21) are **draft obligations** until explicit Owner approval and merge of the introducing V1.1 governance PR per §13.1 and §15. **Until then, only V1 (§1–§16) is binding**; Coordinators **should** align practice with V1.1 where capability allows, but must not treat V1.1 text as waiving any V1 mandatory gate.
 
 **Scope:** Repository-wide operational governance for **autonomous Cursor Projects** coordination within **SYNQDRIVE-alpha** (and delegated work in granted repositories). This document **does not** replace registered module authorities, the central module registry, platform master plan, DSRG production rules, or `.cursor/rules/*`.
 
@@ -76,6 +78,10 @@ Each approved workstream **must** be admitted with a complete admission record. 
 | Owner decisions | OD-* / PAD-DEC-* / explicit owner answers referenced by ID |
 | Merge authorization | **Explicit** per-phase or per-PR autonomous merge permission |
 | Production authorization boundaries | Whether deploy is in scope (default: **no**) |
+| Operation / workstream identifier | Stable id (e.g. `SYNQDRIVE_*`) for cross-workstream discovery |
+| Declared write scope | Path globs, modules, registry surfaces, migrations, ledger rows — **exclusive** where stated |
+| Declared read-only dependencies | Other workstreams / contracts this stream consumes without mutating |
+| Producer / consumer handoffs | Shared contracts, admission SHAs, or PR merge SHAs other streams must wait for |
 
 ### 2.2 Plan immutability
 
@@ -125,6 +131,7 @@ Use specialized agents when the execution environment supports them, including b
 - Parallelize **independent** tasks; serialize **dependent** or **conflicting** changes.
 - Prevent overlapping write scopes, branch collisions, and uncontrolled concurrent modifications to the same files or modules.
 - The Coordinator **owns integration** of all worker results (rebases, conflict resolution within scope, combined validation).
+- When **V1.1 is ACTIVE**, apply §19 for concurrent workstreams; never mutate another admitted stream’s authorized write scope.
 
 Delegation instructions must name required governance reads; they **cannot** substitute for each agent’s independent full read of [`AGENTS.md`](../AGENTS.md).
 
@@ -227,6 +234,7 @@ Before merging any implementation PR:
 | Remote PR HEAD SHA | Read from GitHub API/CLI — not cached local assumptions |
 | Base branch SHA | Confirm target (`main` or admitted stack parent) |
 | Synchronization | Rebase/merge as required by plan and branch protection |
+| PR mergeability | Read GitHub mergeability / `mergeable_state` — when **V1.1 is ACTIVE**, follow §18 (stale green CI on an unmergeable HEAD **does not** authorize merge) |
 | Mandatory CI | Verify **latest** runs on the **candidate PR HEAD** commit |
 | Independent review | Confirm review covers current HEAD |
 | Architecture governance | Confirm authorities/ledger/master plan updates when substantive |
@@ -282,6 +290,8 @@ Do **not** request repetitive Owner approval between **already authorized** phas
 Do **not** start a phase whose prerequisites remain unresolved.
 
 Maintain **resumable execution state** containing: completed phases, active work, open PRs, commit SHAs, verification evidence, and blockers — suitable for Coordinator handoff within a Cursor Project.
+
+When **V1.1 is ACTIVE**, checkpoints must additionally satisfy §17 (liveness) and §21 (recovery/resumption).
 
 ---
 
@@ -404,6 +414,15 @@ BLOCKERS=<none|list>
 | Owner approval | Recorded via merge attestation (2026-12-08 UTC) |
 | Lifecycle closeout evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_ACTIVATION_CLOSEOUT_2026-12-08.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_ACTIVATION_CLOSEOUT_2026-12-08.md) |
 
+### 15.2 Amendment V1.1 record (immutable upon merge)
+
+| Field | Value |
+|-------|-------|
+| Amendment PR | [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) |
+| Status until Owner merge | `PROPOSED` — §17–§23 not yet binding |
+| Evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_1_2026-12-11.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_1_2026-12-11.md) |
+| Incident driver | HM [#2594](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2594) / [#2595](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2595) stale-HEAD / mergeability stall (~24h) |
+
 ---
 
 ## 16. Validation commands (documentation workstreams)
@@ -415,3 +434,218 @@ bash architecture/scripts/validate-module-registry.sh
 ```
 
 FEUX-touching coordinator instructions do not apply to this meta-governance doc; product UI changes continue to use FEUX validators per [`frontend-ui-ux/AGENT_CONTRACT.md`](frontend-ui-ux/AGENT_CONTRACT.md).
+
+---
+
+## 17. Workstream liveness (§5.15) — V1.1
+
+**Binding when Amendment V1.1 is ACTIVE** (see header). Strengthens §5.10 and §8; **does not** relax mandatory CI, review, or merge gates.
+
+### 17.1 Execution state inventory
+
+The Coordinator **must** maintain a live inventory for each admitted workstream under its control:
+
+| Dimension | Requirement |
+|-----------|-------------|
+| Active tasks / workers | Delegated assignments, branches, expected outputs |
+| Open PRs | Number, URL, remote HEAD SHA, base SHA, mergeability state |
+| CI | Latest run ids and conclusions on **current** PR HEAD — not historical green on superseded SHAs |
+| Dependencies | Producer merges, admission SHAs, cross-stream contracts |
+| Blockers | Classified per §17.3 |
+| Last meaningful progress | Timestamp + evidence (commit, CI, review, merge, or documented recovery action) |
+
+Cached conversation summaries, prior-turn claims, or local git state **alone** **do not** satisfy liveness — re-read **GitHub** (API/CLI) and `git fetch origin` before merge-adjacent decisions.
+
+### 17.2 Liveness checks and intervals
+
+Use **event-driven** checks first (supported `cursor-subscriptions` for CI/PR where available), then **bounded** polling:
+
+| Situation | Minimum action |
+|-----------|------------------|
+| PR open / updated | Refresh mergeability + CI on remote HEAD |
+| Waiting on CI | Subscribe or poll until terminal; on success, still verify mergeability before merge authorization |
+| `main` advanced | Assess whether rebase/merge with `origin/main` is required (§18) |
+| Phase idle > capability threshold | Investigate stall (§17.3) — do not spin tight loops |
+
+**Capability-aware defaults** (adjust down when subscriptions/timers unavailable; never exceed busy-wait):
+
+- Active implementation: progress expected every Coordinator turn.
+- CI wait: end turn with subscription when supported; otherwise poll at **≥ 60s** backoff up to **5m** between identical states.
+- Mergeability `BEHIND` / `DIRTY` / `CONFLICTING` / `UNKNOWN`: treat as **recoverable blocker** — begin §18 immediately, not as “wait for Owner.”
+- Declared Owner HOLD: no autonomous recovery beyond evidence collection until Owner clears.
+
+Avoid unnecessary model use: batch GitHub reads; do not re-delegate duplicate investigations.
+
+### 17.3 Stall classification
+
+| Class | Meaning | Coordinator action |
+|-------|---------|-------------------|
+| `ACTIVE_EXECUTION` | Implementation/review in progress | Continue |
+| `CI_WAIT` | Mandatory CI not terminal on current HEAD | Wait with subscription/poll; remediate failures |
+| `DEPENDENCY_WAIT` | Producer PR/SHA not merged | Track producer; do not mutate consumer scope |
+| `RECOVERABLE_BLOCKER` | Merge conflict, behind `main`, flaky CI, harness fix in scope | §5.5 + §18 + §21 |
+| `OWNER_HOLD` | Explicit Owner decision or merge forbidden | Escalate only; no scope expansion |
+| `UNEXPECTED_STALL` | No progress across multiple intervals despite recoverable-looking state | Root-cause: mergeability neglected, agent idle, missing subscription — remediate per §21; escalate if unresolved |
+
+**Incident pattern (HM §15.2):** Passing CI on a HEAD that is **not mergeable** into `main` is `RECOVERABLE_BLOCKER`, not completion.
+
+---
+
+## 18. Automatic merge conflict recovery (§5.16) — V1.1
+
+**Binding when V1.1 is ACTIVE.**
+
+### 18.1 When to check mergeability
+
+Check GitHub mergeability (and local `git merge-tree` / test merge when needed) at minimum:
+
+- PR creation and every push to the PR branch
+- Before ending a turn while a PR waits on merge
+- After detecting `origin/main` advancement relevant to the PR base
+- **Immediately before** merge execution (§20)
+
+### 18.2 Automatic investigation triggers
+
+| GitHub signal | Treatment |
+|---------------|-----------|
+| `mergeable: false`, `CONFLICTING`, `DIRTY` | Autonomous recovery required in scope |
+| `BEHIND` | Reconcile with latest `origin/main` when merge is in scope |
+| `UNKNOWN` | Refresh PR metadata; fetch `main`; retry after short backoff — do not merge blind |
+| `clean` + mergeable | Still require exact-HEAD CI + review (§8) |
+
+### 18.3 Recovery procedure
+
+1. `git fetch origin main` and read PR `base.sha` / `head.sha` from GitHub.
+2. Identify conflicting paths; constrain resolution to **admitted write scope** + integration necessities.
+3. Merge or rebase onto current `origin/main` as authorized by plan (preserve other workstreams’ merged history on `main`).
+4. Preserve architecture authorities, append-only ledger/evidence — **no** silent deletion of frozen rows.
+5. Push renewed HEAD; **invalidate** prior CI/review on old SHA.
+6. Renew mandatory exact-HEAD CI and **independent** review on the new HEAD (§7, §8).
+7. **Never** merge on stale passing CI.
+
+### 18.4 Rebase discipline
+
+- Rebase/merge with `main` when required for mergeability or branch protection — **not** on every unrelated `main` commit when GitHub still reports mergeable and branch protection allows merge.
+- Avoid rebase churn that repeatedly invalidates CI without advancing merge readiness.
+
+---
+
+## 19. Cross-workstream coordination (§5.17) — V1.1
+
+**Binding when V1.1 is ACTIVE.**
+
+### 19.1 Discovery
+
+Coordinators **must** discover concurrent admitted workstreams by:
+
+- `OPERATION` / admission identifiers in plans and open PR descriptions
+- Overlapping branches and open PRs against `main`
+- Shared hot paths: `architecture/**` authorities, `PROGRESS_LEDGER.md`, `prisma/migrations/**`, shared contracts, `SYNQDRIVE_RENTAL_ARCHITECTURE.md` registry sections
+
+Use existing repository structures — **no** parallel coordinator registries or competing authority roots.
+
+### 19.2 Write-scope conflicts
+
+| Overlap type | Rule |
+|--------------|------|
+| Same file / module authority | Serialize writes; integrate or rebase before either merges |
+| Ledger append-only rows | Both may append; **never** rewrite frozen rows in place |
+| Migrations / shared schema | Serialize; consumer waits for producer merge + documented SHA |
+| Independent paths | Parallel execution allowed |
+
+Never revert, expand, or modify another workstream’s **admitted** scope without that stream’s Owner admission update.
+
+### 19.3 Producer / consumer handoffs
+
+Consumers **must** record dependency on producer PR URL + merge SHA (or admitted contract SHA). Before consumer merge, verify producer attestation on `main` via GitHub — not agent memory.
+
+---
+
+## 20. Concurrent merge safety (§5.18) — V1.1
+
+**Binding when V1.1 is ACTIVE.** Supplements §8–§9; mandatory gates unchanged.
+
+Immediately before merge:
+
+1. Re-read remote PR HEAD SHA; abort if changed since verification window.
+2. Confirm `mergeable` / required `mergeable_state` allows merge.
+3. Confirm mandatory CI **success on that SHA** and independent review covers that SHA.
+4. Confirm merge authorization in admitted plan still applies.
+5. Execute merge via GitHub; **never** bypass branch protection or force-push protected refs.
+6. Read back merge result (`merge_commit_sha`); `git fetch origin main`.
+7. If `main` advanced concurrently causing a **race**, do not retry-merge blindly — re-verify PR state; renew CI if HEAD moved.
+
+Expected-HEAD safeguards (compare verified SHA to live PR head) are **mandatory** when the execution environment supports them.
+
+---
+
+## 21. Automatic recovery and resumption (§5.19) — V1.1
+
+**Binding when V1.1 is ACTIVE.** Extends §5.5 and §10.
+
+- Recover ordinary implementation, CI, mergeability, and integration blockers **within admitted scope** without Owner prompts.
+- Maintain **checkpoints**: last known good SHA, open PRs, blocker class (§17.3), next authorized action.
+- After blocker clearance, **resume the next authorized action in the same workstream** — do not stop at “CI green” if mergeability or merge authorization remains outstanding.
+- Use bounded retries with exponential backoff; escalate model tier per §6 when justified.
+- Escalate to Owner only for §11 cases or genuinely unrecoverable blockers after documented attempts.
+- **Never** silently abandon an admitted workstream — record `HOLD` with evidence instead.
+
+---
+
+## 22. Governance refresh and adoption (§5.20) — V1.1
+
+**Binding when V1.1 is ACTIVE.**
+
+### 22.1 Refresh points
+
+Re-read **entire** [`AGENTS.md`](../AGENTS.md), this document (ACTIVE sections + newly merged amendments), and applicable `.cursor/rules/*` at:
+
+- Coordinator session resumption / handoff
+- Phase transitions
+- Post-recovery checkpoints (§21)
+- Immediately before merge (§20)
+
+On conflict with admitted plan text: **fail closed** until Owner resolves — immutable plan SHA remains the product contract.
+
+### 22.2 Adopting V1.1 on already-running workstreams
+
+When V1.1 merges, each **active** admitted Cursor Project **must** before the next merge or phase closeout:
+
+1. Refresh governance per §22.1.
+2. Update resumable state inventory (§17.1) including mergeability on every open PR.
+3. Open **no** scope expansion — apply liveness/recovery obligations only.
+4. Record adoption in phase evidence: `GOVERNANCE_REFRESH=V1.1` + timestamp + open PR list.
+
+Existing admitted plan SHAs and Owner decisions remain immutable.
+
+---
+
+## 23. Runtime capability and enforcement gaps (§5.21) — V1.1
+
+**Binding when V1.1 is ACTIVE** for honesty requirements; technical enforcement proposal is **non-binding** until separately admitted.
+
+### 23.1 Verified Cursor Cloud Agent capabilities
+
+| Capability | Supported (verified) | Limitation |
+|------------|---------------------|------------|
+| GitHub read (PR, checks, mergeability) | Yes (API/CLI tools) | Must be invoked — not automatic while idle |
+| `cursor-subscriptions` CI/PR/timer wake | Yes, **during an agent conversation** with active subscription | Subscriptions **expire**; no guaranteed wake after expiry |
+| Persistent polling while agent fully inactive | **Not supported** | No background Coordinator process in-repo |
+| Autonomous wake without external event | **Not reliably supported** | Requires Owner message, timer subscription, or platform follow-up |
+
+**Never claim** persistent 24/7 liveness enforcement when the Coordinator turn is not running.
+
+### 23.2 Operational pattern (mandatory when capable)
+
+Prefer: **subscribe → end turn → act on notification → re-read GitHub truth** over long in-turn sleep loops.
+
+When subscriptions unavailable or expired: bounded polling before end-turn; leave documented `HOLD` + checkpoint if no wake path remains.
+
+### 23.3 Residual enforcement gap (proposal only — not in this amendment)
+
+Full stale-mergeability prevention across **inactive** agents may require a **separately Owner-admitted** technical mechanism, e.g.:
+
+- Repository **liveness watchdog** (scheduled workflow or external orchestrator) that opens/refreshes Coordinator tasks when open admitted PRs are `BEHIND`/`CONFLICTING` with green stale CI, or
+- Owner-triggered Cursor Project follow-ups on a defined cadence.
+
+This governance PR **does not** implement watchdog workflows, GitHub Actions changes, or new services (see hard boundaries in amendment evidence).
