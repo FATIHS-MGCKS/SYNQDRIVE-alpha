@@ -7,7 +7,7 @@
 | **Registry coverage status** | `AUDIT_IN_PROGRESS` (from `NOT_STARTED`, 2026-12-11) |
 | **Authority-native status** | P0 repository + GitHub API audit **COMPLETE** · no runtime merge controller implemented |
 | **Baseline** | `origin/main` @ `ec513d97de11e73c204a4d29a463f19d1c303041` (audit branch HEAD) |
-| **Binding governance (existing)** | [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](../CURSOR_PROJECTS_COORDINATOR.md) (`ACTIVE` V1) · pending V1.1 on [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) (`PROPOSED`, not merged) |
+| **Binding governance (existing)** | [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](../CURSOR_PROJECTS_COORDINATOR.md) — **V1 ACTIVE**; **V1.1** merged [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) @ `dbe573fb3` (§17–§23 on `main`; binding lifecycle **activation closeout pending** per coordinator header) |
 
 MOI does **not** replace Coordinator governance, DSRG, module authorities, or the platform progress ledger. P0 is discovery and Owner decision preparation only.
 

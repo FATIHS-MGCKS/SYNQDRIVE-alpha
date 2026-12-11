@@ -1,6 +1,6 @@
 # MOI — current state (verified 2026-12-11)
 
-**Epistemic baseline:** GitHub API/CLI observations on `FATIHS-MGCKS/SYNQDRIVE-alpha` plus repository governance documents on `origin/main` @ `ec513d97de11e73c204a4d29a463f19d1c303041`. **Not** production VPS audit.
+**Epistemic baseline:** GitHub API/CLI observations on `FATIHS-MGCKS/SYNQDRIVE-alpha` plus repository governance documents on `origin/main` @ `dbe573fb31bca03c701ed3fd53205ac3270a551f` (includes merged #2617). **Not** production VPS audit.
 
 ## Executive summary
 
@@ -71,11 +71,16 @@ No repository-native mutex prevents concurrent `cursor[bot]` merges if multiple 
 | [#2595](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2595) | **OPEN** | **`dirty`** | Base still `78c8fb5f5`; **~19 commits** behind current `main` |
 | [#2613](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2613) | **MERGED** | — | Merge `c548fda38`; ledger markers on `main` fixed in #2619 |
 | [#2615](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2615) | **OPEN** | **`blocked`** | Mergeable `true`; CI in progress / gates pending |
-| [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) | **OPEN** | **`dirty`** | 9 commits; multiple `main` merges into branch; ledger reconciliations |
+| [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) | **MERGED** | — | Merge on `main` @ `dbe573fb31bca03c701ed3fd53205ac3270a551f` (2026-12-11) |
 
-## Coordinator V1.1 status
+## Coordinator V1.1 status (reconciled 2026-12-11)
 
-Amendment **draft** on branch `cursor/coordinator-governance-v1-1-liveness-c25e` ([#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617)): proposed §17–§23 (liveness, merge recovery, cross-workstream writes). **`PROPOSED` / not on `main`.** Does not implement technical merge queue.
+| Dimension | Status |
+|-----------|--------|
+| PR [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) merge on `main` | **VERIFIED** @ `dbe573fb31bca03c701ed3fd53205ac3270a551f` |
+| §17–§23 text on `main` | **YES** |
+| Coordinator header/§15.2 binding lifecycle | Still records V1.1 **`PROPOSED`** for §17–§23 **binding** — **activation closeout not claimed complete** |
+| MOI technical merge queue | **Not implemented** (unchanged) |
 
 ## Owner decisions (binding target — 2026-12-11)
 
@@ -85,7 +90,7 @@ Amendment **draft** on branch `cursor/coordinator-governance-v1-1-liveness-c25e`
 | Implementation | **NOT AUTHORIZED** |
 | MOI-P2 master plan | **NOT ADMITTED** |
 | MOI runtime | **NOT ACTIVE** |
-| Coordinator V1.1 | **PROPOSED** — [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) **open**, not merged |
+| Coordinator V1.1 | **MERGED** [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) @ `dbe573fb3`; **binding activation closeout** pending per coordinator doc |
 | Coordinator V1.2 (MOI binding) | **PROPOSED only** — not activated in P0 |
 | Additional budget | **EUR 0** |
 

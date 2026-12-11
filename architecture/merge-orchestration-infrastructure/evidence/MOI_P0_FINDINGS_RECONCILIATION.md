@@ -24,6 +24,6 @@
 | Unverified Cursor autonomous wake | MOI-OD-007 honest limitation |
 | Shared Prisma / manifest write hotspots | Out of MOI scope; MOI reduces ledger hotspot via OD-006 |
 | CI utilization / redundant certification | MOI-OD-015; baseline in P8 — **do not** claim all 143/38 runs were waste |
-| Governance V1.1 | **PROPOSED** (#2617 open); MOI-OD-011 |
+| Governance V1.1 | **MERGED** #2617 @ `dbe573fb3` on `main`; binding activation closeout pending (coordinator header); MOI-OD-011 |
 
 Historical incident evidence files remain **immutable**; this document is **current reconciliation** only.

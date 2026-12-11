@@ -256,7 +256,7 @@
 **Binding Owner requirements**
 
 - Activate Coordinator Governance **V1.1** through **PR #2617** only after complete certification and **Owner merge approval** — **not** in this MOI P0 operation.
-- **Current verified status #2617:** **OPEN**, **PROPOSED** (not merged) @ audit — **V1.1 is NOT ACTIVE**.
+- **Current verified status (2026-12-11, post-reconcile):** [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) **MERGED** on `main` @ `dbe573fb31bca03c701ed3fd53205ac3270a551f`; §17–§23 text present on `main`. Coordinator document header/§15.2 still record V1.1 amendment lifecycle as **`PROPOSED`** for §17–§23 **binding** until **activation closeout** is reconciled — **do not** equate merge with administrative activation closeout complete (per V1 closeout pattern: [`CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_ACTIVATION_CLOSEOUT_2026-12-08.md`](../../platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_ACTIVATION_CLOSEOUT_2026-12-08.md)).
 - Subsequently introduce additive **Governance V1.2** for binding integration of **technically certified** MOI infrastructure — **V1.2 PROPOSED only**; **do not activate in P0**.
 - Preserve authority boundaries: `AGENTS.md`, `CURSOR_PROJECTS_COORDINATOR.md`, canonical MOI architecture, GitHub Rulesets, DSRG, Owner authorization.
 - Controlled migration of existing/future workstreams; preserve admitted plan SHAs, Owner Decisions, progress, valid certification evidence, security boundaries.
