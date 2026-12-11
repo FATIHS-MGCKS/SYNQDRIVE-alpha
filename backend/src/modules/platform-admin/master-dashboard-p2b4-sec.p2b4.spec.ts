@@ -8,6 +8,7 @@ import {
 import { PlatformAdminService } from './platform-admin.service';
 import { BillingAdminService } from '../billing/billing-admin.service';
 import { SupportService } from '../support/support.service';
+import { masterDashboardReadModelComposerMockProvider } from './testing/master-dashboard-read-model-composer.mock';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT } from '../../synq/master-dashboard/p2b3-deadline-budget.config';
 import { __resetDashboardDependencyAdmissionForTests } from '../../synq/master-dashboard/p2b3-dependency-admission';
@@ -66,6 +67,7 @@ describe('Master Dashboard P2B.4 SEC — operational consumer payloads', () => {
         { provide: SupportService, useValue: supportService },
         { provide: PlatformResilienceStatusService, useValue: resilienceStatus },
         { provide: PlatformConnectivitySummaryService, useValue: connectivitySummary },
+        masterDashboardReadModelComposerMockProvider,
       ],
     }).compile();
     service = module.get(PlatformDashboardService);
