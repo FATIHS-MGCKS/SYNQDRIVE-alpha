@@ -17,6 +17,9 @@ on:
       - 'backend/package.json'
       - 'backend/package-lock.json'
       - 'architecture/billing-saas/evidence/P2_P1R_SCHEMA_VALIDATION_QUERIES_2026-12-08.sql'
+      - 'architecture/billing-saas/evidence/BILLING_P7_*'
+      - 'backend/scripts/test/billing-p7-certification-gate-suite-manifest.json'
+      - 'backend/src/modules/billing/pricebook-p7-*'
       - '.github/workflows/pricebook-publish-postgres-ci.yml'
   workflow_dispatch:
 

@@ -32,6 +32,7 @@ describe('HighMobilityWebhookService.verifySignature', () => {
     {} as any,
     {} as any,
     {} as any,
+    { claimDelivery: jest.fn().mockResolvedValue('claimed') } as any,
   );
 
   it('allows missing secret only when outbound is not configured', () => {

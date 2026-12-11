@@ -14,3 +14,4 @@
 | 2026-12-10 | Independent P1 contract review PASS merged via PR #2590 `80ec9e748` | `evidence/HM_P1_INDEPENDENT_CONTRACT_REVIEW_2026-12-10.md` |
 | 2026-12-10 | P1 sealed + merge closeout + HM-P2 kickoff scope (pending #2586 merge) | `evidence/HM_P1_MERGE_CLOSEOUT_2026-12-10.md` |
 | 2026-12-10 | HM-P2 P2-A config/transport/security slice (feasibility gate, webhook headers, sandbox disconnect guard) | `evidence/HM_P2_P2A_IMPLEMENTATION_2026-12-10.md` |
+| 2026-12-10 | HM-P2 P2-B webhook delivery inbox + nested payload parser | `evidence/HM_P2_P2B_IMPLEMENTATION_2026-12-10.md` |

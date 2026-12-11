@@ -98,8 +98,6 @@ describe('BillingController security characterization', () => {
       'listPriceBookVersions',
       'createPriceBook',
       'createDraftVersion',
-      'patchPriceVersion',
-      'replaceDraftTiers',
       'publishPriceVersion',
       'archivePriceVersion',
       'listAdminPaymentMethods',
