@@ -1,24 +1,32 @@
-# PRS — open parameters register
+# PRS — open parameters register (reconciled)
 
-Parameters **not** approved as Owner strategic decisions. Classifications per P1 mandate.
+**Strategic Owner decisions (PRS-OD-001…020):** **APPROVED** — not reopened here.
 
-| ID | Topic | Class | Proposal / options |
-|----|-------|-------|---------------------|
-| PRS-OP-001 | Mistral model IDs for PRS flows | TECHNICAL_DESIGN_PARAMETER | Default `mistralJsonModel` for structured research |
-| PRS-OP-002 | Live web fetch mechanism | RUNTIME_VERIFICATION_REQUIRED + TECHNICAL | SSRD-hardened fetcher; gap documented in MISTRAL contract |
-| PRS-OP-003 | Approved external research sources | OWNER_DECISION_REQUIRED | Allowlist domains vs open web |
-| PRS-OP-004 | Mistral monthly budget cap | OWNER_DECISION_REQUIRED | Platform AI budget extension |
-| PRS-OP-005 | Max AI batch size | TECHNICAL_DESIGN_PARAMETER | Default 25 prospects/job |
-| PRS-OP-006 | CSV contract version semver policy | TECHNICAL_DESIGN_PARAMETER | Semver + `minReaderVersion` |
-| PRS-OP-007 | CSV file/row limits | TECHNICAL_DESIGN_PARAMETER | 10MiB / 500 rows |
-| PRS-OP-008 | Lead score v1 weights | TECHNICAL_DESIGN_PARAMETER | See LEAD_SCORING_CONTRACT |
-| PRS-OP-009 | Retention periods | LEGAL_APPROVAL_REQUIRED | Per purpose table |
-| PRS-OP-010 | Lawful basis per processing | LEGAL_APPROVAL_REQUIRED | Legal review |
-| PRS-OP-011 | AI DPA / processor terms | LEGAL_APPROVAL_REQUIRED | Mistral enterprise terms |
-| PRS-OP-012 | Channel outreach rules | OWNER_DECISION_REQUIRED | B2B cold contact policy |
-| PRS-OP-013 | New IAM permission slugs | TECHNICAL + IAM coordination | SECURITY_COMPLIANCE_CONTRACT list |
-| PRS-OP-014 | Geocode cache TTL | TECHNICAL_DESIGN_PARAMETER | 30d |
-| PRS-OP-015 | Performance SLO thresholds | TECHNICAL_DESIGN_PARAMETER | INFRASTRUCTURE_CONTRACT |
-| PRS-OP-016 | Production migration cutover | OWNER_DECISION_REQUIRED | P9 admission |
+**Owner parameter approvals still pending (distinct from strategic decisions):**
 
-**AI provider selection:** Closed — Mistral only (PRS-OD-018).
+| ID | Topic | Class | Blocking scope | Phase |
+|----|-------|-------|----------------|-------|
+| PRS-OP-003 | Approved external research sources | **OWNER_DECISION_REQUIRED** | CAPABILITY-C discovery | P2/P6 admission |
+| PRS-OP-004 | Mistral budget cap (platform acquisition) | **OWNER_DECISION_REQUIRED** | Live AI jobs in production | Pre-prod activation |
+| PRS-OP-012 | Channel-specific outreach policy | **OWNER_DECISION_REQUIRED** | Assisted outreach go-live | P7/legal |
+| PRS-OP-016 | Production migration cutover | **OWNER_DECISION_REQUIRED** | P9 deploy | P9 |
+
+**Legal approvals pending:** PRS-OP-009 (retention periods), PRS-OP-010 (lawful basis), PRS-OP-011 (AI processor terms).
+
+**Runtime verification:** PRS-OP-002 (web fetcher), PRS-OP-015 (SLOs), deferred PRS-DV-*.
+
+**Technical parameters (P2 defaults proposed — not Owner approvals):**
+
+| ID | Default proposal | Safe disabled state |
+|----|------------------|---------------------|
+| PRS-OP-001 | Reuse `mistralJsonModel` for structured research | Fall back to configured json model |
+| PRS-OP-005 | Max 25 prospects per AI batch job | Reject batch with explicit error |
+| PRS-OP-006 | Semver `1.1.0` contract with `minReaderVersion` | Import rejects unsupported version |
+| PRS-OP-007 | 10 MiB / 500 rows | HTTP 413 |
+| PRS-OP-008 | See [LEAD_SCORING_CONTRACT.md](LEAD_SCORING_CONTRACT.md) v1.1.0 weights | Score job no-op |
+| PRS-OP-013 | Permission slugs per [SECURITY_COMPLIANCE_CONTRACT.md](SECURITY_COMPLIANCE_CONTRACT.md) | IAM coordination PR |
+| PRS-OP-014 | Geocode cache TTL 30d | Always re-fetch if unset |
+
+**External module dependency:** Organizations deterministic duplicate API (see [CUSTOMER_CONVERSION_CONTRACT.md](CUSTOMER_CONVERSION_CONTRACT.md)) — P2 coordination, does not block P3–P5 docs-only phases.
+
+**AI provider:** Closed — Mistral only (PRS-OD-018).

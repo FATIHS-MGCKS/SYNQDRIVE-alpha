@@ -27,7 +27,7 @@
 
 ## Idempotency & concurrency
 
-- `Idempotency-Key` on confirm endpoints; 24h retention in Redis.
+- `Idempotency-Key` on confirm endpoints; 24h Redis **plus** durable batch keys — see [DURABLE_RESEARCH_IDENTITY_CONTRACT.md](DURABLE_RESEARCH_IDENTITY_CONTRACT.md).
 - Concurrent imports on same prospect: optimistic locking on `prospectVersion`.
 - Partial failure: per-row error report; successful rows committed per admitted slice.
 

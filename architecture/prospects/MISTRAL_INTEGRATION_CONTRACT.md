@@ -24,12 +24,22 @@
 - Audit logging flags (`AI_AUDIT_LOGGING_ENABLED`).
 - `externalActionsRequireApproval` default **true** (outbound comms policy).
 
-## Not verified in repository (gap)
+## Capability classification (OD-004)
 
-- **Live web browsing / web search** for Mistral: no PRS-safe HTTP fetch pipeline found under `backend/src/modules/ai` for untrusted URL retrieval.
-- Vehicle-spec prompts explicitly state **no web search**.
+| ID | Capability | Classification | Notes |
+|----|------------|----------------|-------|
+| **CAPABILITY-A** | Analyze supplied structured / text context | **VERIFIED_REPOSITORY_CAPABILITY** | `complete`, `completeJson` via `LlmGatewayService` |
+| **CAPABILITY-B** | Retrieve & analyze **known** public URL | **REQUIRED_EXTENSION** | PRS SSRF-hardened fetcher + sanitization; not in repo today |
+| **CAPABILITY-C** | Discover **new** prospects by region/segment/search | **BLOCKED** under current constraints | No verified Mistral web-discovery tool; no paid search authorized. **Smallest path:** Owner-approved static directory/seed URLs + fetcher + Mistral structuring — or separate Owner decision for external search dependency |
+| **CAPABILITY-D** | Verify/refresh across approved sources | **REQUIRED_EXTENSION** | Combines B + admitted snapshots; not auto-live without fetcher |
 
-**Implication:** Flows C/D (website analysis, missing-info from public web) require **smallest compatible extension**: server-controlled **allowlisted fetcher** (SSRF-hardened, size/time limits) feeding **sanitized text** to Mistral — not a new AI provider. Owner approval required for any paid search API (recorded in [OPEN_PARAMETERS_REGISTER.md](OPEN_PARAMETERS_REGISTER.md)).
+**Provider assumption rejected:** Mistral availability alone does **not** imply CAPABILITY-C.
+
+## Not verified in repository
+
+- PRS-safe HTTP fetch for untrusted URLs (vehicle-spec code explicitly avoids web search).
+
+Paid external search: **EXTERNAL_DEPENDENCY** — Owner gate PRS-OP-003; not authorized in P1.
 
 ## PRS AI research job lifecycle (target)
 
@@ -59,7 +69,8 @@
 ## Safety boundaries
 
 - Treat fetched HTML/PDF/text as **untrusted**; strip instructions; no tool execution from model output.
-- SSRF: deny private IP, link-local, metadata endpoints; redirect cap; MIME/size limits.
+- **SSRF** (not SSRD): deny private IP, loopback, link-local, cloud metadata; DNS rebinding checks; redirect revalidation; URL scheme allowlist; size/time bounds.
+- Multi-replica: job dedupe keys; per-platform budget counters in Redis (see platform-global limits below).
 - No autonomous DB writes, lifecycle transitions, merges, outreach sends, conversion.
 - Prompt injection mitigation: system/user separation; cite sources only from fetcher-provided URLs; flag unverifiable claims.
 - Cost: per-job token budget; batch size caps; org-level rate limits reuse `AiAgentLimitsService` patterns.
@@ -67,5 +78,9 @@
 ## Structured output
 
 Use `LlmJsonInput.schema` (existing Mistral JSON mode) with versioned PRS JSON schemas stored under `architecture/prospects/fixtures/` (documentation) and future `backend/src/modules/prospects/ai/schemas/`.
+
+## Platform-global AI limits (PRS-OD-008)
+
+PRS jobs are **platform-scoped** (no orgId). Reuse `AiAgentLimitsService` with a dedicated **platform acquisition budget** namespace — do not disable org limits for other AI consumers. When budget unset in production: **fail closed** (jobs rejected with `AI_BUDGET_DISABLED`). Legal/production admission required before live jobs (PRS-OP-004, legal gates).
 
 **P1:** No live Mistral calls; no schema code in product tree.

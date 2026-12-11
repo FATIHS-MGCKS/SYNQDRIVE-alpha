@@ -1,87 +1,70 @@
-# PRS — CSV research contract v1 (normative draft)
+# PRS — CSV research contract v1.1 (normative draft)
 
 **Contract ID:** `synqdrive.prospects.research-csv`  
-**Version:** `1.0.0-draft` (P1 — not production-finalized)  
-**Owner basis:** PRS-OD-002; P0 [FIELD_MAPPING_MATRIX.md](FIELD_MAPPING_MATRIX.md)
+**Version:** `1.1.0-draft` (supersedes 30-column P0 baseline — **not** production-finalized)  
+**Owner basis:** PRS-OD-002  
+**Authoritative header (order + names):** [fixtures/research-template-headers.v1.csv](fixtures/research-template-headers.v1.csv) (**46 columns**)  
+**Machine-readable row schema:** [fixtures/research-schema.v1.json](fixtures/research-schema.v1.json)  
+**Validator:** `bash architecture/prospects/scripts/validate-research-csv-contract.sh`
 
 ## Template download
 
 | Property | Value |
 |----------|-------|
-| Filename | `synqdrive_prospects_research_template_v1.csv` |
-| Content | **Header row only** (no example data rows) |
-| Version identification | HTTP `Content-Disposition` filename + separate `X-SynqDrive-Contract-Version: 1.0.0-draft` on spec endpoint; **no** version row inside empty template |
+| Filename | `synqdrive_prospects_research_template_v1.1.csv` |
+| Content | Header row only — [fixtures/research-template-headers.v1.csv](fixtures/research-template-headers.v1.csv) |
+| Version | Response header `X-SynqDrive-Contract-Version: 1.1.0-draft` (not embedded as data row) |
 
-## Format
+## Historical semantic preservation
 
-- UTF-8; optional UTF-8 BOM accepted on import; exports UTF-8 without BOM by default.
-- Canonical delimiter: comma (`,`). Import MAY accept `;` when `synqdrive_delimiter=semicolon` query on import (documented compatibility).
-- RFC4180 quoting; multiline fields allowed when quoted.
-- Formula injection: cells beginning with `=`, `+`, `-`, `@` exported with leading `'` or tab-prefix per spreadsheet safety guidance.
+Normalized columns support filtering/scoring; **verbatim** columns preserve historical source phrasing (`*_verbatim`, `synqdrive_potential_verbatim`, `compliance_restriction_notes`).  
+**Qualification / legal notes ≠ contact permission** (PRS-OD-009/010).
 
-## Column inventory (30 data columns)
+`business_type` uses Prisma enum **`RENTAL` | `FLEET` | `TAXI` | `LOGISTICS` | `OTHER`** — not `CAR_RENTAL`. German labels map in parser normalization.
 
-Machine-readable mirror: [fixtures/research-schema.v1.json](fixtures/research-schema.v1.json)  
-Header line: [fixtures/synthetic-template-headers.csv](fixtures/synthetic-template-headers.csv)
+### Potential bands (includes historical examples)
 
-| # | Column | Required | Type | Semantics |
-|---|--------|----------|------|-----------|
-| 1 | `external_research_id` | recommended | string ≤128 | External row key; **not** server UUID |
-| 2 | `company_name` | **yes** | string ≤500 | Legal/trade name |
-| 3 | `brand_name` | no | string ≤500 | Brand if distinct |
-| 4 | `business_type` | **yes** | enum | Maps to `BusinessType` |
-| 5 | `business_category` | no | string ≤500 | Verbatim research category |
-| 6 | `contact_name` | no | string ≤500 | Primary contact |
-| 7 | `email` | no | email/list | `;` separated if multiple |
-| 8 | `phone` | no | phone/list | E.164 preferred |
-| 9 | `website` | no | URL | |
-| 10 | `instagram` | no | URL | |
-| 11 | `facebook` | no | URL | |
-| 12 | `street` | no | string | |
-| 13 | `postal_code` | no | string | Preserve leading zeros |
-| 14 | `city` | no | string | |
-| 15 | `state_region` | no | string | |
-| 16 | `country` | no | ISO 3166-1 alpha-2 | |
-| 17 | `fleet_size_estimate` | no | integer ≥0 | Not ad count |
-| 18 | `fleet_size_confidence` | no | enum | `confirmed` \| `estimated` \| `unknown` |
-| 19 | `fleet_status` | no | string ≤500 | Operational status text |
-| 20 | `classified_ads_count` | no | integer ≥0 | Advertisement count |
-| 21 | `has_own_website` | no | tri-state | `yes` \| `no` \| `unknown` |
-| 22 | `website_has_booking` | no | tri-state | |
-| 23 | `external_booking_platform` | no | string | |
-| 24 | `booking_system` | no | string | |
-| 25 | `synqdrive_potential` | no | enum | `high` \| `medium` \| `low` \| `unknown` |
-| 26 | `research_notes` | no | text | **Research-only** — not internal CRM notes |
-| 27 | `source_url_1` | no | URL | |
-| 28 | `source_url_2` | no | URL | |
-| 29 | `source_url_3` | no | URL | |
-| 30 | `researched_at` | no | date | `YYYY-MM-DD` |
+`VERY_HIGH`, `HIGH`, `MEDIUM_HIGH`, `MEDIUM`, `MEDIUM_LOW`, `LOW`, `UNKNOWN`, `QUALIFICATION_REQUIRED`, `LEGAL_REVIEW_REQUIRED`, `LEGAL_AND_QUALIFICATION`  
+Maps phrases like *Sehr hoch*, *Mittel bis hoch*, *Qualifizierung erforderlich* via `synqdrive_potential_verbatim` + normalization rules (P4 implementation).
 
-**Historical coverage:** 27 business fields + additive `country` + splits (`fleet_size_confidence`, etc.) per P0 reconciliation. **8 spreadsheet helper columns** (`_ohne_web`, …): **derived-only** — not in v1 contract.
+### Fleet semantics
 
-## Semantic resolutions
+Separate: `fleet_count_exact`, `fleet_count_estimate`, bounds, `fleet_count_range_verbatim`, `vehicle_classes_count`, `classified_ads_count`, `advertised_vehicles_count`, `fleet_evidence_confidence`, `fleet_observation_verbatim`.
 
-| Topic | Rule |
-|-------|------|
-| External vs canonical ID | Import matches on `external_research_id` within namespace; server assigns UUID |
-| Fleet estimate vs ads | Never map `classified_ads_count` → `fleet_size_estimate` |
-| Unknown vs absent | Empty cell = unknown on import; `__CLEAR__` token (documented) = intentional clear |
-| Research vs CRM notes | `research_notes` only; CRM notes never round-trip in research export |
-| CRM-protected columns | Research export **excludes** lifecycle, assignment, eligibility, internal notes, scores |
+### Website / booking semantics
 
-## Export purposes
+`website_exists` (yes/no/unknown) vs `website_operational_status` (ACCESSIBLE, INACCESSIBLE, UNDER_CONSTRUCTION, MAINTENANCE, UNKNOWN).  
+Booking: capability vs `booking_accessibility` vs `booking_verification_status` + verbatim fields.
 
-1. **Research export** — fields suitable for ChatGPT re-research; minimal PII; no CRM authority fields.
-2. **Operational/compliance export** — separate permission; wider column set per [SECURITY_COMPLIANCE_CONTRACT.md](SECURITY_COMPLIANCE_CONTRACT.md).
+## Parser normalization stage (canonical)
 
-## Unknown columns
+1. UTF-8 decode; optional BOM strip.
+2. RFC4180 parse; delimiter auto-detect `,` vs `;` (documented).
+3. Header match **exact order optional** — match by name; unknown columns: **warn+ignore** default; `strictHeaders=true` fails (contrasts with JSON Schema `additionalProperties:false` on **known** row object).
+4. Map German business labels → `business_type` enum.
+5. Map historical potential phrases → `synqdrive_potential_band` when unambiguous; always retain verbatim.
+6. Phone normalize E.164 **preserving leading +**; formula-injection cells escaped on export (`\t` prefix or quoted) without destroying `+49...` phones.
+7. Empty cell → **UNKNOWN** (no erasure). Clearing → explicit token `__SYNQD_CLEAR__` (import permission + CRM guard).
+8. Build row JSON; validate against schema for **known fields only**.
 
-Import: unknown columns → warning + ignore (forward compatibility) unless `strictHeaders=true` (admin tooling).
+## Empty / unknown / clear / negative
 
-## Documentation fixtures (synthetic only)
+| Input | Import semantics |
+|-------|------------------|
+| Empty cell | Unknown — **do not** clear admitted snapshot |
+| `unknown` enum | Explicit unknown |
+| `no` / `yes` | Confirmed negative/positive where tri-state applies |
+| `__SYNQD_CLEAR__` | Authorized clear of research-owned field |
+| CRM fields in research file | Rejected in preview |
 
-- Valid: [fixtures/examples/research-row-valid.v1.csv](fixtures/examples/research-row-valid.v1.csv)
-- Invalid: [fixtures/examples/research-row-invalid.v1.csv](fixtures/examples/research-row-invalid.v1.csv)
-- Update: [fixtures/examples/research-row-update.v1.csv](fixtures/examples/research-row-update.v1.csv)
+## Round-trip identity
 
-**P1:** No HTTP endpoints implemented.
+See [DURABLE_RESEARCH_IDENTITY_CONTRACT.md](DURABLE_RESEARCH_IDENTITY_CONTRACT.md) — `export_record_ref` + namespace/id.
+
+## Synthetic fixtures
+
+- [fixtures/examples/research-row-valid.v1.csv](fixtures/examples/research-row-valid.v1.csv)
+- [fixtures/examples/research-row-invalid.v1.csv](fixtures/examples/research-row-invalid.v1.csv)
+- [fixtures/examples/research-row-update.v1.csv](fixtures/examples/research-row-update.v1.csv)
+
+**P1:** No HTTP endpoints.

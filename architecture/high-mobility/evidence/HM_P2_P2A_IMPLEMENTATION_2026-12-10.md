@@ -17,6 +17,7 @@
 |------|----------|--------|
 | `dca3ace60` | [48476809247](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48476809247) | **SUCCESS** (52 checks) |
 | `754547a55` | [48488767546](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48488767546) | **SUCCESS** (incl. CI gate Master Dashboard certification) |
+| `90cdf5908` | [48501241670](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48501241670) | **SUCCESS** (merge candidate post-#2592 rebase) |
 
 ## Independent reviews
 
@@ -66,5 +67,5 @@
 | `ADMISSION_MERGE_COMMIT_CI` @ `1091533de` | Historical; not a P2 gate |
 | `AUTONOMOUS_EXECUTION_ACTIVE` | **YES** per admission record |
 | Independent P2-A reviews | **PASS** — #2592 merged |
-| **#2591 merge** | **PENDING** — post-rebase exact-head CI |
+| **#2591 merge** | **MERGED** `b6943be59b412da26c3400453ec1c27401b06d8c` — see [`HM_P2_P2A_MERGE_CLOSEOUT_2026-12-10.md`](HM_P2_P2A_MERGE_CLOSEOUT_2026-12-10.md) |
 | P8 shared-server proof | **OPEN** |

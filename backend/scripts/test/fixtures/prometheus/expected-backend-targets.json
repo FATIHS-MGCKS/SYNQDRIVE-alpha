@@ -1,0 +1,4 @@
+[
+  { "instance": "127.0.0.1:3001", "job": "synqdrive-backend", "replicaId": "A" },
+  { "instance": "127.0.0.1:3002", "job": "synqdrive-backend", "replicaId": "B" }
+]

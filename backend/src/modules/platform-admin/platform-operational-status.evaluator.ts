@@ -2,6 +2,7 @@ import {
   evaluatePlatformOperationalStatus,
   type PlatformEvaluationInput,
 } from '../../synq/platform-operational-status';
+import type { BackendReplicaCoverageResult } from '../../synq/platform-operational-status/backend-replica-coverage';
 import type { QueueMonitoringSnapshot } from '@modules/observability/queue-monitoring.service';
 import type { ResilienceStatusDto } from './platform-dashboard.types';
 
@@ -29,6 +30,7 @@ export function buildPlatformOperationalEvaluationInput(args: {
   resilienceCollectedInComposition?: boolean;
   /** Wall-clock for evaluation ordering only — not a source observation timestamp. */
   compositionGeneratedAt: string;
+  backendReplica?: BackendReplicaCoverageResult | null;
 }): PlatformEvaluationInput {
   const qm = args.queueSnapshot;
   const alerts = args.alerts ?? [];
@@ -46,15 +48,7 @@ export function buildPlatformOperationalEvaluationInput(args: {
     }
   }
 
-  let monitoringObservedAt = args.monitoringObservedAt ?? null;
-  if (!monitoringObservedAt && args.monitoring?.recentFailures?.length) {
-    const starts = args.monitoring.recentFailures
-      .map((f) => f.startedAt)
-      .filter((t): t is string => typeof t === 'string' && t.length > 0);
-    if (starts.length > 0) {
-      monitoringObservedAt = starts.reduce((max, t) => (t > max ? t : max));
-    }
-  }
+  const monitoringObservedAt = args.monitoringObservedAt ?? null;
 
   return {
     readinessStatus: args.readinessStatus ?? null,
@@ -85,6 +79,13 @@ export function buildPlatformOperationalEvaluationInput(args: {
     alertsConfigured: args.alerts != null,
     alertsLiveCompositionFetch: args.alertsLiveCompositionFetch === true,
     nowMs: Date.parse(args.compositionGeneratedAt),
+    backendReplica: args.backendReplica
+      ? {
+          signal: args.backendReplica.signal,
+          expectedCount: args.backendReplica.evidence.expectedMembership.length,
+          coverageComplete: args.backendReplica.coverageComplete,
+        }
+      : null,
   };
 }
 
