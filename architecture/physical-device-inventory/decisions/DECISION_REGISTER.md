@@ -140,3 +140,23 @@ Canonical Owner decisions and architecture decisions for PDI. Graph prefix: `PDI
 | **FORBIDDEN** | Trusting client-selected `vehicleId`; duplicate vehicle registry; implementing VO extension in PDI-P1 |
 | **TECHNICAL_MAPPING** | **CROSS_AUTHORITY_DEPENDENCY** — minimum new surface likely `GET admin/physical-device-inventory/vehicle-install-search` delegating to VO read service |
 | **EVIDENCE** | [PDI_P1_BACKEND_API_TARGET_CONTRACT.md](../evidence/PDI_P1_BACKEND_API_TARGET_CONTRACT.md) · [PDI_P1_APPROVED_ADDITIONAL_REQUIREMENTS.md](../evidence/PDI_P1_APPROVED_ADDITIONAL_REQUIREMENTS.md) |
+
+---
+
+## PDI-DEC-OD-PLAN-ADMIT — Master Implementation Plan V1.1 autonomous admission (PDI-OD-PLAN-ADMIT)
+
+| Field | Value |
+|-------|-------|
+| **STATUS** | **APPROVED** (Owner 2026-12-11) — **effective on `main` only after** admission PR merge |
+| **PLAN_VERSION** | **1.1** |
+| **ADMITTED_PLAN_COMMIT_SHA** | `eda00ed23694c6240b9de27973a5c78bdbd6cf03` |
+| **PLAN_BUNDLE_SHA256** | `9171603406d4e609f24353696ca41f241bd86e3ee87f852b95c8804803d4fcf1` |
+| **AUTHORIZATION-001** | **APPROVED** — Autonomous execution PDI-P3–PDI-P8 within admitted plan |
+| **AUTHORIZATION-002** | **APPROVED** — Subagent delegation (Coordinator accountability retained) |
+| **AUTHORIZATION-003** | **APPROVED** — Model escalation when justified |
+| **AUTHORIZATION-004** | **APPROVED** — Autonomous ordinary problem resolution (no policy expansion) |
+| **AUTHORIZATION-005** | **APPROVED_CONDITIONAL** — Autonomous merge of **nine** admitted implementation PR scopes only |
+| **AUTHORIZATION-006** | **APPROVED** — Cross-workstream coordination (no foreign branch/plan mutation) |
+| **AUTHORIZATION-007** | **APPROVED** — Continuous phase execution when prerequisites satisfied |
+| **NON_EFFECTS** | Does **not** authorize production access/deploy/write activation; does **not** promote registry to `AUTHORITY_ACTIVE`; does **not** authorize agent merge of admission PR |
+| **EVIDENCE** | [PDI_PLAN_ADMISSION_RECORD.md](../plans/PDI_PLAN_ADMISSION_RECORD.md) · [PDI_OWNER_ADMISSION.md](../evidence/PDI_OWNER_ADMISSION.md) |

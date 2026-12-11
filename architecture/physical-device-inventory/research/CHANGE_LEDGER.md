@@ -9,3 +9,5 @@
 | 2026-12-10 | **PDI-P1 security seal** — SEC-GAP-001–003 Owner decisions; security contract reconciliation; additional reqs; negative test design; final seal artifact | Documentation only · PR #2605 merged `b44955985` |
 | 2026-12-10 | **PDI-P2** — Master Implementation Plan (P3–P8), Coordinator contract, merge matrix, findings coverage, admission record (not admitted) | Documentation only |
 | 2026-12-10 | **PDI-P2 final seal** — 13-task inventory, normative bundle manifest, PDI-T-303/P4 security sequencing, certification lifecycle, renewal independent review PASS, PR #2608 | Documentation only |
+| 2026-12-11 | **PDI-P2 plan merged** — PR #2608 → main `eda00ed23`; bundle `9171603406…fcf1` verified on merge | Documentation only |
+| 2026-12-11 | **PDI-OD-PLAN-ADMIT** — Final Owner admission record; decision register; startup contract; evidence (admission PR pending) | Documentation only |
