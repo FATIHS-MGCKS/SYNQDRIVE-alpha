@@ -20,7 +20,8 @@ It is **not** the Vehicle & Device Connectivity runtime projection (`PhysicalDev
 | [CURRENT_STATE.md](CURRENT_STATE.md) | Repository current-state summary |
 | [AGENT_CONTRACT.md](AGENT_CONTRACT.md) | Agent read-first and change duties |
 | [decisions/DECISION_REGISTER.md](decisions/DECISION_REGISTER.md) | Owner decisions (OD-PDI-001–005) |
-| [PDI_V2_TARGET_ARCHITECTURE.md](PDI_V2_TARGET_ARCHITECTURE.md) | **P1 target architecture index** |
+| [PDI_V2_TARGET_ARCHITECTURE.md](PDI_V2_TARGET_ARCHITECTURE.md) | P1 target architecture index |
+| [plans/PDI_MASTER_IMPLEMENTATION_PLAN.md](plans/PDI_MASTER_IMPLEMENTATION_PLAN.md) | **P2 Master Implementation Plan (candidate)** |
 | [governance/AUTHORITY_BOUNDARIES.md](governance/AUTHORITY_BOUNDARIES.md) | Cross-module ownership |
 | [evidence/PDI_P0_FINDINGS_REGISTER.md](evidence/PDI_P0_FINDINGS_REGISTER.md) | P0 findings (canonical register) |
 | [evidence/PDI_P0_FINAL_AUDIT_SEAL.md](evidence/PDI_P0_FINAL_AUDIT_SEAL.md) | P0 final audit seal |
