@@ -77,6 +77,18 @@ No repository-native mutex prevents concurrent `cursor[bot]` merges if multiple 
 
 Amendment **draft** on branch `cursor/coordinator-governance-v1-1-liveness-c25e` ([#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617)): proposed §17–§23 (liveness, merge recovery, cross-workstream writes). **`PROPOSED` / not on `main`.** Does not implement technical merge queue.
 
+## Owner decisions (binding target — 2026-12-11)
+
+| Item | Value |
+|------|-------|
+| MOI-OD-001 … MOI-OD-015 | **APPROVED** (modified options C+/B+/A+/A++) — see [`decisions/MOI_OWNER_DECISION_REGISTER.md`](decisions/MOI_OWNER_DECISION_REGISTER.md) |
+| Implementation | **NOT AUTHORIZED** |
+| MOI-P2 master plan | **NOT ADMITTED** |
+| MOI runtime | **NOT ACTIVE** |
+| Coordinator V1.1 | **PROPOSED** — [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) **open**, not merged |
+| Coordinator V1.2 (MOI binding) | **PROPOSED only** — not activated in P0 |
+| Additional budget | **EUR 0** |
+
 ## P0 boundaries honored
 
-No product code, workflow, branch-protection, or permission changes in this workstream phase.
+No product code, workflow, branch-protection, or permission changes in this workstream phase. Consolidation is **docs-only**.

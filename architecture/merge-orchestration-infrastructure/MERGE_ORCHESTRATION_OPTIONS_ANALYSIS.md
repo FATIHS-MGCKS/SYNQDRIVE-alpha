@@ -1,5 +1,7 @@
 # MOI — merge orchestration options analysis
 
+> **Owner authority (2026-12-11):** P0 option text below remains **historical analysis**. Binding targets are **modified approved** options in [`decisions/MOI_OWNER_DECISION_REGISTER.md`](decisions/MOI_OWNER_DECISION_REGISTER.md) (e.g. OD-001 **C+**, OD-002 **B+**, OD-013 **A++**). Implementation **not** authorized.
+
 ## Option A — Native GitHub Merge Queue
 
 | Dimension | Assessment |
