@@ -4,6 +4,8 @@
 |-------|-------|
 | PR | [#2618](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2618) |
 | Previous certified HEAD | `7620d2939088f9c231442dbaa3946ad36eaebe69` |
+| Final seal HEAD | `85bb3dc46fe3a13055b5f9be5ac117ecdcb84c4c` |
+| Latest main at seal | `c548fda38b3674346c9c43ec4871b881bebf84e7` |
 | Mode | Documentation correction + main merge + recertification |
 
 ## Repairs (seal scope)

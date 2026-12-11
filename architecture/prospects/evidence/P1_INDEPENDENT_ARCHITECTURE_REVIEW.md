@@ -17,7 +17,7 @@
 
 ## Pass 2 — reconciliation commit
 
-**SHA:** *(recorded in [P1_FINAL_ARCHITECTURE_SEAL_EVIDENCE.md](P1_FINAL_ARCHITECTURE_SEAL_EVIDENCE.md) after push)*  
+**SHA:** `85bb3dc46fe3a13055b5f9be5ac117ecdcb84c4c`  
 **Repairs:** `FIELD_MAPPING_MATRIX.md`, `CSV_CONTRACT_AUDIT.md`, `CANONICAL_DATA_MODEL.md`, `CURRENT_STATE.md`, prospect + platform `PROGRESS_LEDGER.md`, this review artifact; validators re-run.
 
 ### Mechanical checks (pass 2)
@@ -54,7 +54,7 @@
 | IR-P1-003 | HIGH→closed | CSV audit doc | **ADDRESSED** |
 | IR-P1-004 | HIGH→closed | Data model matrix | **ADDRESSED** |
 | IR-P1-005 | MEDIUM→closed | CURRENT_STATE | **ADDRESSED** |
-| IR-P1-006 | MEDIUM | Ledger/CI SHA attestation | **CI pending** on final HEAD |
+| IR-P1-006 | MEDIUM | Ledger/CI SHA attestation | **OPEN until CI PASS** on `85bb3dc46` |
 | IR-P1-007 | MEDIUM | CAPABILITY-C discovery | **OPEN** — Owner path required |
 | IR-P1-008 | LOW | Validator CSV parse | **NOTE** — acceptable for header fixture |
 | IR-P1-009 | LOW | CSV 1.1.0-draft | **NOTE** — PRS-OD-002 / OP-006 |
