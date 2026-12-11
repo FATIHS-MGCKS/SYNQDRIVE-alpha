@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "phase": "P7-PR1",
+  "failClosed": true,
+  "certificationState": "P7_PR1_GATES_ACTIVE",
+  "releaseReadyTarget": "RELEASE_READY_AWAITING_OWNER_AUTHORIZATION",
+  "releaseReadyAchieved": false,
+  "mandatoryGates": [
+    {
+      "id": "GATE_P7_LEGACY_REMOVED",
+      "description": "Legacy PATCH/PUT tier adapters absent; composite SaveDraft remains",
+      "npmScript": "test:billing:pricebook:p7:certification:legacy"
+    },
+    {
+      "id": "GATE_P7_TRACEABILITY",
+      "description": "F10/G06 machine traceability over mandatory acceptance matrix rows",
+      "npmScript": "test:billing:pricebook:p7:certification:traceability"
+    }
+  ]
+}

@@ -49,6 +49,13 @@ describe('P2 pricebook phase boundaries', () => {
     expect(controller).toContain('PRICE_VERSION_DELETE_NOT_ENABLED');
   });
 
+  it('removes P7 legacy PATCH and PUT tiers HTTP adapters (LEGACY-REMOVED-P7)', () => {
+    const controller = read('src/modules/billing/billing.controller.ts');
+    expect(controller).not.toMatch(/@Patch\(['"]admin\/billing\/price-versions\/:versionId['"]\)/);
+    expect(controller).not.toMatch(/@Put\(['"]admin\/billing\/price-versions\/:versionId\/tiers['"]\)/);
+    expect(controller).toContain("@Put('admin/billing/price-versions/:versionId/draft')");
+  });
+
   it('keeps P5 Stripe provider writes and payload-v2 consumer activation outside P2', () => {
     const authority = read('src/modules/billing/pricebook-mutation-authority.service.ts');
     const moduleSource = read('src/modules/billing/billing.module.ts');

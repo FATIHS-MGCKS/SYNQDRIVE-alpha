@@ -78,9 +78,11 @@ Owner dissatisfaction with configuration UX documented as **product requirement*
 
 | Item | Status |
 |------|--------|
-| Coordinator V1 | **ACTIVE** @ `377412a4` |
-| Coordinator V1.1 (PR #2617) | **PROPOSED — not merged** |
-| Effective governance for this seal | **V1 ACTIVE** + P0 admission |
+| Coordinator V1 | **ACTIVE** @ `377412a4` (baseline) |
+| Coordinator V1.1 | **MERGED ACTIVE** on `main` via [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) @ `dbe573fb3`; activation closeout [#2627](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2627) |
+| Effective governance for this seal | **V1.1 ACTIVE** on reconciled `main` + P0 admission (docs-only; **MERGE_AUTHORIZED=NO**) |
+
+**Exact-head CI (pre–main-drift reconcile):** P2B.5 run [`48849467356`](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48849467356) @ branch `6345449b9` — **success** (incl. Release isolation proof + CI gate Master Dashboard certification).
 
 ## 8. Seal verdict
 

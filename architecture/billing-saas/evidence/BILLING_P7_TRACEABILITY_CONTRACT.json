@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "phase": "P7-PR1",
+  "certificationState": "P7_PR1_GATES_ACTIVE",
+  "releaseReadyState": "NOT_RELEASE_READY_AWAITING_P7_PR2",
+  "ownerAuthorizationRequired": "OD-RELEASE-AUTH",
+  "validator": "backend/src/modules/billing/pricebook-p7-traceability.certification.spec.ts",
+  "registry": "backend/src/modules/billing/pricebook-p7-traceability-registry.ts",
+  "gateManifest": "backend/scripts/test/billing-p7-certification-gate-suite-manifest.json"
+}
