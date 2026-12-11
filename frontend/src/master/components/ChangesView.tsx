@@ -36,6 +36,23 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p3-pr4-redis-cache-2026-12-11',
+    version: '4.9.5046',
+    title: 'MA-DASH P3-PR4 — Redis read-model cache (identity fingerprint + generation fence)',
+    summary: [
+      'Backend `master-dashboard-read-model/cache/**` implements CACHE_SECURITY_CONTRACT keys (`md:v2:…`) and per-section maxStale TTL targets.',
+      'Generation fence via `md:v2:gen:{section}`; invalidation publish failure fail-closes to cache bypass.',
+      'Composer caches technical section when principal identity is supplied on `composeEnvelope`.',
+    ],
+    reason: 'Master Dashboard V2 P3–P9 DAG P3-PR4 after P3-PR3 merge on main.',
+    previousBehavior: 'V2 read-model composed live on every preview without cross-replica Redis cache.',
+    details:
+      'architecture/platform-admin/evidence/P3_PR4_REDIS_CACHE_2026-12-11.md; master-dashboard-cache-security.p3.spec.ts',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-11T12:20:00.000Z',
+  },
+  {
     id: 'ma-dash-p3-pr3-operational-authority-2026-12-11',
     version: '4.9.5045',
     title: 'MA-DASH P3-PR3 — operational authority (live monitoring + replica coverage + synq projection)',
