@@ -42,7 +42,7 @@ export const FALLBACK_ENTRIES: ChangelogEntry[] = [
     summary: [
       'Read-model `perf/**` codifies contract §9 p95 and SQL round-trip budgets with frozen baseline `master-dashboard-p3-performance-baseline.v1.ts`.',
       'CI: 50× sequential compose + section reader timing specs in `test:master-dashboard-v2-contract`.',
-      'Composer startup validates P3 perf targets stay below P2B.3 deadline caps.',
+      'Jest contract validates P3 perf targets stay below default P2B.3 deadline caps.',
     ],
     reason: 'Master Dashboard V2 P3–P9 DAG P3-PR5 after P3-PR4 merge on main.',
     previousBehavior: '§9 performance budgets were normative in plans only without executable regression guards.',

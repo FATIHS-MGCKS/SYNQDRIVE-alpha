@@ -11,7 +11,7 @@
 
 - `backend/src/modules/platform-admin/master-dashboard-read-model/perf/**`
 - Frozen regression baseline: `master-dashboard-p3-performance-baseline.v1.ts` (captured at P3-PR5 merge; 15% tolerance).
-- `PlatformDashboardService` constructor validates P3 p95 targets remain below P2B.3 deadline caps.
+- P3 p95 targets vs P2B.3 deadline caps validated in `master-dashboard-performance-budgets.p3.spec.ts` (not constructor — P2B.3 harness uses shortened budgets).
 - Tests wired in `npm run test:master-dashboard-v2-contract`:
   - `master-dashboard-performance-budgets.p3.spec.ts` — registry + regression math + P2B.3 alignment
   - `master-dashboard-operational-compose.perf.p3.integration.spec.ts` — P3-PERF-01 (50× sequential compose)
