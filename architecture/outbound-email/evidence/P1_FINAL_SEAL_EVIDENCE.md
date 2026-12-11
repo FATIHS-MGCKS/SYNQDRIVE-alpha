@@ -59,7 +59,7 @@ _Updated on commit pushing this file._
 
 | Field | Value |
 |-------|-------|
-| **`main` @ rebase** | `aca1c0e71616096a89f1a760fbbd21dc2d567aec` (#2630 MOI P1 merged; includes #2626) |
+| **`main` @ rebase** | `c4f6c86e11e6d4453c317be661e8ca3feed3e68b` (#2595 HM P2-B + #2630 MOI P1 on `main`) |
 | **PR HEAD after rebase + push** | _see terminal certification on latest push_ |
 | **Merge conflicts** | **1** file — `architecture/platform-reorientation/PROGRESS_LEDGER.md` (2 hunk passes during rebase) |
 | **Concurrent workstreams preserved** | CURSOR-COORD-GOV V1.1 rows; MOI-P0 rows; MOI #2626 merge row appended as **MOI-P0-OWNER-DECISIONS-MERGED** |
