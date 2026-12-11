@@ -108,7 +108,7 @@ See [`CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_1_INDEPENDENT_REVIEW_2026-12-11.
 | Check | Result |
 |-------|--------|
 | `bash architecture/scripts/validate-module-registry.sh` | Recorded in PR final report |
-| Exact-HEAD CI on amendment PR | Recorded in PR final report |
+| Exact-HEAD CI on amendment PR | PR [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617); label `i18n-governance-authority-change` applied for `AGENTS.md` governance extension |
 
 ## Acceptance
 
