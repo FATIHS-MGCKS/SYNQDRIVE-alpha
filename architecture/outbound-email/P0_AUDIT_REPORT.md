@@ -9,7 +9,7 @@
 | **Implementation** | **NONE** (documentation only) |
 | **Production mutations** | **NONE** |
 | **Provider mutations** | **NONE** |
-| **P0 certification** | **COMPLETE** subject to PR CI on documentation branch |
+| **P0 certification** | **DOCUMENTATION_COMPLETE** — final seal **CONDITIONAL** pending exact-head CI (see `evidence/P0_FINAL_SEAL_EVIDENCE.md`) |
 
 ## Coverage checklist
 

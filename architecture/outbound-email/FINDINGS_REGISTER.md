@@ -17,6 +17,17 @@
 | EMI-F-013 | INFO | Docs | Flat OUTBOUND_EMAIL memo | architecture/OUTBOUND_EMAIL_2026-07-10.md | Pointer to authority |
 | EMI-F-014 | UNVERIFIED | Runtime | Owner Master test email success | Owner report | Production read-only sample in P1 |
 
+## Root-cause overlaps (IDs preserved)
+
+| Cluster ID | Root cause | Member findings | Member security |
+|------------|------------|-----------------|---------------|
+| RC-IAM-DUAL-STACK | IAM uses non-sending `TransactionalMailService` outside Resend/outbound ledger | EMI-F-001, EMI-F-002 | EMI-SEC-001, EMI-SEC-002 |
+| RC-DOMAIN-NAMESPACE | Shared Resend team + per-org DB domain rows without global lock; provider quota/claim | EMI-F-004, EMI-F-006 | EMI-SEC-004, EMI-SEC-005 |
+| RC-SENDER-POLICY | CUSTOM_DOMAIN mode without verified active domain falls back to platform From | EMI-F-005 | EMI-SEC-003 |
+| RC-SUPPRESSION-PARTIAL | Webhook bounce/complaint suppression only for `BILLING_EMAIL` | EMI-F-007 | EMI-SEC-006 |
+| RC-PRODUCT-GATE | No entitlement / add-on before org domain features | EMI-F-003 | — |
+| RC-MASTER-UX-FRAGMENT | Operational email tooling not unified in Master hub | EMI-F-008 | — |
+
 ## Positive observations
 
 - Structured `outbound_emails` ledger with idempotency key per org
