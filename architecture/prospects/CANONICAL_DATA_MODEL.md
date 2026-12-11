@@ -33,7 +33,9 @@
 | Company name, brand, branch | Research snapshot + identity normalization | yes | yes (manual CRM correction) | yes |
 | Address, geo | Research | yes | yes | yes |
 | Contacts | Research | yes | yes | yes |
-| Fleet estimates, ads, digital tri-states | Research | yes | limited | yes |
+| Fleet exact/estimate/bounds/ranges, classes, ads, evidence confidence | Research | yes | limited | yes |
+| Potential band, qualification, compliance restriction notes | Research | yes | **no** (legal gates) | yes (observations only) |
+| Website existence vs operational status; booking capability vs accessibility vs verification | Research | yes | limited | yes |
 | Lifecycle status, assignment | CRM | **no** | yes | **no** |
 | Priority (manual) | CRM | **no** | yes | **no** |
 | Lead score (deterministic) | CRM (computed) | **no** | system | **no** |

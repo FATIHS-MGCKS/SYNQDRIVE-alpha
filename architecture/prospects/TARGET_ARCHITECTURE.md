@@ -22,7 +22,8 @@ Normative target for **Master Admin Prospects & Acquisition Center**: platform-g
 | Document | Role |
 |----------|------|
 | [CANONICAL_DATA_MODEL.md](CANONICAL_DATA_MODEL.md) | Entities, relations, field ownership matrix |
-| [CSV_RESEARCH_CONTRACT_V1.md](CSV_RESEARCH_CONTRACT_V1.md) | Bidirectional research CSV v1 |
+| [CSV_RESEARCH_CONTRACT_V1.md](CSV_RESEARCH_CONTRACT_V1.md) | Bidirectional research CSV **v1.1.0-draft** (46 columns) |
+| [DURABLE_RESEARCH_IDENTITY_CONTRACT.md](DURABLE_RESEARCH_IDENTITY_CONTRACT.md) | Export/ref identity + durable import idempotency |
 | [IMPORT_SYNCHRONIZATION_CONTRACT.md](IMPORT_SYNCHRONIZATION_CONTRACT.md) | Unified ingestion pipeline |
 | [ENTITY_RESOLUTION_CONTRACT.md](ENTITY_RESOLUTION_CONTRACT.md) | Deterministic identity & merge |
 | [MISTRAL_INTEGRATION_CONTRACT.md](MISTRAL_INTEGRATION_CONTRACT.md) | AI flows via existing Mistral stack |
