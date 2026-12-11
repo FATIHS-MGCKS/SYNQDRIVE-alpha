@@ -1,12 +1,44 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { PlatformOpsInfrastructureDto, PlatformOpsState } from './platform-ops.types';
+import type { PrometheusUpSample } from '../../synq/platform-operational-status/backend-replica-coverage';
 
 @Injectable()
 export class PlatformOpsInfrastructureService {
   private readonly logger = new Logger(PlatformOpsInfrastructureService.name);
 
   constructor(private readonly config: ConfigService) {}
+
+  /** PAD-DEC-012: instant `up` vector for expected backend scrape targets. */
+  async queryBackendReplicaUpSamples(): Promise<{
+    observedAt: string;
+    samples: PrometheusUpSample[];
+  } | null> {
+    const prometheusUrl =
+      this.config.get<string>('PROMETHEUS_INTERNAL_URL') ?? 'http://127.0.0.1:9090';
+    const observedAt = new Date().toISOString();
+    try {
+      const vector = await this.prometheusInstantVectorQuery(
+        prometheusUrl,
+        'up{job="synqdrive-backend"}',
+      );
+      if (vector == null) return null;
+      const samples: PrometheusUpSample[] = vector
+        .map((row) => {
+          const instance = row.metric?.instance;
+          const job = row.metric?.job ?? 'synqdrive-backend';
+          const upRaw = row.value?.[1];
+          const up = upRaw != null ? Number.parseInt(String(upRaw), 10) : 0;
+          if (typeof instance !== 'string') return null;
+          return { instance, job, up: Number.isFinite(up) ? up : 0 };
+        })
+        .filter((s): s is PrometheusUpSample => s != null);
+      return { observedAt, samples };
+    } catch (err: unknown) {
+      this.logger.debug(`Backend replica up query unavailable: ${(err as Error).message}`);
+      return null;
+    }
+  }
 
   async getSummary(): Promise<PlatformOpsInfrastructureDto> {
     const generatedAt = new Date().toISOString();
@@ -129,6 +161,21 @@ export class PlatformOpsInfrastructureService {
     if ((disk ?? 0) >= 70 || (memory ?? 0) >= 80 || (cpu ?? 0) >= 75) return 'degraded';
     if (disk == null && memory == null && cpu == null) return 'unknown';
     return 'healthy';
+  }
+
+  private async prometheusInstantVectorQuery(
+    baseUrl: string,
+    query: string,
+  ): Promise<Array<{ metric?: Record<string, string>; value?: [number, string] }> | null> {
+    const url = `${baseUrl}/api/v1/query?query=${encodeURIComponent(query)}`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return null;
+    const body = (await res.json()) as {
+      status?: string;
+      data?: { result?: Array<{ metric?: Record<string, string>; value?: [number, string] }> };
+    };
+    if (body.status !== 'success') return null;
+    return body.data?.result ?? [];
   }
 
   private async prometheusInstantQuery(
