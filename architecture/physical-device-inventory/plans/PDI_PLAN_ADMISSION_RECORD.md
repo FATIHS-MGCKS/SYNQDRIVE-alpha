@@ -133,7 +133,7 @@ Exact-HEAD CI certification; `validate-module-registry.sh`; i18n:check when keys
 |--------|----------|---------|
 | P2 plan renewal | [`../evidence/PDI_P2_INDEPENDENT_PLAN_REVIEW_RENEWAL.md`](../evidence/PDI_P2_INDEPENDENT_PLAN_REVIEW_RENEWAL.md) | **PASS** @ `aa51c4f43` |
 | Plan PR exact-head CI | Actions run [`48728187405`](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48728187405) @ `e8f4ea328` | **16/16 success**, **2 skipped**, CI gate **success** |
-| **Formal admission (this PR)** | [`../evidence/PDI_INDEPENDENT_FINAL_ADMISSION_REVIEW.md`](../evidence/PDI_INDEPENDENT_FINAL_ADMISSION_REVIEW.md) | _Pending candidate_ |
+| **Formal admission (this PR)** | [`../evidence/PDI_INDEPENDENT_FINAL_ADMISSION_REVIEW.md`](../evidence/PDI_INDEPENDENT_FINAL_ADMISSION_REVIEW.md) | **PASS** @ `e88a90720f0a14436ae49292545505397cd85ff0` |
 
 ## Production restrictions
 
