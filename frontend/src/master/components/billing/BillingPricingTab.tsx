@@ -8,16 +8,17 @@ import type {
   AdminBillingPriceVersionDto,
   AdminBillingPriceVersionUsageDto,
   AdminBillingPricebookDto,
+  AdminStripeCatalogMappingDto,
   AdminStripeCatalogMappingStatusDto,
 } from '../../types/admin-billing.types';
-import { ConfirmDialog } from '../../../components/patterns';
+import { ConfirmDialog, StatusChip } from '../../../components/patterns';
 import { EmptyState, ErrorState, SkeletonCard } from '../../../components/patterns/states';
 import {
   formatDateDe,
   formatMoneyCents,
   formatTierRange,
 } from './admin-billing.utils';
-import { BillingPublishModal } from './BillingPublishModal';
+import { BillingPublishModal, type BillingPublishConfirmOptions } from './BillingPublishModal';
 import { MasterPricingSubTabBar } from './MasterPricingSubTabBar';
 import {
   addonCatalogProducts,
@@ -34,7 +35,13 @@ import {
   resolvePriceVersionDisplayStatus,
   tierModeLabel,
   validateTierRows,
+  type PriceVersionDisplayStatus,
 } from './master-pricing.utils';
+import {
+  isCatalogVersionMappable,
+  isStripeModeRuntimeAligned,
+  stripeMappingStatusTone,
+} from './master-pricing-stripe-admission';
 import {
   MASTER_BILLING_PRICING_TABS,
   parseMasterBillingSubTab,
@@ -113,6 +120,10 @@ export function BillingPricingTab({
   const [dirtyNavOpen, setDirtyNavOpen] = useState(false);
   const [archiveConfirmOpen, setArchiveConfirmOpen] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [cancelScheduleConfirmOpen, setCancelScheduleConfirmOpen] = useState(false);
+  const [bookCatalogMappings, setBookCatalogMappings] = useState<AdminStripeCatalogMappingDto[]>(
+    [],
+  );
   const dirtyNavActionRef = useRef<(() => void) | null>(null);
 
   const baseProducts = useMemo(() => baseCatalogProducts(catalogProducts), [catalogProducts]);
@@ -138,6 +149,27 @@ export function BillingPricingTab({
     Boolean(versionUsage?.deletion?.eligible) &&
     Boolean(mutationCapabilities?.draftDeleteHttp) &&
     selectedVersion?.status === 'DRAFT';
+  const canCancelScheduled = displayStatus === 'SCHEDULED';
+  const stripeRuntimeMode =
+    stripeTestStatus?.runtimeStripeMode ?? stripeLiveStatus?.runtimeStripeMode ?? null;
+  const selectedVersionDisplayStatus: PriceVersionDisplayStatus = selectedVersion
+    ? resolvePriceVersionDisplayStatus(selectedVersion)
+    : 'DRAFT';
+
+  const stripeMappingStatusLabel = (status: string | null | undefined) => {
+    switch (status) {
+      case 'SYNCED':
+        return t('master.billing.pricing.stripe.mappingStatus.synced');
+      case 'PENDING':
+        return t('master.billing.pricing.stripe.mappingStatus.pending');
+      case 'FAILED':
+        return t('master.billing.pricing.stripe.mappingStatus.failed');
+      case 'DISABLED':
+        return t('master.billing.pricing.stripe.mappingStatus.disabled');
+      default:
+        return t('master.billing.pricing.stripe.mappingStatus.none');
+    }
+  };
 
   const applyVersionToEditor = useCallback((version: AdminBillingPriceVersionDto) => {
     const tiers = version.tiers ?? [];
@@ -268,6 +300,28 @@ export function BillingPricingTab({
       void loadStripeStatus(selectedVersionId);
     }
   }, [pricingTab, selectedVersionId, loadStripeStatus, refreshToken]);
+
+  useEffect(() => {
+    if (pricingTab !== 'stripe' || !selectedBookId) {
+      setBookCatalogMappings([]);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      try {
+        const rows = (await api.billing.stripeCatalogMappings({
+          priceBookId: selectedBookId,
+          includeDisabled: true,
+        })) as AdminStripeCatalogMappingDto[];
+        if (!cancelled) setBookCatalogMappings(Array.isArray(rows) ? rows : []);
+      } catch {
+        if (!cancelled) setBookCatalogMappings([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [pricingTab, selectedBookId, refreshToken, stripeMessage]);
 
   useEffect(() => {
     if (!selectedVersionId) {
@@ -468,18 +522,50 @@ export function BillingPricingTab({
     }
   };
 
-  const handlePublish = async (allowUnpriced: boolean) => {
+  const handlePublish = async (options: BillingPublishConfirmOptions) => {
     if (!selectedVersionId) return;
     setSaving(true);
     setError(null);
     try {
-      await api.billing.publishPriceVersion(selectedVersionId, { allowUnpriced });
+      await api.billing.publishPriceVersion(selectedVersionId, {
+        allowUnpriced: options.allowUnpriced,
+        ...(options.effectiveFrom ? { effectiveFrom: options.effectiveFrom } : {}),
+      });
       setPublishOpen(false);
       if (selectedBookId) await loadDetail(selectedBookId);
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleCancelScheduled = async () => {
+    if (!selectedVersionId || !canCancelScheduled) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await api.billing.cancelScheduledPriceVersion(selectedVersionId);
+      setCancelScheduleConfirmOpen(false);
+      if (selectedBookId) await loadDetail(selectedBookId);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const retryStripeMapping = async (mappingId: string) => {
+    setStripeLoading(true);
+    setStripeMessage(null);
+    try {
+      await api.billing.syncStripeCatalogMapping(mappingId);
+      setStripeMessage(t('master.billing.pricing.stripe.retrySync'));
+      if (selectedVersionId) await loadStripeStatus(selectedVersionId);
+    } catch (e) {
+      setStripeMessage(mapStripeCatalogError(e));
+    } finally {
+      setStripeLoading(false);
     }
   };
 
@@ -1118,6 +1204,16 @@ export function BillingPricingTab({
                   {t('master.billing.pricing.delete.button')}
                 </button>
               ) : null}
+              {canCancelScheduled ? (
+                <button
+                  type="button"
+                  onClick={() => setCancelScheduleConfirmOpen(true)}
+                  disabled={saving}
+                  className="min-h-11 px-3 py-2 rounded-lg text-[11px] font-semibold border border-border/70"
+                >
+                  {t('master.billing.pricing.schedule.cancel.button')}
+                </button>
+              ) : null}
             </div>
           </>
         )}
@@ -1254,56 +1350,93 @@ export function BillingPricingTab({
   const renderStripePanel = (
     mode: 'TEST' | 'LIVE',
     status: AdminStripeCatalogMappingStatusDto | null,
-  ) => (
-    <div className="rounded-xl border border-border/60 p-4 space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <h4 className="text-sm font-semibold">{mode === 'TEST' ? 'Test' : 'Live'}</h4>
-        <span className="text-[10px] text-muted-foreground">
-          Runtime: {status?.runtimeStripeMode ?? '—'}
-        </span>
-      </div>
-      {status?.mapping ? (
-        <div className="text-xs space-y-1">
-          <div>Product: <code>{status.mapping.stripeProductId}</code></div>
-          <div>Price: <code>{status.mapping.stripePriceId}</code></div>
-          <div>Status: {status.mapping.mappingStatus}</div>
-          {status.mapping.lastError ? (
-            <div className="sq-tone-warning px-2 py-1 rounded">{status.mapping.lastError}</div>
-          ) : null}
-          <div className="flex flex-wrap gap-2 pt-2">
+  ) => {
+    const versionMappable = isCatalogVersionMappable(selectedVersionDisplayStatus);
+    const runtimeAligned = isStripeModeRuntimeAligned(mode, status?.runtimeStripeMode);
+    const actionsDisabled = stripeLoading || !versionMappable || !runtimeAligned;
+    const modeLabel =
+      mode === 'TEST'
+        ? t('master.billing.pricing.stripe.modeTest')
+        : t('master.billing.pricing.stripe.modeLive');
+
+    return (
+      <div className="rounded-xl border border-border/60 p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h4 className="text-sm font-semibold">{modeLabel}</h4>
+          {status?.mapping ? (
+            <StatusChip tone={stripeMappingStatusTone(status.mapping.mappingStatus)}>
+              {stripeMappingStatusLabel(status.mapping.mappingStatus)}
+            </StatusChip>
+          ) : (
+            <StatusChip tone="neutral">{stripeMappingStatusLabel(null)}</StatusChip>
+          )}
+        </div>
+        {!versionMappable ? (
+          <p className="text-[11px] sq-tone-warning px-2 py-1 rounded">
+            {t('master.billing.pricing.stripe.draftBlocked')}
+          </p>
+        ) : null}
+        {!runtimeAligned && versionMappable ? (
+          <p className="text-[11px] sq-tone-warning px-2 py-1 rounded">
+            {t('master.billing.pricing.stripe.crossModeBlocked', { panelMode: modeLabel })}
+          </p>
+        ) : null}
+        {status?.mapping ? (
+          <div className="text-xs space-y-1">
+            <div>
+              Product: <code>{status.mapping.stripeProductId}</code>
+            </div>
+            <div>
+              Price: <code>{status.mapping.stripePriceId}</code>
+            </div>
+            {status.mapping.lastError ? (
+              <div className="sq-tone-warning px-2 py-1 rounded">{status.mapping.lastError}</div>
+            ) : null}
+            <div className="flex flex-wrap gap-2 pt-2">
+              <button
+                type="button"
+                disabled={actionsDisabled}
+                onClick={() => void validateStripeMapping(status.mapping!.id)}
+                className="min-h-11 px-3 py-2 rounded-lg text-[11px] font-semibold border border-border/70"
+              >
+                {t('master.billing.pricing.stripe.validate')}
+              </button>
+              <button
+                type="button"
+                disabled={actionsDisabled}
+                onClick={() => void createStripeCatalog(mode)}
+                className="min-h-11 px-3 py-2 rounded-lg text-[11px] font-semibold border border-border/70"
+              >
+                {t('master.billing.pricing.stripe.createSync')}
+              </button>
+              {status.mapping.mappingStatus === 'FAILED' && runtimeAligned ? (
+                <button
+                  type="button"
+                  disabled={stripeLoading}
+                  onClick={() => void retryStripeMapping(status.mapping!.id)}
+                  className="min-h-11 px-3 py-2 rounded-lg text-[11px] font-semibold border border-destructive/50 text-destructive"
+                >
+                  {t('master.billing.pricing.stripe.retrySync')}
+                </button>
+              ) : null}
+            </div>
+          </div>
+        ) : (
+          <div className="text-xs text-muted-foreground space-y-2">
+            <p>{t('master.billing.pricing.stripe.noMapping')}</p>
             <button
               type="button"
-              disabled={stripeLoading}
-              onClick={() => void validateStripeMapping(status.mapping!.id)}
-              className="px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-border/70"
-            >
-              Validieren
-            </button>
-            <button
-              type="button"
-              disabled={stripeLoading}
+              disabled={actionsDisabled}
               onClick={() => void createStripeCatalog(mode)}
-              className="px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-border/70"
+              className="min-h-11 px-3 py-2 rounded-lg text-[11px] font-semibold border border-border/70"
             >
-              Sync / Erstellen
+              {t('master.billing.pricing.stripe.createSync')}
             </button>
           </div>
-        </div>
-      ) : (
-        <div className="text-xs text-muted-foreground space-y-2">
-          <p>Kein Mapping vorhanden.</p>
-          <button
-            type="button"
-            disabled={stripeLoading || resolvePriceVersionDisplayStatus(selectedVersion ?? { status: 'DRAFT', effectiveFrom: null }) === 'DRAFT'}
-            onClick={() => void createStripeCatalog(mode)}
-            className="px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-border/70"
-          >
-            Stripe-Produkt/Preis erstellen
-          </button>
-        </div>
-      )}
-    </div>
-  );
+        )}
+      </div>
+    );
+  };
 
   const renderStripeTab = () => (
     <div className="grid grid-cols-1 xl:grid-cols-[260px_minmax(0,1fr)] gap-4">
@@ -1326,48 +1459,113 @@ export function BillingPricingTab({
           ))}
         </div>
 
+        {stripeRuntimeMode ? (
+          <p
+            className="text-xs font-semibold rounded-lg px-3 py-2 bg-[var(--brand-soft)] text-[var(--brand)]"
+            data-testid="master-pricing-stripe-runtime-banner"
+          >
+            {t('master.billing.pricing.stripe.runtimeBanner', { mode: stripeRuntimeMode })}
+          </p>
+        ) : null}
+
         {stripeMessage ? (
           <p className="text-xs rounded-lg px-3 py-2 bg-muted/30">{stripeMessage}</p>
         ) : null}
+
+        <div className="rounded-xl border border-border/60 p-4 space-y-3">
+          <h4 className="text-sm font-semibold">
+            {t('master.billing.pricing.stripe.versionSyncTitle')}
+          </h4>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[520px] text-xs">
+              <thead>
+                <tr className="bg-muted/40 text-left">
+                  <th className="px-2 py-2">Version</th>
+                  <th className="px-2 py-2">TEST</th>
+                  <th className="px-2 py-2">LIVE</th>
+                </tr>
+              </thead>
+              <tbody>
+                {versions
+                  .filter(
+                    (version) =>
+                      isCatalogVersionMappable(resolvePriceVersionDisplayStatus(version)),
+                  )
+                  .map((version) => {
+                    const testMapping = bookCatalogMappings.find(
+                      (row) => row.priceVersionId === version.id && row.stripeMode === 'TEST',
+                    );
+                    const liveMapping = bookCatalogMappings.find(
+                      (row) => row.priceVersionId === version.id && row.stripeMode === 'LIVE',
+                    );
+                    return (
+                      <tr key={version.id} className="border-t border-border/50">
+                        <td className="px-2 py-2 font-medium">
+                          {version.versionLabel ?? `v${version.versionNumber}`}
+                        </td>
+                        <td className="px-2 py-2">
+                          <StatusChip tone={stripeMappingStatusTone(testMapping?.mappingStatus)}>
+                            {stripeMappingStatusLabel(testMapping?.mappingStatus)}
+                          </StatusChip>
+                        </td>
+                        <td className="px-2 py-2">
+                          <StatusChip tone={stripeMappingStatusTone(liveMapping?.mappingStatus)}>
+                            {stripeMappingStatusLabel(liveMapping?.mappingStatus)}
+                          </StatusChip>
+                        </td>
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            </table>
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {renderStripePanel('TEST', stripeTestStatus)}
           {renderStripePanel('LIVE', stripeLiveStatus)}
         </div>
 
-        <div className="rounded-xl border border-border/60 p-4 space-y-3">
-          <h4 className="text-sm font-semibold">Manuelles Mapping</h4>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <details className="rounded-xl border border-border/60 p-4 group">
+          <summary className="text-sm font-semibold cursor-pointer list-none">
+            {t('master.billing.pricing.stripe.advancedTitle')}
+          </summary>
+          <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <select
               value={stripeMode}
               onChange={(event) => setStripeMode(event.target.value as 'TEST' | 'LIVE')}
-              className="px-3 py-2 rounded-xl border border-border/70 text-xs"
+              className="min-h-11 px-3 py-2 rounded-xl border border-border/70 text-xs"
             >
-              <option value="TEST">Test</option>
-              <option value="LIVE">Live</option>
+              <option value="TEST">{t('master.billing.pricing.stripe.modeTest')}</option>
+              <option value="LIVE">{t('master.billing.pricing.stripe.modeLive')}</option>
             </select>
             <input
               value={stripeProductId}
               onChange={(event) => setStripeProductId(event.target.value)}
               placeholder="Stripe Product ID"
-              className="px-3 py-2 rounded-xl border border-border/70 text-xs"
+              className="min-h-11 px-3 py-2 rounded-xl border border-border/70 text-xs"
             />
             <input
               value={stripePriceId}
               onChange={(event) => setStripePriceId(event.target.value)}
               placeholder="Stripe Price ID"
-              className="px-3 py-2 rounded-xl border border-border/70 text-xs"
+              className="min-h-11 px-3 py-2 rounded-xl border border-border/70 text-xs"
             />
           </div>
           <button
             type="button"
-            disabled={stripeLoading || !selectedVersionId}
+            disabled={
+              stripeLoading ||
+              !selectedVersionId ||
+              !isCatalogVersionMappable(selectedVersionDisplayStatus) ||
+              !isStripeModeRuntimeAligned(stripeMode, stripeRuntimeMode)
+            }
             onClick={() => void connectStripeMapping()}
-            className="px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--brand)] text-white"
+            className="mt-3 min-h-11 px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--brand)] text-white"
           >
-            Mapping verbinden
+            {t('master.billing.pricing.stripe.advancedConnect')}
           </button>
-        </div>
+        </details>
       </div>
     </div>
   );
@@ -1414,7 +1612,7 @@ export function BillingPricingTab({
       <BillingPublishModal
         open={publishOpen}
         onOpenChange={setPublishOpen}
-        effectiveFrom={selectedVersion?.effectiveFrom}
+        draftEffectiveFrom={draftForm?.effectiveFrom ?? selectedVersion?.effectiveFrom}
         hasMissingPrices={draftTiers.some((tier) => tier.unitPriceCents == null)}
         onConfirm={handlePublish}
         loading={saving}
@@ -1466,6 +1664,19 @@ export function BillingPricingTab({
         tone="critical"
         loading={saving}
         onConfirm={() => void handleDeleteDraft()}
+      />
+
+      <ConfirmDialog
+        open={cancelScheduleConfirmOpen}
+        onOpenChange={setCancelScheduleConfirmOpen}
+        title={t('master.billing.pricing.schedule.cancel.title')}
+        description={t('master.billing.pricing.schedule.cancel.description', {
+          label: selectedVersionLabel,
+        })}
+        confirmLabel={t('master.billing.pricing.schedule.cancel.confirm')}
+        tone="critical"
+        loading={saving}
+        onConfirm={() => void handleCancelScheduled()}
       />
 
       {createOpen ? (
