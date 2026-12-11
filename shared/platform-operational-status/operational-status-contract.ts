@@ -218,3 +218,15 @@ export function resolveObservationFreshness(input: {
 export function worstOperationalState(states: OperationalHealthState[]): OperationalHealthState {
   return states.reduce((a, b) => (SEVERITY_RANK[a] <= SEVERITY_RANK[b] ? a : b));
 }
+
+/** PAD-DEC-012: merge backend replica completeness into platform coverage (cross-runtime). */
+export function mergeReplicaCoverageWithOperationalCoverage(
+  operationalCoverage: OperationalCoverageState,
+  replicaCoverageComplete: boolean,
+  expectedCount: number,
+): OperationalCoverageState {
+  if (expectedCount === 0) return 'INCOMPLETE';
+  if (!replicaCoverageComplete) return 'INCOMPLETE';
+  if (operationalCoverage === 'COMPLETE') return 'COMPLETE';
+  return operationalCoverage;
+}

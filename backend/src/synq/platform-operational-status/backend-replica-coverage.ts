@@ -136,13 +136,4 @@ export function evaluateBackendReplicaCoverage(args: {
   };
 }
 
-export function mergeReplicaCoverageWithOperationalCoverage(
-  operationalCoverage: OperationalCoverageState,
-  replicaCoverageComplete: boolean,
-  expectedCount: number,
-): OperationalCoverageState {
-  if (expectedCount === 0) return 'INCOMPLETE';
-  if (!replicaCoverageComplete) return 'INCOMPLETE';
-  if (operationalCoverage === 'COMPLETE') return 'COMPLETE';
-  return operationalCoverage;
-}
+export { mergeReplicaCoverageWithOperationalCoverage } from './operational-status-contract';

@@ -1,12 +1,12 @@
 /** Canonical cross-runtime evaluator implementation (PAD-DEC-003). */
 import {
   aggregateOperationalHealthResult,
+  mergeReplicaCoverageWithOperationalCoverage,
   resolveObservationFreshness,
   type OperationalCoverageState,
   type OperationalHealthSignal,
   type OperationalHealthState,
 } from './operational-status-contract';
-import { mergeReplicaCoverageWithOperationalCoverage } from './backend-replica-coverage';
 
 export type DashboardOverallFromContract = 'healthy' | 'warning' | 'critical' | 'unknown';
 
