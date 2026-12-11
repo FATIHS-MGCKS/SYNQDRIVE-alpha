@@ -295,10 +295,13 @@ jobs:
         working-directory: frontend
       - run: npx playwright install --with-deps webkit
         working-directory: frontend
-      - run: npm run test:billing:pricebook:p6:e2e
+      - name: Playwright billing pricebook P6 matrix
         working-directory: frontend
         env:
           CI: 'true'
+        run: |
+          npx playwright test -c e2e/playwright.config.ts billing-pricebook-p6-pricing.spec.ts --project=desktop-1280 --project=mobile-375 --project=webkit-iphone-13
+          npx playwright test -c e2e/playwright.config.ts billing-pricebook-p6-a11y.spec.ts --project=desktop-1280
 
   playwright-e2e:
     name: Playwright E2E (Vehicle Detail)

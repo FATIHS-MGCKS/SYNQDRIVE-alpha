@@ -17,12 +17,11 @@ describe('P6-PR4 i18n sweep + Playwright matrix contract', () => {
     expect(tab).toContain('master.billing.pricing.simulation.start');
   });
 
-  it('registers Playwright P6 pricebook suite and npm script', () => {
-    const pkg = read('frontend/package.json');
+  it('registers Playwright P6 pricebook suite in vehicle-detail CI', () => {
     const workflow = read('.github/workflows/vehicle-detail-production-readiness.yml');
-    expect(pkg).toContain('test:billing:pricebook:p6:e2e');
-    expect(pkg).toContain('billing-pricebook-p6-pricing.spec.ts');
     expect(workflow).toContain('playwright-billing-pricebook-p6');
+    expect(workflow).toContain('billing-pricebook-p6-pricing.spec.ts');
+    expect(workflow).toContain('billing-pricebook-p6-a11y.spec.ts');
   });
 
   it('extends nine-locale pricing dictionaries', () => {
