@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Workstream** | MOI |
-| **Phase** | P0 — current-state audit + **Owner decision consolidation (15/15)** + final certification candidate |
+| **Phase** | P1 — target architecture + technical feasibility (**docs-only**); P0 merged [#2626](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2626) @ `d9ae5b4b` |
 | **Registry coverage status** | `AUDIT_IN_PROGRESS` (from `NOT_STARTED`, 2026-12-11) |
 | **Authority-native status** | P0 repository + GitHub API audit **COMPLETE** · no runtime merge controller implemented |
 | **Baseline** | `origin/main` @ `ec513d97de11e73c204a4d29a463f19d1c303041` (audit branch HEAD) |
@@ -34,6 +34,19 @@ MOI does **not** replace Coordinator governance, DSRG, module authorities, or th
 | [evidence/MOI_P0_FINAL_REPORT_2026-12-11.md](evidence/MOI_P0_FINAL_REPORT_2026-12-11.md) | Initial P0 audit closeout |
 | [evidence/MOI_P0_FINAL_CERTIFICATION_REPORT_2026-12-11.md](evidence/MOI_P0_FINAL_CERTIFICATION_REPORT_2026-12-11.md) | Consolidation certification block |
 | [evidence/MOI_P0_GOVERNANCE_V1_1_ACTIVE_CONVERGENCE_2026-12-11.md](evidence/MOI_P0_GOVERNANCE_V1_1_ACTIVE_CONVERGENCE_2026-12-11.md) | V1.1 ACTIVE merge recovery (#2627) |
+
+## P1 target architecture pack (`p1/`)
+
+| Document | Purpose |
+|----------|---------|
+| [p1/TARGET_ARCHITECTURE.md](p1/TARGET_ARCHITECTURE.md) | Canonical P1 target design |
+| [p1/MOI_P1_BLOCKER_RESOLUTION_REGISTER.md](p1/MOI_P1_BLOCKER_RESOLUTION_REGISTER.md) | Seven P1 blockers |
+| [p1/MOI_P1_OWNER_SETUP_REGISTER.md](p1/MOI_P1_OWNER_SETUP_REGISTER.md) | Owner administrative prerequisites |
+| [p1/MOI_P1_REQUIREMENTS_TRACEABILITY_MATRIX.md](p1/MOI_P1_REQUIREMENTS_TRACEABILITY_MATRIX.md) | OD + RC coverage |
+| [p1/MOI_P1_FEASIBILITY_EVIDENCE_REGISTER.md](p1/MOI_P1_FEASIBILITY_EVIDENCE_REGISTER.md) | F01–F10 evidence classes |
+| [p1/P2_IMPLEMENTATION_HANDOFF.md](p1/P2_IMPLEMENTATION_HANDOFF.md) | P2 admission inputs |
+| [evidence/MOI_P1_FINAL_CERTIFICATION_REPORT_2026-12-11.md](evidence/MOI_P1_FINAL_CERTIFICATION_REPORT_2026-12-11.md) | P1 certification |
+| [evidence/MOI_P1_INDEPENDENT_REVIEW_2026-12-11.md](evidence/MOI_P1_INDEPENDENT_REVIEW_2026-12-11.md) | Independent review |
 
 ## Validation
 

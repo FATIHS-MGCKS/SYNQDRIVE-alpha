@@ -1,6 +1,6 @@
 # MOI — current state (verified 2026-12-11)
 
-**Epistemic baseline:** GitHub API/CLI observations on `FATIHS-MGCKS/SYNQDRIVE-alpha` plus repository governance documents on `origin/main` @ `f223169f51c83190b63f477a1cffa677314f796b` (Coordinator **V1.1 ACTIVE**). **Not** production VPS audit.
+**Epistemic baseline:** P0 merged on `origin/main` @ `d9ae5b4b8a384ae88298e73ba9526a0d4bf536e1` ([#2626](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2626)); P1 adds **target architecture** only (no runtime). Coordinator **V1.1 ACTIVE**. **Not** production VPS audit.
 
 ## Executive summary
 
