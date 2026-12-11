@@ -4,7 +4,7 @@
 |-------|-------|
 | **Operation** | `SYNQDRIVE_EMI_P0_FINAL_AUDIT_SEAL` |
 | **PR** | [#2621](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2621) |
-| **PR HEAD SHA** | `74cf36b88b9bda58b70eef446c5fa32525f1f26e` |
+| **PR HEAD SHA (exact-head for seal v2)** | `3c9b9481a2c40cafa5ec5f30e9078f8d68e23458` |
 | **Base `origin/main`** | `c6279bac7fc176be8dc52b1ce1fd79302632218c` |
 | **Merge-base** | `c6279bac7fc176be8dc52b1ce1fd79302632218c` (branch is direct descendant of main) |
 | **Seal timestamp** | 2026-12-11 (Europe/Berlin) |
@@ -60,7 +60,7 @@ Historical finding IDs preserved; overlaps documented, not merged.
 
 | Field | Value at seal |
 |-------|----------------|
-| **EXACT_HEAD_CI_STATUS** | PENDING (jobs queued; not started as of seal pass) |
+| **EXACT_HEAD_CI_STATUS** | PENDING on `3c9b9481a` — 2 success (S4 detect + S4A PG), 2 queued (module-registry, i18n-new-debt), 2 skipped (S4 suites N/A docs-only) |
 | **GITHUB_MERGEABILITY** | mergeable=true |
 | **GITHUB_MERGE_STATE_STATUS** | blocked (pending checks / branch protection) |
 | **Stale green certification** | **NOT APPLIED** |
