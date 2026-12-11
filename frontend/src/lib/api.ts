@@ -6845,6 +6845,8 @@ export const api = {
     ) => post<any>(`/admin/billing/price-versions/${versionId}/publish`, body ?? {}),
     archivePriceVersion: (versionId: string) =>
       post<any>(`/admin/billing/price-versions/${versionId}/archive`, {}),
+    deleteDraftPriceVersion: (versionId: string) =>
+      del<void>(`/admin/billing/price-versions/${versionId}`),
     catalogProducts: () => get<any[]>('/admin/billing/catalog-products'),
     priceVersionUsage: (versionId: string) =>
       get<any>(`/admin/billing/price-versions/${versionId}/usage`),

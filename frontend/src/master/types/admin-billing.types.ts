@@ -186,6 +186,11 @@ export interface AdminBillingPriceVersionUsageDto {
   subscriptions: number;
   subscriptionItems: number;
   total: number;
+  deletion: {
+    eligible: boolean;
+    commercialReferences: number;
+    reason: 'NOT_EDITABLE_DRAFT' | 'COMMERCIAL_REFERENCES_PRESENT' | null;
+  };
 }
 
 export interface AdminStripeCatalogMappingDto {

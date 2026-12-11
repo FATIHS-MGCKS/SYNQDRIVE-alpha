@@ -191,20 +191,51 @@ export class PricebookService {
   async getVersionUsage(priceVersionId: string) {
     const version = await this.prisma.billingPriceVersion.findUnique({
       where: { id: priceVersionId },
-      select: { id: true },
+      select: { id: true, status: true, publishedAt: true },
     });
     if (!version) throw new NotFoundException('Price version not found');
 
-    const [subscriptions, subscriptionItems] = await Promise.all([
+    const [subscriptions, subscriptionItems, commercialRows] = await Promise.all([
       this.prisma.billingSubscription.count({ where: { priceVersionId } }),
       this.prisma.billingSubscriptionItem.count({ where: { priceVersionId } }),
+      this.prisma.$queryRaw<{ reference_count: bigint }[]>`
+        SELECT (
+          (SELECT count(*)::bigint FROM billing_subscriptions WHERE price_version_id = ${priceVersionId}) +
+          (SELECT count(*)::bigint FROM billing_subscription_items
+           WHERE price_version_id = ${priceVersionId}
+              OR price_tier_id IN (
+                SELECT id FROM billing_price_tiers WHERE price_version_id = ${priceVersionId}
+              )) +
+          (SELECT count(*)::bigint FROM billing_usage_snapshots
+           WHERE price_version_id = ${priceVersionId}
+              OR price_tier_id IN (
+                SELECT id FROM billing_price_tiers WHERE price_version_id = ${priceVersionId}
+              )) +
+          (SELECT count(*)::bigint FROM billing_organization_price_overrides WHERE price_version_id = ${priceVersionId}) +
+          (SELECT count(*)::bigint FROM billing_stripe_catalog_mappings WHERE price_version_id = ${priceVersionId}) +
+          (SELECT count(*)::bigint FROM billing_price_version_guard_references WHERE price_version_id = ${priceVersionId})
+        ) AS reference_count`,
     ]);
+
+    const commercialReferences = Number(commercialRows[0]?.reference_count ?? 0);
+    const isEditableDraft =
+      version.status === BillingPriceVersionStatus.DRAFT && version.publishedAt == null;
+    const deletionEligible = isEditableDraft && commercialReferences === 0;
 
     return {
       priceVersionId,
       subscriptions,
       subscriptionItems,
       total: subscriptions + subscriptionItems,
+      deletion: {
+        eligible: deletionEligible,
+        commercialReferences,
+        reason: deletionEligible
+          ? null
+          : !isEditableDraft
+            ? 'NOT_EDITABLE_DRAFT'
+            : 'COMMERCIAL_REFERENCES_PRESENT',
+      },
     };
   }
 
