@@ -1,10 +1,26 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { createMasterDashboardCorrelationId } from '../../../synq/master-dashboard/p2b4-consumer-safe-error';
+import type {
+  MasterDashboardCacheIdentity,
+  MasterDashboardCacheParamInput,
+} from './cache';
+import { MasterDashboardReadModelCacheService } from './cache';
 import {
   MASTER_DASHBOARD_V2_READ_MODEL_CONTRACT_VERSION,
   type MasterDashboardV2ReadModelEnvelope,
+  type MasterDashboardV2SectionSlot,
 } from './master-dashboard-read-model.types';
 import { MasterDashboardConnectivitySectionReader } from './readers/master-dashboard-connectivity-section.reader';
+
+export interface MasterDashboardComposeEnvelopeOptions {
+  correlationId?: string;
+  now?: Date;
+  cache?: {
+    identity: MasterDashboardCacheIdentity;
+    params?: MasterDashboardCacheParamInput;
+    bypass?: boolean;
+  };
+}
 
 /**
  * Single composition entry for Master Dashboard V2 read-model sections.
@@ -14,6 +30,7 @@ import { MasterDashboardConnectivitySectionReader } from './readers/master-dashb
 export class MasterDashboardReadModelComposer {
   constructor(
     private readonly connectivitySectionReader: MasterDashboardConnectivitySectionReader,
+    @Optional() private readonly sectionCache?: MasterDashboardReadModelCacheService,
   ) {}
 
   composeScaffoldEnvelope(
@@ -40,7 +57,7 @@ export class MasterDashboardReadModelComposer {
   }
 
   async composeEnvelope(
-    options: { correlationId?: string; now?: Date } = {},
+    options: MasterDashboardComposeEnvelopeOptions = {},
   ): Promise<MasterDashboardV2ReadModelEnvelope> {
     const now = options.now ?? new Date();
     const generatedAt = now.toISOString();
@@ -53,22 +70,55 @@ export class MasterDashboardReadModelComposer {
       cacheGeneration: 0,
     };
 
-    try {
-      const payload = await this.connectivitySectionReader.readTechnicalConnectivitySection({
-        evaluationNow: now,
-      });
-      technicalPayload = {
-        availability: 'READY',
-        payload: payload as unknown as Record<string, unknown>,
-        cacheGeneration: 0,
-      };
-    } catch (err: unknown) {
-      moduleErrors.connectivityReaders = (err as Error).message ?? 'connectivity_read_failed';
-      technicalPayload = {
-        availability: 'UNAVAILABLE',
-        payload: null,
-        cacheGeneration: 0,
-      };
+    const cacheCtx = options.cache;
+    const mayUseCache =
+      cacheCtx && !cacheCtx.bypass && this.sectionCache && cacheCtx.identity;
+
+    if (mayUseCache) {
+      try {
+        const cached = await this.sectionCache!.readSectionSlot(
+          'technical',
+          cacheCtx!.identity,
+          cacheCtx!.params,
+        );
+        if (cached) {
+          technicalPayload = cached as MasterDashboardV2SectionSlot;
+        }
+      } catch {
+        /* fail-open to live readers */
+      }
+    }
+
+    if (technicalPayload.availability !== 'READY') {
+      try {
+        const payload = await this.connectivitySectionReader.readTechnicalConnectivitySection({
+          evaluationNow: now,
+        });
+        technicalPayload = {
+          availability: 'READY',
+          payload: payload as unknown as Record<string, unknown>,
+          cacheGeneration: 0,
+        };
+        if (mayUseCache) {
+          try {
+            await this.sectionCache!.writeSectionSlot(
+              'technical',
+              cacheCtx!.identity,
+              technicalPayload,
+              cacheCtx!.params,
+            );
+          } catch {
+            /* cache write is best-effort */
+          }
+        }
+      } catch (err: unknown) {
+        moduleErrors.connectivityReaders = (err as Error).message ?? 'connectivity_read_failed';
+        technicalPayload = {
+          availability: 'UNAVAILABLE',
+          payload: null,
+          cacheGeneration: 0,
+        };
+      }
     }
 
     return {
