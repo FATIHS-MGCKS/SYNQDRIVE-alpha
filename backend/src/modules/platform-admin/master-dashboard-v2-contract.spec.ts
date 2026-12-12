@@ -36,10 +36,12 @@ describe('master-dashboard-v2-contract (P3-CON-01)', () => {
     };
     const executiveReader = { readExecutiveSection: jest.fn() };
     const organizationsReader = { readOrganizationsSection: jest.fn() };
+    const identitiesReader = { readIdentitiesSection: jest.fn() };
     const composer = new MasterDashboardReadModelComposer(
       reader as any,
       executiveReader as any,
       organizationsReader as any,
+      identitiesReader as any,
     );
     const envelope = composer.composeScaffoldEnvelope({
       correlationId: 'md-v2-composer-unit-test',

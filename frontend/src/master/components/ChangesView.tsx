@@ -36,6 +36,23 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p4-pr3-identities-2026-12-12',
+    version: '4.9.5052',
+    title: 'MA-DASH P4-PR3 — identities section (P4-ID-01 / P4-ID-02)',
+    summary: [
+      'V2 read-model `identities` section exposes unique platform users and memberships vs pending invites with fail-closed counts.',
+      'Shared `loadMasterDashboardIdentityMetrics` util deduplicates IAM aggregate queries across identities and organizations sections.',
+      'Composer wires `identities` Redis cache slot (60s maxStale); envelope schema v1.0.0 extended with identities slot.',
+    ],
+    reason: 'Master Dashboard V2 P4 DAG P4-PR3 after P4-PR2 merge on main (#2652).',
+    previousBehavior: 'IAM aggregates lived only on the organizations section payload; no dedicated identities envelope slot.',
+    details:
+      'architecture/platform-admin/evidence/P4_PR3_IDENTITIES_2026-12-12.md; master-dashboard-identities.p4-pr3.spec.ts',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-12T20:45:00.000Z',
+  },
+  {
     id: 'ma-dash-p4-pr2-org-lifecycle-2026-12-12',
     version: '4.9.5051',
     title: 'MA-DASH P4-PR2 — org lifecycle + attention (P4-ORG-01 / P4-ORG-02 / P4-KPI-03 / P4-KPI-04)',

@@ -24,5 +24,5 @@ export interface MasterDashboardCachedSectionRecord {
 
 export type MasterDashboardCacheableSectionKey = Extract<
   MasterDashboardV2SectionKey,
-  'operational' | 'executive' | 'organizations' | 'billing_snapshot' | 'technical'
+  'operational' | 'executive' | 'organizations' | 'identities' | 'billing_snapshot' | 'technical'
 >;

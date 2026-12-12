@@ -37,6 +37,9 @@
         "organizations": {
           "$ref": "#/$defs/sectionSlot"
         },
+        "identities": {
+          "$ref": "#/$defs/sectionSlot"
+        },
         "billing_snapshot": {
           "$ref": "#/$defs/sectionSlot"
         },
