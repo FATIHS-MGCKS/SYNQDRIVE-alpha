@@ -2,169 +2,159 @@
 
 | Field | Value |
 |-------|-------|
-| **Operation** | `SYNQDRIVE_WBI_P2_MASTER_IMPLEMENTATION_PLAN` |
+| **Canonical phases** | [`IMPLEMENTATION_PHASE_REGISTER.md`](IMPLEMENTATION_PHASE_REGISTER.md) |
 | **Implementation** | **NOT AUTHORIZED** |
 | **Autonomous merge** | **NOT AUTHORIZED** |
-| **Full test strategy** | [`../p1/VERIFICATION_ACCEPTANCE_CONTRACT.md`](../p1/VERIFICATION_ACCEPTANCE_CONTRACT.md) |
-| **Lifecycle** | **MERGED** ≠ **PRODUCTION_VERIFIED** — see root [`AGENTS.md`](../../../AGENTS.md) |
-
-Each phase closes when **all** must-pass rows below are evidenced on exact PR HEAD CI (unless marked Owner/manual).
 
 ---
 
-## WBI-P3
+## WBI-P3 — Multi-tenant persistence
 
-| # | Acceptance criterion | Evidence |
-|---|---------------------|----------|
-| A3-1 | No new public Meta-facing routes or webhook URL contract changes | Diff review + security checklist |
-| A3-2 | Verify token / app secret storage path meets [`../p1/SECURITY_COMPLIANCE_ARCHITECTURE.md`](../p1/SECURITY_COMPLIANCE_ARCHITECTURE.md) T3 target | Unit or integration test + config audit |
-| A3-3 | `backend/.env.example` documents WhatsApp operator env vars (P0-002) | Doc diff |
-| A3-4 | Kill-switch matrix documented (global simulate, org workflow, entitlement off) | Authority update |
-| A3-5 | Existing webhook security specs green | CI log |
-| A3-6 | Independent security review **PASS** | Review artifact link |
+| # | Criterion | Evidence |
+|---|-----------|----------|
+| A3-1 | Migration from single `OrgWhatsAppConfig` with preflight duplicate detection | Migration integration |
+| A3-2 | Unique partial index on active `phone_number_id` (P0-004) | DB constraint test |
+| A3-3 | No cross-tenant phone collision routing (P0-009) | Negative routing test |
+| A3-4 | `H-WBI-IDENT-v1` routing keys defined | Contract pin in PR |
+| A3-5 | Tenancy + data migration review **PASS** | Review artifact |
 
 ---
 
-## WBI-P4
+## WBI-P4 — Security, gateway, entitlement
 
-| # | Acceptance criterion | Evidence |
-|---|---------------------|----------|
-| A4-1 | Meta verify GET succeeds **without** `phone_number_id` query (P0-027) | Integration test |
-| A4-2 | Invalid HMAC → reject; valid → durable row before 200 ACK | Integration test |
-| A4-3 | Unknown `phone_number_id` → quarantine; no tenant attach (OD-006) | Integration test |
-| A4-4 | Duplicate `externalEventId` idempotent | Integration test |
-| A4-5 | DB unique partial index on active phone identity (OD-001 routing) | Migration + negative test |
+| # | Criterion | Evidence |
+|---|-----------|----------|
+| A4-1 | Meta verify GET without `phone_number_id` query (P0-027) | Integration test |
+| A4-2 | HMAC fail-closed; durable accept before ACK (OD-006) | Integration test |
+| A4-3 | `addon.whatsapp` enforced on WA APIs/workers (P0-006) | Guard tests |
+| A4-4 | CC non-WA channels when WA disabled (OD-002) | Cross-channel test |
+| A4-5 | `backend/.env.example` WA contract (P0-002); kill-switch matrix | Doc + tests |
 | A4-6 | Security + tenancy review **PASS** | Review artifact |
 
-**Gate:** Required before staging/production Meta webhook subscription.
+**Gate:** Required before production Meta webhook subscription.
 
 ---
 
-## WBI-P5
+## WBI-P5 — Durable async messaging
 
-| # | Acceptance criterion | Evidence |
-|---|---------------------|----------|
-| A5-1 | `addon.whatsapp` false → block send, connect mutations, worker dispatch (OD-002) | Guard tests |
-| A5-2 | Email/CC non-WA paths operate when WA disabled | Cross-channel test |
-| A5-3 | Reminder route permissions harmonized or documented waiver (P0-023) | Test or authority note |
-| A5-4 | Connect vs inbox permission distinct in API errors (P0-022) | Contract test |
-| A5-5 | Billing port mock proves no duplicate resolver | Code review |
-
----
-
-## WBI-P6
-
-| # | Acceptance criterion | Evidence |
-|---|---------------------|----------|
-| A6-1 | Outbound Graph not called synchronously from HTTP handler when async flag on | Integration test |
-| A6-2 | Uncertain dispatch → `DISPATCH_UNCERTAIN` + reconcile job (OD-007) | Worker test |
-| A6-3 | No `SENT` without `providerMessageId` unless explicit uncertain state | State machine test |
-| A6-4 | DLQ + operator replay RBAC (`communication.admin` + audit) | Integration test |
-| A6-5 | Multi-replica safe dispatch claim | Concurrency test |
-| A6-6 | Worker respects entitlement (inherits P5) | Worker guard test |
+| # | Criterion | Evidence |
+|---|-----------|----------|
+| A5-1 | Outbound Graph not synchronous in HTTP when async flag on | Integration test |
+| A5-2 | `DISPATCH_UNCERTAIN` + reconcile (OD-007, P0-001) | Worker test |
+| A5-3 | DLQ + operator replay RBAC + audit | Integration test |
+| A5-4 | Duplicate webhook idempotent (P0-013) | Integration test |
+| A5-5 | Multi-replica safe dispatch | Concurrency test |
 
 ---
 
-## WBI-P7
+## WBI-P6 — Meta lifecycle and Embedded Signup
 
-| # | Acceptance criterion | Evidence |
-|---|---------------------|----------|
-| A7-1 | Migration from single `OrgWhatsAppConfig` → default child number | Migration integration |
-| A7-2 | Active `phone_number_id` never maps to two orgs | Routing negative tests |
-| A7-3 | Conversations bind `phoneNumberId` deterministically | Integration test |
-| A7-4 | Legacy read shim documented with removal in P10 | Authority ledger |
-| A7-5 | CAP-05/11 acceptance scenarios pass | Traceability update |
-
----
-
-## WBI-P8
-
-| # | Acceptance criterion | Evidence |
-|---|---------------------|----------|
-| A8-1 | Embedded Signup / OAuth state machine tested (mocked Graph) | Unit/integration |
-| A8-2 | Webhook subscription uses **central gateway** URL only (OD-006) | Config assertion |
-| A8-3 | Disconnect / suspend fail-closed outbound | Integration test |
-| A8-4 | Coexistence status surfaced to API consumed by readiness UI | API contract test |
-| A8-5 | **G-META-01** live soak (optional) recorded when secrets available | Nightly/manual log |
+| # | Criterion | Evidence |
+|---|-----------|----------|
+| A6-1 | OAuth / Embedded Signup state machine (mocked Graph) | Unit/integration |
+| A6-2 | Webhook subscription uses **central gateway** URL only | Config assertion |
+| A6-3 | Disconnect fail-closed outbound | Integration test |
+| A6-4 | Coexistence status API | Contract test |
+| A6-5 | **G-META-01** optional live evidence | Manual/nightly log |
 
 ---
 
-## WBI-P9
+## WBI-P7 — Communication Center + legacy + AI decouple
 
-| # | Acceptance criterion | Evidence |
-|---|---------------------|----------|
-| A9-1 | Template send/receive mocked; Graph sync hook behind flag | Unit tests |
-| A9-2 | Media inbound fixtures (image/document/voice) parse per CAP-29–31 | Fixture tests |
-| A9-3 | Large media not blocked on HTTP thread | Worker path test |
-| A9-4 | Entitlement + policy gates on template send | Negative test |
-
----
-
-## WBI-P10
-
-| # | Acceptance criterion | Evidence |
-|---|---------------------|----------|
-| A10-1 | **CC-01** producer gate **VERIFIED** or Owner waiver in PR | Link to CC evidence |
-| A10-2 | Projection reconciliation integration passes | Cross-module test |
-| A10-3 | Legacy HTTP emits deprecation; no new operator features on legacy only | Characterization test |
-| A10-4 | No second inbox route in FE (OD-005 / UX contract) | Route inventory + test |
-| A10-5 | `WBI_CC_PROJECTION_V1` default policy matches OD-005 stage | Flag doc |
+| # | Criterion | Evidence |
+|---|-----------|----------|
+| A7-1 | **CC-01** VERIFIED or projection remains **off** | CC evidence link |
+| A7-2 | Projection reconciliation integration | Cross-module test |
+| A7-3 | Legacy HTTP deprecation path (CC-05) | Characterization test |
+| A7-4 | No second inbox FE route (OD-005) | Route inventory |
+| A7-5 | `WhatsAppAi*` decoupled from CC quick paths (start) | Import scan |
 
 ---
 
-## WBI-P11
+## WBI-P8 — Master / Org admin UX
 
-| # | Acceptance criterion | Evidence |
-|---|---------------------|----------|
-| A11-1 | `automatedReplyMode=OFF` → no auto-send from webhook path | Integration test |
-| A11-2 | CC quick action executor does not require `WhatsAppAi*` imports | Import/static scan |
-| A11-3 | `WhatsAppDomainReadService` (or equivalent port) used for booking reads | Unit test |
-| A11-4 | NOOP `WhatsAppAiConsumerPort` registered; no LLM SDK in WBI graph | Scan + test |
-| A11-5 | **CC-02** satisfied or coordinated same PR | Review sign-off |
-
----
-
-## WBI-P12
-
-| # | Acceptance criterion | Evidence |
-|---|---------------------|----------|
-| A12-1 | Quarantine operator API surfaced in UI (CAP-49 / WBI-TGT-051) | UI test or screenshot artifact |
-| A12-2 | Uncertain dispatch reconcile console (CAP-50 / WBI-TGT-052) | UI test |
-| A12-3 | `npm run i18n:check` PASS; new keys in **9** locales | CI |
-| A12-4 | Orphan `whatsapp.nav.inbox` repointed or removed (P0-026) | i18n diff |
-| A12-5 | FEUX contract read cited in PR governance block | PR body |
+| # | Criterion | Evidence |
+|---|-----------|----------|
+| A8-1 | Quarantine ops UI (CAP-49 / WBI-TGT-051) | UI artifact |
+| A8-2 | Uncertain dispatch console (CAP-50 / WBI-TGT-052) | UI artifact |
+| A8-3 | `npm run i18n:check`; **9** locales for new keys | CI |
+| A8-4 | P0-026 nav/i18n repoint | i18n diff |
+| A8-5 | FEUX read cited in governance block | PR body |
 
 ---
 
-## WBI-P13
+## WBI-P9 — Templates, media, flows
 
-| # | Acceptance criterion | Evidence |
-|---|---------------------|----------|
-| A13-1 | P0-001–036 and CAP-01–50 rows updated to **IMPLEMENTED** or explicit deferral | Traceability matrix |
-| A13-2 | VPS read-only audit executed or blocker recorded per `MODULE_AUTHORITY_STANDARD.md` | `evidence/PRODUCTION_BASELINE.md` |
-| A13-3 | Retention/erasure jobs behind flags; no false legal certification | Compliance note |
-| A13-4 | `bash architecture/scripts/validate-module-registry.sh` PASS | CI/log |
-| A13-5 | Independent certification review **PASS** | Evidence doc |
-| A13-6 | Attestation: **CERTIFIED_REPOSITORY_SCOPE** only — deploy **not** claimed | Ledger row |
+| # | Criterion | Evidence |
+|---|-----------|----------|
+| A9-1 | Template Graph sync behind flag | Unit tests |
+| A9-2 | Media fixtures CAP-29–31 | Fixture tests |
+| A9-3 | Async media path | Worker test |
+| A9-4 | **G-META-02** when sync enabled | Optional gate log |
 
 ---
 
-## RELEASE (WBI-RELEASE)
+## WBI-P10 — Deterministic automation
 
-| # | Acceptance criterion | Evidence |
-|---|---------------------|----------|
-| AR-1 | Owner deploy authorization in task (`CLOUD_AGENT_OWNER_DEPLOY_AUTHORIZED=1`) | DSRG record |
-| AR-2 | CI gate success on `REQUESTED_DEPLOY_SHA` | GitHub checks |
-| AR-3 | Public health URL pass post-deploy | Deploy log |
-| AR-4 | Live webhook challenge (**G-META-03**) | Operator attestation |
-| AR-5 | Ledger **DEPLOYED** / soak row appended — not **AUTHORITY_ACTIVE** unless audit complete | `PROGRESS_LEDGER.md` |
+| # | Criterion | Evidence |
+|---|-----------|----------|
+| A10-1 | `automationMode=OFF` → no auto-send | Integration test |
+| A10-2 | `WhatsAppDomainReadService` port for booking reads | Unit test |
+| A10-3 | NOOP AI consumer; no LLM in WBI graph | Scan |
+| A10-4 | **CC-02** or coordinated decoupling | Review sign-off |
+| A10-5 | WF-01 hooks behind flag if producer pending | Flag doc |
+
+---
+
+## WBI-P11 — WhatsApp Calling / VAI
+
+| # | Criterion | Evidence |
+|---|-----------|----------|
+| A11-1 | Calling ingress **flag-off** merge allowed | Feature flag default |
+| A11-2 | No competing voice stack in WBI | Architecture review |
+| A11-3 | **VAI-02** PROPOSED contract referenced; not claimed approved | Handoff register |
+| A11-4 | Messaging paths independent if calling blocked | Integration test |
+
+---
+
+## WBI-P12 — Billing metering
+
+| # | Criterion | Evidence |
+|---|-----------|----------|
+| A12-1 | Meter emit only after durable dispatch acceptance | Worker contract test |
+| A12-2 | Uncertain dispatch not billed as delivered | Billing mock test |
+| A12-3 | No Stripe/catalog writes from WBI | Code review |
+| A12-4 | Commercial Owner parameters documented if open | Commercial register |
+| A12-5 | BILL-03 coordination recorded | Cross-workstream row |
+
+---
+
+## WBI-P13 — Terminal certification
+
+| # | Criterion | Evidence |
+|---|-----------|----------|
+| A13-1 | P0/CAP traceability updated to IMPLEMENTED or deferral | Matrix PR |
+| A13-2 | VPS read-only audit or documented blocker | `PRODUCTION_BASELINE.md` |
+| A13-3 | `validate-module-registry.sh` PASS | CI log |
+| A13-4 | Independent certification **PASS** | Evidence doc |
+| A13-5 | **CERTIFIED_REPOSITORY_SCOPE** — deploy **not** claimed | Ledger |
+
+---
+
+## WBI-RELEASE
+
+| # | Criterion | Evidence |
+|---|-----------|----------|
+| AR-1 | Owner `CLOUD_AGENT_OWNER_DEPLOY_AUTHORIZED=1` | DSRG |
+| AR-2 | CI gate on `REQUESTED_DEPLOY_SHA` | GitHub |
+| AR-3 | Health URL + **G-META-03** webhook live | Operator attestation |
 
 ---
 
 ## Cross-phase minimum (every implementation PR)
 
-1. `ARCHITECTURE_GOVERNANCE` block per [`.cursor/rules/Architectur-Updates.mdc`](../../../.cursor/rules/Architectur-Updates.mdc)
-2. Phase ID + OD coverage + findings touched
-3. Registry review for **WhatsApp Business** module
-4. Exact-head CI link at merge SHA
-5. **No** autonomous merge unless separate Owner authorization exists (default **DENIED** for WBI-P2 plan)
+1. `ARCHITECTURE_GOVERNANCE` per Architectur-Updates.mdc
+2. Phase ID + OD + findings touched
+3. Registry review — WhatsApp Business
+4. Exact-head CI at merge SHA
+5. Autonomous merge **DENIED** unless separate Owner admission

@@ -23,7 +23,7 @@
 
 ## Binding invariants certified in plan
 
-1. **Security before exposed runtime:** WBI-P3 → WBI-P4 hard sequence before production Meta webhook subscription.
+1. **Security before exposed runtime:** WBI-P3 persistence identity → WBI-P4 gateway/entitlement before production Meta webhook subscription.
 2. **OD-WBI-001–007** mapped to phases in register §summary and hub §4.
 3. **`AUTONOMOUS_EXECUTION_ACTIVE=NO`** — separate Owner Plan Admission required.
 
