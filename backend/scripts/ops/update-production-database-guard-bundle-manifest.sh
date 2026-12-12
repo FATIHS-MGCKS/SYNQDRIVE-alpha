@@ -11,3 +11,4 @@ grep -v '^#' "$MANIFEST" | grep -v '^$' | while read -r rel; do
 done > "$tmp"
 mv "$tmp" "$OUT"
 echo "Wrote ${OUT}"
+# Regenerate after any pinned file in production-database-guard-bundle.manifest changes (including workflow YAML).
