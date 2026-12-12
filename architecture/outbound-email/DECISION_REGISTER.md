@@ -111,3 +111,19 @@
 | **Status** | **APPROVED** — Option **A** |
 | **Approved** | 2026-12-11 |
 | **Binding requirements** | EMI = transactional email only; marketing/acquisition separate; no newsletters/campaigns/unsolicited prospect outreach via EMI; enforceable producer classification and admission boundaries |
+
+---
+
+## EMI-OWNER-PLAN-ADMISSION — Master plan implementation authorization
+
+| Field | Value |
+|-------|-------|
+| **Status** | **RECORDED** — `EXPLICITLY_APPROVED_SUBJECT_TO_VERIFICATION` |
+| **Source** | Owner operation `SYNQDRIVE_EMI_MASTER_PLAN_FINAL_OWNER_ADMISSION` (2026-12-12) |
+| **Effective** | **After Owner merge** of Owner Plan Admission PR (`OWNER_PLAN_ADMISSION_RECORD.md`) |
+| **Admitted plan anchor** | P2 merge `73d556ceb6f29f15513dd0c29c618700e2b0de00`; bundle SHA-256 `1bd8a2f01c9d10902706ecf88d6d5f73f2eb6fef29240784b8150c83c2e6e359` |
+| **Authorized phases** | EMI-P3 through EMI-P8 (36 subphases per `PHASE_EXECUTION_MATRIX.md`) |
+| **Autonomous implementation** | **YES after admission PR merge** |
+| **Autonomous implementation merges** | **YES after admission PR merge** when eligibility conditions met |
+| **Excluded** | Production deploy; live provider mutations (PV-G1/G2); paid provider upgrade; GA customer quota numbers without separate Owner approval |
+| **Parameter policy** | `OWNER_PARAMETER_POLICY_RECORD.md` |

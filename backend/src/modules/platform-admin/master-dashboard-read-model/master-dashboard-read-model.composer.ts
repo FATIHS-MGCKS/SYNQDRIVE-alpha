@@ -24,7 +24,7 @@ export interface MasterDashboardComposeEnvelopeOptions {
 
 /**
  * Single composition entry for Master Dashboard V2 read-model sections.
- * Legacy operational JSON remains on PlatformDashboardService until P3-PR7.
+ * Legacy operational JSON remains on `GET /admin/dashboard/operational`; V2 envelope HTTP is additive (P3-PR7).
  */
 @Injectable()
 export class MasterDashboardReadModelComposer {
