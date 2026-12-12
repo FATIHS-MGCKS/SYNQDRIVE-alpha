@@ -14,6 +14,7 @@
 | Staging E2E matrix | voice-staging-e2e.matrix | I-04 |
 | Playwright Master | voice-control-plane-flow | C-05 |
 | Playwright org/CC | extend communication center tests | E |
+| Analytics export | CSV contract + reporting snapshots | H-05 |
 | i18n | `npm run i18n:check` | C,E |
 | P2B.5 platform | mandatory per PR | all merges |
 | Voice workflow | new path filter CI | A-05 |
