@@ -1,0 +1,51 @@
+{
+  "schema": "moi.acceptance.matrix.audit.v1",
+  "generated_at": "2026-12-12T19:41:46.879Z",
+  "rows": [
+    {
+      "id": "LITE01-LEDGER",
+      "status": "LOCAL_VERIFIED",
+      "evidence_present": true
+    },
+    {
+      "id": "LITE02-DUAL",
+      "status": "LOCAL_VERIFIED",
+      "evidence_present": true
+    },
+    {
+      "id": "LITE02-INTENT-DURABILITY",
+      "status": "LOCAL_VERIFIED",
+      "evidence_present": true
+    },
+    {
+      "id": "LITE03-WATCH",
+      "status": "LOCAL_VERIFIED",
+      "evidence_present": true
+    },
+    {
+      "id": "LITE04-10WS",
+      "status": "LOCAL_VERIFIED",
+      "evidence_present": true
+    },
+    {
+      "id": "LITE04-EXCLUSIVE",
+      "status": "OWNER_GATED",
+      "evidence_present": false
+    },
+    {
+      "id": "LITE04-RULE",
+      "status": "OWNER_GATED",
+      "evidence_present": true
+    },
+    {
+      "id": "LITE04-GOV",
+      "status": "OWNER_GATED",
+      "evidence_present": false
+    },
+    {
+      "id": "LITE04-COST",
+      "status": "CONDITIONAL_RUNTIME",
+      "evidence_present": true
+    }
+  ]
+}

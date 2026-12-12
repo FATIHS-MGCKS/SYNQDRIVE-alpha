@@ -1,0 +1,40 @@
+name: MOI certification validate
+
+on:
+  pull_request:
+    paths:
+      - 'architecture/merge-orchestration-infrastructure/certification/**'
+      - 'architecture/merge-orchestration-infrastructure/evidence/LITE04_*'
+      - 'architecture/merge-orchestration-infrastructure/p1/NORMAL_MODE_ACTIVATION_RUNBOOK.md'
+      - 'architecture/merge-orchestration-infrastructure/p1/GOVERNANCE_V1_2_ACTIVATION_PREP_CHECKLIST.md'
+      - 'architecture/scripts/moi/certification-*'
+      - 'architecture/scripts/moi/acceptance-matrix-*'
+      - 'architecture/scripts/moi/moi-certification-validate.mjs'
+      - '.github/workflows/moi-certification-validate.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'architecture/merge-orchestration-infrastructure/certification/**'
+      - 'architecture/scripts/moi/certification-*'
+      - 'architecture/scripts/moi/acceptance-matrix-*'
+      - '.github/workflows/moi-certification-validate.yml'
+
+concurrency:
+  group: moi-certification-validate-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: moi-certification-validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: LITE-04 certification validators
+        run: node architecture/scripts/moi/moi-certification-validate.mjs
