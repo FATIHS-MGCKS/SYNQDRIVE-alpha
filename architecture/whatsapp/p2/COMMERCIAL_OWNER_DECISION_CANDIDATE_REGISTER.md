@@ -9,7 +9,7 @@
 
 **Scope:** **Material commercial policy** still open after P0/P1 binding decisions. Operational/tunable values belong in [`TECHNICAL_PARAMETER_REGISTER_P2.md`](TECHNICAL_PARAMETER_REGISTER_P2.md).
 
-**Format:** OD-style candidates for Owner review at **WBI-P2 Owner Plan Admission** or before **WBI-P12** / **WBI-RELEASE** as noted.
+**Format:** OD-style candidates for Owner review at **WBI-P2 Owner Plan Admission** or before **WBI-P6** (meters) / **WBI-RELEASE** as noted.
 
 ---
 
@@ -38,7 +38,7 @@
 | **Option C** | Per active number monthly meter + addon |
 | **Option D** | Inbound meter (billable received messages) |
 | **P1 default stance** | Addon gate + **optional** usage meters (not inbound by default) |
-| **Blocks** | **BILL-03** registration scope and **WBI-P12** emission set |
+| **Blocks** | **BILL-03** registration scope and **WBI-P6** emission set |
 | **Authorities** | Billing / Pricebook, Owner commercial |
 | **Predecessors** | BILL-04; OD-WBI-001 B+ (number inventory) |
 
@@ -55,7 +55,7 @@
 | **Option B** | Split meters by Meta category |
 | **Option C** | Marketing templates require separate addon or cap |
 | **P1 stance** | **OPEN** — [`p1/BILLING_USAGE_CONTRACT.md`](../p1/BILLING_USAGE_CONTRACT.md) §3 |
-| **Blocks** | Meter key design in **WBI-P12** if split required |
+| **Blocks** | Meter key design in **WBI-P6** if split required |
 | **Authorities** | Billing, Owner commercial, WBI template sync |
 
 ---
@@ -83,7 +83,7 @@
 | **Option B** | Bill on enqueue (higher revenue risk on failures) |
 | **Option C** | Bill on HTTP 200 only (misaligned with async worker truth) |
 | **P1 recommendation** | **A** |
-| **Blocks** | **WBI-P12** meter emission rules + Billing dispute policy |
+| **Blocks** | **WBI-P6** meter emission rules + Billing dispute policy |
 | **Authorities** | WBI outbound reliability (OD-WBI-007), Billing |
 
 ---
@@ -93,10 +93,10 @@
 | ID | Topic | Blocks phase / gate | Self-approved? |
 |----|-------|---------------------|----------------|
 | WBI-OD-CAND-001 | Entitlement expiry mode | WBI-RELEASE policy | **NO** |
-| WBI-OD-CAND-002 | Pricing model shape | WBI-P12 / BILL-03 | **NO** |
-| WBI-OD-CAND-003 | Template category metering | WBI-P12 | **NO** |
+| WBI-OD-CAND-002 | Pricing model shape | WBI-P6 / BILL-03 | **NO** |
+| WBI-OD-CAND-003 | Template category metering | WBI-P6 | **NO** |
 | WBI-OD-CAND-004 | Per-number commercial | BILL-04 | **NO** |
-| WBI-OD-CAND-005 | Uncertain dispatch billing | WBI-P12 | **NO** |
+| WBI-OD-CAND-005 | Uncertain dispatch billing | WBI-P6 | **NO** |
 
 ---
 
