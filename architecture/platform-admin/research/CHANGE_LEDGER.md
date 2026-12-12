@@ -2,6 +2,8 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-12 | P3-PR6 merged #2635 → `c8634cbdd`; merge attestation | `main` |
+| 2026-12-12 | P3-PR7: legacy operational route preserved; V2 envelope HTTP + cache identity; GATE_PHASE_P3_EXIT | P3-PR7 PR |
 | 2026-12-11 | P3-PR6: internal client polling budget (`P3-POLL-01`); background cache coalescing + hidden-tab deferral; 60s refresh unchanged; OD-MD-P3-POLL-BUDGET non-goals documented | P3-PR6 PR |
 | 2026-12-11 | P3-PR5 merged #2624 → `32af259bb`; merge attestation `P3_PR5_MERGE_COMPLETION_2026-12-11.md` | `main` |
 | 2026-12-11 | P3-PR5: operational signal §9 performance budgets; baseline v1 JSON; P3-PERF-01..03 jest (compose + section readers); P2B.3 deadline alignment guard | P3-PR5 PR |

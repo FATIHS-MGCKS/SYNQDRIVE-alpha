@@ -30,7 +30,10 @@ export const P2B1_REAL_JWT_ROUTE = '/api/v1/admin/dashboard/operational';
 export type P2b1RealJwtHttpContext = {
   app: INestApplication;
   harness: RefreshTokenHarness;
-  platformDashboardService: { getOperationalDashboard: jest.Mock };
+  platformDashboardService: {
+    getOperationalDashboard: jest.Mock;
+    previewMasterDashboardV2Envelope: jest.Mock;
+  };
 };
 
 type MockMap = Record<string, unknown>;
@@ -97,6 +100,7 @@ export async function createMasterDashboardP2b1RealJwtApp(): Promise<P2b1RealJwt
       overallStatus: 'healthy',
       statusEvaluation: { aggregate: 'HEALTHY', overall: 'healthy' },
     }),
+    previewMasterDashboardV2Envelope: jest.fn(),
   };
   const platformAdminService = {
     getDashboardStats: jest.fn().mockResolvedValue({}),

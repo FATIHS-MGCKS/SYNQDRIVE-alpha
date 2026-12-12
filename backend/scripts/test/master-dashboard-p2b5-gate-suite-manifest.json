@@ -109,6 +109,12 @@
       "description": "Executable fail-closed negative-path certification",
       "npmScript": "test:master-dashboard:certification:fail-closed-negative",
       "requiresDisposableInfraGuard": false
+    },
+    {
+      "id": "GATE_PHASE_P3_EXIT",
+      "description": "Master Dashboard V2 P3 phase exit (P3-PR7): v2 contract suite + legacy HTTP compat",
+      "npmScript": "test:master-dashboard-p3-phase-exit",
+      "requiresDisposableInfraGuard": false
     }
   ]
 }

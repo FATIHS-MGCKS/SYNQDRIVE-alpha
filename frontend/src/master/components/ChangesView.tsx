@@ -36,6 +36,23 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p3-pr7-legacy-api-2026-12-12',
+    version: '4.9.5049',
+    title: 'MA-DASH P3-PR7 — legacy API compatibility + V2 envelope HTTP (P3-LEG-01)',
+    summary: [
+      '`GET /admin/dashboard/operational` legacy DTO path unchanged for existing Master Admin consumers.',
+      'New `GET /admin/dashboard/read-model/v2/envelope` wires cache identity fingerprint from validated JWT (`master-dashboard-cache-identity.resolver`).',
+      'CI: `GATE_PHASE_P3_EXIT` appended to P2B.5 manifest; `master-dashboard-legacy-api.p3.spec.ts` in `test:master-dashboard-v2-contract`.',
+    ],
+    reason: 'Master Dashboard V2 P3 phase exit (DAG P3-PR7) after P3-PR6 merge on main.',
+    previousBehavior: 'V2 read-model compose existed only as service delegate without HTTP route or cache identity wiring.',
+    details:
+      'architecture/platform-admin/evidence/P3_PR7_LEGACY_API_2026-12-12.md; master-dashboard-legacy-api.p3.spec.ts',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-12T09:30:00.000Z',
+  },
+  {
     id: 'ma-dash-p3-pr6-polling-optimization-2026-12-11',
     version: '4.9.5048',
     title: 'MA-DASH P3-PR6 — internal polling optimization (P3-POLL-01)',

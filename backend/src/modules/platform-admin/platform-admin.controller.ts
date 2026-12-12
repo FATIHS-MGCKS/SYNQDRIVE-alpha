@@ -43,6 +43,9 @@ import {
   PLATFORM_PRUNE_DISABLED_CODE,
   platformPruneDisabledException,
 } from './platform-prune.errors';
+import { PLATFORM_DASHBOARD_HTTP_ROUTES } from './platform-dashboard.routes';
+import { resolveMasterDashboardCacheIdentityFromRequestUser } from './master-dashboard-read-model/master-dashboard-cache-identity.resolver';
+import type { ValidatedRequestUser } from '@shared/auth/user-access-authority.types';
 
 @Controller('admin')
 @UseGuards(RolesGuard, MasterAdminMfaGuard)
@@ -109,9 +112,27 @@ export class PlatformAdminController {
     return this.platformAdminService.getDashboardStats();
   }
 
-  @Get('dashboard/operational')
+  @Get(PLATFORM_DASHBOARD_HTTP_ROUTES.operationalLegacy)
   async getDashboardOperational() {
     return this.platformDashboardService.getOperationalDashboard();
+  }
+
+  @Get(PLATFORM_DASHBOARD_HTTP_ROUTES.readModelV2Envelope)
+  async getDashboardReadModelV2Envelope(
+    @Req() req: { user: ValidatedRequestUser },
+    @Query('cacheBypass') cacheBypass?: string,
+    @Query('timezone') timezone?: string,
+    @Query('window') window?: string,
+  ) {
+    const identity = resolveMasterDashboardCacheIdentityFromRequestUser(req.user);
+    const bypass = cacheBypass === '1' || cacheBypass === 'true';
+    return this.platformDashboardService.previewMasterDashboardV2Envelope({
+      cache: {
+        identity,
+        params: { timezone, window },
+        bypass,
+      },
+    });
   }
 
   @Get('ops/resilience-status')
