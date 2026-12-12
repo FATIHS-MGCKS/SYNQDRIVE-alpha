@@ -12,3 +12,4 @@
 | Date | Change | Workstream | Notes |
 |------|--------|------------|-------|
 | 2026-11-19 | MCP booking read port bootstrap | POST-P6-BOUNDARY-PR3 | Registry NOT_STARTED → AUDIT_IN_PROGRESS |
+| 2026-12-12 | P1 post-merge closeout + evidence gate reconciliation + RO-VAI package | VAI-P1-CLOSEOUT | Docs only; 6 deferrals preserved |
