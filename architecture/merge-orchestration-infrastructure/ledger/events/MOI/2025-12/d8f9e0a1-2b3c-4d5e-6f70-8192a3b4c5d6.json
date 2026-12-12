@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "d8f9e0a1-2b3c-4d5e-6f70-8192a3b4c5d6",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-12T17:00:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MOI-LITE-02-IMPLEMENTATION",
+      "2026-12-12",
+      "Merge Orchestration Infrastructure",
+      "_PR pending_",
+      "native queue + shadow intents + dual attestation (LITE-02)",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "`moi-merge-integration.yml` queue:max; append-only intents; shadow-only merge path",
+      "[`evidence/MOI_LITE_LITE02_INDEPENDENT_ARCHITECTURE_REVIEW_2026-12-12.md`](../evidence/MOI_LITE_LITE02_INDEPENDENT_ARCHITECTURE_REVIEW_2026-12-12.md) · [`p1/MERGE_INTENT_CONTRACT.md`](../../p1/MERGE_INTENT_CONTRACT.md)",
+      "`node --test architecture/scripts/moi/intent-lib.test.mjs`",
+      "Autonomous merge when exact-head CI + review pass"
+    ]
+  },
+  "refs": [
+    "architecture/merge-orchestration-infrastructure/p1/MERGE_INTENT_CONTRACT.md",
+    ".github/workflows/moi-merge-integration.yml"
+  ],
+  "predecessor_event_id": "c7e8d9f0-1a2b-4c3d-9e0f-1a2b3c4d5e6f"
+}

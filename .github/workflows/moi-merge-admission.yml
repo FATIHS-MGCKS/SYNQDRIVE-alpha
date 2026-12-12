@@ -1,0 +1,67 @@
+name: MOI merge admission
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: New intent UUID
+        required: true
+        type: string
+      pr_number:
+        required: true
+        type: number
+      pr_head_sha:
+        required: true
+        type: string
+      base_sha:
+        required: true
+        type: string
+      admitted_plan_sha:
+        required: true
+        type: string
+      priority:
+        required: false
+        type: number
+        default: 50
+
+permissions:
+  contents: read
+
+jobs:
+  validate-admission:
+    name: moi-intent-admission-validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate admission payload (no repo write in LITE-02 shadow)
+        env:
+          WRITER: ${{ github.actor }}
+        run: |
+          node --input-type=module -e "
+          import { validateIntentRecord } from './architecture/scripts/moi/intent-lib.mjs';
+          const record = {
+            schema: 'moi.merge.intent.v1',
+            request_id: process.env.REQUEST_ID,
+            admitted_at: new Date().toISOString(),
+            admitted_plan_sha: process.env.PLAN_SHA,
+            pr_number: Number(process.env.PR_NUMBER),
+            pr_head_sha: process.env.PR_HEAD,
+            base_sha: process.env.BASE_SHA,
+            priority: Number(process.env.PRIORITY || 50),
+            dependency_request_ids: [],
+            writer_login: process.env.WRITER,
+            shadow_only: true,
+          };
+          validateIntentRecord(record);
+          console.log('MOI_ADMISSION_VALIDATE=PASS');
+          "
+        env:
+          REQUEST_ID: ${{ inputs.request_id }}
+          PLAN_SHA: ${{ inputs.admitted_plan_sha }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          PR_HEAD: ${{ inputs.pr_head_sha }}
+          BASE_SHA: ${{ inputs.base_sha }}
+          PRIORITY: ${{ inputs.priority }}

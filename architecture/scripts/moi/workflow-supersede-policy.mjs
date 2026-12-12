@@ -8,6 +8,7 @@ const WORKFLOWS_DIR = path.join(REPO_ROOT, '.github/workflows');
 const EXEMPT = new Set([
   'trip-fsm-production-readiness.yml', // main branch: cancel-in-progress=false by design
   'i18n-authority-protection.yml', // pull_request_target: do not edit via PR (startup_failure / security)
+  'moi-merge-integration.yml', // MOI-AMD-001: queue: max — must not use cancel-in-progress
 ]);
 
 /**
