@@ -10,6 +10,7 @@ import {
   type MasterDashboardV2ReadModelEnvelope,
   type MasterDashboardV2SectionSlot,
 } from './master-dashboard-read-model.types';
+import { MasterDashboardExecutiveKpiReader } from './executive/master-dashboard-executive-kpi.reader';
 import { MasterDashboardConnectivitySectionReader } from './readers/master-dashboard-connectivity-section.reader';
 
 export interface MasterDashboardComposeEnvelopeOptions {
@@ -30,6 +31,7 @@ export interface MasterDashboardComposeEnvelopeOptions {
 export class MasterDashboardReadModelComposer {
   constructor(
     private readonly connectivitySectionReader: MasterDashboardConnectivitySectionReader,
+    private readonly executiveKpiReader: MasterDashboardExecutiveKpiReader,
     @Optional() private readonly sectionCache?: MasterDashboardReadModelCacheService,
   ) {}
 
@@ -121,6 +123,57 @@ export class MasterDashboardReadModelComposer {
       }
     }
 
+    let executivePayload: MasterDashboardV2ReadModelEnvelope['sections']['executive'] = {
+      availability: 'UNAVAILABLE',
+      payload: null,
+      cacheGeneration: 0,
+    };
+
+    if (mayUseCache) {
+      try {
+        const cachedExecutive = await this.sectionCache!.readSectionSlot(
+          'executive',
+          cacheCtx!.identity,
+          cacheCtx!.params,
+        );
+        if (cachedExecutive) {
+          executivePayload = cachedExecutive as MasterDashboardV2SectionSlot;
+        }
+      } catch {
+        /* fail-open to live readers */
+      }
+    }
+
+    if (executivePayload.availability !== 'READY') {
+      try {
+        const payload = await this.executiveKpiReader.readExecutiveSection();
+        executivePayload = {
+          availability: 'READY',
+          payload: payload as unknown as Record<string, unknown>,
+          cacheGeneration: 0,
+        };
+        if (mayUseCache) {
+          try {
+            await this.sectionCache!.writeSectionSlot(
+              'executive',
+              cacheCtx!.identity,
+              executivePayload,
+              cacheCtx!.params,
+            );
+          } catch {
+            /* cache write is best-effort */
+          }
+        }
+      } catch (err: unknown) {
+        moduleErrors.executiveKpis = (err as Error).message ?? 'executive_kpi_read_failed';
+        executivePayload = {
+          availability: 'UNAVAILABLE',
+          payload: null,
+          cacheGeneration: 0,
+        };
+      }
+    }
+
     return {
       contractVersion: MASTER_DASHBOARD_V2_READ_MODEL_CONTRACT_VERSION,
       generatedAt,
@@ -132,6 +185,7 @@ export class MasterDashboardReadModelComposer {
           cacheGeneration: 0,
         },
         technical: technicalPayload,
+        executive: executivePayload,
       },
       observations: {
         clientMustNotTreatGeneratedAtAsSourceObservation: true,

@@ -1,16 +1,19 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { PrismaModule } from '@shared/database/prisma.module';
 import { RedisModule } from '@shared/redis/redis.module';
 import { HealthModule } from '../../health/health.module';
 import { DimoModule } from '../../dimo/dimo.module';
 import { MasterDashboardReadModelCacheService } from './cache';
+import { MasterDashboardExecutiveKpiReader } from './executive/master-dashboard-executive-kpi.reader';
 import { MasterDashboardReadModelComposer } from './master-dashboard-read-model.composer';
 import { MasterDashboardConnectivitySectionReader } from './readers/master-dashboard-connectivity-section.reader';
 
 @Module({
-  imports: [ConfigModule, RedisModule, HealthModule, DimoModule],
+  imports: [ConfigModule, PrismaModule, RedisModule, HealthModule, DimoModule],
   providers: [
     MasterDashboardConnectivitySectionReader,
+    MasterDashboardExecutiveKpiReader,
     MasterDashboardReadModelCacheService,
     MasterDashboardReadModelComposer,
   ],

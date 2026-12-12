@@ -36,6 +36,23 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p4-pr1-executive-kpis-2026-12-12',
+    version: '4.9.5050',
+    title: 'MA-DASH P4-PR1 — executive overview KPIs (P4-KPI-01 / P4-KPI-02)',
+    summary: [
+      'V2 read-model `executive` section: active organization count with fail-closed `unknownCount` when the registry query fails.',
+      'Orgs needing attention list (past-due billing + reconciliation drift) exposed via `MasterDashboardExecutiveKpiReader`.',
+      'Composer wires executive slot with optional Redis section cache (same identity fingerprint as P3 cache policy).',
+    ],
+    reason: 'Open P4 phase after P3 close on main (#2639); DAG P4-PR1 executive KPIs.',
+    previousBehavior: 'V2 envelope composed technical connectivity only; executive KPIs lived only on legacy operational JSON.',
+    details:
+      'architecture/platform-admin/evidence/P4_PR1_EXECUTIVE_KPIS_SCAFFOLD_2026-12-12.md; master-dashboard-executive-kpi.p4.spec.ts',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-12T13:15:00.000Z',
+  },
+  {
     id: 'ma-dash-p3-pr7-legacy-api-2026-12-12',
     version: '4.9.5049',
     title: 'MA-DASH P3-PR7 — legacy API compatibility + V2 envelope HTTP (P3-LEG-01)',
