@@ -1,0 +1,39 @@
+# PRS — API contract (target)
+
+**Convention:** `/api/v1/admin/prospects/*` (master-admin namespace); existing module prefix preserved where applicable.
+
+| Method | Route | Purpose | MFA |
+|--------|-------|---------|-----|
+| GET | `/admin/prospects` | List + filters | policy |
+| GET | `/admin/prospects/:id` | Detail aggregate | policy |
+| POST | `/admin/prospects` | Manual create | policy |
+| PATCH | `/admin/prospects/:id` | CRM-field guarded update | policy |
+| DELETE | `/admin/prospects/:id` | Soft-delete/archive | policy + retention |
+| GET | `/admin/prospects/csv/template` | Empty template download | import perm |
+| GET | `/admin/prospects/csv/spec` | JSON field spec | import perm |
+| POST | `/admin/prospects/import/preview` | Upload → preview | import perm |
+| POST | `/admin/prospects/import/confirm` | Admit rows | import perm |
+| GET | `/admin/prospects/import/batches` | History | import perm |
+| GET | `/admin/prospects/export/research` | Research CSV export | export perm |
+| POST | `/admin/prospects/:id/ai/research` | Start Mistral job (**existing prospect only**) | ai perm |
+| POST | `/admin/prospects/ai/research/batch` | Batch enrichment (`prospectId[]`, cap OP-005) | ai perm |
+| GET | `/admin/prospects/ai/jobs/:jobId` | Job status/result | ai perm |
+| POST | `/admin/prospects/:id/ai/admit` | Admit proposal | admit perm |
+| GET | `/admin/prospects/ai/budget` | Current month budget + consumption | ai admin perm |
+| PATCH | `/admin/prospects/ai/budget` | Configure monthly EUR cap (authorized MA) | ai admin perm |
+| POST | `/admin/prospects/:id/lifecycle/transition` | State machine | lifecycle perm |
+| GET/POST | `/admin/prospects/:id/activities` | Activities | activity perm |
+| GET/POST/PATCH | `/admin/prospects/:id/tasks` | Tasks | task perm |
+| POST | `/admin/prospects/:id/conversion` | Start conversion saga | convert perm |
+| GET | `/admin/prospects/map` | Geo bbox query | read |
+| GET | `/admin/prospects/analytics/overview` | KPIs | read |
+
+## Error contract
+
+Reuse platform problem+json patterns; codes include `CRM_FIELD_PROTECTED`, `INVALID_LIFECYCLE_TRANSITION`, `IMPORT_STALE_PREVIEW`, `ENTITY_AMBIGUOUS`, `CONTACT_BLOCKED`, `PRS_BUDGET_EXHAUSTED`, `PRS_BUDGET_DISABLED`, `PROSPECT_REQUIRED_FOR_AI_JOB`.
+
+## Pagination
+
+Cursor-based `?cursor=&limit=` for lists; max limit 100.
+
+**P1:** Documentation only — no route implementation.

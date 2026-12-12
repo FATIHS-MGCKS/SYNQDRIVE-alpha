@@ -31,7 +31,7 @@
 |------|-------|
 | **OWNER_ADMISSION_RECORDED** | YES (effective **after Owner merge**) |
 | **IMPLEMENTATION_PHASES** | EMI-P3 … EMI-P8 |
-| **SUBPHASES** | 36 |
+| **SUBPHASES** | **36** — enumerated in [`SUBPHASE_AUTHORIZATION_MANIFEST.md`](SUBPHASE_AUTHORIZATION_MANIFEST.md) (P7 = **7** rows incl. **P7-S7**) |
 | **AUTONOMOUS_EXECUTION** | After admission PR merge |
 | **AUTONOMOUS_IMPLEMENTATION_MERGES** | After admission PR merge (eligibility §7) |
 | **MERGE_EXECUTED (this PR)** | **NO** |

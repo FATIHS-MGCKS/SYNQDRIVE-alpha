@@ -63,4 +63,4 @@ Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FIN
 
 **Not ready** as canonical acquisition authority. P1 must **either** wire frontend to backend **or** explicitly demote UI mock and rebuild against target contracts.
 
-See [decisions/DECISION_REGISTER.md](decisions/DECISION_REGISTER.md) for pending Owner decisions.
+**Owner strategic decisions:** **20/20 APPROVED** (2026-12-11) — see [decisions/DECISION_REGISTER.md](decisions/DECISION_REGISTER.md). Open **parameters**, legal gates, and P2 implementation remain **not granted**.

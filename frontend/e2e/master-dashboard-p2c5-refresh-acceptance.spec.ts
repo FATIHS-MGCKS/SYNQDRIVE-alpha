@@ -55,11 +55,20 @@ test('P2C.5 REF04/REF06/REF16/REF18 — manual refresh retains content, focus, a
 });
 
 test('P2C.5 REF05/REF18 — scheduled background refresh is non-live', async ({ page }) => {
+  test.setTimeout(120_000);
+  const requestCounter = { hits: 0 };
   await page.clock.install();
-  await openP2c5Dashboard(page, 'en', 'light', { delayMs: 800 });
-  await page.clock.fastForward(60_500);
+  await openP2c5Dashboard(page, 'en', 'light', {
+    delayMs: 0,
+    backgroundDelayMs: 20_000,
+    requestCounter,
+  });
+  // runFor (not fastForward) must fire setInterval; second tick fetches after P3 coalesce on first tick.
+  await page.clock.runFor(62_000);
+  await page.clock.runFor(62_000);
+  await expect.poll(() => requestCounter.hits).toBeGreaterThan(1);
   await expect(page.locator('[data-testid="dashboard-background-refresh-indicator"]')).toBeVisible({
-    timeout: 10_000,
+    timeout: 25_000,
   });
   await expect(page.locator('[data-testid="dashboard-background-refresh-indicator"]')).toHaveAttribute(
     'aria-hidden',

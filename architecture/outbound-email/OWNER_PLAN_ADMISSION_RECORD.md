@@ -41,7 +41,7 @@
 | Findings EMI-F-001 … 014 | **14/14** planned in admitted traceability matrix |
 | Security EMI-SEC-001 … 010 | **10/10** |
 | Implementation phases | **EMI-P3, P4, P5, P6, P7, P8** |
-| Implementation subphases | **36** (`PHASE_EXECUTION_MATRIX.md`) |
+| Implementation subphases | **36** (`PHASE_EXECUTION_MATRIX.md`; explicit list `evidence/SUBPHASE_AUTHORIZATION_MANIFEST.md`, includes **P7-S7**) |
 | Cross-workstream gates | **12** (`CROSS_WORKSTREAM_ADMISSION_MATRIX.md`) |
 
 ## UI canonical routes (mandatory)
