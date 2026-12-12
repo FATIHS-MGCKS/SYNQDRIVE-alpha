@@ -44,7 +44,7 @@ Admission documentation satisfies Owner mandate **PRS-OD-PLAN-ADMIT** prerequisi
 |-------|-------|
 | **VERDICT** | **PASS** |
 | **P-blocking count** | **0** |
-| **Recovery HEAD SHA** | `f9d6b1f0fc261674d06da73c482fee9c84bc746f` |
+| **Recovery HEAD SHA** | _see terminal certification commit on branch_ |
 
 ### Checklist (Owner admission conflict recovery)
 
@@ -62,4 +62,4 @@ None — `f3368c7c2` ∈ `HEAD` ancestors; platform ledger auto-merged without c
 
 ### Recovery HEAD SHA
 
-`f9d6b1f0fc261674d06da73c482fee9c84bc746f` (`git rev-parse HEAD` after this addendum).
+Authoritative recovery tip is the PR branch HEAD after conflict-recovery commits (incl. ledger/evidence reconciliation).
