@@ -1,6 +1,6 @@
 {
   "schema": "moi.ledger.event.v1",
-  "event_id": "d8f9e0a1-2b3c-4d5e-6f70-8192a3b4c5d6",
+  "event_id": "76b6faf1-eb62-450a-8406-af885e927095",
   "workstream_id": "MOI",
   "occurred_at": "2026-12-12T17:00:00Z",
   "type": "MILESTONE",
@@ -9,7 +9,7 @@
       "MOI-LITE-02-IMPLEMENTATION",
       "2026-12-12",
       "Merge Orchestration Infrastructure",
-      "_PR pending_",
+      "[#2651](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2651)",
       "native queue + shadow intents + dual attestation (LITE-02)",
       "**OPEN**",
       "**NO**",
