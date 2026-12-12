@@ -1,6 +1,12 @@
-# WBI — Owner Decision Candidates (for P1 admission)
+# WBI — Owner Decision Candidates (historical P0)
 
-**Do not self-approve.** Binding Owner direction from WBI-P0 admission (WhatsApp without Mistral; separate AI workstream) is preserved in all options.
+| Field | Value |
+|-------|-------|
+| **Status** | **SUPERSEDED** — binding approvals in [`decisions/WBI_OWNER_DECISION_REGISTER.md`](decisions/WBI_OWNER_DECISION_REGISTER.md) |
+| **Evidence** | [`evidence/WBI_P0_OWNER_APPROVAL_EVIDENCE.md`](evidence/WBI_P0_OWNER_APPROVAL_EVIDENCE.md) |
+| **Approved** | **7 / 7** (2026-12-12) |
+
+The text below is the **frozen P0 candidate package** (recommendations only). **Do not** treat Summary **PENDING** rows as current status.
 
 ---
 
@@ -129,4 +135,4 @@
 | OD-WBI-006 | Webhook verify contract | A/B | YES |
 | OD-WBI-007 | Async + replay | A + B | YES |
 
-**Total Owner decision candidates:** **7** — all **PENDING**.
+**Total Owner decision candidates (historical):** **7** — were **PENDING** at P0 audit seal; **superseded** by Owner approval 2026-12-12.

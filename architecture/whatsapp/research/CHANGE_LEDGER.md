@@ -5,3 +5,4 @@
 | 2026-11-19 | WhatsApp booking operational read port | POST-P6-BOUNDARY-PR2 | Removes 4× BookingsService injection |
 | 2026-11-20 | Core booking document bundle view port (3 services) | POST-P6-BOUNDARY-PR8 | AI tools, reminders, conversation context off `BookingDocumentBundleService` |
 | 2026-12-11 | WBI-P0 current-state & authority audit (documentation-only) | `SYNQDRIVE_WBI_P0_CURRENT_STATE_AND_AUTHORITY_AUDIT` | Full P0 artifact set under `architecture/whatsapp/`; registry remains `AUDIT_IN_PROGRESS`; production **NOT_STARTED**; see `WBI_P0_COMPLETION_EVIDENCE.md` |
+| 2026-12-12 | WBI-P0 Owner decision consolidation & terminal certification (documentation-only) | `SYNQDRIVE_WBI_P0_FINAL_OWNER_DECISION_CONSOLIDATION_AND_TERMINAL_CERTIFICATION` | `decisions/WBI_OWNER_DECISION_REGISTER.md` (OD-WBI-001–007 APPROVED); evidence + coverage matrix; capability reconcile CAP-49/50; rebase `main` @ `aa826c2d8`; autonomous merge **NOT AUTHORIZED** |

@@ -77,3 +77,19 @@
 | **IAM / Users** | 022–023, 035 |
 | **Platform Master Admin** | 018 |
 | **FEUX / i18n** | 026 |
+
+---
+
+## Owner decision traceability (approved 2026-12-12)
+
+**Register:** [`decisions/WBI_OWNER_DECISION_REGISTER.md`](decisions/WBI_OWNER_DECISION_REGISTER.md). Approvals define **target architecture** only — **no** finding is closed by documentation.
+
+| Finding | Primary OD | Open after approval |
+|---------|------------|---------------------|
+| 001, 005, 013–016 | OD-WBI-007 | YES |
+| 002, 007, 012 | OD-WBI-003 | YES |
+| 003, 004, 009, 030 | OD-WBI-006 | YES |
+| 006, 022, 023 | OD-WBI-002 | YES |
+| 008 | OD-WBI-001 | YES |
+| 025, 026 | OD-WBI-004, OD-WBI-005 | YES |
+| All others | See [`evidence/WBI_P0_OWNER_DECISION_COVERAGE_MATRIX.md`](evidence/WBI_P0_OWNER_DECISION_COVERAGE_MATRIX.md) | YES (hygiene / deferred) |

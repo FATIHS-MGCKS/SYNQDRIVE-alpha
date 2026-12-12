@@ -8,7 +8,8 @@
 | **Prior slice** | POST-P6-BOUNDARY-PR2 (`9fef3a9fa2c3b8d5abf3d3e44947e303574b16d1`) — booking operational read port |
 | **Repository audit** | **P0 COMPLETE** — backend, persistence, IAM, frontend, boundaries, Meta research (repo + official docs), AI decoupling analysis |
 | **Production audit** | **NOT_STARTED** — VPS read prohibited in P0; no production mutations |
-| **Promotion** | **NOT** `AUTHORITY_ACTIVE` — P0 explicitly withholds promotion pending Owner decisions and P1+ evidence |
+| **Owner decisions** | **7 / 7 APPROVED** (2026-12-12) — [`decisions/WBI_OWNER_DECISION_REGISTER.md`](decisions/WBI_OWNER_DECISION_REGISTER.md) |
+| **Promotion** | **NOT** `AUTHORITY_ACTIVE` — P0 closeout does not satisfy production promotion gates |
 
 ## Mandatory entry documents (P0)
 
@@ -23,9 +24,12 @@
 9. [`WBI_CROSS_WORKSTREAM_DEPENDENCY_MATRIX.md`](WBI_CROSS_WORKSTREAM_DEPENDENCY_MATRIX.md)
 10. [`research/WBI_EXISTING_AI_DECOUPLING_ANALYSIS.md`](research/WBI_EXISTING_AI_DECOUPLING_ANALYSIS.md)
 11. [`WBI_SECURITY_COMPLIANCE_GAP_ANALYSIS.md`](WBI_SECURITY_COMPLIANCE_GAP_ANALYSIS.md)
-12. [`WBI_OWNER_DECISION_CANDIDATES.md`](WBI_OWNER_DECISION_CANDIDATES.md)
-13. [`WBI_P0_COMPLETION_EVIDENCE.md`](WBI_P0_COMPLETION_EVIDENCE.md)
-14. [`research/CHANGE_LEDGER.md`](research/CHANGE_LEDGER.md)
+12. [`decisions/WBI_OWNER_DECISION_REGISTER.md`](decisions/WBI_OWNER_DECISION_REGISTER.md)
+13. [`evidence/WBI_P0_OWNER_APPROVAL_EVIDENCE.md`](evidence/WBI_P0_OWNER_APPROVAL_EVIDENCE.md)
+14. [`evidence/WBI_P0_OWNER_DECISION_COVERAGE_MATRIX.md`](evidence/WBI_P0_OWNER_DECISION_COVERAGE_MATRIX.md)
+15. [`WBI_OWNER_DECISION_CANDIDATES.md`](WBI_OWNER_DECISION_CANDIDATES.md) (historical)
+16. [`WBI_P0_COMPLETION_EVIDENCE.md`](WBI_P0_COMPLETION_EVIDENCE.md)
+17. [`research/CHANGE_LEDGER.md`](research/CHANGE_LEDGER.md)
 
 ## Audit tracks (delegated)
 

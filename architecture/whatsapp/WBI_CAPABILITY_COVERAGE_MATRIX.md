@@ -20,16 +20,16 @@
 
 | ID | Capability | Required (Owner) | Current | Status | Primary evidence |
 |----|------------|------------------|---------|--------|------------------|
-| CAP-01 | Platform-level Meta app / WABA administration | Yes | No Master Admin UI; env-level simulate indicator only | MISSING | `frontend/src/master/` grep; `platform-integrations.service.ts` |
+| CAP-01 | Platform-level Meta app / WABA administration | Yes | No Master Admin UI; env-level simulate indicator only | PARTIAL | `frontend/src/master/` grep; `platform-integrations.service.ts` |
 | CAP-02 | Organization-level WhatsApp admin UI | Yes | Embedded in Communication Center channels/settings | PARTIAL | `WhatsAppBusinessSettings.tsx`, `CommunicationChannelsPane.tsx` |
 | CAP-03 | Tenant-owned credential model | Yes | Per-org env tokens + config flags | PARTIAL | `whatsapp-provider.service.ts` |
-| CAP-04 | Platform-managed shared credential model | Optional | Global `WHATSAPP_CLOUD_*` fallback | PARTIAL | `whatsapp.config.ts` |
+| CAP-04 | Platform-managed shared credential model | Optional | Global `WHATSAPP_CLOUD_*` fallback | DEFECTIVE | `whatsapp.config.ts`; WBI-P0-019 tenancy blur risk |
 | CAP-05 | Multiple numbers per org | Yes | Single `OrgWhatsAppConfig` per org | MISSING | `schema.prisma` |
 | CAP-06 | Account / WABA lifecycle (create, disconnect) | Yes | connect/disconnect API; no Meta OAuth | PARTIAL | `whatsapp.service.ts`, `connect-whatsapp.dto.ts` |
 | CAP-07 | Self-service Embedded Signup onboarding | Yes | Not implemented | MISSING | No embedded signup code; Meta docs only |
 | CAP-08 | Self-service offboarding | Yes | disconnect API | PARTIAL | `whatsapp.service.ts` |
 | CAP-09 | Tenant isolation — data rows | Yes | `organizationId` on core tables | IMPLEMENTED | `schema.prisma`, `whatsapp-org-scope.spec.ts` |
-| CAP-10 | Tenant isolation — credentials | Yes | Env per org; global fallback risk | PARTIAL | WBI-P0-019 |
+| CAP-10 | Tenant isolation — credentials | Yes | Env per org; global fallback risk | DEFECTIVE | WBI-P0-019 |
 | CAP-11 | Tenant isolation — webhook routing | Yes | `phone_number_id` non-unique | DEFECTIVE | WBI-P0-004 |
 | CAP-12 | Tenant isolation — media blobs | Yes | Communication attachment ingest | PARTIAL | `whatsapp-webhook.service.ts` |
 | CAP-13 | RBAC on operator APIs | Yes | `communication:*` + org scoping | IMPLEMENTED | `whatsapp.controller.ts`, Communication controllers |
@@ -53,7 +53,7 @@
 | CAP-31 | Voice notes | Yes | Not explicitly handled | UNVERIFIED | Parser gap |
 | CAP-32 | WhatsApp Calling | Optional (VAI) | Not in WBI module | NOT_APPLICABLE | `architecture/voice-assistant-platform/` |
 | CAP-33 | Consent / opt-out enforcement | Yes | `WhatsAppConsentService` | IMPLEMENTED | `whatsapp-consent.service.ts` |
-| CAP-34 | Messaging policy (window, sensitive intents) | Yes | `WhatsAppMessagePolicyService` | IMPLEMENTED | Specs present |
+| CAP-34 | Messaging policy (window, sensitive intents) | Yes | `WhatsAppMessagePolicyService`; service window partial | PARTIAL | WBI-P0-028 |
 | CAP-35 | Proactive booking/reminder messages | Yes | HTTP-triggered reminder service | PARTIAL | No scheduler |
 | CAP-36 | Usage metering for billing | Yes | Not implemented | MISSING | Billing module grep |
 | CAP-37 | Audit trail for sends/consent/AI suggestions | Yes | `AuditService` + `WhatsAppAiSuggestion` | PARTIAL | Varies by path |
@@ -68,3 +68,9 @@
 | CAP-46 | Legacy `?view=whatsapp-business` URL | Transitional | Redirect to Communication Center | LEGACY | `legacy-communication-navigation.ts` |
 | CAP-47 | Sandbox / test number (Meta) | Dev | Local simulate + env flag | UNVERIFIED | No Meta sandbox evidence in repo |
 | CAP-48 | Production Meta App Review / Advanced Access | Production gate | Not evidenced in repo | NOT_APPLICABLE | P0 — no live Meta audit |
+| CAP-49 | Central Meta webhook ingress gateway | Yes | Per-org verify + ambiguous routing | MISSING | OD-WBI-006; WBI-P0-003 |
+| CAP-50 | Outbound dispatch reconciliation & uncertain state | Yes | No automated reconcile job | PARTIAL | OD-WBI-007; WBI-P0-016 |
+
+## Traceability
+
+Each capability row maps to **current repository state** only. Approved Owner decisions in [`decisions/WBI_OWNER_DECISION_REGISTER.md`](decisions/WBI_OWNER_DECISION_REGISTER.md) define **target** requirements — they do **not** upgrade status to IMPLEMENTED. See [`evidence/WBI_P0_OWNER_DECISION_COVERAGE_MATRIX.md`](evidence/WBI_P0_OWNER_DECISION_COVERAGE_MATRIX.md).

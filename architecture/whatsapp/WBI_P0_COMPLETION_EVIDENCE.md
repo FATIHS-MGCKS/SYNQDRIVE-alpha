@@ -2,7 +2,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Operation** | `SYNQDRIVE_WBI_P0_CURRENT_STATE_AND_AUTHORITY_AUDIT` |
+| **Operation (audit)** | `SYNQDRIVE_WBI_P0_CURRENT_STATE_AND_AUTHORITY_AUDIT` |
+| **Operation (closeout)** | `SYNQDRIVE_WBI_P0_FINAL_OWNER_DECISION_CONSOLIDATION_AND_TERMINAL_CERTIFICATION` |
+| **Owner decisions** | **7 / 7 APPROVED** — [`decisions/WBI_OWNER_DECISION_REGISTER.md`](decisions/WBI_OWNER_DECISION_REGISTER.md) |
 | **Branch** | `cursor/wbi-p0-audit-9201` |
 | **Documentation-only** | **YES** — `git diff` excludes `backend/`, `frontend/`, `prisma/` |
 | **Production mutations** | **NONE** |
@@ -24,7 +26,10 @@
 | Cross-workstream | `architecture/whatsapp/WBI_CROSS_WORKSTREAM_DEPENDENCY_MATRIX.md` | Created |
 | AI decoupling | `architecture/whatsapp/research/WBI_EXISTING_AI_DECOUPLING_ANALYSIS.md` | Cherry-picked from worker branch |
 | Security/compliance | `architecture/whatsapp/WBI_SECURITY_COMPLIANCE_GAP_ANALYSIS.md` | Created |
-| Owner decisions | `architecture/whatsapp/WBI_OWNER_DECISION_CANDIDATES.md` | Created |
+| Owner decision register | `architecture/whatsapp/decisions/WBI_OWNER_DECISION_REGISTER.md` | **APPROVED 7/7** |
+| Owner approval evidence | `architecture/whatsapp/evidence/WBI_P0_OWNER_APPROVAL_EVIDENCE.md` | Created |
+| OD coverage matrix | `architecture/whatsapp/evidence/WBI_P0_OWNER_DECISION_COVERAGE_MATRIX.md` | Created |
+| Owner decision candidates | `architecture/whatsapp/WBI_OWNER_DECISION_CANDIDATES.md` | Historical |
 | CHANGE_LEDGER | `architecture/whatsapp/research/CHANGE_LEDGER.md` | Appended |
 | PROGRESS_LEDGER | `architecture/platform-reorientation/PROGRESS_LEDGER.md` | Appended |
 
@@ -42,7 +47,8 @@
 
 | Reviewer | Verdict |
 |----------|---------|
-| Coordinator self-review + second-pass grep validation | **PASS_WITH_NOTES** — production baseline honestly **NOT_STARTED**; no `AUTHORITY_ACTIVE` promotion |
+| Coordinator self-review + second-pass grep validation | **PASS_WITH_NOTES** — production baseline **NOT_STARTED**; no `AUTHORITY_ACTIVE` promotion |
+| Independent reviewer (P0 closeout) | **PASS** — register, evidence, 50-capability reconcile, findings preserved; see terminal report |
 
 **Notes:**
 
@@ -58,14 +64,10 @@
 | `bash architecture/scripts/validate-module-registry.sh` | Run on PR CI |
 | Documentation-only diff | Expected green on compile-heavy jobs |
 
-## Exact HEAD CI (`b4da95c616906d5e626a3ab00a1f9db9489ed9a9`)
+## Prior CI attestation (audit payload SHA only)
 
-Recorded: **2026-12-12 ~00:19 CET (Europe/Berlin)** (GitHub branch CI subscription).
+**SHA `b4da95c616906d5e626a3ab00a1f9db9489ed9a9`** — SUCCESS (2026-12-12 ~00:19 CET): P2B.5 run [48877870795](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48877870795); 16 success, 2 skipped, 0 failed. **Do not** apply to post-closeout HEAD without re-verification.
 
-| Field | Value |
-|-------|-------|
-| **EXACT_HEAD_CI_STATUS** | **SUCCESS** — 18 checks on branch `cursor/wbi-p0-audit-9201`; 16 successful, 2 skipped (S4 unit/PG suites — path not touched), 0 failed |
-| **P2B.5 integrated certification** | **SUCCESS** — run [48877870795](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48877870795) including CI gate (Master Dashboard certification) |
-| **MERGE_READINESS (technical)** | **READY** — required checks clear; mergeable vs `main` at last verification |
-| **MERGE_READINESS (governance)** | **BLOCKED** — autonomous merge **NOT AUTHORIZED**; Owner review of audit pack + OD-WBI-001–007; manual merge only |
-| **PR** | [#2629](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2629) |
+## Terminal exact-HEAD CI
+
+Record **only** the final remote HEAD after Owner-decision consolidation in the **coordinator terminal report** (this file is not updated after terminal certification to avoid HEAD-mutation loops).

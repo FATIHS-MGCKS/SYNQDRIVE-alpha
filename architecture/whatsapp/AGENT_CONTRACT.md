@@ -1,6 +1,8 @@
 # WhatsApp Business — Agent Contract (WBI)
 
-**Status:** `AUDIT_IN_PROGRESS` — P0 expands contract; **not** `AUTHORITY_ACTIVE`.
+**Status:** `AUDIT_IN_PROGRESS` — P0 closeout complete; **not** `AUTHORITY_ACTIVE`.
+
+**Binding Owner decisions (2026-12-12):** [`decisions/WBI_OWNER_DECISION_REGISTER.md`](decisions/WBI_OWNER_DECISION_REGISTER.md) — **7 / 7 APPROVED**; **no** P1 implementation authorized by register alone.
 
 ## Binding domain rules
 
