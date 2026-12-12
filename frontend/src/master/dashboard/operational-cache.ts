@@ -24,6 +24,7 @@ import {
 } from './operational-identity';
 import { registerOperationalAuthReset } from './operational-auth-hook';
 import { MASTER_DASHBOARD_P2B3_BUDGET_DEFAULT } from '../../../../shared/master-dashboard/p2b3-deadline-budget.config';
+import { shouldSkipMasterDashboardBackgroundPoll } from '../../../../shared/master-dashboard/master-dashboard-polling-budget';
 import { loadFrontendMasterDashboardP2b3Budget } from './p2b3-frontend-budget';
 
 export const OPERATIONAL_REQUEST_DEADLINE_I18N_KEY =
@@ -540,7 +541,21 @@ export async function fetchOperationalDashboard(
     return null;
   }
 
-  if (!force && cached && Date.now() - cachedAt < REFRESH_MS()) {
+  const nowMs = Date.now();
+  const documentHidden =
+    typeof document !== 'undefined' && document.visibilityState === 'hidden';
+  const backgroundSkip = shouldSkipMasterDashboardBackgroundPoll({
+    intent,
+    cachedAtMs: cached ? cachedAt : null,
+    evaluationNowMs: nowMs,
+    refreshMs: REFRESH_MS(),
+    documentHidden,
+  });
+  if (backgroundSkip.skip && cached) {
+    return cached;
+  }
+
+  if (!force && cached && nowMs - cachedAt < REFRESH_MS()) {
     return cached;
   }
   if (inflight && !force) return inflight;

@@ -21,7 +21,7 @@ Platform Admin is a **large NestJS module** composing Master Dashboard operation
 
 **P2C:** Entry **authorized** after this closeout (PAD-DEC-028). **P3** live monitoring (PAD-DEC-011) and platform-wide replica coverage (PAD-DEC-012) remain mandatory future deliverables — **not** P2C blockers.
 
-**P3–P9 plan:** Owner admission merged #2596 @ `f9d1ac9cc` (2026-12-10). **P3-PR1–PR4 merged** on `main` (read-model scaffold, section readers, operational authority, Redis cache). **P3-PR5 (open):** contract §9 performance budgets (`master-dashboard-read-model/perf/**`) with P3-PERF-01..03 jest; legacy `PlatformDashboardService.getOperationalDashboard` unchanged until P3-PR7.
+**P3–P9 plan:** Owner admission merged #2596 @ `f9d1ac9cc` (2026-12-10). **P3-PR1–PR5 merged** on `main` (read-model scaffold, section readers, operational authority, Redis cache, contract §9 performance budgets). **P3-PR6 (open):** internal client polling optimization (`P3-POLL-01`) per OD-MD-P3-POLL-BUDGET; legacy `PlatformDashboardService.getOperationalDashboard` unchanged until P3-PR7.
 
 **Not claimed:** merge = deploy; whole-platform CI green; resolution of inherited VO5B / IAM / cross-product regression debt.
 
