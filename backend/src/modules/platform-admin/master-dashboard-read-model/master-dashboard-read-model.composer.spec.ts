@@ -9,7 +9,16 @@ function composerWithMockReader(
   const reader = {
     readTechnicalConnectivitySection: jest.fn().mockResolvedValue(payload),
   } as unknown as MasterDashboardConnectivitySectionReader;
-  return new MasterDashboardReadModelComposer(reader);
+  const executiveReader = {
+    readExecutiveSection: jest.fn().mockResolvedValue({
+      contractVersion: '1.0.0',
+      kpis: {
+        activeOrganizations: { value: 0, unknownCount: false },
+        orgsNeedingAttention: { count: 0, items: [], queryFailed: false },
+      },
+    }),
+  };
+  return new MasterDashboardReadModelComposer(reader, executiveReader as any);
 }
 
 describe('MasterDashboardReadModelComposer (P3-ARC-01 scaffold)', () => {

@@ -21,7 +21,7 @@ Platform Admin is a **large NestJS module** composing Master Dashboard operation
 
 **P2C:** Entry **authorized** after this closeout (PAD-DEC-028). **P3** live monitoring (PAD-DEC-011) and platform-wide replica coverage (PAD-DEC-012) remain mandatory future deliverables — **not** P2C blockers.
 
-**P3–P9 plan:** Owner admission merged #2596 @ `f9d1ac9cc` (2026-12-10). **P3-PR1–PR6 merged** on `main` @ `c8634cbdd`. **P3-PR7 (PR open):** legacy API compatibility (`P3-LEG-01`) — additive `GET /admin/dashboard/read-model/v2/envelope` with cache identity; legacy `GET /admin/dashboard/operational` unchanged. **P3 phase exit:** `GATE_PHASE_P3_EXIT` (16th mandatory certification gate).
+**P3–P9 plan:** Owner admission merged #2596 @ `f9d1ac9cc` (2026-12-10). **P3 closed** on `main` @ `91cc286e6` (#2639): P3-PR1–PR7 merged; `GATE_PHASE_P3_EXIT` (16th P2B.5 gate) active. **P4-PR1 (in flight):** executive overview KPIs (`P4-KPI-01`/`P4-KPI-02`) under `master-dashboard-read-model/executive/`.
 
 **Not claimed:** merge = deploy; whole-platform CI green; resolution of inherited VO5B / IAM / cross-product regression debt.
 
