@@ -23,7 +23,7 @@
 | `validate-module-registry.sh` | **PASS** (Outbound Email `AUDIT_IN_PROGRESS` unchanged) |
 | MOI / Coordinator governance read | **PASS** (`AGENTS.md`, `CURSOR_PROJECTS_COORDINATOR.md` V1+V1.1) |
 | Active EMI write-scope conflicts | **NONE** at admission time |
-| Independent security review | **PASS** (coordinator attestation; admission reiterates OD-009 backend-only) |
+| Independent security review | **PASS** (security-review subagent on uncommitted/admission diff; OD-009 unchanged) |
 
 ## Authorization summary
 
@@ -40,10 +40,11 @@
 
 | Field | Value |
 |-------|-------|
-| PR number | _pending push_ |
-| PR HEAD SHA | _pending_ |
-| EXACT_HEAD_CI_STATUS | _pending_ |
-| GITHUB_MERGEABILITY | _pending_ |
+| PR number | [#2638](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2638) |
+| PR HEAD SHA | `806f550b5561cf265184ac02a826041ce40d658e` |
+| EXACT_HEAD_CI_STATUS | **SUCCESS** — 16 success, 2 skipped, 0 failed @ `806f550b5` |
+| GITHUB_MERGEABILITY | `mergeable: true` |
+| GITHUB_MERGE_STATE_STATUS | **clean** |
 
 ## Final states
 

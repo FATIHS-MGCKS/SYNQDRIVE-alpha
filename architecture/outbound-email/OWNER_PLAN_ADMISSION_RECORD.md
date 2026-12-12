@@ -6,7 +6,7 @@
 | **Workstream** | EMI — Email Infrastructure & Resend Integration |
 | **Owner instruction** | `OWNER_PLAN_ADMISSION=EXPLICITLY_APPROVED_SUBJECT_TO_VERIFICATION` |
 | **Recorded (UTC)** | 2026-12-12 |
-| **Admission PR** | _(filled on PR open — see `evidence/OWNER_ADMISSION_CERTIFICATION_REPORT.md`)_ |
+| **Admission PR** | [#2638](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2638) |
 | **Effective** | **After Owner merge** of admission PR — **not** before |
 | **Autonomous implementation** | **Authorized after** admission PR merge (`OWNER_PARAMETER_POLICY_RECORD.md`) |
 | **Autonomous implementation merges** | **Authorized after** admission PR merge (per `AUTONOMOUS_EXECUTION_CONTRACT.md` + Coordinator §17–§23 + MOI governance) |
