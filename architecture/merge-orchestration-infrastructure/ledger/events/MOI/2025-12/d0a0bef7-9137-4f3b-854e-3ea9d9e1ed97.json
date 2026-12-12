@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "d0a0bef7-9137-4f3b-854e-3ea9d9e1ed97",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-12T19:40:42Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MOI-LITE-03-MERGED",
+      "2026-12-12",
+      "Merge Orchestration Infrastructure",
+      "[#2653](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2653)",
+      "merge `825387c6b2d935e7b34806a6489ae74b1d1b7faa` on `main`; certified PR HEAD `0b33ec2992e05745188b0eeaf51742187abe8b96`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "App requirements + ruleset profiles + kill switch + schedule watchdog (no live enforcement)",
+      "[`evidence/MOI_LITE_LITE03_MERGE_COMPLETION_2026-12-12.md`](../evidence/MOI_LITE_LITE03_MERGE_COMPLETION_2026-12-12.md) · [`p1/GITHUB_APP_REQUIREMENTS.md`](../p1/GITHUB_APP_REQUIREMENTS.md)",
+      "P2B.5 run [49011455021](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49011455021) success @ `0b33ec299`",
+      "**LITE-04** (coordinator assign; Owner checkpoints O-06…O-10)"
+    ]
+  },
+  "refs": [
+    "architecture/merge-orchestration-infrastructure/evidence/MOI_LITE_LITE03_MERGE_COMPLETION_2026-12-12.md",
+    ".github/workflows/moi-reconcile.yml"
+  ],
+  "predecessor_event_id": "c2eacdf5-c58a-446d-aba6-b27f0be486f9"
+}
