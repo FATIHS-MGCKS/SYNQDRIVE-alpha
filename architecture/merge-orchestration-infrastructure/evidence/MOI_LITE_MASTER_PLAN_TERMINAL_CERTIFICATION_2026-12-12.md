@@ -31,16 +31,20 @@
 
 | Field | Value |
 |-------|-------|
-| **Remote HEAD certified** | _filled after final push_ |
-| **EXACT_HEAD_CI** | _pending_ |
-| **OWNER_MERGE_READY** | _pending_ |
+| **Remote HEAD certified** | `c3baa2e2ad321979f0bd1deeb86cf7a7852ad717` |
+| **Attestation recorded** | 2026-12-12 (UTC) |
+| **EXACT_HEAD_CI** | **PASS** |
+| **OWNER_MERGE_READY** | **YES** (Owner merge; autonomous merge denied) |
 
 **Workflow runs (success on certified SHA):**
 
 | Run ID | Workflow |
 |--------|----------|
-| _pending_ | |
+| 48950818504 | Master Dashboard — P2B.5 integrated certification CI (incl. CI gate) |
+| 48950818611 | Module registry governance |
+| 48950818459 | i18n Governance — New Debt Gate |
+| 48950818624 | S4A PostgreSQL integration |
 
 ## Final verdict
 
-`MOI_LITE_MASTER_IMPLEMENTATION_PLAN_CERTIFIED_PENDING_OWNER_ADMISSION` when HEAD CI green.
+**`MOI_LITE_MASTER_IMPLEMENTATION_PLAN_CERTIFIED_PENDING_OWNER_ADMISSION`**
