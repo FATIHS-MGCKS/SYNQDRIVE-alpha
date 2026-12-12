@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Workstream** | MOI |
-| **Phase** | P1 **MERGED** [#2630](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2630) · P1R **MERGED** [#2634](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2634) @ `c9cb00011` · **Lite Master Plan** [`MOI_LITE_MASTER_IMPLEMENTATION_PLAN.md`](MOI_LITE_MASTER_IMPLEMENTATION_PLAN.md) — admission **pending** |
+| **Phase** | P1 **MERGED** [#2630](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2630) · P1R **MERGED** [#2634](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2634) · **Lite Master Plan MERGED** [#2637](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2637) @ `65c8adddb` · **Owner admission** [`MOI_LITE_OWNER_ADMISSION_RECORD.md`](MOI_LITE_OWNER_ADMISSION_RECORD.md) — PR **pending** |
 | **Registry coverage status** | `AUDIT_IN_PROGRESS` (from `NOT_STARTED`, 2026-12-11) |
 | **Authority-native status** | P0 repository + GitHub API audit **COMPLETE** · no runtime merge controller implemented |
 | **Baseline** | `origin/main` @ `ec513d97de11e73c204a4d29a463f19d1c303041` (audit branch HEAD) |
