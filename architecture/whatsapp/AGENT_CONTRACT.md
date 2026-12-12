@@ -6,6 +6,8 @@
 
 **P1 target (2026-12-12):** [`p1/TARGET_ARCHITECTURE.md`](p1/TARGET_ARCHITECTURE.md) + `p1/*_CONTRACT.md` — design contracts only; **runtime implementation requires separate WBI-P2 Owner admission**.
 
+**P2 plan (2026-12-12):** [`p2/`](p2/) Master Implementation Plan registers — documentation only; [`p2/PROPOSED_AUTONOMOUS_ADMISSION_RECORD.md`](p2/PROPOSED_AUTONOMOUS_ADMISSION_RECORD.md) is **`PROPOSED` / NOT ACTIVE** (no autonomous merge or implementation granted by the P2 docs pack).
+
 ## Binding domain rules
 
 1. **Core domain** — WhatsApp module lives in Core; **do not** import Rental `BookingsService` or `BookingDocumentBundleService` directly into `backend/src/modules/whatsapp/`.
