@@ -12,6 +12,7 @@
 - Shared polling budget: `shared/master-dashboard/master-dashboard-polling-budget.ts` (+ `backend/src/synq/master-dashboard/` mirror for Jest).
 - Client operational cache: background interval uses non-forced fetch; skips network when cache is fresh within **60s** refresh budget or when `document.visibilityState === 'hidden'`.
 - **Unchanged:** `OPERATIONAL_REFRESH_MS` (60s) and manual refresh still forces network.
+- **P2C.5 E2E REF05:** advances fake clock 121s so a background fetch runs after coalesced first tick (P3-POLL-01).
 - **Non-goals (no code changes):** DIMO/HM/telemetry/trip/provider ingestion cadence.
 
 ## Validation
