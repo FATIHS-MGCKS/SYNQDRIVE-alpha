@@ -242,6 +242,14 @@
 - Measure actual Cursor and runner capacity — **do not assume**.
 - Ten-workstream target **does not** authorize additional paid execution capacity; **Fail-Closed.**
 
+**Approved amendment (current effective mechanism for queue semantics)**
+
+| Amendment | Status |
+|-----------|--------|
+| [MOI-AMD-001](MOI_AMD_001_QUEUE_AND_INTENT.md) | **APPROVED** (A+ modified, 2026-12-12) |
+
+**Current effective requirement:** persistent **merge intent** records + native Actions `queue: max` serialization + fairness/overflow reconciliation per MOI-AMD-001. Original “persistent merge queue” language is satisfied by this amended mechanism — **not** by a custom FIFO execution engine.
+
 ---
 
 ## MOI-OD-011 — Coordinator Governance V1.1 and V1.2 Integration
@@ -357,4 +365,8 @@ The table in the first P0 draft (pending options + agent recommendations) is **f
 |----------|------|
 | [`evidence/MOI_P0_CROSS_DECISION_CONSISTENCY_REVIEW.md`](../evidence/MOI_P0_CROSS_DECISION_CONSISTENCY_REVIEW.md) | C01–C20 reconciliation |
 | [`evidence/MOI_P1_FEASIBILITY_INPUT_REQUIREMENTS.md`](../evidence/MOI_P1_FEASIBILITY_INPUT_REQUIREMENTS.md) | P1 inputs and open blockers |
+| [`MOI_AMD_001_QUEUE_AND_INTENT.md`](MOI_AMD_001_QUEUE_AND_INTENT.md) | Approved amendment MOI-OD-010 |
+| [`../p1r/MOI_LITE_HYBRID_TARGET_ARCHITECTURE.md`](../p1r/MOI_LITE_HYBRID_TARGET_ARCHITECTURE.md) | Owner-approved Lite Hybrid target |
+| [`../evidence/MOI_OWNER_EVIDENCE_O01_RULESET_2026-12-12.md`](../evidence/MOI_OWNER_EVIDENCE_O01_RULESET_2026-12-12.md) | O-01 ruleset evidence |
+| [`../evidence/MOI_OWNER_EVIDENCE_O02_BILLING_2026-12-12.md`](../evidence/MOI_OWNER_EVIDENCE_O02_BILLING_2026-12-12.md) | O-02 billing evidence |
 | [`evidence/MOI_CANDIDATE_IMPLEMENTATION_PHASES.md`](../evidence/MOI_CANDIDATE_IMPLEMENTATION_PHASES.md) | MOI-P0…P10 candidate structure |

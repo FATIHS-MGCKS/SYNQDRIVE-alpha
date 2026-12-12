@@ -8,6 +8,8 @@
 | **Predecessors** | P0 [#2626](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2626) · P1 [#2630](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2630) |
 | **Owner decisions** | **15/15** unchanged — see [`MOI_LITE_HYBRID_OWNER_DECISION_MATRIX.md`](MOI_LITE_HYBRID_OWNER_DECISION_MATRIX.md) |
 | **Implementation** | **NOT AUTHORIZED** |
+| **Owner architecture decision** | **MOI_LITE_HYBRID_A_PLUS_C — OWNER_APPROVED** (2026-12-12) |
+| **Binding target (post-merge)** | [`MOI_LITE_HYBRID_TARGET_ARCHITECTURE.md`](MOI_LITE_HYBRID_TARGET_ARCHITECTURE.md) |
 
 ## 1. Executive summary
 
@@ -42,7 +44,7 @@ Full P1 MOI (git-backed queue engine, lease/fencing controller, multi-component 
 | Queue full | Additional runs **canceled** | Backpressure + intent reconciliation |
 | `cancel-in-progress` | Conflicts with `queue: max` | **Must not** set on integration group |
 | Durability | **Not** an application queue store | **Intent log** required for authorized requests |
-| Free tier | Concurrency available on public repos | `REPOSITORY_CAPABILITY_VERIFIED` (docs) |
+| Free tier / public repo | Documented feature | `DOCUMENTED_CAPABILITY` + `REPOSITORY_ENTITLEMENT_SUPPORTED`; live concurrency behavior: `IMPLEMENTATION_TEST_REQUIRED` |
 
 **Classification**
 
@@ -116,13 +118,15 @@ LITE-01 can land ledger fragments **before** merge orchestration — highest ROI
 
 Assumptions: existing `.github/workflows/` (34 files), no paid runners, Owner performs App + ruleset admin.
 
-| Track | Phases | New/changed workflows (est.) | Custom scripts (est.) | State artifacts |
-|-------|--------|------------------------------|------------------------|-----------------|
-| **Full MOI P1** | MOI-P3…P10 (9) | 6–9 | 8–12 | queue + controller + audit |
+| Track | Planning phases | Workflows (est.) | Scripts (est.) | Notes |
+|-------|-----------------|------------------|----------------|-------|
+| **Full MOI P1 path** | MOI-P3…MOI-P10 (**8** numbered implementation phases) | 6–9 | 8–12 | queue + controller + audit |
 | **Option C** | LITE-01 only | 1–2 | 2–3 | fragments only |
-| **Lite Hybrid** | LITE-01…04 (4) | 3–5 | 4–6 | intents + fragments |
+| **Lite Hybrid** | LITE-01…04 (**4** packages) | 3–5 | 4–6 | intents + fragments |
 
-**Relative custom logic reduction vs full MOI:** ~**55–65%** fewer bespoke state-machine and lease components (controller SM, lease reaper, queue projection, fencing generation eliminated).
+**Relative reduction (estimate):** ~**55–65%** fewer **bespoke state-machine and lease logic components** vs full P1 — **not** measured total dev effort, cost savings, or proven CI savings.
+
+**Certification target:** minimum **10** concurrent workstreams — **not** a hard architecture ceiling; backpressure applies at native queue limits.
 
 ## 9. Certification deviation reconciliation (#2630)
 

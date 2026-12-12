@@ -1,6 +1,6 @@
 # MOI Lite Hybrid — proposed implementation roadmap (not authorized)
 
-**Precondition:** Owner accepts Lite Hybrid over full P1 MOI master plan. **Full MOI-P2 planning suspended.**
+**STATUS:** **OWNER_APPROVED** (MOI Lite Hybrid A+C). **Full-MOI P2 planning suspended.** Implementation **not** admitted.
 
 ## Phase structure
 
@@ -9,7 +9,7 @@
 | **LITE-01** | Event ledger fragments + render CI + validators; CI supersede improvements; `allow_update_branch` (admin) | — | Ledger validator green on `main` |
 | **LITE-02** | Intent schema; `workflow_dispatch` admission; merge workflow with `concurrency queue: max`; dual attestation using existing CI | LITE-01 | Shadow mode (no exclusive ruleset) |
 | **LITE-03** | MOI App install; ruleset profile Normal; kill switch; Legacy profile; minimal `schedule` reconciliation | LITE-02 | Negative merge tests |
-| **LITE-04** | Shadow → exclusive Normal; 10-WS load test; cost guard; migration closeout; suspend full P1 implementation paths | LITE-03 | Owner activates Normal Mode |
+| **LITE-04** | Shadow → exclusive Normal; **≥10 WS** certification load; overflow/fairness tests; cost guard; **Governance V1.2 integration**; migration closeout | LITE-03 | Owner activates Normal Mode (V1.2 binding integration required before exclusive enforcement) |
 
 ## Shadow mode (mandatory)
 
@@ -32,8 +32,9 @@ Between LITE-02 and LITE-04:
 
 - `controller.json` lease/fencing reaper
 - Multi-state controller SM as separate runtime
-- Gov V1.2 activation
 - Native GitHub Merge Queue adoption
+
+**Governance V1.2:** deferred during LITE-01–03; **required** before Normal Mode activation in LITE-04 (not activated in P1R documentation).
 
 ## P2 admission replacement
 

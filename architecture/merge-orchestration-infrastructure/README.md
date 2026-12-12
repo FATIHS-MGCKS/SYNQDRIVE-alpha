@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Workstream** | MOI |
-| **Phase** | P1 **MERGED** [#2630](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2630) @ `aca1c0e7` · **P1R** Lite Hybrid simplification review (**OPEN**) · full P2 **suspended** |
+| **Phase** | P1 **MERGED** [#2630](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2630) · **P1R** Lite Hybrid **OWNER_APPROVED** ([#2634](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2634)) · effective target: [`p1r/MOI_LITE_HYBRID_TARGET_ARCHITECTURE.md`](p1r/MOI_LITE_HYBRID_TARGET_ARCHITECTURE.md) |
 | **Registry coverage status** | `AUDIT_IN_PROGRESS` (from `NOT_STARTED`, 2026-12-11) |
 | **Authority-native status** | P0 repository + GitHub API audit **COMPLETE** · no runtime merge controller implemented |
 | **Baseline** | `origin/main` @ `ec513d97de11e73c204a4d29a463f19d1c303041` (audit branch HEAD) |
@@ -55,8 +55,10 @@ MOI does **not** replace Coordinator governance, DSRG, module authorities, or th
 | [p1r/MOI_LITE_HYBRID_SIMPLIFICATION_REVIEW.md](p1r/MOI_LITE_HYBRID_SIMPLIFICATION_REVIEW.md) | Recommended minimal architecture (non-binding) |
 | [p1r/MOI_LITE_HYBRID_OWNER_DECISION_MATRIX.md](p1r/MOI_LITE_HYBRID_OWNER_DECISION_MATRIX.md) | 15/15 OD comparison |
 | [p1r/MOI_LITE_HYBRID_PROPOSED_ROADMAP.md](p1r/MOI_LITE_HYBRID_PROPOSED_ROADMAP.md) | LITE-01…04 candidate phases |
+| [p1r/MOI_LITE_HYBRID_TARGET_ARCHITECTURE.md](p1r/MOI_LITE_HYBRID_TARGET_ARCHITECTURE.md) | **Owner-approved** binding direction |
+| [decisions/MOI_AMD_001_QUEUE_AND_INTENT.md](decisions/MOI_AMD_001_QUEUE_AND_INTENT.md) | Approved amendment (MOI-OD-010) |
 
-Historical full-MOI P1 pack under `p1/` **unchanged** and remains authoritative for the superseded design path.
+Historical full-MOI P1 pack under `p1/` preserved — **superseded for implementation** by Lite Hybrid after P1R merge.
 
 ## Validation
 
