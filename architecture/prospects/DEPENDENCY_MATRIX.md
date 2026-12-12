@@ -35,7 +35,9 @@ Ownership per [MONOREPO_AGENT_GUARDRAILS.md](../platform-reorientation/MONOREPO_
 
 Coordination protocol: shared Prisma migrations via ordered P2 PRs; append-only platform ledger; IAM permission changes via IAM authority PR first.
 
-**CONCURRENT_WORKSTREAM_BOUNDARIES_VERIFIED:** **YES** (P1 documentation-only).
+**CONCURRENT_WORKSTREAM_BOUNDARIES_VERIFIED:** **YES** (P2 — see [`WRITE_SCOPE_AND_COORDINATION_MATRIX.md`](WRITE_SCOPE_AND_COORDINATION_MATRIX.md); `main` @ `b8cf17d8a` post-#2618).
+
+**P2 master plan:** [`MASTER_IMPLEMENTATION_PLAN.md`](MASTER_IMPLEMENTATION_PLAN.md) — producer/consumer SHAs tracked per implementation unit.
 
 ## Safe integration contracts (target P1)
 
