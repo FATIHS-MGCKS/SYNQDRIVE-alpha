@@ -38,4 +38,4 @@ Between LITE-02 and LITE-04:
 
 ## P2 admission replacement
 
-Next authorized planning operation (Owner-gated): **MOI Lite Master Implementation Plan admission** — must cite this P1R package and resolved amendments.
+Canonical plan: [`../MOI_LITE_MASTER_IMPLEMENTATION_PLAN.md`](../MOI_LITE_MASTER_IMPLEMENTATION_PLAN.md). Next Owner gate: **`SYNQDRIVE_MOI_LITE_MASTER_PLAN_OWNER_ADMISSION`** (pin plan SHA) — must cite this P1R package and resolved amendments.

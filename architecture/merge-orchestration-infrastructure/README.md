@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Workstream** | MOI |
-| **Phase** | P1 **MERGED** [#2630](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2630) · **P1R** Lite Hybrid **OWNER_APPROVED** ([#2634](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2634)) · effective target: [`p1r/MOI_LITE_HYBRID_TARGET_ARCHITECTURE.md`](p1r/MOI_LITE_HYBRID_TARGET_ARCHITECTURE.md) |
+| **Phase** | P1 **MERGED** [#2630](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2630) · P1R **MERGED** [#2634](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2634) @ `c9cb00011` · **Lite Master Plan** [`MOI_LITE_MASTER_IMPLEMENTATION_PLAN.md`](MOI_LITE_MASTER_IMPLEMENTATION_PLAN.md) — admission **pending** |
 | **Registry coverage status** | `AUDIT_IN_PROGRESS` (from `NOT_STARTED`, 2026-12-11) |
 | **Authority-native status** | P0 repository + GitHub API audit **COMPLETE** · no runtime merge controller implemented |
 | **Baseline** | `origin/main` @ `ec513d97de11e73c204a4d29a463f19d1c303041` (audit branch HEAD) |
@@ -59,6 +59,14 @@ MOI does **not** replace Coordinator governance, DSRG, module authorities, or th
 | [decisions/MOI_AMD_001_QUEUE_AND_INTENT.md](decisions/MOI_AMD_001_QUEUE_AND_INTENT.md) | Approved amendment (MOI-OD-010) |
 
 Historical full-MOI P1 pack under `p1/` preserved — **superseded for implementation** by Lite Hybrid after P1R merge.
+
+## Lite Master Implementation Plan (LITE-01…04)
+
+| Document | Purpose |
+|----------|---------|
+| [MOI_LITE_MASTER_IMPLEMENTATION_PLAN.md](MOI_LITE_MASTER_IMPLEMENTATION_PLAN.md) | Executable contract — **not admitted** until Owner pins SHA |
+| [MOI_LITE_ACCEPTANCE_AND_CERTIFICATION_MATRIX.md](MOI_LITE_ACCEPTANCE_AND_CERTIFICATION_MATRIX.md) | OD / blocker / test traceability |
+| [MOI_LITE_EXECUTION_AUTHORIZATION_MATRIX.md](MOI_LITE_EXECUTION_AUTHORIZATION_MATRIX.md) | Autonomy vs Owner checkpoints |
 
 ## Validation
 
