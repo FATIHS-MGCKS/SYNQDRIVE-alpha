@@ -31,7 +31,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Remote HEAD certified** | `c3baa2e2ad321979f0bd1deeb86cf7a7852ad717` |
+| **Remote HEAD certified** | `649aea5b757b4cbcc05f5f4080302323045fc0bb` |
 | **Attestation recorded** | 2026-12-12 (UTC) |
 | **EXACT_HEAD_CI** | **PASS** |
 | **OWNER_MERGE_READY** | **YES** (Owner merge; autonomous merge denied) |
@@ -40,10 +40,10 @@
 
 | Run ID | Workflow |
 |--------|----------|
-| 48950818504 | Master Dashboard — P2B.5 integrated certification CI (incl. CI gate) |
-| 48950818611 | Module registry governance |
-| 48950818459 | i18n Governance — New Debt Gate |
-| 48950818624 | S4A PostgreSQL integration |
+| 48955196585 | Master Dashboard — P2B.5 integrated certification CI (incl. CI gate) |
+| 48955196596 | Module registry governance |
+| 48955196600 | i18n Governance — New Debt Gate |
+| 48955196605 | S4A PostgreSQL integration |
 
 ## Final verdict
 
