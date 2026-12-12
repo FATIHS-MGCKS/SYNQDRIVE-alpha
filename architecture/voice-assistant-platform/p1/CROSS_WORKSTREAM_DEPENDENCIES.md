@@ -23,8 +23,22 @@
 | X-02 | CC owns operational conversation UX; Voice owns runtime + metering |
 | COL-02 | Minute ledger vs Stripe — resolved **proposed** via reconciliation layer |
 
-## Blockers for production (not P1 merge)
+## Dependency matrix (consolidated)
 
-- DEFERRAL-01..06 open
-- ODC-VAI-001..008, ODC-VAI-COM-01..13 pending
+| Dep ID | Consumer | Owner | Capability | Availability | Severity | Blocking phase | Evidence |
+|--------|----------|-------|------------|--------------|----------|----------------|----------|
+| VAI-DEP-01 | VAI commercial | Billing/Pricebook | Stripe SKU + price sync | Partial (DEFERRAL-05) | High | Paid package beyond EUR 0 | RO-VAI-04 |
+| VAI-DEP-02 | VAI org UX | Communication Center | CC projection + channel nav | Implemented partial | Medium | COM-07 rollout | Playwright CC voice |
+| VAI-DEP-03 | VAI tools | Rental | Booking/customer write ports | Read port only | Medium | ODC-VAI-007 writes | Rental contract |
+| VAI-DEP-04 | VAI i18n | Platform i18n | 9-locale dictionaries | Partial debt F-P1-007 | Medium | Master/org UX | `i18n:check` |
+| VAI-DEP-05 | VAI topology | Twilio/EL | Live inventory | DEFERRAL-03 | High | Binding EL-native activation | RO-VAI-03 |
+| VAI-DEP-06 | VAI activation | DSRG | Deploy + flag baseline | DEFERRAL-01/04 | High | Production NO-GO lift | RO-VAI-01 |
+| VAI-DEP-07 | VAI patterns | EMI/WBI | Reusable channel activation | Future | Low | Cross-channel reuse doc only | — |
+| VAI-DEP-08 | VAI AI scope | Mistral workstream | Separate intelligence | Out of scope | Low | — | Owner boundary |
+
+## Blockers for production (not P1 documentation certification)
+
+- DEFERRAL-01..06 **OPEN_DEFERRED**
+- ODC-VAI-001 **binding topology activation** conditional on deferrals + staged certification
 - **CURRENT_PRODUCTION_READINESS=NO-GO**
+- **Implementation / P2 NOT AUTHORIZED**

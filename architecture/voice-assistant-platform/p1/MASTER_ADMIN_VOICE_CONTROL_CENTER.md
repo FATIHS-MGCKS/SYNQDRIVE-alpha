@@ -1,6 +1,6 @@
-# VAI P1 — Master Admin Voice Infrastructure Control Center (target UX)
+# VAI P1 — Master Admin Voice Infrastructure Control Center (Owner-approved target)
 
-**Status:** Target architecture only — **no frontend implementation** in P1.  
+**Status:** Owner-approved target (**ODC-VAI-004 B+**) — **no frontend implementation** authorized.  
 **P0 finding:** VAI-F-P1-006 — Owner rejects current debug-table experience.
 
 ## Design intent
@@ -15,15 +15,24 @@ Enterprise **Voice Infrastructure Control Center** (nicht nur Einstellungsformul
 | Single `VoiceAssistantAdminView` 8 sections | **Hub** + dedizierte Unterbereiche |
 | Hardcoded DE strings | `master.voice.*` 9-locale (ODC-VAI-008) |
 
+## Owner-required functional areas (B+)
+
+1. **Overview & infrastructure health**  
+2. **Provider connections & credentials** (no raw secrets; MFA step-up)  
+3. **Twilio telephony & telephone numbers**  
+4. **ElevenLabs agents & templates**  
+5. **Organizations & provisioning** (automated self-service observability — not per-org manual gate)  
+6. **Commercial configuration** — dual entry with canonical **Billing/Pricebook** (COM-11 C+)  
+7. **Usage, budgets & financial analytics** (COM-04, COM-12)  
+8. **Diagnostics & Test Center** (authorized, billing/spend classified)  
+9. **Security, protection & privacy policies** (COM-13 C+; retention ODC-VAI-006)  
+10. **Operational settings & audit visibility**  
+
 ## Proposed IA (tabs / routes)
 
-1. **Übersicht** — provider health, incidents, drift, action queue  
-2. **Provider** — Twilio + ElevenLabs connectivity, capabilities, webhook status (read-only secrets)  
-3. **Telefonie** — Nummerninventar, Zuweisungen, Routing, regulatorischer Status  
-4. **Agenten & Vorlagen** — globale Templates, Versionen, Org-Overrides (read/publish)  
-5. **Organisationen** — Voice-Status, Trial, Entitlement, Onboarding-Fortschritt  
-6. **Commercial** — Pricebook-gebundene Voice-Preise, Margen-Schätzung (kein eigenes Pricing-SSOT)  
-7. **Diagnose & Tests** — Verbindungstests, Webhook-Trace, Simulation (autorisiert, spend-capped)  
+Maps to areas above — consolidated **7+** navigational tabs (security/privacy may be sub-hub or tabs per FEUX review):
+
+1. **Übersicht** · 2. **Provider** · 3. **Telefonie** · 4. **Agenten & Vorlagen** · 5. **Organisationen** · 6. **Commercial & Finanzen** (Pricebook link + analytics) · 7. **Sicherheit & Schutz** · 8. **Diagnose**  
 
 Query contract: extend `voiceSection` enum — `overview | providers | telephony | agents | orgs | commercial | diagnostics`.
 

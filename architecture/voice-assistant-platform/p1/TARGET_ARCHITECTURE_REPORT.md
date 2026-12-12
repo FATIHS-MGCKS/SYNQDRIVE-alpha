@@ -2,18 +2,22 @@
 
 | Field | Value |
 |-------|-------|
-| **Operation** | `SYNQDRIVE_VAI_P1_TARGET_ARCHITECTURE_AND_OWNER_DECISION_PREPARATION` |
+| **Operation** | `SYNQDRIVE_VAI_P1_OWNER_DECISION_CONSOLIDATION_AND_FINAL_CERTIFICATION` (successor to P1 draft prep) |
 | **Predecessor** | PR #2622 @ merge `27562507d83dc9ba788075f369e1186dfae6a725` |
-| **P0 deferral** | `VAI-OD-P0-DEFERRAL-01` **APPROVED** — six evidence areas **OPEN_DEFERRED** |
+| **Owner decisions** | **21/21** consolidated 2026-12-12 — see [`OWNER_DECISION_COVERAGE_MATRIX.md`](OWNER_DECISION_COVERAGE_MATRIX.md) |
+| **P0 deferral** | `VAI-OD-P0-DEFERRAL-01` — six areas **OPEN_DEFERRED** (no waiver) |
 | **Production readiness** | **NO-GO** (unchanged) |
-| **P1 final architecture admission** | **NOT AUTHORIZED** — Owner decisions + deferred evidence required |
-| **Implementation** | **NOT AUTHORIZED** |
+| **P1 target architecture direction** | **OWNER-APPROVED** (documentation baseline) |
+| **P1 binding topology activation** | **CONDITIONAL** — ODC-VAI-001 F+; DEFERRAL-03/04 + staged sequence |
+| **Implementation / P2** | **NOT AUTHORIZED** |
 
 ## Executive summary (English)
 
 SynqDrive already implements a **broad Core voice stack** (NestJS modules, Prisma control plane, Twilio + ElevenLabs HTTP adapters, MCP gateway, protection/billing, Master Admin control plane, org Voice embedded in Communication Center). P1 defines how to **consolidate authorities**, **harden entitlements and security**, **professionalize Master Admin and org UX**, **integrate commercial lifecycle** with canonical Billing/Pricebook, and **certify** before controlled production activation.
 
-**Recommended target topology (proposal, not approved):** **Controlled hybrid** — retain SynqDrive TwiML/webhook boundary for org isolation and audit; adopt **native ElevenLabs–Twilio** only where EL-imported numbers and flags explicitly enable it; **no** Media Streams in initial target tranche unless Owner selects option D after inventory evidence (`ODC-VAI-001`).
+**Owner-approved topology (conditional):** **F+ Controlled Hybrid** — retain legacy TwiML path during transition; **certify and prefer ElevenLabs-native Twilio integration** as long-term direction when supported by evidence; **exactly one routing authority per number**; no dual processing or unsafe fallback (`ODC-VAI-001`). Binding per-number activation awaits [`EVIDENCE_GATE_MATRIX.md`](EVIDENCE_GATE_MATRIX.md) stages S1–S7.
+
+**Owner-approved activation model:** **Automated self-service** (ODC-VAI-002 **E**) — initial regular add-on **EUR 0.00**; organizations book and receive entitlement automatically after canonical Billing booking; **no** routine per-organization Master Admin activation; global/org kill switches and certification gates unchanged.
 
 ## Target principles (binding vs proposed)
 

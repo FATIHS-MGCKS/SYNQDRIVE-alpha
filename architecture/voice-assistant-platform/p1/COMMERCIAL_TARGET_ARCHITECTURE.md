@@ -1,8 +1,17 @@
-# VAI P1 — Commercial target architecture
+# VAI P1 — Commercial target architecture (Owner-consolidated)
 
-**Owner requirements (binding product intent, not parameters):** OR-VAI-CR-01..03.
+**Owner requirements:** OR-VAI-CR-01..03. **Binding commercial fact:** initial regular Voice Add-on **EUR 0.00** (ODC-VAI-002, COM-01 D+, COM-05 D). **No other numeric parameters approved.**
 
-## Model comparison (proposal)
+**Decisions:** ODC-VAI-005 **B**; COM-01 **D+** through COM-13 **C+** — see [`OWNER_DECISION_COVERAGE_MATRIX.md`](OWNER_DECISION_COVERAGE_MATRIX.md).
+
+## Two commercial concepts (COM-01 D+)
+
+1. **Regular Voice Add-on** — bookable product (initially EUR 0.00) via canonical Billing.  
+2. **Configurable limited trial** — optional future commercial operation with caps (minutes, duration, PSTN scope) via Pricebook — distinct eligibility from regular add-on (COM-02).
+
+Free customer pricing **≠** unlimited provider spend (COM-04).
+
+## Model comparison (historical analysis; Owner selected flexible packages COM-05 D)
 
 | Model | Pricebook fit | Trial (OR-VAI-CR-02) | Risk |
 |-------|---------------|----------------------|------|
@@ -11,7 +20,7 @@
 | Usage-only | Moderate — metered price | Harder to cap acquisition cost | Provider exposure |
 | Base + usage | **Recommended candidate** | Trial on base waiver + minute cap | Balanced |
 
-**Recommended (unapproved):** **Base subscription + included minutes + overage** via canonical Pricebook; `voice-billing` ledger as **minute truth** reconciled to Stripe (ODC-VAI-005).
+**Owner-approved:** Multiple configurable packages (free/paid), recurring base, included minutes, optional overage, Pricebook versioning — **no second pricing engine** (COM-05 D). Voice Usage Ledger reconciles to Billing (ODC-VAI-005 B). **Do not** silently enable paid overage on initially free package without customer authorization.
 
 ## Free test comparison
 

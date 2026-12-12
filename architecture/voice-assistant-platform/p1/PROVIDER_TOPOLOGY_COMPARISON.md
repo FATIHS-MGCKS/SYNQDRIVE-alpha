@@ -28,12 +28,19 @@
 | **COL-03** | Dual webhook audit tables persist regardless of topology until consolidation |
 | **COL-04** | Target: **ProviderAdapter SSOT**; retire `ElevenLabsService` |
 
-## Recommendation (unapproved — ODC-VAI-001)
+## Owner decision (ODC-VAI-001 — APPROVED_CONDITIONAL **F+**)
 
-**Preferred target:** **F — Controlled hybrid**
+**Approved direction:** Controlled hybrid with **ElevenLabs-native Twilio integration as preferred long-term target** when evidence supports it.
 
-- **Default path:** keep **A** for rollback and orgs without EL import.
-- **Per-org path:** enable **B** only after: provider inventory attestation (DEFERRAL-03), successful staging PSTN row (DEFERRAL-04), entitlement + spend caps.
-- **Defer D/E** unless Owner explicitly selects after feasibility study.
+| Requirement | Target contract |
+|-------------|-----------------|
+| Legacy path | Retain during controlled transition |
+| One authority per number | Routing registry; prohibit dual processing |
+| No unsafe fallback | Fail closed — no automatic uncertified paths |
+| Migration / rollback | Explicit per-number activation and rollback (see `EVIDENCE_GATE_MATRIX` S6) |
+| SYNQDRIVE authorities | Entitlement, conversation, audit, billing unchanged across paths |
+| Retirement | Document evidence-based criteria to retire legacy path |
 
-**Binding admission:** **BLOCKED_PENDING_EVIDENCE** for final topology sign-off (DEFERRAL-03, DEFERRAL-04).
+**Not approved:** unconditional binding activation of EL-native on all numbers. **DEFERRAL-03** and **DEFERRAL-04** remain **OPEN_DEFERRED**. Staging sequence S0–S7 is non-circular.
+
+**Defer D/E** unless future Owner decision after feasibility study.

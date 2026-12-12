@@ -1,6 +1,34 @@
 # VAI P1 — Evidence gate matrix (deferrals preserved)
 
-**Owner decision:** `VAI-OD-P0-DEFERRAL-01` — **no waivers**.
+**Owner decision:** `VAI-OD-P0-DEFERRAL-01` — **no waivers**.  
+**Owner topology:** `ODC-VAI-001` **APPROVED_CONDITIONAL** (F+) — architectural **direction** approved; **binding activation** of EL-native path per number requires evidence below.
+
+## Staged evidence sequence (non-circular)
+
+Resolves circularity between topology choice, technical validation, and PSTN certification **without weakening gates**:
+
+```mermaid
+flowchart LR
+  S0[P1 docs + Owner ODC consolidated] --> S1[RO-VAI-03 inventory read-only]
+  S1 --> S2[Staging / sandbox PSTN matrix authorized separately]
+  S2 --> S3[Certify legacy path per org in non-prod]
+  S3 --> S4[Certify EL-native path subset in non-prod]
+  S4 --> S5[DEFERRAL-04 productive PSTN canary authorized separately]
+  S5 --> S6[Per-number routing authority switch + rollback drill]
+  S6 --> S7[Binding topology activation on production]
+```
+
+| Stage | Entry gate | Exit artifact | Does **not** waive |
+|-------|------------|---------------|---------------------|
+| S0 | P1 consolidation complete | This matrix + ODC register | DEFERRAL-01..06 |
+| S1 | RO-VAI-03 authorized | Redacted inventory attestation | Assuming provider capabilities |
+| S2 | Spend cap + non-prod env | Test call matrix plan | DEFERRAL-04 |
+| S3–S4 | Implementation in scope (future P2+) | Per-path certification report | Production NO-GO |
+| S5 | Owner PSTN authorization | E2E attestation | General availability |
+| S6 | ODC-VAI-001 operational checklist | Routing audit: one authority/number | Dual processing |
+| S7 | DSRG deploy authorization | Production activation record | Kill switches |
+
+**P1 consolidation** completes **S0** only. **S1–S7** remain future gated operations.
 
 | Deferral | Decisions affected | Class |
 |----------|-------------------|--------|

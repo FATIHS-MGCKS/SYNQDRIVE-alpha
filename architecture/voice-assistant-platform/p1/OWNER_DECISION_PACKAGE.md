@@ -1,7 +1,19 @@
-# VAI P1 — Owner Decision Package (21 Kandidaten)
+# VAI P1 — Owner Decision Package (21 — konsolidiert)
 
-**Status:** Alle **AUSSTEHEND** — P1 bereitet Entscheidungen vor; **keine** stillschweigende Genehmigung.  
+**Status (2026-12-12):** **21/21 Owner-Entscheidungen empfangen und konsolidiert** — siehe [`decisions/DECISION_REGISTER.md`](../decisions/DECISION_REGISTER.md) und [`OWNER_DECISION_COVERAGE_MATRIX.md`](OWNER_DECISION_COVERAGE_MATRIX.md).  
+**Historische P1-Vorschläge (ungenehmigt):** unten und [`decisions/P1_HISTORICAL_RECOMMENDATIONS.md`](../decisions/P1_HISTORICAL_RECOMMENDATIONS.md).  
 **Sprache:** Geschäftliche Erklärung **Deutsch**; technischer Kontext Englisch in verlinkten P1-Dokumenten.
+
+## Konsolidierte Owner-Entscheidungen (Kurz)
+
+| ID | Status | Option |
+|----|--------|--------|
+| ODC-VAI-001 | APPROVED_CONDITIONAL | F+ |
+| ODC-VAI-002 | APPROVED | E (Automated Self-Service; initial EUR 0.00) |
+| ODC-VAI-003..008 | APPROVED | C, B+, B, C+, B+, B+ |
+| ODC-VAI-COM-01..13 | APPROVED | D+, D, C+, C+, D, D, B++, D, D, C, C+, C+, C+ |
+
+**Implementierung / Merge / Produktion:** weiterhin **NICHT** autorisiert. **NO-GO** unverändert.
 
 ## Entscheidungsreihenfolge (Vorschlag)
 

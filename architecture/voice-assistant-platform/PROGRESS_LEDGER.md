@@ -53,3 +53,16 @@
 | **Deliverables** | `p1/*` target architecture, disposition 100/100, 21 ODC packages, topology, UX, commercial, certification |
 | **Verdict** | Target draft **COMPLETE** for Owner review; binding admission **BLOCKED** pending ODC + deferrals |
 | **Production** | **NO-GO** preserved |
+
+## VAI-P1-OWNER-CONSOLIDATION-2026-12-12
+
+| Field | Value |
+|-------|-------|
+| **Operation** | `SYNQDRIVE_VAI_P1_OWNER_DECISION_CONSOLIDATION_AND_FINAL_CERTIFICATION` |
+| **PR** | [#2640](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2640) |
+| **Owner decisions** | **21/21** consolidated — `decisions/DECISION_REGISTER.md`, `p1/OWNER_DECISION_COVERAGE_MATRIX.md` |
+| **Initial regular add-on** | EUR **0.00** (Owner-approved) |
+| **Topology** | ODC-VAI-001 **F+** conditional; deferrals **6 × OPEN** |
+| **Implementation / merge / P2** | **NO** / **Owner-controlled** / **NO** |
+| **Production** | **NO-GO** preserved |
+| **Evidence** | [`evidence/P1_OWNER_DECISION_CONSOLIDATION.md`](evidence/P1_OWNER_DECISION_CONSOLIDATION.md), [`evidence/P1_TERMINAL_CERTIFICATION_2026-12-12.md`](evidence/P1_TERMINAL_CERTIFICATION_2026-12-12.md) |

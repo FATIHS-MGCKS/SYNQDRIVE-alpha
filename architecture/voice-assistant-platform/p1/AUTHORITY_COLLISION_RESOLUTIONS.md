@@ -1,6 +1,6 @@
-# VAI P1 — Authority collision resolution proposals
+# VAI P1 — Authority collision resolutions (Owner-reconciled target)
 
-**Not implemented in P1.** Owner decisions where noted.
+**Documentation-only** — runtime closure requires P2+ implementation. **Owner decisions:** ODC-VAI-001 F+, 003 C, 004 B+, 005 B, 007 B+, COM-07 B++, COM-10 C, COM-13 C+.
 
 ## COL-01 — VoiceConversation vs CC thread
 

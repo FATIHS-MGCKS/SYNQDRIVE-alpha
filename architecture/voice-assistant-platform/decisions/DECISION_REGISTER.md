@@ -19,7 +19,39 @@ Append-only. P0 records **existing** binding decisions, **P0 Owner administrativ
 | OD-VAI-CORE-OWNER | **BINDING (domain)** | Voice Assistant Platform = **Core** (2026-11-19) | POST_P6 boundary owner classification |
 | OD-VAI-BOOKING-PORT | **IMPLEMENTED** | MCP booking reads via `VOICE_BOOKING_READ_PORT`, not `BookingsService` in Core | POST-P6-BOUNDARY-PR3 |
 
-## P1 Owner Decision candidates (not decided in P0)
+## P1 Owner decisions (consolidated 2026-12-12)
+
+**Evidence:** [`../evidence/P1_OWNER_DECISION_CONSOLIDATION.md`](../evidence/P1_OWNER_DECISION_CONSOLIDATION.md) · **Coverage:** [`../p1/OWNER_DECISION_COVERAGE_MATRIX.md`](../p1/OWNER_DECISION_COVERAGE_MATRIX.md) · **Historical draft recs:** [`P1_HISTORICAL_RECOMMENDATIONS.md`](P1_HISTORICAL_RECOMMENDATIONS.md)
+
+| ID | Status | Approved option | Notes |
+|----|--------|-----------------|-------|
+| ODC-VAI-001 | **APPROVED_CONDITIONAL** | **F+** Controlled Hybrid | EL-native preferred long-term when evidenced; DEFERRAL-03/04 open; binding **topology activation** not waived |
+| ODC-VAI-002 | **APPROVED** | **E** Automated Self-Service | EUR **0.00** initial regular add-on; no routine per-org Master activation; production NO-GO unchanged |
+| ODC-VAI-003 | **APPROVED** | **C** Addon + RBAC | `addon.voice_agent` server-side; trial ≠ paid writes |
+| ODC-VAI-004 | **APPROVED** | **B+** Control Center | Full Master IA; DEFERRAL-06 for visual sign-off |
+| ODC-VAI-005 | **APPROVED** | **B** Canonical financial authority | Pricebook/Billing/Stripe; Voice Usage Ledger reconcile |
+| ODC-VAI-006 | **APPROVED** | **C+** Privacy/retention | Recording default off; legal review for parameters |
+| ODC-VAI-007 | **APPROVED** | **B+** Business tools | Tool Gateway; production writes only after certification |
+| ODC-VAI-008 | **APPROVED** | **B+** i18n + multilingual voice | 9 locales; dynamic provider capability discovery |
+| ODC-VAI-COM-01 | **APPROVED** | **D+** | Regular free add-on **and** configurable trial model |
+| ODC-VAI-COM-02 | **APPROVED** | **D** | Auto trial eligibility |
+| ODC-VAI-COM-03 | **APPROVED** | **C+** | Pricebook-only parameters; **no approved numeric limits** |
+| ODC-VAI-COM-04 | **APPROVED** | **C+** | Comprehensive provider budgets |
+| ODC-VAI-COM-05 | **APPROVED** | **D** | Flexible packages; initial EUR **0.00** |
+| ODC-VAI-COM-06 | **APPROVED** | **D** | Configurable number pricing |
+| ODC-VAI-COM-07 | **APPROVED** | **B++** | Communication Center first; canonical billing dialog |
+| ODC-VAI-COM-08 | **APPROVED** | **D** | Suspension/reactivation policies |
+| ODC-VAI-COM-09 | **APPROVED** | **D** | Precise metering rules |
+| ODC-VAI-COM-10 | **APPROVED** | **C** | Canonical currency/tax/Stripe |
+| ODC-VAI-COM-11 | **APPROVED** | **C+** | Integrated commercial control (dual entry) |
+| ODC-VAI-COM-12 | **APPROVED** | **C+** | Financial analytics center |
+| ODC-VAI-COM-13 | **APPROVED** | **C+** | Security & Protection Center |
+
+**Approved in P1 consolidation:** **21** unconditional + conditional directions; **0** pending selection. **Does not authorize:** implementation, merge, deploy, P2, provider/production access, waiver of deferrals.
+
+---
+
+## P1 Owner Decision candidates (historical — pre-consolidation)
 
 | Candidate ID | Topic | Why Owner |
 |--------------|-------|-----------|
@@ -54,6 +86,6 @@ Owner requirements **OR-VAI-CR-01..03** confirmed — see `OWNER_REQUIREMENTS.md
 
 **Recommendation (coordinator, not Owner approval):** Implement commercial gates through existing **Billing & Pricebook** + `voice-billing` ledger; free test via **protection limits** + explicit trial SKU — not unlimited provider spend.
 
-## P1 decision packages (draft — not approvals)
+## P1 decision packages
 
-Full option sets, German business context, and coordinator recommendations: [`../p1/OWNER_DECISION_PACKAGE.md`](../p1/OWNER_DECISION_PACKAGE.md) (**21** candidates; **0** approved in P1).
+Consolidated Owner register + German context + **historical** draft options: [`../p1/OWNER_DECISION_PACKAGE.md`](../p1/OWNER_DECISION_PACKAGE.md). Draft coordinator recommendations: [`P1_HISTORICAL_RECOMMENDATIONS.md`](P1_HISTORICAL_RECOMMENDATIONS.md).
