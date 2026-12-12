@@ -4,4 +4,5 @@ Append-only. Platform-wide row also added to `architecture/platform-reorientatio
 
 | ID | Date (Europe/Berlin) | Phase | SHA / branch | Status | Deploy | Evidence |
 |----|----------------------|-------|--------------|--------|--------|----------|
-| PRS-P0 | 2026-12-10 | P0 audit + final seal | `ae68a7f51` baseline · PR #2606 | **COMPLETE** (docs; seal reconciled) | **NO** | [evidence/P0_FINAL_SEAL_EVIDENCE.md](evidence/P0_FINAL_SEAL_EVIDENCE.md) |
+| PRS-P0 | 2026-12-10 | P0 audit + final seal | PR #2606 merge `f7eaa7d63` | **MERGED** | **NO** | [evidence/P0_FINAL_SEAL_EVIDENCE.md](evidence/P0_FINAL_SEAL_EVIDENCE.md) |
+| PRS-P1 | 2026-12-11 | P1 target + parameter consolidation (#2618) | branch `cursor/prs-p1-target-architecture-4eb7` | **OPEN** (docs) | **NO** | [evidence/P1_OWNER_PARAMETER_CONSOLIDATION.md](evidence/P1_OWNER_PARAMETER_CONSOLIDATION.md) · [evidence/P1_FINAL_CI_SEAL_EVIDENCE.md](evidence/P1_FINAL_CI_SEAL_EVIDENCE.md) |

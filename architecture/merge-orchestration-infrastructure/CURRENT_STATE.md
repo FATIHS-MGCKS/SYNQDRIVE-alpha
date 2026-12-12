@@ -1,6 +1,6 @@
-# MOI — current state (verified 2026-12-11)
+# MOI — current state (verified 2026-12-12)
 
-**Epistemic baseline:** P0 merged on `origin/main` @ `d9ae5b4b8a384ae88298e73ba9526a0d4bf536e1` ([#2626](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2626)); P1 adds **target architecture** only (no runtime). Coordinator **V1.1 ACTIVE**. **Not** production VPS audit.
+**Epistemic baseline:** P0/P1/P1R **MERGED** on `origin/main` (P1R [#2634](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2634) @ `c9cb000116215374c5186a9900a0b84ecf069d94`). Effective implementation direction: **Lite Hybrid A+C** + **MOI-AMD-001**. [**Lite Master Implementation Plan**](MOI_LITE_MASTER_IMPLEMENTATION_PLAN.md) drafted — **not Owner-admitted**; **no runtime**. Coordinator **V1.1 ACTIVE**. **Not** production VPS audit.
 
 ## Executive summary
 

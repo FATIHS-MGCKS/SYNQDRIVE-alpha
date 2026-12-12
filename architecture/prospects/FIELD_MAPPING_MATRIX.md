@@ -8,9 +8,14 @@ Maps **Owner historical research (XLSX contract)** → **current product** → *
 **Data-loss risk:** `NONE` | `LOW` | `MEDIUM` | `HIGH` | `CRITICAL`  
 **Finding refs:** [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md)
 
-## Proposed CSV draft (P0 — **not finalized**)
+## Canonical CSV v1.1 (P1 seal — **proposed**, not production)
 
-See [fixtures/synthetic-template-headers.csv](fixtures/synthetic-template-headers.csv). **P0 audit only:** draft for gap analysis; Owner must approve via **PRS-OD-002** before P1.
+**Authoritative ordered headers (46):** [fixtures/research-template-headers.v1.csv](fixtures/research-template-headers.v1.csv)  
+**Schema:** [fixtures/research-schema.v1.json](fixtures/research-schema.v1.json)  
+**Contract:** [CSV_RESEARCH_CONTRACT_V1.md](CSV_RESEARCH_CONTRACT_V1.md)  
+**Legacy alias:** [fixtures/synthetic-template-headers.csv](fixtures/synthetic-template-headers.csv) mirrors the v1.1 header row (supersedes 30-column P0 draft).
+
+P0 **30-column** draft remains the **minimum** semantic baseline per **PRS-OD-002**; seal expands historical fidelity (potential bands, fleet ranges, qualification/compliance, website/booking observations).
 
 ### Reconciliation: 27 historical business fields vs first audit draft (26 headers)
 
@@ -26,7 +31,7 @@ The initial P0 draft listed **26** columns and **did not** cover all 27 historic
 | **Unternehmensart** vs enum | **`business_type`** = mapped `BusinessType` enum; **`business_category`** = optional verbatim / research label when enum mapping loses nuance. |
 | **`country`** | Not in historical 27 — **additive** for normalized address (optional column). |
 
-Updated draft header count: **30 columns** = 27 historical fields covered with explicit splits/additions (see fixture). **No silent discard** of historical business columns intended; helper columns `_ohne_web` etc. remain **derived-only** (not imported).
+**v1.1 header count: 46 columns** = 27 historical business fields + identity/round-trip columns + observation verbatim fields (see contract). **No silent discard** of historical business semantics; helper columns `_ohne_web` etc. remain **derived-only** (not imported).
 
 ### Semantic distinctions (import contract targets)
 
@@ -37,7 +42,9 @@ Updated draft header count: **30 columns** = 27 historical fields covered with e
 | Fleet status vs size | `fleet_status` vs `fleet_size_*` | Status describes operations (e.g. growing, unknown); not a count. |
 | Classified ads vs vehicles | `classified_ads_count` | Advertisement count ≠ fleet size. |
 | Business type vs category | `business_type` + `business_category` | Enum for product rules; category preserves source wording. |
-| Unknown vs confirmed negative | tri-state website/booking fields | `yes` \| `no` \| `unknown` — unknown **not** stored as `no`. |
+| Unknown vs confirmed negative | website/booking enums + verbatim | Normalized enums for scoring; **verbatim** columns preserve source phrasing (e.g. maintenance mode, member-only booking). |
+| Potential nuance | `synqdrive_potential_band` + `synqdrive_potential_verbatim` | Band includes `very_high`, intermediate bands, `unknown`; qualification **not** auto contact permission. |
+| Fleet ranges | `fleet_count_*` + `fleet_observation_verbatim` | Exact, estimate, bounds, range text; `classified_ads_count` ≠ fleet size. |
 
 ## Proposed CSV columns (audit synthetic template)
 
@@ -58,8 +65,8 @@ See [fixtures/synthetic-template-headers.csv](fixtures/synthetic-template-header
 | Telefon | `phone` (preview) | `phone` | `phone` | `phone` | string | none | yes | PARTIAL | MEDIUM | PRS-F-009 | Normalize E.164; multi-value → child table or JSON |
 | E-Mail | `email` (preview) | `email` | `email` | `email` | string | none | yes | PARTIAL | MEDIUM | — | Validate format; multi-email policy |
 | Webseite | — | `website` | `website` | `website` | string | none | yes | PARTIAL | LOW | — | URL normalize |
-| Instagram | `instagram` (draft CSV) | — | — | — | URL | none | yes | NONE | MEDIUM | PRS-F-009 | Or merged `social_links` JSON in P1 |
-| Facebook | `facebook` (draft CSV) | — | — | — | URL | none | yes | NONE | MEDIUM | PRS-F-009 | Or merged `social_links` JSON in P1 |
+| Instagram | `instagram_url` (v1.1 CSV) | — | — | — | URL | none | yes | PARTIAL | MEDIUM | PRS-F-009 | v1.1 column; optional `social_links` JSON deferred |
+| Facebook | `facebook_url` (v1.1 CSV) | — | — | — | URL | none | yes | PARTIAL | MEDIUM | PRS-F-009 | v1.1 column |
 | Anzahl Fahrzeuge | `fleet_est` (UI preview fiction) | `fleetSizeEstimate` | `fleetSizeEstimate` | `fleet_size_estimate` | int | UI parseInt | yes | PARTIAL | HIGH | PRS-F-009 | Draft: `fleet_size_estimate` + `fleet_size_confidence` |
 | Fuhrparkstatus | `fleet_status` (draft CSV) | — | — | — | text/enum | none | yes | NONE | HIGH | PRS-F-009 | Distinct from count and confidence |
 | Hat eigene Webseite? | — | — | — | — | — | — | — | NONE | MEDIUM | PRS-F-009 | Tri-state `has_own_website` |
