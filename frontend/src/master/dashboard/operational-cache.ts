@@ -551,7 +551,7 @@ export async function fetchOperationalDashboard(
     refreshMs: REFRESH_MS(),
     documentHidden,
   });
-  if (backgroundSkip.skip && cached) {
+  if (!force && backgroundSkip.skip && cached) {
     return cached;
   }
 
