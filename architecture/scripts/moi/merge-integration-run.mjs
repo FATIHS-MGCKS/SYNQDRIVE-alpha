@@ -80,9 +80,12 @@ function main() {
 
   execSync('node architecture/scripts/moi/moi-ledger-validate.mjs', { stdio: 'inherit' });
 
-  const integrationSha = execSync(`git rev-parse ${record.pr_head_sha}^{commit}`, {
-    encoding: 'utf8',
-  }).trim();
+  let integrationSha = liveHead;
+  if (!fixtureMode) {
+    integrationSha = execSync(`git rev-parse ${record.pr_head_sha}^{commit}`, {
+      encoding: 'utf8',
+    }).trim();
+  }
 
   const attestation = {
     schema: 'moi.merge.attestation.shadow.v1',
