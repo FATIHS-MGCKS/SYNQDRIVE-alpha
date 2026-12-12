@@ -19,12 +19,12 @@ Each row is a **handoff contract** that must be **pinned** (git SHA, OpenAPI fra
 
 | Contract ID | Producer | Consumer | Min WBI phase | Version (target) | P1 / foreign authority | Admission status |
 |-------------|----------|----------|---------------|--------------------|-------------------------|------------------|
-| **H-CC-REPLY-v1** | Communication Center | WBI send adapter | WBI-P10 | `communication.reply-command.v1` | CC canonical reply API | **PLANNED** (CC-01) |
-| **H-CC-PROJ-v1** | WBI normalized events | CC `CommunicationProjectionService` | WBI-P10 | `whatsapp.projection-event.v1` | [`COMMUNICATION_CENTER_INTEGRATION_AND_MIGRATION.md`](../p1/COMMUNICATION_CENTER_INTEGRATION_AND_MIGRATION.md) §4–5 | **PLANNED** (G5 producer gate) |
-| **H-BILL-ENT-v1** | Billing `EntitlementResolverService` | WBI + CC guards | WBI-P5 | `addon.whatsapp` boolean + org lifecycle states | [`p1/IAM_RBAC_ENTITLEMENT_CONTRACT.md`](../p1/IAM_RBAC_ENTITLEMENT_CONTRACT.md) | **VERIFIED** resolver; **PLANNED** guard surface |
-| **H-BILL-METER-v1** | WBI dispatch worker | Billing usage ingestion | WBI-P6 | `whatsapp.meter-event.v1` (proposed keys in [`p1/BILLING_USAGE_CONTRACT.md`](../p1/BILLING_USAGE_CONTRACT.md)) | Billing SaaS authority | **PLANNED** (BILL-03) |
-| **H-IAM-PERM-v1** | IAM effective access | WBI controllers / workers | WBI-P5 | Stable keys: `communication.*`, `data-authorization:manage` | IAM authority | **VERIFIED** keys; **PLANNED** worker actor model |
-| **H-VAI-CALL-v1** | WBI calling ingress | VAI session bridge | WBI-P13 (optional slice) | `whatsapp.calling.handoff.v1` | [`p1/WHATSAPP_CALLING_VAI_HANDOFF.md`](../p1/WHATSAPP_CALLING_VAI_HANDOFF.md) | **PLANNED** (VAI-02) |
+| **H-CC-REPLY-v1** | Communication Center | WBI send adapter | WBI-P7 | `communication.reply-command.v1` | CC canonical reply API | **PLANNED** (CC-01) |
+| **H-CC-PROJ-v1** | WBI normalized events | CC `CommunicationProjectionService` | WBI-P7 | `whatsapp.projection-event.v1` | [`COMMUNICATION_CENTER_INTEGRATION_AND_MIGRATION.md`](../p1/COMMUNICATION_CENTER_INTEGRATION_AND_MIGRATION.md) §4–5 | **PLANNED** (G5 producer gate) |
+| **H-BILL-ENT-v1** | Billing `EntitlementResolverService` | WBI + CC guards | WBI-P4 | `addon.whatsapp` boolean + org lifecycle states | [`p1/IAM_RBAC_ENTITLEMENT_CONTRACT.md`](../p1/IAM_RBAC_ENTITLEMENT_CONTRACT.md) | **VERIFIED** resolver; **PLANNED** guard surface |
+| **H-BILL-METER-v1** | WBI dispatch worker | Billing usage ingestion | WBI-P12 | `whatsapp.meter-event.v1` (proposed keys in [`p1/BILLING_USAGE_CONTRACT.md`](../p1/BILLING_USAGE_CONTRACT.md)) | Billing SaaS authority | **PLANNED** (BILL-03) |
+| **H-IAM-PERM-v1** | IAM effective access | WBI controllers / workers | WBI-P4 | Stable keys: `communication.*`, `data-authorization:manage` | IAM authority | **VERIFIED** keys; **PLANNED** worker actor model |
+| **H-VAI-CALL-v1** | WBI calling ingress | VAI session bridge | WBI-P11 | `whatsapp.calling.handoff.v1` | [`p1/WHATSAPP_CALLING_VAI_HANDOFF.md`](../p1/WHATSAPP_CALLING_VAI_HANDOFF.md) | **PLANNED** (VAI-02) |
 | **H-ORG-TENANT-v1** | Organizations lifecycle | WBI config rows | WBI-P3 | `organizationId` scoping + disconnect hooks | Core Organizations | **VERIFIED** |
 
 ---
@@ -34,12 +34,12 @@ Each row is a **handoff contract** that must be **pinned** (git SHA, OpenAPI fra
 | Contract ID | Producer module | Consumer module | Min WBI phase | Version (target) | P1 authority |
 |-------------|-----------------|-----------------|---------------|------------------|--------------|
 | **H-WBI-ROUTE-v1** | Webhook gateway | Tenant resolver + domain services | WBI-P4 | `webhook.ingress.v1` | [`p1/WEBHOOK_GATEWAY_CONTRACT.md`](../p1/WEBHOOK_GATEWAY_CONTRACT.md) |
-| **H-WBI-DISPATCH-v1** | Outbound outbox | BullMQ workers / Graph provider | WBI-P6 | `outbound.dispatch-job.v1` | [`p1/OUTBOUND_MESSAGING_RELIABILITY_CONTRACT.md`](../p1/OUTBOUND_MESSAGING_RELIABILITY_CONTRACT.md) |
-| **H-WBI-IDENT-v1** | Multi-number persistence | Webhook + send routing | WBI-P7 | `phone_number_id → orgPhoneNumberId` | [`p1/LOGICAL_DOMAIN_AND_DATA_MODEL.md`](../p1/LOGICAL_DOMAIN_AND_DATA_MODEL.md) |
+| **H-WBI-DISPATCH-v1** | Outbound outbox | BullMQ workers / Graph provider | WBI-P5 | `outbound.dispatch-job.v1` | [`p1/OUTBOUND_MESSAGING_RELIABILITY_CONTRACT.md`](../p1/OUTBOUND_MESSAGING_RELIABILITY_CONTRACT.md) |
+| **H-WBI-IDENT-v1** | Multi-number persistence | Webhook + send routing | WBI-P3 | `phone_number_id → orgPhoneNumberId` | [`p1/LOGICAL_DOMAIN_AND_DATA_MODEL.md`](../p1/LOGICAL_DOMAIN_AND_DATA_MODEL.md) |
 | **H-WBI-MEDIA-v1** | Inbound media fetch | Blob store + CC attachment ref | WBI-P9 | `media.ingest.v1` | [`p1/TEMPLATES_MEDIA_FLOWS_CONTRACT.md`](../p1/TEMPLATES_MEDIA_FLOWS_CONTRACT.md) |
 | **H-WBI-TEMPLATE-v1** | Template sync job | Send pipeline | WBI-P9 | `template.catalog-sync.v1` | Same |
-| **H-WBI-AUTO-v1** | Rule automation engine | Dispatch (no LLM) | WBI-P11 | `automation.policy.v1` | [`p1/AI_DECOUPLING_AND_FUTURE_AI_BOUNDARY.md`](../p1/AI_DECOUPLING_AND_FUTURE_AI_BOUNDARY.md) |
-| **H-WBI-ESU-v1** | Embedded Signup callback | Credential custody | WBI-P8 | `embedded-signup.token.v1` | [`p1/EMBEDDED_SIGNUP_CREDENTIAL_LIFECYCLE.md`](../p1/EMBEDDED_SIGNUP_CREDENTIAL_LIFECYCLE.md) |
+| **H-WBI-AUTO-v1** | Rule automation engine | Dispatch (no LLM) | WBI-P10 | `automation.policy.v1` | [`p1/AI_DECOUPLING_AND_FUTURE_AI_BOUNDARY.md`](../p1/AI_DECOUPLING_AND_FUTURE_AI_BOUNDARY.md) |
+| **H-WBI-ESU-v1** | Embedded Signup callback | Credential custody | WBI-P6 | `embedded-signup.token.v1` | [`p1/EMBEDDED_SIGNUP_CREDENTIAL_LIFECYCLE.md`](../p1/EMBEDDED_SIGNUP_CREDENTIAL_LIFECYCLE.md) |
 
 ---
 
@@ -47,8 +47,8 @@ Each row is a **handoff contract** that must be **pinned** (git SHA, OpenAPI fra
 
 | Contract ID | Producer | Consumer | Min WBI phase | Version (target) | Notes |
 |-------------|----------|----------|---------------|------------------|-------|
-| **H-WBI-METER-EMIT-v1** | Dispatch acceptance | Billing | WBI-P6 | See **H-BILL-METER-v1** | Emit **after** durable acceptance only |
-| **H-WBI-HEALTH-v1** | Webhook backlog metrics | CC operational health | WBI-P6 | `communication-operational-health` metric shape | CC-03 **VERIFIED** pattern extend |
+| **H-WBI-METER-EMIT-v1** | Dispatch acceptance | Billing | WBI-P12 | See **H-BILL-METER-v1** | Emit **after** durable acceptance only |
+| **H-WBI-HEALTH-v1** | Webhook backlog metrics | CC operational health | WBI-P5 | `communication-operational-health` metric shape | CC-03 **VERIFIED** pattern extend |
 | **H-WBI-LEGACY-HTTP-v0** | Legacy REST controllers | Rental/CC clients | Until cutover | `deprecated.v0` | Retire per CC-05 / [`p1/MIGRATION_CUTOVER_STRATEGY.md`](../p1/MIGRATION_CUTOVER_STRATEGY.md) |
 
 ---
@@ -57,17 +57,17 @@ Each row is a **handoff contract** that must be **pinned** (git SHA, OpenAPI fra
 
 | Phase | Contracts required before phase **implementation** starts | May proceed with PLANNED foreign contracts |
 |-------|------------------------------------------------------------|-------------------------------------------|
-| **WBI-P3** | H-ORG-TENANT-v1 (scoping hooks) | Multi-number schema deferred to P7 |
-| **WBI-P4** | H-WBI-ROUTE-v1 | Entitlement guards (P5) |
-| **WBI-P5** | H-BILL-ENT-v1, H-IAM-PERM-v1 | Billing meters (P6) |
-| **WBI-P6** | H-WBI-DISPATCH-v1, H-WBI-HEALTH-v1, H-BILL-METER-v1 (emit design) | BILL-03 schema admission |
-| **WBI-P7** | H-WBI-IDENT-v1 | — |
-| **WBI-P8** | H-WBI-ESU-v1, Meta app credentials ops runbook | — |
+| **WBI-P3** | H-ORG-TENANT-v1, **H-WBI-IDENT-v1** | — |
+| **WBI-P4** | H-WBI-ROUTE-v1, H-BILL-ENT-v1, H-IAM-PERM-v1 | — |
+| **WBI-P5** | H-WBI-DISPATCH-v1, H-WBI-HEALTH-v1 | — |
+| **WBI-P6** | H-WBI-ESU-v1, Meta app credentials ops runbook | — |
+| **WBI-P7** | H-CC-PROJ-v1, H-CC-REPLY-v1 pinned OR projection flag **off** | CC-01 for default-on |
+| **WBI-P8** | Master/Org UX API dependencies from P4–P6 | — |
 | **WBI-P9** | H-WBI-MEDIA-v1, H-WBI-TEMPLATE-v1 | — |
-| **WBI-P10** | H-CC-PROJ-v1, H-CC-REPLY-v1 pinned OR projection flag remains **off** | CC-01 certification for default-on |
-| **WBI-P11** | H-WBI-AUTO-v1 | WF-01 for workflow triggers |
-| **WBI-P12** | — (primarily FEUX) | Backend APIs from P4–P8 |
-| **WBI-P13** | All in-scope contracts pinned; H-VAI-CALL-v1 only if calling in RELEASE slice | Owner commercial closure |
+| **WBI-P10** | H-WBI-AUTO-v1 | WF-01 |
+| **WBI-P11** | H-VAI-CALL-v1 (design) | VAI-02 VERIFIED for RELEASE calling |
+| **WBI-P12** | H-BILL-METER-v1, H-WBI-METER-EMIT-v1 | BILL-03; commercial Owner params |
+| **WBI-P13** | All in-scope contracts pinned | Owner commercial closure |
 | **WBI-RELEASE** | Production Meta + DSRG deploy record | — |
 
 **Canonical phase IDs:** [`IMPLEMENTATION_PHASE_REGISTER.md`](IMPLEMENTATION_PHASE_REGISTER.md).

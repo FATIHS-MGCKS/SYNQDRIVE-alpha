@@ -53,39 +53,38 @@ This plan defines **WBI-P3 … WBI-P13** implementation phases, dependency DAG, 
 
 | Phase | ID | Objective |
 |-------|-----|-----------|
-| **Security pre-exposure** | WBI-P3 | Secrets, env contract, audit/kill switches — **no** new public Meta ingress |
-| **Central gateway** | WBI-P4 | OD-WBI-006 webhook gateway, quarantine, unique active `phone_number_id` |
-| **Entitlement + IAM** | WBI-P5 | OD-WBI-002 `addon.whatsapp` + RBAC on HTTP/workers/CC paths |
-| **Async messaging** | WBI-P6 | OD-WBI-007 outbox, BullMQ, DLQ, reconcile, meter emit hooks |
-| **Multi-number tenancy** | WBI-P7 | OD-WBI-001 schema migration + routing |
-| **Embedded Signup** | WBI-P8 | OD-WBI-003 credentials, subscriptions to gateway URL |
-| **Templates/media/flows** | WBI-P9 | Template Graph sync, media, interactive messages |
-| **CC projection + legacy sunset** | WBI-P10 | OD-WBI-005 B→A; CC-01 gated |
-| **Automation + AI boundary** | WBI-P11 | OD-WBI-004 decouple `WhatsAppAi*`; default OFF |
-| **Operator UX + i18n** | WBI-P12 | Quarantine/reconcile UI; 9 locales; FEUX surfaces |
-| **Repository certification** | WBI-P13 | Traceability, compliance engineering, VPS read-only audit evidence |
-| **RELEASE** (operation) | WBI-RELEASE | Owner DSRG deploy + Meta cutover (not a code phase) |
+| **Multi-tenant persistence** | WBI-P3 | OD-WBI-001 identity schema, migration, duplicate detection |
+| **Security + gateway + entitlement** | WBI-P4 | OD-WBI-006 gateway; OD-WBI-002 `addon.whatsapp` + RBAC |
+| **Durable async messaging** | WBI-P5 | OD-WBI-007 outbox, BullMQ, DLQ, reconcile |
+| **Meta lifecycle + Embedded Signup** | WBI-P6 | OD-WBI-003 direct Meta, coexistence, subscriptions |
+| **CC + legacy + AI decouple** | WBI-P7 | OD-WBI-005 projection; start OD-WBI-004 decoupling |
+| **Master / Org admin UX** | WBI-P8 | FEUX surfaces; 9 locales; ops consoles |
+| **Templates / media / flows** | WBI-P9 | Template sync, media security, Flows |
+| **Deterministic automation** | WBI-P10 | OD-WBI-004 default OFF; WF-01 gated |
+| **WhatsApp Calling + VAI** | WBI-P11 | Provider ingress; **VAI-02** gated handoff |
+| **Billing usage + metering** | WBI-P12 | BILL-02/03 consumption; commercial Owner params |
+| **Terminal certification** | WBI-P13 | Full verification + authority evidence |
+| **RELEASE** (operation) | WBI-RELEASE | Owner DSRG deploy + Meta cutover |
 
 ### 3.1 Sequencing invariants (fail-closed)
 
-1. **WBI-P3 → WBI-P4** before production Meta webhook exposure (security before exposed runtime).
-2. **WBI-P5** before widening entitled production sends; **WBI-P6** before retiring sync Graph in handlers (P0-005/015).
-3. **WBI-P7** after gateway + async pipeline (unique routing + migration safety).
-4. **CC projection default OFF** until CC-01 (**WBI-P10**).
-5. **WhatsApp Calling** (VAI-02) is **out of band** for core P3–P13 unless Owner extends scope; optional **P13** slice only.
-6. **BILL-02** enforcement in **WBI-P5**; meter emission design in **WBI-P6** — commercial SKUs may remain Owner-pending (BILL-04 / commercial register).
+1. **WBI-P3 → WBI-P4** before production Meta webhook exposure (identity + security before exposed runtime).
+2. **WBI-P4** before entitled production sends; **WBI-P5** before sync-only Graph in handlers (P0-005/015).
+3. **WBI-P7** after **WBI-P5**; CC projection default **OFF** until **CC-01**.
+4. **WBI-P11** may lag messaging; **RELEASE** calling requires **VAI-02** + Meta eligibility.
+5. **BILL-02** enforcement in **WBI-P4**; canonical meter emission in **WBI-P12** (BILL-03).
 
 ## 4. Owner decision implementation map
 
 | OD | Primary phases | P1 contract |
 |----|----------------|-------------|
-| OD-WBI-001 B+ | P7, P10 | Data model, multi-tenant, CC filters |
-| OD-WBI-002 A+ | P5, P6 | IAM/RBAC, billing usage |
-| OD-WBI-003 A+B | P8, P9 | Embedded Signup, Meta provider |
-| OD-WBI-004 A+ | P11 | AI decoupling, automation |
-| OD-WBI-005 B→A | P10 | CC integration |
+| OD-WBI-001 B+ | P3, P7, P8 | Data model, multi-tenant, CC filters |
+| OD-WBI-002 A+ | P4, P12 | IAM/RBAC, billing usage |
+| OD-WBI-003 A+B | P6, P9, P11 | Embedded Signup, Meta provider, calling ingress |
+| OD-WBI-004 A+ | P7, P10 | AI decoupling, automation |
+| OD-WBI-005 B→A | P7 | CC integration |
 | OD-WBI-006 A+ | P4 | Webhook gateway |
-| OD-WBI-007 A+B+ | P6 | Outbound reliability |
+| OD-WBI-007 A+B+ | P5 | Outbound reliability |
 
 ## 5. P1 readiness gates (planning vs implementation)
 

@@ -28,11 +28,11 @@ Legend: **A** = allowed when phase admitted · **F** = forbidden · **C** = coor
 | Path | P3 | P4 | P5 | P6 | P7 | P8 | P9 | P10 | P11 | P12 | P13 | RELEASE |
 |------|----|----|----|----|----|----|----|-----|-----|-----|-----|---------|
 | `architecture/whatsapp/**` | A | A | A | A | A | A | A | A | A | A | A | A (evidence only) |
-| `backend/src/modules/whatsapp/**` | A | A | A | A | A | A | A | A | A | F | A | F |
+| `backend/src/modules/whatsapp/**` | A | A | A | A | A | A | A | A | A | A | A | F |
 | `backend/src/modules/communication/**` | C | F | C | F | F | F | C | C | C | C | F | F |
 | `backend/src/modules/communication/adapters/whatsapp/**` | C | C | C | C | F | F | C | C | C | F | F | F |
 | `backend/src/modules/bookings/whatsapp-booking-operational-read/**` | F | F | F | F | F | F | F | F | C | F | F | F |
-| `backend/src/modules/billing/**` | F | F | C (read) | F | F | F | F | F | F | F | F | F |
+| `backend/src/modules/billing/**` | F | C (read) | C (read) | F | F | F | F | F | F | C (read) | F | F |
 | `backend/src/modules/ai/**` | F | F | F | F | F | F | F | F | F | F | F | F |
 | `backend/prisma/schema.prisma` (WA tables) | C | A | F | A | A | A | C | C | C | F | C | F (deploy pipeline only) |
 | `backend/prisma/migrations/**` (WA) | C | A | F | A | A | A | C | C | C | F | C | F |
