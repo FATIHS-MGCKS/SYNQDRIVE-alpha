@@ -1,0 +1,71 @@
+name: MOI merge integration
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Merge intent request_id (UUID)
+        required: true
+        type: string
+      fixture_mode:
+        description: Tabletop fixture (skip live PR API)
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: synqdrive-main-integration
+  queue: max
+
+permissions:
+  contents: read
+  pull-requests: read
+
+env:
+  MOI_SHADOW_MODE: '1'
+
+jobs:
+  merge-integration-shadow:
+    name: merge-integration-shadow
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Queue capability audit (static)
+        run: node architecture/scripts/moi/queue-capability-audit.mjs
+      - name: Stage intent record (fixture tabletop optional)
+        env:
+          REQUEST_ID: ${{ inputs.request_id }}
+          FIXTURE_MODE: ${{ inputs.fixture_mode }}
+        run: |
+          set -euo pipefail
+          mkdir -p architecture/merge-orchestration-infrastructure/intents/records
+          if [[ "${FIXTURE_MODE}" == "true" ]]; then
+            cp "architecture/merge-orchestration-infrastructure/intents/fixtures/lite02-shadow-tabletop.json" \
+              "architecture/merge-orchestration-infrastructure/intents/records/${REQUEST_ID}.json"
+            node -e "
+            const fs = require('fs');
+            const p = 'architecture/merge-orchestration-infrastructure/intents/records/${REQUEST_ID}.json';
+            const j = JSON.parse(fs.readFileSync(p,'utf8'));
+            j.request_id = process.env.REQUEST_ID;
+            fs.writeFileSync(p, JSON.stringify(j, null, 2));
+            "
+          else
+            test -f "architecture/merge-orchestration-infrastructure/intents/records/${REQUEST_ID}.json"
+          fi
+      - name: Shadow integration (no privileged merge)
+        env:
+          MOI_REQUEST_ID: ${{ inputs.request_id }}
+          MOI_FIXTURE_MODE: ${{ inputs.fixture_mode == true && '1' || '0' }}
+          GH_TOKEN: ${{ github.token }}
+        run: node architecture/scripts/moi/merge-integration-run.mjs
+      - name: Upload shadow attestation
+        uses: actions/upload-artifact@v4
+        with:
+          name: moi-shadow-attestation-${{ inputs.request_id }}
+          path: architecture/merge-orchestration-infrastructure/evidence/attestations/${{ inputs.request_id }}/
+          if-no-files-found: error

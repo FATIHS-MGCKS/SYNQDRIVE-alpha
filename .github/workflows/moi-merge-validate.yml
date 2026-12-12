@@ -1,0 +1,53 @@
+name: MOI merge validate
+
+on:
+  pull_request:
+    paths:
+      - 'architecture/merge-orchestration-infrastructure/intents/**'
+      - 'architecture/merge-orchestration-infrastructure/p1/MERGE_INTENT_CONTRACT.md'
+      - 'architecture/scripts/moi/intent-*'
+      - 'architecture/scripts/moi/merge-*'
+      - 'architecture/scripts/moi/queue-*'
+      - 'architecture/scripts/moi/moi-merge-validate.mjs'
+      - '.github/workflows/moi-merge-*.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'architecture/merge-orchestration-infrastructure/intents/**'
+      - 'architecture/scripts/moi/intent-*'
+      - 'architecture/scripts/moi/merge-*'
+      - 'architecture/scripts/moi/queue-*'
+      - '.github/workflows/moi-merge-*.yml'
+
+concurrency:
+  group: moi-merge-validate-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: moi-merge-validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Merge orchestration validators
+        run: node architecture/scripts/moi/moi-merge-validate.mjs
+      - name: Intent unit tests
+        run: node --test architecture/scripts/moi/intent-lib.test.mjs
+      - name: Fixture shadow integration (local)
+        env:
+          MOI_REQUEST_ID: e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b
+          MOI_FIXTURE_MODE: '1'
+          MOI_INTENTS_RECORDS_DIR: ${{ github.workspace }}/architecture/merge-orchestration-infrastructure/intents/fixtures
+          MOI_INTENTS_EVENTS_DIR: ${{ runner.temp }}/moi-intent-events
+        run: |
+          mkdir -p "$MOI_INTENTS_EVENTS_DIR"
+          cp architecture/merge-orchestration-infrastructure/intents/fixtures/lite02-shadow-tabletop.json \
+            "$MOI_INTENTS_RECORDS_DIR/e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b.json"
+          node architecture/scripts/moi/merge-integration-run.mjs

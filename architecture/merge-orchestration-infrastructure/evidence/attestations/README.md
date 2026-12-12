@@ -1,0 +1,1 @@
+Shadow and integration attestation artifacts are written by `moi-merge-integration` workflow runs. Not committed by default.

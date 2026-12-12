@@ -1,0 +1,13 @@
+{
+  "schema": "moi.merge.intent.v1",
+  "request_id": "e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b",
+  "admitted_at": "2026-12-12T16:00:00Z",
+  "admitted_plan_sha": "cfc7875d661e6311f366a3726336e3ad66e1b9b9",
+  "pr_number": 2648,
+  "pr_head_sha": "f29783317f607e2f081879c7927c89c3078b62de",
+  "base_sha": "d47cd2314c851ca28ce8aacd773883ddb074fe90",
+  "priority": 50,
+  "dependency_request_ids": [],
+  "writer_login": "FATIHS-MGCKS",
+  "shadow_only": true
+}
