@@ -7,6 +7,12 @@ export const RELEASE_CHECKLIST_ARTIFACT =
 export const P7_PR1_EVIDENCE =
   'architecture/billing-saas/evidence/P7_PR1_CERTIFICATION_GATES_2026-12-11.md';
 
+export const P7_PR2_RELEASE_READY_ATTESTATION =
+  'architecture/billing-saas/evidence/BILLING_P7_RELEASE_READY_ATTESTATION_2026-12-11.md';
+
+export const P7_P1R_CLASSIFICATION =
+  'architecture/billing-saas/evidence/P7_P1R_DISPOSABLE_CLASSIFICATION_2026-12-11.md';
+
 export const TRACEABILITY_CONTRACT =
   'architecture/billing-saas/evidence/BILLING_P7_TRACEABILITY_CONTRACT.json';
 
@@ -42,7 +48,7 @@ const P6_BINDINGS = [
 
 const P2_ONLY_BINDINGS = P2_EVIDENCE;
 
-export type TraceabilityGateClass = 'dev-ci' | 'release-checklist' | 'p7-pr2-pending' | 'p2-baseline';
+export type TraceabilityGateClass = 'dev-ci' | 'release-checklist' | 'p2-baseline';
 
 export interface TraceabilityRowSpec {
   caseId: string;
@@ -59,14 +65,16 @@ const RELEASE_CASE_IDS = new Set([
   'EXACT-SHA',
 ]);
 
-const P7_PR2_PENDING_IDS = new Set([
-  'IAM-MFA',
-  'S-4',
-  'OWN-04',
-  'P1R-SCHEMA',
-  'P1R-CLASSIFICATION',
-  'G07',
-]);
+const P7_IAM_BINDINGS = [
+  'backend/src/modules/billing/pricebook-p7-iam-mfa-matrix.contract.spec.ts',
+  'backend/src/modules/billing/pricebook-p2-iam-mfa.http-security.spec.ts',
+];
+
+const P7_P1R_BINDINGS = [
+  'backend/src/modules/billing/pricebook-p7-p1r-disposable.certification.spec.ts',
+  P7_P1R_CLASSIFICATION,
+  'architecture/billing-saas/evidence/P2_P1R_SCHEMA_VALIDATION_QUERIES_2026-12-08.sql',
+];
 
 const P2_ONLY_IDS = [
   'RC-8',
@@ -112,6 +120,12 @@ function loadReconciliationCaseIds(): string[] {
 }
 
 function bindingsForCase(caseId: string): string[] {
+  if (caseId === 'IAM-MFA' || caseId === 'S-4' || caseId === 'OWN-04') {
+    return P7_IAM_BINDINGS;
+  }
+  if (caseId === 'P1R-SCHEMA' || caseId === 'P1R-CLASSIFICATION' || caseId === 'G07') {
+    return P7_P1R_BINDINGS;
+  }
   if (caseId === 'LEGACY-REMOVED-P7') {
     return ['backend/src/modules/billing/pricebook-p7-legacy-removed.contract.spec.ts'];
   }
@@ -168,9 +182,6 @@ function gateClassForCase(caseId: string): TraceabilityGateClass {
   if (P2_ONLY_IDS.includes(caseId as (typeof P2_ONLY_IDS)[number])) {
     return 'p2-baseline';
   }
-  if (P7_PR2_PENDING_IDS.has(caseId)) {
-    return 'p7-pr2-pending';
-  }
   if (RELEASE_CASE_IDS.has(caseId)) {
     return 'release-checklist';
   }
@@ -185,9 +196,7 @@ export function buildTraceabilityRowSpecs(): TraceabilityRowSpec[] {
     gateClass: gateClassForCase(caseId),
     artifactBindings:
       gateClassForCase(caseId) === 'release-checklist'
-        ? [RELEASE_CHECKLIST_ARTIFACT]
-        : gateClassForCase(caseId) === 'p7-pr2-pending'
-          ? [P7_PR1_EVIDENCE]
-          : bindingsForCase(caseId),
+        ? [RELEASE_CHECKLIST_ARTIFACT, P7_PR2_RELEASE_READY_ATTESTATION]
+        : bindingsForCase(caseId),
   }));
 }

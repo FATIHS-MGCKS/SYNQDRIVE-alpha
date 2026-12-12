@@ -2,9 +2,9 @@
 
 | Field | Value |
 |-------|-------|
-| Phase | P7 (partial — P7-PR1 certification gates) |
-| Status | **CHECKLIST_PENDING** — not `PASS`; no production deploy authorized |
-| Target terminal state | `RELEASE_READY_AWAITING_OWNER_AUTHORIZATION` (P7-PR2) |
+| Phase | P7 (P7-PR2 repository certification) |
+| Repository state | **RELEASE_READY_AWAITING_OWNER_AUTHORIZATION** (development CI complete) |
+| Release execution | **CHECKLIST_PENDING** — not `PASS`; no production deploy authorized |
 
 ## Release-class matrix rows (documentation only)
 

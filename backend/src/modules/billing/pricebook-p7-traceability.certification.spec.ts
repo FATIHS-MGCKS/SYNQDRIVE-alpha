@@ -8,7 +8,7 @@ import {
 
 const repoRoot = join(__dirname, '../../../..');
 
-type TraceResult = 'PASS' | 'CHECKLIST_PENDING' | 'P7_PR2_PENDING' | 'P2_BASELINE';
+type TraceResult = 'PASS' | 'CHECKLIST_PENDING' | 'P2_BASELINE';
 
 function repoPath(relative: string): string {
   return join(repoRoot, relative);
@@ -40,8 +40,6 @@ describe('P7-PR1 certification traceability (F10 / G06 / TRACEABILITY)', () => {
       if (row.gateClass === 'release-checklist') {
         result = 'CHECKLIST_PENDING';
         expect(existsSync(repoPath(RELEASE_CHECKLIST_ARTIFACT))).toBe(true);
-      } else if (row.gateClass === 'p7-pr2-pending') {
-        result = 'P7_PR2_PENDING';
       } else if (row.gateClass === 'p2-baseline') {
         result = 'P2_BASELINE';
       } else {
@@ -51,7 +49,7 @@ describe('P7-PR1 certification traceability (F10 / G06 / TRACEABILITY)', () => {
       records.push({
         caseId: row.caseId,
         authorityClause: row.caseId,
-        phase: 'P7-PR1',
+        phase: 'P7',
         gate: row.gateClass,
         result,
         artifactUri: row.artifactBindings[0] ?? RELEASE_CHECKLIST_ARTIFACT,
@@ -63,8 +61,12 @@ describe('P7-PR1 certification traceability (F10 / G06 / TRACEABILITY)', () => {
     expect(records.some((r) => r.caseId === 'EXACT-SHA' && r.result === 'CHECKLIST_PENDING')).toBe(
       true,
     );
-    expect(records.some((r) => r.caseId === 'IAM-MFA' && r.result === 'P7_PR2_PENDING')).toBe(true);
+    expect(records.some((r) => r.caseId === 'IAM-MFA' && r.result === 'PASS')).toBe(true);
+    expect(records.some((r) => r.caseId === 'P1R-SCHEMA' && r.result === 'PASS')).toBe(true);
     expect(readFileSync(repoPath(TRACEABILITY_CONTRACT), 'utf8')).toContain('"schemaVersion"');
+    expect(readFileSync(repoPath('architecture/billing-saas/evidence/BILLING_P7_RELEASE_READY_ATTESTATION_2026-12-11.md'), 'utf8')).toContain(
+      'RELEASE_READY_AWAITING_OWNER_AUTHORIZATION',
+    );
   });
 
   it('documents certification gate manifest bindings', () => {
@@ -73,8 +75,14 @@ describe('P7-PR1 certification traceability (F10 / G06 / TRACEABILITY)', () => {
         repoPath('backend/scripts/test/billing-p7-certification-gate-suite-manifest.json'),
         'utf8',
       ),
-    ) as { mandatoryGates: Array<{ id: string; npmScript?: string }> };
+    ) as {
+      mandatoryGates: Array<{ id: string; npmScript?: string }>;
+      releaseReadyAchieved?: boolean;
+    };
     expect(manifest.mandatoryGates.some((g) => g.id === 'GATE_P7_TRACEABILITY')).toBe(true);
     expect(manifest.mandatoryGates.some((g) => g.id === 'GATE_P7_LEGACY_REMOVED')).toBe(true);
+    expect(manifest.mandatoryGates.some((g) => g.id === 'GATE_P7_IAM_MFA_MATRIX')).toBe(true);
+    expect(manifest.mandatoryGates.some((g) => g.id === 'GATE_P7_RELEASE_READY')).toBe(true);
+    expect(manifest.releaseReadyAchieved).toBe(true);
   });
 });
