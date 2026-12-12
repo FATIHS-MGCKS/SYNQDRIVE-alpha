@@ -196,13 +196,13 @@ export function parseLedgerSections(ledgerText) {
   if (frozenEndIdx === -1) {
     throw new Error(`Missing marker ${MARKER_FROZEN_END}`);
   }
-  const genEndIdx = ledgerText.indexOf(MARKER_GENERATED_END);
+  const beginLineStart = ledgerText.indexOf(MARKER_GENERATED_BEGIN_PREFIX, frozenEndIdx);
+  if (beginLineStart === -1) {
+    throw new Error('Missing generated begin marker');
+  }
+  const genEndIdx = ledgerText.indexOf(MARKER_GENERATED_END, beginLineStart);
   if (genEndIdx === -1) {
     throw new Error(`Missing marker ${MARKER_GENERATED_END}`);
-  }
-  const beginLineStart = ledgerText.indexOf(MARKER_GENERATED_BEGIN_PREFIX, frozenEndIdx);
-  if (beginLineStart === -1 || beginLineStart > genEndIdx) {
-    throw new Error('Missing generated begin marker');
   }
   const beginLineEnd = ledgerText.indexOf('-->', beginLineStart);
   const beginLine = ledgerText.slice(beginLineStart, beginLineEnd + 3);
@@ -210,11 +210,17 @@ export function parseLedgerSections(ledgerText) {
     .slice(beginLineEnd + 3, genEndIdx)
     .replace(/^\n/, '')
     .replace(/\n$/, '');
+  let suffix = ledgerText.slice(genEndIdx + MARKER_GENERATED_END.length);
+  while (true) {
+    const trimmed = suffix.replace(/^\s+/, '');
+    if (!trimmed.startsWith(MARKER_GENERATED_END)) break;
+    suffix = trimmed.slice(MARKER_GENERATED_END.length);
+  }
   return {
     prefix: ledgerText.slice(0, frozenEndIdx + MARKER_FROZEN_END.length),
     beginLine,
     generatedBody,
-    suffix: ledgerText.slice(genEndIdx),
+    suffix,
   };
 }
 
@@ -227,7 +233,9 @@ export function renderLedgerFile(ledgerPath = LEDGER_PATH, eventsDir = EVENTS_DI
   const { prefix, suffix } = parseLedgerSections(ledgerText);
   const events = sortEvents(loadAndValidateAllEvents(eventsDir));
   const generated = buildGeneratedSection(events);
-  return `${prefix}\n\n${generated}\n${suffix.replace(/^\n*/, '\n')}`;
+  const tail = suffix.replace(/^\s+/, '');
+  const suffixBlock = tail.length ? `\n${tail}` : '';
+  return `${prefix}\n\n${generated}${suffixBlock}`;
 }
 
 /**

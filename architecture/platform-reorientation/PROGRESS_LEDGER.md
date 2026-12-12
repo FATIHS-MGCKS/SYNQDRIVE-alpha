@@ -433,11 +433,6 @@
 | MOI-LITE-OWNER-ADMISSION-MERGED | 2026-12-12 | Merge Orchestration Infrastructure | [#2643](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2643) | merge `695484693e4d5d912e0aefeb522b8e8142811ac0` on `main` | **MERGED** | **NO** | **NOT_APPLICABLE** | Owner admission LITE-01…04; `IMPLEMENTATION_AUTHORIZATION_EFFECTIVE=YES` | [`MOI_LITE_OWNER_ADMISSION_RECORD.md`](../../MOI_LITE_OWNER_ADMISSION_RECORD.md) · [`evidence/MOI_LITE_PREDECESSOR_CI_RECONCILIATION_2026-12-12.md`](../evidence/MOI_LITE_PREDECESSOR_CI_RECONCILIATION_2026-12-12.md) | P2B.5 run [48963722343](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48963722343) success @ `cfc7875d6` | **LITE-01** implementation |
 | MOI-LITE-01-IMPLEMENTATION | 2026-12-12 | Merge Orchestration Infrastructure | [#2648](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2648) | event-ledger fragments + render CI + validators (LITE-01) | **OPEN** | **NO** | **NOT_APPLICABLE** | Deterministic PROGRESS_LEDGER generated tail; pilot `ledger/events/MOI/**` | [`evidence/LITE01_LEDGER_DETERMINISM_2026-12-12.md`](../evidence/LITE01_LEDGER_DETERMINISM_2026-12-12.md) | `node --test architecture/scripts/moi/ledger-lib.test.mjs` | Autonomous merge when exact-head CI + review pass |
 <!-- MOI_LEDGER_GENERATED_END -->
-
-<!-- MOI_LEDGER_GENERATED_END -->
-
-<!-- MOI_LEDGER_GENERATED_END -->
-
 ---
 
 ## Maintenance

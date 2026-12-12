@@ -14,6 +14,7 @@ import {
   hashGeneratedBody,
   loadAndValidateAllEvents,
   renderGeneratedRows,
+  parseLedgerSections,
   renderLedgerFile,
   sortEvents,
   validateLedgerAgainstFragments,
@@ -89,10 +90,18 @@ test('validateLedgerAgainstFragments rejects hand-edited generated tail', () => 
   if (!ledgerText.includes(MARKER_FROZEN_END)) {
     return;
   }
-  const tampered = ledgerText.replace(
-    /MOI-LITE-OWNER-ADMISSION-MERGED/,
-    'MOI-LITE-OWNER-ADMISSION-TAMPERED',
+  const { generatedBody, beginLine, suffix } = parseLedgerSections(ledgerText);
+  const tamperedGenerated = generatedBody.replace(
+    'MOI-LITE-01-IMPLEMENTATION',
+    'MOI-LITE-01-TAMPERED',
   );
+  const tampered = ledgerText.slice(0, ledgerText.indexOf(beginLine)) +
+    beginLine +
+    '\n' +
+    tamperedGenerated +
+    '\n' +
+    MARKER_GENERATED_END +
+    suffix;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'moi-ledger-'));
   const tamperedPath = path.join(tmp, 'PROGRESS_LEDGER.md');
   fs.writeFileSync(tamperedPath, tampered);
