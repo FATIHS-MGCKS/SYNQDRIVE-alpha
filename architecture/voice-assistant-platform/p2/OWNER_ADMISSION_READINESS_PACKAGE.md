@@ -16,7 +16,7 @@
 | Phases | 10 (`VAI-P2-PH-A` … `J`) |
 | Subphases | 50 (`VAI-P2-PH-{A-J}-{01-05}`) |
 | Autonomous AUTO / AUTO+GATE / OWNER | 23 / 22 / 5 |
-| `PLAN_CONTENT_SHA256` (normative digest, 2026-12-12) | `40efec61c3f388cf984ebd03c0a6d0297948ac640ac06fb6706834e927b2c3ed` |
+| `PLAN_CONTENT_SHA256` (normative digest, 2026-12-12) | `e6faa845f641bc6f779faf32780365c7b062dbf1f29db0f5212dd6a2fb9d3b13` |
 
 ## Immutable digest method (for future admission)
 
