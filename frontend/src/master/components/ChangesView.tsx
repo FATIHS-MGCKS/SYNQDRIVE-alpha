@@ -36,6 +36,23 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p4-pr2-org-lifecycle-2026-12-12',
+    version: '4.9.5051',
+    title: 'MA-DASH P4-PR2 — org lifecycle + attention (P4-ORG-01 / P4-ORG-02 / P4-KPI-03 / P4-KPI-04)',
+    summary: [
+      'V2 read-model `organizations` section: lifecycle counts by organization status with fail-closed `unknownCount`.',
+      'Shared org attention loader (past-due billing + reconciliation drift) reused by executive and organizations sections.',
+      'Platform user count, membership totals, and pending invite counts composed with optional Redis `organizations` cache slot.',
+    ],
+    reason: 'Master Dashboard V2 P4–P9 DAG P4-PR2 after P4-PR1 merge on main (#2644 / #2650).',
+    previousBehavior: 'Org lifecycle and KPI-03/04 aggregates were not exposed on the V2 envelope; attention logic was executive-only.',
+    details:
+      'architecture/platform-admin/evidence/P4_PR2_ORG_LIFECYCLE_2026-12-12.md; master-dashboard-organizations.p4-pr2.spec.ts',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-12T18:10:00.000Z',
+  },
+  {
     id: 'ma-dash-p4-pr1-executive-kpis-2026-12-12',
     version: '4.9.5050',
     title: 'MA-DASH P4-PR1 — executive overview KPIs (P4-KPI-01 / P4-KPI-02)',

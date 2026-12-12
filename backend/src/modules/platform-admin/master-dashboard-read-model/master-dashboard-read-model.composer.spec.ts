@@ -18,7 +18,30 @@ function composerWithMockReader(
       },
     }),
   };
-  return new MasterDashboardReadModelComposer(reader, executiveReader as any);
+  const organizationsReader = {
+    readOrganizationsSection: jest.fn().mockResolvedValue({
+      contractVersion: '1.0.0',
+      lifecycle: {
+        total: { value: 0, unknownCount: false },
+        active: { value: 0, unknownCount: false },
+        pending: { value: 0, unknownCount: false },
+        suspended: { value: 0, unknownCount: false },
+        archived: { value: 0, unknownCount: false },
+      },
+      attention: { count: 0, items: [], queryFailed: false },
+      platformUsers: { value: 0, unknownCount: false },
+      membershipsAndInvites: {
+        memberships: { value: 0, unknownCount: false },
+        pendingInvites: { value: 0, unknownCount: false },
+        notApplicable: false,
+      },
+    }),
+  };
+  return new MasterDashboardReadModelComposer(
+    reader,
+    executiveReader as any,
+    organizationsReader as any,
+  );
 }
 
 describe('MasterDashboardReadModelComposer (P3-ARC-01 scaffold)', () => {
