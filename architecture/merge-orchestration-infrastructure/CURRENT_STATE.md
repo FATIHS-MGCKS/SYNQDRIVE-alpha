@@ -1,6 +1,6 @@
 # MOI — current state (verified 2026-12-12)
 
-**Epistemic baseline:** P0/P1/P1R/Lite Master Plan **MERGED** on `origin/main` (Lite plan [#2637](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2637) @ `65c8adddb76a69b825dae156ecc9cd52147701c7`; admitted plan pin `cfc7875d6`). Direction: **Lite Hybrid A+C** + **MOI-AMD-001**. [**Owner admission record**](MOI_LITE_OWNER_ADMISSION_RECORD.md) prepared — **`IMPLEMENTATION_AUTHORIZATION_EFFECTIVE=NO`** until admission merge + predecessor P2B.5 @ `cfc7875` closed; **no MOI runtime activation**. Coordinator **V1.1 ACTIVE**. **Not** production VPS audit.
+**Epistemic baseline:** P0/P1/P1R/Lite Master Plan + **Owner admission** **MERGED** on `origin/main` (admission [#2643](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2643) @ `695484693`; plan pin `cfc7875d6`). Direction: **Lite Hybrid A+C** + **MOI-AMD-001**. **`IMPLEMENTATION_AUTHORIZATION_EFFECTIVE=YES`** — **LITE-01** event-ledger fragment store + deterministic `PROGRESS_LEDGER` generated tail + `moi-ledger-*` CI (no merge controller). **MOI runtime / Normal Mode not activated**. Coordinator **V1.1 ACTIVE**. **Not** production VPS audit.
 
 ## Executive summary
 
@@ -88,9 +88,10 @@ No repository-native mutex prevents concurrent `cursor[bot]` merges if multiple 
 | Item | Value |
 |------|-------|
 | MOI-OD-001 … MOI-OD-015 | **APPROVED** (modified options C+/B+/A+/A++) — see [`decisions/MOI_OWNER_DECISION_REGISTER.md`](decisions/MOI_OWNER_DECISION_REGISTER.md) |
-| Implementation | **NOT AUTHORIZED** |
-| MOI-P2 master plan | **NOT ADMITTED** |
-| MOI runtime | **NOT ACTIVE** |
+| LITE-01 implementation | **AUTHORIZED** (admission record) |
+| MOI-P2 full master plan | **SUPERSEDED** by Lite Hybrid |
+| MOI runtime / Normal Mode | **NOT ACTIVE** |
+| Event ledger fragments | **IMPLEMENTED** (pilot workstream `MOI`; validators in CI) |
 | Coordinator V1.1 | **ACTIVE** on `main` ([#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) + closeout [#2627](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2627)) |
 | Coordinator V1.2 (MOI binding) | **PROPOSED only** — not activated in P0 |
 | Additional budget | **EUR 0** |

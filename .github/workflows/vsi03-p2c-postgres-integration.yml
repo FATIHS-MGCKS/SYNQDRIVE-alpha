@@ -11,6 +11,10 @@ on:
       - '.github/workflows/vsi03-p2c-postgres-integration.yml'
   workflow_dispatch:
 
+concurrency:
+  group: vsi03-p2c-postgres-integration-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

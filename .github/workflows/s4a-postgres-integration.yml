@@ -41,6 +41,10 @@ on:
       - '.github/workflows/s4a-postgres-integration.yml'
   workflow_dispatch:
 
+concurrency:
+  group: s4a-postgres-integration-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

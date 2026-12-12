@@ -23,6 +23,10 @@ on:
       - 'backend/scripts/test/verify-unguarded-prisma-invocations.sh'
   workflow_dispatch:
 
+concurrency:
+  group: production-database-guard-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   production-database-guard:
     name: Production DB guard gate

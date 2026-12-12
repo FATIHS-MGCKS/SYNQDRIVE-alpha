@@ -13,6 +13,10 @@ on:
       - main
       - p239-p238-merge-baseline-3c10
 
+concurrency:
+  group: i18n-authority-protection-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   pull-requests: write

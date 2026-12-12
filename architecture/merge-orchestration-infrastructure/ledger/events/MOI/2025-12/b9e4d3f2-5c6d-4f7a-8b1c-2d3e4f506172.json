@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b9e4d3f2-5c6d-4f7a-8b1c-2d3e4f506172",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-12T13:45:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MOI-LITE-01-IMPLEMENTATION",
+      "2026-12-12",
+      "Merge Orchestration Infrastructure",
+      "_PR pending_",
+      "event-ledger fragments + render CI + validators (LITE-01)",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Deterministic PROGRESS_LEDGER generated tail; pilot `ledger/events/MOI/**`",
+      "[`evidence/LITE01_LEDGER_DETERMINISM_2026-12-12.md`](../evidence/LITE01_LEDGER_DETERMINISM_2026-12-12.md)",
+      "`node --test architecture/scripts/moi/ledger-lib.test.mjs`",
+      "Autonomous merge when exact-head CI + review pass"
+    ]
+  },
+  "refs": [
+    "architecture/merge-orchestration-infrastructure/evidence/LITE01_LEDGER_DETERMINISM_2026-12-12.md",
+    "architecture/scripts/moi/ledger-lib.mjs"
+  ],
+  "predecessor_event_id": "a8f3c2e1-4b5d-4e6f-9a0b-1c2d3e4f5061"
+}

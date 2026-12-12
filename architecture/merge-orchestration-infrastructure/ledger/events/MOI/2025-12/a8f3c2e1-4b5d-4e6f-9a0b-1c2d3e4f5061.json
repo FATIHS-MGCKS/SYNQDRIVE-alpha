@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a8f3c2e1-4b5d-4e6f-9a0b-1c2d3e4f5061",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-12T12:36:46Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MOI-LITE-OWNER-ADMISSION-MERGED",
+      "2026-12-12",
+      "Merge Orchestration Infrastructure",
+      "[#2643](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2643)",
+      "merge `695484693e4d5d912e0aefeb522b8e8142811ac0` on `main`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Owner admission LITE-01…04; `IMPLEMENTATION_AUTHORIZATION_EFFECTIVE=YES`",
+      "[`MOI_LITE_OWNER_ADMISSION_RECORD.md`](../../MOI_LITE_OWNER_ADMISSION_RECORD.md) · [`evidence/MOI_LITE_PREDECESSOR_CI_RECONCILIATION_2026-12-12.md`](../evidence/MOI_LITE_PREDECESSOR_CI_RECONCILIATION_2026-12-12.md)",
+      "P2B.5 run [48963722343](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48963722343) success @ `cfc7875d6`",
+      "**LITE-01** implementation"
+    ]
+  },
+  "refs": [
+    "architecture/merge-orchestration-infrastructure/MOI_LITE_OWNER_ADMISSION_RECORD.md",
+    "architecture/merge-orchestration-infrastructure/evidence/MOI_LITE_PREDECESSOR_CI_RECONCILIATION_2026-12-12.md"
+  ],
+  "predecessor_event_id": null
+}

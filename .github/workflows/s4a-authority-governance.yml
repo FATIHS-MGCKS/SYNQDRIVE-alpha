@@ -18,6 +18,10 @@ on:
       - 'architecture/scripts/validate-module-registry.sh'
       - '.github/workflows/s4a-authority-governance.yml'
 
+concurrency:
+  group: s4a-authority-governance-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

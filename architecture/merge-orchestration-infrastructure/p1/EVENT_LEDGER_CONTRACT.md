@@ -49,4 +49,4 @@ Duplicate detection: same `event_id` → fail validation.
 
 ## 6. Blocker MOI-P1-BLK-LEDGER-MODE
 
-**Classification:** CONDITIONAL — contract complete; implementation in P5.
+**Classification:** **IMPLEMENTED (LITE-01)** — fragment store + render/validate CI on `main`; Normal Mode render path deferred to LITE-02+.

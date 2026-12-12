@@ -15,6 +15,8 @@
 
 **Binding plan:** [`SYNQDRIVE_ALPHA_PLATFORM_MASTER_PLAN.md`](SYNQDRIVE_ALPHA_PLATFORM_MASTER_PLAN.md)
 
+**Fragment ledger (MOI LITE-01):** Rows at and above `MOI_LEDGER_FROZEN_SNAPSHOT_END` remain the historical manual/frozen table. Rows between `MOI_LEDGER_GENERATED_*` markers are **deterministically generated** from append-only JSON under `architecture/merge-orchestration-infrastructure/ledger/events/` — do not hand-edit.
+
 ---
 
 ## Ledger (chronological)
@@ -420,11 +422,20 @@
 | WBI-P0-MERGED | 2026-12-12 | WhatsApp Business Infrastructure | [#2629](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2629) | merge `8037bbcd8c248e650e15be117979172dd837340a` on `main`; certified PR HEAD `c7506eda4f6982381027c6e915e2c3910b2b5dbd` | **MERGED** | **NO** | **NOT_STARTED** | P0 audit + 7/7 Owner decisions on `main`; predecessor for **WBI-P1** | [`WBI_P0_COMPLETION_EVIDENCE.md`](../whatsapp/WBI_P0_COMPLETION_EVIDENCE.md) · [`decisions/WBI_OWNER_DECISION_REGISTER.md`](../whatsapp/decisions/WBI_OWNER_DECISION_REGISTER.md) | Owner merge #2629 | **WBI-P1_TARGET_ARCHITECTURE** |
 | WBI-P1-TARGET-ARCHITECTURE | 2026-12-12 | WhatsApp Business Infrastructure | [#2642](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2642) | base `main` @ `8037bbcd8c248e650e15be117979172dd837340a`; P1 docs-only; implementation **DENIED** | **OPEN** | **NO** | **NOT_STARTED** | Target architecture + contracts under `whatsapp/p1/` | [`p1/TARGET_ARCHITECTURE.md`](../whatsapp/p1/TARGET_ARCHITECTURE.md) · [`evidence/WBI_P1_COMPLETION_EVIDENCE.md`](../whatsapp/evidence/WBI_P1_COMPLETION_EVIDENCE.md) | exact-head CI on PR HEAD | **OWNER_MERGE_REQUIRED** — **WBI-P2** separate admission |
 
+<!-- MOI_LEDGER_FROZEN_SNAPSHOT_END -->
+
+<!-- MOI_LEDGER_GENERATED_BEGIN sha256=9c6f2f6c7949769c2a797908a6b971fd01a28a7e36abeef31441962e7a099de0 fragment_count=2 -->
+| MOI-LITE-OWNER-ADMISSION-MERGED | 2026-12-12 | Merge Orchestration Infrastructure | [#2643](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2643) | merge `695484693e4d5d912e0aefeb522b8e8142811ac0` on `main` | **MERGED** | **NO** | **NOT_APPLICABLE** | Owner admission LITE-01…04; `IMPLEMENTATION_AUTHORIZATION_EFFECTIVE=YES` | [`MOI_LITE_OWNER_ADMISSION_RECORD.md`](../../MOI_LITE_OWNER_ADMISSION_RECORD.md) · [`evidence/MOI_LITE_PREDECESSOR_CI_RECONCILIATION_2026-12-12.md`](../evidence/MOI_LITE_PREDECESSOR_CI_RECONCILIATION_2026-12-12.md) | P2B.5 run [48963722343](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48963722343) success @ `cfc7875d6` | **LITE-01** implementation |
+| MOI-LITE-01-IMPLEMENTATION | 2026-12-12 | Merge Orchestration Infrastructure | _PR pending_ | event-ledger fragments + render CI + validators (LITE-01) | **OPEN** | **NO** | **NOT_APPLICABLE** | Deterministic PROGRESS_LEDGER generated tail; pilot `ledger/events/MOI/**` | [`evidence/LITE01_LEDGER_DETERMINISM_2026-12-12.md`](../evidence/LITE01_LEDGER_DETERMINISM_2026-12-12.md) | `node --test architecture/scripts/moi/ledger-lib.test.mjs` | Autonomous merge when exact-head CI + review pass |
+<!-- MOI_LEDGER_GENERATED_END -->
+
+<!-- MOI_LEDGER_GENERATED_END -->
+
 ---
 
 ## Maintenance
 
-1. Each substantive Alpha workstream: **append one row** with evidence links — do not paste full change records here.
+1. Each substantive Alpha workstream: **append one ledger event fragment** under `architecture/merge-orchestration-infrastructure/ledger/events/{WORKSTREAM_ID}/{yyyy-mm}/` and run `node architecture/scripts/moi/moi-ledger-render.mjs --write` (or let CI validate the rendered tail). Legacy manual row appends above the frozen snapshot marker are **deprecated** for new workstreams after LITE-01 merge.
 2. After merge: **append** a row with `merge_status` **MERGED** and full 40-char `mergeCommit.oid` — do **not** rewrite frozen init rows.
 3. After owner deploy: update `deploy_status` only in a **new** reconciliation row or documented attestation block — never infer from merge alone.
 4. Reconcile `deploy_status` only from owner-authorized production release records (DSRG/runbook attestation SHA).
