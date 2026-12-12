@@ -137,13 +137,25 @@ ARCHITECTURE_GOVERNANCE
 
 ---
 
-## Summary for coordinators
+## Remediation pass (2026-12-12)
+
+Gaps **1–5** addressed in documentation-only commit on branch (OWNER_DECISION_PACKAGE summary/historical banner, COMMERCIAL D+ wording, OWNER_REQUIREMENTS pointer, DECISION_REGISTER SUPERSEDED guards, RO-VAI-03 label).
 
 | Metric | Value |
 |--------|-------|
-| **Verdict** | **PASS_WITH_GAPS** |
+| **Post-remediation verdict** | **PASS** |
+| **Open findings** | **0** |
+| **Final reviewed SHA** | `29636ff9fe798a89cee0aa46ebbd8ba0784a1260` |
+
+---
+
+## Summary for coordinators (initial review)
+
+| Metric | Value |
+|--------|-------|
+| **Initial verdict** | **PASS_WITH_GAPS** |
 | **Owner decisions verified** | **21/21** in canonical artifacts |
-| **Open findings** | **5** (documentation drift; see numbered gaps) |
-| **SHA reviewed** | `437e95236bfc3f926140225671c86716c96c46f6` |
+| **Initial open findings** | **5** (remediated) |
+| **SHA reviewed (consolidation)** | `437e95236bfc3f926140225671c86716c96c46f6` |
 | **Implementation authorized** | **NO** (confirmed) |
 | **Production readiness** | **NO-GO** (confirmed) |
