@@ -37,10 +37,22 @@ function composerWithMockReader(
       },
     }),
   };
+  const identitiesReader = {
+    readIdentitiesSection: jest.fn().mockResolvedValue({
+      contractVersion: '1.0.0',
+      uniquePlatformUsers: { value: 0, unknownCount: false },
+      membershipsVsInvites: {
+        memberships: { value: 0, unknownCount: false },
+        pendingInvites: { value: 0, unknownCount: false },
+        notApplicable: false,
+      },
+    }),
+  };
   return new MasterDashboardReadModelComposer(
     reader,
     executiveReader as any,
     organizationsReader as any,
+    identitiesReader as any,
   );
 }
 

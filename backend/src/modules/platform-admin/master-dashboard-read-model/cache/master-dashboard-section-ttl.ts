@@ -9,6 +9,7 @@ export const MASTER_DASHBOARD_SECTION_MAX_STALE_MS: Record<MasterDashboardCachea
   operational: 30_000,
   executive: 60_000,
   organizations: 60_000,
+  identities: 60_000,
   billing_snapshot: 60_000,
 };
 
