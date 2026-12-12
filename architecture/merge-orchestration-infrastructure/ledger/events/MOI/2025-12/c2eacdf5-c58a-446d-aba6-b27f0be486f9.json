@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c2eacdf5-c58a-446d-aba6-b27f0be486f9",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-12T19:45:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MOI-LITE-03-IMPLEMENTATION",
+      "2026-12-12",
+      "Merge Orchestration Infrastructure",
+      "(PR pending)",
+      "security + recovery scaffolding (LITE-03)",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "App requirements doc; ruleset profile artifacts; kill switch + Legacy path; minimal schedule watchdog",
+      "[`p1/GITHUB_APP_REQUIREMENTS.md`](../../p1/GITHUB_APP_REQUIREMENTS.md) · [`rulesets/README.md`](../../rulesets/README.md)",
+      "`node architecture/scripts/moi/moi-security-validate.mjs`",
+      "Autonomous scoped merge when exact-head CI + review pass"
+    ]
+  },
+  "refs": [
+    "architecture/merge-orchestration-infrastructure/p1/GITHUB_APP_REQUIREMENTS.md",
+    ".github/workflows/moi-reconcile.yml",
+    "architecture/scripts/moi/mode-lib.mjs"
+  ],
+  "predecessor_event_id": "9c9e9c60-0fa5-4e15-afff-4b9b6f33c5f5"
+}

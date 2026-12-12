@@ -12,3 +12,14 @@
 | Fork PR secret exfil | No workflow permission on App; OIDC if needed later |
 
 **P1:** design only — penetration tests in P8.
+
+---
+
+## LITE-03 evidence append (2026-12-12)
+
+| Control | Implementation evidence |
+|---------|-------------------------|
+| App credential not in PR workflows | `workflow-credential-audit.mjs` |
+| Privileged merge fail-closed | `mode-lib.mjs` + shadow integration |
+| Ruleset tampering (autonomous) | Profiles are read-only JSON; no Admin App permission |
+| Kill switch | `MOI_KILL_SWITCH` → Legacy path (Owner sets var O-09) |

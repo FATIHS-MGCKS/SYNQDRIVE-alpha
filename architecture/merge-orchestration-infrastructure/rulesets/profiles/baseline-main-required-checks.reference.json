@@ -1,0 +1,34 @@
+{
+  "schema": "moi.ruleset.profile.v1",
+  "profile_id": "baseline-o01-main-required-checks",
+  "classification": "OWNER_CONFIGURATION_EVIDENCE_REFERENCE",
+  "source": "MOI_OWNER_EVIDENCE_O01_RULESET_2026-12-12.md",
+  "github_ruleset": {
+    "name": "main-required-checks",
+    "id": 24107763,
+    "enforcement": "active",
+    "target": "branch",
+    "conditions": {
+      "ref_name": {
+        "include": ["~DEFAULT_BRANCH"],
+        "exclude": []
+      }
+    },
+    "rules": [
+      { "type": "deletion" },
+      { "type": "non_fast_forward" },
+      {
+        "type": "required_status_checks",
+        "parameters": {
+          "strict_required_status_checks_policy": false,
+          "required_check": [{ "context": "S4A PostgreSQL integration" }]
+        }
+      }
+    ],
+    "bypass_actors": []
+  },
+  "moi_notes": [
+    "Deploy-critical CI gate contexts not yet on ruleset — gap documented in O-01 evidence.",
+    "No MOI App merge restriction in baseline."
+  ]
+}

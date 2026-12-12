@@ -1,6 +1,8 @@
 # MOI — technical liveness watchdog capability matrix
 
-**P0 scope:** Evaluate **detection / notification / recovery / autonomous resumption** honestly. **No watchdog implemented** in this PR.
+**P0 scope:** Evaluate **detection / notification / recovery / autonomous resumption** honestly.
+
+**LITE-03 update:** Minimal **scheduled** watchdog implemented — `watchdog-reconcile.mjs` + `moi-reconcile.yml` (read-only API, reconcile JSON artifact, issue template). **Not** full Coordinator replacement.
 
 ## Target conditions
 

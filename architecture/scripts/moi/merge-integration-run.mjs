@@ -18,6 +18,11 @@ import {
   writeShadowAttestation,
 } from './intent-lib.mjs';
 import crypto from 'node:crypto';
+import {
+  assertPrivilegedMergeAllowed,
+  integrationPathLabel,
+  resolveOperationalMode,
+} from './mode-lib.mjs';
 
 function env(name, def = '') {
   return process.env[name] ?? def;
@@ -39,8 +44,9 @@ function main() {
     throw new Error('MOI_REQUEST_ID required');
   }
   if (!shadowMode) {
-    throw new Error('LITE-02: privileged merge disabled (MOI_SHADOW_MODE=1 only)');
+    assertPrivilegedMergeAllowed('merge-integration-run');
   }
+  const operational = resolveOperationalMode({ shadowMode });
 
   const record = loadIntentRecord(requestId, recordsDir);
   validateIntentRecord(record);
@@ -90,7 +96,9 @@ function main() {
   const attestation = {
     schema: 'moi.merge.attestation.shadow.v1',
     request_id: requestId,
-    shadow_mode: true,
+    shadow_mode: operational.shadowMode,
+    integration_path: integrationPathLabel(),
+    operational_mode: operational.mode,
     privileged_merge_executed: false,
     pr_number: record.pr_number,
     pr_head_sha: record.pr_head_sha,

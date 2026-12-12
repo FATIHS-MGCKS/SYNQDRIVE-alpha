@@ -1,0 +1,64 @@
+name: MOI security validate
+
+on:
+  pull_request:
+    paths:
+      - 'architecture/merge-orchestration-infrastructure/rulesets/**'
+      - 'architecture/merge-orchestration-infrastructure/p1/GITHUB_APP_REQUIREMENTS.md'
+      - 'architecture/merge-orchestration-infrastructure/p1/DUAL_MODE_TRANSITION.md'
+      - 'architecture/scripts/moi/mode-*'
+      - 'architecture/scripts/moi/watchdog-*'
+      - 'architecture/scripts/moi/ruleset-*'
+      - 'architecture/scripts/moi/workflow-credential-*'
+      - 'architecture/scripts/moi/moi-jwt-*'
+      - 'architecture/scripts/moi/moi-security-validate.mjs'
+      - '.github/workflows/moi-reconcile.yml'
+      - '.github/workflows/moi-security-validate.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'architecture/merge-orchestration-infrastructure/rulesets/**'
+      - 'architecture/scripts/moi/mode-*'
+      - 'architecture/scripts/moi/watchdog-*'
+      - 'architecture/scripts/moi/ruleset-*'
+      - 'architecture/scripts/moi/workflow-credential-*'
+      - '.github/workflows/moi-reconcile.yml'
+      - '.github/workflows/moi-security-validate.yml'
+
+concurrency:
+  group: moi-security-validate-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: moi-security-validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Security validators
+        run: node architecture/scripts/moi/moi-security-validate.mjs
+      - name: Mode unit tests
+        run: node --test architecture/scripts/moi/mode-lib.test.mjs
+      - name: Watchdog unit test
+        run: node --test architecture/scripts/moi/watchdog-reconcile.test.mjs
+      - name: JWT mint check (skip without Owner secrets)
+        run: node architecture/scripts/moi/moi-jwt-mint-check.mjs
+      - name: Kill-switch legacy path drill (local)
+        env:
+          MOI_KILL_SWITCH: '1'
+          MOI_SHADOW_MODE: '0'
+        run: |
+          node -e "
+          import { resolveOperationalMode, integrationPathLabel } from './architecture/scripts/moi/mode-lib.mjs';
+          const op = resolveOperationalMode();
+          if (op.mode !== 'LEGACY_FALLBACK_MODE') throw new Error('expected legacy');
+          if (integrationPathLabel() !== 'legacy-fallback') throw new Error('expected legacy path');
+          console.log('LITE03-MODE-DRILL: OK');
+          "

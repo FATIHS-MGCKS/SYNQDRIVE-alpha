@@ -1,0 +1,18 @@
+{
+  "schema": "moi.ruleset.profile.v1",
+  "profile_id": "legacy-fallback",
+  "moi_mode": "LEGACY_FALLBACK_MODE",
+  "live_activation": "EFFECTIVE",
+  "description": "Coordinator V1.1 + Owner/human merge paths; MOI App does not hold exclusive merge authority.",
+  "inherits_baseline": "baseline-o01-main-required-checks",
+  "github_ruleset_delta": {
+    "merge_restrictions": "none_additional",
+    "bypass_actors": [],
+    "required_status_checks": "unchanged_from_baseline"
+  },
+  "operational_semantics": {
+    "privileged_moi_merge_to_main": false,
+    "cursor_bot_merge": "allowed_per_coordinator_admission",
+    "kill_switch": "MOI_KILL_SWITCH=1 reinforces this profile"
+  }
+}
