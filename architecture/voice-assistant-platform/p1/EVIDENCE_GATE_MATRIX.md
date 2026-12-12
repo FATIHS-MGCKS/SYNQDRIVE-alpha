@@ -50,3 +50,7 @@ flowchart LR
 | RO-VAI-05 | Staging Master FE | Playwright screenshots | Sanitized data | Before UX sign-off |
 
 **Not authorized under P1 operation.**
+
+## Lifecycle precision (post-merge reconciliation)
+
+Coarse P1 terminal label `P2_MASTER_PLAN_ENTRY_READINESS=BLOCKED` remains **frozen** in [`../evidence/P1_TERMINAL_CERTIFICATION_2026-12-12.md`](../evidence/P1_TERMINAL_CERTIFICATION_2026-12-12.md). Authoritative staged mapping of deferrals to plan preparation (**A**), plan admission (**B**), implementation phases (**C**), migration (**D**), provider certification (**E**), and production activation (**F**): [`EVIDENCE_GATE_RECONCILIATION.md`](EVIDENCE_GATE_RECONCILIATION.md). **No deferral waived.**

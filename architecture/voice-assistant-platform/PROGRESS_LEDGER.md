@@ -66,3 +66,24 @@
 | **Implementation / merge / P2** | **NO** / **Owner-controlled** / **NO** |
 | **Production** | **NO-GO** preserved |
 | **Evidence** | [`evidence/P1_OWNER_DECISION_CONSOLIDATION.md`](evidence/P1_OWNER_DECISION_CONSOLIDATION.md), [`evidence/P1_TERMINAL_CERTIFICATION_2026-12-12.md`](evidence/P1_TERMINAL_CERTIFICATION_2026-12-12.md) |
+
+## VAI-P1-MERGED-2026-12-12
+
+| Field | Value |
+|-------|-------|
+| **Operation** | Owner merge PR #2640 |
+| **Merge SHA** | `d27fa155464237b720394e6dfe0a5a7bb3ca934b` |
+| **Certified PR HEAD** | `2fe392112cbdc90c339f167e9e05148a77c775ec` (exact-head CI **SUCCESS**) |
+| **On main** | P1 Owner-consolidated target architecture |
+| **P2 / implementation** | **NOT AUTHORIZED** |
+
+## VAI-P1-POST-MERGE-CLOSEOUT-2026-12-12
+
+| Field | Value |
+|-------|-------|
+| **Operation** | `SYNQDRIVE_VAI_P1_POST_MERGE_CLOSEOUT_AND_P2_EVIDENCE_GATE_RECONCILIATION` |
+| **Mode** | Documentation only |
+| **Deliverables** | Post-merge closeout, evidence gate reconciliation, RO-VAI package, P2 prep readiness, independent review |
+| **Deferrals waived** | **0** |
+| **Production** | **NO-GO** preserved |
+| **Merge** | **NOT AUTHORIZED** (Owner manual) |
