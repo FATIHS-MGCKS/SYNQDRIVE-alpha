@@ -4,7 +4,7 @@
 |-------|-------|
 | **Logical domain** | **Core** platform (owner domain 2026-11-19) |
 | **Registry coverage status** | `AUDIT_IN_PROGRESS` |
-| **Authority-native status** | Bootstrap V0.1 → **WBI-P0 current-state audit** (2026-12-11) |
+| **Authority-native status** | Bootstrap V0.1 → **WBI-P0** merged → **WBI-P1 target architecture** (2026-12-12) |
 | **Production baseline** | **NOT_STARTED** |
 | **Canonical path** | `architecture/whatsapp/` (do **not** create a parallel WhatsApp authority) |
 
@@ -31,6 +31,9 @@
 13. [`evidence/WBI_P0_OWNER_APPROVAL_EVIDENCE.md`](evidence/WBI_P0_OWNER_APPROVAL_EVIDENCE.md)
 14. [`WBI_P0_COMPLETION_EVIDENCE.md`](WBI_P0_COMPLETION_EVIDENCE.md)
 15. [`research/CHANGE_LEDGER.md`](research/CHANGE_LEDGER.md)
+16. [`p1/TARGET_ARCHITECTURE.md`](p1/TARGET_ARCHITECTURE.md) — **P1 target** (implementation **not** authorized)
+17. [`evidence/WBI_P1_PREDECESSOR_ADMISSION.md`](evidence/WBI_P1_PREDECESSOR_ADMISSION.md)
+18. [`evidence/WBI_P1_COMPLETION_EVIDENCE.md`](evidence/WBI_P1_COMPLETION_EVIDENCE.md)
 
 ## Implementation anchors (code)
 

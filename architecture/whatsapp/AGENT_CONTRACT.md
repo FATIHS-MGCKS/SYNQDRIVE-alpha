@@ -2,7 +2,9 @@
 
 **Status:** `AUDIT_IN_PROGRESS` — P0 closeout complete; **not** `AUTHORITY_ACTIVE`.
 
-**Binding Owner decisions (2026-12-12):** [`decisions/WBI_OWNER_DECISION_REGISTER.md`](decisions/WBI_OWNER_DECISION_REGISTER.md) — **7 / 7 APPROVED**; **no** P1 implementation authorized by register alone.
+**Binding Owner decisions (2026-12-12):** [`decisions/WBI_OWNER_DECISION_REGISTER.md`](decisions/WBI_OWNER_DECISION_REGISTER.md) — **7 / 7 APPROVED**.
+
+**P1 target (2026-12-12):** [`p1/TARGET_ARCHITECTURE.md`](p1/TARGET_ARCHITECTURE.md) + `p1/*_CONTRACT.md` — design contracts only; **runtime implementation requires separate WBI-P2 Owner admission**.
 
 ## Binding domain rules
 
