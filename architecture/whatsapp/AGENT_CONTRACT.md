@@ -4,7 +4,9 @@
 
 **Binding Owner decisions (2026-12-12):** [`decisions/WBI_OWNER_DECISION_REGISTER.md`](decisions/WBI_OWNER_DECISION_REGISTER.md) — **7 / 7 APPROVED**.
 
-**P1 target (2026-12-12):** [`p1/TARGET_ARCHITECTURE.md`](p1/TARGET_ARCHITECTURE.md) + `p1/*_CONTRACT.md` — design contracts only; **runtime implementation requires separate WBI-P2 Owner admission**.
+**P1 target (2026-12-12):** [`p1/TARGET_ARCHITECTURE.md`](p1/TARGET_ARCHITECTURE.md) + `p1/*_CONTRACT.md` — design contracts only.
+
+**P2 master plan (2026-12-12):** [`MASTER_IMPLEMENTATION_PLAN.md`](MASTER_IMPLEMENTATION_PLAN.md) + [`p2/IMPLEMENTATION_PHASE_REGISTER.md`](p2/IMPLEMENTATION_PHASE_REGISTER.md) — phases WBI-P3…P13 + RELEASE; **runtime implementation requires separate WBI Owner Plan Admission**; **autonomous merge NOT AUTHORIZED**.
 
 **P2 plan (2026-12-12):** [`p2/`](p2/) Master Implementation Plan registers — documentation only; [`p2/PROPOSED_AUTONOMOUS_ADMISSION_RECORD.md`](p2/PROPOSED_AUTONOMOUS_ADMISSION_RECORD.md) is **`PROPOSED` / NOT ACTIVE** (no autonomous merge or implementation granted by the P2 docs pack).
 
