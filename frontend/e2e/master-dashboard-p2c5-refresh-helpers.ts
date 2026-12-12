@@ -25,6 +25,8 @@ export const P2C5_REFRESH_LABEL: Record<SupportedLocale, string> = Object.fromEn
 
 export type P2c5OperationalRouteOpts = {
   delayMs?: number;
+  /** Applied only when call > 1; falls back to `delayMs`. */
+  backgroundDelayMs?: number;
   refreshFailsWith500?: boolean;
   initialFailsWith500?: boolean;
   body?: MasterDashboardOperationalDto;
@@ -63,8 +65,12 @@ export function operationalRouteHandler(page: Page, opts: P2c5OperationalRouteOp
       opts.requestCounter.hits = call;
     }
     const isRefresh = call > 1;
-    if ((opts.delayMs ?? 0) > 0) {
-      await new Promise((r) => setTimeout(r, opts.delayMs));
+    const delay =
+      isRefresh && opts.backgroundDelayMs != null
+        ? opts.backgroundDelayMs
+        : (opts.delayMs ?? 0);
+    if (delay > 0) {
+      await new Promise((r) => setTimeout(r, delay));
     }
     if (call === 1 && opts.initialFailsWith500) {
       await route.fulfill({ status: 500, contentType: 'application/json', body: '{}' });

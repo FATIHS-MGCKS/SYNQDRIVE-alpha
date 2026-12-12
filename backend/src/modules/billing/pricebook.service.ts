@@ -346,19 +346,6 @@ export class PricebookService {
     });
   }
 
-  async patchDraftVersion(
-    priceVersionId: string,
-    patch: {
-      lockVersion: number;
-      versionLabel?: string;
-      effectiveFrom?: Date | null;
-      tierMode?: BillingTierMode;
-    },
-    actorUserId?: string,
-  ) {
-    return this.mutations.patchDraftVersionLegacy(priceVersionId, patch, actorUserId);
-  }
-
   async saveDraftVersion(
     priceVersionId: string,
     input: SaveDraftMutationInput,
@@ -392,15 +379,6 @@ export class PricebookService {
     opts?: { versionLabel?: string; tierMode?: BillingTierMode; actorUserId?: string },
   ) {
     return this.mutations.createDraftVersion(priceBookId, opts ?? {});
-  }
-
-  async replaceDraftTiers(
-    priceVersionId: string,
-    lockVersion: number,
-    tiers: UpsertTierInput[],
-    actorUserId?: string,
-  ) {
-    return this.mutations.replaceDraftTiersLegacy(priceVersionId, lockVersion, tiers, actorUserId);
   }
 
   async publishVersion(

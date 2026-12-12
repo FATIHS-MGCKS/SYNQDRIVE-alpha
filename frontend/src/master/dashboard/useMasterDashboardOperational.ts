@@ -101,7 +101,7 @@ export function useMasterDashboardOperational(): UseMasterDashboardOperationalRe
   useEffect(() => {
     void load(false, 'initial');
     const interval = setInterval(
-      () => void load(true, 'background'),
+      () => void load(false, 'background'),
       loadFrontendMasterDashboardP2b3Budget().OPERATIONAL_REFRESH_MS,
     );
     return () => clearInterval(interval);

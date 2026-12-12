@@ -33,6 +33,21 @@ Coordinator fetched open PRs on `SYNQDRIVE-alpha`; **no PR exclusively reserved 
 
 **P0 reserved no implementation scope** — documentation branch isolated under `architecture/outbound-email/`.
 
+## P1 reconciliation (Owner OD 10/10 — coordination unchanged, gates clarified)
+
+| OD | Workstream admission required before implementation |
+|----|------------------------------------------------------|
+| OD-001 | Users & IAM (+ EMI dispatch PR) |
+| OD-005 | Billing SaaS + Product Catalog (SKU slug, EUR 0 price) |
+| OD-008 Master | Platform Admin / Master FEUX (EMC tabs) |
+| OD-008 Org | Communication Center / Rental FEUX (CC Email channel) |
+| OD-006 | Billing (usage records) + EMI quota service |
+| OD-007 | Notifications optional alignment; EMI owns suppression store |
+
+**Active write-scope conflicts:** None reserved for EMI implementation in P1. **MA-DASH-P3** and **EMI** both touch `platform-integrations` in future — coordinate via OD-008 before concurrent EMC edits.
+
+**PRS / marketing:** OD-010 forbids prospect/newsletter paths through EMI without separate PRS operation.
+
 ## Future EMI-P1+ write-scope overlaps (coordination gates)
 
 | Overlap ID | Affected authority | Paths (anticipated) | Responsible workstream | EMI depends on | Coordination gate | Safe sequence |

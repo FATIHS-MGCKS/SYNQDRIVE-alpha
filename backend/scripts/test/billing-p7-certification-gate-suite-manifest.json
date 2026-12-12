@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "phase": "P7-PR2",
+  "failClosed": true,
+  "certificationState": "RELEASE_READY_AWAITING_OWNER_AUTHORIZATION",
+  "releaseReadyTarget": "RELEASE_READY_AWAITING_OWNER_AUTHORIZATION",
+  "releaseReadyAchieved": true,
+  "releaseReadyAttestation": "architecture/billing-saas/evidence/BILLING_P7_RELEASE_READY_ATTESTATION_2026-12-11.md",
+  "mandatoryGates": [
+    {
+      "id": "GATE_P7_LEGACY_REMOVED",
+      "description": "Legacy PATCH/PUT tier adapters absent; composite SaveDraft remains",
+      "npmScript": "test:billing:pricebook:p7:certification:legacy"
+    },
+    {
+      "id": "GATE_P7_TRACEABILITY",
+      "description": "F10/G06 machine traceability over mandatory acceptance matrix rows",
+      "npmScript": "test:billing:pricebook:p7:certification:traceability"
+    },
+    {
+      "id": "GATE_P7_IAM_MFA_MATRIX",
+      "description": "IAM-MFA matrix bindings (S-4 / OWN-04)",
+      "npmScript": "test:billing:pricebook:p7:certification:iam-mfa"
+    },
+    {
+      "id": "GATE_P7_P1R_DISPOSABLE",
+      "description": "P1R schema validation on disposable PostgreSQL + classification artifact",
+      "npmScript": "test:billing:pricebook:p7:certification:p1r"
+    },
+    {
+      "id": "GATE_P7_RELEASE_READY",
+      "description": "RELEASE_READY_AWAITING_OWNER_AUTHORIZATION attestation contract",
+      "npmScript": "test:billing:pricebook:p7:certification:release-ready"
+    }
+  ]
+}

@@ -10,8 +10,16 @@ import { VehicleProviderConsentService } from '@modules/vehicles/vehicle-provide
 import { AuditService } from '@modules/activity-log/audit.service';
 import { ActivityAction, ActivityEntity } from '@prisma/client';
 import { isVehicleRegistryOperationalActive } from '@modules/vehicle-onboarding/registry/vehicle-registry-operational.util';
+import {
+  HighMobilityWebhookDeliveryService,
+  type HmAppContainerKey,
+} from './high-mobility-webhook-delivery.service';
+import {
+  normalizeHmWebhookPayload,
+  type HmNormalizedWebhookPayload,
+} from './high-mobility-webhook-payload.parser';
 
-export type HmAppContainerKey = 'healthApp' | 'telemetryApp';
+export type { HmAppContainerKey };
 
 @Injectable()
 export class HighMobilityWebhookService {
@@ -23,7 +31,41 @@ export class HighMobilityWebhookService {
     private readonly hmSignalUsage: HmSignalUsageService,
     private readonly providerConsent: VehicleProviderConsentService,
     private readonly audit: AuditService,
+    private readonly webhookDelivery: HighMobilityWebhookDeliveryService,
   ) {}
+
+  /**
+   * Claim delivery id (when present) then process normalized payload (NC-03.2 / HM-F-026–027).
+   */
+  async ingestWebhook(
+    rawPayload: unknown,
+    options: {
+      appContainer: HmAppContainerKey;
+      deliveryId?: string;
+      payloadSha256?: string;
+    },
+  ): Promise<{ duplicate: boolean }> {
+    const normalized = normalizeHmWebhookPayload(rawPayload);
+    if (options.deliveryId?.trim()) {
+      const claim = await this.webhookDelivery.claimDelivery(
+        options.deliveryId,
+        options.appContainer,
+        {
+          eventType: normalized.canonicalEvent,
+          payloadSha256: options.payloadSha256,
+        },
+      );
+      if (claim === 'duplicate') {
+        return { duplicate: true };
+      }
+    } else {
+      this.logger.warn(
+        `HM webhook [${options.appContainer}]: missing X-HM-Delivery — idempotency not enforced (HM-F-026)`,
+      );
+    }
+    await this.processWebhook(normalized, options.appContainer, rawPayload);
+    return { duplicate: false };
+  }
 
   /**
    * Verify HMAC-SHA256 webhook signature for a specific app-container.
@@ -78,10 +120,15 @@ export class HighMobilityWebhookService {
   }
 
   async processWebhook(
-    payload: HmWebhookPayloadDto,
+    payload: HmWebhookPayloadDto | HmNormalizedWebhookPayload,
     appContainer: HmAppContainerKey = 'healthApp',
+    auditPayload: unknown = payload,
   ): Promise<void> {
-    const { event, vin, vehicleId, status } = payload;
+    const event =
+      'canonicalEvent' in payload && payload.canonicalEvent
+        ? payload.canonicalEvent
+        : payload.event;
+    const { vin, vehicleId } = payload;
     this.logger.log(`HM webhook [${appContainer}]: event=${event} vin=${vin} vehicleId=${vehicleId}`);
 
     // Scope search to the correct app-container type
@@ -111,11 +158,11 @@ export class HighMobilityWebhookService {
         this.logger.warn(`HM webhook [${appContainer}]: no matching vehicle for vin=${vin} vehicleId=${vehicleId}`);
         return;
       }
-      await this.handleWebhookEvent(fallback, event, vehicleId, appContainer, payload);
+      await this.handleWebhookEvent(fallback, event, vehicleId, appContainer, auditPayload);
       return;
     }
 
-    await this.handleWebhookEvent(hmRecord, event, vehicleId, appContainer, payload);
+    await this.handleWebhookEvent(hmRecord, event, vehicleId, appContainer, auditPayload);
   }
 
   private async handleWebhookEvent(
@@ -123,7 +170,7 @@ export class HighMobilityWebhookService {
     event: string | undefined,
     vehicleId: string | undefined,
     appContainer: HmAppContainerKey,
-    payload: HmWebhookPayloadDto,
+    payload: unknown,
   ): Promise<void> {
     const oldStatus = hmRecord.clearanceStatus as string;
 
