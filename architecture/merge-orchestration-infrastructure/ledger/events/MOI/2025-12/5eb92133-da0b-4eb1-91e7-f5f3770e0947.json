@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "5eb92133-da0b-4eb1-91e7-f5f3770e0947",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-12T21:20:09Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MOI-LITE-04-MERGED",
+      "2026-12-12",
+      "Merge Orchestration Infrastructure",
+      "[#2656](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2656)",
+      "merge `05dd5437d113987dd2dfa16e306e3f6229507f16` on `main`; certified PR HEAD `085a5d560732a46d5d0800e1b5a451cc05b6957a`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Certification harness + matrix audit; activation runbooks prep; NO Normal Mode",
+      "[`evidence/MOI_LITE_LITE04_MERGE_COMPLETION_2026-12-12.md`](../evidence/MOI_LITE_LITE04_MERGE_COMPLETION_2026-12-12.md) · [`evidence/MOI_LITE_LITE04_CERTIFICATION_PACKAGE_2026-12-12.md`](../evidence/MOI_LITE_LITE04_CERTIFICATION_PACKAGE_2026-12-12.md)",
+      "P2B.5 run [49023409663](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49023409663) success @ `085a5d560`",
+      "**Owner** Normal Mode activation (O-06…O-10, V1.2)"
+    ]
+  },
+  "refs": [
+    "architecture/merge-orchestration-infrastructure/certification/README.md",
+    "architecture/merge-orchestration-infrastructure/p1/NORMAL_MODE_ACTIVATION_RUNBOOK.md"
+  ],
+  "predecessor_event_id": "e72d82bc-49ad-4299-b174-4db451115a06"
+}
