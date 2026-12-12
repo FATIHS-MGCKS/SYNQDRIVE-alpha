@@ -9,3 +9,5 @@ Append-only. Platform-wide ledger: [`../platform-reorientation/PROGRESS_LEDGER.m
 | 2026-12-11 | EMI-P1-TARGET | `cursor/emi-p1-target-architecture-6faf` | `d6d2b06ab` | Owner OD 10/10 + target contracts | `P1_TARGET_ARCHITECTURE_REPORT.md` |
 | 2026-12-11 | EMI-P1-FINAL-SEAL-RECOVERY | `cursor/emi-p1-target-architecture-6faf` | `48c40f030` | Predecessor admission recovery + seal | `evidence/P1_FINAL_SEAL_EVIDENCE.md` |
 | 2026-12-11 | EMI-P1-MAIN-REBASE | `cursor/emi-p1-target-architecture-6faf` | `4194db2dd` | Rebase onto `main` @ `d9ae5b4b8`; ledger conflict resolved | `evidence/P1_FINAL_SEAL_EVIDENCE.md` § Main rebase |
+| 2026-12-12 | EMI-P1-MERGED | `main` | `aa826c2d8` | Owner merged PR #2625 | `evidence/P1_FINAL_SEAL_EVIDENCE.md` |
+| 2026-12-12 | EMI-P2-PLAN | `cursor/emi-p2-master-implementation-plan-6faf` | (P2 PR tip) | Master implementation plan P3–P8 documentation | `MASTER_IMPLEMENTATION_PLAN.md`, `evidence/P2_PLAN_CERTIFICATION_REPORT.md` |
