@@ -260,6 +260,19 @@
 
 ---
 
+## PRS-OD-PLAN-ADMIT — Master Implementation Plan admission (2026-12-12)
+
+| | |
+|-|-|
+| **Status** | **APPROVED** — effective on merge of final admission documentation PR to `main` |
+| **Immutable plan SHA** | `9922e0e080ebda006c666ab2e1dc199c8eff22b8` (normative digest `97525b7a987bff73abcfd4bd18d04a4022f905353ae5431d6ef25c5ddfdd9d25`) |
+| **P2 merge SHA** | `a0c1a3c87d6ab2589b7be538f0f20c318720d64b` ([#2641](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2641)) |
+| **Autonomous phases** | PRS-P3–P8 implementation/merge after all gates; P8 final Owner attestation separate; P9 separate admission |
+| **Record** | [`plans/PRS_PLAN_ADMISSION_RECORD.md`](../plans/PRS_PLAN_ADMISSION_RECORD.md) |
+| **Evidence** | [`evidence/P2_FINAL_OWNER_ADMISSION_EVIDENCE.md`](../evidence/P2_FINAL_OWNER_ADMISSION_EVIDENCE.md) |
+
+---
+
 ## Owner parameter decisions (canonical — P1 consolidation 2026-12-11)
 
 | ID | Option | Name | Status |
