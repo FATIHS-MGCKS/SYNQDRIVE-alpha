@@ -5,7 +5,7 @@
 | **Workstream** | WBI-P1 target architecture (documentation only) |
 | **Status** | **PROPOSED** — handoff contract only; VAI remains in P0/P1 voice workstreams |
 | **Implementation** | **NOT AUTHORIZED** by this document |
-| **Capability** | CAP-32 — WhatsApp Calling (**NOT_APPLICABLE** to WBI messaging module) |
+| **Capability** | CAP-32 — WhatsApp Calling (provider integration **in scope** for P1 target; distinct from ordinary messaging) |
 
 ## 1. Purpose
 
@@ -25,7 +25,7 @@ Clarify boundary between **WhatsApp Cloud messaging** (WBI) and **telephony / vo
 |---------|-----------------|-----------|-----------------|
 | WhatsApp **messages** (text, media, templates, flows) | **WBI** | Meta Cloud API Graph | CC WhatsApp thread |
 | PSTN / SIP / Twilio **voice** | **VAI** | Twilio (prod) + voice webhook pipeline | CC Voice pane |
-| WhatsApp **Calling** (Meta calling product) | **Not WBI** unless Owner extends | Meta Calling API | **PROPOSED:** VAI or dedicated integration — **not** `backend/src/modules/whatsapp/` |
+| WhatsApp **Calling** (Meta calling product) | **WBI** (provider events + eligibility) + **VAI** (audio session / STT-TTS) | Meta Calling API → WBI ingress → VAI handoff | CC shows call state on WhatsApp thread; audio UI via VAI/CC voice surfaces |
 
 **Rule:** WBI **must not** implement PSTN routing, call recording, or Twilio voice webhooks under the WhatsApp module namespace.
 

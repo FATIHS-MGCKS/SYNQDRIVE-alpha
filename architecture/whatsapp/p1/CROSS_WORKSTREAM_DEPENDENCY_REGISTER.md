@@ -47,7 +47,7 @@
 | ID | Dependency | Status | Notes |
 |----|------------|--------|-------|
 | VAI-01 | Async webhook worker pattern | **VERIFIED** | Voice module has queue/replay; WA gap P0-005 |
-| VAI-02 | WhatsApp Calling product | **VERIFIED** | CAP-32 **NOT_APPLICABLE** unless Owner extends |
+| VAI-02 | WhatsApp Calling handoff (WBI ingress → VAI session) | **PROPOSED** | CAP-32; see [`WHATSAPP_CALLING_VAI_HANDOFF.md`](WHATSAPP_CALLING_VAI_HANDOFF.md); VAI producer contract pending |
 | VAI-03 | Click-to-call from WA thread | **PROPOSED** | Optional future; explicit admission required |
 
 ## 5. MOI (merge orchestration)
