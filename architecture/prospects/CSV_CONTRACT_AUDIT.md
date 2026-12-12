@@ -9,7 +9,7 @@
 | Dynamic generator endpoint | **Absent** |
 | Owner requirement (OWNER-OBS-02) | **Unmet** — see PRS-F-003 |
 
-P0 **draft** headers (30 columns, reconciled to 27 historical business fields): [fixtures/synthetic-template-headers.csv](fixtures/synthetic-template-headers.csv). **Not finalized** — see [FIELD_MAPPING_MATRIX.md](FIELD_MAPPING_MATRIX.md) § Reconciliation.
+**v1.1 proposed** headers (46 columns): [fixtures/research-template-headers.v1.csv](fixtures/research-template-headers.v1.csv) (mirrored by [fixtures/synthetic-template-headers.csv](fixtures/synthetic-template-headers.csv)). P0 **30-column** minimum retained in decision record; seal expands semantics — see [CSV_RESEARCH_CONTRACT_V1.md](CSV_RESEARCH_CONTRACT_V1.md).
 
 **26→30 header correction (P0 seal):** First audit draft had 26 columns and omitted `external_research_id`, `instagram`, `facebook`, and `fleet_status` relative to the historical workbook. The draft was expanded so **no historical business column is silently dropped** (splits documented for fleet count vs confidence; `country` remains additive).
 
