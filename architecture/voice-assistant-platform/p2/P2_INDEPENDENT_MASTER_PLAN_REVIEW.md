@@ -5,7 +5,7 @@
 | **Reviewer** | Independent explore reviewer (`bc-eccfe809`) + Coordinator remediation |
 | **Reviewed operation** | `SYNQDRIVE_VAI_P2_MASTER_IMPLEMENTATION_PLAN_PREPARATION` |
 | **Reviewed content** | `architecture/voice-assistant-platform/p2/*` normative set |
-| **Reviewed candidate SHA** | _(filled at terminal certification)_ |
+| **Reviewed candidate SHA** | `fcb85fe3d25f9bc0facc090f3648ab10c34529f5` |
 | **Initial review** | FAIL (49 subphases; autonomy mismatch; graph vs F-03/G-01) |
 | **Remediation** | H-05 added; autonomy 23/22/5; graph C→G/H; partial-order table |
 

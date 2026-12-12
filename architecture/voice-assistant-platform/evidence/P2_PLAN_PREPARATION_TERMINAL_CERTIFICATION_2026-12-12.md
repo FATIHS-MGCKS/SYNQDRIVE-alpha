@@ -6,8 +6,9 @@
 | **PLAN_STATUS** | `DRAFT_NON_ADMITTED` |
 | **PR** | [#2660](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2660) |
 | **Branch** | `cursor/vai-p2-master-implementation-plan-2e4d` |
-| **Plan certified HEAD** | `fcb85fe3d25f9bc0facc090f3648ab10c34529f5` |
-| **Exact-head CI** | **PASS** — workflow `49029999571` (P2B.5 gate success) |
+| **FINAL_REMOTE_HEAD_SHA** | `4a434ab2fad10669e9e41a8faef6851076380644` |
+| **PLAN_CONTENT_CANDIDATE_SHA** | `fcb85fe3d25f9bc0facc090f3648ab10c34529f5` |
+| **Exact-head CI** | **PASS** — P2B.5 workflow `49036067606` (gate success) |
 | **Independent review** | PASS — [`p2/P2_INDEPENDENT_MASTER_PLAN_REVIEW.md`](../p2/P2_INDEPENDENT_MASTER_PLAN_REVIEW.md) |
 | **PLAN_CONTENT_SHA256** | `e6faa845f641bc6f779faf32780365c7b062dbf1f29db0f5212dd6a2fb9d3b13` |
 | **Implementation** | **NOT AUTHORIZED** |
@@ -22,14 +23,14 @@
 | #2640 P1 | YES | `d27fa155464237b720394e6dfe0a5a7bb3ca934b` |
 | #2654 closeout | YES | `be5ea48699618a2bdb3529620a2f7981fc1aa7bb` |
 
-## CI runs (plan HEAD `fcb85fe3d`)
+## CI runs (FINAL HEAD `4a434ab2f`)
 
 | Run ID | Workflow |
 |--------|----------|
-| 49029999571 | Master Dashboard — P2B.5 integrated certification CI |
-| 49029999556 | MOI ledger validate |
-| 49029999538 | Module registry governance |
-| 49029999533 | S4A PostgreSQL integration |
-| 49029999535 | i18n Governance — New Debt Gate |
+| 49036067606 | Master Dashboard — P2B.5 integrated certification CI |
+| 49036067611 | MOI ledger validate |
+| 49036067698 | Module registry governance |
+| 49036067599 | S4A PostgreSQL integration |
+| 49036067615 | i18n Governance — New Debt Gate |
 
 **PLAN_PREPARATION_VERDICT=PASS**
