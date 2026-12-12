@@ -64,11 +64,21 @@ Cross-check: `FINDINGS_REGISTER.md`, `FINDINGS_COVERAGE_MATRIX.md`, `DEFERRED_VE
 
 **P2-blocking count:** **0**
 
-**Reviewed HEAD SHA:** `TBD` — update on push with final remote HEAD.
+**Reviewed HEAD SHA (primary):** `9922e0e080ebda006c666ab2e1dc199c8eff22b8` — P2 PR #2641 sole commit; normative bundle unchanged thereafter.
+
+## 6. Final candidate re-confirmation (terminal reconciliation)
+
+| Field | Value |
+|-------|-------|
+| Reviewer ID | `bc-b845a353-d5c1-53d7-89ea-0616a65e3a16` |
+| Commit | `9922e0e080ebda006c666ab2e1dc199c8eff22b8` |
+| Scope | Normative paths per [`P2_NORMATIVE_PLAN_MANIFEST.md`](../P2_NORMATIVE_PLAN_MANIFEST.md) |
+| Verdict | **PASS** |
+| Note | Independent of primary reviewer; confirms no decision drift at pinned candidate. |
 
 ---
 
-## 6. SIGNATURE
+## 7. SIGNATURE
 
 | Field | Value |
 |-------|-------|

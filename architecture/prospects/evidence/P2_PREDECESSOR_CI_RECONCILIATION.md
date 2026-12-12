@@ -41,3 +41,18 @@
 
 - Independent review **APPROVE** @ `d2cec2d808bb6cfa6403fab12cd79ef7a20f60e9` — [`P1_INDEPENDENT_ARCHITECTURE_REVIEW.md`](P1_INDEPENDENT_ARCHITECTURE_REVIEW.md)
 - Owner decisions **20/20**, parameters **4/4** — merged on `main` via #2618
+
+---
+
+## Appendix A — subsequent exact-head completion (append-only)
+
+**SHA:** `3d2f204e99dc84629f56b9b4885943e6380e50c4` (unchanged; **not** a merge-time rewrite)
+
+| Observation | GitHub evidence (2026-12-12) |
+|-------------|------------------------------|
+| All workflow aggregates | **SUCCESS** on pre-merge PR branch after Owner merge |
+| Master Dashboard integrated CI | Workflow run [48952715729](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48952715729) — `conclusion=success`, `head_sha=3d2f204e9` |
+| CI gate (Master Dashboard certification) | `conclusion=success` (job in run 48952715729) |
+| Check-runs rollup | **16** `success`, **2** `skipped`, **0** failure |
+
+**Classification addendum:** `PREDECESSOR_EXACT_HEAD_CI_SUBSEQUENT=COMPLETE_AT_SHA` — reconciles Owner subscription observation; **does not** change `INCOMPLETE_AT_OWNER_MERGE` historical fact in § Discrepancy above.
