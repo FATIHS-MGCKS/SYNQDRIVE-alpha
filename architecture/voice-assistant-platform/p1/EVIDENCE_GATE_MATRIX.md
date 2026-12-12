@@ -45,7 +45,7 @@ flowchart LR
 |----|--------|-------|-----------|------|
 | RO-VAI-01 | Production VPS | Env **key names** + flag booleans | No secrets | Before IMP plan |
 | RO-VAI-02 | Production DB | Aggregate voice table counts | No PII | Before migration |
-| RO-VAI-03 | Twilio/EL APIs | Read inventory | No auth tokens in repo | Before ODC-VAI-001 approval |
+| RO-VAI-03 | Twilio/EL APIs | Read inventory | No auth tokens in repo | Before **binding topology activation** (ODC-VAI-001 direction approved CONDITIONAL F+) |
 | RO-VAI-04 | Stripe dashboard | Voice SKU mapping read | No secret keys | Before paid launch design lock |
 | RO-VAI-05 | Staging Master FE | Playwright screenshots | Sanitized data | Before UX sign-off |
 

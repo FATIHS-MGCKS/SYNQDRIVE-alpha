@@ -15,11 +15,15 @@
 
 **Implementierung / Merge / Produktion:** weiterhin **NICHT** autorisiert. **NO-GO** unverändert.
 
-## Entscheidungsreihenfolge (Vorschlag)
+## Entscheidungsreihenfolge (Implementierung — Vorschlag)
 
 1. **ODC-VAI-001** Topologie → 2. **ODC-VAI-003** Entitlement → 3. **ODC-VAI-005** Billing → 4. **ODC-VAI-COM-01..04** Trial-Limits → 5. **ODC-VAI-004** Master UX → 6. **ODC-VAI-007** MCP → 7. **ODC-VAI-002** Produktionsaktivierung → übrige COM/COM-Parameter
 
 ---
+
+## Historischer P1-Entwurf (SUPERSEDED 2026-12-12)
+
+**Bindend:** nur [`decisions/DECISION_REGISTER.md`](../decisions/DECISION_REGISTER.md) § P1 Owner decisions (consolidated). Abschnitte unten dokumentieren **Optionen und Koordinator-Empfehlungen vor Owner-Review** — nicht den aktuellen Genehmigungsstand.
 
 ## Technische Architektur
 
@@ -199,5 +203,6 @@
 | Metrik | Wert |
 |--------|------|
 | Kandidaten gesamt | **21** |
-| In dieser Operation genehmigt | **0** |
+| In Konsolidierung 2026-12-12 genehmigt | **21** (1× conditional: ODC-VAI-001) |
+| P1-Entwurfsoperation (historisch) genehmigt | **0** |
 | Neue IDs erfunden | **0** |

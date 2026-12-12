@@ -31,7 +31,7 @@ Free customer pricing **≠** unlimited provider spend (COM-04).
 | Browser simulation only | Low | Good for step 11 default |
 | Real PSTN test | Higher | Opt-in, Master policy, DEFERRAL-04 |
 
-**Recommended hybrid (unapproved):** Simulation + **optional** limited PSTN test with hard provider spend ceiling (ODC-VAI-COM-01,04,13).
+**Owner-approved (COM-01 D+):** Regular EUR **0.00** add-on **and** configurable limited trial — simulation default + optional limited PSTN with hard provider spend ceiling (COM-04, COM-13).
 
 ## Metering target
 

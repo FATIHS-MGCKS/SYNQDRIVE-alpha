@@ -14,6 +14,8 @@
 - Free test/trial must **not** imply unlimited provider spending (Twilio/ElevenLabs).
 - Canonical commercial authority remains **Billing & Pricebook** + existing `voice-billing` minute ledger — no parallel Voice billing product.
 
-## P1 decision topics (commercial parameters unapproved)
+## P1 Owner decisions (2026-12-12 consolidated)
 
-See `DECISION_REGISTER.md` § Commercial ODC expansion (`ODC-VAI-COM-*`).
+**21/21** commercial and technical options approved — see `DECISION_REGISTER.md` § P1 Owner decisions and `p1/OWNER_DECISION_COVERAGE_MATRIX.md`. **Numeric** parameters (trial minutes, budgets, retention days) remain **unapproved** unless separately recorded.
+
+Historical pre-consolidation candidate list: `DECISION_REGISTER.md` § historical — pre-consolidation.

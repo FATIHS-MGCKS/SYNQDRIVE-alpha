@@ -53,6 +53,8 @@ Append-only. P0 records **existing** binding decisions, **P0 Owner administrativ
 
 ## P1 Owner Decision candidates (historical — pre-consolidation)
 
+**SUPERSEDED 2026-12-12** — authoritative status is § **P1 Owner decisions (consolidated)** above.
+
 | Candidate ID | Topic | Why Owner |
 |--------------|-------|-----------|
 | ODC-VAI-001 | **Target telephony topology** | Competing paths: EL native Twilio import vs SynqDrive TwiML bridge vs future Media Streams — cost, isolation, failover differ |
@@ -64,9 +66,11 @@ Append-only. P0 records **existing** binding decisions, **P0 Owner administrativ
 | ODC-VAI-007 | **Write-tool policy** | MCP controlled writes + human approval vs read-only gateway for initial production |
 | ODC-VAI-008 | **i18n policy for Master control plane** | German-only hardcoded UI vs 9-locale `master.voice.*` packs |
 
-### Commercial ODC expansion (parameters **unapproved**)
+### Commercial ODC expansion (historical snapshot — parameters **unapproved**)
 
-Owner requirements **OR-VAI-CR-01..03** confirmed — see `OWNER_REQUIREMENTS.md`. Each row needs P1 Owner choice:
+**SUPERSEDED 2026-12-12** — Owner chose options in consolidated §; numeric parameters still unapproved.
+
+Owner requirements **OR-VAI-CR-01..03** confirmed — see `OWNER_REQUIREMENTS.md`. (Historical: each row needed P1 Owner choice.)
 
 | Candidate ID | Topic |
 |--------------|-------|
