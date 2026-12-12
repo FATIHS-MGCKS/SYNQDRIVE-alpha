@@ -28,3 +28,15 @@
 | **FINDINGS_TOTAL** | **27** (was erroneously reported as 36) |
 | **COMPONENTS_EXISTING_TOTAL** | **96** primary-status rows (was erroneously 118 multi-label) |
 | **Verdict** | **CONDITIONAL PASS** — docs seal only; production **NO-GO** preserved |
+
+## VAI-P0-OWNER-ADMISSION-2026-12-12
+
+| Field | Value |
+|-------|-------|
+| **Operation** | `SYNQDRIVE_VAI_P0_FINAL_OWNER_ADMISSION` |
+| **Owner decision** | `VAI-OD-P0-DEFERRAL-01` **APPROVED** (Option A controlled evidence deferral) |
+| **Evidence deferrals** | 6 × **OPEN_DEFERRED** — `EVIDENCE_DEFERRAL_REGISTER.md` |
+| **Production readiness** | **NO-GO** unchanged — not waived |
+| **P1 execution** | **NOT AUTHORIZED** |
+| **Merge** | **Owner manual** — `MERGE_AUTHORIZED=NO` in admission operation |
+| **Artifact** | [`evidence/VAI_P0_OWNER_ADMISSION_2026-12-12.md`](evidence/VAI_P0_OWNER_ADMISSION_2026-12-12.md) |

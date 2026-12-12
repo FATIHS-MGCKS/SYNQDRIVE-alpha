@@ -1,6 +1,14 @@
 # Voice Assistant Platform — decision register (P0)
 
-Append-only. P0 records **existing** binding decisions and **P1 Owner Decision candidates** — no new Owner Decisions in P0.
+Append-only. P0 records **existing** binding decisions, **P0 Owner administrative decisions**, and **P1 Owner Decision candidates**.
+
+## P0 Owner decisions (administrative)
+
+| ID | Status | Scope | Verbatim / reference |
+|----|--------|-------|----------------------|
+| **VAI-OD-P0-DEFERRAL-01** | **APPROVED** | Controlled evidence deferral for P0 administrative closeout only — **not** production certification, finding closure, or implementation authorization | Owner 2026-12-12: „Ich genehmige Option A: kontrollierte Evidence Deferral für VAI P0. Alle Nachweispflichten und das Produktions-NO-GO bleiben bestehen.“ Evidence: [`evidence/VAI_P0_OWNER_ADMISSION_2026-12-12.md`](../evidence/VAI_P0_OWNER_ADMISSION_2026-12-12.md); register: [`evidence/EVIDENCE_DEFERRAL_REGISTER.md`](../evidence/EVIDENCE_DEFERRAL_REGISTER.md) |
+
+**Does not approve:** any `ODC-VAI-001..008` or `ODC-VAI-COM-01..13` candidate; provider topology; production activation; Stripe/provider mutations; merge or deploy.
 
 ## Recorded historical decisions (repository)
 

@@ -87,3 +87,9 @@ Owner dissatisfaction with configuration UX documented as **product requirement*
 ## 8. Seal verdict
 
 **P0 documentation seal:** **CONDITIONAL PASS** — complete for repository scope; production/runtime gaps explicitly deferred; **not** product certification.
+
+**Exact-head CI (seal HEAD):** P2B.5 run [`48884428358`](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48884428358) @ `5a575d554` — **success**.
+
+## 9. Owner administrative admission (2026-12-12)
+
+**Decision:** `VAI-OD-P0-DEFERRAL-01` **APPROVED** (Option A controlled deferral). **Does not** change production NO-GO or close findings. See [`VAI_P0_OWNER_ADMISSION_2026-12-12.md`](VAI_P0_OWNER_ADMISSION_2026-12-12.md).

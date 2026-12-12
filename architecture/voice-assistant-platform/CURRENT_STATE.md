@@ -8,6 +8,8 @@
 | **Registry coverage** | `AUDIT_IN_PROGRESS` — P0 repository audit **COMPLETE**; **not** promoted to `AUTHORITY_ACTIVE` |
 | **Production baseline** | **PARTIAL** — health verified; voice runtime **UNVERIFIED** (see `evidence/PRODUCTION_BASELINE.md`) |
 | **Production readiness** | **NO-GO** for customer-operable AI telephony (inherits 2026-07-18 acceptance until superseded) |
+| **P0 Owner deferral** | **APPROVED** — `VAI-OD-P0-DEFERRAL-01` (2026-12-12); six evidence areas **OPEN_DEFERRED** — see [`evidence/EVIDENCE_DEFERRAL_REGISTER.md`](evidence/EVIDENCE_DEFERRAL_REGISTER.md) |
+| **P0 administrative admission** | **COMPLETE** pending terminal CI on Owner admission documentation commit; manual Owner merge — **not** autonomous |
 
 ## Executive summary
 
