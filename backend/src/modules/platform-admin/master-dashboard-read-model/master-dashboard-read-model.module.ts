@@ -6,6 +6,7 @@ import { HealthModule } from '../../health/health.module';
 import { DimoModule } from '../../dimo/dimo.module';
 import { MasterDashboardReadModelCacheService } from './cache';
 import { MasterDashboardExecutiveKpiReader } from './executive/master-dashboard-executive-kpi.reader';
+import { MasterDashboardOrganizationsSectionReader } from './organizations/master-dashboard-organizations-section.reader';
 import { MasterDashboardReadModelComposer } from './master-dashboard-read-model.composer';
 import { MasterDashboardConnectivitySectionReader } from './readers/master-dashboard-connectivity-section.reader';
 
@@ -14,6 +15,7 @@ import { MasterDashboardConnectivitySectionReader } from './readers/master-dashb
   providers: [
     MasterDashboardConnectivitySectionReader,
     MasterDashboardExecutiveKpiReader,
+    MasterDashboardOrganizationsSectionReader,
     MasterDashboardReadModelCacheService,
     MasterDashboardReadModelComposer,
   ],
