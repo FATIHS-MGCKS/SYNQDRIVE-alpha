@@ -20,20 +20,22 @@ Ownership per [MONOREPO_AGENT_GUARDRAILS.md](../platform-reorientation/MONOREPO_
 | **High Mobility** | — | **No** dependency | Boundary OK |
 | **Physical Device Inventory** | — | **No** dependency | Boundary OK |
 
-## Concurrent workstreams (do not interfere)
+## Concurrent workstreams (main @ 2026-12-11)
 
-Verified from `architecture/platform-reorientation/PROGRESS_LEDGER.md` @ audit baseline:
-
-| Workstream | Scope boundary vs PRS |
+| Workstream | Classification vs PRS |
 |------------|------------------------|
-| **PDI-P0** (#2604 area) | Device inventory hardware — **no** prospect overlap |
-| **HM-P2** | Provider transport — **no** prospect overlap |
-| **MA-DASH-P2B*** | Dashboard status/cache — consumes `totalProspects` only; PRS must not change dashboard contracts without coordination |
-| **USR-P3A*** | Users/invites provisioning — conversion must use org user flows later, not duplicate |
-| **BILLING-PRICEBOOK** | Pricebook publish — independent; conversion must not create billing artifacts silently |
-| **Organizations `AUDIT_IN_PROGRESS`** | Owns org create/lifecycle — **PRS convert must integrate here in P1** |
+| **PDI-P1/P2** (Physical Device Inventory) | Read-only boundary — no schema overlap |
+| **MA-DASH P3** (Master Dashboard read model) | **Stable integration** — `totalProspects` KPI; coordinate KPI definition changes |
+| **Billing P6 pricebook** | **Read-only** for PRS P1 docs; conversion must call Billing authority later |
+| **HM-P0** | No overlap |
+| **Organizations `AUDIT_IN_PROGRESS`** | **Required coordination** — conversion orchestration (PRS-OD-007) |
+| **IAM / Users & Invites** | **Permission & invite contracts** — no PRS-local auth |
+| **AI platform (`backend/src/modules/ai`)** | **Shared file dependency** — PRS consumes `LlmGatewayService`; must not break fleet/chat consumers |
+| **Scaling / DSRG** | Release ordering for migrations & deploy |
 
-**CONCURRENT_WORKSTREAM_BOUNDARIES_VERIFIED:** `YES` (documentation-only PR; no code conflicts).
+Coordination protocol: shared Prisma migrations via ordered P2 PRs; append-only platform ledger; IAM permission changes via IAM authority PR first.
+
+**CONCURRENT_WORKSTREAM_BOUNDARIES_VERIFIED:** **YES** (P1 documentation-only).
 
 ## Safe integration contracts (target P1)
 

@@ -36,6 +36,23 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p3-pr6-polling-optimization-2026-12-11',
+    version: '4.9.5048',
+    title: 'MA-DASH P3-PR6 — internal polling optimization (P3-POLL-01)',
+    summary: [
+      'Shared `master-dashboard-polling-budget` preserves 60s operational refresh; background polls skip redundant network when cache is fresh or tab is hidden.',
+      'Manual refresh unchanged (forced fetch). Provider ingestion cadence explicitly out of scope (OD-MD-P3-POLL-BUDGET).',
+      'CI: `master-dashboard-polling-budget.p3.spec.ts` + frontend `master-dashboard-polling-optimization.p3.test.ts`.',
+    ],
+    reason: 'Master Dashboard V2 P3–P9 DAG P3-PR6 after P3-PR5 merge on main.',
+    previousBehavior: 'Background interval always forced network fetch every 60s despite fresh client cache.',
+    details:
+      'architecture/platform-admin/evidence/P3_PR6_POLLING_OPTIMIZATION_2026-12-11.md; master-dashboard-polling-budget.p3.spec.ts',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-11T23:45:00.000Z',
+  },
+  {
     id: 'ma-dash-p3-pr5-performance-budgets-2026-12-11',
     version: '4.9.5047',
     title: 'MA-DASH P3-PR5 — operational signal performance budgets (P3-PERF-01..03)',
