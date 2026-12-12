@@ -9,6 +9,10 @@ on:
       - 'backend/scripts/test/prisma-migrate-deploy-resilient.sh'
       - '.github/workflows/usr-p2-postgres-ci.yml'
 
+concurrency:
+  group: usr-p2-postgres-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   usr-p2-classify-pr-evidence:
     name: USR-P2 classify PR evidence

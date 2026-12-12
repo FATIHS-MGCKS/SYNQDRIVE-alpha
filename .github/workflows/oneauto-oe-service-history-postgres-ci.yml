@@ -19,6 +19,10 @@ on:
       - '.github/workflows/oneauto-oe-service-history-postgres-ci.yml'
   workflow_dispatch:
 
+concurrency:
+  group: oneauto-oe-service-history-postgres-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

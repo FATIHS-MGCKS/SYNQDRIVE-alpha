@@ -16,6 +16,10 @@ on:
       - 'architecture/**'
       - '.github/workflows/module-registry-governance.yml'
 
+concurrency:
+  group: module-registry-governance-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

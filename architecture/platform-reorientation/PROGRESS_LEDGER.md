@@ -15,6 +15,8 @@
 
 **Binding plan:** [`SYNQDRIVE_ALPHA_PLATFORM_MASTER_PLAN.md`](SYNQDRIVE_ALPHA_PLATFORM_MASTER_PLAN.md)
 
+**Fragment ledger (MOI LITE-01):** Rows at and above `MOI_LEDGER_FROZEN_SNAPSHOT_END` remain the historical manual/frozen table. Rows between `MOI_LEDGER_GENERATED_*` markers are **deterministically generated** from append-only JSON under `architecture/merge-orchestration-infrastructure/ledger/events/` — do not hand-edit.
+
 ---
 
 ## Ledger (chronological)
@@ -431,11 +433,17 @@
 | WBI-P1-TARGET-ARCHITECTURE | 2026-12-12 | WhatsApp Business Infrastructure | [#2642](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2642) | base `main` @ `8037bbcd8c248e650e15be117979172dd837340a`; certified PR HEAD `76239aa74c15d565f25a7a194107f1045e15cef8`; implementation **DENIED** | **OPEN** _(frozen snapshot)_ | **NO** | **NOT_STARTED** | Target architecture + contracts under `whatsapp/p1/` | [`p1/TARGET_ARCHITECTURE.md`](../whatsapp/p1/TARGET_ARCHITECTURE.md) · [`evidence/WBI_P1_COMPLETION_EVIDENCE.md`](../whatsapp/evidence/WBI_P1_COMPLETION_EVIDENCE.md) | exact-head CI PASS (16 success, 2 skipped) | Superseded by **WBI-P1-MERGED** |
 | WBI-P1-MERGED | 2026-12-12 | WhatsApp Business Infrastructure | [#2642](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2642) | merge `341b053c8ec77ab6d17670ae48417f37f9b80ea1` on `main`; certified PR HEAD `76239aa74c15d565f25a7a194107f1045e15cef8` | **MERGED** | **NO** | **NOT_STARTED** | P1 target architecture on `main`; **WBI-P2** admission separate; runtime **NOT** authorized | [`p1/TARGET_ARCHITECTURE.md`](../whatsapp/p1/TARGET_ARCHITECTURE.md) · [`evidence/WBI_P1_COMPLETION_EVIDENCE.md`](../whatsapp/evidence/WBI_P1_COMPLETION_EVIDENCE.md) | Owner merge #2642 | **WBI-P2_MASTER_IMPLEMENTATION_PLAN** |
 
+<!-- MOI_LEDGER_FROZEN_SNAPSHOT_END -->
+
+<!-- MOI_LEDGER_GENERATED_BEGIN sha256=ed03454b9c9343369c8539081419ef9cf4f9d183abe741308b0039dfd610736c fragment_count=2 -->
+| MOI-LITE-OWNER-ADMISSION-MERGED | 2026-12-12 | Merge Orchestration Infrastructure | [#2643](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2643) | merge `695484693e4d5d912e0aefeb522b8e8142811ac0` on `main` | **MERGED** | **NO** | **NOT_APPLICABLE** | Owner admission LITE-01…04; `IMPLEMENTATION_AUTHORIZATION_EFFECTIVE=YES` | [`MOI_LITE_OWNER_ADMISSION_RECORD.md`](../../MOI_LITE_OWNER_ADMISSION_RECORD.md) · [`evidence/MOI_LITE_PREDECESSOR_CI_RECONCILIATION_2026-12-12.md`](../evidence/MOI_LITE_PREDECESSOR_CI_RECONCILIATION_2026-12-12.md) | P2B.5 run [48963722343](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/48963722343) success @ `cfc7875d6` | **LITE-01** implementation |
+| MOI-LITE-01-IMPLEMENTATION | 2026-12-12 | Merge Orchestration Infrastructure | [#2648](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2648) | event-ledger fragments + render CI + validators (LITE-01) | **OPEN** | **NO** | **NOT_APPLICABLE** | Deterministic PROGRESS_LEDGER generated tail; pilot `ledger/events/MOI/**` | [`evidence/LITE01_LEDGER_DETERMINISM_2026-12-12.md`](../evidence/LITE01_LEDGER_DETERMINISM_2026-12-12.md) | `node --test architecture/scripts/moi/ledger-lib.test.mjs` | Autonomous merge when exact-head CI + review pass |
+<!-- MOI_LEDGER_GENERATED_END -->
 ---
 
 ## Maintenance
 
-1. Each substantive Alpha workstream: **append one row** with evidence links — do not paste full change records here.
+1. Each substantive Alpha workstream: **append one ledger event fragment** under `architecture/merge-orchestration-infrastructure/ledger/events/{WORKSTREAM_ID}/{yyyy-mm}/` and run `node architecture/scripts/moi/moi-ledger-render.mjs --write` (or let CI validate the rendered tail). Legacy manual row appends above the frozen snapshot marker are **deprecated** for new workstreams after LITE-01 merge.
 2. After merge: **append** a row with `merge_status` **MERGED** and full 40-char `mergeCommit.oid` — do **not** rewrite frozen init rows.
 3. After owner deploy: update `deploy_status` only in a **new** reconciliation row or documented attestation block — never infer from merge alone.
 4. Reconcile `deploy_status` only from owner-authorized production release records (DSRG/runbook attestation SHA).

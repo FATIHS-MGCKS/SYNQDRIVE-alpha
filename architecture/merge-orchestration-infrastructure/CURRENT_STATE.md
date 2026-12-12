@@ -1,6 +1,6 @@
 # MOI — current state (verified 2026-12-12)
 
-**Epistemic baseline:** P0/P1/P1R/Lite Master Plan **MERGED** on `origin/main` (Lite plan [#2637](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2637); admitted plan pin `cfc7875d6`). [**Owner admission**](MOI_LITE_OWNER_ADMISSION_RECORD.md) **MERGED** [#2643](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2643) @ `695484693e4d5d912e0aefeb522b8e8142811ac0` — **`IMPLEMENTATION_AUTHORIZATION_EFFECTIVE=YES`**; **first package LITE-01**; **no MOI runtime / Normal Mode activation**. Direction: **Lite Hybrid A+C** + **MOI-AMD-001**. Coordinator **V1.1 ACTIVE**. **Not** production VPS audit.
+**Epistemic baseline:** P0/P1/P1R/Lite Master Plan **MERGED** on `origin/main` (Lite plan [#2637](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2637); admitted plan pin `cfc7875d6`). [**Owner admission**](MOI_LITE_OWNER_ADMISSION_RECORD.md) **MERGED** [#2643](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2643) @ `695484693e4d5d912e0aefeb522b8e8142811ac0` — **`IMPLEMENTATION_AUTHORIZATION_EFFECTIVE=YES`**; **first package LITE-01** in flight ([#2648](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2648)): event-ledger fragment store + deterministic `PROGRESS_LEDGER` generated tail + `moi-ledger-*` CI (no merge controller). **MOI runtime / Normal Mode not activated**. Direction: **Lite Hybrid A+C** + **MOI-AMD-001**. Coordinator **V1.1 ACTIVE**. **Not** production VPS audit.
 
 ## Executive summary
 
@@ -88,9 +88,10 @@ No repository-native mutex prevents concurrent `cursor[bot]` merges if multiple 
 | Item | Value |
 |------|-------|
 | MOI-OD-001 … MOI-OD-015 | **APPROVED** (modified options C+/B+/A+/A++) — see [`decisions/MOI_OWNER_DECISION_REGISTER.md`](decisions/MOI_OWNER_DECISION_REGISTER.md) |
-| Implementation | **NOT AUTHORIZED** |
-| MOI-P2 master plan | **NOT ADMITTED** |
-| MOI runtime | **NOT ACTIVE** |
+| LITE-01 implementation | **AUTHORIZED** (admission record) |
+| MOI-P2 full master plan | **SUPERSEDED** by Lite Hybrid |
+| MOI runtime / Normal Mode | **NOT ACTIVE** |
+| Event ledger fragments | **IMPLEMENTED** (pilot workstream `MOI`; validators in CI) |
 | Coordinator V1.1 | **ACTIVE** on `main` ([#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) + closeout [#2627](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2627)) |
 | Coordinator V1.2 (MOI binding) | **PROPOSED only** — not activated in P0 |
 | Additional budget | **EUR 0** |

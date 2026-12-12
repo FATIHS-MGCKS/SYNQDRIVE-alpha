@@ -1,0 +1,38 @@
+name: MOI ledger validate
+
+on:
+  pull_request:
+    paths:
+      - 'architecture/platform-reorientation/PROGRESS_LEDGER.md'
+      - 'architecture/merge-orchestration-infrastructure/ledger/events/**'
+      - 'architecture/scripts/moi/**'
+      - '.github/workflows/moi-ledger-*.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'architecture/platform-reorientation/PROGRESS_LEDGER.md'
+      - 'architecture/merge-orchestration-infrastructure/ledger/events/**'
+      - 'architecture/scripts/moi/**'
+      - '.github/workflows/moi-ledger-*.yml'
+
+concurrency:
+  group: moi-ledger-validate-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: moi-ledger-validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate fragments and generated ledger tail
+        run: node architecture/scripts/moi/moi-ledger-validate.mjs
+      - name: Unit tests (ordering, hash, tamper)
+        run: node --test architecture/scripts/moi/ledger-lib.test.mjs

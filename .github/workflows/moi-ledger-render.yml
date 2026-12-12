@@ -1,0 +1,29 @@
+name: MOI ledger render
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'architecture/merge-orchestration-infrastructure/ledger/events/**'
+      - 'architecture/scripts/moi/**'
+
+concurrency:
+  group: moi-ledger-render-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  render-check:
+    name: moi-ledger-render (dry-run)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Dry-run render matches committed generated tail
+        run: |
+          node architecture/scripts/moi/moi-ledger-render.mjs > /tmp/rendered.md
+          node architecture/scripts/moi/moi-ledger-validate.mjs

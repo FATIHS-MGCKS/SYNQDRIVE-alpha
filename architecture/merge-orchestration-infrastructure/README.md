@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Workstream** | MOI |
-| **Phase** | P1 **MERGED** [#2630](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2630) · P1R **MERGED** [#2634](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2634) · **Lite Master Plan MERGED** [#2637](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2637) @ `65c8adddb` · **Owner admission** [`MOI_LITE_OWNER_ADMISSION_RECORD.md`](MOI_LITE_OWNER_ADMISSION_RECORD.md) — PR **pending** |
+| **Phase** | P1 **MERGED** [#2630](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2630) · P1R **MERGED** [#2634](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2634) · **Lite Master Plan MERGED** [#2637](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2637) · **Owner admission MERGED** [#2643](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2643) · **LITE-01** ledger fragments + render CI |
 | **Registry coverage status** | `AUDIT_IN_PROGRESS` (from `NOT_STARTED`, 2026-12-11) |
 | **Authority-native status** | P0 repository + GitHub API audit **COMPLETE** · no runtime merge controller implemented |
 | **Baseline** | `origin/main` @ `ec513d97de11e73c204a4d29a463f19d1c303041` (audit branch HEAD) |
@@ -64,7 +64,8 @@ Historical full-MOI P1 pack under `p1/` preserved — **superseded for implement
 
 | Document | Purpose |
 |----------|---------|
-| [MOI_LITE_MASTER_IMPLEMENTATION_PLAN.md](MOI_LITE_MASTER_IMPLEMENTATION_PLAN.md) | Executable contract — **not admitted** until Owner pins SHA |
+| [MOI_LITE_MASTER_IMPLEMENTATION_PLAN.md](MOI_LITE_MASTER_IMPLEMENTATION_PLAN.md) | Executable contract — **admitted** @ `cfc7875d6` |
+| [MOI_LITE_OWNER_ADMISSION_RECORD.md](MOI_LITE_OWNER_ADMISSION_RECORD.md) | Active implementation authorization |
 | [MOI_LITE_ACCEPTANCE_AND_CERTIFICATION_MATRIX.md](MOI_LITE_ACCEPTANCE_AND_CERTIFICATION_MATRIX.md) | OD / blocker / test traceability |
 | [MOI_LITE_EXECUTION_AUTHORIZATION_MATRIX.md](MOI_LITE_EXECUTION_AUTHORIZATION_MATRIX.md) | Autonomy vs Owner checkpoints |
 
@@ -72,4 +73,6 @@ Historical full-MOI P1 pack under `p1/` preserved — **superseded for implement
 
 ```bash
 bash architecture/scripts/validate-module-registry.sh
+node architecture/scripts/moi/moi-ledger-validate.mjs
+node --test architecture/scripts/moi/ledger-lib.test.mjs
 ```
