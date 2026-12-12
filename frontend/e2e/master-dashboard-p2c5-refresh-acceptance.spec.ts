@@ -56,9 +56,12 @@ test('P2C.5 REF04/REF06/REF16/REF18 — manual refresh retains content, focus, a
 
 test('P2C.5 REF05/REF18 — scheduled background refresh is non-live', async ({ page }) => {
   await page.clock.install();
-  await openP2c5Dashboard(page, 'en', 'light', { delayMs: 0 });
-  // P3-POLL-01: first interval tick may coalesce while cache age < OPERATIONAL_REFRESH_MS; second tick fetches.
-  await page.clock.fastForward(121_000);
+  await openP2c5Dashboard(page, 'en', 'light', {
+    delayMs: 0,
+    backgroundDelayMs: 12_000,
+  });
+  // Inflight delay applies to background routes only so the aria-hidden indicator stays visible.
+  await page.clock.fastForward(60_500);
   await expect(page.locator('[data-testid="dashboard-background-refresh-indicator"]')).toBeVisible({
     timeout: 10_000,
   });
