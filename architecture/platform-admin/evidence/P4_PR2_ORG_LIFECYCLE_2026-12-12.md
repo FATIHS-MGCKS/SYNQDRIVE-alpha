@@ -6,6 +6,7 @@
 | Inventory | P4-PR2 |
 | Acceptance | P4-ORG-01, P4-ORG-02, P4-KPI-03, P4-KPI-04 |
 | Predecessor | P4-PR1 merged `main` @ `fc68b1958` |
+| PR | [#2652](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2652) |
 | Production | **DENIED** |
 
 ## Deliverables
