@@ -60,8 +60,8 @@ test('P2C.5 REF05/REF18 — scheduled background refresh is non-live', async ({ 
     delayMs: 0,
     backgroundDelayMs: 12_000,
   });
-  // Inflight delay applies to background routes only so the aria-hidden indicator stays visible.
-  await page.clock.fastForward(60_500);
+  // First 60s tick may coalesce (cache age < refresh budget); second tick fetches. Stall refresh routes so indicator is observable.
+  await page.clock.fastForward(121_000);
   await expect(page.locator('[data-testid="dashboard-background-refresh-indicator"]')).toBeVisible({
     timeout: 10_000,
   });
