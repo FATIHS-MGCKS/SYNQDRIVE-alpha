@@ -108,10 +108,12 @@ export function useMasterNavBadges(): MasterNavBadges {
       }));
     };
 
-    const load = async () => {
+    const load = async (scheduledPoll = false) => {
       try {
+        const operationalIntent =
+          scheduledPoll || getOperationalDashboardSnapshot().data ? 'background' : 'initial';
         const operationalPromise = isMasterAdmin()
-          ? fetchOperationalDashboard().catch(() => null)
+          ? fetchOperationalDashboard(false, operationalIntent).catch(() => null)
           : Promise.resolve(null);
         const [operational, mfaStatus, securityAttention, integrationAttention, vehiclesOverview, integrationsDirectory] =
           await Promise.all([
@@ -166,7 +168,7 @@ export function useMasterNavBadges(): MasterNavBadges {
     const unsub = subscribeOperationalDashboard(() => {
       applyOperationalSnapshot();
     });
-    const interval = setInterval(() => void load(), OPERATIONAL_REFRESH_MS);
+    const interval = setInterval(() => void load(true), OPERATIONAL_REFRESH_MS);
     return () => {
       mounted = false;
       unsub();
