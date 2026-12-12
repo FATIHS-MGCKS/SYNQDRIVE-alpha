@@ -1,6 +1,6 @@
 # MOI — current state (verified 2026-12-12)
 
-**Epistemic baseline:** P0/P1/P1R/Lite Master Plan + **Owner admission** **MERGED** on `origin/main` (admission [#2643](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2643) @ `695484693`; plan pin `cfc7875d6`). Direction: **Lite Hybrid A+C** + **MOI-AMD-001**. **`IMPLEMENTATION_AUTHORIZATION_EFFECTIVE=YES`** — **LITE-01** event-ledger fragment store + deterministic `PROGRESS_LEDGER` generated tail + `moi-ledger-*` CI (no merge controller). **MOI runtime / Normal Mode not activated**. Coordinator **V1.1 ACTIVE**. **Not** production VPS audit.
+**Epistemic baseline:** P0/P1/P1R/Lite Master Plan **MERGED** on `origin/main` (Lite plan [#2637](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2637); admitted plan pin `cfc7875d6`). [**Owner admission**](MOI_LITE_OWNER_ADMISSION_RECORD.md) **MERGED** [#2643](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2643) @ `695484693e4d5d912e0aefeb522b8e8142811ac0` — **`IMPLEMENTATION_AUTHORIZATION_EFFECTIVE=YES`**; **first package LITE-01** in flight ([#2648](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2648)): event-ledger fragment store + deterministic `PROGRESS_LEDGER` generated tail + `moi-ledger-*` CI (no merge controller). **MOI runtime / Normal Mode not activated**. Direction: **Lite Hybrid A+C** + **MOI-AMD-001**. Coordinator **V1.1 ACTIVE**. **Not** production VPS audit.
 
 ## Executive summary
 

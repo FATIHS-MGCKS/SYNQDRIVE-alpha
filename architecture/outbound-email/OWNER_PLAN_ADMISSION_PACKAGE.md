@@ -15,10 +15,21 @@
 
 | Flag | State |
 |------|-------|
-| **PLAN_COMPLETE** | YES (upon P2 PR merge) |
-| **PLAN_CERTIFIED** | YES when `evidence/P2_PLAN_CERTIFICATION_REPORT.md` PASS + CI terminal |
-| **OWNER_ADMISSION_PENDING** | YES until Owner signs below |
-| **AUTONOMOUS_IMPLEMENTATION_NOT_YET_AUTHORIZED** | YES |
+| **PLAN_COMPLETE** | YES (P2 #2633 merged) |
+| **PLAN_CERTIFIED** | YES (`evidence/P2_PLAN_CERTIFICATION_REPORT.md`) |
+| **OWNER_ADMISSION_PENDING** | **Superseded** — see `OWNER_PLAN_ADMISSION_RECORD.md` |
+| **AUTONOMOUS_IMPLEMENTATION_NOT_YET_AUTHORIZED** | **Until admission PR merge** |
+
+## Owner plan admission (administrative — does not alter frozen P2 bundle)
+
+Owner instruction **EXPLICITLY_APPROVED_SUBJECT_TO_VERIFICATION** is recorded in:
+
+- [`OWNER_PLAN_ADMISSION_RECORD.md`](OWNER_PLAN_ADMISSION_RECORD.md)
+- [`OWNER_PARAMETER_POLICY_RECORD.md`](OWNER_PARAMETER_POLICY_RECORD.md)
+- [`evidence/OWNER_ADMISSION_PREDECESSOR_GATE.md`](evidence/OWNER_ADMISSION_PREDECESSOR_GATE.md)
+- `DECISION_REGISTER.md` → **EMI-OWNER-PLAN-ADMISSION**
+
+**Effective after Owner merge** of the Owner Plan Admission documentation PR — not before.
 
 ## Owner decision coverage checklist
 
@@ -39,12 +50,12 @@
 
 | Phase | Autonomous implementation | Autonomous merge |
 |-------|---------------------------|------------------|
-| EMI-P3 | ☐ Authorized | ☐ Authorized |
-| EMI-P4 | ☐ Authorized (incl. PV-G1 if checked) | ☐ Authorized |
-| EMI-P5 | ☐ Authorized | ☐ Authorized |
-| EMI-P6 | ☐ Authorized after SKU approval | ☐ Authorized |
-| EMI-P7 | ☐ Authorized | ☐ Authorized |
-| EMI-P8 | ☐ Cert only | ☐ Authorized |
+| EMI-P3 | ☑ After admission PR merge | ☑ After admission PR merge |
+| EMI-P4 | ☑ After admission PR merge (PV-G1 still Owner-gated) | ☑ Eligibility matrix |
+| EMI-P5 | ☑ After admission PR merge | ☑ Eligibility matrix |
+| EMI-P6 | ☑ After admission PR merge; preferred SKU recorded | ☑ Eligibility matrix |
+| EMI-P7 | ☑ After admission PR merge | ☑ Eligibility matrix |
+| EMI-P8 | ☑ Certification / prep only on prod | ☑ Eligibility matrix |
 
 ## Cross-workstream admission conditions
 
