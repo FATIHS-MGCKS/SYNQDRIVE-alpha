@@ -65,10 +65,10 @@ Domains reviewed against canonical contracts (read-only, this PR diff):
 
 | Field | Value |
 |-------|-------|
-| PR number | _(filled after PR create)_ |
-| PR HEAD SHA | _(filled after push)_ |
-| EXACT_HEAD_CI_STATUS | _(pending terminal)_ |
-| GITHUB_MERGEABILITY | _(pending)_ |
+| PR number | [#2633](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2633) |
+| PR HEAD SHA | `6b8be2349e9910546ed3cbfdea469a36cf44b21d` |
+| EXACT_HEAD_CI_STATUS | **SUCCESS** — 16 success, 2 skipped, 0 failed @ `6b8be2349` (run `48905705473`) |
+| GITHUB_MERGEABILITY | `mergeable: true` (post-CI) |
 | MERGE_EXECUTED | **NO** (Owner merge only) |
 
 ## P2 final certification states
