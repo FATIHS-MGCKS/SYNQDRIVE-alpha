@@ -21,3 +21,9 @@
 | IMPLEMENTATION_READINESS | **NO** |
 | PRODUCTION_READINESS | **NO-GO** |
 | PR_MERGE_READINESS | **READY_PENDING_OWNER_MERGE_AUTHORIZATION** |
+
+---
+
+## Post-merge pointer (frozen body above)
+
+PR **#2640** merged @ `d27fa155464237b720394e6dfe0a5a7bb3ca934b` (2026-12-12). Administrative closeout and evidence-gate reconciliation: [`P1_POST_MERGE_ADMINISTRATIVE_CLOSEOUT_2026-12-12.md`](P1_POST_MERGE_ADMINISTRATIVE_CLOSEOUT_2026-12-12.md). Terminal field `P2_MASTER_PLAN_ENTRY_READINESS=BLOCKED` is **historical shorthand**; lifecycle precision: [`../p1/EVIDENCE_GATE_RECONCILIATION.md`](../p1/EVIDENCE_GATE_RECONCILIATION.md).

@@ -20,5 +20,10 @@
 | E-P1-02 | 2026-12-12 | Review | Independent P1 architecture review (draft pass) | [`../p1/P1_INDEPENDENT_ARCHITECTURE_REVIEW.md`](../p1/P1_INDEPENDENT_ARCHITECTURE_REVIEW.md) |
 | E-P1-03 | 2026-12-12 | Owner | **21/21** P1 Owner decision consolidation | [`P1_OWNER_DECISION_CONSOLIDATION.md`](P1_OWNER_DECISION_CONSOLIDATION.md) |
 | E-P1-04 | 2026-12-12 | Certification | P1 terminal certification record | [`P1_TERMINAL_CERTIFICATION_2026-12-12.md`](P1_TERMINAL_CERTIFICATION_2026-12-12.md) |
+| E-P1-05 | 2026-12-12 | Merge | PR #2640 merged on `main` | merge `d27fa155464237b720394e6dfe0a5a7bb3ca934b`; cert CI HEAD `2fe392112` run `48981957208` |
+| E-P1-06 | 2026-12-12 | Closeout | P1 post-merge administrative closeout | [`P1_POST_MERGE_ADMINISTRATIVE_CLOSEOUT_2026-12-12.md`](P1_POST_MERGE_ADMINISTRATIVE_CLOSEOUT_2026-12-12.md) |
+| E-P1-07 | 2026-12-12 | Governance | Evidence gate reconciliation A–F | [`../p1/EVIDENCE_GATE_RECONCILIATION.md`](../p1/EVIDENCE_GATE_RECONCILIATION.md) |
+| E-P1-08 | 2026-12-12 | Authorization | RO-VAI-01..05 read-only package (prepared, not executed) | [`READ_ONLY_AUTHORIZATION_PACKAGE_RO-VAI.md`](READ_ONLY_AUTHORIZATION_PACKAGE_RO-VAI.md) |
+| E-P1-09 | 2026-12-12 | Review | Post-merge independent architecture review PASS | [`../p1/P1_POST_MERGE_INDEPENDENT_ARCHITECTURE_REVIEW.md`](../p1/P1_POST_MERGE_INDEPENDENT_ARCHITECTURE_REVIEW.md) |
 
 **Redaction:** No secrets, transcripts, or full provider SIDs in P0 artifacts.
