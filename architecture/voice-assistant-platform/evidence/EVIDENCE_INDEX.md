@@ -15,6 +15,8 @@
 | E-P0-11 | 2025-12-11 | CI | P2B.5 gate + exact-head SHA on PR #2622 @ `0e245f834` | GitHub Actions run `48827828967` — **success** |
 | E-P0-12 | 2025-12-11 | CI | P2B.5 + Release isolation + CI gate on PR #2622 @ `6345449b9` (pre–`aca1c0e71` reconcile) | GitHub Actions run `48849467356` — **success** |
 | E-P0-13 | 2025-12-11 | CI | P2B.5 + Release isolation + CI gate on PR #2622 @ `5a575d554` (seal HEAD) | GitHub Actions run `48884428358` — **success** |
-| E-P0-14 | 2025-12-12 | Owner | `VAI-OD-P0-DEFERRAL-01` approved — controlled evidence deferral | [`VAI_P0_OWNER_ADMISSION_2026-12-12.md`](VAI_P0_OWNER_ADMISSION_2026-12-12.md) |
+| E-P0-14 | 2026-12-12 | Owner | `VAI-OD-P0-DEFERRAL-01` approved — controlled evidence deferral | [`VAI_P0_OWNER_ADMISSION_2026-12-12.md`](VAI_P0_OWNER_ADMISSION_2026-12-12.md) |
+| E-P1-01 | 2026-12-12 | Repository | P1 target architecture draft branch | `cursor/vai-p1-target-architecture-2e4d` — [`../p1/P1_DRAFT_EVIDENCE.md`](../p1/P1_DRAFT_EVIDENCE.md) |
+| E-P1-02 | 2026-12-12 | Review | Independent P1 architecture review | [`../p1/P1_INDEPENDENT_ARCHITECTURE_REVIEW.md`](../p1/P1_INDEPENDENT_ARCHITECTURE_REVIEW.md) |
 
 **Redaction:** No secrets, transcripts, or full provider SIDs in P0 artifacts.
