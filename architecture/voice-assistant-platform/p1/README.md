@@ -2,7 +2,7 @@
 
 **Operation:** `SYNQDRIVE_VAI_P1_OWNER_DECISION_CONSOLIDATION_AND_FINAL_CERTIFICATION`  
 **PR:** [#2640](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2640)  
-**Status:** **21/21 Owner decisions consolidated** — target architecture baseline for Owner-controlled merge; **not** implementation.
+**Status:** **MERGED** on `main` ([#2640](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2640) @ `d27fa155`). Post-merge closeout: [`../evidence/P1_POST_MERGE_ADMINISTRATIVE_CLOSEOUT_2026-12-12.md`](../evidence/P1_POST_MERGE_ADMINISTRATIVE_CLOSEOUT_2026-12-12.md). **Not** implementation.
 
 ## Scope boundary
 
@@ -35,6 +35,9 @@
 | [FINDINGS_COVERAGE_MATRIX.md](FINDINGS_COVERAGE_MATRIX.md) | 27 findings |
 | [CERTIFICATION_TARGET_MATRIX.md](CERTIFICATION_TARGET_MATRIX.md) | Certification + CI gate |
 | [EVIDENCE_GATE_MATRIX.md](EVIDENCE_GATE_MATRIX.md) | Deferrals + staged S0–S7 |
+| [EVIDENCE_GATE_RECONCILIATION.md](EVIDENCE_GATE_RECONCILIATION.md) | Lifecycle gates A–F; deferral precision |
+| [P2_PLAN_PREPARATION_READINESS.md](P2_PLAN_PREPARATION_READINESS.md) | P2 prep readiness (no plan started) |
+| [P1_POST_MERGE_INDEPENDENT_ARCHITECTURE_REVIEW.md](P1_POST_MERGE_INDEPENDENT_ARCHITECTURE_REVIEW.md) | Post-merge review PASS |
 | [CROSS_WORKSTREAM_DEPENDENCIES.md](CROSS_WORKSTREAM_DEPENDENCIES.md) | Dependencies |
 | [IMPLEMENTATION_SEQUENCING_PROPOSAL.md](IMPLEMENTATION_SEQUENCING_PROPOSAL.md) | Non-binding P2 input |
 | [P1_DRAFT_EVIDENCE.md](P1_DRAFT_EVIDENCE.md) | Predecessor CI |

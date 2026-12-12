@@ -1,0 +1,22 @@
+{
+  "schema": "moi.certification.scenarios.v1",
+  "package": "LITE-04",
+  "scenarios": [
+    { "id": 1, "name": "10+ concurrent admitted integration requests", "harness": "certification-harness.mjs", "activation_gated": false },
+    { "id": 2, "name": "Native queue saturation", "harness": "overflow reconcile", "activation_gated": false },
+    { "id": 3, "name": "Workflow canceled mid-merge", "harness": "manual/tabletop", "activation_gated": false },
+    { "id": 4, "name": "PR HEAD changes after admission", "harness": "merge-integration-run fail-closed", "activation_gated": false },
+    { "id": 5, "name": "Integration candidate changes", "harness": "shadow attestation", "activation_gated": false },
+    { "id": 6, "name": "Failed mandatory CI", "harness": "Coordinator behavioral", "activation_gated": false },
+    { "id": 7, "name": "Invalid / expired review", "harness": "Owner ruleset", "activation_gated": true },
+    { "id": 8, "name": "Untrusted intent write", "harness": "intent-lib validate", "activation_gated": false },
+    { "id": 9, "name": "Governance self-authorization", "harness": "admission DEFAULT_DENY", "activation_gated": false },
+    { "id": 10, "name": "Competing direct merge (Normal)", "harness": "Owner negative test", "activation_gated": true },
+    { "id": 11, "name": "Crash after merge API", "harness": "watchdog reconcile", "activation_gated": false },
+    { "id": 12, "name": "Stale App token / workflow", "harness": "mode-lib fail-closed", "activation_gated": false },
+    { "id": 13, "name": "Merged content ≠ certified integration", "harness": "future controller", "activation_gated": true },
+    { "id": 14, "name": "Ledger render mismatch", "harness": "moi-ledger-validate", "activation_gated": false },
+    { "id": 15, "name": "Mode transition Legacy ↔ Normal", "harness": "Owner drill", "activation_gated": true },
+    { "id": 16, "name": "Runtime cost guard", "harness": "O-02 + Owner meters", "activation_gated": true }
+  ]
+}

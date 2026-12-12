@@ -1,0 +1,29 @@
+{
+  "schema": "moi.certification.harness.v1",
+  "package": "LITE-04",
+  "generated_at": "2026-12-12T19:41:46.844Z",
+  "workstream_count": 12,
+  "native_queue_max": 100,
+  "overflow_simulated": 0,
+  "scenarios": {
+    "LITE04-10WS": "PASS",
+    "LITE04-LOAD": "PASS",
+    "LITE04-FAIRNESS": "PASS",
+    "LITE04-OVERFLOW": "PASS",
+    "LITE04-INTENT-DURABILITY": "PASS",
+    "LITE04-MODE": "PASS"
+  },
+  "owner_gated_pending": [
+    "LITE04-EXCLUSIVE",
+    "LITE04-RULE",
+    "LITE04-GOV",
+    "LITE04-COST runtime meters"
+  ],
+  "schedulable_order_sample": [
+    "cef5a7cf-df4c-4e29-a5b4-0f9adbb023bc",
+    "532f1d13-73ab-4548-a00c-9b65a6ba9554",
+    "73184317-dd8c-4c15-b2f2-e694b6b5d30c",
+    "5fb26337-4b27-4f43-9ce0-d3da55e8a433",
+    "c14aee19-0a13-4970-abba-7a335bad3e2e"
+  ]
+}

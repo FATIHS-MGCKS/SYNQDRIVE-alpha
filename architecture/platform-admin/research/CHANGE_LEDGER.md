@@ -4,7 +4,11 @@
 |------|--------|-----------|
 | 2026-12-12 | P3-PR6 merged #2635 → `c8634cbdd`; merge attestation | `main` |
 | 2026-12-12 | P3-PR7 merged #2639 → `91cc286e6`; P3 phase exit `GATE_PHASE_P3_EXIT`; merge + independent review attestation | `main` |
+<<<<<<< HEAD
 | 2026-12-12 | P4-PR3: identities section + shared identity metrics util; organizations reuses util | P4-PR3 PR |
+=======
+| 2026-12-12 | P4-PR2 merged #2652 → `e1dae37e7`; organizations section + shared attention util | `main` |
+>>>>>>> origin/main
 | 2026-12-12 | P4-PR2: organizations section reader (lifecycle, attention, KPI-03/04); composer + cache slot | P4-PR2 PR |
 | 2026-12-12 | P4-PR1 merge attestation #2650 → `df64b74c6`; ledger MA-DASH-P4-PR1-MERGED | `main` |
 | 2026-12-12 | P4-PR1 merged #2644 → `fc68b1958`; executive KPI reader; P3 attest on `main` | `main` |
