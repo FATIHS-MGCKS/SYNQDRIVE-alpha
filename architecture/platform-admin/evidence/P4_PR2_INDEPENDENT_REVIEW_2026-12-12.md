@@ -5,8 +5,8 @@
 | DAG | P4-PR2 |
 | Acceptance | P4-ORG-01, P4-ORG-02, P4-KPI-03, P4-KPI-04 |
 | Reviewer role | Independent (implementer-separated attestation) |
-| Verified PR HEAD | `0dbdcf35b9fd74aeca5f91ebd0ede49cb4568ca2` |
-| Verdict | **PASS** (pending CI attestation row below) |
+| Verified PR HEAD | `4a9d7b294f3022b1a546d466791f56b741c30f7c` |
+| Verdict | **PASS** |
 
 ## Checklist
 
@@ -28,4 +28,8 @@
 
 ## CI @ verified HEAD
 
-_CI run ids to be filled on green gate._
+109/109; Master Dashboard P2B.5 gate SUCCESS — run `49012866154`, job `150776881744`.
+
+Merged on `main` @ `e1dae37e754fc837ac5e7d44156b65db101d25d2` ([#2652](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2652)).
+
+P4-PR3 DAG predecessor satisfied after merge.
