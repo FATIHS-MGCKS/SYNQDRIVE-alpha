@@ -1,6 +1,8 @@
 # MOI P2 — Implementation plan handoff inputs
 
-## Recommended sequencing
+> **SUPERSEDED FOR FUTURE IMPLEMENTATION (2026-12-12):** Owner approved **MOI Lite Hybrid A+C** as the sole future implementation direction. Full-MOI P3–P10 sequencing below is **historical P1 input only**. Next planning operation: **`SYNQDRIVE_MOI_LITE_MASTER_IMPLEMENTATION_PLAN`** (not admitted). Do **not** restart full-MOI P2 planning.
+
+## Recommended sequencing (historical — full MOI)
 
 | Phase | Scope | Owner checkpoint |
 |-------|-------|------------------|

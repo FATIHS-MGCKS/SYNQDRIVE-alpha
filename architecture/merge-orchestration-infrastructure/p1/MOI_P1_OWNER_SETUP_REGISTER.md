@@ -4,8 +4,8 @@
 
 | ID | Action | Purpose | Setting / permission | Phase | Security | Cost | Verify | Rollback |
 |----|--------|---------|----------------------|-------|----------|------|--------|----------|
-| O-01 | Export rulesets + branch protection | Close BLK-RULESET-VISIBILITY | GitHub UI → JSON export `main` | Pre-P3 | Misconfiguration risk | EUR 0 | Diff vs P0 partial API read | Re-import prior export |
-| O-02 | Verify GitHub plan & billing | Cost guard MOI-OD-008 | Settings → Billing; spend limits | Pre-P3 | — | EUR 0 | Screenshot / plan API | N/A |
+| O-01 | Export rulesets + branch protection | Close BLK-RULESET-VISIBILITY | GitHub UI → JSON export `main` | Pre-LITE-03 | Misconfiguration risk | EUR 0 | [`MOI_OWNER_EVIDENCE_O01_RULESET_2026-12-12.md`](../evidence/MOI_OWNER_EVIDENCE_O01_RULESET_2026-12-12.md) — **received** | Re-import prior export |
+| O-02 | Verify GitHub plan & billing | Cost guard MOI-OD-008 | Settings → Billing; spend limits | Pre-LITE-04 runtime cert | — | EUR 0 | [`MOI_OWNER_EVIDENCE_O02_BILLING_2026-12-12.md`](../evidence/MOI_OWNER_EVIDENCE_O02_BILLING_2026-12-12.md) — **received** | N/A |
 | O-03 | Create MOI GitHub App | Exclusive merge identity | Org/user App; no Admin scope | P3 | Credential custody | EUR 0 | App id recorded | Delete App |
 | O-04 | Install App on repo | Merge execution | Single-repo installation | P3 | Minimize repositories | EUR 0 | Installation id | Uninstall |
 | O-05 | Store App private key | Controller auth | GitHub Secret `MOI_APP_PRIVATE_KEY` | P3 | Never in repo/chat | EUR 0 | Test JWT mint (P3) | Rotate key |
