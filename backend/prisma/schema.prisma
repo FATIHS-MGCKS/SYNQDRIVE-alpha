@@ -18026,6 +18026,20 @@ model HighMobilityStatusHistory {
   @@map("high_mobility_status_history")
 }
 
+// Durable HM webhook delivery idempotency (X-HM-Delivery, NC-03.2 / HM-F-026)
+model HighMobilityWebhookDelivery {
+  id               String             @id @default(uuid())
+  deliveryId       String             @map("delivery_id")
+  appContainerType HmAppContainerType @map("app_container_type")
+  eventType        String?            @map("event_type")
+  payloadSha256    String?            @map("payload_sha256")
+  processedAt      DateTime           @default(now()) @map("processed_at")
+
+  @@unique([deliveryId, appContainerType], name: "uq_hm_webhook_delivery")
+  @@index([processedAt])
+  @@map("hm_webhook_deliveries")
+}
+
 // Per-sync log for HEALTH data fetches
 model HighMobilityHealthSyncLog {
   id                    String       @id @default(uuid())

@@ -60,12 +60,12 @@ Historical finding IDs preserved; overlaps documented, not merged.
 
 | Field | Value at seal |
 |-------|----------------|
-| **EXACT_HEAD_CI_STATUS** | PENDING on `3c9b9481a` — 2 success (S4 detect + S4A PG), 2 queued (module-registry, i18n-new-debt), 2 skipped (S4 suites N/A docs-only) |
+| **EXACT_HEAD_CI_STATUS** | PENDING on `a00d3f8e4` — S4 detect success; module-registry, i18n-new-debt, P2B.5 install queued/in flight at seal time |
 | **GITHUB_MERGEABILITY** | mergeable=true |
 | **GITHUB_MERGE_STATE_STATUS** | blocked (pending checks / branch protection) |
 | **Stale green certification** | **NOT APPLIED** |
 
-**External blocker note:** Seal is **CONDITIONAL** until terminal SUCCESS on all required checks for `3c9b9481a`.
+**External blocker note:** Seal is **CONDITIONAL** until terminal SUCCESS on all required checks for `a00d3f8e4`.
 
 ## Certification statement
 
