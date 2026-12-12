@@ -40,3 +40,24 @@ Maps **concerns** to **canonical owners** in SYNQDRIVE-alpha. **Conflicts** list
 - **Global domain claim** policy (multi-tenant Resend account)
 - **Unified suppression list** (non-billing recipients)
 - **Production-verified** send evidence ledger (owner test email)
+
+---
+
+## P1 target authority (Owner decisions 10/10 — not implemented)
+
+| Concern | Target owner | Resolves |
+|---------|--------------|----------|
+| IAM transactional dispatch | Outbound Email module (`EMAIL_DISPATCH_CONTRACT`) | RC-IAM-DUAL-STACK / OD-001 |
+| CUSTOM_DOMAIN send policy | `OutboundEmailPolicyService` fail-closed | RC-SENDER-POLICY / OD-004 |
+| Global domain claim | Outbound Email + new claim model | RC-DOMAIN-NAMESPACE / OD-003 |
+| Org email add-on | Billing + Catalog guards | RC-PRODUCT-GATE / OD-005 |
+| Usage / quotas | EMI quota authority (logical child of outbound-email) | OD-006 |
+| Suppression | Canonical suppression store + webhooks | RC-SUPPRESSION-PARTIAL / OD-007 |
+| Master EMC UX | `platform-integrations` email integration only | RC-MASTER-UX-FRAGMENT / OD-008 |
+| Org email UX | Communication Center → Channels → Email only | OD-008 amendment |
+| Credentials | Env `RESEND_API_KEY` backend-only | OD-009 |
+| Message classes | Transactional producer registry | OD-010 |
+
+**Registry status:** remains **`AUDIT_IN_PROGRESS`** — target docs do **not** promote to `AUTHORITY_ACTIVE`.
+
+Contract detail: `TARGET_ARCHITECTURE.md`, `DECISION_REGISTER.md`.

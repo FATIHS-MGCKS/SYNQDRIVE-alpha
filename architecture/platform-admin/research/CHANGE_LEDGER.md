@@ -2,6 +2,7 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-11 | P3-PR5: operational signal §9 performance budgets; baseline v1 JSON; P3-PERF-01..03 jest (compose + section readers); P2B.3 deadline alignment guard | P3-PR5 PR |
 | 2026-12-11 | P3-PR4: Redis read-model section cache (`md:v2` keys, generation fence, identity fingerprint, fail-closed invalidation); composer technical cache path; `master-dashboard-cache-security.p3.spec.ts` | P3-PR4 PR |
 | 2026-12-11 | P3-PR3 merge attestation + PROGRESS_LEDGER conflict reconciliation | #2619 |
 | 2026-12-11 | P3-PR3: synq operational projection; PAD-DEC-011 live poll observation; PAD-DEC-012 replica coverage + Prometheus up; arch-boundary flip; P3 contract tests | P3-PR3 PR |
