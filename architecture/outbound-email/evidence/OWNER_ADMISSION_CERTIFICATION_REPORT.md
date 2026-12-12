@@ -41,8 +41,9 @@
 | Field | Value |
 |-------|-------|
 | PR number | [#2638](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2638) |
-| PR HEAD SHA | `806f550b5561cf265184ac02a826041ce40d658e` |
-| EXACT_HEAD_CI_STATUS | **SUCCESS** — 16 success, 2 skipped, 0 failed @ `806f550b5` |
+| PR HEAD SHA | `f77115b149b31f3239bd8161aa56d011df69bb5b` (subphase reconciliation + `main` merge) |
+| EXACT_HEAD_CI_STATUS | **SUCCESS** — 16 success, 2 skipped, 0 failed @ `f77115b14` |
+| Subphase integrity | **PASS** — 36 identifiers incl. **P7-S7** (`SUBPHASE_AUTHORIZATION_MANIFEST.md`) |
 | GITHUB_MERGEABILITY | `mergeable: true` |
 | GITHUB_MERGE_STATE_STATUS | **clean** |
 
