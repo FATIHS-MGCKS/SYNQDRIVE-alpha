@@ -33,6 +33,17 @@
 
 `NATIVE_CAPABILITIES_FIRST` · `REUSE_BEFORE_DEVELOPMENT` · `MINIMUM_NECESSARY_CUSTOM_LOGIC` · `ZERO_ADDITIONAL_COST` · `MANDATORY_GATE_PRESERVATION` · `FAIL_CLOSED`
 
+## Execution defaults (binding)
+
+| Policy | Rule |
+|--------|------|
+| **DEFAULT_DENY** | Autonomous merge of **any** MOI implementation PR is **DENIED** until Owner admission explicitly sets `merge_authorization=ALLOWED` **per package** (LITE-01…04) in the admission record. |
+| **Non-waivable blockers** | `BLK-EXCLUSIVE-MERGE`, `BLK-RULESET-ENFORCE`, `BLK-MODE-EXCLUSIVITY`, `BLK-COST-RUNTIME`, failed mandatory certification scenarios, and security negative tests **must CLOSE** before Normal Mode — **no** `ACCEPTED_RISK` bypass. |
+| **Legacy ledger** | Deterministic render from immutable fragments only; **no** direct `main` commits to generated ledger tail; **no** shared manual edit hotspot (see LITE-01). |
+| **Event immutability** | Recovery/rollback **never** deletes or rewrites fragment files; use compensating append-only events and re-render. |
+
+Implementation packages remain **LITE-01, LITE-02, LITE-03, LITE-04** only — no additional phases.
+
 ## Explicit non-goals
 
 - Custom persistent queue execution engine, lease service, standalone controller SM runtime, separate DB, external orchestration, additional VPS, paid runners, production VPS MOI runtime (MOI-OD-014).
@@ -90,9 +101,20 @@ Event-ledger fragments, deterministic rendering, validators, and CI efficiency s
 2. **Historical migration** — one-time import of post-freeze milestones (synthetic events); no rewrite of frozen snapshots.
 3. **Deterministic render** — sort `(occurred_at, workstream_id, event_id)`; emit generated section only.
 4. **Validators** — CI job fails on duplicate IDs, cross-WS writes, hand-edited generated rows.
-5. **Legacy + future Normal** — Legacy: `moi-ledger-render` on PR/main without merge power. Normal (later): render included in integration candidate pre-merge (CORRECTION-007).
+5. **Legacy + future Normal** — see **Legacy deterministic render (binding)** below. Normal (later): render included in integration candidate pre-merge (CORRECTION-007).
 6. **CI efficiency** — superseded-run cancellation policy aligned with MOI-OD-015; dependency-aware re-run matrix hook (read existing selective recertification; no new hotspot files).
 7. **Branch sync** — document + enforce Coordinator use of `allow_update_branch` after **O-08** (Owner, LITE-03 prep).
+
+### Legacy deterministic render (binding)
+
+| Rule | Detail |
+|------|--------|
+| Input | Append-only `ledger/events/**` fragments (workstream-scoped writes). |
+| Output | Single generated region in `PROGRESS_LEDGER.md` below frozen snapshot marker. |
+| Legacy Mode executor | Dedicated `moi-ledger-render` workflow on **PR head** or integration branch — **no** merge authority, **no** push to `main` except via normal admitted workstream PR merge. |
+| Contention avoidance | Workstreams append **fragments** only; render job is the sole writer of the generated tail on a branch ref. |
+| Determinism | Same fragment set → identical hash (`MOI_LITE_ACCEPTANCE_AND_CERTIFICATION_MATRIX.md` LITE01-LEDGER). |
+| Uncertified `main` | **Forbidden** — generated tail reaches `main` only inside a certified integration merge commit (Normal) or an ordinary green PR (Legacy fragment+render path). |
 
 ### Acceptance criteria
 
@@ -126,11 +148,12 @@ Implementation PRs, tests, defect fixes, **authorized** doc updates per [`MOI_LI
 
 ### Failure / recovery
 
-Revert fragment commit; re-render from fragments; Coordinator §21 resumption. Fail closed if validator ambiguous.
+- **Fragments are immutable:** do not delete or rewrite event files; publish compensating events with new `event_id` and audit reference.
+- Re-render from full fragment set; Coordinator §21 resumption. Fail closed if validator ambiguous.
 
 ### Merge authorization
 
-Per admission record: autonomous merge **allowed** for LITE-01 implementation PRs when exact-head CI + review pass — **not** until Owner pins plan SHA.
+**DEFAULT_DENY.** Autonomous merge permitted only when Owner admission record includes explicit `LITE-01` `merge_authorization=ALLOWED` plus exact-head CI and independent review.
 
 ---
 
@@ -209,7 +232,7 @@ Mark intent `NEEDS_RECONCILE`; watchdog (LITE-03) picks up. Fail closed on ambig
 
 ### Merge authorization
 
-Post-admission autonomous merges for LITE-02 scoped PRs when matrix allows.
+**DEFAULT_DENY** unless admission record explicitly allows `LITE-02` implementation PR merges.
 
 ---
 
@@ -301,7 +324,8 @@ Concurrent WS · native queue · overflow · fairness · starvation · duplicate
 
 ### Acceptance criteria
 
-- All blocker IDs **CLOSED** or **ACCEPTED_RISK** with Owner sign-off.
+- All blocker IDs **CLOSED**; non-waivable blockers (see **Execution defaults**) **cannot** use `ACCEPTED_RISK`.
+- Optional documentation-only gaps may be **DEFERRED** with Owner note — **not** security, exclusivity, certification, zero-cost, or mode-transition gates.
 - ≥10 WS load test on free tier with backpressure (no paid runners).
 - Cost guard: billing meters remain at O-02 attested limits.
 - Legacy Fallback drill successful.
@@ -321,7 +345,7 @@ LITE-04 certification PRs: autonomous merge only if explicit in admission — de
 | Mode | Merge authority | Ledger |
 |------|-----------------|--------|
 | **NORMAL** | Central moi-merge workflow + App + ruleset | Cert-before-merge render |
-| **LEGACY** | Existing Cursor Projects + Coordinator | `moi-ledger-render` CI only |
+| **LEGACY** | Existing Cursor Projects + Coordinator | Deterministic `moi-ledger-render` on PR branch; fragments append-only |
 
 **Requirements:** single active authority; reconcile in-flight; stale execution fencing; ruleset profile swap; intents preserved; audit trail; recertify before reactivation. Kill-switch variable **insufficient alone** — must prove no stale privileged workflow can merge.
 
@@ -356,7 +380,7 @@ After Owner merge of this plan PR, separate operation:
 
 - Pin **40-char** plan commit SHA.
 - Set `MASTER_PLAN_ADMITTED=YES`, phase-level `IMPLEMENTATION_AUTHORIZED` per matrix.
-- Explicit merge authorization for implementation PRs.
+- Explicit **per-package** `merge_authorization=ALLOWED` where autonomous implementation PR merge is intended (**DEFAULT_DENY** otherwise).
 
 ---
 

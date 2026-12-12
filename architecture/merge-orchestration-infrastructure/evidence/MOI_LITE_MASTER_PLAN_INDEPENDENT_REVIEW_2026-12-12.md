@@ -32,6 +32,16 @@
 - Ruleset enforcement unproven until LITE-04 (O-01 visibility only).
 - 24/7 Cursor wake remains unproven (BLK-CURSOR-WAKE ceiling).
 
+## Terminal gate reconciliation (2026-12-12)
+
+| Check | Result |
+|-------|--------|
+| DEFAULT_DENY autonomous implementation merges | **PASS** — explicit per-package ALLOW required |
+| Non-waivable mandatory blockers | **PASS** — no ACCEPTED_RISK on exclusivity/security/cert/cost/mode |
+| Legacy deterministic ledger contract | **PASS** — fragment append + render job; no uncertified main tail |
+| Immutable event history on recovery | **PASS** — compensating events only |
+| Four packages only; OD 15/15 + AMD-001 | **PASS** |
+
 ## Sign-off
 
-Independent review **PASS** for Owner merge of master plan PR. Admission remains separate Owner operation.
+Independent review **PASS** for Owner merge of master plan PR #2637. Admission remains separate Owner operation.

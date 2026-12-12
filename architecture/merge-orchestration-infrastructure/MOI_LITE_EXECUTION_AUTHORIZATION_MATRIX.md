@@ -2,6 +2,8 @@
 
 **Until Owner admission:** `MASTER_PLAN_ADMITTED=NO` · `IMPLEMENTATION_AUTHORIZED=NO` · all implementation rows **inactive**.
 
+**DEFAULT_DENY:** autonomous merge of MOI implementation PRs is **DENIED** unless Owner admission explicitly sets `merge_authorization=ALLOWED` for that **package** (LITE-01…04).
+
 **Coordinator:** [`CURSOR_PROJECTS_COORDINATOR.md`](../CURSOR_PROJECTS_COORDINATOR.md) **V1.1 ACTIVE** (§17–§23).
 
 ---
@@ -35,7 +37,7 @@
 | Shadow integration (no main merge) | — | YES* | YES* | — |
 | App privileged merge to `main` | **NO** | **NO** | Test only† | Owner gate |
 | Ruleset mutation | **NO** | **NO** | Owner | Owner |
-| Autonomous implementation PR merge | YES‡ | YES‡ | YES‡ | Partial§ |
+| Autonomous implementation PR merge | DENY‡ | DENY‡ | DENY‡ | DENY§ |
 | Subagent delegation | YES* | YES* | YES* | YES* |
 | Conflict recovery (Coordinator §18) | YES* | YES* | YES* | YES* |
 | Independent review scheduling | YES* | YES* | YES* | YES* |
@@ -43,8 +45,8 @@
 
 \* Only when `IMPLEMENTATION_AUTHORIZED=YES` for that package in admission record.  
 † Isolated test with Owner — not production exclusive profile.  
-‡ Exact-head CI + independent review per phase; merge auth must be **explicit** in admission (default allowed for product implementation PRs unless DENIED).  
-§ Activation / enforcement PRs default **DENIED** autonomous merge.
+‡ **ALLOW** only when admission record sets `merge_authorization=ALLOWED` for that package **and** exact-head CI + independent review pass.  
+§ LITE-04 activation/enforcement PRs remain **DENIED** unless Owner sets an explicit exception (expected: **DENIED**).
 
 ---
 
@@ -70,7 +72,7 @@
 | PR type | Autonomous merge |
 |---------|------------------|
 | This master plan (docs certification) | **DENIED** |
-| LITE implementation (post-admission) | Per admission — typically **ALLOWED** if CI + review |
+| LITE implementation (post-admission) | **DENIED** unless admission explicitly **ALLOWED** per package + CI + review |
 | Normal Mode / ruleset / activation toggles | **DENIED** unless Owner explicit |
 | Concurrent non-MOI workstreams | Unchanged — per their admitted plans |
 

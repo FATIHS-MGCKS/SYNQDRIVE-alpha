@@ -4,6 +4,8 @@
 
 **Coverage targets:** OWNER_DECISIONS **15/15** · AMENDMENTS **1/1** · P0 RC **6/6** · REMAINING_BLOCKERS **10/10**
 
+**Non-waivable (no `ACCEPTED_RISK`):** exclusive merge, ruleset enforcement, mode exclusivity, runtime zero-cost guard, mandatory LITE-04 certification failures, security negative tests. Normal Mode activation remains **fail-closed** until these **CLOSE**.
+
 ---
 
 ## Owner decisions (MOI-OD-001 … MOI-OD-015)
@@ -52,18 +54,18 @@
 
 ## Remaining technical blockers
 
-| Blocker ID | Package | Owner prereq | Positive test | Negative test | Activation block |
-|------------|---------|--------------|---------------|---------------|------------------|
-| BLK-EXCLUSIVE-MERGE | LITE-04 | O-06,O-10 | App merge only in Normal | Direct bot merge fails | **YES** until LITE-04 pass |
-| BLK-INTENT-DURABILITY | LITE-02 | — | Cancel run → intent remains | Delete intent without auth | LITE-03 shadow |
-| BLK-QUEUE-OVERFLOW | LITE-02–04 | — | Overflow reconcile | Dropped intent | LITE-04 |
-| BLK-FAIRNESS | LITE-02–04 | — | Starvation bound | Infinite defer | LITE-04 |
-| BLK-RULESET-ENFORCE | LITE-04 | O-01 done; O-06 | Enforced context | Wrong actor merge | **YES** Normal |
-| BLK-COST-RUNTIME | LITE-04 | O-02 | $0 meters under load | Spend limit trip | Fail → Legacy |
-| BLK-CURSOR-WAKE | LITE-03–04 | — | Documented fallback | Claim 24/7 wake | **NO** (ceiling) |
-| BLK-MODE-EXCLUSIVITY | LITE-04 | O-09 | Single authority | Dual merge | **YES** Normal |
-| BLK-LEDGER-DETERMINISM | LITE-01 | — | Hash stable | Hand edit fail | LITE-02 merge |
-| BLK-CRASH-MERGE | LITE-02–04 | — | Reconcile ambiguous | Double merge | LITE-04 |
+| Blocker ID | Package | Owner prereq | Positive test | Negative test | Activation block | Waivable |
+|------------|---------|--------------|---------------|---------------|------------------|----------|
+| BLK-EXCLUSIVE-MERGE | LITE-04 | O-06,O-10 | App merge only in Normal | Direct bot merge fails | **YES** until LITE-04 pass | **NO** |
+| BLK-INTENT-DURABILITY | LITE-02 | — | Cancel run → intent remains | Delete intent without auth | LITE-03 shadow | NO |
+| BLK-QUEUE-OVERFLOW | LITE-02–04 | — | Overflow reconcile | Dropped intent | LITE-04 | NO |
+| BLK-FAIRNESS | LITE-02–04 | — | Starvation bound | Infinite defer | LITE-04 | NO |
+| BLK-RULESET-ENFORCE | LITE-04 | O-01 done; O-06 | Enforced context | Wrong actor merge | **YES** Normal | **NO** |
+| BLK-COST-RUNTIME | LITE-04 | O-02 | $0 meters under load | Spend limit trip | Fail → Legacy | **NO** |
+| BLK-CURSOR-WAKE | LITE-03–04 | — | Documented fallback | Claim 24/7 wake | **NO** (ceiling) | YES (documented) |
+| BLK-MODE-EXCLUSIVITY | LITE-04 | O-09 | Single authority | Dual merge | **YES** Normal | **NO** |
+| BLK-LEDGER-DETERMINISM | LITE-01 | — | Hash stable | Hand edit fail | LITE-02 merge | NO |
+| BLK-CRASH-MERGE | LITE-02–04 | — | Reconcile ambiguous | Double merge | LITE-04 | NO |
 
 ---
 
