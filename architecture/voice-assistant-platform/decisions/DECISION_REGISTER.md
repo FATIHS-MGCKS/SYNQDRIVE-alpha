@@ -53,3 +53,7 @@ Owner requirements **OR-VAI-CR-01..03** confirmed — see `OWNER_REQUIREMENTS.md
 | ODC-VAI-COM-13 | Abuse prevention on free test (concurrent calls, destination policy) |
 
 **Recommendation (coordinator, not Owner approval):** Implement commercial gates through existing **Billing & Pricebook** + `voice-billing` ledger; free test via **protection limits** + explicit trial SKU — not unlimited provider spend.
+
+## P1 decision packages (draft — not approvals)
+
+Full option sets, German business context, and coordinator recommendations: [`../p1/OWNER_DECISION_PACKAGE.md`](../p1/OWNER_DECISION_PACKAGE.md) (**21** candidates; **0** approved in P1).
