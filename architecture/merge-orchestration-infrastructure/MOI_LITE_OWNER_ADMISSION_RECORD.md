@@ -49,7 +49,7 @@ This file is the **only** runtime-active authorization surface for **MOI Lite LI
 
 ## Package implementation authorization (post-admission-merge only)
 
-**`IMPLEMENTATION_AUTHORIZATION_EFFECTIVE=NO`** until this admission record is on `main` **and** predecessor certification gates in [`evidence/MOI_LITE_PREDECESSOR_CI_RECONCILIATION_2026-12-12.md`](evidence/MOI_LITE_PREDECESSOR_CI_RECONCILIATION_2026-12-12.md) are **CLOSED**.
+**`IMPLEMENTATION_AUTHORIZATION_EFFECTIVE=YES`** since Owner merge [#2643](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2643) on `main` @ `695484693e4d5d912e0aefeb522b8e8142811ac0` and predecessor P2B.5 closure — see [`evidence/MOI_LITE_OWNER_ADMISSION_EFFECTIVE_2026-12-12.md`](evidence/MOI_LITE_OWNER_ADMISSION_EFFECTIVE_2026-12-12.md).
 
 | Package | IMPLEMENTATION_AUTHORIZED | AUTONOMOUS_IMPLEMENTATION | MERGE_AUTHORIZATION | Notes |
 |---------|---------------------------|---------------------------|---------------------|-------|
