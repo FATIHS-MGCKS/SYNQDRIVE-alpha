@@ -1,0 +1,61 @@
+# VAI P2 — Phase dependency graph
+
+**Constraint:** Acyclic. Planning phases do not require unimplemented runtime proofs.
+
+```mermaid
+flowchart TB
+  subgraph admit [Admission gates]
+    B[VAI-OD-PLAN-ADMIT lifecycle B]
+  end
+  A[VAI-P2-PH-A Foundation]
+  Bp[VAI-P2-PH-B Provider]
+  C[VAI-P2-PH-C Master Admin]
+  D[VAI-P2-PH-D Commercial]
+  E[VAI-P2-PH-E Communication Center]
+  F[VAI-P2-PH-F MCP Tools]
+  G[VAI-P2-PH-G Security Privacy]
+  H[VAI-P2-PH-H Analytics Ops]
+  I[VAI-P2-PH-I Migration Cert]
+  J[VAI-P2-PH-J Production Release]
+  B --> A
+  A --> Bp
+  A --> C
+  A --> D
+  Bp --> E
+  D --> E
+  A --> F
+  Bp --> F
+  E --> F
+  A --> G
+  C --> G
+  D --> G
+  D --> H
+  C --> H
+  G --> H
+  Bp --> I
+  C --> I
+  E --> I
+  F --> I
+  G --> I
+  H --> I
+  I --> J
+```
+
+## Parallel execution (post-admission)
+
+| Parallel track | Phases | Constraint |
+|----------------|--------|------------|
+| Track 1 | **C** Master (FE-heavy) | After **A**; **DEFERRAL-06** before UX sign-off subphases |
+| Track 2 | **B** Provider | After **A**; **RO-VAI-03** before **B-05** binding cutover implementation |
+| Track 3 | **D** Commercial | After **A**; **RO-VAI-04** before **D-05** |
+| Track 4 | **E** Org UX | After **B** webhook stable + **D** entitlement contracts drafted |
+| **I** | Integration | Joins all tracks before **J** |
+
+**MOI:** Each admitted subphase = isolated branch + exact-head CI; no cross-phase branch sharing without Coordinator integration commit.
+
+## Subphase partial order (not shown as phase cycles)
+
+- **F-03** may start after **F-02** but **cannot exit** until **G-01** passes (protection enforcement for tool writes).
+- **C-03** requires **D-01** contract design lock before Pricebook editor integration (see execution matrix).
+
+Phase-level **F** and **G** remain parallel after **A**/**E**/**D** prerequisites; the Coordinator must honor partial-order rows in [`PHASE_EXECUTION_MATRIX.md`](PHASE_EXECUTION_MATRIX.md) when scheduling subagents.
