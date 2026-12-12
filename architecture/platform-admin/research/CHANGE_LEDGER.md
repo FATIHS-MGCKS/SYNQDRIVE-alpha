@@ -4,6 +4,7 @@
 |------|--------|-----------|
 | 2026-12-12 | P3-PR6 merged #2635 → `c8634cbdd`; merge attestation | `main` |
 | 2026-12-12 | P3-PR7 merged #2639 → `91cc286e6`; P3 phase exit `GATE_PHASE_P3_EXIT`; merge + independent review attestation | `main` |
+| 2026-12-12 | P4-PR1 merged #2644 → `fc68b1958`; executive KPI reader; P3 attest on `main` | `main` |
 | 2026-12-12 | P4-PR1: executive KPI reader (P4-KPI-01/02); composer `executive` section | P4-PR1 PR |
 | 2026-12-12 | P3-PR7: legacy operational route preserved; V2 envelope HTTP + cache identity; GATE_PHASE_P3_EXIT | P3-PR7 PR |
 | 2026-12-11 | P3-PR6: internal client polling budget (`P3-POLL-01`); background cache coalescing + hidden-tab deferral; 60s refresh unchanged; OD-MD-P3-POLL-BUDGET non-goals documented | P3-PR6 PR |

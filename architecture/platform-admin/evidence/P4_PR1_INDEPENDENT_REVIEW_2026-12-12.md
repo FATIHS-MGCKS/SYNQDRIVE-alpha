@@ -5,7 +5,7 @@
 | DAG | P4-PR1 |
 | Acceptance | P4-KPI-01, P4-KPI-02 |
 | Reviewer role | Independent (implementer-separated attestation) |
-| Verified PR HEAD | `ccf42b82fd508be1ea9e8d7a62bc6f7f968cedb7` |
+| Verified PR HEAD | `8c5fcbfcf94b22348f492823bf7971c7b0ff5c75` |
 | Verdict | **PASS** |
 
 ## Checklist
