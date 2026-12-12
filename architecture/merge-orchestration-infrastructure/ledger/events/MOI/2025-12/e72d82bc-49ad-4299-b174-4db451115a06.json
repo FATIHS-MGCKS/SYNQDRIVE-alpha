@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "e72d82bc-49ad-4299-b174-4db451115a06",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-12T19:55:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MOI-LITE-04-IMPLEMENTATION",
+      "2026-12-12",
+      "Merge Orchestration Infrastructure",
+      "(PR pending)",
+      "integrated certification package (LITE-04, non-activation)",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "10WS harness + matrix audit + activation runbooks prep; NO Normal Mode",
+      "[`evidence/MOI_LITE_LITE04_CERTIFICATION_PACKAGE_2026-12-12.md`](../evidence/MOI_LITE_LITE04_CERTIFICATION_PACKAGE_2026-12-12.md)",
+      "`node architecture/scripts/moi/moi-certification-validate.mjs`",
+      "Autonomous scoped merge when CI + review pass; activation Owner-only"
+    ]
+  },
+  "refs": [
+    "architecture/merge-orchestration-infrastructure/certification/README.md",
+    "architecture/scripts/moi/certification-harness.mjs"
+  ],
+  "predecessor_event_id": "d0a0bef7-9137-4f3b-854e-3ea9d9e1ed97"
+}
