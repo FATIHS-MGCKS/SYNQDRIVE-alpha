@@ -1,6 +1,6 @@
 # MOI — merge intent contract (LITE-02)
 
-**Status:** **IMPLEMENTED (LITE-02 shadow)** — records + events + validators; privileged merge deferred to LITE-03/04.
+**Status:** **IMPLEMENTED (LITE-02 shadow, LITE-03 recovery)** — records + events + validators + watchdog reconcile; privileged merge deferred to **LITE-04** with Owner O-06.
 
 ## Record (`moi.merge.intent.v1`)
 

@@ -1,0 +1,49 @@
+name: MOI reconcile watchdog
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      fixture_mode:
+        description: Skip live GitHub PR API (tabletop)
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: moi-reconcile-watchdog
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+env:
+  MOI_SHADOW_MODE: '1'
+
+jobs:
+  reconcile:
+    name: watchdog-reconcile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve mode (read repo variables when set)
+        run: |
+          echo "MOI_MODE=${{ vars.MOI_MODE }}" >> "$GITHUB_ENV"
+          echo "MOI_KILL_SWITCH=${{ vars.MOI_KILL_SWITCH }}" >> "$GITHUB_ENV"
+      - name: Watchdog reconcile (read-only)
+        env:
+          MOI_WATCHDOG_FIXTURE_MODE: ${{ inputs.fixture_mode == true && '1' || '0' }}
+          MOI_WATCHDOG_LIVE_GH: ${{ inputs.fixture_mode == true && '0' || '1' }}
+        run: node architecture/scripts/moi/watchdog-reconcile.mjs
+      - name: Upload reconcile report
+        uses: actions/upload-artifact@v4
+        with:
+          name: moi-watchdog-reconcile-${{ github.run_id }}
+          path: architecture/merge-orchestration-infrastructure/evidence/attestations/watchdog/
+          if-no-files-found: warn

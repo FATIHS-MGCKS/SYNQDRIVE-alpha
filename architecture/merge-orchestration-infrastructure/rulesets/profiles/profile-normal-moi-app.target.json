@@ -1,0 +1,32 @@
+{
+  "schema": "moi.ruleset.profile.v1",
+  "profile_id": "normal-moi-app",
+  "moi_mode": "MOI_NORMAL_MODE",
+  "live_activation": "NOT_APPLIED",
+  "owner_checkpoint": "O-06,O-07,O-10",
+  "description": "Target profile for LITE-04 exclusive App merge — DO NOT import on production main until certification + Owner activation.",
+  "inherits_baseline": "baseline-o01-main-required-checks",
+  "github_ruleset_delta": {
+    "merge_restrictions": {
+      "type": "integration_authentication",
+      "parameters": {
+        "moi_app_slug_placeholder": "synqdrive-moi-merge-controller",
+        "note": "Replace with real GitHub App integration_id after O-03/O-04"
+      }
+    },
+    "required_status_checks": {
+      "strict_required_status_checks_policy": true,
+      "required_check_contexts_placeholder": [
+        "CI gate (all critical jobs)",
+        "S4A PostgreSQL integration"
+      ],
+      "note": "Owner O-07 must match live required contexts before activation"
+    },
+    "bypass_actors": []
+  },
+  "operational_semantics": {
+    "privileged_moi_merge_to_main": true,
+    "cursor_bot_merge_to_main": false,
+    "mode_exclusivity": "MOI_APP_ONLY_WHEN_KILL_SWITCH_OFF"
+  }
+}

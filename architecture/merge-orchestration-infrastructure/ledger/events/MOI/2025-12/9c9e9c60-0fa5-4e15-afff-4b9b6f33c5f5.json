@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "9c9e9c60-0fa5-4e15-afff-4b9b6f33c5f5",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-12T18:38:13Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MOI-LITE-02-MERGED",
+      "2026-12-12",
+      "Merge Orchestration Infrastructure",
+      "[#2651](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2651)",
+      "merge `da980b981030f3f65014d0bceb718dc0ff07f9fd` on `main`; certified PR HEAD `04dc9e8ef257484e7d2973679a1aca90262dcf70`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Native queue shadow intents + moi-merge-* CI; MOI_SHADOW_MODE only",
+      "[`evidence/MOI_LITE_LITE02_MERGE_COMPLETION_2026-12-12.md`](../evidence/MOI_LITE_LITE02_MERGE_COMPLETION_2026-12-12.md) · [`evidence/LITE02_NATIVE_QUEUE_CAPABILITY_2026-12-12.md`](../evidence/LITE02_NATIVE_QUEUE_CAPABILITY_2026-12-12.md)",
+      "P2B.5 run [49004310795](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49004310795) success @ `04dc9e8ef`",
+      "**LITE-03** (coordinator assign)"
+    ]
+  },
+  "refs": [
+    "architecture/merge-orchestration-infrastructure/evidence/MOI_LITE_LITE02_MERGE_COMPLETION_2026-12-12.md",
+    ".github/workflows/moi-merge-integration.yml"
+  ],
+  "predecessor_event_id": "76b6faf1-eb62-450a-8406-af885e927095"
+}
