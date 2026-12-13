@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f9937da7-cd6e-49c5-ba95-fed26a795355",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-13T14:27:15Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MOI-LITE-LIVE-SHADOW-CERTIFIED",
+      "2026-12-13",
+      "Merge Orchestration Infrastructure",
+      "(workflow dispatch)",
+      "live shadow integration PR #2664 — run [49121451658](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49121451658)",
+      "**CERTIFIED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "`MOI_INTEGRATION=SHADOW_ATTESTED` `request_id=b7e392a4-6c81-4f25-9d03-82a5e1c74b60`; artifact 16679600679; privileged=no",
+      "[`evidence/MOI_LITE_LIVE_SHADOW_CERTIFICATION_2026-12-13.md`](../evidence/MOI_LITE_LIVE_SHADOW_CERTIFICATION_2026-12-13.md)",
+      "queue audit PASS; ledger validate PASS; integration candidate `b549238414426c8cc75edc316bcea557d28bbc35`",
+      "Owner O-06…O-10 isolated enforcement; integration-ref mandatory CI — LITE-04"
+    ]
+  },
+  "refs": [
+    "architecture/merge-orchestration-infrastructure/evidence/MOI_LITE_LIVE_SHADOW_CERTIFICATION_2026-12-13.md",
+    "architecture/merge-orchestration-infrastructure/evidence/live-shadow-b7e392a4-2026-12-13/",
+    ".github/workflows/moi-merge-integration.yml"
+  ],
+  "predecessor_event_id": "6ca4d5b3-78dc-4611-9230-d8efc8e62f68"
+}

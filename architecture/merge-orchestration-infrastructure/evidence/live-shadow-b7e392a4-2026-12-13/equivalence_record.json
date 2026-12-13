@@ -1,0 +1,23 @@
+{
+  "schema": "moi.merge.attestation.equivalence.v1",
+  "request_id": "b7e392a4-6c81-4f25-9d03-82a5e1c74b60",
+  "pr_head_tree_sha": "3810c07ce7325f5c0fe90cde55b41688e9bcbfbb",
+  "integration_tree_sha": "1e0dfa12ff2619f9c0be703532d9dd003476b58b",
+  "trees_match": false,
+  "note": "Privileged merge must not proceed unless certified integration tree matches merge-tree attestation",
+  "merge_integration_candidate_sha": "72d8db7b7f5bf3f6644d0d86ba3978bd86ab2fb3",
+  "integration_candidate_sha": "b549238414426c8cc75edc316bcea557d28bbc35",
+  "certified_tree_sha": "1e0dfa12ff2619f9c0be703532d9dd003476b58b",
+  "integration_commit_tree_sha": "1e0dfa12ff2619f9c0be703532d9dd003476b58b",
+  "merge_tree_sha": "1e0dfa12ff2619f9c0be703532d9dd003476b58b",
+  "pre_ledger_merge_tree_sha": "1e0dfa12ff2619f9c0be703532d9dd003476b58b",
+  "ledger_incorporated": false,
+  "merge_tree_matches_certified": true,
+  "integration_ledger_sha256": "823898fef7506b852828fb93801fe80c565ff0dd9e3686ae9addabca2ac044df",
+  "integration_candidate_ci": {
+    "verification": "NOT_RUN_SHADOW",
+    "mandatory_ci_verified": false,
+    "note": "Integration ref CI requires dedicated workflow on candidate SHA (LITE-04)"
+  },
+  "captured_at": "2026-12-13T14:27:13.133Z"
+}

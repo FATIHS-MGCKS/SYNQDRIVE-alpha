@@ -1,0 +1,36 @@
+{
+  "schema": "moi.merge.attestation.pr_head.v1",
+  "attestation_id": "937301f5-ffc5-433d-905d-e03f4055972c",
+  "pr_number": 2664,
+  "pr_head_sha": "e3b389678261334bb53ce87a24ee716e4b08ec27",
+  "base_sha": "2eeb0393fe5833769e4511eb8178937192c2019f",
+  "live_base_sha": "2eeb0393fe5833769e4511eb8178937192c2019f",
+  "mergeable": "MERGEABLE",
+  "head_certification": {
+    "schema": "moi.merge.certification.head.v1",
+    "head_sha": "e3b389678261334bb53ce87a24ee716e4b08ec27",
+    "verification": "MANDATORY_CI_INCOMPLETE",
+    "mandatory_ci_verified": false,
+    "required_contexts": [
+      "CI gate (all critical jobs)",
+      "S4A PostgreSQL integration"
+    ],
+    "checks": [
+      {
+        "context": "CI gate (all critical jobs)",
+        "status": "missing",
+        "conclusion": null,
+        "details_url": null
+      },
+      {
+        "context": "S4A PostgreSQL integration",
+        "status": "completed",
+        "conclusion": "success",
+        "details_url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49053818139/job/150889759359"
+      }
+    ]
+  },
+  "mandatory_ci_verified": false,
+  "captured_at": "2026-12-13T14:27:13.133Z",
+  "workflow_run_id": "49121451658"
+}

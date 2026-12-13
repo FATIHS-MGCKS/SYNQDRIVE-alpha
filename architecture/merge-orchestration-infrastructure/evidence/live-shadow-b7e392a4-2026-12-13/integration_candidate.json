@@ -1,0 +1,14 @@
+{
+  "schema": "moi.merge.attestation.integration_candidate.v1",
+  "request_id": "b7e392a4-6c81-4f25-9d03-82a5e1c74b60",
+  "integration_base_sha": "ca7d98468cb8c08abba99f37093ac1b150a03ef0",
+  "merge_integration_candidate_sha": "72d8db7b7f5bf3f6644d0d86ba3978bd86ab2fb3",
+  "integration_candidate_sha": "b549238414426c8cc75edc316bcea557d28bbc35",
+  "merge_tree_sha": "1e0dfa12ff2619f9c0be703532d9dd003476b58b",
+  "certified_tree_sha": "1e0dfa12ff2619f9c0be703532d9dd003476b58b",
+  "ledger_incorporated": false,
+  "admitted_base_sha": "2eeb0393fe5833769e4511eb8178937192c2019f",
+  "base_freshness": "MAIN_ADVANCED",
+  "captured_at": "2026-12-13T14:27:13.133Z",
+  "workflow_run_id": "49121451658"
+}

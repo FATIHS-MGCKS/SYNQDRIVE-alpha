@@ -54,7 +54,9 @@ export function finalizeLedgerOnIntegrationCandidate(integrationCandidateSha, re
     );
 
     const preLedgerTreeSha = run(`git rev-parse ${integrationCandidateSha}^{tree}`, repoRoot);
-    const ledgerIncorporated = preLedgerTreeSha !== certifiedTreeSha;
+    const treeChanged = preLedgerTreeSha !== certifiedTreeSha;
+    const commitChanged = certifiedIntegrationCandidateSha !== integrationCandidateSha;
+    const ledgerIncorporated = treeChanged || commitChanged;
 
     return {
       integration_ledger_sha256: hash,

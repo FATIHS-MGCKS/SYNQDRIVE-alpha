@@ -1,0 +1,17 @@
+{
+  "schema": "moi.merge.attestation.shadow.v1",
+  "request_id": "b7e392a4-6c81-4f25-9d03-82a5e1c74b60",
+  "shadow_mode": true,
+  "integration_path": "shadow",
+  "operational_mode": "SHADOW",
+  "privileged_merge_executed": false,
+  "pr_number": 2664,
+  "pr_head_sha": "e3b389678261334bb53ce87a24ee716e4b08ec27",
+  "base_sha": "2eeb0393fe5833769e4511eb8178937192c2019f",
+  "integration_candidate_sha": "b549238414426c8cc75edc316bcea557d28bbc35",
+  "mandatory_ci_verified": false,
+  "admitted_at": "2026-12-13T14:27:09.944Z",
+  "admitted_plan_sha": "cfc7875d661e6311f366a3726336e3ad66e1b9b9",
+  "workflow_run_id": "49121451658",
+  "captured_at": "2026-12-13T14:27:13.133Z"
+}
