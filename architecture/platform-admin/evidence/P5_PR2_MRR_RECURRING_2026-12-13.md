@@ -7,7 +7,8 @@
 | Acceptance | P5-FIN-01, P5-FIN-02, P5-GATE-01 (regression) |
 | Base | `main` @ `bcd7643ca` |
 | PR | [#2669](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2669) |
-| HEAD | `0aebf4a43` |
+| Verified PR HEAD | `640899031` |
+| Merge on `main` | `7ce1711fb` |
 | Production | **DENIED** |
 
 ## Deliverables
