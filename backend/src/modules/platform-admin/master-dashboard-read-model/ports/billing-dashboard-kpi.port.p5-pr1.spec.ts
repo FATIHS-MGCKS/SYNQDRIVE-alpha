@@ -17,6 +17,7 @@ describe('P5-PR1 — BillingDashboardKpiPort consumer (P5-PRD-01 / P5-GATE-01)',
     expect(await adapter.getUsageEstimate(WINDOW)).toEqual(billingKpiBlockedExternal());
     expect(await adapter.getCollectedCash(WINDOW)).toEqual(billingKpiBlockedExternal());
     expect(await adapter.getReceivables(new Date())).toEqual(billingKpiBlockedExternal());
+    expect(await adapter.getReconciliationDriftCount(new Date())).toEqual(billingKpiBlockedExternal());
     expect(await adapter.getCommercialClassification('org-1')).toEqual(billingKpiBlockedExternal());
   });
 });

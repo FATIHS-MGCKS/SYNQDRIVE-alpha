@@ -4,10 +4,20 @@
   "title": "MasterDashboardFinancialSectionPayloadV1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["contractVersion", "window", "contractedMrr", "invoicedRecurring"],
+  "required": [
+    "contractVersion",
+    "window",
+    "asOf",
+    "contractedMrr",
+    "invoicedRecurring",
+    "usageEstimate",
+    "collectedCash",
+    "receivables",
+    "reconciliationDrift"
+  ],
   "properties": {
     "contractVersion": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "window": {
       "type": "object",
@@ -18,8 +28,13 @@
         "end": { "type": "string", "format": "date-time" }
       }
     },
+    "asOf": { "type": "string", "format": "date-time" },
     "contractedMrr": { "$ref": "#/$defs/moneyKpi" },
-    "invoicedRecurring": { "$ref": "#/$defs/invoicedKpi" }
+    "invoicedRecurring": { "$ref": "#/$defs/invoicedKpi" },
+    "usageEstimate": { "$ref": "#/$defs/usageEstimateKpi" },
+    "collectedCash": { "$ref": "#/$defs/simpleMoneyKpi" },
+    "receivables": { "$ref": "#/$defs/simpleMoneyKpi" },
+    "reconciliationDrift": { "$ref": "#/$defs/reconciliationDriftKpi" }
   },
   "$defs": {
     "moneyKpi": {
@@ -78,6 +93,66 @@
           ]
         },
         "invoiceCount": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "simpleMoneyKpi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minorUnits", "currency", "displayState"],
+      "properties": {
+        "minorUnits": { "type": ["integer", "null"] },
+        "currency": {
+          "type": ["string", "null"],
+          "anyOf": [{ "type": "null" }, { "type": "string", "pattern": "^[A-Z]{3}$" }]
+        },
+        "displayState": {
+          "enum": [
+            "READY",
+            "HIDDEN_UNSUPPORTED_CURRENCY",
+            "BLOCKED_EXTERNAL",
+            "UNAVAILABLE"
+          ]
+        }
+      }
+    },
+    "usageEstimateKpi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minorUnits", "currency", "confidence", "displayState"],
+      "properties": {
+        "minorUnits": { "type": ["integer", "null"] },
+        "currency": {
+          "type": ["string", "null"],
+          "anyOf": [{ "type": "null" }, { "type": "string", "pattern": "^[A-Z]{3}$" }]
+        },
+        "confidence": {
+          "type": ["string", "null"],
+          "enum": ["HIGH", "MEDIUM", "LOW", "UNKNOWN", null]
+        },
+        "displayState": {
+          "enum": [
+            "READY",
+            "HIDDEN_UNSUPPORTED_CURRENCY",
+            "BLOCKED_EXTERNAL",
+            "UNAVAILABLE"
+          ]
+        }
+      }
+    },
+    "reconciliationDriftKpi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["driftCount", "displayState"],
+      "properties": {
+        "driftCount": { "type": ["integer", "null"], "minimum": 0 },
+        "displayState": {
+          "enum": [
+            "READY",
+            "HIDDEN_UNSUPPORTED_CURRENCY",
+            "BLOCKED_EXTERNAL",
+            "UNAVAILABLE"
+          ]
+        }
       }
     }
   }

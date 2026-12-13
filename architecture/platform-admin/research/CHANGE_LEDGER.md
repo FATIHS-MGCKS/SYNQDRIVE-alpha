@@ -2,7 +2,8 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
-| 2026-12-13 | P5-PR2 merge attest (_pending_) → feature merge `7ce1711fb` (#2669) | `main` |
+| 2026-12-13 | P5-PR3: billing_snapshot v1.1.0 (usage, cash, receivables, reconciliation drift); port `getReconciliationDriftCount` | P5-PR3 PR |
+| 2026-12-13 | P5-PR2 merge attest #2671 → `75ccb0336`; feature `7ce1711fb` (#2669) | `main` |
 | 2026-12-13 | P5-PR2: billing_snapshot financial DTO (MRR + invoiced recurring) | P5-PR2 PR |
 | 2026-12-13 | P5-PR1 merge attest #2668 → `bcd7643ca`; feature `f3255639e` (#2667) | `main` |
 | 2026-12-13 | P5-PR1: BillingDashboardKpiPort consumer stub + verify-billing-dashboard-kpi-gate.sh | P5-PR1 PR |

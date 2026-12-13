@@ -1,9 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { BILLING_DASHBOARD_KPI_PORT, type BillingDashboardKpiPort } from '../ports/billing-dashboard-kpi.port';
 import type {
+  BillingDashboardCollectedCashKpi,
   BillingDashboardInvoicedRecurringKpi,
   BillingDashboardKpiResult,
   BillingDashboardMoneyKpi,
+  BillingDashboardReceivablesKpi,
+  BillingDashboardReconciliationDriftKpi,
+  BillingDashboardUsageEstimateKpi,
 } from '../ports/billing-dashboard-kpi.types';
 import {
   isMasterDashboardSupportedDisplayCurrency,
@@ -15,8 +19,11 @@ import {
   type MasterDashboardFinancialInvoicedRecurringKpiV1,
   type MasterDashboardFinancialKpiDisplayState,
   type MasterDashboardFinancialMoneyKpiV1,
+  type MasterDashboardFinancialReconciliationDriftKpiV1,
   type MasterDashboardFinancialSectionPayloadV1,
   type MasterDashboardFinancialSectionReadResult,
+  type MasterDashboardFinancialSimpleMoneyKpiV1,
+  type MasterDashboardFinancialUsageEstimateKpiV1,
 } from './master-dashboard-financial-section.types';
 
 @Injectable()
@@ -32,28 +39,52 @@ export class MasterDashboardFinancialSectionReader {
     const evaluationNow = options.evaluationNow ?? new Date();
     const window = resolveMasterDashboardFinancialKpiWindowUtcMonth(evaluationNow);
 
-    const [contractedMrrResult, invoicedResult] = await Promise.all([
+    const [
+      contractedMrrResult,
+      invoicedResult,
+      usageEstimateResult,
+      collectedCashResult,
+      receivablesResult,
+      reconciliationDriftResult,
+    ] = await Promise.all([
       this.billingKpiPort.getContractedMrr(window),
       this.billingKpiPort.getInvoicedRecurring(window),
+      this.billingKpiPort.getUsageEstimate(window),
+      this.billingKpiPort.getCollectedCash(window),
+      this.billingKpiPort.getReceivables(evaluationNow),
+      this.billingKpiPort.getReconciliationDriftCount(evaluationNow),
     ]);
 
     const contractedMrr = mapMoneyKpi(contractedMrrResult);
     const invoicedRecurring = mapInvoicedKpi(invoicedResult);
-    const availability = resolveSectionAvailability(contractedMrr, invoicedRecurring);
+    const usageEstimate = mapUsageEstimateKpi(usageEstimateResult);
+    const collectedCash = mapSimpleMoneyKpi(collectedCashResult);
+    const receivables = mapSimpleMoneyKpi(receivablesResult);
+    const reconciliationDrift = mapReconciliationDriftKpi(reconciliationDriftResult);
 
-    if (availability === 'BLOCKED_EXTERNAL') {
-      return { availability, payload: null };
-    }
+    const availability = resolveSectionAvailability([
+      contractedMrr,
+      invoicedRecurring,
+      usageEstimate,
+      collectedCash,
+      receivables,
+      reconciliationDrift,
+    ]);
 
-    if (availability === 'UNAVAILABLE') {
+    if (availability === 'BLOCKED_EXTERNAL' || availability === 'UNAVAILABLE') {
       return { availability, payload: null };
     }
 
     const payload: MasterDashboardFinancialSectionPayloadV1 = {
       contractVersion: MASTER_DASHBOARD_FINANCIAL_SECTION_CONTRACT_VERSION,
       window: { start: window.start.toISOString(), end: window.end.toISOString() },
+      asOf: evaluationNow.toISOString(),
       contractedMrr,
       invoicedRecurring,
+      usageEstimate,
+      collectedCash,
+      receivables,
+      reconciliationDrift,
     };
 
     return { availability: 'READY', payload };
@@ -107,11 +138,79 @@ function mapInvoicedKpi(
   };
 }
 
+function mapSimpleMoneyKpi(
+  result: BillingDashboardKpiResult<BillingDashboardCollectedCashKpi | BillingDashboardReceivablesKpi>,
+): MasterDashboardFinancialSimpleMoneyKpiV1 {
+  if (!result.ok) {
+    const displayState: MasterDashboardFinancialKpiDisplayState =
+      result.error.code === 'BLOCKED_EXTERNAL' ? 'BLOCKED_EXTERNAL' : 'UNAVAILABLE';
+    return { minorUnits: null, currency: null, displayState };
+  }
+  const v = result.value;
+  if (!isMasterDashboardSupportedDisplayCurrency(v.currency)) {
+    return { minorUnits: null, currency: null, displayState: 'HIDDEN_UNSUPPORTED_CURRENCY' };
+  }
+  return {
+    minorUnits: v.minorUnits,
+    currency: v.currency.trim().toUpperCase(),
+    displayState: 'READY',
+  };
+}
+
+function mapUsageEstimateKpi(
+  result: BillingDashboardKpiResult<BillingDashboardUsageEstimateKpi>,
+): MasterDashboardFinancialUsageEstimateKpiV1 {
+  if (!result.ok) {
+    const displayState: MasterDashboardFinancialKpiDisplayState =
+      result.error.code === 'BLOCKED_EXTERNAL' ? 'BLOCKED_EXTERNAL' : 'UNAVAILABLE';
+    return { minorUnits: null, currency: null, confidence: null, displayState };
+  }
+  const v = result.value;
+  if (!isMasterDashboardSupportedDisplayCurrency(v.currency)) {
+    return {
+      minorUnits: null,
+      currency: null,
+      confidence: null,
+      displayState: 'HIDDEN_UNSUPPORTED_CURRENCY',
+    };
+  }
+  const confidence = normalizeUsageConfidence(v.confidence);
+  return {
+    minorUnits: v.minorUnits,
+    currency: v.currency.trim().toUpperCase(),
+    confidence,
+    displayState: 'READY',
+  };
+}
+
+function mapReconciliationDriftKpi(
+  result: BillingDashboardKpiResult<BillingDashboardReconciliationDriftKpi>,
+): MasterDashboardFinancialReconciliationDriftKpiV1 {
+  if (!result.ok) {
+    const displayState: MasterDashboardFinancialKpiDisplayState =
+      result.error.code === 'BLOCKED_EXTERNAL' ? 'BLOCKED_EXTERNAL' : 'UNAVAILABLE';
+    return { driftCount: null, displayState };
+  }
+  return {
+    driftCount: result.value.driftCount,
+    displayState: 'READY',
+  };
+}
+
+function normalizeUsageConfidence(
+  raw: BillingDashboardUsageEstimateKpi['confidence'],
+): MasterDashboardFinancialUsageEstimateKpiV1['confidence'] {
+  const n = (raw ?? 'UNKNOWN').toString().trim().toUpperCase();
+  if (n === 'HIGH' || n === 'MEDIUM' || n === 'LOW') {
+    return n;
+  }
+  return 'UNKNOWN';
+}
+
 function resolveSectionAvailability(
-  contractedMrr: MasterDashboardFinancialMoneyKpiV1,
-  invoicedRecurring: MasterDashboardFinancialInvoicedRecurringKpiV1,
+  kpis: Array<{ displayState: MasterDashboardFinancialKpiDisplayState }>,
 ): MasterDashboardFinancialSectionReadResult['availability'] {
-  const states = [contractedMrr.displayState, invoicedRecurring.displayState];
+  const states = kpis.map((k) => k.displayState);
   if (states.every((s) => s === 'BLOCKED_EXTERNAL')) {
     return 'BLOCKED_EXTERNAL';
   }

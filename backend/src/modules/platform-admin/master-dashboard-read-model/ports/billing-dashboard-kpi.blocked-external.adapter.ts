@@ -25,6 +25,10 @@ export class BillingDashboardKpiBlockedExternalAdapter implements BillingDashboa
     return Promise.resolve(billingKpiBlockedExternal());
   }
 
+  getReconciliationDriftCount(_asOf: Parameters<BillingDashboardKpiPort['getReconciliationDriftCount']>[0]) {
+    return Promise.resolve(billingKpiBlockedExternal());
+  }
+
   getCommercialClassification(_orgId: Parameters<BillingDashboardKpiPort['getCommercialClassification']>[0]) {
     return Promise.resolve(billingKpiBlockedExternal());
   }

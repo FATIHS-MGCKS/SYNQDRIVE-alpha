@@ -1,9 +1,10 @@
 {
-  "contractVersion": "1.0.0",
+  "contractVersion": "1.1.0",
   "window": {
     "start": "2026-12-01T00:00:00.000Z",
     "end": "2027-01-01T00:00:00.000Z"
   },
+  "asOf": "2026-12-15T12:00:00.000Z",
   "contractedMrr": {
     "minorUnits": 1250000,
     "currency": "EUR",
@@ -18,5 +19,25 @@
     "commercialScope": "COMMERCIAL",
     "displayState": "READY",
     "invoiceCount": 42
+  },
+  "usageEstimate": {
+    "minorUnits": 12000,
+    "currency": "EUR",
+    "confidence": "MEDIUM",
+    "displayState": "READY"
+  },
+  "collectedCash": {
+    "minorUnits": 875000,
+    "currency": "EUR",
+    "displayState": "READY"
+  },
+  "receivables": {
+    "minorUnits": 45000,
+    "currency": "EUR",
+    "displayState": "READY"
+  },
+  "reconciliationDrift": {
+    "driftCount": 0,
+    "displayState": "READY"
   }
 }

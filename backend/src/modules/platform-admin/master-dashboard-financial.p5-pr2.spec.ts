@@ -110,9 +110,22 @@ describe('Master Dashboard P5-PR2 financial read DTO', () => {
           invoiceCount: 3,
         },
       }),
-      getUsageEstimate: jest.fn(),
-      getCollectedCash: jest.fn(),
-      getReceivables: jest.fn(),
+      getUsageEstimate: jest.fn().mockResolvedValue({
+        ok: true,
+        value: { minorUnits: 0, currency: 'EUR', confidence: 'UNKNOWN' },
+      }),
+      getCollectedCash: jest.fn().mockResolvedValue({
+        ok: true,
+        value: { minorUnits: 0, currency: 'EUR' },
+      }),
+      getReceivables: jest.fn().mockResolvedValue({
+        ok: true,
+        value: { minorUnits: 0, currency: 'EUR' },
+      }),
+      getReconciliationDriftCount: jest.fn().mockResolvedValue({
+        ok: true,
+        value: { driftCount: 0 },
+      }),
       getCommercialClassification: jest.fn(),
       getProductAttribution: jest.fn(),
     };
@@ -149,9 +162,10 @@ describe('Master Dashboard P5-PR2 financial read DTO', () => {
     const port: BillingDashboardKpiPort = {
       getContractedMrr: jest.fn().mockResolvedValue(billingKpiBlockedExternal()),
       getInvoicedRecurring: jest.fn().mockResolvedValue(billingKpiBlockedExternal()),
-      getUsageEstimate: jest.fn(),
-      getCollectedCash: jest.fn(),
-      getReceivables: jest.fn(),
+      getUsageEstimate: jest.fn().mockResolvedValue(billingKpiBlockedExternal()),
+      getCollectedCash: jest.fn().mockResolvedValue(billingKpiBlockedExternal()),
+      getReceivables: jest.fn().mockResolvedValue(billingKpiBlockedExternal()),
+      getReconciliationDriftCount: jest.fn().mockResolvedValue(billingKpiBlockedExternal()),
       getCommercialClassification: jest.fn(),
       getProductAttribution: jest.fn(),
     };
@@ -188,9 +202,22 @@ describe('Master Dashboard P5-PR2 financial read DTO', () => {
           invoiceCount: 1,
         },
       }),
-      getUsageEstimate: jest.fn(),
-      getCollectedCash: jest.fn(),
-      getReceivables: jest.fn(),
+      getUsageEstimate: jest.fn().mockResolvedValue({
+        ok: true,
+        value: { minorUnits: 0, currency: 'EUR', confidence: 'HIGH' },
+      }),
+      getCollectedCash: jest.fn().mockResolvedValue({
+        ok: true,
+        value: { minorUnits: 0, currency: 'EUR' },
+      }),
+      getReceivables: jest.fn().mockResolvedValue({
+        ok: true,
+        value: { minorUnits: 0, currency: 'EUR' },
+      }),
+      getReconciliationDriftCount: jest.fn().mockResolvedValue({
+        ok: true,
+        value: { driftCount: 0 },
+      }),
       getCommercialClassification: jest.fn(),
       getProductAttribution: jest.fn(),
     };
