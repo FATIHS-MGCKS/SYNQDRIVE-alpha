@@ -20,6 +20,7 @@
 ```bash
 cd backend && npm run test:master-dashboard-v2-contract
 # 25 suites / 73 tests
+bash backend/scripts/ops/update-production-database-guard-bundle-manifest.sh  # when package.json scripts change
 ```
 
 Producer remains **BLOCKED_EXTERNAL** until Billing workstream certifies the port.
