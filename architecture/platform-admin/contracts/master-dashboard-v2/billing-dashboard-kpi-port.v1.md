@@ -15,6 +15,7 @@ All methods return `Promise<Result<T, BillingKpiError>>` with `BLOCKED_EXTERNAL`
 | `getUsageEstimate(window)` | estimate minor units + `confidence` |
 | `getCollectedCash(window)` | collected minor units |
 | `getReceivables(asOf)` | open balance minor units |
+| `getReconciliationDriftCount(asOf)` | `{ driftCount }` open Stripe reconciliation drifts (maps billing overview) |
 | `getCommercialClassification(orgId)` | enum |
 | `getProductAttribution(window)` | array `{ productCode, minorUnits, currency }` |
 

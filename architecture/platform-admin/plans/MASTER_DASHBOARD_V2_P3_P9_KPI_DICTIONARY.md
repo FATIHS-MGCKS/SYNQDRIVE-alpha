@@ -42,7 +42,7 @@ If port unavailable → DTO fields `null` + `moduleErrors.billing` + `availabili
 | P5-KPI-05 | Outstanding receivables | Billing | `getReceivables` | open invoice balances | commercial only | — | ISO | P5-FIN-05 |
 | P5-KPI-06 | Commercial classification | Billing | `getCommercialClassification` | enum per org | `COMMERCIAL`/`INTERNAL`/`TEST`/`UNKNOWN` | does not gate display | — | P5-FIN-06 |
 | P5-KPI-07 | Product attribution revenue | Product catalog + Billing | port extension | allocated by product code | per P5-KPI-06 | — | ISO | P5-PRD-01 |
-| P5-KPI-08 | Reconciliation drift count | Billing | billing overview → port | drift count | commercial | — | — | P5-KPI-08 |
+| P5-KPI-08 | Reconciliation drift count | Billing | `getReconciliationDriftCount` | open drift count | commercial | — | — | P5-KPI-08 |
 
 **Stripe LIVE vs TEST:** separate field `stripeEnvironment: LIVE|TEST|UNKNOWN` on financial section DTO — **never** mix in single sum. TEST KPIs may show with watermark in UI (P8-PR4).
 

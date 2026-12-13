@@ -7,6 +7,7 @@ import type {
   BillingDashboardMoneyKpi,
   BillingDashboardProductAttributionRow,
   BillingDashboardReceivablesKpi,
+  BillingDashboardReconciliationDriftKpi,
   BillingDashboardUsageEstimateKpi,
 } from './billing-dashboard-kpi.types';
 
@@ -21,6 +22,9 @@ export interface BillingDashboardKpiPort {
   getUsageEstimate(window: BillingDashboardKpiWindow): Promise<BillingDashboardKpiResult<BillingDashboardUsageEstimateKpi>>;
   getCollectedCash(window: BillingDashboardKpiWindow): Promise<BillingDashboardKpiResult<BillingDashboardCollectedCashKpi>>;
   getReceivables(asOf: Date): Promise<BillingDashboardKpiResult<BillingDashboardReceivablesKpi>>;
+  getReconciliationDriftCount(
+    asOf: Date,
+  ): Promise<BillingDashboardKpiResult<BillingDashboardReconciliationDriftKpi>>;
   getCommercialClassification(orgId: string): Promise<BillingDashboardKpiResult<BillingDashboardCommercialClassification>>;
   getProductAttribution(
     window: BillingDashboardKpiWindow,

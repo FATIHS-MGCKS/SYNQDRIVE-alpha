@@ -1,4 +1,4 @@
-export const MASTER_DASHBOARD_FINANCIAL_SECTION_CONTRACT_VERSION = '1.0.0' as const;
+export const MASTER_DASHBOARD_FINANCIAL_SECTION_CONTRACT_VERSION = '1.1.0' as const;
 
 export type MasterDashboardFinancialKpiDisplayState =
   | 'READY'
@@ -20,11 +20,37 @@ export interface MasterDashboardFinancialInvoicedRecurringKpiV1 extends MasterDa
   invoiceCount: number | null;
 }
 
+export interface MasterDashboardFinancialSimpleMoneyKpiV1 {
+  /** P5-KPI-04 / P5-FIN-04 and P5-KPI-05 / P5-FIN-05 — no Stripe mode on port value. */
+  minorUnits: number | null;
+  currency: string | null;
+  displayState: MasterDashboardFinancialKpiDisplayState;
+}
+
+export interface MasterDashboardFinancialUsageEstimateKpiV1 {
+  /** P5-KPI-03 / P5-FIN-03 */
+  minorUnits: number | null;
+  currency: string | null;
+  confidence: 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN' | null;
+  displayState: MasterDashboardFinancialKpiDisplayState;
+}
+
+export interface MasterDashboardFinancialReconciliationDriftKpiV1 {
+  /** P5-KPI-08 */
+  driftCount: number | null;
+  displayState: MasterDashboardFinancialKpiDisplayState;
+}
+
 export interface MasterDashboardFinancialSectionPayloadV1 {
   contractVersion: typeof MASTER_DASHBOARD_FINANCIAL_SECTION_CONTRACT_VERSION;
   window: { start: string; end: string };
+  asOf: string;
   contractedMrr: MasterDashboardFinancialMoneyKpiV1;
   invoicedRecurring: MasterDashboardFinancialInvoicedRecurringKpiV1;
+  usageEstimate: MasterDashboardFinancialUsageEstimateKpiV1;
+  collectedCash: MasterDashboardFinancialSimpleMoneyKpiV1;
+  receivables: MasterDashboardFinancialSimpleMoneyKpiV1;
+  reconciliationDrift: MasterDashboardFinancialReconciliationDriftKpiV1;
 }
 
 export type MasterDashboardFinancialSectionAvailability =

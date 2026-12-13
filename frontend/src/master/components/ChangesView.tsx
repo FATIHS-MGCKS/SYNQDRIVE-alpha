@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p5-pr3-cash-receivables-usage-2026-12-13',
+    version: '4.9.5056',
+    title: 'MA-DASH P5-PR3 — usage, cash, receivables, reconciliation drift KPIs',
+    summary: [
+      'billing_snapshot financial DTO v1.1.0 adds usage estimate, collected cash, receivables, and reconciliation drift count from BillingDashboardKpiPort.',
+      'Port contract amended with getReconciliationDriftCount(asOf); gate SHA pin updated (consumer_prep).',
+      'Fail-closed BLOCKED_EXTERNAL until Billing producer; currency display fail-closed unchanged.',
+    ],
+    reason: 'Master Dashboard V2 P5 DAG P5-PR3 after P5-PR2 on main.',
+    previousBehavior: 'billing_snapshot exposed MRR + invoiced recurring only (financial v1.0.0).',
+    details: 'architecture/platform-admin/evidence/P5_PR3_CASH_RECEIVABLES_USAGE_2026-12-13.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-13T11:30:00.000Z',
+  },
+  {
     id: 'ma-dash-p5-pr2-mrr-recurring-2026-12-13',
     version: '4.9.5055',
     title: 'MA-DASH P5-PR2 — MRR + invoiced recurring billing_snapshot DTO',

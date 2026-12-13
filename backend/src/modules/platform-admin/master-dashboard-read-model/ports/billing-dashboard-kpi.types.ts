@@ -49,6 +49,10 @@ export type BillingDashboardReceivablesKpi = {
   readonly currency: string;
 };
 
+export type BillingDashboardReconciliationDriftKpi = {
+  readonly driftCount: number;
+};
+
 export type BillingDashboardCommercialClassification =
   | 'UNKNOWN'
   | 'TRIAL'
