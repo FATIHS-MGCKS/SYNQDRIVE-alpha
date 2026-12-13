@@ -53,7 +53,7 @@ export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   },
   {
     id: 'ma-dash-p5-pr4-commercial-2026-12-13',
-    version: '4.9.5056',
+    version: '4.9.5057',
     title: 'MA-DASH P5-PR4 — commercial classification + Stripe mode metadata',
     summary: [
       'billing_snapshot financial contract v1.2.0: typed commercialScope on money KPIs and platform commercialClassification KPI.',
@@ -66,20 +66,6 @@ export const FALLBACK_ENTRIES: ChangelogEntry[] = [
     affectsArchitecture: true,
     module: 'Master Admin',
     createdAt: '2026-12-13T15:30:00.000Z',
-  },
-  {
-    id: 'ma-dash-p5-pr3-cash-receivables-2026-12-13',
-    version: '4.9.5055b',
-    title: 'MA-DASH P5-PR3 — cash + receivables + usage billing_snapshot v1.1.0',
-    summary: [
-      'Extended financial DTO with usage, collected cash, receivables, reconciliation drift.',
-    ],
-    reason: 'Master Dashboard V2 P5-PR3 merged #2672.',
-    previousBehavior: 'v1.0.0 MRR + invoiced recurring only.',
-    details: 'architecture/platform-admin/evidence/P5_PR3_CASH_RECEIVABLES_USAGE_2026-12-13.md',
-    affectsArchitecture: true,
-    module: 'Master Admin',
-    createdAt: '2026-12-13T12:00:00.000Z',
   },
   {
     id: 'ma-dash-p5-pr2-mrr-recurring-2026-12-13',
