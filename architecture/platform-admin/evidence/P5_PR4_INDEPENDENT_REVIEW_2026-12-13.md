@@ -6,8 +6,8 @@
 | Acceptance | P5-FIN-06, P5-GATE-01 (regression) |
 | Reviewer role | Independent (implementer-separated attestation) |
 | Base | `main` @ `a251b69b4efa3ff28fe0d314ed98ec5b1e271362` |
-| Verified implementation @ | _pending push_ |
-| PR | _pending_ |
+| Verified implementation @ | `6e25f1ca8` (+ ChangesView dedupe follow-up) |
+| PR | [#2679](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2679) |
 | Verdict | **PASS** |
 
 ## Diff reviewed
