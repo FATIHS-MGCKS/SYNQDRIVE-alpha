@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "2a8b9c0d-1e2f-4a3b-8c7d-6e5f4a3b2c1d",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-13T02:20:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MOI-LITE-POST-AUTH-LIVE-CERT",
+      "2026-12-13",
+      "Merge Orchestration Infrastructure",
+      "(PR pending)",
+      "O-05 LIVE_AUTH_SUCCESS + live PR shadow path",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Auth run 49054207901; O-08/O-09/O-06 isolated tests remain Owner",
+      "[`evidence/MOI_LITE_POST_AUTH_LIVE_CERTIFICATION_2026-12-13.md`](../evidence/MOI_LITE_POST_AUTH_LIVE_CERTIFICATION_2026-12-13.md)",
+      "moi-app-auth-validate + certification-harness + live shadow dispatch",
+      "Stop at O-06/O-07/O-10 isolated enforcement checkpoint"
+    ]
+  },
+  "refs": [
+    "architecture/merge-orchestration-infrastructure/p1/OWNER_O08_O09_CONFIGURATION.md",
+    "architecture/scripts/moi/moi-intent-stage-live-pr.mjs"
+  ],
+  "predecessor_event_id": "7f3a2b1c-9e8d-44a7-b6c5-d4e3f2a1b0c9"
+}
