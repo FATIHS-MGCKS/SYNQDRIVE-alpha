@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { OrganizationInviteStatus, OrganizationStatus } from '@prisma/client';
+import { OrganizationStatus } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
+import { loadMasterDashboardIdentityMetrics } from '../identities/master-dashboard-identity-metrics.util';
 import { loadMasterDashboardOrgsNeedingAttention } from './master-dashboard-org-attention.util';
 import type {
   MasterDashboardOrgCountKpiV1,
@@ -13,19 +14,18 @@ export class MasterDashboardOrganizationsSectionReader {
   constructor(private readonly prisma: PrismaService) {}
 
   async readOrganizationsSection(): Promise<MasterDashboardOrganizationsSectionPayloadV1> {
-    const [lifecycle, attention, platformUsers, membershipsAndInvites] = await Promise.all([
+    const [lifecycle, attention, identityMetrics] = await Promise.all([
       this.readLifecycle(),
       loadMasterDashboardOrgsNeedingAttention(this.prisma),
-      this.readCount(() => this.prisma.user.count()),
-      this.readMembershipsAndInvites(),
+      loadMasterDashboardIdentityMetrics(this.prisma),
     ]);
 
     return {
       contractVersion: MASTER_DASHBOARD_ORGANIZATIONS_SECTION_CONTRACT_VERSION,
       lifecycle,
       attention,
-      platformUsers,
-      membershipsAndInvites,
+      platformUsers: identityMetrics.uniquePlatformUsers,
+      membershipsAndInvites: identityMetrics.membershipsVsInvites,
     };
   }
 
@@ -57,27 +57,4 @@ export class MasterDashboardOrganizationsSectionReader {
     return { total, active, pending, suspended, archived };
   }
 
-  private async readMembershipsAndInvites(): Promise<
-    MasterDashboardOrganizationsSectionPayloadV1['membershipsAndInvites']
-  > {
-    try {
-      const [memberships, pendingInvites] = await Promise.all([
-        this.prisma.organizationMembership.count(),
-        this.prisma.organizationUserInvite.count({
-          where: { status: OrganizationInviteStatus.PENDING },
-        }),
-      ]);
-      return {
-        memberships: { value: memberships, unknownCount: false },
-        pendingInvites: { value: pendingInvites, unknownCount: false },
-        notApplicable: false,
-      };
-    } catch {
-      return {
-        memberships: { value: null, unknownCount: true },
-        pendingInvites: { value: null, unknownCount: true },
-        notApplicable: false,
-      };
-    }
-  }
 }
