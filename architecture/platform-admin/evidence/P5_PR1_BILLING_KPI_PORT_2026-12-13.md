@@ -7,7 +7,8 @@
 | Acceptance | P5-GATE-01, P5-IAM-01..03, P5-PRD-01 |
 | Predecessor | P4 closed `main` @ `510d3c619` |
 | PR | [#2667](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2667) |
-| HEAD | `10b0e4468` |
+| Verified PR HEAD | `b2f0615d` |
+| Merge on `main` | `f3255639e` |
 | Production | **DENIED** |
 
 ## Deliverables
