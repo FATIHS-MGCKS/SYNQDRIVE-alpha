@@ -22,3 +22,5 @@
 ```bash
 cd backend && npm run test:master-dashboard-p4-phase-exit
 ```
+
+Independent review: [`P4_PR4_INDEPENDENT_REVIEW_2026-12-12.md`](P4_PR4_INDEPENDENT_REVIEW_2026-12-12.md) — code scope **PASS**; CI reconcile before merge.
