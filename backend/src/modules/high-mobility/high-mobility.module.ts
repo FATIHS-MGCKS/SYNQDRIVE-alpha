@@ -6,6 +6,7 @@ import { VehicleProviderConsentService } from '@modules/vehicles/vehicle-provide
 // ── Shared config service ──────────────────────────────────────────────────
 import { HighMobilityAppConfigService } from './high-mobility-app-config.service';
 import { HighMobilityRuntimeGuardService } from './high-mobility-runtime-guard.service';
+import { HighMobilityOutboundGuardService } from './high-mobility-outbound-guard.service';
 import { HighMobilityWebhookDeliveryService } from './high-mobility-webhook-delivery.service';
 
 // ── HM Health-APP services ─────────────────────────────────────────────────
@@ -62,6 +63,7 @@ import { VehicleRegistrationConvergenceModule } from '@modules/vehicle-onboardin
     // ── Central config ────────────────────────────────────────────────────
     HighMobilityAppConfigService,
     HighMobilityRuntimeGuardService,
+    HighMobilityOutboundGuardService,
     HighMobilityWebhookDeliveryService,
 
     // ── HM Health-APP ─────────────────────────────────────────────────────

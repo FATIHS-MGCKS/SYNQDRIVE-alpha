@@ -18,6 +18,7 @@ import {
   normalizeHmWebhookPayload,
   type HmNormalizedWebhookPayload,
 } from './high-mobility-webhook-payload.parser';
+import { isHmWebhookTenantBoundaryViolation } from './high-mobility-webhook-tenant.policy';
 
 export type { HmAppContainerKey };
 
@@ -158,11 +159,46 @@ export class HighMobilityWebhookService {
         this.logger.warn(`HM webhook [${appContainer}]: no matching vehicle for vin=${vin} vehicleId=${vehicleId}`);
         return;
       }
+      if (!(await this.assertWebhookTenantBoundary(fallback))) {
+        return;
+      }
       await this.handleWebhookEvent(fallback, event, vehicleId, appContainer, auditPayload);
       return;
     }
 
+    if (!(await this.assertWebhookTenantBoundary(hmRecord))) {
+      return;
+    }
+
     await this.handleWebhookEvent(hmRecord, event, vehicleId, appContainer, auditPayload);
+  }
+
+  private async assertWebhookTenantBoundary(hmRecord: {
+    id: string;
+    organizationId?: string | null;
+    synqdriveVehicleId?: string | null;
+    vin?: string | null;
+  }): Promise<boolean> {
+    if (!hmRecord.synqdriveVehicleId || !hmRecord.organizationId) {
+      return true;
+    }
+    const vehicle = await this.prisma.vehicle.findUnique({
+      where: { id: hmRecord.synqdriveVehicleId },
+      select: { organizationId: true },
+    });
+    if (
+      isHmWebhookTenantBoundaryViolation(
+        hmRecord.organizationId,
+        vehicle?.organizationId,
+      )
+    ) {
+      this.logger.warn(
+        `HM webhook tenant boundary rejected hmRecord=${hmRecord.id} vin=${hmRecord.vin} ` +
+          `hmOrg=${hmRecord.organizationId} vehicleOrg=${vehicle?.organizationId}`,
+      );
+      return false;
+    }
+    return true;
   }
 
   private async handleWebhookEvent(
