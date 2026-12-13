@@ -17,6 +17,7 @@ import type {
   HmStreamingState,
 } from './dto/high-mobility.dto';
 import { HmSignalUsageService } from './high-mobility-signal-usage.service';
+import { HighMobilityOutboundGuardService } from './high-mobility-outbound-guard.service';
 import { extractHmProviderVehicleReference, isUsableHmCommandVehicleReference } from './high-mobility-vehicle-reference.util';
 import { normalizeToHmBrand, getFleetClearanceTags } from './high-mobility-oem-routing';
 
@@ -35,6 +36,7 @@ export class HighMobilityFleetService {
     private readonly authService: HighMobilityHealthAppAuthService,
     private readonly hmConfig: HighMobilityAppConfigService,
     private readonly hmSignalUsage: HmSignalUsageService,
+    private readonly outboundGuard: HighMobilityOutboundGuardService,
   ) {}
 
   private get baseUrl(): string {
@@ -175,6 +177,16 @@ export class HighMobilityFleetService {
     const headers = await this.authService.authHeaders();
     if (!headers) {
       this.logger.warn(`HM not configured — clearance request skipped for ${id}`);
+      return;
+    }
+
+    if (
+      !this.outboundGuard.assertRestAllowed(
+        this.hmConfig.healthApp,
+        'MUTATION',
+        `healthApp.requestClearance vin=${record.vin}`,
+      )
+    ) {
       return;
     }
 
@@ -319,6 +331,16 @@ export class HighMobilityFleetService {
   private async revokeClearance(id: string, vin: string): Promise<void> {
     const headers = await this.authService.authHeaders();
     if (!headers) return;
+
+    if (
+      !this.outboundGuard.assertRestAllowed(
+        this.hmConfig.healthApp,
+        'MUTATION',
+        `healthApp.revokeClearance vin=${vin}`,
+      )
+    ) {
+      return;
+    }
 
     try {
       // HM Fleet API: DELETE /v1/fleets/vehicles/{vin}

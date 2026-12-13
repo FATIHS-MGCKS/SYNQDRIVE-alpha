@@ -47,4 +47,20 @@ export class HighMobilityWebhookDeliveryService {
       throw error;
     }
   }
+
+  /** Worker recovery: idempotent replay of an already-claimed delivery id. */
+  async replayClaimedDelivery(
+    deliveryId: string,
+    appContainer: HmAppContainerKey,
+  ): Promise<'replay_ok' | 'missing'> {
+    const trimmed = deliveryId.trim();
+    if (!trimmed) return 'missing';
+    const row = await this.prisma.highMobilityWebhookDelivery.findFirst({
+      where: {
+        deliveryId: trimmed,
+        appContainerType: this.mapAppContainerKey(appContainer),
+      },
+    });
+    return row ? 'replay_ok' : 'missing';
+  }
 }

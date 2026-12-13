@@ -16,6 +16,7 @@ import type {
   HmStreamingState,
 } from './dto/high-mobility.dto';
 import { getFleetClearanceTags, normalizeToHmBrand } from './high-mobility-oem-routing';
+import { HighMobilityOutboundGuardService } from './high-mobility-outbound-guard.service';
 
 /**
  * HighMobilityTelemetryAppFleetService
@@ -34,6 +35,7 @@ export class HighMobilityTelemetryAppFleetService {
     private readonly prisma: PrismaService,
     private readonly authService: HighMobilityTelemetryAppAuthService,
     private readonly hmConfig: HighMobilityAppConfigService,
+    private readonly outboundGuard: HighMobilityOutboundGuardService,
   ) {}
 
   private get baseUrl(): string {
@@ -139,6 +141,16 @@ export class HighMobilityTelemetryAppFleetService {
     const headers = await this.authService.authHeaders();
     if (!headers) {
       this.logger.warn(`[HM Telemetry-APP] Not configured — clearance skipped for ${id}`);
+      return;
+    }
+
+    if (
+      !this.outboundGuard.assertRestAllowed(
+        this.hmConfig.telemetryApp,
+        'MUTATION',
+        `telemetryApp.requestClearance vin=${record.vin}`,
+      )
+    ) {
       return;
     }
 
