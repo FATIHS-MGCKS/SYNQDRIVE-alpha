@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "9e8cb406-4242-40aa-a964-dc1b4cedee58",
+  "workstream_id": "WBI",
+  "occurred_at": "2026-12-13T12:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "WBI-OWNER-PLAN-ADMIT-MERGED",
+      "2026-12-13",
+      "WhatsApp Business Infrastructure",
+      "[#2673](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2673)",
+      "merge `5d6ec03c483ec1df18cb393b766c45aee3ce8a96` on `main`; certified PR HEAD `a394eec6c774a73453725e9b2655c484ab18a439`; **AUTONOMOUS_EXECUTION_ACTIVE=YES**",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Owner Plan Admission effective; WBI-P3–P13 repository implementation authorized per matrix; WBI-RELEASE excluded",
+      "[`plans/WBI_OWNER_PLAN_ADMISSION_RECORD.md`](../whatsapp/plans/WBI_OWNER_PLAN_ADMISSION_RECORD.md) · [`evidence/WBI_OWNER_PLAN_ADMISSION_MERGE_ACTIVATION_EVIDENCE.md`](../whatsapp/evidence/WBI_OWNER_PLAN_ADMISSION_MERGE_ACTIVATION_EVIDENCE.md)",
+      "exact-head CI PASS (18 success, 2 skipped) @ `a394eec6c`",
+      "**WBI-P3** bootstrap"
+    ]
+  },
+  "refs": [
+    "architecture/whatsapp/plans/WBI_OWNER_PLAN_ADMISSION_RECORD.md",
+    "architecture/whatsapp/evidence/WBI_OWNER_PLAN_ADMISSION_MERGE_ACTIVATION_EVIDENCE.md"
+  ],
+  "predecessor_event_id": "b2c3d4e5-f6a7-4890-b123-456789abcdef"
+}
