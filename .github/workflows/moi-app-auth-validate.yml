@@ -1,0 +1,42 @@
+name: MOI App auth validate
+
+# Trusted default-branch workflow only — not triggered on untrusted fork PR workflows.
+on:
+  workflow_dispatch: {}
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/moi-app-auth-validate.yml'
+      - 'architecture/scripts/moi/github-app-lib.mjs'
+      - 'architecture/scripts/moi/moi-app-auth-smoke.mjs'
+      - 'architecture/scripts/moi/moi-jwt-mint-check.mjs'
+
+concurrency:
+  group: moi-app-auth-validate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: moi-app-auth-smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: JWT mint (no network)
+        env:
+          MOI_APP_ID: ${{ vars.MOI_APP_ID }}
+          MOI_APP_PRIVATE_KEY: ${{ secrets.MOI_APP_PRIVATE_KEY }}
+        run: node architecture/scripts/moi/moi-jwt-mint-check.mjs
+      - name: Live App + installation token smoke
+        env:
+          MOI_APP_ID: ${{ vars.MOI_APP_ID }}
+          MOI_INSTALLATION_ID: ${{ vars.MOI_INSTALLATION_ID }}
+          MOI_APP_PRIVATE_KEY: ${{ secrets.MOI_APP_PRIVATE_KEY }}
+          MOI_EXPECTED_REPOSITORY: ${{ github.repository }}
+        run: node architecture/scripts/moi/moi-app-auth-smoke.mjs

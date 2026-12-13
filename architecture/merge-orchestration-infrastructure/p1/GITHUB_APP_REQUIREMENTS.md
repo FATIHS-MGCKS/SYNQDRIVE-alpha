@@ -1,6 +1,6 @@
 # MOI GitHub App — implementation requirements (LITE-03)
 
-**Status:** **DOCUMENTATION ONLY** — no App installed; no secrets in repository.
+**Status:** **O-03 / O-04 Owner-attested** (2026-12-13) — App `synqdrive-moi-merge-controller` id **6189506**, installation **192233057**, repo variables configured; **`MOI_APP_PRIVATE_KEY` pending (O-05)**.
 
 **Owner checkpoints:** O-03 (create), O-04 (install), O-05 (`MOI_APP_PRIVATE_KEY`).
 
@@ -36,6 +36,8 @@ Authoritative matrix: [`GITHUB_APP_PERMISSION_MATRIX.md`](GITHUB_APP_PERMISSION_
 | Installation ID | GitHub variable `MOI_INSTALLATION_ID` (non-secret) | — |
 
 **JWT mint validation (O-05):** `architecture/scripts/moi/moi-jwt-mint-check.mjs` — runs only when secret present; CI uses **SKIP** path.
+
+**Live authentication smoke (trusted):** workflow [`.github/workflows/moi-app-auth-validate.yml`](../../../.github/workflows/moi-app-auth-validate.yml) + `architecture/scripts/moi/moi-app-auth-smoke.mjs` (main / `workflow_dispatch` only).
 
 ## Workflow trust model
 

@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f3a8c1d2-4e5b-6a7c-8d9e-0f1a2b3c4d5e",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-13T01:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MOI-LITE-GAP-CLOSEOUT",
+      "2026-12-13",
+      "Merge Orchestration Infrastructure",
+      "(PR pending)",
+      "operational readiness gap remediation (app auth smoke, integration candidate, privileged path disabled)",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "GAP-01…06 remediated in code; LIVE auth blocked on O-05; NO Normal Mode",
+      "[`evidence/MOI_LITE_GAP_CLOSEOUT_2026-12-13.md`](../evidence/MOI_LITE_GAP_CLOSEOUT_2026-12-13.md)",
+      "`node architecture/scripts/moi/moi-security-validate.mjs` + MOI unit tests",
+      "Autonomous merge when exact-head CI + review; stop at Owner secret provisioning"
+    ]
+  },
+  "refs": [
+    ".github/workflows/moi-app-auth-validate.yml",
+    "architecture/scripts/moi/merge-integration-run.mjs",
+    "architecture/merge-orchestration-infrastructure/p1/OWNER_SECRET_PROVISIONING_INSTRUCTIONS.md"
+  ],
+  "predecessor_event_id": "e72d82bc-49ad-4299-b174-4db451115a06"
+}
