@@ -5,7 +5,7 @@
 | DAG | P4-PR3 |
 | Acceptance | P4-ID-01, P4-ID-02 |
 | Reviewer role | Independent (implementer-separated attestation) |
-| Verified PR HEAD | `e5e6bd869daaf5a78f68cd96c5af762974abf4b8` |
+| Verified PR HEAD | `bd43000ba583eaf6ddadcd0d92443f931a6cc9c0` |
 | Verdict | **PASS** |
 
 ## Checklist
@@ -21,6 +21,8 @@
 
 ## CI @ verified HEAD
 
-109/109; Master Dashboard P2B.5 gate SUCCESS — run `49024104749`, job `150816050202`.
+109/109; Master Dashboard P2B.5 gate SUCCESS — run `49036332364`, job `150856332791`.
 
-PR [#2658](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2658).
+Merged on `main` @ `ca8d788e7b040207ae21a42756c2232bdded5dd4` ([#2658](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2658)).
+
+P4-PR4 DAG predecessor satisfied after merge.
