@@ -88,6 +88,16 @@
 | **Production** | **NO-GO** preserved |
 | **Merge** | **NOT AUTHORIZED** (Owner manual) |
 
+## VAI-P2-PLAN-ADMIT-2026-12-13
+
+| Field | Value |
+|-------|-------|
+| **Operation** | `SYNQDRIVE_VAI_FINAL_OWNER_PLAN_ADMISSION` |
+| **Decision** | `VAI-OD-PLAN-ADMIT` **RECORDED** |
+| **Status** | **RECORDED_PENDING_OWNER_MERGE** (PR #2674) |
+| **Digest** | `28cf471ae7a97cfa66a6bba27f5792c29286d8748e1d33e7379e552c607bfa2c` |
+| **Implementation effective** | **NO** until merge + post-merge verification |
+
 ## VAI-P2-ADMISSION-PREP-2026-12-13
 
 | Field | Value |

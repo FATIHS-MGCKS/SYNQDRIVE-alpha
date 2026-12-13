@@ -2,11 +2,11 @@
 
 | Field | Value |
 |-------|-------|
-| **Operation** | `SYNQDRIVE_VAI_FINAL_OWNER_PLAN_ADMISSION_PREPARATION_AND_GATE_CONSISTENCY_SEAL` |
-| **PLAN_STATUS** | **DRAFT_NON_ADMITTED** (admission candidate) |
+| **Operation** | `SYNQDRIVE_VAI_FINAL_OWNER_PLAN_ADMISSION` (recording on PR #2674) |
+| **PLAN_STATUS** | **OWNER_ADMITTED_PENDING_MERGE** |
 | **PLAN_VERSION** | `0.2.0-admission-candidate` |
-| **PLAN_ADMISSION** | **NOT AUTHORIZED** — awaits Owner `VAI-OD-PLAN-ADMIT` |
-| **Implementation** | **NOT AUTHORIZED** |
+| **PLAN_ADMISSION** | **`VAI-OD-PLAN-ADMIT` RECORDED** — [`../evidence/VAI_OD_PLAN_ADMIT_2026-12-13.md`](../evidence/VAI_OD_PLAN_ADMIT_2026-12-13.md) |
+| **Implementation** | **NOT EFFECTIVE** until merge + post-merge verification |
 | **Production** | **NO-GO** |
 
 ## Normative index

@@ -7,7 +7,7 @@
 | **Predecessor digest (historical)** | `ae34d85414aa770412b64b52b876ed7d4d64cb931de2eb1c06a69bab46ebb053` |
 | **FINAL_PLAN_VERSION** | `0.2.0-admission-candidate` |
 | **FINAL_PLAN_CONTENT_SHA256** | `28cf471ae7a97cfa66a6bba27f5792c29286d8748e1d33e7379e552c607bfa2c` |
-| **OWNER_PLAN_ADMISSION_RECORDED** | **NO** |
+| **OWNER_PLAN_ADMISSION_RECORDED** | **YES** — see [`VAI_OD_PLAN_ADMIT_2026-12-13.md`](VAI_OD_PLAN_ADMIT_2026-12-13.md) |
 
 ## Gate corrections
 

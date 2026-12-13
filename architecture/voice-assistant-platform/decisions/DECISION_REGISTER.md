@@ -19,6 +19,18 @@ Append-only. P0 records **existing** binding decisions, **P0 Owner administrativ
 | OD-VAI-CORE-OWNER | **BINDING (domain)** | Voice Assistant Platform = **Core** (2026-11-19) | POST_P6 boundary owner classification |
 | OD-VAI-BOOKING-PORT | **IMPLEMENTED** | MCP booking reads via `VOICE_BOOKING_READ_PORT`, not `BookingsService` in Core | POST-P6-BOUNDARY-PR3 |
 
+## P2 Owner decisions (plan admission)
+
+| ID | Status | Scope | Verbatim / reference |
+|----|--------|-------|----------------------|
+| **VAI-OD-PLAN-ADMIT** | **APPROVED_RECORDED_PENDING_MERGE** | Immutable **VAI Master Implementation Plan** `0.2.0-admission-candidate`; autonomous execution of **45** subphases **A–I** per matrix; phase **J** excluded | Owner 2026-12-13: explicit `VAI-OD-PLAN-ADMIT` approval in Cursor OPERATION block; pins SHA `9128bb04…` / digest `28cf471a…`; evidence: [`evidence/VAI_OD_PLAN_ADMIT_2026-12-13.md`](../evidence/VAI_OD_PLAN_ADMIT_2026-12-13.md) |
+
+**Does not authorize until merged and verified:** implementation start; production; live provider; billable ops; Stripe LIVE; phase **J**; deferral waiver; gate waiver.
+
+**Effective:** `IMPLEMENTATION_EFFECTIVE_AUTHORIZATION=NO_UNTIL_MERGED_ADMISSION_VERIFIED` · **PRODUCTION_READINESS=NO_GO**
+
+---
+
 ## P1 Owner decisions (consolidated 2026-12-12)
 
 **Evidence:** [`../evidence/P1_OWNER_DECISION_CONSOLIDATION.md`](../evidence/P1_OWNER_DECISION_CONSOLIDATION.md) · **Coverage:** [`../p1/OWNER_DECISION_COVERAGE_MATRIX.md`](../p1/OWNER_DECISION_COVERAGE_MATRIX.md) · **Historical draft recs:** [`P1_HISTORICAL_RECOMMENDATIONS.md`](P1_HISTORICAL_RECOMMENDATIONS.md)

@@ -1,6 +1,8 @@
 # VAI P2 — Owner admission readiness package (proposed)
 
-**OWNER_PLAN_ADMISSION_RECORDED=NO**
+**OWNER_PLAN_ADMISSION_RECORDED=YES** · **OWNER_PLAN_ADMISSION_STATUS=RECORDED_PENDING_OWNER_MERGE**
+
+Canonical record: [`../evidence/VAI_OD_PLAN_ADMIT_2026-12-13.md`](../evidence/VAI_OD_PLAN_ADMIT_2026-12-13.md)
 
 ## Proposed Owner Decision
 
