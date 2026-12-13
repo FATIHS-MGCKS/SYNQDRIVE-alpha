@@ -137,7 +137,7 @@ Uses **existing** platform infrastructure only (no new paid services authorized 
 | Parameter | Owner later | Default design assumption |
 |-----------|-------------|---------------------------|
 | Graph API version pin | P2 implementation | v21.0+ with quarterly review |
-| Webhook retention days | Compliance | 90d hot, archive policy per ENGINEERING_COMPLIANCE_STANDARD |
+| Webhook retention days | Compliance + Owner | **WBI-PARAM-002 MINIMIZATION APPROVED** — no fixed 90d default; see [`../decisions/WBI_COMMERCIAL_AND_PARAMETER_OWNER_DECISION_REGISTER.md`](../decisions/WBI_COMMERCIAL_AND_PARAMETER_OWNER_DECISION_REGISTER.md) |
 | Reconcile job interval | Ops | 5m uncertain dispatch sweep |
 | DLQ replay roles | IAM | `communication.admin` + break-glass audit |
 | Meta test WABA | Provider validation phase | Required before production admission |
@@ -147,10 +147,10 @@ See [`OPEN_PARAMETERS_REGISTER.md`](OPEN_PARAMETERS_REGISTER.md).
 ## 8. P2 readiness gates (not admitted)
 
 1. Owner merge of P1 PR + ledger **MERGED** row.
-2. Communication Center producer contract **VERIFIED** (minimum: outbound command + inbound projection v1).
-3. Billing SKU / `addon.whatsapp` resolver contract **VERIFIED** on enforcement paths.
-4. VAI handoff contract status ≥ **PROPOSED** with explicit calling admission.
-5. Master Implementation Plan (P2) Owner admission — **separate operation**.
+2. Communication Center producer contract **VERIFIED** (minimum: outbound command + inbound projection v1) — required before **default-on** CC projection (**CC-01**); see [`../p2/AUTHORITY_GATE_TAXONOMY.md`](../p2/AUTHORITY_GATE_TAXONOMY.md).
+3. Billing SKU / `addon.whatsapp` resolver contract **VERIFIED** on enforcement paths (**BILL-02** on **WBI-P4**); commercial meter emission **WBI-P12** requires **BILL-03**.
+4. VAI handoff contract status ≥ **PROPOSED** with explicit calling admission (**VAI-02**).
+5. Master Implementation Plan (P2) Owner admission — **separate operation** (merge of plan docs ≠ admission).
 
 ## 9. ARCHITECTURE_GOVERNANCE
 

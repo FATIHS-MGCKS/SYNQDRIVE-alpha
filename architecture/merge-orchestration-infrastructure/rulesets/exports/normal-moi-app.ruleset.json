@@ -1,0 +1,41 @@
+{
+  "schema": "github.repository.ruleset.v1",
+  "owner_apply_checkpoint": "O-06,O-07",
+  "live_activation": "NOT_APPLIED",
+  "description": "Importable GitHub ruleset payload for MOI Normal Mode. Owner must set app integration_id in update rule before apply. Does not weaken CI gates.",
+  "ruleset": {
+    "name": "main-moi-normal-exclusive",
+    "target": "branch",
+    "enforcement": "active",
+    "conditions": {
+      "ref_name": {
+        "include": ["~DEFAULT_BRANCH"],
+        "exclude": []
+      }
+    },
+    "rules": [
+      { "type": "deletion" },
+      { "type": "non_fast_forward" },
+      {
+        "type": "required_status_checks",
+        "parameters": {
+          "strict_required_status_checks_policy": true,
+          "required_check": [
+            { "context": "CI gate (all critical jobs)" },
+            { "context": "S4A PostgreSQL integration" }
+          ]
+        }
+      },
+      {
+        "type": "update",
+        "parameters": {
+          "update_allows": "restrict_to_team_or_apps",
+          "restricted_to": {
+            "apps": ["synqdrive-moi-merge-controller"]
+          }
+        }
+      }
+    ],
+    "bypass_actors": []
+  }
+}

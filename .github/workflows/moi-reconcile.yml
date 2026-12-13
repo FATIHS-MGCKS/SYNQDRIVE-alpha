@@ -21,7 +21,9 @@ permissions:
   issues: read
 
 env:
-  MOI_SHADOW_MODE: '1'
+  MOI_SHADOW_MODE: ${{ vars.MOI_SHADOW_MODE || '1' }}
+  MOI_MODE: ${{ vars.MOI_MODE }}
+  MOI_KILL_SWITCH: ${{ vars.MOI_KILL_SWITCH }}
 
 jobs:
   reconcile:
