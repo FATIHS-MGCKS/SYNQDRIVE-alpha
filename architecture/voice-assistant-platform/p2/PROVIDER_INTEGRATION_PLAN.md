@@ -21,8 +21,9 @@
 
 - Prefer EL-native path when evidenced per number.
 - Legacy TwiML bridge **replaced** (**B-03**); no simultaneous processing.
-- Migration: staging certification → per-number cutover → rollback drill (**B-05, J-03**).
-- **No** live provisioning or topology activation in plan prep; **OWNER** for S5/S7 class operations.
+- Certification sequence: **I-04** (non-prod) → **J-03** productive PSTN canary (scoped routing) → **J-04** final binding topology → **J-05** general release.
+- One active routing authority per number at all times; no dual processing.
+- **No** live provisioning or binding topology in plan prep; **OWNER** for productive PSTN and binding activation.
 
 ## Gaps (P0 inventory)
 

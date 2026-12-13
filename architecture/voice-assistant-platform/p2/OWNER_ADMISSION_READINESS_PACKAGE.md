@@ -15,14 +15,14 @@
 | Status | DRAFT_NON_ADMITTED |
 | Phases | 10 (`VAI-P2-PH-A` … `J`) |
 | Subphases | 50 (`VAI-P2-PH-{A-J}-{01-05}`) |
-| Autonomous AUTO / AUTO+GATE / OWNER | 23 / 22 / 5 |
-| `PLAN_CONTENT_SHA256` (normative digest, 2026-12-12) | `e6faa845f641bc6f779faf32780365c7b062dbf1f29db0f5212dd6a2fb9d3b13` |
+| Autonomous AUTO / AUTO+GATE / OWNER | **24 / 21 / 5** (enumerated in [`PHASE_EXECUTION_MATRIX.md`](PHASE_EXECUTION_MATRIX.md)) |
+| Digest manifest | [`PLAN_NORMATIVE_DIGEST_MANIFEST.md`](PLAN_NORMATIVE_DIGEST_MANIFEST.md) |
 
 ## Immutable digest method (for future admission)
 
-1. Concatenate normative files listed in `p2/README.md` excluding `P2_INDEPENDENT_MASTER_PLAN_REVIEW.md` and terminal certification.
-2. Normalize LF endings.
-3. SHA-256 → `PLAN_CONTENT_SHA256` recorded in admission evidence.
+1. Follow [`PLAN_NORMATIVE_DIGEST_MANIFEST.md`](PLAN_NORMATIVE_DIGEST_MANIFEST.md) (excludes this package and review/attestation artifacts).
+2. Run `bash p2/scripts/compute-plan-content-digest.sh`.
+3. Record `PLAN_CONTENT_SHA256` **only** in Owner admission evidence under `evidence/` — not in hashed files.
 
 ## Remaining Owner authorizations (execution)
 

@@ -4,7 +4,7 @@
 
 | Finding | Severity | Subphase(s) | Measurable exit |
 |---------|----------|-------------|-----------------|
-| VAI-F-P0-001 | P0 | I-04, J-04 | Staging matrix pass; PSTN canary attestation |
+| VAI-F-P0-001 | P0 | I-04, J-03, J-04 | Staging matrix; productive PSTN (**J-03**); then binding topology (**J-04**) |
 | VAI-F-P0-002 | P0 | A-05, J-01 | Flag policy tests + runbook |
 | VAI-F-P0-003 | P0 | B-01, J-01 | Ingestion e2e staging; prod enable gated |
 | VAI-F-P0-004 | P0 | J-01, J-02 | RO-VAI-01/02 attestations |

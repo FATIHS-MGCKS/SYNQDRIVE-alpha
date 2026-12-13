@@ -59,3 +59,11 @@ flowchart TB
 - **C-03** requires **D-01** contract design lock before Pricebook editor integration (see execution matrix).
 
 Phase-level **F** and **G** remain parallel after **A**/**E**/**D** prerequisites; the Coordinator must honor partial-order rows in [`PHASE_EXECUTION_MATRIX.md`](PHASE_EXECUTION_MATRIX.md) when scheduling subagents.
+
+## Production topology / PSTN (phase J — acyclic)
+
+```text
+I-04 (non-prod cert) → J-03 (productive PSTN canary, scoped routing) → J-04 (final binding topology) → J-05 (general release)
+```
+
+**J-04** must not precede **J-03** (DEFERRAL-04 before binding activation per ODC-VAI-001 F+).

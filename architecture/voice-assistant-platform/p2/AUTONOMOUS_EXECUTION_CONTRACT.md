@@ -4,7 +4,7 @@
 
 ## Coordinator duties (when active)
 
-- Execute admitted subphases per [`PHASE_EXECUTION_MATRIX.md`](PHASE_EXECUTION_MATRIX.md).
+- Execute admitted subphases per [`PHASE_EXECUTION_MATRIX.md`](PHASE_EXECUTION_MATRIX.md) (autonomy: **24** `AUTO`, **21** `AUTO+GATE`, **5** `OWNER` — matrix-derived).
 - Integrate with **MOI** governance (exact-head CI, no competing merge orchestrator).
 - Maintain VAI + platform ledger append-only rows.
 - Escalate to stronger models for cross-cutting failures per Coordinator §23.

@@ -15,6 +15,7 @@
 - No unlimited provider spending (COM-04, COM-13).
 - No unauthorized paid overage on EUR 0 package (COM-05).
 - No auto free→paid without customer authorization (COM-01, E-02).
+- **Paid checkout:** **E-02** paid exit blocked until **D-05** + **DEFERRAL-05** / RO-VAI-04; free booking may proceed independently.
 - Voice Usage Ledger: **reconcile only** (ODC-VAI-005).
 - Budget policy = operational protection, not pricebook (COM-04 vs COM-03).
 

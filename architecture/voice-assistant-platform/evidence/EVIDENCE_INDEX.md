@@ -26,6 +26,7 @@
 | E-P1-08 | 2026-12-12 | Authorization | RO-VAI-01..05 read-only package (prepared, not executed) | [`READ_ONLY_AUTHORIZATION_PACKAGE_RO-VAI.md`](READ_ONLY_AUTHORIZATION_PACKAGE_RO-VAI.md) |
 | E-P1-09 | 2026-12-12 | Review | Post-merge independent architecture review PASS | [`../p1/P1_POST_MERGE_INDEPENDENT_ARCHITECTURE_REVIEW.md`](../p1/P1_POST_MERGE_INDEPENDENT_ARCHITECTURE_REVIEW.md) |
 | E-P2-01 | 2026-12-12 | Plan | VAI Master Implementation Plan draft | [`../p2/MASTER_IMPLEMENTATION_PLAN.md`](../p2/MASTER_IMPLEMENTATION_PLAN.md) |
-| E-P2-02 | 2026-12-12 | Certification | P2 plan preparation terminal (pending CI) | [`P2_PLAN_PREPARATION_TERMINAL_CERTIFICATION_2026-12-12.md`](P2_PLAN_PREPARATION_TERMINAL_CERTIFICATION_2026-12-12.md) |
+| E-P2-02 | 2026-12-12 | Certification | P2 plan preparation terminal | [`P2_PLAN_PREPARATION_TERMINAL_CERTIFICATION_2026-12-12.md`](P2_PLAN_PREPARATION_TERMINAL_CERTIFICATION_2026-12-12.md) |
+| E-P2-03 | 2026-12-13 | Integrity seal | P2 plan integrity reconciliation + digest | [`P2_PLAN_INTEGRITY_FINAL_SEAL_2026-12-13.md`](P2_PLAN_INTEGRITY_FINAL_SEAL_2026-12-13.md) |
 
 **Redaction:** No secrets, transcripts, or full provider SIDs in P0 artifacts.

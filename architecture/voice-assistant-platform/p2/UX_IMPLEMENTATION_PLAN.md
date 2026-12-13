@@ -8,7 +8,8 @@
 - **Reuse:** `components/ui`, FEUX L0–L4, existing `VoiceAssistantAdminView` incrementally replaced/refactored (**C-01..C-04**).
 - **States:** loading, empty, degraded, permission-denied, MFA-gated secrets (**C-02**).
 - **i18n:** `master.voice.*` keys all 9 locales (**ODC-VAI-008**).
-- **Evidence:** Playwright `e2e/voice-control-plane-flow.spec.ts` expanded; **DEFERRAL-06** / RO-VAI-05 for visual sign-off (**C-05**).
+- **DEFERRAL-06 split:** **C-01..C-04** = implementation + **baseline** discovery (code/Figma); **C-05** = **target** UX acceptance with RO-VAI-05 sanitized staging screenshots (baseline ≠ sign-off).
+- **Evidence:** Playwright `e2e/voice-control-plane-flow.spec.ts` expanded (**C-05**).
 
 ## Organization — Communication Center first (ODC-VAI-COM-07 B++)
 
