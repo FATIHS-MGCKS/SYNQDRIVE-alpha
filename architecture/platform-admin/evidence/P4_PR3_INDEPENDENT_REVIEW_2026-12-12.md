@@ -5,7 +5,7 @@
 | DAG | P4-PR3 |
 | Acceptance | P4-ID-01, P4-ID-02 |
 | Reviewer role | Independent (implementer-separated attestation) |
-| Verified PR HEAD | `e5e6bd869daaf5a78f68cd96c5af762974abf4b8` |
+| Verified PR HEAD | `bd43000ba583eaf6ddadcd0d92443f931a6cc9c0` |
 | Verdict | **PASS** |
 
 ## Checklist
