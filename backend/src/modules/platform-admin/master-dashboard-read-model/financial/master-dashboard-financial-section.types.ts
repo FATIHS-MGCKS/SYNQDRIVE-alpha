@@ -1,4 +1,9 @@
-export const MASTER_DASHBOARD_FINANCIAL_SECTION_CONTRACT_VERSION = '1.1.0' as const;
+import type { MasterDashboardFinancialCommercialScope } from './master-dashboard-financial-currency.util';
+
+export const MASTER_DASHBOARD_FINANCIAL_SECTION_CONTRACT_VERSION = '1.2.0' as const;
+
+/** Billing port sentinel for platform-aggregate KPI reads (P5-FIN-06). */
+export const MASTER_DASHBOARD_PLATFORM_BILLING_CONTEXT_ORG_ID = '__SYNQDRIVE_PLATFORM_AGGREGATE__' as const;
 
 export type MasterDashboardFinancialKpiDisplayState =
   | 'READY'
@@ -11,7 +16,13 @@ export interface MasterDashboardFinancialMoneyKpiV1 {
   minorUnits: number | null;
   currency: string | null;
   stripeEnvironment: 'LIVE' | 'TEST' | 'UNKNOWN';
-  commercialScope: string;
+  commercialScope: MasterDashboardFinancialCommercialScope;
+  displayState: MasterDashboardFinancialKpiDisplayState;
+}
+
+export interface MasterDashboardFinancialCommercialClassificationKpiV1 {
+  /** P5-KPI-06 / P5-FIN-06 — platform billing context via `getCommercialClassification`. */
+  classification: MasterDashboardFinancialCommercialScope;
   displayState: MasterDashboardFinancialKpiDisplayState;
 }
 
@@ -51,6 +62,7 @@ export interface MasterDashboardFinancialSectionPayloadV1 {
   collectedCash: MasterDashboardFinancialSimpleMoneyKpiV1;
   receivables: MasterDashboardFinancialSimpleMoneyKpiV1;
   reconciliationDrift: MasterDashboardFinancialReconciliationDriftKpiV1;
+  commercialClassification: MasterDashboardFinancialCommercialClassificationKpiV1;
 }
 
 export type MasterDashboardFinancialSectionAvailability =

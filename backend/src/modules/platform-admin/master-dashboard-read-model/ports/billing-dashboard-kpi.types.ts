@@ -53,12 +53,12 @@ export type BillingDashboardReconciliationDriftKpi = {
   readonly driftCount: number;
 };
 
+/** P5-KPI-06 — per-org commercial vs internal vs test (KPI dictionary). */
 export type BillingDashboardCommercialClassification =
-  | 'UNKNOWN'
-  | 'TRIAL'
-  | 'ACTIVE'
-  | 'CHURN_RISK'
-  | 'CHURNED';
+  | 'COMMERCIAL'
+  | 'INTERNAL'
+  | 'TEST'
+  | 'UNKNOWN';
 
 export type BillingDashboardProductAttributionRow = {
   readonly productCode: string;

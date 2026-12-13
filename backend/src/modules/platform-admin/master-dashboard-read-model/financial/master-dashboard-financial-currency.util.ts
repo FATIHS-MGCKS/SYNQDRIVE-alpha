@@ -16,3 +16,17 @@ export function normalizeMasterDashboardStripeEnvironment(
   if (n === 'TEST') return 'TEST';
   return 'UNKNOWN';
 }
+
+export type MasterDashboardFinancialCommercialScope = 'COMMERCIAL' | 'INTERNAL' | 'TEST' | 'UNKNOWN';
+
+/** P5-KPI-06 / P5-FIN-06 — OD7 commercial vs sandbox classification (metadata on money KPIs). */
+export function normalizeMasterDashboardCommercialScope(
+  raw: string | undefined | null,
+): MasterDashboardFinancialCommercialScope {
+  const n = (raw ?? '').trim().toUpperCase();
+  if (n === 'COMMERCIAL') return 'COMMERCIAL';
+  if (n === 'INTERNAL') return 'INTERNAL';
+  if (n === 'TEST' || n === 'SANDBOX' || n === 'TEST_ORG') return 'TEST';
+  if (n === 'UNKNOWN' || n === '') return 'UNKNOWN';
+  return 'UNKNOWN';
+}

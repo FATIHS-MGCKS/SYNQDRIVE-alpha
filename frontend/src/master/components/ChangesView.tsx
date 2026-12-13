@@ -52,6 +52,22 @@ export const FALLBACK_ENTRIES: ChangelogEntry[] = [
     createdAt: '2026-12-13T11:30:00.000Z',
   },
   {
+    id: 'ma-dash-p5-pr4-commercial-2026-12-13',
+    version: '4.9.5057',
+    title: 'MA-DASH P5-PR4 — commercial classification + Stripe mode metadata',
+    summary: [
+      'billing_snapshot financial contract v1.2.0: typed commercialScope on money KPIs and platform commercialClassification KPI.',
+      'normalizeMasterDashboardCommercialScope (OD7); getCommercialClassification platform sentinel; classification does not gate section.',
+      'Gate SHA pin updated for billing-dashboard-kpi-port.v1.md.',
+    ],
+    reason: 'Master Dashboard V2 P5 DAG P5-PR4 after P5-PR3 attest on main @ a251b69b4.',
+    previousBehavior: 'commercialScope free-form string; no platform commercialClassification field.',
+    details: 'architecture/platform-admin/evidence/P5_PR4_COMMERCIAL_CLASSIFICATION_2026-12-13.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-13T15:30:00.000Z',
+  },
+  {
     id: 'ma-dash-p5-pr2-mrr-recurring-2026-12-13',
     version: '4.9.5055',
     title: 'MA-DASH P5-PR2 — MRR + invoiced recurring billing_snapshot DTO',

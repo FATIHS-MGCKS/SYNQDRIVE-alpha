@@ -13,11 +13,12 @@
     "usageEstimate",
     "collectedCash",
     "receivables",
-    "reconciliationDrift"
+    "reconciliationDrift",
+    "commercialClassification"
   ],
   "properties": {
     "contractVersion": {
-      "const": "1.1.0"
+      "const": "1.2.0"
     },
     "window": {
       "type": "object",
@@ -34,9 +35,13 @@
     "usageEstimate": { "$ref": "#/$defs/usageEstimateKpi" },
     "collectedCash": { "$ref": "#/$defs/simpleMoneyKpi" },
     "receivables": { "$ref": "#/$defs/simpleMoneyKpi" },
-    "reconciliationDrift": { "$ref": "#/$defs/reconciliationDriftKpi" }
+    "reconciliationDrift": { "$ref": "#/$defs/reconciliationDriftKpi" },
+    "commercialClassification": { "$ref": "#/$defs/commercialClassificationKpi" }
   },
   "$defs": {
+    "commercialScopeEnum": {
+      "enum": ["COMMERCIAL", "INTERNAL", "TEST", "UNKNOWN"]
+    },
     "moneyKpi": {
       "type": "object",
       "additionalProperties": false,
@@ -54,7 +59,7 @@
           "anyOf": [{ "type": "null" }, { "type": "string", "pattern": "^[A-Z]{3}$" }]
         },
         "stripeEnvironment": { "enum": ["LIVE", "TEST", "UNKNOWN"] },
-        "commercialScope": { "type": "string" },
+        "commercialScope": { "$ref": "#/$defs/commercialScopeEnum" },
         "displayState": {
           "enum": [
             "READY",
@@ -83,7 +88,7 @@
           "anyOf": [{ "type": "null" }, { "type": "string", "pattern": "^[A-Z]{3}$" }]
         },
         "stripeEnvironment": { "enum": ["LIVE", "TEST", "UNKNOWN"] },
-        "commercialScope": { "type": "string" },
+        "commercialScope": { "$ref": "#/$defs/commercialScopeEnum" },
         "displayState": {
           "enum": [
             "READY",
@@ -145,6 +150,22 @@
       "required": ["driftCount", "displayState"],
       "properties": {
         "driftCount": { "type": ["integer", "null"], "minimum": 0 },
+        "displayState": {
+          "enum": [
+            "READY",
+            "HIDDEN_UNSUPPORTED_CURRENCY",
+            "BLOCKED_EXTERNAL",
+            "UNAVAILABLE"
+          ]
+        }
+      }
+    },
+    "commercialClassificationKpi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "displayState"],
+      "properties": {
+        "classification": { "$ref": "#/$defs/commercialScopeEnum" },
         "displayState": {
           "enum": [
             "READY",

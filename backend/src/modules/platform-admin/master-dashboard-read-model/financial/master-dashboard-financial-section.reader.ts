@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { BILLING_DASHBOARD_KPI_PORT, type BillingDashboardKpiPort } from '../ports/billing-dashboard-kpi.port';
 import type {
   BillingDashboardCollectedCashKpi,
+  BillingDashboardCommercialClassification,
   BillingDashboardInvoicedRecurringKpi,
   BillingDashboardKpiResult,
   BillingDashboardMoneyKpi,
@@ -11,11 +12,14 @@ import type {
 } from '../ports/billing-dashboard-kpi.types';
 import {
   isMasterDashboardSupportedDisplayCurrency,
+  normalizeMasterDashboardCommercialScope,
   normalizeMasterDashboardStripeEnvironment,
 } from './master-dashboard-financial-currency.util';
 import { resolveMasterDashboardFinancialKpiWindowUtcMonth } from './master-dashboard-financial-kpi-window.util';
 import {
   MASTER_DASHBOARD_FINANCIAL_SECTION_CONTRACT_VERSION,
+  MASTER_DASHBOARD_PLATFORM_BILLING_CONTEXT_ORG_ID,
+  type MasterDashboardFinancialCommercialClassificationKpiV1,
   type MasterDashboardFinancialInvoicedRecurringKpiV1,
   type MasterDashboardFinancialKpiDisplayState,
   type MasterDashboardFinancialMoneyKpiV1,
@@ -46,6 +50,7 @@ export class MasterDashboardFinancialSectionReader {
       collectedCashResult,
       receivablesResult,
       reconciliationDriftResult,
+      commercialClassificationResult,
     ] = await Promise.all([
       this.billingKpiPort.getContractedMrr(window),
       this.billingKpiPort.getInvoicedRecurring(window),
@@ -53,6 +58,7 @@ export class MasterDashboardFinancialSectionReader {
       this.billingKpiPort.getCollectedCash(window),
       this.billingKpiPort.getReceivables(evaluationNow),
       this.billingKpiPort.getReconciliationDriftCount(evaluationNow),
+      this.billingKpiPort.getCommercialClassification(MASTER_DASHBOARD_PLATFORM_BILLING_CONTEXT_ORG_ID),
     ]);
 
     const contractedMrr = mapMoneyKpi(contractedMrrResult);
@@ -61,6 +67,7 @@ export class MasterDashboardFinancialSectionReader {
     const collectedCash = mapSimpleMoneyKpi(collectedCashResult);
     const receivables = mapSimpleMoneyKpi(receivablesResult);
     const reconciliationDrift = mapReconciliationDriftKpi(reconciliationDriftResult);
+    const commercialClassification = mapCommercialClassificationKpi(commercialClassificationResult);
 
     const availability = resolveSectionAvailability([
       contractedMrr,
@@ -85,6 +92,7 @@ export class MasterDashboardFinancialSectionReader {
       collectedCash,
       receivables,
       reconciliationDrift,
+      commercialClassification,
     };
 
     return { availability: 'READY', payload };
@@ -101,7 +109,7 @@ function mapMoneyKpi(
       minorUnits: null,
       currency: null,
       stripeEnvironment: 'UNKNOWN',
-      commercialScope: '',
+      commercialScope: 'UNKNOWN',
       displayState,
     };
   }
@@ -112,7 +120,7 @@ function mapMoneyKpi(
       minorUnits: null,
       currency: null,
       stripeEnvironment,
-      commercialScope: v.commercialScope,
+      commercialScope: normalizeMasterDashboardCommercialScope(v.commercialScope),
       displayState: 'HIDDEN_UNSUPPORTED_CURRENCY',
     };
   }
@@ -120,7 +128,21 @@ function mapMoneyKpi(
     minorUnits: v.minorUnits,
     currency: v.currency.trim().toUpperCase(),
     stripeEnvironment,
-    commercialScope: v.commercialScope,
+    commercialScope: normalizeMasterDashboardCommercialScope(v.commercialScope),
+    displayState: 'READY',
+  };
+}
+
+function mapCommercialClassificationKpi(
+  result: BillingDashboardKpiResult<BillingDashboardCommercialClassification>,
+): MasterDashboardFinancialCommercialClassificationKpiV1 {
+  if (!result.ok) {
+    const displayState: MasterDashboardFinancialKpiDisplayState =
+      result.error.code === 'BLOCKED_EXTERNAL' ? 'BLOCKED_EXTERNAL' : 'UNAVAILABLE';
+    return { classification: 'UNKNOWN', displayState };
+  }
+  return {
+    classification: normalizeMasterDashboardCommercialScope(result.value),
     displayState: 'READY',
   };
 }

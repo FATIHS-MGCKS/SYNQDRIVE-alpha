@@ -2,6 +2,8 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-13 | P5-PR4 commercial classification financial DTO v1.2.0 (P5-FIN-06) | P5-PR4 PR |
+| 2026-12-13 | P5-PR3 merge attest #2678 @ `a251b69b4` | `main` |
 | 2026-12-13 | P5-PR3 merge attest (_pending_) → feature merge `7cb514596` (#2672) | `main` |
 | 2026-12-13 | P5-PR3 merged #2672 → `7cb514596` on `main`; CI 109/109 @ `c8eb4cdc6` | `main` |
 | 2026-12-13 | P5-PR3: billing_snapshot v1.1.0 (usage, cash, receivables, reconciliation drift); port `getReconciliationDriftCount` | P5-PR3 PR |
