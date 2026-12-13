@@ -40,10 +40,10 @@ export class HighMobilityFleetService {
   ) {}
 
   private get baseUrl(): string {
-    return this.hmConfig.healthApp.apiBaseUrl;
+    return this.hmConfig.fleetRestApp('healthFleet').apiBaseUrl;
   }
   private get timeout(): number {
-    return this.hmConfig.healthApp.requestTimeoutMs;
+    return this.hmConfig.fleetRestApp('healthFleet').requestTimeoutMs;
   }
 
   // ── Vehicle list ───────────────────────────────────────────────────────────

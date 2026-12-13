@@ -84,7 +84,7 @@ export class HighMobilityWebhookService {
     signatureHeader: string | undefined,
     appContainer: HmAppContainerKey = 'healthApp',
   ): void {
-    const app = this.hmConfig[appContainer];
+    const app = this.hmConfig.webhookAppForContainer(appContainer);
     const secret = app.webhookSecret;
     const isProduction = process.env.NODE_ENV === 'production';
     const outboundCapable = app.oauthReady || app.mqttReady;

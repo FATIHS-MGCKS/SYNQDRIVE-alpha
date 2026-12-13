@@ -39,10 +39,10 @@ export class HighMobilityTelemetryAppFleetService {
   ) {}
 
   private get baseUrl(): string {
-    return this.hmConfig.telemetryApp.apiBaseUrl;
+    return this.hmConfig.fleetRestApp('telemetryFleet').apiBaseUrl;
   }
   private get timeout(): number {
-    return this.hmConfig.telemetryApp.requestTimeoutMs;
+    return this.hmConfig.fleetRestApp('telemetryFleet').requestTimeoutMs;
   }
 
   // ── Vehicle list ───────────────────────────────────────────────────────────

@@ -5,6 +5,13 @@ import {
   assessSingleAppFeasibility,
   type HmSingleAppFeasibility,
 } from './config/high-mobility-config.contract';
+import {
+  resolveHmFleetRestApp,
+  resolveHmOAuthApp,
+  resolveHmWebhookApp,
+  type HmRestOutboundRole,
+} from './config/high-mobility-app-resolution';
+import type { HmAppContainerKey } from './high-mobility-webhook-delivery.service';
 
 /**
  * HighMobilityAppConfigService
@@ -65,5 +72,17 @@ export class HighMobilityAppConfigService {
   /** Preferred outbound app: unified → telemetry → health. */
   preferredOutboundApp(): HmAppConfig {
     return this.unifiedApp ?? this.telemetryApp ?? this.healthApp;
+  }
+
+  oauthAppForContainer(container: HmAppContainerKey): HmAppConfig {
+    return resolveHmOAuthApp(this.dual, container);
+  }
+
+  webhookAppForContainer(container: HmAppContainerKey): HmAppConfig {
+    return resolveHmWebhookApp(this.dual, container);
+  }
+
+  fleetRestApp(role: HmRestOutboundRole): HmAppConfig {
+    return resolveHmFleetRestApp(this.dual, role);
   }
 }

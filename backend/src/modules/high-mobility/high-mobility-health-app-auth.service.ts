@@ -28,7 +28,8 @@ export class HighMobilityHealthAppAuthService {
   constructor(private readonly hmConfig: HighMobilityAppConfigService) {}
 
   async getAccessToken(): Promise<string | null> {
-    const { clientId, clientSecret, tokenUrl, requestTimeoutMs } = this.hmConfig.healthApp;
+    const { clientId, clientSecret, tokenUrl, requestTimeoutMs } =
+      this.hmConfig.oauthAppForContainer('healthApp');
 
     if (!clientId || !clientSecret) {
       this.logger.warn('[HM Health-APP] OAuth credentials not configured — skipping token fetch');
