@@ -11,6 +11,7 @@ import {
   type MasterDashboardV2SectionSlot,
 } from './master-dashboard-read-model.types';
 import { MasterDashboardExecutiveKpiReader } from './executive/master-dashboard-executive-kpi.reader';
+import { MasterDashboardIdentitiesSectionReader } from './identities/master-dashboard-identities-section.reader';
 import { MasterDashboardOrganizationsSectionReader } from './organizations/master-dashboard-organizations-section.reader';
 import { MasterDashboardConnectivitySectionReader } from './readers/master-dashboard-connectivity-section.reader';
 
@@ -34,6 +35,7 @@ export class MasterDashboardReadModelComposer {
     private readonly connectivitySectionReader: MasterDashboardConnectivitySectionReader,
     private readonly executiveKpiReader: MasterDashboardExecutiveKpiReader,
     private readonly organizationsSectionReader: MasterDashboardOrganizationsSectionReader,
+    private readonly identitiesSectionReader: MasterDashboardIdentitiesSectionReader,
     @Optional() private readonly sectionCache?: MasterDashboardReadModelCacheService,
   ) {}
 
@@ -228,6 +230,58 @@ export class MasterDashboardReadModelComposer {
       }
     }
 
+    let identitiesPayload: MasterDashboardV2ReadModelEnvelope['sections']['identities'] = {
+      availability: 'UNAVAILABLE',
+      payload: null,
+      cacheGeneration: 0,
+    };
+
+    if (mayUseCache) {
+      try {
+        const cachedIdentities = await this.sectionCache!.readSectionSlot(
+          'identities',
+          cacheCtx!.identity,
+          cacheCtx!.params,
+        );
+        if (cachedIdentities) {
+          identitiesPayload = cachedIdentities as MasterDashboardV2SectionSlot;
+        }
+      } catch {
+        /* fail-open to live readers */
+      }
+    }
+
+    if (identitiesPayload.availability !== 'READY') {
+      try {
+        const payload = await this.identitiesSectionReader.readIdentitiesSection();
+        identitiesPayload = {
+          availability: 'READY',
+          payload: payload as unknown as Record<string, unknown>,
+          cacheGeneration: 0,
+        };
+        if (mayUseCache) {
+          try {
+            await this.sectionCache!.writeSectionSlot(
+              'identities',
+              cacheCtx!.identity,
+              identitiesPayload,
+              cacheCtx!.params,
+            );
+          } catch {
+            /* cache write is best-effort */
+          }
+        }
+      } catch (err: unknown) {
+        moduleErrors.identitiesSection =
+          (err as Error).message ?? 'identities_section_read_failed';
+        identitiesPayload = {
+          availability: 'UNAVAILABLE',
+          payload: null,
+          cacheGeneration: 0,
+        };
+      }
+    }
+
     return {
       contractVersion: MASTER_DASHBOARD_V2_READ_MODEL_CONTRACT_VERSION,
       generatedAt,
@@ -241,6 +295,7 @@ export class MasterDashboardReadModelComposer {
         technical: technicalPayload,
         executive: executivePayload,
         organizations: organizationsPayload,
+        identities: identitiesPayload,
       },
       observations: {
         clientMustNotTreatGeneratedAtAsSourceObservation: true,
