@@ -182,7 +182,7 @@ Linear phase IDs are **BILLING-KPI-PRn** (not Billing P5-PRn).
 |----------|------------------|
 | This documentation bundle (plan + admission `NOT_ADMITTED` + review + handoff) | **COORDINATOR_DISCRETION** docs-only — does **not** activate producer execution |
 | **BILLING-KPI-PR1 … PR6** | **DENIED** until Owner sets admission record to **`ADMITTED`** and merge matrix row **AUTHORIZED** |
-| Dashboard contract v1.1 (P5-KPI-08 method) | **DENIED** — Owner + Dashboard workstream bilateral accept |
+| Normative port edits on `main` | **DENIED** — bilateral Owner path (producer binds current operational SHA) |
 | Parent Billing / Dashboard plan bodies | **DENIED** — immutable SHAs |
 
 ## 11. Immutable amendment admission procedure
