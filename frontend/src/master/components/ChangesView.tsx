@@ -36,6 +36,23 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p4-pr4-fleet-2026-12-12',
+    version: '4.9.5053',
+    title: 'MA-DASH P4-PR4 — fleet + telemetry readiness (P4-FLT-01 / P4-KPI-05 / P4-KPI-06 / P4-PERF-01)',
+    summary: [
+      'V2 read-model `fleet` section exposes registry ACTIVE vehicle counts and DIMO-linked telemetry readiness (live or standby).',
+      'Composer wires `fleet` Redis cache slot (60s maxStale); envelope schema v1.0.0 extended with fleet slot.',
+      'Certification adds `GATE_PHASE_P4_EXIT` (`test:master-dashboard-p4-phase-exit`); P3 phase-exit script unchanged.',
+    ],
+    reason: 'Master Dashboard V2 P4 DAG P4-PR4 after P4-PR3 merge attest on main (#2661 @ 62954a589); closes P4.',
+    previousBehavior: 'No fleet envelope section or P4 phase-exit gate; telemetry readiness not surfaced on Master Dashboard V2 read model.',
+    details:
+      'architecture/platform-admin/evidence/P4_PR4_FLEET_TELEMETRY_2026-12-12.md; master-dashboard-fleet.p4-pr4.spec.ts; master-dashboard-fleet-section.perf.p4.spec.ts',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-12T22:40:00.000Z',
+  },
+  {
     id: 'ma-dash-p4-pr3-identities-2026-12-12',
     version: '4.9.5052',
     title: 'MA-DASH P4-PR3 — identities section (P4-ID-01 / P4-ID-02)',

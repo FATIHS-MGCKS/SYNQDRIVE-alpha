@@ -115,6 +115,12 @@
       "description": "Master Dashboard V2 P3 phase exit (P3-PR7): v2 contract suite + legacy HTTP compat",
       "npmScript": "test:master-dashboard-p3-phase-exit",
       "requiresDisposableInfraGuard": false
+    },
+    {
+      "id": "GATE_PHASE_P4_EXIT",
+      "description": "Master Dashboard V2 P4 phase exit (P4-PR4): fleet section + P4 contract suite",
+      "npmScript": "test:master-dashboard-p4-phase-exit",
+      "requiresDisposableInfraGuard": false
     }
   ]
 }

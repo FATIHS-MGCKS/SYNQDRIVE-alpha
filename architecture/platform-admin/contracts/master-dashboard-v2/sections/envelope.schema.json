@@ -40,6 +40,9 @@
         "identities": {
           "$ref": "#/$defs/sectionSlot"
         },
+        "fleet": {
+          "$ref": "#/$defs/sectionSlot"
+        },
         "billing_snapshot": {
           "$ref": "#/$defs/sectionSlot"
         },
