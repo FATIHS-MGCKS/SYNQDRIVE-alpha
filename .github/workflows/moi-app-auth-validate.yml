@@ -1,0 +1,51 @@
+name: MOI App auth validate
+
+# Trusted default-branch only. Credential secret must live in environment `moi-trusted-auth` (main branch rule).
+on:
+  workflow_dispatch: {}
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/moi-app-auth-validate.yml'
+      - 'architecture/scripts/moi/github-app-lib.mjs'
+      - 'architecture/scripts/moi/moi-app-auth-smoke.mjs'
+      - 'architecture/scripts/moi/moi-jwt-mint-check.mjs'
+      - 'architecture/scripts/moi/moi-auth-workflow-provenance.mjs'
+
+concurrency:
+  group: moi-app-auth-validate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: moi-app-auth-smoke
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: moi-trusted-auth
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Trusted main provenance gate
+        run: node architecture/scripts/moi/moi-auth-workflow-provenance.mjs
+      - name: JWT mint (no network)
+        env:
+          MOI_APP_ID: ${{ vars.MOI_APP_ID }}
+          MOI_APP_PRIVATE_KEY: ${{ secrets.MOI_APP_PRIVATE_KEY }}
+        run: node architecture/scripts/moi/moi-jwt-mint-check.mjs
+      - name: Live App + installation token smoke
+        env:
+          MOI_APP_ID: ${{ vars.MOI_APP_ID }}
+          MOI_INSTALLATION_ID: ${{ vars.MOI_INSTALLATION_ID }}
+          MOI_APP_PRIVATE_KEY: ${{ secrets.MOI_APP_PRIVATE_KEY }}
+          MOI_EXPECTED_REPOSITORY: ${{ github.repository }}
+          MOI_AUTH_LIVE_REQUIRED: ${{ vars.MOI_AUTH_LIVE_REQUIRED || '0' }}
+        run: node architecture/scripts/moi/moi-app-auth-smoke.mjs
