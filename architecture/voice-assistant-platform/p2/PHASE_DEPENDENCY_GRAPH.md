@@ -45,9 +45,9 @@ flowchart TB
 
 | Parallel track | Phases | Constraint |
 |----------------|--------|------------|
-| Track 1 | **C** Master (FE-heavy) | After **A**; **DEFERRAL-06** before UX sign-off subphases |
+| Track 1 | **C** Master (FE-heavy) | After **A**; **DEFERRAL-06 baseline** before **C-01..C-02,C-04** implementation; **C-05** target UX |
 | Track 2 | **B** Provider | After **A**; **RO-VAI-03** before **B-05** binding cutover implementation |
-| Track 3 | **D** Commercial | After **A**; **RO-VAI-04** before **D-05** |
+| Track 3 | **D** Commercial | After **A**; **DEFERRAL-05** + **RO-VAI-04** before **D-05 admission**; free **D-02/E-02** parallel |
 | Track 4 | **E** Org UX | After **B** webhook stable + **D** entitlement contracts drafted |
 | **I** | Integration | Joins all tracks before **J** |
 
@@ -57,8 +57,15 @@ flowchart TB
 
 - **F-03** may start after **F-02** but **cannot exit** until **G-01** passes (protection enforcement for tool writes).
 - **C-03** requires **D-01** contract design lock before Pricebook editor integration (see execution matrix).
+- **C-01..C-02,C-04** require **DEFERRAL-06 baseline** evidence (RO-VAI-05) before Master Voice redesign **implementation** starts.
+- **D-05** requires **DEFERRAL-05** closed + **RO-VAI-04** before paid commercial **implementation** is admitted.
+- **E-02** paid checkout requires **D-05** completion + **DEFERRAL-05** (cannot bypass mapping gate).
 
 Phase-level **F** and **G** remain parallel after **A**/**E**/**D** prerequisites; the Coordinator must honor partial-order rows in [`PHASE_EXECUTION_MATRIX.md`](PHASE_EXECUTION_MATRIX.md) when scheduling subagents.
+
+## Voice CI bootstrap (non-circular)
+
+**A-05** introduces a path-filtered Voice workflow; **VAI-OD-PLAN-ADMIT** (lifecycle **B**) does **not** require **A-05** completion. Until **A-05** ships, **P2B.5** remains the merge certification authority. Plan admission does not create a circular dependency on Voice CI existing before admission.
 
 ## Production topology / PSTN (phase J — acyclic)
 

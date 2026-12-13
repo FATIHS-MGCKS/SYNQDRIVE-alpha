@@ -2,9 +2,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Operation** | `SYNQDRIVE_VAI_P2_MASTER_IMPLEMENTATION_PLAN_PREPARATION` |
-| **PLAN_STATUS** | **DRAFT_NON_ADMITTED** |
-| **PLAN_VERSION** | `0.1.0-draft` |
+| **Operation** | `SYNQDRIVE_VAI_FINAL_OWNER_PLAN_ADMISSION_PREPARATION_AND_GATE_CONSISTENCY_SEAL` |
+| **PLAN_STATUS** | **DRAFT_NON_ADMITTED** (admission candidate) |
+| **PLAN_VERSION** | `0.2.0-admission-candidate` |
 | **PLAN_ADMISSION** | **NOT AUTHORIZED** — awaits Owner `VAI-OD-PLAN-ADMIT` |
 | **Implementation** | **NOT AUTHORIZED** |
 | **Production** | **NO-GO** |
@@ -32,8 +32,9 @@
 | [MIGRATION_AND_ROLLBACK_PLAN.md](MIGRATION_AND_ROLLBACK_PLAN.md) | Data + provider migration |
 | [AUTONOMOUS_EXECUTION_CONTRACT.md](AUTONOMOUS_EXECUTION_CONTRACT.md) | Post-admission execution (inactive) |
 | [PLAN_NORMATIVE_DIGEST_MANIFEST.md](PLAN_NORMATIVE_DIGEST_MANIFEST.md) | Immutable digest file manifest |
-| [OWNER_ADMISSION_READINESS_PACKAGE.md](OWNER_ADMISSION_READINESS_PACKAGE.md) | Future `VAI-OD-PLAN-ADMIT` (excluded from digest) |
-| [P2_INDEPENDENT_MASTER_PLAN_REVIEW.md](P2_INDEPENDENT_MASTER_PLAN_REVIEW.md) | Independent review record (excluded) |
+| [PROPOSED_VAI_OD_PLAN_ADMIT.md](PROPOSED_VAI_OD_PLAN_ADMIT.md) | Proposed `VAI-OD-PLAN-ADMIT` record (excluded from digest) |
+| [OWNER_ADMISSION_READINESS_PACKAGE.md](OWNER_ADMISSION_READINESS_PACKAGE.md) | Admission packaging (excluded from digest) |
+| [P2_FINAL_OWNER_ADMISSION_INDEPENDENT_REVIEW.md](P2_FINAL_OWNER_ADMISSION_INDEPENDENT_REVIEW.md) | Final admission independent review (excluded) |
 | [../evidence/P2_PLAN_PREPARATION_TERMINAL_CERTIFICATION_2026-12-12.md](../evidence/P2_PLAN_PREPARATION_TERMINAL_CERTIFICATION_2026-12-12.md) | Terminal certification |
 
 **Baseline:** `origin/main` after PR #2654 (`be5ea486`). P1 architecture merged #2640 (`d27fa155`).

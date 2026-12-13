@@ -2,7 +2,7 @@
 
 | Dep ID | VAI phase | Owner workstream | Capability | State on main | Class | Block | Coordination |
 |--------|-----------|------------------|------------|---------------|-------|-------|--------------|
-| VAI-DEP-01 | D-05 | Billing/Pricebook | Stripe SKU + entitlement | Partial DEFERRAL-05 | Hard | Paid launch | RO-VAI-04; Billing PR review |
+| VAI-DEP-01 | D-05 admission | Billing/Pricebook | Stripe SKU + entitlement | **DEFERRAL-05 REQ** before paid impl | Hard | Paid commercial implementation | RO-VAI-04; Billing PR review; no LIVE Stripe in autonomous scope |
 | VAI-DEP-02 | E-* | Communication Center | Projection + channel nav | Partial adapters | Soft | COM-07 polish | CC contract tests |
 | VAI-DEP-03 | F-03 | Rental | Booking/customer write ports | Read port only | Hard | MCP writes | Rental port expansion PRs |
 | VAI-DEP-04 | C,E | Platform i18n | 9-locale dictionaries | Debt F-P1-007 | Soft | UX complete | `i18n:check` |

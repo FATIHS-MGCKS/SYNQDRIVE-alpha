@@ -19,7 +19,9 @@
 | P2B.5 platform | mandatory per PR | all merges |
 | Voice workflow | new path filter CI | A-05 |
 | Stripe TEST | Billing harness | D-05 |
-| PSTN productive | authorized canary only | J-04 |
+| PSTN productive | authorized canary only | J-03 |
+| DEFERRAL-06 baseline | RO-VAI-05 staging pack | before C-01 entry |
+| DEFERRAL-05 mapping | Billing-approved table | before D-05 admission |
 | Production build/boot | existing P2B.5 jobs | each PR |
 
 **Not claimed:** mocks = live provider; local = production (**NO_GO** until **J**).

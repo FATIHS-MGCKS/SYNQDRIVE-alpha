@@ -10,6 +10,8 @@ This manifest defines the **immutable plan content** hashed at `VAI-OD-PLAN-ADMI
 |------|--------|
 | `p2/P2_INDEPENDENT_MASTER_PLAN_REVIEW.md` | Review record; not execution normative |
 | `p2/OWNER_ADMISSION_READINESS_PACKAGE.md` | Admission packaging; would embed `PLAN_CONTENT_SHA256` |
+| `p2/PROPOSED_VAI_OD_PLAN_ADMIT.md` | Proposed admission record; mutable until Owner signs |
+| `p2/P2_FINAL_OWNER_ADMISSION_INDEPENDENT_REVIEW.md` | Independent review record |
 | `p2/README.md` | Index / lifecycle status (not plan semantics) |
 | `../evidence/P2_PLAN_*` | Terminal and integrity attestations |
 | `p2/scripts/*` | Tooling (manifest is normative; script is helper only) |

@@ -14,7 +14,7 @@ Measurable exit: each subphase requires linked tests/artifacts in [`TEST_AND_CER
 | A-02 | Org-scoping characterization fix | F-P1-003 | A-01 | `org-scoping.voice.characterization` 12/12 pass | AUTO | — |
 | A-03 | COL-06 booking read port + write inventory | COL-06, ODC-007 | A-01 | Port-only booking reads documented; write paths mapped to Rental services | AUTO | — |
 | A-04 | COL-03 unified webhook audit design | COL-03, F-P2-001 | A-01 | Migration spec + rollback; no prod migration | AUTO | — |
-| A-05 | Voice-dedicated CI workflow | F-P1-004 | A-01 | Workflow triggers on `**/voice-*` paths; manifest registered; P2B.5 still required | AUTO+GATE | MOI CI policy |
+| A-05 | Voice-dedicated CI workflow | F-P1-004 | A-01; **plan admission (B) does not require A-05** | Workflow triggers on `**/voice-*` paths; manifest registered; **P2B.5 remains authoritative** until Voice workflow proven | AUTO+GATE | MOI CI policy; **non-circular** bootstrap (admit plan before Voice CI exists) |
 
 ## VAI-P2-PH-B — Provider infrastructure
 
@@ -30,11 +30,11 @@ Measurable exit: each subphase requires linked tests/artifacts in [`TEST_AND_CER
 
 | Subphase | Title | Owner refs | Entry | Exit | Autonomy | Gates |
 |----------|-------|------------|-------|------|----------|-------|
-| C-01 | Voice Infrastructure IA | ODC-004, F-P3-002 | A-05 | Nav + routes per `MASTER_ADMIN_VOICE_CONTROL_CENTER`; desktop/mobile shells | AUTO | DEFERRAL-06: **baseline discovery only** (not target UX sign-off) |
-| C-02 | Ops domains (providers, numbers, agents, orgs) | ODC-004 | C-01 | API wiring to control-plane; loading/error states | AUTO+GATE | MFA for secrets |
+| C-01 | Voice Infrastructure IA | ODC-004, F-P3-002 | A-05; **DEFERRAL-06 baseline evidence closed** (RO-VAI-05 authorized staging screenshots — **not** repo/Figma-only) | Nav + routes per `MASTER_ADMIN_VOICE_CONTROL_CENTER`; desktop/mobile shells | AUTO+GATE | Master redesign **implementation admission**; baseline ≠ target sign-off |
+| C-02 | Ops domains (providers, numbers, agents, orgs) | ODC-004 | C-01 (inherits DEFERRAL-06 baseline) | API wiring to control-plane; loading/error states | AUTO+GATE | MFA for secrets |
 | C-03 | Commercial dual-entry Pricebook | COM-11, OR-CR-03 | C-01, D-01 design | Voice Commercial tab uses canonical Pricebook editor component | AUTO | No new SKU authority |
-| C-04 | Security, privacy, diagnostics, Test Center | ODC-004,006, COM-13 | C-02 | Surfaces present; recording default off in UX copy (i18n) | AUTO | Legal params TBD |
-| C-05 | Master Playwright + visual pack | DEFERRAL-06, RO-VAI-05 | C-04 | Playwright suite; **target** UX acceptance; sanitized screenshots (not in git secrets) | AUTO+GATE | RO-VAI-05 **required** for exit |
+| C-04 | Security, privacy, diagnostics, Test Center | ODC-004,006, COM-13 | C-02 (DEFERRAL-06 baseline via **C-01**) | Surfaces present; recording default off in UX copy (i18n) | AUTO+GATE | Legal params TBD; redesign scope gated at **C-01** |
+| C-05 | Master Playwright + visual pack | DEFERRAL-06 target, RO-VAI-05 | C-04 | Playwright suite; **target** UX acceptance; sanitized screenshots (not in git secrets) | AUTO+GATE | RO-VAI-05 **required** for exit; baseline screenshots are **not** completion proof |
 
 ## VAI-P2-PH-D — Commercial & Billing
 
@@ -44,14 +44,14 @@ Measurable exit: each subphase requires linked tests/artifacts in [`TEST_AND_CER
 | D-02 | Regular EUR 0 vs trial separation | COM-01 D+, OR-CR-02 | D-01 | Two commercial concepts in API+UI; no auto paid conversion | AUTO | — |
 | D-03 | Budget reservation hard limits | COM-04, COM-13 | D-01 | Atomic reservation tests; block at hard limit | AUTO+GATE | — |
 | D-04 | Metering increments + reconciliation | COM-09 | D-01 | Usage events → Billing reconciliation job contract tests | AUTO | — |
-| D-05 | Paid package + Stripe mapping impl | DEFERRAL-05, OR-CR-01 | D-01..04 | Pricebook SKUs wired; Stripe TEST only until Owner arms | AUTO+GATE | **DEFERRAL-05** closes before paid **production**; RO-VAI-04; no paid prod without Owner |
+| D-05 | Paid package + Stripe mapping impl | DEFERRAL-05, OR-CR-01 | D-01..04; **DEFERRAL-05 closed**; **RO-VAI-04** explicit authorization | Pricebook SKUs wired to verified mapping; Stripe **TEST** only until separate LIVE Owner arm | AUTO+GATE | **DEFERRAL-05 REQ before D-05 admission** (paid commercial implementation); no LIVE charges; Billing/Pricebook SSOT |
 
 ## VAI-P2-PH-E — Communication Center & org self-service
 
 | Subphase | Title | Owner refs | Entry | Exit | Autonomy | Gates |
 |----------|-------|------------|-------|------|----------|-------|
 | E-01 | CC voice channel inactive state | COM-07 B++ | B-01, D-02 | Route `communication-center` → voice pane; package display | AUTO | — |
-| E-02 | Canonical billing dialog flows | COM-07 | E-01, D-02 (free); paid UI wiring after **D-05** design | Free booking without Stripe; paid checkout exit blocked until **D-05** + **DEFERRAL-05** evidence | AUTO+GATE | Free: autonomous; Paid: RO-VAI-04 + DEFERRAL-05 |
+| E-02 | Canonical billing dialog flows | COM-07 | **Free:** E-01 + D-02. **Paid checkout impl:** **D-05** exit + **DEFERRAL-05** + **RO-VAI-04** | Free booking without Stripe; paid checkout **implementation** exit blocked until verified Billing/Pricebook mapping + gates | AUTO+GATE | Free path autonomous; paid path **blocked** until D-05 + DEFERRAL-05; no LIVE Stripe |
 | E-03 | Resumable onboarding wizard | COM-07, ODC-008 | E-02 | Wizard state persisted; 9-locale keys | AUTO | `i18n:check` |
 | E-04 | Activated org experience | COM-07,008 | E-03 | Overview, history, config, test center linked | AUTO | — |
 | E-05 | Lifecycle suspend/reactivate | COM-08 | E-04, D-03 | Config preserved; entitlement reflects suspension | AUTO | — |
@@ -116,11 +116,13 @@ Measurable exit: each subphase requires linked tests/artifacts in [`TEST_AND_CER
 
 | Class | Count | Subphase identifiers |
 |-------|-------|----------------------|
-| AUTONOMOUS (`AUTO`) | **24** | `VAI-P2-PH-A-02`,`A-03`,`A-04`,`B-02`,`C-01`,`C-03`,`C-04`,`D-02`,`D-04`,`E-01`,`E-03`,`E-04`,`E-05`,`F-01`,`F-02`,`F-04`,`F-05`,`G-03`,`G-04`,`G-05`,`H-01`,`H-02`,`H-03`,`H-04` |
-| AUTONOMOUS_WITH_HARD_GATES (`AUTO+GATE`) | **21** | `VAI-P2-PH-A-01`,`A-05`,`B-01`,`B-03`,`B-04`,`B-05`,`C-02`,`C-05`,`D-01`,`D-03`,`D-05`,`E-02`,`F-03`,`G-01`,`G-02`,`H-05`,`I-01`,`I-02`,`I-03`,`I-04`,`I-05` |
+| AUTONOMOUS (`AUTO`) | **22** | `VAI-P2-PH-A-02`,`A-03`,`A-04`,`B-02`,`C-03`,`D-02`,`D-04`,`E-01`,`E-03`,`E-04`,`E-05`,`F-01`,`F-02`,`F-04`,`F-05`,`G-03`,`G-04`,`G-05`,`H-01`,`H-02`,`H-03`,`H-04` |
+| AUTONOMOUS_WITH_HARD_GATES (`AUTO+GATE`) | **23** | `VAI-P2-PH-A-01`,`A-05`,`B-01`,`B-03`,`B-04`,`B-05`,`C-01`,`C-02`,`C-04`,`C-05`,`D-01`,`D-03`,`D-05`,`E-02`,`F-03`,`G-01`,`G-02`,`H-05`,`I-01`,`I-02`,`I-03`,`I-04`,`I-05` |
 | OWNER_AUTHORIZATION_REQUIRED (`OWNER`) | **5** | `VAI-P2-PH-J-01`,`J-02`,`J-03`,`J-04`,`J-05` |
 
-**Totals:** 24 + 21 + 5 = **50**
+**Totals:** 22 + 23 + 5 = **50**
+
+**Autonomy delta (gate consistency seal vs PR #2660):** `C-01` and `C-04` reclassified `AUTO` → `AUTO+GATE` (**24/21/5** → **22/23/5**) for DEFERRAL-06 baseline entry before Master Voice redesign implementation.
 
 ## Topology and PSTN sequence (phase J — binding vs canary)
 
@@ -139,4 +141,7 @@ These supplement the phase-level graph; they are **not** cycles.
 |-----------|--------------|------|
 | **F-03** exit | **G-01** | Tool writes cannot certify until protection enforcement is live |
 | **C-03** | **D-01** design lock | Commercial UI binds to Billing contracts, not parallel SKU store |
+| **C-01..C-04** entry | **DEFERRAL-06 baseline** | Authorized staging evidence before Master redesign implementation (**C-03** Pricebook editor may proceed under **D-01** lock without full IA redesign) |
+| **D-05** admission | **DEFERRAL-05** + **RO-VAI-04** | Paid commercial implementation; verified Stripe/Pricebook mapping |
+| **E-02** paid exit | **D-05** + **DEFERRAL-05** | Paid checkout cannot bypass mapping gate |
 | **I-01** | **B,C,E,F,G** core complete | Join milestone before migration/cert bundle |

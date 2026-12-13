@@ -28,5 +28,6 @@
 | E-P2-01 | 2026-12-12 | Plan | VAI Master Implementation Plan draft | [`../p2/MASTER_IMPLEMENTATION_PLAN.md`](../p2/MASTER_IMPLEMENTATION_PLAN.md) |
 | E-P2-02 | 2026-12-12 | Certification | P2 plan preparation terminal | [`P2_PLAN_PREPARATION_TERMINAL_CERTIFICATION_2026-12-12.md`](P2_PLAN_PREPARATION_TERMINAL_CERTIFICATION_2026-12-12.md) |
 | E-P2-03 | 2026-12-13 | Integrity seal | P2 plan integrity reconciliation + digest | [`P2_PLAN_INTEGRITY_FINAL_SEAL_2026-12-13.md`](P2_PLAN_INTEGRITY_FINAL_SEAL_2026-12-13.md) |
+| E-P2-04 | 2026-12-13 | Admission prep | Final Owner admission gate consistency + new digest | [`VAI_FINAL_OWNER_ADMISSION_PREP_2026-12-13.md`](VAI_FINAL_OWNER_ADMISSION_PREP_2026-12-13.md) |
 
 **Redaction:** No secrets, transcripts, or full provider SIDs in P0 artifacts.

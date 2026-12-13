@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Identifier** | `VAI-MASTER-IMPLEMENTATION-PLAN` |
-| **Version** | `0.1.0-draft` |
+| **Version** | `0.2.0-admission-candidate` |
 | **Status** | **DRAFT_NON_ADMITTED** |
 | **Workstream** | Voice AI & Telephony Infrastructure (VAI) |
 | **Repository** | `FATIHS-MGCKS/SYNQDRIVE-alpha` |
@@ -76,7 +76,10 @@ Controlling doc: [`EVIDENCE_GATE_AND_AUTHORIZATION_MATRIX.md`](EVIDENCE_GATE_AND
 - **C** — Per-phase implementation admission (inherits plan admission).
 - **D** — Migration readiness (DEFERRAL-02 hard).
 - **E** — Provider/PSTN certification (DEFERRAL-03/04).
-- **F** — Production activation (DEFERRAL-01..05 as applicable).
+- **F** — Production activation (DEFERRAL-01..04; **DEFERRAL-05** if paid launch).
+- **Paid commercial implementation (lifecycle C):** **DEFERRAL-05** closes **before D-05 admission** (not deferred to **F** alone).
+- **Master Voice redesign (lifecycle C):** **DEFERRAL-06 baseline** closes **before C-01..C-02,C-04** implementation; **C-05** holds target UX acceptance.
+- **Voice CI:** Plan admission does not require **A-05**; P2B.5 remains authoritative until Voice workflow is live.
 
 Planning does **not** require deferral closure. Implementation phases cite **hard gates** in the execution matrix.
 
