@@ -4,7 +4,7 @@
 
 **Amendment V1.1:** `ACTIVE` — sections **§17–§23** (§5.15–§5.21) are **binding** on `main` since Owner-approved merge of [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) @ `dbe573fb31bca03c701ed3fd53205ac3270a551f` (2026-12-11 UTC). Prior `PROPOSED` text on feature branches and frozen ledger rows are historical only.
 
-**Amendment V1.2:** `PENDING_OWNER_MERGE` — sections **§24–§29** (§5.22–§5.27) become **binding** on `main` **effective upon Owner merge** of the activation PR recorded in **§15.3** (MOI runtime retired; Cursor Projects–only additive improvements). Until that merge, **V1.1 remains the sole active amendment** for orchestration behavior. Source integration: [`platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md`](platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md).
+**Amendment V1.2:** `PENDING_OWNER_MERGE` — sections **§24–§29** (§5.22–§5.27) become **binding** on `main` **effective upon Owner merge** of [#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2691) (see **§15.3**). Until that merge, **V1.1 remains the sole active amendment** for orchestration behavior. Source integration: [`platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md`](platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md).
 
 **Scope:** Repository-wide operational governance for **autonomous Cursor Projects** coordination within **SYNQDRIVE-alpha** (and delegated work in granted repositories). This document **does not** replace registered module authorities, the central module registry, platform master plan, DSRG production rules, or `.cursor/rules/*`.
 
@@ -432,7 +432,7 @@ BLOCKERS=<none|list>
 
 | Field | Value |
 |-------|-------|
-| Amendment PR | *(assigned at open — Owner merge required)* |
+| Amendment PR | [#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2691) — **Owner merge required**; autonomous merge **DENIED** |
 | Predecessor | MOI retirement [#2686](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2686) @ `8d2b8c35ea72655027d5fa0b535abf8056d73de5` |
 | Owner credential retirement attestation | [`platform-reorientation/evidence/MOI_OWNER_CREDENTIAL_RETIREMENT_ATTESTATION_2026-12-14.md`](platform-reorientation/evidence/MOI_OWNER_CREDENTIAL_RETIREMENT_ATTESTATION_2026-12-14.md) (**Owner-attested** — not agent API-verified) |
 | Lifecycle until merge | **INACTIVE** — §24–§29 are preparatory text only |
