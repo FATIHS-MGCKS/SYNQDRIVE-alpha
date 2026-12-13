@@ -9,7 +9,8 @@
 | **Normative KPI port (consumer contract)** | [`architecture/platform-admin/contracts/master-dashboard-v2/billing-dashboard-kpi-port.v1.md`](../../platform-admin/contracts/master-dashboard-v2/billing-dashboard-kpi-port.v1.md) |
 | **KPI definitions** | [`architecture/platform-admin/plans/MASTER_DASHBOARD_V2_P3_P9_KPI_DICTIONARY.md`](../../platform-admin/plans/MASTER_DASHBOARD_V2_P3_P9_KPI_DICTIONARY.md) — **MD-P5** financial rows (`P5-KPI-*`); Dashboard phase IDs use **MD-P5**, never Billing P5 |
 | **Bilateral terms** | [`architecture/platform-admin/contracts/master-dashboard-v2/BILLING_DASHBOARD_KPI_BILATERAL_AMENDMENT_PROPOSAL.md`](../../platform-admin/contracts/master-dashboard-v2/BILLING_DASHBOARD_KPI_BILATERAL_AMENDMENT_PROPOSAL.md) |
-| **Status** | `PROPOSED` — pending Owner admission of this amendment SHA |
+| **Status** | `PROPOSED` — final certification **2026-12-13** (PR [#2602](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2602)) |
+| **Certification** | [`evidence/BILLING_DASHBOARD_KPI_AMENDMENT_FINAL_CERTIFICATION_FINDINGS_2026-12-13.md`](evidence/BILLING_DASHBOARD_KPI_AMENDMENT_FINAL_CERTIFICATION_FINDINGS_2026-12-13.md) |
 | **Production / Stripe LIVE** | **DENIED** for this workstream |
 | **Coordinator** | [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](../../CURSOR_PROJECTS_COORDINATOR.md) |
 
@@ -44,13 +45,14 @@ Implement the **Billing sole financial authority** read producer for `BillingDas
 
 ## 3. Normative interface binding and integrity
 
-### 3.1 Contract file pin (Dashboard admission tree)
+### 3.1 Contract file pins (historical bundle vs operational `main`)
 
-| Artifact | Pin |
-|----------|-----|
+| Tier | Pin |
+|------|-----|
+| Historical @ `ab9b07f36bb72ed04df53322f328a6945b381d35` | SHA-256 `6814dcc261c08ee28853052d677bb98bb2da22969289fecdea51490d45a7cd22` |
+| **Operational (`main` producer binding)** | SHA-256 **`e838769350f4fcdd30f91e4e236448ec7b29d15646345192a75df5c2b465df81`** (MD-P5-PR3 [#2672](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2672)) |
 | Path | `architecture/platform-admin/contracts/master-dashboard-v2/billing-dashboard-kpi-port.v1.md` |
-| Git tree @ Dashboard admitted SHA `ab9b07f36bb72ed04df53322f328a6945b381d35` | **SHA-256:** `6814dcc261c08ee28853052d677bb98bb2da22969289fecdea51490d45a7cd22` |
-| Env var (CI + gate) | `BILLING_KPI_CONTRACT_SHA256=6814dcc261c08ee28853052d677bb98bb2da22969289fecdea51490d45a7cd22` |
+| Env | `BILLING_KPI_CONTRACT_SHA256=e838769350f4fcdd30f91e4e236448ec7b29d15646345192a75df5c2b465df81` |
 
 ### 3.2 Verification procedure (mandatory)
 
@@ -61,10 +63,12 @@ ACTUAL="$(sha256sum architecture/platform-admin/contracts/master-dashboard-v2/bi
 test "$EXPECTED" = "$ACTUAL"
 ```
 
-### 3.3 Gate script (consumer-owned; producer must satisfy)
+### 3.3 Gate script (`verify-billing-dashboard-kpi-gate.sh`)
 
-- `backend/scripts/ci/verify-billing-dashboard-kpi-gate.sh` (specified in Dashboard CI contract)
-- Exit **0** only when: bilateral producer amendment **ADMITTED** on `main`, contract hash matches, billing read API version header ≥ minimum, and producer certification evidence linked
+| Mode | Pass when |
+|------|-----------|
+| `consumer_prep` (default) | Contract SHA + bilateral `OWNER_APPROVED` markers |
+| `producer_required` | Above + `BILLING_KPI_PRODUCER_ADMITTED=1` (after amendment **ADMITTED** + BILLING-KPI-PR6) |
 
 ### 3.4 Interface v1 reconciliation vs KPI dictionary
 
@@ -77,9 +81,20 @@ test "$EXPECTED" = "$ACTUAL"
 | P5-KPI-05 | `getReceivables` | ✅ | **BILLING-KPI-PR2** |
 | P5-KPI-06 | `getCommercialClassification` | ✅ | **BILLING-KPI-PR2** |
 | P5-KPI-07 | “port extension” / product attribution | ✅ `getProductAttribution(window)` **already in port v1** | **BILLING-KPI-PR3** — allocate by `productCode` using commercial scope from P5-KPI-06; coordinate product catalog codes (no Platform Admin billing Prisma) |
-| P5-KPI-08 | “billing overview → port” drift count | ❌ **missing method** | **BILLING-KPI-PR4** — add normative method **`getReconciliationDriftCount(asOf)`** returning `{ count, commercialScope }` (unresolved `billingReconciliationDrift` rows, commercial orgs only). Requires **Dashboard contract v1.1 bilateral patch** (Platform Admin owns contract file) **or** Owner accepts port file amendment on `main` with new SHA pin before producer PR4 merge |
+| P5-KPI-08 | `getReconciliationDriftCount(asOf)` | ✅ on operational `main` | **BILLING-KPI-PR4** implement `{ driftCount }`; contract already amended #2672 |
 
-**Dictionary doc drift (informational):** KPI dictionary “Methods” bullet list omits `getProductAttribution` while the normative port file includes it; treat the **contract file SHA pin** as authoritative for producer binding.
+### 3.5 P5-KPI-01…08 traceability (MD-P5 → port → producer PR)
+
+| KPI | Port method | Producer PR | Consumer on `main` |
+|-----|-------------|-------------|---------------------|
+| 01 | `getContractedMrr` | PR2 | MD-P5-PR2 #2669 merged |
+| 02 | `getInvoicedRecurring` | PR2 | #2669 merged |
+| 03 | `getUsageEstimate` | PR2 | MD-P5-PR3 #2672 merged |
+| 04 | `getCollectedCash` | PR2 | #2672 merged |
+| 05 | `getReceivables` | PR2 | #2672 merged |
+| 06 | `getCommercialClassification` | PR2 | MD-P5-PR4 #2679 merged |
+| 07 | `getProductAttribution` | PR3 | MD-P5-PR5 #2682 open |
+| 08 | `getReconciliationDriftCount` | PR4 | #2672 merged |
 
 ## 4. IAM (OWN-04) — read delegate, no MFA exemption
 
@@ -95,18 +110,18 @@ test "$EXPECTED" = "$ACTUAL"
 ```mermaid
 flowchart TD
   ADMIT[BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD ADMITTED]
-  B_P5_PR3[Billing P5-PR3 #2599 merged on main]
+  B_P37[Billing P3-P7 RELEASE_READY on main]
   KPI_PR1[BILLING-KPI-PR1 Port binding + gate wiring]
   KPI_PR2[BILLING-KPI-PR2 Core financial KPIs 01-06]
   KPI_PR3[BILLING-KPI-PR3 Product attribution 07]
-  KPI_PR4[BILLING-KPI-PR4 Reconciliation drift 08 + contract v1.1]
+  KPI_PR4[BILLING-KPI-PR4 Reconciliation drift 08]
   KPI_PR5[BILLING-KPI-PR5 HTTP read + IAM tests]
   KPI_PR6[BILLING-KPI-PR6 Producer certification evidence]
   MD_P5_PR1[Dashboard MD-P5-PR1 consumer stub + failing gate]
   MD_P5_PR2[Dashboard MD-P5-PR2+ live KPI section]
 
   ADMIT --> KPI_PR1
-  B_P5_PR3 --> KPI_PR1
+  B_P37 --> KPI_PR1
   KPI_PR1 --> KPI_PR2 --> KPI_PR3 --> KPI_PR4 --> KPI_PR5 --> KPI_PR6
   KPI_PR6 --> MD_P5_PR2
   MD_P5_PR1 -. parallel prep .-> KPI_PR1
@@ -116,9 +131,8 @@ flowchart TD
 | Predecessor | Successor | Notes |
 |-------------|-----------|-------|
 | Owner admission of **this** amendment SHA | BILLING-KPI-PR1+ | Merge auth **DENIED** until admitted |
-| Billing **P5-PR3** ([#2599](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2599)) on `main` | BILLING-KPI-PR1 earliest start | Do not rebase/stack amendment implementation onto open Billing P5 feature branches |
-| BILLING-KPI-PR6 certified | Dashboard **MD-P5-PR2** consumer integration | MD-P5-PR1 may land stub + fail-closed gate earlier |
-| Optional parallel | Billing P6 prep | KPI producer touches read adapters only; avoid collision in same files as P5-PR3 |
+| Billing P3–P7 **RELEASE_READY** ([#2628](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2628)) | BILLING-KPI-PR1 baseline after **ADMITTED** | P5-PR3 [#2599](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2599) merged |
+| BILLING-KPI-PR6 + `producer_required` gate | Live KPI values for Dashboard | Consumer DTOs merged MD-P5-PR1…PR4; #2682 open |
 
 ## 6. Phased delivery — BILLING-KPI-PR*
 
@@ -129,7 +143,7 @@ Linear phase IDs are **BILLING-KPI-PRn** (not Billing P5-PRn).
 | **BILLING-KPI-PR1** | Nest `BillingDashboardKpiPort` interface mirroring normative contract; DI registration in `billing.module.ts`; contract SHA check in billing CI; re-export strategy for consumer module; **no** fabricated values | Interface compile; integrity script PASS; independent review PASS |
 | **BILLING-KPI-PR2** | Implement P5-KPI-01…06 read logic (commercial scope, stripeEnvironment separation, minor units) | Jest integration against disposable Postgres; P5-FIN-01…06 mapped tests; no LIVE Stripe |
 | **BILLING-KPI-PR3** | `getProductAttribution(window)` — revenue allocation by `productCode` respecting commercial classification | P5-PRD-01 / P5-KPI-07 acceptance; product code catalog contract documented |
-| **BILLING-KPI-PR4** | `getReconciliationDriftCount(asOf)` — surface unresolved `billingReconciliationDrift` count (commercial filter); bilateral contract file update to v1.1 if required | P5-KPI-08 acceptance; **new** `BILLING_KPI_CONTRACT_SHA256` pin recorded in admission record appendix |
+| **BILLING-KPI-PR4** | `getReconciliationDriftCount(asOf)` → `{ driftCount }` | P5-KPI-08; port on `main` already includes method |
 | **BILLING-KPI-PR5** | Versioned HTTP read routes for dashboard consumer; `master-billing` read delegate tests (P5-IAM-02/03) | HTTP security specs PASS; OWN-04 negative matrix unchanged for writes |
 | **BILLING-KPI-PR6** | Producer certification artifact; update handoff doc; enable consumer `verify-billing-dashboard-kpi-gate.sh` PASS on `main` | Gate exit 0; cross-workstream handoff signed; blocks Dashboard MD-P5 financial section go-live |
 
@@ -139,8 +153,8 @@ Linear phase IDs are **BILLING-KPI-PRn** (not Billing P5-PRn).
 |----------------|-------|------|
 | `backend/src/modules/billing/**` | Billing amendment | KPI producer PRs only after admission |
 | `backend/src/modules/platform-admin/master-dashboard-read-model/**` | Dashboard | Consumer only; no billing Prisma |
-| Open PR **#2599** (Billing P5-PR3) | Billing P5 | **Do not stack** KPI implementation branches on `cursor/billing-p5-pr3-*` |
-| `architecture/platform-admin/contracts/master-dashboard-v2/billing-dashboard-kpi-port.v1.md` | Platform Admin + bilateral Owner | Changes require new SHA pin; producer PR4 coordinates |
+| Billing KPI branches | `cursor/billing-kpi-pr*` only | Do not reuse closed P5 feature branch names |
+| Port file on `main` | Bind operational SHA | Further edits need bilateral Owner path |
 
 ## 8. Mandatory CI gates (implementation phases)
 
