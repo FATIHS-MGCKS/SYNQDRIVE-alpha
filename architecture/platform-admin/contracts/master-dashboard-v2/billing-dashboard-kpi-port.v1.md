@@ -16,7 +16,7 @@ All methods return `Promise<Result<T, BillingKpiError>>` with `BLOCKED_EXTERNAL`
 | `getCollectedCash(window)` | collected minor units |
 | `getReceivables(asOf)` | open balance minor units |
 | `getReconciliationDriftCount(asOf)` | `{ driftCount }` open Stripe reconciliation drifts (maps billing overview) |
-| `getCommercialClassification(orgId)` | enum |
+| `getCommercialClassification(orgId)` | `COMMERCIAL` \| `INTERNAL` \| `TEST` \| `UNKNOWN` — platform aggregate uses sentinel `__SYNQDRIVE_PLATFORM_AGGREGATE__` |
 | `getProductAttribution(window)` | array `{ productCode, minorUnits, currency }` |
 
 See [`../../plans/MASTER_DASHBOARD_V2_P3_P9_KPI_DICTIONARY.md`](../../plans/MASTER_DASHBOARD_V2_P3_P9_KPI_DICTIONARY.md) for definitions.
