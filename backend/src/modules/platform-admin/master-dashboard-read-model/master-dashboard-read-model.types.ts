@@ -7,6 +7,7 @@ export type MasterDashboardV2SectionKey =
   | 'executive'
   | 'organizations'
   | 'identities'
+  | 'fleet'
   | 'billing_snapshot'
   | 'technical';
 

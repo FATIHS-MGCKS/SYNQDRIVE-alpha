@@ -53,7 +53,7 @@ export function maxAllowedP95MsFromBaseline(baselineP95Ms: number): number {
 
 export function assertP95WithinBudget(
   observedP95Ms: number,
-  budget: Pick<MasterDashboardP3PerformanceBudget, 'acceptanceId' | 'p95Ms'>,
+  budget: { readonly acceptanceId: string; readonly p95Ms: number },
   baselineP95Ms: number,
 ): void {
   const regressionCeiling = maxAllowedP95MsFromBaseline(baselineP95Ms);

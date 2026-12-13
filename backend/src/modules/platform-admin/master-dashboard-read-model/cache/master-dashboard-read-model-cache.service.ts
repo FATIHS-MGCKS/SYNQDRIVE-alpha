@@ -136,6 +136,7 @@ export class MasterDashboardReadModelCacheService {
       'executive',
       'organizations',
       'identities',
+      'fleet',
       'billing_snapshot',
     ],
   ): Promise<void> {

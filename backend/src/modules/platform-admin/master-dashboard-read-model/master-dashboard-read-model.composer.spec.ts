@@ -48,11 +48,27 @@ function composerWithMockReader(
       },
     }),
   };
+  const fleetReader = {
+    readFleetSection: jest.fn().mockResolvedValue({
+      contractVersion: '1.0.0',
+      activeFleet: {
+        active: { value: 0, unknownCount: false },
+        total: { value: 0, unknownCount: false },
+      },
+      telemetryReadiness: {
+        readyCount: 0,
+        expectedTotal: 0,
+        unknownDenominator: 'KNOWN',
+        queryFailed: false,
+      },
+    }),
+  };
   return new MasterDashboardReadModelComposer(
     reader,
     executiveReader as any,
     organizationsReader as any,
     identitiesReader as any,
+    fleetReader as any,
   );
 }
 

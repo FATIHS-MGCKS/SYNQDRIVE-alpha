@@ -21,7 +21,7 @@ Platform Admin is a **large NestJS module** composing Master Dashboard operation
 
 **P2C:** Entry **authorized** after this closeout (PAD-DEC-028). **P3** live monitoring (PAD-DEC-011) and platform-wide replica coverage (PAD-DEC-012) remain mandatory future deliverables — **not** P2C blockers.
 
-**P3–P9 plan:** Owner admission merged #2596 @ `f9d1ac9cc` (2026-12-10). **P3 closed** on `main` @ `91cc286e6` (#2639): P3-PR1–PR7; `GATE_PHASE_P3_EXIT` active. **P4-PR1 merged** on `main` @ `fc68b1958` (#2644) + merge attestation #2650 @ `df64b74c6`: executive KPIs (`P4-KPI-01`/`P4-KPI-02`) in `master-dashboard-read-model/executive/`. **P4-PR2 merged** on `main` @ `e1dae37e7` (#2652) + attest #2657 @ `6e40c47f`: org lifecycle + attention (`organizations` section). **P4-PR3 merged** on `main` @ `ca8d788e7` (#2658): identities section (P4-ID-01/02). **Next DAG:** P4-PR4 (fleet + `GATE_PHASE_P4_EXIT`).
+**P3–P9 plan:** Owner admission merged #2596 @ `f9d1ac9cc` (2026-12-10). **P3 closed** on `main` @ `91cc286e6` (#2639): P3-PR1–PR7; `GATE_PHASE_P3_EXIT` active. **P4-PR1 merged** on `main` @ `fc68b1958` (#2644) + merge attestation #2650 @ `df64b74c6`: executive KPIs (`P4-KPI-01`/`P4-KPI-02`) in `master-dashboard-read-model/executive/`. **P4-PR2 merged** on `main` @ `e1dae37e7` (#2652) + attest #2657 @ `6e40c47f`: org lifecycle + attention (`organizations` section). **P4-PR3 merged** on `main` @ `ca8d788e7` (#2658) + attest #2661 @ `62954a589`: identities section (P4-ID-01/02). **P4-PR4 in flight:** fleet section + telemetry readiness (P4-FLT-01, P4-KPI-05/06, P4-PERF-01) and **`GATE_PHASE_P4_EXIT`** (closes P4).
 
 **Not claimed:** merge = deploy; whole-platform CI green; resolution of inherited VO5B / IAM / cross-product regression debt.
 

@@ -11,6 +11,7 @@ import {
   type MasterDashboardV2SectionSlot,
 } from './master-dashboard-read-model.types';
 import { MasterDashboardExecutiveKpiReader } from './executive/master-dashboard-executive-kpi.reader';
+import { MasterDashboardFleetSectionReader } from './fleet/master-dashboard-fleet-section.reader';
 import { MasterDashboardIdentitiesSectionReader } from './identities/master-dashboard-identities-section.reader';
 import { MasterDashboardOrganizationsSectionReader } from './organizations/master-dashboard-organizations-section.reader';
 import { MasterDashboardConnectivitySectionReader } from './readers/master-dashboard-connectivity-section.reader';
@@ -36,6 +37,7 @@ export class MasterDashboardReadModelComposer {
     private readonly executiveKpiReader: MasterDashboardExecutiveKpiReader,
     private readonly organizationsSectionReader: MasterDashboardOrganizationsSectionReader,
     private readonly identitiesSectionReader: MasterDashboardIdentitiesSectionReader,
+    private readonly fleetSectionReader: MasterDashboardFleetSectionReader,
     @Optional() private readonly sectionCache?: MasterDashboardReadModelCacheService,
   ) {}
 
@@ -282,6 +284,59 @@ export class MasterDashboardReadModelComposer {
       }
     }
 
+    let fleetPayload: MasterDashboardV2ReadModelEnvelope['sections']['fleet'] = {
+      availability: 'UNAVAILABLE',
+      payload: null,
+      cacheGeneration: 0,
+    };
+
+    if (mayUseCache) {
+      try {
+        const cachedFleet = await this.sectionCache!.readSectionSlot(
+          'fleet',
+          cacheCtx!.identity,
+          cacheCtx!.params,
+        );
+        if (cachedFleet) {
+          fleetPayload = cachedFleet as MasterDashboardV2SectionSlot;
+        }
+      } catch {
+        /* fail-open to live readers */
+      }
+    }
+
+    if (fleetPayload.availability !== 'READY') {
+      try {
+        const payload = await this.fleetSectionReader.readFleetSection({
+          evaluationNow: now,
+        });
+        fleetPayload = {
+          availability: 'READY',
+          payload: payload as unknown as Record<string, unknown>,
+          cacheGeneration: 0,
+        };
+        if (mayUseCache) {
+          try {
+            await this.sectionCache!.writeSectionSlot(
+              'fleet',
+              cacheCtx!.identity,
+              fleetPayload,
+              cacheCtx!.params,
+            );
+          } catch {
+            /* cache write is best-effort */
+          }
+        }
+      } catch (err: unknown) {
+        moduleErrors.fleetSection = (err as Error).message ?? 'fleet_section_read_failed';
+        fleetPayload = {
+          availability: 'UNAVAILABLE',
+          payload: null,
+          cacheGeneration: 0,
+        };
+      }
+    }
+
     return {
       contractVersion: MASTER_DASHBOARD_V2_READ_MODEL_CONTRACT_VERSION,
       generatedAt,
@@ -296,6 +351,7 @@ export class MasterDashboardReadModelComposer {
         executive: executivePayload,
         organizations: organizationsPayload,
         identities: identitiesPayload,
+        fleet: fleetPayload,
       },
       observations: {
         clientMustNotTreatGeneratedAtAsSourceObservation: true,
