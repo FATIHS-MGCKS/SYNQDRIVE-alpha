@@ -2,6 +2,8 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-13 | P5-PR3 merge attest (_pending_) → feature merge `7cb514596` (#2672) | `main` |
+| 2026-12-13 | P5-PR3 merged #2672 → `7cb514596` on `main`; CI 109/109 @ `c8eb4cdc6` | `main` |
 | 2026-12-13 | P5-PR3: billing_snapshot v1.1.0 (usage, cash, receivables, reconciliation drift); port `getReconciliationDriftCount` | P5-PR3 PR |
 | 2026-12-13 | P5-PR2 merge attest #2671 → `75ccb0336`; feature `7ce1711fb` (#2669) | `main` |
 | 2026-12-13 | P5-PR2: billing_snapshot financial DTO (MRR + invoiced recurring) | P5-PR2 PR |

@@ -55,4 +55,4 @@ bash scripts/ci/verify-billing-dashboard-kpi-gate.sh
 
 ## CI @ verified HEAD
 
-**PENDING** [#2672](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2672) @ `ddd07e177` — checks queued at review time; merge blocked until **CI gate (all critical jobs)** success per repository policy.
+**SUCCESS** [#2672](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2672) @ `c8eb4cdc6` — **109/109** checks; squash-merge on `main` @ `7cb514596`.
