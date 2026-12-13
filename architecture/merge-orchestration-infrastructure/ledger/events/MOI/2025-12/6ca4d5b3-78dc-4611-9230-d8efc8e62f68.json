@@ -1,0 +1,30 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "6ca4d5b3-78dc-4611-9230-d8efc8e62f68",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-13T13:42:35Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MOI-LITE-HOSTED-RUNTIME-GIT-IDENTITY-MERGED",
+      "2026-12-13",
+      "Merge Orchestration Infrastructure",
+      "[#2675](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2675)",
+      "merge `ca7d98468cb8c08abba99f37093ac1b150a03ef0` on `main`; hosted git identity + ledger-certified integration candidate",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Fix empty ident on hosted `commit-tree`; CORRECTION-007 certified SHA in shadow path",
+      "[`evidence/MOI_LITE_HOSTED_RUNTIME_GIT_IDENTITY_REMEDIATION_2026-12-13.md`](../evidence/MOI_LITE_HOSTED_RUNTIME_GIT_IDENTITY_REMEDIATION_2026-12-13.md)",
+      "moi-merge-validate + independent arch/security review PASS @ PR HEAD `ef6cced8b`",
+      "Owner live shadow replay on PR #2664"
+    ]
+  },
+  "refs": [
+    "architecture/merge-orchestration-infrastructure/evidence/MOI_LITE_HOSTED_RUNTIME_GIT_IDENTITY_REMEDIATION_2026-12-13.md",
+    "architecture/scripts/moi/git-identity.mjs",
+    "architecture/scripts/moi/integration-ledger-finalize.mjs",
+    "architecture/scripts/moi/merge-integration-run.mjs"
+  ],
+  "predecessor_event_id": "c8e7d6f5-a4b3-42c1-9d8e-7f6a5b4c3d2e"
+}
