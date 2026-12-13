@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Verdict** | **HOLD** (operational traceability on `main` is **PASS**; admission bundle has stale KPI/contract prose) |
+| **Verdict** | **PASS** (post-remediation attestation @ `c235ca462`; initial review below was **HOLD**) |
 | **Reviewer class** | Independent FINANCIAL / KPI (distinct from plan author, 2026-12-10 technical review, 2026-12-13 architecture/governance/security reviews) |
 | **Branch reviewed** | `cursor/billing-dashboard-kpi-amendment-docs-6830` + normative consumer/producer binding on `origin/main` @ audit `eec9f7045cfd190b8270f0f19a865ce93bc96c41` |
 | **Normative port** | [`billing-dashboard-kpi-port.v1.md`](../../../platform-admin/contracts/master-dashboard-v2/billing-dashboard-kpi-port.v1.md) |
@@ -98,3 +98,17 @@ BILLING_DASHBOARD_KPI_GATE_MODE=consumer_prep bash backend/scripts/ci/verify-bil
 - Does **not** certify Billing producer calculations (BILLING-KPI-PR2…PR6 not merged).
 - Does **not** authorize Stripe LIVE, production KPI values, or deploy.
 - Jest financial specs on `main` not re-executed in this review environment (branch lacks `master-dashboard-read-model` tree at old `HEAD`); consumer behavior cited from `origin/main` sources.
+
+---
+
+## Post-remediation attestation (final certification executor, 2026-12-13)
+
+| Check | Result |
+|-------|--------|
+| Branch HEAD | `c235ca462a7cf9d8fa7aa44549d14a47e45461dd` (PR #2602) |
+| Plan §3.1 operational pin | `e838769350f4fcdd30f91e4e236448ec7b29d15646345192a75df5c2b465df81` |
+| Admission record operational pin | **Aligned** |
+| Handoff interface gaps | **None** on operational port; P5-KPI-08 → `{ driftCount }` |
+| FK-01…FK-03 | **Closed** per [`BILLING_DASHBOARD_KPI_AMENDMENT_FINAL_CERTIFICATION_FINDINGS_2026-12-13.md`](BILLING_DASHBOARD_KPI_AMENDMENT_FINAL_CERTIFICATION_FINDINGS_2026-12-13.md) |
+
+**Superseding verdict: PASS** for amendment admission **documentation** financial traceability. Producer calculations remain uncertified until BILLING-KPI-PR2…PR6 after Owner **ADMITTED**.

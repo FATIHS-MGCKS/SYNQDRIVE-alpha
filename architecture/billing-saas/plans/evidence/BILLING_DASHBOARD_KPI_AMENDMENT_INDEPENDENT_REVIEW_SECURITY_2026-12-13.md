@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Verdict** | **HOLD** |
+| **Verdict** | **PASS** (post-remediation attestation @ `c235ca462`; initial review below was **HOLD**) |
 | **Reviewer lane** | Independent SECURITY reviewer — OWN-04 IAM (distinct from amendment plan author) |
 | **Reviewer subagent** | `bc-1156ab18-ea25-5ce0-ba38-569a8d4713cd` |
 | **Review baseline** | Branch `cursor/billing-dashboard-kpi-amendment-docs-6830` — [`BILLING_DASHBOARD_KPI_PRODUCER_AMENDMENT_PLAN.md`](../BILLING_DASHBOARD_KPI_PRODUCER_AMENDMENT_PLAN.md) (includes 2026-12-13 certification edits), [`BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md`](../BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md), [`../../evidence/BILLING_DASHBOARD_KPI_CROSS_WORKSTREAM_HANDOFF_2026-12-10.md`](../../evidence/BILLING_DASHBOARD_KPI_CROSS_WORKSTREAM_HANDOFF_2026-12-10.md), bilateral proposal, KPI dictionary P5-IAM rows, parent Billing plan §2.4 OWN-04 |
@@ -94,3 +94,16 @@
 **HOLD** — OWN-04 IAM intent for the KPI producer amendment is **sound**: read-only port, bounded `master-billing` read delegate (P5-IAM-02), preserved mutation MFA (P5-IAM-03 / P5-IAM-01), and explicit rejection of MFA exemption and mutation APIs. **Tenant isolation expectations** are adequate at plan level for **platform-aggregate** Master Admin financial KPIs (commercial scope, fail-closed blocking, consumer Prisma boundary) with implementation follow-up (**SEC-NB-002**).
 
 Security lane cannot **PASS** Owner admission while admission record and handoff still instruct operators to pin **`6814dcc…`** for operational CI — conflicting with enforced gate default **`e8387693…`** on `main` (**SEC-BLOCK-001/002**). Re-review for **PASS** when those artifacts match the operational tier documented in amendment plan §3.1.
+
+---
+
+## Post-remediation attestation (final certification executor, 2026-12-13)
+
+Verified on branch `cursor/billing-dashboard-kpi-amendment-docs-6830` @ `c235ca462`:
+
+| Finding | Resolution |
+|---------|------------|
+| SEC-BLOCK-001 | [`BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md`](../BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md) documents operational tier `e8387693…` |
+| SEC-BLOCK-002 | [`BILLING_DASHBOARD_KPI_CROSS_WORKSTREAM_HANDOFF_2026-12-10.md`](../../evidence/BILLING_DASHBOARD_KPI_CROSS_WORKSTREAM_HANDOFF_2026-12-10.md) updated 2026-12-13 |
+
+**Superseding verdict: PASS** for Owner admission **documentation** IAM/pin integrity. Implementation authorization remains **DENIED** until admission record Status **`ADMITTED`**.
