@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a8c4e1f2-3b5d-4a6c-9e0f-1d2e3f4a5b6c",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-13T20:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MOI-RUNTIME-RETIREMENT",
+      "2026-12-13",
+      "Merge Orchestration Infrastructure",
+      "(PR pending)",
+      "MOI custom merge runtime retired; ledger + CI governance retained",
+      "**CLOSED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Coordinator V1.1 active; V1.2 simplified proposal; Owner credential retirement",
+      "[`decisions/DECISION_MOI_RETIREMENT_2026-12-13.md`](../decisions/DECISION_MOI_RETIREMENT_2026-12-13.md)",
+      "verify-moi-runtime-retired + moi-ledger-validate",
+      "Owner merge retirement PR"
+    ]
+  },
+  "refs": [
+    "architecture/merge-orchestration-infrastructure/decisions/DECISION_MOI_RETIREMENT_2026-12-13.md",
+    "architecture/platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md",
+    ".github/workflows/moi-merge-integration.yml"
+  ],
+  "predecessor_event_id": "954d9f62-3950-4e12-b330-fb5dcf7e2fe4"
+}

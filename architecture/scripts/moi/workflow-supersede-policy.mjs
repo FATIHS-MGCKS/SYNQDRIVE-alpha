@@ -8,12 +8,10 @@ const WORKFLOWS_DIR = path.join(REPO_ROOT, '.github/workflows');
 const EXEMPT = new Set([
   'trip-fsm-production-readiness.yml', // main branch: cancel-in-progress=false by design
   'i18n-authority-protection.yml', // pull_request_target: do not edit via PR (startup_failure / security)
-  'moi-merge-integration.yml', // MOI-AMD-001: queue: max — must not use cancel-in-progress
-  'moi-app-auth-validate.yml', // main / dispatch only — credential smoke
 ]);
 
 /**
- * MOI-OD-015: PR workflows should cancel superseded runs on the same ref.
+ * PR workflows should cancel superseded runs on the same ref (Coordinator CI efficiency).
  */
 export function verifyWorkflowSupersedePolicy(workflowsDir = WORKFLOWS_DIR) {
   const missing = [];

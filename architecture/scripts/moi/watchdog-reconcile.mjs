@@ -14,6 +14,7 @@ import { effectiveIntentStatus, loadIntentRecord } from './intent-lib.mjs';
 import { recoverStaleIntents } from './intent-crash-recovery.mjs';
 import { persistIntentToGit } from './intent-git-persist.mjs';
 import { integrationPathLabel, resolveOperationalMode } from './mode-lib.mjs';
+import { assertMoiRuntimeAllowed } from './moi-runtime-retired-guard.mjs';
 
 function env(name, def = '') {
   return process.env[name] ?? def;
@@ -40,6 +41,7 @@ function ghPrSnapshot(prNumber) {
 }
 
 function main() {
+  assertMoiRuntimeAllowed('watchdog-reconcile');
   const recordsDir = env('MOI_INTENTS_RECORDS_DIR', INTENTS_RECORDS_DIR);
   const eventsDir = env('MOI_INTENTS_EVENTS_DIR', path.join(MOI_ROOT, 'intents/events'));
   const fixtureMode = env('MOI_WATCHDOG_FIXTURE_MODE', '0') === '1';

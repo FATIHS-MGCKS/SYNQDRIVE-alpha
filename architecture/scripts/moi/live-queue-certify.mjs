@@ -4,6 +4,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { assertMoiRuntimeAllowed } from './moi-runtime-retired-guard.mjs';
 
 /**
  * @param {Array<{ slot: number; queued_at: number; completed_at: number }>} samples
@@ -53,6 +54,7 @@ export function evaluateLiveQueueSamples(samples, opts = {}) {
 }
 
 function main() {
+  assertMoiRuntimeAllowed('live-queue-certify');
   const dir = process.env.MOI_LIVE_QUEUE_ARTIFACT_DIR;
   if (!dir || !fs.existsSync(dir)) {
     throw new Error('MOI_LIVE_QUEUE_ARTIFACT_DIR missing');

@@ -1,6 +1,24 @@
 # MOI — current state (verified 2026-12-13)
 
-**Epistemic baseline:** P0/P1/P1R/Lite Master Plan **MERGED** on `origin/main` (Lite plan [#2637](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2637); admitted plan pin `cfc7875d6`). [**Owner admission**](MOI_LITE_OWNER_ADMISSION_RECORD.md) **MERGED** [#2643](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2643) @ `695484693e4d5d912e0aefeb522b8e8142811ac0` — **`IMPLEMENTATION_AUTHORIZATION_EFFECTIVE=YES`**. **LITE-01** **MERGED** [#2648](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2648) @ `ac207528a628045c178f444db0098d2bae84759e` (fragment store + deterministic `PROGRESS_LEDGER` generated tail + `moi-ledger-*` CI). **LITE-02** **MERGED** [#2651](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2651) @ `da980b981030f3f65014d0bceb718dc0ff07f9fd` (shadow intents + `queue: max` integration workflow). **LITE-03** **MERGED** [#2653](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2653) @ `825387c6b2d935e7b34806a6489ae74b1d1b7faa` (App requirements, ruleset profiles, kill switch scaffolding, schedule watchdog — **no** live ruleset/App install). **LITE-04** **MERGED** [#2656](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2656) @ `05dd5437d113987dd2dfa16e306e3f6229507f16` (certification package + activation runbooks **prep only**). **LITE-01…04 implementation track complete** on `main`. **Hosted shadow remediation (2026-12-13):** `git commit-tree` identity + ledger-certified integration candidate — **MERGED** [#2675](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2675) @ `ca7d98468cb8c08abba99f37093ac1b150a03ef0`; evidence [`evidence/MOI_LITE_HOSTED_RUNTIME_GIT_IDENTITY_REMEDIATION_2026-12-13.md`](evidence/MOI_LITE_HOSTED_RUNTIME_GIT_IDENTITY_REMEDIATION_2026-12-13.md). **Live shadow certification (PR #2664):** workflow run [**49121451658**](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49121451658) — `MOI_INTEGRATION=SHADOW_ATTESTED`, artifact **16679600679**, evidence [`evidence/MOI_LITE_LIVE_SHADOW_CERTIFICATION_2026-12-13.md`](evidence/MOI_LITE_LIVE_SHADOW_CERTIFICATION_2026-12-13.md). **Mandatory gaps A–D implementation (2026-12-13):** integration candidate certify + durable `intents/` git persist + live queue certify workflow — evidence [`evidence/MOI_LITE_MANDATORY_GAPS_IMPLEMENTATION_2026-12-13.md`](evidence/MOI_LITE_MANDATORY_GAPS_IMPLEMENTATION_2026-12-13.md). **Normal Mode / Governance V1.2 NOT activated** — **Owner** steps per `NORMAL_MODE_ACTIVATION_RUNBOOK.md` (O-06…O-10 for enforcement). Direction: **Lite Hybrid A+C** + **MOI-AMD-001**. Coordinator **V1.1 ACTIVE**. **Not** production VPS audit.
+## Runtime status: **RETIRED_NOT_ACTIVATED**
+
+**Owner decision:** [`decisions/DECISION_MOI_RETIREMENT_2026-12-13.md`](decisions/DECISION_MOI_RETIREMENT_2026-12-13.md) — custom merge orchestration **stopped** on `main` after retirement PR merge. **Normal Mode never activated.** Historical Lite implementation and evidence remain archived; admitted plan pin `cfc7875d6` body **not edited**.
+
+**Retained operational surfaces:**
+
+| Pillar | Status |
+|--------|--------|
+| Cursor Projects Coordinator **V1.1** | **ACTIVE** |
+| Ledger fragments + `moi-ledger-validate` / render dry-run | **ACTIVE** |
+| CI governance (`workflow-supersede-policy`, credential audit, retired-workflow scan) | **ACTIVE** |
+
+**Retired (fail-closed):** merge integration, admission, watchdog reconcile, App auth, integration candidate certify, live queue certify, merge validate — see retired workflow stubs; runtime scripts call `assertMoiRuntimeAllowed`.
+
+**Coordinator V1.2:** MOI hooks in `p1/GOVERNANCE_V1_2_PROPOSAL.md` superseded by [`COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md`](../platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md) (**PROPOSED**, Owner-only activation).
+
+---
+
+**Historical epistemic baseline (pre-retirement):** P0/P1/P1R/Lite Master Plan **MERGED**; [**Owner admission**](MOI_LITE_OWNER_ADMISSION_RECORD.md) #2643; LITE-01…04 #2648–#2656; terminal audit **VERDICT_B**; #2683 cert honesty @ `2e95c9e7b`. Live shadow #2664 **accepted** (not to be repeated). Evidence under `evidence/MOI_LITE_*` and `evidence/live-shadow-*` preserved.
 
 ## Executive summary
 

@@ -13,6 +13,7 @@ import {
 import { assertValidRequestId, loadIntentRecord, writeIntentRecord } from './intent-lib.mjs';
 import { parseFixtureMode, parseLivePrNumber } from './moi-intent-input.mjs';
 import { stageLivePrIntent } from './moi-intent-stage-live-pr.mjs';
+import { assertMoiRuntimeAllowed } from './moi-runtime-retired-guard.mjs';
 
 const FIXTURE_PATH = path.join(INTENTS_FIXTURES_DIR, 'lite02-shadow-tabletop.json');
 
@@ -56,6 +57,7 @@ export function runIntentStageWorkflowStep(env = process.env) {
 }
 
 function main() {
+  assertMoiRuntimeAllowed('moi-intent-stage-workflow-step');
   runIntentStageWorkflowStep();
 }
 

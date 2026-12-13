@@ -13,6 +13,7 @@ import {
 } from './intent-constants.mjs';
 import { listIntentEvents, loadIntentRecord } from './intent-lib.mjs';
 import { moiGitEnv } from './git-identity.mjs';
+import { assertMoiRuntimeAllowed } from './moi-runtime-retired-guard.mjs';
 
 function env(name, def = '') {
   return process.env[name] ?? def;
@@ -144,6 +145,7 @@ export function persistIntentToGit(opts) {
 }
 
 function main() {
+  assertMoiRuntimeAllowed('intent-git-persist');
   const requestId = env('MOI_REQUEST_ID');
   if (!requestId) throw new Error('MOI_REQUEST_ID required');
   persistIntentToGit({

@@ -22,6 +22,7 @@ import {
   integrationPathLabel,
   resolveOperationalMode,
 } from './mode-lib.mjs';
+import { assertMoiRuntimeAllowed } from './moi-runtime-retired-guard.mjs';
 import { buildIntegrationCandidate } from './integration-candidate.mjs';
 import {
   buildPrHeadAttestation,
@@ -69,6 +70,7 @@ async function maybeAcquireInstallationToken(shadowMode) {
 }
 
 async function main() {
+  assertMoiRuntimeAllowed('merge-integration-run');
   const shadowMode = env('MOI_SHADOW_MODE', '1') !== '0';
   const requestId = env('MOI_REQUEST_ID');
   const recordsDir = env('MOI_INTENTS_RECORDS_DIR', INTENTS_RECORDS_DIR);

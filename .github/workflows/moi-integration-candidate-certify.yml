@@ -1,39 +1,14 @@
-name: MOI integration candidate certify
+name: MOI integration candidate certify (RETIRED)
 
 on:
   workflow_dispatch:
-    inputs:
-      request_id:
-        description: Merge intent request_id (UUID)
-        required: true
-        type: string
-      integration_candidate_sha:
-        description: Finalized integration candidate commit (40-char)
-        required: true
-        type: string
-      integration_ledger_sha256:
-        description: Expected PROGRESS_LEDGER sha256 at candidate (optional)
-        required: false
-        type: string
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
-  certify:
-    name: MOI integration candidate certification
-    if: github.ref == 'refs/heads/main'
+  retired-block:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Certify integration candidate SHA
-        env:
-          MOI_REQUEST_ID: ${{ inputs.request_id }}
-          MOI_INTEGRATION_CANDIDATE_SHA: ${{ inputs.integration_candidate_sha }}
-          MOI_INTEGRATION_LEDGER_SHA256: ${{ inputs.integration_ledger_sha256 }}
-        run: node architecture/scripts/moi/integration-candidate-certify.mjs
+      - run: |
+          echo "::error::MOI integration candidate certification retired — DECISION_MOI_RETIREMENT_2026-12-13.md"
+          exit 1

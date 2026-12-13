@@ -1,72 +1,14 @@
-name: MOI live queue certify
+name: MOI live queue certify (RETIRED)
 
 on:
   workflow_dispatch:
-    inputs:
-      workstream_count:
-        description: Concurrent workstream slots (min 10)
-        required: false
-        type: number
-        default: 12
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
-  queue-slot:
-    name: queue-ws-${{ matrix.slot }}
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        slot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
-    concurrency:
-      group: synqdrive-main-integration
-      queue: max
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Queue slot probe
-        id: probe
-        run: |
-          node architecture/scripts/moi/queue-capability-audit.mjs
-          echo "queued_at=$(date -u +%s)" >> "$GITHUB_OUTPUT"
-          sleep 2
-          echo "completed_at=$(date -u +%s)" >> "$GITHUB_OUTPUT"
-      - name: Write slot artifact
-        run: |
-          mkdir -p "${{ runner.temp }}/live-queue"
-          cat > "${{ runner.temp }}/live-queue/slot-${{ matrix.slot }}.json" <<EOF
-          {"slot":${{ matrix.slot }},"queued_at":${{ steps.probe.outputs.queued_at }},"completed_at":${{ steps.probe.outputs.completed_at }}}
-          EOF
-      - uses: actions/upload-artifact@v4
-        with:
-          name: live-queue-slot-${{ matrix.slot }}
-          path: ${{ runner.temp }}/live-queue/slot-${{ matrix.slot }}.json
-
-  aggregate:
-    name: live-queue-aggregate
-    needs: queue-slot
-    if: github.ref == 'refs/heads/main'
+  retired-block:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: live-queue-slot-*
-          path: ${{ runner.temp }}/live-queue-artifacts
-          merge-multiple: true
-      - name: Evaluate live queue certification
-        env:
-          MOI_LIVE_QUEUE_ARTIFACT_DIR: ${{ runner.temp }}/live-queue-artifacts
-        run: node architecture/scripts/moi/live-queue-certify.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: moi-live-queue-certification-${{ github.run_id }}
-          path: ${{ runner.temp }}/live-queue-certification.json
+      - run: |
+          echo "::error::MOI live queue certification retired — DECISION_MOI_RETIREMENT_2026-12-13.md"
+          exit 1

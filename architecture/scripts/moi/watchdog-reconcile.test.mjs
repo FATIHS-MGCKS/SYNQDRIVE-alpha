@@ -47,6 +47,7 @@ describe('watchdog-reconcile', () => {
       cwd: REPO_ROOT,
       env: {
         ...process.env,
+        MOI_RUNTIME_TEST_OPT_IN: '1',
         MOI_INTENTS_RECORDS_DIR: records,
         MOI_INTENTS_EVENTS_DIR: events,
         MOI_WATCHDOG_FIXTURE_MODE: '1',

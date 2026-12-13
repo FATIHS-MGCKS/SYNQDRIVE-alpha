@@ -1,81 +1,17 @@
-name: MOI merge integration
+# RETIRED — MOI custom merge runtime (Owner 2026-12-13). Do not re-enable without new Owner admission.
+name: MOI merge integration (RETIRED)
 
 on:
   workflow_dispatch:
-    inputs:
-      request_id:
-        description: Merge intent request_id (UUID)
-        required: true
-        type: string
-      fixture_mode:
-        description: Tabletop fixture (skip live PR API)
-        required: false
-        type: boolean
-        default: false
-      pr_number:
-        description: Open PR number for trusted live shadow staging (ignored when fixture_mode true)
-        required: false
-        type: string
 
-concurrency:
-  group: synqdrive-main-integration
-  queue: max
-
-permissions:
-  contents: write
-  pull-requests: read
+permissions: {}
 
 jobs:
-  merge-integration-shadow:
-    name: merge-integration-shadow
-    if: github.ref == 'refs/heads/main'
+  retired-block:
+    name: moi-runtime-retired
     runs-on: ubuntu-latest
-    env:
-      MOI_SHADOW_MODE: ${{ vars.MOI_SHADOW_MODE || '1' }}
-      MOI_MODE: ${{ vars.MOI_MODE }}
-      MOI_KILL_SWITCH: ${{ vars.MOI_KILL_SWITCH }}
-      MOI_APP_ID: ${{ vars.MOI_APP_ID }}
-      MOI_INSTALLATION_ID: ${{ vars.MOI_INSTALLATION_ID }}
-      MOI_BLOCK_UNCERTIFIED_CANDIDATE: '1'
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Queue capability audit (static)
-        run: node architecture/scripts/moi/queue-capability-audit.mjs
-      - name: Stage intent record (fixture tabletop optional)
-        env:
-          MOI_REQUEST_ID: ${{ inputs.request_id }}
-          MOI_FIXTURE_MODE: ${{ inputs.fixture_mode == true && '1' || '0' }}
-          MOI_LIVE_PR_NUMBER: ${{ inputs.pr_number }}
-          GH_TOKEN: ${{ github.token }}
-        run: node architecture/scripts/moi/moi-intent-stage-workflow-step.mjs
-      - name: Persist intent record (durable main)
-        if: inputs.fixture_mode != true
-        env:
-          MOI_REQUEST_ID: ${{ inputs.request_id }}
+      - name: Fail closed
         run: |
-          node architecture/scripts/moi/intent-git-persist.mjs
-          git pull origin main
-      - name: Shadow integration (no privileged merge)
-        env:
-          MOI_REQUEST_ID: ${{ inputs.request_id }}
-          MOI_FIXTURE_MODE: ${{ inputs.fixture_mode == true && '1' || '0' }}
-          MOI_PRIVILEGED_MERGE_EXECUTION: '0'
-          MOI_NORMAL_MODE_ACTIVATION: '0'
-          GH_TOKEN: ${{ github.token }}
-        run: node architecture/scripts/moi/merge-integration-run.mjs
-      - name: Persist intent events (durable main)
-        if: inputs.fixture_mode != true
-        env:
-          MOI_REQUEST_ID: ${{ inputs.request_id }}
-        run: node architecture/scripts/moi/intent-git-persist.mjs
-      - name: Upload shadow attestation
-        uses: actions/upload-artifact@v4
-        with:
-          name: moi-shadow-attestation-${{ inputs.request_id }}
-          path: architecture/merge-orchestration-infrastructure/evidence/attestations/${{ inputs.request_id }}/
-          if-no-files-found: error
+          echo "::error::MOI merge integration retired. See architecture/merge-orchestration-infrastructure/decisions/DECISION_MOI_RETIREMENT_2026-12-13.md"
+          exit 1
