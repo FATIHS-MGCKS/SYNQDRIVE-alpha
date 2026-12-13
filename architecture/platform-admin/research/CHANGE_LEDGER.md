@@ -2,6 +2,8 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-13 | P5-PR5 merge attest (MAD-29) — _pending PR_ | attest branch |
+| 2026-12-13 | P5-PR5 merged #2682 → `916734f91` on `main`; CI 109/109 @ `50fc1abd5`; P5 phase exit gate active | `main` |
 | 2026-12-13 | P5-PR5: product attribution KPI financial v1.3.0 + `GATE_PHASE_P5_EXIT` | P5-PR5 PR #2682 |
 | 2026-12-13 | P5-PR4 merge attest #2681 @ `7d97d5a19` | `main` |
 | 2026-12-13 | P5-PR4 merged #2679 → `5b412592e` on `main`; CI 108/108 @ `3399b6c5a` | `main` |
