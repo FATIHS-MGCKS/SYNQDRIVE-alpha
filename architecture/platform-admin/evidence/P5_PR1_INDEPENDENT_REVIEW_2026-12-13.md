@@ -5,7 +5,8 @@
 | DAG | P5-PR1 |
 | Acceptance | P5-GATE-01, P5-IAM-01, P5-IAM-02, P5-IAM-03, P5-PRD-01 |
 | Reviewer role | Independent (implementer-separated attestation) |
-| Verified PR HEAD | `0fd5269257cc18bb574167904b55bd996f5b08a4` |
+| Verified implementation @ | `0fd5269257cc18bb574167904b55bd996f5b08a4` |
+| Attestation commit | `71972e4caae3d6086d489a5acb132c7b83f0b30d` |
 | PR | [#2667](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2667) |
 | Verdict | **PASS** |
 
