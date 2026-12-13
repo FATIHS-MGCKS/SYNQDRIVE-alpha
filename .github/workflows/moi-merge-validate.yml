@@ -9,6 +9,9 @@ on:
       - 'architecture/scripts/moi/moi-intent-*'
       - 'architecture/scripts/moi/moi-gh-*'
       - 'architecture/scripts/moi/merge-*'
+      - 'architecture/scripts/moi/privileged-merge-execute.mjs'
+      - 'architecture/scripts/moi/integration-*'
+      - 'architecture/scripts/moi/git-identity*'
       - 'architecture/scripts/moi/queue-*'
       - 'architecture/scripts/moi/moi-merge-validate.mjs'
       - '.github/workflows/moi-merge-*.yml'
@@ -21,6 +24,9 @@ on:
       - 'architecture/scripts/moi/moi-intent-*'
       - 'architecture/scripts/moi/moi-gh-*'
       - 'architecture/scripts/moi/merge-*'
+      - 'architecture/scripts/moi/privileged-merge-execute.mjs'
+      - 'architecture/scripts/moi/integration-*'
+      - 'architecture/scripts/moi/git-identity*'
       - 'architecture/scripts/moi/queue-*'
       - '.github/workflows/moi-merge-*.yml'
 
@@ -47,6 +53,13 @@ jobs:
           node --test architecture/scripts/moi/intent-lib.test.mjs
           node --test architecture/scripts/moi/moi-gh-readonly.test.mjs
           node --test architecture/scripts/moi/moi-intent-stage-workflow-step.test.mjs
+      - name: Integration candidate tests (clean git identity)
+        env:
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_SYSTEM: /dev/null
+        run: |
+          node --test architecture/scripts/moi/git-identity.test.mjs
+          node --test architecture/scripts/moi/integration-candidate.test.mjs
       - name: Fixture shadow integration (local)
         env:
           MOI_REQUEST_ID: e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b

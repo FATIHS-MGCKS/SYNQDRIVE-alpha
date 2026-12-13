@@ -14,6 +14,8 @@ on:
       - 'architecture/scripts/moi/moi-app-auth-*'
       - 'architecture/scripts/moi/github-app-lib.mjs'
       - 'architecture/scripts/moi/integration-candidate.mjs'
+      - 'architecture/scripts/moi/integration-ledger-finalize.mjs'
+      - 'architecture/scripts/moi/git-identity.mjs'
       - 'architecture/scripts/moi/privileged-merge-execute.mjs'
       - 'architecture/scripts/moi/dual-attestation.mjs'
       - 'architecture/scripts/moi/ruleset-github-export-validate.mjs'
