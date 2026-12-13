@@ -56,8 +56,6 @@ export function verifyMergeEquivalence(params) {
  *   installationToken?: string;
  * }} opts
  */
-import { assertMoiRuntimeAllowed } from './moi-runtime-retired-guard.mjs';
-
 export async function executePrivilegedMergeIfAuthorized(opts) {
   assertMoiRuntimeAllowed('privileged-merge-execute');
   const {
