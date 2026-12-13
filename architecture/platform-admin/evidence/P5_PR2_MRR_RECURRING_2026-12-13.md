@@ -6,7 +6,8 @@
 | Inventory | P5-PR2 |
 | Acceptance | P5-FIN-01, P5-FIN-02, P5-GATE-01 (regression) |
 | Base | `main` @ `bcd7643ca` |
-| PR | _pending_ |
+| PR | [#2669](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2669) |
+| HEAD | `0aebf4a43` |
 | Production | **DENIED** |
 
 ## Deliverables
