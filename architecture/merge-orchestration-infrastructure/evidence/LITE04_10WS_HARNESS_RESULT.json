@@ -1,7 +1,7 @@
 {
   "schema": "moi.certification.harness.v1",
   "package": "LITE-04",
-  "generated_at": "2026-12-12T19:41:46.844Z",
+  "generated_at": "2026-12-13T17:59:57.687Z",
   "workstream_count": 12,
   "native_queue_max": 100,
   "overflow_simulated": 0,
@@ -20,10 +20,10 @@
     "LITE04-COST runtime meters"
   ],
   "schedulable_order_sample": [
-    "cef5a7cf-df4c-4e29-a5b4-0f9adbb023bc",
-    "532f1d13-73ab-4548-a00c-9b65a6ba9554",
-    "73184317-dd8c-4c15-b2f2-e694b6b5d30c",
-    "5fb26337-4b27-4f43-9ce0-d3da55e8a433",
-    "c14aee19-0a13-4970-abba-7a335bad3e2e"
+    "cf4074b3-431d-4e48-b4a2-2ba5a17ddf13",
+    "b04c1ab7-3b26-4bd9-9481-2e80d242ecf8",
+    "71ca7eff-1e90-4046-b914-4b2c87a2a26b",
+    "7de781b9-8947-4a69-ab34-34a90312c22f",
+    "1460d35b-bdb0-437a-9d11-f2a0e0f64084"
   ]
 }

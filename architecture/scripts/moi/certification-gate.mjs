@@ -122,11 +122,12 @@ export function buildHeadCertificationAttestation(headSha, opts = {}) {
       schema: 'moi.merge.certification.head.v1',
       head_sha: headSha,
       verification: 'MOI_PATH_FILTERED_CERTIFIED',
-      mandatory_ci_verified: true,
+      mandatory_ci_verified: false,
+      moi_scoped_ci_verified: true,
       required_contexts: MANDATORY_HEAD_CONTEXTS_MOI_PATH,
       checks: moiChecks,
       note:
-        'Vehicle/Legal critical gate not emitted (path-filtered PR); Master Dashboard gate + S4A success with no failed checks',
+        'Vehicle/Legal critical gate not emitted (path-filtered PR); moi_scoped_ci_verified only — not full mandatory_ci_verified',
     };
   }
 

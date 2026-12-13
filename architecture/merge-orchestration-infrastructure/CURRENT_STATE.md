@@ -6,7 +6,7 @@
 
 Parallel Cursor Projects already run on `main` with **behavioral** Coordinator V1 merge sequencing (§8–§9) but **no technically enforced** central merge admission queue. Incident PRs show a recurring pattern: **green CI on a stale PR HEAD** while **GitHub mergeability is `dirty`** (ledger conflicts) or **`blocked`** (CI/base drift), plus **high `main` churn** (~19 commits in ~36h) that repeatedly invalidates exact-HEAD certification.
 
-There is **no** native merge queue integration (`merge_group` absent from workflows). Repository settings show **`allow_auto_merge: false`**, **`allow_update_branch: false`**, merges performed by **`cursor[bot]`** and Owner on open PRs without mutex.
+There is **no** native merge queue integration (`merge_group` absent from workflows). Repository settings show **`allow_auto_merge: false`**, **`allow_update_branch: true`** (verified API 2026-12-13; O-08 target), merges performed by **`cursor[bot]`** and Owner on open PRs without mutex.
 
 ## Governance stack (enforced vs behavioral)
 
@@ -30,7 +30,7 @@ There is **no** native merge queue integration (`merge_group` absent from workfl
 | Default branch | `main` |
 | `allow_squash_merge` / `merge_commit` / `rebase_merge` | **true** / **true** / **true** |
 | `allow_auto_merge` | **false** |
-| `allow_update_branch` | **false** |
+| `allow_update_branch` | **true** (API-verified 2026-12-13; aligns with O-08 configuration target) |
 | `delete_branch_on_merge` | **false** |
 | Open PR count (issues API) | **919** open issues (includes PRs) |
 
