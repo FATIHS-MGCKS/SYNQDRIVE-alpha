@@ -3,21 +3,19 @@ name: MOI certification validate
 on:
   pull_request:
     paths:
-      - 'architecture/merge-orchestration-infrastructure/certification/**'
-      - 'architecture/merge-orchestration-infrastructure/evidence/LITE04_*'
-      - 'architecture/merge-orchestration-infrastructure/p1/NORMAL_MODE_ACTIVATION_RUNBOOK.md'
-      - 'architecture/merge-orchestration-infrastructure/p1/GOVERNANCE_V1_2_ACTIVATION_PREP_CHECKLIST.md'
-      - 'architecture/scripts/moi/certification-*'
-      - 'architecture/scripts/moi/acceptance-matrix-*'
+      - 'architecture/merge-orchestration-infrastructure/ledger/events/**'
+      - 'architecture/platform-reorientation/PROGRESS_LEDGER.md'
+      - 'architecture/scripts/moi/moi-ledger-*'
+      - 'architecture/scripts/moi/ledger-*'
       - 'architecture/scripts/moi/moi-certification-validate.mjs'
       - '.github/workflows/moi-certification-validate.yml'
+      - '.github/workflows/moi-ledger-validate.yml'
   push:
     branches:
       - main
     paths:
-      - 'architecture/merge-orchestration-infrastructure/certification/**'
-      - 'architecture/scripts/moi/certification-*'
-      - 'architecture/scripts/moi/acceptance-matrix-*'
+      - 'architecture/merge-orchestration-infrastructure/ledger/events/**'
+      - 'architecture/scripts/moi/moi-certification-validate.mjs'
       - '.github/workflows/moi-certification-validate.yml'
 
 concurrency:
@@ -36,5 +34,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: LITE-04 certification validators
+      - name: Ledger governance validators
         run: node architecture/scripts/moi/moi-certification-validate.mjs

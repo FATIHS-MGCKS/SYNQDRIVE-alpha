@@ -6,6 +6,7 @@ import { execSync } from 'node:child_process';
 import { appendIntentEvent, loadIntentRecord } from './intent-lib.mjs';
 import { githubInstallationFetch } from './github-app-lib.mjs';
 import { assertPrivilegedMergeAllowed, resolveOperationalMode } from './mode-lib.mjs';
+import { assertMoiRuntimeAllowed } from './moi-runtime-retired-guard.mjs';
 
 const ENV_PRIVILEGED_EXEC = 'MOI_PRIVILEGED_MERGE_EXECUTION';
 const ENV_NORMAL_ACTIVATION = 'MOI_NORMAL_MODE_ACTIVATION';
@@ -55,7 +56,10 @@ export function verifyMergeEquivalence(params) {
  *   installationToken?: string;
  * }} opts
  */
+import { assertMoiRuntimeAllowed } from './moi-runtime-retired-guard.mjs';
+
 export async function executePrivilegedMergeIfAuthorized(opts) {
+  assertMoiRuntimeAllowed('privileged-merge-execute');
   const {
     requestId,
     integrationCandidateSha,

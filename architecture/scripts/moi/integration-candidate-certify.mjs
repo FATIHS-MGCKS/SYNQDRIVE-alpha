@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
+import { assertMoiRuntimeAllowed } from './moi-runtime-retired-guard.mjs';
 
 export const INTEGRATION_CANDIDATE_CHECK_CONTEXT =
   'MOI integration candidate certification';
@@ -208,6 +209,7 @@ export function assertIntegrationCandidateCertified(cert) {
 }
 
 function main() {
+  assertMoiRuntimeAllowed('integration-candidate-certify');
   const sha = process.env.MOI_INTEGRATION_CANDIDATE_SHA;
   if (!sha) throw new Error('MOI_INTEGRATION_CANDIDATE_SHA required');
   const attestation = runIntegrationCandidateCertification({
