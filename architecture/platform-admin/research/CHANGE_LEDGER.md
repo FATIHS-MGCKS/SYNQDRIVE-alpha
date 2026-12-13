@@ -2,6 +2,7 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-13 | P4-PR4 merged #2663 → `4c51e826a`; fleet section + `GATE_PHASE_P4_EXIT`; P4 phase closed | `main` |
 | 2026-12-12 | P3-PR6 merged #2635 → `c8634cbdd`; merge attestation | `main` |
 | 2026-12-12 | P3-PR7 merged #2639 → `91cc286e6`; P3 phase exit `GATE_PHASE_P3_EXIT`; merge + independent review attestation | `main` |
 | 2026-12-12 | P4-PR3 merge attest #2661 → `62954a589`; ledger MA-DASH-P4-PR3-MERGED | `main` |
