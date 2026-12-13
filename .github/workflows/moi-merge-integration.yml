@@ -24,6 +24,7 @@ permissions:
 jobs:
   merge-integration-shadow:
     name: merge-integration-shadow
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
       MOI_SHADOW_MODE: ${{ vars.MOI_SHADOW_MODE || '1' }}

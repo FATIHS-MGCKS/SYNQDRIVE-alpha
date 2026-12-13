@@ -31,6 +31,14 @@
 | GAP-06 | `rulesets/exports/normal-moi-app.ruleset.json` + `ruleset-github-export-validate.mjs` |
 | GAP-07 | **Not closed** — requires O-05 smoke + live ruleset apply (O-06/O-07) + LITE-04 activation |
 
+## CI remediation (PR #2662)
+
+| Run | Root cause | Fix |
+|-----|------------|-----|
+| `49051277248` ledger render | Invalid ledger `event_id` (non–UUID v4: `f3a8…`) | Replaced with `fad729b3-19a4-44d0-8452-1b6b902fb220` + re-render |
+| `49051277237` ledger validate | Same fragment validation failure | Same |
+| `49051277253` merge validate | Downstream / same ledger gate | Same |
+
 ## Certification class (this PR)
 
 | Flag | Value |

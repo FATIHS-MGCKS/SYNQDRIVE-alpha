@@ -37,7 +37,8 @@ export function buildPrHeadAttestation(params) {
     base_sha: params.baseSha,
     live_base_sha: params.liveBaseSha ?? null,
     mergeable: params.mergeable ?? null,
-    checks_summary: params.checksSummary ?? null,
+    head_certification: params.headCertification ?? null,
+    mandatory_ci_verified: params.headCertification?.mandatory_ci_verified ?? false,
     captured_at: new Date().toISOString(),
     workflow_run_id: process.env.GITHUB_RUN_ID ?? 'local',
   };

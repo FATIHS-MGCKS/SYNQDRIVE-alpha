@@ -11,15 +11,40 @@ import {
 
 const EXPECTED_REPO = process.env.MOI_EXPECTED_REPOSITORY || 'FATIHS-MGCKS/SYNQDRIVE-alpha';
 
+const FORBIDDEN_PERMISSIONS = ['administration', 'workflows', 'organization_administration'];
+const REQUIRED_PERMISSIONS = {
+  contents: new Set(['read', 'write']),
+  pull_requests: new Set(['read', 'write']),
+  metadata: new Set(['read']),
+  actions: new Set(['read']),
+  checks: new Set(['read']),
+};
+
+function validatePermissionMatrix(perms) {
+  for (const key of FORBIDDEN_PERMISSIONS) {
+    if (perms[key]) {
+      throw new Error(`forbidden permission present: ${key}=${perms[key]}`);
+    }
+  }
+  for (const [key, allowed] of Object.entries(REQUIRED_PERMISSIONS)) {
+    const value = perms[key];
+    if (!value || !allowed.has(value)) {
+      throw new Error(`permission matrix mismatch: ${key}=${value ?? 'missing'}`);
+    }
+  }
+}
+
 async function main() {
   const appId = process.env.MOI_APP_ID;
   const installationId = process.env.MOI_INSTALLATION_ID;
   const pem = process.env.MOI_APP_PRIVATE_KEY;
+  const liveRequired = process.env.MOI_AUTH_LIVE_REQUIRED === '1';
 
   if (!pem || !appId || !installationId) {
-    console.log(
-      'moi-app-auth-smoke: SKIP (set MOI_APP_ID, MOI_INSTALLATION_ID, MOI_APP_PRIVATE_KEY)',
-    );
+    console.log('moi-app-auth-smoke: SKIP_PREPROVISION credentials_unset');
+    if (liveRequired) {
+      throw new Error('MOI_AUTH_LIVE_REQUIRED=1 but credentials missing');
+    }
     return;
   }
 
@@ -38,6 +63,8 @@ async function main() {
     throw new Error('installation must be repository-scoped (not all repositories)');
   }
 
+  validatePermissionMatrix(install.permissions || {});
+
   const { token, expires_at } = await createInstallationAccessToken(jwt, installationId);
   if (!expires_at) {
     throw new Error('missing expires_at on installation token');
@@ -54,22 +81,9 @@ async function main() {
     );
   }
 
-  const perms = install.permissions || {};
-  const contents = perms.contents;
-  const pullRequests = perms.pull_requests;
-  if (contents !== 'write' && contents !== 'read') {
-    throw new Error(`unexpected contents permission: ${contents}`);
-  }
-  if (pullRequests !== 'write' && pullRequests !== 'read') {
-    throw new Error(`unexpected pull_requests permission: ${pullRequests}`);
-  }
-  if (perms.administration) {
-    throw new Error('administration permission must not be granted');
-  }
-
   void token;
   console.log(
-    `moi-app-auth-smoke: OK app_id=${appId} installation_id=${installationId} repo_scope=1 contents=${contents} pull_requests=${pullRequests} expires_at=${expires_at}`,
+    `moi-app-auth-smoke: LIVE_AUTH_SUCCESS app_id=${appId} installation_id=${installationId} repo_scope=1 expires_at=${expires_at}`,
   );
 }
 

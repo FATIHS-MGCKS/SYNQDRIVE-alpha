@@ -39,6 +39,14 @@ export function buildIntegrationCandidate(opts) {
     };
   }
 
+  try {
+    execSync(`git fetch --depth=50 origin ${admittedBaseSha} ${prHeadSha} main`, {
+      cwd: repoRoot,
+      stdio: 'pipe',
+    });
+  } catch {
+    /* objects may already be present in trusted checkout */
+  }
   const mainTip = run('git rev-parse origin/main', repoRoot);
   run(`git cat-file -e ${prHeadSha}^{commit}`, repoRoot);
   run(`git cat-file -e ${admittedBaseSha}^{commit}`, repoRoot);

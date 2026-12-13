@@ -2,6 +2,7 @@
  * Privileged merge execution path (LITE-04). Disabled by default — fail closed.
  */
 import crypto from 'node:crypto';
+import { execSync } from 'node:child_process';
 import { appendIntentEvent, loadIntentRecord } from './intent-lib.mjs';
 import { githubInstallationFetch } from './github-app-lib.mjs';
 import { assertPrivilegedMergeAllowed, resolveOperationalMode } from './mode-lib.mjs';
@@ -10,9 +11,36 @@ const ENV_PRIVILEGED_EXEC = 'MOI_PRIVILEGED_MERGE_EXECUTION';
 const ENV_NORMAL_ACTIVATION = 'MOI_NORMAL_MODE_ACTIVATION';
 
 /**
+ * @param {object} params
+ */
+export function verifyMergeEquivalence(params) {
+  const { prHeadSha, integrationCandidateSha, mergeTreeSha, repoRoot = process.cwd() } =
+    params;
+  const prTree = execSync(`git rev-parse ${prHeadSha}^{tree}`, {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  }).trim();
+  const candTree = execSync(`git rev-parse ${integrationCandidateSha}^{tree}`, {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  }).trim();
+  const mergeTreeMatchesCertified =
+    mergeTreeSha != null && mergeTreeSha === candTree;
+  return {
+    pr_head_tree_sha: prTree,
+    integration_commit_tree_sha: candTree,
+    merge_tree_sha: mergeTreeSha,
+    merge_tree_matches_certified: mergeTreeMatchesCertified,
+    note: 'Privileged merge must not proceed unless certified integration tree matches merge-tree attestation',
+  };
+}
+
+/**
  * @param {{
  *   requestId: string;
  *   integrationCandidateSha: string;
+ *   mergeTreeSha?: string | null;
+ *   equivalence: object;
  *   recordsDir?: string;
  *   eventsDir?: string;
  *   installationToken?: string;
@@ -22,6 +50,8 @@ export async function executePrivilegedMergeIfAuthorized(opts) {
   const {
     requestId,
     integrationCandidateSha,
+    mergeTreeSha,
+    equivalence,
     recordsDir,
     eventsDir,
     installationToken,
@@ -36,6 +66,7 @@ export async function executePrivilegedMergeIfAuthorized(opts) {
       reason: 'privileged_merge_disabled',
       privileged_exec: privilegedExec,
       normal_activation: normalActivation,
+      merge_response: null,
     };
   }
 
@@ -51,13 +82,17 @@ export async function executePrivilegedMergeIfAuthorized(opts) {
     throw new Error('intent still shadow_only — privileged merge refused');
   }
 
+  if (!equivalence?.merge_tree_matches_certified) {
+    throw new Error('integration equivalence not certified — merge refused');
+  }
+
   const repo = process.env.GITHUB_REPOSITORY;
   if (!repo) {
     throw new Error('GITHUB_REPOSITORY required');
   }
   const [owner, name] = repo.split('/');
 
-  await githubInstallationFetch(
+  const mergeResponse = await githubInstallationFetch(
     installationToken,
     `/repos/${owner}/${name}/pulls/${record.pr_number}/merge`,
     {
@@ -71,6 +106,23 @@ export async function executePrivilegedMergeIfAuthorized(opts) {
     },
   );
 
+  if (!mergeResponse?.sha) {
+    throw new Error('merge API response missing merge commit sha');
+  }
+
+  const mergedTree = execSync(`git rev-parse ${mergeResponse.sha}^{tree}`, {
+    encoding: 'utf8',
+  }).trim();
+  const expectedTree =
+    mergeTreeSha ||
+    execSync(`git rev-parse ${integrationCandidateSha}^{tree}`, { encoding: 'utf8' }).trim();
+
+  if (mergedTree !== expectedTree) {
+    throw new Error(
+      `merged tree mismatch: api_tree=${mergedTree} expected=${expectedTree} — reconcile required`,
+    );
+  }
+
   appendIntentEvent(
     record,
     {
@@ -81,11 +133,17 @@ export async function executePrivilegedMergeIfAuthorized(opts) {
       type: 'MERGED',
       meta: {
         integration_candidate_sha: integrationCandidateSha,
+        merge_commit_sha: mergeResponse.sha,
         privileged: true,
       },
     },
     eventsDir,
   );
 
-  return { executed: true, reason: 'merged', pr_number: record.pr_number };
+  return {
+    executed: true,
+    reason: 'merged',
+    pr_number: record.pr_number,
+    merge_response: { sha: mergeResponse.sha, merged: mergeResponse.merged },
+  };
 }

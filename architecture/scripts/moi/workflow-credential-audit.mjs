@@ -40,6 +40,9 @@ function assertsTrustedTriggersOnly(file, text, violations) {
   if (!hasDispatch && !hasMainPush) {
     violations.push(`${file}: MOI_APP_PRIVATE_KEY workflows need workflow_dispatch and/or main push`);
   }
+  if (file === 'moi-app-auth-validate.yml' && !text.includes('environment: moi-trusted-auth')) {
+    violations.push(`${file}: MOI_APP_PRIVATE_KEY must use environment moi-trusted-auth`);
+  }
 }
 
 function main() {

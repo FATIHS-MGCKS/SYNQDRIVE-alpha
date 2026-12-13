@@ -8,7 +8,7 @@ function main() {
   const appId = process.env.MOI_APP_ID;
   const pem = process.env.MOI_APP_PRIVATE_KEY;
   if (!pem || !appId) {
-    console.log('moi-jwt-mint-check: SKIP (MOI_APP_PRIVATE_KEY or MOI_APP_ID unset)');
+    console.log('moi-jwt-mint-check: SKIP_PREPROVISION credentials_unset');
     return;
   }
 

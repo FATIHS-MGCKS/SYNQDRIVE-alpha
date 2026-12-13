@@ -27,7 +27,15 @@ import {
   buildPrHeadAttestation,
   writeDualAttestationArtifacts,
 } from './dual-attestation.mjs';
-import { executePrivilegedMergeIfAuthorized } from './privileged-merge-execute.mjs';
+import {
+  executePrivilegedMergeIfAuthorized,
+  verifyMergeEquivalence,
+} from './privileged-merge-execute.mjs';
+import {
+  assertMandatoryCiIfRequired,
+  buildHeadCertificationAttestation,
+} from './certification-gate.mjs';
+import { finalizeLedgerOnIntegrationCandidate } from './integration-ledger-finalize.mjs';
 import {
   createAppJwt,
   createInstallationAccessToken,
@@ -98,8 +106,10 @@ async function main() {
       );
     }
     liveHead = pr.headRefOid;
-    execSync(`gh pr checkout ${record.pr_number} --detach`, { stdio: 'inherit' });
-    execSync('git fetch origin main:refs/remotes/origin/main', { stdio: 'inherit' });
+    execSync(
+      `git fetch --depth=50 origin ${record.base_sha} ${record.pr_head_sha} main`,
+      { stdio: 'inherit' },
+    );
   }
 
   if (isIntegrationIdempotent(record, liveHead, eventsDir)) {
@@ -128,12 +138,44 @@ async function main() {
     fixtureMode,
   });
 
+  const headCertification = buildHeadCertificationAttestation(record.pr_head_sha, {
+    fixtureMode,
+  });
+  assertMandatoryCiIfRequired(headCertification);
+
+  let integrationLedger = null;
+  if (!fixtureMode) {
+    integrationLedger = finalizeLedgerOnIntegrationCandidate(
+      candidate.integration_candidate_sha,
+    );
+  }
+
+  const equivalenceRecord = {
+    schema: 'moi.merge.attestation.equivalence.v1',
+    request_id: requestId,
+    ...candidate.equivalence,
+    integration_candidate_sha: candidate.integration_candidate_sha,
+    ...verifyMergeEquivalence({
+      prHeadSha: record.pr_head_sha,
+      integrationCandidateSha: candidate.integration_candidate_sha,
+      mergeTreeSha: candidate.merge_tree_sha,
+    }),
+    integration_ledger_sha256: integrationLedger?.integration_ledger_sha256 ?? null,
+    integration_candidate_ci: {
+      verification: 'NOT_RUN_SHADOW',
+      mandatory_ci_verified: false,
+      note: 'Integration ref CI requires dedicated workflow on candidate SHA (LITE-04)',
+    },
+    captured_at: new Date().toISOString(),
+  };
+
   const prHeadAttestation = buildPrHeadAttestation({
     prNumber: record.pr_number,
     prHeadSha: record.pr_head_sha,
     baseSha: record.base_sha,
     liveBaseSha: prMeta?.baseRefOid ?? null,
     mergeable: prMeta?.mergeable ?? null,
+    headCertification,
   });
 
   const integrationCandidateAttestation = {
@@ -159,6 +201,7 @@ async function main() {
     pr_head_sha: record.pr_head_sha,
     base_sha: record.base_sha,
     integration_candidate_sha: candidate.integration_candidate_sha,
+    mandatory_ci_verified: headCertification.mandatory_ci_verified,
     admitted_at: record.admitted_at,
     admitted_plan_sha: record.admitted_plan_sha,
     workflow_run_id: workflowRunId,
@@ -168,13 +211,7 @@ async function main() {
   writeDualAttestationArtifacts(requestId, ATTESTATIONS_DIR, {
     prHead: prHeadAttestation,
     integrationCandidate: integrationCandidateAttestation,
-    equivalence: {
-      schema: 'moi.merge.attestation.equivalence.v1',
-      request_id: requestId,
-      ...candidate.equivalence,
-      integration_candidate_sha: candidate.integration_candidate_sha,
-      captured_at: new Date().toISOString(),
-    },
+    equivalence: equivalenceRecord,
     shadowSummary,
   });
 
@@ -182,6 +219,8 @@ async function main() {
   const mergeResult = await executePrivilegedMergeIfAuthorized({
     requestId,
     integrationCandidateSha: candidate.integration_candidate_sha,
+    mergeTreeSha: candidate.merge_tree_sha,
+    equivalence: equivalenceRecord,
     recordsDir,
     eventsDir,
     installationToken: installationToken ?? undefined,
