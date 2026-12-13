@@ -4,6 +4,8 @@
 
 **Amendment V1.1:** `ACTIVE` — sections **§17–§23** (§5.15–§5.21) are **binding** on `main` since Owner-approved merge of [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) @ `dbe573fb31bca03c701ed3fd53205ac3270a551f` (2026-12-11 UTC). Prior `PROPOSED` text on feature branches and frozen ledger rows are historical only.
 
+**Amendment V1.2:** `PENDING_OWNER_MERGE` — sections **§24–§29** (§5.22–§5.27) become **binding** on `main` **effective upon Owner merge** of the activation PR recorded in **§15.3** (MOI runtime retired; Cursor Projects–only additive improvements). Until that merge, **V1.1 remains the sole active amendment** for orchestration behavior. Source integration: [`platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md`](platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md).
+
 **Scope:** Repository-wide operational governance for **autonomous Cursor Projects** coordination within **SYNQDRIVE-alpha** (and delegated work in granted repositories). This document **does not** replace registered module authorities, the central module registry, platform master plan, DSRG production rules, or `.cursor/rules/*`.
 
 **Non-competition:** Code and verified runtime evidence remain supreme for product behavior. Registered module authorities remain supreme for module architecture memory. This document governs **how coordinating agents execute approved plans** — not product semantics.
@@ -426,6 +428,18 @@ BLOCKERS=<none|list>
 | Activation closeout evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_1_ACTIVATION_CLOSEOUT_2026-12-11.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_1_ACTIVATION_CLOSEOUT_2026-12-11.md) |
 | Incident driver | HM [#2594](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2594) / [#2595](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2595) stale-HEAD / mergeability stall (~24h) |
 
+### 15.3 Amendment V1.2 record (effective upon Owner merge)
+
+| Field | Value |
+|-------|-------|
+| Amendment PR | *(assigned at open — Owner merge required)* |
+| Predecessor | MOI retirement [#2686](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2686) @ `8d2b8c35ea72655027d5fa0b535abf8056d73de5` |
+| Owner credential retirement attestation | [`platform-reorientation/evidence/MOI_OWNER_CREDENTIAL_RETIREMENT_ATTESTATION_2026-12-14.md`](platform-reorientation/evidence/MOI_OWNER_CREDENTIAL_RETIREMENT_ATTESTATION_2026-12-14.md) (**Owner-attested** — not agent API-verified) |
+| Lifecycle until merge | **INACTIVE** — §24–§29 are preparatory text only |
+| Lifecycle after Owner merge | **ACTIVE** — §24–§29 binding **in addition to** V1.1; V1.0 core unchanged |
+| Autonomous Coordinator merge | **DENIED** for this activation PR (§13.1, §15 amendment row) |
+| Non-goals (inherited) | No MOI merge controller, App executor, admission queue, exclusive ruleset, or replacement for GitHub merge |
+
 ---
 
 ## 16. Validation commands (documentation workstreams)
@@ -489,6 +503,8 @@ Avoid unnecessary model use: batch GitHub reads; do not re-delegate duplicate in
 | `RECOVERABLE_BLOCKER` | Merge conflict, behind `main`, flaky CI, harness fix in scope | §5.5 + §18 + §21 |
 | `OWNER_HOLD` | Explicit Owner decision or merge forbidden | Escalate only; no scope expansion |
 | `UNEXPECTED_STALL` | No progress across multiple intervals despite recoverable-looking state | Root-cause: mergeability neglected, agent idle, missing subscription — remediate per §21; escalate if unresolved |
+| `CI_QUEUE_STALL` | **V1.2** — Mandatory CI jobs queued beyond capability threshold on current HEAD while merge waits | Document stall; continue bounded poll/subscribe; do not merge; classify as `CI_WAIT` + evidence timestamp (**binding when §15.3 active**) |
+| `DOCS_ONLY_FAST_PATH` | **V1.2** — Admitted plan scope is documentation-only and path filters limit heavy product CI | Still require exact-HEAD results on emitted checks; **never** claim full deploy matrix if checks were skipped (**binding when §15.3 active**) |
 
 **Incident pattern (HM §15.2):** Passing CI on a HEAD that is **not mergeable** into `main` is `RECOVERABLE_BLOCKER`, not completion.
 
@@ -652,3 +668,94 @@ Full stale-mergeability prevention across **inactive** agents may require a **se
 - Owner-triggered Cursor Project follow-ups on a defined cadence.
 
 This governance PR **does not** implement watchdog workflows, GitHub Actions changes, or new services (see hard boundaries in amendment evidence).
+
+---
+
+## 24. PR liveness cadence (§5.22) — V1.2
+
+**Binding when Amendment V1.2 is ACTIVE** (§15.3). Clarifies §17.2 and §23; **does not** promise 24/7 autonomous wake.
+
+| Mode | Coordinator obligation |
+|------|------------------------|
+| Subscriptions available | Prefer `cursor-subscriptions` for CI/PR → end turn → act on notification → re-fetch GitHub truth |
+| Subscriptions unavailable/expired | Bounded polling per §17.2; document `HOLD` + checkpoint if no wake path |
+| Honest ceiling | State explicitly when the Coordinator turn is not running — no implied background merge policing |
+
+## 25. Write-scope manifest (§5.23) — V1.2
+
+**Binding when V1.2 is ACTIVE.**
+
+Admitted plans **may** include optional YAML frontmatter:
+
+```yaml
+coordinator:
+  write_scope_globs:
+    - 'architecture/some-module/**'
+    - 'backend/src/modules/foo/**'
+```
+
+| Rule | Enforcement |
+|------|-------------|
+| Foreign-path edits | Fail review gate / independent review **REJECT** unless admission amended |
+| Absent manifest | Legacy plans: infer scope from admission text only (no automatic expansion) |
+
+## 26. Decentralized ledger milestone events (§5.24) — V1.2
+
+**Binding when V1.2 is ACTIVE.**
+
+- Workstreams **may** append MOI-format ledger fragments for merge/deploy/governance milestones per [`merge-orchestration-infrastructure/LEDGER_FRAGMENT_INCREMENTAL_ROLLOUT.md`](merge-orchestration-infrastructure/LEDGER_FRAGMENT_INCREMENTAL_ROLLOUT.md).
+- **Not** coupled to merge admission, MOI controller, or `main` push automation.
+- Fragment PRs must pass `moi-ledger-validate` / render dry-run when touched.
+
+## 27. Exact-HEAD CI attestation block (§5.25) — V1.2
+
+**Binding when V1.2 is ACTIVE.** Standardizes §8 reporting; **excludes** MOI integration candidate SHA (runtime retired).
+
+Phase closeout and merge-ready reports **should** include:
+
+| Field | Source |
+|-------|--------|
+| `head_sha` | GitHub PR head |
+| `ci_gate` | Named gate conclusion on **that** SHA (e.g. `CI gate (Master Dashboard certification)`) |
+| `mergeable` / `mergeable_state` | GitHub PR API |
+| `mandatory_checks_summary` | Pass/fail/pending per admitted plan list |
+
+## 28. Concurrent workstream declaration (§5.26) — V1.2
+
+**Binding when V1.2 is ACTIVE.**
+
+Admitted plans **may** declare:
+
+```yaml
+coordinator:
+  concurrency_group: "<human-readable-label>"
+```
+
+| Property | Value |
+|----------|-------|
+| Purpose | Human coordination + evidence only |
+| Not | Repository mutex, merge queue, or MOI integration group |
+
+Supplements §19; does not reintroduce MOI `synqdrive-main-integration`.
+
+## 29. Governance refresh for V1.2 adoption (§5.27) — V1.2
+
+**Binding when V1.2 is ACTIVE.**
+
+When §15.3 activation merges, each **active** admitted Cursor Project **must** before the next merge or phase closeout:
+
+1. Refresh per §22.1 (include §24–§29).
+2. Record `GOVERNANCE_REFRESH=V1.2` + timestamp in phase evidence.
+3. Apply new blocker classes (§17.3) and attestation block (§27) without restarting the workstream or re-admitting immutable plan SHAs.
+
+Existing admitted plan SHAs and Owner decisions remain immutable.
+
+### 29.1 Retained governance pillars (A/B/C — no expansion)
+
+| Pillar | V1.2 role |
+|--------|-----------|
+| **A — Coordinator** | This document; V1.1 + V1.2 only |
+| **B — CI efficiency** | Path-filter discipline, supersede policy — see MOI retirement measured baseline evidence |
+| **C — Ledger fragments** | Optional milestones per §26 |
+
+**MOI custom merge runtime** remains **retired** per [`merge-orchestration-infrastructure/decisions/DECISION_MOI_RETIREMENT_2026-12-13.md`](merge-orchestration-infrastructure/decisions/DECISION_MOI_RETIREMENT_2026-12-13.md).

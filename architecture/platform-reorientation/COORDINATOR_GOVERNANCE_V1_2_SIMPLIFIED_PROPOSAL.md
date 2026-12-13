@@ -2,9 +2,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Status** | **PROPOSED** — **NOT ACTIVE** until Owner merge + explicit activation record |
+| **Status** | **INTEGRATED** into [`CURSOR_PROJECTS_COORDINATOR.md`](../CURSOR_PROJECTS_COORDINATOR.md) **§24–§29** — **NOT ACTIVE** until Owner merge of activation PR in **§15.3** |
 | **Supersedes** | MOI-specific hooks in `merge-orchestration-infrastructure/p1/GOVERNANCE_V1_2_PROPOSAL.md` (**runtime retired**) |
-| **V1.1** | **RETAINED ACTIVE** until Owner activates this document |
+| **V1.1** | **RETAINED ACTIVE** until §15.3 activation merge |
 
 ## Non-goals
 
