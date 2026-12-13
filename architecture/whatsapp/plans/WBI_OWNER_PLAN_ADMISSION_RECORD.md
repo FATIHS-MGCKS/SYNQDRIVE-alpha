@@ -6,7 +6,7 @@
 | **Workstream** | WBI — WhatsApp Business Infrastructure |
 | **Owner instruction** | Conditional autonomous implementation **WBI-P3 … WBI-P13**; **WBI-RELEASE** excluded |
 | **Recorded (UTC)** | 2026-12-13 |
-| **Admission PR** | _TBD — populated after push_ |
+| **Admission PR** | [#2673](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2673) |
 | **ADMISSION_RECORD_STATUS** | **`ADMITTED_PENDING_OWNER_MERGE`** |
 | **AUTONOMOUS_EXECUTION_ACTIVE** | **`NO_UNTIL_OWNER_MERGE`** |
 | **IMPLEMENTATION_AUTHORIZED** | **CONDITIONAL_ON_EFFECTIVE_ADMISSION** |
