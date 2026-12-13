@@ -3,38 +3,31 @@
  * Trusted main-only staging: build merge intent record from a live open PR (read-only GitHub API).
  * Does not execute candidate PR code — record is written by trusted workflow on main checkout.
  */
-import { execSync } from 'node:child_process';
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   ADMITTED_LITE_PLAN_SHA,
   INTENTS_RECORDS_DIR,
 } from './intent-constants.mjs';
-import { validateIntentRecord, writeIntentRecord } from './intent-lib.mjs';
+import { assertValidRequestId, validateIntentRecord, writeIntentRecord } from './intent-lib.mjs';
+import { ghCliJson } from './moi-gh-readonly.mjs';
+import { parseLivePrNumber } from './moi-intent-input.mjs';
 
-function env(name) {
-  const v = process.env[name];
-  if (!v) throw new Error(`${name} required`);
-  return v;
-}
+/**
+ * @param {{ requestId: string; prNumber: number; recordsDir?: string }} opts
+ */
+export function stageLivePrIntent(opts) {
+  const { requestId, prNumber, recordsDir = INTENTS_RECORDS_DIR } = opts;
+  assertValidRequestId(requestId);
 
-function ghJson(args) {
-  const out = execSync(`gh ${args}`, {
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  return JSON.parse(out);
-}
-
-function main() {
-  const requestId = env('MOI_REQUEST_ID');
-  const prNumber = Number.parseInt(env('MOI_LIVE_PR_NUMBER'), 10);
-  if (!Number.isInteger(prNumber) || prNumber < 1) {
-    throw new Error(`Invalid MOI_LIVE_PR_NUMBER: ${process.env.MOI_LIVE_PR_NUMBER}`);
-  }
-
-  const pr = ghJson(
-    `pr view ${prNumber} --json number,headRefOid,baseRefOid,state,author`,
-  );
+  const pr = ghCliJson([
+    'pr',
+    'view',
+    String(prNumber),
+    '--json',
+    'number,headRefOid,baseRefOid,state,author',
+  ]);
   if (pr.state !== 'OPEN') {
     throw new Error(`PR #${prNumber} is not OPEN (${pr.state})`);
   }
@@ -59,13 +52,30 @@ function main() {
   };
 
   validateIntentRecord(record);
-  const outDir = process.env.MOI_INTENTS_RECORDS_DIR || INTENTS_RECORDS_DIR;
-  fs.mkdirSync(outDir, { recursive: true });
-  writeIntentRecord(record, outDir);
+  fs.mkdirSync(recordsDir, { recursive: true });
+  writeIntentRecord(record, recordsDir);
 
+  return {
+    pr_number: pr.number,
+    pr_head_sha: pr.headRefOid,
+    base_sha: pr.baseRefOid,
+  };
+}
+
+function main() {
+  const requestId = process.env.MOI_REQUEST_ID;
+  if (!requestId) throw new Error('MOI_REQUEST_ID required');
+  const prNumber = parseLivePrNumber(process.env.MOI_LIVE_PR_NUMBER);
+  if (prNumber === null) {
+    throw new Error('MOI_LIVE_PR_NUMBER required for live PR staging');
+  }
+  const out = stageLivePrIntent({ requestId, prNumber });
   console.log(
-    `moi-intent-stage-live-pr: OK request_id=${requestId} pr=${pr.number} head=${pr.headRefOid} base=${pr.baseRefOid}`,
+    `moi-intent-stage-live-pr: OK request_id=${requestId} pr=${out.pr_number} head=${out.pr_head_sha} base=${out.base_sha}`,
   );
 }
 
-main();
+const __self = fileURLToPath(import.meta.url);
+if (process.argv[1] && path.resolve(process.argv[1]) === __self) {
+  main();
+}

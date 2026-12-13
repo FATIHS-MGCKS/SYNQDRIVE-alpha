@@ -47,28 +47,11 @@ jobs:
         run: node architecture/scripts/moi/queue-capability-audit.mjs
       - name: Stage intent record (fixture tabletop optional)
         env:
-          REQUEST_ID: ${{ inputs.request_id }}
-          FIXTURE_MODE: ${{ inputs.fixture_mode }}
-        run: |
-          set -euo pipefail
-          mkdir -p architecture/merge-orchestration-infrastructure/intents/records
-          if [[ "${FIXTURE_MODE}" == "true" ]]; then
-            cp "architecture/merge-orchestration-infrastructure/intents/fixtures/lite02-shadow-tabletop.json" \
-              "architecture/merge-orchestration-infrastructure/intents/records/${REQUEST_ID}.json"
-            node -e "
-            const fs = require('fs');
-            const p = 'architecture/merge-orchestration-infrastructure/intents/records/${REQUEST_ID}.json';
-            const j = JSON.parse(fs.readFileSync(p,'utf8'));
-            j.request_id = process.env.REQUEST_ID;
-            fs.writeFileSync(p, JSON.stringify(j, null, 2));
-            "
-          elif [[ -n "${{ inputs.pr_number }}" ]]; then
-            export MOI_REQUEST_ID="${REQUEST_ID}"
-            export MOI_LIVE_PR_NUMBER="${{ inputs.pr_number }}"
-            node architecture/scripts/moi/moi-intent-stage-live-pr.mjs
-          else
-            test -f "architecture/merge-orchestration-infrastructure/intents/records/${REQUEST_ID}.json"
-          fi
+          MOI_REQUEST_ID: ${{ inputs.request_id }}
+          MOI_FIXTURE_MODE: ${{ inputs.fixture_mode == true && '1' || '0' }}
+          MOI_LIVE_PR_NUMBER: ${{ inputs.pr_number }}
+          GH_TOKEN: ${{ github.token }}
+        run: node architecture/scripts/moi/moi-intent-stage-workflow-step.mjs
       - name: Shadow integration (no privileged merge)
         env:
           MOI_REQUEST_ID: ${{ inputs.request_id }}

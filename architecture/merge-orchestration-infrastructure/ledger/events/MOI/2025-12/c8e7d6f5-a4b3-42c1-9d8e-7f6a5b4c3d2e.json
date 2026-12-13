@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c8e7d6f5-a4b3-42c1-9d8e-7f6a5b4c3d2e",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-13T10:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MOI-LITE-LIVE-SHADOW-GH-TOKEN-FIX",
+      "2026-12-13",
+      "Merge Orchestration Infrastructure",
+      "(PR pending)",
+      "Hosted shadow run 49095396580 failed: staging `gh` without GH_TOKEN",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Trusted staging step + input hardening + regression tests",
+      "[`evidence/MOI_LITE_LIVE_SHADOW_GH_TOKEN_REMEDIATION_2026-12-13.md`](../evidence/MOI_LITE_LIVE_SHADOW_GH_TOKEN_REMEDIATION_2026-12-13.md)",
+      "`node --test` moi-intent-stage-workflow-step + moi-gh-readonly",
+      "Owner redispatch live shadow on #2664 after merge"
+    ]
+  },
+  "refs": [
+    "architecture/merge-orchestration-infrastructure/evidence/MOI_LITE_LIVE_SHADOW_GH_TOKEN_REMEDIATION_2026-12-13.md",
+    ".github/workflows/moi-merge-integration.yml",
+    "architecture/scripts/moi/moi-intent-stage-workflow-step.mjs"
+  ],
+  "predecessor_event_id": "2a8b9c0d-1e2f-4a3b-8c7d-6e5f4a3b2c1d"
+}

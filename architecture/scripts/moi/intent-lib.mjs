@@ -13,9 +13,16 @@ import {
   TRUSTED_INTENT_WRITERS,
 } from './intent-constants.mjs';
 
-const UUID_V4 =
+export const REQUEST_ID_UUID_V4 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SHA40 = /^[0-9a-f]{40}$/i;
+
+/** @param {string} requestId */
+export function assertValidRequestId(requestId) {
+  if (!requestId || !REQUEST_ID_UUID_V4.test(requestId)) {
+    throw new Error(`Invalid request_id (UUID v4 required): ${requestId ?? ''}`);
+  }
+}
 
 /**
  * @param {string} [recordsDir]
@@ -32,9 +39,7 @@ export function validateIntentRecord(record) {
   if (record.schema !== INTENT_SCHEMA_V1) {
     throw new Error(`Invalid intent schema: ${record.schema}`);
   }
-  if (!UUID_V4.test(record.request_id)) {
-    throw new Error(`Invalid request_id: ${record.request_id}`);
-  }
+  assertValidRequestId(record.request_id);
   if (!record.admitted_at || Number.isNaN(Date.parse(record.admitted_at))) {
     throw new Error('Invalid admitted_at');
   }
@@ -75,10 +80,10 @@ export function validateIntentEvent(event) {
   if (event.schema !== INTENT_EVENT_SCHEMA_V1) {
     throw new Error(`Invalid event schema: ${event.schema}`);
   }
-  if (!UUID_V4.test(event.event_id)) {
+  if (!REQUEST_ID_UUID_V4.test(event.event_id)) {
     throw new Error('Invalid event_id');
   }
-  if (!UUID_V4.test(event.request_id)) {
+  if (!REQUEST_ID_UUID_V4.test(event.request_id)) {
     throw new Error('Invalid request_id on event');
   }
   if (!event.occurred_at || Number.isNaN(Date.parse(event.occurred_at))) {
