@@ -6,7 +6,7 @@
 | Acceptance | P5-KPI-07, P5-PRD-01, P5-GATE-01, GATE_PHASE_P5_EXIT |
 | Reviewer role | Independent (implementer-separated attestation) |
 | Base | `main` @ `5b412592e6cfcbff303d2b640336a859ace94d45` |
-| PR | [#2682](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2682) (MAD-28) @ `47341ce22` |
+| PR | [#2682](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2682) (MAD-28) @ `50fc1abd5` |
 | Verdict | **PASS** (code scope) |
 
 ## Checklist
@@ -29,4 +29,4 @@ cd backend && npm run test:master-dashboard-v2-contract
 
 ## CI @ verified HEAD
 
-**PENDING** — merge blocked until **CI gate (all critical jobs)** success.
+**SUCCESS** [#2682](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2682) @ `50fc1abd5` — **109/109** checks; squash-merge on `main` @ `916734f91`.

@@ -12,4 +12,4 @@
 
 **Phase:** Master Dashboard V2 **P5-PR4 MERGED** on `main` (`billing_snapshot` financial v1.2.0 — OD7 commercial classification; producer still **BLOCKED_EXTERNAL**).
 
-**Next DAG:** P5-PR5 product attribution ([#2682](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2682), MAD-28).
+**Next DAG:** P5-PR5 product attribution ([#2682](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2682), MAD-28) — **MERGED** `916734f91`; attest MAD-29; then P6-PR1.
