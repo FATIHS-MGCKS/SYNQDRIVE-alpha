@@ -23,6 +23,22 @@
 - Live `moi-merge-integration` workflow_dispatch on PR branches remains **`main` ref only** (`github.ref` gate) — unchanged permissions.
 - Full live shadow replay for test PR **#2664** requires Owner/manual dispatch on `main` after merge; unit + fixture shadow paths run on every remediation PR.
 
+## Independent reviews (PR #2675)
+
+- Architecture: [`MOI_LITE_HOSTED_RUNTIME_GIT_IDENTITY_INDEPENDENT_REVIEW_2026-12-13.md`](MOI_LITE_HOSTED_RUNTIME_GIT_IDENTITY_INDEPENDENT_REVIEW_2026-12-13.md) — **APPROVE**
+- Security: [`MOI_LITE_HOSTED_RUNTIME_GIT_IDENTITY_INDEPENDENT_SECURITY_REVIEW_2026-12-13.md`](MOI_LITE_HOSTED_RUNTIME_GIT_IDENTITY_INDEPENDENT_SECURITY_REVIEW_2026-12-13.md) — **APPROVE**
+
+## Post-merge live shadow replay (Owner / operator — test PR #2664)
+
+1. Merge PR **#2675** on `main` and confirm `main` HEAD includes remediation.
+2. On GitHub **Actions** → **MOI merge integration** → **Run workflow** (branch **`main`** only).
+3. Inputs:
+   - `request_id`: UUID from trusted intent staged for PR **#2664** (or stage fresh intent via trusted path if required).
+   - `fixture_mode`: `false`
+   - `pr_number`: `2664`
+4. Confirm job **Stage intent record** and **Shadow integration** succeed; download artifact `moi-shadow-attestation-<request_id>`.
+5. **No** new repository permissions or secrets; privileged merge remains disabled.
+
 ## Boundaries
 
 - No new secrets or GitHub permissions.
