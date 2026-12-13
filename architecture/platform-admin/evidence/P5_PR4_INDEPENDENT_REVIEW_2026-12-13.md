@@ -42,4 +42,4 @@ cd backend && npm run test:master-dashboard-v2-contract
 
 ## CI @ verified HEAD
 
-**PENDING** — merge blocked until **CI gate (all critical jobs)** success.
+**SUCCESS** [#2679](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2679) @ `3399b6c5a` — **108/108** checks; squash-merge on `main` @ `5b412592e`.
