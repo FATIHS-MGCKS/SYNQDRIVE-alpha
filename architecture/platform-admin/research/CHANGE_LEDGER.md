@@ -2,7 +2,8 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
-| 2026-12-13 | P5-PR4 merge attest (_pending_) → feature merge `5b412592e` (#2679) | `main` |
+| 2026-12-13 | P5-PR5: product attribution KPI financial v1.3.0 + `GATE_PHASE_P5_EXIT` | P5-PR5 PR #2682 |
+| 2026-12-13 | P5-PR4 merge attest #2681 @ `7d97d5a19` | `main` |
 | 2026-12-13 | P5-PR4 merged #2679 → `5b412592e` on `main`; CI 108/108 @ `3399b6c5a` | `main` |
 | 2026-12-13 | P5-PR4 commercial classification financial DTO v1.2.0 (P5-FIN-06) | P5-PR4 PR |
 | 2026-12-13 | P5-PR3 merge attest #2678 @ `a251b69b4` | `main` |

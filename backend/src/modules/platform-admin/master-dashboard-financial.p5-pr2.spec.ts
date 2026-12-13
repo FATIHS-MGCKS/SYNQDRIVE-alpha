@@ -127,7 +127,7 @@ describe('Master Dashboard P5-PR2 financial read DTO', () => {
         value: { driftCount: 0 },
       }),
       getCommercialClassification: jest.fn().mockResolvedValue({ ok: true, value: 'COMMERCIAL' }),
-      getProductAttribution: jest.fn(),
+      getProductAttribution: jest.fn().mockResolvedValue({ ok: true, value: [] }),
     };
 
     const composer = buildComposer(port);
@@ -167,7 +167,7 @@ describe('Master Dashboard P5-PR2 financial read DTO', () => {
       getReceivables: jest.fn().mockResolvedValue(billingKpiBlockedExternal()),
       getReconciliationDriftCount: jest.fn().mockResolvedValue(billingKpiBlockedExternal()),
       getCommercialClassification: jest.fn().mockResolvedValue(billingKpiBlockedExternal()),
-      getProductAttribution: jest.fn(),
+      getProductAttribution: jest.fn().mockResolvedValue({ ok: true, value: [] }),
     };
     const composer = buildComposer(port);
     const envelope = await composer.composeEnvelope({
@@ -219,7 +219,7 @@ describe('Master Dashboard P5-PR2 financial read DTO', () => {
         value: { driftCount: 0 },
       }),
       getCommercialClassification: jest.fn().mockResolvedValue({ ok: true, value: 'COMMERCIAL' }),
-      getProductAttribution: jest.fn(),
+      getProductAttribution: jest.fn().mockResolvedValue({ ok: true, value: [] }),
     };
 
     const reader = new MasterDashboardFinancialSectionReader(port);

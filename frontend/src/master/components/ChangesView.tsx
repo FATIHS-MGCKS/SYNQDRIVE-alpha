@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p5-pr5-product-attribution-2026-12-13',
+    version: '4.9.5058',
+    title: 'MA-DASH P5-PR5 — product attribution KPI + P5 phase exit gate',
+    summary: [
+      'billing_snapshot financial contract v1.3.0 adds productAttribution rows from BillingDashboardKpiPort.getProductAttribution(window).',
+      'Attribution KPI does not gate section availability; unsupported currencies filtered fail-closed per row.',
+      'Certification adds GATE_PHASE_P5_EXIT (test:master-dashboard-p5-phase-exit); producer still BLOCKED_EXTERNAL.',
+    ],
+    reason: 'Master Dashboard V2 P5 DAG P5-PR5 after P5-PR4 on main @ 5b412592e.',
+    previousBehavior: 'Port exposed getProductAttribution but financial DTO omitted product attribution.',
+    details: 'architecture/platform-admin/evidence/P5_PR5_PRODUCT_ATTRIBUTION_2026-12-13.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-13T17:15:00.000Z',
+  },
+  {
     id: 'ma-dash-p5-pr3-cash-receivables-usage-2026-12-13',
     version: '4.9.5056',
     title: 'MA-DASH P5-PR3 — usage, cash, receivables, reconciliation drift KPIs',

@@ -7,6 +7,7 @@ import type {
   BillingDashboardKpiResult,
   BillingDashboardMoneyKpi,
   BillingDashboardReceivablesKpi,
+  BillingDashboardProductAttributionRow,
   BillingDashboardReconciliationDriftKpi,
   BillingDashboardUsageEstimateKpi,
 } from '../ports/billing-dashboard-kpi.types';
@@ -23,6 +24,8 @@ import {
   type MasterDashboardFinancialInvoicedRecurringKpiV1,
   type MasterDashboardFinancialKpiDisplayState,
   type MasterDashboardFinancialMoneyKpiV1,
+  type MasterDashboardFinancialProductAttributionKpiV1,
+  type MasterDashboardFinancialProductAttributionRowV1,
   type MasterDashboardFinancialReconciliationDriftKpiV1,
   type MasterDashboardFinancialSectionPayloadV1,
   type MasterDashboardFinancialSectionReadResult,
@@ -51,6 +54,7 @@ export class MasterDashboardFinancialSectionReader {
       receivablesResult,
       reconciliationDriftResult,
       commercialClassificationResult,
+      productAttributionResult,
     ] = await Promise.all([
       this.billingKpiPort.getContractedMrr(window),
       this.billingKpiPort.getInvoicedRecurring(window),
@@ -59,6 +63,7 @@ export class MasterDashboardFinancialSectionReader {
       this.billingKpiPort.getReceivables(evaluationNow),
       this.billingKpiPort.getReconciliationDriftCount(evaluationNow),
       this.billingKpiPort.getCommercialClassification(MASTER_DASHBOARD_PLATFORM_BILLING_CONTEXT_ORG_ID),
+      this.billingKpiPort.getProductAttribution(window),
     ]);
 
     const contractedMrr = mapMoneyKpi(contractedMrrResult);
@@ -68,6 +73,7 @@ export class MasterDashboardFinancialSectionReader {
     const receivables = mapSimpleMoneyKpi(receivablesResult);
     const reconciliationDrift = mapReconciliationDriftKpi(reconciliationDriftResult);
     const commercialClassification = mapCommercialClassificationKpi(commercialClassificationResult);
+    const productAttribution = mapProductAttributionKpi(productAttributionResult);
 
     const availability = resolveSectionAvailability([
       contractedMrr,
@@ -93,10 +99,43 @@ export class MasterDashboardFinancialSectionReader {
       receivables,
       reconciliationDrift,
       commercialClassification,
+      productAttribution,
     };
 
     return { availability: 'READY', payload };
   }
+}
+
+function mapProductAttributionKpi(
+  result: BillingDashboardKpiResult<readonly BillingDashboardProductAttributionRow[]>,
+): MasterDashboardFinancialProductAttributionKpiV1 {
+  if (!result.ok) {
+    const displayState: MasterDashboardFinancialKpiDisplayState =
+      result.error.code === 'BLOCKED_EXTERNAL' ? 'BLOCKED_EXTERNAL' : 'UNAVAILABLE';
+    return { rows: null, displayState };
+  }
+
+  const mapped: MasterDashboardFinancialProductAttributionRowV1[] = [];
+  for (const row of result.value) {
+    const productCode = row.productCode?.trim() ?? '';
+    if (!productCode) {
+      continue;
+    }
+    if (!isMasterDashboardSupportedDisplayCurrency(row.currency)) {
+      continue;
+    }
+    mapped.push({
+      productCode,
+      minorUnits: row.minorUnits,
+      currency: row.currency.trim().toUpperCase(),
+    });
+  }
+
+  if (result.value.length > 0 && mapped.length === 0) {
+    return { rows: null, displayState: 'HIDDEN_UNSUPPORTED_CURRENCY' };
+  }
+
+  return { rows: mapped, displayState: 'READY' };
 }
 
 function mapMoneyKpi(
