@@ -87,3 +87,23 @@
 | **Deferrals waived** | **0** |
 | **Production** | **NO-GO** preserved |
 | **Merge** | **NOT AUTHORIZED** (Owner manual) |
+
+## VAI-P2-INTEGRITY-SEAL-2026-12-13
+
+| Field | Value |
+|-------|-------|
+| **Operation** | `SYNQDRIVE_VAI_P2_MASTER_PLAN_INTEGRITY_RECONCILIATION_AND_FINAL_SEAL` |
+| **Autonomy** | 24 AUTO / 21 AUTO+GATE / 5 OWNER |
+| **Digest** | `PLAN_NORMATIVE_DIGEST_MANIFEST.md` |
+| **Topology** | J-03 PSTN canary → J-04 binding |
+
+## VAI-P2-PLAN-PREP-2026-12-12
+
+| Field | Value |
+|-------|-------|
+| **Operation** | `SYNQDRIVE_VAI_P2_MASTER_IMPLEMENTATION_PLAN_PREPARATION` |
+| **PLAN_STATUS** | **DRAFT_NON_ADMITTED** |
+| **Phases / subphases** | 10 / 50 |
+| **Implementation** | **NOT AUTHORIZED** |
+| **Plan admission** | **NOT AUTHORIZED** (`VAI-OD-PLAN-ADMIT` pending) |
+| **Production** | **NO-GO** |
