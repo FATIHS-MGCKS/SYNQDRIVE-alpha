@@ -6,6 +6,8 @@ on:
       - 'architecture/merge-orchestration-infrastructure/intents/**'
       - 'architecture/merge-orchestration-infrastructure/p1/MERGE_INTENT_CONTRACT.md'
       - 'architecture/scripts/moi/intent-*'
+      - 'architecture/scripts/moi/moi-intent-*'
+      - 'architecture/scripts/moi/moi-gh-*'
       - 'architecture/scripts/moi/merge-*'
       - 'architecture/scripts/moi/queue-*'
       - 'architecture/scripts/moi/moi-merge-validate.mjs'
@@ -16,6 +18,8 @@ on:
     paths:
       - 'architecture/merge-orchestration-infrastructure/intents/**'
       - 'architecture/scripts/moi/intent-*'
+      - 'architecture/scripts/moi/moi-intent-*'
+      - 'architecture/scripts/moi/moi-gh-*'
       - 'architecture/scripts/moi/merge-*'
       - 'architecture/scripts/moi/queue-*'
       - '.github/workflows/moi-merge-*.yml'
@@ -39,7 +43,10 @@ jobs:
       - name: Merge orchestration validators
         run: node architecture/scripts/moi/moi-merge-validate.mjs
       - name: Intent unit tests
-        run: node --test architecture/scripts/moi/intent-lib.test.mjs
+        run: |
+          node --test architecture/scripts/moi/intent-lib.test.mjs
+          node --test architecture/scripts/moi/moi-gh-readonly.test.mjs
+          node --test architecture/scripts/moi/moi-intent-stage-workflow-step.test.mjs
       - name: Fixture shadow integration (local)
         env:
           MOI_REQUEST_ID: e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b
