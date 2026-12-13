@@ -11,6 +11,8 @@ import {
   MOI_ROOT,
 } from './intent-constants.mjs';
 import { effectiveIntentStatus, loadIntentRecord } from './intent-lib.mjs';
+import { recoverStaleIntents } from './intent-crash-recovery.mjs';
+import { persistIntentToGit } from './intent-git-persist.mjs';
 import { integrationPathLabel, resolveOperationalMode } from './mode-lib.mjs';
 
 function env(name, def = '') {
@@ -45,6 +47,13 @@ function main() {
 
   const op = resolveOperationalMode();
   const findings = [];
+  const recovery = recoverStaleIntents({ recordsDir, eventsDir, dryRun: false });
+  if (env('MOI_WATCHDOG_PERSIST', '0') === '1' && recovery.recovered > 0) {
+    for (const action of recovery.actions) {
+      persistIntentToGit({ requestId: action.requestId, recordsDir, eventsDir });
+    }
+  }
+
   const ids = listRecordIds(recordsDir);
 
   for (const requestId of ids) {
@@ -86,6 +95,7 @@ function main() {
     cursor_wake_ceiling:
       'Subscriptions/timer wake only during active Cloud Agent turn — not 24/7 autonomous.',
     record_count: ids.length,
+    stale_recovery_count: recovery.recovered,
     findings,
   };
 
