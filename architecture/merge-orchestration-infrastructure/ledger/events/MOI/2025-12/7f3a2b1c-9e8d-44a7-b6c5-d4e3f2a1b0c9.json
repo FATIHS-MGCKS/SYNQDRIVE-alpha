@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "7f3a2b1c-9e8d-44a7-b6c5-d4e3f2a1b0c9",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-13T02:15:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MOI-LITE-GAP-CLOSEOUT-MERGED",
+      "2026-12-13",
+      "Merge Orchestration Infrastructure",
+      "#2662",
+      "gap closeout + CI/security remediation merged",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "merge @ 584c322be9fc29458a6b1c347b1db6d322293d29; PR HEAD aa7cefad0bf7c08be11c8f20d369b0d0c6d6062f",
+      "[`evidence/MOI_LITE_GAP_CLOSEOUT_CI_SECURITY_REMEDIATION_2026-12-13.md`](../evidence/MOI_LITE_GAP_CLOSEOUT_CI_SECURITY_REMEDIATION_2026-12-13.md)",
+      "MOI path CI 11/11 on PR HEAD; full P2B.5 N/A",
+      "O-05 live auth; live shadow certification"
+    ]
+  },
+  "refs": [
+    "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2662"
+  ],
+  "predecessor_event_id": "fad729b3-19a4-44d0-8452-1b6b902fb220"
+}

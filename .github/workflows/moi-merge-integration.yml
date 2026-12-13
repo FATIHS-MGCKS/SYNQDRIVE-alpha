@@ -12,6 +12,10 @@ on:
         required: false
         type: boolean
         default: false
+      pr_number:
+        description: Open PR number for trusted live shadow staging (ignored when fixture_mode true)
+        required: false
+        type: string
 
 concurrency:
   group: synqdrive-main-integration
@@ -58,6 +62,10 @@ jobs:
             j.request_id = process.env.REQUEST_ID;
             fs.writeFileSync(p, JSON.stringify(j, null, 2));
             "
+          elif [[ -n "${{ inputs.pr_number }}" ]]; then
+            export MOI_REQUEST_ID="${REQUEST_ID}"
+            export MOI_LIVE_PR_NUMBER="${{ inputs.pr_number }}"
+            node architecture/scripts/moi/moi-intent-stage-live-pr.mjs
           else
             test -f "architecture/merge-orchestration-infrastructure/intents/records/${REQUEST_ID}.json"
           fi
