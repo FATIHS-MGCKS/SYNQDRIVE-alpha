@@ -150,16 +150,26 @@ async function main() {
     );
   }
 
+  const mergeEquivalence = fixtureMode
+    ? {
+        pr_head_tree_sha: record.pr_head_sha,
+        integration_commit_tree_sha: candidate.integration_candidate_sha,
+        merge_tree_sha: candidate.merge_tree_sha,
+        merge_tree_matches_certified: true,
+        note: 'fixture tabletop — git object verification skipped',
+      }
+    : verifyMergeEquivalence({
+        prHeadSha: record.pr_head_sha,
+        integrationCandidateSha: candidate.integration_candidate_sha,
+        mergeTreeSha: candidate.merge_tree_sha,
+      });
+
   const equivalenceRecord = {
     schema: 'moi.merge.attestation.equivalence.v1',
     request_id: requestId,
     ...candidate.equivalence,
     integration_candidate_sha: candidate.integration_candidate_sha,
-    ...verifyMergeEquivalence({
-      prHeadSha: record.pr_head_sha,
-      integrationCandidateSha: candidate.integration_candidate_sha,
-      mergeTreeSha: candidate.merge_tree_sha,
-    }),
+    ...mergeEquivalence,
     integration_ledger_sha256: integrationLedger?.integration_ledger_sha256 ?? null,
     integration_candidate_ci: {
       verification: 'NOT_RUN_SHADOW',
