@@ -28,6 +28,8 @@ function initRepo(root) {
 test('integration candidate differs from raw head on merged feature', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'moi-int-cand-'));
   const { base, head } = initRepo(root);
+  execSync('git config --unset user.name', { cwd: root });
+  execSync('git config --unset user.email', { cwd: root });
   const result = buildIntegrationCandidate({
     prHeadSha: head,
     admittedBaseSha: base,

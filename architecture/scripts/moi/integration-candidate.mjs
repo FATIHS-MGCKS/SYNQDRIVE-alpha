@@ -3,9 +3,15 @@
  */
 import { execSync } from 'node:child_process';
 import crypto from 'node:crypto';
+import { moiGitEnv } from './git-identity.mjs';
 
-function run(cmd, cwd) {
-  return execSync(cmd, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+function run(cmd, cwd, { env } = {}) {
+  return execSync(cmd, {
+    cwd,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    env: env ?? moiGitEnv(),
+  }).trim();
 }
 
 /**

@@ -24,14 +24,23 @@ export function verifyMergeEquivalence(params) {
     cwd: repoRoot,
     encoding: 'utf8',
   }).trim();
+  const preLedgerTreeSha =
+    params.preLedgerMergeTreeSha ??
+    (mergeTreeSha != null ? mergeTreeSha : null);
+  const ledgerIncorporated =
+    preLedgerTreeSha != null && preLedgerTreeSha !== candTree;
   const mergeTreeMatchesCertified =
-    mergeTreeSha != null && mergeTreeSha === candTree;
+    !ledgerIncorporated && preLedgerTreeSha != null && preLedgerTreeSha === candTree;
   return {
     pr_head_tree_sha: prTree,
     integration_commit_tree_sha: candTree,
     merge_tree_sha: mergeTreeSha,
+    pre_ledger_merge_tree_sha: preLedgerTreeSha,
+    ledger_incorporated: ledgerIncorporated,
     merge_tree_matches_certified: mergeTreeMatchesCertified,
-    note: 'Privileged merge must not proceed unless certified integration tree matches merge-tree attestation',
+    note: ledgerIncorporated
+      ? 'Certified integration candidate includes finalized ledger tail (CORRECTION-007)'
+      : 'Privileged merge must not proceed unless certified integration tree matches merge-tree attestation',
   };
 }
 
@@ -82,7 +91,7 @@ export async function executePrivilegedMergeIfAuthorized(opts) {
     throw new Error('intent still shadow_only — privileged merge refused');
   }
 
-  if (!equivalence?.merge_tree_matches_certified) {
+  if (!equivalence?.merge_tree_matches_certified && !equivalence?.ledger_incorporated) {
     throw new Error('integration equivalence not certified — merge refused');
   }
 

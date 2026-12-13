@@ -138,17 +138,21 @@ async function main() {
     fixtureMode,
   });
 
-  const headCertification = buildHeadCertificationAttestation(record.pr_head_sha, {
-    fixtureMode,
-  });
-  assertMandatoryCiIfRequired(headCertification);
-
+  let certifiedIntegrationSha = candidate.integration_candidate_sha;
   let integrationLedger = null;
   if (!fixtureMode) {
     integrationLedger = finalizeLedgerOnIntegrationCandidate(
       candidate.integration_candidate_sha,
     );
+    certifiedIntegrationSha =
+      integrationLedger.certified_integration_candidate_sha ??
+      candidate.integration_candidate_sha;
   }
+
+  const headCertification = buildHeadCertificationAttestation(record.pr_head_sha, {
+    fixtureMode,
+  });
+  assertMandatoryCiIfRequired(headCertification);
 
   const mergeEquivalence = fixtureMode
     ? {
@@ -160,15 +164,18 @@ async function main() {
       }
     : verifyMergeEquivalence({
         prHeadSha: record.pr_head_sha,
-        integrationCandidateSha: candidate.integration_candidate_sha,
+        integrationCandidateSha: certifiedIntegrationSha,
         mergeTreeSha: candidate.merge_tree_sha,
+        preLedgerMergeTreeSha: integrationLedger?.pre_ledger_merge_tree_sha ?? candidate.merge_tree_sha,
       });
 
   const equivalenceRecord = {
     schema: 'moi.merge.attestation.equivalence.v1',
     request_id: requestId,
     ...candidate.equivalence,
-    integration_candidate_sha: candidate.integration_candidate_sha,
+    merge_integration_candidate_sha: candidate.integration_candidate_sha,
+    integration_candidate_sha: certifiedIntegrationSha,
+    certified_tree_sha: integrationLedger?.certified_tree_sha ?? null,
     ...mergeEquivalence,
     integration_ledger_sha256: integrationLedger?.integration_ledger_sha256 ?? null,
     integration_candidate_ci: {
@@ -192,8 +199,11 @@ async function main() {
     schema: 'moi.merge.attestation.integration_candidate.v1',
     request_id: requestId,
     integration_base_sha: candidate.integration_base_sha,
-    integration_candidate_sha: candidate.integration_candidate_sha,
+    merge_integration_candidate_sha: candidate.integration_candidate_sha,
+    integration_candidate_sha: certifiedIntegrationSha,
     merge_tree_sha: candidate.merge_tree_sha,
+    certified_tree_sha: integrationLedger?.certified_tree_sha ?? candidate.merge_tree_sha,
+    ledger_incorporated: integrationLedger?.ledger_incorporated ?? false,
     admitted_base_sha: candidate.admitted_base_sha,
     base_freshness: candidate.base_freshness,
     captured_at: new Date().toISOString(),
@@ -210,7 +220,7 @@ async function main() {
     pr_number: record.pr_number,
     pr_head_sha: record.pr_head_sha,
     base_sha: record.base_sha,
-    integration_candidate_sha: candidate.integration_candidate_sha,
+    integration_candidate_sha: certifiedIntegrationSha,
     mandatory_ci_verified: headCertification.mandatory_ci_verified,
     admitted_at: record.admitted_at,
     admitted_plan_sha: record.admitted_plan_sha,
@@ -228,8 +238,8 @@ async function main() {
   const installationToken = await maybeAcquireInstallationToken(operational.shadowMode);
   const mergeResult = await executePrivilegedMergeIfAuthorized({
     requestId,
-    integrationCandidateSha: candidate.integration_candidate_sha,
-    mergeTreeSha: candidate.merge_tree_sha,
+    integrationCandidateSha: certifiedIntegrationSha,
+    mergeTreeSha: integrationLedger?.certified_tree_sha ?? candidate.merge_tree_sha,
     equivalence: equivalenceRecord,
     recordsDir,
     eventsDir,
@@ -250,7 +260,8 @@ async function main() {
       type: 'SHADOW_ATTESTED',
       meta: {
         privileged_merge: mergeResult,
-        integration_candidate_sha: candidate.integration_candidate_sha,
+        integration_candidate_sha: certifiedIntegrationSha,
+        merge_integration_candidate_sha: candidate.integration_candidate_sha,
       },
     },
     eventsDir,
@@ -258,7 +269,7 @@ async function main() {
 
   const status = effectiveIntentStatus(requestId, eventsDir);
   console.log(
-    `MOI_INTEGRATION=SHADOW_ATTESTED request_id=${requestId} head=${record.pr_head_sha} integration_sha=${candidate.integration_candidate_sha} privileged=${mergeResult.executed ? 'yes' : 'no'} status=${status.type}`,
+    `MOI_INTEGRATION=SHADOW_ATTESTED request_id=${requestId} head=${record.pr_head_sha} integration_sha=${certifiedIntegrationSha} privileged=${mergeResult.executed ? 'yes' : 'no'} status=${status.type}`,
   );
 }
 
