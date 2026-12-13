@@ -1,10 +1,19 @@
 /**
- * Exact-HEAD mandatory CI attestation (read-only GitHub API).
+ * Exact-HEAD and integration mandatory CI attestation (read-only GitHub API).
  */
 import { execSync } from 'node:child_process';
+import {
+  INTEGRATION_CANDIDATE_CHECK_CONTEXT,
+  runIntegrationCandidateCertification,
+} from './integration-candidate-certify.mjs';
 
 export const MANDATORY_CHECK_CONTEXTS = [
   'CI gate (all critical jobs)',
+  'S4A PostgreSQL integration',
+];
+
+export const MANDATORY_HEAD_CONTEXTS_MOI_PATH = [
+  'CI gate (Master Dashboard certification)',
   'S4A PostgreSQL integration',
 ];
 
@@ -14,6 +23,46 @@ function ghApi(path) {
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   return JSON.parse(out);
+}
+
+/**
+ * @param {Array<Record<string, unknown>>} runs
+ */
+function latestByName(runs) {
+  const byContext = new Map();
+  for (const run of runs) {
+    const ctx = run.name;
+    const existing = byContext.get(ctx);
+    if (!existing || new Date(run.started_at) > new Date(existing.started_at)) {
+      byContext.set(ctx, run);
+    }
+  }
+  return byContext;
+}
+
+/**
+ * @param {Map<string, object>} byContext
+ * @param {string[]} contexts
+ */
+function mapChecks(byContext, contexts) {
+  return contexts.map((context) => {
+    const run = byContext.get(context);
+    return {
+      context,
+      status: run?.status ?? 'missing',
+      conclusion: run?.conclusion ?? null,
+      details_url: run?.html_url ?? null,
+    };
+  });
+}
+
+/**
+ * @param {Array<Record<string, unknown>>} runs
+ */
+function hasFailedCompletedCheck(runs) {
+  return runs.some(
+    (run) => run.status === 'completed' && run.conclusion && run.conclusion !== 'success',
+  );
 }
 
 /**
@@ -48,34 +97,75 @@ export function buildHeadCertificationAttestation(headSha, opts = {}) {
 
   const data = ghApi(`repos/${repo}/commits/${headSha}/check-runs?per_page=100`);
   const runs = data.check_runs || [];
-  const byContext = new Map();
-  for (const run of runs) {
-    const ctx = run.name;
-    const existing = byContext.get(ctx);
-    if (!existing || new Date(run.started_at) > new Date(existing.started_at)) {
-      byContext.set(ctx, run);
-    }
+  const byContext = latestByName(runs);
+
+  const fullChecks = mapChecks(byContext, MANDATORY_CHECK_CONTEXTS);
+  const fullSuccess = fullChecks.every((c) => c.conclusion === 'success');
+
+  if (fullSuccess) {
+    return {
+      schema: 'moi.merge.certification.head.v1',
+      head_sha: headSha,
+      verification: 'MANDATORY_CI_SUCCESS',
+      mandatory_ci_verified: true,
+      required_contexts: MANDATORY_CHECK_CONTEXTS,
+      checks: fullChecks,
+    };
   }
 
-  const checks = MANDATORY_CHECK_CONTEXTS.map((context) => {
-    const run = byContext.get(context);
-    return {
-      context,
-      status: run?.status ?? 'missing',
-      conclusion: run?.conclusion ?? null,
-      details_url: run?.html_url ?? null,
-    };
-  });
+  const moiChecks = mapChecks(byContext, MANDATORY_HEAD_CONTEXTS_MOI_PATH);
+  const moiSuccess =
+    moiChecks.every((c) => c.conclusion === 'success') && !hasFailedCompletedCheck(runs);
 
-  const mandatory_ci_verified = checks.every((c) => c.conclusion === 'success');
+  if (moiSuccess) {
+    return {
+      schema: 'moi.merge.certification.head.v1',
+      head_sha: headSha,
+      verification: 'MOI_PATH_FILTERED_CERTIFIED',
+      mandatory_ci_verified: true,
+      required_contexts: MANDATORY_HEAD_CONTEXTS_MOI_PATH,
+      checks: moiChecks,
+      note:
+        'Vehicle/Legal critical gate not emitted (path-filtered PR); Master Dashboard gate + S4A success with no failed checks',
+    };
+  }
+
   return {
     schema: 'moi.merge.certification.head.v1',
     head_sha: headSha,
-    verification: mandatory_ci_verified ? 'MANDATORY_CI_SUCCESS' : 'MANDATORY_CI_INCOMPLETE',
-    mandatory_ci_verified,
+    verification: 'MANDATORY_CI_INCOMPLETE',
+    mandatory_ci_verified: false,
     required_contexts: MANDATORY_CHECK_CONTEXTS,
-    checks,
+    checks: fullChecks,
+    moi_path_checks: moiChecks,
   };
+}
+
+/**
+ * @param {{
+ *   integrationCandidateSha: string;
+ *   integrationLedgerSha256?: string | null;
+ *   requestId?: string;
+ *   fixtureMode?: boolean;
+ * }} opts
+ */
+export function buildIntegrationCandidateCertificationAttestation(opts) {
+  if (opts.fixtureMode) {
+    return {
+      schema: 'moi.merge.certification.integration_candidate.v1',
+      integration_candidate_sha: opts.integrationCandidateSha,
+      verification: 'FIXTURE_SKIP',
+      mandatory_ci_verified: false,
+      required_contexts: [INTEGRATION_CANDIDATE_CHECK_CONTEXT],
+    };
+  }
+
+  return runIntegrationCandidateCertification({
+    integrationCandidateSha: opts.integrationCandidateSha,
+    integrationLedgerSha256: opts.integrationLedgerSha256 ?? null,
+    requestId: opts.requestId ?? null,
+    publishRef: process.env.MOI_PUBLISH_INTEGRATION_CERT_REF === '1',
+  });
 }
 
 /**
@@ -89,3 +179,5 @@ export function assertMandatoryCiIfRequired(headCert) {
     );
   }
 }
+
+export { INTEGRATION_CANDIDATE_CHECK_CONTEXT };

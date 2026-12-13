@@ -34,7 +34,10 @@ import {
 import {
   assertMandatoryCiIfRequired,
   buildHeadCertificationAttestation,
+  buildIntegrationCandidateCertificationAttestation,
 } from './certification-gate.mjs';
+import { assertIntegrationCandidateCertified } from './integration-candidate-certify.mjs';
+import { recoverStaleIntents } from './intent-crash-recovery.mjs';
 import { finalizeLedgerOnIntegrationCandidate } from './integration-ledger-finalize.mjs';
 import {
   createAppJwt,
@@ -79,6 +82,8 @@ async function main() {
     assertPrivilegedMergeAllowed('merge-integration-run');
   }
   const operational = resolveOperationalMode({ shadowMode });
+
+  recoverStaleIntents({ recordsDir, eventsDir, dryRun: true });
 
   const record = loadIntentRecord(requestId, recordsDir);
   validateIntentRecord(record);
@@ -154,6 +159,14 @@ async function main() {
   });
   assertMandatoryCiIfRequired(headCertification);
 
+  const integrationCandidateCert = buildIntegrationCandidateCertificationAttestation({
+    integrationCandidateSha: certifiedIntegrationSha,
+    integrationLedgerSha256: integrationLedger?.integration_ledger_sha256 ?? null,
+    requestId,
+    fixtureMode,
+  });
+  assertIntegrationCandidateCertified(integrationCandidateCert);
+
   const mergeEquivalence = fixtureMode
     ? {
         pr_head_tree_sha: record.pr_head_sha,
@@ -179,9 +192,10 @@ async function main() {
     ...mergeEquivalence,
     integration_ledger_sha256: integrationLedger?.integration_ledger_sha256 ?? null,
     integration_candidate_ci: {
-      verification: 'NOT_RUN_SHADOW',
-      mandatory_ci_verified: false,
-      note: 'Integration ref CI requires dedicated workflow on candidate SHA (LITE-04)',
+      verification: integrationCandidateCert.verification,
+      mandatory_ci_verified: integrationCandidateCert.mandatory_ci_verified,
+      integration_ledger_sha256: integrationCandidateCert.integration_ledger_sha256 ?? null,
+      cert_ref: integrationCandidateCert.cert_ref ?? null,
     },
     captured_at: new Date().toISOString(),
   };
@@ -221,7 +235,10 @@ async function main() {
     pr_head_sha: record.pr_head_sha,
     base_sha: record.base_sha,
     integration_candidate_sha: certifiedIntegrationSha,
-    mandatory_ci_verified: headCertification.mandatory_ci_verified,
+    mandatory_ci_verified:
+      headCertification.mandatory_ci_verified &&
+      integrationCandidateCert.mandatory_ci_verified,
+    integration_candidate_ci_verified: integrationCandidateCert.mandatory_ci_verified,
     admitted_at: record.admitted_at,
     admitted_plan_sha: record.admitted_plan_sha,
     workflow_run_id: workflowRunId,

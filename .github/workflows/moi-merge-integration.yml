@@ -22,7 +22,7 @@ concurrency:
   queue: max
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: read
 
 jobs:
@@ -36,6 +36,7 @@ jobs:
       MOI_KILL_SWITCH: ${{ vars.MOI_KILL_SWITCH }}
       MOI_APP_ID: ${{ vars.MOI_APP_ID }}
       MOI_INSTALLATION_ID: ${{ vars.MOI_INSTALLATION_ID }}
+      MOI_BLOCK_UNCERTIFIED_CANDIDATE: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,6 +53,13 @@ jobs:
           MOI_LIVE_PR_NUMBER: ${{ inputs.pr_number }}
           GH_TOKEN: ${{ github.token }}
         run: node architecture/scripts/moi/moi-intent-stage-workflow-step.mjs
+      - name: Persist intent record (durable main)
+        if: inputs.fixture_mode != true
+        env:
+          MOI_REQUEST_ID: ${{ inputs.request_id }}
+        run: |
+          node architecture/scripts/moi/intent-git-persist.mjs
+          git pull origin main
       - name: Shadow integration (no privileged merge)
         env:
           MOI_REQUEST_ID: ${{ inputs.request_id }}
@@ -60,6 +68,11 @@ jobs:
           MOI_NORMAL_MODE_ACTIVATION: '0'
           GH_TOKEN: ${{ github.token }}
         run: node architecture/scripts/moi/merge-integration-run.mjs
+      - name: Persist intent events (durable main)
+        if: inputs.fixture_mode != true
+        env:
+          MOI_REQUEST_ID: ${{ inputs.request_id }}
+        run: node architecture/scripts/moi/intent-git-persist.mjs
       - name: Upload shadow attestation
         uses: actions/upload-artifact@v4
         with:

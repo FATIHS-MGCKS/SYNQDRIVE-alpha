@@ -1,0 +1,31 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "954d9f62-3950-4e12-b330-fb5dcf7e2fe4",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-13T16:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MOI-LITE-MANDATORY-GAPS-A-D",
+      "2026-12-13",
+      "Merge Orchestration Infrastructure",
+      "(PR pending)",
+      "integration candidate CI + durable intents + live queue cert + merge integrity",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "GAP-A…D code; live queue dispatch post-merge; O-06…O-10 Owner-only",
+      "[`evidence/MOI_LITE_MANDATORY_GAPS_IMPLEMENTATION_2026-12-13.md`](../evidence/MOI_LITE_MANDATORY_GAPS_IMPLEMENTATION_2026-12-13.md)",
+      "moi-security-validate + integration-candidate-certify + intent-git-persist",
+      "Autonomous merge when exact-head CI + review"
+    ]
+  },
+  "refs": [
+    "architecture/scripts/moi/integration-candidate-certify.mjs",
+    "architecture/scripts/moi/intent-git-persist.mjs",
+    "architecture/scripts/moi/live-queue-certify.mjs",
+    ".github/workflows/moi-live-queue-certify.yml",
+    ".github/workflows/moi-integration-candidate-certify.yml"
+  ],
+  "predecessor_event_id": "f9937da7-cd6e-49c5-ba95-fed26a795355"
+}

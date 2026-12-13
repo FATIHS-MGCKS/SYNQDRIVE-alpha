@@ -13,8 +13,14 @@ on:
       - 'architecture/scripts/moi/integration-*'
       - 'architecture/scripts/moi/git-identity*'
       - 'architecture/scripts/moi/queue-*'
+      - 'architecture/scripts/moi/live-queue-*'
+      - 'architecture/scripts/moi/intent-crash-*'
+      - 'architecture/scripts/moi/intent-git-*'
+      - 'architecture/scripts/moi/certification-gate*'
       - 'architecture/scripts/moi/moi-merge-validate.mjs'
       - '.github/workflows/moi-merge-*.yml'
+      - '.github/workflows/moi-integration-*.yml'
+      - '.github/workflows/moi-live-*.yml'
   push:
     branches:
       - main
@@ -28,7 +34,13 @@ on:
       - 'architecture/scripts/moi/integration-*'
       - 'architecture/scripts/moi/git-identity*'
       - 'architecture/scripts/moi/queue-*'
+      - 'architecture/scripts/moi/live-queue-*'
+      - 'architecture/scripts/moi/intent-crash-*'
+      - 'architecture/scripts/moi/intent-git-*'
+      - 'architecture/scripts/moi/certification-gate*'
       - '.github/workflows/moi-merge-*.yml'
+      - '.github/workflows/moi-integration-*.yml'
+      - '.github/workflows/moi-live-*.yml'
 
 concurrency:
   group: moi-merge-validate-${{ github.ref }}
@@ -60,6 +72,8 @@ jobs:
         run: |
           node --test architecture/scripts/moi/git-identity.test.mjs
           node --test architecture/scripts/moi/integration-candidate.test.mjs
+          node --test architecture/scripts/moi/certification-gate.test.mjs
+          node --test architecture/scripts/moi/live-queue-certify.test.mjs
       - name: Fixture shadow integration (local)
         env:
           MOI_REQUEST_ID: e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b
