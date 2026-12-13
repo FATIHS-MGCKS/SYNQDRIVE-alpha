@@ -8,7 +8,7 @@
 
 **P2 master plan (2026-12-13):** [`MASTER_IMPLEMENTATION_PLAN.md`](MASTER_IMPLEMENTATION_PLAN.md) merged #2649 @ `2eeb0393…` — phases WBI-P3…P13 + RELEASE; normative bundle digest pinned.
 
-**Owner Plan Admission (2026-12-13):** [`plans/WBI_OWNER_PLAN_ADMISSION_RECORD.md`](plans/WBI_OWNER_PLAN_ADMISSION_RECORD.md) — **`ADMITTED_PENDING_OWNER_MERGE`**; **`AUTONOMOUS_EXECUTION_ACTIVE=NO_UNTIL_OWNER_MERGE`**; conditional autonomous impl/merge for **WBI-P3…P13** after Owner merges admission PR; **WBI-RELEASE** excluded.
+**Owner Plan Admission (2026-12-13):** [`plans/WBI_OWNER_PLAN_ADMISSION_RECORD.md`](plans/WBI_OWNER_PLAN_ADMISSION_RECORD.md) — **EFFECTIVE** (#2673 merged @ `5d6ec03c…`); **`AUTONOMOUS_EXECUTION_ACTIVE=YES`**; autonomous impl/merge for **WBI-P3…P13** per matrix + gates; **WBI-RELEASE** excluded. Evidence: [`evidence/WBI_OWNER_PLAN_ADMISSION_MERGE_ACTIVATION_EVIDENCE.md`](evidence/WBI_OWNER_PLAN_ADMISSION_MERGE_ACTIVATION_EVIDENCE.md).
 
 **P2 plan (2026-12-12):** [`p2/`](p2/) registers — [`p2/PROPOSED_AUTONOMOUS_ADMISSION_RECORD.md`](p2/PROPOSED_AUTONOMOUS_ADMISSION_RECORD.md) remains **`PROPOSED` / NOT ACTIVE**; execution authority is the **Owner Plan Admission** record when merged.
 

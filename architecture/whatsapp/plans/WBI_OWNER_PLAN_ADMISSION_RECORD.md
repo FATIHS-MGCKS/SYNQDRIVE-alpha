@@ -7,10 +7,10 @@
 | **Owner instruction** | Conditional autonomous implementation **WBI-P3 … WBI-P13**; **WBI-RELEASE** excluded |
 | **Recorded (UTC)** | 2026-12-13 |
 | **Admission PR** | [#2673](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2673) |
-| **ADMISSION_RECORD_STATUS** | **`ADMITTED_PENDING_OWNER_MERGE`** |
-| **AUTONOMOUS_EXECUTION_ACTIVE** | **`NO_UNTIL_OWNER_MERGE`** |
-| **IMPLEMENTATION_AUTHORIZED** | **CONDITIONAL_ON_EFFECTIVE_ADMISSION** |
-| **AUTONOMOUS_IMPLEMENTATION_MERGE** | **CONDITIONAL_ON_EFFECTIVE_ADMISSION_AND_ALL_GATES** |
+| **ADMISSION_RECORD_STATUS** | **`EFFECTIVE`** (Owner merged #2673 @ `5d6ec03c483ec1df18cb393b766c45aee3ce8a96`) |
+| **AUTONOMOUS_EXECUTION_ACTIVE** | **`YES`** |
+| **IMPLEMENTATION_AUTHORIZED** | **WBI-P3 … WBI-P13** (per phase matrix + gates) |
+| **AUTONOMOUS_IMPLEMENTATION_MERGE** | **YES** for admitted phase PRs after all applicable gates |
 | **Admission PR autonomous merge** | **NOT AUTHORIZED** |
 
 ## Immutable plan identity
@@ -86,10 +86,10 @@ WBI-RELEASE; production deploy/VPS; live Meta mutation; live production webhook 
 
 ## Activation
 
-1. Owner merges this admission PR on `main`.  
-2. Coordinator sets **`AUTONOMOUS_EXECUTION_ACTIVE=YES`** per [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](../../CURSOR_PROJECTS_COORDINATOR.md).  
-3. Phase implementation may begin per matrix; phase PRs may autonomously merge when all gates pass.  
-4. Material plan amendments require new Owner admission — do not mutate pin digest without recertification.
+**Completed:** Owner merged [#2673](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2673) @ `5d6ec03c483ec1df18cb393b766c45aee3ce8a96` — see [`evidence/WBI_OWNER_PLAN_ADMISSION_MERGE_ACTIVATION_EVIDENCE.md`](../evidence/WBI_OWNER_PLAN_ADMISSION_MERGE_ACTIVATION_EVIDENCE.md).
+
+1. Phase implementation (**WBI-P3** first) per matrix; phase PRs may autonomously merge when all gates pass ([`plans/WBI_AUTONOMOUS_EXECUTION_CONTRACT.md`](WBI_AUTONOMOUS_EXECUTION_CONTRACT.md)).  
+2. Material plan amendments require new Owner admission — do not mutate pin digest without recertification.
 
 ## Evidence index
 
