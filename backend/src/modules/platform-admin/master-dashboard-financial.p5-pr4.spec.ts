@@ -126,7 +126,7 @@ function baseReadyPort(overrides: Partial<BillingDashboardKpiPort> = {}): Billin
       value: { driftCount: 0 },
     }),
     getCommercialClassification: jest.fn().mockResolvedValue({ ok: true, value: 'INTERNAL' }),
-    getProductAttribution: jest.fn(),
+    getProductAttribution: jest.fn().mockResolvedValue({ ok: true, value: [] }),
     ...overrides,
   };
 }
@@ -139,7 +139,7 @@ describe('Master Dashboard P5-PR4 commercial + Stripe mode separation', () => {
   addFormats(ajv);
   const validateFinancial = ajv.compile(schema as object);
 
-  it('P5-FIN-06: normalizes commercialScope + platform commercialClassification (v1.2.0)', async () => {
+  it('P5-FIN-06: normalizes commercialScope + platform commercialClassification (v1.3.0)', async () => {
     const port = baseReadyPort();
     const composer = buildComposer(port);
     const envelope = await composer.composeEnvelope({
@@ -149,7 +149,7 @@ describe('Master Dashboard P5-PR4 commercial + Stripe mode separation', () => {
 
     expect(envelope.sections.billing_snapshot?.availability).toBe('READY');
     const payload = envelope.sections.billing_snapshot?.payload as Record<string, unknown>;
-    expect(payload.contractVersion).toBe('1.2.0');
+    expect(payload.contractVersion).toBe('1.3.0');
     expect(payload.contractedMrr).toMatchObject({
       commercialScope: 'COMMERCIAL',
       stripeEnvironment: 'LIVE',

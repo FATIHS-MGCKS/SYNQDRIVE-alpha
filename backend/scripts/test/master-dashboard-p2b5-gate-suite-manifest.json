@@ -121,6 +121,12 @@
       "description": "Master Dashboard V2 P4 phase exit (P4-PR4): fleet section + P4 contract suite",
       "npmScript": "test:master-dashboard-p4-phase-exit",
       "requiresDisposableInfraGuard": false
+    },
+    {
+      "id": "GATE_PHASE_P5_EXIT",
+      "description": "Master Dashboard V2 P5 phase exit (P5-PR5): product attribution KPI + billing gate suite",
+      "npmScript": "test:master-dashboard-p5-phase-exit",
+      "requiresDisposableInfraGuard": false
     }
   ]
 }

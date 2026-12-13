@@ -7,7 +7,8 @@
 | Merge commit on `main` | `5b412592e` |
 | Independent review | [`P5_PR4_INDEPENDENT_REVIEW_2026-12-13.md`](P5_PR4_INDEPENDENT_REVIEW_2026-12-13.md) **PASS** |
 | CI gate | **SUCCESS** @ verified PR HEAD **108/108** |
-| Attest PR (MAD-27) | [#2681](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2681) — docs-only; merge when CI green |
+| Attest PR (MAD-27) | [#2681](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2681) squash-merged on `main` @ `7d97d5a19` |
+| Attest CI | **SUCCESS** **29/29** (incl. CI gate) @ attest HEAD `7d333de84` |
 
 **Phase:** Master Dashboard V2 **P5-PR4 MERGED** on `main` (`billing_snapshot` financial v1.2.0 — OD7 commercial classification; producer still **BLOCKED_EXTERNAL**).
 

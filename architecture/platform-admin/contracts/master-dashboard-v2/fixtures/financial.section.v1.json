@@ -1,5 +1,5 @@
 {
-  "contractVersion": "1.2.0",
+  "contractVersion": "1.3.0",
   "window": {
     "start": "2026-12-01T00:00:00.000Z",
     "end": "2027-01-01T00:00:00.000Z"
@@ -42,6 +42,21 @@
   },
   "commercialClassification": {
     "classification": "COMMERCIAL",
+    "displayState": "READY"
+  },
+  "productAttribution": {
+    "rows": [
+      {
+        "productCode": "RENTAL",
+        "minorUnits": 640000,
+        "currency": "EUR"
+      },
+      {
+        "productCode": "FLEET",
+        "minorUnits": 340000,
+        "currency": "EUR"
+      }
+    ],
     "displayState": "READY"
   }
 }

@@ -1,6 +1,6 @@
 import type { MasterDashboardFinancialCommercialScope } from './master-dashboard-financial-currency.util';
 
-export const MASTER_DASHBOARD_FINANCIAL_SECTION_CONTRACT_VERSION = '1.2.0' as const;
+export const MASTER_DASHBOARD_FINANCIAL_SECTION_CONTRACT_VERSION = '1.3.0' as const;
 
 /** Billing port sentinel for platform-aggregate KPI reads (P5-FIN-06). */
 export const MASTER_DASHBOARD_PLATFORM_BILLING_CONTEXT_ORG_ID = '__SYNQDRIVE_PLATFORM_AGGREGATE__' as const;
@@ -52,6 +52,19 @@ export interface MasterDashboardFinancialReconciliationDriftKpiV1 {
   displayState: MasterDashboardFinancialKpiDisplayState;
 }
 
+export interface MasterDashboardFinancialProductAttributionRowV1 {
+  /** P5-KPI-07 — revenue allocated by product catalog code (commercial scope per billing producer). */
+  productCode: string;
+  minorUnits: number;
+  currency: string;
+}
+
+export interface MasterDashboardFinancialProductAttributionKpiV1 {
+  /** P5-KPI-07 / P5-PRD-01 — `getProductAttribution(window)`; does not gate section availability. */
+  rows: readonly MasterDashboardFinancialProductAttributionRowV1[] | null;
+  displayState: MasterDashboardFinancialKpiDisplayState;
+}
+
 export interface MasterDashboardFinancialSectionPayloadV1 {
   contractVersion: typeof MASTER_DASHBOARD_FINANCIAL_SECTION_CONTRACT_VERSION;
   window: { start: string; end: string };
@@ -63,6 +76,7 @@ export interface MasterDashboardFinancialSectionPayloadV1 {
   receivables: MasterDashboardFinancialSimpleMoneyKpiV1;
   reconciliationDrift: MasterDashboardFinancialReconciliationDriftKpiV1;
   commercialClassification: MasterDashboardFinancialCommercialClassificationKpiV1;
+  productAttribution: MasterDashboardFinancialProductAttributionKpiV1;
 }
 
 export type MasterDashboardFinancialSectionAvailability =

@@ -14,11 +14,12 @@
     "collectedCash",
     "receivables",
     "reconciliationDrift",
-    "commercialClassification"
+    "commercialClassification",
+    "productAttribution"
   ],
   "properties": {
     "contractVersion": {
-      "const": "1.2.0"
+      "const": "1.3.0"
     },
     "window": {
       "type": "object",
@@ -36,7 +37,8 @@
     "collectedCash": { "$ref": "#/$defs/simpleMoneyKpi" },
     "receivables": { "$ref": "#/$defs/simpleMoneyKpi" },
     "reconciliationDrift": { "$ref": "#/$defs/reconciliationDriftKpi" },
-    "commercialClassification": { "$ref": "#/$defs/commercialClassificationKpi" }
+    "commercialClassification": { "$ref": "#/$defs/commercialClassificationKpi" },
+    "productAttribution": { "$ref": "#/$defs/productAttributionKpi" }
   },
   "$defs": {
     "commercialScopeEnum": {
@@ -166,6 +168,35 @@
       "required": ["classification", "displayState"],
       "properties": {
         "classification": { "$ref": "#/$defs/commercialScopeEnum" },
+        "displayState": {
+          "enum": [
+            "READY",
+            "HIDDEN_UNSUPPORTED_CURRENCY",
+            "BLOCKED_EXTERNAL",
+            "UNAVAILABLE"
+          ]
+        }
+      }
+    },
+    "productAttributionRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["productCode", "minorUnits", "currency"],
+      "properties": {
+        "productCode": { "type": "string", "minLength": 1 },
+        "minorUnits": { "type": "integer" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+      }
+    },
+    "productAttributionKpi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rows", "displayState"],
+      "properties": {
+        "rows": {
+          "type": ["array", "null"],
+          "items": { "$ref": "#/$defs/productAttributionRow" }
+        },
         "displayState": {
           "enum": [
             "READY",
