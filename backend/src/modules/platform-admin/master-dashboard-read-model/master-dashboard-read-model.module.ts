@@ -11,9 +11,13 @@ import { MasterDashboardIdentitiesSectionReader } from './identities/master-dash
 import { MasterDashboardOrganizationsSectionReader } from './organizations/master-dashboard-organizations-section.reader';
 import { MasterDashboardReadModelComposer } from './master-dashboard-read-model.composer';
 import { MasterDashboardConnectivitySectionReader } from './readers/master-dashboard-connectivity-section.reader';
+import { BillingDashboardKpiBlockedExternalAdapter } from './ports/billing-dashboard-kpi.blocked-external.adapter';
+import { BillingDashboardKpiReadController } from './ports/billing-dashboard-kpi-read.controller';
+import { BILLING_DASHBOARD_KPI_PORT } from './ports/billing-dashboard-kpi.port';
 
 @Module({
   imports: [ConfigModule, PrismaModule, RedisModule, HealthModule, DimoModule],
+  controllers: [BillingDashboardKpiReadController],
   providers: [
     MasterDashboardConnectivitySectionReader,
     MasterDashboardExecutiveKpiReader,
@@ -22,7 +26,12 @@ import { MasterDashboardConnectivitySectionReader } from './readers/master-dashb
     MasterDashboardFleetSectionReader,
     MasterDashboardReadModelCacheService,
     MasterDashboardReadModelComposer,
+    BillingDashboardKpiBlockedExternalAdapter,
+    {
+      provide: BILLING_DASHBOARD_KPI_PORT,
+      useExisting: BillingDashboardKpiBlockedExternalAdapter,
+    },
   ],
-  exports: [MasterDashboardReadModelComposer, MasterDashboardReadModelCacheService],
+  exports: [MasterDashboardReadModelComposer, MasterDashboardReadModelCacheService, BILLING_DASHBOARD_KPI_PORT],
 })
 export class MasterDashboardReadModelModule {}

@@ -1,0 +1,22 @@
+import { billingKpiBlockedExternal } from './billing-dashboard-kpi.types';
+import { BillingDashboardKpiBlockedExternalAdapter } from './billing-dashboard-kpi.blocked-external.adapter';
+
+const WINDOW = { start: new Date('2026-01-01T00:00:00Z'), end: new Date('2026-01-31T23:59:59Z') };
+
+describe('P5-PR1 — BillingDashboardKpiPort consumer (P5-PRD-01 / P5-GATE-01)', () => {
+  const adapter = new BillingDashboardKpiBlockedExternalAdapter();
+
+  it('P5-PRD-01: exposes getProductAttribution on consumer port', async () => {
+    const result = await adapter.getProductAttribution(WINDOW);
+    expect(result).toEqual(billingKpiBlockedExternal());
+  });
+
+  it('fail-closed stub returns BLOCKED_EXTERNAL for all port methods', async () => {
+    expect(await adapter.getContractedMrr(WINDOW)).toEqual(billingKpiBlockedExternal());
+    expect(await adapter.getInvoicedRecurring(WINDOW)).toEqual(billingKpiBlockedExternal());
+    expect(await adapter.getUsageEstimate(WINDOW)).toEqual(billingKpiBlockedExternal());
+    expect(await adapter.getCollectedCash(WINDOW)).toEqual(billingKpiBlockedExternal());
+    expect(await adapter.getReceivables(new Date())).toEqual(billingKpiBlockedExternal());
+    expect(await adapter.getCommercialClassification('org-1')).toEqual(billingKpiBlockedExternal());
+  });
+});
