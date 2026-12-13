@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synqdrive.eu/schemas/platform-admin/master-dashboard-v2/sections/financial.schema.json",
+  "title": "MasterDashboardFinancialSectionPayloadV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "window", "contractedMrr", "invoicedRecurring"],
+  "properties": {
+    "contractVersion": {
+      "const": "1.0.0"
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "type": "string", "format": "date-time" },
+        "end": { "type": "string", "format": "date-time" }
+      }
+    },
+    "contractedMrr": { "$ref": "#/$defs/moneyKpi" },
+    "invoicedRecurring": { "$ref": "#/$defs/invoicedKpi" }
+  },
+  "$defs": {
+    "moneyKpi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minorUnits",
+        "currency",
+        "stripeEnvironment",
+        "commercialScope",
+        "displayState"
+      ],
+      "properties": {
+        "minorUnits": { "type": ["integer", "null"] },
+        "currency": {
+          "type": ["string", "null"],
+          "anyOf": [{ "type": "null" }, { "type": "string", "pattern": "^[A-Z]{3}$" }]
+        },
+        "stripeEnvironment": { "enum": ["LIVE", "TEST", "UNKNOWN"] },
+        "commercialScope": { "type": "string" },
+        "displayState": {
+          "enum": [
+            "READY",
+            "HIDDEN_UNSUPPORTED_CURRENCY",
+            "BLOCKED_EXTERNAL",
+            "UNAVAILABLE"
+          ]
+        }
+      }
+    },
+    "invoicedKpi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minorUnits",
+        "currency",
+        "stripeEnvironment",
+        "commercialScope",
+        "displayState",
+        "invoiceCount"
+      ],
+      "properties": {
+        "minorUnits": { "type": ["integer", "null"] },
+        "currency": {
+          "type": ["string", "null"],
+          "anyOf": [{ "type": "null" }, { "type": "string", "pattern": "^[A-Z]{3}$" }]
+        },
+        "stripeEnvironment": { "enum": ["LIVE", "TEST", "UNKNOWN"] },
+        "commercialScope": { "type": "string" },
+        "displayState": {
+          "enum": [
+            "READY",
+            "HIDDEN_UNSUPPORTED_CURRENCY",
+            "BLOCKED_EXTERNAL",
+            "UNAVAILABLE"
+          ]
+        },
+        "invoiceCount": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    }
+  }
+}

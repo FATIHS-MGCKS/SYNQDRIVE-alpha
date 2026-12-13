@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p5-pr2-mrr-recurring-2026-12-13',
+    version: '4.9.5055',
+    title: 'MA-DASH P5-PR2 — MRR + invoiced recurring billing_snapshot DTO',
+    summary: [
+      'Financial read DTO maps BillingDashboardKpiPort contracted MRR and invoiced recurring into billing_snapshot.',
+      'Fail-closed BLOCKED_EXTERNAL until producer; currency display fail-closed per OD-MD-P5-CURRENCY-DISPLAY.',
+      'financial.schema.json v1.0.0 published with contract tests.',
+    ],
+    reason: 'Master Dashboard V2 P5 DAG P5-PR2 after P5-PR1 on main @ bcd7643ca.',
+    previousBehavior: 'billing_snapshot slot unused in composer; no P5-FIN-01/02 surfaces.',
+    details: 'architecture/platform-admin/evidence/P5_PR2_MRR_RECURRING_2026-12-13.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-13T10:30:00.000Z',
+  },
+  {
     id: 'ma-dash-p5-pr1-billing-port-2026-12-13',
     version: '4.9.5054',
     title: 'MA-DASH P5-PR1 — BillingDashboardKpiPort consumer + dependency gate',

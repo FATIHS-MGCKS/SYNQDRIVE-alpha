@@ -11,6 +11,7 @@ import {
   type MasterDashboardV2SectionSlot,
 } from './master-dashboard-read-model.types';
 import { MasterDashboardExecutiveKpiReader } from './executive/master-dashboard-executive-kpi.reader';
+import { MasterDashboardFinancialSectionReader } from './financial/master-dashboard-financial-section.reader';
 import { MasterDashboardFleetSectionReader } from './fleet/master-dashboard-fleet-section.reader';
 import { MasterDashboardIdentitiesSectionReader } from './identities/master-dashboard-identities-section.reader';
 import { MasterDashboardOrganizationsSectionReader } from './organizations/master-dashboard-organizations-section.reader';
@@ -38,6 +39,7 @@ export class MasterDashboardReadModelComposer {
     private readonly organizationsSectionReader: MasterDashboardOrganizationsSectionReader,
     private readonly identitiesSectionReader: MasterDashboardIdentitiesSectionReader,
     private readonly fleetSectionReader: MasterDashboardFleetSectionReader,
+    private readonly financialSectionReader: MasterDashboardFinancialSectionReader,
     @Optional() private readonly sectionCache?: MasterDashboardReadModelCacheService,
   ) {}
 
@@ -337,6 +339,60 @@ export class MasterDashboardReadModelComposer {
       }
     }
 
+    let billingSnapshotPayload: MasterDashboardV2ReadModelEnvelope['sections']['billing_snapshot'] = {
+      availability: 'UNAVAILABLE',
+      payload: null,
+      cacheGeneration: 0,
+    };
+
+    if (mayUseCache) {
+      try {
+        const cachedBilling = await this.sectionCache!.readSectionSlot(
+          'billing_snapshot',
+          cacheCtx!.identity,
+          cacheCtx!.params,
+        );
+        if (cachedBilling) {
+          billingSnapshotPayload = cachedBilling as MasterDashboardV2SectionSlot;
+        }
+      } catch {
+        /* fail-open to live readers */
+      }
+    }
+
+    if (billingSnapshotPayload.availability !== 'READY' && billingSnapshotPayload.availability !== 'BLOCKED_EXTERNAL') {
+      try {
+        const financialRead = await this.financialSectionReader.readBillingSnapshotSection({
+          evaluationNow: now,
+        });
+        billingSnapshotPayload = {
+          availability: financialRead.availability,
+          payload: financialRead.payload as unknown as Record<string, unknown> | null,
+          cacheGeneration: 0,
+        };
+        if (mayUseCache && financialRead.availability === 'READY' && financialRead.payload) {
+          try {
+            await this.sectionCache!.writeSectionSlot(
+              'billing_snapshot',
+              cacheCtx!.identity,
+              billingSnapshotPayload,
+              cacheCtx!.params,
+            );
+          } catch {
+            /* cache write is best-effort */
+          }
+        }
+      } catch (err: unknown) {
+        moduleErrors.billingSnapshotSection =
+          (err as Error).message ?? 'billing_snapshot_section_read_failed';
+        billingSnapshotPayload = {
+          availability: 'UNAVAILABLE',
+          payload: null,
+          cacheGeneration: 0,
+        };
+      }
+    }
+
     return {
       contractVersion: MASTER_DASHBOARD_V2_READ_MODEL_CONTRACT_VERSION,
       generatedAt,
@@ -352,6 +408,7 @@ export class MasterDashboardReadModelComposer {
         organizations: organizationsPayload,
         identities: identitiesPayload,
         fleet: fleetPayload,
+        billing_snapshot: billingSnapshotPayload,
       },
       observations: {
         clientMustNotTreatGeneratedAtAsSourceObservation: true,

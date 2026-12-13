@@ -48,6 +48,12 @@ function composerWithMockReader(
       },
     }),
   };
+  const financialReader = {
+    readBillingSnapshotSection: jest.fn().mockResolvedValue({
+      availability: 'BLOCKED_EXTERNAL',
+      payload: null,
+    }),
+  };
   const fleetReader = {
     readFleetSection: jest.fn().mockResolvedValue({
       contractVersion: '1.0.0',
@@ -69,6 +75,7 @@ function composerWithMockReader(
     organizationsReader as any,
     identitiesReader as any,
     fleetReader as any,
+    financialReader as any,
   );
 }
 

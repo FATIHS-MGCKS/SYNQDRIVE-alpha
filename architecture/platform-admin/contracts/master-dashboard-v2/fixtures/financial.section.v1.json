@@ -1,0 +1,22 @@
+{
+  "contractVersion": "1.0.0",
+  "window": {
+    "start": "2026-12-01T00:00:00.000Z",
+    "end": "2027-01-01T00:00:00.000Z"
+  },
+  "contractedMrr": {
+    "minorUnits": 1250000,
+    "currency": "EUR",
+    "stripeEnvironment": "LIVE",
+    "commercialScope": "COMMERCIAL",
+    "displayState": "READY"
+  },
+  "invoicedRecurring": {
+    "minorUnits": 980000,
+    "currency": "EUR",
+    "stripeEnvironment": "LIVE",
+    "commercialScope": "COMMERCIAL",
+    "displayState": "READY",
+    "invoiceCount": 42
+  }
+}

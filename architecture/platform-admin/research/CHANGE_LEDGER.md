@@ -2,7 +2,8 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
-| 2026-12-13 | P5-PR1 merge attest #2668 (OPEN) → feature merge `f3255639e` (#2667) | `main` |
+| 2026-12-13 | P5-PR2: billing_snapshot financial DTO (MRR + invoiced recurring) | P5-PR2 PR |
+| 2026-12-13 | P5-PR1 merge attest #2668 → `bcd7643ca`; feature `f3255639e` (#2667) | `main` |
 | 2026-12-13 | P5-PR1: BillingDashboardKpiPort consumer stub + verify-billing-dashboard-kpi-gate.sh | P5-PR1 PR |
 | 2026-12-13 | P4-PR4 merge attest #2666 → `510d3c619` | `main` |
 | 2026-12-13 | P4-PR4 merged #2663 → `4c51e826a`; fleet section + `GATE_PHASE_P4_EXIT`; P4 phase closed | `main` |
