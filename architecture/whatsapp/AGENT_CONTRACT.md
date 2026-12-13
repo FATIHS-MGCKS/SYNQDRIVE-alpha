@@ -6,9 +6,11 @@
 
 **P1 target (2026-12-12):** [`p1/TARGET_ARCHITECTURE.md`](p1/TARGET_ARCHITECTURE.md) + `p1/*_CONTRACT.md` — design contracts only.
 
-**P2 master plan (2026-12-12):** [`MASTER_IMPLEMENTATION_PLAN.md`](MASTER_IMPLEMENTATION_PLAN.md) + [`p2/IMPLEMENTATION_PHASE_REGISTER.md`](p2/IMPLEMENTATION_PHASE_REGISTER.md) — phases WBI-P3…P13 + RELEASE; **runtime implementation requires separate WBI Owner Plan Admission**; **autonomous merge NOT AUTHORIZED**.
+**P2 master plan (2026-12-13):** [`MASTER_IMPLEMENTATION_PLAN.md`](MASTER_IMPLEMENTATION_PLAN.md) merged #2649 @ `2eeb0393…` — phases WBI-P3…P13 + RELEASE; normative bundle digest pinned.
 
-**P2 plan (2026-12-12):** [`p2/`](p2/) Master Implementation Plan registers — documentation only; [`p2/PROPOSED_AUTONOMOUS_ADMISSION_RECORD.md`](p2/PROPOSED_AUTONOMOUS_ADMISSION_RECORD.md) is **`PROPOSED` / NOT ACTIVE** (no autonomous merge or implementation granted by the P2 docs pack).
+**Owner Plan Admission (2026-12-13):** [`plans/WBI_OWNER_PLAN_ADMISSION_RECORD.md`](plans/WBI_OWNER_PLAN_ADMISSION_RECORD.md) — **EFFECTIVE** (#2673 merged @ `5d6ec03c…`); **`AUTONOMOUS_EXECUTION_ACTIVE=YES`**; autonomous impl/merge for **WBI-P3…P13** per matrix + gates; **WBI-RELEASE** excluded. Evidence: [`evidence/WBI_OWNER_PLAN_ADMISSION_MERGE_ACTIVATION_EVIDENCE.md`](evidence/WBI_OWNER_PLAN_ADMISSION_MERGE_ACTIVATION_EVIDENCE.md).
+
+**P2 plan (2026-12-12):** [`p2/`](p2/) registers — [`p2/PROPOSED_AUTONOMOUS_ADMISSION_RECORD.md`](p2/PROPOSED_AUTONOMOUS_ADMISSION_RECORD.md) remains **`PROPOSED` / NOT ACTIVE**; execution authority is the **Owner Plan Admission** record when merged.
 
 ## Binding domain rules
 

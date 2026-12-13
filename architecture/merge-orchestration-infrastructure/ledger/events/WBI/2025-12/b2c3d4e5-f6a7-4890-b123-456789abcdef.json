@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b2c3d4e5-f6a7-4890-b123-456789abcdef",
+  "workstream_id": "WBI",
+  "occurred_at": "2026-12-13T11:00:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "WBI-OWNER-PLAN-ADMIT",
+      "2026-12-13",
+      "WhatsApp Business Infrastructure",
+      "(PR pending)",
+      "`SYNQDRIVE_WBI_P2_FINAL_OWNER_PLAN_ADMISSION`; **ADMITTED_PENDING_OWNER_MERGE**; WBI-P3–P13 autonomous impl/merge conditional; **WBI-RELEASE** excluded",
+      "**OPEN**",
+      "**NO** (effective **after** Owner merge)",
+      "**NOT_STARTED**",
+      "Active admission record + 11-phase matrix + scope disposition; runtime **NOT** started in admission op",
+      "[`plans/WBI_OWNER_PLAN_ADMISSION_RECORD.md`](../whatsapp/plans/WBI_OWNER_PLAN_ADMISSION_RECORD.md) · [`evidence/WBI_OWNER_PLAN_ADMISSION_OWNER_AUTHORIZATION_EVIDENCE.md`](../whatsapp/evidence/WBI_OWNER_PLAN_ADMISSION_OWNER_AUTHORIZATION_EVIDENCE.md)",
+      "exact-head CI pending on admission PR HEAD",
+      "Owner merge → **WBI-P3** bootstrap"
+    ]
+  },
+  "refs": [
+    "architecture/whatsapp/plans/WBI_OWNER_PLAN_ADMISSION_RECORD.md",
+    "architecture/whatsapp/plans/WBI_PHASE_AUTONOMOUS_AUTHORIZATION_MATRIX.md"
+  ],
+  "predecessor_event_id": "a1b2c3d4-e5f6-4789-a012-3456789abcde"
+}
