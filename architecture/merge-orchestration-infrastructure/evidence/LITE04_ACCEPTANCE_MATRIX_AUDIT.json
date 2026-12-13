@@ -1,6 +1,6 @@
 {
   "schema": "moi.acceptance.matrix.audit.v1",
-  "generated_at": "2026-12-12T19:41:46.879Z",
+  "generated_at": "2026-12-13T17:59:57.717Z",
   "rows": [
     {
       "id": "LITE01-LEDGER",
@@ -30,7 +30,7 @@
     {
       "id": "LITE04-EXCLUSIVE",
       "status": "OWNER_GATED",
-      "evidence_present": false
+      "evidence_present": true
     },
     {
       "id": "LITE04-RULE",
@@ -40,7 +40,7 @@
     {
       "id": "LITE04-GOV",
       "status": "OWNER_GATED",
-      "evidence_present": false
+      "evidence_present": true
     },
     {
       "id": "LITE04-COST",

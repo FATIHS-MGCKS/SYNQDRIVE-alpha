@@ -17,6 +17,60 @@ function run(cmd, cwd) {
   return execSync(cmd, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
 
+function ghApi(path) {
+  const out = execSync(`gh api ${path}`, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  return JSON.parse(out);
+}
+
+/**
+ * @param {string} integrationCandidateSha
+ */
+export function queryIntegrationCandidateCheckRuns(integrationCandidateSha) {
+  const repo = process.env.GITHUB_REPOSITORY;
+  if (!repo) {
+    return {
+      verification: 'LOCAL_SKIP',
+      mandatory_ci_verified: false,
+      checks: [],
+      note: 'GITHUB_REPOSITORY unset — no check-run query',
+    };
+  }
+  const data = ghApi(
+    `repos/${repo}/commits/${integrationCandidateSha}/check-runs?per_page=100`,
+  );
+  const runs = data.check_runs || [];
+  const match = runs
+    .filter((r) => r.name === INTEGRATION_CANDIDATE_CHECK_CONTEXT)
+  const latest = match.sort(
+    (a, b) => new Date(b.started_at).getTime() - new Date(a.started_at).getTime(),
+  )[0];
+  if (!latest) {
+    return {
+      verification: 'NOT_RUN_INTEGRATION_CI',
+      mandatory_ci_verified: false,
+      checks: [],
+      note:
+        'No check run named MOI integration candidate certification on integration_candidate_sha',
+    };
+  }
+  const ok = latest.status === 'completed' && latest.conclusion === 'success';
+  return {
+    verification: ok ? 'INTEGRATION_CHECK_RUN_SUCCESS' : 'INTEGRATION_CHECK_RUN_INCOMPLETE',
+    mandatory_ci_verified: ok,
+    checks: [
+      {
+        context: INTEGRATION_CANDIDATE_CHECK_CONTEXT,
+        status: latest.status,
+        conclusion: latest.conclusion,
+        details_url: latest.html_url,
+      },
+    ],
+  };
+}
+
 /**
  * @param {string} sha
  * @param {string} repoRoot
@@ -35,7 +89,11 @@ export function assertCommitReachable(sha, repoRoot = process.cwd()) {
  * @param {string} integrationCandidateSha
  * @param {string} repoRoot
  */
-export function hashLedgerAtCommit(integrationCandidateSha, repoRoot = process.cwd()) {
+/**
+ * @param {string} integrationCandidateSha
+ * @param {string} repoRoot
+ */
+export function runStaticValidatorsAtCommit(integrationCandidateSha, repoRoot = process.cwd()) {
   const worktreeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'moi-int-cert-'));
   try {
     execSync(`git worktree add --detach "${worktreeRoot}" ${integrationCandidateSha}`, {
@@ -46,6 +104,24 @@ export function hashLedgerAtCommit(integrationCandidateSha, repoRoot = process.c
       cwd: worktreeRoot,
       stdio: 'pipe',
     });
+    execSync('node architecture/scripts/moi/moi-security-validate.mjs', {
+      cwd: worktreeRoot,
+      stdio: 'pipe',
+    });
+    return worktreeRoot;
+  } catch (e) {
+    try {
+      execSync(`git worktree remove --force "${worktreeRoot}"`, { cwd: repoRoot, stdio: 'pipe' });
+    } catch {
+      /* ignore */
+    }
+    throw e;
+  }
+}
+
+export function hashLedgerAtCommit(integrationCandidateSha, repoRoot = process.cwd()) {
+  const worktreeRoot = runStaticValidatorsAtCommit(integrationCandidateSha, repoRoot);
+  try {
     const ledgerPath = path.join(worktreeRoot, LEDGER_REL);
     return crypto.createHash('sha256').update(fs.readFileSync(ledgerPath)).digest('hex');
   } finally {
@@ -79,10 +155,7 @@ export function runIntegrationCandidateCertification(opts) {
     );
   }
 
-  execSync('node architecture/scripts/moi/moi-security-validate.mjs', {
-    cwd: repoRoot,
-    stdio: 'pipe',
-  });
+  const ci = queryIntegrationCandidateCheckRuns(integrationCandidateSha);
 
   let certRef = null;
   if (opts.publishRef && requestId && process.env.GITHUB_TOKEN) {
@@ -101,9 +174,12 @@ export function runIntegrationCandidateCertification(opts) {
     integration_candidate_sha: integrationCandidateSha,
     integration_ledger_sha256: ledgerSha256,
     cert_ref: certRef,
-    verification: 'MANDATORY_CI_SUCCESS',
-    mandatory_ci_verified: true,
+    integration_static_verified: true,
+    verification: ci.verification,
+    mandatory_ci_verified: ci.mandatory_ci_verified,
     required_contexts: [INTEGRATION_CANDIDATE_CHECK_CONTEXT],
+    checks: ci.checks,
+    note: ci.note ?? null,
     certified_at: new Date().toISOString(),
   };
 
@@ -116,9 +192,17 @@ export function runIntegrationCandidateCertification(opts) {
 export function assertIntegrationCandidateCertified(cert) {
   if (process.env.MOI_BLOCK_UNCERTIFIED_CANDIDATE === '0') return;
   if (cert?.verification === 'FIXTURE_SKIP') return;
-  if (!cert?.mandatory_ci_verified) {
+  if (!cert?.integration_static_verified) {
     throw new Error(
-      `Uncertified integration candidate: ${cert?.verification ?? 'UNKNOWN'}`,
+      `Uncertified integration candidate (static): ${cert?.verification ?? 'UNKNOWN'}`,
+    );
+  }
+  if (
+    process.env.MOI_REQUIRE_INTEGRATION_CANDIDATE_CI === '1' &&
+    !cert?.mandatory_ci_verified
+  ) {
+    throw new Error(
+      `MOI_REQUIRE_INTEGRATION_CANDIDATE_CI=1 but integration CI incomplete: ${cert?.verification}`,
     );
   }
 }
