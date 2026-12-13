@@ -30,6 +30,21 @@ describe('master-dashboard-v2-contract (P3-CON-01)', () => {
     expect(ok).toBe(true);
   });
 
+  it('validates financial.section.v1.json against financial.schema.json', () => {
+    const financialSchema = readJson(
+      'architecture/platform-admin/contracts/master-dashboard-v2/sections/financial.schema.json',
+    );
+    const financialFixture = readJson(
+      'architecture/platform-admin/contracts/master-dashboard-v2/fixtures/financial.section.v1.json',
+    );
+    const validateFinancial = ajv.compile(financialSchema as object);
+    const ok = validateFinancial(financialFixture);
+    if (!ok) {
+      throw new Error(ajv.errorsText(validateFinancial.errors));
+    }
+    expect(ok).toBe(true);
+  });
+
   it('validates scaffold composer output against envelope schema', () => {
     const reader = {
       readTechnicalConnectivitySection: jest.fn(),
@@ -38,12 +53,14 @@ describe('master-dashboard-v2-contract (P3-CON-01)', () => {
     const organizationsReader = { readOrganizationsSection: jest.fn() };
     const identitiesReader = { readIdentitiesSection: jest.fn() };
     const fleetReader = { readFleetSection: jest.fn() };
+    const financialReader = { readBillingSnapshotSection: jest.fn() };
     const composer = new MasterDashboardReadModelComposer(
       reader as any,
       executiveReader as any,
       organizationsReader as any,
       identitiesReader as any,
       fleetReader as any,
+      financialReader as any,
     );
     const envelope = composer.composeScaffoldEnvelope({
       correlationId: 'md-v2-composer-unit-test',

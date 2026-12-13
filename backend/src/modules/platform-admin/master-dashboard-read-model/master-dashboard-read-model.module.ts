@@ -6,6 +6,7 @@ import { HealthModule } from '../../health/health.module';
 import { DimoModule } from '../../dimo/dimo.module';
 import { MasterDashboardReadModelCacheService } from './cache';
 import { MasterDashboardExecutiveKpiReader } from './executive/master-dashboard-executive-kpi.reader';
+import { MasterDashboardFinancialSectionReader } from './financial/master-dashboard-financial-section.reader';
 import { MasterDashboardFleetSectionReader } from './fleet/master-dashboard-fleet-section.reader';
 import { MasterDashboardIdentitiesSectionReader } from './identities/master-dashboard-identities-section.reader';
 import { MasterDashboardOrganizationsSectionReader } from './organizations/master-dashboard-organizations-section.reader';
@@ -24,6 +25,7 @@ import { BILLING_DASHBOARD_KPI_PORT } from './ports/billing-dashboard-kpi.port';
     MasterDashboardOrganizationsSectionReader,
     MasterDashboardIdentitiesSectionReader,
     MasterDashboardFleetSectionReader,
+    MasterDashboardFinancialSectionReader,
     MasterDashboardReadModelCacheService,
     MasterDashboardReadModelComposer,
     BillingDashboardKpiBlockedExternalAdapter,
