@@ -1,6 +1,6 @@
 # MOI GitHub App — implementation requirements (LITE-03)
 
-**Status:** **O-03 / O-04 Owner-attested** (2026-12-13) — App `synqdrive-moi-merge-controller` id **6189506**, installation **192233057**, repo variables configured; **`MOI_APP_PRIVATE_KEY` pending (O-05)**.
+**Status:** **O-03…O-05 COMPLETE** (2026-12-13) — App `synqdrive-moi-merge-controller` id **6189506**, installation **192233057**; environment secret **`MOI_APP_PRIVATE_KEY`** in `moi-trusted-auth`; live smoke run **49054207901** (`LIVE_AUTH_SUCCESS`).
 
 **Owner checkpoints:** O-03 (create), O-04 (install), O-05 (`MOI_APP_PRIVATE_KEY`).
 
