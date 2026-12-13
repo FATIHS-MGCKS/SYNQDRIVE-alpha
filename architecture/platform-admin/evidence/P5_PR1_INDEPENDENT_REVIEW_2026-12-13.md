@@ -39,4 +39,4 @@ bash scripts/ci/verify-billing-dashboard-kpi-gate.sh
 
 ## CI @ verified HEAD
 
-_Pending terminal run on [#2667](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2667) @ `0fd526925` — update this section after green matrix._
+**SUCCESS** [#2667](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2667) @ `b2f0615d` — **109/109** checks. Master Dashboard P2B.5 runs `49069281189` / `49069278550`, gate jobs `150957559291` / `150961160489`. Merged on `main` @ `f3255639e`.
