@@ -31,14 +31,14 @@ Define how WBI P2 capabilities move from **merged code** → **runtime enabled**
 
 | Flag / config | Default (safe) | Enables | Phase |
 |---------------|----------------|---------|-------|
-| `WBI_GATEWAY_INGRESS_ENABLED` | `false` | Process Meta POST webhooks on central gateway | P2-1 |
-| `WBI_GATEWAY_LEGACY_VERIFY` | `true` until cutover | Dual GET verify path | P2-1 transition |
-| `WBI_PHONE_REGISTRY_STRICT` | `false` → `true` at cutover | INV-T2 enforcement + DB unique | P2-1 / P2-4 |
-| `WBI_OUTBOX_DISPATCH_ENABLED` | `false` | Async send workers | P2-3 |
-| `WBI_CC_PROJECTION_V1` | `false` ([`WBI-PARAM-007`](../p1/OPEN_PARAMETERS_REGISTER.md)) | CC projection | P2-5 |
+| `WBI_GATEWAY_INGRESS_ENABLED` | `false` | Process Meta POST webhooks on central gateway | WBI-P4 |
+| `WBI_GATEWAY_LEGACY_VERIFY` | `true` until cutover | Dual GET verify path | WBI-P4 transition |
+| `WBI_PHONE_REGISTRY_STRICT` | `false` → `true` at cutover | INV-T2 enforcement + DB unique | WBI-P3 / WBI-P4 |
+| `WBI_OUTBOX_DISPATCH_ENABLED` | `false` | Async send workers | WBI-P5 |
+| `WBI_CC_PROJECTION_V1` | `false` ([`WBI-PARAM-007`](../p1/OPEN_PARAMETERS_REGISTER.md)) | CC projection (CC-01 before default-on) | WBI-P7 |
 | `WHATSAPP_SIMULATE_ENABLED` | non-prod only | Simulate inbound; blocks not all sends today — document | Ops |
-| `WBI_GLOBAL_CLOUD_CREDENTIAL_FALLBACK` | `false` target | PARAM-008 migration window only | P2-4 |
-| Entitlement enforce | code path default **on** when phase 2 released | `addon.whatsapp` | P2-2 |
+| `WBI_GLOBAL_CLOUD_CREDENTIAL_FALLBACK` | **`false` only** | PARAM-008 **DISABLED** — no approved window | — |
+| Entitlement enforce | **on** when WBI-P4 train released | `addon.whatsapp` | WBI-P4 |
 
 Per-org flags may mirror `OrgWhatsAppConfig.isActive` / future settings table — **no** hardcoded org IDs.
 

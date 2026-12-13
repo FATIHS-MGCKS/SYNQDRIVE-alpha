@@ -20,8 +20,8 @@ Track **external** prerequisites in Meta Business Manager and Developer Console 
 | Webhook HMAC validation | Yes | App secret in Developer Console |
 | Tenant routing | Yes | `phone_number_id` registration per WABA |
 | Callback URL | Deploy + DNS/TLS | App → Webhooks subscription |
-| Template approval | Sync code (P2-7) | Business Manager template review |
-| Embedded Signup | OAuth handlers (P2-7) | ES configuration + permissions |
+| Template approval | Sync code (WBI-P6) | Business Manager template review |
+| Embedded Signup | OAuth handlers (WBI-P6) | ES configuration + permissions |
 | Tech Provider / credit line | Readiness docs only | Meta partnership program |
 
 ## 3. Environment inventory (template)
@@ -46,11 +46,11 @@ Store **secrets only** in Cursor/Hostinger secret stores — **never** in this r
 | **M-06** | Test callback URL subscribed; fields: `messages`, `message_template_status_update`, `account_update` (ES) | Developer Console | Phase 1 soak | Inbound live |
 | **M-07** | Production TLS endpoint reachable from Meta | DNS + VPS | Deploy | **M-08** |
 | **M-08** | Production callback URL switch + challenge | Business Manager (Owner) | **SEC-G-02**, **G-DATA-004-01** | **Production inbound** |
-| **M-09** | Per-org WABA/number onboarding via ES v4 (target) | Customer org + Meta flow | P2-7 | Self-service connect |
-| **M-10** | Message template library approved for production locales | BM template submits | P2-7 reminders | Template sends |
+| **M-09** | Per-org WABA/number onboarding via ES v4 (target) | Customer org + Meta flow | WBI-P6 | Self-service connect |
+| **M-10** | Message template library approved for production locales | BM template submits | WBI-P6 reminders | Template sends |
 | **M-11** | App Review (if required for advanced permissions) | Meta review queue | Feature-specific | Permission expansion |
-| **M-12** | Tech Provider / credit line (optional) | Meta partnership | Billing model | **NOT** blocking P2-1–6 |
-| **M-13** | Business App Coexistence enabled (if product requires) | Meta product settings | P2-7 | Coexistence onboarding |
+| **M-12** | Tech Provider / credit line (optional) | Meta partnership | Billing model | **NOT** blocking WBI-P4–6 |
+| **M-13** | Business App Coexistence enabled (if product requires) | Meta product settings | WBI-P6 | Coexistence onboarding |
 | **M-14** | Data processing terms / Meta DPA acknowledged | Owner legal | CMP-G-01 | Enterprise sales |
 
 ## 5. Gate dependencies (external only)

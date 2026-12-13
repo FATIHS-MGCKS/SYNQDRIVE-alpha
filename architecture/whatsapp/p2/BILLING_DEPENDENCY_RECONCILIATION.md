@@ -28,7 +28,7 @@
 | **BILL-01** | VERIFIED | No change — consume resolver only | All | Billing (catalog key stable) |
 | **BILL-02** | BLOCKED | **Split:** (a) **entitlement enforcement** in **WBI-P4** without meters; (b) production send **BLOCKED** until (a) merged | **WBI-P4** | WBI + coordinated CC guard |
 | **BILL-03** | PROPOSED | Meter **emission** deferred to **WBI-P12**; schema registration **precedes** emission | **WBI-P12** | Billing publishes `H-BILL-METER-v1` |
-| **BILL-04** | BLOCKED | Commercial model **Owner decision candidates** only — see [`COMMERCIAL_OWNER_DECISION_CANDIDATE_REGISTER.md`](COMMERCIAL_OWNER_DECISION_CANDIDATE_REGISTER.md) | After OD-WBI-001 schema (**WBI-P3**) | Owner + Billing |
+| **BILL-04** | **APPROVED policy** / **OPEN values** | Commercial shape **5/5 APPROVED** — [`decisions/WBI_COMMERCIAL_AND_PARAMETER_OWNER_DECISION_REGISTER.md`](../decisions/WBI_COMMERCIAL_AND_PARAMETER_OWNER_DECISION_REGISTER.md); numerics in [`OPEN_COMMERCIAL_AND_PARAMETER_VALUES_REGISTER.md`](OPEN_COMMERCIAL_AND_PARAMETER_VALUES_REGISTER.md) | **WBI-P12** | Owner + Billing |
 
 ---
 
@@ -42,7 +42,7 @@ Implementation may proceed **without** BILL-03 closure when **all** of the follo
 | **Fail-closed surfaces** | Per [`p1/BILLING_USAGE_CONTRACT.md`](../p1/BILLING_USAGE_CONTRACT.md) §2.1: connect/disconnect/config mutation, outbound send (HTTP + worker), webhook→auto-send enqueue, reminder dispatch |
 | **CC channel independence** | Loss of `addon.whatsapp` **must not** disable email, telephony, or in-app CC (OD-WBI-002) |
 | **No usage billing side effects** | P4 guards **do not** emit meter events or Stripe usage records |
-| **Suspension policy** | Until Owner selects expiry mode (Hard off / Grace read-only / Inbound-only), implement **Hard off** as **recommended default** for new code paths only — record final choice in commercial register |
+| **Suspension policy** | **WBI-OD-COMM-001 B+** grace policy binding — grace **duration** still compliance-open |
 | **Diagnostics** | Master Admin read-only telemetry may remain allowed when entitlement inactive (**Owner-tuned**; OD-WBI-002 read-only diagnostics) |
 
 **Verification:** Contract tests in [`p1/VERIFICATION_ACCEPTANCE_CONTRACT.md`](../p1/VERIFICATION_ACCEPTANCE_CONTRACT.md) billing guard suite — **required** before WBI-P4 phase certification.
@@ -73,9 +73,9 @@ Technical multi-number (OD-WBI-001 B+) is **orthogonal** to commercial metering:
 | Layer | WBI-P3+ responsibility | Billing / Owner responsibility |
 |-------|------------------------|--------------------------------|
 | **Technical** | `OrgWhatsAppPhoneNumber` (or equivalent), global unique `phone_number_id`, routing | — |
-| **Commercial** | Optional meter dimension `phoneNumberId` **only after** Owner approves pricing | SKU / addon increments, template category tiers, trial suppression |
+| **Commercial** | **WBI-OD-COMM-002/003/004** hybrid + unified customer tariff + per-number config (no numeric prices) | Pricebook configuration owned by Billing |
 
-Candidates **WBI-OD-CAND-001 … 005** in commercial register — **not** self-approved.
+**WBI-OD-COMM-005:** customer billable events only after confirmed evidence — emission **WBI-P12**, dispatch evidence **WBI-P5**.
 
 ---
 

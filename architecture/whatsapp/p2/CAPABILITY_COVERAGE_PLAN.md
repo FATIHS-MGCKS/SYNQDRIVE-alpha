@@ -58,7 +58,7 @@ A capability row moves to **IMPLEMENTED** (P2 target) only when:
 | CAP-33 | Consent / opt-out | IMPLEMENTED | **WBI-P4**–**WBI-P5** (regression) | IMPLEMENTED maintained | `p1/SECURITY_COMPLIANCE_ARCHITECTURE.md` §3.1 |
 | CAP-34 | Messaging policy | PARTIAL | **WBI-P10** | IMPLEMENTED | WBI-P0-028 closure |
 | CAP-35 | Proactive reminders | PARTIAL | **WBI-P5** + **WBI-P10** | IMPLEMENTED | Workers + hooks |
-| CAP-36 | Usage metering for billing | MISSING | **WBI-P4** → **WBI-P5** | IMPLEMENTED | `p1/BILLING_USAGE_CONTRACT.md` §3 |
+| CAP-36 | Usage metering for billing | MISSING | **WBI-P12** (dispatch evidence **WBI-P5**) | IMPLEMENTED | `p1/BILLING_USAGE_CONTRACT.md` §3; WBI-OD-COMM-005 |
 | CAP-37 | Audit trail | PARTIAL | **WBI-P5** | IMPLEMENTED | `p1/SECURITY_COMPLIANCE_ARCHITECTURE.md` §5 |
 | CAP-38 | Observability / health | PARTIAL | **WBI-P5** | IMPLEMENTED | CC-03 backlog integration |
 | CAP-39 | Webhook signature verification | IMPLEMENTED | **WBI-P4** | IMPLEMENTED maintained | `p1/WEBHOOK_GATEWAY_CONTRACT.md` |

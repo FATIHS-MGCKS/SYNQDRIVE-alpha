@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Operation** | `SYNQDRIVE_WBI_P2_MASTER_IMPLEMENTATION_PLAN` |
+| **Operation** | `SYNQDRIVE_WBI_P2_FINAL_OWNER_DECISION_CONSOLIDATION_AND_MASTER_PLAN_CERTIFICATION` |
 | **Autonomous merge** | **NOT AUTHORIZED** |
 | **Autonomous implementation** | **NOT AUTHORIZED** until separate **WBI Owner Plan Admission** operation |
 | **Coordinator governance** | [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](../../CURSOR_PROJECTS_COORDINATOR.md) **V1 + V1.1 ACTIVE** |
@@ -25,7 +25,7 @@
 
 Legend: **A** = allowed when phase admitted · **F** = forbidden · **C** = coordinated (foreign workstream sign-off) · **—** = no change expected
 
-| Path | P3 | P4 | P5 | P6 | P7 | P8 | P9 | P10 | P11 | P12 | P13 | RELEASE |
+| Path | WBI-P3 | WBI-P4 | WBI-P5 | WBI-P6 | WBI-P7 | WBI-P8 | WBI-P9 | WBI-P10 | WBI-P11 | WBI-P12 | WBI-P13 | WBI-RELEASE |
 |------|----|----|----|----|----|----|----|-----|-----|-----|-----|---------|
 | `architecture/whatsapp/**` | A | A | A | A | A | A | A | A | A | A | A | A (evidence only) |
 | `backend/src/modules/whatsapp/**` | A | A | A | A | A | A | A | A | A | A | A | F |
@@ -49,27 +49,27 @@ Legend: **A** = allowed when phase admitted · **F** = forbidden · **C** = coor
 
 | Phase | Must not |
 |-------|----------|
-| **P3** | Add public webhook surface; change Meta subscription |
-| **P4** | Ship without unique phone constraint; per-org-only verify as production end state |
-| **P5** | Block EMI/email paths; edit pricebook |
-| **P6** | Add new queue infrastructure VPS; blind resend |
-| **P7** | Enable multi-number UI before migration merged |
-| **P8** | BSP lock-in; store tokens in FE; credit line signup without Owner |
-| **P9** | Sync blocking media in controller |
-| **P10** | Permanent dual-write; standalone WA inbox |
-| **P11** | Delete deterministic automation; wire LLM |
-| **P12** | Hardcoded strings; EN/DE-only surfaces |
-| **P13** | Claim PRODUCTION_VERIFIED or ISO certification |
-| **RELEASE** | Agent-deploy without Owner instruction |
+| **WBI-P3** | Production webhook URL changes; guess tenant on duplicate IDs; promote `AUTHORITY_ACTIVE` |
+| **WBI-P4** | Per-org verify URLs as sole path; cross-tenant credential fallback; Billing catalog mutation |
+| **WBI-P5** | Blind resend on uncertain acceptance; new paid queue infrastructure |
+| **WBI-P6** | BSP default; live App Review mutations without Owner; MCP in runtime |
+| **WBI-P7** | Second inbox; indefinite dual-write; **default-on** CC projection without **CC-01** |
+| **WBI-P8** | Hardcoded UI strings; EN/DE-only surfaces; second inbox route |
+| **WBI-P9** | Sync-blocking media in request thread |
+| **WBI-P10** | LLM SDK in WBI graph; auto-send when automation **OFF** |
+| **WBI-P11** | Competing SIP/WebRTC stack inside WBI |
+| **WBI-P12** | Stripe/pricebook mutation; meter emission before **BILL-03**; invent commercial amounts |
+| **WBI-P13** | Claim **PRODUCTION_VERIFIED** or ISO certification |
+| **WBI-RELEASE** | Agent-deploy or Meta cutover without explicit Owner instruction |
 
 ## 3. Foreign producer gates (autonomous hold)
 
 | Gate ID | Blocks phases | Coordinator action |
 |---------|---------------|---------------------|
-| **CC-01** | P10 default-on projection | Subscribe to CC producer evidence; **HOLD** P10 merge |
-| **CC-02** | P11 quick-action decoupling | Same PR as CC or signed coordination note |
-| **BILL-02/03** | P5 production enforcement narrative; P6 meters | Billing admission for meter schema |
-| **BILL-04** | P7 commercial per-number | Owner pricing — not autonomous |
+| **CC-01** | **WBI-P7** default-on projection | Subscribe to CC producer evidence; **HOLD** default-on **WBI-P7** merge |
+| **CC-02** | **WBI-P10** quick-action decoupling | Same PR as CC or signed coordination note |
+| **BILL-02/03** | **WBI-P4** entitlement; **WBI-P12** meters only | Billing admission for meter schema |
+| **BILL-04** | **WBI-P12** commercial values | Owner + Billing numerics — not autonomous |
 | **VAI-02** | Calling features outside register | Out of WBI-P3–P13 unless scope amendment |
 | **AI-02** | Mistral IC | Never blocks non-AI paths |
 

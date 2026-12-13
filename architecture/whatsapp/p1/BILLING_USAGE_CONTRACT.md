@@ -51,7 +51,7 @@ Billing owns event schema, aggregation, Stripe usage records, and invoice line m
 | Event key (proposed) | When emitted | Suggested dimensions | Notes |
 |----------------------|--------------|----------------------|-------|
 | `whatsapp.message.outbound.session` | Successful enqueue of session message (24h window) | `organizationId`, `phoneNumberId`, `messageKind=session` | Count at **accepted dispatch** not HTTP 200 alone |
-| `whatsapp.message.outbound.template` | Template send accepted | `organizationId`, `phoneNumberId`, `templateName` | Meta template category may affect commercial tier — **OPEN** |
+| `whatsapp.message.outbound.template` | **Confirmed billable event** (WBI-OD-COMM-005) | `organizationId`, `phoneNumberId`, `templateName` | **Internal** Meta category retained for cost analytics — **not** separate customer tariff (WBI-OD-COMM-003 **OPTION A**) |
 | `whatsapp.message.inbound.received` | Durable ingest after idempotency | `organizationId`, `phoneNumberId` | Optional meter — **OPEN** (inbound-only pricing?) |
 | `whatsapp.number.active` | Monthly active configured number | `organizationId`, `phoneNumberId` | Aligns with OD-WBI-001 multi-number |
 | `whatsapp.automation.auto_reply.sent` | Policy-approved auto-send | `organizationId`, `intent` | Distinct from human sends — **OPEN** |
@@ -67,10 +67,10 @@ Each meter record carries `idempotencyKey` derived from `WhatsAppMessage.id` or 
 | Parameter | Question | Default stance |
 |-----------|----------|----------------|
 | Per-message vs per-number vs flat addon | Pricing model | Addon gate + optional usage meters |
-| Template vs session price split | Meta category alignment | **OPEN** |
-| Inbound metering | Billable? | **OPEN** — default **not** metered |
-| Failed/uncertain dispatch (DISPATCH_UNCERTAIN) | Billable? | **OPEN** — recommend **no** until reconciliation confirms send |
-| Multi-number | Per-number addon increment | **OPEN** — tie to OD-WBI-001 |
+| Customer message tariff | Unified vs per-category | **APPROVED:** unified customer tariff per Pricebook — [`decisions/WBI_COMMERCIAL_AND_PARAMETER_OWNER_DECISION_REGISTER.md`](../decisions/WBI_COMMERCIAL_AND_PARAMETER_OWNER_DECISION_REGISTER.md) WBI-OD-COMM-003 |
+| Inbound metering | Billable? | **APPROVED:** not customer-billable by default (WBI-OD-COMM-002) |
+| Failed/uncertain dispatch (DISPATCH_UNCERTAIN) | Billable? | **APPROVED:** not billable without confirmed event (WBI-OD-COMM-005) |
+| Multi-number | Commercial allowance | **APPROVED policy** WBI-OD-COMM-004 — numeric limits **OPEN** in [`p2/OPEN_COMMERCIAL_AND_PARAMETER_VALUES_REGISTER.md`](../p2/OPEN_COMMERCIAL_AND_PARAMETER_VALUES_REGISTER.md) |
 | Trial / sandbox orgs | Meter suppression | Billing trial flags — **consume** |
 
 ## 5. Integration sequence

@@ -24,14 +24,14 @@ Single matrix mapping **implementation phases** → **verification layers** (moc
 
 | P2 implementation phase | Mock CI (required scenarios) | Meta test (minimum) | Prod soak (minimum) |
 |---------------------------|------------------------------|---------------------|---------------------|
-| **P2-1 Hardening & gateway** (P1 phase 1) | V-1xx webhook security; V-104 no `phone_number_id` on GET verify; V-105 duplicate-ID quarantine; V-106 HMAC negative | G-META-03 verify challenge on **test** callback URL once | Webhook error rate + quarantine depth 24h after cutover |
-| **P2-2 Entitlement** (phase 2) | V-201 addon inactive blocks send; V-202 suspend mode table | Not required | Spot-check MA org without addon |
-| **P2-3 Resilient dispatch** (phase 3) | V-301 outbox enqueue; V-302 uncertain → reconcile; V-303 no duplicate send on retry | One template send + status webhook on test number | DLQ depth monitor |
-| **P2-4 Multi-number / migration** (phase 4) | V-401 migration idempotency; V-402 routing by registry; V-403 **no findFirst ambiguity** (P0-004) | Register second test number (if ES not ready) | Compare E1 export post-migration |
-| **P2-5 CC cutover** (phase 5) | V-501 projection flag off/on; V-502 reconciliation integration | Optional inbound → CC thread on test | Sample thread parity |
-| **P2-6 Automation hygiene** (phase 6) | V-601 `automatedReplyMode=OFF` no auto-send; V-602 no `WhatsAppAi*` import in quick-actions graph scan | Not required | — |
-| **P2-7 Meta depth** (phase 7) | V-701 Graph client contract mocks | G-META-01 ES exchange; G-META-02 template sync | Owner-approved pilot org only |
-| **P2-8 Future AI attach** (phase 8) | V-801 NOOP provider boundary | Not required | — |
+| **WBI-P4 Security gateway entitlement** (P1 phase 1) | V-1xx webhook security; V-104 no `phone_number_id` on GET verify; V-105 duplicate-ID quarantine; V-106 HMAC negative | G-META-03 verify challenge on **test** callback URL once | Webhook error rate + quarantine depth 24h after cutover |
+| **WBI-P4 (entitlement)** (phase 2) | V-201 addon inactive blocks send; V-202 suspend mode table | Not required | Spot-check MA org without addon |
+| **WBI-P5 Resilient dispatch** (phase 3) | V-301 outbox enqueue; V-302 uncertain → reconcile; V-303 no duplicate send on retry | One template send + status webhook on test number | DLQ depth monitor |
+| **WBI-P3 Multi-number / migration** (phase 4) | V-401 migration idempotency; V-402 routing by registry; V-403 **no findFirst ambiguity** (P0-004) | Register second test number (if ES not ready) | Compare E1 export post-migration |
+| **WBI-P7 CC cutover** (phase 5) | V-501 projection flag off/on; V-502 reconciliation integration | Optional inbound → CC thread on test | Sample thread parity |
+| **WBI-P10 Automation hygiene** (phase 6) | V-601 `automatedReplyMode=OFF` no auto-send; V-602 no `WhatsAppAi*` import in quick-actions graph scan | Not required | — |
+| **WBI-P6 Meta depth** (phase 7) | V-701 Graph client contract mocks | G-META-01 ES exchange; G-META-02 template sync | Owner-approved pilot org only |
+| **WBI-P13 Future AI attach** (phase 8) | V-801 NOOP provider boundary | Not required | — |
 
 ## 4. Scenario register (mock CI — detail)
 

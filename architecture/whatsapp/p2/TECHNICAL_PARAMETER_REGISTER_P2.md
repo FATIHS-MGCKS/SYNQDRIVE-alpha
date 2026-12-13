@@ -38,12 +38,12 @@
 
 | Field | Value |
 |-------|-------|
-| **P1 default** | 90 days hot |
-| **P2 class** | **TECHNICALLY_TUNABLE** (within **BINDING** compliance ceiling) |
-| **Binding constraint** | [`ENGINEERING_COMPLIANCE_STANDARD.md`](../../compliance/ENGINEERING_COMPLIANCE_STANDARD.md) / GDPR retention policy |
-| **Blocked by** | Legal retention decision if hot store exceeds policy |
-| **Implementation phase** | WBI-P4 gateway + WBI-P5 ops |
-| **Notes** | Archive tier is compliance-owned, not WBI-invented |
+| **Owner decision** | **MINIMIZATION APPROVED** — [`decisions/WBI_COMMERCIAL_AND_PARAMETER_OWNER_DECISION_REGISTER.md`](../decisions/WBI_COMMERCIAL_AND_PARAMETER_OWNER_DECISION_REGISTER.md) |
+| **P1 default** | 90 days hot — **not** approved as binding retention period |
+| **P2 class** | **BINDING_OWNER_REQUIREMENT** + **COMPLIANCE_APPROVAL_REQUIRED** for concrete durations |
+| **Binding constraint** | Data minimization; separate from CC conversation retention |
+| **Blocked by** | Compliance-approved retention schedule before production purge ON |
+| **Implementation phase** | WBI-P4 intake + WBI-P13 compliance jobs |
 
 ---
 
@@ -113,12 +113,11 @@
 
 | Field | Value |
 |-------|-------|
-| **P1 default** | **disabled** in target; migration window only |
-| **P2 class** | **BINDING** |
-| **Binding source** | OD-WBI-001 B+ — no cross-tenant number pool; fail-closed routing |
-| **Blocked by** | Migration cutover plan |
-| **Implementation phase** | WBI-P3 / remove in RELEASE |
-| **Notes** | Any env-based global token is **legacy** only |
+| **Owner decision** | **DISABLED APPROVED** — no legacy fallback window |
+| **P2 class** | **BINDING_OWNER_REQUIREMENT** |
+| **Binding source** | OD-WBI-001 B+; WBI-OD-COMM register PARAM-008 |
+| **Implementation phase** | WBI-P3 migration + WBI-P4/WBI-P6 custody |
+| **Notes** | Platform app credentials for verify/OAuth only — never bypass tenant auth |
 
 ---
 

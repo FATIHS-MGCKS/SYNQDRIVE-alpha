@@ -4,101 +4,60 @@
 |-------|-------|
 | **Status** | **`PROPOSED`** — **NOT ACTIVE** |
 | **Autonomous execution** | **`AUTONOMOUS_EXECUTION_ACTIVE=NO`** |
-| **Merge authority** | **NOT GRANTED** by this document |
-| **Operation (future)** | `SYNQDRIVE_WBI_P2_MASTER_IMPLEMENTATION_PLAN` |
-| **Coordinator contract** | [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](../../CURSOR_PROJECTS_COORDINATOR.md) V1 + V1.1 — applies **only after** Owner activates admission |
-| **EUR boundary** | **EUR 0 additional** platform cost; no paid Meta BSP; live Meta tests gated per matrix |
+| **Merge authority** | **NOT GRANTED** |
+| **Canonical phases** | **WBI-P3 … WBI-P13** (11) + **WBI-RELEASE** (separate operation) |
+| **Owner decisions** | OD-WBI-001…007 + WBI-OD-COMM-001…005 + WBI-PARAM-002/008 — **14/14 APPROVED** |
 
-> **Effective authorization:** WBI-P2 **implementation** (code, migrations, production webhook, autonomous merge) activates **only** after a **separate Owner operation** merges an **active** admission record to `main` with `AUTONOMOUS_EXECUTION_ACTIVE=YES` and explicit merge matrix rows. **This file is a conditional template — not that activation.**
+> Merging the P2 documentation PR **does not** activate this record.
 
-## 1. Purpose
+## 1. Preconditions (future Owner Plan Admission)
 
-Pre-position §2.1-style admission fields for a **future** Owner decision to admit WBI-P2 execution under Cursor Projects governance, without granting any authority today.
+| # | Gate class | Requirement |
+|---|------------|-------------|
+| 1 | **Plan** | P2 normative bundle **MERGED** on `main`; digest pinned |
+| 2 | **Architecture** | OD-WBI-001…007 + commercial/parameter register unchanged |
+| 3 | **CC producer** | **CC-01 VERIFIED** required before **default-on** CC projection — **not** required to merge plan docs |
+| 4 | **Billing** | **BILL-02** enforcement design satisfied on **WBI-P4**; **BILL-03** before **WBI-P12** emission |
+| 5 | **VAI** | **VAI-02** ≥ PROPOSED; **RELEASE** calling blocked until VERIFIED |
+| 6 | **Owner** | Explicit `WBI_P2_OWNER_PLAN_ADMISSION` operation |
 
-## 2. Preconditions (all required before activation)
-
-| # | Precondition | Evidence |
-|---|--------------|----------|
-| 1 | WBI-P1 target architecture **MERGED** on `main` | [`evidence/WBI_P1_COMPLETION_EVIDENCE.md`](../evidence/WBI_P1_COMPLETION_EVIDENCE.md) |
-| 2 | P2 Master Implementation Plan bundle **MERGED** (this `p2/` pack + any future plan index) | Ledger row (future) |
-| 3 | Communication Center producer contract **VERIFIED** (minimum outbound + inbound projection v1) | CC authority evidence |
-| 4 | `addon.whatsapp` enforcement design **VERIFIED** on agreed paths | Billing authority |
-| 5 | VAI handoff ≥ **PROPOSED** if calling scope intersects | VAI authority |
-| 6 | Owner Decision Register OD-WBI-001…007 remain **APPROVED** | [`decisions/WBI_OWNER_DECISION_REGISTER.md`](../decisions/WBI_OWNER_DECISION_REGISTER.md) |
-| 7 | Independent plan review (when mandated by Owner) | Future evidence file |
-| 8 | **Explicit Owner merge authorization** text for autonomous P2 phases | Owner message / OD record |
-
-## 3. §2.1 admission fields (template — unfilled)
+## 2. §2.1 admission fields (template)
 
 | Field | Proposed value |
 |-------|----------------|
 | Repository | `FATIHS-MGCKS/SYNQDRIVE-alpha` |
-| Plan branch | `cursor/wbi-p2-master-implementation-plan-9201` (or successor) |
-| Canonical plan paths | `architecture/whatsapp/p2/*.md` + future `MASTER_IMPLEMENTATION_PLAN.md` if added |
-| Admitted immutable plan SHA | `TBD` — 40-char pin at Owner approval |
-| Objective | Implement P1 target architecture phases P2-1…P2-8 per registers |
-| Non-goals | BSP primary; LLM in WBI core; production deploy without DSRG; `AUTHORITY_ACTIVE` without Production audit; Meta account automation from CI |
-| Owner decisions | OD-WBI-001…007 (binding); new ODs require separate approval |
-| Mandatory gates | Exact-head CI; [`VERIFICATION_AND_REGRESSION_MATRIX.md`](VERIFICATION_AND_REGRESSION_MATRIX.md); [`SECURITY_AND_COMPLIANCE_GATE_REGISTER.md`](SECURITY_AND_COMPLIANCE_GATE_REGISTER.md); registry validators |
-| Production authorization | **NOT GRANTED** in default matrix — separate Owner deploy per phase/train |
+| Canonical plan paths | See [`evidence/NORMATIVE_PLAN_INTEGRITY_MANIFEST.sha256`](../evidence/NORMATIVE_PLAN_INTEGRITY_MANIFEST.sha256) |
+| Admitted immutable plan SHA | `TBD` — Owner pins at admission |
+| Objective | Implement **WBI-P3 … WBI-P13** per registers |
+| Non-goals | LLM in WBI; BSP default; deploy without DSRG; `AUTHORITY_ACTIVE` without Production audit |
 
-## 4. Proposed autonomous merge matrix (inactive)
+## 3. Proposed autonomous merge matrix (inactive) — eleven phases
 
-| Phase / train | Proposed authorization | **Current status** |
-|---------------|------------------------|-------------------|
-| P2-1 Gateway | `AUTONOMOUS_IMPLEMENTATION_AND_MERGE_AFTER_ALL_GATES` | **DENIED** |
-| P2-2 Entitlement | Same | **DENIED** |
-| P2-3 Outbox | Same | **DENIED** |
-| P2-4 Migration | Same + Owner DB migration ack | **DENIED** |
-| P2-5 CC | Same | **DENIED** |
-| P2-6 Automation | Same | **DENIED** |
-| P2-7 Meta depth | Same; live Meta jobs manual schedule | **DENIED** |
-| P2-8 AI attach | Same | **DENIED** |
-| **RELEASE / RT-*** | `SEPARATE_OWNER_GATE` (flags + Meta) | **DENIED** |
-| **PRODUCTION_VERIFIED** | `SEPARATE_OWNER_ATTESTATION` | **DENIED** |
+| Phase | Objective (summary) | Proposed merge auth | **Current** |
+|-------|---------------------|---------------------|-------------|
+| **WBI-P3** | Multi-tenant persistence | `AUTONOMOUS_IMPLEMENTATION_AND_MERGE_AFTER_ALL_GATES` | **DENIED** |
+| **WBI-P4** | Security, IAM, gateway, entitlement | Same | **DENIED** |
+| **WBI-P5** | Durable async messaging | Same | **DENIED** |
+| **WBI-P6** | Meta lifecycle / Embedded Signup | Same; live Meta manual | **DENIED** |
+| **WBI-P7** | CC integration (flag-off until CC-01) | Same | **DENIED** |
+| **WBI-P8** | Master / Org admin UX | Same | **DENIED** |
+| **WBI-P9** | Templates, media, flows | Same | **DENIED** |
+| **WBI-P10** | Deterministic automation | Same | **DENIED** |
+| **WBI-P11** | WhatsApp Calling / VAI | Same; VAI-02 gated | **DENIED** |
+| **WBI-P12** | Billing metering / Pricebook consumption | Same + BILL-03 | **DENIED** |
+| **WBI-P13** | Integration + terminal certification | Same | **DENIED** |
+| **WBI-RELEASE** | Controlled production | `SEPARATE_OWNER_GATE` | **DENIED** |
 
-## 5. Post-activation state machine (future)
+## 4. Phase-local foreign gates (do not block unrelated phases)
 
-When Owner merges an **active** replacement of this record:
+| Gate | Blocks | Independent work permitted |
+|------|--------|----------------------------|
+| **CC-01** | WBI-P7 **default-on** projection | WBI-P3–P6, P8–P10 flag-off CC adapter work |
+| **BILL-03** | WBI-P12 customer emission | WBI-P4 entitlement guards |
+| **VAI-02** | WBI-P11 RELEASE calling | All messaging phases |
+| **WF-01** | WBI-P10 workflow triggers | Manual messaging |
+| **Commercial open values** | RELEASE billing ON | P3–P11 infrastructure |
 
-1. Set `Status` → `ADMITTED`
-2. Set `AUTONOMOUS_EXECUTION_ACTIVE` → `YES` only for phases explicitly listed in Owner-approved matrix
-3. Coordinator **may** start bounded WBI-P2 workstreams — **not** before step 1–2 on `main`
-4. **`PRODUCTION_RELEASE`**, **`AUTHORITY_ACTIVE`**, and **live Meta M-08** remain **`NOT_GRANTED`** unless separately listed
+## 5–8
 
-| Field | Today (this branch) | After future Owner activation |
-|-------|---------------------|------------------------------|
-| `ADMISSION_RECORD_STATUS` | **`PROPOSED`** | `ADMITTED` |
-| `AUTONOMOUS_EXECUTION_ACTIVE` | **NO** | Per Owner matrix |
-| `PRODUCT_IMPLEMENTATION` | **NOT_GRANTED** | **AUTHORIZED** within admitted units only |
-| `PRODUCTION_RELEASE` | **NOT_GRANTED** | **NOT_GRANTED** unless Owner adds |
-
-## 6. Explicit denials (remain until Owner changes)
-
-| Admission | Status |
-|-----------|--------|
-| Autonomous merge of **this** proposed record | **PROHIBITED** — Owner merge only when activating |
-| P2 implementation on `main` without admission | **PROHIBITED** |
-| Production webhook URL change without SEC-G-02 + M-08 | **PROHIBITED** |
-| Central registry → `AUTHORITY_ACTIVE` | **NOT_GRANTED** (WBI stays `AUDIT_IN_PROGRESS`) |
-| Tech Provider / credit line activation | **NOT_GRANTED** |
-| Paid third-party messaging providers | **NOT_GRANTED** |
-
-## 7. Normative bundle index (P2 documentation)
-
-| Document | Role |
-|----------|------|
-| [`DATA_MIGRATION_AND_CUTOVER_PLAN.md`](DATA_MIGRATION_AND_CUTOVER_PLAN.md) | Data + webhook cutover |
-| [`VERIFICATION_AND_REGRESSION_MATRIX.md`](VERIFICATION_AND_REGRESSION_MATRIX.md) | Test layers |
-| [`SECURITY_AND_COMPLIANCE_GATE_REGISTER.md`](SECURITY_AND_COMPLIANCE_GATE_REGISTER.md) | Fail-closed gates |
-| [`META_EXTERNAL_READINESS_REGISTER.md`](META_EXTERNAL_READINESS_REGISTER.md) | Meta account |
-| [`CONTROLLED_RELEASE_PLAN.md`](CONTROLLED_RELEASE_PLAN.md) | RELEASE + flags |
-| [`../p1/TARGET_ARCHITECTURE.md`](../p1/TARGET_ARCHITECTURE.md) | Technical target |
-
-## 8. Evidence (on activation only)
-
-Future: `architecture/whatsapp/evidence/WBI_P2_OWNER_ADMISSION_EVIDENCE.md` with Owner attestation, plan SHA, and digest procedure if required.
-
----
-
-**Summary:** This record is **conditional** and **inactive**. Merging the P2 documentation pack **does not** set `AUTONOMOUS_EXECUTION_ACTIVE=YES` and **does not** authorize implementation, autonomous merge, production deploy, or Meta production webhooks.
+Unchanged intent: post-activation state machine, explicit denials, normative bundle index, future `WBI_P2_OWNER_ADMISSION_EVIDENCE.md` — all remain **PROPOSED / DENIED** until Owner activates admission on `main`.

@@ -16,16 +16,16 @@ Register **fail-closed invariants** and **negative tests** that must pass before
 
 | Inv ID | Invariant | Violation response | Phase first enforced |
 |--------|-----------|-------------------|---------------------|
-| **INV-T1** | No webhook body processed without valid HMAC (when secret configured) | 401/403; no DB tenant writes | P2-1 |
-| **INV-T2** | No inbound message attached to an org unless `phone_number_id` resolves to **exactly one** active registry row | Quarantine + metric; **no** `findFirst` guess | P2-1 (**P0-004/009**) |
-| **INV-T3** | No outbound Graph send without org scope + entitlement + active connection | 403/422; audit log | P2-2 |
-| **INV-T4** | No automated provider send when `automatedReplyMode` = OFF | Drop at policy layer | P2-6 |
-| **INV-T5** | No LLM output on wire without future `AiReplyProvider` + policy pass | Blocked at port | P2-8 |
-| **INV-T6** | No production webhook URL change while **G-DATA-004-01** duplicate set non-empty | **HOLD** deploy | P2-1 |
-| **INV-T7** | Uncertain dispatch must not double-charge or double-send | Idempotent reconcile keys | P2-3 |
-| **INV-T8** | Kill switch changes audit-logged | AuditService event | P2-2+ |
-| **INV-T9** | Cross-tenant `providerMessageId` collision handled without wrong-org update | Isolate + alert | P2-3 |
-| **INV-T10** | Webhook full payload retention ≤ Owner-approved schedule | Purge job | P2-1+ (operational) |
+| **INV-T1** | No webhook body processed without valid HMAC (when secret configured) | 401/403; no DB tenant writes | WBI-P4 |
+| **INV-T2** | No inbound message attached to an org unless `phone_number_id` resolves to **exactly one** active registry row | Quarantine + metric; **no** `findFirst` guess | WBI-P4 (**P0-004/009**) |
+| **INV-T3** | No outbound Graph send without org scope + entitlement + active connection | 403/422; audit log | WBI-P4 |
+| **INV-T4** | No automated provider send when `automatedReplyMode` = OFF | Drop at policy layer | WBI-P10 |
+| **INV-T5** | No LLM output on wire without future `AiReplyProvider` + policy pass | Blocked at port | WBI-P13 |
+| **INV-T6** | No production webhook URL change while **G-DATA-004-01** duplicate set non-empty | **HOLD** deploy | WBI-P4 |
+| **INV-T7** | Uncertain dispatch must not double-charge or double-send | Idempotent reconcile keys | WBI-P5 |
+| **INV-T8** | Kill switch changes audit-logged | AuditService event | WBI-P4+ |
+| **INV-T9** | Cross-tenant `providerMessageId` collision handled without wrong-org update | Isolate + alert | WBI-P5 |
+| **INV-T10** | Webhook full payload retention ≤ Owner-approved schedule | Purge job | WBI-P4+ (operational) |
 
 ## 3. Security gates (promotion register)
 
@@ -67,14 +67,14 @@ Register **fail-closed invariants** and **negative tests** that must pass before
 ## 6. Phase gate summary
 
 ```text
-P2-1 ──SEC-G-01,02,04──► prod webhook (with Meta register)
-P2-2 ──SEC-G-03──────────► commercial enforcement
-P2-3 ──SEC-G-05, INV-T7──► worker production drain
-P2-4 ──SEC-G-02──────────► migration on prod
-P2-5 ──projection IAM────► CC default-on (Owner)
-P2-6 ──INV-T4────────────► automation defaults
-P2-7 ──Meta live gates───► ES / templates (test then pilot)
-P2-8 ──INV-T5────────────► optional AI bind
+WBI-P4 ──SEC-G-01,02,04──► prod webhook (with Meta register)
+WBI-P4 ──SEC-G-03──────────► commercial enforcement
+WBI-P5 ──SEC-G-05, INV-T7──► worker production drain
+WBI-P3 ──SEC-G-02──────────► migration on prod
+WBI-P7 ──projection IAM────► CC default-on (Owner)
+WBI-P10 ──INV-T4────────────► automation defaults
+WBI-P6 ──Meta live gates───► ES / templates (test then pilot)
+WBI-P13 ──INV-T5────────────► optional AI bind
 ```
 
 ## 7. WBI-P0-004 / P0-009 explicit hold

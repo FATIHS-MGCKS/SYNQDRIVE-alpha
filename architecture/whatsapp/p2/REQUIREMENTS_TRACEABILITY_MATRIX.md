@@ -135,7 +135,7 @@
 | CAP-33 | Capability matrix | WBI-P4→WBI-P5 | consent service | opt-in/out on all sends | p1/SECURITY_COMPLIANCE_ARCHITECTURE.md §3.1 | G-CI-WA |
 | CAP-34 | Capability matrix | WBI-P10 | message policy | full Meta window policy | p1/SECURITY_COMPLIANCE_ARCHITECTURE.md §3.1 | G-CI-WA |
 | CAP-35 | Capability matrix | WBI-P5+WBI-P10 | reminders | proactive templates via workers | p1/OUTBOUND_MESSAGING_RELIABILITY_CONTRACT.md | G-OD-007 |
-| CAP-36 | Capability matrix | WBI-P4→WBI-P5 | billing metering | usage events emitted | p1/BILLING_USAGE_CONTRACT.md §3 | G-OD-002 |
+| CAP-36 | Capability matrix | WBI-P5→WBI-P12 | billing metering | confirmed billable events emitted | p1/BILLING_USAGE_CONTRACT.md §3; WBI-OD-COMM-005 | G-OD-002; BILL-03 |
 | CAP-37 | Capability matrix | WBI-P5 | audit trail | send/consent/automation audited | p1/SECURITY_COMPLIANCE_ARCHITECTURE.md §5 | G-CI-WA |
 | CAP-38 | Capability matrix | WBI-P5 | operational health | dashboards/backlog integrated | p1/CROSS_WORKSTREAM_DEPENDENCY_REGISTER.md CC-03 | G-CI-WA |
 | CAP-39 | Capability matrix | WBI-P4 | HMAC verify | signature verification maintained | p1/WEBHOOK_GATEWAY_CONTRACT.md | G-OD-006 |

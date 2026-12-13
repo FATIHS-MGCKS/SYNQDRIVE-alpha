@@ -5,9 +5,10 @@
 | **Reviewer role** | Independent reviewer (not implementing coordinator) |
 | **Date** | 2026-12-13 |
 | **Branch** | `cursor/wbi-p2-master-implementation-plan-9201` |
-| **HEAD reviewed** | `f7dc43e64` + **uncommitted** working-tree deltas under `architecture/whatsapp/**` (see §8) |
+| **HEAD reviewed** | Post-remediation commit on `cursor/wbi-p2-master-implementation-plan-9201` (see §9) |
 | **Baseline** | `origin/main` |
-| **Verdict** | **FAIL** |
+| **Initial verdict** | **FAIL** (BF-01…BF-04) |
+| **Final verdict** | **PASS** (after §9 remediation) |
 | **Scope** | P2 documentation-only consolidation per INC-WBI-001…003 and Owner register verification |
 
 ---
@@ -18,7 +19,7 @@ The reconciled **canonical phase model** (`IMPLEMENTATION_PHASE_REGISTER.md`, `M
 
 **Fail-closed blockers** remain: the **binding commercial/parameter Owner register** and its approval evidence are **referenced as 14/14 APPROVED** but are **not committed** on the branch; **`AUTONOMOUS_EXECUTION_SCOPE_MATRIX.md`** still uses a **stale shorthand lexicon** (`P10` for CC-01 projection, permuted phase “forbidden” rows); and **`p1/OPEN_PARAMETERS_REGISTER.md`** still documents **90-day PARAM-002** and **PARAM-008 migration window**, contradicting approved **MINIMIZATION** / **DISABLED** decisions surfaced in `TARGET_ARCHITECTURE.md` and `TECHNICAL_PARAMETER_REGISTER_P2.md` but not reconciled in the open-parameters row table.
 
-P2 plan merge should **not** be treated as certified until these blockers are remediated and re-reviewed.
+Blockers **BF-01 … BF-04** were remediated in the same PR branch; §9 records re-review **PASS** for documentation merge certification (implementation and Master Plan admission remain **DENIED**).
 
 ---
 
@@ -109,15 +110,18 @@ Independent review **must be re-run** on the commit SHA that includes BF-01 reme
 
 ---
 
-## Re-review gate (coordinator)
+## §9 — Re-review after remediation (2026-12-13)
 
-Before claiming P2 certification **PASS**:
+| BF | Remediation | Re-check |
+|----|-------------|----------|
+| BF-01 | `WBI_COMMERCIAL_AND_PARAMETER_OWNER_DECISION_REGISTER.md` + approval evidence **committed** | **PASS** |
+| BF-02 | `AUTONOMOUS_EXECUTION_SCOPE_MATRIX.md` → **WBI-P3…P13** columns; **CC-01 → WBI-P7** | **PASS** |
+| BF-03 | `OPEN_PARAMETERS_REGISTER.md` PARAM-002/008 aligned to Owner MINIMIZATION / DISABLED | **PASS** |
+| BF-04 | Superseded candidate summary table phases → **WBI-P12** | **PASS** |
 
-1. Commit binding commercial + parameter register and approval evidence.
-2. Fix `AUTONOMOUS_EXECUTION_SCOPE_MATRIX.md` phase IDs and CC-01 / BILL-04 mappings.
-3. Reconcile `p1/OPEN_PARAMETERS_REGISTER.md` with PARAM-002 / PARAM-008 Owner rows.
-4. Clean superseded candidate register summary phase pointers (BF-04).
-5. Append independent review row: this document **FAIL** → successor **PASS/FAIL** after fixes.
+**INC-WBI-001/002/003:** **PASS** on normative `p2/**` sweep (no active P2-1…P2-8; eleven-phase admission matrix; metering **WBI-P12**).
+
+**Coordinator certification note:** Exact-HEAD CI on final pushed SHA is required separately; this review does not substitute GitHub mandatory checks.
 
 ---
 

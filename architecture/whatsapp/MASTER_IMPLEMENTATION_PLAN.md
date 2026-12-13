@@ -2,11 +2,11 @@
 
 | Field | Value |
 |-------|-------|
-| **Operation** | `SYNQDRIVE_WBI_P2_MASTER_IMPLEMENTATION_PLAN_AND_TERMINAL_CERTIFICATION` |
+| **Operation** | `SYNQDRIVE_WBI_P2_FINAL_OWNER_DECISION_CONSOLIDATION_AND_MASTER_PLAN_CERTIFICATION` (successor to master-plan-only certification) |
 | **Workstream** | WhatsApp Business Infrastructure (`WBI`) |
 | **Status** | **Planning authority** — implementation **NOT** authorized; Master Plan **NOT** admitted |
 | **Canonical path** | `architecture/whatsapp/` (no parallel WhatsApp authority) |
-| **Owner decisions** | **7/7 APPROVED** — [`decisions/WBI_OWNER_DECISION_REGISTER.md`](decisions/WBI_OWNER_DECISION_REGISTER.md) |
+| **Owner decisions** | **14/14 APPROVED** — [`decisions/WBI_OWNER_DECISION_REGISTER.md`](decisions/WBI_OWNER_DECISION_REGISTER.md) + [`decisions/WBI_COMMERCIAL_AND_PARAMETER_OWNER_DECISION_REGISTER.md`](decisions/WBI_COMMERCIAL_AND_PARAMETER_OWNER_DECISION_REGISTER.md) |
 | **Target baseline** | [`p1/TARGET_ARCHITECTURE.md`](p1/TARGET_ARCHITECTURE.md) + `p1/*_CONTRACT.md` |
 | **Predecessor P1** | [#2642](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2642) @ `341b053c8ec77ab6d17670ae48417f37f9b80ea1` |
 | **Coordinator** | [`CURSOR_PROJECTS_COORDINATOR.md`](../CURSOR_PROJECTS_COORDINATOR.md) **V1 + V1.1 ACTIVE** |
@@ -37,7 +37,11 @@ This plan defines **WBI-P3 … WBI-P13** implementation phases, dependency DAG, 
 | [`p2/CROSS_WORKSTREAM_DEPENDENCY_REGISTER_P2.md`](p2/CROSS_WORKSTREAM_DEPENDENCY_REGISTER_P2.md) | Refreshed CC/EMI/VAI/Billing/IAM/MOI |
 | [`p2/PRODUCER_CONSUMER_HANDOFF_REGISTER.md`](p2/PRODUCER_CONSUMER_HANDOFF_REGISTER.md) | Versioned handoffs |
 | [`p2/BILLING_DEPENDENCY_RECONCILIATION.md`](p2/BILLING_DEPENDENCY_RECONCILIATION.md) | BILL-02–04 resolution path |
-| [`p2/COMMERCIAL_OWNER_DECISION_CANDIDATE_REGISTER.md`](p2/COMMERCIAL_OWNER_DECISION_CANDIDATE_REGISTER.md) | Unresolved commercial policy (not self-approved) |
+| [`decisions/WBI_COMMERCIAL_AND_PARAMETER_OWNER_DECISION_REGISTER.md`](decisions/WBI_COMMERCIAL_AND_PARAMETER_OWNER_DECISION_REGISTER.md) | **Binding** 5 commercial + 2 technical Owner approvals |
+| [`p2/COMMERCIAL_OWNER_DECISION_CANDIDATE_REGISTER.md`](p2/COMMERCIAL_OWNER_DECISION_CANDIDATE_REGISTER.md) | Historical candidates (**superseded**) |
+| [`p2/OPEN_COMMERCIAL_AND_PARAMETER_VALUES_REGISTER.md`](p2/OPEN_COMMERCIAL_AND_PARAMETER_VALUES_REGISTER.md) | Unresolved numeric / legal parameters |
+| [`p2/AUTHORITY_GATE_TAXONOMY.md`](p2/AUTHORITY_GATE_TAXONOMY.md) | Planning vs admission vs CC-01 projection gates |
+| [`evidence/NORMATIVE_PLAN_INTEGRITY_MANIFEST.sha256`](evidence/NORMATIVE_PLAN_INTEGRITY_MANIFEST.sha256) | Certified normative bundle digest (excluded from self-hash) |
 | [`p2/TECHNICAL_PARAMETER_REGISTER_P2.md`](p2/TECHNICAL_PARAMETER_REGISTER_P2.md) | WBI-PARAM-001–010 classification |
 | [`p2/DATA_MIGRATION_AND_CUTOVER_PLAN.md`](p2/DATA_MIGRATION_AND_CUTOVER_PLAN.md) | Schema/migration sequencing |
 | [`p2/VERIFICATION_AND_REGRESSION_MATRIX.md`](p2/VERIFICATION_AND_REGRESSION_MATRIX.md) | Test obligations |
@@ -94,9 +98,13 @@ This plan defines **WBI-P3 … WBI-P13** implementation phases, dependency DAG, 
 | CC-01 VERIFIED | Document **PROPOSED** path | **BLOCKS** default projection |
 | BILL-02 enforcement design | **SATISFIED** in plan | **BLOCKS** production send without |
 | VAI-02 handoff | **PROPOSED** contract in plan | **BLOCKS** calling RELEASE only |
-| P2 Owner Plan Admission | **THIS PR** (merge ≠ admit) | **BLOCKS** all runtime phases |
+| P2 plan PR merge (#2649) | **OPEN** (docs bundle) | Does **not** admit plan or implementation |
+| P2 Owner Plan Admission | **NOT AUTHORIZED** | **BLOCKS** all runtime phases |
+| Owner commercial + PARAM (14/14) | **RECORDED** — [`decisions/WBI_COMMERCIAL_AND_PARAMETER_OWNER_DECISION_REGISTER.md`](decisions/WBI_COMMERCIAL_AND_PARAMETER_OWNER_DECISION_REGISTER.md) | Does **not** approve numeric prices |
 
-**P2 planning gate status:** **PASS** — no binding gate prohibits documentation-only Master Plan preparation.
+**CC-01:** See [`p2/AUTHORITY_GATE_TAXONOMY.md`](p2/AUTHORITY_GATE_TAXONOMY.md) — blocks **default-on** projection only; flag-off WBI-P7 work may proceed after admission.
+
+**P2 planning gate status:** **PASS** — documentation-only consolidation permitted.
 
 ## 6. Lifecycle vocabulary
 
