@@ -6,7 +6,7 @@
 | Acceptance | P5-KPI-07, P5-PRD-01, P5-GATE-01, GATE_PHASE_P5_EXIT |
 | Reviewer role | Independent (implementer-separated attestation) |
 | Base | `main` @ `5b412592e6cfcbff303d2b640336a859ace94d45` |
-| PR | _pending_ |
+| PR | [#2682](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2682) (MAD-28) @ `47341ce22` |
 | Verdict | **PASS** (code scope) |
 
 ## Checklist

@@ -7,7 +7,8 @@
 | Acceptance | P5-KPI-07, P5-PRD-01 (regression), P5-GATE-01 |
 | Phase exit | `GATE_PHASE_P5_EXIT` |
 | Predecessor | P5-PR4 merged `main` @ `5b412592e` |
-| PR | _pending_ |
+| PR | [#2682](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2682) (MAD-28) |
+| Verified PR HEAD | `47341ce22` |
 | Production | **DENIED** |
 
 ## Deliverables
