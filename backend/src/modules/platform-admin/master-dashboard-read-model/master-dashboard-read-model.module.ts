@@ -4,6 +4,8 @@ import { PrismaModule } from '@shared/database/prisma.module';
 import { RedisModule } from '@shared/redis/redis.module';
 import { HealthModule } from '../../health/health.module';
 import { DimoModule } from '../../dimo/dimo.module';
+import { ObservabilityModule } from '../../observability/observability.module';
+import { MasterDashboardActionCenterSectionReader } from './action-center/master-dashboard-action-center-section.reader';
 import { MasterDashboardReadModelCacheService } from './cache';
 import { MasterDashboardExecutiveKpiReader } from './executive/master-dashboard-executive-kpi.reader';
 import { MasterDashboardFinancialSectionReader } from './financial/master-dashboard-financial-section.reader';
@@ -17,7 +19,7 @@ import { BillingDashboardKpiReadController } from './ports/billing-dashboard-kpi
 import { BILLING_DASHBOARD_KPI_PORT } from './ports/billing-dashboard-kpi.port';
 
 @Module({
-  imports: [ConfigModule, PrismaModule, RedisModule, HealthModule, DimoModule],
+  imports: [ConfigModule, PrismaModule, RedisModule, HealthModule, DimoModule, ObservabilityModule],
   controllers: [BillingDashboardKpiReadController],
   providers: [
     MasterDashboardConnectivitySectionReader,
@@ -26,6 +28,7 @@ import { BILLING_DASHBOARD_KPI_PORT } from './ports/billing-dashboard-kpi.port';
     MasterDashboardIdentitiesSectionReader,
     MasterDashboardFleetSectionReader,
     MasterDashboardFinancialSectionReader,
+    MasterDashboardActionCenterSectionReader,
     MasterDashboardReadModelCacheService,
     MasterDashboardReadModelComposer,
     BillingDashboardKpiBlockedExternalAdapter,

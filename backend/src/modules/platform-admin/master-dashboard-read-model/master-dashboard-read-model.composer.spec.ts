@@ -1,4 +1,5 @@
 import { MasterDashboardReadModelComposer } from './master-dashboard-read-model.composer';
+import { masterDashboardActionCenterReaderMock } from '../testing/master-dashboard-action-center-reader.mock';
 import type { MasterDashboardConnectivitySectionReader } from './readers/master-dashboard-connectivity-section.reader';
 
 function composerWithMockReader(
@@ -76,6 +77,7 @@ function composerWithMockReader(
     identitiesReader as any,
     fleetReader as any,
     financialReader as any,
+    masterDashboardActionCenterReaderMock() as any,
   );
 }
 
