@@ -7,7 +7,7 @@
 | Acceptance | P4-FLT-01, P4-CON-01, P4-KPI-05, P4-KPI-06, P4-PERF-01 |
 | Phase exit | `GATE_PHASE_P4_EXIT` |
 | Predecessor | P4-PR3 merged `main` @ `62954a589` |
-| PR | _pending_ |
+| PR | [#2663](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2663) |
 | Production | **DENIED** |
 
 ## Deliverables
