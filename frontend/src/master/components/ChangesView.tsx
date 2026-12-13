@@ -36,6 +36,23 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p5-pr1-billing-port-2026-12-13',
+    version: '4.9.5054',
+    title: 'MA-DASH P5-PR1 — BillingDashboardKpiPort consumer + dependency gate',
+    summary: [
+      'Consumer port + BLOCKED_EXTERNAL stub wired in master-dashboard-read-model/ports (no billing Prisma in read-model).',
+      'Read-only KPI port probe route for master-billing delegate IAM (P5-IAM-02).',
+      'verify-billing-dashboard-kpi-gate.sh pins billing-dashboard-kpi-port.v1.md SHA (P5-GATE-01).',
+    ],
+    reason: 'Master Dashboard V2 P5 DAG P5-PR1 after P4 close on main (#2666 @ 510d3c619).',
+    previousBehavior: 'No versioned billing KPI consumer port; financial surfaces blocked until producer cert.',
+    details:
+      'architecture/platform-admin/evidence/P5_PR1_BILLING_KPI_PORT_2026-12-13.md; billing-dashboard-kpi.port.p5-pr1.spec.ts',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-13T05:00:00.000Z',
+  },
+  {
     id: 'ma-dash-p4-pr4-fleet-2026-12-12',
     version: '4.9.5053',
     title: 'MA-DASH P4-PR4 — fleet + telemetry readiness (P4-FLT-01 / P4-KPI-05 / P4-KPI-06 / P4-PERF-01)',
