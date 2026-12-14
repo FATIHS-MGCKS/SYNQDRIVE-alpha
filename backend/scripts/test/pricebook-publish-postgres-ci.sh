@@ -66,4 +66,7 @@ bash scripts/ci/verify-billing-dashboard-kpi-gate.sh
 log 'run BILLING-KPI producer binding unit specs'
 npm run test:billing:dashboard-kpi-producer
 
+log 'run BILLING-KPI-PR2 financial postgres integration'
+npm run test:billing:dashboard-kpi-financial:postgres
+
 log 'PASS'
