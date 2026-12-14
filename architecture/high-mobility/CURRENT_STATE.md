@@ -51,3 +51,9 @@ MQTT reconnect in base service; webhook HMAC fail-closed in production; messageI
 ## Open gaps
 
 See `plans/P0_FINDINGS.md` and `contradictions/KNOWLEDGE_GAPS.md`.
+
+## Change record (append)
+
+| Date | Slice | Note |
+|------|-------|------|
+| 2026-12-14 | HM-P3 P3-A | Register HTTP delegates via `HighMobilityRegisterActivationService`; HM_ONLY routes through existing VO convergence port when canonical flag armed; PG gate `HM_P3A_REGISTER_CANONICAL_PG` — evidence [`evidence/HM_P3_P3A_IMPLEMENTATION_2026-12-14.md`](evidence/HM_P3_P3A_IMPLEMENTATION_2026-12-14.md) |

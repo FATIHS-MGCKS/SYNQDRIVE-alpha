@@ -9,8 +9,7 @@ import { RolesGuard } from '@shared/auth/roles.guard';
 import { VehicleOwnershipGuard } from '@shared/auth/vehicle-ownership.guard';
 import { PrismaService } from '@shared/database/prisma.service';
 import { HighMobilityVehicleRegisterController } from './high-mobility-vehicle-register.controller';
-import { HighMobilityVehicleLinkService } from './high-mobility-vehicle-link.service';
-import { HighMobilityRegistrationService } from './high-mobility-registration.service';
+import { HighMobilityRegisterActivationService } from './high-mobility-register-activation.service';
 
 const ORG_A = 'org-a';
 const ORG_B = 'org-b';
@@ -158,8 +157,14 @@ describe('HighMobilityVehicleRegisterController HTTP security', () => {
     const moduleRef = await Test.createTestingModule({
       controllers: [HighMobilityVehicleRegisterController],
       providers: [
-        { provide: HighMobilityVehicleLinkService, useValue: linkService },
-        { provide: HighMobilityRegistrationService, useValue: registrationService },
+        {
+          provide: HighMobilityRegisterActivationService,
+          useFactory: () =>
+            new HighMobilityRegisterActivationService(
+              registrationService as never,
+              linkService as never,
+            ),
+        },
         { provide: PrismaService, useValue: prisma },
         Reflector,
         RolesGuard,

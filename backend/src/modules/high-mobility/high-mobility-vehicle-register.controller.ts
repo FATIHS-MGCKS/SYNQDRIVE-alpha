@@ -16,8 +16,7 @@ import { VehicleOwnershipGuard } from '@shared/auth/vehicle-ownership.guard';
 import { PermissionsGuard } from '@shared/auth/permissions.guard';
 import { RequirePermission } from '@shared/decorators/require-permission.decorator';
 import { PrismaService } from '@shared/database/prisma.service';
-import { HighMobilityVehicleLinkService } from './high-mobility-vehicle-link.service';
-import { HighMobilityRegistrationService } from './high-mobility-registration.service';
+import { HighMobilityRegisterActivationService } from './high-mobility-register-activation.service';
 import type { RegisterHmOnlyVehicleDto } from './dto/high-mobility.dto';
 import {
   assertHighMobilityTenantOperationalOrganization,
@@ -42,8 +41,7 @@ type AuthedRequest = {
 @UseGuards(RolesGuard)
 export class HighMobilityVehicleRegisterController {
   constructor(
-    private readonly vehicleLinkService: HighMobilityVehicleLinkService,
-    private readonly registrationService: HighMobilityRegistrationService,
+    private readonly registerActivation: HighMobilityRegisterActivationService,
     private readonly prisma: PrismaService,
   ) {}
 
@@ -59,10 +57,10 @@ export class HighMobilityVehicleRegisterController {
     });
     const normalizedVin = vin.trim().toUpperCase();
     if (!orgId) {
-      return this.vehicleLinkService.checkAvailability(normalizedVin);
+      return this.registerActivation.checkAvailability(normalizedVin);
     }
     await assertHighMobilityTenantOperationalOrganization(this.prisma, orgId, isMa);
-    return this.vehicleLinkService.checkAvailabilityForOrganization(normalizedVin, orgId, isMa);
+    return this.registerActivation.checkAvailabilityForOrganization(normalizedVin, orgId, isMa);
   }
 
   /** POST /api/v1/vehicles/:vehicleId/activate-high-mobility-health */
@@ -76,8 +74,7 @@ export class HighMobilityVehicleRegisterController {
   ) {
     if (!body.hmVehicleId) throw new BadRequestException('hmVehicleId is required');
     const access = await resolveHighMobilityVehicleScopedAccess(this.prisma, vehicleId, req.user);
-    await this.vehicleLinkService.activateHealthLink(body.hmVehicleId, vehicleId, access);
-    return { success: true, message: 'High Mobility Health activated' };
+    return this.registerActivation.activateHmHealth(body.hmVehicleId, vehicleId, access);
   }
 
   /** POST /api/v1/vehicles/:vehicleId/link-high-mobility-full-telemetry */
@@ -91,12 +88,7 @@ export class HighMobilityVehicleRegisterController {
   ) {
     if (!body.hmVehicleId) throw new BadRequestException('hmVehicleId is required');
     const access = await resolveHighMobilityVehicleScopedAccess(this.prisma, vehicleId, req.user);
-    await this.vehicleLinkService.linkFullTelemetry(body.hmVehicleId, vehicleId, access);
-    return {
-      success: true,
-      message: 'High Mobility Full Telemetry structural link created',
-      note: 'Full streaming activation is deferred to Phase 3',
-    };
+    return this.registerActivation.linkFullTelemetry(body.hmVehicleId, vehicleId, access);
   }
 
   /** POST /api/v1/vehicles/register/hm-only */
@@ -114,7 +106,7 @@ export class HighMobilityVehicleRegisterController {
       throw new BadRequestException('organizationId is required');
     }
     await assertHighMobilityTenantOperationalOrganization(this.prisma, orgId, isMa);
-    return this.registrationService.registerHmOnlyVehicle(
+    return this.registerActivation.registerHmOnlyVehicle(
       { ...body, organizationId: orgId },
       {
         tenantOrganizationId: orgId,
@@ -136,6 +128,6 @@ export class HighMobilityVehicleRegisterController {
     if (orgId) {
       await assertHighMobilityTenantOperationalOrganization(this.prisma, orgId, isMa);
     }
-    return this.registrationService.getHmOnlyCandidates(orgId ?? 'master-admin', isMa, vin);
+    return this.registerActivation.getHmOnlyCandidates(orgId ?? 'master-admin', isMa, vin);
   }
 }
