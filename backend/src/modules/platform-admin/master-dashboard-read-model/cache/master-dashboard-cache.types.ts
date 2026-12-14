@@ -32,4 +32,5 @@ export type MasterDashboardCacheableSectionKey = Extract<
   | 'billing_snapshot'
   | 'technical'
   | 'action_center'
+  | 'processing'
 >;

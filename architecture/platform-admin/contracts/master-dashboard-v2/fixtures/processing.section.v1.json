@@ -1,0 +1,51 @@
+{
+  "contractVersion": "1.0.0",
+  "asOf": "2026-12-15T12:00:00.000Z",
+  "monitoring": {
+    "availability": "observed",
+    "observedAt": "2026-12-15T12:00:00.000Z",
+    "scope": "replica"
+  },
+  "thresholdPolicy": {
+    "delayedCriticalAbove": 50,
+    "delayedWarningAbove": 10,
+    "waitingWarningAbove": 100
+  },
+  "queues": [
+    {
+      "queue": "dimo-snapshot",
+      "waiting": 2,
+      "active": 1,
+      "delayed": 0,
+      "failed": 120,
+      "completed": 4000,
+      "paused": 0,
+      "status": "healthy",
+      "observation": "observed"
+    },
+    {
+      "queue": "telemetry",
+      "waiting": 0,
+      "active": 0,
+      "delayed": 55,
+      "failed": 0,
+      "completed": 10,
+      "paused": 0,
+      "status": "critical",
+      "observation": "observed"
+    }
+  ],
+  "workerRuntime": {
+    "workersEnabled": true,
+    "availability": "observed",
+    "state": "HEALTHY",
+    "evaluatedAt": "2026-12-15T12:00:00.000Z"
+  },
+  "summary": {
+    "observedQueueCount": 2,
+    "criticalQueueCount": 1,
+    "warningQueueCount": 0,
+    "unavailableQueueCount": 0,
+    "aggregateQueueAttention": "critical"
+  }
+}
