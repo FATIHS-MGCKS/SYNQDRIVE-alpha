@@ -1,0 +1,20 @@
+{
+  "predecessorInventoryFrozen": "CBE_P0_SYSTEM_INVENTORY.json",
+  "newItems": 2,
+  "items": [
+    {
+      "stiInventoryId": "STI-INV-0001",
+      "name": "StripeWebhookProcessorService stub",
+      "path": "backend/src/modules/billing/stripe-webhook.processor.service.ts",
+      "discoveredIn": "STI-A09",
+      "cbePredecessor": "\u2014"
+    },
+    {
+      "stiInventoryId": "STI-INV-0002",
+      "name": "Tenant SetupIntent unused in UI",
+      "path": "frontend/src/rental/components/billing/TenantPaymentMethodsSection.tsx",
+      "discoveredIn": "STI-A05",
+      "cbePredecessor": "CBE-INV-0063"
+    }
+  ]
+}

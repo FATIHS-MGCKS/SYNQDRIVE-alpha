@@ -1,0 +1,92 @@
+{
+  "total": 10,
+  "groups": [
+    {
+      "group": "G-01",
+      "inventoryIds": [
+        "CBE-INV-0012",
+        "CBE-INV-0044",
+        "CBE-INV-0091"
+      ],
+      "stiFacet": "Stripe listener on SUBSCRIPTION_CHANGED delivery",
+      "producer": "Billing TX (SUB)",
+      "consumer": "BillingDomainEventOutboxWorker \u2192 BillingStripeSyncListenerService",
+      "evidence": "billing-domain-event-outbox.processor.service.ts:56 correlationId=aggregateId; webhook dispatcher aggregateId=Stripe sub id at line 206",
+      "findings": [
+        "STI-F003",
+        "STI-F018"
+      ],
+      "verificationLevel": "CODE_TRACED"
+    },
+    {
+      "group": "G-02",
+      "inventoryIds": [
+        "CBE-INV-0034",
+        "CBE-INV-0085"
+      ],
+      "stiFacet": "Master billing route guards on Stripe mutations",
+      "producer": "Users & Invites",
+      "consumer": "BillingController @Roles MASTER_ADMIN + MasterBillingGuard",
+      "evidence": "billing.controller.ts Stripe admin routes",
+      "findings": [
+        "STI-F028"
+      ],
+      "verificationLevel": "CODE_TRACED"
+    },
+    {
+      "group": "G-03",
+      "inventoryIds": [
+        "CBE-INV-0033"
+      ],
+      "stiFacet": "No Stripe trigger on operational assign (verified)",
+      "producer": "Products",
+      "consumer": "ProductLicenseGuard",
+      "evidence": "products assign HTTP \u2014 no billing import in assign handler (STI-F026)",
+      "findings": [
+        "STI-F026"
+      ],
+      "verificationLevel": "CODE_TRACED"
+    },
+    {
+      "group": "G-04",
+      "inventoryIds": [
+        "CBE-INV-0067",
+        "CBE-INV-0068"
+      ],
+      "stiFacet": "Tenant/master HTTP to Stripe-backed endpoints",
+      "producer": "BillingController",
+      "consumer": "Rental billing hooks / master drawers",
+      "evidence": "Tenant PM portal + invoice APIs",
+      "findings": [
+        "STI-F010",
+        "STI-F011",
+        "STI-F015"
+      ],
+      "verificationLevel": "CODE_TRACED"
+    },
+    {
+      "group": "G-05",
+      "inventoryIds": [
+        "CBE-INV-0070"
+      ],
+      "stiFacet": "Contract conformance spot-check (P1)",
+      "producer": "billing-saas contracts",
+      "consumer": "Stripe module implementation",
+      "evidence": "STI_P1_SHARED_INTERFACE_AUDIT.md",
+      "findings": [],
+      "verificationLevel": "DOCUMENTATION"
+    },
+    {
+      "group": "G-06",
+      "inventoryIds": [
+        "CBE-INV-0100"
+      ],
+      "stiFacet": "Governance read (baseline consumed)",
+      "producer": "PROGRESS_LEDGER",
+      "consumer": "Coordinators",
+      "evidence": "STI ledger fragment c4a8f1e2\u2026",
+      "findings": [],
+      "verificationLevel": "DOCUMENTATION"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c4a8f1e2-9b3d-4c7a-a1f0-8e7d6c5b4a32",
+  "workstream_id": "STI",
+  "occurred_at": "2026-12-14T13:05:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "STI-P1-DEEP-AUDIT-OPEN",
+      "2026-12-14",
+      "Stripe Integration (billing-saas)",
+      "[#2714](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2714)",
+      "SYNQDRIVE_STI_P1_COMPREHENSIVE_DEEP_AUDIT read-only; CBE P0 predecessor #2709; quality closeout PASS",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "12 audit packages; findings register; runtime gaps explicit; implementation DENIED",
+      "[`audits/stripe-integration/STI_P1_AUDIT_MANIFEST.md`](../../billing-saas/audits/stripe-integration/STI_P1_AUDIT_MANIFEST.md)",
+      "`bash architecture/scripts/validate-module-registry.sh`",
+      "Owner merge STI-P1 docs PR #2714; then STI-P2 remediation admission"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/audits/stripe-integration/STI_P1_FINAL_AUDIT_CERTIFICATION.md",
+    "architecture/billing-saas/audits/commercial-billing-e2e/CBE_P0_FINAL_DISCOVERY_CERTIFICATION.md"
+  ]
+}
