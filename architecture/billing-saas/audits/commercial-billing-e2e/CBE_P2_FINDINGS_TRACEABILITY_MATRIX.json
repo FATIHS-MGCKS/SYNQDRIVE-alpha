@@ -1,0 +1,558 @@
+{
+  "schema": "cbe.p2.findings_traceability.v1",
+  "sourceFindingsTotal": 58,
+  "stiTotal": 28,
+  "subTotal": 30,
+  "sharedRootCauseGroups": [
+    {
+      "groupId": "CBE-P2-RCG-001",
+      "title": "Webhook/projected state bypasses SUB lifecycle",
+      "sti": [
+        "STI-F002",
+        "STI-F003"
+      ],
+      "sub": [
+        "SUB-F-006"
+      ],
+      "relationship": "SHARED_ROOT_CAUSE",
+      "lead": "STI provider path + SUB lifecycle authority"
+    },
+    {
+      "groupId": "CBE-P2-RCG-002",
+      "title": "Dual entitlement plane (products vs billing contract)",
+      "sti": [
+        "STI-F026"
+      ],
+      "sub": [
+        "SUB-F-001",
+        "SUB-F-002",
+        "SUB-F-003",
+        "SUB-F-013",
+        "SUB-F-014"
+      ],
+      "relationship": "INTENTIONAL_AUTHORITY_BOUNDARY_WITH_CONFLICT",
+      "lead": "SUB commercial policy; STI verified no Stripe on assign"
+    },
+    {
+      "groupId": "CBE-P2-RCG-003",
+      "title": "Local discount without Stripe coupon projection",
+      "sti": [
+        "STI-F004"
+      ],
+      "sub": [
+        "SUB-F-016",
+        "SUB-F-017",
+        "SUB-F-018",
+        "SUB-F-019"
+      ],
+      "relationship": "SHARED_ROOT_CAUSE",
+      "lead": "SUB intent; STI provider sync"
+    },
+    {
+      "groupId": "CBE-P2-RCG-004",
+      "title": "Payment method UX vs provider APIs",
+      "sti": [
+        "STI-F010",
+        "STI-F011"
+      ],
+      "sub": [
+        "SUB-F-009",
+        "SUB-F-022",
+        "SUB-F-024"
+      ],
+      "relationship": "DEPENDENT_DEFECT",
+      "lead": "SUB UX; STI SetupIntent/portal APIs"
+    },
+    {
+      "groupId": "CBE-P2-RCG-005",
+      "title": "Invoice mirror and tenant open/download chain",
+      "sti": [
+        "STI-F012",
+        "STI-F013",
+        "STI-F014",
+        "STI-F015"
+      ],
+      "sub": [
+        "SUB-F-021"
+      ],
+      "relationship": "SHARED_ROOT_CAUSE",
+      "lead": "STI mirror; SUB presentation/errors"
+    },
+    {
+      "groupId": "CBE-P2-RCG-006",
+      "title": "Cancellation / scheduled cancel display semantics",
+      "sti": [
+        "STI-F021"
+      ],
+      "sub": [
+        "SUB-F-012",
+        "SUB-F-007",
+        "SUB-F-008"
+      ],
+      "relationship": "DUPLICATE_OBSERVATION",
+      "lead": "SUB surfaces; STI Prisma/domain mapping"
+    },
+    {
+      "groupId": "CBE-P2-RCG-007",
+      "title": "Pricebook catalog consumer release gate",
+      "sti": [
+        "STI-F005",
+        "STI-F017",
+        "STI-F023"
+      ],
+      "sub": [],
+      "relationship": "INTENTIONAL_RELEASE_GATE",
+      "lead": "EXISTING_PRICEBOOK authority"
+    },
+    {
+      "groupId": "CBE-P2-RCG-008",
+      "title": "Stripe API version / invoice object shapes",
+      "sti": [
+        "STI-F001",
+        "STI-F014"
+      ],
+      "sub": [],
+      "relationship": "RUNTIME_EVIDENCE_GAP",
+      "lead": "STI"
+    },
+    {
+      "groupId": "CBE-P2-RCG-009",
+      "title": "Runtime / Test Mode / production symptom proof",
+      "sti": [
+        "STI-F024",
+        "STI-F025"
+      ],
+      "sub": [
+        "SUB-F-026",
+        "SUB-F-030"
+      ],
+      "relationship": "RUNTIME_EVIDENCE_GAP",
+      "lead": "CBE joint acceptance"
+    },
+    {
+      "groupId": "CBE-P2-RCG-010",
+      "title": "Master Admin billing surface consistency",
+      "sti": [
+        "STI-F020",
+        "STI-F028"
+      ],
+      "sub": [
+        "SUB-F-004",
+        "SUB-F-005",
+        "SUB-F-007",
+        "SUB-F-008",
+        "SUB-F-023"
+      ],
+      "relationship": "DEPENDENT_DEFECT",
+      "lead": "SUB UX/commands; STI admin Stripe routes"
+    }
+  ],
+  "rows": [
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F001",
+      "severity": "P1",
+      "cbeGroupId": "CBE-P2-RCG-008",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F002",
+      "severity": "P1",
+      "cbeGroupId": "CBE-P2-RCG-001",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F003",
+      "severity": "P1",
+      "cbeGroupId": "CBE-P2-RCG-001",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F004",
+      "severity": "P1",
+      "cbeGroupId": "CBE-P2-RCG-003",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F005",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-007",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F006",
+      "severity": "P2",
+      "cbeGroupId": null,
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F007",
+      "severity": "P2",
+      "cbeGroupId": null,
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F008",
+      "severity": "P2",
+      "cbeGroupId": null,
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F009",
+      "severity": "P2",
+      "cbeGroupId": null,
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F010",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-004",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F011",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-004",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F012",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-005",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F013",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-005",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F014",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-005",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F015",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-005",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F016",
+      "severity": "P2",
+      "cbeGroupId": null,
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F017",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-007",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F018",
+      "severity": "P2",
+      "cbeGroupId": null,
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F019",
+      "severity": "P2",
+      "cbeGroupId": null,
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F020",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-010",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F021",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-006",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F022",
+      "severity": "P3",
+      "cbeGroupId": null,
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F023",
+      "severity": "P3",
+      "cbeGroupId": "CBE-P2-RCG-007",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F024",
+      "severity": "P3",
+      "cbeGroupId": "CBE-P2-RCG-009",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F025",
+      "severity": "P3",
+      "cbeGroupId": "CBE-P2-RCG-009",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F026",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-002",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F027",
+      "severity": "P3",
+      "cbeGroupId": null,
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "STI",
+      "sourceFindingId": "STI-F028",
+      "severity": "P3",
+      "cbeGroupId": "CBE-P2-RCG-010",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-001",
+      "severity": "P0",
+      "cbeGroupId": "CBE-P2-RCG-002",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-002",
+      "severity": "P0",
+      "cbeGroupId": "CBE-P2-RCG-002",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-003",
+      "severity": "P0",
+      "cbeGroupId": "CBE-P2-RCG-002",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-004",
+      "severity": "P1",
+      "cbeGroupId": "CBE-P2-RCG-010",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-005",
+      "severity": "P1",
+      "cbeGroupId": "CBE-P2-RCG-010",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-006",
+      "severity": "P1",
+      "cbeGroupId": "CBE-P2-RCG-001",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-007",
+      "severity": "P1",
+      "cbeGroupId": "CBE-P2-RCG-006",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-008",
+      "severity": "P1",
+      "cbeGroupId": "CBE-P2-RCG-006",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-009",
+      "severity": "P1",
+      "cbeGroupId": "CBE-P2-RCG-004",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-010",
+      "severity": "P1",
+      "cbeGroupId": null,
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-011",
+      "severity": "P2",
+      "cbeGroupId": null,
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-012",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-006",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-013",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-002",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-014",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-002",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-015",
+      "severity": "P2",
+      "cbeGroupId": null,
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-016",
+      "severity": "P1",
+      "cbeGroupId": "CBE-P2-RCG-003",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-017",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-003",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-018",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-003",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-019",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-003",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-020",
+      "severity": "P2",
+      "cbeGroupId": null,
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-021",
+      "severity": "P1",
+      "cbeGroupId": "CBE-P2-RCG-005",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-022",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-004",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-023",
+      "severity": "P2",
+      "cbeGroupId": "CBE-P2-RCG-010",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-024",
+      "severity": "P3",
+      "cbeGroupId": "CBE-P2-RCG-004",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-025",
+      "severity": "P3",
+      "cbeGroupId": null,
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-026",
+      "severity": "P1",
+      "cbeGroupId": "CBE-P2-RCG-009",
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-027",
+      "severity": "P1",
+      "cbeGroupId": null,
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-028",
+      "severity": "P2",
+      "cbeGroupId": null,
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-029",
+      "severity": "P2",
+      "cbeGroupId": null,
+      "preserved": true
+    },
+    {
+      "sourceWorkstream": "SUB",
+      "sourceFindingId": "SUB-F-030",
+      "severity": "P0",
+      "cbeGroupId": "CBE-P2-RCG-009",
+      "preserved": true
+    }
+  ]
+}
