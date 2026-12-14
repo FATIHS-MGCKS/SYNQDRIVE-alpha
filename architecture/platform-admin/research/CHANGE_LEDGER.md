@@ -2,7 +2,7 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
-| 2026-12-14 | P6-PR1 merge attest (MAD-31) — _pending PR_ | attest branch |
+| 2026-12-14 | P6-PR1 merge attest #2692 → `7d578662b` on `main` (MAD-31); CI 32/32 @ `6e167d571` | `main` |
 | 2026-12-14 | P6-PR1 merged #2690 → `b7ac15c55` on `main`; CI 67/67 @ `33191f4cb` | `main` |
 | 2026-12-14 | P6-PR1: Action Center `action_center` section + aggregation reader (P6-ACT-01) | #2690 |
 | 2026-12-13 | P5-PR5 merge attest #2687 → `e2e317870` on `main` (MAD-29) | `main` |
