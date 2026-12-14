@@ -53,6 +53,14 @@
 2. Owner decisions OD-CBE-P2-001–007 not approved.
 3. STI-P2 / SUB-P2 not admitted; Stripe Test Mode evidence not collected.
 
-**MERGE_RECOMMENDATION:** Owner may merge PR #2718 documentation after exact-head CI SUCCESS on integration branch; STI P2B.5 blocker is **orthogonal** to CBE docs but must remain visible for strict predecessor gate policies.
+## PR #2718 exact-head CI (integration branch)
+
+| Field | Value |
+|-------|-------|
+| HEAD | `b35a47cf8230a54608e73b2321da8ac4d1c618c1` |
+| Checks | **18/18 SUCCESS** (2026-12-14) |
+| EXACT_HEAD_CI | **SUCCESS** |
+
+**MERGE_RECOMMENDATION:** Documentation PR **CI-ready** for Owner merge. STI predecessor P2B.5 run **49328405688** on `b47f8acd` remains **orthogonal** and **unresolved** for strict STI predecessor-gate policy — not waived.
 
 **Next phase:** Owner decisions and coordinated target architecture — not implementation.
