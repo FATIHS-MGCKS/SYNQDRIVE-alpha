@@ -105,7 +105,10 @@ function buildRegistrationService(
 }
 
 function buildLinkService(prisma: PrismaClient) {
-  const signalUsage = { isHmHealthActive: async () => false } as never;
+  const signalUsage = {
+    isHmHealthActive: async () => false,
+    refreshAllSignalGroupsInitial: async () => undefined,
+  } as never;
   return new HighMobilityVehicleLinkService(prisma as never, signalUsage);
 }
 
