@@ -26,4 +26,6 @@
 
 Merge eligibility and deep-audit execution remain **Owner-gated** separately.
 
+**Exact-head CI @ `5bb186c24`:** **PASS** (18 checks, 2026-12-14).
+
 **INDEPENDENT_CLOSEOUT_REVIEW:** **PASS**

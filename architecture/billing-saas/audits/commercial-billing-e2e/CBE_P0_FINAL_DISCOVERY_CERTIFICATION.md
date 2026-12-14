@@ -32,6 +32,17 @@
 - Production readiness (see P7 attestation + #974 draft).
 - Deployed state parity with `main`.
 
+## Exact-head CI attestation (closeout HEAD)
+
+| Field | Value |
+|-------|-------|
+| Certified HEAD | `5bb186c2465caac254f28204a46b7ef6d6961931` |
+| Attestation time | 2026-12-14 (GitHub check suite **success** — 18 checks, 16 success, 2 skipped, 0 failed) |
+| Primary workflow runs | `49257406995` (P2B.5 integrated certification CI), `49257407145` (module registry), `49257407144` (i18n new-debt), `49257407258` (S4A) |
+| Standalone i18n Authority Protection `startup_failure` | Non-blocking duplicate workflow; **P2B.5** embedded `i18n authority protection` **passed** on same HEAD |
+
+**EXACT_HEAD_CI:** **PASS** (does not authorize merge or deep-audit execution).
+
 ## Recommended next operation
 
 Owner review of this PR → authorize **SUB** and/or **STI** deep audit using handoff documents → optional production read-only refresh under separate DSRG scope.
