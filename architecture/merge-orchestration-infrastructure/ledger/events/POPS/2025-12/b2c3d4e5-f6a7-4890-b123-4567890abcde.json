@@ -9,7 +9,7 @@
       "POPS-P1-TARGET-ARCHITECTURE",
       "2026-12-15",
       "Master Admin Platform & Operations",
-      "(PR pending)",
+      "[#2723](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2723)",
       "`SYNQDRIVE_POPS_P1_CANONICAL_TARGET_ARCHITECTURE_AND_OWNER_DECISION_RECONCILIATION`; **POPS_P1_AUTHORIZED: YES**; 11/11 Owner Decisions; baseline `ef8dbcf62`; branch `cursor/pops-p1-target-architecture-4548`; docs-only; **P2 NOT AUTHORIZED**",
       "**OPEN**",
       "**NO**",
