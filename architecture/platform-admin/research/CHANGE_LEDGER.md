@@ -2,7 +2,9 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
-| 2026-12-14 | P6-PR1: Action Center `action_center` section + aggregation reader (P6-ACT-01) | P6-PR1 feature PR |
+| 2026-12-14 | P6-PR1 merge attest (MAD-31) — _pending PR_ | attest branch |
+| 2026-12-14 | P6-PR1 merged #2690 → `b7ac15c55` on `main`; CI 67/67 @ `33191f4cb` | `main` |
+| 2026-12-14 | P6-PR1: Action Center `action_center` section + aggregation reader (P6-ACT-01) | #2690 |
 | 2026-12-13 | P5-PR5 merge attest #2687 → `e2e317870` on `main` (MAD-29) | `main` |
 | 2026-12-13 | P5-PR5 merged #2682 → `916734f91` on `main`; CI 109/109 @ `50fc1abd5`; P5 phase exit gate active | `main` |
 | 2026-12-13 | P5-PR5: product attribution KPI financial v1.3.0 + `GATE_PHASE_P5_EXIT` | P5-PR5 PR #2682 |
