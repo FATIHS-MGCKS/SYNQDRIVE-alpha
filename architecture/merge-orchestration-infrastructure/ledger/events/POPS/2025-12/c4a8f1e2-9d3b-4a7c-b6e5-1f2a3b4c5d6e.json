@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c4a8f1e2-9d3b-4a7c-b6e5-1f2a3b4c5d6e",
+  "workstream_id": "POPS",
+  "occurred_at": "2026-12-14T09:50:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "POPS-P0A-DISCOVERY",
+      "2026-12-14",
+      "Master Admin Platform & Operations",
+      "[#2712](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2712)",
+      "`SYNQDRIVE_POPS_P0A_COMPREHENSIVE_CROSS_WORKSTREAM_DISCOVERY`; baseline `a75cd36a7`; branch `cursor/pops-p0a-discovery-4548`; docs-only; **P0B NOT AUTHORIZED**",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "Cross-workstream discovery + 26 Owner findings + P0B scope; no implementation",
+      "[`pops/p0a/00_P0A_CERTIFICATION_CLOSEOUT_REPORT.md`](../platform-admin/pops/p0a/00_P0A_CERTIFICATION_CLOSEOUT_REPORT.md) · [`pops/p0a/16_OWNER_FINDINGS_REGISTER.md`](../platform-admin/pops/p0a/16_OWNER_FINDINGS_REGISTER.md)",
+      "exact-head CI pending on POPS P0A PR #2712",
+      "Owner review → explicit POPS-P0B authorization"
+    ]
+  },
+  "refs": [
+    "architecture/platform-admin/pops/README.md",
+    "architecture/platform-admin/pops/p0a/00_P0A_CERTIFICATION_CLOSEOUT_REPORT.md"
+  ]
+}
