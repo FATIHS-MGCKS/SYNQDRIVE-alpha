@@ -23,3 +23,5 @@
 - **STI P2B.5 on `b47f8acd`:** Full 22-job gate **not** certified SUCCESS at merge (see predecessor admission).
 
 **REAL_STRIPE_TEST_MODE_EVIDENCE_STATUS:** **NOT_COLLECTED** (by design).
+
+**Joint acceptance alignment:** Per-scenario tiers **T0–T5** in `CBE_P2_JOINT_ACCEPTANCE_MATRIX.md` — not all scenarios require Stripe Test Mode.

@@ -38,6 +38,7 @@
 | STI handoff | `CBE_P2_STI_ARCHITECTURE_HANDOFF.md` |
 | SUB handoff | `CBE_P2_SUB_ARCHITECTURE_HANDOFF.md` |
 | Independent review | `CBE_P2_INDEPENDENT_REVIEW.md` |
+| Targeted closeout review | `CBE_P2_INDEPENDENT_CLOSEOUT_REVIEW.md` |
 | Final certification | `CBE_P2_FINAL_CERTIFICATION.md` |
 
 ## Mandatory inputs (read, not duplicated)

@@ -15,6 +15,7 @@
 | CBE_P0_DISCOVERY | 2026-12-14 — commercial billing E2E inventory (read-only); [`audits/commercial-billing-e2e/CBE_P0_DISCOVERY_MANIFEST.md`](audits/commercial-billing-e2e/CBE_P0_DISCOVERY_MANIFEST.md) @ baseline `3df2b60d9` |
 | SUB_P1_DEEP_AUDIT | 2026-12-14 — subscription & contract management deep audit (read-only); [`audits/subscription-management/SUB_P1_AUDIT_MANIFEST.md`](audits/subscription-management/SUB_P1_AUDIT_MANIFEST.md) @ baseline `e7adf101c` |
 | STI_P1_DEEP_AUDIT | 2026-12-14 — Stripe integration comprehensive deep audit (read-only); [`audits/stripe-integration/STI_P1_AUDIT_MANIFEST.md`](audits/stripe-integration/STI_P1_AUDIT_MANIFEST.md) @ baseline `e7adf101c` |
+| CBE_P2_INTEGRATION_AUDIT | 2026-12-14 — cross-workstream STI+SUB integration reconciliation (read-only); [`audits/commercial-billing-e2e/CBE_P2_INTEGRATION_AUDIT_MANIFEST.md`](audits/commercial-billing-e2e/CBE_P2_INTEGRATION_AUDIT_MANIFEST.md) @ baseline `57dfc081a` |
 
 ## Scope (repository, confirmed)
 
