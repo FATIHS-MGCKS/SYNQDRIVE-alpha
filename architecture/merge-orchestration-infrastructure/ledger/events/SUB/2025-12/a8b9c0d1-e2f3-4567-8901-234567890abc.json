@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a8b9c0d1-e2f3-4567-8901-234567890abc",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-14T12:00:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P1-DEEP-AUDIT-OPEN",
+      "2026-12-14",
+      "Billing (SynqDrive SaaS)",
+      "[#2715](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2715)",
+      "`SYNQDRIVE_SUB_P1_COMPREHENSIVE_DEEP_AUDIT`; read-only; baseline `e7adf101c` on `main`; predecessor CBE #2709",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "14 audit packages; 45/45 predecessor SUB inventory + 3 extension; **AUDIT_COMPLETENESS PASS**; product health **FAIL**; prod **NO-GO**",
+      "[`audits/subscription-management/SUB_P1_AUDIT_MANIFEST.md`](../../billing-saas/audits/subscription-management/SUB_P1_AUDIT_MANIFEST.md) · [`SUB_P1_FINAL_AUDIT_CERTIFICATION.md`](../../billing-saas/audits/subscription-management/SUB_P1_FINAL_AUDIT_CERTIFICATION.md)",
+      "exact-head CI on audit PR HEAD after closeout",
+      "Owner merge docs PR; **STI-P1** runs in parallel (separate workstream); post SUB+STI merge → **CBE-P2** cross-workstream integration audit; **SUB-P2** implementation planning requires separate Owner admission"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/audits/subscription-management/SUB_P1_FINAL_AUDIT_CERTIFICATION.md",
+    "architecture/billing-saas/audits/commercial-billing-e2e/CBE_P0_FINAL_DISCOVERY_CERTIFICATION.md"
+  ],
+  "predecessor_event_id": null
+}

@@ -1,0 +1,65 @@
+{
+  "total": 10,
+  "items": [
+    {
+      "inventoryId": "CBE-INV-0012",
+      "name": "BillingDomainEventOutboxService",
+      "disposition": "AUDITED",
+      "group": "G-01"
+    },
+    {
+      "inventoryId": "CBE-INV-0033",
+      "name": "core/entitlements/v1",
+      "disposition": "AUDITED",
+      "group": "G-02"
+    },
+    {
+      "inventoryId": "CBE-INV-0034",
+      "name": "MasterBillingGuard",
+      "disposition": "AUDITED",
+      "group": "G-03"
+    },
+    {
+      "inventoryId": "CBE-INV-0044",
+      "name": "Prisma BillingDomainEventOutbox",
+      "disposition": "AUDITED",
+      "group": "G-04"
+    },
+    {
+      "inventoryId": "CBE-INV-0067",
+      "name": "api.billing tenant",
+      "disposition": "AUDITED",
+      "group": "G-05"
+    },
+    {
+      "inventoryId": "CBE-INV-0068",
+      "name": "api.billing master",
+      "disposition": "AUDITED",
+      "group": "G-06"
+    },
+    {
+      "inventoryId": "CBE-INV-0070",
+      "name": "P1 contracts",
+      "disposition": "AUDITED",
+      "group": "G-06"
+    },
+    {
+      "inventoryId": "CBE-INV-0085",
+      "name": "users-invites delegate",
+      "disposition": "AUDITED",
+      "group": "G-06"
+    },
+    {
+      "inventoryId": "CBE-INV-0091",
+      "name": "SUBSCRIPTION_CHANGED event",
+      "disposition": "AUDITED",
+      "group": "G-06"
+    },
+    {
+      "inventoryId": "CBE-INV-0100",
+      "name": "PROGRESS_LEDGER",
+      "disposition": "AUDITED",
+      "group": "G-06"
+    }
+  ]
+}
