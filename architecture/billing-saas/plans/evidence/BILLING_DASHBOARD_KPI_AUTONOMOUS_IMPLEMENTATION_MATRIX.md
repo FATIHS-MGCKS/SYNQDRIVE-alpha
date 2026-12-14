@@ -12,7 +12,7 @@ Until then: **`AUTONOMOUS_EXECUTION_ACTIVE=NO`** · **`IMPLEMENTATION_AUTHORIZED
 | **BILLING-KPI-PR3** | **AUTHORIZED** (post-admit) | PR2 exit; P5-KPI-07 acceptance |
 | **BILLING-KPI-PR4** | **AUTHORIZED** (post-admit) | PR3 exit; `getReconciliationDriftCount` → `{ driftCount }` |
 | **BILLING-KPI-PR5** | **AUTHORIZED** (post-admit) | PR4 exit; HTTP read + P5-IAM-02/03 specs |
-| **BILLING-KPI-PR6** | **AUTHORIZED** (post-admit) | PR5 exit; `verify-billing-dashboard-kpi-gate.sh` `producer_required` PASS |
+| **BILLING-KPI-PR6** | **AUTHORIZED** (post-admit) | PR5 exit; producer terminal cert artifact + independent review **PASS**; then guarded `producer_required` PASS (see scope disposition §E — `BILLING_KPI_PRODUCER_ADMITTED=1` env **not** sufficient alone) |
 | Amendment plan body change | **DENIED** | New Owner decision + new admitted SHA + digest refresh |
 | Parent Billing P3–P7 plan body | **DENIED** | Immutable `9993e654…` |
 | Master Dashboard admitted bundle body | **DENIED** | Immutable `ab9b07f3…` |

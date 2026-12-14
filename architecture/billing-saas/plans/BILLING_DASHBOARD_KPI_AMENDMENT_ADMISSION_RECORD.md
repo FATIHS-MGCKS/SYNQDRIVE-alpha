@@ -46,6 +46,16 @@ Linear **BILLING-KPI-PR1 → PR6** after Status **`ADMITTED`**; baseline Billing
 
 Full matrix: [`evidence/BILLING_DASHBOARD_KPI_AUTONOMOUS_IMPLEMENTATION_MATRIX.md`](evidence/BILLING_DASHBOARD_KPI_AUTONOMOUS_IMPLEMENTATION_MATRIX.md).
 
+**Live port (9 methods):** P6-PR2 [#2697](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2697) added `getBillingIncidentProjection()` — disposition [`evidence/BILLING_DASHBOARD_KPI_INCIDENT_PROJECTION_SCOPE_DISPOSITION_2026-12-14.md`](evidence/BILLING_DASHBOARD_KPI_INCIDENT_PROJECTION_SCOPE_DISPOSITION_2026-12-14.md) (frozen bundle digest **unchanged**).
+
+## Producer certification gate (`producer_required`)
+
+| Layer | Requirement |
+|-------|-------------|
+| CI script | `verify-billing-dashboard-kpi-gate.sh` `producer_required` reads `BILLING_KPI_PRODUCER_ADMITTED=1` |
+| **Integrity (binding)** | Env **alone** insufficient — see [`evidence/BILLING_DASHBOARD_KPI_AMENDMENT_SCOPE_INTEGRITY_DISPOSITION_2026-12-14.md`](evidence/BILLING_DASHBOARD_KPI_AMENDMENT_SCOPE_INTEGRITY_DISPOSITION_2026-12-14.md) §E |
+| Effective producer | Record **ADMITTED** + PR1…PR6 merged + tests green + PR6 terminal cert evidence |
+
 ## Autonomous merge matrix (summary)
 
 | PR class | Autonomous merge |
