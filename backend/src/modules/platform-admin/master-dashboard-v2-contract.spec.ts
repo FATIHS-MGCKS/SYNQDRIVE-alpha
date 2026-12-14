@@ -3,6 +3,7 @@ import addFormats from 'ajv-formats';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { MasterDashboardReadModelComposer } from './master-dashboard-read-model/master-dashboard-read-model.composer';
+import { masterDashboardActionCenterReaderMock } from './testing/master-dashboard-action-center-reader.mock';
 
 const repoRoot = join(process.cwd(), '..');
 
@@ -26,6 +27,21 @@ describe('master-dashboard-v2-contract (P3-CON-01)', () => {
     const ok = validate(fixture);
     if (!ok) {
       throw new Error(ajv.errorsText(validate.errors));
+    }
+    expect(ok).toBe(true);
+  });
+
+  it('validates action-center.section.v1.json against action-center.schema.json', () => {
+    const actionCenterSchema = readJson(
+      'architecture/platform-admin/contracts/master-dashboard-v2/sections/action-center.schema.json',
+    );
+    const actionCenterFixture = readJson(
+      'architecture/platform-admin/contracts/master-dashboard-v2/fixtures/action-center.section.v1.json',
+    );
+    const validateActionCenter = ajv.compile(actionCenterSchema as object);
+    const ok = validateActionCenter(actionCenterFixture);
+    if (!ok) {
+      throw new Error(ajv.errorsText(validateActionCenter.errors));
     }
     expect(ok).toBe(true);
   });
@@ -61,6 +77,7 @@ describe('master-dashboard-v2-contract (P3-CON-01)', () => {
       identitiesReader as any,
       fleetReader as any,
       financialReader as any,
+      masterDashboardActionCenterReaderMock() as any,
     );
     const envelope = composer.composeScaffoldEnvelope({
       correlationId: 'md-v2-composer-unit-test',

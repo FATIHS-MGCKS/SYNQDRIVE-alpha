@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synqdrive.eu/schemas/platform-admin/master-dashboard-v2/sections/action-center.schema.json",
+  "title": "MasterDashboardActionCenterSectionPayloadV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "asOf", "summary", "items", "truncated", "listComplete"],
+  "properties": {
+    "contractVersion": {
+      "const": "1.0.0"
+    },
+    "asOf": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["totalCount", "criticalCount", "warningCount"],
+      "properties": {
+        "totalCount": { "type": "integer", "minimum": 0 },
+        "criticalCount": { "type": "integer", "minimum": 0 },
+        "warningCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/actionItem" }
+    },
+    "truncated": { "type": "boolean" },
+    "listComplete": { "type": "boolean" }
+  },
+  "$defs": {
+    "actionChannel": {
+      "enum": ["TECHNICAL", "COMMERCIAL", "ORGANIZATION"]
+    },
+    "actionSeverity": {
+      "enum": ["critical", "warning", "info"]
+    },
+    "actionItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "channel",
+        "severity",
+        "summary",
+        "evaluatedAt",
+        "onsetAuthoritative"
+      ],
+      "properties": {
+        "sourceId": { "type": "string", "minLength": 8, "maxLength": 256 },
+        "channel": { "$ref": "#/$defs/actionChannel" },
+        "severity": { "$ref": "#/$defs/actionSeverity" },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "affectedComponent": { "type": "string", "maxLength": 64 },
+        "organizationId": { "type": "string", "maxLength": 64 },
+        "organizationName": { "type": "string", "maxLength": 256 },
+        "drilldownView": { "type": "string", "maxLength": 64 },
+        "drilldownParams": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "evaluatedAt": { "type": "string", "format": "date-time" },
+        "onsetAuthoritative": { "type": "boolean" }
+      }
+    }
+  }
+}

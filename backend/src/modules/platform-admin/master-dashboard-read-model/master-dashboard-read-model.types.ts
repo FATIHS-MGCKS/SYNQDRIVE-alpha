@@ -9,7 +9,8 @@ export type MasterDashboardV2SectionKey =
   | 'identities'
   | 'fleet'
   | 'billing_snapshot'
-  | 'technical';
+  | 'technical'
+  | 'action_center';
 
 export type MasterDashboardV2SectionAvailability =
   | 'READY'

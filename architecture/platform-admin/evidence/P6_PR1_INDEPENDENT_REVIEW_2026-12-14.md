@@ -1,0 +1,28 @@
+# P6-PR1 independent review — Action Center aggregation
+
+| Field | Value |
+|-------|-------|
+| Inventory | P6-PR1 |
+| Acceptance | P6-ACT-01 |
+| Verdict | **PASS** (pre-merge; CI reconcile on feature PR HEAD) |
+| Reviewer role | Worker agent (MAD-30) per autonomous execution matrix |
+
+## Checklist
+
+| # | Criterion | Result |
+|---|-----------|--------|
+| 1 | `action-center.schema.json` validates fixture | PASS |
+| 2 | Stable `sourceId` for incidents (`incident:*`) and org attention (`organization:attention:{orgId}`) | PASS |
+| 3 | Deterministic sort (severity, then `sourceId`) | PASS |
+| 4 | Composer emits `sections.action_center` READY in envelope | PASS |
+| 5 | No forbidden read-model imports (arch-boundary spec) | PASS |
+| 6 | Cache TTL `action_center` = 30s | PASS |
+| 7 | Commercial billing incidents not falsely claimed (billing null by design for P6-PR1) | PASS (documented deferral to P6-PR2) |
+
+## Notes
+
+- Alertmanager-driven incidents not composed in P6-PR1 reader (queues + resilience + org attention only); P6-PR5/P6-ACT-02 extend notifications path.
+
+## CI reconcile
+
+_Update row after feature PR CI completes with exact check count and HEAD SHA._

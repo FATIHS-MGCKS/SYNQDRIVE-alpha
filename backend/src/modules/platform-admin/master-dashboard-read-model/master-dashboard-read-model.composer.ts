@@ -15,6 +15,7 @@ import { MasterDashboardFinancialSectionReader } from './financial/master-dashbo
 import { MasterDashboardFleetSectionReader } from './fleet/master-dashboard-fleet-section.reader';
 import { MasterDashboardIdentitiesSectionReader } from './identities/master-dashboard-identities-section.reader';
 import { MasterDashboardOrganizationsSectionReader } from './organizations/master-dashboard-organizations-section.reader';
+import { MasterDashboardActionCenterSectionReader } from './action-center/master-dashboard-action-center-section.reader';
 import { MasterDashboardConnectivitySectionReader } from './readers/master-dashboard-connectivity-section.reader';
 
 export interface MasterDashboardComposeEnvelopeOptions {
@@ -40,6 +41,7 @@ export class MasterDashboardReadModelComposer {
     private readonly identitiesSectionReader: MasterDashboardIdentitiesSectionReader,
     private readonly fleetSectionReader: MasterDashboardFleetSectionReader,
     private readonly financialSectionReader: MasterDashboardFinancialSectionReader,
+    private readonly actionCenterSectionReader: MasterDashboardActionCenterSectionReader,
     @Optional() private readonly sectionCache?: MasterDashboardReadModelCacheService,
   ) {}
 
@@ -393,6 +395,60 @@ export class MasterDashboardReadModelComposer {
       }
     }
 
+    let actionCenterPayload: MasterDashboardV2ReadModelEnvelope['sections']['action_center'] = {
+      availability: 'UNAVAILABLE',
+      payload: null,
+      cacheGeneration: 0,
+    };
+
+    if (mayUseCache) {
+      try {
+        const cachedActionCenter = await this.sectionCache!.readSectionSlot(
+          'action_center',
+          cacheCtx!.identity,
+          cacheCtx!.params,
+        );
+        if (cachedActionCenter) {
+          actionCenterPayload = cachedActionCenter as MasterDashboardV2SectionSlot;
+        }
+      } catch {
+        /* fail-open to live readers */
+      }
+    }
+
+    if (actionCenterPayload.availability !== 'READY') {
+      try {
+        const payload = await this.actionCenterSectionReader.readActionCenterSection({
+          evaluationNow: now,
+        });
+        actionCenterPayload = {
+          availability: 'READY',
+          payload: payload as unknown as Record<string, unknown>,
+          cacheGeneration: 0,
+        };
+        if (mayUseCache) {
+          try {
+            await this.sectionCache!.writeSectionSlot(
+              'action_center',
+              cacheCtx!.identity,
+              actionCenterPayload,
+              cacheCtx!.params,
+            );
+          } catch {
+            /* cache write is best-effort */
+          }
+        }
+      } catch (err: unknown) {
+        moduleErrors.actionCenterSection =
+          (err as Error).message ?? 'action_center_section_read_failed';
+        actionCenterPayload = {
+          availability: 'UNAVAILABLE',
+          payload: null,
+          cacheGeneration: 0,
+        };
+      }
+    }
+
     return {
       contractVersion: MASTER_DASHBOARD_V2_READ_MODEL_CONTRACT_VERSION,
       generatedAt,
@@ -409,6 +465,7 @@ export class MasterDashboardReadModelComposer {
         identities: identitiesPayload,
         fleet: fleetPayload,
         billing_snapshot: billingSnapshotPayload,
+        action_center: actionCenterPayload,
       },
       observations: {
         clientMustNotTreatGeneratedAtAsSourceObservation: true,

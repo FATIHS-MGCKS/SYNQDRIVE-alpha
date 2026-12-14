@@ -48,6 +48,9 @@
         },
         "technical": {
           "$ref": "#/$defs/sectionSlot"
+        },
+        "action_center": {
+          "$ref": "#/$defs/sectionSlot"
         }
       }
     },

@@ -1,0 +1,42 @@
+{
+  "contractVersion": "1.0.0",
+  "asOf": "2026-12-15T12:00:00.000Z",
+  "summary": {
+    "totalCount": 2,
+    "criticalCount": 1,
+    "warningCount": 1
+  },
+  "items": [
+    {
+      "sourceId": "incident:source:workers-queue-critical",
+      "channel": "TECHNICAL",
+      "severity": "critical",
+      "summary": "2 Queue(s) kritisch · 4 fehlgeschlagene Jobs",
+      "affectedComponent": "Workers",
+      "evaluatedAt": "2026-12-15T12:00:00.000Z",
+      "onsetAuthoritative": false,
+      "drilldownView": "platform-ops",
+      "drilldownParams": {
+        "platformOps": "processing",
+        "platformOpsTab": "queues"
+      }
+    },
+    {
+      "sourceId": "organization:attention:org_fixture_1",
+      "channel": "ORGANIZATION",
+      "severity": "warning",
+      "summary": "PAST_DUE",
+      "affectedComponent": "Organization",
+      "organizationId": "org_fixture_1",
+      "organizationName": "Fixture Org GmbH",
+      "evaluatedAt": "2026-12-15T12:00:00.000Z",
+      "onsetAuthoritative": false,
+      "drilldownView": "organizations",
+      "drilldownParams": {
+        "organizationId": "org_fixture_1"
+      }
+    }
+  ],
+  "truncated": false,
+  "listComplete": true
+}

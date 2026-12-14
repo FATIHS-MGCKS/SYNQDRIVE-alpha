@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p6-pr1-action-center-2026-12-14',
+    version: '4.9.5059',
+    title: 'MA-DASH P6-PR1 — Action Center read-model section',
+    summary: [
+      'Master Dashboard V2 adds action_center section contract v1.0.0 with TECHNICAL/COMMERCIAL/ORGANIZATION channels.',
+      'Composer aggregates projection incidents (PAD-DEC-014 ids) and orgs needing attention; billing incidents deferred to P6-PR2.',
+      'Redis cache slot action_center (30s maxStale); tests P6-ACT-01.',
+    ],
+    reason: 'Master Dashboard V2 P6 DAG P6-PR1 after P5 close on main @ e2e317870.',
+    previousBehavior: 'V2 envelope had no unified Action Center section slot.',
+    details: 'architecture/platform-admin/evidence/P6_PR1_ACTION_CENTER_2026-12-14.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-14T00:30:00.000Z',
+  },
+  {
     id: 'ma-dash-p5-pr5-product-attribution-2026-12-13',
     version: '4.9.5058',
     title: 'MA-DASH P5-PR5 — product attribution KPI + P5 phase exit gate',

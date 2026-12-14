@@ -138,6 +138,7 @@ export class MasterDashboardReadModelCacheService {
       'identities',
       'fleet',
       'billing_snapshot',
+      'action_center',
     ],
   ): Promise<void> {
     for (const section of sections) {
