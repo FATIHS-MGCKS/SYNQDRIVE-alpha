@@ -27,7 +27,7 @@
 ## Evidence debt
 
 - Real Stripe Test Mode (F024/F025).
-- P2B.5 full gate on PR head **not** attested SUCCESS at merge.
+- P2B.5 run **49328405688** on PR head **`in_progress` / unresolved** at closeout (not falsely certified SUCCESS).
 
 ## Finding dispositions
 
