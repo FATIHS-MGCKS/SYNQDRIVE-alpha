@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "d4e5f6a7-8b9c-4d0e-9f1a-2b3c4d5e6f70",
+  "workstream_id": "CURSOR",
+  "occurred_at": "2026-12-13T23:50:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "CURSOR-COORD-GOV-V1-2-OPEN",
+      "2026-12-14",
+      "Platform governance",
+      "[#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2691)",
+      "V1.2 §24–§29 integrated; **PENDING_OWNER_MERGE** until §15.3; MOI credential attestation recorded",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Additive to V1.1; no MOI reactivation; autonomous merge **DENIED**",
+      "[`COORDINATOR_V1_2_ACTIVATION_PREPARATION_2026-12-14.md`](evidence/COORDINATOR_V1_2_ACTIVATION_PREPARATION_2026-12-14.md) · [`MOI_OWNER_CREDENTIAL_RETIREMENT_ATTESTATION_2026-12-14.md`](evidence/MOI_OWNER_CREDENTIAL_RETIREMENT_ATTESTATION_2026-12-14.md)",
+      "exact-head CI pending on activation PR HEAD",
+      "**MERGE_HOLD** — Owner merges #2691 only"
+    ]
+  },
+  "refs": [
+    "architecture/CURSOR_PROJECTS_COORDINATOR.md",
+    "architecture/platform-reorientation/evidence/COORDINATOR_V1_2_ACTIVATION_PREPARATION_2026-12-14.md",
+    "architecture/platform-reorientation/evidence/MOI_OWNER_CREDENTIAL_RETIREMENT_ATTESTATION_2026-12-14.md"
+  ],
+  "predecessor_event_id": "e7f8a9b0-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
+}

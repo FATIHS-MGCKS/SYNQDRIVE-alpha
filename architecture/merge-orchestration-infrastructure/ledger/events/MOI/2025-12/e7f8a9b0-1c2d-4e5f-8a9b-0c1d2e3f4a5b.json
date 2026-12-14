@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "e7f8a9b0-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-13T22:00:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MOI-RUNTIME-RETIREMENT-MERGED",
+      "2026-12-13",
+      "Merge Orchestration Infrastructure",
+      "[#2686](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2686)",
+      "merge `8d2b8c35ea72655027d5fa0b535abf8056d73de5` on `main`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "MOI runtime retired; Coordinator V1.1 active; V1.2 activation prep follows",
+      "[`decisions/DECISION_MOI_RETIREMENT_2026-12-13.md`](../merge-orchestration-infrastructure/decisions/DECISION_MOI_RETIREMENT_2026-12-13.md)",
+      "exact-head CI @ `a93e6cf0f` pre-merge; verify-moi-runtime-retired",
+      "**CURSOR-COORD-GOV-V1-2** Owner activation PR"
+    ]
+  },
+  "refs": [
+    "architecture/merge-orchestration-infrastructure/decisions/DECISION_MOI_RETIREMENT_2026-12-13.md",
+    "architecture/scripts/moi/verify-moi-runtime-retired.mjs"
+  ],
+  "predecessor_event_id": "a8c4e1f2-3b5d-4a6c-9e0f-1d2e3f4a5b6c"
+}
