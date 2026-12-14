@@ -69,7 +69,7 @@ function buildRegistrationService(
       billingSingleRailEnabled: false,
       shadowCompareEnabled: false,
     }),
-  } as ConfigService;
+  } as unknown as ConfigService;
   return new HighMobilityRegistrationService(prisma as never, config, convergence);
 }
 
