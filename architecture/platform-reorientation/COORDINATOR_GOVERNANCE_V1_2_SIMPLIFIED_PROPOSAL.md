@@ -2,9 +2,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Status** | **INTEGRATED** into [`CURSOR_PROJECTS_COORDINATOR.md`](../CURSOR_PROJECTS_COORDINATOR.md) **§24–§29** — **NOT ACTIVE** until Owner merge of activation PR in **§15.3** |
+| **Status** | **ACTIVE** on `main` — integrated in [`CURSOR_PROJECTS_COORDINATOR.md`](../CURSOR_PROJECTS_COORDINATOR.md) §24–§29; Owner merge [#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2691) @ `ba664ba2a16c425e5449fdf3113763b40d57ec4b`; closeout **§15.3** |
 | **Supersedes** | MOI-specific hooks in `merge-orchestration-infrastructure/p1/GOVERNANCE_V1_2_PROPOSAL.md` (**runtime retired**) |
-| **V1.1** | **RETAINED ACTIVE** until §15.3 activation merge |
+| **V1.1** | **RETAINED ACTIVE** (additive) |
 
 ## Non-goals
 
