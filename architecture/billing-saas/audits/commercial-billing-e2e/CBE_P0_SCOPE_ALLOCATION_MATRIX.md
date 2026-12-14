@@ -9,7 +9,7 @@ Derived from `CBE_P0_SYSTEM_INVENTORY.json` (112 rows). Counts by `scopeAllocati
 | **EXISTING_PRICEBOOK_WORKSTREAM** | 10 | Pricebook/version/tier + MA pricing UI + PG CI |
 | **EXISTING_DASHBOARD_WORKSTREAM** | 2 | MD V2 consumer surfaces |
 | **EXISTING_KPI_WORKSTREAM** | 5 | KPI port, amendment PRs, handoffs |
-| **OTHER_EXISTING_AUTHORITY** | 6 | Products catalog, registry, voice billing |
+| **OTHER_EXISTING_AUTHORITY** | 7 | Products catalog, registry, voice billing, legacy docs/billing (0075) |
 | **SHARED_INTERFACE** | 10 | Outbox, guards, api clients, entitlements read |
 | **OUT_OF_SCOPE_WITH_JUSTIFICATION** | 10 | Connect, rental OrgInvoice, operator shell, email admin |
 | **UNRESOLVED** | 0 | Closeout: CBE-INV-0075 → OTHER_EXISTING_AUTHORITY; CBE-INV-0103 → OUT_OF_SCOPE |
