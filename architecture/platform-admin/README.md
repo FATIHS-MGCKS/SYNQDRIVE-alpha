@@ -50,6 +50,10 @@ Core **Master Admin platform operations**: operational health composition, Platf
 
 Central registry row **Observability (platform signals)** added as `NOT_STARTED` / inventory only (2026-11-29). **Proposal:** defer separate `AUDIT_IN_PROGRESS` at `architecture/observability/` until owner approves split from Platform Admin. Until then, signal producers are documented under this authority `operations/` matrices with explicit producer ownership.
 
+## POPS workstream (Platform & Operations)
+
+Discovery and audit artifacts: [`pops/README.md`](pops/README.md) (POPS-P0A complete pending Owner review; P0B not authorized).
+
 ## Mandatory entry documents
 
 - [AUDIT_MANIFEST.md](AUDIT_MANIFEST.md)
