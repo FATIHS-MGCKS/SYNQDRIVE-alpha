@@ -1,0 +1,184 @@
+{
+  "denominator": "CBE scopeAllocation=STI (frozen)",
+  "predecessorStiItemsTotal": 22,
+  "predecessorStiItemsAudited": 22,
+  "newlyDiscoveredItems": 2,
+  "rows": [
+    {
+      "inventoryId": "CBE-INV-0004",
+      "name": "StripeWebhookController",
+      "assignedDeepAuditOwner": "STI",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0009",
+      "name": "StripeBillingService",
+      "assignedDeepAuditOwner": "STI",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0010",
+      "name": "StripeSubscriptionOrchestratorService",
+      "assignedDeepAuditOwner": "STI",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0011",
+      "name": "StripeWebhookDispatcherService",
+      "assignedDeepAuditOwner": "STI",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0013",
+      "name": "BillingStripeSyncListenerService",
+      "assignedDeepAuditOwner": "STI",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0015",
+      "name": "BillingReconciliationService",
+      "assignedDeepAuditOwner": "STI",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0016",
+      "name": "StripePaymentMethodService",
+      "assignedDeepAuditOwner": "STI",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0017",
+      "name": "StripeInvoiceMirrorService",
+      "assignedDeepAuditOwner": "STI",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0020",
+      "name": "BillingReconciliationScheduler",
+      "assignedDeepAuditOwner": "STI",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0022",
+      "name": "StripeCatalogMappingController",
+      "assignedDeepAuditOwner": "STI",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0025",
+      "name": "StripeEnvironmentModule",
+      "assignedDeepAuditOwner": "STI",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0041",
+      "name": "Prisma BillingInvoice",
+      "assignedDeepAuditOwner": "COMPLETE",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0042",
+      "name": "Prisma BillingPaymentMethod",
+      "assignedDeepAuditOwner": "COMPLETE",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0045",
+      "name": "Prisma BillingStripeCatalogMapping",
+      "assignedDeepAuditOwner": "COMPLETE",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0047",
+      "name": "Prisma BillingReconciliationDrift",
+      "assignedDeepAuditOwner": "COMPLETE",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0048",
+      "name": "Prisma StripeWebhookEvent",
+      "assignedDeepAuditOwner": "COMPLETE",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0063",
+      "name": "TenantBillingPaymentMethodTab",
+      "assignedDeepAuditOwner": "STI",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0074",
+      "name": "P1R risk",
+      "assignedDeepAuditOwner": "STI",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0077",
+      "name": "PR #969 2B.5",
+      "assignedDeepAuditOwner": "STI",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0088",
+      "name": "stripe sandbox matrix",
+      "assignedDeepAuditOwner": "STI",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0096",
+      "name": "recordInvoice dead",
+      "assignedDeepAuditOwner": "STI",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    },
+    {
+      "inventoryId": "CBE-INV-0104",
+      "name": "webhook security util",
+      "assignedDeepAuditOwner": "STI",
+      "auditPackage": "STI-A01\u2013A12 (rollup)",
+      "disposition": "AUDITED",
+      "evidence": "Code trace + package evidence"
+    }
+  ]
+}

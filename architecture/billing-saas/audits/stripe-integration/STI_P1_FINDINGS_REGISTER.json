@@ -1,0 +1,550 @@
+{
+  "total": 28,
+  "findings": [
+    {
+      "findingId": "STI-F001",
+      "severity": "P1",
+      "classification": "REGRESSION_RISK",
+      "title": "Unpinned Stripe API version",
+      "evidenceReference": "backend/src/modules/billing/stripe-client.util.ts",
+      "inventoryIds": [
+        "CBE-INV-0025"
+      ],
+      "ownerObservations": [],
+      "historicalFindings": [
+        "HF-001"
+      ],
+      "actualBehavior": "SDK default 2025-02-24.acacia; caret dep may drift",
+      "proposedRemediationDirection": "Pin apiVersion in client factory",
+      "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
+      "dependencies": "CBE-INV-0025",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F002",
+      "severity": "P1",
+      "classification": "DEFECT",
+      "title": "Webhook\u2192outbox\u2192push subscription ping-pong risk",
+      "evidenceReference": "BillingStripeSyncListenerService + dispatcher",
+      "inventoryIds": [
+        "CBE-INV-0013",
+        "0011"
+      ],
+      "ownerObservations": [
+        "OBS-001"
+      ],
+      "historicalFindings": [],
+      "actualBehavior": "Pull apply then SUBSCRIPTION_CHANGED push may re-update Stripe",
+      "proposedRemediationDirection": "Break loop or gate push on webhook-origin",
+      "requiredAcceptanceEvidence": "DATABASE_INTEGRATION",
+      "dependencies": "SUB-A04",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F003",
+      "severity": "P1",
+      "classification": "DEFECT",
+      "title": "Webhook outbox aggregateId uses Stripe sub id; listener expects local UUID",
+      "evidenceReference": "stripe-webhook-dispatcher + listener",
+      "inventoryIds": [
+        "CBE-INV-0013"
+      ],
+      "ownerObservations": [],
+      "historicalFindings": [],
+      "actualBehavior": "Outbox correlationId mismatch \u2192 retries/DLQ",
+      "proposedRemediationDirection": "Include local subscriptionId in webhook outbox payload",
+      "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
+      "dependencies": "SUB handoff",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F004",
+      "severity": "P1",
+      "classification": "MISSING_CAPABILITY",
+      "title": "No Stripe coupon create/attach for local BillingDiscount",
+      "evidenceReference": "billing-subscription-admin.service.ts",
+      "inventoryIds": [],
+      "ownerObservations": [
+        "OBS-005"
+      ],
+      "historicalFindings": [],
+      "actualBehavior": "Local 100% discount never reaches Stripe",
+      "proposedRemediationDirection": "Coupon mirror + sync on discount mutations",
+      "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
+      "dependencies": "SUB commercial intent",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F005",
+      "severity": "P1",
+      "classification": "DEFECT",
+      "title": "Catalog v2 consumer default OFF; publish bakes NONE target",
+      "evidenceReference": "billing-stripe-catalog-v2-consumer.ts",
+      "inventoryIds": [
+        "CBE-INV-0022"
+      ],
+      "ownerObservations": [],
+      "historicalFindings": [
+        "HF-001"
+      ],
+      "actualBehavior": "Published prices may never sync to Stripe",
+      "proposedRemediationDirection": "Enable consumer + verified account or manual stripe-sync",
+      "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
+      "dependencies": "EXISTING_PRICEBOOK",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F006",
+      "severity": "P2",
+      "classification": "DEFECT",
+      "title": "StripeWebhookProcessorService stub; no replay",
+      "evidenceReference": "stripe-webhook.processor.service.ts",
+      "inventoryIds": [
+        "CBE-INV-0011"
+      ],
+      "ownerObservations": [
+        "OBS-009"
+      ],
+      "historicalFindings": [
+        "HF-002"
+      ],
+      "actualBehavior": "STUCK_WEBHOOK auto-fix does not re-dispatch",
+      "proposedRemediationDirection": "Implement replay or document Stripe-only retry",
+      "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
+      "dependencies": "CBE-INV-0020",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F007",
+      "severity": "P2",
+      "classification": "DEFECT",
+      "title": "UNRESOLVED_MAPPING terminal for webhooks",
+      "evidenceReference": "stripe-webhook.service.ts",
+      "inventoryIds": [
+        "CBE-INV-0011"
+      ],
+      "ownerObservations": [
+        "OBS-010"
+      ],
+      "historicalFindings": [],
+      "actualBehavior": "Org cannot resolve \u2192 permanent ignore",
+      "proposedRemediationDirection": "Reprocess queue when mapping appears",
+      "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
+      "dependencies": "\u2014",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F008",
+      "severity": "P2",
+      "classification": "DEFECT",
+      "title": "Duplicate ensureCustomer race; no Stripe idempotency",
+      "evidenceReference": "stripe-billing.service.ts",
+      "inventoryIds": [
+        "CBE-INV-0009"
+      ],
+      "ownerObservations": [
+        "OBS-010"
+      ],
+      "historicalFindings": [],
+      "actualBehavior": "Concurrent portal/setup may orphan customers",
+      "proposedRemediationDirection": "Idempotency-Key on customers.create",
+      "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
+      "dependencies": "\u2014",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F009",
+      "severity": "P2",
+      "classification": "REGRESSION_RISK",
+      "title": "stripeMode not set on initial customer mapping",
+      "evidenceReference": "stripe-billing.service.ts",
+      "inventoryIds": [
+        "CBE-INV-0009"
+      ],
+      "ownerObservations": [
+        "OBS-001"
+      ],
+      "historicalFindings": [],
+      "actualBehavior": "Reverse lookup mode filter misses PM webhooks",
+      "proposedRemediationDirection": "Persist stripeMode on customer write",
+      "requiredAcceptanceEvidence": "DATABASE_INTEGRATION",
+      "dependencies": "\u2014",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F010",
+      "severity": "P2",
+      "classification": "DEFECT",
+      "title": "Tenant SetupIntent API unused; add-PM portal-only",
+      "evidenceReference": "TenantPaymentMethodsSection.tsx",
+      "inventoryIds": [
+        "CBE-INV-0063"
+      ],
+      "ownerObservations": [
+        "OBS-010"
+      ],
+      "historicalFindings": [],
+      "actualBehavior": "In-app add PM path dead",
+      "proposedRemediationDirection": "Wire UI or remove API",
+      "requiredAcceptanceEvidence": "BROWSER_E2E",
+      "dependencies": "SUB UX",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F011",
+      "severity": "P2",
+      "classification": "DEFECT",
+      "title": "Master PM admin tab unmounted",
+      "evidenceReference": "BillingPaymentMethodsTab.tsx",
+      "inventoryIds": [],
+      "ownerObservations": [
+        "OBS-007"
+      ],
+      "historicalFindings": [],
+      "actualBehavior": "No MA PM management UI",
+      "proposedRemediationDirection": "SUB UX remediation",
+      "requiredAcceptanceEvidence": "STATIC",
+      "dependencies": "SUB",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F012",
+      "severity": "P2",
+      "classification": "DEFECT",
+      "title": "Invoice mirror skips without local subscription",
+      "evidenceReference": "stripe-invoice-mirror.service.ts",
+      "inventoryIds": [
+        "CBE-INV-0017"
+      ],
+      "ownerObservations": [
+        "OBS-009"
+      ],
+      "historicalFindings": [],
+      "actualBehavior": "Tenant invoice list empty",
+      "proposedRemediationDirection": "Relax guard or sync subscription first",
+      "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
+      "dependencies": "\u2014",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F013",
+      "severity": "P2",
+      "classification": "DEFECT",
+      "title": "invoice.updated not in webhook matrix",
+      "evidenceReference": "stripe-webhook-matrix.ts",
+      "inventoryIds": [
+        "CBE-INV-0011"
+      ],
+      "ownerObservations": [
+        "OBS-009"
+      ],
+      "historicalFindings": [],
+      "actualBehavior": "PDF/hosted URLs may stay null",
+      "proposedRemediationDirection": "Add handler or retrieve on finalized only",
+      "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
+      "dependencies": "\u2014",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F014",
+      "severity": "P2",
+      "classification": "UNVERIFIED_RISK",
+      "title": "Invoice API version drift (parent.subscription_details)",
+      "evidenceReference": "stripe-invoice-mirror.service.ts",
+      "inventoryIds": [
+        "CBE-INV-0017"
+      ],
+      "ownerObservations": [
+        "OBS-009"
+      ],
+      "historicalFindings": [],
+      "actualBehavior": "May break subscription linkage on new API objects",
+      "proposedRemediationDirection": "Pin apiVersion + integration test",
+      "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
+      "dependencies": "\u2014",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F015",
+      "severity": "P2",
+      "classification": "DEFECT",
+      "title": "Hosted invoice missing returns INVOICE_NOT_FOUND",
+      "evidenceReference": "tenant-billing-invoices.service.ts",
+      "inventoryIds": [
+        "CBE-INV-0067"
+      ],
+      "ownerObservations": [
+        "OBS-009"
+      ],
+      "historicalFindings": [],
+      "actualBehavior": "UI conflates errors",
+      "proposedRemediationDirection": "Distinct error code",
+      "requiredAcceptanceEvidence": "UNIT",
+      "dependencies": "SUB UI",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F016",
+      "severity": "P2",
+      "classification": "MISSING_CAPABILITY",
+      "title": "No first-party dunning engine",
+      "evidenceReference": "\u2014",
+      "inventoryIds": [],
+      "ownerObservations": [],
+      "historicalFindings": [
+        "HF-007"
+      ],
+      "actualBehavior": "Relies on Stripe Smart Retry only",
+      "proposedRemediationDirection": "Document + reconcile past_due",
+      "requiredAcceptanceEvidence": "STATIC",
+      "dependencies": "SUB",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F017",
+      "severity": "P2",
+      "classification": "DEFECT",
+      "title": "Reconciliation WRONG_PRICE_ID misses tier\u2192flat mapping",
+      "evidenceReference": "billing-reconciliation.ts",
+      "inventoryIds": [
+        "CBE-INV-0015"
+      ],
+      "ownerObservations": [],
+      "historicalFindings": [
+        "HF-001"
+      ],
+      "actualBehavior": "P1R flat price matches id",
+      "proposedRemediationDirection": "Parity/tier scheme detector",
+      "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
+      "dependencies": "\u2014",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F018",
+      "severity": "P2",
+      "classification": "DEFECT",
+      "title": "Outbox DLQ no billing replay API",
+      "evidenceReference": "billing-domain-event-outbox",
+      "inventoryIds": [
+        "CBE-INV-0012"
+      ],
+      "ownerObservations": [],
+      "historicalFindings": [
+        "HF-002"
+      ],
+      "actualBehavior": "Primary sync DLQ alert-only",
+      "proposedRemediationDirection": "Authorized replay tool",
+      "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
+      "dependencies": "\u2014",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F019",
+      "severity": "P2",
+      "classification": "SECURITY",
+      "title": "Livemode mismatch returns HTTP 500",
+      "evidenceReference": "stripe-webhook.service.ts",
+      "inventoryIds": [
+        "CBE-INV-0004"
+      ],
+      "ownerObservations": [],
+      "historicalFindings": [],
+      "actualBehavior": "Stripe retries storm",
+      "proposedRemediationDirection": "Prefer 400 + metric",
+      "requiredAcceptanceEvidence": "UNIT",
+      "dependencies": "\u2014",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F020",
+      "severity": "P2",
+      "classification": "DEFECT",
+      "title": "Admin sync-stripe is pull-only not contract push",
+      "evidenceReference": "billing.controller.ts",
+      "inventoryIds": [
+        "CBE-INV-0009"
+      ],
+      "ownerObservations": [
+        "OBS-001"
+      ],
+      "historicalFindings": [],
+      "actualBehavior": "Operators expect push",
+      "proposedRemediationDirection": "Document + SUB lifecycle path",
+      "requiredAcceptanceEvidence": "STATIC",
+      "dependencies": "SUB",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F021",
+      "severity": "P2",
+      "classification": "DEFECT",
+      "title": "Status mapper collapses CANCEL_SCHEDULED to ACTIVE in DB",
+      "evidenceReference": "stripe-subscription-status.mapper.ts",
+      "inventoryIds": [
+        "CBE-INV-0010"
+      ],
+      "ownerObservations": [
+        "OBS-001"
+      ],
+      "historicalFindings": [],
+      "actualBehavior": "Display drift vs Stripe cancel_at_period_end",
+      "proposedRemediationDirection": "SUB display layer",
+      "requiredAcceptanceEvidence": "UNIT",
+      "dependencies": "SUB",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F022",
+      "severity": "P3",
+      "classification": "UNVERIFIED_RISK",
+      "title": "Boot continues with Stripe unconfigured",
+      "evidenceReference": "stripe.config.ts",
+      "inventoryIds": [
+        "CBE-INV-0025"
+      ],
+      "ownerObservations": [],
+      "historicalFindings": [],
+      "actualBehavior": "501 on APIs until configured",
+      "proposedRemediationDirection": "Fail-closed prod option",
+      "requiredAcceptanceEvidence": "STATIC",
+      "dependencies": "\u2014",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F023",
+      "severity": "P3",
+      "classification": "UNVERIFIED_RISK",
+      "title": "STRIPE_ACCOUNT_ID not in .env.example",
+      "evidenceReference": "stripe-catalog-mapping.service.ts",
+      "inventoryIds": [
+        "CBE-INV-0022"
+      ],
+      "ownerObservations": [],
+      "historicalFindings": [],
+      "actualBehavior": "Mappings stay UNVERIFIED",
+      "proposedRemediationDirection": "Document + verify flow",
+      "requiredAcceptanceEvidence": "STATIC",
+      "dependencies": "\u2014",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F024",
+      "severity": "P3",
+      "classification": "TEST_GAP",
+      "title": "No REAL_STRIPE_TEST_MODE CI evidence",
+      "evidenceReference": "billing-stripe-sandbox.matrix.ts",
+      "inventoryIds": [
+        "CBE-INV-0088"
+      ],
+      "ownerObservations": [],
+      "historicalFindings": [],
+      "actualBehavior": "Mocks claimed as live in matrix metadata",
+      "proposedRemediationDirection": "Owner-authorized Test Mode harness",
+      "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
+      "dependencies": "\u2014",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F025",
+      "severity": "P3",
+      "classification": "TEST_GAP",
+      "title": "Webhook fixtures cover ~12/23 matrix types",
+      "evidenceReference": "__fixtures__/stripe-sandbox/events",
+      "inventoryIds": [
+        "CBE-INV-0011"
+      ],
+      "ownerObservations": [],
+      "historicalFindings": [],
+      "actualBehavior": "Regression gaps",
+      "proposedRemediationDirection": "Expand fixtures",
+      "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
+      "dependencies": "\u2014",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F026",
+      "severity": "P2",
+      "classification": "OUTSIDE_STI",
+      "title": "Products assign does not touch Stripe (verified)",
+      "evidenceReference": "products.service.ts",
+      "inventoryIds": [],
+      "ownerObservations": [
+        "OBS-002"
+      ],
+      "historicalFindings": [
+        "HF-004"
+      ],
+      "actualBehavior": "Expected dual plane",
+      "proposedRemediationDirection": "SUB entitlement audit",
+      "requiredAcceptanceEvidence": "STATIC",
+      "dependencies": "SUB handoff",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F027",
+      "severity": "P3",
+      "classification": "PERF",
+      "title": "Reconciliation full scan + 150ms sleep per sub",
+      "evidenceReference": "billing-reconciliation.service.ts",
+      "inventoryIds": [
+        "CBE-INV-0015"
+      ],
+      "ownerObservations": [
+        "OBS-008"
+      ],
+      "historicalFindings": [],
+      "actualBehavior": "Slow at scale",
+      "proposedRemediationDirection": "Batch tuning",
+      "requiredAcceptanceEvidence": "STATIC",
+      "dependencies": "\u2014",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    },
+    {
+      "findingId": "STI-F028",
+      "severity": "P3",
+      "classification": "SECURITY",
+      "title": "BillingController Stripe mutations require MASTER_ADMIN not delegate",
+      "evidenceReference": "billing.controller.ts",
+      "inventoryIds": [
+        "CBE-INV-0034"
+      ],
+      "ownerObservations": [
+        "OBS-007"
+      ],
+      "historicalFindings": [],
+      "actualBehavior": "Delegates cannot sync/recon",
+      "proposedRemediationDirection": "Policy choice",
+      "requiredAcceptanceEvidence": "STATIC",
+      "dependencies": "\u2014",
+      "reproductionStatus": "CODE_TRACED",
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+    }
+  ]
+}
