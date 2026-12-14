@@ -2,6 +2,7 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-14 | **POPS-P0A** cross-workstream discovery pack (documentation-only): `architecture/platform-admin/pops/p0a/*` — 26 Owner findings + P0B scope; baseline `a75cd36a7` | POPS PR |
 | 2026-12-14 | P6-PR1 merge attest #2692 → `7d578662b` on `main` (MAD-31); CI 32/32 @ `6e167d571` | `main` |
 | 2026-12-14 | P6-PR1 merged #2690 → `b7ac15c55` on `main`; CI 67/67 @ `33191f4cb` | `main` |
 | 2026-12-14 | P6-PR1: Action Center `action_center` section + aggregation reader (P6-ACT-01) | #2690 |
