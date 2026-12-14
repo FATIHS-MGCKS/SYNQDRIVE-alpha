@@ -25,4 +25,5 @@
 | 2026-12-14 | P3-A implementation: register activation facade + PG canonical register tests | #2699 `3df2b60d9` |
 | 2026-12-14 | P3-B scope: concurrent exclusivity / cross-tenant identity PG admission | #2708 `50a398e24` |
 | 2026-12-14 | P3-B independent technical + security reviews (scope PASS) | #2711 `b3a101e39` |
-| 2026-12-14 | P3-B implementation: HM exclusivity + cross-tenant identity PG proofs | implementation PR pending |
+| 2026-12-14 | P3-B implementation: HM exclusivity + cross-tenant identity PG proofs | #2713 `be703ebdb`; CI @ `93b8ce393` |
+| 2026-12-14 | P3-C scope: disconnect / switch / offboard identity + single outbox admission | scope PR pending |
