@@ -4,17 +4,18 @@ This file is the **only** place that records the admitted immutable **amendment*
 
 | Field | Value |
 |-------|-------|
-| **Status** | **`PENDING_EFFECTIVE`** — becomes **`ADMITTED`** only after Owner merges the **Owner authorization PR** (below) and post-merge verification attestation |
-| **ADMISSION_RECORD_STATUS** | **`PENDING_EFFECTIVE`** |
+| **Status** | **`ADMITTED`** |
+| **ADMISSION_RECORD_STATUS** | **`ADMITTED`** |
 | **OWNER_DECISION_ID** | **`OD-MD-BILLING-BILATERAL-ADMIT`** |
 | **OWNER_APPROVAL_STATUS** | **`GRANTED`** — Serin Fatih explicit Owner decision in Billing / Pricebook Project chat **2026-12-14** (`OWNER_DECISION=APPROVED`) |
-| **AUTONOMOUS_EXECUTION_ACTIVE** | **`NO`** — **`YES`** only in post-merge verification attestation (Coordinator Phase B); **FORBIDDEN** on `main` before Owner merges authorization PR |
-| **IMPLEMENTATION_AUTHORIZED** | **NO** — **YES** for BILLING-KPI-PR1…PR6 **after** effective **`ADMITTED`** per matrix |
+| **AUTONOMOUS_EXECUTION_ACTIVE** | **`YES`** — effective post-merge verification attestation (below) |
+| **IMPLEMENTATION_AUTHORIZED** | **YES** — BILLING-KPI-PR1…PR6 per [`evidence/BILLING_DASHBOARD_KPI_AUTONOMOUS_IMPLEMENTATION_MATRIX.md`](evidence/BILLING_DASHBOARD_KPI_AUTONOMOUS_IMPLEMENTATION_MATRIX.md) |
 | **Owner decision (prep)** | **OD-MD-BILLING-BILATERAL** — `OWNER_APPROVED_PREP` (2026-12-10) |
 | **Repository** | `FATIHS-MGCKS/SYNQDRIVE-alpha` |
 | **Documentation certification** | PR [#2602](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2602) merged **`063940c27efac99b7bd80c5956a72040442ec9e8`**; cert HEAD **`ab955e2ef114dd0bdc0ba3a41d65a0714f4c40ae`**; CI [**49162174920**](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49162174920) **SUCCESS** |
 | **Final Owner admission prep** | PR [#2701](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2701) merged **`92cb0c05b7fcf885443c0c11a29cbfafdd0738ca`**; cert HEAD **`fb583cb8afd737385e30f8b7908a5e7da7f8582c`**; CI [**49216065100**](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49216065100) **SUCCESS** |
-| **Owner authorization PR** | _(this docs-only PR — records `OWNER_APPROVAL_STATUS=GRANTED`; does **not** self-merge)_ |
+| **Owner authorization PR** | [#2704](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2704) merged **`c379b6df6780078fb7d681b21e72cba6cdf6b823`**; PR HEAD **`264cab5bd931df3abdf676228c349af1e64e1f9e`**; CI [**49232545529**](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49232545529) **SUCCESS** |
+| **Post-merge attestation PR (Phase B)** | _(this docs-only PR — flips **`ADMITTED`** effective; autonomous merge per matrix when exact-head CI **SUCCESS**)_ |
 | **Amendment plan** | [`BILLING_DASHBOARD_KPI_PRODUCER_AMENDMENT_PLAN.md`](BILLING_DASHBOARD_KPI_PRODUCER_AMENDMENT_PLAN.md) |
 | **Normative digest manifest** | [`evidence/BILLING_DASHBOARD_KPI_NORMATIVE_DIGEST_MANIFEST.md`](evidence/BILLING_DASHBOARD_KPI_NORMATIVE_DIGEST_MANIFEST.md) |
 | **Parent billing plan** | @ **`9993e65488c151a2612f809ce45091c00ade1635`** (unchanged) |
@@ -73,10 +74,11 @@ Full matrix: [`evidence/BILLING_DASHBOARD_KPI_AUTONOMOUS_IMPLEMENTATION_MATRIX.m
 
 | PR class | Autonomous merge |
 |----------|------------------|
-| Owner authorization PR (GRANTED record) | **DENIED** — Owner merge only |
+| Owner authorization PR #2704 | **MERGED** @ `c379b6df6` (Owner) |
 | Final admission prep PR #2701 | **MERGED** @ `92cb0c05b` |
 | PR #2602 docs certification | **MERGED** @ `063940c27` |
-| **BILLING-KPI-PR1…PR6** | **DENIED** until **`ADMITTED`** effective; then **AUTHORIZED** per matrix |
+| Post-merge attestation (Phase B) | **COORDINATOR_DISCRETION** docs-only — activates **`ADMITTED`** |
+| **BILLING-KPI-PR1…PR6** | **AUTHORIZED** per matrix (post-attestation) |
 | Parent / Dashboard plan bodies | **DENIED** |
 
 ## Production boundaries
@@ -88,7 +90,7 @@ Production deploy, Stripe LIVE, KPI production values — **DENIED** until separ
 | ID | Status |
 |----|--------|
 | OD-MD-BILLING-BILATERAL | OWNER_APPROVED_PREP |
-| OD-MD-BILLING-BILATERAL-ADMIT | **GRANTED** (2026-12-14 Project chat) — **effective `ADMITTED` pending Owner merge of authorization PR** |
+| OD-MD-BILLING-BILATERAL-ADMIT | **GRANTED** (2026-12-14 Project chat) — **effective `ADMITTED`** post-merge attestation |
 | OD-PLAN-ADMIT (parent) | ADMITTED (unchanged) |
 
 ## Independent admission review (renewal @ GRANTED)
@@ -108,17 +110,15 @@ Production deploy, Stripe LIVE, KPI production values — **DENIED** until separ
 | Gate `consumer_prep` @ live port | **PASS** (`74b238ff…`) |
 | Bundle digest @ `063940c27` tree | **PASS** (`139df069…`) |
 | Live port methods | **9** @ `74b238ff…` |
-| Admission effective status | **`PENDING_EFFECTIVE`** — awaiting Owner merge authorization PR |
+| Admission effective status | **`ADMITTED`** @ Phase B post-merge attestation |
 
-## Post-merge verification attestation (Coordinator Phase B — do not pre-fill)
-
-_Owner merges authorization PR → Coordinator verifies on `main` and appends:_
+## Post-merge verification attestation (Coordinator Phase B)
 
 ```
 POST_MERGE_ADMISSION_ATTESTATION
-- authorization_pr: <number>
-- merge_commit_sha: <40-char>
-- verified_at: <ISO-8601 Europe/Berlin>
+- authorization_pr: 2704
+- merge_commit_sha: c379b6df6780078fb7d681b21e72cba6cdf6b823
+- verified_at: 2026-12-14T09:12:00+01:00
 - admission_record_status: ADMITTED
 - autonomous_execution_active: YES
 - implementation_authorized: YES
@@ -126,7 +126,9 @@ POST_MERGE_ADMISSION_ATTESTATION
 - bundle_digest: 139df069d09f7cfc18d762b3949ce4315418c614fa6cadb5d0e0200ae791dbec
 - operational_port_sha256: 74b238ff7a2f1ae56b8424685aadd08f9fe24f21e35103f24e9b02c638c229f7
 - gate_consumer_prep: PASS
-- exact_head_ci_run_id: <id>
+- exact_head_ci_run_id: 49232545529
 - next_action: DISPATCH_BILLING-KPI-PR1
 - production_deploy: DENIED
 ```
+
+Evidence: [`evidence/BILLING_DASHBOARD_KPI_OWNER_AUTHORIZATION_MERGE_ACTIVATION_EVIDENCE_2026-12-14.md`](evidence/BILLING_DASHBOARD_KPI_OWNER_AUTHORIZATION_MERGE_ACTIVATION_EVIDENCE_2026-12-14.md)
