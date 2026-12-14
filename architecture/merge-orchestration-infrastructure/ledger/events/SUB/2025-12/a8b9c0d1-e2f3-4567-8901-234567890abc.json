@@ -9,15 +9,15 @@
       "SUB-P1-DEEP-AUDIT-OPEN",
       "2026-12-14",
       "Billing (SynqDrive SaaS)",
-      "(PR pending)",
-      "baseline `e7adf101cf54bd85e278421f8b9b89b2afaa0d87` on `main`; predecessor CBE P0 #2709",
+      "[#2715](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2715)",
+      "`SYNQDRIVE_SUB_P1_COMPREHENSIVE_DEEP_AUDIT`; read-only; baseline `e7adf101c` on `main`; predecessor CBE #2709",
       "**OPEN**",
       "**NO**",
       "**NOT_APPLICABLE**",
-      "SUB-P1 comprehensive deep audit (read-only); 14 packages; implementation **DENIED**",
-      "[`SUB_P1_AUDIT_MANIFEST.md`](../../billing-saas/audits/subscription-management/SUB_P1_AUDIT_MANIFEST.md)",
-      "exact-head CI pending on audit PR HEAD",
-      "Owner merge docs PR; authorize SUB-P2 or STI-P1 separately"
+      "14 audit packages; 45/45 predecessor SUB inventory + 3 extension; **AUDIT_COMPLETENESS PASS**; product health **FAIL**; prod **NO-GO**",
+      "[`audits/subscription-management/SUB_P1_AUDIT_MANIFEST.md`](../../billing-saas/audits/subscription-management/SUB_P1_AUDIT_MANIFEST.md) · [`SUB_P1_FINAL_AUDIT_CERTIFICATION.md`](../../billing-saas/audits/subscription-management/SUB_P1_FINAL_AUDIT_CERTIFICATION.md)",
+      "exact-head CI on audit PR HEAD after closeout",
+      "Owner merge docs PR; **STI-P1** runs in parallel (separate workstream); post SUB+STI merge → **CBE-P2** cross-workstream integration audit; **SUB-P2** implementation planning requires separate Owner admission"
     ]
   },
   "refs": [

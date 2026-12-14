@@ -20,6 +20,8 @@ SUB owns commercial intent, lifecycle commands, MA/org commercial UX, dual-plane
 - Invoice PDF/hosted URL availability.
 - PM SetupIntent vs portal parity.
 
+`STI_PARALLEL_WORKSTREAM_STATUS`: **RUNNING** (separate admission — SUB P1 does not open duplicate STI-P1)  
+`CBE_P2_INTEGRATION_GATE_PRESERVED`: **YES** — joint integration audit follows independent SUB-P1 + STI-P1 merge  
 `STI_CROSS_WORKSTREAM_HANDOFF_READY`: **YES**
 
 `PRICEBOOK_PLAN_INTEGRITY`: **PRESERVED**  

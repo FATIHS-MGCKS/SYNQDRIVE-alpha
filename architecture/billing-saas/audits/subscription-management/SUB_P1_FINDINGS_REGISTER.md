@@ -41,9 +41,10 @@ Severity: **P0** (commercial/security blocker), **P1** (major), **P2** (moderate
 |-------|-------|
 | `FINDINGS_TOTAL` | 30 |
 | `FINDINGS_P0` | 4 |
-| `FINDINGS_P1` | 12 |
-| `FINDINGS_P2` | 12 |
+| `FINDINGS_P1` | 11 |
+| `FINDINGS_P2` | 13 |
 | `FINDINGS_P3` | 2 |
-| `UNVERIFIED_RISKS_TOTAL` | 8 (runtime-blocked scenarios + perf + invoice UX) |
+| `FINDINGS_AGGREGATE_RECONCILED` | YES — counts derived from severity column above (SUB-F-001–030); prior terminal draft incorrectly listed P1=12 / P2=12 |
+| `UNVERIFIED_RISKS_TOTAL` | 8 — see `SUB_P1_UNVERIFIED_RISKS_REGISTER.md` (UR-001–UR-008) |
 
 Each finding includes expected vs actual behavior, financial/product-access impact, STI cross-deps, and remediation **direction only** (no implementation in P1) in package evidence files.

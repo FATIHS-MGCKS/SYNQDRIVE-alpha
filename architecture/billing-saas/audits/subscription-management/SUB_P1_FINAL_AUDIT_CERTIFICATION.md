@@ -5,7 +5,9 @@
 | Operation | `SYNQDRIVE_SUB_P1_COMPREHENSIVE_DEEP_AUDIT` |
 | Certification date | 2026-12-14 (Europe/Berlin) |
 | Branch | `cursor/sub-p1-comprehensive-deep-audit-a403` |
-| Remote HEAD (pre-push) | set at PR creation |
+| Prior audit push HEAD | `21ed86edbdff6b681f1720798f2a042cbbc36a6e` |
+| Rebased remote HEAD (closeout baseline) | `46354bfd33db5ee461448ac5cb065370782ac582` on `origin/main` @ `6d84fec88dfb85afda4ad5e947ba5ae1e37bb23f` |
+| Closeout operation | `SYNQDRIVE_SUB_P1_FINAL_CERTIFICATION_AND_MERGE_READINESS` (2026-12-14) |
 
 ## Exit gates
 
@@ -70,8 +72,22 @@
 
 ## Recommended next operation
 
-Owner merge SUB P1 docs PR → authorize **SUB-P2 implementation planning** (separate admission) and/or **STI-P1** parallel audit → designate test org → scripted runtime SC verification.
+1. Owner merge SUB P1 docs PR **#2715** (docs-only).
+2. **STI-P1** continues as an independent parallel workstream — do not duplicate STI admission from SUB.
+3. After SUB-P1 and STI-P1 are independently certified and merged → **CBE-P2 cross-workstream integration audit** (shared-interface reconciliation).
+4. **SUB-P2** implementation planning and entitlement convergence strategy require **separate Owner decisions** after CBE-P2 — not selected in SUB P1.
+
+## Targeted closeout (merge readiness)
+
+| Check | Status |
+|-------|--------|
+| Remote HEAD reconciled vs GitHub | YES — post-rebase `46354bfd3` |
+| MOI ledger hash / fragment render | Remediated via `moi-ledger-render.mjs --write` + SUB event fragment |
+| Findings aggregate vs table | YES — P0=4, P1=11, P2=13, P3=2 |
+| Unverified risks traceability | YES — UR-001–UR-008 |
+| Runtime boundaries preserved | YES — prod UNVERIFIED; 0/20 E2E runtime |
+| `MERGE_READINESS` | Pending exact-head CI green on final closeout push |
 
 ## CI
 
-Exact-head CI recorded on PR after push (`EXACT_HEAD_CI` field in operation return).
+Exact-head CI recorded on PR after closeout push (`EXACT_HEAD_CI` in terminal report).
