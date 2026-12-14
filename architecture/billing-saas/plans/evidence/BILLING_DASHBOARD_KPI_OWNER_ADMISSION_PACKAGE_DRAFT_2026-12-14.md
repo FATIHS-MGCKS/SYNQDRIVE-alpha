@@ -1,24 +1,28 @@
-# Draft Owner admission package — OD-MD-BILLING-BILATERAL-ADMIT
+# Owner admission package — OD-MD-BILLING-BILATERAL-ADMIT
 
 | Field | Value |
 |-------|-------|
-| **Status** | **DRAFT** — **`NOT_ADMITTED`** |
-| **Owner decision** | **OD-MD-BILLING-BILATERAL-ADMIT** — **PENDING** |
-| **Supersedes** | [`BILLING_DASHBOARD_KPI_OWNER_ADMISSION_PACKAGE_DRAFT_2026-12-13.md`](BILLING_DASHBOARD_KPI_OWNER_ADMISSION_PACKAGE_DRAFT_2026-12-13.md) (historical) |
+| **Status** | **`OWNER_APPROVAL_GRANTED`** — **`ADMITTED` effective `PENDING`** until Owner merges **Owner authorization PR** |
+| **Owner decision** | **OD-MD-BILLING-BILATERAL-ADMIT** — **`GRANTED`** (Serin Fatih, 2026-12-14 Project chat) |
+| **Supersedes** | Prior draft checklist rows pre-GRANTED |
 
-## Checklist (Owner)
+## Checklist (completed / pending)
 
-1. Confirm documentation certification PR [#2602](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2602) merged @ `063940c27`; CI [**49162174920**](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49162174920) **SUCCESS** @ `ab955e2ef`.
-2. Confirm parent Billing plan **`9993e654…`** and Dashboard bundle **`ab9b07f3…`** unchanged.
-3. Confirm frozen amendment bundle digest **`139df069…`** (manifest in [`BILLING_DASHBOARD_KPI_NORMATIVE_DIGEST_MANIFEST.md`](BILLING_DASHBOARD_KPI_NORMATIVE_DIGEST_MANIFEST.md)).
-4. Set live producer contract env **`BILLING_KPI_CONTRACT_SHA256=74b238ff7a2f1ae56b8424685aadd08f9fe24f21e35103f24e9b02c638c229f7`** (matches gate on current `main`).
-5. Merge **this** admission prep PR; then sign admission record per [`BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md`](../BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md).
+| # | Item | Status |
+|---|------|--------|
+| 1 | Documentation certification PR [#2602](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2602) @ `063940c27`; CI [**49162174920**](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49162174920) **SUCCESS** | **DONE** |
+| 2 | Final admission prep PR [#2701](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2701) @ `92cb0c05b`; CI [**49216065100**](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49216065100) **SUCCESS** | **DONE** |
+| 3 | Parent Billing **`9993e654…`** + Dashboard bundle **`ab9b07f3…`** unchanged | **DONE** |
+| 4 | Frozen bundle digest **`139df069…`** | **DONE** |
+| 5 | Live producer pin **`BILLING_KPI_CONTRACT_SHA256=74b238ff7a2f1ae56b8424685aadd08f9fe24f21e35103f24e9b02c638c229f7`** | **DONE** |
+| 6 | Owner **`GRANTED`** recorded in admission record | **DONE** (Phase A PR) |
+| 7 | Owner merges **authorization PR** → Coordinator post-merge attestation → **`ADMITTED`** | **PENDING** |
 
 ## Authorized after effective admission
 
 - **BILLING-KPI-PR1 … PR6** — dev CI only; autonomous merge per [`BILLING_DASHBOARD_KPI_AUTONOMOUS_IMPLEMENTATION_MATRIX.md`](BILLING_DASHBOARD_KPI_AUTONOMOUS_IMPLEMENTATION_MATRIX.md)
-- `BILLING_KPI_PRODUCER_ADMITTED=1` only after **BILLING-KPI-PR6**
+- `BILLING_KPI_PRODUCER_ADMITTED=1` only after **BILLING-KPI-PR6** + §E integrity
 
 ## Excluded
 
-Production deploy, Stripe LIVE, MOI activation, parent plan edits, immutable Dashboard bundle edits, autonomous merge of admission prep PR.
+Production deploy, Stripe LIVE, MOI activation, parent plan edits, immutable Dashboard bundle edits, autonomous merge of authorization PR.
