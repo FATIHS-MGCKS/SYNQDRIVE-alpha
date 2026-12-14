@@ -29,5 +29,5 @@ See [`CBE_P0_SCOPE_ALLOCATION_MATRIX.md`](CBE_P0_SCOPE_ALLOCATION_MATRIX.md).
 Each JSON item includes: `inventoryId`, `name`, `path`, `module`, `componentType`, `responsibility`, `lifecycle`, dependencies, `existingAuthority`, `historicalFindings`, `testReferences`, `evidenceReference`, `assignedDeepAuditOwner`, `discoveryStatus`, `outstandingVerification`, `scopeAllocation`.
 
 **INVENTORY_ITEMS_WITH_EVIDENCE:** 112 (each row has `evidenceReference` or path proof).  
-**INVENTORY_ITEMS_ALLOCATED:** 110 (all except **UNRESOLVED** rows HF-010/HF-014 class).  
-**INVENTORY_ITEMS_UNRESOLVED:** 2 (`UNRESOLVED` allocation).
+**INVENTORY_ITEMS_ALLOCATED:** 112 (closeout 2026-12-14 — see [`CBE_P0_INVENTORY_CLOSEOUT_DISPOSITIONS.md`](CBE_P0_INVENTORY_CLOSEOUT_DISPOSITIONS.md)).  
+**INVENTORY_ITEMS_UNRESOLVED:** 0.

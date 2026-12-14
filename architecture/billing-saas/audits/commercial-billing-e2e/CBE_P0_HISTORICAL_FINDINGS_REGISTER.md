@@ -13,11 +13,11 @@ Findings are **not** closed because a related PR merged. Allocated for **revalid
 | **HF-007** | Open 2B.1 SoT / 2B.5 reconciliation / 2B.7 guards drafts | PRs **#966, #969, #971** | Not merged | **SUB** / **STI** |
 | **HF-008** | KPI port **DTO drift** (security/financial reviews 2026-12-13/14) | `plans/evidence/BILLING_DASHBOARD_KPI_*` | Amendment **PENDING_EFFECTIVE** | **EXISTING_KPI** |
 | **HF-009** | Registry row stale vs P3–P7 ledger | `SYNQDRIVE_RENTAL_ARCHITECTURE.md` header 2026-12-08 | Registry validator still passes | **OTHER_EXISTING_AUTHORITY** |
-| **HF-010** | WBI matrix claims **AUTHORITY_ACTIVE** for billing/users | `WBI_AUTHORITY_BOUNDARY_MATRIX.md` | Contradicts registry | **UNRESOLVED** governance |
+| **HF-010** | WBI matrix claims **AUTHORITY_ACTIVE** for billing/users | `WBI_AUTHORITY_BOUNDARY_MATRIX.md` | Contradicts registry (`AUDIT_IN_PROGRESS`) | **DOCUMENTATION_ONLY** — CBE-INV-0103 closeout; WhatsApp maintainer revalidation optional |
 | **HF-011** | Legacy `POST /billing/subscriptions` bypasses command inbox | Code + discovery | Active code | **SUB** |
 | **HF-012** | Competing mutation: products assign vs subscription assign | Independent review M1 | Active | **SUB** |
 | **HF-013** | Tenant billing e2e gap (Playwright covers MA pricebook only) | D10 discovery | Open | **SUB** |
-| **HF-014** | `docs/billing/*` parallel to `architecture/billing-saas` | docs pack | Legacy | **UNRESOLVED** doc reconcile |
+| **HF-014** | `docs/billing/*` parallel to `architecture/billing-saas` | docs pack | Legacy | **SUB** revalidation (CBE-INV-0075); non-material SSOT drift |
 
 ### PR seeds verified
 

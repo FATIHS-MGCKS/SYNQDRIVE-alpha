@@ -3,7 +3,8 @@
 | Field | Value |
 |-------|-------|
 | Discovery date (Europe/Berlin) | 2026-12-14 |
-| Latest remote `main` SHA | `3df2b60d96c02e0f56fafb5c0b191b3635d019d9` |
+| Latest remote `main` SHA (closeout verify) | `a75cd36a743d362789b9a49f17cb3dede5dfebad` |
+| P0 discovery baseline (unchanged) | `3df2b60d96c02e0f56fafb5c0b191b3635d019d9` |
 | Discovery baseline SHA | `3df2b60d96c02e0f56fafb5c0b191b3635d019d9` |
 | P7 integrated cert merge SHA (ledger) | `c274ab90746eb2a089c59904f7e8158c58be5dfb` ([#2628](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2628)) |
 | Admitted P3–P7 plan SHA | `9993e65488c151a2612f809ce45091c00ade1635` |
@@ -30,7 +31,9 @@
 
 **PRODUCTION_BASELINE_VERIFIED:** **NO** (P0 prohibition on new production access).
 
-**REPOSITORY_PRODUCTION_DRIFT_STATUS:** **LIKELY_BEHIND** — certified billing implementation on `main` (@ `c274ab90+`) is ahead of last documented production SHAs; exact delta **UNVERIFIED** without deploy attestation refresh.
+**PRODUCTION_EVIDENCE_DEFERRED:** **YES** — runtime parity, drift quantification, and F.S Mobility reproduction require separate Owner-authorized production or staging evidence. Do **not** infer drift magnitude from repository merge state alone.
+
+**REPOSITORY_PRODUCTION_DRIFT_STATUS:** **UNVERIFIED** (deferred; historical docs suggest behind but not confirmed at closeout).
 
 ## Open billing-related branches / PRs (sample)
 

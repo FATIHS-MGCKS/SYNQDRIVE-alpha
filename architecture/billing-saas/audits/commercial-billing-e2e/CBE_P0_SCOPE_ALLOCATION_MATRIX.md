@@ -12,14 +12,16 @@ Derived from `CBE_P0_SYSTEM_INVENTORY.json` (112 rows). Counts by `scopeAllocati
 | **OTHER_EXISTING_AUTHORITY** | 6 | Products catalog, registry, voice billing |
 | **SHARED_INTERFACE** | 10 | Outbox, guards, api clients, entitlements read |
 | **OUT_OF_SCOPE_WITH_JUSTIFICATION** | 10 | Connect, rental OrgInvoice, operator shell, email admin |
-| **UNRESOLVED** | 2 | Legacy docs pack, WBI matrix staleness |
+| **UNRESOLVED** | 0 | Closeout: CBE-INV-0075 → OTHER_EXISTING_AUTHORITY; CBE-INV-0103 → OUT_OF_SCOPE |
 
 **STI_SCOPE_ITEMS:** 22  
 **SUB_SCOPE_ITEMS:** 45  
 **SHARED_INTERFACE_ITEMS:** 10  
-**EXISTING_WORKSTREAM_ITEMS:** 23 (pricebook + dashboard + KPI + other)  
-**OUT_OF_SCOPE_ITEMS:** 10  
-**UNRESOLVED_SCOPE_ITEMS:** 2  
+**EXISTING_WORKSTREAM_ITEMS:** 24 (pricebook + dashboard + KPI + other; +0075 legacy doc under billing authority)  
+**OUT_OF_SCOPE_ITEMS:** 11 (+ WBI matrix cross-ref)  
+**UNRESOLVED_SCOPE_ITEMS:** 0  
+
+Shared interface detail: [`CBE_P0_SHARED_INTERFACE_REGISTER.md`](CBE_P0_SHARED_INTERFACE_REGISTER.md).  
 
 ### Shared interfaces (producer → consumer)
 

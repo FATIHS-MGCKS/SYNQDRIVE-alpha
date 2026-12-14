@@ -48,6 +48,9 @@ Bounded inventory and scope allocation for the commercial billing ecosystem. **N
 | STI deep-audit handoff | `CBE_P0_STI_DEEP_AUDIT_HANDOFF.md` |
 | SUB deep-audit handoff | `CBE_P0_SUB_DEEP_AUDIT_HANDOFF.md` |
 | Independent discovery review | `CBE_P0_INDEPENDENT_DISCOVERY_REVIEW.md` |
+| Closeout dispositions | `CBE_P0_INVENTORY_CLOSEOUT_DISPOSITIONS.md` |
+| Shared interface register | `CBE_P0_SHARED_INTERFACE_REGISTER.md` |
+| Independent closeout review | `CBE_P0_INDEPENDENT_CLOSEOUT_REVIEW.md` |
 | P0 certification | `CBE_P0_FINAL_DISCOVERY_CERTIFICATION.md` |
 
 ## Inventory method

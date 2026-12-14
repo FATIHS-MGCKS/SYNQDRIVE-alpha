@@ -5,7 +5,8 @@
 | Operation | `SYNQDRIVE_COMMERCIAL_BILLING_E2E_P0_DISCOVERY` |
 | Phase | P0 |
 | Certification date | 2026-12-14 (Europe/Berlin) |
-| Verdict | **PASS** |
+| Verdict | **PASS** (discovery + **closeout** 2026-12-14) |
+| Closeout artifacts | `CBE_P0_INVENTORY_CLOSEOUT_DISPOSITIONS.md`, `CBE_P0_SHARED_INTERFACE_REGISTER.md`, `CBE_P0_INDEPENDENT_CLOSEOUT_REVIEW.md` |
 
 ## Exit gate checklist
 
@@ -13,7 +14,7 @@
 |------|-----|
 | All discovery packages complete (10/10) | YES |
 | Inventory traceable (`CBE_P0_SYSTEM_INVENTORY.json`) | YES |
-| Surfaces allocated | YES (2 UNRESOLVED doc conflicts only) |
+| Surfaces allocated | YES (**112/112** after closeout) |
 | Owner observations registered | YES (11/11) |
 | Historical findings for revalidation | YES (HF-001–014) |
 | Shared interfaces identified | YES |

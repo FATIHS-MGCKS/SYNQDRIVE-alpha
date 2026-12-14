@@ -2,6 +2,15 @@
 
 **Stripe Integration (STI)** — external payment infrastructure, sync, webhooks, reconciliation, environment correctness.
 
+## Dual entitlement plane — STI synchronization scope
+
+When **SUB** mutates `BillingSubscription` / items (lifecycle, assign, cancel), **STI** must verify:
+
+- `BillingStripeSyncListenerService` / `StripeSubscriptionOrchestratorService` / webhooks keep Stripe subscription status aligned with DB intent.
+- Gaps where **operational** `OrganizationProduct` changes do **not** trigger Stripe sync (expected) vs commercial changes that **must** trigger sync (failure mode for OBS-001/003 display drift).
+
+No entitlement unification work in STI — only provider mirror correctness and reconciliation.
+
 ## Objectives
 
 1. Verify Stripe TEST/LIVE separation and account identity on catalog mappings end-to-end.

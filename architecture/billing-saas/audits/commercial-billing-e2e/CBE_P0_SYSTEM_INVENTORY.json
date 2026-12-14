@@ -834,8 +834,8 @@
       "historicalFindings": "P2-P3",
       "testReferences": "postgres specs",
       "evidenceReference": "schema",
-      "assignedDeepAuditOwner": "COMPLETE",
-      "discoveryStatus": "",
+      "assignedDeepAuditOwner": "STI+SUB",
+      "discoveryStatus": "COMPLETE",
       "outstandingVerification": "",
       "scopeAllocation": "SHARED_INTERFACE"
     },
@@ -1419,14 +1419,14 @@
       "lifecycle": "LEGACY",
       "incomingDependencies": "\u2014",
       "outgoingDependencies": "\u2014",
-      "existingAuthority": "\u2014",
-      "historicalFindings": "\u2014",
+      "existingAuthority": "architecture/billing-saas/ (canonical); legacy docs pack non-binding",
+      "historicalFindings": "HF-014",
       "testReferences": "\u2014",
       "evidenceReference": "D07",
-      "assignedDeepAuditOwner": "UNRESOLVED",
+      "assignedDeepAuditOwner": "SUB",
       "discoveryStatus": "COMPLETE",
-      "outstandingVerification": "",
-      "scopeAllocation": "UNRESOLVED"
+      "outstandingVerification": "SUB HF-014: verify no SSOT citations to this path; optional Owner-directed legacy banner",
+      "scopeAllocation": "OTHER_EXISTING_AUTHORITY"
     },
     {
       "inventoryId": "CBE-INV-0076",
@@ -1951,14 +1951,14 @@
       "lifecycle": "DEPRECATED",
       "incomingDependencies": "\u2014",
       "outgoingDependencies": "\u2014",
-      "existingAuthority": "conflict",
-      "historicalFindings": "\u2014",
+      "existingAuthority": "architecture/whatsapp/ (WBI matrix); billing registry supersedes lifecycle row",
+      "historicalFindings": "HF-010",
       "testReferences": "\u2014",
       "evidenceReference": "D01",
-      "assignedDeepAuditOwner": "UNRESOLVED",
+      "assignedDeepAuditOwner": "NONE (WhatsApp WBI maintainer)",
       "discoveryStatus": "COMPLETE",
-      "outstandingVerification": "",
-      "scopeAllocation": "UNRESOLVED"
+      "outstandingVerification": "HF-010 doc-only: registry AUDIT_IN_PROGRESS vs matrix AUTHORITY_ACTIVE for Billing; no billing code dependency",
+      "scopeAllocation": "OUT_OF_SCOPE_WITH_JUSTIFICATION"
     },
     {
       "inventoryId": "CBE-INV-0104",
