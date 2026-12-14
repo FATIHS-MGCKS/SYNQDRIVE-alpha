@@ -1,0 +1,22 @@
+# BILLING-KPI-PR1…PR6 — autonomous implementation / merge matrix
+
+**Effective only after** Owner records **OD-MD-BILLING-BILATERAL-ADMIT**, merges the admission-record PR, and sets [`BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md`](../BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md) to **`ADMITTED`** with admitted amendment merge SHA.
+
+Until then: **`AUTONOMOUS_EXECUTION_ACTIVE=NO`** · **`IMPLEMENTATION_AUTHORIZED=NO`**.
+
+| PR class | Autonomous merge | Preconditions |
+|----------|------------------|---------------|
+| **Owner admission prep PR** (this docs bundle) | **DENIED** | Owner merge only; does not activate execution |
+| **BILLING-KPI-PR1** | **AUTHORIZED** (post-admit) | Admitted SHA on `main`; P3–P7 RELEASE_READY baseline; contract SHA gate; independent review PASS |
+| **BILLING-KPI-PR2** | **AUTHORIZED** (post-admit) | PR1 exit; disposable PG / billing CI; no Stripe LIVE |
+| **BILLING-KPI-PR3** | **AUTHORIZED** (post-admit) | PR2 exit; P5-KPI-07 acceptance |
+| **BILLING-KPI-PR4** | **AUTHORIZED** (post-admit) | PR3 exit; `getReconciliationDriftCount` → `{ driftCount }` |
+| **BILLING-KPI-PR5** | **AUTHORIZED** (post-admit) | PR4 exit; HTTP read + P5-IAM-02/03 specs |
+| **BILLING-KPI-PR6** | **AUTHORIZED** (post-admit) | PR5 exit; `verify-billing-dashboard-kpi-gate.sh` `producer_required` PASS |
+| Amendment plan body change | **DENIED** | New Owner decision + new admitted SHA + digest refresh |
+| Parent Billing P3–P7 plan body | **DENIED** | Immutable `9993e654…` |
+| Master Dashboard admitted bundle body | **DENIED** | Immutable `ab9b07f3…` |
+| Normative port edits | **Bilateral Owner path** | Producer binds **operational** SHA on `main` |
+| Production deploy / Stripe LIVE / KPI production values | **DENIED** | Separate Owner authorization |
+
+Coordinator: [`architecture/CURSOR_PROJECTS_COORDINATOR.md`](../../../CURSOR_PROJECTS_COORDINATOR.md) §2 merge authorization defaults **DENIED** until this matrix is effective.
