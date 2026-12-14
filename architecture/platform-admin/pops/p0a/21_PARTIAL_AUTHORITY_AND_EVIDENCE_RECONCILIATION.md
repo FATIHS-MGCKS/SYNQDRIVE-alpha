@@ -77,13 +77,14 @@ Contract: `{workstream_id}/{yyyy-mm}/{event_id}.json` (`EVENT_LEDGER_CONTRACT.md
 | `a75cd36a7` | Original P0A discovery baseline |
 | `50a398e24` | HM-P3 scope doc (#2708) — integration context |
 | `018defb78` | Billing KPI admitted attestation (#2706) — billing partial reconciliation |
-| `018defb7859c3e607bbbda27c95a10c3c2f437d8` | Current `origin/main` @ final admin check |
+| `018defb7859c3e607bbbda27c95a10c3c2f437d8` | Billing KPI attestation merge (#2706) |
+| `e7adf101cf54bd85e278421f8b9b89b2afaa0d87` | Current `origin/main` @ 2026-12-14 merge reconciliation (CBE P0 #2709, V1.2 closeout #2703, HM-P3B reviews #2711, MAD P6-PR3 attestation) |
 
-P0A pack does not require re-discovery of entire platform; note main delta in parity doc.
+P0A pack does not require re-discovery of entire platform; intervening merges are **documentation / governance** and do not invalidate P0A code-verified findings. Note CBE P0 and MAD P6-PR3 as **adjacent workstreams** for P0B cross-walk only.
 
 ## Governance V1.2
 
-PR [#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2691) **merged** @ `ba664ba2a16c425e5449fdf3113763b40d57ec4b` (2026-12-14). Root `CURSOR_PROJECTS_COORDINATOR.md` on `main` may still show `PENDING_OWNER_MERGE` in header — **documentation drift on main**, not POPS scope. Effective orchestration: **V1 + V1.1 binding**; V1.2 text present with §15.3 activation record — verify post-merge refresh in separate governance PR if needed.
+PR [#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2691) merged @ `ba664ba2…`; lifecycle closeout [#2703](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2703) @ `210924a63…` reconciles **Amendment V1.2 ACTIVE** on `main` (header + §15.3). Effective orchestration for new coordination: **V1 + V1.1 + V1.2**.
 
 ## P0B coverage integrity (43 findings)
 
