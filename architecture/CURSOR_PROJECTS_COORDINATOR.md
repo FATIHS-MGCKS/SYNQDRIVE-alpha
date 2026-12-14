@@ -4,7 +4,7 @@
 
 **Amendment V1.1:** `ACTIVE` — sections **§17–§23** (§5.15–§5.21) are **binding** on `main` since Owner-approved merge of [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) @ `dbe573fb31bca03c701ed3fd53205ac3270a551f` (2026-12-11 UTC). Prior `PROPOSED` text on feature branches and frozen ledger rows are historical only.
 
-**Amendment V1.2:** `PENDING_OWNER_MERGE` — sections **§24–§29** (§5.22–§5.27) become **binding** on `main` **effective upon Owner merge** of [#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2691) (see **§15.3**). Until that merge, **V1.1 remains the sole active amendment** for orchestration behavior. Source integration: [`platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md`](platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md).
+**Amendment V1.2:** `ACTIVE` — sections **§24–§29** (§5.22–§5.27) are **binding** on `main` since Owner-approved merge of [#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2691) @ `ba664ba2a16c425e5449fdf3113763b40d57ec4b` (2026-12-14T04:08:31Z). Lifecycle reconciliation: **§15.3** + [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_2_ACTIVATION_CLOSEOUT_2026-12-14.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_2_ACTIVATION_CLOSEOUT_2026-12-14.md). Source integration (historical): [`platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md`](platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md).
 
 **Scope:** Repository-wide operational governance for **autonomous Cursor Projects** coordination within **SYNQDRIVE-alpha** (and delegated work in granted repositories). This document **does not** replace registered module authorities, the central module registry, platform master plan, DSRG production rules, or `.cursor/rules/*`.
 
@@ -428,16 +428,20 @@ BLOCKERS=<none|list>
 | Activation closeout evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_1_ACTIVATION_CLOSEOUT_2026-12-11.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_1_ACTIVATION_CLOSEOUT_2026-12-11.md) |
 | Incident driver | HM [#2594](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2594) / [#2595](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2595) stale-HEAD / mergeability stall (~24h) |
 
-### 15.3 Amendment V1.2 record (effective upon Owner merge)
+### 15.3 Amendment V1.2 record (immutable upon merge)
 
 | Field | Value |
 |-------|-------|
-| Amendment PR | [#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2691) — **Owner merge required**; autonomous merge **DENIED** |
+| Amendment PR | [#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2691) |
+| Verified merge SHA | `ba664ba2a16c425e5449fdf3113763b40d57ec4b` |
+| Certified PR HEAD | `195887b15927034e7300b17b8f1c7eb672fda385` |
+| Owner approval | Recorded via merge attestation (2026-12-14T04:08:31Z UTC) |
+| Lifecycle | **ACTIVE** — §24–§29 binding on `main` **in addition to** V1.1 |
 | Predecessor | MOI retirement [#2686](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2686) @ `8d2b8c35ea72655027d5fa0b535abf8056d73de5` |
+| Preparation evidence | [`platform-reorientation/evidence/COORDINATOR_V1_2_ACTIVATION_PREPARATION_2026-12-14.md`](platform-reorientation/evidence/COORDINATOR_V1_2_ACTIVATION_PREPARATION_2026-12-14.md) |
 | Owner credential retirement attestation | [`platform-reorientation/evidence/MOI_OWNER_CREDENTIAL_RETIREMENT_ATTESTATION_2026-12-14.md`](platform-reorientation/evidence/MOI_OWNER_CREDENTIAL_RETIREMENT_ATTESTATION_2026-12-14.md) (**Owner-attested** — not agent API-verified) |
-| Lifecycle until merge | **INACTIVE** — §24–§29 are preparatory text only |
-| Lifecycle after Owner merge | **ACTIVE** — §24–§29 binding **in addition to** V1.1; V1.0 core unchanged |
-| Autonomous Coordinator merge | **DENIED** for this activation PR (§13.1, §15 amendment row) |
+| Activation closeout evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_2_ACTIVATION_CLOSEOUT_2026-12-14.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_2_ACTIVATION_CLOSEOUT_2026-12-14.md) |
+| Activation PR merge policy | Autonomous Coordinator merge **DENIED** for #2691 (§13.1); Owner merged 2026-12-14 |
 | Non-goals (inherited) | No MOI merge controller, App executor, admission queue, exclusive ruleset, or replacement for GitHub merge |
 
 ---
