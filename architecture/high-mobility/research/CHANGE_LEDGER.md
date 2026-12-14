@@ -23,4 +23,5 @@
 | 2026-12-14 | P3-A scope: canonical VO activation PG/HTTP admission | #2696 `a921c4cd0` |
 | 2026-12-14 | P3-A independent technical + security reviews (scope PASS) | #2698 `c68675479` |
 | 2026-12-14 | P3-A implementation: register activation facade + PG canonical register tests | #2699 `3df2b60d9` |
-| 2026-12-14 | P3-B scope: concurrent exclusivity / cross-tenant identity PG admission | PR #2708 pending |
+| 2026-12-14 | P3-B scope: concurrent exclusivity / cross-tenant identity PG admission | #2708 `50a398e24` |
+| 2026-12-14 | P3-B independent technical + security reviews (scope PASS) | reviews PR pending |
