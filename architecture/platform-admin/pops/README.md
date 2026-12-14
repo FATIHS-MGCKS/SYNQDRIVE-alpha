@@ -13,7 +13,7 @@
 |-------|--------|------|
 | **POPS-P0A** Cross-workstream discovery | **MERGED** [#2712](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2712) @ `6d84fec88` | [`p0a/`](p0a/) |
 | **POPS-P0B** Deep audit | **OWNER REVIEW** [#2716](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2716) | [`p0b/`](p0b/) |
-| POPS-P1 Target architecture | Not authorized | — |
+| **POPS-P1** Target architecture | **IN PROGRESS** (`cursor/pops-p1-target-architecture-4548`) | [`p1/`](p1/) |
 
 ## P0A deliverable index
 
