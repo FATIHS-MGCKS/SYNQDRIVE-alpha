@@ -8,6 +8,9 @@
 | Predecessor | P6-PR2 stack closed on `main` @ `c0e3e5ec6e134ff1e1456a080d210daf13619ea3` |
 | MAD | MAD-35 |
 | PR | [#2705](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2705) |
+| Verified PR HEAD | `4c0aee3f8` |
+| Merge on `main` | `a75cd36a7` (#2705 squash) |
+| CI | **67/67** @ `4c0aee3f8` |
 | Production | **DENIED** |
 
 ## Deliverables
