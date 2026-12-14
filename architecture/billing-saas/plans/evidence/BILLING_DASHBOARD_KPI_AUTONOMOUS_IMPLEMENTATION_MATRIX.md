@@ -1,8 +1,8 @@
 # BILLING-KPI-PR1…PR6 — autonomous implementation / merge matrix
 
-**Effective only after** Owner records **OD-MD-BILLING-BILATERAL-ADMIT**, merges the admission-record PR, and sets [`BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md`](../BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md) to **`ADMITTED`** with admitted amendment merge SHA.
+**Effective only after** Owner **`GRANTED`** (**OD-MD-BILLING-BILATERAL-ADMIT**) is recorded, Owner merges the **Owner authorization PR**, Coordinator completes post-merge verification attestation, and [`BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md`](../BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md) reads **`ADMITTED`** with admitted amendment merge SHA **`063940c27efac99b7bd80c5956a72040442ec9e8`**.
 
-Until then: **`AUTONOMOUS_EXECUTION_ACTIVE=NO`** · **`IMPLEMENTATION_AUTHORIZED=NO`**.
+Until effective **`ADMITTED`**: **`AUTONOMOUS_EXECUTION_ACTIVE=NO`** · **`IMPLEMENTATION_AUTHORIZED=NO`** · BILLING-KPI-PR1…PR6 merge **DENIED**.
 
 | PR class | Autonomous merge | Preconditions |
 |----------|------------------|---------------|

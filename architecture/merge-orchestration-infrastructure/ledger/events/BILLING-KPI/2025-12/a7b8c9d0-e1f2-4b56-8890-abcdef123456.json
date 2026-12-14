@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a7b8c9d0-e1f2-4b56-8890-abcdef123456",
+  "workstream_id": "BILLING-KPI",
+  "occurred_at": "2026-12-14T07:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "BILLING-KPI-OWNER-AUTHORIZATION-GRANTED",
+      "2026-12-14",
+      "Billing (SynqDrive SaaS)",
+      "(PR pending)",
+      "`SYNQDRIVE_BILLING_DASHBOARD_KPI_OWNER_AUTHORIZATION_AND_AUTONOMOUS_ACTIVATION` Phase A; **OWNER_APPROVAL_STATUS=GRANTED**; **PENDING_EFFECTIVE**; prep #2701 @ `92cb0c05b`; admitted amendment `063940c27`; bundle `139df069…`; port `74b238ff…`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Owner authorization docs PR; no BILLING-KPI runtime; **AUTONOMOUS_EXECUTION_ACTIVE=NO**",
+      "[`plans/BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md`](../billing-saas/plans/BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md) · [`plans/evidence/BILLING_DASHBOARD_KPI_OWNER_AUTHORIZATION_INDEPENDENT_REVIEW_2026-12-14.md`](../billing-saas/plans/evidence/BILLING_DASHBOARD_KPI_OWNER_AUTHORIZATION_INDEPENDENT_REVIEW_2026-12-14.md)",
+      "exact-head CI pending on authorization PR HEAD",
+      "Owner merge authorization PR → Phase B post-merge attestation → BILLING-KPI-PR1"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/plans/BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md",
+    "architecture/billing-saas/plans/evidence/BILLING_DASHBOARD_KPI_OWNER_AUTHORIZATION_INDEPENDENT_REVIEW_2026-12-14.md"
+  ]
+}
