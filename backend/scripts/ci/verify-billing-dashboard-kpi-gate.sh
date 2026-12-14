@@ -35,6 +35,9 @@ if ! grep -q 'OD-MD-BILLING-BILATERAL' "${BILATERAL_PATH}" || ! grep -q 'OWNER_A
   exit 1
 fi
 
+# producer_required: CI env BILLING_KPI_PRODUCER_ADMITTED=1 is a guarded knob only.
+# Governance requires admission record ADMITTED + merged producer PR1..PR6 + tests + PR6 cert evidence
+# (architecture/billing-saas/plans/evidence/BILLING_DASHBOARD_KPI_AMENDMENT_SCOPE_INTEGRITY_DISPOSITION_2026-12-14.md §E).
 if [[ "${GATE_MODE}" == "producer_required" ]]; then
   if [[ "${BILLING_KPI_PRODUCER_ADMITTED:-0}" != "1" ]]; then
     echo "verify-billing-dashboard-kpi-gate: BLOCKED_EXTERNAL — producer not admitted" >&2
