@@ -57,3 +57,4 @@ See `plans/P0_FINDINGS.md` and `contradictions/KNOWLEDGE_GAPS.md`.
 | Date | Slice | Note |
 |------|-------|------|
 | 2026-12-14 | HM-P3 P3-A | Register HTTP delegates via `HighMobilityRegisterActivationService`; HM_ONLY routes through existing VO convergence port when canonical flag armed; PG gate `HM_P3A_REGISTER_CANONICAL_PG` — evidence [`evidence/HM_P3_P3A_IMPLEMENTATION_2026-12-14.md`](evidence/HM_P3_P3A_IMPLEMENTATION_2026-12-14.md) |
+| 2026-12-14 | HM-P3 P3-B scope | Admission: exclusivity + cross-tenant identity PG tests — evidence [`evidence/HM_P3_P3B_SCOPE_2026-12-14.md`](evidence/HM_P3_P3B_SCOPE_2026-12-14.md) (#2708) |
