@@ -21,4 +21,5 @@
 | 2026-12-13 | P2-D implementation: unified app resolution + upgrade compatibility tests | #2693 `5c8aa7ae7` |
 | 2026-12-14 | HM-P2 phase exit attestation + HM-P3 kickoff scope (docs) | #2694 `9b93bc488` |
 | 2026-12-14 | P3-A scope: canonical VO activation PG/HTTP admission | #2696 `a921c4cd0` |
-| 2026-12-14 | P3-A independent technical + security reviews (scope PASS) | reviews PR pending |
+| 2026-12-14 | P3-A independent technical + security reviews (scope PASS) | #2698 `c68675479` |
+| 2026-12-14 | P3-A implementation: register activation facade + PG canonical register tests | implementation PR pending |

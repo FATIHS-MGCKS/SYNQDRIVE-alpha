@@ -2,6 +2,7 @@
 
 | Date | Change | Authority impact |
 |------|--------|------------------|
+| 2026-12-14 | **HM-P3-A register entry** — HM register HTTP facade delegates HM_ONLY through existing convergence port; PG gate `HM_P3A_REGISTER_CANONICAL_PG` (HM-owned harness reuses VO activation rail) | `HM_P3_P3A_IMPLEMENTATION_2026-12-14.md` (HM); no flag arm |
 | 2026-11-24 | **V2B-PR4 manual registration removal** — retire `POST /organizations/:orgId/vehicles`; Master manual create UI; OWN-1 superseded; OWN-2 N/A | `V2B_PR4_MANUAL_REGISTRATION_REMOVAL_2026-11-24.md` |
 | 2026-11-24 | **V2B-PR5 provider billing/outbox parity** — PG-05 PostgreSQL matrix; HM legacy vs canonical billing behavior documented | `V2B_PR5_PROVIDER_BILLING_OUTBOX_PARITY_2026-11-24.md` |
 | 2026-11-24 | **V2B-PR5 closeout** — PG-05-K/L crash-recovery + authoritative quantity delta; main reconciled @ `a7ac2867`; #2518 disposition | `V2B_PR5_PROVIDER_BILLING_OUTBOX_PARITY_2026-11-24.md` |

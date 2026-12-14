@@ -28,6 +28,7 @@ import { HighMobilityFleetService } from './high-mobility-fleet.service';
 import { HighMobilityVehicleLinkService } from './high-mobility-vehicle-link.service';
 import { HighMobilityWebhookService } from './high-mobility-webhook.service';
 import { HighMobilityRegistrationService } from './high-mobility-registration.service';
+import { HighMobilityRegisterActivationService } from './high-mobility-register-activation.service';
 import { HighMobilityStreamConfigService } from './high-mobility-stream-config.service';
 import { HighMobilityMqttConsumerService } from './high-mobility-mqtt-consumer.service';
 import { HighMobilityMqttV2Service } from './high-mobility-mqtt-v2.service';
@@ -85,6 +86,7 @@ import { VehicleRegistrationConvergenceModule } from '@modules/vehicle-onboardin
     HighMobilityVehicleLinkService,
     HighMobilityWebhookService,
     HighMobilityRegistrationService,
+    HighMobilityRegisterActivationService,
     HighMobilityStreamConfigService,
     HighMobilityMqttV2Service,
     HighMobilityTelemetryIngestionService,
