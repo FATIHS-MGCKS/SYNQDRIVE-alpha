@@ -5,7 +5,10 @@
 | Phase | P6 |
 | Inventory | P6-PR1 |
 | Acceptance | P6-ACT-01 |
-| Predecessor | P5 closed; `main` @ `e2e317870a77c8d2f94b480a2ed370b4e234542c` (P5-PR5 attest #2687) |
+| Predecessor | P5 closed; `main` @ `e2e317870` (P5-PR5 attest #2687) |
+| PR | [#2690](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2690) (MAD-30) |
+| Verified PR HEAD | `33191f4cb` |
+| Merge on `main` | `b7ac15c55` (#2690 squash) |
 | Production | **DENIED** |
 
 ## Deliverables
