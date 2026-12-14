@@ -2,8 +2,11 @@
 
 | Field | Value |
 |-------|-------|
-| `LATEST_MAIN_SHA` | `e7adf101cf54bd85e278421f8b9b89b2afaa0d87` |
-| `AUDIT_BASELINE_SHA` | `e7adf101cf54bd85e278421f8b9b89b2afaa0d87` |
+| `AUDIT_BASELINE_SHA` | `e7adf101cf54bd85e278421f8b9b89b2afaa0d87` (code read scope at CBE merge) |
+| `LATEST_MAIN_SHA` (closeout) | `6d84fec88dfb85afda4ad5e947ba5ae1e37bb23f` |
+| PR HEAD before closeout push | `46354bfd33db5ee461448ac5cb065370782ac582` |
+| Prior reported HEAD (superseded) | `21ed86edbdff6b681f1720798f2a042cbbc36a6e` |
+| `MAIN_ADVANCEMENT_RECONCILED` | YES — PR rebased; POPS-P0A ledger row retained via MOI render |
 | Audit branch | `cursor/sub-p1-comprehensive-deep-audit-a403` |
 | Predecessor discovery baseline | `3df2b60d96c02e0f56fafb5c0b191b3635d019d9` (CBE inventory generation) |
 | Production baseline | **UNVERIFIED** for this audit (no new production access authorized) |

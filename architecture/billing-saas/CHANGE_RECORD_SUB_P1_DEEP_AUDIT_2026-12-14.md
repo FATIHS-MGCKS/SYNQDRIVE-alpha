@@ -12,7 +12,9 @@
 
 Added `architecture/billing-saas/audits/subscription-management/` with manifest, 14 package evidence files, findings register (30 items), scenario matrix, and certification.
 
-Updated `AUDIT_MANIFEST.md` index row and append-only `PROGRESS_LEDGER.md` + MOI ledger event fragment under `ledger/events/SUB/2025-12/`.
+Updated `AUDIT_MANIFEST.md` index row and MOI ledger event fragment under `ledger/events/SUB/2025-12/` (path bucket per repository convention for December 2026 operations) + deterministic `PROGRESS_LEDGER.md` generated tail via `moi-ledger-render.mjs --write`.
+
+Closeout PR #2715: findings aggregate reconciliation (P1=11, P2=13), UR-001–UR-008 register, historical HF traceability, MOI hash remediation.
 
 ## Why
 

@@ -81,6 +81,7 @@ Comprehensive functional, architectural, and technical **read-only** audit of co
 | Owner observation revalidation | `SUB_P1_OWNER_OBSERVATION_REVALIDATION.md` |
 | Test evidence matrix | `SUB_P1_TEST_EVIDENCE_MATRIX.md` |
 | Runtime evidence gaps | `SUB_P1_RUNTIME_EVIDENCE_GAPS.md` |
+| Unverified risks register | `SUB_P1_UNVERIFIED_RISKS_REGISTER.md` |
 | STI cross-workstream handoff | `SUB_P1_STI_CROSS_WORKSTREAM_HANDOFF.md` |
 | Independent audit review | `SUB_P1_INDEPENDENT_AUDIT_REVIEW.md` |
 | Final certification | `SUB_P1_FINAL_AUDIT_CERTIFICATION.md` |
