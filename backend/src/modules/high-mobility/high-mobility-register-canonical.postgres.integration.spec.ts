@@ -105,7 +105,7 @@ function buildRegistrationService(
 
   it('fails closed when clearance is pending (no ACTIVE writer)', async () => {
     const orgId = await createOrg(prisma);
-    const { hmId } = await createApprovedHmMirror(prisma, orgId, 'PENDING');
+    const { hmId } = await createApprovedHmMirror(prisma, orgId, 'CLEARANCE_PENDING');
     const harness = createHmOnlyCanonicalPgHarness(prisma);
     const registration = buildRegistrationService(prisma, harness.hmOnlyCanonical);
 
