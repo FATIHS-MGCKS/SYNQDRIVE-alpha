@@ -1,10 +1,11 @@
 import { billingKpiBlockedExternal } from './billing-dashboard-kpi.types';
-import { BillingDashboardKpiBlockedExternalAdapter } from './billing-dashboard-kpi.blocked-external.adapter';
+import { BillingDashboardKpiProducerService } from '@modules/billing/dashboard-kpi/billing-dashboard-kpi-producer.service';
+import { BillingDashboardKpiProducerAdapter } from './billing-dashboard-kpi-producer.adapter';
 
 const WINDOW = { start: new Date('2026-01-01T00:00:00Z'), end: new Date('2026-01-31T23:59:59Z') };
 
 describe('P5-PR1 — BillingDashboardKpiPort consumer (P5-PRD-01 / P5-GATE-01)', () => {
-  const adapter = new BillingDashboardKpiBlockedExternalAdapter();
+  const adapter = new BillingDashboardKpiProducerAdapter(new BillingDashboardKpiProducerService());
 
   it('P5-PRD-01: exposes getProductAttribution on consumer port', async () => {
     const result = await adapter.getProductAttribution(WINDOW);
