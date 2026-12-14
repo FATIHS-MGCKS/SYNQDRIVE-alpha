@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe-provider-sync-schemas.v1.json",
+  "title": "CBE Provider Sync Schemas v1",
+  "description": "Design-level JSON Schema. Implementation owned per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md",
+  "definitions": {
+    "SchemaVersion": { "type": "string", "pattern": "^cbe\\.[a-z0-9-]+\\.v[0-9]+$" },
+    "UuidLocal": { "type": "string", "format": "uuid", "description": "Local org-scoped entity id namespace" },
+    "StripeId": { "type": "string", "description": "Stripe object id namespace sub_*, cus_*, in_*, etc." },
+    "CorrelationId": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "IdempotencyKey": { "type": "string", "minLength": 16, "maxLength": 255 },
+    "EventOrigin": {
+      "type": "string",
+      "enum": ["LIFECYCLE", "WEBHOOK", "OUTBOUND_SYNC", "RECONCILIATION", "MANUAL_OPERATOR"]
+    },
+    "LifecycleCommandRequest": {
+      "type": "object",
+      "required": ["schemaVersion", "commandName", "idempotencyKey", "correlationId", "organizationId", "billingSubscriptionId", "eventOrigin", "requestedAt"],
+      "properties": {
+        "schemaVersion": { "const": "cbe.lifecycle-command.v1" },
+        "commandName": {
+          "type": "string",
+          "enum": ["ApplyStripeSubscriptionProjection", "MarkPastDue", "ClearPastDue", "AcknowledgeScheduledCancel", "AcknowledgeTerminalCancel", "SyncProviderIdentifiers"]
+        },
+        "idempotencyKey": { "$ref": "#/definitions/IdempotencyKey" },
+        "correlationId": { "$ref": "#/definitions/CorrelationId" },
+        "stripeEventId": { "type": "string", "description": "Required when eventOrigin=WEBHOOK" },
+        "organizationId": { "$ref": "#/definitions/UuidLocal" },
+        "billingSubscriptionId": { "$ref": "#/definitions/UuidLocal" },
+        "stripeSubscriptionId": { "$ref": "#/definitions/StripeId" },
+        "eventOrigin": { "$ref": "#/definitions/EventOrigin" },
+        "requestedAt": { "type": "string", "format": "date-time" },
+        "payload": { "type": "object", "additionalProperties": true },
+        "providerFinancialFacts": {
+          "type": "object",
+          "description": "Read-only Stripe fields; not commercial policy",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "LifecycleCommandResult": {
+      "type": "object",
+      "required": ["schemaVersion", "correlationId", "status"],
+      "properties": {
+        "schemaVersion": { "const": "cbe.lifecycle-command-result.v1" },
+        "correlationId": { "$ref": "#/definitions/CorrelationId" },
+        "status": { "enum": ["ACCEPTED", "REJECTED", "DUPLICATE", "DEFERRED"] },
+        "rejectCode": { "type": "string" },
+        "outboxEventIds": { "type": "array", "items": { "$ref": "#/definitions/UuidLocal" } },
+        "lockVersion": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "SubscriptionChangedOutboxPayload": {
+      "type": "object",
+      "required": ["schemaVersion", "eventType", "aggregateId", "organizationId", "billingSubscriptionId", "eventOrigin", "sequence"],
+      "properties": {
+        "schemaVersion": { "const": "cbe.outbox.subscription-changed.v1" },
+        "eventType": { "const": "SUBSCRIPTION_CHANGED" },
+        "aggregateId": { "$ref": "#/definitions/UuidLocal", "description": "MUST be billingSubscriptionId UUID — not stripe sub_*" },
+        "organizationId": { "$ref": "#/definitions/UuidLocal" },
+        "billingSubscriptionId": { "$ref": "#/definitions/UuidLocal" },
+        "eventOrigin": { "$ref": "#/definitions/EventOrigin" },
+        "sequence": { "type": "integer", "minimum": 1, "description": "Monotonic per subscription" },
+        "correlationId": { "$ref": "#/definitions/CorrelationId" },
+        "idempotencyKey": { "$ref": "#/definitions/IdempotencyKey" },
+        "commercialSnapshot": { "type": "object" },
+        "skipOutboundSync": { "type": "boolean", "default": false }
+      }
+    },
+    "DiscountProjectionCommand": {
+      "type": "object",
+      "required": ["schemaVersion", "operation", "idempotencyKey", "billingDiscountId", "billingSubscriptionId", "organizationId"],
+      "properties": {
+        "schemaVersion": { "const": "cbe.discount-projection.v1" },
+        "operation": { "enum": ["CREATE_COUPON", "ATTACH", "UPDATE", "DETACH", "EXPIRE", "RECONCILE_DRIFT"] },
+        "idempotencyKey": { "$ref": "#/definitions/IdempotencyKey" },
+        "correlationId": { "$ref": "#/definitions/CorrelationId" },
+        "billingDiscountId": { "$ref": "#/definitions/UuidLocal" },
+        "billingSubscriptionId": { "$ref": "#/definitions/UuidLocal" },
+        "organizationId": { "$ref": "#/definitions/UuidLocal" },
+        "commercialClassification": { "type": "string" },
+        "percentOff": { "type": "number", "minimum": 0, "maximum": 100 },
+        "amountOffMinor": { "type": "integer", "minimum": 0 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 3 },
+        "validFrom": { "type": "string", "format": "date-time" },
+        "validTo": { "type": ["string", "null"], "format": "date-time" },
+        "itemScopes": { "type": "array", "items": { "type": "string" } },
+        "failSafeBlockCharges": { "type": "boolean", "default": true }
+      }
+    },
+    "InvoiceMirrorDTO": {
+      "type": "object",
+      "required": ["schemaVersion", "organizationId", "stripeInvoiceId", "status"],
+      "properties": {
+        "schemaVersion": { "const": "cbe.invoice-mirror.v1" },
+        "organizationId": { "$ref": "#/definitions/UuidLocal" },
+        "stripeInvoiceId": { "$ref": "#/definitions/StripeId" },
+        "billingSubscriptionId": { "$ref": "#/definitions/UuidLocal" },
+        "status": { "type": "string" },
+        "amountDueMinor": { "type": "integer" },
+        "currency": { "type": "string" },
+        "hostedInvoiceUrl": { "type": ["string", "null"], "format": "uri" },
+        "pdfUrl": { "type": ["string", "null"], "format": "uri" },
+        "lastSyncedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "PaymentMethodMirrorDTO": {
+      "type": "object",
+      "required": ["schemaVersion", "organizationId", "stripePaymentMethodId", "type"],
+      "properties": {
+        "schemaVersion": { "const": "cbe.payment-method-mirror.v1" },
+        "organizationId": { "$ref": "#/definitions/UuidLocal" },
+        "stripePaymentMethodId": { "$ref": "#/definitions/StripeId" },
+        "type": { "enum": ["card", "sepa_debit", "other"] },
+        "isDefault": { "type": "boolean" },
+        "last4": { "type": "string" },
+        "brand": { "type": "string" },
+        "expMonth": { "type": "integer" },
+        "expYear": { "type": "integer" },
+        "mandateStatus": { "type": "string" }
+      }
+    }
+  }
+}

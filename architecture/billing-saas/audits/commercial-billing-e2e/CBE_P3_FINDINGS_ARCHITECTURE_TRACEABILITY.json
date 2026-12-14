@@ -1,5 +1,5 @@
 {
-  "schema": "cbe.p3.findings_architecture_traceability.v1",
+  "schema": "cbe.p3.findings_architecture_traceability.v2",
   "sourceFindingsTotal": 58,
   "rows": [
     {
@@ -14,14 +14,26 @@
       "targetArchitectureComponent": "StripeApiVersionPolicy",
       "responsibleWorkstream": "STI",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "CBE-GATE-SF1",
+        "Owner decision OD-CBE-P2-005",
+        "STI master plan Phase A"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "RUNTIME_EVIDENCE_REQUIREMENT",
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-17",
+        "CAT-02"
+      ],
+      "contractAcceptanceTestIds": [
+        "CAT-02"
+      ],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F002",
@@ -35,7 +47,10 @@
       "targetArchitectureComponent": "ProviderSyncOrchestrator",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-005",
+        "Peer workstream contract review"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
@@ -43,7 +58,15 @@
         "COORDINATED_SHARED_IMPLEMENTATION",
         "OWNER_POLICY_DECISION",
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-18",
+        "CAT-02"
+      ],
+      "contractAcceptanceTestIds": [
+        "CAT-02"
+      ],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F003",
@@ -57,7 +80,13 @@
       "targetArchitectureComponent": "WebhookLifecycleAdapter",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "CBE-GATE-SF1",
+        "Owner decision OD-CBE-P2-005",
+        "Peer workstream contract review",
+        "cbe.lifecycle-command.v1",
+        "cbe.outbox.subscription-changed.v1"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
@@ -65,7 +94,15 @@
         "COORDINATED_SHARED_IMPLEMENTATION",
         "OWNER_POLICY_DECISION",
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-18",
+        "CAT-01"
+      ],
+      "contractAcceptanceTestIds": [
+        "CAT-01"
+      ],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F004",
@@ -79,7 +116,12 @@
       "targetArchitectureComponent": "StripeDiscountProjection",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "OD-CBE-P2-003",
+        "Owner decision OD-CBE-P2-003",
+        "Peer workstream contract review",
+        "cbe.discount-projection.v1"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
@@ -87,7 +129,17 @@
         "COORDINATED_SHARED_IMPLEMENTATION",
         "OWNER_POLICY_DECISION",
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-005",
+        "JA-SC-04",
+        "JA-SC-05",
+        "CAT-03"
+      ],
+      "contractAcceptanceTestIds": [
+        "CAT-03"
+      ],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F005",
@@ -102,7 +154,10 @@
       "responsibleWorkstream": "STI",
       "futureImplementationRequirement": "IMPLEMENT",
       "dependencies": [
-        "Pricebook P3-P7"
+        "OPD-04 prod gate",
+        "Owner decision OD-CBE-P2-006",
+        "Pricebook P3-P7",
+        "Pricebook P3-P7 admitted plan"
       ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T0_RELEASE_GATE",
@@ -111,7 +166,12 @@
         "EXISTING_AUTHORITY_DEPENDENCY",
         "INTENTIONAL_BOUNDARY_OR_RELEASE_GATE",
         "OWNER_POLICY_DECISION"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-19"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "RELEASE_GATE_BOUNDARY"
     },
     {
       "sourceFindingId": "STI-F006",
@@ -125,14 +185,22 @@
       "targetArchitectureComponent": "StripeIntegrationModule",
       "responsibleWorkstream": "STI",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-005"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "RUNTIME_EVIDENCE_REQUIREMENT",
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-18",
+        "JA-OBS-009"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F007",
@@ -146,14 +214,21 @@
       "targetArchitectureComponent": "StripeIntegrationModule",
       "responsibleWorkstream": "STI",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-005"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "RUNTIME_EVIDENCE_REQUIREMENT",
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-18"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F008",
@@ -167,14 +242,22 @@
       "targetArchitectureComponent": "StripeIntegrationModule",
       "responsibleWorkstream": "STI",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-004"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "RUNTIME_EVIDENCE_REQUIREMENT",
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-010",
+        "JA-SC-07"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F009",
@@ -188,13 +271,20 @@
       "targetArchitectureComponent": "StripeIntegrationModule",
       "responsibleWorkstream": "STI",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-005"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-001"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F010",
@@ -208,7 +298,10 @@
       "targetArchitectureComponent": "HybridPaymentMethodStack",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-004",
+        "Peer workstream contract review"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
@@ -216,7 +309,13 @@
         "COORDINATED_SHARED_IMPLEMENTATION",
         "OWNER_POLICY_DECISION",
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-010",
+        "JA-SC-07"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F011",
@@ -230,7 +329,10 @@
       "targetArchitectureComponent": "HybridPaymentMethodStack",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-004",
+        "Peer workstream contract review"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
@@ -238,7 +340,13 @@
         "COORDINATED_SHARED_IMPLEMENTATION",
         "OWNER_POLICY_DECISION",
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-007",
+        "JA-OBS-010"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F012",
@@ -253,14 +361,23 @@
       "targetArchitectureComponent": "InvoiceMirrorAndTenantUI",
       "responsibleWorkstream": "STI",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-004",
+        "Owner decision OD-CBE-P2-005"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "RUNTIME_EVIDENCE_REQUIREMENT",
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-009",
+        "JA-SC-13"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F013",
@@ -274,7 +391,10 @@
       "targetArchitectureComponent": "InvoiceMirrorAndTenantUI",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-004",
+        "Peer workstream contract review"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
@@ -282,7 +402,13 @@
         "COORDINATED_SHARED_IMPLEMENTATION",
         "STI_IMPLEMENTATION_PLANNING",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-009",
+        "JA-SC-13"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F014",
@@ -296,7 +422,10 @@
       "targetArchitectureComponent": "InvoiceMirrorAndTenantUI",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-004",
+        "Peer workstream contract review"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
@@ -305,7 +434,13 @@
         "RUNTIME_EVIDENCE_REQUIREMENT",
         "STI_IMPLEMENTATION_PLANNING",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-009",
+        "JA-SC-13"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F015",
@@ -319,14 +454,22 @@
       "targetArchitectureComponent": "InvoiceMirrorAndTenantUI",
       "responsibleWorkstream": "STI",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-004"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "STI_IMPLEMENTATION_PLANNING",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-009",
+        "JA-SC-13"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F016",
@@ -341,14 +484,22 @@
       "targetArchitectureComponent": "StripeIntegrationModule",
       "responsibleWorkstream": "STI",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-003",
+        "Owner decision OD-CBE-P2-005"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "RUNTIME_EVIDENCE_REQUIREMENT",
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-06"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F017",
@@ -363,7 +514,10 @@
       "responsibleWorkstream": "STI",
       "futureImplementationRequirement": "IMPLEMENT",
       "dependencies": [
-        "Pricebook P3-P7"
+        "Owner decision OD-CBE-P2-006",
+        "Pricebook P3-P7",
+        "Pricebook publish events",
+        "STI catalog worker"
       ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
@@ -372,7 +526,12 @@
         "EXISTING_AUTHORITY_DEPENDENCY",
         "RUNTIME_EVIDENCE_REQUIREMENT",
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-17"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F018",
@@ -386,13 +545,20 @@
       "targetArchitectureComponent": "StripeIntegrationModule",
       "responsibleWorkstream": "STI",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-005"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-18"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F019",
@@ -407,7 +573,7 @@
       "responsibleWorkstream": "STI",
       "futureImplementationRequirement": "IMPLEMENT",
       "dependencies": [
-        "Pricebook P3-P7"
+        "Owner decision OD-CBE-P2-006"
       ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
@@ -415,7 +581,12 @@
       "p2Dispositions": [
         "RUNTIME_EVIDENCE_REQUIREMENT",
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-15"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F020",
@@ -430,7 +601,11 @@
       "targetArchitectureComponent": "MasterOrgBillingSurfaces",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-004",
+        "Owner decision OD-CBE-P2-007",
+        "Peer workstream contract review"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
@@ -438,7 +613,12 @@
         "COORDINATED_SHARED_IMPLEMENTATION",
         "STI_IMPLEMENTATION_PLANNING",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-007"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F021",
@@ -453,7 +633,11 @@
       "targetArchitectureComponent": "LifecycleAndCancellationPolicy",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-002",
+        "Owner decision OD-CBE-P2-005",
+        "Peer workstream contract review"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
@@ -461,7 +645,13 @@
         "COORDINATED_SHARED_IMPLEMENTATION",
         "STI_IMPLEMENTATION_PLANNING",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-001",
+        "JA-SC-09"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F022",
@@ -475,13 +665,20 @@
       "targetArchitectureComponent": "StripeIntegrationModule",
       "responsibleWorkstream": "STI",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-005"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-17"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F023",
@@ -496,6 +693,9 @@
       "responsibleWorkstream": "STI",
       "futureImplementationRequirement": "IMPLEMENT",
       "dependencies": [
+        "BILLING_STRIPE_CATALOG_V2_CONSUMER_ENABLED Owner auth",
+        "OPD-04",
+        "Owner decision OD-CBE-P2-006",
         "Pricebook P3-P7"
       ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
@@ -504,7 +704,12 @@
       "p2Dispositions": [
         "EXISTING_AUTHORITY_DEPENDENCY",
         "INTENTIONAL_BOUNDARY_OR_RELEASE_GATE"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-19"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "RELEASE_GATE_BOUNDARY"
     },
     {
       "sourceFindingId": "STI-F024",
@@ -522,7 +727,14 @@
       "migrationReleaseRequirement": "NONE",
       "p2Dispositions": [
         "RUNTIME_EVIDENCE_REQUIREMENT"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-011",
+        "CBE-GATE-SF1"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "VERIFICATION_STRIPE_TEST_MODE",
+      "verificationNote": "Genuine Stripe Test Mode certification harness; does not replace SUB-F-030 production read-only."
     },
     {
       "sourceFindingId": "STI-F025",
@@ -540,7 +752,12 @@
       "migrationReleaseRequirement": "NONE",
       "p2Dispositions": [
         "RUNTIME_EVIDENCE_REQUIREMENT"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-011"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "VERIFICATION_STRIPE_TEST_MODE"
     },
     {
       "sourceFindingId": "STI-F026",
@@ -554,14 +771,24 @@
       "targetArchitectureComponent": "EntitlementBridgeReadBoundary",
       "responsibleWorkstream": "STI",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "EntitlementBridgeService",
+        "OD-CBE-P2-001",
+        "Owner decision OD-CBE-P2-001"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "INTENTIONAL_BOUNDARY_OR_RELEASE_GATE",
         "OWNER_POLICY_DECISION"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-003",
+        "JA-SC-03"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "INTENTIONAL_BOUNDARY_CONSUME_BRIDGE"
     },
     {
       "sourceFindingId": "STI-F027",
@@ -575,13 +802,20 @@
       "targetArchitectureComponent": "StripeIntegrationModule",
       "responsibleWorkstream": "STI",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-005"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-17"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "STI-F028",
@@ -595,7 +829,10 @@
       "targetArchitectureComponent": "MasterOrgBillingSurfaces",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-007",
+        "Peer workstream contract review"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
@@ -604,7 +841,12 @@
         "EXISTING_AUTHORITY_DEPENDENCY",
         "OWNER_POLICY_DECISION",
         "STI_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-14"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-001",
@@ -619,7 +861,11 @@
       "targetArchitectureComponent": "EntitlementBridgeService",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-001",
+        "Owner decision OD-CBE-P2-002",
+        "Peer workstream contract review"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
@@ -627,7 +873,13 @@
         "COORDINATED_SHARED_IMPLEMENTATION",
         "OWNER_POLICY_DECISION",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-002",
+        "JA-SC-01"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-002",
@@ -642,14 +894,23 @@
       "targetArchitectureComponent": "EntitlementBridgeService",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-001",
+        "Owner decision OD-CBE-P2-002"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "OWNER_POLICY_DECISION",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-002",
+        "JA-SC-02"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-003",
@@ -663,14 +924,22 @@
       "targetArchitectureComponent": "EntitlementBridgeService",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-002"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "OWNER_POLICY_DECISION",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-002",
+        "JA-SC-10"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-004",
@@ -684,13 +953,21 @@
       "targetArchitectureComponent": "MasterOrgBillingSurfaces",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-002"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-006",
+        "JA-SC-12"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-005",
@@ -704,13 +981,20 @@
       "targetArchitectureComponent": "MasterOrgBillingSurfaces",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-002"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-006"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-006",
@@ -724,7 +1008,12 @@
       "targetArchitectureComponent": "WebhookLifecycleAdapter",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "BillingDomainEventOutbox",
+        "CBE-GATE-SF1",
+        "Owner decision OD-CBE-P2-005",
+        "Peer workstream contract review"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
@@ -733,7 +1022,16 @@
         "OWNER_POLICY_DECISION",
         "STI_IMPLEMENTATION_PLANNING",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-17",
+        "JA-SC-18",
+        "CAT-01"
+      ],
+      "contractAcceptanceTestIds": [
+        "CAT-01"
+      ],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-007",
@@ -747,13 +1045,20 @@
       "targetArchitectureComponent": "LifecycleAndCancellationPolicy",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-002"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-001"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-008",
@@ -767,13 +1072,21 @@
       "targetArchitectureComponent": "LifecycleAndCancellationPolicy",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-002"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-12",
+        "JA-OBS-006"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-009",
@@ -787,14 +1100,23 @@
       "targetArchitectureComponent": "HybridPaymentMethodStack",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-004",
+        "Peer workstream contract review"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "COORDINATED_SHARED_IMPLEMENTATION",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-010",
+        "JA-SC-07"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-010",
@@ -808,14 +1130,21 @@
       "targetArchitectureComponent": "CommercialSubscriptionModule",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-002"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "RUNTIME_EVIDENCE_REQUIREMENT",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-008"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-011",
@@ -829,14 +1158,21 @@
       "targetArchitectureComponent": "CommercialSubscriptionModule",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-005"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "INTENTIONAL_BOUNDARY_OR_RELEASE_GATE",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-09"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-012",
@@ -850,14 +1186,23 @@
       "targetArchitectureComponent": "LifecycleAndCancellationPolicy",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-002",
+        "Peer workstream contract review"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "COORDINATED_SHARED_IMPLEMENTATION",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-09",
+        "JA-OBS-005"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-013",
@@ -872,14 +1217,23 @@
       "targetArchitectureComponent": "EntitlementBridgeService",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-001",
+        "Owner decision OD-CBE-P2-002"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "OWNER_POLICY_DECISION",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-002",
+        "JA-SC-10"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-014",
@@ -894,14 +1248,23 @@
       "targetArchitectureComponent": "EntitlementBridgeService",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-001",
+        "Owner decision OD-CBE-P2-002"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "OWNER_POLICY_DECISION",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-002",
+        "JA-SC-10"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-015",
@@ -915,14 +1278,21 @@
       "targetArchitectureComponent": "CommercialSubscriptionModule",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-001"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_OR_BOUNDARY",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "EXISTING_AUTHORITY_DEPENDENCY",
         "INTENTIONAL_BOUNDARY_OR_RELEASE_GATE"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-03"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "AUTHORITY_DEPENDENCY_FLEET"
     },
     {
       "sourceFindingId": "SUB-F-016",
@@ -936,7 +1306,12 @@
       "targetArchitectureComponent": "CommercialDiscountAuthority",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Financial preview service",
+        "Owner decision OD-CBE-P2-003",
+        "Peer workstream contract review",
+        "cbe.discount-projection.v1"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
@@ -944,7 +1319,13 @@
         "COORDINATED_SHARED_IMPLEMENTATION",
         "OWNER_POLICY_DECISION",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-005",
+        "JA-SC-04"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-017",
@@ -958,7 +1339,10 @@
       "targetArchitectureComponent": "CommercialDiscountAuthority",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-003",
+        "Peer workstream contract review"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
@@ -966,7 +1350,12 @@
         "COORDINATED_SHARED_IMPLEMENTATION",
         "OWNER_POLICY_DECISION",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-05"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-018",
@@ -980,14 +1369,22 @@
       "targetArchitectureComponent": "CommercialDiscountAuthority",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-003",
+        "Peer workstream contract review"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "COORDINATED_SHARED_IMPLEMENTATION",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-005"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-019",
@@ -1001,14 +1398,22 @@
       "targetArchitectureComponent": "CommercialDiscountAuthority",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-003",
+        "Peer workstream contract review"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "COORDINATED_SHARED_IMPLEMENTATION",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-05"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-020",
@@ -1024,7 +1429,10 @@
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
       "dependencies": [
-        "Pricebook P3-P7"
+        "Owner decision OD-CBE-P2-003",
+        "Owner decision OD-CBE-P2-006",
+        "PricebookMutationAuthorityService",
+        "pricing-resolver"
       ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
@@ -1032,7 +1440,13 @@
       "p2Dispositions": [
         "EXISTING_AUTHORITY_DEPENDENCY",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-004",
+        "JA-SC-20"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-021",
@@ -1046,7 +1460,12 @@
       "targetArchitectureComponent": "InvoiceMirrorAndTenantUI",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-004",
+        "Peer workstream contract review",
+        "Tenant invoice APIs",
+        "cbe.invoice-mirror.v1"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
@@ -1054,7 +1473,13 @@
         "COORDINATED_SHARED_IMPLEMENTATION",
         "STI_IMPLEMENTATION_PLANNING",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-009",
+        "JA-SC-13"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-022",
@@ -1068,14 +1493,22 @@
       "targetArchitectureComponent": "HybridPaymentMethodStack",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-004",
+        "Peer workstream contract review"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "COORDINATED_SHARED_IMPLEMENTATION",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-010"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-023",
@@ -1089,7 +1522,11 @@
       "targetArchitectureComponent": "MasterOrgBillingSurfaces",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "IAM granular slugs",
+        "OD-CBE-P2-007",
+        "Owner decision OD-CBE-P2-007"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
@@ -1097,7 +1534,12 @@
         "EXISTING_AUTHORITY_DEPENDENCY",
         "OWNER_POLICY_DECISION",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-14"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-024",
@@ -1111,13 +1553,20 @@
       "targetArchitectureComponent": "HybridPaymentMethodStack",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-004"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-010"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-025",
@@ -1131,13 +1580,20 @@
       "targetArchitectureComponent": "CommercialSubscriptionModule",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-002"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-008"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-026",
@@ -1151,14 +1607,22 @@
       "targetArchitectureComponent": "JointAcceptanceHarness",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-003"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "RUNTIME_EVIDENCE_REQUIREMENT",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-005",
+        "JA-SC-04"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "IMPLEMENTATION_REQUIRED"
     },
     {
       "sourceFindingId": "SUB-F-027",
@@ -1170,14 +1634,22 @@
       "targetArchitectureComponent": "CommercialSubscriptionModule",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "HF register",
+        "P7 release authorization"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T0_RELEASE_GATE",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "INTENTIONAL_BOUNDARY_OR_RELEASE_GATE",
         "RUNTIME_EVIDENCE_REQUIREMENT"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-011"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "RELEASE_GATE_P7"
     },
     {
       "sourceFindingId": "SUB-F-028",
@@ -1189,13 +1661,20 @@
       "targetArchitectureComponent": "CommercialSubscriptionModule",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "architecture/billing-saas authority"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_OR_BOUNDARY",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "EXISTING_AUTHORITY_DEPENDENCY"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "AUTHORITY_DOCS"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "DOCUMENTATION_HYGIENE"
     },
     {
       "sourceFindingId": "SUB-F-029",
@@ -1209,14 +1688,21 @@
       "targetArchitectureComponent": "CommercialSubscriptionModule",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "dependencies": [
+        "Owner decision OD-CBE-P2-001"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
       "evidenceTier": "T1_OR_BOUNDARY",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "INTENTIONAL_BOUNDARY_OR_RELEASE_GATE",
         "SUB_IMPLEMENTATION_PLANNING"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-SC-03"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "INTENTIONAL_BOUNDARY_LEGACY_RESOLVER"
     },
     {
       "sourceFindingId": "SUB-F-030",
@@ -1227,15 +1713,28 @@
       "approvedOwnerDecisions": [],
       "targetArchitectureComponent": "JointAcceptanceHarness",
       "responsibleWorkstream": "COORDINATED",
-      "futureImplementationRequirement": "IMPLEMENT",
-      "dependencies": [],
+      "futureImplementationRequirement": "VERIFICATION_ONLY",
+      "dependencies": [
+        "Owner-authorized production read-only access",
+        "F.S Mobility OBS context",
+        "Peer workstream contract review"
+      ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
-      "evidenceTier": "T3_STRIPE_TEST_MODE",
+      "evidenceTier": "T5_PRODUCTION_READ_ONLY_OWNER_AUTH",
       "migrationReleaseRequirement": "STAGED_ROLLOUT",
       "p2Dispositions": [
         "COORDINATED_SHARED_IMPLEMENTATION",
         "RUNTIME_EVIDENCE_REQUIREMENT"
-      ]
+      ],
+      "acceptanceScenarioIds": [
+        "JA-OBS-011",
+        "OBS-001",
+        "OBS-002"
+      ],
+      "contractAcceptanceTestIds": [],
+      "explicitDisposition": "VERIFICATION_PRODUCTION_READONLY_OWNER_AUTH",
+      "verificationNote": "Stripe Test Mode cannot substantiate historical production symptoms; distinct from STI-F024 T3 harness."
     }
-  ]
+  ],
+  "acceptanceAuthority": "CBE_P2_JOINT_ACCEPTANCE_MATRIX.md + CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md"
 }

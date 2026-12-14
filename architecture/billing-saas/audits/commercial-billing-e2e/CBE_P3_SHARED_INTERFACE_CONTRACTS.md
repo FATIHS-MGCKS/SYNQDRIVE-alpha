@@ -1,6 +1,7 @@
 # CBE-P3 — Shared interface contracts (10 + G01–G06)
 
-Supersedes **behavioral ambiguity** identified in CBE-P2; does not deploy runtime.
+Supersedes **behavioral ambiguity** identified in CBE-P2; does not deploy runtime.  
+**Schema precision:** `CBE_P3_SHARED_CONTRACT_SCHEMAS.md` | **Ownership:** `CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md`
 
 | ID | G | Interface | Producer | Consumer | Mutation | P3 contract change |
 |----|---|-----------|----------|----------|----------|---------------------|

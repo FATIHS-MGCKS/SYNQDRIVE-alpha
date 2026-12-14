@@ -14,6 +14,8 @@
 
 ## Prerequisites
 
+- **`CBE-GATE-SF1`** complete — implement lifecycle ingress + outbox v1 payloads.
+- Contract SSOT: SUB owns `contracts/cbe` type generation; STI reviews.
 - Lifecycle/outbox contract with STI (Phase A).
 - Open policy decisions OPD-01/02 resolved before dunning/free-license UX final.
 

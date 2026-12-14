@@ -17,3 +17,5 @@
 | Outbox + BullMQ workers | Billing infra | SUB/STI per event | Workers | Existing infra |
 
 **Rule:** Neither STI nor SUB may modify the other’s **owned** module without PR in both workstreams when `COORDINATED` row applies.
+
+**Authoritative exclusive file ownership:** `CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md` (supersedes ambiguous rows above for implementation).

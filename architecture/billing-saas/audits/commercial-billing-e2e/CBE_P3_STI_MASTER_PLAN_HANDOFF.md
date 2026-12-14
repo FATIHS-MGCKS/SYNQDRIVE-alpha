@@ -18,7 +18,8 @@
 
 ## Prerequisites
 
-- SUB lifecycle command contracts frozen (`CBE_P3_PROVIDER_SYNC_CONTRACT.md`).
+- **`CBE-GATE-SF1`** complete (`CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md`).
+- Contract SSOT: `CBE_P3_SHARED_CONTRACT_SCHEMAS.md` — **review only**; SUB implements type barrel.
 - Phase A integrity merged before discount/catalog projection production.
 
 ## Parallel safe (after Phase A)

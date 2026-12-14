@@ -2,7 +2,10 @@
 
 Version: **cbe.provider-sync.v1** (design; not deployed)
 
-## Shared DTOs (contract package location TBD in implementation — `architecture/billing-saas/contracts/`)
+**Precision:** `CBE_P3_SHARED_CONTRACT_SCHEMAS.md` + `architecture/billing-saas/contracts/cbe/cbe-provider-sync-schemas.v1.json`  
+**Ownership:** `CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md` | **Gate:** `CBE-GATE-SF1`
+
+## Shared DTOs (SSOT — single implementer per schema)
 
 | Contract | Producer | Consumer |
 |----------|----------|----------|

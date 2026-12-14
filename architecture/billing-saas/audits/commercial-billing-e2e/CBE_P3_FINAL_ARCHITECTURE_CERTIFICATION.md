@@ -98,3 +98,15 @@
 **MERGE_RECOMMENDATION:** Owner merge documentation PR after exact-head CI SUCCESS.
 
 **Next phase:** Independent STI and SUB **master implementation planning** — not execution.
+
+---
+
+## Contract closeout supplement (targeted)
+
+| Field | Value |
+|-------|-------|
+| SHARED_CONTRACT_SCHEMAS_COMPLETE | YES |
+| EXCLUSIVE_COMPONENT_OWNERSHIP_DEFINED | YES |
+| SHARED_FOUNDATION_GATE_DEFINED | CBE-GATE-SF1 |
+| FINDINGS_TRACEABILITY_SCHEMA | v2 |
+| INDEPENDENT_CONTRACT_CLOSEOUT | PASS (`CBE_P3_INDEPENDENT_CONTRACT_CLOSEOUT_REVIEW.md`) |
