@@ -36,4 +36,8 @@ export class BillingDashboardKpiBlockedExternalAdapter implements BillingDashboa
   getProductAttribution(_window: Parameters<BillingDashboardKpiPort['getProductAttribution']>[0]) {
     return Promise.resolve(billingKpiBlockedExternal());
   }
+
+  getBillingIncidentProjection() {
+    return Promise.resolve(billingKpiBlockedExternal());
+  }
 }

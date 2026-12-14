@@ -1,7 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { QueueMonitoringService } from '@modules/observability/queue-monitoring.service';
 import { PrismaService } from '@shared/database/prisma.service';
+import { BILLING_DASHBOARD_KPI_PORT } from '../ports/billing-dashboard-kpi.port';
+import type { BillingDashboardKpiPort } from '../ports/billing-dashboard-kpi.port';
+import type { BillingOverviewProjectionSource } from '../../../../synq/platform-operational-status/dashboard-projection.types';
 import { platformHealthSnapshotForIncidentComposition } from '../../../../synq/master-dashboard/p2b4-consumer-safe-error';
 import { buildDashboardIncidents } from '../../../../synq/platform-operational-status/platform-operational-dashboard-projection';
 import type { PlatformHealthProjectionSource } from '../../../../synq/platform-operational-status/dashboard-projection.types';
@@ -17,6 +20,7 @@ export class MasterDashboardActionCenterSectionReader {
     private readonly prisma: PrismaService,
     private readonly queueMonitoring: QueueMonitoringService,
     private readonly config: ConfigService,
+    @Inject(BILLING_DASHBOARD_KPI_PORT) private readonly billingKpiPort: BillingDashboardKpiPort,
   ) {}
 
   async readActionCenterSection(
@@ -37,9 +41,11 @@ export class MasterDashboardActionCenterSectionReader {
 
     const resilience = readMasterDashboardResilienceStatus(this.config, now);
 
+    const billing = await this.loadBillingIncidentProjection();
+
     const incidents = buildDashboardIncidents({
       platformHealth,
-      billing: null,
+      billing,
       resilience,
       supportCriticalOpen: 0,
       evaluatedAt,
@@ -52,5 +58,13 @@ export class MasterDashboardActionCenterSectionReader {
       evaluatedAt,
       asOf: evaluatedAt,
     });
+  }
+
+  private async loadBillingIncidentProjection(): Promise<BillingOverviewProjectionSource | null> {
+    const result = await this.billingKpiPort.getBillingIncidentProjection();
+    if (!result.ok) {
+      return null;
+    }
+    return result.value;
   }
 }

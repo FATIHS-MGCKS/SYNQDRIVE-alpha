@@ -60,6 +60,15 @@ export type BillingDashboardCommercialClassification =
   | 'TEST'
   | 'UNKNOWN';
 
+/** Inputs for `buildDashboardIncidents` commercial branch (P6-PR2). */
+export type BillingDashboardBillingIncidentProjection = {
+  readonly failedPayments?: number | null;
+  readonly reconciliationDrifts?: number | null;
+  readonly pastDueSubscriptions: number;
+  readonly stripeSyncErrors: number;
+  readonly missingPaymentMethods: number;
+};
+
 export type BillingDashboardProductAttributionRow = {
   readonly productCode: string;
   readonly minorUnits: number;

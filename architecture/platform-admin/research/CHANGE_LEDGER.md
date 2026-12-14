@@ -93,3 +93,4 @@
 | 2026-12-06 | P2B6 independent final acceptance on `main` @ `19121e7c8`; CI baseline run `47678085474` | read-only operation |
 | 2026-12-06 | P2B final governance closeout: PAD-DEC-026..028 (OD-P2B-15..17); P2A+P2B accepted in scope; inherited debt tracked; P2C entry authorized | documentation PR |
 | 2026-12-10 | P3–P9 formal plan admission prep: pin `ab9b07f36`; autonomous matrix 37 PRs; OD-MD-PLAN-ADMIT APPROVED; **AUTONOMOUS_EXECUTION_ACTIVE=NO** until admission PR merge | admission PR pending |
+| 2026-12-14 | P6-PR2: action_center v1.1.0 channelRollup + technicalAttentionPeak; BillingDashboardKpiPort.getBillingIncidentProjection consumer; P6-SEP-01..03 | branch `cursor/master-dashboard-p6-pr2-commercial-separation-86b3` |

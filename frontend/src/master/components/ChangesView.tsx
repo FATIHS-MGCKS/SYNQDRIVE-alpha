@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p6-pr2-commercial-separation-2026-12-14',
+    version: '4.9.5060',
+    title: 'MA-DASH P6-PR2 — commercial vs technical attention separation',
+    summary: [
+      'Action Center contract v1.1.0 adds channelRollup and technicalAttentionPeak; billing incidents via BillingDashboardKpiPort.getBillingIncidentProjection only.',
+      'Commercial Billing/Stripe items no longer elevate technical attention peak (P6-SEP-01 / PAD-CON-007).',
+      'When billing KPI producer is BLOCKED_EXTERNAL, commercial incidents are omitted and technical queue incidents remain.',
+    ],
+    reason: 'Master Dashboard V2 P6 DAG P6-PR2 after P6-PR1 close on main @ 1551c1f0e.',
+    previousBehavior: 'P6-PR1 deferred billing projection (billing: null); summary lacked per-channel rollup and technical peak.',
+    details: 'architecture/platform-admin/evidence/P6_PR2_COMMERCIAL_SEPARATION_2026-12-14.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-14T02:30:00.000Z',
+  },
+  {
     id: 'ma-dash-p6-pr1-action-center-2026-12-14',
     version: '4.9.5059',
     title: 'MA-DASH P6-PR1 — Action Center read-model section',

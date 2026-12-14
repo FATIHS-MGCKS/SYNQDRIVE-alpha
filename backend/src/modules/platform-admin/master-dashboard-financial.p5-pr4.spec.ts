@@ -129,6 +129,7 @@ function baseReadyPort(overrides: Partial<BillingDashboardKpiPort> = {}): Billin
     }),
     getCommercialClassification: jest.fn().mockResolvedValue({ ok: true, value: 'INTERNAL' }),
     getProductAttribution: jest.fn().mockResolvedValue({ ok: true, value: [] }),
+    getBillingIncidentProjection: jest.fn().mockResolvedValue(billingKpiBlockedExternal()),
     ...overrides,
   };
 }

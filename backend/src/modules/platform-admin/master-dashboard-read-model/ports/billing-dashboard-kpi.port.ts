@@ -1,4 +1,5 @@
 import type {
+  BillingDashboardBillingIncidentProjection,
   BillingDashboardCollectedCashKpi,
   BillingDashboardCommercialClassification,
   BillingDashboardInvoicedRecurringKpi,
@@ -29,4 +30,7 @@ export interface BillingDashboardKpiPort {
   getProductAttribution(
     window: BillingDashboardKpiWindow,
   ): Promise<BillingDashboardKpiResult<readonly BillingDashboardProductAttributionRow[]>>;
+  getBillingIncidentProjection(): Promise<
+    BillingDashboardKpiResult<BillingDashboardBillingIncidentProjection>
+  >;
 }

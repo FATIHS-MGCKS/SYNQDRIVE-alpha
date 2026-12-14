@@ -134,6 +134,7 @@ describe('Master Dashboard P5-PR3 cash + receivables + usage', () => {
       }),
       getCommercialClassification: jest.fn().mockResolvedValue({ ok: true, value: 'COMMERCIAL' }),
       getProductAttribution: jest.fn().mockResolvedValue({ ok: true, value: [] }),
+      getBillingIncidentProjection: jest.fn().mockResolvedValue(billingKpiBlockedExternal()),
     };
 
     const composer = buildComposer(port);
@@ -178,6 +179,7 @@ describe('Master Dashboard P5-PR3 cash + receivables + usage', () => {
       getReconciliationDriftCount: jest.fn().mockResolvedValue(billingKpiBlockedExternal()),
       getCommercialClassification: jest.fn().mockResolvedValue({ ok: true, value: 'COMMERCIAL' }),
       getProductAttribution: jest.fn().mockResolvedValue({ ok: true, value: [] }),
+      getBillingIncidentProjection: jest.fn().mockResolvedValue(billingKpiBlockedExternal()),
     };
     const reader = new MasterDashboardFinancialSectionReader(port);
     const result = await reader.readBillingSnapshotSection({

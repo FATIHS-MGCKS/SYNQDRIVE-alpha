@@ -11,6 +11,10 @@ describe('P5-PR1 — BillingDashboardKpiPort consumer (P5-PRD-01 / P5-GATE-01)',
     expect(result).toEqual(billingKpiBlockedExternal());
   });
 
+  it('P6-PR2: getBillingIncidentProjection fail-closed on stub', async () => {
+    expect(await adapter.getBillingIncidentProjection()).toEqual(billingKpiBlockedExternal());
+  });
+
   it('fail-closed stub returns BLOCKED_EXTERNAL for all port methods', async () => {
     expect(await adapter.getContractedMrr(WINDOW)).toEqual(billingKpiBlockedExternal());
     expect(await adapter.getInvoicedRecurring(WINDOW)).toEqual(billingKpiBlockedExternal());

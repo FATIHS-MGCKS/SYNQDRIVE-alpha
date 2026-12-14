@@ -1,4 +1,4 @@
-export const MASTER_DASHBOARD_ACTION_CENTER_SECTION_CONTRACT_VERSION = '1.0.0' as const;
+export const MASTER_DASHBOARD_ACTION_CENTER_SECTION_CONTRACT_VERSION = '1.1.0' as const;
 
 export const MASTER_DASHBOARD_ACTION_CENTER_MAX_ITEMS = 50 as const;
 
@@ -20,6 +20,13 @@ export interface MasterDashboardActionCenterItemV1 {
   onsetAuthoritative: boolean;
 }
 
+export type MasterDashboardActionCenterChannelCountsV1 = {
+  criticalCount: number;
+  warningCount: number;
+};
+
+export type MasterDashboardActionCenterTechnicalPeakV1 = 'none' | 'warning' | 'critical';
+
 export interface MasterDashboardActionCenterSectionPayloadV1 {
   contractVersion: typeof MASTER_DASHBOARD_ACTION_CENTER_SECTION_CONTRACT_VERSION;
   asOf: string;
@@ -27,6 +34,8 @@ export interface MasterDashboardActionCenterSectionPayloadV1 {
     totalCount: number;
     criticalCount: number;
     warningCount: number;
+    channelRollup: Record<MasterDashboardActionCenterChannelV1, MasterDashboardActionCenterChannelCountsV1>;
+    technicalAttentionPeak: MasterDashboardActionCenterTechnicalPeakV1;
   };
   items: MasterDashboardActionCenterItemV1[];
   truncated: boolean;

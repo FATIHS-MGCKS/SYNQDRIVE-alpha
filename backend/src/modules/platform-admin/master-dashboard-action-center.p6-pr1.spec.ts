@@ -159,11 +159,18 @@ describe('Master Dashboard P6-PR1 action center (P6-ACT-01)', () => {
       }),
     };
     const config = { get: jest.fn().mockReturnValue(undefined) } as unknown as ConfigService;
+    const billingKpiPort = {
+      getBillingIncidentProjection: jest.fn().mockResolvedValue({
+        ok: false,
+        error: { code: 'BLOCKED_EXTERNAL', message: 'test stub' },
+      }),
+    };
 
     const reader = new MasterDashboardActionCenterSectionReader(
       prisma as any,
       queueMonitoring as any,
       config,
+      billingKpiPort as any,
     );
     const payload = await reader.readActionCenterSection({
       evaluationNow: new Date(EVAL_AT),

@@ -1,6 +1,10 @@
 import type { DashboardIncidentDto } from '../../../../synq/platform-operational-status/dashboard-projection.types';
 import type { MasterDashboardOrgAttentionItemV1 } from '../executive/master-dashboard-executive-section.types';
 import {
+  buildActionCenterChannelRollup,
+  technicalAttentionPeakFromItems,
+} from './master-dashboard-action-center-channel-rollup.util';
+import {
   MASTER_DASHBOARD_ACTION_CENTER_MAX_ITEMS,
   MASTER_DASHBOARD_ACTION_CENTER_SECTION_CONTRACT_VERSION,
   type MasterDashboardActionCenterChannelV1,
@@ -97,6 +101,9 @@ export function aggregateMasterDashboardActionCenter(input: {
     else if (item.severity === 'warning') warningCount += 1;
   }
 
+  const channelRollup = buildActionCenterChannelRollup(items);
+  const technicalAttentionPeak = technicalAttentionPeakFromItems(items);
+
   return {
     contractVersion: MASTER_DASHBOARD_ACTION_CENTER_SECTION_CONTRACT_VERSION,
     asOf: input.asOf,
@@ -104,6 +111,8 @@ export function aggregateMasterDashboardActionCenter(input: {
       totalCount: items.length,
       criticalCount,
       warningCount,
+      channelRollup,
+      technicalAttentionPeak,
     },
     items,
     truncated,
