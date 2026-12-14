@@ -1,0 +1,31 @@
+{
+  "generatedAt": "2026-12-14",
+  "note": "Extends CBE inventory without modifying CBE_P0_SYSTEM_INVENTORY.json",
+  "items": [
+    {
+      "inventoryId": "SUB-INV-EXT-001",
+      "name": "orgStripeSetupIntent (unused frontend)",
+      "path": "frontend/src/lib/api.ts → orgStripeSetupIntent",
+      "discoveryPackage": "SUB-A10",
+      "responsibility": "Tenant SetupIntent API defined but no UI caller; portal-only add-PM path",
+      "relatedObservations": ["OBS-010"],
+      "findingRefs": ["SUB-F-024"]
+    },
+    {
+      "inventoryId": "SUB-INV-EXT-002",
+      "name": "useAdminBillingCore legacy loader",
+      "path": "frontend/src/master/components/billing/useAdminBillingCore.ts",
+      "discoveryPackage": "SUB-A11",
+      "responsibility": "Superseded admin overview loader; unreferenced by mounted Control Center",
+      "findingRefs": ["SUB-F-025"]
+    },
+    {
+      "inventoryId": "SUB-INV-EXT-003",
+      "name": "cancelImmediately / markPastDue (no HTTP)",
+      "path": "backend/src/modules/billing/subscription-lifecycle.service.ts",
+      "discoveryPackage": "SUB-A02",
+      "responsibility": "Lifecycle transitions defined but not exposed on Master HTTP API",
+      "findingRefs": ["SUB-F-011"]
+    }
+  ]
+}

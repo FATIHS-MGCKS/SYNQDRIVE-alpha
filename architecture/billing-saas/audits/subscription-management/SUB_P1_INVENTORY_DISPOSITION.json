@@ -1,0 +1,368 @@
+{
+  "generatedAt": "2026-12-14",
+  "baselineSha": "e7adf101cf54bd85e278421f8b9b89b2afaa0d87",
+  "predecessorSubItemsTotal": 45,
+  "predecessorSubItemsAudited": 45,
+  "items": [
+    {
+      "inventoryId": "CBE-INV-0001",
+      "name": "BillingModule",
+      "path": "backend/src/modules/billing/billing.module.ts",
+      "auditPackage": "SUB-A01",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0002",
+      "name": "BillingController",
+      "path": "backend/src/modules/billing/billing.controller.ts",
+      "auditPackage": "SUB-A01",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0003",
+      "name": "MasterSubscriptionController",
+      "path": "backend/src/modules/billing/master-subscription.controller.ts",
+      "auditPackage": "SUB-A02",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0005",
+      "name": "BillingCommandService",
+      "path": "backend/src/modules/billing/billing-command.service.ts",
+      "auditPackage": "SUB-A02",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0006",
+      "name": "SubscriptionLifecycleService",
+      "path": "backend/src/modules/billing/subscription-lifecycle.service.ts",
+      "auditPackage": "SUB-A02",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0007",
+      "name": "BillingSubscriptionAdminService",
+      "path": "backend/src/modules/billing/billing-subscription-admin.service.ts",
+      "auditPackage": "SUB-A02",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0014",
+      "name": "BillingEntitlementResolver",
+      "path": "backend/src/modules/billing/billing-entitlement-resolver.service.ts",
+      "auditPackage": "SUB-A03",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0018",
+      "name": "BillingLegacyBackfillService",
+      "path": "backend/src/modules/billing/migration/billing-legacy-backfill.service.ts",
+      "auditPackage": "SUB-A01",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0019",
+      "name": "entitlement-migration.registry",
+      "path": "backend/src/modules/billing/entitlement-migration.registry.ts",
+      "auditPackage": "SUB-A03",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0021",
+      "name": "Legacy POST billing/subscriptions",
+      "path": "backend/src/modules/billing/billing.service.ts#createSubscription",
+      "auditPackage": "SUB-A02",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0023",
+      "name": "BillingQuantityVehicleIntegration",
+      "path": "backend/src/modules/billing/billing-quantity-vehicle.integration.ts",
+      "auditPackage": "SUB-A01",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0027",
+      "name": "admin/products/assign",
+      "path": "backend/src/modules/products/products.controller.ts",
+      "auditPackage": "SUB-A03",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0028",
+      "name": "ProductLicenseGuard",
+      "path": "backend/src/shared/guards/product-license.guard.ts",
+      "auditPackage": "SUB-A03",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0035",
+      "name": "resolveOrgScope",
+      "path": "backend/src/modules/billing/billing-scope.util.ts",
+      "auditPackage": "SUB-A01",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0036",
+      "name": "Prisma BillingSubscription",
+      "path": "backend/prisma/schema.prisma#BillingSubscription",
+      "auditPackage": "SUB-A02",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0037",
+      "name": "Prisma BillingSubscriptionItem",
+      "path": "backend/prisma/schema.prisma#BillingSubscriptionItem",
+      "auditPackage": "SUB-A02",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0038",
+      "name": "Prisma BillingDiscount",
+      "path": "backend/prisma/schema.prisma#BillingDiscount",
+      "auditPackage": "SUB-A05",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0043",
+      "name": "Prisma BillingCommand",
+      "path": "backend/prisma/schema.prisma#BillingCommand",
+      "auditPackage": "SUB-A02",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0046",
+      "name": "Prisma BillingQuantityEvent",
+      "path": "backend/prisma/schema.prisma#BillingQuantityEvent",
+      "auditPackage": "SUB-A01",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0051",
+      "name": "BillingControlCenter",
+      "path": "frontend/src/master/components/billing/BillingControlCenter.tsx",
+      "auditPackage": "SUB-A06",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0052",
+      "name": "BillingOrgDetailDrawer",
+      "path": "frontend/src/master/components/billing/BillingOrgDetailDrawer.tsx",
+      "auditPackage": "SUB-A06",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0053",
+      "name": "useMasterOrgContract",
+      "path": "frontend/src/master/components/billing/useMasterOrgContract.ts",
+      "auditPackage": "SUB-A06",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0055",
+      "name": "OrganizationProductsTab",
+      "path": "frontend/src/master/components/organization-products/OrganizationProductsTab.tsx",
+      "auditPackage": "SUB-A06",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0056",
+      "name": "OrgDetail billing tab",
+      "path": "frontend/src/master/components/OrganizationDetailView.tsx",
+      "auditPackage": "SUB-A06",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0057",
+      "name": "BillingSubscriptionDetailView",
+      "path": "frontend/src/master/billing/BillingSubscriptionDetailView.tsx",
+      "auditPackage": "SUB-A06",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0058",
+      "name": "BillingPaymentMethodsTab orphan",
+      "path": "frontend/src/master/components/billing/BillingPaymentMethodsTab.tsx",
+      "auditPackage": "SUB-A06",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0060",
+      "name": "master-billing-navigation",
+      "path": "frontend/src/master/components/billing/master-billing-navigation.ts",
+      "auditPackage": "SUB-A06",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0061",
+      "name": "BillingTab",
+      "path": "frontend/src/rental/components/billing/BillingTab.tsx",
+      "auditPackage": "SUB-A09",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0062",
+      "name": "TenantBillingInvoicesTab",
+      "path": "frontend/src/rental/components/billing/TenantBillingInvoicesTab.tsx",
+      "auditPackage": "SUB-A09",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0064",
+      "name": "TenantBillingOverviewTab",
+      "path": "frontend/src/rental/components/billing/TenantBillingOverviewTab.tsx",
+      "auditPackage": "SUB-A09",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0073",
+      "name": "P7 RELEASE_READY",
+      "path": "architecture/billing-saas/evidence/BILLING_P7_RELEASE_READY_ATTESTATION_2026-12-11.md",
+      "auditPackage": "SUB-A01",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0076",
+      "name": "PR #966 2B.1",
+      "path": "pull/966",
+      "auditPackage": "SUB-A01",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0078",
+      "name": "PR #971 2B.7",
+      "path": "pull/971",
+      "auditPackage": "SUB-A01",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0079",
+      "name": "PR #973 2B.9",
+      "path": "pull/973",
+      "auditPackage": "SUB-A01",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0080",
+      "name": "PR #974 2B.10",
+      "path": "pull/974",
+      "auditPackage": "SUB-A01",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0087",
+      "name": "p7 cert manifest",
+      "path": "backend/scripts/test/billing-p7-certification-gate-suite-manifest.json",
+      "auditPackage": "SUB-A01",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0090",
+      "name": "multi-tenant billing test",
+      "path": "backend/src/modules/billing/billing-multi-tenant.access.characterization.spec.ts",
+      "auditPackage": "SUB-A01",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0093",
+      "name": "P6C policy",
+      "path": "architecture/platform-reorientation/evidence/P6C_PRODUCT_ENTITLEMENT_COMMERCIAL_POLICY_RECORD_2026-11-22.md",
+      "auditPackage": "SUB-A03",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0097",
+      "name": "Org price override",
+      "path": "BillingOrganizationPriceOverride",
+      "auditPackage": "SUB-A01",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0106",
+      "name": "TenantBillingTariffVehiclesTab",
+      "path": "frontend/src/rental/components/billing/TenantBillingTariffVehiclesTab.tsx",
+      "auditPackage": "SUB-A09",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0107",
+      "name": "TenantBillingAddOnsTab",
+      "path": "frontend/src/rental/components/billing/TenantBillingAddOnsTab.tsx",
+      "auditPackage": "SUB-A09",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0108",
+      "name": "BillingSubscriptionsOperationalService",
+      "path": "backend/src/modules/billing/billing-subscriptions-operational.service.ts",
+      "auditPackage": "SUB-A02",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0110",
+      "name": "TenantInvoiceDetailDrawer",
+      "path": "frontend/src/rental/components/billing/TenantInvoiceDetailDrawer.tsx",
+      "auditPackage": "SUB-A09",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0111",
+      "name": "SubscriptionPriceAssignmentService",
+      "path": "backend/src/modules/billing/subscription-price-assignment.service.ts",
+      "auditPackage": "SUB-A02",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    },
+    {
+      "inventoryId": "CBE-INV-0112",
+      "name": "SubscriptionScheduledPriceAssignmentWorker",
+      "path": "backend/src/modules/billing/subscription-scheduled-price-assignment.worker.service.ts",
+      "auditPackage": "SUB-A02",
+      "disposition": "AUDITED",
+      "findingRefs": []
+    }
+  ]
+}

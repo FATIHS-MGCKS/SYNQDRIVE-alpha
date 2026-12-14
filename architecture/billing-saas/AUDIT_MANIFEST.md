@@ -13,6 +13,7 @@
 | P2_IMPLEMENTATION | Integrity/atomicity merged PR #2566 @ `64b378753`; production rollout **BLOCKED** |
 | P3_P7_PLAN | **ADMITTED** 2026-12-09 — plan SHA `9993e65488c151a2612f809ce45091c00ade1635`; [`plans/BILLING_P3_P7_PLAN_ADMISSION_RECORD.md`](plans/BILLING_P3_P7_PLAN_ADMISSION_RECORD.md) |
 | CBE_P0_DISCOVERY | 2026-12-14 — commercial billing E2E inventory (read-only); [`audits/commercial-billing-e2e/CBE_P0_DISCOVERY_MANIFEST.md`](audits/commercial-billing-e2e/CBE_P0_DISCOVERY_MANIFEST.md) @ baseline `3df2b60d9` |
+| SUB_P1_DEEP_AUDIT | 2026-12-14 — subscription & contract management deep audit (read-only); [`audits/subscription-management/SUB_P1_AUDIT_MANIFEST.md`](audits/subscription-management/SUB_P1_AUDIT_MANIFEST.md) @ baseline `e7adf101c` |
 
 ## Scope (repository, confirmed)
 
