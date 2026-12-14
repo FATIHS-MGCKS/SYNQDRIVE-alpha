@@ -11,6 +11,7 @@
 | **CURRENT_PRODUCT_HEALTH_VERDICT** | **FAIL** (unchanged — provider sync, discount projection, PM/invoice gaps) |
 | **PRODUCTION_READINESS_VERDICT** | **FAIL** (runtime/Test Mode evidence not collected) |
 | **MERGE_RECOMMENDATION** | **MERGE_DOCS_ONLY** — merge PR #2714 after exact-head CI SUCCESS; does **not** authorize implementation |
+| **EXACT_HEAD_CI** | **SUCCESS** @ `a9101292fc57c160b8f4ff66061914102880f1e2` (22 checks: 20 success, 2 skipped, 0 failed); gate run `49298862763` |
 
 ## Certification statement
 
