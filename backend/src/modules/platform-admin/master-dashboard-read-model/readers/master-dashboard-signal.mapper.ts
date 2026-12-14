@@ -7,8 +7,18 @@ import {
 } from '../../../../synq/platform-operational-status/operational-status-contract';
 import type { TokenHealthSnapshot } from '../../../dimo/dimo-auth.service';
 import type { QueueMonitoringSnapshot } from '@modules/observability/queue-monitoring.service';
-import { MASTER_DASHBOARD_P3_PR2_SIGNAL_TTL_MS } from './master-dashboard-signal.ttl';
+import {
+  MASTER_DASHBOARD_P3_PR2_SIGNAL_TTL_MS,
+  MASTER_DASHBOARD_P6_PR4_SIGNAL_TTL_MS,
+} from './master-dashboard-signal.ttl';
 import type { MasterDashboardOperationalSignalSnapshot } from './master-dashboard-operational-signal.types';
+import type {
+  DimoPollingObservation,
+  DimoR9WebhookObservation,
+  HighMobilityIngestionObservation,
+  IntegrationSignalError,
+  IntegrationSignalResult,
+} from '../ports/integration-signal.types';
 
 function freshnessAt(
   observedAtIso: string | null | undefined,
@@ -177,5 +187,183 @@ export function mapDimoTokenSignal(input: {
       mappedDeveloperStatus: mapped,
       developerStatus: snapshot.developer.status,
     },
+  };
+}
+
+function mapR9OverallToHealth(overall: string): OperationalHealthState {
+  switch (overall) {
+    case 'HEALTHY':
+      return 'HEALTHY';
+    case 'CRITICAL':
+      return 'CRITICAL';
+    case 'DEGRADED':
+    case 'STALE':
+      return 'DEGRADED';
+    case 'NOT_CONFIGURED':
+      return 'NOT_CONFIGURED';
+    default:
+      return 'UNKNOWN';
+  }
+}
+
+export function mapDimoPollingSignal(input: {
+  result: IntegrationSignalResult<DimoPollingObservation>;
+  dimoConfigured: boolean;
+  evaluationNowMs: number;
+}): MasterDashboardOperationalSignalSnapshot {
+  const { result, dimoConfigured, evaluationNowMs } = input;
+  if (!result.ok) {
+    return {
+      rowId: 11,
+      signalKey: 'dimo_polling',
+      required: true,
+      configured: dimoConfigured,
+      sourceObservedAt: null,
+      freshness: 'UNAVAILABLE',
+      state: 'UNKNOWN',
+      details: { portError: result.error },
+    };
+  }
+  const observedAt = result.value.observedAt;
+  const observed = Boolean(observedAt);
+  let state: OperationalHealthState = 'UNKNOWN';
+  if (!dimoConfigured) {
+    state = 'NOT_CONFIGURED';
+  } else if (!observed) {
+    state = 'UNKNOWN';
+  } else {
+    const freshness = freshnessAt(
+      observedAt,
+      evaluationNowMs,
+      MASTER_DASHBOARD_P6_PR4_SIGNAL_TTL_MS.dimoPolling,
+    );
+    state = freshness === 'STALE' ? 'DEGRADED' : 'HEALTHY';
+  }
+  return {
+    rowId: 11,
+    signalKey: 'dimo_polling',
+    required: true,
+    configured: dimoConfigured,
+    sourceObservedAt: observed ? observedAt : null,
+    freshness: observed
+      ? freshnessAt(observedAt, evaluationNowMs, MASTER_DASHBOARD_P6_PR4_SIGNAL_TTL_MS.dimoPolling)
+      : 'UNAVAILABLE',
+    state,
+  };
+}
+
+export function mapDimoR9WebhookSignal(input: {
+  result: IntegrationSignalResult<DimoR9WebhookObservation>;
+  dimoConfigured: boolean;
+  evaluationNowMs: number;
+}): MasterDashboardOperationalSignalSnapshot {
+  const { result, dimoConfigured, evaluationNowMs } = input;
+  if (!result.ok) {
+    return {
+      rowId: 12,
+      signalKey: 'dimo_r9_webhook',
+      required: false,
+      configured: dimoConfigured,
+      sourceObservedAt: null,
+      freshness: 'UNAVAILABLE',
+      state: 'UNKNOWN',
+      details: { portError: result.error },
+    };
+  }
+  const { checkedAt, overall, isStale } = result.value;
+  const ttlMs = isStale
+    ? MASTER_DASHBOARD_P6_PR4_SIGNAL_TTL_MS.dimoR9WebhookStale
+    : MASTER_DASHBOARD_P6_PR4_SIGNAL_TTL_MS.dimoR9WebhookFresh;
+  const freshness =
+    checkedAt != null ? freshnessAt(checkedAt, evaluationNowMs, ttlMs) : 'UNAVAILABLE';
+  let state = mapR9OverallToHealth(overall);
+  if (isStale && state === 'HEALTHY') {
+    state = 'DEGRADED';
+  }
+  return {
+    rowId: 12,
+    signalKey: 'dimo_r9_webhook',
+    required: false,
+    configured: dimoConfigured,
+    sourceObservedAt: checkedAt,
+    freshness,
+    state,
+    details: { overall, isStale },
+  };
+}
+
+export function mapHighMobilityIngestionSignal(input: {
+  result: IntegrationSignalResult<HighMobilityIngestionObservation>;
+  evaluationNowMs: number;
+}): MasterDashboardOperationalSignalSnapshot {
+  const { result, evaluationNowMs } = input;
+  if (!result.ok) {
+    const error: IntegrationSignalError = result.error;
+    if (error.code === 'BLOCKED_EXTERNAL') {
+      return {
+        rowId: 13,
+        signalKey: 'high_mobility',
+        required: false,
+        configured: false,
+        sourceObservedAt: null,
+        freshness: 'UNAVAILABLE',
+        state: 'NOT_APPLICABLE',
+        details: { externalGate: 'BLOCKED_EXTERNAL', dependency: 'HM_ADMISSION', message: error.message },
+      };
+    }
+    if (error.code === 'NOT_APPLICABLE') {
+      return {
+        rowId: 13,
+        signalKey: 'high_mobility',
+        required: false,
+        configured: false,
+        sourceObservedAt: null,
+        freshness: 'UNAVAILABLE',
+        state: 'NOT_APPLICABLE',
+        details: { externalGate: 'NOT_APPLICABLE', message: error.message },
+      };
+    }
+    return {
+      rowId: 13,
+      signalKey: 'high_mobility',
+      required: false,
+      configured: false,
+      sourceObservedAt: null,
+      freshness: 'UNAVAILABLE',
+      state: 'UNKNOWN',
+      details: { portError: error },
+    };
+  }
+
+  const { lastReceivedAt, configured } = result.value;
+  const observed = Boolean(lastReceivedAt);
+  let state: OperationalHealthState = 'UNKNOWN';
+  if (!configured) {
+    state = 'NOT_CONFIGURED';
+  } else if (!observed) {
+    state = 'UNKNOWN';
+  } else {
+    const freshness = freshnessAt(
+      lastReceivedAt,
+      evaluationNowMs,
+      MASTER_DASHBOARD_P6_PR4_SIGNAL_TTL_MS.highMobilityIngestion,
+    );
+    state = freshness === 'STALE' ? 'DEGRADED' : 'HEALTHY';
+  }
+
+  return {
+    rowId: 13,
+    signalKey: 'high_mobility',
+    required: false,
+    configured,
+    sourceObservedAt: observed ? lastReceivedAt : null,
+    freshness: observed
+      ? freshnessAt(
+          lastReceivedAt,
+          evaluationNowMs,
+          MASTER_DASHBOARD_P6_PR4_SIGNAL_TTL_MS.highMobilityIngestion,
+        )
+      : 'UNAVAILABLE',
+    state,
   };
 }

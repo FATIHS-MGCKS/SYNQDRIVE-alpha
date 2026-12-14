@@ -1,6 +1,9 @@
 import type { QueueMonitoringSnapshot } from '@modules/observability/queue-monitoring.service';
 import {
+  mapDimoPollingSignal,
+  mapDimoR9WebhookSignal,
   mapDimoTokenSignal,
+  mapHighMobilityIngestionSignal,
   mapQueueSignal,
   mapReadinessSignals,
 } from './master-dashboard-signal.mapper';
@@ -61,5 +64,17 @@ describe('master-dashboard-signal.mapper (P3-PR2)', () => {
     });
     expect(signal.details?.mappedDeveloperStatus).toBe('valid');
     expect(signal.state).toBe('HEALTHY');
+  });
+
+  it('P6-PR4: mapHighMobilityIngestionSignal fail-closed on BLOCKED_EXTERNAL', () => {
+    const signal = mapHighMobilityIngestionSignal({
+      evaluationNowMs,
+      result: {
+        ok: false,
+        error: { code: 'BLOCKED_EXTERNAL', message: 'HM_ADMISSION' },
+      },
+    });
+    expect(signal.rowId).toBe(13);
+    expect(signal.details).toMatchObject({ externalGate: 'BLOCKED_EXTERNAL' });
   });
 });
