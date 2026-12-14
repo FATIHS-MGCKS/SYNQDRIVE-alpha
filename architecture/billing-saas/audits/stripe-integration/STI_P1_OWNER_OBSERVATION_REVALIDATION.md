@@ -10,10 +10,10 @@
 | OBS-004 | Individual commercial conditions | **OUTSIDE_STI_AUTHORITY_WITH_EXPLICIT_HANDOFF** | SUB lifecycle |
 | OBS-005 | Org discounts incl. 100% | **PARTIALLY_CONFIRMED** | No Stripe coupon projection (STI-F004); SUB owns intent |
 | OBS-006 | Drawer vs org detail | **OUTSIDE_STI_AUTHORITY_WITH_EXPLICIT_HANDOFF** | SUB UX |
-| OBS-007 | MA payment methods | **CONFIRMED** | `BillingPaymentMethodsTab` unmounted; APIs exist (STI-F011) |
+| OBS-007 | MA payment methods | **CONFIRMED (repository)** | **STI:** backend PM routes; `BillingPaymentMethodsTab` unmounted (STI-F011). **SUB:** MA shell UX. |
 | OBS-008 | Slow org billing | **BLOCKED_BY_RUNTIME_EVIDENCE** | Cache exists; no measured trace in P1 |
-| OBS-009 | Invoices fail to open | **PARTIALLY_CONFIRMED** | Mirror skip + hosted URL gaps + error conflation (STI-F012–F015); SUB UI boundary |
-| OBS-010 | Add payment method | **CONFIRMED** | Tenant portal-only; SetupIntent unused in UI (STI-F010) |
+| OBS-009 | Invoices fail to open | **PARTIALLY_CONFIRMED (repository)** | **STI:** mirror/hosted URL/error code (STI-F012–F015). **SUB:** tenant drawer + error presentation. F.S Mobility **not** runtime-reproduced. |
+| OBS-010 | Add payment method | **CONFIRMED (repository)** | **STI:** portal-only tenant UX; SetupIntent API unused in UI (STI-F010). **SUB:** product choice portal vs embedded SetupIntent. |
 | OBS-011 | Not production-ready | **PARTIALLY_CONFIRMED** | Holistic; STI contributes provider-sync gaps |
 
 **Totals:** 11 applicable cross-workstream; **6** with STI code trace disposition above.

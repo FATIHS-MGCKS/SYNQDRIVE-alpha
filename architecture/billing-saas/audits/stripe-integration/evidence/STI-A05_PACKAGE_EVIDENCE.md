@@ -1,31 +1,42 @@
-# STI-A05 — Payment Methods, SetupIntents and Mandates
+# STI-A05 — Payment methods, SetupIntents, mandates
 
-**Phase:** STI-P1 | **Mode:** STRICT_READ_ONLY_DEEP_AUDIT | **Date:** 2026-12-14
+**Baseline:** `e7adf101c` | **Findings:** STI-F010, STI-F011, STI-F008, STI-F009 | **OBS:** OBS-007, OBS-010
 
-## Scope
+## Backend entry points
 
-StripePaymentMethodService, TenantPaymentMethodsSection, SetupIntent paths
+| Symbol | Path | Role |
+|--------|------|------|
+| `StripePaymentMethodService` | `stripe-payment-method.service.ts` | Mirror sync, SetupIntent creation (API) |
+| `StripeBillingService.ensureCustomer` | `stripe-billing.service.ts` | Customer for portal/PM |
+| Webhook handlers | `stripe-webhook-dispatcher.service.ts` | `payment_method.*`, `setup_intent.*` events |
 
-## Examined artifacts
+Mutation authority: org-scoped tenant APIs + `MASTER_ADMIN` billing routes (`billing.controller.ts`).
 
-Repository trace at audit baseline `e7adf101cf54bd85e278421f8b9b89b2afaa0d87` (merge of CBE P0 PR #2709). Primary tree: `backend/src/modules/billing/**`, related Prisma models, rental/master billing UI hooks where cited in CBE inventory.
+## Tenant UI (OBS-010)
 
-## Evidence basis
+- `TenantBillingPaymentMethodTab.tsx` renders `TenantPaymentMethodsSection`.
+- Section props: `onOpenPortal` only for add flow — **no** SetupIntent confirm UI (`TenantPaymentMethodsSection.tsx:26-42`, portal CTA in template).
+- **Verified:** add-PM user journey is **Customer Portal** when backend returns portal URL.
 
-- Code navigation and grep-backed entry-point tracing (no Stripe writes, no production access).
-- CBE certified predecessor inventory (`CBE_P0_SYSTEM_INVENTORY.json`).
-- Cross-package findings consolidated in `STI_P1_FINDINGS_REGISTER.json`.
+## Master Admin UI (OBS-007)
 
-## Package verdict (summary)
+- Component exists: `frontend/src/master/components/billing/BillingPaymentMethodsTab.tsx`.
+- **Repository-confirmed:** no imports of `BillingPaymentMethodsTab` elsewhere in `frontend/src/master/` (static grep closeout) → tab **unmounted**.
+- Backend admin PM/sync routes exist on `BillingController` under `@Roles('MASTER_ADMIN')` / `MasterBillingGuard`.
 
-See parent matrices and findings register for STI-A05-specific finding IDs. Negative-path assessment performed via code review of error branches and test fixtures (not live Stripe).
+## Data flow (happy path, code)
 
-## Coverage limitations
+Portal session → Stripe-hosted PM collection → webhooks `payment_method.attached` → `syncPaymentMethods` → `BillingPaymentMethod` rows.
 
-- Production Stripe account state **UNVERIFIED**.
-- Genuine Stripe Test Mode execution **not performed** (Owner authorization required for writes).
-- Performance claims **inferred** unless backed by benchmark artifacts.
+## Negative paths
 
-## Cross-workstream handoffs
+- Stripe not configured → tenant stripe UI state `not_configured` (section lines 65-71).
+- Detach/default via tenant APIs (handlers in PM service — traced in specs).
 
-Commercial subscription intent, entitlement UX, and discount authorization remain **SUB**; catalog semantics **EXISTING_PRICEBOOK** where applicable. Dual entitlement plane preserved.
+## Verification level
+
+**CODE_TRACED**; **no** browser E2E or Test Mode SetupIntent run in P1.
+
+## SUB boundary
+
+In-app SetupIntent UX wiring and MA shell integration — **SUB** (see `STI_P1_SUB_CROSS_WORKSTREAM_HANDOFF.md`).

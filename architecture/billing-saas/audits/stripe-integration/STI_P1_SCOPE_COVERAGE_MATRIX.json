@@ -1,184 +1,515 @@
 {
-  "denominator": "CBE scopeAllocation=STI (frozen)",
+  "schema": "sti.p1.scope_coverage.v2",
+  "auditBaselineSha": "e7adf101cf54bd85e278421f8b9b89b2afaa0d87",
   "predecessorStiItemsTotal": 22,
-  "predecessorStiItemsAudited": 22,
-  "newlyDiscoveredItems": 2,
+  "newStiItemsTotal": 2,
   "rows": [
     {
       "inventoryId": "CBE-INV-0004",
-      "name": "StripeWebhookController",
-      "assignedDeepAuditOwner": "STI",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A01",
+        "STI-A09"
+      ],
+      "paths": [
+        "backend/src/modules/billing/stripe-webhook.controller.ts",
+        "backend/src/modules/billing/stripe-webhook.service.ts"
+      ],
+      "symbols": [
+        "StripeWebhookController.handleWebhook",
+        "StripeWebhookService.ingestRawWebhook"
+      ],
+      "pathsTraced": "HTTP POST raw body \u2192 constructEvent \u2192 livemode assert \u2192 persist StripeWebhookEvent \u2192 dispatcher.dispatch",
+      "artifact": "evidence/STI-A09_PACKAGE_EVIDENCE.md \u00a7 Ingress",
+      "findings": [
+        "STI-F019"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "No live webhook delivery capture",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0009",
-      "name": "StripeBillingService",
-      "assignedDeepAuditOwner": "STI",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A02"
+      ],
+      "paths": [
+        "backend/src/modules/billing/stripe-billing.service.ts"
+      ],
+      "symbols": [
+        "StripeBillingService.ensureCustomer",
+        "findOrganizationIdByStripeSubscription"
+      ],
+      "pathsTraced": "Customer ensure + org lookup for webhooks/portal",
+      "artifact": "evidence/STI-A02_PACKAGE_EVIDENCE.md",
+      "findings": [
+        "STI-F008",
+        "STI-F009"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "Production customer mapping UNVERIFIED",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0010",
-      "name": "StripeSubscriptionOrchestratorService",
-      "assignedDeepAuditOwner": "STI",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A04"
+      ],
+      "paths": [
+        "backend/src/modules/billing/stripe-subscription-orchestrator.service.ts"
+      ],
+      "symbols": [
+        "syncOrganizationSubscription",
+        "updateStripeSubscription",
+        "resolveStripeDiscounts"
+      ],
+      "pathsTraced": "Outbox/listener \u2192 orchestrator push to Stripe API",
+      "artifact": "evidence/STI-A04_PACKAGE_EVIDENCE.md",
+      "findings": [
+        "STI-F002",
+        "STI-F004"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "No REAL_STRIPE_TEST_MODE push observed",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0011",
-      "name": "StripeWebhookDispatcherService",
-      "assignedDeepAuditOwner": "STI",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A09",
+        "STI-A04"
+      ],
+      "paths": [
+        "backend/src/modules/billing/stripe-webhook-dispatcher.service.ts"
+      ],
+      "symbols": [
+        "handleSubscriptionEvent",
+        "recordUnresolvedMapping"
+      ],
+      "pathsTraced": "Webhook \u2192 applyStripeSubscription \u2192 outbox enqueue",
+      "artifact": "evidence/STI-A09_PACKAGE_EVIDENCE.md \u00a7 Dispatcher",
+      "findings": [
+        "STI-F002",
+        "STI-F003",
+        "STI-F007"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "Outbox DLQ replay UNVERIFIED in runtime",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0013",
-      "name": "BillingStripeSyncListenerService",
-      "assignedDeepAuditOwner": "STI",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A04"
+      ],
+      "paths": [
+        "backend/src/modules/billing/events/billing-stripe-sync.listener.service.ts",
+        "backend/src/modules/billing/billing-domain-event-outbox.processor.service.ts"
+      ],
+      "symbols": [
+        "handleDomainEvent",
+        "processClaimedDelivery"
+      ],
+      "pathsTraced": "Outbox delivery \u2192 listener \u2192 orchestrator.syncOrganizationSubscription",
+      "artifact": "evidence/STI-A04_PACKAGE_EVIDENCE.md \u00a7 Listener",
+      "findings": [
+        "STI-F002",
+        "STI-F003"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "End-to-end outbox\u2192Stripe not exercised live",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0015",
-      "name": "BillingReconciliationService",
-      "assignedDeepAuditOwner": "STI",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A10"
+      ],
+      "paths": [
+        "backend/src/modules/billing/billing-reconciliation.service.ts"
+      ],
+      "symbols": [
+        "scanOrganization",
+        "applyAutoFix"
+      ],
+      "pathsTraced": "Scheduled/manual drift scan vs Stripe API",
+      "artifact": "evidence/STI-A10_PACKAGE_EVIDENCE.md",
+      "findings": [
+        "STI-F017",
+        "STI-F027"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "Production drift counts UNVERIFIED",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0016",
-      "name": "StripePaymentMethodService",
-      "assignedDeepAuditOwner": "STI",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A05"
+      ],
+      "paths": [
+        "backend/src/modules/billing/stripe-payment-method.service.ts"
+      ],
+      "symbols": [
+        "syncPaymentMethods",
+        "createSetupIntent"
+      ],
+      "pathsTraced": "Webhook PM events + admin/tenant APIs \u2192 mirror",
+      "artifact": "evidence/STI-A05_PACKAGE_EVIDENCE.md",
+      "findings": [
+        "STI-F010"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "SCA/SEPA settlement not runtime-tested",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0017",
-      "name": "StripeInvoiceMirrorService",
-      "assignedDeepAuditOwner": "STI",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A06"
+      ],
+      "paths": [
+        "backend/src/modules/billing/stripe-invoice-mirror.service.ts"
+      ],
+      "symbols": [
+        "mirrorFromStripeInvoice"
+      ],
+      "pathsTraced": "invoice.* webhooks \u2192 BillingInvoice rows",
+      "artifact": "evidence/STI-A06_PACKAGE_EVIDENCE.md",
+      "findings": [
+        "STI-F012",
+        "STI-F013",
+        "STI-F014"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "Hosted URL population UNVERIFIED",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0020",
-      "name": "BillingReconciliationScheduler",
-      "assignedDeepAuditOwner": "STI",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A10"
+      ],
+      "paths": [
+        "backend/src/workers/schedulers/billing-reconciliation.scheduler.ts"
+      ],
+      "symbols": [
+        "BillingReconciliationScheduler"
+      ],
+      "pathsTraced": "Cron \u2192 BillingReconciliationService",
+      "artifact": "evidence/STI-A10_PACKAGE_EVIDENCE.md",
+      "findings": [
+        "STI-F027"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "Scheduler leader/follower behavior not profiled",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0022",
-      "name": "StripeCatalogMappingController",
-      "assignedDeepAuditOwner": "STI",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A03"
+      ],
+      "paths": [
+        "backend/src/modules/billing/stripe-catalog-mapping.controller.ts"
+      ],
+      "symbols": [
+        "StripeCatalogMappingController"
+      ],
+      "pathsTraced": "Admin mapping verify/sync HTTP",
+      "artifact": "evidence/STI-A03_PACKAGE_EVIDENCE.md",
+      "findings": [
+        "STI-F005",
+        "STI-F023"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "STRIPE_ACCOUNT_ID verification UNVERIFIED",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0025",
-      "name": "StripeEnvironmentModule",
-      "assignedDeepAuditOwner": "STI",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A01"
+      ],
+      "paths": [
+        "backend/src/modules/billing/stripe-client.util.ts",
+        "backend/src/shared/stripe/stripe-environment.service.ts"
+      ],
+      "symbols": [
+        "getStripeClient",
+        "assertWebhookLivemode"
+      ],
+      "pathsTraced": "Key resolution \u2192 client singleton \u2192 mode asserts",
+      "artifact": "evidence/STI-A01_PACKAGE_EVIDENCE.md",
+      "findings": [
+        "STI-F001",
+        "STI-F022"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "Cross-env mapping table UNVERIFIED in prod",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0041",
-      "name": "Prisma BillingInvoice",
-      "assignedDeepAuditOwner": "COMPLETE",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A06"
+      ],
+      "paths": [
+        "backend/prisma/schema.prisma#BillingInvoice"
+      ],
+      "symbols": [
+        "BillingInvoice model"
+      ],
+      "pathsTraced": "Mirror target persistence",
+      "artifact": "evidence/STI-A06_PACKAGE_EVIDENCE.md",
+      "findings": [
+        "STI-F012"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "Row completeness vs Stripe UNVERIFIED",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0042",
-      "name": "Prisma BillingPaymentMethod",
-      "assignedDeepAuditOwner": "COMPLETE",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A05"
+      ],
+      "paths": [
+        "backend/prisma/schema.prisma#BillingPaymentMethod"
+      ],
+      "symbols": [
+        "BillingPaymentMethod"
+      ],
+      "pathsTraced": "PM webhook mirror persistence",
+      "artifact": "evidence/STI-A05_PACKAGE_EVIDENCE.md",
+      "findings": [],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "\u2014",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0045",
-      "name": "Prisma BillingStripeCatalogMapping",
-      "assignedDeepAuditOwner": "COMPLETE",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A03"
+      ],
+      "paths": [
+        "backend/prisma/schema.prisma#BillingStripeCatalogMapping"
+      ],
+      "symbols": [
+        "BillingStripeCatalogMapping"
+      ],
+      "pathsTraced": "Pricebook\u2192Stripe price ID map",
+      "artifact": "evidence/STI-A03_PACKAGE_EVIDENCE.md",
+      "findings": [
+        "STI-F005"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "UNVERIFIED mapping flags",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0047",
-      "name": "Prisma BillingReconciliationDrift",
-      "assignedDeepAuditOwner": "COMPLETE",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A10"
+      ],
+      "paths": [
+        "backend/prisma/schema.prisma#BillingReconciliationDrift"
+      ],
+      "symbols": [
+        "BillingReconciliationDrift"
+      ],
+      "pathsTraced": "Reconciliation drift storage",
+      "artifact": "evidence/STI-A10_PACKAGE_EVIDENCE.md",
+      "findings": [
+        "STI-F017"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "\u2014",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0048",
-      "name": "Prisma StripeWebhookEvent",
-      "assignedDeepAuditOwner": "COMPLETE",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A09"
+      ],
+      "paths": [
+        "backend/prisma/schema.prisma#StripeWebhookEvent"
+      ],
+      "symbols": [
+        "StripeWebhookEvent"
+      ],
+      "pathsTraced": "Webhook idempotency ledger",
+      "artifact": "evidence/STI-A09_PACKAGE_EVIDENCE.md",
+      "findings": [
+        "STI-F006"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "\u2014",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0063",
-      "name": "TenantBillingPaymentMethodTab",
-      "assignedDeepAuditOwner": "STI",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A05"
+      ],
+      "paths": [
+        "frontend/src/rental/components/billing/TenantBillingPaymentMethodTab.tsx",
+        "frontend/src/rental/components/billing/TenantPaymentMethodsSection.tsx"
+      ],
+      "symbols": [
+        "TenantPaymentMethodsSection",
+        "onOpenPortal"
+      ],
+      "pathsTraced": "Tenant UI \u2192 portal session (no SetupIntent UI)",
+      "artifact": "evidence/STI-A05_PACKAGE_EVIDENCE.md \u00a7 Tenant UI",
+      "findings": [
+        "STI-F010"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "Browser E2E not run in P1",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0074",
-      "name": "P1R risk",
-      "assignedDeepAuditOwner": "STI",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A10",
+        "STI-A11"
+      ],
+      "paths": [
+        "architecture/billing-saas/evidence/P1R_PRODUCTION_RISK_SANITIZED_2026-12-08.md"
+      ],
+      "symbols": [
+        "\u2014"
+      ],
+      "pathsTraced": "Historical sanitized production risk (read-only archive)",
+      "artifact": "STI_P1_PREDECESSOR_AND_MAIN_RECONCILIATION.md",
+      "findings": [
+        "STI-F005",
+        "STI-F017"
+      ],
+      "verificationLevel": "HISTORICAL_EVIDENCE",
+      "runtimeGaps": "No new production read in P1",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0077",
-      "name": "PR #969 2B.5",
-      "assignedDeepAuditOwner": "STI",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A10"
+      ],
+      "paths": [
+        "pull/969"
+      ],
+      "symbols": [
+        "\u2014"
+      ],
+      "pathsTraced": "Open 2B.5 reconciliation draft (not merged)",
+      "artifact": "STI_P1_HISTORICAL_FINDINGS_REVALIDATION.md",
+      "findings": [
+        "STI-F018"
+      ],
+      "verificationLevel": "DOCUMENTATION",
+      "runtimeGaps": "\u2014",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0088",
-      "name": "stripe sandbox matrix",
-      "assignedDeepAuditOwner": "STI",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A12"
+      ],
+      "paths": [
+        "backend/src/modules/billing/billing-stripe-sandbox.matrix.spec.ts"
+      ],
+      "symbols": [
+        "billing-stripe-sandbox matrix"
+      ],
+      "pathsTraced": "Mocked fixture matrix (livemode:false)",
+      "artifact": "STI_P1_TEST_EVIDENCE_MATRIX.md",
+      "findings": [
+        "STI-F024",
+        "STI-F025"
+      ],
+      "verificationLevel": "MOCKED_INTEGRATION",
+      "runtimeGaps": "REAL_STRIPE_TEST_MODE absent",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0096",
-      "name": "recordInvoice dead",
-      "assignedDeepAuditOwner": "STI",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A06",
+        "STI-A07"
+      ],
+      "paths": [
+        "backend/src/modules/billing/billing.service.ts"
+      ],
+      "symbols": [
+        "recordInvoice (dead path)"
+      ],
+      "pathsTraced": "Legacy invoice record vs mirror path",
+      "artifact": "evidence/STI-A06_PACKAGE_EVIDENCE.md",
+      "findings": [],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "\u2014",
+      "disposition": "AUDITED"
     },
     {
       "inventoryId": "CBE-INV-0104",
-      "name": "webhook security util",
-      "assignedDeepAuditOwner": "STI",
-      "auditPackage": "STI-A01\u2013A12 (rollup)",
-      "disposition": "AUDITED",
-      "evidence": "Code trace + package evidence"
+      "packages": [
+        "STI-A01",
+        "STI-A09"
+      ],
+      "paths": [
+        "backend/src/shared/stripe/stripe-webhook-security.util.ts"
+      ],
+      "symbols": [
+        "constructVerifiedStripeEvent"
+      ],
+      "pathsTraced": "Signature verification helper",
+      "artifact": "evidence/STI-A09_PACKAGE_EVIDENCE.md",
+      "findings": [],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "\u2014",
+      "disposition": "AUDITED"
+    },
+    {
+      "inventoryId": "STI-INV-0001",
+      "source": "STI_P1_INVENTORY_EXTENSION",
+      "packages": [
+        "STI-A09"
+      ],
+      "paths": [
+        "backend/src/modules/billing/stripe-webhook.processor.service.ts"
+      ],
+      "symbols": [
+        "StripeWebhookProcessorService"
+      ],
+      "pathsTraced": "Stub processor (no replay implementation)",
+      "artifact": "evidence/STI-A09_PACKAGE_EVIDENCE.md \u00a7 Replay gap",
+      "findings": [
+        "STI-F006"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "Replay not implemented",
+      "disposition": "AUDITED"
+    },
+    {
+      "inventoryId": "STI-INV-0002",
+      "source": "STI_P1_INVENTORY_EXTENSION",
+      "packages": [
+        "STI-A05"
+      ],
+      "paths": [
+        "frontend/src/rental/components/billing/TenantPaymentMethodsSection.tsx"
+      ],
+      "symbols": [
+        "onOpenPortal only"
+      ],
+      "pathsTraced": "Add-PM UX uses Customer Portal CTA; SetupIntent API unused in UI",
+      "artifact": "evidence/STI-A05_PACKAGE_EVIDENCE.md \u00a7 Tenant UI",
+      "findings": [
+        "STI-F010"
+      ],
+      "verificationLevel": "CODE_TRACED",
+      "runtimeGaps": "\u2014",
+      "disposition": "AUDITED"
     }
   ]
 }

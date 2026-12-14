@@ -1,31 +1,41 @@
-# STI-A08 — Discounts, Coupons and Commercial Overrides
+# STI-A08 — Discounts, coupons, commercial overrides (provider)
 
-**Phase:** STI-P1 | **Mode:** STRICT_READ_ONLY_DEEP_AUDIT | **Date:** 2026-12-14
+**Baseline:** `e7adf101c` | **Findings:** STI-F004 | **OBS:** OBS-005
 
-## Scope
+## SUB commercial intent (local SSOT)
 
-BillingDiscount vs stripeCouponId attach only
+| Entry | Path | Behavior |
+|-------|------|----------|
+| `BillingSubscriptionAdminService.addDiscount` | `billing-subscription-admin.service.ts:551-616` | Creates `BillingDiscount` via `MASTER_SUBSCRIPTION_ADD_DISCOUNT`; **no** `stripeCouponId` written |
+| `updateDiscount` / remove paths | same service | Local row mutations only (downstream of command handler) |
 
-## Examined artifacts
+**Mutation authority:** SUB (master subscription commands). STI does not authorize discount semantics here.
 
-Repository trace at audit baseline `e7adf101cf54bd85e278421f8b9b89b2afaa0d87` (merge of CBE P0 PR #2709). Primary tree: `backend/src/modules/billing/**`, related Prisma models, rental/master billing UI hooks where cited in CBE inventory.
+## STI provider attachment (existing coupons only)
 
-## Evidence basis
+| Entry | Path | Behavior |
+|-------|------|----------|
+| `resolveStripeDiscounts` | `stripe-subscription-orchestrator.service.ts:248-262` | Loads ACTIVE discounts where `stripeCouponId IS NOT NULL` |
+| `createStripeSubscription` / `updateStripeSubscription` | lines 394-396, 497-498 | Sets `params.discounts = [{ coupon }]` when coupons present |
 
-- Code navigation and grep-backed entry-point tracing (no Stripe writes, no production access).
-- CBE certified predecessor inventory (`CBE_P0_SYSTEM_INVENTORY.json`).
-- Cross-package findings consolidated in `STI_P1_FINDINGS_REGISTER.json`.
+## Explicit gaps (STI-F004)
 
-## Package verdict (summary)
+| Capability | Status |
+|------------|--------|
+| Attach pre-existing Stripe coupon id on local row | **Implemented** (requires manual/external `stripeCouponId`) |
+| Create Stripe Coupon from `BillingDiscount` | **Missing** |
+| Sync percent/fixed/100%/validTo to Stripe | **Missing** |
+| Expiration / renewal behavior in Stripe | **Not projected** — risk assessment only: paid renewal after local `validTo` may charge if Stripe lacks coupon (not production-proven) |
+| Classify org as test because of 100% discount | **Out of scope** — commercial classification stays SUB |
 
-See parent matrices and findings register for STI-A08-specific finding IDs. Negative-path assessment performed via code review of error branches and test fixtures (not live Stripe).
+## 100% time-limited discount — missing provider path
 
-## Coverage limitations
+Required future path (remediation direction only): SUB confirms discount → STI creates/updates Stripe Coupon + subscription discount with `end` aligned to `validTo` → REAL_STRIPE_TEST_MODE proves renewal charge behavior.
 
-- Production Stripe account state **UNVERIFIED**.
-- Genuine Stripe Test Mode execution **not performed** (Owner authorization required for writes).
-- Performance claims **inferred** unless backed by benchmark artifacts.
+## Verification level
 
-## Cross-workstream handoffs
+**CODE_TRACED**. No Stripe coupon API calls on addDiscount.
 
-Commercial subscription intent, entitlement UX, and discount authorization remain **SUB**; catalog semantics **EXISTING_PRICEBOOK** where applicable. Dual entitlement plane preserved.
+## SUB interface requirements
+
+Documented in `STI_P1_SUB_CROSS_WORKSTREAM_HANDOFF.md` § Discounts (`STI-F004`).

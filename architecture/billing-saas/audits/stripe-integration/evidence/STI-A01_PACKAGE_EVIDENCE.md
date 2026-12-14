@@ -1,31 +1,43 @@
-# STI-A01 — Configuration, SDK and Environment Isolation
+# STI-A01 — Configuration, SDK and environment isolation
 
-**Phase:** STI-P1 | **Mode:** STRICT_READ_ONLY_DEEP_AUDIT | **Date:** 2026-12-14
+**Baseline:** `e7adf101c` | **Findings:** STI-F001, STI-F022, STI-F023, STI-F019 (env authority)
 
-## Scope
+## Installed SDK (lockfile-verified)
 
-stripe-client.util.ts, stripe.config.ts, StripeEnvironmentModule
+| Source | Value |
+|--------|-------|
+| `backend/package.json` | `"stripe": "^17.7.0"` |
+| `backend/package-lock.json` → `node_modules/stripe.version` | **17.7.0** (resolved) |
+| `backend/node_modules/stripe/cjs/apiVersion.js` → `exports.ApiVersion` | **2025-02-24.acacia** (SDK default when `apiVersion` omitted) |
 
-## Examined artifacts
+## Client construction
 
-Repository trace at audit baseline `e7adf101cf54bd85e278421f8b9b89b2afaa0d87` (merge of CBE P0 PR #2709). Primary tree: `backend/src/modules/billing/**`, related Prisma models, rental/master billing UI hooks where cited in CBE inventory.
+```16:17:backend/src/modules/billing/stripe-client.util.ts
+    stripeSingleton = new Stripe(key, { typescript: true });
+```
 
-## Evidence basis
+- **No explicit `apiVersion` option** → client uses SDK bundled default above.
+- Singleton keyed first resolved secret (`getStripeClient`).
 
-- Code navigation and grep-backed entry-point tracing (no Stripe writes, no production access).
-- CBE certified predecessor inventory (`CBE_P0_SYSTEM_INVENTORY.json`).
-- Cross-package findings consolidated in `STI_P1_FINDINGS_REGISTER.json`.
+## Environment / livemode
 
-## Package verdict (summary)
+- Resolution: `resolveStripeEnvironment` / `StripeEnvironmentService` (`backend/src/shared/stripe/`).
+- Webhook ingress calls `assertWebhookLivemode` → `assertStripeWebhookLivemodeMatchesRuntime` (`stripe-environment.util.ts:160-171`).
+- Mismatch throws `StripeEnvironmentViolationError` (not `HttpException`) — see STI-F019.
 
-See parent matrices and findings register for STI-A01-specific finding IDs. Negative-path assessment performed via code review of error branches and test fixtures (not live Stripe).
+## Negative paths (code)
 
-## Coverage limitations
+- Missing secret → `getStripeClient` returns `null`; routes return **501** when Stripe required.
+- Invalid webhook signature → `BadRequestException` (`stripe-webhook.service.ts:79-84).
 
-- Production Stripe account state **UNVERIFIED**.
-- Genuine Stripe Test Mode execution **not performed** (Owner authorization required for writes).
-- Performance claims **inferred** unless backed by benchmark artifacts.
+## Pricebook catalog consumer gate (cross-ref STI-A03 / F005)
 
-## Cross-workstream handoffs
+- `BILLING_STRIPE_CATALOG_V2_CONSUMER_ENABLED === 'true'` required (`billing-stripe-catalog-v2-consumer.ts:21-24`).
 
-Commercial subscription intent, entitlement UX, and discount authorization remain **SUB**; catalog semantics **EXISTING_PRICEBOOK** where applicable. Dual entitlement plane preserved.
+## Verification level
+
+**CODE_TRACED** + lockfile read. Dashboard webhook API version **not** in repository.
+
+## Runtime gaps
+
+Production mapping/account verification; live webhook HTTP status mapping for env violations.

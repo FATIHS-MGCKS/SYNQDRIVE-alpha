@@ -1,31 +1,41 @@
-# STI-A04 — Subscription Synchronization and Provider Lifecycle
+# STI-A04 — Subscription synchronization and provider lifecycle
 
-**Phase:** STI-P1 | **Mode:** STRICT_READ_ONLY_DEEP_AUDIT | **Date:** 2026-12-14
+**Baseline:** `e7adf101c` | **Findings:** STI-F002, STI-F003, STI-F021 (mapper)
 
-## Scope
+## Push path (commercial → Stripe)
 
-BillingStripeSyncListenerService, StripeSubscriptionOrchestratorService, webhooks
+1. SUB lifecycle / assign writes `BillingDomainEventOutbox` with `aggregateId` = local `BillingSubscription.id` (e.g. P4 spec `pricebook-p4-assign-outbox.postgres.integration.spec.ts`).
+2. `BillingDomainEventOutboxProcessorService` publishes event with `correlationId = aggregateId` (local UUID) (`billing-domain-event-outbox.processor.service.ts:52-58`).
+3. `BillingStripeSyncListenerService.handleDomainEvent` reads `payload.subscriptionId` or `correlationId` (`billing-stripe-sync.listener.service.ts:39-58`) → `StripeSubscriptionOrchestratorService.syncOrganizationSubscription`.
+4. Orchestrator **always** calls Stripe `subscriptions.create` or `update` when syncable items exist — no short-circuit if Stripe already matches webhook state (`stripe-subscription-orchestrator.service.ts:61-136`).
 
-## Examined artifacts
+## Pull path (Stripe → local)
 
-Repository trace at audit baseline `e7adf101cf54bd85e278421f8b9b89b2afaa0d87` (merge of CBE P0 PR #2709). Primary tree: `backend/src/modules/billing/**`, related Prisma models, rental/master billing UI hooks where cited in CBE inventory.
+1. `StripeWebhookDispatcherService.handleSubscriptionEvent` → `applyStripeSubscription` then enqueues outbox (`stripe-webhook-dispatcher.service.ts:190-221`).
+2. Enqueued `aggregateId` = **Stripe** `subscription.id` (`sub_*`), payload includes `stripeSubscriptionId` but **not** local `subscriptionId`.
 
-## Evidence basis
+## Identity mismatch (STI-F003) — proven code defect
 
-- Code navigation and grep-backed entry-point tracing (no Stripe writes, no production access).
-- CBE certified predecessor inventory (`CBE_P0_SYSTEM_INVENTORY.json`).
-- Cross-package findings consolidated in `STI_P1_FINDINGS_REGISTER.json`.
+| Step | Identifier used |
+|------|-----------------|
+| Webhook outbox `aggregateId` | `sub_*` (line 206) |
+| Processor `correlationId` | same `sub_*` (processor:56) |
+| Listener lookup | `findFirst({ id: subscriptionId })` expects local UUID (`orchestrator.ts:591-597) |
 
-## Package verdict (summary)
+**Failure mode:** `SUBSCRIPTION_NOT_FOUND` → delivery retry → potential **dead_letter** (not a successful sync). **Not** proven infinite Stripe loop.
 
-See parent matrices and findings register for STI-A04-specific finding IDs. Negative-path assessment performed via code review of error branches and test fixtures (not live Stripe).
+## Loop risk (STI-F002) — structural, not proven oscillation
 
-## Coverage limitations
+Sequence: webhook applies projection → outbox delivers `SUBSCRIPTION_CHANGED` → listener pushes update to Stripe. No `source: webhook` suppression. Second webhook only if Stripe emits `customer.subscription.updated` again.
 
-- Production Stripe account state **UNVERIFIED**.
-- Genuine Stripe Test Mode execution **not performed** (Owner authorization required for writes).
-- Performance claims **inferred** unless backed by benchmark artifacts.
+## Status modeling (STI-F021)
 
-## Cross-workstream handoffs
+`mapSubscriptionDomainToPrismaBillingStatus` intentionally maps `CANCEL_SCHEDULED` → `BillingStatus.ACTIVE` while domain/display retain `cancel_scheduled` (`stripe-subscription-status.mapper.ts:116-128`).
 
-Commercial subscription intent, entitlement UX, and discount authorization remain **SUB**; catalog semantics **EXISTING_PRICEBOOK** where applicable. Dual entitlement plane preserved.
+## Verification level
+
+**CODE_TRACED**. No REAL_STRIPE_TEST_MODE subscription lifecycle run in P1.
+
+## SUB handoff
+
+Commercial lifecycle intent, cancel UX (OBS-001) — SUB; provider sync correctness — STI (this package).

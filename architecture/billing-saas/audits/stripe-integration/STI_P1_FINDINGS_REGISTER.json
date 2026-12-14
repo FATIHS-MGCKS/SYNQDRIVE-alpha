@@ -1,12 +1,22 @@
 {
+  "schema": "sti.p1.findings.v2",
   "total": 28,
+  "findingReclassifications": [
+    "STI-F002: DEFECT\u2192REGRESSION_RISK",
+    "STI-F005: DEFECT\u2192DOCUMENTED_RELEASE_GATE",
+    "STI-F005: sev P1\u2192P2",
+    "STI-F016: MISSING_CAPABILITY\u2192DOCUMENTED_PROVIDER_STRATEGY",
+    "STI-F019: SECURITY\u2192UNVERIFIED_RISK",
+    "STI-F021: DEFECT\u2192INTENTIONAL_MODELING_WITH_DISPLAY_RISK",
+    "STI-F026: OUTSIDE_STI\u2192AUTHORITY_BOUNDARY",
+    "STI-F028: SECURITY\u2192POLICY_INTENTIONAL"
+  ],
   "findings": [
     {
       "findingId": "STI-F001",
       "severity": "P1",
       "classification": "REGRESSION_RISK",
       "title": "Unpinned Stripe API version",
-      "evidenceReference": "backend/src/modules/billing/stripe-client.util.ts",
       "inventoryIds": [
         "CBE-INV-0025"
       ],
@@ -14,76 +24,141 @@
       "historicalFindings": [
         "HF-001"
       ],
-      "actualBehavior": "SDK default 2025-02-24.acacia; caret dep may drift",
+      "actualBehavior": "Lockfile installs stripe@17.7.0; client uses `new Stripe(key,{typescript:true})` with no apiVersion; package exports ApiVersion='2025-02-24.acacia'",
       "proposedRemediationDirection": "Pin apiVersion in client factory",
       "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
       "dependencies": "CBE-INV-0025",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "Single pinned Stripe API version across REST client, webhooks, and invoice/subscription object shapes",
+      "rootCauseUncertainty": "Webhook endpoint API version in Dashboard not visible in repository",
+      "financialImpact": "Indirect \u2014 object shape drift could mis-map amounts/status",
+      "securityImpact": "Low",
+      "businessImpact": "Billing sync/incorrect invoice linkage risk on SDK drift",
+      "affectedInterfaces": [
+        "G-04 tenant/master billing APIs"
+      ],
+      "responsibleAuthority": "billing-saas / STI",
+      "severityJustification": "P1 \u2014 unpinned version affects all Stripe-facing flows",
+      "relatedFindings": [
+        "STI-F014"
+      ],
+      "rootCause": "No explicit apiVersion in getStripeClient (stripe-client.util.ts:16)",
+      "exactEvidence": "backend/src/modules/billing/stripe-client.util.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F002",
       "severity": "P1",
-      "classification": "DEFECT",
-      "title": "Webhook\u2192outbox\u2192push subscription ping-pong risk",
-      "evidenceReference": "BillingStripeSyncListenerService + dispatcher",
+      "classification": "REGRESSION_RISK",
+      "title": "Redundant outbound Stripe sync after webhook projection (loop risk)",
       "inventoryIds": [
+        "CBE-INV-0011",
         "CBE-INV-0013",
-        "0011"
+        "CBE-INV-0010"
       ],
       "ownerObservations": [
         "OBS-001"
       ],
       "historicalFindings": [],
-      "actualBehavior": "Pull apply then SUBSCRIPTION_CHANGED push may re-update Stripe",
+      "actualBehavior": "handleSubscriptionEvent applies Stripe subscription locally then enqueues lifecycle outbox; delivered events invoke BillingStripeSyncListenerService \u2192 orchestrator.updateStripeSubscription without pre-check that Stripe already matches",
       "proposedRemediationDirection": "Break loop or gate push on webhook-origin",
       "requiredAcceptanceEvidence": "DATABASE_INTEGRATION",
       "dependencies": "SUB-A04",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "Webhook-projected state should not trigger unnecessary outbound Stripe updates",
+      "rootCauseUncertainty": "Infinite loop not proven \u2014 would require Stripe to re-emit subscription.updated on no-op API updates",
+      "financialImpact": "Potential duplicate proration/charges UNVERIFIED without live trace",
+      "securityImpact": "Low",
+      "businessImpact": "OBS-001 display/sync lag risk; unnecessary API load",
+      "affectedInterfaces": [
+        "G-01 SUBSCRIPTION_CHANGED"
+      ],
+      "responsibleAuthority": "STI provider sync",
+      "severityJustification": "P1 \u2014 structural dual-path sync affects core subscription truth",
+      "relatedFindings": [
+        "STI-F003"
+      ],
+      "rootCause": "No origin/suppression gate between webhook pull path and push listener (dispatcher.ts:190-221 + listener.ts:31-58)",
+      "exactEvidence": "BillingStripeSyncListenerService + dispatcher",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F003",
       "severity": "P1",
       "classification": "DEFECT",
       "title": "Webhook outbox aggregateId uses Stripe sub id; listener expects local UUID",
-      "evidenceReference": "stripe-webhook-dispatcher + listener",
       "inventoryIds": [
-        "CBE-INV-0013"
+        "CBE-INV-0013",
+        "CBE-INV-0011",
+        "CBE-INV-0012"
       ],
       "ownerObservations": [],
       "historicalFindings": [],
-      "actualBehavior": "Outbox correlationId mismatch \u2192 retries/DLQ",
+      "actualBehavior": "Webhook enqueue sets aggregateId=Stripe subscription id (sub_*) (dispatcher:206); processor sets correlationId=aggregateId (outbox.processor:56); listener uses payload.subscriptionId || correlationId (listener:39-42); resolveSubscription looks up id=sub_* \u2192 NOT_FOUND",
       "proposedRemediationDirection": "Include local subscriptionId in webhook outbox payload",
       "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
       "dependencies": "SUB handoff",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "Outbox-delivered Stripe sync resolves local BillingSubscription by UUID",
+      "rootCauseUncertainty": "None for code path; DLQ/retry frequency UNVERIFIED in production",
+      "financialImpact": "Stripe may diverge from DB when webhook-originated sync never runs",
+      "securityImpact": "Low",
+      "businessImpact": "Failed provider sync after webhooks; OBS-001 contributor",
+      "affectedInterfaces": [
+        "G-01"
+      ],
+      "responsibleAuthority": "STI",
+      "severityJustification": "P1 \u2014 breaks webhook\u2192push handoff for subscription events",
+      "relatedFindings": [
+        "STI-F002",
+        "STI-F018"
+      ],
+      "rootCause": "Webhook outbox rows omit local subscriptionId in payload and misuse aggregateId namespace",
+      "exactEvidence": "stripe-webhook-dispatcher + listener",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F004",
       "severity": "P1",
       "classification": "MISSING_CAPABILITY",
       "title": "No Stripe coupon create/attach for local BillingDiscount",
-      "evidenceReference": "billing-subscription-admin.service.ts",
-      "inventoryIds": [],
+      "inventoryIds": [
+        "CBE-INV-0010",
+        "CBE-INV-0022"
+      ],
       "ownerObservations": [
         "OBS-005"
       ],
       "historicalFindings": [],
-      "actualBehavior": "Local 100% discount never reaches Stripe",
+      "actualBehavior": "addDiscount creates BillingDiscount rows only without stripeCouponId (billing-subscription-admin.service.ts:589-606); orchestrator resolveStripeDiscounts attaches only pre-existing stripeCouponId (orchestrator.ts:248-262,394-396)",
       "proposedRemediationDirection": "Coupon mirror + sync on discount mutations",
-      "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
+      "requiredAcceptanceEvidence": "REAL_STRIPE_TEST_MODE",
       "dependencies": "SUB commercial intent",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "Commercial BillingDiscount (incl. 100% time-boxed) projects to Stripe Coupon + subscription attachment",
+      "rootCauseUncertainty": "Whether 100% renewal requires PM depends on Stripe account settings \u2014 not runtime-tested",
+      "financialImpact": "Risk of unintended charges after discount expiry if Stripe lacks coupon (not production-proven)",
+      "securityImpact": "Low",
+      "businessImpact": "OBS-005; local vs Stripe amount divergence",
+      "affectedInterfaces": [
+        "SUB commercial discount intent \u2192 STI provider"
+      ],
+      "responsibleAuthority": "SUB intent; STI provider projection",
+      "severityJustification": "P1 \u2014 discounts drive revenue recognition",
+      "relatedFindings": [],
+      "rootCause": "No Stripe coupon create/sync on discount mutation paths",
+      "exactEvidence": "billing-subscription-admin.service.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F005",
-      "severity": "P1",
-      "classification": "DEFECT",
-      "title": "Catalog v2 consumer default OFF; publish bakes NONE target",
-      "evidenceReference": "billing-stripe-catalog-v2-consumer.ts",
+      "severity": "P2",
+      "classification": "DOCUMENTED_RELEASE_GATE",
+      "title": "Stripe catalog v2 consumer gated OFF by env (Pricebook release authority)",
       "inventoryIds": [
         "CBE-INV-0022"
       ],
@@ -91,19 +166,36 @@
       "historicalFindings": [
         "HF-001"
       ],
-      "actualBehavior": "Published prices may never sync to Stripe",
-      "proposedRemediationDirection": "Enable consumer + verified account or manual stripe-sync",
+      "actualBehavior": "isStripeCatalogV2ConsumerEnabled requires BILLING_STRIPE_CATALOG_V2_CONSUMER_ENABLED==='true' (billing-stripe-catalog-v2-consumer.ts:21-24); contract spec asserts flag unset in .env.example; publish may set externalTarget NONE when consumer disabled/unverified",
+      "proposedRemediationDirection": "Follow admitted Pricebook release + mapping verification; do not arm consumer outside that authority",
       "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
       "dependencies": "EXISTING_PRICEBOOK",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "Catalog sync activates only under Owner Pricebook P3\u2013P7 release + verified Stripe account",
+      "rootCauseUncertainty": "Whether mappings are operationally ready when flag enabled \u2014 UNVERIFIED",
+      "financialImpact": "Prices may not exist in Stripe until gate lifted",
+      "securityImpact": "Low",
+      "businessImpact": "HF-001 tier/flat exposure when sync eventually enabled without mapping readiness",
+      "affectedInterfaces": [
+        "EXISTING_PRICEBOOK workstream",
+        "G-01 catalog outbox"
+      ],
+      "responsibleAuthority": "EXISTING_PRICEBOOK + Owner release; STI executes sync when armed",
+      "severityJustification": "P2 after gate analysis \u2014 configuration/policy not surprise bug",
+      "relatedFindings": [
+        "STI-F017",
+        "STI-F023"
+      ],
+      "rootCause": "Intentional fail-closed rollout gate \u2014 not unilateral defect",
+      "exactEvidence": "billing-stripe-catalog-v2-consumer.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F006",
       "severity": "P2",
       "classification": "DEFECT",
       "title": "StripeWebhookProcessorService stub; no replay",
-      "evidenceReference": "stripe-webhook.processor.service.ts",
       "inventoryIds": [
         "CBE-INV-0011"
       ],
@@ -118,14 +210,24 @@
       "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
       "dependencies": "CBE-INV-0020",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "stripe-webhook.processor.service.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F007",
       "severity": "P2",
       "classification": "DEFECT",
       "title": "UNRESOLVED_MAPPING terminal for webhooks",
-      "evidenceReference": "stripe-webhook.service.ts",
       "inventoryIds": [
         "CBE-INV-0011"
       ],
@@ -138,14 +240,24 @@
       "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
       "dependencies": "\u2014",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "stripe-webhook.service.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F008",
       "severity": "P2",
       "classification": "DEFECT",
       "title": "Duplicate ensureCustomer race; no Stripe idempotency",
-      "evidenceReference": "stripe-billing.service.ts",
       "inventoryIds": [
         "CBE-INV-0009"
       ],
@@ -158,14 +270,24 @@
       "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
       "dependencies": "\u2014",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "stripe-billing.service.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F009",
       "severity": "P2",
       "classification": "REGRESSION_RISK",
       "title": "stripeMode not set on initial customer mapping",
-      "evidenceReference": "stripe-billing.service.ts",
       "inventoryIds": [
         "CBE-INV-0009"
       ],
@@ -178,14 +300,24 @@
       "requiredAcceptanceEvidence": "DATABASE_INTEGRATION",
       "dependencies": "\u2014",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "stripe-billing.service.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F010",
       "severity": "P2",
       "classification": "DEFECT",
       "title": "Tenant SetupIntent API unused; add-PM portal-only",
-      "evidenceReference": "TenantPaymentMethodsSection.tsx",
       "inventoryIds": [
         "CBE-INV-0063"
       ],
@@ -198,14 +330,24 @@
       "requiredAcceptanceEvidence": "BROWSER_E2E",
       "dependencies": "SUB UX",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "TenantPaymentMethodsSection.tsx",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F011",
       "severity": "P2",
       "classification": "DEFECT",
       "title": "Master PM admin tab unmounted",
-      "evidenceReference": "BillingPaymentMethodsTab.tsx",
       "inventoryIds": [],
       "ownerObservations": [
         "OBS-007"
@@ -216,14 +358,24 @@
       "requiredAcceptanceEvidence": "STATIC",
       "dependencies": "SUB",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "BillingPaymentMethodsTab.tsx",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F012",
       "severity": "P2",
       "classification": "DEFECT",
       "title": "Invoice mirror skips without local subscription",
-      "evidenceReference": "stripe-invoice-mirror.service.ts",
       "inventoryIds": [
         "CBE-INV-0017"
       ],
@@ -236,14 +388,24 @@
       "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
       "dependencies": "\u2014",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "stripe-invoice-mirror.service.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F013",
       "severity": "P2",
       "classification": "DEFECT",
       "title": "invoice.updated not in webhook matrix",
-      "evidenceReference": "stripe-webhook-matrix.ts",
       "inventoryIds": [
         "CBE-INV-0011"
       ],
@@ -256,14 +418,24 @@
       "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
       "dependencies": "\u2014",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "stripe-webhook-matrix.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F014",
       "severity": "P2",
       "classification": "UNVERIFIED_RISK",
       "title": "Invoice API version drift (parent.subscription_details)",
-      "evidenceReference": "stripe-invoice-mirror.service.ts",
       "inventoryIds": [
         "CBE-INV-0017"
       ],
@@ -276,14 +448,24 @@
       "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
       "dependencies": "\u2014",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "stripe-invoice-mirror.service.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F015",
       "severity": "P2",
       "classification": "DEFECT",
       "title": "Hosted invoice missing returns INVOICE_NOT_FOUND",
-      "evidenceReference": "tenant-billing-invoices.service.ts",
       "inventoryIds": [
         "CBE-INV-0067"
       ],
@@ -296,32 +478,53 @@
       "requiredAcceptanceEvidence": "UNIT",
       "dependencies": "SUB UI",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "tenant-billing-invoices.service.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F016",
       "severity": "P2",
-      "classification": "MISSING_CAPABILITY",
-      "title": "No first-party dunning engine",
-      "evidenceReference": "\u2014",
+      "classification": "DOCUMENTED_PROVIDER_STRATEGY",
+      "title": "Dunning relies on Stripe Smart Retry; no first-party dunning engine",
       "inventoryIds": [],
       "ownerObservations": [],
       "historicalFindings": [
         "HF-007"
       ],
-      "actualBehavior": "Relies on Stripe Smart Retry only",
+      "actualBehavior": "invoice.payment_failed webhook handled; no separate SYNQDRIVE dunning scheduler found",
       "proposedRemediationDirection": "Document + reconcile past_due",
       "requiredAcceptanceEvidence": "STATIC",
       "dependencies": "SUB",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "Failed payments transition subscription/invoice state with operator-visible recovery",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "Cash collection timing depends on Stripe retry configuration",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "HF-007 partial; SUB may need customer comms",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "STI observes; SUB/comms may extend",
+      "severityJustification": "P2 capability gap not proven billing bug",
+      "relatedFindings": [],
+      "rootCause": "Provider-owned retry strategy chosen; local notification/ops workflows not implemented in STI scope",
+      "exactEvidence": "\u2014",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F017",
       "severity": "P2",
       "classification": "DEFECT",
       "title": "Reconciliation WRONG_PRICE_ID misses tier\u2192flat mapping",
-      "evidenceReference": "billing-reconciliation.ts",
       "inventoryIds": [
         "CBE-INV-0015"
       ],
@@ -334,14 +537,24 @@
       "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
       "dependencies": "\u2014",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "billing-reconciliation.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F018",
       "severity": "P2",
       "classification": "DEFECT",
       "title": "Outbox DLQ no billing replay API",
-      "evidenceReference": "billing-domain-event-outbox",
       "inventoryIds": [
         "CBE-INV-0012"
       ],
@@ -354,32 +567,53 @@
       "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
       "dependencies": "\u2014",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "billing-domain-event-outbox",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F019",
       "severity": "P2",
-      "classification": "SECURITY",
-      "title": "Livemode mismatch returns HTTP 500",
-      "evidenceReference": "stripe-webhook.service.ts",
+      "classification": "UNVERIFIED_RISK",
+      "title": "Webhook livemode mismatch throws unhandled StripeEnvironmentViolationError",
       "inventoryIds": [
         "CBE-INV-0004"
       ],
       "ownerObservations": [],
       "historicalFindings": [],
-      "actualBehavior": "Stripe retries storm",
-      "proposedRemediationDirection": "Prefer 400 + metric",
+      "actualBehavior": "assertWebhookLivemode throws StripeEnvironmentViolationError (stripe-environment.util.ts:167-170); unit test expects Error not HttpException (stripe-webhook.service.spec.ts:81-84); Nest default mapping to HTTP status not asserted in repo",
+      "proposedRemediationDirection": "Map to explicit HttpException + document Stripe retry expectations with provider evidence",
       "requiredAcceptanceEvidence": "UNIT",
       "dependencies": "\u2014",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "Reject mismatched webhooks with clear non-retry or controlled retry semantics",
+      "rootCauseUncertainty": "Stripe retry policy on 4xx vs 5xx not verified against Stripe docs in P1",
+      "financialImpact": "Low indirect",
+      "securityImpact": "Medium \u2014 misconfigured webhook source handling",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "rootCause": "Environment authority throws plain Error subclass without dedicated HTTP exception filter",
+      "exactEvidence": "stripe-webhook.service.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F020",
       "severity": "P2",
       "classification": "DEFECT",
       "title": "Admin sync-stripe is pull-only not contract push",
-      "evidenceReference": "billing.controller.ts",
       "inventoryIds": [
         "CBE-INV-0009"
       ],
@@ -392,14 +626,24 @@
       "requiredAcceptanceEvidence": "STATIC",
       "dependencies": "SUB",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "billing.controller.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F021",
       "severity": "P2",
-      "classification": "DEFECT",
-      "title": "Status mapper collapses CANCEL_SCHEDULED to ACTIVE in DB",
-      "evidenceReference": "stripe-subscription-status.mapper.ts",
+      "classification": "INTENTIONAL_MODELING_WITH_DISPLAY_RISK",
+      "title": "CANCEL_SCHEDULED stored as BillingStatus.ACTIVE by design",
       "inventoryIds": [
         "CBE-INV-0010"
       ],
@@ -407,19 +651,32 @@
         "OBS-001"
       ],
       "historicalFindings": [],
-      "actualBehavior": "Display drift vs Stripe cancel_at_period_end",
+      "actualBehavior": "mapSubscriptionDomainToPrismaBillingStatus maps CANCEL_SCHEDULED\u2192ACTIVE (stripe-subscription-status.mapper.ts:125-128) with domainStatus CANCEL_SCHEDULED preserved in mapper output",
       "proposedRemediationDirection": "SUB display layer",
       "requiredAcceptanceEvidence": "UNIT",
       "dependencies": "SUB",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "Consumers distinguish scheduled cancel via domain mapper/displayState",
+      "rootCauseUncertainty": "Which UI paths read BillingStatus vs domainStatus \u2014 not fully traced",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "OBS-001 if UI shows ACTIVE without cancel_scheduled display",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "SUB display; STI provides mapper",
+      "severityJustification": "P2 display risk not persistence bug",
+      "relatedFindings": [
+        "STI-F002"
+      ],
+      "rootCause": "Legacy Prisma enum narrower than domain; intentional comment in mapper",
+      "exactEvidence": "stripe-subscription-status.mapper.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F022",
       "severity": "P3",
       "classification": "UNVERIFIED_RISK",
       "title": "Boot continues with Stripe unconfigured",
-      "evidenceReference": "stripe.config.ts",
       "inventoryIds": [
         "CBE-INV-0025"
       ],
@@ -430,14 +687,24 @@
       "requiredAcceptanceEvidence": "STATIC",
       "dependencies": "\u2014",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "stripe.config.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F023",
       "severity": "P3",
       "classification": "UNVERIFIED_RISK",
       "title": "STRIPE_ACCOUNT_ID not in .env.example",
-      "evidenceReference": "stripe-catalog-mapping.service.ts",
       "inventoryIds": [
         "CBE-INV-0022"
       ],
@@ -448,32 +715,52 @@
       "requiredAcceptanceEvidence": "STATIC",
       "dependencies": "\u2014",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "stripe-catalog-mapping.service.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F024",
       "severity": "P3",
       "classification": "TEST_GAP",
       "title": "No REAL_STRIPE_TEST_MODE CI evidence",
-      "evidenceReference": "billing-stripe-sandbox.matrix.ts",
       "inventoryIds": [
         "CBE-INV-0088"
       ],
       "ownerObservations": [],
       "historicalFindings": [],
-      "actualBehavior": "Mocks claimed as live in matrix metadata",
+      "actualBehavior": "billing-stripe-sandbox.matrix.spec.ts uses fixtures livemode:false only",
       "proposedRemediationDirection": "Owner-authorized Test Mode harness",
-      "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
+      "requiredAcceptanceEvidence": "REAL_STRIPE_TEST_MODE",
       "dependencies": "\u2014",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "CI or certification harness proves live Test Mode Stripe behaviors",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "billing-stripe-sandbox.matrix.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F025",
       "severity": "P3",
       "classification": "TEST_GAP",
       "title": "Webhook fixtures cover ~12/23 matrix types",
-      "evidenceReference": "__fixtures__/stripe-sandbox/events",
       "inventoryIds": [
         "CBE-INV-0011"
       ],
@@ -484,15 +771,27 @@
       "requiredAcceptanceEvidence": "MOCKED_INTEGRATION",
       "dependencies": "\u2014",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "__fixtures__/stripe-sandbox/events",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F026",
       "severity": "P2",
-      "classification": "OUTSIDE_STI",
+      "classification": "AUTHORITY_BOUNDARY",
       "title": "Products assign does not touch Stripe (verified)",
-      "evidenceReference": "products.service.ts",
-      "inventoryIds": [],
+      "inventoryIds": [
+        "CBE-INV-0033"
+      ],
       "ownerObservations": [
         "OBS-002"
       ],
@@ -504,14 +803,24 @@
       "requiredAcceptanceEvidence": "STATIC",
       "dependencies": "SUB handoff",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "products.service.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F027",
       "severity": "P3",
       "classification": "PERF",
       "title": "Reconciliation full scan + 150ms sleep per sub",
-      "evidenceReference": "billing-reconciliation.service.ts",
       "inventoryIds": [
         "CBE-INV-0015"
       ],
@@ -524,14 +833,24 @@
       "requiredAcceptanceEvidence": "STATIC",
       "dependencies": "\u2014",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "See finding-specific notes",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "See owner observations / interfaces",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "billing-reconciliation.service.ts",
+      "schemaVersion": "sti.finding.v2"
     },
     {
       "findingId": "STI-F028",
       "severity": "P3",
-      "classification": "SECURITY",
+      "classification": "POLICY_INTENTIONAL",
       "title": "BillingController Stripe mutations require MASTER_ADMIN not delegate",
-      "evidenceReference": "billing.controller.ts",
       "inventoryIds": [
         "CBE-INV-0034"
       ],
@@ -539,12 +858,23 @@
         "OBS-007"
       ],
       "historicalFindings": [],
-      "actualBehavior": "Delegates cannot sync/recon",
-      "proposedRemediationDirection": "Policy choice",
+      "actualBehavior": "billing.controller.ts uses @Roles('MASTER_ADMIN') on sync/recon routes",
+      "proposedRemediationDirection": "Owner policy decision required to expand delegate financial mutations",
       "requiredAcceptanceEvidence": "STATIC",
       "dependencies": "\u2014",
       "reproductionStatus": "CODE_TRACED",
-      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED"
+      "runtimeEvidenceLimitations": "No new Stripe writes; production UNVERIFIED",
+      "expectedBehavior": "Financial Stripe mutations restricted to MASTER_ADMIN with MasterBillingGuard",
+      "rootCauseUncertainty": "None unless noted",
+      "financialImpact": "See finding title/classification",
+      "securityImpact": "Low unless noted",
+      "businessImpact": "Delegates with master-billing permission cannot invoke \u2014 policy not functional bug",
+      "affectedInterfaces": [],
+      "responsibleAuthority": "billing-saas",
+      "severityJustification": "Per severity rubric in STI-P1 mandate",
+      "relatedFindings": [],
+      "exactEvidence": "billing.controller.ts",
+      "schemaVersion": "sti.finding.v2"
     }
   ]
 }
