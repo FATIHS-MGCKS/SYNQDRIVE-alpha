@@ -16,4 +16,6 @@
 | 2026-12-10 | HM-P2 P2-A config/transport/security slice (feasibility gate, webhook headers, sandbox disconnect guard) | `evidence/HM_P2_P2A_IMPLEMENTATION_2026-12-10.md` |
 | 2026-12-10 | HM-P2 P2-B webhook delivery inbox + nested payload parser | `evidence/HM_P2_P2B_IMPLEMENTATION_2026-12-10.md` |
 | 2026-12-13 | P2-C scope #2632 merge + P2-C implementation #2684 + independent reviews #2685 | `evidence/HM_P2_P2C_*_2026-12-13.md` |
-| 2026-12-13 | Ledger reconcile: resolve squash-conflict markers on `main` PROGRESS_LEDGER | PR ledger-reconcile |
+| 2026-12-13 | Ledger reconcile: resolve squash-conflict markers on `main` PROGRESS_LEDGER | #2688 |
+| 2026-12-13 | P2-D scope #2688 + independent reviews #2689 merged | evidence/HM_P2_P2D_* |
+| 2026-12-13 | P2-D implementation: unified app resolution + upgrade compatibility tests | #impl PR |

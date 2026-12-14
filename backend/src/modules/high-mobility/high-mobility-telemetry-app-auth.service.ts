@@ -23,7 +23,8 @@ export class HighMobilityTelemetryAppAuthService {
   constructor(private readonly hmConfig: HighMobilityAppConfigService) {}
 
   async getAccessToken(): Promise<string | null> {
-    const { clientId, clientSecret, tokenUrl, requestTimeoutMs } = this.hmConfig.telemetryApp;
+    const { clientId, clientSecret, tokenUrl, requestTimeoutMs } =
+      this.hmConfig.oauthAppForContainer('telemetryApp');
 
     if (!clientId || !clientSecret) {
       this.logger.warn('[HM Telemetry-APP] OAuth credentials not configured — skipping token fetch');
