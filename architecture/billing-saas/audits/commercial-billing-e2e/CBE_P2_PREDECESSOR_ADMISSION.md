@@ -52,3 +52,16 @@
 | **Remaining predecessor blocker** | STI P2B.5 on `b47f8acd` — Owner/process resolution required; **not** autonomously waived |
 
 **Closeout implication:** CBE-P2 certification is **documentation-complete** with **STI P2B.5 CI blocker** called out for governance consumers.
+
+---
+
+## Subsequent resolution (append-only; CBE-P3 verification)
+
+**Not a rewrite** of the in-progress attestation above.
+
+| Item | Subsequent outcome |
+|------|---------------------|
+| STI P2B.5 run **49328405688** on `b47f8acd` | **SUCCESS** (`conclusion: success`, verified 2026-12-15 CBE-P3) |
+| CBE-P2 PR #2718 exact-head CI | **18/18 SUCCESS** on `f8eb625`; merged `7ee4a169` |
+
+Strict gate consumers may treat STI P2B.5 as **resolved** while retaining this historical admission record.

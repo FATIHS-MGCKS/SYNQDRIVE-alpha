@@ -1,0 +1,1241 @@
+{
+  "schema": "cbe.p3.findings_architecture_traceability.v1",
+  "sourceFindingsTotal": 58,
+  "rows": [
+    {
+      "sourceFindingId": "STI-F001",
+      "sourceWorkstream": "STI",
+      "severity": "P1",
+      "cbeP2GroupId": "CBE-P2-RCG-008",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-005"
+      ],
+      "targetArchitectureComponent": "StripeApiVersionPolicy",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "RUNTIME_EVIDENCE_REQUIREMENT",
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F002",
+      "sourceWorkstream": "STI",
+      "severity": "P1",
+      "cbeP2GroupId": "CBE-P2-RCG-001",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-005"
+      ],
+      "targetArchitectureComponent": "ProviderSyncOrchestrator",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "OWNER_POLICY_DECISION",
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F003",
+      "sourceWorkstream": "STI",
+      "severity": "P1",
+      "cbeP2GroupId": "CBE-P2-RCG-001",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-005"
+      ],
+      "targetArchitectureComponent": "WebhookLifecycleAdapter",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "OWNER_POLICY_DECISION",
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F004",
+      "sourceWorkstream": "STI",
+      "severity": "P1",
+      "cbeP2GroupId": "CBE-P2-RCG-003",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-003"
+      ],
+      "targetArchitectureComponent": "StripeDiscountProjection",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "OWNER_POLICY_DECISION",
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F005",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-007",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-006"
+      ],
+      "targetArchitectureComponent": "CatalogSyncGate",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [
+        "Pricebook P3-P7"
+      ],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T0_RELEASE_GATE",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "EXISTING_AUTHORITY_DEPENDENCY",
+        "INTENTIONAL_BOUNDARY_OR_RELEASE_GATE",
+        "OWNER_POLICY_DECISION"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F006",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": null,
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-005"
+      ],
+      "targetArchitectureComponent": "StripeIntegrationModule",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "RUNTIME_EVIDENCE_REQUIREMENT",
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F007",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": null,
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-005"
+      ],
+      "targetArchitectureComponent": "StripeIntegrationModule",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "RUNTIME_EVIDENCE_REQUIREMENT",
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F008",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": null,
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-004"
+      ],
+      "targetArchitectureComponent": "StripeIntegrationModule",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "RUNTIME_EVIDENCE_REQUIREMENT",
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F009",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": null,
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-005"
+      ],
+      "targetArchitectureComponent": "StripeIntegrationModule",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F010",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-004",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-004"
+      ],
+      "targetArchitectureComponent": "HybridPaymentMethodStack",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "OWNER_POLICY_DECISION",
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F011",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-004",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-004"
+      ],
+      "targetArchitectureComponent": "HybridPaymentMethodStack",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "OWNER_POLICY_DECISION",
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F012",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-005",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-004",
+        "OD-CBE-P2-005"
+      ],
+      "targetArchitectureComponent": "InvoiceMirrorAndTenantUI",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "RUNTIME_EVIDENCE_REQUIREMENT",
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F013",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-005",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-004"
+      ],
+      "targetArchitectureComponent": "InvoiceMirrorAndTenantUI",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "STI_IMPLEMENTATION_PLANNING",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F014",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-005",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-004"
+      ],
+      "targetArchitectureComponent": "InvoiceMirrorAndTenantUI",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "RUNTIME_EVIDENCE_REQUIREMENT",
+        "STI_IMPLEMENTATION_PLANNING",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F015",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-005",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-004"
+      ],
+      "targetArchitectureComponent": "InvoiceMirrorAndTenantUI",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "STI_IMPLEMENTATION_PLANNING",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F016",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": null,
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-003",
+        "OD-CBE-P2-005"
+      ],
+      "targetArchitectureComponent": "StripeIntegrationModule",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "RUNTIME_EVIDENCE_REQUIREMENT",
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F017",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-007",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-006"
+      ],
+      "targetArchitectureComponent": "PricebookCatalogSync",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [
+        "Pricebook P3-P7"
+      ],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "EXISTING_AUTHORITY_DEPENDENCY",
+        "RUNTIME_EVIDENCE_REQUIREMENT",
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F018",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": null,
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-005"
+      ],
+      "targetArchitectureComponent": "StripeIntegrationModule",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F019",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": null,
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-006"
+      ],
+      "targetArchitectureComponent": "StripeIntegrationModule",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [
+        "Pricebook P3-P7"
+      ],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "RUNTIME_EVIDENCE_REQUIREMENT",
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F020",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-010",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-004",
+        "OD-CBE-P2-007"
+      ],
+      "targetArchitectureComponent": "MasterOrgBillingSurfaces",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "STI_IMPLEMENTATION_PLANNING",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F021",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-006",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-002",
+        "OD-CBE-P2-005"
+      ],
+      "targetArchitectureComponent": "LifecycleAndCancellationPolicy",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "STI_IMPLEMENTATION_PLANNING",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F022",
+      "sourceWorkstream": "STI",
+      "severity": "P3",
+      "cbeP2GroupId": null,
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-005"
+      ],
+      "targetArchitectureComponent": "StripeIntegrationModule",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F023",
+      "sourceWorkstream": "STI",
+      "severity": "P3",
+      "cbeP2GroupId": "CBE-P2-RCG-007",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-006"
+      ],
+      "targetArchitectureComponent": "PricebookCatalogSync",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [
+        "Pricebook P3-P7"
+      ],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T0_RELEASE_GATE",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "EXISTING_AUTHORITY_DEPENDENCY",
+        "INTENTIONAL_BOUNDARY_OR_RELEASE_GATE"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F024",
+      "sourceWorkstream": "STI",
+      "severity": "P3",
+      "cbeP2GroupId": "CBE-P2-RCG-009",
+      "preserved": true,
+      "approvedOwnerDecisions": [],
+      "targetArchitectureComponent": "JointAcceptanceHarness",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "EVIDENCE_ONLY",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T3_STRIPE_TEST_MODE",
+      "migrationReleaseRequirement": "NONE",
+      "p2Dispositions": [
+        "RUNTIME_EVIDENCE_REQUIREMENT"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F025",
+      "sourceWorkstream": "STI",
+      "severity": "P3",
+      "cbeP2GroupId": "CBE-P2-RCG-009",
+      "preserved": true,
+      "approvedOwnerDecisions": [],
+      "targetArchitectureComponent": "JointAcceptanceHarness",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "EVIDENCE_ONLY",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T3_STRIPE_TEST_MODE",
+      "migrationReleaseRequirement": "NONE",
+      "p2Dispositions": [
+        "RUNTIME_EVIDENCE_REQUIREMENT"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F026",
+      "sourceWorkstream": "STI",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-002",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-001"
+      ],
+      "targetArchitectureComponent": "EntitlementBridgeReadBoundary",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "INTENTIONAL_BOUNDARY_OR_RELEASE_GATE",
+        "OWNER_POLICY_DECISION"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F027",
+      "sourceWorkstream": "STI",
+      "severity": "P3",
+      "cbeP2GroupId": null,
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-005"
+      ],
+      "targetArchitectureComponent": "StripeIntegrationModule",
+      "responsibleWorkstream": "STI",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "STI-F028",
+      "sourceWorkstream": "STI",
+      "severity": "P3",
+      "cbeP2GroupId": "CBE-P2-RCG-010",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-007"
+      ],
+      "targetArchitectureComponent": "MasterOrgBillingSurfaces",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "EXISTING_AUTHORITY_DEPENDENCY",
+        "OWNER_POLICY_DECISION",
+        "STI_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-001",
+      "sourceWorkstream": "SUB",
+      "severity": "P0",
+      "cbeP2GroupId": "CBE-P2-RCG-002",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-001",
+        "OD-CBE-P2-002"
+      ],
+      "targetArchitectureComponent": "EntitlementBridgeService",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "OWNER_POLICY_DECISION",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-002",
+      "sourceWorkstream": "SUB",
+      "severity": "P0",
+      "cbeP2GroupId": "CBE-P2-RCG-002",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-001",
+        "OD-CBE-P2-002"
+      ],
+      "targetArchitectureComponent": "EntitlementBridgeService",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "OWNER_POLICY_DECISION",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-003",
+      "sourceWorkstream": "SUB",
+      "severity": "P0",
+      "cbeP2GroupId": "CBE-P2-RCG-002",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-002"
+      ],
+      "targetArchitectureComponent": "EntitlementBridgeService",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "OWNER_POLICY_DECISION",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-004",
+      "sourceWorkstream": "SUB",
+      "severity": "P1",
+      "cbeP2GroupId": "CBE-P2-RCG-010",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-002"
+      ],
+      "targetArchitectureComponent": "MasterOrgBillingSurfaces",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-005",
+      "sourceWorkstream": "SUB",
+      "severity": "P1",
+      "cbeP2GroupId": "CBE-P2-RCG-010",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-002"
+      ],
+      "targetArchitectureComponent": "MasterOrgBillingSurfaces",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-006",
+      "sourceWorkstream": "SUB",
+      "severity": "P1",
+      "cbeP2GroupId": "CBE-P2-RCG-001",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-005"
+      ],
+      "targetArchitectureComponent": "WebhookLifecycleAdapter",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "OWNER_POLICY_DECISION",
+        "STI_IMPLEMENTATION_PLANNING",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-007",
+      "sourceWorkstream": "SUB",
+      "severity": "P1",
+      "cbeP2GroupId": "CBE-P2-RCG-006",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-002"
+      ],
+      "targetArchitectureComponent": "LifecycleAndCancellationPolicy",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-008",
+      "sourceWorkstream": "SUB",
+      "severity": "P1",
+      "cbeP2GroupId": "CBE-P2-RCG-006",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-002"
+      ],
+      "targetArchitectureComponent": "LifecycleAndCancellationPolicy",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-009",
+      "sourceWorkstream": "SUB",
+      "severity": "P1",
+      "cbeP2GroupId": "CBE-P2-RCG-004",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-004"
+      ],
+      "targetArchitectureComponent": "HybridPaymentMethodStack",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-010",
+      "sourceWorkstream": "SUB",
+      "severity": "P1",
+      "cbeP2GroupId": null,
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-002"
+      ],
+      "targetArchitectureComponent": "CommercialSubscriptionModule",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "RUNTIME_EVIDENCE_REQUIREMENT",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-011",
+      "sourceWorkstream": "SUB",
+      "severity": "P2",
+      "cbeP2GroupId": null,
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-005"
+      ],
+      "targetArchitectureComponent": "CommercialSubscriptionModule",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "INTENTIONAL_BOUNDARY_OR_RELEASE_GATE",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-012",
+      "sourceWorkstream": "SUB",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-006",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-002"
+      ],
+      "targetArchitectureComponent": "LifecycleAndCancellationPolicy",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-013",
+      "sourceWorkstream": "SUB",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-002",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-001",
+        "OD-CBE-P2-002"
+      ],
+      "targetArchitectureComponent": "EntitlementBridgeService",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "OWNER_POLICY_DECISION",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-014",
+      "sourceWorkstream": "SUB",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-002",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-001",
+        "OD-CBE-P2-002"
+      ],
+      "targetArchitectureComponent": "EntitlementBridgeService",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "OWNER_POLICY_DECISION",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-015",
+      "sourceWorkstream": "SUB",
+      "severity": "P2",
+      "cbeP2GroupId": null,
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-001"
+      ],
+      "targetArchitectureComponent": "CommercialSubscriptionModule",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_OR_BOUNDARY",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "EXISTING_AUTHORITY_DEPENDENCY",
+        "INTENTIONAL_BOUNDARY_OR_RELEASE_GATE"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-016",
+      "sourceWorkstream": "SUB",
+      "severity": "P1",
+      "cbeP2GroupId": "CBE-P2-RCG-003",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-003"
+      ],
+      "targetArchitectureComponent": "CommercialDiscountAuthority",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "OWNER_POLICY_DECISION",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-017",
+      "sourceWorkstream": "SUB",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-003",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-003"
+      ],
+      "targetArchitectureComponent": "CommercialDiscountAuthority",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "OWNER_POLICY_DECISION",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-018",
+      "sourceWorkstream": "SUB",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-003",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-003"
+      ],
+      "targetArchitectureComponent": "CommercialDiscountAuthority",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-019",
+      "sourceWorkstream": "SUB",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-003",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-003"
+      ],
+      "targetArchitectureComponent": "CommercialDiscountAuthority",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-020",
+      "sourceWorkstream": "SUB",
+      "severity": "P2",
+      "cbeP2GroupId": null,
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-003",
+        "OD-CBE-P2-006"
+      ],
+      "targetArchitectureComponent": "CommercialSubscriptionModule",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [
+        "Pricebook P3-P7"
+      ],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "EXISTING_AUTHORITY_DEPENDENCY",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-021",
+      "sourceWorkstream": "SUB",
+      "severity": "P1",
+      "cbeP2GroupId": "CBE-P2-RCG-005",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-004"
+      ],
+      "targetArchitectureComponent": "InvoiceMirrorAndTenantUI",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "STI_IMPLEMENTATION_PLANNING",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-022",
+      "sourceWorkstream": "SUB",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-004",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-004"
+      ],
+      "targetArchitectureComponent": "HybridPaymentMethodStack",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-023",
+      "sourceWorkstream": "SUB",
+      "severity": "P2",
+      "cbeP2GroupId": "CBE-P2-RCG-010",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-007"
+      ],
+      "targetArchitectureComponent": "MasterOrgBillingSurfaces",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "EXISTING_AUTHORITY_DEPENDENCY",
+        "OWNER_POLICY_DECISION",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-024",
+      "sourceWorkstream": "SUB",
+      "severity": "P3",
+      "cbeP2GroupId": "CBE-P2-RCG-004",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-004"
+      ],
+      "targetArchitectureComponent": "HybridPaymentMethodStack",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-025",
+      "sourceWorkstream": "SUB",
+      "severity": "P3",
+      "cbeP2GroupId": null,
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-002"
+      ],
+      "targetArchitectureComponent": "CommercialSubscriptionModule",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-026",
+      "sourceWorkstream": "SUB",
+      "severity": "P1",
+      "cbeP2GroupId": "CBE-P2-RCG-009",
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-003"
+      ],
+      "targetArchitectureComponent": "JointAcceptanceHarness",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_T2_T3_PER_JA_MATRIX",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "RUNTIME_EVIDENCE_REQUIREMENT",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-027",
+      "sourceWorkstream": "SUB",
+      "severity": "P1",
+      "cbeP2GroupId": null,
+      "preserved": true,
+      "approvedOwnerDecisions": [],
+      "targetArchitectureComponent": "CommercialSubscriptionModule",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T0_RELEASE_GATE",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "INTENTIONAL_BOUNDARY_OR_RELEASE_GATE",
+        "RUNTIME_EVIDENCE_REQUIREMENT"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-028",
+      "sourceWorkstream": "SUB",
+      "severity": "P2",
+      "cbeP2GroupId": null,
+      "preserved": true,
+      "approvedOwnerDecisions": [],
+      "targetArchitectureComponent": "CommercialSubscriptionModule",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_OR_BOUNDARY",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "EXISTING_AUTHORITY_DEPENDENCY"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-029",
+      "sourceWorkstream": "SUB",
+      "severity": "P2",
+      "cbeP2GroupId": null,
+      "preserved": true,
+      "approvedOwnerDecisions": [
+        "OD-CBE-P2-001"
+      ],
+      "targetArchitectureComponent": "CommercialSubscriptionModule",
+      "responsibleWorkstream": "SUB",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T1_OR_BOUNDARY",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "INTENTIONAL_BOUNDARY_OR_RELEASE_GATE",
+        "SUB_IMPLEMENTATION_PLANNING"
+      ]
+    },
+    {
+      "sourceFindingId": "SUB-F-030",
+      "sourceWorkstream": "SUB",
+      "severity": "P0",
+      "cbeP2GroupId": "CBE-P2-RCG-009",
+      "preserved": true,
+      "approvedOwnerDecisions": [],
+      "targetArchitectureComponent": "JointAcceptanceHarness",
+      "responsibleWorkstream": "COORDINATED",
+      "futureImplementationRequirement": "IMPLEMENT",
+      "dependencies": [],
+      "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+      "evidenceTier": "T3_STRIPE_TEST_MODE",
+      "migrationReleaseRequirement": "STAGED_ROLLOUT",
+      "p2Dispositions": [
+        "COORDINATED_SHARED_IMPLEMENTATION",
+        "RUNTIME_EVIDENCE_REQUIREMENT"
+      ]
+    }
+  ]
+}
