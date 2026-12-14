@@ -1,6 +1,7 @@
 # CBE-P2 — Owner decision register (proposed only)
 
-**Status:** NOT APPROVED — requires explicit Owner authorization.
+**Status:** **PROPOSED_NOT_APPROVED** — requires explicit Owner authorization.  
+**OWNER_DECISIONS_APPROVED:** 0
 
 ## OD-CBE-P2-001 — Entitlement convergence model
 
@@ -25,15 +26,20 @@
 | Recommended | **Hard block** for paid products; warn for free trials — **proposal** |
 | Deferral | Continued revenue leakage risk |
 
-## OD-CBE-P2-003 — Discount → Stripe policy
+## OD-CBE-P2-003 — Discount ↔ Stripe synchronization policy (full lifecycle)
 
 | Field | Content |
 |-------|---------|
-| Problem | Local discounts without Stripe coupon attach (RCG-003) |
-| Findings | STI-F004; SUB-F-016–019 |
-| Options | Always mirror / mirror on activate only / manual finance exceptions |
-| Recommended | Mirror on activate with Pricebook authority + 100% test coupons — **proposal** |
-| Deferral | Renewal charges incorrect; OBS discount scenarios fail |
+| Problem | Local `BillingDiscount` lifecycle is not consistently projected to Stripe coupons/subscription discounts (RCG-003); affects commercial truth at renewal |
+| Findings | STI-F004; SUB-F-016–019; OBS-005; SC-04–06 |
+| Scope (must decide for each) | **Creation** (coupon definition), **activation** on subscription, **modification** after activation, **removal**, **expiry** (`validTo`), **paid renewal** after 100% or promotional periods |
+| Options | (A) Full bidirectional lifecycle mirror on each state change (B) Mirror on activate + scheduled expiry job + manual finance exception path (C) Finance-owned Stripe coupons with read-only mirror (D) Local-only discounts with explicit “no Stripe renewals” product rule (disallows paid SaaS renewals) |
+| Advantages | (A) strongest financial parity (B) balances automation + ops (C) minimizes engineering / shifts ops burden (D) simplest code / breaks Stripe billing |
+| Disadvantages | (A) highest complexity & Pricebook coupling (B) edge cases on mid-cycle modify (C) drift risk (D) incompatible with OBS-005 / Test Mode acceptance |
+| Security/financial | Wrong policy → $0 renewals, double discounts, or charged after promised 100% window |
+| Recommended | **(B)** with explicit modify/remove hooks — **proposal only**; must align with Pricebook mutation authority |
+| Dependencies | OD-CBE-P2-006 (catalog consumer), Pricebook P3–P7, STI orchestrator, SUB discount commands |
+| Deferral | JA-OBS-005, JA-SC-04–06 blocked |
 
 ## OD-CBE-P2-004 — Payment method UX channel
 
@@ -43,7 +49,7 @@
 | Findings | STI-F010–011; SUB-F-009, F-022, F-024 |
 | Options | Customer Portal only / embedded only / hybrid with consent copy |
 | Recommended | Hybrid — portal default, embedded for in-app — **proposal** |
-| Deferral | OBS-007/009 blocked |
+| Deferral | OBS-007 (MA PM), OBS-010 (org Add PM) blocked |
 
 ## OD-CBE-P2-005 — Webhook write authority
 
@@ -65,14 +71,19 @@
 | Recommended | Remain off until Pricebook certified milestone — **proposal** |
 | Deferral | Premature Stripe catalog divergence |
 
-## OD-CBE-P2-007 — Master financial delegate mutations
+## OD-CBE-P2-007 — Master billing delegate and financial mutation authority
 
 | Field | Content |
 |-------|---------|
-| Problem | Delegate can reach financial routes without full policy matrix |
-| Findings | STI-F028; SUB-F-023; G-02 |
-| Options | Tighten route matrix / separate financial role / audit-only master |
-| Recommended | Separate **financial delegate** permission tier — **proposal** |
-| Deferral | Compliance and fraud surface |
+| Problem | `master-billing` delegate may reach financial mutation routes without a complete, granular policy matrix (G-02, RCG-010) |
+| Findings | STI-F028; SUB-F-023; SUB-F-014 (related guard surfaces); G-02 |
+| Prerequisite evaluation | **Reuse existing IAM Permission Engine** and platform permission catalog (`master-billing`, MFA policy, future granular slugs) before inventing a parallel “role” system |
+| Options | (A) **Extend** existing permissions with granular financial slugs (discount write, cancel, PM admin, invoice refund) on current IAM engine (B) New composite “FinancialDelegate” role **implemented as** permission bundle in same engine (C) Hard-coded route allowlist only (no IAM extension) (D) Audit-only master billing (read mutations forbidden) |
+| Advantages | (A)/(B) consistent with Users & Invites authority (C) fast / brittle (D) safest / may block ops |
+| Disadvantages | (A) requires IAM + billing route audit (B) naming risk if not mapped to engine (C) bypass risk (D) operational friction |
+| Security/financial | Under-delegation → fraud; over-delegation → lockout |
+| Recommended | **(A)** — add granular permissions on **existing** IAM Permission Engine; avoid new authority store — **proposal only** |
+| Dependencies | Users & Invites module, `MasterBillingGuard`, billing controller route inventory |
+| Deferral | SC-14, MA discount/cancel flows remain ambiguous for delegates |
 
 **OWNER_DECISIONS_REQUIRED:** 7

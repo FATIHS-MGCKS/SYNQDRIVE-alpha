@@ -45,3 +45,10 @@ SUB-F-010, F-011, F-015, F-020, F-025, F-027–F-029 — retained; see SUB regis
 - **Never delete** a source finding.
 - Add **CBE-P2-RCG-*** group IDs only as integration lens.
 - Owner decisions: `CBE_P2_OWNER_DECISION_REGISTER.md`.
+
+## Future dispositions (per-finding handoff)
+
+Each of **58** source findings has explicit `futureDispositions` and `primaryHandoff` in `CBE_P2_FINDINGS_TRACEABILITY_MATRIX.json` (schema **v2**).
+
+- **Ungrouped** findings (`cbeGroupId: null`) remain independently traceable.
+- **RCG themes** do **not** imply only ten remediation tasks — multiple work items per finding are expected where dispositions include both `COORDINATED_SHARED_IMPLEMENTATION` and planning tags.

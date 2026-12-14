@@ -1,16 +1,17 @@
-# CBE-P2 — Final certification
+# CBE-P2 — Final certification (post closeout)
 
 | Field | Value |
 |-------|-------|
-| OPERATION | SYNQDRIVE_CBE_P2_CROSS_WORKSTREAM_INTEGRATION_AUDIT |
+| OPERATION | SYNQDRIVE_CBE_P2_CROSS_WORKSTREAM_INTEGRATION_AUDIT + TARGETED_FINAL_CLOSEOUT |
 | WORKSTREAM_ID | CBE |
 | PHASE | CBE-P2 |
-| CBE_P2_ADMISSION_STATUS | **ADMITTED** |
-| CBE_P2_INTEGRATION_VERDICT | **CERTIFIED_READ_ONLY_COMPLETE** |
+| PR | [#2718](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2718) |
+| CBE_P2_ADMISSION_STATUS | **ADMITTED** (content); STI P2B.5 CI **open** |
+| CBE_P2_INTEGRATION_VERDICT | **CERTIFIED_READ_ONLY_COMPLETE** (closeout v2) |
 | IMPLEMENTATION_AUTHORIZED | NO |
 | OWNER_MERGE_REQUIRED | YES |
 
-## Metrics
+## Metrics (unchanged totals)
 
 | Metric | Value |
 |--------|-------|
@@ -21,22 +22,21 @@
 | SOURCE_FINDINGS_TOTAL | 58 |
 | SOURCE_FINDINGS_RECONCILED | 58 |
 | SOURCE_FINDINGS_PRESERVED | 58 |
+| SOURCE_FINDINGS_WITH_EXPLICIT_DISPOSITION | 58 |
 | SHARED_ROOT_CAUSE_GROUPS | 10 |
-| CONSOLIDATED_REMEDIATION_ITEMS | 10 (RCG themes) |
 | SHARED_INTERFACES_RECONCILED | 10 |
 | AUTHORITY_CONFLICTS_TOTAL | 5 |
 | OWNER_DECISIONS_REQUIRED | 7 |
-| OWNER_DECISION_REGISTER_READY | YES |
+| OWNER_DECISIONS_APPROVED | 0 |
 
-## Predecessors
+## Closeout deltas
 
-| Gate | Verified |
-|------|----------|
-| CBE_P0_PREDECESSOR_VERIFIED | YES (`e7adf101…`) |
-| STI_P1_PREDECESSOR_VERIFIED | YES (`57dfc081…`) |
-| SUB_P1_PREDECESSOR_VERIFIED | YES (`af1e7519…`) |
-| PREDECESSOR_CONTENT_INTEGRITY | YES |
-| PREDECESSOR_EXACT_HEAD_CI | PARTIAL (P2B.5 not SUCCESS-certified on `b47f8acd`) |
+| Item | Status |
+|------|--------|
+| JOINT_ACCEPTANCE_MATRIX_INTEGRITY | CORRECTED (OBS + SC full maps) |
+| Traceability schema | **v2** + per-finding dispositions |
+| STI_PREDECESSOR_FINAL_CI | **UNRESOLVED** (49328405688) |
+| PREDECESSOR_ADMISSION_RECONCILED | YES |
 
 ## Prohibitions attestation
 
@@ -49,10 +49,10 @@
 
 ## Remaining blockers
 
-1. Owner decisions OD-CBE-P2-001–007 (not approved).
-2. STI-P2 / SUB-P2 implementation **not admitted**.
-3. Real Stripe Test Mode evidence **not collected**.
+1. STI PR #2714 head P2B.5 CI run **49328405688** not completed SUCCESS.
+2. Owner decisions OD-CBE-P2-001–007 not approved.
+3. STI-P2 / SUB-P2 not admitted; Stripe Test Mode evidence not collected.
 
-**MERGE_RECOMMENDATION:** Merge documentation PR after exact-head CI SUCCESS on integration branch.
+**MERGE_RECOMMENDATION:** Owner may merge PR #2718 documentation after exact-head CI SUCCESS on integration branch; STI P2B.5 blocker is **orthogonal** to CBE docs but must remain visible for strict predecessor gate policies.
 
 **Next phase:** Owner decisions and coordinated target architecture — not implementation.

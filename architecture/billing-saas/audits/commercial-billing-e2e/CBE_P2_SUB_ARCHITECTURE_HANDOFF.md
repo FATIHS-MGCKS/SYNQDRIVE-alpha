@@ -26,4 +26,8 @@
 
 - Mandatory E2E scenarios (F-030) — Test Mode not run in CBE-P2.
 
+## Finding dispositions
+
+All **30** SUB finding IDs: see `CBE_P2_FINDINGS_TRACEABILITY_MATRIX.json` → `futureDispositions` (v2). Ungrouped SUB findings (e.g. F-010, F-011, F-015, F-020, F-025, F-027–F-029) remain on **SUB_IMPLEMENTATION_PLANNING** and/or authority dependencies.
+
 **SUB_ARCHITECTURE_HANDOFF_READY:** YES

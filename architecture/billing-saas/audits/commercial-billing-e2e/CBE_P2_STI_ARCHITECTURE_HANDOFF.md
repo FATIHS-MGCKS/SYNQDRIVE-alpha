@@ -29,4 +29,8 @@
 - Real Stripe Test Mode (F024/F025).
 - P2B.5 full gate on PR head **not** attested SUCCESS at merge.
 
+## Finding dispositions
+
+All **28** STI finding IDs: see `CBE_P2_FINDINGS_TRACEABILITY_MATRIX.json` → `futureDispositions` (v2). Ungrouped STI findings (e.g. F006–F009, F016, F018–F019, F022, F027) retain **STI_IMPLEMENTATION_PLANNING** without RCG collapse.
+
 **STI_ARCHITECTURE_HANDOFF_READY:** YES
