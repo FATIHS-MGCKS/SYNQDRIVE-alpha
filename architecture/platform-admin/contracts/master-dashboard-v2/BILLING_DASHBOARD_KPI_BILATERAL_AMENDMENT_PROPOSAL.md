@@ -33,3 +33,11 @@
 ## Consumer-only preparation (authorized)
 
 Dashboard P5-PR1 may add **consumer** port interface + failing gate; **no** fabricated KPI values.
+
+## P6-PR2 consumer amendment (Action Center commercial separation)
+
+| Field | Value |
+|-------|-------|
+| Method | `getBillingIncidentProjection()` on existing port |
+| Consumer | `MasterDashboardActionCenterSectionReader` via port only — **no** `BillingAdminService` in read-model |
+| Behavior when `BLOCKED_EXTERNAL` | billing incident projection omitted (`null`); technical action center unaffected (**P6-SEP-01**) |

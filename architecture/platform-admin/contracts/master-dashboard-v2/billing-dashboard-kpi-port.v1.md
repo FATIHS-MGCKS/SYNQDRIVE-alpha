@@ -18,6 +18,7 @@ All methods return `Promise<Result<T, BillingKpiError>>` with `BLOCKED_EXTERNAL`
 | `getReconciliationDriftCount(asOf)` | `{ driftCount }` open Stripe reconciliation drifts (maps billing overview) |
 | `getCommercialClassification(orgId)` | `COMMERCIAL` \| `INTERNAL` \| `TEST` \| `UNKNOWN` — platform aggregate uses sentinel `__SYNQDRIVE_PLATFORM_AGGREGATE__` |
 | `getProductAttribution(window)` | array `{ productCode, minorUnits, currency }` |
+| `getBillingIncidentProjection()` | commercial attention inputs for `buildDashboardIncidents` — failed payments, reconciliation drifts, past-due subs, Stripe webhook errors, missing payment methods (**P6-PR2** / P6-SEP; commercial channel only) |
 
 See [`../../plans/MASTER_DASHBOARD_V2_P3_P9_KPI_DICTIONARY.md`](../../plans/MASTER_DASHBOARD_V2_P3_P9_KPI_DICTIONARY.md) for definitions.
 

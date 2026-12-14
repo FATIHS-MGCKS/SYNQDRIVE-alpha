@@ -132,6 +132,7 @@ function baseReadyPort(overrides: Partial<BillingDashboardKpiPort> = {}): Billin
         { productCode: 'FLEET', minorUnits: 340000, currency: 'EUR' },
       ],
     }),
+    getBillingIncidentProjection: jest.fn().mockResolvedValue(billingKpiBlockedExternal()),
     ...overrides,
   };
 }

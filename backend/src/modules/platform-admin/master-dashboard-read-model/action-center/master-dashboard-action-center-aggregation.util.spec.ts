@@ -37,6 +37,9 @@ describe('master-dashboard-action-center-aggregation (P6-ACT-01)', () => {
     });
     expect(payload.items[0]?.sourceId).toBe('incident:source:workers-queue-critical');
     expect(payload.items[0]?.channel).toBe('TECHNICAL');
+    expect(payload.contractVersion).toBe('1.1.0');
+    expect(payload.summary.technicalAttentionPeak).toBe('critical');
+    expect(payload.summary.channelRollup.TECHNICAL.criticalCount).toBe(1);
   });
 
   it('sorts deterministically by severity then sourceId', () => {
@@ -77,6 +80,10 @@ describe('master-dashboard-action-center-aggregation (P6-ACT-01)', () => {
     expect(ids[0]).toBe('incident:source:workers-queue-critical');
     expect(ids).toContain('organization:attention:org_a');
     expect(ids).toContain('incident:source:billing-failed-payments');
+    const billingItem = payload.items.find((i) => i.sourceId === 'incident:source:billing-failed-payments');
+    expect(billingItem?.channel).toBe('COMMERCIAL');
+    expect(payload.summary.channelRollup.COMMERCIAL.warningCount).toBeGreaterThanOrEqual(1);
+    expect(payload.summary.technicalAttentionPeak).toBe('critical');
   });
 
   it('marks listComplete false when organization attention query fails', () => {

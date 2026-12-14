@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://synqdrive.eu/schemas/platform-admin/master-dashboard-v2/sections/action-center.schema.json",
-  "title": "MasterDashboardActionCenterSectionPayloadV1",
+  "title": "MasterDashboardActionCenterSectionPayloadV1_1",
   "type": "object",
   "additionalProperties": false,
   "required": ["contractVersion", "asOf", "summary", "items", "truncated", "listComplete"],
   "properties": {
     "contractVersion": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "asOf": {
       "type": "string",
@@ -16,11 +16,30 @@
     "summary": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["totalCount", "criticalCount", "warningCount"],
+      "required": [
+        "totalCount",
+        "criticalCount",
+        "warningCount",
+        "channelRollup",
+        "technicalAttentionPeak"
+      ],
       "properties": {
         "totalCount": { "type": "integer", "minimum": 0 },
         "criticalCount": { "type": "integer", "minimum": 0 },
-        "warningCount": { "type": "integer", "minimum": 0 }
+        "warningCount": { "type": "integer", "minimum": 0 },
+        "technicalAttentionPeak": {
+          "enum": ["none", "warning", "critical"]
+        },
+        "channelRollup": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["TECHNICAL", "COMMERCIAL", "ORGANIZATION"],
+          "properties": {
+            "TECHNICAL": { "$ref": "#/$defs/channelCounts" },
+            "COMMERCIAL": { "$ref": "#/$defs/channelCounts" },
+            "ORGANIZATION": { "$ref": "#/$defs/channelCounts" }
+          }
+        }
       }
     },
     "items": {
@@ -31,6 +50,15 @@
     "listComplete": { "type": "boolean" }
   },
   "$defs": {
+    "channelCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criticalCount", "warningCount"],
+      "properties": {
+        "criticalCount": { "type": "integer", "minimum": 0 },
+        "warningCount": { "type": "integer", "minimum": 0 }
+      }
+    },
     "actionChannel": {
       "enum": ["TECHNICAL", "COMMERCIAL", "ORGANIZATION"]
     },
