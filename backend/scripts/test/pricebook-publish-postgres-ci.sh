@@ -58,4 +58,12 @@ export PRICEBOOK_PUBLISH_POSTGRES_INTEGRATION=1
 npm run test:billing:pricebook-publish:postgres
 npm run test:billing:pricebook:p7:certification
 
+log 'billing dashboard KPI contract integrity (BILLING-KPI-PR1+)'
+export BILLING_KPI_CONTRACT_SHA256='74b238ff7a2f1ae56b8424685aadd08f9fe24f21e35103f24e9b02c638c229f7'
+export BILLING_KPI_PRODUCER_BINDING_REQUIRED=1
+bash scripts/ci/verify-billing-dashboard-kpi-gate.sh
+
+log 'run BILLING-KPI producer binding unit specs'
+npm run test:billing:dashboard-kpi-producer
+
 log 'PASS'

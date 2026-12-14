@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from '@shared/database/prisma.module';
 import { RedisModule } from '@shared/redis/redis.module';
@@ -15,12 +15,21 @@ import { MasterDashboardIdentitiesSectionReader } from './identities/master-dash
 import { MasterDashboardOrganizationsSectionReader } from './organizations/master-dashboard-organizations-section.reader';
 import { MasterDashboardReadModelComposer } from './master-dashboard-read-model.composer';
 import { MasterDashboardConnectivitySectionReader } from './readers/master-dashboard-connectivity-section.reader';
-import { BillingDashboardKpiBlockedExternalAdapter } from './ports/billing-dashboard-kpi.blocked-external.adapter';
+import { BillingModule } from '../../billing/billing.module';
+import { BillingDashboardKpiProducerAdapter } from './ports/billing-dashboard-kpi-producer.adapter';
 import { BillingDashboardKpiReadController } from './ports/billing-dashboard-kpi-read.controller';
 import { BILLING_DASHBOARD_KPI_PORT } from './ports/billing-dashboard-kpi.port';
 
 @Module({
-  imports: [ConfigModule, PrismaModule, RedisModule, HealthModule, DimoModule, ObservabilityModule],
+  imports: [
+    ConfigModule,
+    PrismaModule,
+    RedisModule,
+    HealthModule,
+    DimoModule,
+    ObservabilityModule,
+    forwardRef(() => BillingModule),
+  ],
   controllers: [BillingDashboardKpiReadController],
   providers: [
     MasterDashboardConnectivitySectionReader,
@@ -33,10 +42,10 @@ import { BILLING_DASHBOARD_KPI_PORT } from './ports/billing-dashboard-kpi.port';
     MasterDashboardProcessingSectionReader,
     MasterDashboardReadModelCacheService,
     MasterDashboardReadModelComposer,
-    BillingDashboardKpiBlockedExternalAdapter,
+    BillingDashboardKpiProducerAdapter,
     {
       provide: BILLING_DASHBOARD_KPI_PORT,
-      useExisting: BillingDashboardKpiBlockedExternalAdapter,
+      useExisting: BillingDashboardKpiProducerAdapter,
     },
   ],
   exports: [MasterDashboardReadModelComposer, MasterDashboardReadModelCacheService, BILLING_DASHBOARD_KPI_PORT],

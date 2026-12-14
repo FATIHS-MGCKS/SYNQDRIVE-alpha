@@ -13,6 +13,11 @@ BILATERAL_PATH="${REPO_ROOT}/${BILATERAL_REL}"
 DEFAULT_PIN="74b238ff7a2f1ae56b8424685aadd08f9fe24f21e35103f24e9b02c638c229f7"
 PINNED_SHA="${BILLING_KPI_CONTRACT_SHA256:-${DEFAULT_PIN}}"
 GATE_MODE="${BILLING_DASHBOARD_KPI_GATE_MODE:-consumer_prep}"
+ADMISSION_RECORD_REL="architecture/billing-saas/plans/BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md"
+ADMISSION_RECORD_PATH="${REPO_ROOT}/${ADMISSION_RECORD_REL}"
+BILLING_MODULE_REL="backend/src/modules/billing/billing.module.ts"
+BILLING_MODULE_PATH="${REPO_ROOT}/${BILLING_MODULE_REL}"
+PRODUCER_SERVICE_MARKER="BillingDashboardKpiProducerService"
 
 if [[ ! -f "${CONTRACT_PATH}" ]]; then
   echo "verify-billing-dashboard-kpi-gate: missing contract ${CONTRACT_REL}" >&2
@@ -38,7 +43,18 @@ fi
 # producer_required: CI env BILLING_KPI_PRODUCER_ADMITTED=1 is a guarded knob only.
 # Governance requires admission record ADMITTED + merged producer PR1..PR6 + tests + PR6 cert evidence
 # (architecture/billing-saas/plans/evidence/BILLING_DASHBOARD_KPI_AMENDMENT_SCOPE_INTEGRITY_DISPOSITION_2026-12-14.md §E).
+if [[ "${BILLING_KPI_PRODUCER_BINDING_REQUIRED:-0}" == "1" ]]; then
+  if [[ ! -f "${BILLING_MODULE_PATH}" ]] || ! grep -q "${PRODUCER_SERVICE_MARKER}" "${BILLING_MODULE_PATH}"; then
+    echo "verify-billing-dashboard-kpi-gate: billing module missing ${PRODUCER_SERVICE_MARKER} registration" >&2
+    exit 1
+  fi
+fi
+
 if [[ "${GATE_MODE}" == "producer_required" ]]; then
+  if [[ ! -f "${ADMISSION_RECORD_PATH}" ]] || ! grep -q '| **ADMISSION_RECORD_STATUS** | **`ADMITTED`** |' "${ADMISSION_RECORD_PATH}"; then
+    echo "verify-billing-dashboard-kpi-gate: admission record not ADMITTED" >&2
+    exit 1
+  fi
   if [[ "${BILLING_KPI_PRODUCER_ADMITTED:-0}" != "1" ]]; then
     echo "verify-billing-dashboard-kpi-gate: BLOCKED_EXTERNAL — producer not admitted" >&2
     exit 1

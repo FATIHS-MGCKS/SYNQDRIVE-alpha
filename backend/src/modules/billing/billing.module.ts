@@ -84,6 +84,7 @@ import { BillingReconciliationService } from './billing-reconciliation.service';
 import { BillingSubscriptionsOperationalService } from './billing-subscriptions-operational.service';
 import { BillingMonitoringService } from './billing-monitoring.service';
 import { StripeWebhookProcessorService } from './stripe-webhook.processor';
+import { BillingDashboardKpiProducerService } from './dashboard-kpi/billing-dashboard-kpi-producer.service';
 
 @Module({
   imports: [OutboundEmailModule],
@@ -166,6 +167,7 @@ import { StripeWebhookProcessorService } from './stripe-webhook.processor';
     BillingMonitoringService,
     StripePaymentLedgerService,
     StripeWebhookProcessorService,
+    BillingDashboardKpiProducerService,
   ],
   exports: [
     BillingService,
@@ -241,6 +243,7 @@ import { StripeWebhookProcessorService } from './stripe-webhook.processor';
     BillingMonitoringService,
     StripePaymentLedgerService,
     StripeWebhookProcessorService,
+    BillingDashboardKpiProducerService,
   ],
 })
 export class BillingModule {}
