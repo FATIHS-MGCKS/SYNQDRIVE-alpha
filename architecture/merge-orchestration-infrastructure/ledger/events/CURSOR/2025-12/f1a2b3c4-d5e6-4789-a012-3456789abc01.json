@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f1a2b3c4-d5e6-4789-a012-3456789abc01",
+  "workstream_id": "CURSOR",
+  "occurred_at": "2026-12-14T04:08:31Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "CURSOR-COORD-GOV-V1-2-MERGED-ACTIVE",
+      "2026-12-14",
+      "Platform governance",
+      "[#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2691)",
+      "merge `ba664ba2a16c425e5449fdf3113763b40d57ec4b` on `main`; certified PR HEAD `195887b15927034e7300b17b8f1c7eb672fda385`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Coordinator V1.2 §24–§29 **ACTIVE** on `main` (additive to V1.1); MOI runtime remains retired",
+      "[`CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_2_ACTIVATION_CLOSEOUT_2026-12-14.md`](evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_2_ACTIVATION_CLOSEOUT_2026-12-14.md)",
+      "exact-head CI 22/22 @ `195887b15`",
+      "Lifecycle closeout PR for §15.3 header reconciliation"
+    ]
+  },
+  "refs": [
+    "architecture/CURSOR_PROJECTS_COORDINATOR.md",
+    "architecture/platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_2_ACTIVATION_CLOSEOUT_2026-12-14.md"
+  ],
+  "predecessor_event_id": "d4e5f6a7-8b9c-4d0e-9f1a-2b3c4d5e6f70"
+}
