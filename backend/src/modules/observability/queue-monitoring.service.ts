@@ -2,6 +2,11 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import { Queue } from 'bullmq';
 import { QUEUE_NAMES } from '../../workers/queues/queue-names';
+import {
+  QUEUE_MONITORING_DELAYED_CRITICAL_ABOVE,
+  QUEUE_MONITORING_DELAYED_WARNING_ABOVE,
+  QUEUE_MONITORING_WAITING_WARNING_ABOVE,
+} from './queue-monitoring-thresholds';
 import { RuntimeStatusRegistry } from './runtime-status.registry';
 
 export interface QueueJobCounts {
@@ -108,8 +113,13 @@ export class QueueMonitoringService implements OnModuleInit, OnModuleDestroy {
           const paused = counts.paused ?? 0;
 
           let status: QueueJobCounts['status'] = 'healthy';
-          if (delayed > 50) status = 'critical';
-          else if (delayed > 10 || waiting > 100) status = 'warning';
+          if (delayed > QUEUE_MONITORING_DELAYED_CRITICAL_ABOVE) status = 'critical';
+          else if (
+            delayed > QUEUE_MONITORING_DELAYED_WARNING_ABOVE ||
+            waiting > QUEUE_MONITORING_WAITING_WARNING_ABOVE
+          ) {
+            status = 'warning';
+          }
           else if (waiting + active + delayed === 0) status = 'idle';
 
           return {

@@ -4,6 +4,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { MasterDashboardReadModelComposer } from './master-dashboard-read-model/master-dashboard-read-model.composer';
 import { masterDashboardActionCenterReaderMock } from './testing/master-dashboard-action-center-reader.mock';
+import { masterDashboardProcessingReaderMock } from './testing/master-dashboard-processing-reader.mock';
 
 const repoRoot = join(process.cwd(), '..');
 
@@ -46,6 +47,21 @@ describe('master-dashboard-v2-contract (P3-CON-01)', () => {
     expect(ok).toBe(true);
   });
 
+  it('validates processing.section.v1.json against processing.schema.json', () => {
+    const processingSchema = readJson(
+      'architecture/platform-admin/contracts/master-dashboard-v2/sections/processing.schema.json',
+    );
+    const processingFixture = readJson(
+      'architecture/platform-admin/contracts/master-dashboard-v2/fixtures/processing.section.v1.json',
+    );
+    const validateProcessing = ajv.compile(processingSchema as object);
+    const ok = validateProcessing(processingFixture);
+    if (!ok) {
+      throw new Error(ajv.errorsText(validateProcessing.errors));
+    }
+    expect(ok).toBe(true);
+  });
+
   it('validates financial.section.v1.json against financial.schema.json', () => {
     const financialSchema = readJson(
       'architecture/platform-admin/contracts/master-dashboard-v2/sections/financial.schema.json',
@@ -78,6 +94,7 @@ describe('master-dashboard-v2-contract (P3-CON-01)', () => {
       fleetReader as any,
       financialReader as any,
       masterDashboardActionCenterReaderMock() as any,
+      masterDashboardProcessingReaderMock() as any,
     );
     const envelope = composer.composeScaffoldEnvelope({
       correlationId: 'md-v2-composer-unit-test',

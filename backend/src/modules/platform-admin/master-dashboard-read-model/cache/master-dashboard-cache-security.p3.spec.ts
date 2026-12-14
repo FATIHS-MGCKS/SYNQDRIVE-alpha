@@ -108,6 +108,7 @@ describe('Master Dashboard P3 section TTL targets (P3-CACHE-02)', () => {
     expect(MASTER_DASHBOARD_SECTION_MAX_STALE_MS.fleet).toBe(60_000);
     expect(MASTER_DASHBOARD_SECTION_MAX_STALE_MS.technical).toBe(30_000);
     expect(MASTER_DASHBOARD_SECTION_MAX_STALE_MS.action_center).toBe(30_000);
+    expect(MASTER_DASHBOARD_SECTION_MAX_STALE_MS.processing).toBe(30_000);
     expect(MASTER_DASHBOARD_SECTION_MAX_STALE_MS.technical).toBeLessThanOrEqual(60_000);
     expect(MASTER_DASHBOARD_SECTION_MAX_STALE_MS.technical).toBeGreaterThanOrEqual(15_000);
   });

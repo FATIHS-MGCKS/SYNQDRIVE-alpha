@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synqdrive.eu/schemas/platform-admin/master-dashboard-v2/sections/processing.schema.json",
+  "title": "MasterDashboardProcessingSectionPayloadV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractVersion",
+    "asOf",
+    "monitoring",
+    "thresholdPolicy",
+    "queues",
+    "workerRuntime",
+    "summary"
+  ],
+  "properties": {
+    "contractVersion": { "const": "1.0.0" },
+    "asOf": { "type": "string", "format": "date-time" },
+    "monitoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["availability", "observedAt", "scope"],
+      "properties": {
+        "availability": {
+          "enum": ["observed", "partial", "unavailable", "workers_not_enabled"]
+        },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "scope": { "enum": ["replica", "platform"] },
+        "reason": { "type": "string", "maxLength": 256 }
+      }
+    },
+    "thresholdPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["delayedCriticalAbove", "delayedWarningAbove", "waitingWarningAbove"],
+      "properties": {
+        "delayedCriticalAbove": { "type": "integer", "minimum": 1 },
+        "delayedWarningAbove": { "type": "integer", "minimum": 0 },
+        "waitingWarningAbove": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "queues": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/queueRow" }
+    },
+    "workerRuntime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workersEnabled", "availability", "state", "evaluatedAt"],
+      "properties": {
+        "workersEnabled": { "type": "boolean" },
+        "availability": { "enum": ["observed", "workers_not_enabled"] },
+        "state": {
+          "enum": ["HEALTHY", "DEGRADED", "CRITICAL", "UNKNOWN", "NOT_APPLICABLE"]
+        },
+        "evaluatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observedQueueCount",
+        "criticalQueueCount",
+        "warningQueueCount",
+        "unavailableQueueCount",
+        "aggregateQueueAttention"
+      ],
+      "properties": {
+        "observedQueueCount": { "type": "integer", "minimum": 0 },
+        "criticalQueueCount": { "type": "integer", "minimum": 0 },
+        "warningQueueCount": { "type": "integer", "minimum": 0 },
+        "unavailableQueueCount": { "type": "integer", "minimum": 0 },
+        "aggregateQueueAttention": {
+          "enum": ["none", "warning", "critical", "unknown"]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "queueRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["queue", "status", "observation"],
+      "properties": {
+        "queue": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "waiting": { "type": ["integer", "null"], "minimum": 0 },
+        "active": { "type": ["integer", "null"], "minimum": 0 },
+        "delayed": { "type": ["integer", "null"], "minimum": 0 },
+        "failed": { "type": ["integer", "null"], "minimum": 0 },
+        "completed": { "type": ["integer", "null"], "minimum": 0 },
+        "paused": { "type": ["integer", "null"], "minimum": 0 },
+        "status": {
+          "enum": ["healthy", "warning", "critical", "idle", "unavailable"]
+        },
+        "observation": { "enum": ["observed", "unavailable"] }
+      }
+    }
+  }
+}

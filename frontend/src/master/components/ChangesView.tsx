@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p6-pr3-queue-worker-intelligence-2026-12-14',
+    version: '4.9.5061',
+    title: 'MA-DASH P6-PR3 — queue & worker intelligence (processing section)',
+    summary: [
+      'Master Dashboard V2 adds processing section contract v1.0.0: queue rows, thresholdPolicy (50/10/100), workerRuntime state, and aggregate queue attention.',
+      'Reads QueueMonitoringService + RuntimeStatusRegistry only; worker liveness is not inferred from queue depth alone (P6-QUE-01).',
+      'Shared queue-monitoring-thresholds module aligns presentation with QueueMonitoringService (P6-QUE-02); Redis cache slot processing (30s).',
+    ],
+    reason: 'Master Dashboard V2 P6 DAG P6-PR3 after P6-PR2 closeout on main @ c0e3e5ec6.',
+    previousBehavior: 'V2 envelope had no dedicated processing / queue presentation section.',
+    details: 'architecture/platform-admin/evidence/P6_PR3_QUEUE_WORKER_INTELLIGENCE_2026-12-14.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-14T08:30:00.000Z',
+  },
+  {
     id: 'ma-dash-p6-pr2-commercial-separation-2026-12-14',
     version: '4.9.5060',
     title: 'MA-DASH P6-PR2 — commercial vs technical attention separation',

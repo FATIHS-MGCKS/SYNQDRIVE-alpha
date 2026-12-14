@@ -16,6 +16,7 @@ import { MasterDashboardFleetSectionReader } from './fleet/master-dashboard-flee
 import { MasterDashboardIdentitiesSectionReader } from './identities/master-dashboard-identities-section.reader';
 import { MasterDashboardOrganizationsSectionReader } from './organizations/master-dashboard-organizations-section.reader';
 import { MasterDashboardActionCenterSectionReader } from './action-center/master-dashboard-action-center-section.reader';
+import { MasterDashboardProcessingSectionReader } from './processing/master-dashboard-processing-section.reader';
 import { MasterDashboardConnectivitySectionReader } from './readers/master-dashboard-connectivity-section.reader';
 
 export interface MasterDashboardComposeEnvelopeOptions {
@@ -42,6 +43,7 @@ export class MasterDashboardReadModelComposer {
     private readonly fleetSectionReader: MasterDashboardFleetSectionReader,
     private readonly financialSectionReader: MasterDashboardFinancialSectionReader,
     private readonly actionCenterSectionReader: MasterDashboardActionCenterSectionReader,
+    private readonly processingSectionReader: MasterDashboardProcessingSectionReader,
     @Optional() private readonly sectionCache?: MasterDashboardReadModelCacheService,
   ) {}
 
@@ -395,6 +397,59 @@ export class MasterDashboardReadModelComposer {
       }
     }
 
+    let processingPayload: MasterDashboardV2ReadModelEnvelope['sections']['processing'] = {
+      availability: 'UNAVAILABLE',
+      payload: null,
+      cacheGeneration: 0,
+    };
+
+    if (mayUseCache) {
+      try {
+        const cachedProcessing = await this.sectionCache!.readSectionSlot(
+          'processing',
+          cacheCtx!.identity,
+          cacheCtx!.params,
+        );
+        if (cachedProcessing) {
+          processingPayload = cachedProcessing as MasterDashboardV2SectionSlot;
+        }
+      } catch {
+        /* fail-open to live readers */
+      }
+    }
+
+    if (processingPayload.availability !== 'READY') {
+      try {
+        const payload = await this.processingSectionReader.readProcessingSection({
+          evaluationNow: now,
+        });
+        processingPayload = {
+          availability: 'READY',
+          payload: payload as unknown as Record<string, unknown>,
+          cacheGeneration: 0,
+        };
+        if (mayUseCache) {
+          try {
+            await this.sectionCache!.writeSectionSlot(
+              'processing',
+              cacheCtx!.identity,
+              processingPayload,
+              cacheCtx!.params,
+            );
+          } catch {
+            /* cache write is best-effort */
+          }
+        }
+      } catch (err: unknown) {
+        moduleErrors.processingSection = (err as Error).message ?? 'processing_section_read_failed';
+        processingPayload = {
+          availability: 'UNAVAILABLE',
+          payload: null,
+          cacheGeneration: 0,
+        };
+      }
+    }
+
     let actionCenterPayload: MasterDashboardV2ReadModelEnvelope['sections']['action_center'] = {
       availability: 'UNAVAILABLE',
       payload: null,
@@ -466,6 +521,7 @@ export class MasterDashboardReadModelComposer {
         fleet: fleetPayload,
         billing_snapshot: billingSnapshotPayload,
         action_center: actionCenterPayload,
+        processing: processingPayload,
       },
       observations: {
         clientMustNotTreatGeneratedAtAsSourceObservation: true,
