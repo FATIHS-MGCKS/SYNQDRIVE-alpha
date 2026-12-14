@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b2c3d4e5-f6a7-4890-b1c2-d3e4f5a6b7c8",
+  "workstream_id": "BILLING-KPI",
+  "occurred_at": "2026-12-14T08:12:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "BILLING-KPI-OWNER-AUTHORIZATION-ADMITTED-MERGED",
+      "2026-12-14",
+      "Billing (SynqDrive SaaS)",
+      "(PR pending)",
+      "Phase B post-merge attestation; **ADMITTED**; **AUTONOMOUS_EXECUTION_ACTIVE=YES**; auth #2704 @ `c379b6df6`; admitted amendment `063940c27`; bundle `139df069…`; port `74b238ff…`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Coordinator docs-only; no BILLING-KPI runtime in Phase B PR",
+      "[`plans/BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md`](../billing-saas/plans/BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md) · [`plans/evidence/BILLING_DASHBOARD_KPI_OWNER_AUTHORIZATION_MERGE_ACTIVATION_EVIDENCE_2026-12-14.md`](../billing-saas/plans/evidence/BILLING_DASHBOARD_KPI_OWNER_AUTHORIZATION_MERGE_ACTIVATION_EVIDENCE_2026-12-14.md)",
+      "exact-head CI pending on Phase B PR HEAD",
+      "**BILLING-KPI-PR1** after Phase B merge"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/plans/BILLING_DASHBOARD_KPI_AMENDMENT_ADMISSION_RECORD.md",
+    "architecture/billing-saas/plans/evidence/BILLING_DASHBOARD_KPI_OWNER_AUTHORIZATION_MERGE_ACTIVATION_EVIDENCE_2026-12-14.md"
+  ]
+}

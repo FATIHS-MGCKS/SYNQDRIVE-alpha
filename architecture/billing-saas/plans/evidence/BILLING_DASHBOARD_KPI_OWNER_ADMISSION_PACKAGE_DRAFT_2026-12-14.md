@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Status** | **`OWNER_APPROVAL_GRANTED`** — **`ADMITTED` effective `PENDING`** until Owner merges **Owner authorization PR** |
+| **Status** | **`ADMITTED`** effective — Owner authorization [#2704](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2704) merged; Coordinator Phase B attestation |
 | **Owner decision** | **OD-MD-BILLING-BILATERAL-ADMIT** — **`GRANTED`** (Serin Fatih, 2026-12-14 Project chat) |
 | **Supersedes** | Prior draft checklist rows pre-GRANTED |
 
@@ -16,7 +16,7 @@
 | 4 | Frozen bundle digest **`139df069…`** | **DONE** |
 | 5 | Live producer pin **`BILLING_KPI_CONTRACT_SHA256=74b238ff7a2f1ae56b8424685aadd08f9fe24f21e35103f24e9b02c638c229f7`** | **DONE** |
 | 6 | Owner **`GRANTED`** recorded in admission record | **DONE** (Phase A PR) |
-| 7 | Owner merges **authorization PR** → Coordinator post-merge attestation → **`ADMITTED`** | **PENDING** |
+| 7 | Owner merges **authorization PR** → Coordinator post-merge attestation → **`ADMITTED`** | **DONE** (#2704 + Phase B) |
 
 ## Authorized after effective admission
 
