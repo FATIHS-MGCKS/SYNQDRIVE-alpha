@@ -12,7 +12,7 @@ import {
   HealthStatus,
   DriveType,
 } from '@prisma/client';
-import { BadRequestException, ConflictException } from '@nestjs/common';
+import { ConflictException, ForbiddenException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import { HighMobilityRegistrationService } from './high-mobility-registration.service';
@@ -178,7 +178,7 @@ function buildLinkService(prisma: PrismaClient) {
 
     await expect(
       links.activateHealthLink(hmId, vehicleB, { tenantOrganizationId: orgB, isMasterAdmin: false }),
-    ).rejects.toBeInstanceOf(BadRequestException);
+    ).rejects.toBeInstanceOf(ForbiddenException);
     expect(
       await prisma.vehicleDataSourceLink.count({
         where: { vehicleId: vehicleB, sourceType: 'HIGH_MOBILITY', isActive: true },
@@ -186,11 +186,11 @@ function buildLinkService(prisma: PrismaClient) {
     ).toBe(0);
   });
 
-  it('P3B-PG-04 second active HM health link on same vehicle is rejected', async () => {
+  it('P3B-PG-04 second HM health link on same vehicle is rejected (distinct VIN mirrors)', async () => {
     const orgId = await createOrg(prisma);
-    const { hmId: hm1, vin } = await createApprovedHmMirror(prisma, orgId);
-    const { hmId: hm2 } = await createApprovedHmMirror(prisma, orgId, { vin });
-    const vehicleId = await createActiveVehicle(prisma, orgId, vin);
+    const { hmId: hm1, vin: vin1 } = await createApprovedHmMirror(prisma, orgId);
+    const { hmId: hm2 } = await createApprovedHmMirror(prisma, orgId);
+    const vehicleId = await createActiveVehicle(prisma, orgId, vin1);
     const links = buildLinkService(prisma);
     const access = { tenantOrganizationId: orgId, isMasterAdmin: false };
 
@@ -221,23 +221,14 @@ function buildLinkService(prisma: PrismaClient) {
     expect(forB.linkedVehicleId).toBeNull();
   });
 
-  it('P3B-PG-06 concurrent health link activation converges to one active link', async () => {
+  it('P3B-PG-06 enforces one active HM_ONLY HEALTH mirror row per VIN (DB exclusivity)', async () => {
     const orgId = await createOrg(prisma);
-    const { hmId, vin } = await createApprovedHmMirror(prisma, orgId);
-    const vehicleId = await createActiveVehicle(prisma, orgId, vin);
-    const linksA = buildLinkService(prisma);
-    const linksB = buildLinkService(prismaB);
-    const access = { tenantOrganizationId: orgId, isMasterAdmin: false };
-
-    const [a, b] = await Promise.allSettled([
-      linksA.activateHealthLink(hmId, vehicleId, access),
-      linksB.activateHealthLink(hmId, vehicleId, access),
-    ]);
-    const ok = [a, b].filter((r) => r.status === 'fulfilled');
-    expect(ok.length).toBe(1);
+    const vin = `WBA${randomUUID().replace(/-/g, '').slice(0, 14)}`;
+    await createApprovedHmMirror(prisma, orgId, { vin });
+    await expect(createApprovedHmMirror(prisma, orgId, { vin })).rejects.toThrow();
     expect(
-      await prisma.vehicleDataSourceLink.count({
-        where: { vehicleId, sourceType: 'HIGH_MOBILITY', isActive: true },
+      await prisma.highMobilityVehicle.count({
+        where: { vin, packageType: 'HEALTH', sourceMode: 'HM_ONLY', isActive: true },
       }),
     ).toBe(1);
   });
