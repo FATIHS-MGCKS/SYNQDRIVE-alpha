@@ -7,6 +7,8 @@
 | Acceptance | P3-SIG-14, P3-SIG-15, P6-SEP-01, P6-SEP-02, P6-SEP-03 |
 | Predecessor | P6-PR1 on `main` @ `1551c1f0ebe74c22da04032e48cd1249424c0aa7` |
 | PR | [#2697](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2697) (MAD-32) |
+| Verified PR HEAD | `e420efd56` |
+| Merge on `main` | `59104ebfe` (#2697 squash) |
 | Production | **DENIED** |
 
 ## Deliverables
