@@ -28,4 +28,5 @@
 | 2026-12-14 | P3-B implementation: HM exclusivity + cross-tenant identity PG proofs | #2713 `be703ebdb`; CI @ `93b8ce393` |
 | 2026-12-14 | P3-C scope: disconnect / switch / offboard identity + single outbox admission | #2720 `ef8dbcf62`; CI @ `73f1ffc7a` |
 | 2026-12-14 | P3-C independent technical + security reviews (scope PASS) | #2722 `f5f50b9e9`; CI @ `c5bfb3223` |
-| 2026-12-15 | P3-C implementation: disconnect/offboard PG proofs + link history | implementation PR pending |
+| 2026-12-15 | P3-C implementation: disconnect/offboard PG proofs + link history | #2725 `6d92068a0`; CI @ `d61676d21` |
+| 2026-12-15 | P3-D scope: legacy upgrade/rollback fixtures admission | scope PR pending |

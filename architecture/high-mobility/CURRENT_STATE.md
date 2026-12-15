@@ -61,4 +61,5 @@ See `plans/P0_FINDINGS.md` and `contradictions/KNOWLEDGE_GAPS.md`.
 | 2026-12-14 | HM-P3 P3-B impl | PG exclusivity + cross-tenant identity harness `HM_P3B_EXCLUSIVITY_IDENTITY_PG` — [#2713](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2713) `be703ebdb` — [`evidence/HM_P3_P3B_IMPLEMENTATION_2026-12-14.md`](evidence/HM_P3_P3B_IMPLEMENTATION_2026-12-14.md) |
 | 2026-12-14 | HM-P3 P3-C scope | Admission: disconnect/switch/offboard identity + single outbox — [#2720](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2720) `ef8dbcf62` |
 | 2026-12-15 | HM-P3 P3-C reviews | Independent tech + security PASS — [#2722](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2722) `f5f50b9e9` |
-| 2026-12-15 | HM-P3 P3-C impl | PG disconnect/offboard + `UNLINKED` history on deactivate — [`evidence/HM_P3_P3C_IMPLEMENTATION_2026-12-14.md`](evidence/HM_P3_P3C_IMPLEMENTATION_2026-12-14.md) |
+| 2026-12-15 | HM-P3 P3-C impl | PG disconnect/offboard + `UNLINKED` history — [#2725](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2725) `6d92068a0` |
+| 2026-12-15 | HM-P3 P3-D scope | Legacy upgrade/rollback fixtures admission — [`evidence/HM_P3_P3D_SCOPE_2026-12-15.md`](evidence/HM_P3_P3D_SCOPE_2026-12-15.md) |
