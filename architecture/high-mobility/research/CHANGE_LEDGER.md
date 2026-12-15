@@ -26,4 +26,5 @@
 | 2026-12-14 | P3-B scope: concurrent exclusivity / cross-tenant identity PG admission | #2708 `50a398e24` |
 | 2026-12-14 | P3-B independent technical + security reviews (scope PASS) | #2711 `b3a101e39` |
 | 2026-12-14 | P3-B implementation: HM exclusivity + cross-tenant identity PG proofs | #2713 `be703ebdb`; CI @ `93b8ce393` |
-| 2026-12-14 | P3-C scope: disconnect / switch / offboard identity + single outbox admission | scope PR pending |
+| 2026-12-14 | P3-C scope: disconnect / switch / offboard identity + single outbox admission | #2720 `ef8dbcf62`; CI @ `73f1ffc7a` |
+| 2026-12-14 | P3-C independent technical + security reviews (scope PASS) | reviews PR pending |
