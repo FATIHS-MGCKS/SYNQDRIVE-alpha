@@ -271,7 +271,8 @@ function scopeFor(seed: Awaited<ReturnType<typeof seedDimoBinding>>, discoveryRe
     };
 
     const pending = Promise.all([executeOnce(), executeOnce()]);
-    await new Promise((r) => setTimeout(r, 50));
+    // Allow both workers to reach catalog gate before release (CI timing variance).
+    await new Promise((r) => setTimeout(r, 200));
     releaseCatalog();
     const [a, b] = await pending;
     expect(a.runId).toBe(b.runId);
