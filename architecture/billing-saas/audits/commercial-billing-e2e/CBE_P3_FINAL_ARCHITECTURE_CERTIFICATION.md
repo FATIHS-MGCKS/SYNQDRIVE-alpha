@@ -110,3 +110,11 @@
 | SHARED_FOUNDATION_GATE_DEFINED | CBE-GATE-SF1 |
 | FINDINGS_TRACEABILITY_SCHEMA | v2 |
 | INDEPENDENT_CONTRACT_CLOSEOUT | PASS (`CBE_P3_INDEPENDENT_CONTRACT_CLOSEOUT_REVIEW.md`) |
+
+## PR #2721 exact-head CI
+
+| Field | Value |
+|-------|-------|
+| HEAD (contract closeout) | `afc3a2c05e8938caecde9058eb2fe3fc25f8e42a` |
+| Checks | **18/18 SUCCESS** (2026-12-15) |
+| EXACT_HEAD_CI | **SUCCESS** |
