@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "fab671a0-f6e5-4ea9-ba9b-a86d1444a31d",
+  "workstream_id": "POPS",
+  "occurred_at": "2026-12-15T10:35:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "POPS-P2-MASTER-IMPLEMENTATION-PLAN-MERGED",
+      "2026-12-15",
+      "Master Admin Platform & Operations",
+      "[#2733](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2733)",
+      "merge `e2a27746882229eafcb0b7ba767ef6d8d869fac5` on `main`; certified PR HEAD `75ecf98e252a67dd1ce8f98b52c6c00873e24a1c`; plan SHA256 `fe4f3b76…`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "P2 master plan on `main`; implementation **NOT** active until Owner Plan Admission merge",
+      "[`pops/p2/MASTER_IMPLEMENTATION_PLAN.md`](../../platform-admin/pops/p2/MASTER_IMPLEMENTATION_PLAN.md) · [`pops/p2/53_P2_FINAL_BOUNDED_CONSISTENCY_SEAL.md`](../../platform-admin/pops/p2/53_P2_FINAL_BOUNDED_CONSISTENCY_SEAL.md)",
+      "P2B.5 run [49513675140](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49513675140) success @ `75ecf98e`",
+      "**POPS-OWNER-PLAN-ADMIT**"
+    ]
+  },
+  "refs": [
+    "architecture/platform-admin/pops/p2/MASTER_IMPLEMENTATION_PLAN.md",
+    "architecture/platform-admin/pops/p2/52_P2_PLAN_CONTENT_DIGEST_SPEC.md"
+  ],
+  "predecessor_event_id": "e905a816-6858-4991-931f-682624a8e33b"
+}
