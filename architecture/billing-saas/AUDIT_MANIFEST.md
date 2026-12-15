@@ -21,7 +21,8 @@
 | SUB_P2_MASTER_PLAN | 2026-12-15 — SUB master implementation plan (planning only); [`plans/subscription-management/SUB_P2_MASTER_IMPLEMENTATION_PLAN.md`](plans/subscription-management/SUB_P2_MASTER_IMPLEMENTATION_PLAN.md) @ baseline `1412e288a` |
 | STI_P2_MASTER_PLAN | 2026-12-15 — STI master implementation plan (planning-only, no implementation); [`audits/stripe-integration/STI_P2_MASTER_IMPLEMENTATION_PLAN.md`](audits/stripe-integration/STI_P2_MASTER_IMPLEMENTATION_PLAN.md) @ baseline `1412e288a`; merged `ef8c38bb77603bcb98df0c3b2737ede39ab2c791` (#2730) |
 | SUB_STI_P2_PA01_BILATERAL | 2026-12-15 — PA-01 bilateral plan alignment evidence (docs-only); [`evidence/CBE_SUB_STI_P2_PA01_BILATERAL_PLAN_ALIGNMENT_2026-12-15.md`](evidence/CBE_SUB_STI_P2_PA01_BILATERAL_PLAN_ALIGNMENT_2026-12-15.md) @ `main` `08b4c5ebad493db199d77de481ad3426e86be392` |
-| SUB_P2_OWNER_PLAN_ADMISSION | 2026-12-15 — Owner Plan Admission record **SUB-OD-PLAN-ADMIT** (pending PR); [`plans/subscription-management/SUB_P2_OWNER_PLAN_ADMISSION_RECORD.md`](plans/subscription-management/SUB_P2_OWNER_PLAN_ADMISSION_RECORD.md) |
+| STI_P2_OWNER_PLAN_ADMISSION | 2026-12-15 — STI-OD-PLAN-ADMIT **PENDING_EFFECTIVE**; [`audits/stripe-integration/evidence/STI_P2_OWNER_PLAN_ADMISSION_RECORD.md`](audits/stripe-integration/evidence/STI_P2_OWNER_PLAN_ADMISSION_RECORD.md) (PR #2737) |
+| SUB_P2_OWNER_PLAN_ADMISSION | 2026-12-15 — Owner Plan Admission record **SUB-OD-PLAN-ADMIT** (pending PR #2736); [`plans/subscription-management/SUB_P2_OWNER_PLAN_ADMISSION_RECORD.md`](plans/subscription-management/SUB_P2_OWNER_PLAN_ADMISSION_RECORD.md) |
 
 ## Scope (repository, confirmed)
 

@@ -2,7 +2,7 @@
   "schema": "moi.ledger.event.v1",
   "event_id": "e6f7a8b9-c0d1-4e2f-a345-6789abcdef01",
   "workstream_id": "SUB",
-  "occurred_at": "2026-12-15T11:30:00Z",
+  "occurred_at": "2026-12-15T11:45:00Z",
   "type": "MILESTONE",
   "payload": {
     "row": [
@@ -24,5 +24,5 @@
     "architecture/billing-saas/plans/subscription-management/SUB_P2_OWNER_PLAN_ADMISSION_RECORD.md",
     "architecture/billing-saas/plans/subscription-management/evidence/SUB_P2_OWNER_PLAN_ADMISSION_INDEPENDENT_REVIEW_2026-12-15.md"
   ],
-  "predecessor_event_id": "d4e5f6a7-b8c9-4d0e-9f12-3456789abcde"
+  "predecessor_event_id": "ae5ba30c-2f8a-4508-b2bc-cada199cc8a2"
 }
