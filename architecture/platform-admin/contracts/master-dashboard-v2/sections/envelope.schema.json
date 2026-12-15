@@ -54,6 +54,9 @@
         },
         "processing": {
           "$ref": "#/$defs/sectionSlot"
+        },
+        "resilience": {
+          "$ref": "#/$defs/sectionSlot"
         }
       }
     },

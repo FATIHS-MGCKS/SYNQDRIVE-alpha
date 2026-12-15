@@ -5,6 +5,7 @@ import { join } from 'path';
 import { ConfigService } from '@nestjs/config';
 import { MasterDashboardReadModelComposer } from './master-dashboard-read-model/master-dashboard-read-model.composer';
 import { masterDashboardProcessingReaderMock } from './testing/master-dashboard-processing-reader.mock';
+import { masterDashboardResilienceReaderMock } from './testing/master-dashboard-resilience-reader.mock';
 import { MasterDashboardActionCenterSectionReader } from './master-dashboard-read-model/action-center/master-dashboard-action-center-section.reader';
 const repoRoot = join(process.cwd(), '..');
 const EVAL_AT = '2026-12-15T12:00:00.000Z';
@@ -117,6 +118,7 @@ describe('Master Dashboard P6-PR1 action center (P6-ACT-01)', () => {
       financialReader as any,
       actionCenterReader as any,
       masterDashboardProcessingReaderMock() as any,
+      masterDashboardResilienceReaderMock() as any,
     );
 
     const envelope = await composer.composeEnvelope({

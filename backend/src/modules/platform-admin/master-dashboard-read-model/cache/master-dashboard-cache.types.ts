@@ -33,4 +33,5 @@ export type MasterDashboardCacheableSectionKey = Extract<
   | 'technical'
   | 'action_center'
   | 'processing'
+  | 'resilience'
 >;

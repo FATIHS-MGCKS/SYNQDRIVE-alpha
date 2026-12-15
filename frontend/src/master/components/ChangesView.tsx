@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p6-pr5-backup-recoverability-2026-12-15',
+    version: '4.9.5063',
+    title: 'MA-DASH P6-PR5 — backup / recoverability (resilience section)',
+    summary: [
+      'Master Dashboard V2 adds resilience section with operational signal rows 16–19 (notifications, local/offsite backup, restore validation).',
+      'Read-model uses readMasterDashboardResilienceStatus + PlatformOpsAlertmanagerService; offsite/restore stay UNKNOWN without resilience JSON (P6-BAK-01).',
+      'P6-BAK-02 documents PAD-CON-003_OPEN threshold alignment (26h/72h code vs 48h alert) on local backup presentation.',
+    ],
+    reason: 'Master Dashboard V2 P6 DAG P6-PR5 after P6-PR4 closeout on main @ c8bd884d9.',
+    previousBehavior: 'Backup/resilience signals were not composed in the V2 read-model envelope.',
+    details: 'architecture/platform-admin/evidence/P6_PR5_BACKUP_RECOVERABILITY_2026-12-15.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-15T02:25:00.000Z',
+  },
+  {
     id: 'ma-dash-p6-pr4-hm-dimo-signals-2026-12-14',
     version: '4.9.5062',
     title: 'MA-DASH P6-PR4 — HM/DIMO integration signals (connectivity reader)',
