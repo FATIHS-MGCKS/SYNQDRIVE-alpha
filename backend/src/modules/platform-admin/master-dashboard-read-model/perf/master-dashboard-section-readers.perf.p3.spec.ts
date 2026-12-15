@@ -64,11 +64,22 @@ describe('P3-PR5 — section reader performance (P3-PERF-02 / P3-PERF-03)', () =
       }),
     } as unknown as ConfigService;
 
+    const integrationPort = {
+      getDimoPollingObservation: jest.fn().mockResolvedValue({ ok: true, value: { observedAt: null } }),
+      getDimoR9WebhookObservation: jest
+        .fn()
+        .mockResolvedValue({ ok: true, value: { checkedAt: null, overall: 'UNKNOWN', isStale: false } }),
+      getHighMobilityIngestionObservation: jest
+        .fn()
+        .mockResolvedValue({ ok: false, error: { code: 'BLOCKED_EXTERNAL', message: 'gate' } }),
+    };
+
     const reader = new MasterDashboardConnectivitySectionReader(
       healthService,
       queueMonitoring,
       dimoAuth,
       config,
+      integrationPort,
     );
     const budget = MASTER_DASHBOARD_P3_PERFORMANCE_BUDGETS.platformHealthSectionReader;
     const baselineP95 = baseline.budgets.platformHealthSectionReader.p95Ms;

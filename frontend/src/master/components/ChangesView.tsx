@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p6-pr4-hm-dimo-signals-2026-12-14',
+    version: '4.9.5062',
+    title: 'MA-DASH P6-PR4 — HM/DIMO integration signals (connectivity reader)',
+    summary: [
+      'Master Dashboard connectivity reader consumes MasterDashboardIntegrationSignalPort for DIMO poll logs, R9 webhook health, and HM ingestion freshness (rows 11–13).',
+      'HM ingestion remains fail-closed BLOCKED_EXTERNAL until HM_MASTER_DASHBOARD_SIGNAL_GATE_MODE=producer (P6-HM-02); no High Mobility business-service imports in read-model (P6-HM-01).',
+      'CI gate verify-master-dashboard-hm-signal-gate.sh pins integration-signal-port.v1.md contract SHA.',
+    ],
+    reason: 'Master Dashboard V2 P6 DAG P6-PR4 (MAD-38) after P6-PR3 on main @ 57dfc081a.',
+    previousBehavior: 'Technical connectivity section exposed readiness, queue, and DIMO token only (rows 1–3, 6, 10).',
+    details: 'architecture/platform-admin/evidence/P6_PR4_HM_DIMO_SIGNALS_2026-12-14.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-14T19:15:00.000Z',
+  },
+  {
     id: 'ma-dash-p6-pr3-queue-worker-intelligence-2026-12-14',
     version: '4.9.5061',
     title: 'MA-DASH P6-PR3 — queue & worker intelligence (processing section)',
