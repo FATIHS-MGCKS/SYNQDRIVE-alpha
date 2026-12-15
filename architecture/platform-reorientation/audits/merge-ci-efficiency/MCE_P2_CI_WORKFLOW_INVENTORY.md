@@ -41,7 +41,7 @@
 
 | # | Workflow file | Jobs | PR paths (summary) | Class | Typical generic impl PR | P2 fast-path notes |
 |---|---------------|------|-------------------|-------|-------------------------|-------------------|
-| 1 | `master-dashboard-certification.yml` | 12 + `ci-gate` | *(none — all PRs)* | **ALWAYS_REQUIRED** | **Runs** | **P2:** always emit `ci-gate`; conditional inner jobs (see fast-path safety) |
+| 1 | `master-dashboard-certification.yml` | 13 + `ci-gate` (incl. `cert-diff-scope`) | *(none — all PRs)* | **ALWAYS_REQUIRED** | **Runs** | **P2 implemented:** `cert-diff-scope` + docs_fast skipped matrix; `ci-gate` always emits |
 | 2 | `i18n-governance-new-debt.yml` | 1 | *(none)* | **ALWAYS_REQUIRED** | **Runs** (may no-op internally) | Keep; verify relevance script |
 | 3 | `module-registry-governance.yml` | 1 | `AGENTS.md`, `architecture/**`, rules | **GOVERNANCE_REGISTRY** | Runs if `architecture/**` | Tighten to registry paths for fast path |
 | 4 | `moi-ledger-validate.yml` | 1 | ledger, `PROGRESS_LEDGER.md`, `architecture/scripts/moi/**` | **GOVERNANCE_LEDGER** | If ledger touched | **Always** when ledger paths touched |
