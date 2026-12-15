@@ -9,6 +9,8 @@ import { ObservabilityModule } from '../../observability/observability.module';
 import { DimoR9WebhookHealthService } from '../dimo-r9-webhook-health/dimo-r9-webhook-health.service';
 import { MasterDashboardActionCenterSectionReader } from './action-center/master-dashboard-action-center-section.reader';
 import { MasterDashboardProcessingSectionReader } from './processing/master-dashboard-processing-section.reader';
+import { MasterDashboardResilienceSectionReader } from './resilience/master-dashboard-resilience-section.reader';
+import { PlatformOpsAlertmanagerService } from '../platform-ops-alertmanager.service';
 import { MasterDashboardReadModelCacheService } from './cache';
 import { MasterDashboardExecutiveKpiReader } from './executive/master-dashboard-executive-kpi.reader';
 import { MasterDashboardFinancialSectionReader } from './financial/master-dashboard-financial-section.reader';
@@ -45,6 +47,8 @@ import { MasterDashboardIntegrationSignalProducerAdapter } from './ports/integra
     MasterDashboardFinancialSectionReader,
     MasterDashboardActionCenterSectionReader,
     MasterDashboardProcessingSectionReader,
+    MasterDashboardResilienceSectionReader,
+    PlatformOpsAlertmanagerService,
     MasterDashboardReadModelCacheService,
     MasterDashboardReadModelComposer,
     BillingDashboardKpiProducerAdapter,

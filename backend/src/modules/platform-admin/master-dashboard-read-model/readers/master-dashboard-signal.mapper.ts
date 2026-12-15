@@ -7,9 +7,12 @@ import {
 } from '../../../../synq/platform-operational-status/operational-status-contract';
 import type { TokenHealthSnapshot } from '../../../dimo/dimo-auth.service';
 import type { QueueMonitoringSnapshot } from '@modules/observability/queue-monitoring.service';
+import type { ResilienceStatusDto } from '../../../../synq/platform-operational-status/dashboard-projection.types';
+import type { PlatformOpsAlertmanagerSummaryDto } from '../../platform-ops.types';
 import {
   MASTER_DASHBOARD_P3_PR2_SIGNAL_TTL_MS,
   MASTER_DASHBOARD_P6_PR4_SIGNAL_TTL_MS,
+  MASTER_DASHBOARD_P6_PR5_SIGNAL_TTL_MS,
 } from './master-dashboard-signal.ttl';
 import type { MasterDashboardOperationalSignalSnapshot } from './master-dashboard-operational-signal.types';
 import type {
@@ -367,3 +370,168 @@ export function mapHighMobilityIngestionSignal(input: {
     state,
   };
 }
+
+function mapResilienceTierStatus(
+  status: 'ok' | 'stale' | 'failed' | 'unknown' | 'passed' | 'overdue',
+): OperationalHealthState {
+  switch (status) {
+    case 'ok':
+    case 'passed':
+      return 'HEALTHY';
+    case 'stale':
+    case 'overdue':
+      return 'DEGRADED';
+    case 'failed':
+      return 'CRITICAL';
+    default:
+      return 'UNKNOWN';
+  }
+}
+
+export function mapNotificationsSignal(input: {
+  summary: PlatformOpsAlertmanagerSummaryDto;
+  evaluationNowMs: number;
+}): MasterDashboardOperationalSignalSnapshot {
+  const { summary, evaluationNowMs } = input;
+  const observed = summary.available && summary.source === 'alertmanager';
+  const freshness = freshnessAt(
+    summary.generatedAt,
+    evaluationNowMs,
+    MASTER_DASHBOARD_P6_PR5_SIGNAL_TTL_MS.notifications,
+  );
+
+  let state: OperationalHealthState = 'UNKNOWN';
+  if (!observed) {
+    state = 'UNKNOWN';
+  } else if (summary.firingCritical > 0) {
+    state = 'CRITICAL';
+  } else if (summary.firingWarning > 0 || summary.pending > 0) {
+    state = 'DEGRADED';
+  } else {
+    state = 'HEALTHY';
+  }
+
+  return {
+    rowId: 16,
+    signalKey: 'notifications',
+    required: false,
+    configured: observed,
+    sourceObservedAt: observed ? summary.generatedAt : null,
+    freshness: observed ? freshness : 'UNAVAILABLE',
+    state,
+    details: {
+      firingCritical: summary.firingCritical,
+      firingWarning: summary.firingWarning,
+      pending: summary.pending,
+      silenced: summary.silenced,
+      source: summary.source,
+    },
+  };
+}
+
+export function mapLocalBackupSignal(input: {
+  resilience: ResilienceStatusDto;
+  evaluationNowMs: number;
+}): MasterDashboardOperationalSignalSnapshot {
+  const { resilience, evaluationNowMs } = input;
+  const configured = resilience.source !== 'none';
+  const observedAt = resilience.postgres.lastSuccessAt;
+  const observed = configured && Boolean(observedAt);
+  const freshness = observed
+    ? freshnessAt(
+        observedAt,
+        evaluationNowMs,
+        MASTER_DASHBOARD_P6_PR5_SIGNAL_TTL_MS.localBackupOk,
+      )
+    : 'UNAVAILABLE';
+  const state = configured ? mapResilienceTierStatus(resilience.postgres.status) : 'UNKNOWN';
+
+  return {
+    rowId: 17,
+    signalKey: 'local_backup',
+    required: true,
+    configured,
+    sourceObservedAt: observed ? observedAt : null,
+    freshness: configured && observed ? freshness : 'UNAVAILABLE',
+    state,
+    details: {
+      postgresBackupStatus: resilience.postgres.status,
+      source: resilience.source,
+      backupThresholdPolicy: masterDashboardResilienceBackupThresholdPolicy(),
+    },
+  };
+}
+
+export function mapOffsiteBackupSignal(input: {
+  resilience: ResilienceStatusDto;
+  evaluationNowMs: number;
+}): MasterDashboardOperationalSignalSnapshot {
+  const { resilience, evaluationNowMs } = input;
+  const configured = resilience.source === 'json';
+  const observedAt = resilience.offsite.lastSyncAt;
+  const observed = configured && Boolean(observedAt);
+  const freshness = observed
+    ? freshnessAt(observedAt, evaluationNowMs, MASTER_DASHBOARD_P6_PR5_SIGNAL_TTL_MS.offsiteBackup)
+    : 'UNAVAILABLE';
+  let state: OperationalHealthState = 'UNKNOWN';
+  if (configured && observed) {
+    state = mapResilienceTierStatus(resilience.offsite.status);
+  }
+
+  return {
+    rowId: 18,
+    signalKey: 'offsite_backup',
+    required: true,
+    configured,
+    sourceObservedAt: observed ? observedAt : null,
+    freshness: observed ? freshness : 'UNAVAILABLE',
+    state,
+    details: {
+      offsiteStatus: resilience.offsite.status,
+      source: resilience.source,
+    },
+  };
+}
+
+export function mapRestoreValidationSignal(input: {
+  resilience: ResilienceStatusDto;
+  evaluationNowMs: number;
+}): MasterDashboardOperationalSignalSnapshot {
+  const { resilience, evaluationNowMs } = input;
+  const configured = resilience.source === 'json';
+  const observedAt = resilience.restoreValidation.lastRunAt;
+  const observed = configured && Boolean(observedAt);
+  const freshness = observed
+    ? freshnessAt(
+        observedAt,
+        evaluationNowMs,
+        MASTER_DASHBOARD_P6_PR5_SIGNAL_TTL_MS.restoreValidation,
+      )
+    : 'UNAVAILABLE';
+  let state: OperationalHealthState = 'UNKNOWN';
+  if (configured && observed) {
+    state = mapResilienceTierStatus(resilience.restoreValidation.status);
+  }
+
+  return {
+    rowId: 19,
+    signalKey: 'restore_validation',
+    required: true,
+    configured,
+    sourceObservedAt: observed ? observedAt : null,
+    freshness: observed ? freshness : 'UNAVAILABLE',
+    state,
+    details: {
+      restoreValidationStatus: resilience.restoreValidation.status,
+      restoreOkDoesNotImplyOverallHealthy: true,
+      source: resilience.source,
+    },
+  };
+}
+
+export const masterDashboardResilienceBackupThresholdPolicy = () => ({
+  codeOkMaxAgeHours: 26,
+  codeCriticalMinAgeHours: 72,
+  alertRuleStaleHours: 48,
+  alignmentDisposition: 'PAD-CON-003_OPEN' as const,
+});

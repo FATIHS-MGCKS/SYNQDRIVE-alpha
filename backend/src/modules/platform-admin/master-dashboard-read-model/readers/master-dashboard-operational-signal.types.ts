@@ -1,6 +1,18 @@
 import type { OperationalFreshnessState, OperationalHealthState } from '../../../../synq/platform-operational-status/operational-status-contract';
 
-export type MasterDashboardOperationalSignalRowId = 1 | 2 | 3 | 6 | 10 | 11 | 12 | 13;
+export type MasterDashboardOperationalSignalRowId =
+  | 1
+  | 2
+  | 3
+  | 6
+  | 10
+  | 11
+  | 12
+  | 13
+  | 16
+  | 17
+  | 18
+  | 19;
 
 export interface MasterDashboardOperationalSignalSnapshot {
   rowId: MasterDashboardOperationalSignalRowId;
@@ -12,7 +24,11 @@ export interface MasterDashboardOperationalSignalSnapshot {
     | 'dimo_developer_token'
     | 'dimo_polling'
     | 'dimo_r9_webhook'
-    | 'high_mobility';
+    | 'high_mobility'
+    | 'notifications'
+    | 'local_backup'
+    | 'offsite_backup'
+    | 'restore_validation';
   required: boolean;
   configured: boolean;
   sourceObservedAt: string | null;

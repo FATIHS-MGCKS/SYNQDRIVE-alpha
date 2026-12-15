@@ -9,6 +9,7 @@ export const MASTER_DASHBOARD_SECTION_MAX_STALE_MS: Record<MasterDashboardCachea
   operational: 30_000,
   action_center: 30_000,
   processing: 30_000,
+  resilience: 60_000,
   executive: 60_000,
   organizations: 60_000,
   identities: 60_000,

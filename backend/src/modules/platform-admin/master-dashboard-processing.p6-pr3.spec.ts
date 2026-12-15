@@ -152,6 +152,7 @@ describe('Master Dashboard P6-PR3 queue & worker intelligence', () => {
       financialReader as any,
       masterDashboardActionCenterReaderMock() as any,
       processingReader as any,
+      { readResilienceSection: jest.fn().mockResolvedValue({ contractVersion: '1.0.0', signals: [] }) } as any,
     );
 
     const envelope = await composer.composeEnvelope({

@@ -11,7 +11,8 @@ export type MasterDashboardV2SectionKey =
   | 'billing_snapshot'
   | 'technical'
   | 'action_center'
-  | 'processing';
+  | 'processing'
+  | 'resilience';
 
 export type MasterDashboardV2SectionAvailability =
   | 'READY'
