@@ -28,12 +28,12 @@
 
 ---
 
-## Planning admission flags
+## Implementation admission flags
 
 | Flag | Value |
 |------|-------|
-| `IMPLEMENTATION_STARTED` | **NO** — this repository change set is **planning documents only** |
-| `AUTONOMOUS_IMPLEMENTATION_ADMITTED` | **NO** — separate Owner admission required per phase (P1/P2/P3 units in [`MASTER_IMPLEMENTATION_PLAN.md`](MASTER_IMPLEMENTATION_PLAN.md)) |
+| `IMPLEMENTATION_STARTED` | **YES** — Owner **MCE-OD-PLAN-ADMIT** @ 2026-12-15; evidence [`evidence/MCE_OWNER_ADMISSION_MCE_OD_PLAN_ADMIT_2026-12-15.md`](evidence/MCE_OWNER_ADMISSION_MCE_OD_PLAN_ADMIT_2026-12-15.md) |
+| `AUTONOMOUS_IMPLEMENTATION_ADMITTED` | **YES** — P1→P2→P3 autonomous within certified plan; merges authorized in scope |
 | `MOI_REACTIVATED` | **NO** |
 | `PROGRESS_LEDGER.md` edited by this plan PR | **NO** (forbidden by scope) |
 
