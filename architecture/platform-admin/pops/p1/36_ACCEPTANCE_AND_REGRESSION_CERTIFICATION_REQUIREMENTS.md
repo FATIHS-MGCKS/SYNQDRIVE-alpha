@@ -1,6 +1,6 @@
 # POPS-P1 — Acceptance and regression certification requirements
 
-**Purpose:** Define **exit criteria** for P2 implementation against P1 architecture — not certification of P1 docs themselves.
+**Purpose:** Define **exit criteria** for **authorized implementation (P3+)** against P1 architecture. P2 produces the **master plan** only (`00_WORKSTREAM_PHASE_BOUNDARIES.md`).
 
 ## Global gates
 
@@ -37,6 +37,16 @@ F03, F04, F06, F11, F12, F20, F23, AF02, AF05, P0B-AF01, P0B-AF04, P0B-AF11, P0B
 ### Priority 1
 
 Health semantics F14, F18, F25; observability AF15; support/billing parity.
+
+### NAV-02 mandatory UX regression (includes F10)
+
+| Requirement | Mandate |
+|-------------|---------|
+| Desktop / tablet / mobile viewport | Playwright (or equivalent) — **required** |
+| Drawer state restoration | F03 scenarios — **required** |
+| Light + Dark mode | **required** |
+| Nine-locale i18n snapshots | **required** for ops shell changes |
+| Overview visual parity (F10) | **Mandatory** — not optional |
 
 ## Dual-read certification (M1)
 

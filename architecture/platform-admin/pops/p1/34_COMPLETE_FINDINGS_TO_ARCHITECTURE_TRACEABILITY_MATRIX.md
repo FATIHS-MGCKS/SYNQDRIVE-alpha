@@ -10,7 +10,8 @@
 
 | Disposition | Meaning |
 |-------------|---------|
-| ADDRESS_IN_P2 | Requires implementation in P2 |
+| ADDRESS_IN_P2 | Legacy label — means **planned in P2 master plan**; **implement + verify in authorized P3+** (`00_WORKSTREAM_PHASE_BOUNDARIES.md`) |
+| ADDRESS_IN_P3PLUS | Direct implementation obligation post–plan admission |
 | MITIGATED_BY_ARCHITECTURE | P1 spec defines target; P2 proves conformance |
 | DUPLICATE_REFERENCE | Same remediation as referenced ID |
 | NO_ADDITIONAL_WORK | Duplicate cross-reference only |
@@ -33,7 +34,7 @@
 | **F07** | DESIGN_LIMITATION | MITIGATED_BY_ARCHITECTURE | INC-01 | Incident Authority persistence | Projection summaries → persisted entities + events | M1 dual-read inventory |
 | **F08** | CONFIRMED_CAPABILITY_GAP | ADDRESS_IN_P2 | INC-02, I18N-01 | Timestamp UI | Locale absolute+relative time display | Drawer timestamp golden |
 | **F09** | ARCHITECTURAL_INCONSISTENCY | MITIGATED_BY_ARCHITECTURE | XWS-01 | Shared read API | Dashboard boundary via OperationalIncidentReadV1 | 14_ parity test |
-| **F10** | PARTIAL | DEFER_UI_POLISH_P2 | NAV-02 | Overview UX | Align with UI-8.3 during implementation | Visual regression optional |
+| **F10** | PARTIAL | ADDRESS_IN_P3PLUS | NAV-02 | Overview UX | Align with UI-8.3 per five-tab IA | **Mandatory** visual + functional regression (desktop/tablet/mobile per `36_`) |
 | **F11** | CONFIRMED_DEFECT | ADDRESS_IN_P2 | INC-02 | Ingestion timestamps | Ban compose-clock billing onset | 10_ billing onset test |
 | **F12** | CONFIRMED_DEFECT | ADDRESS_IN_P2 | INC-03 | Diagnostic Orchestrator | Real providers; remove empty stub/filter | Provider contract test |
 | **F13** | DESIGN_LIMITATION | MITIGATED_BY_ARCHITECTURE | INC-02 | Event chronology | Timeline from incident_event not duplicated summary | Event stream test |

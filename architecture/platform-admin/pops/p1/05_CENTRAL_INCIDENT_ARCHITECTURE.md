@@ -7,7 +7,7 @@
 
 Provide **one** PostgreSQL-backed Incident Authority that:
 
-1. Accepts normalized signals from domain producers (ingestion).
+1. Accepts normalized signals from domain producers (**ingestion** — `09_INCIDENT_INGESTION_AND_IDEMPOTENCY_SPECIFICATION.md`).
 2. Maintains stable identities, fingerprints, deduplication, and correlation (see `08_`).
 3. Executes lifecycle state machine (`06_`) with federated domain facts in drawer diagnostics (`12_`).
 4. Exposes versioned read contracts shared with Master Dashboard (XWS-01).
