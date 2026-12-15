@@ -8,7 +8,9 @@
 | Independent review | [`P6_PR5_INDEPENDENT_REVIEW_2026-12-15.md`](P6_PR5_INDEPENDENT_REVIEW_2026-12-15.md) **PASS** |
 | CI gate | **SUCCESS** @ verified PR HEAD **110/110** (109 success, 1 skipped; **CI gate (all critical jobs)** green) |
 | Governance | **GOVERNANCE_REFRESH=V1.2** (Coordinator §27 exact-HEAD attestation) |
-| Attest PR | _(this PR)_ |
+| Attest PR | [#2741](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2741) → `ba78f1d26` on `main` |
+| Attest verified HEAD | `8b97f546e982e577c05076e490209739750d1d99` |
+| Attest CI | **32/32** (30 success, 2 skipped; Master Dashboard certification gate green) |
 
 **Phase:** Master Dashboard V2 **P6-PR5 MERGED** on `main` — `resilience` section + operational signal rows **16–19** (**P3-SIG-16/18/19**, **P6-ACT-02**, **P6-BAK-01/02**).
 
