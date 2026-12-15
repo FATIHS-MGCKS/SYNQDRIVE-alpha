@@ -1,6 +1,8 @@
 # Active workstream recovery — live state & coordinator instructions
 
-**Poll:** 2026-12-15 ~16:00 **Europe/Berlin** · `origin/main` = `f4253e8c70a128168a3841565a24d12d7d970a38`.
+**Poll:** 2026-12-15 **Europe/Berlin** · `origin/main` = `f80a8b5c743655463a363aa7664ca9ace8e63f01` (post–MCE master plan merge).
+
+**P1 policy (MCE-OD-PLAN-ADMIT):** feature PRs — **fragments-only**; reconcile requires [`evidence/MCE_LEDGER_RECONCILE_ADMISSION.json`](evidence/MCE_LEDGER_RECONCILE_ADMISSION.json). Coordinator checklist: [`evidence/MCE_P1_COORDINATOR_PR_CHECKLIST.md`](evidence/MCE_P1_COORDINATOR_PR_CHECKLIST.md). Re-fetch PR heads before recovery pushes.
 
 **Owner order (OD-MCE-P0-03):** **#2732 → #2727 → #2717**. **Binding:** no **foreign** workstream branch writes by MCE audit/plan agents.
 
