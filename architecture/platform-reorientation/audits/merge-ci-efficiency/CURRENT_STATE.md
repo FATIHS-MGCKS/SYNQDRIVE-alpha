@@ -81,4 +81,4 @@ Used in [`CONFLICT_HOTSPOT_MATRIX.md`](CONFLICT_HOTSPOT_MATRIX.md):
 | Options | [`SOLUTION_COMPARISON.md`](SOLUTION_COMPARISON.md) |
 | Owner proposals | [`OWNER_DECISION_PROPOSALS.md`](OWNER_DECISION_PROPOSALS.md) |
 | Consolidated report | [`FINAL_AUDIT_REPORT.md`](FINAL_AUDIT_REPORT.md) |
-| Ledger fragment (decentralized) | [`../../../merge-orchestration-infrastructure/ledger/events/MCE/2025-12/mce-p0-merge-ci-efficiency-audit-open.json`](../../../merge-orchestration-infrastructure/ledger/events/MCE/2025-12/mce-p0-merge-ci-efficiency-audit-open.json) |
+| Ledger fragment | **Omitted** (closeout) — non-`moi.ledger.event.v1` JSON failed run [49537201047](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49537201047); audit evidence in this directory only |
