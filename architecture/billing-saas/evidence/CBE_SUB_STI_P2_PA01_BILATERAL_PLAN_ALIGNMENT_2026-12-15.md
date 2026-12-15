@@ -27,7 +27,7 @@
 | SUB `SUB_P2_*` | `SUB_P2_PLAN_CONTENT_DIGEST_SPEC.md` (excludes manifest, final cert, digest spec) | `44a9b4bf4ea823bbba1be3098f4647b47e8c829446cbdfbede8e773ea5f675ef` | Stable across `a15053c18`, `f791680`, `main`. |
 | STI `STI_P2_*` | 19 files; exclude `STI_P2_FINAL_PLAN_CERTIFICATION.md`; same aggregation as SUB | `a9b2aac87b5a87ce81ec81fd0267c7911f64f1848499e58285bbf2155a3a14cb` | Stable across `0397638a`, `ef8c38b`, `main`; STI coordinator attestation matches. |
 
-**Manifest note (non-blocking for PA-01 structure):** merged `SUB_P2_PLAN_MANIFEST.md` header still lists `f77b84d8…` while spec-compliant recompute yields `44a9b4bf…` (per-file row for `SUB_P2_PULL_REQUEST_SPECIFICATIONS.json` also stale). **Admitted plan bodies unchanged** — digest label drift only; Owner Plan Admission should bind `44a9b4bf…` or a manifest-only correction PR.
+**Manifest reconciliation:** `SUB_P2_PLAN_MANIFEST.md` and `SUB_P2_FINAL_PLAN_CERTIFICATION.md` updated on PR #2734 to bind canonical digest `44a9b4bf…` (supersedes manifest label `f77b84d8…`; digest-boundary bodies unchanged).
 
 ## Verification matrix (PA-01 scope)
 
