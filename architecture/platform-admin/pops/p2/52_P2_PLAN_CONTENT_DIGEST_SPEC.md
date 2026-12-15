@@ -28,7 +28,7 @@ Verify: `git cat-file -t ff954ed208ea636f9ba27163237c62ba10bbe158` → `commit`.
 2. Concatenate raw file bytes in that order (no separators).
 3. `SHA256` the concatenation → lowercase hex `PLAN_CONTENT_SHA256`.
 
-**Current seal value (reproduce to verify):** `0a08fc79bc8cb9ce1bd2c683336f42e8e5c1837ffa72150e1043dbe385ac8891`
+**Current seal value (reproduce to verify):** `fe4f3b7686db40dd90502e59f4b468f799076d323d08a14c925bf07cda9dc695`
 
 **Reproduce locally:**
 
