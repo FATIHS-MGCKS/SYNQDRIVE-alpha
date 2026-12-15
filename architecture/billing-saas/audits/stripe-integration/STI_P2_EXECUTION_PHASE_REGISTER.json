@@ -1,0 +1,302 @@
+{
+  "schema": "sti.p2.execution_phase_register.v1",
+  "workstream": "STI",
+  "phase": "STI-P2",
+  "implementationPhasesTotal": 11,
+  "implementationPrsTotal": 11,
+  "sharedFoundationGate": "CBE-GATE-SF1",
+  "foundationDependencyGraphNonCircular": true,
+  "nonCircularRationale": "SF0 (PR-001) and partial ingest (PR-002) precede adapter (PR-003); adapter does not require SF1 gate complete to merge when SUB ingress milestone and contract CAT are satisfied; dependent financial slices (PR-010+) hard-gate on SF1 certification.",
+  "safeParallelExecution": [
+    {
+      "after": "STI-P2-PR-001",
+      "parallel": [
+        "STI-P2-PR-020 scaffolding",
+        "SUB-P2 lifecycle ingress"
+      ]
+    },
+    {
+      "after": "CBE-GATE-SF1",
+      "parallel": [
+        "STI-P2-PR-010",
+        "STI-P2-PR-012",
+        "STI-P2-PR-014",
+        "STI-P2-PR-018"
+      ]
+    }
+  ],
+  "implementationPullRequests": [
+    {
+      "id": "STI-P2-PR-001",
+      "phase": "PH-SF0-API",
+      "objective": "Pin Stripe API version and startup configuration validation",
+      "scope": "stripe-client factory, env validation, webhook version contract doc",
+      "excluded": "Dashboard version changes; business logic",
+      "findings": [
+        "STI-F001",
+        "STI-F008",
+        "STI-F019"
+      ],
+      "deps": [],
+      "pre": [
+        "Master plan admission"
+      ],
+      "tests": [
+        "unit stripe client",
+        "config fail-closed"
+      ],
+      "accept": "apiVersion pinned; misconfig fails startup",
+      "rollback": "revert pin + redeploy",
+      "auto": "YES after SF0 gate"
+    },
+    {
+      "id": "STI-P2-PR-002",
+      "phase": "PH-SF1-INGEST",
+      "objective": "Webhook ingress hardening: signature, dedup, DLQ hooks",
+      "scope": "webhook controller, dedup store, replay skeleton",
+      "excluded": "lifecycle commands (SUB)",
+      "findings": [
+        "STI-F006",
+        "STI-F007"
+      ],
+      "deps": [
+        "STI-P2-PR-001"
+      ],
+      "pre": [
+        "SUB contract review CAT-01"
+      ],
+      "tests": [
+        "integration signature",
+        "duplicate event"
+      ],
+      "accept": "invalid signature rejected; dedup id stable",
+      "rollback": "disable new dedup path via flag",
+      "auto": "YES"
+    },
+    {
+      "id": "STI-P2-PR-003",
+      "phase": "PH-SF1-SYNC",
+      "objective": "Shared foundation: WebhookLifecycleAdapter + outbound listener aggregateId",
+      "scope": "adapter module, origin propagation, sync listener guard",
+      "excluded": "SUB ingress implementation",
+      "findings": [
+        "STI-F002",
+        "STI-F003",
+        "STI-F009",
+        "STI-F021"
+      ],
+      "deps": [
+        "STI-P2-PR-002",
+        "SUB-ingress-milestone"
+      ],
+      "pre": [
+        "cbe-provider-sync-schemas.v1 merged"
+      ],
+      "tests": [
+        "CAT-01",
+        "CAT-02",
+        "DB integration loop prevention"
+      ],
+      "accept": "SF1-3 SF1-4 evidence",
+      "rollback": "feature-flag adapter",
+      "auto": "NO until SF1 certified"
+    },
+    {
+      "id": "STI-P2-PR-010",
+      "phase": "PH-3-DISC",
+      "objective": "Discount projection to Stripe coupons/credits per OD-003",
+      "scope": "projection service, mapping registry, fail-safe on sync failure",
+      "excluded": "commercial discount SSOT",
+      "findings": [
+        "STI-F004"
+      ],
+      "deps": [
+        "CBE-GATE-SF1",
+        "SUB discount commands"
+      ],
+      "pre": [
+        "OPD-03 mappings validated"
+      ],
+      "tests": [
+        "contract",
+        "mocked Stripe",
+        "100% discount scenario plan"
+      ],
+      "accept": "unsupported mapping fails closed; no renewal without SUB",
+      "rollback": "disable projection flag",
+      "auto": "NO"
+    },
+    {
+      "id": "STI-P2-PR-012",
+      "phase": "PH-4-PM",
+      "objective": "Hybrid PM provider APIs (SetupIntent, Portal)",
+      "scope": "STI REST/M2M for SUB UI; PM webhooks",
+      "excluded": "Payment Element UI",
+      "findings": [
+        "STI-F010",
+        "STI-F011",
+        "STI-F020"
+      ],
+      "deps": [
+        "CBE-GATE-SF1"
+      ],
+      "pre": [
+        "IAM financial permissions unchanged scope"
+      ],
+      "tests": [
+        "SetupIntent integration",
+        "webhook PM attach"
+      ],
+      "accept": "no raw PAN persistence",
+      "rollback": "disable setup routes",
+      "auto": "NO"
+    },
+    {
+      "id": "STI-P2-PR-014",
+      "phase": "PH-5-INV",
+      "objective": "Invoice and payment mirror completeness",
+      "scope": "invoice event handlers, PDF contract, pending/failed semantics",
+      "excluded": "grace policy",
+      "findings": [
+        "STI-F012",
+        "STI-F013",
+        "STI-F014",
+        "STI-F015"
+      ],
+      "deps": [
+        "CBE-GATE-SF1"
+      ],
+      "tests": [
+        "webhook invoice suite",
+        "list/detail API contract"
+      ],
+      "accept": "mirror states match matrix",
+      "rollback": "read-only mirrors",
+      "auto": "NO"
+    },
+    {
+      "id": "STI-P2-PR-016",
+      "phase": "PH-5-DUN",
+      "objective": "Provider dunning: Smart Retry + failure evidence to SUB",
+      "scope": "Stripe retry config mirror, event delivery to SUB grace engine",
+      "excluded": "product suspension",
+      "findings": [
+        "STI-F016"
+      ],
+      "deps": [
+        "STI-P2-PR-014"
+      ],
+      "pre": [
+        "OPD-01"
+      ],
+      "tests": [
+        "payment_failed pipeline"
+      ],
+      "accept": "SUB receives evidence; STI does not suspend",
+      "rollback": "disable evidence fanout",
+      "auto": "NO"
+    },
+    {
+      "id": "STI-P2-PR-018",
+      "phase": "PH-6-RECON",
+      "objective": "Reconciliation jobs and divergence detection",
+      "scope": "customer/sub/invoice/PM/catalog checks",
+      "excluded": "new infra",
+      "findings": [
+        "STI-F017",
+        "STI-F018",
+        "STI-F022"
+      ],
+      "deps": [
+        "CBE-GATE-SF1"
+      ],
+      "tests": [
+        "reconciliation integration",
+        "DLQ"
+      ],
+      "accept": "alerts on divergence",
+      "rollback": "pause schedulers",
+      "auto": "NO"
+    },
+    {
+      "id": "STI-P2-PR-020",
+      "phase": "PH-6-OPS",
+      "objective": "Observability and structured audit for provider path",
+      "scope": "metrics, logs, audit fields",
+      "findings": [
+        "STI-F027"
+      ],
+      "deps": [
+        "PH-SF1-SYNC"
+      ],
+      "tests": [
+        "log schema"
+      ],
+      "accept": "finance-safe log redaction",
+      "rollback": "n/a",
+      "auto": "YES"
+    },
+    {
+      "id": "STI-P2-PR-022",
+      "phase": "PH-6-CAT-GATE",
+      "objective": "Published Pricebook catalog projection (non-prod activation)",
+      "scope": "catalog sync worker, immutable price versioning",
+      "excluded": "OPD-04 production activation",
+      "findings": [
+        "STI-F005",
+        "STI-F023"
+      ],
+      "deps": [
+        "Pricebook published gate",
+        "CBE-GATE-SF1"
+      ],
+      "pre": [
+        "Owner OPD-04"
+      ],
+      "tests": [
+        "dry-run sync Test Mode"
+      ],
+      "accept": "existing customer price protected",
+      "rollback": "disable sync job",
+      "auto": "NO"
+    },
+    {
+      "id": "STI-P2-PR-024",
+      "phase": "PH-7-TM",
+      "objective": "Genuine Stripe Test Mode certification harness",
+      "scope": "cert scenarios, evidence bundle",
+      "excluded": "production writes",
+      "findings": [
+        "STI-F024",
+        "STI-F025"
+      ],
+      "deps": [
+        "Owner Stripe Test Mode auth"
+      ],
+      "pre": [
+        "PR-010,012,014 merged"
+      ],
+      "tests": [
+        "Test Mode E2E bundle C/D/F"
+      ],
+      "accept": "joint acceptance matrix green",
+      "rollback": "n/a",
+      "auto": "NO"
+    },
+    {
+      "id": "STI-P2-PR-099",
+      "phase": "PH-0-BOUNDARY",
+      "objective": "No STI implementation \u2014 documented boundaries",
+      "scope": "docs only",
+      "findings": [
+        "STI-F026",
+        "STI-F028"
+      ],
+      "deps": [],
+      "tests": [],
+      "accept": "SUB/IAM owns",
+      "rollback": "n/a",
+      "auto": "N/A"
+    }
+  ]
+}
