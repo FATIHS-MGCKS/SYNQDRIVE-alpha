@@ -23,6 +23,11 @@
 | rc10–rc11 | `d22deea8a`, `8c8c56e72` | FSD P5A timeout (`fsd3-one-shot`); out of PR2 scope |
 | Blocker | `EXTERNAL_CI_FAIL` / FSD-P5A on `main` | Documented; no duplicate FSD fix in PR2 |
 
+## CI follow-up (fragments-only)
+
+- `moi-ledger-render (dry-run)` failed on `ec3793760` — full layer-(c) on fragments-only PR (hash mismatch expected).
+- Aligned `.github/workflows/moi-ledger-render.yml` with MCE P1-U3 / `moi-ledger-validate.yml` policy: fragments-only PRs run render dry-run + `--layer-a-only`.
+
 ## Post-recovery
 
 - Exact-head CI required on recovery merge HEAD before autonomous squash-merge #2717.
