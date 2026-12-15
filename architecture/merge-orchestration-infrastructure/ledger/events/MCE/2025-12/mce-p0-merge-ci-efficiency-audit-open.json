@@ -1,0 +1,15 @@
+{
+  "event_id": "mce-p0-merge-ci-efficiency-audit-open",
+  "schema_version": "moi-ledger-event-v1",
+  "recorded_at": "2026-12-15T11:15:00Z",
+  "workstream": "MCE-P0-MERGE-CI-EFFICIENCY-AUDIT",
+  "status": "OPEN",
+  "repository": "FATIHS-MGCKS/SYNQDRIVE-alpha",
+  "main_sha_at_audit": "08b4c5ebad493db199d77de481ad3426e86be392",
+  "mode": "STRICT_READ_ONLY_AUDIT",
+  "summary": "Documentation-only merge/CI efficiency audit; no PROGRESS_LEDGER tail write in audit PR.",
+  "evidence": [
+    "architecture/platform-reorientation/audits/merge-ci-efficiency/FINAL_AUDIT_REPORT.md"
+  ],
+  "incident_prs": [2717, 2727, 2732]
+}
