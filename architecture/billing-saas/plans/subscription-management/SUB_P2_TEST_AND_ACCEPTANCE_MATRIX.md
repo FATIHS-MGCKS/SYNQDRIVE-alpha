@@ -1,48 +1,53 @@
 # SUB-P2 — Test and acceptance matrix
 
-## Tier model
+**Canonical evidence tiers:** `architecture/billing-saas/audits/commercial-billing-e2e/CBE_P2_JOINT_ACCEPTANCE_MATRIX.md` (binding — do not redefine T0–T5 here).
 
-| Tier | Environment | Purpose |
-|------|-------------|---------|
-| T0 | CI unit | Contracts, validators, pure domain |
-| T1 | CI integration | Prisma test DB; lifecycle + outbox |
-| T2 | Test Mode Stripe | STI-owned; SUB consumes mirrored state |
-| T3 | Staging / preview | Joint SUB+STI E2E |
-| T4 | Production read-only | Evidence gap closure (F-030) |
-| T5 | Production write | Owner deploy + OPD-04 separate gates |
+| Tier | Definition |
+|------|------------|
+| **T0** | Static / contract review |
+| **T1** | Automated unit / integration |
+| **T2** | Application E2E with mocked or stubbed Stripe |
+| **T3** | Genuine Stripe Test Mode |
+| **T4** | Performance / load |
+| **T5** | Owner-authorized production read-only evidence |
 
-## SC-01–SC-20 (SUB-P1 matrix)
+Production writes and deployment are **separate authorization gates**, not T5.
 
-| ID | Primary PRs | Closure evidence |
-|----|-------------|------------------|
-| SC-01 | PR-010, PR-011 | Guard + bridge E2E |
-| SC-02 | PR-010, PR-011 | Ops vs billing split test |
-| SC-03 | PR-012 | Guard deny case |
-| SC-04 | PR-030, STI-P2-PR-010 | Discount + projection |
-| SC-05 | PR-030 | Expiry resolver |
-| SC-06 | STI-P2 + PR-020 | Dunning UX |
-| SC-07–08 | STI-P2-PR-012, PR-043 | Portal return handling |
-| SC-09–11 | PR-002 | Lifecycle commands |
-| SC-12 | PR-042 | Multi-surface refresh |
-| SC-13 | PR-044, STI-P2-PR-014 | Invoice mirror read |
-| SC-14 | PR-015 | IAM 403 |
-| SC-15 | All controllers | Cross-org tests |
-| SC-16 | PR-002 | Inbox idempotency |
-| SC-17 | PR-043 | Degraded UI |
-| SC-18 | STI-P2 | Webhook dedup |
-| SC-19 | PR-033 | Pricebook consume |
-| SC-20 | PR-033 | Snapshot preservation |
+Mocks **cannot** close SUB-F-030 / STI-F024 financial-truth items — require **T3** or **T5** as specified per scenario.
 
-## Contract acceptance (CAT)
+## Canonical contract acceptance tests (CAT)
 
-| ID | Owner | Description |
-|----|-------|-------------|
-| CAT-01 | SUB+STI | Lifecycle command schema round-trip |
-| CAT-02 | SUB | Command result + rejection codes |
-| CAT-03 | SUB | Bridge read model invariants |
-| CAT-04 | STI | Webhook → ingress no Prisma sub write |
-| CAT-05 | SUB+STI | Discount projection command flow |
+Source: `CBE_P3_SHARED_CONTRACT_SCHEMAS.md` — identifiers are stable; do not redefine.
 
-## Unverified risks (UR)
+| ID | Assertion |
+|----|-----------|
+| **CAT-01** | Outbox payload rejects `aggregateId` matching `^sub_` |
+| **CAT-02** | Duplicate lifecycle webhook `idempotencyKey` → `DUPLICATE` |
+| **CAT-03** | Discount projection failure sets commercial block when `failSafeBlockCharges` enabled |
+| **CAT-04** | `InvoiceMirrorDTO` / `PaymentMethodMirrorDTO` never include PAN/CVC |
+| **CAT-05** | Unsupported schema version → consumer no-op + DLQ evidence |
 
-UR-001–UR-008 from SUB-P1 carried to PR-052 (acceptance phase); F-030 requires T4/T5 evidence before PRODUCTION_VERIFIED.
+SF1 certification (SUB-P2-PR-005): **CAT-01**, **CAT-02** on repository CI; peer STI contributions per combined graph.
+
+## SC-01–SC-20 → implementation PR hooks
+
+| ID | Primary SUB PRs | STI peer | Min tier |
+|----|-----------------|----------|----------|
+| SC-01 | PR-010, PR-011 | — | T1, T2 |
+| SC-02 | PR-010, PR-011 | — | T1, T2 |
+| SC-03 | PR-012 | — | T1 |
+| SC-04 | PR-029, PR-030 | STI-P2-PR-010 | T1, T3 |
+| SC-05 | PR-030, PR-031 | STI-P2-PR-010 | T1, T3 |
+| SC-06 | PR-020, PR-021 | STI-P2-PR-016 | T3 |
+| SC-07–08 | PR-043 | STI-P2-PR-012 | T3, T2 |
+| SC-09–11 | PR-002 | STI-P2-PR-003 | T1, T2, T3 |
+| SC-12 | PR-041, PR-042 | — | T2 |
+| SC-13 | PR-044 | STI-P2-PR-014 | T1, T2, T3 |
+| SC-14 | PR-015 | — | T1 |
+| SC-15 | all controllers | — | T1 |
+| SC-16 | PR-002 | — | T1 |
+| SC-17 | PR-043 | STI outbox retry | T1, T2 |
+| SC-18 | — | STI-P2-PR-002/003 | T3 |
+| SC-19–20 | PR-033 | — | T1 |
+
+Joint acceptance IDs **JA-SC-*** / **JA-OBS-*** per `CBE_P2_JOINT_ACCEPTANCE_MATRIX.md`.

@@ -11,6 +11,7 @@
 | #2721 CBE-P3 | YES | `a82a7387fd0e3e28f4d6bd9070728b74b97ba71d` | SUCCESS (CI gate) |
 | #2728 OPD closeout | YES | `3b8f101d2d26fba0042d5e72cc6bb0a6bccd7a05` | **SUCCESS** P2B.5 run `49463443126` |
 
-**`LATEST_MAIN_SHA`:** `1412e288a5f5e658780f3894d8add3f57dd52f78`
+**`PLANNING_BASELINE_SHA`:** `1412e288a5f5e658780f3894d8add3f57dd52f78`  
+**`LATEST_MAIN_SHA` (closeout reconcile):** `fa75e16cc6a834b6706aabc8d164b33d65d5df35`
 
 i18n Authority Protection `startup_failure` on `49463442783` superseded by successful check run on same head where applicable; P2B.5 matrix is authoritative for integrated certification.

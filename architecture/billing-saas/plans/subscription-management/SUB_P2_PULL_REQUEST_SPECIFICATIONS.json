@@ -1,0 +1,1646 @@
+{
+  "schema": "sub.p2.pr_specifications.v1",
+  "generatedAt": "2026-12-15T07:59:40Z",
+  "pullRequests": [
+    {
+      "prId": "SUB-P2-PR-001",
+      "objective": "Seal CBE shared contracts and SUB type exports",
+      "componentOwner": "SUB",
+      "phase": "PH-A-CONTRACT",
+      "implementationDeliverables": [
+        "architecture/billing-saas/contracts/cbe/**",
+        "backend/src/modules/billing/contracts/cbe/**"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "architecture/billing-saas/contracts/cbe/**",
+        "backend/src/modules/billing/contracts/cbe/**"
+      ],
+      "explicitExclusions": [
+        "STI stripe adapters",
+        "runtime Stripe API calls"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "Owner Plan Admission",
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-002",
+      "objective": "Canonical lifecycle command ingress and validation",
+      "componentOwner": "SUB",
+      "phase": "PH-A-LIFE",
+      "implementationDeliverables": [
+        "backend/src/modules/billing/subscription-lifecycle.service.ts",
+        "backend/src/modules/billing/domain/subscription-lifecycle.ts",
+        "backend/src/modules/billing/billing.controller.ts"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/billing/subscription-lifecycle.service.ts",
+        "backend/src/modules/billing/domain/subscription-lifecycle.ts",
+        "backend/src/modules/billing/billing.controller.ts"
+      ],
+      "explicitExclusions": [
+        "direct Stripe subscription writes"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-001"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "SUB-P2-PR-001 sealed contracts; STI-P2-PR-002 webhook ingress parallel-ready",
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-005",
+        "SUB-F-006",
+        "SUB-F-011",
+        "SUB-F-012"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-003",
+      "objective": "Retire legacy subscription creation bypass",
+      "componentOwner": "SUB",
+      "phase": "PH-A-LIFE",
+      "implementationDeliverables": [
+        "backend/src/modules/billing/billing.service.ts",
+        "backend/src/modules/billing/billing.controller.ts"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/billing/billing.service.ts",
+        "backend/src/modules/billing/billing.controller.ts"
+      ],
+      "explicitExclusions": [],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-002"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-005"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-004",
+      "objective": "Atomic subscription-changed outbox with UUID aggregateId",
+      "componentOwner": "SUB",
+      "phase": "PH-A-OUTBOX",
+      "implementationDeliverables": [
+        "backend/src/modules/billing/domain/billing-outbox.ts",
+        "backend/src/modules/billing/events/billing-event.publisher.ts"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/billing/domain/billing-outbox.ts",
+        "backend/src/modules/billing/events/billing-event.publisher.ts"
+      ],
+      "explicitExclusions": [
+        "STI sync listener (STI owned)"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-002"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-006"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-005",
+      "objective": "SF1 joint certification evidence (CAT-01/02)",
+      "componentOwner": "SUB",
+      "phase": "PH-A-SF1",
+      "implementationDeliverables": [
+        "architecture/billing-saas/contracts/cbe/**",
+        "backend/src/modules/billing/**/*.spec.ts"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "architecture/billing-saas/contracts/cbe/**",
+        "backend/src/modules/billing/**/*.spec.ts"
+      ],
+      "explicitExclusions": [
+        "production deploy"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-004",
+        "STI-P2-PR-003"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": "CBE-GATE-SF1",
+      "certifiesGate": "CBE-GATE-SF1",
+      "admissionPrerequisites": [
+        "SUB ingress + STI adapter wired",
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "CROSS_WORKSTREAM_GATE_REQUIRED",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-010",
+      "objective": "EntitlementBridgeService effective decision path",
+      "componentOwner": "SUB",
+      "phase": "PH-B-BRIDGE",
+      "implementationDeliverables": [
+        "backend/src/modules/billing/billing-entitlement-resolver.service.ts",
+        "backend/src/modules/billing/entitlement-migration.registry.ts"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/billing/billing-entitlement-resolver.service.ts",
+        "backend/src/modules/billing/entitlement-migration.registry.ts"
+      ],
+      "explicitExclusions": [
+        "STI provider modules"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "CBE-GATE-SF1"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": "CBE-GATE-SF1",
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-001",
+        "SUB-F-003",
+        "SUB-F-029"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-011",
+      "objective": "Conditional product activation and assign path convergence",
+      "componentOwner": "SUB",
+      "phase": "PH-B-CPA",
+      "implementationDeliverables": [
+        "backend/src/modules/products/products.service.ts",
+        "backend/src/modules/billing/master-subscription.controller.ts"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/products/products.service.ts",
+        "backend/src/modules/billing/master-subscription.controller.ts"
+      ],
+      "explicitExclusions": [
+        "Pricebook mutation authority"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-010"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-002",
+        "SUB-F-004"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-012",
+      "objective": "Product guards: Rental, Fleet, expiration enforcement",
+      "componentOwner": "SUB",
+      "phase": "PH-B-GUARD",
+      "implementationDeliverables": [
+        "backend/src/modules/products/product-license.guard.ts",
+        "backend/src/modules/fleet/**/guards/**"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/products/product-license.guard.ts",
+        "backend/src/modules/fleet/**/guards/**"
+      ],
+      "explicitExclusions": [],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-010"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-014",
+        "SUB-F-015"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-013",
+      "objective": "Entitlement shadow compare and legacy path retirement",
+      "componentOwner": "SUB",
+      "phase": "PH-B-MIG",
+      "implementationDeliverables": [
+        "backend/src/modules/billing/entitlement-migration.registry.ts"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/billing/entitlement-migration.registry.ts"
+      ],
+      "explicitExclusions": [],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-010"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-029"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-014",
+      "objective": "Trial semantics alignment across resolver and guards",
+      "componentOwner": "SUB",
+      "phase": "PH-B-BRIDGE",
+      "implementationDeliverables": [
+        "backend/src/modules/billing/domain/billing-entitlements.ts",
+        "backend/src/core/entitlements/**"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/billing/domain/billing-entitlements.ts",
+        "backend/src/core/entitlements/**"
+      ],
+      "explicitExclusions": [],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-010"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-013"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-015",
+      "objective": "Billing financial permission enforcement matrix",
+      "componentOwner": "SUB",
+      "phase": "PH-B-IAM",
+      "implementationDeliverables": [
+        "backend/src/modules/billing/billing.permissions.matrix.spec.ts",
+        "backend/src/modules/billing/**.controller.ts"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/billing/billing.permissions.matrix.spec.ts",
+        "backend/src/modules/billing/**.controller.ts"
+      ],
+      "explicitExclusions": [
+        "parallel permission engine"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "CBE-GATE-SF1"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "IAM authority slug coordination",
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-020",
+      "objective": "Grace period and dunning state (OPD-01)",
+      "componentOwner": "SUB",
+      "phase": "PH-B-DUN",
+      "implementationDeliverables": [
+        "backend/src/modules/billing/**/dunning/**",
+        "backend/src/modules/billing/subscription-lifecycle.service.ts"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/billing/**/dunning/**",
+        "backend/src/modules/billing/subscription-lifecycle.service.ts"
+      ],
+      "explicitExclusions": [
+        "STI Smart Retry config"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-010",
+        "SUB-P2-PR-002"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OPD-01",
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": [
+        "STI-P2-PR-016 for settlement evidence (JA-SC-06 T3)"
+      ]
+    },
+    {
+      "prId": "SUB-P2-PR-021",
+      "objective": "Idempotent dunning notifications schedule",
+      "componentOwner": "SUB",
+      "phase": "PH-B-DUN",
+      "implementationDeliverables": [
+        "backend/src/modules/billing/email/**"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/billing/email/**"
+      ],
+      "explicitExclusions": [],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-020"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OPD-01",
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-022",
+      "objective": "Free-license governance (OPD-02)",
+      "componentOwner": "SUB",
+      "phase": "PH-B-FREE",
+      "implementationDeliverables": [
+        "backend/src/modules/billing/**/free-license/**"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/billing/**/free-license/**"
+      ],
+      "explicitExclusions": [
+        "numeric delegation thresholds without Owner approval"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-010",
+        "SUB-P2-PR-015"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OPD-02",
+        "delegation limits fail-closed",
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "ADDITIONAL_OWNER_DECISION_REQUIRED",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-029",
+      "objective": "Discount projection command foundation (contract types + emission + revision semantics)",
+      "componentOwner": "SUB",
+      "phase": "PH-C-DISC",
+      "implementationDeliverables": [
+        "backend/src/modules/billing/domain/discount-projection-command.ts",
+        "backend/src/modules/billing/events/billing-event.publisher.ts",
+        "architecture/billing-saas/contracts/cbe/cbe.discount-projection.v1.json"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/billing/domain/discount-projection-command.ts",
+        "backend/src/modules/billing/events/billing-event.publisher.ts",
+        "architecture/billing-saas/contracts/cbe/cbe.discount-projection.v1.json"
+      ],
+      "explicitExclusions": [
+        "Stripe coupon API",
+        "commercial discount admin UI (PR-030)"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-001",
+        "CBE-GATE-SF1"
+      ],
+      "intermediateMilestones": [
+        "MILESTONE-SUB-DISCOUNT-COMMAND"
+      ],
+      "requiresGate": "CBE-GATE-SF1",
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "MILESTONE-SUB-DISCOUNT-COMMAND foundation before STI projection execution",
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-016",
+        "SUB-F-017"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": [
+        "STI-P2-PR-010",
+        "ACC-CAT-03"
+      ],
+      "acceptanceDeps": [
+        "STI-P2-PR-010"
+      ]
+    },
+    {
+      "prId": "SUB-P2-PR-030",
+      "objective": "Commercial discount commands and lifecycle",
+      "componentOwner": "SUB",
+      "phase": "PH-C-DISC",
+      "implementationDeliverables": [
+        "backend/src/modules/billing/billing-subscription-admin.service.ts",
+        "backend/src/modules/billing/discount-*.ts"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/billing/billing-subscription-admin.service.ts",
+        "backend/src/modules/billing/discount-*.ts"
+      ],
+      "explicitExclusions": [
+        "Stripe coupon API (STI)"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-029"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": "CBE-GATE-SF1",
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-016",
+        "SUB-F-017",
+        "SUB-F-018"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": [
+        "STI-P2-PR-010",
+        "CAT-03"
+      ],
+      "acceptanceDeps": [
+        "STI-P2-PR-010 for T3/CAT-03 financial truth"
+      ]
+    },
+    {
+      "prId": "SUB-P2-PR-031",
+      "objective": "Discount stacking and replacement policy enforcement",
+      "componentOwner": "SUB",
+      "phase": "PH-C-DISC",
+      "implementationDeliverables": [
+        "backend/src/modules/billing/discount-calculator.ts"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/billing/discount-calculator.ts"
+      ],
+      "explicitExclusions": [],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-030"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "Owner policy on stacking if not in register — fail closed",
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-019"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "ADDITIONAL_OWNER_DECISION_REQUIRED",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-032",
+      "objective": "Financial previews for contract and discount changes",
+      "componentOwner": "SUB",
+      "phase": "PH-C-DISC",
+      "implementationDeliverables": [
+        "backend/src/modules/billing/pricing-resolver.service.ts"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/billing/pricing-resolver.service.ts"
+      ],
+      "explicitExclusions": [],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-030"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-016"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-033",
+      "objective": "Pricebook consumption and billable-vehicle as-of consistency",
+      "componentOwner": "SUB",
+      "phase": "PH-C-PRICE",
+      "implementationDeliverables": [
+        "backend/src/modules/billing/pricing-resolver.service.ts",
+        "backend/src/modules/billing/domain/billing-base-subscription-item-as-of.ts"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/billing/pricing-resolver.service.ts",
+        "backend/src/modules/billing/domain/billing-base-subscription-item-as-of.ts"
+      ],
+      "explicitExclusions": [
+        "Pricebook CRUD",
+        "OPD-04 production catalog arm"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "CBE-GATE-SF1"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "Pricebook P3–P7 admitted plan unchanged",
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-020"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-040",
+      "objective": "Unified commercial read-state APIs",
+      "componentOwner": "SUB",
+      "phase": "PH-D-UX",
+      "implementationDeliverables": [
+        "backend/src/modules/billing/dto/**",
+        "backend/src/modules/billing/billing.service.ts"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/billing/dto/**",
+        "backend/src/modules/billing/billing.service.ts"
+      ],
+      "explicitExclusions": [],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "CBE-GATE-SF1"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-007"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-041",
+      "objective": "Master Admin cross-surface lifecycle consistency",
+      "componentOwner": "SUB",
+      "phase": "PH-D-UX",
+      "implementationDeliverables": [
+        "frontend/src/master/**/OrganizationDetailView.tsx",
+        "frontend/src/master/**/BillingSubscriptionDetailView.tsx"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "frontend/src/master/**/OrganizationDetailView.tsx",
+        "frontend/src/master/**/BillingSubscriptionDetailView.tsx"
+      ],
+      "explicitExclusions": [],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-040"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-007"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-042",
+      "objective": "Contract Actions Drawer mutation invalidation",
+      "componentOwner": "SUB",
+      "phase": "PH-D-UX",
+      "implementationDeliverables": [
+        "frontend/src/master/**/BillingControlCenter.tsx",
+        "frontend/src/master/**/useMasterOrgContract.ts"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "frontend/src/master/**/BillingControlCenter.tsx",
+        "frontend/src/master/**/useMasterOrgContract.ts"
+      ],
+      "explicitExclusions": [],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-040"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-008"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-043",
+      "objective": "Integrated payment method UX orchestration",
+      "componentOwner": "SUB",
+      "phase": "PH-D-UX",
+      "implementationDeliverables": [
+        "frontend/src/**/TenantPaymentMethodsSection.tsx",
+        "frontend/src/shared/api/billing/**"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "frontend/src/**/TenantPaymentMethodsSection.tsx",
+        "frontend/src/shared/api/billing/**"
+      ],
+      "explicitExclusions": [
+        "SetupIntent Stripe calls (STI)"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "STI-P2-PR-012",
+        "SUB-P2-PR-040"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OD-CBE-P2-004",
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-022",
+        "SUB-F-024"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-044",
+      "objective": "Invoice list, detail, hosted invoice and PDF surfaces",
+      "componentOwner": "SUB",
+      "phase": "PH-D-UX",
+      "implementationDeliverables": [
+        "frontend/src/**/TenantInvoiceDetailDrawer.tsx",
+        "backend/src/modules/billing/**/tenant-billing-invoices*"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "frontend/src/**/TenantInvoiceDetailDrawer.tsx",
+        "backend/src/modules/billing/**/tenant-billing-invoices*"
+      ],
+      "explicitExclusions": [
+        "Stripe invoice mirror ingest (STI)"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "STI-P2-PR-014",
+        "SUB-P2-PR-040"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-021"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-045",
+      "objective": "Performance: duplicate-query elimination on tenant BillingTab (T4)",
+      "componentOwner": "SUB",
+      "phase": "PH-D-UX",
+      "implementationDeliverables": [
+        "frontend/src/master/**/BillingPaymentMethodsTab.tsx"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "frontend/src/master/**/BillingPaymentMethodsTab.tsx"
+      ],
+      "explicitExclusions": [],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-043"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-009"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-046",
+      "objective": "Organization BillingTab perf and nine-locale copy (PH-D-I18N owner)",
+      "componentOwner": "SUB",
+      "phase": "PH-D-I18N",
+      "implementationDeliverables": [
+        "frontend/src/**/BillingTab.tsx",
+        "frontend/src/i18n/**"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "frontend/src/**/BillingTab.tsx",
+        "frontend/src/i18n/**"
+      ],
+      "explicitExclusions": [
+        "rental transitional i18n island expansion beyond keys"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-040"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-010",
+        "SUB-F-023"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-047",
+      "objective": "Remove superseded Master billing loaders",
+      "componentOwner": "SUB",
+      "phase": "PH-D-UX",
+      "implementationDeliverables": [
+        "frontend/src/master/**/BillingOverviewTab.tsx",
+        "frontend/src/master/**/useAdminBillingCore*"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "frontend/src/master/**/BillingOverviewTab.tsx",
+        "frontend/src/master/**/useAdminBillingCore*"
+      ],
+      "explicitExclusions": [],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-041"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-025"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-050",
+      "objective": "Playwright Master and Organization billing coverage",
+      "componentOwner": "SUB",
+      "phase": "PH-E-E2E",
+      "implementationDeliverables": [
+        "frontend/e2e/**/billing/**"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "frontend/e2e/**/billing/**"
+      ],
+      "explicitExclusions": [],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-010",
+        "SUB-P2-PR-011",
+        "SUB-P2-PR-030",
+        "SUB-P2-PR-043",
+        "SUB-P2-PR-044",
+        "SUB-P2-PR-046",
+        "STI-P2-PR-012",
+        "STI-P2-PR-014"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-026"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": "Final application E2E — all relevant UX slices merged",
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-051",
+      "objective": "Security and tenant isolation regression bundle",
+      "componentOwner": "SUB",
+      "phase": "PH-E-SEC",
+      "implementationDeliverables": [
+        "backend/src/modules/billing/**/*.http-security.spec.ts"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "backend/src/modules/billing/**/*.http-security.spec.ts"
+      ],
+      "explicitExclusions": [],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-015",
+        "SUB-P2-PR-022",
+        "SUB-P2-PR-030"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": "Security acceptance — all new sensitive mutations",
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-052",
+      "objective": "Joint STI/SUB Stripe Test Mode and F.S Mobility scenario harness",
+      "componentOwner": "SUB",
+      "phase": "PH-E-ACC",
+      "implementationDeliverables": [
+        "architecture/billing-saas/plans/**",
+        "backend/src/modules/billing/**/test-mode/**"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "architecture/billing-saas/plans/**",
+        "backend/src/modules/billing/**/test-mode/**"
+      ],
+      "explicitExclusions": [
+        "production F.S Mobility mutations"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-050",
+        "SUB-P2-PR-051",
+        "STI-P2-PR-010",
+        "STI-P2-PR-016",
+        "STI-P2-PR-024"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "STRIPE_TEST_ADMISSION_REQUIRED",
+        "isolated test org only",
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-030",
+        "SUB-F-027"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "STRIPE_TEST_ADMISSION_REQUIRED",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": "Joint financial truth + runtime evidence (F-030)",
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-053",
+      "objective": "Migration rehearsal and production admission evidence pack",
+      "componentOwner": "SUB",
+      "phase": "PH-E-REL",
+      "implementationDeliverables": [
+        "architecture/billing-saas/plans/subscription-management/SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "architecture/billing-saas/plans/subscription-management/SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md"
+      ],
+      "explicitExclusions": [
+        "autonomous production deploy"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [
+        "SUB-P2-PR-005",
+        "SUB-P2-PR-052",
+        "SUB-P2-PR-020",
+        "SUB-P2-PR-022",
+        "SUB-P2-PR-033"
+      ],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "PRODUCTION_ADMISSION_REQUIRED for deploy claims",
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-027"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "PRODUCTION_ADMISSION_REQUIRED",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": "Release readiness — all mandatory certification PRs",
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    },
+    {
+      "prId": "SUB-P2-PR-099",
+      "objective": "Documentation authority reconciliation (no runtime)",
+      "componentOwner": "SUB",
+      "phase": "PH-0-DOC",
+      "implementationDeliverables": [
+        "docs/billing/**",
+        "architecture/billing-saas/**"
+      ],
+      "filesVerifiedAtPlanningBaseline": "1412e288a5f5e658780f3894d8add3f57dd52f78",
+      "expectedNewFiles": "per PR objective in register; verify at implementation",
+      "allowedWriteScope": [
+        "docs/billing/**",
+        "architecture/billing-saas/**"
+      ],
+      "explicitExclusions": [
+        "runtime"
+      ],
+      "sharedFileCoordination": "SUB_P2_COMPONENT_OWNERSHIP_MATRIX.md + STI peer register",
+      "dependencyPrs": [],
+      "intermediateMilestones": [],
+      "requiresGate": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "admissionPrerequisites": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "ownerDecisionIds": "see findings traceability",
+      "findingIds": [
+        "SUB-F-028"
+      ],
+      "acceptanceIds": "see findings traceability + SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md",
+      "apiSchemaChanges": "documented per PR in implementation PR body",
+      "migration": "SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md row for PR or N/A",
+      "featureFlags": "per migration plan or N/A",
+      "backwardCompatibility": "expand/contract; no unauthorized productive access on rollback",
+      "positiveTests": "PR-specific assertions in implementation",
+      "negativeTests": "tenant isolation + fail-closed financial paths",
+      "requiredCiChecks": "module registry, moi-ledger, i18n debt gate, P2B.5 when touched",
+      "runtimeVerification": "tier per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "evidenceDeliverables": "spec/CI logs/CAT where applicable",
+      "rollbackProcedure": "feature-flag or revert; see migration plan",
+      "safeStopConditions": "halt if cross-tenant or financial integrity risk",
+      "autonomousImplementationEligible": "N/A",
+      "externalExecutionAuthorization": "Stripe T3/T5 and deploy separate",
+      "certificationBarrier": null,
+      "financialActivationBlockedUntil": null,
+      "acceptanceDeps": null
+    }
+  ]
+}

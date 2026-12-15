@@ -10,7 +10,8 @@
 | STI-P2-PR-001 | SUB-P2-PR-001 | Shared contract review sign-off |
 | STI-P2-PR-002 | SUB-P2-PR-002 | Lifecycle ingress OpenAPI / internal port |
 | STI-P2-PR-003 | SUB-P2-PR-005 | Adapter wired; CAT-04 evidence |
-| STI-P2-PR-010 | SUB-P2-PR-030 | Discount projection execution |
+| STI-P2-PR-010 | SUB-P2-PR-029 | Discount projection command contract + emission (milestone before execution) |
+| STI-P2-PR-010 | SUB-P2-PR-030 | Commercial discount admin lifecycle (acceptance; not contract prerequisite) |
 | STI-P2-PR-012 | SUB-P2-PR-043 | Portal / SetupIntent routes |
 | STI-P2-PR-014 | SUB-P2-PR-044 | Invoice mirror ingest |
 | STI-P2-PR-022 | SUB-P2-PR-033 | Catalog projection (OPD-04 prod arm gated) |
@@ -19,7 +20,7 @@
 
 - Sealed lifecycle command schemas and ingress endpoint contract (post PR-002).
 - `subscription-changed` outbox payload (post PR-004).
-- `DiscountProjectionCommand` emission (post PR-030).
+- `DiscountProjectionCommand` emission (post **PR-029** milestone `MILESTONE-SUB-DISCOUNT-COMMAND`).
 
 ## STI provides to SUB
 

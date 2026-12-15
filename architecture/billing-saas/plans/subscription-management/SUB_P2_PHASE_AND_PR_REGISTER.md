@@ -1,8 +1,10 @@
 # SUB-P2 phase and PR register
 
-**Implementation PRs:** 30  
+**Implementation PRs:** 31  
 **Boundary PRs:** 1 (`SUB-P2-PR-099`)  
-**Subphases:** 20 identifiers — see `SUB_P2_EXECUTION_PHASE_REGISTER.json`
+**Total planned PR artifacts:** 32  
+**Subphases:** 20 identifiers — see `SUB_P2_EXECUTION_PHASE_REGISTER.json`  
+**Combined SUB/STI graph:** `SUB_P2_COMBINED_SUB_STI_DEPENDENCY_GRAPH.json`
 
 | PR | Phase | Title |
 |----|-------|-------|
@@ -20,6 +22,7 @@
 | SUB-P2-PR-020 | PH-B-DUN | Grace period and dunning state (OPD-01) |
 | SUB-P2-PR-021 | PH-B-DUN | Idempotent dunning notifications schedule |
 | SUB-P2-PR-022 | PH-B-FREE | Free-license governance (OPD-02) |
+| SUB-P2-PR-029 | PH-C-DISC | Discount projection command foundation |
 | SUB-P2-PR-030 | PH-C-DISC | Commercial discount commands and lifecycle |
 | SUB-P2-PR-031 | PH-C-DISC | Discount stacking and replacement policy enforcement |
 | SUB-P2-PR-032 | PH-C-DISC | Financial previews for contract and discount changes |
@@ -29,13 +32,13 @@
 | SUB-P2-PR-042 | PH-D-UX | Contract Actions Drawer mutation invalidation |
 | SUB-P2-PR-043 | PH-D-UX | Integrated payment method UX orchestration |
 | SUB-P2-PR-044 | PH-D-UX | Invoice list, detail, hosted invoice and PDF surfaces |
-| SUB-P2-PR-045 | PH-D-UX | Master Admin payment methods tab mount |
-| SUB-P2-PR-046 | PH-D-UX | Organization BillingTab perf and nine-locale copy |
+| SUB-P2-PR-045 | PH-D-UX | Tenant BillingTab performance (T4) |
+| SUB-P2-PR-046 | PH-D-I18N | Organization BillingTab nine-locale copy |
 | SUB-P2-PR-047 | PH-D-UX | Remove superseded Master billing loaders |
 | SUB-P2-PR-050 | PH-E-E2E | Playwright Master and Organization billing coverage |
 | SUB-P2-PR-051 | PH-E-SEC | Security and tenant isolation regression bundle |
-| SUB-P2-PR-052 | PH-E-ACC | Joint STI/SUB Stripe Test Mode and F.S Mobility scenario harness |
+| SUB-P2-PR-052 | PH-E-ACC | Joint STI/SUB Stripe Test Mode harness |
 | SUB-P2-PR-053 | PH-E-REL | Migration rehearsal and production admission evidence pack |
 | SUB-P2-PR-099 | PH-0-DOC | Documentation authority reconciliation (no runtime) |
 
-Machine-readable: `SUB_P2_EXECUTION_PHASE_REGISTER.json`, `SUB_P2_IMPLEMENTATION_DEPENDENCY_GRAPH.json`.
+Per-PR specifications: `SUB_P2_PULL_REQUEST_SPECIFICATIONS.json`.

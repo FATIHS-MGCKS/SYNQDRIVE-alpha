@@ -1,12 +1,12 @@
 {
-  "schema": "sub.p2.execution_phase_register.v1",
+  "schema": "sub.p2.execution_phase_register.v2",
   "workstream": "SUB",
   "phase": "SUB-P2",
   "implementationPhasesTotal": 19,
-  "implementationPrsTotal": 30,
+  "implementationPrsTotal": 31,
   "boundaryPrsTotal": 1,
   "sharedFoundationGate": "CBE-GATE-SF1",
-  "nonCircularRationale": "PR-001..004 are SF1 producers; PR-005 certifies SF1 after STI-P2-PR-003; PR-003 adapter does not require SF1 certified as its admission precondition. Downstream PR-010+ consume SF1 gate.",
+  "nonCircularRationale": "SF1 producers PR-001..004 + STI-P2-PR-001..003; PR-005 certifies SF1 after peer adapter. Discount: PR-029 emits DiscountProjectionCommand foundation before STI-P2-PR-010 execution; PR-030 commercial SSOT does not require completed STI projection to merge but financial activation blocked until CAT-03.",
   "implementationPullRequests": [
     {
       "id": "SUB-P2-PR-001",
@@ -26,8 +26,11 @@
         "runtime Stripe API calls"
       ],
       "sf1Producer": true,
-      "gate": null,
-      "autonomous": "AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-002",
@@ -43,7 +46,7 @@
         "SUB-P2-PR-001"
       ],
       "pre": [
-        "STI-P2-PR-002 merged or interface-ready"
+        "SUB-P2-PR-001 sealed contracts; STI-P2-PR-002 webhook ingress parallel-ready"
       ],
       "scopeFiles": [
         "backend/src/modules/billing/subscription-lifecycle.service.ts",
@@ -54,8 +57,11 @@
         "direct Stripe subscription writes"
       ],
       "sf1Producer": true,
-      "gate": null,
-      "autonomous": "AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-003",
@@ -74,8 +80,11 @@
       ],
       "excluded": [],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-004",
@@ -96,8 +105,11 @@
         "STI sync listener (STI owned)"
       ],
       "sf1Producer": true,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-005",
@@ -119,8 +131,11 @@
         "production deploy"
       ],
       "sf1Producer": false,
-      "gate": "CBE-GATE-SF1",
-      "autonomous": "CROSS_WORKSTREAM_GATE_REQUIRED"
+      "autonomous": "CROSS_WORKSTREAM_GATE_REQUIRED",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": "CBE-GATE-SF1",
+      "certifiesGate": "CBE-GATE-SF1"
     },
     {
       "id": "SUB-P2-PR-010",
@@ -143,8 +158,11 @@
         "STI provider modules"
       ],
       "sf1Producer": false,
-      "gate": "CBE-GATE-SF1",
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": "CBE-GATE-SF1",
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-011",
@@ -166,8 +184,11 @@
         "Pricebook mutation authority"
       ],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-012",
@@ -187,8 +208,11 @@
       ],
       "excluded": [],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-013",
@@ -206,8 +230,11 @@
       ],
       "excluded": [],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-014",
@@ -226,8 +253,11 @@
       ],
       "excluded": [],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-015",
@@ -248,8 +278,11 @@
         "parallel permission engine"
       ],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-020",
@@ -258,7 +291,7 @@
       "findings": [],
       "deps": [
         "SUB-P2-PR-010",
-        "STI-P2-PR-016"
+        "SUB-P2-PR-002"
       ],
       "pre": [
         "OPD-01"
@@ -271,8 +304,14 @@
         "STI Smart Retry config"
       ],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "acceptanceDeps": [
+        "STI-P2-PR-016 for settlement evidence (JA-SC-06 T3)"
+      ]
     },
     {
       "id": "SUB-P2-PR-021",
@@ -290,8 +329,11 @@
       ],
       "excluded": [],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-022",
@@ -313,8 +355,52 @@
         "numeric delegation thresholds without Owner approval"
       ],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "ADDITIONAL_OWNER_DECISION_REQUIRED"
+      "autonomous": "ADDITIONAL_OWNER_DECISION_REQUIRED",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
+    },
+    {
+      "id": "SUB-P2-PR-029",
+      "phase": "PH-C-DISC",
+      "title": "Discount projection command foundation (contract types + emission + revision semantics)",
+      "findings": [
+        "SUB-F-016",
+        "SUB-F-017"
+      ],
+      "deps": [
+        "SUB-P2-PR-001",
+        "CBE-GATE-SF1"
+      ],
+      "implementationDeps": [
+        "SUB-P2-PR-001"
+      ],
+      "acceptanceDeps": [
+        "STI-P2-PR-010"
+      ],
+      "pre": [
+        "MILESTONE-SUB-DISCOUNT-COMMAND foundation before STI projection execution"
+      ],
+      "requiresGate": "CBE-GATE-SF1",
+      "producesMilestone": "MILESTONE-SUB-DISCOUNT-COMMAND",
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "scopeFiles": [
+        "backend/src/modules/billing/domain/discount-projection-command.ts",
+        "backend/src/modules/billing/events/billing-event.publisher.ts",
+        "architecture/billing-saas/contracts/cbe/cbe.discount-projection.v1.json"
+      ],
+      "excluded": [
+        "Stripe coupon API",
+        "commercial discount admin UI (PR-030)"
+      ],
+      "sf1Producer": false,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "financialActivationBlockedUntil": [
+        "STI-P2-PR-010",
+        "ACC-CAT-03"
+      ]
     },
     {
       "id": "SUB-P2-PR-030",
@@ -326,11 +412,7 @@
         "SUB-F-018"
       ],
       "deps": [
-        "CBE-GATE-SF1",
-        "STI-P2-PR-010"
-      ],
-      "pre": [
-        "OPD-03"
+        "SUB-P2-PR-029"
       ],
       "scopeFiles": [
         "backend/src/modules/billing/billing-subscription-admin.service.ts",
@@ -340,8 +422,18 @@
         "Stripe coupon API (STI)"
       ],
       "sf1Producer": false,
-      "gate": "CBE-GATE-SF1",
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": "CBE-GATE-SF1",
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "acceptanceDeps": [
+        "STI-P2-PR-010 for T3/CAT-03 financial truth"
+      ],
+      "financialActivationBlockedUntil": [
+        "STI-P2-PR-010",
+        "CAT-03"
+      ]
     },
     {
       "id": "SUB-P2-PR-031",
@@ -354,15 +446,18 @@
         "SUB-P2-PR-030"
       ],
       "pre": [
-        "Owner policy on stacking if not in register \u2014 fail closed"
+        "Owner policy on stacking if not in register — fail closed"
       ],
       "scopeFiles": [
         "backend/src/modules/billing/discount-calculator.ts"
       ],
       "excluded": [],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "ADDITIONAL_OWNER_DECISION_REQUIRED"
+      "autonomous": "ADDITIONAL_OWNER_DECISION_REQUIRED",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-032",
@@ -380,8 +475,11 @@
       ],
       "excluded": [],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-033",
@@ -394,7 +492,7 @@
         "CBE-GATE-SF1"
       ],
       "pre": [
-        "Pricebook P3\u2013P7 admitted plan unchanged"
+        "Pricebook P3–P7 admitted plan unchanged"
       ],
       "scopeFiles": [
         "backend/src/modules/billing/pricing-resolver.service.ts",
@@ -405,8 +503,11 @@
         "OPD-04 production catalog arm"
       ],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-040",
@@ -425,8 +526,11 @@
       ],
       "excluded": [],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-041",
@@ -445,8 +549,11 @@
       ],
       "excluded": [],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-042",
@@ -465,8 +572,11 @@
       ],
       "excluded": [],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-043",
@@ -491,8 +601,11 @@
         "SetupIntent Stripe calls (STI)"
       ],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-044",
@@ -514,13 +627,16 @@
         "Stripe invoice mirror ingest (STI)"
       ],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-045",
       "phase": "PH-D-UX",
-      "title": "Master Admin payment methods tab mount",
+      "title": "Performance: duplicate-query elimination on tenant BillingTab (T4)",
       "findings": [
         "SUB-F-009"
       ],
@@ -533,13 +649,16 @@
       ],
       "excluded": [],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-046",
-      "phase": "PH-D-UX",
-      "title": "Organization BillingTab perf and nine-locale copy",
+      "phase": "PH-D-I18N",
+      "title": "Organization BillingTab perf and nine-locale copy (PH-D-I18N owner)",
       "findings": [
         "SUB-F-010",
         "SUB-F-023"
@@ -556,8 +675,11 @@
         "rental transitional i18n island expansion beyond keys"
       ],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-047",
@@ -576,8 +698,11 @@
       ],
       "excluded": [],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     },
     {
       "id": "SUB-P2-PR-050",
@@ -587,8 +712,14 @@
         "SUB-F-026"
       ],
       "deps": [
+        "SUB-P2-PR-010",
+        "SUB-P2-PR-011",
+        "SUB-P2-PR-030",
+        "SUB-P2-PR-043",
+        "SUB-P2-PR-044",
         "SUB-P2-PR-046",
-        "SUB-P2-PR-041"
+        "STI-P2-PR-012",
+        "STI-P2-PR-014"
       ],
       "pre": [],
       "scopeFiles": [
@@ -596,8 +727,12 @@
       ],
       "excluded": [],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "certificationBarrier": "Final application E2E — all relevant UX slices merged"
     },
     {
       "id": "SUB-P2-PR-051",
@@ -605,7 +740,9 @@
       "title": "Security and tenant isolation regression bundle",
       "findings": [],
       "deps": [
-        "SUB-P2-PR-015"
+        "SUB-P2-PR-015",
+        "SUB-P2-PR-022",
+        "SUB-P2-PR-030"
       ],
       "pre": [],
       "scopeFiles": [
@@ -613,8 +750,12 @@
       ],
       "excluded": [],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "certificationBarrier": "Security acceptance — all new sensitive mutations"
     },
     {
       "id": "SUB-P2-PR-052",
@@ -625,7 +766,10 @@
         "SUB-F-027"
       ],
       "deps": [
-        "SUB-P2-PR-030",
+        "SUB-P2-PR-050",
+        "SUB-P2-PR-051",
+        "STI-P2-PR-010",
+        "STI-P2-PR-016",
         "STI-P2-PR-024"
       ],
       "pre": [
@@ -640,8 +784,12 @@
         "production F.S Mobility mutations"
       ],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "STRIPE_TEST_ADMISSION_REQUIRED"
+      "autonomous": "STRIPE_TEST_ADMISSION_REQUIRED",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "certificationBarrier": "Joint financial truth + runtime evidence (F-030)"
     },
     {
       "id": "SUB-P2-PR-053",
@@ -651,7 +799,11 @@
         "SUB-F-027"
       ],
       "deps": [
-        "SUB-P2-PR-005"
+        "SUB-P2-PR-005",
+        "SUB-P2-PR-052",
+        "SUB-P2-PR-020",
+        "SUB-P2-PR-022",
+        "SUB-P2-PR-033"
       ],
       "pre": [
         "PRODUCTION_ADMISSION_REQUIRED for deploy claims"
@@ -663,8 +815,12 @@
         "autonomous production deploy"
       ],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "PRODUCTION_ADMISSION_REQUIRED"
+      "autonomous": "PRODUCTION_ADMISSION_REQUIRED",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null,
+      "certificationBarrier": "Release readiness — all mandatory certification PRs"
     },
     {
       "id": "SUB-P2-PR-099",
@@ -683,8 +839,21 @@
         "runtime"
       ],
       "sf1Producer": false,
-      "gate": null,
-      "autonomous": "N/A"
+      "autonomous": "N/A",
+      "requiresGate": null,
+      "producesMilestone": null,
+      "contributesEvidenceToGate": null,
+      "certifiesGate": null
     }
-  ]
+  ],
+  "closeout": "SYNQDRIVE_SUB_P2_TARGETED_MASTER_PLAN_CLOSEOUT",
+  "totalPullRequestArtifacts": 32,
+  "combinedDependencyGraphFile": "SUB_P2_COMBINED_SUB_STI_DEPENDENCY_GRAPH.json",
+  "prSpecificationsFile": "SUB_P2_PULL_REQUEST_SPECIFICATIONS.json",
+  "gateFieldSemantics": {
+    "requiresGate": "Merge blocked until gate certified",
+    "producesGate": "N/A for SUB (SF1 outcome via PR-005 contributes)",
+    "contributesEvidenceToGate": "SF1 certification evidence slice",
+    "certifiesGate": "Emits gate certification attestation (PR-005 only)"
+  }
 }

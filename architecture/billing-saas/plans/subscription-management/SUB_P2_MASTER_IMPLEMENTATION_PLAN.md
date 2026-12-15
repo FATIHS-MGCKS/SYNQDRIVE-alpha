@@ -2,7 +2,9 @@
 
 **Workstream:** SUB — Subscription & Contract Management  
 **Operation:** `SYNQDRIVE_SUB_P2_MASTER_IMPLEMENTATION_PLAN`  
-**Status:** Certified planning pack — **IMPLEMENTATION_AUTHORIZED=NO**
+**Closeout:** `SYNQDRIVE_SUB_P2_TARGETED_MASTER_PLAN_CLOSEOUT` (MP-SUB-01 … MP-SUB-10)  
+**Status:** Certified planning pack — **IMPLEMENTATION_AUTHORIZED=NO**  
+**Coordinator governance:** V1.2 **ACTIVE** on `main` (activation PR [#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2691), merge `ba664ba2a16c425e5449fdf3113763b40d57ec4b`); §24–29 binding — not V1.1-only.
 
 ## Mission
 
@@ -41,7 +43,10 @@ See `SUB_P2_PLAN_MANIFEST.md`.
 
 ## Peer alignment
 
-`SUB_STI_PEER_ALIGNMENT_STATUS=PENDING_OWNER_RECONCILIATION` until STI-P2 PR #2730 merges and joint contract review is recorded in `SUB_P2_STI_DEPENDENCY_AND_HANDOFF_REGISTER.md`.
+`SUB_P2_STI_PEER_ALIGNMENT_REGISTER.md` + `SUB_P2_STI_DEPENDENCY_AND_HANDOFF_REGISTER.md`.  
+`JOINT_SUB_STI_PLAN_READINESS=PENDING` until STI-P2 PR #2730 merges and PA-01 bilateral graph sign-off.  
+**Implementation PR count (closeout):** 31 + `SUB-P2-PR-099` documentation boundary (32 total).  
+**Discount dependency:** `SUB-P2-PR-029` → `MILESTONE-SUB-DISCOUNT-COMMAND` → `STI-P2-PR-010` (acyclic combined graph).
 
 ## Prohibitions (this operation)
 

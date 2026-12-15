@@ -2,10 +2,10 @@
 
 | Field | Value |
 |-------|-------|
-| `INTERNAL_SUB_PLAN_READINESS` | **PASS** |
+| `INTERNAL_SUB_PLAN_READINESS` | **PASS_WITH_PEER_ALIGNMENT_PENDING** |
 | `JOINT_SUB_STI_PLAN_READINESS` | **PENDING** (STI #2730 merge + reconciliation) |
 | `IMPLEMENTATION_AUTHORIZED` | **NO** |
 | `OWNER_PLAN_ADMISSION` | **NOT RECORDED** |
-| Plan digest | `77a8b0088c5a9e5337686c147c3f7a5131ddbbf8696b199bda34610146e7e644` |
+| Plan digest | `3f5988561d0bcff15c9857a633e0f121a829613a47db9baac9e153a3696cbbc7` |
 
 Certified planning scope only. Next: SUB/STI reconciliation → Owner Plan Admission.
