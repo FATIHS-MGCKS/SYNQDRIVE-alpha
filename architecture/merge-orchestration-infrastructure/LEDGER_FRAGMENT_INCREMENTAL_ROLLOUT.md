@@ -18,3 +18,16 @@
 ## Retirement note
 
 MOI merge-intent ledger coupling is **historical only**; new fragments use workstream ids unrelated to merge admission queue.
+
+## MCE-P1 decoupling (fragments-only vs reconcile)
+
+| Path | PR diff | CI validation |
+|------|---------|---------------|
+| **Ordinary feature / milestone** | May touch `ledger/events/{WORKSTREAM}/**` only — **no** `PROGRESS_LEDGER.md` | `moi-ledger-validate --layer-a-only` (layer **(a)**) |
+| **Authorized reconcile** | Includes `PROGRESS_LEDGER.md` **and** [`MCE_LEDGER_RECONCILE_ADMISSION.json`](../platform-reorientation/audits/merge-ci-efficiency/evidence/MCE_LEDGER_RECONCILE_ADMISSION.json) | Full **(a)+(c)** hash match |
+
+**Labels** (e.g. `moi-reconcile`) do **not** authorize reconcile. Frozen snapshot edits require `allows_frozen_snapshot_edit: true` on the admission JSON.
+
+**On-demand render (reconcile PR only):** run `node architecture/scripts/moi/moi-ledger-render.mjs --write` locally or via `workflow_dispatch` on `moi-ledger-render.yml`; commit rendered tail in the **same** reconcile PR that carries admission JSON.
+
+Coordinator PR checklist: [`MCE_P1_COORDINATOR_PR_CHECKLIST.md`](../platform-reorientation/audits/merge-ci-efficiency/evidence/MCE_P1_COORDINATOR_PR_CHECKLIST.md).

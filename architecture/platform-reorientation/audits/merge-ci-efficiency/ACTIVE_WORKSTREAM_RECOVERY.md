@@ -1,6 +1,10 @@
 # Active workstream recovery — live state & coordinator instructions
 
-**Poll:** 2026-12-15 ~16:00 **Europe/Berlin** · `origin/main` = `f4253e8c70a128168a3841565a24d12d7d970a38`.
+**Poll:** 2026-12-15 **22:15 Europe/Berlin** · `origin/main` = `9a9f82c59…` (post **MCE-P2** merge).
+
+**MCE shipped:** P1 [#2744](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2744) @ `ef16e8653`; P2 [#2746](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2746) @ `9a9f82c59`. **P3 playbook:** [`evidence/MCE_P3_RECOVERY_PLAYBOOK.md`](evidence/MCE_P3_RECOVERY_PLAYBOOK.md) · script `architecture/scripts/mce/mechanical-conflict-recover.sh`.
+
+**P1 policy:** fragments-only PRs; reconcile requires [`evidence/MCE_LEDGER_RECONCILE_ADMISSION.json`](evidence/MCE_LEDGER_RECONCILE_ADMISSION.json). Checklist: [`evidence/MCE_P1_COORDINATOR_PR_CHECKLIST.md`](evidence/MCE_P1_COORDINATOR_PR_CHECKLIST.md).
 
 **Owner order (OD-MCE-P0-03):** **#2732 → #2727 → #2717**. **Binding:** no **foreign** workstream branch writes by MCE audit/plan agents.
 
@@ -10,9 +14,9 @@
 
 | PR | Title (short) | Head SHA | Behind `main` | Merge-tree conflict | Branch |
 |----|---------------|----------|---------------|---------------------|--------|
-| [#2732](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2732) | HM P3-D independent reviews | `d189a637` | **13** | `PROGRESS_LEDGER.md` | `cursor/hm-p3d-independent-reviews-29cb` |
-| [#2727](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2727) | Master Dashboard P6-PR5 resilience | `35547acb` | **15** | `PROGRESS_LEDGER.md` | `cursor/master-dashboard-p6-pr5-backup-recoverability-86b3` |
-| [#2717](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2717) | BILLING-KPI-PR2 financial KPIs | `4a8a5174` | **5** | `PROGRESS_LEDGER.md` (HM row regression risk) | `cursor/billing-kpi-pr2-financial-kpis-c433` |
+| [#2732](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2732) | HM P3-D independent reviews | `d189a637` | **~8** vs `9a9f82c59` | `PROGRESS_LEDGER.md` | `cursor/hm-p3d-independent-reviews-29cb` |
+| [#2727](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2727) | Master Dashboard P6-PR5 resilience | — | **MERGED** `bd4585c01` | — | _(closed)_ |
+| [#2717](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2717) | BILLING-KPI-PR2 financial KPIs | `8c8c56e7` | re-fetch | `PROGRESS_LEDGER.md` (HM row regression risk) | `cursor/billing-kpi-pr2-financial-kpis-c433` |
 
 **Combined status API @ heads:** `pending` / empty statuses (stale or no recent push) — Coordinator must re-fetch check runs before merge.
 
@@ -35,8 +39,8 @@
 1. **Refresh liveness** — GitHub PR head, `mergeable_state`, exact-HEAD `ci-gate`; use `cursor-subscriptions` when available; **no** MOI watchdog.
 2. **Write scope** — only owning agent pushes to listed branches; Coordinator does **not** commit on foreign `cursor/*` branches without admission.
 3. **#2732 first** — docs + ledger fragments; mechanical recover per [`MCE_P3_MECHANICAL_CONFLICT_RECOVERY_PLAN.md`](MCE_P3_MECHANICAL_CONFLICT_RECOVERY_PLAN.md); prefer **P1 fragments-only** policy before push.
-4. **#2727 second** — expect `guard` manifest regen; full P2B.5 after rebase.
-5. **#2717 last** — ledger reconcile must **preserve** HM **MERGED** rows from `main`; append BILLING-KPI fragments only; never merge stale HM deletions.
+4. **#2727** — **complete** (merged); no recovery queue item.
+5. **#2717 last** — after #2732; ledger reconcile must **preserve** HM **MERGED** rows from `main`; use `mechanical-conflict-recover.sh --mode ledger` on owning branch only.
 6. **Rebase policy** — rebase only when BEHIND invalidates certification or branch protection requires up-to-date; otherwise exact-head on current SHA if checks green.
 7. **Blocker classes** — `CI_QUEUE_STALL`, `DOCS_ONLY_FAST_PATH` per Coordinator §29 when admitted.
 8. **MCE planning PR** — does not touch incident branches.
