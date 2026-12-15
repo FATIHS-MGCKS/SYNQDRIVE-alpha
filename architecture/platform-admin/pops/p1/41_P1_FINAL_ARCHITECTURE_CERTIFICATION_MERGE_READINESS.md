@@ -19,20 +19,18 @@ Owner inspection claim of eight PR workflows **success** per predecessor is **co
 
 | Field | Value |
 |-------|-------|
-| **FINAL_REMOTE_HEAD_SHA** (certification closeout commit) | `6ef324b8604cbe5d87bcdfffdc4a29569cbb41f2` |
+| **CERTIFIED_PR_HEAD** (exact-head CI) | `f5f1848adae05a2fb1a8a05f0b79d87fa27ef3df` |
 | **LATEST_MAIN_SHA** | `1334819f733d99b8c47f066cf599bfd8c321d541` |
 | **MERGE_BASE_SHA** | `ef8dbcf6264a0a10d3dd814bb501cd6c12638ee6` |
 
-**Exact-head CI on `71a92d030`:** Must be read from GitHub at certification time — see machine block below. **Do not** certify a **new** commit until its workflow runs complete (governance fail-closed).
-
-If this document merges with a later closeout commit, **only the latest HEAD** on PR #2723 is certified.
+**Exact-head CI on `f5f1848ad`:** **SUCCESS** — 22/22 checks (2026-12-15). Workflow run IDs in machine block (not commit SHAs). Any later attestation-only commit on the PR requires its own CI pass before recertifying HEAD.
 
 ```
 OPERATION=SYNQDRIVE_POPS_P1_FINAL_CERTIFICATION_AND_MERGE_READINESS
 WORKSTREAM_ID=POPS
 PHASE=POPS-P1
 PR_NUMBER=2723
-FINAL_REMOTE_HEAD_SHA=6ef324b8604cbe5d87bcdfffdc4a29569cbb41f2
+FINAL_REMOTE_HEAD_SHA=f5f1848adae05a2fb1a8a05f0b79d87fa27ef3df
 LATEST_MAIN_SHA=1334819f733d99b8c47f066cf599bfd8c321d541
 MERGE_BASE_SHA=ef8dbcf6264a0a10d3dd814bb501cd6c12638ee6
 PREDECESSOR_P0A_EXACT_HEAD_CI=SUCCESS (8 checks on 70151fed6 — historical addendum)
@@ -58,14 +56,14 @@ MANDATORY_REGRESSION_REQUIREMENTS_PRESERVED=YES (36_ updated; F10 mandatory)
 INDEPENDENT_ARCHITECTURE_REVIEW_STATUS=COMPLETE_BOUNDED_DOC_REVIEW (37_); see limitations
 REPRODUCTION_SCENARIOS_PRESERVED=30 (35_)
 DOCUMENTATION_ONLY_VERIFIED=YES
-EXACT_HEAD_CI_RUN_IDS=<populate at final HEAD from GitHub Actions run IDs>
-EXACT_HEAD_CI_STATUS=PENDING_OR_SUCCESS_PER_FINAL_HEAD
-REQUIRED_CHECKS_SUCCESS=<per final HEAD>
+EXACT_HEAD_CI_RUN_IDS=49463199690,49463199652,49463199761,49463199658,49463199616,49463199664,49463199625,49463199633 (22 jobs success on f5f1848ad)
+EXACT_HEAD_CI_STATUS=SUCCESS
+REQUIRED_CHECKS_SUCCESS=22
 REQUIRED_CHECKS_FAILED=0
-REQUIRED_CHECKS_PENDING=<per final HEAD>
-MERGEABILITY=verify on GitHub at merge time
-OPEN_BLOCKERS=Exact-head CI if pending; Owner merge (MERGE_AUTHORIZED=NO in closeout op)
-P1_FINAL_CERTIFICATION=PENDING_EXACT_HEAD_CI_OR_OWNER_REVIEW
+REQUIRED_CHECKS_PENDING=0
+MERGEABILITY=GREEN_AT_CI_TIME (verify at merge)
+OPEN_BLOCKERS=Owner merge review only
+P1_FINAL_CERTIFICATION=PENDING_OWNER_MERGE_REVIEW (exact-head CI SUCCESS on f5f1848ad)
 P2_READINESS=READY_FOR_PLANNING_NOT_AUTHORIZED
 MERGE_RECOMMENDATION=OWNER_REVIEW_THEN_MERGE_DOCS
 OWNER_MERGE_REQUIRED=YES
