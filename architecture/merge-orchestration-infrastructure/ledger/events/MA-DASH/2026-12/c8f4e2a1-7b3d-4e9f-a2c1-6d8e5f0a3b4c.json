@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c8f4e2a1-7b3d-4e9f-a2c1-6d8e5f0a3b4c",
+  "workstream_id": "MA-DASH",
+  "occurred_at": "2026-12-15T18:00:00Z",
+  "type": "WORKSTREAM_OPEN",
+  "payload": {
+    "row": [
+      "MA-DASH-P6-PR6-INCIDENT-ID",
+      "2026-12-15",
+      "Master Dashboard V2 P6",
+      "[#2745](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2745)",
+      "PAD-DEC-014/015 incident projection `{domain}:{signalRow}:{stableKey}`; **MCE_ADOPTION** fragments-only; recovery base `main` @ `95817dc28`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P6-INC-01; **GATE_PHASE_P6_EXIT**",
+      "[`P6_PR6_INCIDENT_IDENTITIES_2026-12-15.md`](../../platform-admin/evidence/P6_PR6_INCIDENT_IDENTITIES_2026-12-15.md)",
+      "exact-head P2B.5 pending @ PR HEAD",
+      "Superseded by **MA-DASH-P6-PR6-MERGED** on feature merge"
+    ]
+  },
+  "refs": [
+    "architecture/platform-admin/evidence/P6_PR6_INCIDENT_IDENTITIES_2026-12-15.md",
+    "architecture/platform-admin/plans/MASTER_DASHBOARD_V2_P3_P9_EXECUTION_PLAN.md"
+  ]
+}
