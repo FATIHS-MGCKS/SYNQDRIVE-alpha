@@ -1,0 +1,908 @@
+{
+  "schema": "sub.p2.inventory_acceptance_traceability.v3",
+  "generatedAt": "2026-12-15T08:13:40Z",
+  "inventoryItemsTotal": 48,
+  "auditPackagesTotal": 14,
+  "sharedInterfacesTotal": 10,
+  "historicalFindingsTotal": 10,
+  "ownerObservationsTotal": 11,
+  "e2eScenariosTotal": 20,
+  "unverifiedRisksTotal": 8,
+  "ownerDecisionsTotal": 9,
+  "contractAcceptanceTests": [
+    "CAT-01",
+    "CAT-02",
+    "CAT-03",
+    "CAT-04",
+    "CAT-05"
+  ],
+  "inventoryRows": [
+    {
+      "canonicalId": "CBE-INV-0001",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-001",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A01",
+      "dependency": [],
+      "notes": "SUB-A01 BillingModule wiring"
+    },
+    {
+      "canonicalId": "CBE-INV-0002",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-015",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A01",
+      "dependency": [],
+      "notes": "SUB-A01 billing.controller tenant guards"
+    },
+    {
+      "canonicalId": "CBE-INV-0003",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-014",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A02",
+      "dependency": [],
+      "notes": "SUB-A02 Master subscription HTTP"
+    },
+    {
+      "canonicalId": "CBE-INV-0005",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-002",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A02",
+      "dependency": [],
+      "notes": "SUB-A02 command path"
+    },
+    {
+      "canonicalId": "CBE-INV-0006",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-002",
+      "acceptanceEvidence": "T1,T2",
+      "auditPackage": "SUB-A02",
+      "dependency": [],
+      "notes": "SUB-A02 lifecycle ingress"
+    },
+    {
+      "canonicalId": "CBE-INV-0007",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-014",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A02",
+      "dependency": [],
+      "notes": "SUB-A02 admin service"
+    },
+    {
+      "canonicalId": "CBE-INV-0014",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-010",
+      "acceptanceEvidence": "T1,T2",
+      "auditPackage": "SUB-A03",
+      "dependency": [],
+      "notes": "SUB-A03 entitlement bridge"
+    },
+    {
+      "canonicalId": "CBE-INV-0018",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-099",
+      "acceptanceEvidence": "T0",
+      "auditPackage": "SUB-A01",
+      "dependency": [],
+      "notes": "SUB-A01 legacy backfill frozen"
+    },
+    {
+      "canonicalId": "CBE-INV-0019",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-013",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A03",
+      "dependency": [],
+      "notes": "SUB-A03 migration registry"
+    },
+    {
+      "canonicalId": "CBE-INV-0021",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-002",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A02",
+      "dependency": [],
+      "notes": "SUB-A02 redirect legacy create"
+    },
+    {
+      "canonicalId": "CBE-INV-0023",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-016",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A01",
+      "dependency": [],
+      "notes": "SUB-A01 quantity integration"
+    },
+    {
+      "canonicalId": "CBE-INV-0027",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-012",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A03",
+      "dependency": [],
+      "notes": "SUB-A03 assign endpoint"
+    },
+    {
+      "canonicalId": "CBE-INV-0028",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-012",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A03",
+      "dependency": [],
+      "notes": "SUB-A03 guard integration"
+    },
+    {
+      "canonicalId": "CBE-INV-0035",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-015",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A01",
+      "dependency": [],
+      "notes": "SUB-A01 org scope"
+    },
+    {
+      "canonicalId": "CBE-INV-0036",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-002",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A02",
+      "dependency": [],
+      "notes": "SUB-A02 schema + lifecycle"
+    },
+    {
+      "canonicalId": "CBE-INV-0037",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-016",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A02",
+      "dependency": [],
+      "notes": "SUB-A02 items"
+    },
+    {
+      "canonicalId": "CBE-INV-0038",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-030",
+      "acceptanceEvidence": "T1,T3",
+      "auditPackage": "SUB-A05",
+      "dependency": [],
+      "notes": "SUB-A05 discount persistence"
+    },
+    {
+      "canonicalId": "CBE-INV-0043",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-003",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A02",
+      "dependency": [],
+      "notes": "SUB-A02 idempotency store"
+    },
+    {
+      "canonicalId": "CBE-INV-0046",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-016",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A01",
+      "dependency": [],
+      "notes": "SUB-A01 quantity events"
+    },
+    {
+      "canonicalId": "CBE-INV-0051",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-041",
+      "acceptanceEvidence": "T2",
+      "auditPackage": "SUB-A06",
+      "dependency": [],
+      "notes": "SUB-A06 master UX"
+    },
+    {
+      "canonicalId": "CBE-INV-0052",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-041",
+      "acceptanceEvidence": "T2",
+      "auditPackage": "SUB-A06",
+      "dependency": [],
+      "notes": "SUB-A06 org drawer"
+    },
+    {
+      "canonicalId": "CBE-INV-0053",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-041",
+      "acceptanceEvidence": "T2",
+      "auditPackage": "SUB-A06",
+      "dependency": [],
+      "notes": "SUB-A06 contract hook"
+    },
+    {
+      "canonicalId": "CBE-INV-0055",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-042",
+      "acceptanceEvidence": "T2",
+      "auditPackage": "SUB-A06",
+      "dependency": [],
+      "notes": "SUB-A06 org products"
+    },
+    {
+      "canonicalId": "CBE-INV-0056",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-041",
+      "acceptanceEvidence": "T2",
+      "auditPackage": "SUB-A06",
+      "dependency": [],
+      "notes": "SUB-A06 org detail tab"
+    },
+    {
+      "canonicalId": "CBE-INV-0057",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-044",
+      "acceptanceEvidence": "T2",
+      "auditPackage": "SUB-A06",
+      "dependency": [],
+      "notes": "SUB-A06 subscription detail"
+    },
+    {
+      "canonicalId": "CBE-INV-0058",
+      "disposition": "AUTHORITY_BOUNDARY",
+      "implementationPr": "SUB-P2-PR-047",
+      "acceptanceEvidence": "T0",
+      "auditPackage": "SUB-A06",
+      "dependency": [],
+      "notes": "SUB-A06 remove orphan tab"
+    },
+    {
+      "canonicalId": "CBE-INV-0060",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-041",
+      "acceptanceEvidence": "T2",
+      "auditPackage": "SUB-A06",
+      "dependency": [],
+      "notes": "SUB-A06 navigation"
+    },
+    {
+      "canonicalId": "CBE-INV-0061",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-043",
+      "acceptanceEvidence": "T2,T4",
+      "auditPackage": "SUB-A09",
+      "dependency": [],
+      "notes": "SUB-A09 tenant billing tab"
+    },
+    {
+      "canonicalId": "CBE-INV-0062",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-044",
+      "acceptanceEvidence": "T2,T3",
+      "auditPackage": "SUB-A09",
+      "dependency": [],
+      "notes": "SUB-A09 invoices STI mirror"
+    },
+    {
+      "canonicalId": "CBE-INV-0064",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-043",
+      "acceptanceEvidence": "T2",
+      "auditPackage": "SUB-A09",
+      "dependency": [],
+      "notes": "SUB-A09 overview"
+    },
+    {
+      "canonicalId": "CBE-INV-0073",
+      "disposition": "DOCUMENTATION_RECONCILIATION",
+      "implementationPr": "SUB-P2-PR-099",
+      "acceptanceEvidence": "T0",
+      "auditPackage": "SUB-A01",
+      "dependency": [],
+      "notes": "P7 attestation evidence only"
+    },
+    {
+      "canonicalId": "CBE-INV-0076",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceEvidence": "T2",
+      "auditPackage": "SUB-A01",
+      "dependency": [],
+      "notes": "historical PR evidence"
+    },
+    {
+      "canonicalId": "CBE-INV-0078",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceEvidence": "T2",
+      "auditPackage": "SUB-A01",
+      "dependency": [],
+      "notes": "historical PR evidence"
+    },
+    {
+      "canonicalId": "CBE-INV-0079",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceEvidence": "T2",
+      "auditPackage": "SUB-A01",
+      "dependency": [],
+      "notes": "historical PR evidence"
+    },
+    {
+      "canonicalId": "CBE-INV-0080",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceEvidence": "T2",
+      "auditPackage": "SUB-A01",
+      "dependency": [],
+      "notes": "historical PR evidence"
+    },
+    {
+      "canonicalId": "CBE-INV-0087",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A01",
+      "dependency": [],
+      "notes": "P7 cert manifest extend"
+    },
+    {
+      "canonicalId": "CBE-INV-0090",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-015",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A01",
+      "dependency": [],
+      "notes": "SUB-A01 multi-tenant specs"
+    },
+    {
+      "canonicalId": "CBE-INV-0093",
+      "disposition": "DOCUMENTATION_RECONCILIATION",
+      "implementationPr": "SUB-P2-PR-099",
+      "acceptanceEvidence": "T0",
+      "auditPackage": "SUB-A03",
+      "dependency": [],
+      "notes": "P6C policy alignment"
+    },
+    {
+      "canonicalId": "CBE-INV-0097",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-033",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A01",
+      "dependency": [],
+      "notes": "SUB-A01 pricebook override"
+    },
+    {
+      "canonicalId": "CBE-INV-0106",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-043",
+      "acceptanceEvidence": "T2",
+      "auditPackage": "SUB-A09",
+      "dependency": [],
+      "notes": "SUB-A09 tariff vehicles"
+    },
+    {
+      "canonicalId": "CBE-INV-0107",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-043",
+      "acceptanceEvidence": "T2",
+      "auditPackage": "SUB-A09",
+      "dependency": [],
+      "notes": "SUB-A09 add-ons"
+    },
+    {
+      "canonicalId": "CBE-INV-0108",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-014",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A02",
+      "dependency": [],
+      "notes": "SUB-A02 operational service"
+    },
+    {
+      "canonicalId": "CBE-INV-0110",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-044",
+      "acceptanceEvidence": "T2,T3",
+      "auditPackage": "SUB-A09",
+      "dependency": [],
+      "notes": "SUB-A09 invoice drawer peer"
+    },
+    {
+      "canonicalId": "CBE-INV-0111",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-033",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A02",
+      "dependency": [],
+      "notes": "SUB-A02 price assignment"
+    },
+    {
+      "canonicalId": "CBE-INV-0112",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-033",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A02",
+      "dependency": [],
+      "notes": "SUB-A02 scheduled assignment"
+    },
+    {
+      "canonicalId": "SUB-INV-EXT-001",
+      "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
+      "implementationPr": "STI-P2-PR-012",
+      "acceptanceEvidence": "T2,T3",
+      "auditPackage": "SUB-A10",
+      "dependency": [
+        "SUB-F-024"
+      ],
+      "notes": "SetupIntent STI-owned"
+    },
+    {
+      "canonicalId": "SUB-INV-EXT-002",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-047",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A11",
+      "dependency": [
+        "SUB-F-025"
+      ],
+      "notes": "SUB-A11 legacy loader removal"
+    },
+    {
+      "canonicalId": "SUB-INV-EXT-003",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-014",
+      "acceptanceEvidence": "T1",
+      "auditPackage": "SUB-A02",
+      "dependency": [
+        "SUB-F-011"
+      ],
+      "notes": "SUB-A02 expose guarded HTTP lifecycle"
+    }
+  ],
+  "auditPackageRows": [
+    {
+      "id": "SUB-A01",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
+    },
+    {
+      "id": "SUB-A02",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
+    },
+    {
+      "id": "SUB-A03",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
+    },
+    {
+      "id": "SUB-A04",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
+    },
+    {
+      "id": "SUB-A05",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
+    },
+    {
+      "id": "SUB-A06",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
+    },
+    {
+      "id": "SUB-A07",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
+    },
+    {
+      "id": "SUB-A08",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
+    },
+    {
+      "id": "SUB-A09",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
+    },
+    {
+      "id": "SUB-A10",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
+    },
+    {
+      "id": "SUB-A11",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
+    },
+    {
+      "id": "SUB-A12",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
+    },
+    {
+      "id": "SUB-A13",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
+    },
+    {
+      "id": "SUB-A14",
+      "disposition": "PRESERVE_AND_REGRESSION_TEST",
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
+    }
+  ],
+  "sharedInterfaceRows": [
+    {
+      "id": "G-01",
+      "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
+      "implementationPr": "STI-P2-PR-003",
+      "contract": "lifecycle-command ingress"
+    },
+    {
+      "id": "G-02",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-004",
+      "contract": "subscription-changed outbox"
+    },
+    {
+      "id": "G-03",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-029",
+      "contract": "discount-projection command"
+    },
+    {
+      "id": "G-04",
+      "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
+      "implementationPr": "STI-P2-PR-010",
+      "contract": "Stripe discount projection"
+    },
+    {
+      "id": "G-05",
+      "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
+      "implementationPr": "STI-P2-PR-012",
+      "contract": "payment method mirror"
+    },
+    {
+      "id": "G-06",
+      "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
+      "implementationPr": "STI-P2-PR-014",
+      "contract": "invoice mirror"
+    },
+    {
+      "id": "G-07",
+      "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
+      "implementationPr": "STI-P2-PR-016",
+      "contract": "dunning/settlement"
+    },
+    {
+      "id": "G-08",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-010",
+      "contract": "entitlement bridge"
+    },
+    {
+      "id": "G-09",
+      "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
+      "implementationPr": "STI-P2-PR-024",
+      "contract": "joint acceptance"
+    },
+    {
+      "id": "G-10",
+      "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
+      "implementationPr": "STI-P2-PR-022",
+      "contract": "OPD-04 catalog prod gate"
+    }
+  ],
+  "unverifiedRiskRows": [
+    {
+      "id": "UR-001",
+      "disposition": "RUNTIME_EVIDENCE_REQUIRED",
+      "closurePr": "SUB-P2-PR-052",
+      "evidenceTier": "T5",
+      "owner": "Owner + SUB/STI"
+    },
+    {
+      "id": "UR-002",
+      "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
+      "closurePr": "STI-P2-PR-014",
+      "evidenceTier": "T3",
+      "owner": "STI"
+    },
+    {
+      "id": "UR-003",
+      "disposition": "RUNTIME_EVIDENCE_REQUIRED",
+      "closurePr": "SUB-P2-PR-045",
+      "evidenceTier": "T4",
+      "owner": "SUB"
+    },
+    {
+      "id": "UR-004",
+      "disposition": "RUNTIME_EVIDENCE_REQUIRED",
+      "closurePr": "SUB-P2-PR-052",
+      "evidenceTier": "T3",
+      "owner": "SUB+STI"
+    },
+    {
+      "id": "UR-005",
+      "disposition": "RUNTIME_EVIDENCE_REQUIRED",
+      "closurePr": "SUB-P2-PR-012",
+      "evidenceTier": "T2",
+      "owner": "SUB"
+    },
+    {
+      "id": "UR-006",
+      "disposition": "RUNTIME_EVIDENCE_REQUIRED",
+      "closurePr": "SUB-P2-PR-053",
+      "evidenceTier": "T5",
+      "owner": "Owner deploy gate"
+    },
+    {
+      "id": "UR-007",
+      "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
+      "closurePr": "STI-P2-PR-012",
+      "evidenceTier": "T3",
+      "owner": "STI"
+    },
+    {
+      "id": "UR-008",
+      "disposition": "RUNTIME_EVIDENCE_REQUIRED",
+      "closurePr": "SUB-P2-PR-050",
+      "evidenceTier": "T2",
+      "owner": "Owner test org"
+    }
+  ],
+  "observationRows": [
+    {
+      "id": "OBS-001",
+      "disposition": "IMPLEMENT",
+      "jaId": "JA-OBS-001",
+      "implementationPr": "SUB-P2-PR-052",
+      "findingRef": "UR-001"
+    },
+    {
+      "id": "OBS-002",
+      "disposition": "IMPLEMENT",
+      "jaId": "JA-OBS-002",
+      "implementationPr": "SUB-P2-PR-010",
+      "findingRef": "SUB-F-001"
+    },
+    {
+      "id": "OBS-003",
+      "disposition": "IMPLEMENT",
+      "jaId": "JA-OBS-003",
+      "implementationPr": "SUB-P2-PR-010",
+      "findingRef": "SUB-F-001"
+    },
+    {
+      "id": "OBS-004",
+      "disposition": "IMPLEMENT",
+      "jaId": "JA-OBS-004",
+      "implementationPr": "SUB-P2-PR-030",
+      "findingRef": "SUB-F-016"
+    },
+    {
+      "id": "OBS-005",
+      "disposition": "IMPLEMENT",
+      "jaId": "JA-OBS-005",
+      "implementationPr": "SUB-P2-PR-030",
+      "findingRef": "SUB-F-017"
+    },
+    {
+      "id": "OBS-006",
+      "disposition": "IMPLEMENT",
+      "jaId": "JA-OBS-006",
+      "implementationPr": "SUB-P2-PR-041",
+      "findingRef": "SUB-F-007"
+    },
+    {
+      "id": "OBS-007",
+      "disposition": "IMPLEMENT",
+      "jaId": "JA-OBS-007",
+      "implementationPr": "SUB-P2-PR-043",
+      "findingRef": "SUB-F-009"
+    },
+    {
+      "id": "OBS-008",
+      "disposition": "IMPLEMENT",
+      "jaId": "JA-OBS-008",
+      "implementationPr": "SUB-P2-PR-045",
+      "findingRef": "SUB-F-010"
+    },
+    {
+      "id": "OBS-009",
+      "disposition": "IMPLEMENT",
+      "jaId": "JA-OBS-009",
+      "implementationPr": "SUB-P2-PR-044",
+      "findingRef": "SUB-F-021"
+    },
+    {
+      "id": "OBS-010",
+      "disposition": "IMPLEMENT",
+      "jaId": "JA-OBS-010",
+      "implementationPr": "SUB-P2-PR-043",
+      "findingRef": "SUB-F-022"
+    },
+    {
+      "id": "OBS-011",
+      "disposition": "IMPLEMENT",
+      "jaId": "JA-OBS-011",
+      "implementationPr": "SUB-P2-PR-053",
+      "findingRef": "SUB-F-027"
+    }
+  ],
+  "scenarioRows": [
+    {
+      "id": "SC-01",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-01"
+    },
+    {
+      "id": "SC-02",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-02"
+    },
+    {
+      "id": "SC-03",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-03"
+    },
+    {
+      "id": "SC-04",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-04"
+    },
+    {
+      "id": "SC-05",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-05"
+    },
+    {
+      "id": "SC-06",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-06"
+    },
+    {
+      "id": "SC-07",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-07"
+    },
+    {
+      "id": "SC-08",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-08"
+    },
+    {
+      "id": "SC-09",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-09"
+    },
+    {
+      "id": "SC-10",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-10"
+    },
+    {
+      "id": "SC-11",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-11"
+    },
+    {
+      "id": "SC-12",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-12"
+    },
+    {
+      "id": "SC-13",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-13"
+    },
+    {
+      "id": "SC-14",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-14"
+    },
+    {
+      "id": "SC-15",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-15"
+    },
+    {
+      "id": "SC-16",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-16"
+    },
+    {
+      "id": "SC-17",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-17"
+    },
+    {
+      "id": "SC-18",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-18"
+    },
+    {
+      "id": "SC-19",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-19"
+    },
+    {
+      "id": "SC-20",
+      "disposition": "REGRESSION_ACCEPTANCE",
+      "jaId": "JA-SC-20"
+    }
+  ],
+  "historicalFindingRows": [
+    {
+      "id": "HF-004",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-010",
+      "mapsTo": "SUB-F-001"
+    },
+    {
+      "id": "HF-005",
+      "disposition": "RUNTIME_EVIDENCE_REQUIRED",
+      "implementationPr": "SUB-P2-PR-053",
+      "mapsTo": "SUB-F-027"
+    },
+    {
+      "id": "HF-006",
+      "disposition": "RUNTIME_EVIDENCE_REQUIRED",
+      "implementationPr": "SUB-P2-PR-053",
+      "mapsTo": "SUB-F-027"
+    },
+    {
+      "id": "HF-007",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-002",
+      "mapsTo": "SUB-F-005,SUB-F-006"
+    },
+    {
+      "id": "HF-008",
+      "disposition": "AUTHORITY_BOUNDARY",
+      "implementationPr": "SUB-P2-PR-033",
+      "mapsTo": "OPD-05 preserve"
+    },
+    {
+      "id": "HF-009",
+      "disposition": "DOCUMENTATION_RECONCILIATION",
+      "implementationPr": "SUB-P2-PR-099",
+      "mapsTo": "registry note"
+    },
+    {
+      "id": "HF-011",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-003",
+      "mapsTo": "SUB-F-005"
+    },
+    {
+      "id": "HF-012",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-011",
+      "mapsTo": "SUB-F-004"
+    },
+    {
+      "id": "HF-013",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-050",
+      "mapsTo": "SUB-F-026"
+    },
+    {
+      "id": "HF-014",
+      "disposition": "DOCUMENTATION_RECONCILIATION",
+      "implementationPr": "SUB-P2-PR-099",
+      "mapsTo": "SUB-F-028"
+    }
+  ]
+}

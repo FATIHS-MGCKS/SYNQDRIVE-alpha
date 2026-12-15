@@ -1,0 +1,669 @@
+{
+  "schema": "sub.p2.findings_implementation_traceability.v2",
+  "generatedAt": "2026-12-15T07:59:40Z",
+  "subFindingsTotal": 30,
+  "severityTotals": {
+    "P0": 4,
+    "P1": 11,
+    "P2": 13,
+    "P3": 2
+  },
+  "orphanFindings": [],
+  "semanticMappingNote": "Acceptance IDs mapped by scenario semantics (CBE_P2_JOINT_ACCEPTANCE_MATRIX), not finding sequence numbers.",
+  "rows": [
+    {
+      "findingId": "SUB-F-001",
+      "severity": "P0",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-B-BRIDGE",
+      "proposedImplementationPr": "SUB-P2-PR-010",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-001",
+        "OD-CBE-P2-002"
+      ],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [
+        "JA-SC-02",
+        "JA-SC-03",
+        "JA-SC-10",
+        "JA-OBS-002",
+        "JA-OBS-003"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-02",
+        "SC-03",
+        "SC-10"
+      ],
+      "contractAcceptanceIds": [
+        "CAT-03"
+      ],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-002",
+      "severity": "P0",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-B-CPA",
+      "proposedImplementationPr": "SUB-P2-PR-011",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-002"
+      ],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [
+        "JA-SC-02",
+        "JA-OBS-002"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-02"
+      ],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-003",
+      "severity": "P0",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-B-BRIDGE",
+      "proposedImplementationPr": "SUB-P2-PR-010",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-001",
+        "OD-CBE-P2-005"
+      ],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [
+        "JA-SC-10",
+        "JA-SC-02"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-10",
+        "SC-02"
+      ],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-004",
+      "severity": "P1",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-B-CPA",
+      "proposedImplementationPr": "SUB-P2-PR-011",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-002"
+      ],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [
+        "JA-SC-02",
+        "JA-OBS-003"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-02"
+      ],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-005",
+      "severity": "P1",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-A-LIFE",
+      "proposedImplementationPr": "SUB-P2-PR-003",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-005"
+      ],
+      "stiPeerPr": "STI-P2-PR-003",
+      "jointAcceptanceIds": [
+        "JA-SC-11",
+        "JA-SC-16"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-11",
+        "SC-16"
+      ],
+      "contractAcceptanceIds": [
+        "CAT-02"
+      ],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-006",
+      "severity": "P1",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-A-LIFE",
+      "proposedImplementationPr": "SUB-P2-PR-002",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-005"
+      ],
+      "stiPeerPr": "STI-P2-PR-003",
+      "jointAcceptanceIds": [
+        "JA-SC-17",
+        "JA-SC-18"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-17",
+        "SC-18"
+      ],
+      "contractAcceptanceIds": [
+        "CAT-02"
+      ],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-007",
+      "severity": "P1",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-D-UX",
+      "proposedImplementationPr": "SUB-P2-PR-041",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-007"
+      ],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [
+        "JA-SC-12",
+        "JA-OBS-006"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-12"
+      ],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-008",
+      "severity": "P1",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-D-UX",
+      "proposedImplementationPr": "SUB-P2-PR-042",
+      "ownerDecisionIds": [],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [
+        "JA-SC-12",
+        "JA-OBS-006"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-12"
+      ],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-009",
+      "severity": "P1",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-D-UX",
+      "proposedImplementationPr": "SUB-P2-PR-043",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-004"
+      ],
+      "stiPeerPr": "STI-P2-PR-012",
+      "jointAcceptanceIds": [
+        "JA-OBS-007"
+      ],
+      "acceptanceScenarioIds": [],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-010",
+      "severity": "P1",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-D-UX",
+      "proposedImplementationPr": "SUB-P2-PR-045",
+      "ownerDecisionIds": [],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [
+        "JA-OBS-008"
+      ],
+      "acceptanceScenarioIds": [],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-011",
+      "severity": "P2",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-A-LIFE",
+      "proposedImplementationPr": "SUB-P2-PR-002",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-005"
+      ],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [
+        "JA-SC-11"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-11"
+      ],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-012",
+      "severity": "P2",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-A-LIFE",
+      "proposedImplementationPr": "SUB-P2-PR-002",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-005"
+      ],
+      "stiPeerPr": "STI-P2-PR-003",
+      "jointAcceptanceIds": [
+        "JA-SC-09",
+        "JA-SC-10"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-09",
+        "SC-10"
+      ],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-013",
+      "severity": "P2",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-B-GUARD",
+      "proposedImplementationPr": "SUB-P2-PR-012",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-001"
+      ],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [
+        "JA-SC-02",
+        "JA-SC-03"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-02",
+        "SC-03"
+      ],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-014",
+      "severity": "P2",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-B-GUARD",
+      "proposedImplementationPr": "SUB-P2-PR-012",
+      "ownerDecisionIds": [],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [
+        "JA-SC-03"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-03"
+      ],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-015",
+      "severity": "P2",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "AUTHORITY_BOUNDARY",
+      "implementationPhase": "PH-B-GUARD",
+      "proposedImplementationPr": "SUB-P2-PR-012",
+      "ownerDecisionIds": [],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [],
+      "acceptanceScenarioIds": [],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-016",
+      "severity": "P1",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-C-DISC",
+      "proposedImplementationPr": "SUB-P2-PR-030",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-003",
+        "OPD-03"
+      ],
+      "stiPeerPr": "STI-P2-PR-010",
+      "jointAcceptanceIds": [
+        "JA-SC-04",
+        "JA-OBS-005"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-04"
+      ],
+      "contractAcceptanceIds": [
+        "CAT-03"
+      ],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-017",
+      "severity": "P2",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-C-DISC",
+      "proposedImplementationPr": "SUB-P2-PR-030",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-003"
+      ],
+      "stiPeerPr": "STI-P2-PR-010",
+      "jointAcceptanceIds": [
+        "JA-SC-05",
+        "JA-OBS-005"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-05"
+      ],
+      "contractAcceptanceIds": [
+        "CAT-03"
+      ],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-018",
+      "severity": "P2",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-C-DISC",
+      "proposedImplementationPr": "SUB-P2-PR-030",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-003"
+      ],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [
+        "JA-SC-04"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-04"
+      ],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-019",
+      "severity": "P2",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-C-DISC",
+      "proposedImplementationPr": "SUB-P2-PR-031",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-003"
+      ],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [
+        "JA-SC-05"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-05"
+      ],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-020",
+      "severity": "P2",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-C-PRICE",
+      "proposedImplementationPr": "SUB-P2-PR-033",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-006"
+      ],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [
+        "JA-SC-19",
+        "JA-SC-20",
+        "JA-OBS-004"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-19",
+        "SC-20"
+      ],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-021",
+      "severity": "P1",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-D-UX",
+      "proposedImplementationPr": "SUB-P2-PR-044",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-004"
+      ],
+      "stiPeerPr": "STI-P2-PR-014",
+      "jointAcceptanceIds": [
+        "JA-SC-13",
+        "JA-OBS-009"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-13"
+      ],
+      "contractAcceptanceIds": [
+        "CAT-04"
+      ],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-022",
+      "severity": "P2",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-D-UX",
+      "proposedImplementationPr": "SUB-P2-PR-043",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-004"
+      ],
+      "stiPeerPr": "STI-P2-PR-012",
+      "jointAcceptanceIds": [
+        "JA-SC-07",
+        "JA-SC-08",
+        "JA-OBS-010"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-07",
+        "SC-08"
+      ],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-023",
+      "severity": "P2",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-D-I18N",
+      "proposedImplementationPr": "SUB-P2-PR-046",
+      "ownerDecisionIds": [],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [
+        "JA-OBS-008"
+      ],
+      "acceptanceScenarioIds": [],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-024",
+      "severity": "P3",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-D-UX",
+      "proposedImplementationPr": "SUB-P2-PR-043",
+      "ownerDecisionIds": [
+        "OD-CBE-P2-004"
+      ],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [
+        "JA-SC-08"
+      ],
+      "acceptanceScenarioIds": [
+        "SC-08"
+      ],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-025",
+      "severity": "P3",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-D-UX",
+      "proposedImplementationPr": "SUB-P2-PR-047",
+      "ownerDecisionIds": [],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [],
+      "acceptanceScenarioIds": [],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-026",
+      "severity": "P1",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-E-E2E",
+      "proposedImplementationPr": "SUB-P2-PR-050",
+      "ownerDecisionIds": [],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [
+        "JA-OBS-006"
+      ],
+      "acceptanceScenarioIds": [],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-027",
+      "severity": "P1",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "RUNTIME_EVIDENCE_REQUIRED",
+      "implementationPhase": "PH-E-REL",
+      "proposedImplementationPr": "SUB-P2-PR-053",
+      "ownerDecisionIds": [],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [
+        "JA-OBS-011"
+      ],
+      "acceptanceScenarioIds": [],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-028",
+      "severity": "P2",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "DOCUMENTATION_RECONCILIATION",
+      "implementationPhase": "PH-0-DOC",
+      "proposedImplementationPr": "SUB-P2-PR-099",
+      "ownerDecisionIds": [],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [],
+      "acceptanceScenarioIds": [],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-029",
+      "severity": "P2",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "IMPLEMENT",
+      "implementationPhase": "PH-B-BRIDGE",
+      "proposedImplementationPr": "SUB-P2-PR-010",
+      "ownerDecisionIds": [],
+      "stiPeerPr": null,
+      "jointAcceptanceIds": [],
+      "acceptanceScenarioIds": [],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    },
+    {
+      "findingId": "SUB-F-030",
+      "severity": "P0",
+      "canonicalRegister": "architecture/billing-saas/audits/subscription-management/SUB_P1_FINDINGS_REGISTER.md",
+      "disposition": "RUNTIME_EVIDENCE_REQUIRED",
+      "implementationPhase": "PH-E-ACC",
+      "proposedImplementationPr": "SUB-P2-PR-052",
+      "ownerDecisionIds": [],
+      "stiPeerPr": "STI-P2-PR-024",
+      "jointAcceptanceIds": [
+        "JA-OBS-011"
+      ],
+      "acceptanceScenarioIds": [],
+      "contractAcceptanceIds": [],
+      "evidenceTiers": "per CBE_P2_JOINT_ACCEPTANCE_MATRIX.md",
+      "closureEvidence": "SUB_P2_TEST_AND_ACCEPTANCE_MATRIX.md + PR specification assertions",
+      "closureStatus": "PLANNED_NOT_CLOSED"
+    }
+  ]
+}

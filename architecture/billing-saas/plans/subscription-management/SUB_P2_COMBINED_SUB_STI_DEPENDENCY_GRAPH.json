@@ -1,0 +1,773 @@
+{
+  "schema": "sub.p2.combined_sub_sti_dependency_graph.v3",
+  "generatedAt": "2026-12-15T08:19:06Z",
+  "stiPeerMergeVerified": "ef8c38bb77603bcb98df0c3b2737ede39ab2c791",
+  "stiPeerPlanPr": 2730,
+  "edgeKinds": [
+    "implementation_admission",
+    "acceptance_evidence",
+    "gate_admission",
+    "gate_evidence_supply",
+    "produces_milestone",
+    "certifies_gate"
+  ],
+  "financialActivationMode": "downstream_gates_not_merge_edges",
+  "edgeCount": 106,
+  "uniqueDirectedEdges": 106,
+  "implementationGraphAcyclic": true,
+  "completeGraphAcyclic": true,
+  "nodes": [
+    {
+      "id": "CBE-GATE-SF1",
+      "kind": "milestone"
+    },
+    {
+      "id": "GATE-FINANCIAL-ACTIVATION-CAT-03",
+      "kind": "financial_gate"
+    },
+    {
+      "id": "MILESTONE-SEALED-CBE-CONTRACTS",
+      "kind": "milestone"
+    },
+    {
+      "id": "MILESTONE-STI-LIFECYCLE-ADAPTER",
+      "kind": "milestone"
+    },
+    {
+      "id": "MILESTONE-STI-WEBHOOK-INGRESS",
+      "kind": "milestone"
+    },
+    {
+      "id": "MILESTONE-SUB-DISCOUNT-COMMAND",
+      "kind": "milestone"
+    },
+    {
+      "id": "MILESTONE-SUB-LIFECYCLE-INGRESS",
+      "kind": "milestone"
+    },
+    {
+      "id": "OWNER-PLAN-ADMISSION",
+      "kind": "milestone"
+    },
+    {
+      "id": "STI-P2-PR-001",
+      "kind": "STI"
+    },
+    {
+      "id": "STI-P2-PR-002",
+      "kind": "STI"
+    },
+    {
+      "id": "STI-P2-PR-003",
+      "kind": "STI"
+    },
+    {
+      "id": "STI-P2-PR-010",
+      "kind": "STI"
+    },
+    {
+      "id": "STI-P2-PR-012",
+      "kind": "STI"
+    },
+    {
+      "id": "STI-P2-PR-014",
+      "kind": "STI"
+    },
+    {
+      "id": "STI-P2-PR-016",
+      "kind": "STI"
+    },
+    {
+      "id": "STI-P2-PR-022",
+      "kind": "STI"
+    },
+    {
+      "id": "STI-P2-PR-024",
+      "kind": "STI"
+    },
+    {
+      "id": "SUB-P2-PR-001",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-002",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-003",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-004",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-005",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-010",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-011",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-012",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-013",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-014",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-015",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-020",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-021",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-022",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-029",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-030",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-031",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-032",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-033",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-040",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-041",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-042",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-043",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-044",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-045",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-046",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-047",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-050",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-051",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-052",
+      "kind": "SUB_PR"
+    },
+    {
+      "id": "SUB-P2-PR-053",
+      "kind": "SUB_PR"
+    }
+  ],
+  "edges": [
+    {
+      "from": "SUB-P2-PR-001",
+      "to": "SUB-P2-PR-002",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-002",
+      "to": "SUB-P2-PR-003",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-002",
+      "to": "SUB-P2-PR-004",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-004",
+      "to": "SUB-P2-PR-005",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "CBE-GATE-SF1",
+      "to": "SUB-P2-PR-010",
+      "kind": "gate_admission"
+    },
+    {
+      "from": "SUB-P2-PR-010",
+      "to": "SUB-P2-PR-011",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-010",
+      "to": "SUB-P2-PR-012",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-010",
+      "to": "SUB-P2-PR-013",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-010",
+      "to": "SUB-P2-PR-014",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-010",
+      "to": "SUB-P2-PR-020",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-002",
+      "to": "SUB-P2-PR-020",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-020",
+      "to": "SUB-P2-PR-021",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-010",
+      "to": "SUB-P2-PR-022",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-015",
+      "to": "SUB-P2-PR-022",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-001",
+      "to": "SUB-P2-PR-029",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "CBE-GATE-SF1",
+      "to": "SUB-P2-PR-029",
+      "kind": "gate_admission"
+    },
+    {
+      "from": "SUB-P2-PR-029",
+      "to": "MILESTONE-SUB-DISCOUNT-COMMAND",
+      "kind": "produces_milestone"
+    },
+    {
+      "from": "SUB-P2-PR-029",
+      "to": "SUB-P2-PR-030",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "CBE-GATE-SF1",
+      "to": "SUB-P2-PR-030",
+      "kind": "gate_admission"
+    },
+    {
+      "from": "SUB-P2-PR-030",
+      "to": "SUB-P2-PR-031",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-030",
+      "to": "SUB-P2-PR-032",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-040",
+      "to": "SUB-P2-PR-041",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-040",
+      "to": "SUB-P2-PR-042",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-040",
+      "to": "SUB-P2-PR-043",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-040",
+      "to": "SUB-P2-PR-044",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-043",
+      "to": "SUB-P2-PR-045",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-040",
+      "to": "SUB-P2-PR-046",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-041",
+      "to": "SUB-P2-PR-047",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-002",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-003",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-004",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-010",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-011",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-012",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-013",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-014",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-015",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-020",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-021",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-022",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-029",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-030",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-031",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-032",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-033",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-040",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-041",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-042",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-043",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-044",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-045",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-046",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-047",
+      "to": "SUB-P2-PR-050",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-015",
+      "to": "SUB-P2-PR-051",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-022",
+      "to": "SUB-P2-PR-051",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-029",
+      "to": "SUB-P2-PR-051",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-030",
+      "to": "SUB-P2-PR-051",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-020",
+      "to": "SUB-P2-PR-051",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-010",
+      "to": "SUB-P2-PR-051",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-050",
+      "to": "SUB-P2-PR-052",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-051",
+      "to": "SUB-P2-PR-052",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-020",
+      "to": "SUB-P2-PR-052",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-029",
+      "to": "SUB-P2-PR-052",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-030",
+      "to": "SUB-P2-PR-052",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-031",
+      "to": "SUB-P2-PR-052",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-033",
+      "to": "SUB-P2-PR-052",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-005",
+      "to": "SUB-P2-PR-053",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-012",
+      "to": "SUB-P2-PR-053",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-013",
+      "to": "SUB-P2-PR-053",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-020",
+      "to": "SUB-P2-PR-053",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-021",
+      "to": "SUB-P2-PR-053",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-022",
+      "to": "SUB-P2-PR-053",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-029",
+      "to": "SUB-P2-PR-053",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-030",
+      "to": "SUB-P2-PR-053",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-031",
+      "to": "SUB-P2-PR-053",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-033",
+      "to": "SUB-P2-PR-053",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-046",
+      "to": "SUB-P2-PR-053",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-050",
+      "to": "SUB-P2-PR-053",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-051",
+      "to": "SUB-P2-PR-053",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-052",
+      "to": "SUB-P2-PR-053",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-001",
+      "to": "MILESTONE-SEALED-CBE-CONTRACTS",
+      "kind": "produces_milestone"
+    },
+    {
+      "from": "MILESTONE-SEALED-CBE-CONTRACTS",
+      "to": "SUB-P2-PR-002",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "SUB-P2-PR-002",
+      "to": "MILESTONE-SUB-LIFECYCLE-INGRESS",
+      "kind": "produces_milestone"
+    },
+    {
+      "from": "STI-P2-PR-002",
+      "to": "MILESTONE-STI-WEBHOOK-INGRESS",
+      "kind": "produces_milestone"
+    },
+    {
+      "from": "STI-P2-PR-003",
+      "to": "MILESTONE-STI-LIFECYCLE-ADAPTER",
+      "kind": "produces_milestone"
+    },
+    {
+      "from": "MILESTONE-SUB-LIFECYCLE-INGRESS",
+      "to": "STI-P2-PR-003",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-003",
+      "to": "SUB-P2-PR-005",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "SUB-P2-PR-005",
+      "to": "CBE-GATE-SF1",
+      "kind": "certifies_gate"
+    },
+    {
+      "from": "MILESTONE-SUB-DISCOUNT-COMMAND",
+      "to": "STI-P2-PR-010",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "STI-P2-PR-001",
+      "to": "STI-P2-PR-002",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "STI-P2-PR-002",
+      "to": "STI-P2-PR-003",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "STI-P2-PR-010",
+      "to": "STI-P2-PR-024",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "STI-P2-PR-012",
+      "to": "STI-P2-PR-024",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "STI-P2-PR-014",
+      "to": "STI-P2-PR-016",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "STI-P2-PR-016",
+      "to": "SUB-P2-PR-020",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-003",
+      "to": "SUB-P2-PR-050",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-012",
+      "to": "SUB-P2-PR-050",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-014",
+      "to": "SUB-P2-PR-050",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-010",
+      "to": "SUB-P2-PR-052",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-016",
+      "to": "SUB-P2-PR-052",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-024",
+      "to": "SUB-P2-PR-052",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-010",
+      "to": "SUB-P2-PR-053",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-016",
+      "to": "SUB-P2-PR-053",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-024",
+      "to": "SUB-P2-PR-053",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "MILESTONE-SUB-DISCOUNT-COMMAND",
+      "to": "GATE-FINANCIAL-ACTIVATION-CAT-03",
+      "kind": "gate_evidence_supply"
+    },
+    {
+      "from": "STI-P2-PR-010",
+      "to": "GATE-FINANCIAL-ACTIVATION-CAT-03",
+      "kind": "gate_evidence_supply"
+    }
+  ],
+  "financialActivationGates": [
+    {
+      "gateId": "GATE-FINANCIAL-ACTIVATION-CAT-03",
+      "canonicalAcceptance": "CAT-03",
+      "requirements": [
+        "STI-P2-PR-010",
+        "ACC-CAT-03",
+        "SUB-P2-PR-052 T3 evidence when armed"
+      ],
+      "blocksFinancialActivationOf": [
+        "SUB-P2-PR-030",
+        "SUB-P2-PR-031"
+      ],
+      "doesNotBlockRepositoryMergeOf": [
+        "SUB-P2-PR-029",
+        "SUB-P2-PR-030",
+        "SUB-P2-PR-031"
+      ],
+      "producerAdmissionOrder": [
+        "SUB-P2-PR-029 produces MILESTONE-SUB-DISCOUNT-COMMAND",
+        "STI-P2-PR-010 consumes milestone (SUB-discount-command-contract)",
+        "Gate clears only after projection + CAT-03 evidence"
+      ],
+      "opdReferences": [
+        "OPD-03"
+      ]
+    }
+  ]
+}

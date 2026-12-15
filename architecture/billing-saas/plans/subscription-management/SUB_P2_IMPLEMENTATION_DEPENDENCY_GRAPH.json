@@ -1,0 +1,384 @@
+{
+  "schema": "sub.p2.implementation_dependency_graph.v1",
+  "acyclic": true,
+  "nodes": [
+    {
+      "id": "SUB-P2-PR-001",
+      "phase": "PH-A-CONTRACT",
+      "sf1Producer": true
+    },
+    {
+      "id": "SUB-P2-PR-002",
+      "phase": "PH-A-LIFE",
+      "sf1Producer": true
+    },
+    {
+      "id": "SUB-P2-PR-003",
+      "phase": "PH-A-LIFE",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-004",
+      "phase": "PH-A-OUTBOX",
+      "sf1Producer": true
+    },
+    {
+      "id": "SUB-P2-PR-005",
+      "phase": "PH-A-SF1",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-010",
+      "phase": "PH-B-BRIDGE",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-011",
+      "phase": "PH-B-CPA",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-012",
+      "phase": "PH-B-GUARD",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-013",
+      "phase": "PH-B-MIG",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-014",
+      "phase": "PH-B-BRIDGE",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-015",
+      "phase": "PH-B-IAM",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-020",
+      "phase": "PH-B-DUN",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-021",
+      "phase": "PH-B-DUN",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-022",
+      "phase": "PH-B-FREE",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-030",
+      "phase": "PH-C-DISC",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-031",
+      "phase": "PH-C-DISC",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-032",
+      "phase": "PH-C-DISC",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-033",
+      "phase": "PH-C-PRICE",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-040",
+      "phase": "PH-D-UX",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-041",
+      "phase": "PH-D-UX",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-042",
+      "phase": "PH-D-UX",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-043",
+      "phase": "PH-D-UX",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-044",
+      "phase": "PH-D-UX",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-045",
+      "phase": "PH-D-UX",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-046",
+      "phase": "PH-D-UX",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-047",
+      "phase": "PH-D-UX",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-050",
+      "phase": "PH-E-E2E",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-051",
+      "phase": "PH-E-SEC",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-052",
+      "phase": "PH-E-ACC",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-053",
+      "phase": "PH-E-REL",
+      "sf1Producer": false
+    },
+    {
+      "id": "SUB-P2-PR-099",
+      "phase": "PH-0-DOC",
+      "sf1Producer": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "SUB-P2-PR-001",
+      "to": "SUB-P2-PR-002",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-002",
+      "to": "SUB-P2-PR-003",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-002",
+      "to": "SUB-P2-PR-004",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-004",
+      "to": "SUB-P2-PR-005",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "STI-P2-PR-003",
+      "to": "SUB-P2-PR-005",
+      "kind": "cross-workstream"
+    },
+    {
+      "from": "CBE-GATE-SF1",
+      "to": "SUB-P2-PR-010",
+      "kind": "gate"
+    },
+    {
+      "from": "SUB-P2-PR-010",
+      "to": "SUB-P2-PR-011",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-010",
+      "to": "SUB-P2-PR-012",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-010",
+      "to": "SUB-P2-PR-013",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-010",
+      "to": "SUB-P2-PR-014",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "CBE-GATE-SF1",
+      "to": "SUB-P2-PR-015",
+      "kind": "gate"
+    },
+    {
+      "from": "SUB-P2-PR-010",
+      "to": "SUB-P2-PR-020",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "STI-P2-PR-016",
+      "to": "SUB-P2-PR-020",
+      "kind": "cross-workstream"
+    },
+    {
+      "from": "SUB-P2-PR-020",
+      "to": "SUB-P2-PR-021",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-010",
+      "to": "SUB-P2-PR-022",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-015",
+      "to": "SUB-P2-PR-022",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "CBE-GATE-SF1",
+      "to": "SUB-P2-PR-030",
+      "kind": "gate"
+    },
+    {
+      "from": "STI-P2-PR-010",
+      "to": "SUB-P2-PR-030",
+      "kind": "cross-workstream"
+    },
+    {
+      "from": "SUB-P2-PR-030",
+      "to": "SUB-P2-PR-031",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-030",
+      "to": "SUB-P2-PR-032",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "CBE-GATE-SF1",
+      "to": "SUB-P2-PR-033",
+      "kind": "gate"
+    },
+    {
+      "from": "CBE-GATE-SF1",
+      "to": "SUB-P2-PR-040",
+      "kind": "gate"
+    },
+    {
+      "from": "SUB-P2-PR-040",
+      "to": "SUB-P2-PR-041",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-040",
+      "to": "SUB-P2-PR-042",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "STI-P2-PR-012",
+      "to": "SUB-P2-PR-043",
+      "kind": "cross-workstream"
+    },
+    {
+      "from": "SUB-P2-PR-040",
+      "to": "SUB-P2-PR-043",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "STI-P2-PR-014",
+      "to": "SUB-P2-PR-044",
+      "kind": "cross-workstream"
+    },
+    {
+      "from": "SUB-P2-PR-040",
+      "to": "SUB-P2-PR-044",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-043",
+      "to": "SUB-P2-PR-045",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-040",
+      "to": "SUB-P2-PR-046",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-041",
+      "to": "SUB-P2-PR-047",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-046",
+      "to": "SUB-P2-PR-050",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-041",
+      "to": "SUB-P2-PR-050",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-015",
+      "to": "SUB-P2-PR-051",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-030",
+      "to": "SUB-P2-PR-052",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "STI-P2-PR-024",
+      "to": "SUB-P2-PR-052",
+      "kind": "cross-workstream"
+    },
+    {
+      "from": "SUB-P2-PR-005",
+      "to": "SUB-P2-PR-053",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-001",
+      "to": "SUB-P2-PR-002",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-002",
+      "to": "SUB-P2-PR-003",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-002",
+      "to": "SUB-P2-PR-004",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "SUB-P2-PR-004",
+      "to": "SUB-P2-PR-005",
+      "kind": "requires-merge"
+    },
+    {
+      "from": "STI-P2-PR-003",
+      "to": "SUB-P2-PR-005",
+      "kind": "cross-workstream"
+    },
+    {
+      "from": "SUB-P2-PR-005",
+      "to": "CBE-GATE-SF1",
+      "kind": "certifies"
+    },
+    {
+      "from": "CBE-GATE-SF1",
+      "to": "SUB-P2-PR-010",
+      "kind": "gate"
+    }
+  ],
+  "sf1Rule": "SF1 certification is an outcome of PR-005 + STI-P2-PR-003; not a prerequisite for PR-002/003/004."
+}
