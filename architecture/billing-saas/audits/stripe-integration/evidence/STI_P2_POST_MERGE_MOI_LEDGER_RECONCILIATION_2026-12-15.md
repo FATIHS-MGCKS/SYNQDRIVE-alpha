@@ -28,7 +28,7 @@ Validators recomputed from canonical fragments and expected a different hash (CI
 
 | Check | Result |
 |-------|--------|
-| `moi-ledger-validate.mjs` | **OK** (`fragment_count=39`; `sha256=11177c0a721de3e6e8aa33da62b28f87d1cfa72110eff10e933b43208f7e3d31`) |
+| `moi-ledger-validate.mjs` | **OK** after `origin/main` merge incl. SUB #2736 (`fragment_count=40`; `sha256=c16cf2adeedd279d3a786f3f810b50fa5bf23fa2e1d0e9c0b7caa350155ca410`) |
 | `moi-ledger-render.mjs` | Round-trip per unit tests |
 | `moi-certification-validate.mjs` | **OK** |
 | `moi-security-validate.mjs` | **OK** |
