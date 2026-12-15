@@ -13,7 +13,8 @@
 - Product activation flags (productive vs prepared)
 - Administrative suspension records
 - Authorized free-license grants (audit-backed)
-- Dunning/grace state (from SUB policy engine — see open policy doc)
+- Dunning/grace state (**OPD-01 approved**: 14-day grace; auditable anchor; consumed by Bridge)
+- Free-license exception grants (**OPD-02 approved**; distinct from 100% discount contract)
 - Trial/special-condition markers
 
 ### Outputs
@@ -37,7 +38,7 @@
 | Scheduled cancel | Allowed | **ALLOW** until period end |
 | Terminal cancel | Assign may remain for ops | **DENY** contract-derived access |
 | Suspension | — | **DENY** overrides grants |
-| Payment failed (in grace) | — | Policy per open dunning decision |
+| Payment failed (in grace) | — | **ALLOW** productive access during 14-day grace (OPD-01); suspend day 14 unless other suspension |
 
 ### Migration strategy (design only)
 

@@ -1,0 +1,58 @@
+{
+  "schema": "cbe.p3.owner_approval_register.v1",
+  "workstream": "CBE",
+  "phase": "CBE-P3",
+  "totalOwnerApprovalsRecorded": 9,
+  "architectureDecisions": {
+    "count": 7,
+    "register": "CBE_P3_APPROVED_DECISION_REGISTER.json",
+    "ids": [
+      "OD-CBE-P2-001",
+      "OD-CBE-P2-002",
+      "OD-CBE-P2-003",
+      "OD-CBE-P2-004",
+      "OD-CBE-P2-005",
+      "OD-CBE-P2-006",
+      "OD-CBE-P2-007"
+    ]
+  },
+  "commercialPolicies": {
+    "count": 2,
+    "evidence": "CBE_P3_COMMERCIAL_POLICY_OWNER_RECORD.md",
+    "decisions": [
+      {
+        "id": "OPD-01",
+        "status": "OWNER_APPROVED",
+        "approvedOption": "C",
+        "title": "Configurable Dunning & Grace Period Policy",
+        "standardGracePeriodDays": 14,
+        "approvedAtPhase": "CBE-P3-FINAL-COMMERCIAL-POLICY-CLOSEOUT"
+      },
+      {
+        "id": "OPD-02",
+        "status": "OWNER_APPROVED",
+        "approvedOption": "C",
+        "title": "Controlled Free-License Governance",
+        "delegationLimitsNumeric": "NOT_APPROVED_FAIL_CLOSED",
+        "approvedAtPhase": "CBE-P3-FINAL-COMMERCIAL-POLICY-CLOSEOUT"
+      }
+    ]
+  },
+  "remainingOpenPolicyDispositions": [
+    {
+      "id": "OPD-03",
+      "status": "TECHNICAL_DESIGN_LIMITATION",
+      "ownerApproved": false
+    },
+    {
+      "id": "OPD-04",
+      "status": "PRODUCTION_RELEASE_GATE_DEFERRED",
+      "ownerApproved": false
+    },
+    {
+      "id": "OPD-05",
+      "status": "KPI_AUTHORITY_DEPENDENCY",
+      "ownerApproved": false
+    }
+  ]
+}

@@ -2,6 +2,12 @@
 
 **For:** SUB-P2 master planning (not admitted).
 
+## Approved commercial policy alignment (SUB)
+
+**OPD-01 — Dunning & grace (14 days):** SUB owns grace-period state, notifications (days 0/3/7/12/14), Entitlement Bridge inputs, suspension/reactivation after day 14, billing/remediation access during grace.
+
+**OPD-02 — Free-license governance:** SUB + IAM enforce grants (fail-closed delegation limits), MFA, audit, expiry; Bridge distinguishes 100% discount contract vs free-license vs trial vs internal/test.
+
 ## Scope owned by SUB
 
 - `SubscriptionLifecycleService` command authority (OD-005).
@@ -17,7 +23,7 @@
 - **`CBE-GATE-SF1`** complete — implement lifecycle ingress + outbox v1 payloads.
 - Contract SSOT: SUB owns `contracts/cbe` type generation; STI reviews.
 - Lifecycle/outbox contract with STI (Phase A).
-- Open policy decisions OPD-01/02 resolved before dunning/free-license UX final.
+- Commercial policies **OPD-01/02** approved — implement semantics in master plan; numeric delegation limits remain fail-closed.
 
 ## Parallel safe (after Phase A)
 

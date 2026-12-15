@@ -2,6 +2,16 @@
 
 **For:** STI-P2 master planning (not admitted). **Do not implement** without separate authorization.
 
+## Approved commercial policy alignment (STI)
+
+Same semantics as SUB — **OPD-01 / OPD-02** (`CBE_P3_COMMERCIAL_POLICY_OWNER_RECORD.md`):
+
+- Stripe **Smart Retry** integration for eligible automatic retries (does not override SUB grace authority).
+- Ingest **payment failure / settlement** webhooks and financial events; surface evidence to SUB grace engine.
+- **Do not** override Stripe financial facts with local grace policy.
+- Discount **projection** per OD-003; **Test Mode** certification (not production symptom proof for SUB-F-030).
+- No permission or free-license **grants** (SUB/IAM).
+
 ## Scope owned by STI
 
 - Stripe SDK/API version explicit policy (STI-F001).
