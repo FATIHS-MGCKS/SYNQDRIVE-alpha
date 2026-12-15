@@ -127,7 +127,7 @@ export function p2aScenarioFixture(id: P2aScenarioId): MasterDashboardOperationa
         statusEvaluation: { aggregate: 'DEGRADED', overall: 'warning', coverage: 'PARTIAL', evaluatedAt: GEN },
         incidents: [
           {
-            id: 'incident:source:workers-queue-critical',
+            id: 'technical:6:queue-critical',
             severity: 'critical',
             summary: 'Queue critical',
             affectedComponent: 'Workers',
@@ -147,7 +147,7 @@ export function p2aScenarioFixture(id: P2aScenarioId): MasterDashboardOperationa
         incidentSummary: { count: 1, highestSeverity: 'critical', affectedOrganizationCount: 0 },
         incidents: [
           {
-            id: 'incident:source:workers-queue-critical',
+            id: 'technical:6:queue-critical',
             severity: 'critical',
             summary: 'Queue monitoring critical',
             affectedComponent: 'Workers',

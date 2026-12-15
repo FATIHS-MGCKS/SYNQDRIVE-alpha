@@ -4,6 +4,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { ConfigService } from '@nestjs/config';
 import { MasterDashboardActionCenterSectionReader } from './master-dashboard-read-model/action-center/master-dashboard-action-center-section.reader';
+import { DASHBOARD_INCIDENT_SOURCE_IDS } from '../../synq/platform-operational-status/dashboard-incident-identity';
 import {
   aggregateMasterDashboardActionCenter,
   channelForIncidentComponent,
@@ -137,7 +138,7 @@ describe('Master Dashboard P6-PR2 commercial vs technical separation', () => {
     });
     expect(billingKpiPort.getBillingIncidentProjection).toHaveBeenCalled();
     expect(payload.items.some((i) => i.channel === 'COMMERCIAL')).toBe(false);
-    expect(payload.items.some((i) => i.sourceId === 'incident:source:workers-queue-critical')).toBe(true);
+    expect(payload.items.some((i) => i.sourceId === DASHBOARD_INCIDENT_SOURCE_IDS.workersQueueCritical)).toBe(true);
     expect(payload.summary.technicalAttentionPeak).toBe('critical');
     expect(validateActionCenter(payload)).toBe(true);
   });
@@ -178,8 +179,8 @@ describe('Master Dashboard P6-PR2 commercial vs technical separation', () => {
     const payload = await reader.readActionCenterSection({
       evaluationNow: new Date(EVAL_AT),
     });
-    expect(payload.items.some((i) => i.sourceId === 'incident:source:billing-failed-payments')).toBe(true);
-    expect(payload.items.find((i) => i.sourceId === 'incident:source:billing-failed-payments')?.channel).toBe(
+    expect(payload.items.some((i) => i.sourceId === DASHBOARD_INCIDENT_SOURCE_IDS.billingFailedPayments)).toBe(true);
+    expect(payload.items.find((i) => i.sourceId === DASHBOARD_INCIDENT_SOURCE_IDS.billingFailedPayments)?.channel).toBe(
       'COMMERCIAL',
     );
     expect(validateActionCenter(payload)).toBe(true);

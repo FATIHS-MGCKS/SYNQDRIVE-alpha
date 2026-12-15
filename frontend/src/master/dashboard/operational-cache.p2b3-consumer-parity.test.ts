@@ -79,7 +79,7 @@ function criticalDto(): MasterDashboardOperationalDto {
     } as MasterDashboardOperationalDto['platformHealth'],
     incidents: [
       {
-        id: 'source:workers-queue-critical',
+        id: 'technical:6:queue-critical',
         severity: 'critical',
         summary: 'Queue critical',
         affectedComponent: 'Workers',

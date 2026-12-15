@@ -310,7 +310,7 @@ describe('operational projection R2 matrix', () => {
       },
       incidents: [
         {
-          id: 'source:platform-health-monitoring',
+          id: 'technical:9:platform-health-monitoring',
           severity: 'critical',
           summary: 'Monitoring critical',
           affectedComponent: 'Observability',
@@ -347,7 +347,7 @@ describe('operational projection R2 matrix', () => {
       previousRetained,
     );
     expect(retained.some((r) => r.signalId === 'queue-monitoring')).toBe(false);
-    expect(retained.some((r) => r.signalId === 'incident:source:platform-health-monitoring')).toBe(true);
+    expect(retained.some((r) => r.signalId === 'incident:technical:9:platform-health-monitoring')).toBe(true);
   });
 
   it('R2-07 source expires without successful refresh', () => {
@@ -784,7 +784,7 @@ describe('operational projection R2 matrix', () => {
     const nowIso = new Date().toISOString();
     const incidentsA = [
       {
-        id: 'incident:source:billing-reconciliation-drifts',
+        id: 'commercial:15:reconciliation-drifts',
         severity: 'critical' as const,
         summary: 'Billing drift',
         affectedComponent: 'Billing',
@@ -792,7 +792,7 @@ describe('operational projection R2 matrix', () => {
         onsetAuthoritative: true,
       },
       {
-        id: 'incident:source:workers-queue-critical',
+        id: 'technical:6:queue-critical',
         severity: 'critical' as const,
         summary: 'Queue critical',
         affectedComponent: 'Workers',

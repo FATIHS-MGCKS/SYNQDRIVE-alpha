@@ -163,7 +163,7 @@ describe('Master Dashboard P2B.4 SEC — operational consumer payloads', () => {
     const serialized = JSON.stringify(dto);
     assertConsumerPayloadHasNoForbiddenSubstrings(serialized);
     expect(serialized).not.toContain('postgresql://');
-    const inc = dto.incidents.find((i) => i.id.startsWith('incident:alert:'));
+    const inc = dto.incidents.find((i) => i.id.startsWith('technical:9:'));
     expect(inc).toBeDefined();
     expect(inc?.summary).not.toContain('postgresql');
     expect(inc?.impact).not.toContain('postgresql');
