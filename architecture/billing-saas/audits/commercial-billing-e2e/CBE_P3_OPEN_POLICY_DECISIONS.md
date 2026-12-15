@@ -1,25 +1,29 @@
-# CBE-P3 — Open policy decisions (not Owner-approved)
+# CBE-P3 — Open policy register (post commercial closeout)
 
-**Preserved OPD-01–05.** None approved in this closeout.
+## Owner-approved commercial policies
 
-## Classification
+| ID | Status | Record |
+|----|--------|--------|
+| **OPD-01** | **OWNER_APPROVED** | `CBE_P3_COMMERCIAL_POLICY_OWNER_RECORD.md` — 14-day grace, dunning schedule |
+| **OPD-02** | **OWNER_APPROVED** | `CBE_P3_COMMERCIAL_POLICY_OWNER_RECORD.md` — controlled free-license governance |
+
+## Remaining dispositions (not newly Owner-approved)
+
+| ID | Class | Disposition |
+|----|-------|-------------|
+| **OPD-03** | TECHNICAL_LIMIT | Validated Stripe discount mappings required; unsupported combinations **fail-safe**; no silent financial approximation |
+| **OPD-04** | PRODUCTION_RELEASE_GATE | **Deferred** prod catalog consumer activation; does **not** block master planning or isolated Test Mode prep |
+| **OPD-05** | AUTHORITY_DEPENDENCY | Billing KPI admitted plan preserved; no independent revenue-recognition policy change |
+
+## Classification key
 
 | Class | Meaning |
 |-------|---------|
-| **COMMERCIAL_POLICY** | Owner must set business rules |
-| **TECHNICAL_LIMIT** | Documented design constraint / Stripe mapping |
-| **AUTHORITY_DEPENDENCY** | Blocked on another module’s admitted plan |
-| **PRODUCTION_RELEASE_GATE** | Blocks prod arm only — **not** Test Mode planning |
+| **COMMERCIAL_POLICY** | Owner-approved business rules (OPD-01/02) |
+| **TECHNICAL_LIMIT** | Engineering constraint (OPD-03) |
+| **PRODUCTION_RELEASE_GATE** | Owner auth required for prod arm (OPD-04) |
+| **AUTHORITY_DEPENDENCY** | Another module plan (OPD-05) |
 
-| ID | Topic | Class | Blocks implementation planning? | Blocks Test Mode prep? | Blocks prod release? |
-|----|-------|-------|--------------------------------|------------------------|----------------------|
-| OPD-01 | Dunning grace duration & access during grace | COMMERCIAL_POLICY | Partial (payment-failure UX final) | **No** | Partial |
-| OPD-02 | Free-license grant workflow | COMMERCIAL_POLICY | Partial (free-access UX final) | **No** | Partial |
-| OPD-03 | Item-level discount Stripe mapping gaps | TECHNICAL_LIMIT | **No** (document limits) | **No** | Partial |
-| OPD-04 | Catalog **consumer** production activation | PRODUCTION_RELEASE_GATE | **No** | **No** (isolated Test Mode + manifest dry-run allowed) | **Yes** for prod consumer flag |
-| OPD-05 | KPI revenue vs invoice timing | AUTHORITY_DEPENDENCY | **No** for STI/SUB core | **No** | KPI track only |
+**MASTER_PLANNING_BLOCKERS:** OPD-04 (production consumer flag only); numeric free-license delegation limits (fail-closed until authorized).
 
-**OPEN_POLICY_DECISIONS_PRESERVED:** 5/5  
-**OPEN_POLICY_DECISIONS_BLOCKING (prod-only):** OPD-04 for production consumer; OPD-01/02 for final commercial UX policy numbers.
-
-**No Stripe writes or production activation authorized by this document.**
+**No Stripe writes, permission grants, or production activation authorized.**

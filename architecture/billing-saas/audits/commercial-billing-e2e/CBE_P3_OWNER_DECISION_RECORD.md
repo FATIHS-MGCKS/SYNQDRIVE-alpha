@@ -115,4 +115,12 @@ Explicit validated Stripe mappings required; document limitations where Stripe c
 
 **Does not grant** permissions to any existing user.
 
-**OWNER_DECISIONS_RECORDED:** 7/7
+**OWNER_DECISIONS_RECORDED:** 7/7 (architecture)
+
+---
+
+## Commercial policies (append-only)
+
+**Total Owner approvals:** 9 — see `CBE_P3_OWNER_APPROVAL_REGISTER.json` and `CBE_P3_COMMERCIAL_POLICY_OWNER_RECORD.md` (OPD-01, OPD-02).
+
+OD-CBE-P2-002 payment-failure bullet is satisfied by **OPD-01** (14-day grace policy).

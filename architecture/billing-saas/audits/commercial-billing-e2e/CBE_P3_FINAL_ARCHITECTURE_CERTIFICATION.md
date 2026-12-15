@@ -111,6 +111,8 @@
 | FINDINGS_TRACEABILITY_SCHEMA | v2 |
 | INDEPENDENT_CONTRACT_CLOSEOUT | PASS (`CBE_P3_INDEPENDENT_CONTRACT_CLOSEOUT_REVIEW.md`) |
 
+**Commercial policy supplement (append-only):** `CBE_P3_FINAL_COMMERCIAL_POLICY_CERTIFICATION.md` — does not rewrite text above.
+
 ## PR #2721 exact-head CI
 
 | Field | Value |

@@ -479,12 +479,14 @@
       "preserved": true,
       "approvedOwnerDecisions": [
         "OD-CBE-P2-003",
-        "OD-CBE-P2-005"
+        "OD-CBE-P2-005",
+        "OPD-01"
       ],
       "targetArchitectureComponent": "StripeIntegrationModule",
       "responsibleWorkstream": "STI",
       "futureImplementationRequirement": "IMPLEMENT",
       "dependencies": [
+        "OPD-01 commercial grace policy (14d)",
         "Owner decision OD-CBE-P2-003",
         "Owner decision OD-CBE-P2-005"
       ],
@@ -856,12 +858,14 @@
       "preserved": true,
       "approvedOwnerDecisions": [
         "OD-CBE-P2-001",
-        "OD-CBE-P2-002"
+        "OD-CBE-P2-002",
+        "OPD-02"
       ],
       "targetArchitectureComponent": "EntitlementBridgeService",
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "IMPLEMENT",
       "dependencies": [
+        "OPD-02 free-license governance (fail-closed delegation)",
         "Owner decision OD-CBE-P2-001",
         "Owner decision OD-CBE-P2-002",
         "Peer workstream contract review"
@@ -889,12 +893,14 @@
       "preserved": true,
       "approvedOwnerDecisions": [
         "OD-CBE-P2-001",
-        "OD-CBE-P2-002"
+        "OD-CBE-P2-002",
+        "OPD-02"
       ],
       "targetArchitectureComponent": "EntitlementBridgeService",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
       "dependencies": [
+        "OPD-02 free-license governance (fail-closed delegation)",
         "Owner decision OD-CBE-P2-001",
         "Owner decision OD-CBE-P2-002"
       ],
@@ -1125,12 +1131,14 @@
       "cbeP2GroupId": null,
       "preserved": true,
       "approvedOwnerDecisions": [
-        "OD-CBE-P2-002"
+        "OD-CBE-P2-002",
+        "OPD-01"
       ],
       "targetArchitectureComponent": "CommercialSubscriptionModule",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
       "dependencies": [
+        "OPD-01 commercial grace policy (14d)",
         "Owner decision OD-CBE-P2-002"
       ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
@@ -1212,12 +1220,14 @@
       "preserved": true,
       "approvedOwnerDecisions": [
         "OD-CBE-P2-001",
-        "OD-CBE-P2-002"
+        "OD-CBE-P2-002",
+        "OPD-02"
       ],
       "targetArchitectureComponent": "EntitlementBridgeService",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
       "dependencies": [
+        "OPD-02 free-license governance (fail-closed delegation)",
         "Owner decision OD-CBE-P2-001",
         "Owner decision OD-CBE-P2-002"
       ],
@@ -1243,12 +1253,14 @@
       "preserved": true,
       "approvedOwnerDecisions": [
         "OD-CBE-P2-001",
-        "OD-CBE-P2-002"
+        "OD-CBE-P2-002",
+        "OPD-02"
       ],
       "targetArchitectureComponent": "EntitlementBridgeService",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
       "dependencies": [
+        "OPD-02 free-license governance (fail-closed delegation)",
         "Owner decision OD-CBE-P2-001",
         "Owner decision OD-CBE-P2-002"
       ],
@@ -1602,12 +1614,14 @@
       "cbeP2GroupId": "CBE-P2-RCG-009",
       "preserved": true,
       "approvedOwnerDecisions": [
-        "OD-CBE-P2-003"
+        "OD-CBE-P2-003",
+        "OPD-01"
       ],
       "targetArchitectureComponent": "JointAcceptanceHarness",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
       "dependencies": [
+        "OPD-01 commercial grace policy (14d)",
         "Owner decision OD-CBE-P2-003"
       ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
@@ -1683,12 +1697,14 @@
       "cbeP2GroupId": null,
       "preserved": true,
       "approvedOwnerDecisions": [
-        "OD-CBE-P2-001"
+        "OD-CBE-P2-001",
+        "OPD-02"
       ],
       "targetArchitectureComponent": "CommercialSubscriptionModule",
       "responsibleWorkstream": "SUB",
       "futureImplementationRequirement": "IMPLEMENT",
       "dependencies": [
+        "OPD-02 free-license governance (fail-closed delegation)",
         "Owner decision OD-CBE-P2-001"
       ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
@@ -1715,8 +1731,8 @@
       "responsibleWorkstream": "COORDINATED",
       "futureImplementationRequirement": "VERIFICATION_ONLY",
       "dependencies": [
-        "Owner-authorized production read-only access",
         "F.S Mobility OBS context",
+        "Owner-authorized production read-only access",
         "Peer workstream contract review"
       ],
       "acceptanceCriteriaRef": "CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
@@ -1736,5 +1752,6 @@
       "verificationNote": "Stripe Test Mode cannot substantiate historical production symptoms; distinct from STI-F024 T3 harness."
     }
   ],
-  "acceptanceAuthority": "CBE_P2_JOINT_ACCEPTANCE_MATRIX.md + CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md"
+  "acceptanceAuthority": "CBE_P2_JOINT_ACCEPTANCE_MATRIX.md + CBE_P3_JOINT_ACCEPTANCE_ARCHITECTURE.md",
+  "commercialPolicyCloseout": "2026-12-15 OPD-01/02 approved"
 }

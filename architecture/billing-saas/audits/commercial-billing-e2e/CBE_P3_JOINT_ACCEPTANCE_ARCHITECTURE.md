@@ -20,6 +20,8 @@ Inherits **OBS-001–011** and **SC-01–20** from `CBE_P2_JOINT_ACCEPTANCE_MATR
 | D — Payments/invoices | OD-004 | T3 SC-07,08,13; T2 OBS-009 |
 | E — IAM | OD-007 | T1 SC-14 |
 | F — Catalog | OD-006 | T0/T1 until Owner consumer auth |
+| G — Dunning/grace | OPD-01 | T1 grace state machine + T3 payment failure/settlement + T2 notification UX |
+| H — Free-license | OPD-02 | T1 IAM enforcement + T2 audit/MFA flows; fail-closed delegation |
 
 ## Evidence distinction (preserved)
 
