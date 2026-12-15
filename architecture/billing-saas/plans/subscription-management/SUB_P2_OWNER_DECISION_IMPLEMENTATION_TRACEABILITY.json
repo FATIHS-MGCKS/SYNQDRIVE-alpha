@@ -1,0 +1,102 @@
+{
+  "schema": "sub.p2.owner_decision_traceability.v1",
+  "ownerApprovalsTotal": 9,
+  "rows": [
+    {
+      "id": "OD-CBE-P2-001",
+      "title": "Entitlement Bridge",
+      "primaryPr": "SUB-P2-PR-010",
+      "phase": "PH-B-BRIDGE",
+      "preserved": true,
+      "implementationMapped": true
+    },
+    {
+      "id": "OD-CBE-P2-002",
+      "title": "Conditional Product Activation",
+      "primaryPr": "SUB-P2-PR-011",
+      "phase": "PH-B-CPA",
+      "preserved": true,
+      "implementationMapped": true
+    },
+    {
+      "id": "OD-CBE-P2-003",
+      "title": "Canonical Discount Authority",
+      "primaryPr": "SUB-P2-PR-030",
+      "phase": "PH-C-DISC",
+      "preserved": true,
+      "implementationMapped": true
+    },
+    {
+      "id": "OD-CBE-P2-004",
+      "title": "Hybrid Payment Method Management",
+      "primaryPr": "SUB-P2-PR-043",
+      "phase": "PH-D-UX",
+      "preserved": true,
+      "implementationMapped": true
+    },
+    {
+      "id": "OD-CBE-P2-005",
+      "title": "Canonical Lifecycle Authority",
+      "primaryPr": "SUB-P2-PR-002",
+      "phase": "PH-A-LIFE",
+      "preserved": true,
+      "implementationMapped": true
+    },
+    {
+      "id": "OD-CBE-P2-006",
+      "title": "Controlled Catalog Sync (consume only)",
+      "primaryPr": "SUB-P2-PR-033",
+      "phase": "PH-C-PRICE",
+      "preserved": true,
+      "implementationMapped": true
+    },
+    {
+      "id": "OD-CBE-P2-007",
+      "title": "Granular Financial IAM",
+      "primaryPr": "SUB-P2-PR-015",
+      "phase": "PH-B-IAM",
+      "preserved": true,
+      "implementationMapped": true
+    },
+    {
+      "id": "OPD-01",
+      "title": "14-day dunning & grace",
+      "primaryPr": "SUB-P2-PR-020",
+      "phase": "PH-B-DUN",
+      "preserved": true,
+      "implementationMapped": true
+    },
+    {
+      "id": "OPD-02",
+      "title": "Free-license governance",
+      "primaryPr": "SUB-P2-PR-022",
+      "phase": "PH-B-FREE",
+      "preserved": true,
+      "implementationMapped": true
+    },
+    {
+      "id": "OPD-03",
+      "title": "Condition preserved (not invented as new policy)",
+      "primaryPr": null,
+      "phase": null,
+      "preserved": true,
+      "implementationMapped": true
+    },
+    {
+      "id": "OPD-04",
+      "title": "Condition preserved (not invented as new policy)",
+      "primaryPr": null,
+      "phase": null,
+      "preserved": true,
+      "implementationMapped": false
+    },
+    {
+      "id": "OPD-05",
+      "title": "Condition preserved (not invented as new policy)",
+      "primaryPr": null,
+      "phase": null,
+      "preserved": true,
+      "implementationMapped": true
+    }
+  ]
+}
