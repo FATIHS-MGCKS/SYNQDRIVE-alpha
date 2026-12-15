@@ -14,7 +14,8 @@
 1. Merged `origin/main` @ `95817dc28` into #2732 branch (no rebase).
 2. Removed unauthorized `PROGRESS_LEDGER.md` body edits; restored frozen snapshot from `main`.
 3. Appended HM milestones as MOI fragments under `ledger/events/HM/2026-12/` (`HM-P3-P3D-SCOPE-MERGED`, `HM-P3-P3D-INDEPENDENT-REVIEWS`).
-4. Regenerated ledger tail via `moi-ledger-render.mjs --write`.
+4. Authorized generated-tail reconcile via `MCE_LEDGER_RECONCILE_ADMISSION.json` + `moi-ledger-render.mjs --write` (frozen zone unchanged).
+5. Adjusted `moi-ledger-pr-policy.test.mjs` so CI distinguishes fragments-only vs reconcile PRs (HM #2732 unblock).
 5. Scope merge narrative remains in frozen row `HM-P3-P3D-SCOPE` (OPEN) on `main` until a dedicated reconcile PR; **MERGED** evidence carried in generated fragment row.
 
 ## CI policy
