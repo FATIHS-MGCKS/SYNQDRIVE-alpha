@@ -27,7 +27,7 @@
 
 ## Recovery HEAD
 
-`3cefba0a72eada00436f67671f71cb7863414d6c` (pre-push; update after CI if superseded).
+`f14dfa4ca` (MCE recovery push; exact-head CI pending).
 
 ## Post-merge fragment
 
