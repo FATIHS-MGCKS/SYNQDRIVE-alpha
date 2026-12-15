@@ -1,0 +1,43 @@
+{
+  "schema": "sti.p2.immutable_plan_digest_boundary.v1",
+  "frozenAtOperation": "SYNQDRIVE_STI_P2_FINAL_OWNER_PLAN_ADMISSION",
+  "ownerDecisionId": "STI-OD-PLAN-ADMIT",
+  "directory": "architecture/billing-saas/audits/stripe-integration/",
+  "includeGlob": "STI_P2_*",
+  "excludeBasenames": [
+    "STI_P2_FINAL_PLAN_CERTIFICATION.md"
+  ],
+  "digestRules": {
+    "encoding": "UTF-8",
+    "newlineNormalization": "CRLF and CR to LF",
+    "sort": "lexicographic by basename",
+    "aggregation": "join whole file bodies with single newline",
+    "algorithm": "SHA-256"
+  },
+  "artifactCount": 19,
+  "artifacts": [
+    "STI_P2_AUTONOMOUS_EXECUTION_CONTRACT.md",
+    "STI_P2_DISCOUNT_AND_CATALOG_PLAN.md",
+    "STI_P2_EXECUTION_PHASE_REGISTER.json",
+    "STI_P2_FINDINGS_IMPLEMENTATION_TRACEABILITY.json",
+    "STI_P2_FOUNDATION_DEPENDENCY_GRAPH.json",
+    "STI_P2_INDEPENDENT_CLOSEOUT_REVIEW.md",
+    "STI_P2_INDEPENDENT_PLAN_REVIEW.md",
+    "STI_P2_MASTER_IMPLEMENTATION_PLAN.md",
+    "STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
+    "STI_P2_PAYMENT_METHOD_AND_INVOICE_PLAN.md",
+    "STI_P2_PREDECESSOR_ADMISSION.md",
+    "STI_P2_PROVIDER_FINANCIAL_SAFETY.md",
+    "STI_P2_PROVIDER_INTEGRITY_PLAN.md",
+    "STI_P2_RECONCILIATION_AND_RECOVERY_PLAN.md",
+    "STI_P2_RISK_AND_BLOCKER_REGISTER.md",
+    "STI_P2_SHARED_FOUNDATION_EXECUTION_PLAN.md",
+    "STI_P2_STRIPE_TEST_MODE_CERTIFICATION_PLAN.md",
+    "STI_P2_SUB_DEPENDENCY_AND_OWNERSHIP_CONTRACT.md",
+    "STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+  ],
+  "certifiedPlanContentSha256": "a9b2aac87b5a87ce81ec81fd0267c7911f64f1848499e58285bbf2155a3a14cb",
+  "admittedPlanHeadSha": "0397638a10f555261248bcfb0b6c435bc79877cc",
+  "admittedPlanMergeSha": "ef8c38bb77603bcb98df0c3b2737ede39ab2c791",
+  "note": "Admission records and evidence under evidence/ MUST NOT alter files in this inventory."
+}

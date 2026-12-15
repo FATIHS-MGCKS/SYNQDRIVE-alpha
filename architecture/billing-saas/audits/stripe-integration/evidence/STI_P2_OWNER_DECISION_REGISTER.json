@@ -1,0 +1,41 @@
+{
+  "schema": "sti.p2.owner_decision_register.v1",
+  "workstream": "STI",
+  "priorOwnerApprovals": {
+    "register": "architecture/billing-saas/audits/commercial-billing-e2e/CBE_P3_OWNER_APPROVAL_REGISTER.json",
+    "count": 9,
+    "preserved": true
+  },
+  "decisions": [
+    {
+      "id": "STI-OD-PLAN-ADMIT",
+      "status": "OWNER_GRANTED_CONDITIONAL",
+      "title": "STI-P2 Owner Plan Admission",
+      "grantedAtOperation": "SYNQDRIVE_STI_P2_FINAL_OWNER_PLAN_ADMISSION",
+      "effectiveCondition": "Mandatory admission gates pass AND Owner merges STI Owner Plan Admission PR",
+      "ownerPlanAdmissionRecord": "STI_P2_OWNER_PLAN_ADMISSION_RECORD.md",
+      "implementationAuthorizedBeforeMerge": false,
+      "autonomousAdmissionPrMergeAuthorized": false,
+      "onEffectiveAdmission": {
+        "autonomousImplementationPrs": 11,
+        "autonomousRepositoryMergeWithinScope": true,
+        "subAgentDelegation": true,
+        "independentImplementationReview": true,
+        "boundedCorrectionCycles": true,
+        "crossWorkstreamCoordinationWithSub": true
+      },
+      "explicitExclusions": [
+        "STRIPE_TEST_MODE_EXTERNAL_MUTATIONS",
+        "LIVE_STRIPE_MUTATIONS",
+        "PRODUCTION_DEPLOYMENT",
+        "PRODUCTION_DATABASE_MUTATIONS",
+        "OPD_04_PRODUCTION_CATALOG_CONSUMER_ACTIVATION",
+        "ACTUAL_PERMISSION_GRANTS",
+        "SUB_OWNED_IMPLEMENTATION",
+        "ADMITTED_PLAN_MODIFICATIONS_OUTSIDE_PROCESS",
+        "PRICEOOK_DASHBOARD_KPI_IAM_AUTHORITY_CHANGES_OUTSIDE_BOUNDARY"
+      ],
+      "coordinatedExecutionRequires": "Effective SUB Owner Plan Admission (SUB-OD-PLAN-ADMIT; SUB Coordinator PR #2736 — not recorded by STI)"
+    }
+  ]
+}
