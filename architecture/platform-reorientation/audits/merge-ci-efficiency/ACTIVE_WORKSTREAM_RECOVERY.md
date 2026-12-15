@@ -17,6 +17,9 @@
 | [#2732](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2732) | HM P3-D independent reviews | `d189a637` | **~8** vs `9a9f82c59` | `PROGRESS_LEDGER.md` | `cursor/hm-p3d-independent-reviews-29cb` |
 | [#2727](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2727) | Master Dashboard P6-PR5 resilience | — | **MERGED** `bd4585c01` | — | _(closed)_ |
 | [#2717](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2717) | BILLING-KPI-PR2 financial KPIs | `8c8c56e7` | re-fetch | `PROGRESS_LEDGER.md` (HM row regression risk) | `cursor/billing-kpi-pr2-financial-kpis-c433` |
+| [#2745](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2745) | MA-DASH P6-PR6 incident ids | re-fetch | reconciled @ `95817dc28` | MCE fragments-only | `cursor/master-dashboard-p6-pr6-incident-identities-86b3` |
+
+**FSD flake (foreign to #2745):** `fsd3-one-shot` concurrent timeout — do **not** patch on MA-DASH branch; coordinate [#2732](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2732) / [#2717](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2717). Evidence: [`P6_PR6_MCE_RECOVERY_2026-12-15.md`](../../platform-admin/evidence/P6_PR6_MCE_RECOVERY_2026-12-15.md).
 
 **Combined status API @ heads:** `pending` / empty statuses (stale or no recent push) — Coordinator must re-fetch check runs before merge.
 

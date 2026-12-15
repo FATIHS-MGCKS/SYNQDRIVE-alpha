@@ -27,7 +27,7 @@
 
 ## Recovery HEAD
 
-_Update after push with 40-char SHA._
+`3cefba0a72eada00436f67671f71cb7863414d6c` (pre-push; update after CI if superseded).
 
 ## Post-merge fragment
 
