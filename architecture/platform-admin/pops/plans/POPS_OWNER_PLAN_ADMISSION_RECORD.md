@@ -6,7 +6,7 @@
 | **Owner Decision ID** | **POPS-OD-PLAN-ADMIT** |
 | **Workstream** | POPS — Master Admin Platform & Operations |
 | **Owner approval** | **GRANTED** (2026-12-15) |
-| **Admission PR** | _(pending — this documentation PR)_ |
+| **Admission PR** | [#2735](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2735) |
 | **ADMISSION_RECORD_STATUS** | **`PENDING_OWNER_MERGE`** |
 | **AUTONOMOUS_EXECUTION_ACTIVE** | **`NO`** until Owner merges admission PR on `main` |
 | **IMPLEMENTATION_AUTHORIZED** | **POPS-P3 … POPS-P13** (49 subphases) after effective merge |
