@@ -251,9 +251,18 @@ function scopeFor(seed: Awaited<ReturnType<typeof seedDimoBinding>>, discoveryRe
     const catalogBlock = new Promise<void>((resolve) => {
       releaseCatalog = resolve;
     });
+    let catalogWorkersAtGate = 0;
     const provider = createFsd3MockDiscoveryProvider({
       mode: 'TESLA_REFERENCE_26',
-      catalogGate: { blockUntilReleased: catalogBlock },
+      catalogGate: {
+        blockUntilReleased: catalogBlock,
+        onCatalogEntered: () => {
+          catalogWorkersAtGate += 1;
+          if (catalogWorkersAtGate >= 2) {
+            releaseCatalog();
+          }
+        },
+      },
     }) as ReturnType<typeof createFsd3MockDiscoveryProvider> & {
       getCatalogCallCount(): number;
       getSnapshotCallCount(): number;
@@ -271,9 +280,6 @@ function scopeFor(seed: Awaited<ReturnType<typeof seedDimoBinding>>, discoveryRe
     };
 
     const pending = Promise.all([executeOnce(), executeOnce()]);
-    // Allow both workers to reach catalog gate before release (CI timing variance).
-    await new Promise((r) => setTimeout(r, 200));
-    releaseCatalog();
     const [a, b] = await pending;
     expect(a.runId).toBe(b.runId);
     expect(a.terminalStatus).toBe(b.terminalStatus);
