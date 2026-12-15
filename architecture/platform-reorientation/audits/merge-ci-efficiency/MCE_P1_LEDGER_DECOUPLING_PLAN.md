@@ -10,19 +10,29 @@ Parallel workstream PRs contribute **only** append-only `ledger/events/{WORKSTRE
 
 | Surface | Writer (after P1) | Validator |
 |---------|-------------------|-----------|
-| Frozen snapshot | Coordinator / dedicated reconcile PR only | Human review + optional CI diff gate |
+| Frozen snapshot | Coordinator / **explicitly authorized** reconcile PR only (not label-only) | Human review + CI diff gate |
 | `ledger/events/**` | Owning workstream | `moi-ledger-validate.mjs` |
-| Generated tail | `moi-ledger-render.mjs` output only | Hash + body match (`validateLedgerAgainstFragments`) |
+| Generated tail | `moi-ledger-render.mjs` output only | Hash + body match (`validateLedgerAgainstFragments`) — **only** on authorized reconcile PRs |
+
+## Validation decoupling (mandatory — three layers)
+
+| Layer | What it validates | When it runs | Ordinary fragments-only PR |
+|-------|-------------------|--------------|----------------------------|
+| **(a) Canonical event validation** | `moi.ledger.event.v1` schema, path ownership, duplicate `event_id`, historical immutability of fragments | Every PR touching `ledger/events/**` | **PASS** without `PROGRESS_LEDGER.md` in diff — **do not weaken** schema, duplicates, ownership, or integrity checks |
+| **(b) Deterministic on-demand render** | `moi-ledger-render.mjs` dry-run / `workflow_dispatch` | Coordinator or operator; not bundled in feature PRs | Not required to commit render output |
+| **(c) Committed render consistency** | Generated tail hash ↔ fragment union (`validateLedgerAgainstFragments`) | **Only** PRs **explicitly authorized** as reconcile/render commits | **Not** required on ordinary PRs (ledger file may match `main` tail while fragments add) |
+
+**Binding:** A `moi-reconcile` (or similar) **label alone** must **never** authorize frozen snapshot edits. Reconcile PRs require **admission + declared scope** (Coordinator reconcile workstream or Owner instruction), not label-only bypass.
 
 ## Implementation units (P1 — not started)
 
 | Unit | Scope (paths) | Acceptance |
 |------|---------------|------------|
 | **P1-U1** | Document + Coordinator template: PR checklist “no `PROGRESS_LEDGER.md` in feature diff” | MCE evidence; Coordinator §26 aligned |
-| **P1-U2** | CI fail-closed: PR diff touches frozen zone markers **or** generated block without `moi-reconcile` label → fail | Workflow or script under `architecture/scripts/moi/`; green on docs-only PR without ledger file |
+| **P1-U2** | CI fail-closed: frozen zone or generated-block edits require **explicit reconcile PR admission** — labels **insufficient** | Workflow or script under `architecture/scripts/moi/`; green on fragments-only PR **without** ledger file diff |
 | **P1-U3** | **On-demand render** preference: `workflow_dispatch` / documented `moi-ledger-render.mjs --write` in **reconcile PR only** | Render PR pattern in LEDGER_FRAGMENT_INCREMENTAL_ROLLOUT |
 | **P1-U4** | Open PR transition: playbook for #2717/#2732/#2727 — drop branch snapshot edits, keep fragments, reconcile from `main` frozen | [`ACTIVE_WORKSTREAM_RECOVERY.md`](ACTIVE_WORKSTREAM_RECOVERY.md) |
-| **P1-U5** | Optional: `paths` tighten `moi-ledger-validate` to **not** require `PROGRESS_LEDGER.md` in diff when only fragments added (if safe) | **Investigate** in implementation — must stay fail-closed on hash mismatch |
+| **P1-U5** | **MANDATORY:** CI/path decoupling so `moi-ledger-validate` runs on fragment-only PRs and enforces layer **(a)** without requiring `PROGRESS_LEDGER.md` modifications; layer **(c)** enforced only on authorized reconcile PRs | Fragments-only PR merges with **zero** ledger markdown diff; reconcile PR still fails closed on hash mismatch |
 
 ## Open PR transition (fail-closed)
 
@@ -37,8 +47,10 @@ Parallel workstream PRs contribute **only** append-only `ledger/events/{WORKSTRE
 | Test | Type |
 |------|------|
 | `ledger-lib.test.mjs` | Existing unit — extend if frozen-zone guard added |
-| PR fixture: fragments-only diff | CI negative: frozen edit without reconcile label → **FAIL** |
-| PR fixture: reconcile PR with render | **PASS** validate + hash |
+| PR fixture: fragments-only diff | **PASS** layer (a) with **no** `PROGRESS_LEDGER.md` change |
+| PR fixture: frozen edit with label only (no reconcile admission) | **FAIL** |
+| PR fixture: authorized reconcile PR with render | **PASS** layers (a)+(c) |
+| **Parallel-branch merge proof** | Two branches each add **independent valid** fragments under distinct `event_id`s; merge to integration branch **without** either branch editing central ledger narrative → union validates; single reconcile render produces consistent tail |
 | Invalid schema fragment | **FAIL** (regression — run [49537201047](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49537201047) class) |
 
 ## Rollback

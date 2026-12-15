@@ -34,15 +34,27 @@ Idempotent, **local** recovery for recurring mechanical conflicts on admitted wo
 
 **Idempotence:** Second run with clean tree → no-op exit 0.
 
-## Algorithm — locks (`--mode locks`)
+## Algorithm — `package.json` (`--mode locks` / structured merge)
 
-1. For conflicted `package-lock.json`: take union strategy per team convention — **default: accept `main` lock + `npm ci` in backend/frontend** to regenerate if package.json merged.
-2. Never delete dependency entries without matching `package.json` merge resolution.
+**Correction:** `npm ci` **does not** regenerate `package-lock.json` — it installs exactly what the lockfile specifies. Lock regeneration requires explicit `npm install` (or documented project command) under a **pinned** Node/npm toolchain.
+
+1. **Three-way structured merge** of `package.json` (base = merge-base, ours = branch, theirs = `origin/main`):
+   - **Preserve** independent changes on non-overlapping keys/paths.
+   - **Reject** incompatible edits to the **same semantic key** (e.g. conflicting `scripts.test:*`, duplicate dep name with incompatible range intent).
+   - **Reject** ambiguous dependency/script conflicts — fail closed; require human or owning workstream resolution.
+   - **Preserve dependency integrity** — no silent removal of deps still required by merged sources.
+2. **Regenerate locks only when needed** after a validated `package.json` merge:
+   - Use pinned toolchain (repo `NODE_VERSION` / documented in workflow).
+   - Backend: `npm install` in `backend/` (or project-standard lock update command) → **then** `npm ci` to verify determinism.
+   - Frontend: same pattern when `frontend/package.json` in scope.
+3. Never run `npm ci` expecting lockfile repair.
 
 ## Algorithm — guard manifest (`--mode guard`)
 
-1. If `production-database-guard` paths changed in PR, run documented regen from `backend/package.json` test list (as #2727 PR body cites).
-2. Verify `production-database-guard.yml` would trigger.
+**Precondition:** `package.json` / lock reconciliation **validated** (structured merge + verified `npm ci` when locks regenerated).
+
+1. Run documented manifest regen from `backend/package.json` test list (as #2727 PR body cites) **only after** step above succeeds.
+2. Verify `production-database-guard.yml` would trigger and manifest SHA matches regenerated content.
 
 ## Incident PR application (order OD-MCE-P0-03)
 
@@ -63,6 +75,11 @@ Idempotent, **local** recovery for recurring mechanical conflicts on admitted wo
 | Double-run recover | Idempotent exit 0 |
 | Wrong workstream fragment path | `moi-ledger-validate` ownership **FAIL** |
 | `--dry-run` | No working tree change |
+| **Conflicting semantic keys** in `package.json` three-way merge | **FAIL** (no auto-merge) |
+| **Dependency loss** attempt (merged JSON drops required dep) | **FAIL** integrity check |
+| **Unauthorized historical ledger edit** (frozen zone on ordinary branch) | **FAIL** before render |
+| **Stale generated tail** without authorized reconcile | **FAIL** layer (c) on reconcile PR; ordinary PR unaffected per P1 |
+| Lock regen without `npm ci` verify | **FAIL** script gate |
 
 ## Rollback
 

@@ -12,7 +12,7 @@
 | **PATH_FILTERED** | Runs only when listed paths change; **silent skip** on unrelated PRs |
 | **GOVERNANCE_LEDGER** | PATH_FILTERED subset for MOI ledger / retirement guards |
 | **GOVERNANCE_REGISTRY** | PATH_FILTERED — `architecture/**` (broad; hits most arch PRs) |
-| **P2_FAST_PATH_TARGET** | Candidate for docs-only subset / ignore rules (OD-MCE-P0-02) |
+| **P2_FAST_PATH_TARGET** | Candidate for **in-workflow** diff-aware job skips only — **not** whole-workflow `paths-ignore` on required suites (OD-MCE-P0-02) |
 
 **Duration:** median / p95 job minutes — **UNKNOWN** (no Actions API export in this plan). **Concurrency:** most use `cancel-in-progress: true` on `${{ github.ref }}`.
 
@@ -41,7 +41,7 @@
 
 | # | Workflow file | Jobs | PR paths (summary) | Class | Typical generic impl PR | P2 fast-path notes |
 |---|---------------|------|-------------------|-------|-------------------------|-------------------|
-| 1 | `master-dashboard-certification.yml` | 12 + `ci-gate` | *(none — all PRs)* | **ALWAYS_REQUIRED** | **Runs** | **P2_FAST_PATH_TARGET** (subset only after measurement) |
+| 1 | `master-dashboard-certification.yml` | 12 + `ci-gate` | *(none — all PRs)* | **ALWAYS_REQUIRED** | **Runs** | **P2:** always emit `ci-gate`; conditional inner jobs (see fast-path safety) |
 | 2 | `i18n-governance-new-debt.yml` | 1 | *(none)* | **ALWAYS_REQUIRED** | **Runs** (may no-op internally) | Keep; verify relevance script |
 | 3 | `module-registry-governance.yml` | 1 | `AGENTS.md`, `architecture/**`, rules | **GOVERNANCE_REGISTRY** | Runs if `architecture/**` | Tighten to registry paths for fast path |
 | 4 | `moi-ledger-validate.yml` | 1 | ledger, `PROGRESS_LEDGER.md`, `architecture/scripts/moi/**` | **GOVERNANCE_LEDGER** | If ledger touched | **Always** when ledger paths touched |

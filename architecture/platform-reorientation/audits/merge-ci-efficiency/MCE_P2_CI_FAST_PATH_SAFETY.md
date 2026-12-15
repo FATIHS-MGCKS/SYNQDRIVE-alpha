@@ -4,7 +4,26 @@
 
 ## Purpose
 
-Reduce redundant P2B.5 / domain workflow fan-out for **qualified** documentation-only PRs without weakening merge certification for normative or runtime-binding changes.
+Reduce redundant P2B.5 job fan-out for **qualified** documentation-only PRs without weakening merge certification for normative or runtime-binding changes.
+
+## Required gate preservation (binding)
+
+| Rule | Rationale |
+|------|-----------|
+| **Do not** skip an entire **required** workflow via `paths` / `paths-ignore` if branch protection would leave that check **pending** | Pending required checks block merge — same failure mode as today |
+| **Prefer** an **always-emitted**, **diff-aware** certification entrypoint (emits `ci-gate` or successor) + **conditional** downstream jobs that no-op or `skip` with explicit “not applicable” when out of scope | Check **identity** reports success; merge authority sees green gate |
+| **Unknown applicability** → run **full** certification matrix | Fail-closed |
+| **Never** report a skipped job as if it **executed** tests | §27 attestation truthfulness |
+| **No branch protection / ruleset changes** in MCE P2 implementation without Owner export + explicit approval (OD-MCE-P0-04) | Zero surprise pending checks |
+
+## Execution authority (read-only verification — planning)
+
+Before P2 workflow edits, implementation PR must **read-only** verify:
+
+- `backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_EXECUTION_AUTHORITY` manifest ↔ `master-dashboard-certification.yml` job list (existing P2B.5 `execution-authority` job).
+- Required check **names** on `main` (when exported) match emitted job `name:` fields — especially `CI gate (Master Dashboard certification)`.
+
+No manifest edits in planning or seal PRs.
 
 ## Eligibility (ALL required)
 
@@ -13,13 +32,14 @@ Reduce redundant P2B.5 / domain workflow fan-out for **qualified** documentation
 | Admitted plan scope | **Documentation-only** — no `backend/src`, `frontend/src`, `backend/prisma`, lockfiles, or deploy scripts in PR diff |
 | Path manifest | Declared `write_scope_globs` ⊆ safe evidence/plan paths (e.g. `architecture/**/evidence/**`, `architecture/**/audits/**`) |
 | Exclusions | **Never** fast-path: module registry rows, admission manifests, security authorities, CI/workflow defs, schema/migrations, `ledger/events/**`, DSRG/deploy authorities, `AGENTS.md` / Coordinator edits |
-| Labels / attestation | PR body states `DOCS_ONLY_FAST_PATH=CLAIMED` + lists which checks are **expected skipped** vs run |
-| Exact-HEAD | Any check that **runs** must pass on **PR head** SHA — no `main` baseline substitution |
+| Labels / attestation | PR body states `DOCS_ONLY_FAST_PATH=CLAIMED` + lists jobs **executed** vs **skipped-not-applicable** (not “skipped as pass”) |
+| Exact-HEAD | Any job that **executes** must pass on **PR head** SHA |
 
 ## Always full certification (non-exhaustive)
 
-- `master-dashboard-certification.yml` **`ci-gate`** — **required** until P2 implements an explicit **narrow** P2B.5 subset workflow (separate admission + A/B measurement).
-- `module-registry-governance.yml` when `architecture/**` includes registry or authority **behavior** changes.
+- Diff-aware **`ci-gate`** (or equivalent) — **always emitted** and **success** on every merge-bound PR.
+- Full P2B.5 matrix when applicability classifier returns **UNKNOWN** or diff touches excluded paths.
+- `module-registry-governance.yml` when registry or normative authority behavior changes.
 - All `moi-ledger-*`, `moi-security-validate`, `moi-certification-validate` when ledger paths touched.
 - `production-database-guard.yml` when `backend/package.json` or ops scripts touched.
 - Postgres domain workflows when matching paths touched.
@@ -30,35 +50,36 @@ Reduce redundant P2B.5 / domain workflow fan-out for **qualified** documentation
 |-------|-----------|
 | **Preserve check identity names** | Branch protection / `ci-gate` references must not break |
 | **No blanket `architecture/**/*.md` skip** | RC-03 — planning PRs still hit broad `architecture/**` today |
-| **Path filters additive only** | Implement `paths` / `paths-ignore` on P2B.5 — do not remove jobs from required checks without ruleset update (OD-MCE-P0-04) |
-| **Truthful reporting** | §27 attestation: do not claim “full deploy matrix” if Playwright/nest-boot skipped |
+| **No workflow-level paths-ignore** on required suites | Use in-workflow `if:` / diff classifier instead |
+| **Truthful reporting** | §27: do not claim “full deploy matrix” if Playwright/nest-boot not applicable |
 | **Fail-closed default** | If classifier uncertain → **full** matrix |
 
 ## Affected-scope matrix (docs-only PR touching only `architecture/high-mobility/evidence/**`)
 
 | Workflow | Today | After P2 (target) |
 |----------|-------|-------------------|
-| P2B.5 | Runs (unconditional) | **Subset** or `paths-ignore` for qualified glob — **measure first** |
-| `module-registry-governance` | Runs (`architecture/**`) | Skip if diff excludes registry + `SYNQDRIVE_RENTAL_ARCHITECTURE.md` — **requires diff-aware gate or tighter paths** |
-| `i18n-governance-new-debt` | Runs | Inline relevance may skip heavy work — verify job still **success** |
-| Domain Postgres (37 path-filtered) | Usually **skipped** | Unchanged |
-| MOI ledger | If no ledger paths | **skipped** |
+| P2B.5 entry + `ci-gate` | Unconditional trigger | **Always runs** gate job; inner jobs conditional on diff |
+| `module-registry-governance` | Runs (`architecture/**`) | Diff-aware: skip only when classifier confirms no registry/normative paths |
+| `i18n-governance-new-debt` | Runs | Inline relevance; job completes success when N/A |
+| Domain Postgres (path-filtered) | Usually not triggered | Unchanged |
+| MOI ledger | If no ledger paths | Not triggered |
 
-**Evidence gap:** before/after workflow run count on one qualified PR — **UNKNOWN** until P2 implementation PR measures.
+**Evidence gap:** before/after **executed** job-minutes on one qualified PR — **UNKNOWN** until P2 implementation PR measures.
 
 ## Rollback
 
-Revert P2B.5 `paths-ignore` / subset workflow; restore unconditional `pull_request` on P2B.5.
+Revert diff-aware conditionals; restore unconditional P2B.5 job graph (current behavior).
 
 ## Negative tests (planned)
 
 | Case | Expected |
 |------|----------|
-| Docs PR with hidden `backend/package.json` change | Full matrix runs; fast path **not** claimed |
-| Docs PR editing `architecture/SYNQDRIVE_RENTAL_ARCHITECTURE.md` registry table | `module-registry-governance` **runs** |
-| Fast-path PR with failing subset gate | Merge **denied** |
+| Docs PR with hidden `backend/package.json` change | Full matrix **executes**; fast path **not** claimed |
+| Docs PR editing `architecture/SYNQDRIVE_RENTAL_ARCHITECTURE.md` registry table | Registry governance **executes** |
+| Fast-path classifier UNKNOWN | Full matrix |
+| Required check would be pending if workflow skipped | Implementation **rejected** in review — gate must still emit success |
 
 ## Security notes
 
 - Do not use fast path to bypass `moi-security-validate` on MOI script edits.
-- `pull_request_target` workflows (`i18n-authority-protection`) remain **out of band** — not part of fast-path reduction scope.
+- `pull_request_target` workflows (`i18n-authority-protection`) remain **out of band**.

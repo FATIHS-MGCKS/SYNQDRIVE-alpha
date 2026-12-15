@@ -3,8 +3,9 @@
 | Field | Value |
 |-------|-------|
 | **Workstream** | `MCE` |
-| **Operation** | `SYNQDRIVE_MCE_MASTER_IMPLEMENTATION_PLAN` |
-| **Planning PR** | docs-only; **no** P1/P2/P3 code |
+| **Operation** | `SYNQDRIVE_MCE_MASTER_IMPLEMENTATION_PLAN` (+ final seal `SYNQDRIVE_MCE_MASTER_PLAN_FINAL_SEAL`) |
+| **Planning PR** | [#2740](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2740) — plan docs only; **no** P1/P2/P3 implementation code on MCE commits |
+| **Implementation shape** | `IMPLEMENTATION_PHASE_COUNT=3` · `IMPLEMENTATION_PR_COUNT=3` (one admitted PR per phase) |
 | **Owner decisions** | [`OWNER_DECISIONS_RECORD.md`](OWNER_DECISIONS_RECORD.md) — OD-MCE-P0-01…06 **ADOPTED** |
 | **Predecessor** | [#2738](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2738) @ `497c2c55d88f77bb4d73ce338d69d22bbe2ab2ab` |
 | **Digest** | [`PLAN_DIGEST.md`](PLAN_DIGEST.md) |
@@ -39,12 +40,15 @@ MOI_REACTIVATED=NO
 | Unit | Scope paths | Acceptance | Tests | Rollback |
 |------|-------------|------------|-------|----------|
 | P1-U1 Checklist | Coordinator templates, `LEDGER_FRAGMENT_INCREMENTAL_ROLLOUT.md` | Zero ordinary PRs with frozen edits | Manual audit | Remove checklist |
-| P1-U2 CI frozen guard | `architecture/scripts/moi/*`, `.github/workflows/moi-ledger-validate.yml` or new gate job | Fail on forbidden `PROGRESS_LEDGER` diff | Negative CI fixture | Revert workflow/script |
-| P1-U3 On-demand render | `moi-ledger-render.yml`, docs | Reconcile PR pattern documented | Render dry-run on PR | N/A |
+| P1-U2 CI frozen guard | `architecture/scripts/moi/*`, workflows | Forbidden frozen/generated edits; **label alone never sufficient** | Label-only reconcile → **FAIL** | Revert workflow/script |
+| P1-U3 On-demand render | `moi-ledger-render.yml`, docs | Layer **(b)** on demand; layer **(c)** only authorized reconcile PRs | Render dry-run | N/A |
 | P1-U4 Transition | Playbook only | #2732/#2727/#2717 cleared post P3 | merge-tree clean | N/A |
+| P1-U5 Validation decoupling | `moi-ledger-validate.yml`, `moi-ledger-validate.mjs` (**MANDATORY**) | Fragments-only PR **PASS** without `PROGRESS_LEDGER.md` diff; layers (a)/(b)/(c) as in P1 plan | Parallel-branch merge proof + fragments-only fixture | Revert CI paths/logic split |
+
+**Validation layers (summary):** (a) canonical events + immutability always; (b) on-demand render; (c) committed tail hash **only** on authorized reconcile PRs.
 
 **Review:** architecture governance + moi-security-validate unchanged or tightened.  
-**Indicators:** % PRs touching frozen zone → 0; ledger conflict count → 0.
+**Indicators:** % PRs touching frozen zone → 0; ledger conflict count → 0; parallel fragment branches merge without central ledger edits.
 
 ---
 
@@ -52,13 +56,14 @@ MOI_REACTIVATED=NO
 
 | Unit | Scope paths | Acceptance | Tests | Rollback |
 |------|-------------|------------|-------|----------|
-| P2-U1 Measure baseline | Actions API on docs PR | Before/after run count published | N/A | N/A |
-| P2-U2 P2B.5 paths | `.github/workflows/master-dashboard-certification.yml` | Qualified docs PR skips **only** admitted jobs | Compare check list to §29 | Restore unconditional `pull_request` |
-| P2-U3 Registry paths | `module-registry-governance.yml` | Arch evidence PRs skip when registry untouched | Negative: registry edit still runs | Revert paths |
-| P2-U4 Inventory sync | This inventory file | Matches workflow YAML | `validate-module-registry` if arch touched | Revert doc |
+| P2-U1 Measure baseline | Actions API on docs PR | Before/after **executed** job count published | N/A | N/A |
+| P2-U2 Diff-aware P2B.5 | `master-dashboard-certification.yml` | **Always emit** `ci-gate`; conditional jobs; **no** whole-workflow paths-ignore that leaves required checks pending | Unknown applicability → full matrix | Revert conditionals |
+| P2-U3 Registry classifier | `module-registry-governance.yml` | Diff-aware skip only when registry untouched | Negative: registry edit runs | Revert |
+| P2-U4 Exec authority verify | Read-only `master-dashboard-p2b5-exec-gate.sh` + manifest | Job names match required checks (when export exists) | N/A | N/A |
+| P2-U5 Inventory sync | Inventory file | Matches workflow YAML | Registry validator if arch touched | Revert doc |
 
-**Cross-workstream:** Any change to required check **names** needs Owner ruleset update (P0-04).  
-**Indicators:** median workflows per docs-only PR ↓; `ci-gate` still **100%** pass required on merge.
+**Cross-workstream:** No branch protection changes without P0-04; preserve required gate identities.  
+**Indicators:** executed job-minutes ↓ on qualified docs PRs; `ci-gate` **100%** success on every merge-bound PR.
 
 ---
 
@@ -66,8 +71,8 @@ MOI_REACTIVATED=NO
 
 | Unit | Scope paths | Acceptance | Tests | Rollback |
 |------|-------------|------------|-------|----------|
-| P3-U1 Recover script | `architecture/scripts/mce/*` | Idempotent ledger/locks/guard modes | `mechanical-conflict-recover.spec.sh` | Delete scripts |
-| P3-U2 Incident apply | Owning branches only | #2732→#2727→#2717 mergeable | moi-ledger-validate + P2B.5 green | Git revert on branch |
+| P3-U1 Recover script | `architecture/scripts/mce/*` | Idempotent ledger + structured `package.json` merge + lock regen + guard | Negative tests per P3 plan | Delete scripts |
+| P3-U2 Incident apply | Owning branches only | #2732→#2727→#2717 mergeable | validate + `npm ci` verify + P2B.5 green | Git revert on branch |
 
 **Indicators:** time-to-mergeable for ledger-blocked PRs ↓; zero HM row regressions on #2717 fix.
 
@@ -83,34 +88,39 @@ MOI_REACTIVATED=NO
 
 ---
 
-## Independent technical review (planning)
+## Independent technical review (planning + final seal deltas)
 
 | Area | Assessment | Residual risk |
 |------|------------|---------------|
-| Ledger fragments-only | Aligns with existing `ledger-lib.mjs` markers | P1-U2 enforcement mechanism must not false-positive reconcile PRs |
-| P2B.5 path narrowing | Standard Actions feature | Under-filter could skip needed jobs — mitigated by [`MCE_P2_CI_FAST_PATH_SAFETY.md`](MCE_P2_CI_FAST_PATH_SAFETY.md) |
-| Mechanical recover | Reuses validate/render | Operator skips render → hash fail (fail-closed) |
-| Coordinator V1.2 | Unchanged | Write-scope manifests still optional |
-| Parallel PRs | Ledger decoupling addresses root cause | Until P1 lands, incidents recur |
+| P1 validation decoupling (a/b/c) | **Sound** — separates event truth from optional render commit | P1-U5 implementation must not drop layer (c) on reconcile PRs |
+| P1-U5 mandatory | **Required** for fragments-only CI without ledger churn | Misconfigured path filters could skip layer (a) — forbidden |
+| Reconcile label ≠ authorization | **Correct** — reduces bypass | Coordinator must document reconcile PR admission |
+| Parallel-branch merge proof | **Necessary** acceptance test | Fixture maintenance |
+| P2 required gate preserved | Diff-aware gate + conditional jobs **preferred** over workflow paths-ignore | Classifier bugs → mitigated by UNKNOWN → full matrix |
+| P2 exec authority verify | Read-only manifest cross-check **appropriate** | Export still UNKNOWN until P0-04 |
+| P3 structured `package.json` merge | **Fixes** prior `npm ci` regen error | Three-way merge tooling must reject ambiguous deps |
+| Lock regen + `npm ci` verify | **Correct** npm semantics | Toolchain pin drift |
+| Mechanical recover | Reuses validate/render | Operator skips render on reconcile → hash fail |
 
-**Verdict:** Plan is **technically coherent** for phased implementation with separate admissions. **No MOI / infra expansion.**
+**Verdict (post-seal):** Plan remains **technically coherent**; final seal closes planning gaps on validation layers, CI gate preservation, and lock semantics. **No MOI / infra expansion.**
 
 ---
 
-## Independent security review (planning)
+## Independent security review (planning + final seal deltas)
 
 | Area | Assessment | Residual risk |
 |------|------------|---------------|
-| MOI retirement | P0-06 reaffirmed | Scripts must stay guarded by `moi-security-validate` |
-| Fast path | Cannot skip MOI security on script edits | Eligibility must exclude `architecture/scripts/moi/**` |
-| `pull_request_target` | Unchanged (i18n authority) | Out of MCE P2 scope — no weakening |
-| Ledger tamper | validate + hash unchanged | P3 script must not bypass validate |
-| Branch protection UNKNOWN | Admin export required | Merge without matching ruleset → procedural risk |
-| Foreign branch writes | Forbidden for MCE workers | Coordinator enforces ownership |
+| P1 label-only bypass removed | **Improves** posture | Reconcile admission discipline required |
+| Layer (a) always on fragments | Integrity unchanged | Must not weaken duplicate/ownership checks |
+| P2 pending required checks | **Fail-closed** rule blocks unsafe skips | Implementation review must enforce |
+| Skipped ≠ executed reporting | Reduces attestation fraud | Agent/process compliance |
+| P3 dep integrity rejects | Prevents silent dependency stripping | Merge script must not override FAIL |
+| Unauthorized historical edits test | Aligns with frozen snapshot policy | — |
+| MOI retirement / foreign branches | Unchanged | — |
 
-**Verdict:** **No material security objection** to plan-as-written; implementation must **fail-closed** on P2 path filters and P3 validate gates.
+**Verdict (post-seal):** **No material security objection** after deltas; implementation must enforce P1-U5, diff-aware P2 gate, and P3 fail-closed merges.
 
-**Material issues found in planning:** none requiring plan rewrite; P0-04 export remains **open** (procedural, not code).
+**Material issues resolved in seal:** `npm ci` ≠ lock regeneration; workflow-level skip vs pending checks; reconcile label insufficient for frozen edits. **P0-04 export** still **open**.
 
 ---
 
