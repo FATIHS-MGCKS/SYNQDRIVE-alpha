@@ -22,6 +22,6 @@ Recompute with repository script or:
 
 ## Reference digest (not part of hashed boundary)
 
-Latest certified digest at generation time: `33b024b5a8a129619b22a60e64cc5e2b1ada4182c4e74e72e6a83dcfab3b5eef`
+Latest certified digest at generation time: `cd13b3da283a61981a577983fb627b5345129e8bc71189af24f1134f4c023c57`
 
-Generated: 2026-12-15T08:14:06Z
+Generated: 2026-12-15T08:14:26Z
