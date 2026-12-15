@@ -6,6 +6,6 @@
 | `JOINT_SUB_STI_PLAN_READINESS` | **PENDING** (STI #2730 merge + reconciliation) |
 | `IMPLEMENTATION_AUTHORIZED` | **NO** |
 | `OWNER_PLAN_ADMISSION` | **NOT RECORDED** |
-| Plan digest | `3f5988561d0bcff15c9857a633e0f121a829613a47db9baac9e153a3696cbbc7` |
+| Plan digest | `33b024b5a8a129619b22a60e64cc5e2b1ada4182c4e74e72e6a83dcfab3b5eef` |
 
 Certified planning scope only. Next: SUB/STI reconciliation → Owner Plan Admission.

@@ -1,21 +1,27 @@
 # SUB-P2 plan content digest specification
 
-**Operation:** `SYNQDRIVE_SUB_P2_TARGETED_MASTER_PLAN_CLOSEOUT`
+**Operation:** `SYNQDRIVE_SUB_P2_RESIDUAL_CLOSEOUT` (R6)
 
 ## Boundary
 
 - **Directory:** `architecture/billing-saas/plans/subscription-management/`
 - **Include:** all files matching `SUB_P2_*` except:
-  - `SUB_P2_PLAN_MANIFEST.md` (contains digest — excluded to avoid self-reference)
-  - `SUB_P2_FINAL_PLAN_CERTIFICATION.md` (contains digest — excluded)
-  - `_*` generator scripts (excluded from certification boundary)
-- **Encoding:** UTF-8
-- **Line endings:** normalize CRLF → LF before hash
-- **Ordering:** lexicographic sort by basename
-- **Aggregation:** `SHA256( file1_normalized + "\n" + file2_normalized + ... )`
+  - `SUB_P2_PLAN_MANIFEST.md` (lists digest — excluded)
+  - `SUB_P2_FINAL_PLAN_CERTIFICATION.md` (lists digest — excluded)
+  - `SUB_P2_PLAN_CONTENT_DIGEST_SPEC.md` (**this file — excluded**; documents boundary only)
+  - `_*.py` generator scripts
+- **Encoding:** UTF-8; CRLF → LF before hash
+- **Ordering:** lexicographic basename sort
+- **Aggregation:** `SHA256( join with '\n' between whole file bodies )`
 
-## Current digest
+## Verification
 
-`3f5988561d0bcff15c9857a633e0f121a829613a47db9baac9e153a3696cbbc7`
+Recompute with repository script or:
 
-Generated: 2026-12-15T08:00:10Z
+`python3 -c` using same rules; compare to `SUB_P2_PLAN_MANIFEST.md` **Plan content SHA-256** field.
+
+## Reference digest (not part of hashed boundary)
+
+Latest certified digest at generation time: `33b024b5a8a129619b22a60e64cc5e2b1ada4182c4e74e72e6a83dcfab3b5eef`
+
+Generated: 2026-12-15T08:14:06Z

@@ -345,8 +345,8 @@
         "SUB-P2-PR-015"
       ],
       "pre": [
-        "OPD-02",
-        "delegation limits fail-closed"
+        "OPD-02 mechanics",
+        "fail-closed delegation until numeric thresholds Owner-approved"
       ],
       "scopeFiles": [
         "backend/src/modules/billing/**/free-license/**"
@@ -355,7 +355,7 @@
         "numeric delegation thresholds without Owner approval"
       ],
       "sf1Producer": false,
-      "autonomous": "ADDITIONAL_OWNER_DECISION_REQUIRED",
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
       "requiresGate": null,
       "producesMilestone": null,
       "contributesEvidenceToGate": null,
@@ -370,15 +370,12 @@
         "SUB-F-017"
       ],
       "deps": [
-        "SUB-P2-PR-001",
-        "CBE-GATE-SF1"
+        "SUB-P2-PR-001"
       ],
       "implementationDeps": [
         "SUB-P2-PR-001"
       ],
-      "acceptanceDeps": [
-        "STI-P2-PR-010"
-      ],
+      "acceptanceDeps": [],
       "pre": [
         "MILESTONE-SUB-DISCOUNT-COMMAND foundation before STI projection execution"
       ],
@@ -399,7 +396,7 @@
       "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
       "financialActivationBlockedUntil": [
         "STI-P2-PR-010",
-        "ACC-CAT-03"
+        "CAT-03"
       ]
     },
     {
@@ -446,14 +443,14 @@
         "SUB-P2-PR-030"
       ],
       "pre": [
-        "Owner policy on stacking if not in register — fail closed"
+        "Unapproved stacking combinations fail closed; new stacking Owner policy requires separate decision only if expanding beyond fail-closed deny"
       ],
       "scopeFiles": [
         "backend/src/modules/billing/discount-calculator.ts"
       ],
       "excluded": [],
       "sf1Producer": false,
-      "autonomous": "ADDITIONAL_OWNER_DECISION_REQUIRED",
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
       "requiresGate": null,
       "producesMilestone": null,
       "contributesEvidenceToGate": null,
@@ -712,12 +709,32 @@
         "SUB-F-026"
       ],
       "deps": [
+        "SUB-P2-PR-002",
+        "SUB-P2-PR-003",
+        "SUB-P2-PR-004",
         "SUB-P2-PR-010",
         "SUB-P2-PR-011",
+        "SUB-P2-PR-012",
+        "SUB-P2-PR-013",
+        "SUB-P2-PR-014",
+        "SUB-P2-PR-015",
+        "SUB-P2-PR-020",
+        "SUB-P2-PR-021",
+        "SUB-P2-PR-022",
+        "SUB-P2-PR-029",
         "SUB-P2-PR-030",
+        "SUB-P2-PR-031",
+        "SUB-P2-PR-032",
+        "SUB-P2-PR-033",
+        "SUB-P2-PR-040",
+        "SUB-P2-PR-041",
+        "SUB-P2-PR-042",
         "SUB-P2-PR-043",
         "SUB-P2-PR-044",
+        "SUB-P2-PR-045",
         "SUB-P2-PR-046",
+        "SUB-P2-PR-047",
+        "STI-P2-PR-003",
         "STI-P2-PR-012",
         "STI-P2-PR-014"
       ],
@@ -732,7 +749,39 @@
       "producesMilestone": null,
       "contributesEvidenceToGate": null,
       "certifiesGate": null,
-      "certificationBarrier": "Final application E2E — all relevant UX slices merged"
+      "certificationBarrier": "Final application E2E — all relevant UX slices merged",
+      "implementationDeps": [
+        "SUB-P2-PR-002",
+        "SUB-P2-PR-003",
+        "SUB-P2-PR-004",
+        "SUB-P2-PR-010",
+        "SUB-P2-PR-011",
+        "SUB-P2-PR-012",
+        "SUB-P2-PR-013",
+        "SUB-P2-PR-014",
+        "SUB-P2-PR-015",
+        "SUB-P2-PR-020",
+        "SUB-P2-PR-021",
+        "SUB-P2-PR-022",
+        "SUB-P2-PR-029",
+        "SUB-P2-PR-030",
+        "SUB-P2-PR-031",
+        "SUB-P2-PR-032",
+        "SUB-P2-PR-033",
+        "SUB-P2-PR-040",
+        "SUB-P2-PR-041",
+        "SUB-P2-PR-042",
+        "SUB-P2-PR-043",
+        "SUB-P2-PR-044",
+        "SUB-P2-PR-045",
+        "SUB-P2-PR-046",
+        "SUB-P2-PR-047"
+      ],
+      "acceptanceDeps": [
+        "STI-P2-PR-003",
+        "STI-P2-PR-012",
+        "STI-P2-PR-014"
+      ]
     },
     {
       "id": "SUB-P2-PR-051",
@@ -742,7 +791,10 @@
       "deps": [
         "SUB-P2-PR-015",
         "SUB-P2-PR-022",
-        "SUB-P2-PR-030"
+        "SUB-P2-PR-029",
+        "SUB-P2-PR-030",
+        "SUB-P2-PR-020",
+        "SUB-P2-PR-010"
       ],
       "pre": [],
       "scopeFiles": [
@@ -755,7 +807,16 @@
       "producesMilestone": null,
       "contributesEvidenceToGate": null,
       "certifiesGate": null,
-      "certificationBarrier": "Security acceptance — all new sensitive mutations"
+      "certificationBarrier": "Security acceptance — all new sensitive mutations",
+      "implementationDeps": [
+        "SUB-P2-PR-015",
+        "SUB-P2-PR-022",
+        "SUB-P2-PR-029",
+        "SUB-P2-PR-030",
+        "SUB-P2-PR-020",
+        "SUB-P2-PR-010"
+      ],
+      "acceptanceDeps": []
     },
     {
       "id": "SUB-P2-PR-052",
@@ -768,6 +829,11 @@
       "deps": [
         "SUB-P2-PR-050",
         "SUB-P2-PR-051",
+        "SUB-P2-PR-020",
+        "SUB-P2-PR-029",
+        "SUB-P2-PR-030",
+        "SUB-P2-PR-031",
+        "SUB-P2-PR-033",
         "STI-P2-PR-010",
         "STI-P2-PR-016",
         "STI-P2-PR-024"
@@ -784,12 +850,27 @@
         "production F.S Mobility mutations"
       ],
       "sf1Producer": false,
-      "autonomous": "STRIPE_TEST_ADMISSION_REQUIRED",
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
       "requiresGate": null,
       "producesMilestone": null,
       "contributesEvidenceToGate": null,
       "certifiesGate": null,
-      "certificationBarrier": "Joint financial truth + runtime evidence (F-030)"
+      "certificationBarrier": "Joint financial truth + runtime evidence (F-030)",
+      "stripeTestExecutionAuthorization": "STRIPE_TEST_ADMISSION_REQUIRED",
+      "implementationDeps": [
+        "SUB-P2-PR-050",
+        "SUB-P2-PR-051",
+        "SUB-P2-PR-020",
+        "SUB-P2-PR-029",
+        "SUB-P2-PR-030",
+        "SUB-P2-PR-031",
+        "SUB-P2-PR-033"
+      ],
+      "acceptanceDeps": [
+        "STI-P2-PR-010",
+        "STI-P2-PR-016",
+        "STI-P2-PR-024"
+      ]
     },
     {
       "id": "SUB-P2-PR-053",
@@ -800,10 +881,22 @@
       ],
       "deps": [
         "SUB-P2-PR-005",
-        "SUB-P2-PR-052",
+        "SUB-P2-PR-012",
+        "SUB-P2-PR-013",
         "SUB-P2-PR-020",
+        "SUB-P2-PR-021",
         "SUB-P2-PR-022",
-        "SUB-P2-PR-033"
+        "SUB-P2-PR-029",
+        "SUB-P2-PR-030",
+        "SUB-P2-PR-031",
+        "SUB-P2-PR-033",
+        "SUB-P2-PR-046",
+        "SUB-P2-PR-050",
+        "SUB-P2-PR-051",
+        "SUB-P2-PR-052",
+        "STI-P2-PR-010",
+        "STI-P2-PR-016",
+        "STI-P2-PR-024"
       ],
       "pre": [
         "PRODUCTION_ADMISSION_REQUIRED for deploy claims"
@@ -815,12 +908,34 @@
         "autonomous production deploy"
       ],
       "sf1Producer": false,
-      "autonomous": "PRODUCTION_ADMISSION_REQUIRED",
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
       "requiresGate": null,
       "producesMilestone": null,
       "contributesEvidenceToGate": null,
       "certifiesGate": null,
-      "certificationBarrier": "Release readiness — all mandatory certification PRs"
+      "certificationBarrier": "Release readiness — all mandatory certification PRs",
+      "implementationDeps": [
+        "SUB-P2-PR-005",
+        "SUB-P2-PR-012",
+        "SUB-P2-PR-013",
+        "SUB-P2-PR-020",
+        "SUB-P2-PR-021",
+        "SUB-P2-PR-022",
+        "SUB-P2-PR-029",
+        "SUB-P2-PR-030",
+        "SUB-P2-PR-031",
+        "SUB-P2-PR-033",
+        "SUB-P2-PR-046",
+        "SUB-P2-PR-050",
+        "SUB-P2-PR-051",
+        "SUB-P2-PR-052"
+      ],
+      "acceptanceDeps": [
+        "STI-P2-PR-010",
+        "STI-P2-PR-016",
+        "STI-P2-PR-024"
+      ],
+      "productionDeployAuthorization": "PRODUCTION_ADMISSION_REQUIRED"
     },
     {
       "id": "SUB-P2-PR-099",
@@ -855,5 +970,7 @@
     "producesGate": "N/A for SUB (SF1 outcome via PR-005 contributes)",
     "contributesEvidenceToGate": "SF1 certification evidence slice",
     "certifiesGate": "Emits gate certification attestation (PR-005 only)"
-  }
+  },
+  "residualCloseout": "SYNQDRIVE_SUB_P2_RESIDUAL_CLOSEOUT",
+  "generatedAt": "2026-12-15T08:13:40Z"
 }

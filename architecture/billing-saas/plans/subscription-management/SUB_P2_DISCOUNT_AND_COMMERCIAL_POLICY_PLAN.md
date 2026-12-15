@@ -6,7 +6,7 @@
 
 - Master-only mutation paths with MFA + IAM slugs (PR-015).
 - Local DB is SSOT for commercial discount intent; **Stripe coupon/application via STI-P2-PR-010** only.
-- Expiry evaluation at query time (F-017); no silent recurring charge resume without projection success.
+- Persisted discount lifecycle + expiry (F-017); commercial block on projection failure (CAT-03 / OPD-03); no silent charge resume.
 
 ## Dunning / grace (PR-020)
 

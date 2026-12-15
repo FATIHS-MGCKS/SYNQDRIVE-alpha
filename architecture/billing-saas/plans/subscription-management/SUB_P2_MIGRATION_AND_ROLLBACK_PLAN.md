@@ -13,13 +13,13 @@ Expand/contract per implementation PR. Schema inspection baseline: `backend/pris
 | Slice | Existing | Target | Owner PR | Expand/contract | Backfill | Rollback |
 |-------|----------|--------|----------|-----------------|----------|----------|
 | Lifecycle commands + idempotency | `BillingCommand` | validated ingress + idempotency keys | PR-002, PR-003 | expand nullable → enforce | replay-safe keys | disable ingress flag |
-| Outbox `aggregateId` | may use Stripe sub id in payload | UUID `billingSubscriptionId` only | PR-004 | **verify column need** — prefer in-payload fix + validation before new UUID column | script if column added | flag revert emitter; STI listener tolerant |
+| Outbox `aggregateId` | may use Stripe sub id in payload | UUID `billingSubscriptionId` only | PR-004 | **verify column need** — prefer in-payload fix + validation before new UUID column | script if column added | disable publisher flag; STI listener must reject non-UUID aggregateId (no sub_* replay) |
 | Outbox sequence/version | partial | monotonic seq + schema version | PR-004 | expand | none | revert publisher |
 | Inconsistent org product/sub states | live drift | reconciliation job + guard | PR-012, PR-013 | read-only report then fix | cohort backfill | halt job |
 | Entitlement bridge | resolver-only | bridge + shadow compare | PR-010–013 | flag per org | shadow metrics | flip flag to legacy **with commercial block** if bridge unsafe |
 | Grace anchor + scheduling | implicit | persisted anchor, calendar days | PR-020, PR-021 | new columns/tables | anchor from first failure event | freeze reminders; no anchor reset |
 | Notification idempotency | partial | idempotent reminder rows | PR-021 | expand | none | disable notifier |
-| Free license scope/audit | admin actions | OPD-02 fail-closed delegation + audit | PR-022, PR-023 | expand audit | none | revoke grants via admin |
+| Free license scope/audit | admin actions | OPD-02 fail-closed delegation + audit | PR-022 | expand audit | none | revoke grants via admin |
 | Discount lifecycle | query-time expiry risk | persisted lifecycle + commercial block | PR-029–031 | expand audit columns | reconcile expired | disable discount emitter; block charges if OPD-03 |
 | Commercial condition history | sparse | append-only history | PR-031 | new table | optional backfill | read-only history preserved |
 | Pricebook assignments | existing services | governed resolver path | PR-033 | compatible | none | revert resolver flag |
@@ -42,7 +42,7 @@ Semantics: **calendar days**; grace anchor **cannot reset** on repeated failures
 
 ## OPD-02 — Free licenses and delegation
 
-**PR-022** (governance mechanics), **PR-023** (persistence/audit). Fail-closed numerical delegation limits until Owner sets thresholds — **does not block** mechanic implementation.
+**PR-022** (governance mechanics), **PR-022** (persistence/audit combined). Fail-closed numerical delegation limits until Owner sets thresholds — **does not block** mechanic implementation.
 
 Employee authorization, Owner approval for indefinite grants, step-up MFA, mandatory justification, org+product scope, expiration/revocation, admin suspension precedence, no auto-conversion to paid, distinct from trials/test/100% discounts.
 

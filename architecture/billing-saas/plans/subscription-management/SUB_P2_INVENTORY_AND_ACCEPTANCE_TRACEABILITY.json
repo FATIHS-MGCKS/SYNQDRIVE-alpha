@@ -1,6 +1,6 @@
 {
-  "schema": "sub.p2.inventory_acceptance_traceability.v2",
-  "generatedAt": "2026-12-15T07:59:40Z",
+  "schema": "sub.p2.inventory_acceptance_traceability.v3",
+  "generatedAt": "2026-12-15T08:13:40Z",
   "inventoryItemsTotal": 48,
   "auditPackagesTotal": 14,
   "sharedInterfacesTotal": 10,
@@ -460,124 +460,148 @@
     {
       "id": "SUB-A01",
       "disposition": "PRESERVE_AND_REGRESSION_TEST",
-      "implementationPr": "multiple"
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
     },
     {
       "id": "SUB-A02",
       "disposition": "PRESERVE_AND_REGRESSION_TEST",
-      "implementationPr": "multiple"
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
     },
     {
       "id": "SUB-A03",
       "disposition": "PRESERVE_AND_REGRESSION_TEST",
-      "implementationPr": "multiple"
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
     },
     {
       "id": "SUB-A04",
       "disposition": "PRESERVE_AND_REGRESSION_TEST",
-      "implementationPr": "multiple"
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
     },
     {
       "id": "SUB-A05",
       "disposition": "PRESERVE_AND_REGRESSION_TEST",
-      "implementationPr": "multiple"
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
     },
     {
       "id": "SUB-A06",
       "disposition": "PRESERVE_AND_REGRESSION_TEST",
-      "implementationPr": "multiple"
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
     },
     {
       "id": "SUB-A07",
       "disposition": "PRESERVE_AND_REGRESSION_TEST",
-      "implementationPr": "multiple"
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
     },
     {
       "id": "SUB-A08",
       "disposition": "PRESERVE_AND_REGRESSION_TEST",
-      "implementationPr": "multiple"
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
     },
     {
       "id": "SUB-A09",
       "disposition": "PRESERVE_AND_REGRESSION_TEST",
-      "implementationPr": "multiple"
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
     },
     {
       "id": "SUB-A10",
       "disposition": "PRESERVE_AND_REGRESSION_TEST",
-      "implementationPr": "multiple"
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
     },
     {
       "id": "SUB-A11",
       "disposition": "PRESERVE_AND_REGRESSION_TEST",
-      "implementationPr": "multiple"
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
     },
     {
       "id": "SUB-A12",
       "disposition": "PRESERVE_AND_REGRESSION_TEST",
-      "implementationPr": "multiple"
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
     },
     {
       "id": "SUB-A13",
       "disposition": "PRESERVE_AND_REGRESSION_TEST",
-      "implementationPr": "multiple"
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
     },
     {
       "id": "SUB-A14",
       "disposition": "PRESERVE_AND_REGRESSION_TEST",
-      "implementationPr": "multiple"
+      "implementationPr": "SUB-P2-PR-050",
+      "acceptanceTier": "T2"
     }
   ],
   "sharedInterfaceRows": [
     {
       "id": "G-01",
       "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
-      "notes": "see SUB_P2_STI_PEER_ALIGNMENT_REGISTER.md"
+      "implementationPr": "STI-P2-PR-003",
+      "contract": "lifecycle-command ingress"
     },
     {
       "id": "G-02",
-      "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
-      "notes": "see SUB_P2_STI_PEER_ALIGNMENT_REGISTER.md"
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-004",
+      "contract": "subscription-changed outbox"
     },
     {
       "id": "G-03",
-      "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
-      "notes": "see SUB_P2_STI_PEER_ALIGNMENT_REGISTER.md"
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-029",
+      "contract": "discount-projection command"
     },
     {
       "id": "G-04",
       "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
-      "notes": "see SUB_P2_STI_PEER_ALIGNMENT_REGISTER.md"
+      "implementationPr": "STI-P2-PR-010",
+      "contract": "Stripe discount projection"
     },
     {
       "id": "G-05",
       "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
-      "notes": "see SUB_P2_STI_PEER_ALIGNMENT_REGISTER.md"
+      "implementationPr": "STI-P2-PR-012",
+      "contract": "payment method mirror"
     },
     {
       "id": "G-06",
       "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
-      "notes": "see SUB_P2_STI_PEER_ALIGNMENT_REGISTER.md"
+      "implementationPr": "STI-P2-PR-014",
+      "contract": "invoice mirror"
     },
     {
       "id": "G-07",
       "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
-      "notes": "see SUB_P2_STI_PEER_ALIGNMENT_REGISTER.md"
+      "implementationPr": "STI-P2-PR-016",
+      "contract": "dunning/settlement"
     },
     {
       "id": "G-08",
-      "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
-      "notes": "see SUB_P2_STI_PEER_ALIGNMENT_REGISTER.md"
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-010",
+      "contract": "entitlement bridge"
     },
     {
       "id": "G-09",
       "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
-      "notes": "see SUB_P2_STI_PEER_ALIGNMENT_REGISTER.md"
+      "implementationPr": "STI-P2-PR-024",
+      "contract": "joint acceptance"
     },
     {
       "id": "G-10",
       "disposition": "PEER_IMPLEMENTATION_DEPENDENCY",
-      "notes": "see SUB_P2_STI_PEER_ALIGNMENT_REGISTER.md"
+      "implementationPr": "STI-P2-PR-022",
+      "contract": "OPD-04 catalog prod gate"
     }
   ],
   "unverifiedRiskRows": [
@@ -642,57 +666,79 @@
     {
       "id": "OBS-001",
       "disposition": "IMPLEMENT",
-      "jaId": "JA-OBS-001"
+      "jaId": "JA-OBS-001",
+      "implementationPr": "SUB-P2-PR-052",
+      "findingRef": "UR-001"
     },
     {
       "id": "OBS-002",
       "disposition": "IMPLEMENT",
-      "jaId": "JA-OBS-002"
+      "jaId": "JA-OBS-002",
+      "implementationPr": "SUB-P2-PR-010",
+      "findingRef": "SUB-F-001"
     },
     {
       "id": "OBS-003",
       "disposition": "IMPLEMENT",
-      "jaId": "JA-OBS-003"
+      "jaId": "JA-OBS-003",
+      "implementationPr": "SUB-P2-PR-010",
+      "findingRef": "SUB-F-001"
     },
     {
       "id": "OBS-004",
       "disposition": "IMPLEMENT",
-      "jaId": "JA-OBS-004"
+      "jaId": "JA-OBS-004",
+      "implementationPr": "SUB-P2-PR-030",
+      "findingRef": "SUB-F-016"
     },
     {
       "id": "OBS-005",
       "disposition": "IMPLEMENT",
-      "jaId": "JA-OBS-005"
+      "jaId": "JA-OBS-005",
+      "implementationPr": "SUB-P2-PR-030",
+      "findingRef": "SUB-F-017"
     },
     {
       "id": "OBS-006",
       "disposition": "IMPLEMENT",
-      "jaId": "JA-OBS-006"
+      "jaId": "JA-OBS-006",
+      "implementationPr": "SUB-P2-PR-041",
+      "findingRef": "SUB-F-007"
     },
     {
       "id": "OBS-007",
       "disposition": "IMPLEMENT",
-      "jaId": "JA-OBS-007"
+      "jaId": "JA-OBS-007",
+      "implementationPr": "SUB-P2-PR-043",
+      "findingRef": "SUB-F-009"
     },
     {
       "id": "OBS-008",
       "disposition": "IMPLEMENT",
-      "jaId": "JA-OBS-008"
+      "jaId": "JA-OBS-008",
+      "implementationPr": "SUB-P2-PR-045",
+      "findingRef": "SUB-F-010"
     },
     {
       "id": "OBS-009",
       "disposition": "IMPLEMENT",
-      "jaId": "JA-OBS-009"
+      "jaId": "JA-OBS-009",
+      "implementationPr": "SUB-P2-PR-044",
+      "findingRef": "SUB-F-021"
     },
     {
       "id": "OBS-010",
       "disposition": "IMPLEMENT",
-      "jaId": "JA-OBS-010"
+      "jaId": "JA-OBS-010",
+      "implementationPr": "SUB-P2-PR-043",
+      "findingRef": "SUB-F-022"
     },
     {
       "id": "OBS-011",
       "disposition": "IMPLEMENT",
-      "jaId": "JA-OBS-011"
+      "jaId": "JA-OBS-011",
+      "implementationPr": "SUB-P2-PR-053",
+      "findingRef": "SUB-F-027"
     }
   ],
   "scenarioRows": [
@@ -795,6 +841,68 @@
       "id": "SC-20",
       "disposition": "REGRESSION_ACCEPTANCE",
       "jaId": "JA-SC-20"
+    }
+  ],
+  "historicalFindingRows": [
+    {
+      "id": "HF-004",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-010",
+      "mapsTo": "SUB-F-001"
+    },
+    {
+      "id": "HF-005",
+      "disposition": "RUNTIME_EVIDENCE_REQUIRED",
+      "implementationPr": "SUB-P2-PR-053",
+      "mapsTo": "SUB-F-027"
+    },
+    {
+      "id": "HF-006",
+      "disposition": "RUNTIME_EVIDENCE_REQUIRED",
+      "implementationPr": "SUB-P2-PR-053",
+      "mapsTo": "SUB-F-027"
+    },
+    {
+      "id": "HF-007",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-002",
+      "mapsTo": "SUB-F-005,SUB-F-006"
+    },
+    {
+      "id": "HF-008",
+      "disposition": "AUTHORITY_BOUNDARY",
+      "implementationPr": "SUB-P2-PR-033",
+      "mapsTo": "OPD-05 preserve"
+    },
+    {
+      "id": "HF-009",
+      "disposition": "DOCUMENTATION_RECONCILIATION",
+      "implementationPr": "SUB-P2-PR-099",
+      "mapsTo": "registry note"
+    },
+    {
+      "id": "HF-011",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-003",
+      "mapsTo": "SUB-F-005"
+    },
+    {
+      "id": "HF-012",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-011",
+      "mapsTo": "SUB-F-004"
+    },
+    {
+      "id": "HF-013",
+      "disposition": "IMPLEMENT",
+      "implementationPr": "SUB-P2-PR-050",
+      "mapsTo": "SUB-F-026"
+    },
+    {
+      "id": "HF-014",
+      "disposition": "DOCUMENTATION_RECONCILIATION",
+      "implementationPr": "SUB-P2-PR-099",
+      "mapsTo": "SUB-F-028"
     }
   ]
 }
