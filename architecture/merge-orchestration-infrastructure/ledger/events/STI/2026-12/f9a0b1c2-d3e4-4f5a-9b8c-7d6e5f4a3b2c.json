@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f9a0b1c2-d3e4-4f5a-9b8c-7d6e5f4a3b2c",
+  "workstream_id": "STI",
+  "occurred_at": "2026-12-15T12:18:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "STI-P2-OWNER-PLAN-ADMISSION-MERGED",
+      "2026-12-15",
+      "Stripe Integration (billing-saas)",
+      "[#2737](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2737)",
+      "STI-OD-PLAN-ADMIT Owner merge; merge `5a5ca6df51fa069efd5eb0fcc12b300d2efb3ae8`; MOI ledger render repair follows in corrective PR",
+      "**MERGED**",
+      "**NO** (coordinated SUB #2736 OPEN)",
+      "**NOT_STARTED**",
+      "STI autonomous scope effective subject to gates; ledger tail regenerated",
+      "[`STI_P2_OWNER_PLAN_ADMISSION_RECORD.md`](../../billing-saas/audits/stripe-integration/evidence/STI_P2_OWNER_PLAN_ADMISSION_RECORD.md)",
+      "MOI ledger validate/render after fragment append",
+      "MOI reconciliation PR; SUB admission; STI-P2-PR-001"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/audits/stripe-integration/evidence/STI_P2_OWNER_PLAN_ADMISSION_RECORD.md",
+    "architecture/billing-saas/audits/stripe-integration/evidence/STI_P2_POST_MERGE_MOI_LEDGER_RECONCILIATION_2026-12-15.md"
+  ]
+}
