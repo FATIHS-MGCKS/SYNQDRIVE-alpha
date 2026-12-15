@@ -1,0 +1,18 @@
+{
+  "schema": "sub.p2.inventory_acceptance_traceability.v1",
+  "inventoryItemsTotal": 48,
+  "auditPackagesTotal": 14,
+  "sharedInterfacesTotal": 10,
+  "historicalFindingsApplicable": 10,
+  "ownerObservationsTotal": 11,
+  "e2eScenariosTotal": 20,
+  "unverifiedRisksTotal": 8,
+  "contractAcceptanceTests": [
+    "CAT-01",
+    "CAT-02",
+    "CAT-03",
+    "CAT-04",
+    "CAT-05"
+  ],
+  "note": "Full row-level mapping in SUB_P1_* audit artifacts; SUB-P2 execution register links findings to PRs."
+}

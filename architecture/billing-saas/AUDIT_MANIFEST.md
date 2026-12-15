@@ -18,6 +18,7 @@
 | CBE_P2_INTEGRATION_AUDIT | 2026-12-14 — cross-workstream STI+SUB integration reconciliation (read-only); [`audits/commercial-billing-e2e/CBE_P2_INTEGRATION_AUDIT_MANIFEST.md`](audits/commercial-billing-e2e/CBE_P2_INTEGRATION_AUDIT_MANIFEST.md) @ baseline `57dfc081a` |
 | CBE_P3_TARGET_ARCHITECTURE | 2026-12-15 — Owner-approved decisions (7/7) + coordinated STI/SUB target architecture (design); [`audits/commercial-billing-e2e/CBE_P3_FINAL_ARCHITECTURE_CERTIFICATION.md`](audits/commercial-billing-e2e/CBE_P3_FINAL_ARCHITECTURE_CERTIFICATION.md) @ baseline `be703ebdb` |
 | CBE_P3_COMMERCIAL_POLICY_CLOSEOUT | 2026-12-15 — OPD-01/02 Owner-approved commercial policies (9/9 total approvals); [`audits/commercial-billing-e2e/CBE_P3_FINAL_COMMERCIAL_POLICY_CERTIFICATION.md`](audits/commercial-billing-e2e/CBE_P3_FINAL_COMMERCIAL_POLICY_CERTIFICATION.md) @ baseline `1334819f7` |
+| SUB_P2_MASTER_PLAN | 2026-12-15 — SUB master implementation plan (planning only); [`plans/subscription-management/SUB_P2_MASTER_IMPLEMENTATION_PLAN.md`](plans/subscription-management/SUB_P2_MASTER_IMPLEMENTATION_PLAN.md) @ baseline `1412e288a` |
 
 ## Scope (repository, confirmed)
 

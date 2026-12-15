@@ -1,0 +1,690 @@
+{
+  "schema": "sub.p2.execution_phase_register.v1",
+  "workstream": "SUB",
+  "phase": "SUB-P2",
+  "implementationPhasesTotal": 19,
+  "implementationPrsTotal": 30,
+  "boundaryPrsTotal": 1,
+  "sharedFoundationGate": "CBE-GATE-SF1",
+  "nonCircularRationale": "PR-001..004 are SF1 producers; PR-005 certifies SF1 after STI-P2-PR-003; PR-003 adapter does not require SF1 certified as its admission precondition. Downstream PR-010+ consume SF1 gate.",
+  "implementationPullRequests": [
+    {
+      "id": "SUB-P2-PR-001",
+      "phase": "PH-A-CONTRACT",
+      "title": "Seal CBE shared contracts and SUB type exports",
+      "findings": [],
+      "deps": [],
+      "pre": [
+        "Owner Plan Admission"
+      ],
+      "scopeFiles": [
+        "architecture/billing-saas/contracts/cbe/**",
+        "backend/src/modules/billing/contracts/cbe/**"
+      ],
+      "excluded": [
+        "STI stripe adapters",
+        "runtime Stripe API calls"
+      ],
+      "sf1Producer": true,
+      "gate": null,
+      "autonomous": "AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-002",
+      "phase": "PH-A-LIFE",
+      "title": "Canonical lifecycle command ingress and validation",
+      "findings": [
+        "SUB-F-005",
+        "SUB-F-006",
+        "SUB-F-011",
+        "SUB-F-012"
+      ],
+      "deps": [
+        "SUB-P2-PR-001"
+      ],
+      "pre": [
+        "STI-P2-PR-002 merged or interface-ready"
+      ],
+      "scopeFiles": [
+        "backend/src/modules/billing/subscription-lifecycle.service.ts",
+        "backend/src/modules/billing/domain/subscription-lifecycle.ts",
+        "backend/src/modules/billing/billing.controller.ts"
+      ],
+      "excluded": [
+        "direct Stripe subscription writes"
+      ],
+      "sf1Producer": true,
+      "gate": null,
+      "autonomous": "AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-003",
+      "phase": "PH-A-LIFE",
+      "title": "Retire legacy subscription creation bypass",
+      "findings": [
+        "SUB-F-005"
+      ],
+      "deps": [
+        "SUB-P2-PR-002"
+      ],
+      "pre": [],
+      "scopeFiles": [
+        "backend/src/modules/billing/billing.service.ts",
+        "backend/src/modules/billing/billing.controller.ts"
+      ],
+      "excluded": [],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-004",
+      "phase": "PH-A-OUTBOX",
+      "title": "Atomic subscription-changed outbox with UUID aggregateId",
+      "findings": [
+        "SUB-F-006"
+      ],
+      "deps": [
+        "SUB-P2-PR-002"
+      ],
+      "pre": [],
+      "scopeFiles": [
+        "backend/src/modules/billing/domain/billing-outbox.ts",
+        "backend/src/modules/billing/events/billing-event.publisher.ts"
+      ],
+      "excluded": [
+        "STI sync listener (STI owned)"
+      ],
+      "sf1Producer": true,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-005",
+      "phase": "PH-A-SF1",
+      "title": "SF1 joint certification evidence (CAT-01/02)",
+      "findings": [],
+      "deps": [
+        "SUB-P2-PR-004",
+        "STI-P2-PR-003"
+      ],
+      "pre": [
+        "SUB ingress + STI adapter wired"
+      ],
+      "scopeFiles": [
+        "architecture/billing-saas/contracts/cbe/**",
+        "backend/src/modules/billing/**/*.spec.ts"
+      ],
+      "excluded": [
+        "production deploy"
+      ],
+      "sf1Producer": false,
+      "gate": "CBE-GATE-SF1",
+      "autonomous": "CROSS_WORKSTREAM_GATE_REQUIRED"
+    },
+    {
+      "id": "SUB-P2-PR-010",
+      "phase": "PH-B-BRIDGE",
+      "title": "EntitlementBridgeService effective decision path",
+      "findings": [
+        "SUB-F-001",
+        "SUB-F-003",
+        "SUB-F-029"
+      ],
+      "deps": [
+        "CBE-GATE-SF1"
+      ],
+      "pre": [],
+      "scopeFiles": [
+        "backend/src/modules/billing/billing-entitlement-resolver.service.ts",
+        "backend/src/modules/billing/entitlement-migration.registry.ts"
+      ],
+      "excluded": [
+        "STI provider modules"
+      ],
+      "sf1Producer": false,
+      "gate": "CBE-GATE-SF1",
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-011",
+      "phase": "PH-B-CPA",
+      "title": "Conditional product activation and assign path convergence",
+      "findings": [
+        "SUB-F-002",
+        "SUB-F-004"
+      ],
+      "deps": [
+        "SUB-P2-PR-010"
+      ],
+      "pre": [],
+      "scopeFiles": [
+        "backend/src/modules/products/products.service.ts",
+        "backend/src/modules/billing/master-subscription.controller.ts"
+      ],
+      "excluded": [
+        "Pricebook mutation authority"
+      ],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-012",
+      "phase": "PH-B-GUARD",
+      "title": "Product guards: Rental, Fleet, expiration enforcement",
+      "findings": [
+        "SUB-F-014",
+        "SUB-F-015"
+      ],
+      "deps": [
+        "SUB-P2-PR-010"
+      ],
+      "pre": [],
+      "scopeFiles": [
+        "backend/src/modules/products/product-license.guard.ts",
+        "backend/src/modules/fleet/**/guards/**"
+      ],
+      "excluded": [],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-013",
+      "phase": "PH-B-MIG",
+      "title": "Entitlement shadow compare and legacy path retirement",
+      "findings": [
+        "SUB-F-029"
+      ],
+      "deps": [
+        "SUB-P2-PR-010"
+      ],
+      "pre": [],
+      "scopeFiles": [
+        "backend/src/modules/billing/entitlement-migration.registry.ts"
+      ],
+      "excluded": [],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-014",
+      "phase": "PH-B-BRIDGE",
+      "title": "Trial semantics alignment across resolver and guards",
+      "findings": [
+        "SUB-F-013"
+      ],
+      "deps": [
+        "SUB-P2-PR-010"
+      ],
+      "pre": [],
+      "scopeFiles": [
+        "backend/src/modules/billing/domain/billing-entitlements.ts",
+        "backend/src/core/entitlements/**"
+      ],
+      "excluded": [],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-015",
+      "phase": "PH-B-IAM",
+      "title": "Billing financial permission enforcement matrix",
+      "findings": [],
+      "deps": [
+        "CBE-GATE-SF1"
+      ],
+      "pre": [
+        "IAM authority slug coordination"
+      ],
+      "scopeFiles": [
+        "backend/src/modules/billing/billing.permissions.matrix.spec.ts",
+        "backend/src/modules/billing/**.controller.ts"
+      ],
+      "excluded": [
+        "parallel permission engine"
+      ],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-020",
+      "phase": "PH-B-DUN",
+      "title": "Grace period and dunning state (OPD-01)",
+      "findings": [],
+      "deps": [
+        "SUB-P2-PR-010",
+        "STI-P2-PR-016"
+      ],
+      "pre": [
+        "OPD-01"
+      ],
+      "scopeFiles": [
+        "backend/src/modules/billing/**/dunning/**",
+        "backend/src/modules/billing/subscription-lifecycle.service.ts"
+      ],
+      "excluded": [
+        "STI Smart Retry config"
+      ],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-021",
+      "phase": "PH-B-DUN",
+      "title": "Idempotent dunning notifications schedule",
+      "findings": [],
+      "deps": [
+        "SUB-P2-PR-020"
+      ],
+      "pre": [
+        "OPD-01"
+      ],
+      "scopeFiles": [
+        "backend/src/modules/billing/email/**"
+      ],
+      "excluded": [],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-022",
+      "phase": "PH-B-FREE",
+      "title": "Free-license governance (OPD-02)",
+      "findings": [],
+      "deps": [
+        "SUB-P2-PR-010",
+        "SUB-P2-PR-015"
+      ],
+      "pre": [
+        "OPD-02",
+        "delegation limits fail-closed"
+      ],
+      "scopeFiles": [
+        "backend/src/modules/billing/**/free-license/**"
+      ],
+      "excluded": [
+        "numeric delegation thresholds without Owner approval"
+      ],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "ADDITIONAL_OWNER_DECISION_REQUIRED"
+    },
+    {
+      "id": "SUB-P2-PR-030",
+      "phase": "PH-C-DISC",
+      "title": "Commercial discount commands and lifecycle",
+      "findings": [
+        "SUB-F-016",
+        "SUB-F-017",
+        "SUB-F-018"
+      ],
+      "deps": [
+        "CBE-GATE-SF1",
+        "STI-P2-PR-010"
+      ],
+      "pre": [
+        "OPD-03"
+      ],
+      "scopeFiles": [
+        "backend/src/modules/billing/billing-subscription-admin.service.ts",
+        "backend/src/modules/billing/discount-*.ts"
+      ],
+      "excluded": [
+        "Stripe coupon API (STI)"
+      ],
+      "sf1Producer": false,
+      "gate": "CBE-GATE-SF1",
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-031",
+      "phase": "PH-C-DISC",
+      "title": "Discount stacking and replacement policy enforcement",
+      "findings": [
+        "SUB-F-019"
+      ],
+      "deps": [
+        "SUB-P2-PR-030"
+      ],
+      "pre": [
+        "Owner policy on stacking if not in register \u2014 fail closed"
+      ],
+      "scopeFiles": [
+        "backend/src/modules/billing/discount-calculator.ts"
+      ],
+      "excluded": [],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "ADDITIONAL_OWNER_DECISION_REQUIRED"
+    },
+    {
+      "id": "SUB-P2-PR-032",
+      "phase": "PH-C-DISC",
+      "title": "Financial previews for contract and discount changes",
+      "findings": [
+        "SUB-F-016"
+      ],
+      "deps": [
+        "SUB-P2-PR-030"
+      ],
+      "pre": [],
+      "scopeFiles": [
+        "backend/src/modules/billing/pricing-resolver.service.ts"
+      ],
+      "excluded": [],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-033",
+      "phase": "PH-C-PRICE",
+      "title": "Pricebook consumption and billable-vehicle as-of consistency",
+      "findings": [
+        "SUB-F-020"
+      ],
+      "deps": [
+        "CBE-GATE-SF1"
+      ],
+      "pre": [
+        "Pricebook P3\u2013P7 admitted plan unchanged"
+      ],
+      "scopeFiles": [
+        "backend/src/modules/billing/pricing-resolver.service.ts",
+        "backend/src/modules/billing/domain/billing-base-subscription-item-as-of.ts"
+      ],
+      "excluded": [
+        "Pricebook CRUD",
+        "OPD-04 production catalog arm"
+      ],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-040",
+      "phase": "PH-D-UX",
+      "title": "Unified commercial read-state APIs",
+      "findings": [
+        "SUB-F-007"
+      ],
+      "deps": [
+        "CBE-GATE-SF1"
+      ],
+      "pre": [],
+      "scopeFiles": [
+        "backend/src/modules/billing/dto/**",
+        "backend/src/modules/billing/billing.service.ts"
+      ],
+      "excluded": [],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-041",
+      "phase": "PH-D-UX",
+      "title": "Master Admin cross-surface lifecycle consistency",
+      "findings": [
+        "SUB-F-007"
+      ],
+      "deps": [
+        "SUB-P2-PR-040"
+      ],
+      "pre": [],
+      "scopeFiles": [
+        "frontend/src/master/**/OrganizationDetailView.tsx",
+        "frontend/src/master/**/BillingSubscriptionDetailView.tsx"
+      ],
+      "excluded": [],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-042",
+      "phase": "PH-D-UX",
+      "title": "Contract Actions Drawer mutation invalidation",
+      "findings": [
+        "SUB-F-008"
+      ],
+      "deps": [
+        "SUB-P2-PR-040"
+      ],
+      "pre": [],
+      "scopeFiles": [
+        "frontend/src/master/**/BillingControlCenter.tsx",
+        "frontend/src/master/**/useMasterOrgContract.ts"
+      ],
+      "excluded": [],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-043",
+      "phase": "PH-D-UX",
+      "title": "Integrated payment method UX orchestration",
+      "findings": [
+        "SUB-F-022",
+        "SUB-F-024"
+      ],
+      "deps": [
+        "STI-P2-PR-012",
+        "SUB-P2-PR-040"
+      ],
+      "pre": [
+        "OD-CBE-P2-004"
+      ],
+      "scopeFiles": [
+        "frontend/src/**/TenantPaymentMethodsSection.tsx",
+        "frontend/src/shared/api/billing/**"
+      ],
+      "excluded": [
+        "SetupIntent Stripe calls (STI)"
+      ],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-044",
+      "phase": "PH-D-UX",
+      "title": "Invoice list, detail, hosted invoice and PDF surfaces",
+      "findings": [
+        "SUB-F-021"
+      ],
+      "deps": [
+        "STI-P2-PR-014",
+        "SUB-P2-PR-040"
+      ],
+      "pre": [],
+      "scopeFiles": [
+        "frontend/src/**/TenantInvoiceDetailDrawer.tsx",
+        "backend/src/modules/billing/**/tenant-billing-invoices*"
+      ],
+      "excluded": [
+        "Stripe invoice mirror ingest (STI)"
+      ],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-045",
+      "phase": "PH-D-UX",
+      "title": "Master Admin payment methods tab mount",
+      "findings": [
+        "SUB-F-009"
+      ],
+      "deps": [
+        "SUB-P2-PR-043"
+      ],
+      "pre": [],
+      "scopeFiles": [
+        "frontend/src/master/**/BillingPaymentMethodsTab.tsx"
+      ],
+      "excluded": [],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-046",
+      "phase": "PH-D-UX",
+      "title": "Organization BillingTab perf and nine-locale copy",
+      "findings": [
+        "SUB-F-010",
+        "SUB-F-023"
+      ],
+      "deps": [
+        "SUB-P2-PR-040"
+      ],
+      "pre": [],
+      "scopeFiles": [
+        "frontend/src/**/BillingTab.tsx",
+        "frontend/src/i18n/**"
+      ],
+      "excluded": [
+        "rental transitional i18n island expansion beyond keys"
+      ],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-047",
+      "phase": "PH-D-UX",
+      "title": "Remove superseded Master billing loaders",
+      "findings": [
+        "SUB-F-025"
+      ],
+      "deps": [
+        "SUB-P2-PR-041"
+      ],
+      "pre": [],
+      "scopeFiles": [
+        "frontend/src/master/**/BillingOverviewTab.tsx",
+        "frontend/src/master/**/useAdminBillingCore*"
+      ],
+      "excluded": [],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-050",
+      "phase": "PH-E-E2E",
+      "title": "Playwright Master and Organization billing coverage",
+      "findings": [
+        "SUB-F-026"
+      ],
+      "deps": [
+        "SUB-P2-PR-046",
+        "SUB-P2-PR-041"
+      ],
+      "pre": [],
+      "scopeFiles": [
+        "frontend/e2e/**/billing/**"
+      ],
+      "excluded": [],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-051",
+      "phase": "PH-E-SEC",
+      "title": "Security and tenant isolation regression bundle",
+      "findings": [],
+      "deps": [
+        "SUB-P2-PR-015"
+      ],
+      "pre": [],
+      "scopeFiles": [
+        "backend/src/modules/billing/**/*.http-security.spec.ts"
+      ],
+      "excluded": [],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION"
+    },
+    {
+      "id": "SUB-P2-PR-052",
+      "phase": "PH-E-ACC",
+      "title": "Joint STI/SUB Stripe Test Mode and F.S Mobility scenario harness",
+      "findings": [
+        "SUB-F-030",
+        "SUB-F-027"
+      ],
+      "deps": [
+        "SUB-P2-PR-030",
+        "STI-P2-PR-024"
+      ],
+      "pre": [
+        "STRIPE_TEST_ADMISSION_REQUIRED",
+        "isolated test org only"
+      ],
+      "scopeFiles": [
+        "architecture/billing-saas/plans/**",
+        "backend/src/modules/billing/**/test-mode/**"
+      ],
+      "excluded": [
+        "production F.S Mobility mutations"
+      ],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "STRIPE_TEST_ADMISSION_REQUIRED"
+    },
+    {
+      "id": "SUB-P2-PR-053",
+      "phase": "PH-E-REL",
+      "title": "Migration rehearsal and production admission evidence pack",
+      "findings": [
+        "SUB-F-027"
+      ],
+      "deps": [
+        "SUB-P2-PR-005"
+      ],
+      "pre": [
+        "PRODUCTION_ADMISSION_REQUIRED for deploy claims"
+      ],
+      "scopeFiles": [
+        "architecture/billing-saas/plans/subscription-management/SUB_P2_MIGRATION_AND_ROLLBACK_PLAN.md"
+      ],
+      "excluded": [
+        "autonomous production deploy"
+      ],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "PRODUCTION_ADMISSION_REQUIRED"
+    },
+    {
+      "id": "SUB-P2-PR-099",
+      "phase": "PH-0-DOC",
+      "title": "Documentation authority reconciliation (no runtime)",
+      "findings": [
+        "SUB-F-028"
+      ],
+      "deps": [],
+      "pre": [],
+      "scopeFiles": [
+        "docs/billing/**",
+        "architecture/billing-saas/**"
+      ],
+      "excluded": [
+        "runtime"
+      ],
+      "sf1Producer": false,
+      "gate": null,
+      "autonomous": "N/A"
+    }
+  ]
+}
