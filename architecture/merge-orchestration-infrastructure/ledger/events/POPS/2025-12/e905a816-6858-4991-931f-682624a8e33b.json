@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "e905a816-6858-4991-931f-682624a8e33b",
+  "workstream_id": "POPS",
+  "occurred_at": "2026-12-15T08:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "POPS-P2-MASTER-IMPLEMENTATION-PLAN",
+      "2026-12-15",
+      "Master Admin Platform & Operations",
+      "PR pending",
+      "`SYNQDRIVE_POPS_P2_MASTER_IMPLEMENTATION_PLAN`; 19/19 Owner Decisions; P3–P13 + RELEASE plan; **IMPLEMENTATION NOT AUTHORIZED**",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Master implementation plan pack under `pops/p2/`",
+      "[`pops/p2/48_P2_FINAL_CERTIFICATION_AND_CLOSEOUT.md`](../platform-admin/pops/p2/48_P2_FINAL_CERTIFICATION_AND_CLOSEOUT.md) · [`pops/p2/MASTER_IMPLEMENTATION_PLAN.md`](../platform-admin/pops/p2/MASTER_IMPLEMENTATION_PLAN.md)",
+      "exact-head CI pending on P2 PR",
+      "Owner merge → separate Final Owner Plan Admission"
+    ]
+  },
+  "refs": [
+    "architecture/platform-admin/pops/p2/README.md",
+    "architecture/platform-admin/pops/p2/MASTER_IMPLEMENTATION_PLAN.md"
+  ]
+}
