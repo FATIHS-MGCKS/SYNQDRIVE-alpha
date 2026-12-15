@@ -25,6 +25,7 @@ See mermaid in [`MASTER_IMPLEMENTATION_PLAN.md`](MASTER_IMPLEMENTATION_PLAN.md).
 
 | Gate | Blocks |
 |------|--------|
-| Billing bilateral | P11.5 production cutover |
+| Billing bilateral acceptance (mandatory) | P11.5 production cutover, RELEASE |
+| MAD bilateral acceptance | P11.5 production cutover, RELEASE |
 | IAM enum Owner catalog merge | P6 production guard rollout |
 | Grafana UID verification | P9.2 deeplinks |

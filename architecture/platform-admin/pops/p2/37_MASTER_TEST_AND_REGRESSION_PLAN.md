@@ -28,6 +28,13 @@ See [`IMPLEMENTATION_PHASE_REGISTER.md`](IMPLEMENTATION_PHASE_REGISTER.md) and [
 
 Inherited harnesses: `test:master-dashboard:certification`, `platform-ops-url.test.ts`, operational-status regression specs.
 
+
+## P2 bounded implementation scope
+
+**Subphases:** POPS-P13.1
+
+57-finding regression matrix, Playwright scenarios 36_, security negatives
+
 ## Acceptance
 
 Terminal requirements: [`41_TERMINAL_CERTIFICATION_REQUIREMENTS.md`](41_TERMINAL_CERTIFICATION_REQUIREMENTS.md).

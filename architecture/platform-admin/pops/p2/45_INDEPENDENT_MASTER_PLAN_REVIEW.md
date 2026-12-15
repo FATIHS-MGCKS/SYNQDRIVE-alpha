@@ -14,7 +14,8 @@
 | R8 Traceability | 57 findings, 30 scenarios | `34_`, `36_` | **PASS** | Duplicates preserved |
 | R9 Autonomy boundaries | OD-19 | `40_`, `47_` | **PASS** | Admission not pre-recorded |
 | R10 Release safety | DSRG | `42_`, `43_` | **PASS** | Monorepo SHA evaluation |
+| R11 M01–M07 completeness correction | Inventory, placeholders, contracts, IAM, traceability, bilateral, SHA | `50_`, `51_`, `IMPLEMENTATION_SUBPHASE_CONTRACTS.md`, `21_`, `28_`, `29_`, `36_` | **PASS** | Bounded docs-only; CI re-attested on correction HEAD |
 
 **Limitations:** No external penetration test; production UI/mobile (F24) remains release verification; Grafana UIDs require VPS confirmation before P9.2 implementation.
 
-**Open findings at plan time:** None material blocking P2 certification. Bilateral Billing timing remains **external schedule risk** (not a plan defect).
+**Open findings at plan time:** None material blocking P2 certification. Bilateral Billing **acceptance** is mandatory (not optional); schedule remains external risk.

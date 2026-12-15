@@ -1,0 +1,1553 @@
+# POPS-P2 — Implementation subphase contracts (M03)
+**COMPLETE_SUBPHASE_CONTRACTS_TOTAL:** **50**
+
+## POPS-P3.1 — Architecture authority + module registry updates
+
+- **Objective:** Deliver Architecture authority + module registry updates.
+- **Scope:** Bounded to POPS-P3; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** 
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** —
+- **Finding IDs:** DOC
+- **Repository paths:** architecture/platform-admin/, architecture/SYNQDRIVE_RENTAL_ARCHITECTURE.md
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P3.2 — Shared contract stubs (`OperationalIncidentReadV1`, `PlatformHealthReadV1`)
+
+- **Objective:** Deliver Shared contract stubs (`OperationalIncidentReadV1`, `PlatformHealthReadV1`).
+- **Scope:** Bounded to POPS-P3; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P3.1
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** XWS-01
+- **Finding IDs:** F09
+- **Repository paths:** architecture/platform-admin/, architecture/SYNQDRIVE_RENTAL_ARCHITECTURE.md
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P3.3 — IAM permission mapping implementation design
+
+- **Objective:** Deliver IAM permission mapping implementation design.
+- **Scope:** Bounded to POPS-P3; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P3.1
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OD-14
+- **Finding IDs:** —
+- **Repository paths:** architecture/platform-admin/, architecture/SYNQDRIVE_RENTAL_ARCHITECTURE.md
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P3.4 — Test harness foundation + feature flags registry
+
+- **Objective:** Deliver Test harness foundation + feature flags registry.
+- **Scope:** Bounded to POPS-P3; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P3.2, POPS-P3.3
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** —
+- **Finding IDs:** —
+- **Repository paths:** architecture/platform-admin/, architecture/SYNQDRIVE_RENTAL_ARCHITECTURE.md
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P4.1 — Prisma incident schema + migrations (expand-only)
+
+- **Objective:** Deliver Prisma incident schema + migrations (expand-only).
+- **Scope:** Bounded to POPS-P4; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P3.4
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** INC-01
+- **Finding IDs:** F23, F07
+- **Repository paths:** backend/prisma/schema.prisma, backend/src/modules/platform-admin/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P4.2 — Incident event stream + idempotency store
+
+- **Objective:** Deliver Incident event stream + idempotency store.
+- **Scope:** Bounded to POPS-P4; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P4.1
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** INC-02, OD-13
+- **Finding IDs:** F11, P0B-AF01
+- **Repository paths:** backend/prisma/schema.prisma, backend/src/modules/platform-admin/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P4.3 — Lifecycle FSM + admin reopen
+
+- **Objective:** Deliver Lifecycle FSM + admin reopen.
+- **Scope:** Bounded to POPS-P4; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P4.2
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OD-13
+- **Finding IDs:** AF09
+- **Repository paths:** backend/prisma/schema.prisma, backend/src/modules/platform-admin/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P4.4 — Temporal fields + provenance
+
+- **Objective:** Deliver Temporal fields + provenance.
+- **Scope:** Bounded to POPS-P4; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P4.3
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** INC-02
+- **Finding IDs:** F08, F13
+- **Repository paths:** backend/prisma/schema.prisma, backend/src/modules/platform-admin/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P4.5 — Recurrence groups + fingerprint semantics
+
+- **Objective:** Deliver Recurrence groups + fingerprint semantics.
+- **Scope:** Bounded to POPS-P4; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P4.4
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OD-13
+- **Finding IDs:** —
+- **Repository paths:** backend/prisma/schema.prisma, backend/src/modules/platform-admin/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P5.1 — Billing ingestion adapter
+
+- **Objective:** Deliver Billing ingestion adapter.
+- **Scope:** Bounded to POPS-P5; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P3.4
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** XWS-01, INC-01
+- **Finding IDs:** P0B-AF04, F17
+- **Repository paths:** backend/src/modules/platform-admin/, backend/src/synq/platform-operational-status/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P5.2 — Support ingestion adapter
+
+- **Objective:** Deliver Support ingestion adapter.
+- **Scope:** Bounded to POPS-P5; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P5.1
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** XWS-01
+- **Finding IDs:** AF02
+- **Repository paths:** backend/src/modules/platform-admin/, backend/src/synq/platform-operational-status/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P5.3 — Monitoring/worker/infra signal adapters
+
+- **Objective:** Deliver Monitoring/worker/infra signal adapters.
+- **Scope:** Bounded to POPS-P5; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P5.2
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** INC-01, HEALTH-01
+- **Finding IDs:** F14, F20
+- **Repository paths:** backend/src/modules/platform-admin/, backend/src/synq/platform-operational-status/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P5.4 — Health Authority publisher + dimension matrix
+
+- **Objective:** Deliver Health Authority publisher + dimension matrix.
+- **Scope:** Bounded to POPS-P5; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P5.3
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** HEALTH-01
+- **Finding IDs:** F25, F18
+- **Repository paths:** backend/src/modules/platform-admin/, backend/src/synq/platform-operational-status/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P5.5 — Scoped maintenance persistence
+
+- **Objective:** Deliver Scoped maintenance persistence.
+- **Scope:** Bounded to POPS-P5; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P5.4
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OD-17
+- **Finding IDs:** F25
+- **Repository paths:** backend/src/modules/platform-admin/, backend/src/synq/platform-operational-status/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P5.6 — Deprecate `computeGlobalState` authority path
+
+- **Objective:** Deliver Deprecate `computeGlobalState` authority path.
+- **Scope:** Bounded to POPS-P5; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P5.5
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** HEALTH-01, XWS-01
+- **Finding IDs:** F25, XWS-04
+- **Repository paths:** backend/src/modules/platform-admin/, backend/src/synq/platform-operational-status/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P6.1 — Incident read API v1
+
+- **Objective:** Deliver Incident read API v1.
+- **Scope:** Bounded to POPS-P6; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P3.4
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** INC-01, INC-02
+- **Finding IDs:** AF13
+- **Repository paths:** backend/src/modules/platform-admin/platform-admin.controller.ts
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P6.2 — Health read API
+
+- **Objective:** Deliver Health read API.
+- **Scope:** Bounded to POPS-P6; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P6.1
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** HEALTH-01
+- **Finding IDs:** P0B-AF02
+- **Repository paths:** backend/src/modules/platform-admin/platform-admin.controller.ts
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P6.3 — Diagnostic orchestrator + provider registry
+
+- **Objective:** Deliver Diagnostic orchestrator + provider registry.
+- **Scope:** Bounded to POPS-P6; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P6.2
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** INC-03
+- **Finding IDs:** F12
+- **Repository paths:** backend/src/modules/platform-admin/platform-admin.controller.ts
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P6.4 — BillingProvider
+
+- **Objective:** Deliver BillingProvider.
+- **Scope:** Bounded to POPS-P6; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P6.3
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** INC-03
+- **Finding IDs:** F17
+- **Repository paths:** backend/src/modules/platform-admin/platform-admin.controller.ts
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P6.5 — Monitoring/Telemetry/Worker/Infra providers
+
+- **Objective:** Deliver Monitoring/Telemetry/Worker/Infra providers.
+- **Scope:** Bounded to POPS-P6; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P6.4
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** INC-03
+- **Finding IDs:** F15, F16, P0B-AF08
+- **Repository paths:** backend/src/modules/platform-admin/platform-admin.controller.ts
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P6.6 — Support + communication providers
+
+- **Objective:** Deliver Support + communication providers.
+- **Scope:** Bounded to POPS-P6; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P6.5
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** INC-03
+- **Finding IDs:** —
+- **Repository paths:** backend/src/modules/platform-admin/platform-admin.controller.ts
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P7.1 — Five-tab IA + `opsTab` routing
+
+- **Objective:** Deliver Five-tab IA + `opsTab` routing.
+- **Scope:** Bounded to POPS-P7; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P3.4
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** NAV-02
+- **Finding IDs:** F05, F10
+- **Repository paths:** frontend/src/master/platform-ops/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P7.2 — Incidents tab + context drawer
+
+- **Objective:** Deliver Incidents tab + context drawer.
+- **Scope:** Bounded to POPS-P7; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P7.1
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** NAV-01, NAV-02
+- **Finding IDs:** F03, F06, F19
+- **Repository paths:** frontend/src/master/platform-ops/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P7.3 — Overview tab canonical summaries
+
+- **Objective:** Deliver Overview tab canonical summaries.
+- **Scope:** Bounded to POPS-P7; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P7.2
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** NAV-02, HEALTH-01
+- **Finding IDs:** F26, AF07
+- **Repository paths:** frontend/src/master/platform-ops/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P7.4 — System & Infrastructure tab
+
+- **Objective:** Deliver System & Infrastructure tab.
+- **Scope:** Bounded to POPS-P7; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P7.3
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** NAV-02
+- **Finding IDs:** —
+- **Repository paths:** frontend/src/master/platform-ops/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P7.5 — Integrations tab (read-only ops)
+
+- **Objective:** Deliver Integrations tab (read-only ops).
+- **Scope:** Bounded to POPS-P7; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P7.4
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** HEALTH-01, `17_`
+- **Finding IDs:** F22
+- **Repository paths:** frontend/src/master/platform-ops/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P7.6 — Observability tab shell
+
+- **Objective:** Deliver Observability tab shell.
+- **Scope:** Bounded to POPS-P7; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P7.5
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OBS-01
+- **Finding IDs:** AF12
+- **Repository paths:** frontend/src/master/platform-ops/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P7.7 — Nine-locale + a11y pass
+
+- **Objective:** Deliver Nine-locale + a11y pass.
+- **Scope:** Bounded to POPS-P7; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P7.6
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** I18N-01
+- **Finding IDs:** F01, F02, P0B-AF14
+- **Repository paths:** frontend/src/master/platform-ops/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P7.8 — Mandatory visual regression (F10)
+
+- **Objective:** Deliver Mandatory visual regression (F10).
+- **Scope:** Bounded to POPS-P7; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P7.7
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** NAV-02
+- **Finding IDs:** F10
+- **Repository paths:** frontend/src/master/platform-ops/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P8.1 — Runbook registry + safe delivery
+
+- **Objective:** Deliver Runbook registry + safe delivery.
+- **Scope:** Bounded to POPS-P8; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P3.4
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** RUN-01
+- **Finding IDs:** F04, AF14
+- **Repository paths:** backend/src/modules/platform-admin/, docs/runbooks/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P8.2 — Shared investigation progress (OD-16 B)
+
+- **Objective:** Deliver Shared investigation progress (OD-16 B).
+- **Scope:** Bounded to POPS-P8; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P8.1
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OD-16
+- **Finding IDs:** —
+- **Repository paths:** backend/src/modules/platform-admin/, docs/runbooks/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P8.3 — Investigation audit + retention hooks
+
+- **Objective:** Deliver Investigation audit + retention hooks.
+- **Scope:** Bounded to POPS-P8; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P8.2
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OD-12, SEC-01
+- **Finding IDs:** —
+- **Repository paths:** backend/src/modules/platform-admin/, docs/runbooks/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P9.1 — Native metrics surfacing
+
+- **Objective:** Deliver Native metrics surfacing.
+- **Scope:** Bounded to POPS-P9; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P3.4
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OBS-01
+- **Finding IDs:** —
+- **Repository paths:** backend/monitoring/grafana/, frontend/src/master/platform-ops/tabs/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P9.2 — Grafana deeplink gateway
+
+- **Objective:** Deliver Grafana deeplink gateway.
+- **Scope:** Bounded to POPS-P9; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P9.1
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OBS-01
+- **Finding IDs:** AF15, AF12
+- **Repository paths:** backend/monitoring/grafana/, frontend/src/master/platform-ops/tabs/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P9.3 — Authorized bounded logs
+
+- **Objective:** Deliver Authorized bounded logs.
+- **Scope:** Bounded to POPS-P9; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P9.2
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OBS-01, SEC-01
+- **Finding IDs:** —
+- **Repository paths:** backend/monitoring/grafana/, frontend/src/master/platform-ops/tabs/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P9.4 — Secure export profiles (PDF/CSV)
+
+- **Objective:** Deliver Secure export profiles (PDF/CSV).
+- **Scope:** Bounded to POPS-P9; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P9.3
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OD-15
+- **Finding IDs:** —
+- **Repository paths:** backend/monitoring/grafana/, frontend/src/master/platform-ops/tabs/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P10.1 — Retention worker + tiers
+
+- **Objective:** Deliver Retention worker + tiers.
+- **Scope:** Bounded to POPS-P10; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P3.4
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OD-12
+- **Finding IDs:** F23
+- **Repository paths:** backend/src/modules/platform-admin/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P10.2 — Diagnostic snapshot expiry
+
+- **Objective:** Deliver Diagnostic snapshot expiry.
+- **Scope:** Bounded to POPS-P10; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P10.1
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OD-12
+- **Finding IDs:** —
+- **Repository paths:** backend/src/modules/platform-admin/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P10.3 — Anonymized statistics aggregation
+
+- **Objective:** Deliver Anonymized statistics aggregation.
+- **Scope:** Bounded to POPS-P10; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P10.2
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OD-12
+- **Finding IDs:** —
+- **Repository paths:** backend/src/modules/platform-admin/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P10.4 — Performance + cache budgets
+
+- **Objective:** Deliver Performance + cache budgets.
+- **Scope:** Bounded to POPS-P10; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P10.3
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** `27_`, `30_`
+- **Finding IDs:** F20, P0B-AF13
+- **Repository paths:** backend/src/modules/platform-admin/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P11.1 — Action Center incident consumer adapter
+
+- **Objective:** Deliver Action Center incident consumer adapter.
+- **Scope:** Bounded to POPS-P11; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P3.4
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** XWS-01
+- **Finding IDs:** AF05, XWS-03
+- **Repository paths:** backend/src/modules/platform-admin/master-dashboard-read-model/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P11.2 — Dashboard operational path dual-read compare (non-prod + pre-cutover)
+
+- **Objective:** Deliver Dashboard operational path dual-read compare (non-prod + pre-cutover).
+- **Scope:** Bounded to POPS-P11; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P11.1
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OD-18
+- **Finding IDs:** F09
+- **Repository paths:** backend/src/modules/platform-admin/master-dashboard-read-model/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P11.3 — Bilateral Billing KPI acceptance
+
+- **Objective:** Deliver Bilateral Billing KPI acceptance.
+- **Scope:** Bounded to POPS-P11; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P5.1, POPS-P11.1
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** YES — Billing KPI and/or MAD regression evidence required before P11.5/RELEASE.
+- **Owner decisions:** XWS-01
+- **Finding IDs:** XWS-01
+- **Repository paths:** backend/src/modules/platform-admin/master-dashboard-read-model/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** YES
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P11.4 — Bilateral MAD regression
+
+- **Objective:** Deliver Bilateral MAD regression.
+- **Scope:** Bounded to POPS-P11; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P11.1, POPS-P11.2
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** YES — Billing KPI and/or MAD regression evidence required before P11.5/RELEASE.
+- **Owner decisions:** XWS-01
+- **Finding IDs:** —
+- **Repository paths:** backend/src/modules/platform-admin/master-dashboard-read-model/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** YES
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P11.5 — Legacy projection retirement plan execution
+
+- **Objective:** Deliver Legacy projection retirement plan execution.
+- **Scope:** Bounded to POPS-P11; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P11.3, POPS-P11.4, POPS-P12.1
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OD-18
+- **Finding IDs:** AF10
+- **Repository paths:** backend/src/modules/platform-admin/master-dashboard-read-model/
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P12.1 — Representative data migration drill
+
+- **Objective:** Deliver Representative data migration drill.
+- **Scope:** Bounded to POPS-P12; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P11.2
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OD-18
+- **Finding IDs:** F07
+- **Repository paths:** backend/prisma/migrations/, backend/scripts/run-operational-status-service-path.mjs
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P12.2 — Rollback drill + forward-fix validation
+
+- **Objective:** Deliver Rollback drill + forward-fix validation.
+- **Scope:** Bounded to POPS-P12; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P12.1
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OD-18
+- **Finding IDs:** —
+- **Repository paths:** backend/prisma/migrations/, backend/scripts/run-operational-status-service-path.mjs
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P13.1 — Full regression + security cert
+
+- **Objective:** Deliver Full regression + security cert.
+- **Scope:** Bounded to POPS-P13; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P7.8, POPS-P8.3, POPS-P9.4, POPS-P10.4, POPS-P12.2
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** All
+- **Finding IDs:** `37_`, `38_`
+- **Repository paths:** backend/package.json, frontend/package.json
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** YES
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-P13.2 — Terminal evidence package
+
+- **Objective:** Deliver Terminal evidence package.
+- **Scope:** Bounded to POPS-P13; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P13.1
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OD-19
+- **Finding IDs:** `41_`
+- **Repository paths:** backend/package.json, frontend/package.json
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=NO
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
+- **AUTONOMOUS_MERGE_ELIGIBLE:** NO
+- **OWNER_DECISION_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **DEPLOYMENT_REQUIRED:** NO
+
+## POPS-RELEASE.1 — DSRG deploy + post-deploy verification
+
+- **Objective:** Deliver DSRG deploy + post-deploy verification.
+- **Scope:** Bounded to POPS-RELEASE; no cross-workstream scope creep.
+- **Canonical owner:** Platform Admin (Core monolith).
+- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
+- **Hard dependencies:** POPS-P13.2
+- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **External acceptance:** NO
+- **Owner decisions:** OD-19
+- **Finding IDs:** `42_`, `44_`
+- **Repository paths:** .cursor/scripts/cloud-agent-deploy.sh, architecture/dsrg/PRODUCTION_VPS_ACCESS_AND_DEPLOY_RUNBOOK.md
+- **Shared ownership risks:** Prisma schema, IAM enums, `buildDashboardIncidents` — Coordinator write scope.
+- **Database:** Migrate only in P4+ subphases; expand-compatible.
+- **API:** Controllers under `platform-admin.controller.ts` when applicable.
+- **Frontend:** `frontend/src/master/platform-ops/` when applicable.
+- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **i18n:** Nine locales for user-visible changes (I18N-01).
+- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
+- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Evidence:** PR links, test logs, authority updates when substantive.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=NO
+- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **AUTONOMOUS_EXECUTION_ELIGIBLE:** NO
+- **AUTONOMOUS_MERGE_ELIGIBLE:** NO
+- **OWNER_DECISION_REQUIRED:** YES
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **PRODUCTION_MUTATION_REQUIRED:** YES
+- **DEPLOYMENT_REQUIRED:** YES
+

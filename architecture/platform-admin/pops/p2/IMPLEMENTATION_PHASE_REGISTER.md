@@ -1,7 +1,7 @@
 # POPS — Implementation phase register (POPS-P3 … POPS-RELEASE)
 
 **Execution:** Inactive until Final Owner Plan Admission.  
-**Subphase contract:** Every subphase includes preconditions, acceptance, rollback, and eligibility flags in [`40_AUTONOMOUS_EXECUTION_AND_MERGE_POLICY.md`](40_AUTONOMOUS_EXECUTION_AND_MERGE_POLICY.md).
+**Subphase contract:** Individual contracts for all **50** subphases: [`IMPLEMENTATION_SUBPHASE_CONTRACTS.md`](IMPLEMENTATION_SUBPHASE_CONTRACTS.md). Policy template: [`40_AUTONOMOUS_EXECUTION_AND_MERGE_POLICY.md`](40_AUTONOMOUS_EXECUTION_AND_MERGE_POLICY.md).
 
 ## Phase summary
 
@@ -80,7 +80,16 @@
 | Metric | Value |
 |--------|------:|
 | Implementation phases (P3–P13) | **11** |
-| Subphases | **47** |
-| Release operation | **1** (`POPS-RELEASE.1`) |
+| Implementation subphases | **49** |
+| Release subphases | **1** (`POPS-RELEASE.1`) |
+| **All subphase identifiers total** | **50** |
 
-Complete identifier lists: see [`MASTER_IMPLEMENTATION_PLAN.md`](MASTER_IMPLEMENTATION_PLAN.md) § Phase table export.
+### COMPLETE_PHASE_IDENTIFIER_LIST
+
+POPS-P3, POPS-P4, POPS-P5, POPS-P6, POPS-P7, POPS-P8, POPS-P9, POPS-P10, POPS-P11, POPS-P12, POPS-P13, POPS-RELEASE
+
+### COMPLETE_SUBPHASE_IDENTIFIER_LIST
+
+POPS-P3.1, POPS-P3.2, POPS-P3.3, POPS-P3.4, POPS-P4.1, POPS-P4.2, POPS-P4.3, POPS-P4.4, POPS-P4.5, POPS-P5.1, POPS-P5.2, POPS-P5.3, POPS-P5.4, POPS-P5.5, POPS-P5.6, POPS-P6.1, POPS-P6.2, POPS-P6.3, POPS-P6.4, POPS-P6.5, POPS-P6.6, POPS-P7.1, POPS-P7.2, POPS-P7.3, POPS-P7.4, POPS-P7.5, POPS-P7.6, POPS-P7.7, POPS-P7.8, POPS-P8.1, POPS-P8.2, POPS-P8.3, POPS-P9.1, POPS-P9.2, POPS-P9.3, POPS-P9.4, POPS-P10.1, POPS-P10.2, POPS-P10.3, POPS-P10.4, POPS-P11.1, POPS-P11.2, POPS-P11.3, POPS-P11.4, POPS-P11.5, POPS-P12.1, POPS-P12.2, POPS-P13.1, POPS-P13.2, POPS-RELEASE.1
+
+Canonical copy: [`50_SUBPHASE_INVENTORY_CANONICAL.md`](50_SUBPHASE_INVENTORY_CANONICAL.md).

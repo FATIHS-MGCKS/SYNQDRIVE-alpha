@@ -1,16 +1,35 @@
-# POPS-P2 — SCOPED MAINTENANCE MODE PLAN
+# POPS-P2 — Scoped maintenance mode plan (OD-17 Option B)
 
-**Operation:** `SYNQDRIVE_POPS_P2_MASTER_IMPLEMENTATION_PLAN`  
-**Status:** Planning artifact — implementation **not** authorized.
+**Subphases:** POPS-P5.5 (persistence), POPS-P10 maintenance hardening, FE in POPS-P7.4  
+**Owner binding:** OD-17 Option B — **scoped** maintenance windows (component/dimension), not global platform kill-switch.
 
-## Authority
+## Semantics
 
-Canonical P1 specification: [`../p1/`](../p1/). This P2 document adds **implementation sequencing**, **subphase ownership**, and **OD-12…19** obligations.
+| Concept | Rule |
+|---------|------|
+| Scope | Named platform component keys (e.g. `billing-ingestion`, `dimo-poll`, `email-dispatch`) |
+| Effect | Suppresses **new** incident creation for scoped source; does not delete active incidents |
+| Duration | `startsAt`, `endsAt` required; auto-expire job |
+| Visibility | System tab shows active + scheduled windows |
+| Authorization | `master.platform.ops.maintenance.manage` + **step-up MFA** |
 
-## Implementation mapping
+## Data model (POPS-P5.5)
 
-See [`IMPLEMENTATION_PHASE_REGISTER.md`](IMPLEMENTATION_PHASE_REGISTER.md) and [`MASTER_IMPLEMENTATION_PLAN.md`](MASTER_IMPLEMENTATION_PLAN.md).
+- Table `PlatformMaintenanceWindow` with org-global (platform) scope — Master Admin only.
+- Link optional `incidentSuppressionFingerprint` for ingestion adapters (POPS-P5.x).
+
+## Operational rules
+
+- Maintenance does **not** bypass bilateral Billing acceptance (POPS-P11.3).
+- Overlapping windows merge in UI with warning; server rejects impossible ranges.
+- Audit: `maintenance.scheduled`, `maintenance.activated`, `maintenance.cleared`.
 
 ## Acceptance
 
-Terminal requirements: [`41_TERMINAL_CERTIFICATION_REQUIREMENTS.md`](41_TERMINAL_CERTIFICATION_REQUIREMENTS.md). Per-phase tests: [`37_MASTER_TEST_AND_REGRESSION_PLAN.md`](37_MASTER_TEST_AND_REGRESSION_PLAN.md).
+- Adapter unit test: suppressed source does not open duplicate incidents during window.
+- FE test: banner on System tab when active.
+- Security: non-privileged operator receives 403 on write APIs.
+
+## Non-goals (OD-17 B)
+
+No customer-facing status page, no multi-day mandatory production parallel mode (OD-18 A separate).

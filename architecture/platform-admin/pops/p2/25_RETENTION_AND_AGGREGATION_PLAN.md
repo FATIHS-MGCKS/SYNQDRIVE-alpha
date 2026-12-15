@@ -1,16 +1,34 @@
-# POPS-P2 — RETENTION AND AGGREGATION PLAN
+# POPS-P2 — Retention and aggregation plan (OD-12)
 
-**Operation:** `SYNQDRIVE_POPS_P2_MASTER_IMPLEMENTATION_PLAN`  
-**Status:** Planning artifact — implementation **not** authorized.
+**Subphases:** POPS-P10.1 (retention worker), POPS-P10.2 (diagnostic expiry), POPS-P10.3 (statistics).
 
-## Authority
+## Retention tiers
 
-Canonical P1 specification: [`../p1/`](../p1/). This P2 document adds **implementation sequencing**, **subphase ownership**, and **OD-12…19** obligations.
+| Tier | Entity | Hot | Warm | Archive | Delete |
+|------|--------|-----|------|---------|--------|
+| R1 | Incident core + lifecycle events | 24 mo | 36 mo | 7 y | Anonymize IDs only after legal hold check |
+| R2 | Diagnostic snapshots | 90 d | — | — | Purge |
+| R3 | Investigation notes (OD-16) | 12 mo | — | — | Purge |
+| R4 | Export artifacts | 30 d | — | — | Purge blob |
 
-## Implementation mapping
+Worker: scheduled Nest job in POPS-P10.1; **expand-only** schema in POPS-P4.
 
-See [`IMPLEMENTATION_PHASE_REGISTER.md`](IMPLEMENTATION_PHASE_REGISTER.md) and [`MASTER_IMPLEMENTATION_PLAN.md`](MASTER_IMPLEMENTATION_PLAN.md).
+## Anonymized statistics (POPS-P10.3)
 
-## Acceptance
+- Nightly rollups: incident counts by category, MTTR histograms — no tenant-identifiable fields in rollup tables.
+- Used for Master Dashboard trend chips post-cutover (POPS-P11.1).
 
-Terminal requirements: [`41_TERMINAL_CERTIFICATION_REQUIREMENTS.md`](41_TERMINAL_CERTIFICATION_REQUIREMENTS.md). Per-phase tests: [`37_MASTER_TEST_AND_REGRESSION_PLAN.md`](37_MASTER_TEST_AND_REGRESSION_PLAN.md).
+## Compliance hooks
+
+- GDPR erasure requests propagate to incident PII fields per `ENGINEERING_COMPLIANCE_STANDARD.md` — manual legal workflow outside POPS automation.
+- Retention configuration stored as platform settings readable only by `MASTER_ADMIN` until OD-14 slugs land.
+
+## Tests
+
+- Time-travel unit tests with injected clock.
+- Verify retention does not break bilateral KPI fixtures (Billing synthetic org).
+
+## Dependencies
+
+- POPS-P4 persistence tables.
+- POPS-P8.3 audit event stream for tier boundaries.
