@@ -1,0 +1,103 @@
+{
+  "schema": "cbe.p3.approved_owner_decisions.v1",
+  "workstream": "CBE",
+  "phase": "CBE-P3",
+  "ownerDecisionsApproved": 7,
+  "status": "OWNER_APPROVED",
+  "supersedesPreliminaryRegister": "CBE_P2_OWNER_DECISION_REGISTER.md",
+  "preliminaryStatus": "PROPOSED_NOT_APPROVED superseded by this register effective CBE-P3",
+  "decisions": [
+    {
+      "id": "OD-CBE-P2-001",
+      "approvedOption": "C",
+      "title": "Entitlement Bridge Service",
+      "p2PreliminaryRecommended": "C (proposal only)",
+      "approvedBullets": [
+        "Preserve Product Catalog and Commercial Subscription authorities",
+        "One canonical productive-access decision policy",
+        "Reuse existing entitlement infrastructure; no third competing data authority",
+        "All product access enforcement consumes canonical decision",
+        "Support free, trial, authorized special-condition use cases"
+      ]
+    },
+    {
+      "id": "OD-CBE-P2-002",
+      "approvedOption": "C",
+      "title": "Conditional Product Activation",
+      "p2PreliminaryRecommended": "Hard block (proposal) \u2014 superseded by Option C",
+      "approvedBullets": [
+        "Separate administrative assignment from productive activation",
+        "Allow preparation before contract activation; deny productive access without authorized entitlement",
+        "100% discount active contracts remain valid commercial contracts",
+        "Scheduled cancel preserves access until contract end; terminal cancel revokes contract-derived access",
+        "Administrative suspension overrides; free-license exceptions require explicit auth, scope, audit",
+        "Payment failure: explicit dunning and grace-period policy"
+      ]
+    },
+    {
+      "id": "OD-CBE-P2-003",
+      "approvedOption": "B",
+      "title": "Canonical Discount Authority with Full Lifecycle Sync",
+      "p2PreliminaryRecommended": "B (proposal only)",
+      "approvedBullets": [
+        "SUB owns commercial discount intent; STI owns Stripe representation; Stripe owns payment execution",
+        "Pct, fixed, 100%; one-time, time-limited, indefinite; org and item-specific conditions",
+        "Full lifecycle: create, activate, modify, remove, expire, renew; protect Pricebook",
+        "Financial correctness before charge ops; fail-safe on sync failures; reconcile external drift",
+        "Preserve commercial classification independent of %; require genuine Stripe Test Mode acceptance",
+        "Explicit validated Stripe mappings; document limitations"
+      ]
+    },
+    {
+      "id": "OD-CBE-P2-004",
+      "approvedOption": "C",
+      "title": "Hybrid Payment Method Management",
+      "p2PreliminaryRecommended": "Hybrid (proposal only)",
+      "approvedBullets": [
+        "Integrated SYNQDRIVE PM UX primary; Portal alternative",
+        "Embedded Stripe + SetupIntent; card/SEPA per capabilities; consent, mandates, SCA/3DS",
+        "MA-initiated secure setup; customer handoffs; list/default/replace/remove",
+        "Sync MA and org surfaces; never store raw credentials"
+      ]
+    },
+    {
+      "id": "OD-CBE-P2-005",
+      "approvedOption": "B",
+      "title": "Canonical Lifecycle + Controlled Webhook Adapter",
+      "p2PreliminaryRecommended": "Webhook adapter issues lifecycle commands (proposal)",
+      "approvedBullets": [
+        "Validate Stripe events; translate to canonical lifecycle commands",
+        "No uncontrolled direct commercial subscription writes; preserve Stripe financial facts",
+        "Local/provider ID integrity; prevent redundant sync and feedback loops",
+        "Duplicate/delayed/out-of-order handling; idempotency, retries, DLQ, replay",
+        "Reuse outbox, queues, DB, reconciliation infrastructure"
+      ]
+    },
+    {
+      "id": "OD-CBE-P2-006",
+      "approvedOption": "B",
+      "title": "Controlled Authority-Bound Catalog Sync",
+      "p2PreliminaryRecommended": "Remain off until Pricebook milestone (proposal)",
+      "approvedBullets": [
+        "Canonical Pricebook; preserve admitted P3\u2013P7 gates",
+        "No unpublished drafts to operational Stripe catalog",
+        "Sync published prices under authorized release; immutable Stripe price semantics",
+        "Volume/graduated tiers; TEST/LIVE isolation; detect mapping divergence",
+        "Do not independently activate catalog consumer flags; prod activation requires separate Owner auth"
+      ]
+    },
+    {
+      "id": "OD-CBE-P2-007",
+      "approvedOption": "A",
+      "title": "Granular Financial Permissions (existing IAM)",
+      "p2PreliminaryRecommended": "A extend IAM (proposal only)",
+      "approvedBullets": [
+        "Reuse centralized IAM Permission Engine; extend slugs only where missing",
+        "Preserve identities, roles, stores; Default Deny; Least Privilege; server-side auth",
+        "Tenant/org scope; step-up MFA for sensitive mutations; audit trails",
+        "Protect Owner-only prod release authorization; no parallel financial engine",
+        "Does not grant permissions to any existing user"
+      ]
+    }
+  ]
+}
