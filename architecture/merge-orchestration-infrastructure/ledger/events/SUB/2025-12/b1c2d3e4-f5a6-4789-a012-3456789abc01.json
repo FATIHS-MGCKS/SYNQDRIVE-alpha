@@ -1,6 +1,6 @@
 {
   "schema": "moi.ledger.event.v1",
-  "event_id": "b1c2d3e4-f5a6-4789-a012-subp2masterplan01",
+  "event_id": "b1c2d3e4-f5a6-4789-a012-3456789abc01",
   "workstream_id": "SUB",
   "occurred_at": "2026-12-15T07:10:00Z",
   "type": "MILESTONE",
@@ -9,7 +9,7 @@
       "SUB-P2-MASTER-PLAN-OPEN",
       "2026-12-15",
       "Billing (SynqDrive SaaS)",
-      "SUB-P2 planning PR (branch `cursor/sub-p2-master-implementation-plan-a403`)",
+      "SUB-P2 planning PR [#2731](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2731)",
       "`SYNQDRIVE_SUB_P2_MASTER_IMPLEMENTATION_PLAN`; planning-only; baseline `1412e288a` on `main`; predecessors #2709–#2728 PASS incl. P2B.5 `49463443126`",
       "**OPEN**",
       "**NO**",
