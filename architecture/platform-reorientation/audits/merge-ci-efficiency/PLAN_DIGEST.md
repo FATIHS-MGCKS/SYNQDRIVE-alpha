@@ -1,0 +1,49 @@
+# MCE plan digest
+
+**Purpose:** Tamper-evident fingerprint of MCE planning deliverables (implementation phases **not** included).
+
+| Field | Value |
+|-------|-------|
+| **Generated** | 2026-12-15 (Europe/Berlin) |
+| **Branch** | `cursor/mce-master-implementation-plan-d18e` |
+| **Baseline `main`** | `f4253e8c70a128168a3841565a24d12d7d970a38` |
+
+## Combined digest (canonical file order)
+
+Concatenation order:
+
+1. `MASTER_IMPLEMENTATION_PLAN.md`
+2. `OWNER_DECISIONS_RECORD.md`
+3. `MCE_P1_LEDGER_DECOUPLING_PLAN.md`
+4. `MCE_P2_CI_WORKFLOW_INVENTORY.md`
+5. `MCE_P2_CI_FAST_PATH_SAFETY.md`
+6. `MCE_P3_MECHANICAL_CONFLICT_RECOVERY_PLAN.md`
+7. `GITHUB_NATIVE_CAPABILITIES_UPDATE.md`
+8. `ACTIVE_WORKSTREAM_RECOVERY.md`
+
+```
+SHA256(combined)=6bd1824f030fb96b89ecc40998579cdcac75aa7a31b1bcf00b345f69096f48bc
+```
+
+## Per-file SHA256
+
+| File | SHA256 |
+|------|--------|
+| `MASTER_IMPLEMENTATION_PLAN.md` | `d98018b5660d241d3199b8c593988d26c65900868298796372cf6104526a549b` |
+| `OWNER_DECISIONS_RECORD.md` | `7d8d92d159a8dd3c5bee6e5686cd6e17b29112c83e586ebc86e5d5b45bfa5961` |
+| `MCE_P1_LEDGER_DECOUPLING_PLAN.md` | `6167fe487482146a4e8534bd037fb9b7b25f820ab46e33fffd7304e464575e69` |
+| `MCE_P2_CI_WORKFLOW_INVENTORY.md` | `69002aebfde5559366c83673d3faf4fb39ebeba6ee5b454ea3ad2c2d2cd50807` |
+| `MCE_P2_CI_FAST_PATH_SAFETY.md` | `7b1deaf784e3f7f05ff49c5c5698763f8c864f4b25d484f95138eaccb9216722` |
+| `MCE_P3_MECHANICAL_CONFLICT_RECOVERY_PLAN.md` | `67977c8276d75d9bd6a7d1510b5facb08f330ab6bbb5e599a3cc632466719f31` |
+| `GITHUB_NATIVE_CAPABILITIES_UPDATE.md` | `1f8107c5b67567aa50f3ffca18525c6e8c71bcd1a2171b783f247aae2e19935a` |
+| `ACTIVE_WORKSTREAM_RECOVERY.md` | `7091265c8d63a4759fcd95dd71b425d82dabeec6b9851b946601a3ecd46c1ec0` |
+
+**Verify locally:**
+
+```bash
+cd architecture/platform-reorientation/audits/merge-ci-efficiency
+cat MASTER_IMPLEMENTATION_PLAN.md OWNER_DECISIONS_RECORD.md \
+  MCE_P1_LEDGER_DECOUPLING_PLAN.md MCE_P2_CI_WORKFLOW_INVENTORY.md \
+  MCE_P2_CI_FAST_PATH_SAFETY.md MCE_P3_MECHANICAL_CONFLICT_RECOVERY_PLAN.md \
+  GITHUB_NATIVE_CAPABILITIES_UPDATE.md ACTIVE_WORKSTREAM_RECOVERY.md | sha256sum
+```

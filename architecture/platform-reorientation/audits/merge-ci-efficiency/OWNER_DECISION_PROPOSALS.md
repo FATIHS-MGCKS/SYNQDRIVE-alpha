@@ -1,5 +1,7 @@
 # Owner decision proposals (evidence-backed)
 
+> **ADOPTED (binding):** all OD-MCE-P0-01 … P0-06 recorded in [`OWNER_DECISIONS_RECORD.md`](OWNER_DECISIONS_RECORD.md) @ 2026-12-15 Europe/Berlin. Sections below remain P0 evidence; do not delete proposal history.
+
 Primary IDs: **OD-MCE-P0-01 … OD-MCE-P0-06**. Solution options **A–E** mapping: [`SOLUTION_COMPARISON.md`](SOLUTION_COMPARISON.md).
 
 ---
