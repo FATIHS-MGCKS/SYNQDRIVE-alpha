@@ -30,4 +30,4 @@
 | 2026-12-14 | P3-C independent technical + security reviews (scope PASS) | #2722 `f5f50b9e9`; CI @ `c5bfb3223` |
 | 2026-12-15 | P3-C implementation: disconnect/offboard PG proofs + link history | #2725 `6d92068a0`; CI @ `d61676d21` |
 | 2026-12-15 | P3-D scope: legacy upgrade/rollback fixtures admission | #2729 `112838836`; CI @ `67e0eaf82` |
-| 2026-12-15 | P3-D independent technical + security reviews (scope PASS) | reviews PR pending |
+| 2026-12-15 | P3-D independent technical + security reviews (scope PASS) | #2732 pending |
