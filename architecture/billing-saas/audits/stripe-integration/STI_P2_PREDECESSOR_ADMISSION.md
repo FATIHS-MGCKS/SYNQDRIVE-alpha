@@ -43,3 +43,21 @@ P2B.5 run `49472762025` was **queued** at verification; full critical-job matrix
 **Governance:** Master **planning** for STI-P2 proceeds under `MASTER_PLANNING_AUTHORIZED=YES`. Formal **implementation** admission and autonomous execution must re-verify exact-head CI (including P2B.5 **success** on the plan branch and each implementation PR head) per Coordinator V1.2 §24 attestation fields. **Do not waive** the P2B.5 blocker silently.
 
 **`GOVERNANCE_VERSION_VERIFIED`:** Cursor Projects Coordinator V1.2 ACTIVE on `main` ([#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2691) @ `ba664ba2`).
+
+---
+
+## Append-only — planning admission deviation and resolution (STI-P2 closeout)
+
+| Timestamp (UTC) | Event |
+|-----------------|-------|
+| 2026-12-15T05:45Z | **Deviation recorded:** #2728 head `3b8f101d` — P2B.5 run `49463443126` **queued**; planning certification **CONDITIONAL**. |
+| 2026-12-15T06:56Z | **Resolution:** Same run `49463443126` completed **success** (2h27m) on #2728 head. Predecessor exact-head P2B.5 **satisfied** for CBE-P3 commercial policy closeout. |
+| 2026-12-15T07:00Z+ | **STI-P2 PR #2730** exact-head CI: use runs on head `a1ffe6915…` only — e.g. P2B.5 **`49473637873`** (supersedes cancelled `49473637148`). Module registry **`49473637956` success**; i18n new-debt **`49473637883` success**; S4A **`49473637981` success**. |
+
+### i18n Governance — Authority Protection (`49463442783`, `49473636867`)
+
+Workflow: standalone `pull_request_target` job. **startup_failure** (0s). **Disposition:** infrastructure/workflow defect — **not** treated as STI-P2 plan content failure; **not** a substitute for P2B.5. P2B.5 bundle includes **i18n authority protection** check on the integrated workflow run when that job executes.
+
+### STI-P2 exact-head CI (PR #2730)
+
+**Do not** cite predecessor workflow IDs as #2730 evidence. Re-verify `49473637873` (or latest run on branch head) before merge recommendation.

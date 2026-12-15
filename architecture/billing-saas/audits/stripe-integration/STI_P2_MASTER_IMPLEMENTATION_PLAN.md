@@ -54,7 +54,9 @@ Cross-workstream: `STI_P2_SUB_DEPENDENCY_AND_OWNERSHIP_CONTRACT.md`.
 
 ## Execution structure
 
-- **Phases / PRs:** `STI_P2_EXECUTION_PHASE_REGISTER.json` (12 implementation PRs + boundary doc PR)
+- **Phases / PRs:** `STI_P2_EXECUTION_PHASE_REGISTER.json` **v2** (11 implementation PRs + boundary doc PR-099 = 12 artifacts)
+- **SF1 graph:** `STI_P2_FOUNDATION_DEPENDENCY_GRAPH.json`
+- **Financial safety:** `STI_P2_PROVIDER_FINANCIAL_SAFETY.md`
 - **Findings mapping:** `STI_P2_FINDINGS_IMPLEMENTATION_TRACEABILITY.json` (28/28 rows)
 - **Autonomous execution (future):** `STI_P2_AUTONOMOUS_EXECUTION_CONTRACT.md`
 - **Risks / blockers:** `STI_P2_RISK_AND_BLOCKER_REGISTER.md`

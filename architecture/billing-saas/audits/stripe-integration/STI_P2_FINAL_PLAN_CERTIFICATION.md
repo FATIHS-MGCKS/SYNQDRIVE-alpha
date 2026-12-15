@@ -1,51 +1,40 @@
 # STI-P2 — Final plan certification
 
-**Certifier:** STI Workstream Coordinator (post independent review)  
-**Operation:** `SYNQDRIVE_STI_P2_MASTER_IMPLEMENTATION_PLAN`  
+**Certifier:** STI Workstream Coordinator (post independent closeout review)  
+**Operations:** `SYNQDRIVE_STI_P2_MASTER_IMPLEMENTATION_PLAN` + `SYNQDRIVE_STI_P2_TARGETED_MASTER_PLAN_CLOSEOUT`  
+**PR:** #2730  
 **Date:** 2026-12-15
 
 ## Certification statement
 
-The STI-P2 master implementation plan pack is **complete for Owner Plan Admission review** subject to the CI blocker below. This is **not** implementation authorization.
+The STI-P2 master implementation plan pack is **complete for Owner Plan Admission review** after targeted closeout MP-F01–F06. This is **not** implementation authorization.
 
 | Field | Value |
 |-------|-------|
-| `FINAL_MASTER_PLAN_CERTIFICATION` | **CONDITIONAL PASS** |
+| `FINAL_MASTER_PLAN_CERTIFICATION` | **PASS** (plan documentation) |
 | `IMPLEMENTATION_AUTHORIZED` | **NO** |
 | `AUTONOMOUS_EXECUTION_ACTIVE` | **NO** |
-| `OWNER_MERGE_REQUIRED` | **YES** (for this planning PR) |
-| `MERGE_RECOMMENDATION` | **MERGE** planning PR after Owner review; does not admit implementation |
+| `OWNER_MERGE_REQUIRED` | **YES** (planning PR #2730) |
+| `MERGE_RECOMMENDATION` | **MERGE** after PR #2730 exact-head CI green (incl. P2B.5 run on branch head) |
 
-## Verified counts
+## Counts (reconciled)
 
 | Metric | Value |
 |--------|-------|
-| Planning packages | 8/8 |
-| STI findings mapped | 28/28 implementation + acceptance in traceability + test matrix |
-| Implementation phases | 11 (see execution register) |
-| Implementation PRs | 11 (+ boundary doc PR-099) |
-| Owner approvals | 9/9 preserved |
-| `SHARED_FOUNDATION_PLAN_READY` | YES |
-| `FOUNDATION_DEPENDENCY_GRAPH_NON_CIRCULAR` | YES |
+| Implementation phases | 11 |
+| Implementation PRs | 11 |
+| Boundary doc PR | STI-P2-PR-099 |
+| Total PR artifacts | 12 |
+| Findings mapped / actionable | 28/28 |
+| Autonomous-eligible implementation PRs | 11 (PR-024 harness code; Stripe runs separately gated) |
 
-## Remaining blockers
+## Blockers (remaining)
 
-1. **BLK-CI-P2B5** — Master Dashboard P2B.5 integrated certification CI not **success** on predecessor exact head at certification time (`STI_P2_PREDECESSOR_ADMISSION.md`).
-2. **Owner Plan Admission** — explicit approval of STI-P2 + SUB-P2 reconciliation (next phase).
+1. **Owner Plan Admission** — explicit approval of reconciled STI+SUB plan SHAs.  
+2. **PR #2730 CI** — confirm P2B.5 **success** on latest head (not predecessor runs only).
 
 ## Prohibitions attestation
 
-| Prohibition | Verified |
-|-------------|----------|
-| Runtime code | 0 changes |
-| Database migrations | 0 |
-| Stripe mutations | 0 |
-| Production mutations | 0 |
-| Autonomous merge | NO |
+Runtime code 0; migrations 0; Stripe mutations 0; production 0; autonomous merge not performed.
 
-## Governance
-
-- Coordinator V1.2 verified on `main`
-- Central registry: **no registry row changes** (documentation-only under existing billing audits path)
-
-**Next step:** Cross-workstream plan reconciliation and Owner Plan Admission — not implementation execution.
+**Next step:** STI/SUB master plan reconciliation → Owner Plan Admission.

@@ -17,10 +17,12 @@
 1. **STI-P2-PR-001** — API version pin, TEST/LIVE isolation checks (`STI-F001`, `STI-F008`, `STI-F019`). *No SF1 dependency.*
 2. **STI-P2-PR-002** — Webhook ingress: signature verification, durable dedup, DLQ enqueue (`STI-F006`, `STI-F007`). *Depends on PR-001 only.*
 3. **SUB milestone (peer)** — Lifecycle ingress HTTP/port + command handler (SUB-owned; parallel after contracts merged on `main`).
-4. **STI-P2-PR-003** — Adapter invokes SUB commands; sync listener origin gate + `aggregateId` fix (`STI-F002`, `STI-F003`, `STI-F009`, `STI-F021`). *Requires PR-002 + SUB ingress readiness + CAT-01/02.*
-5. **Joint SF1 certification** — CAT-01/02 green, architecture conformance review, evidence row in CBE progress ledger (implementation phase).
+4. **STI-P2-PR-003** — Adapter invokes SUB commands; sync listener origin gate + `aggregateId` fix (`STI-F002`, `STI-F003`, `STI-F009`, `STI-F021`). *Requires PR-002 + SUB ingress readiness + sealed contracts.* **Merge admission does not require SF1 already certified** — PR-003 **is** an SF1 contribution.
+5. **Joint SF1 certification (`CBE-GATE-SF1`)** — Follows successful PR-003 (+ SUB ingress evidence, CAT-01/02). Repository-level; **no production deploy** required.
 
-**Rule:** Work in steps 1–2 **must not** depend on SF1 already being certified. Step 4 depends on **contracts and SUB ingress**, not on downstream discount/invoice slices.
+**Rule:** Steps 1–2 **must not** depend on SF1 certified. Step 4 **must not** list SF1 as its own prerequisite. Dependent financial slices (PR-010+) **require SF1 certified** before implementation admission.
+
+Machine-readable graph: `STI_P2_FOUNDATION_DEPENDENCY_GRAPH.json`.
 
 ## Webhook adapter design obligations (OD-005)
 

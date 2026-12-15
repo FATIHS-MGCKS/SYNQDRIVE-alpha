@@ -1,302 +1,756 @@
 {
-  "schema": "sti.p2.execution_phase_register.v1",
+  "schema": "sti.p2.execution_phase_register.v2",
   "workstream": "STI",
   "phase": "STI-P2",
+  "closeout": "SYNQDRIVE_STI_P2_TARGETED_MASTER_PLAN_CLOSEOUT",
   "implementationPhasesTotal": 11,
   "implementationPrsTotal": 11,
+  "boundaryDocumentationPr": "STI-P2-PR-099",
+  "totalPullRequestArtifacts": 12,
+  "authorizationModel": {
+    "planningAuthorization": "SYNQDRIVE_STI_P2_MASTER_IMPLEMENTATION_PLAN",
+    "ownerPlanAdmission": "REQUIRED_ONCE before first implementation PR",
+    "autonomousImplementationEligible": "YES_AFTER_OWNER_PLAN_ADMISSION_AND_PR_PREDICATES",
+    "autonomousRepositoryMergeEligible": "YES_AFTER_CI_INDEPENDENT_REVIEW",
+    "externalStripeTestModeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+    "productionDeployment": "SEPARATE_OWNER_AUTHORIZATION",
+    "liveStripeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+    "opd04ProductionCatalogConsumerActivation": "SEPARATE_OWNER_AUTHORIZATION"
+  },
   "sharedFoundationGate": "CBE-GATE-SF1",
-  "foundationDependencyGraphNonCircular": true,
-  "nonCircularRationale": "SF0 (PR-001) and partial ingest (PR-002) precede adapter (PR-003); adapter does not require SF1 gate complete to merge when SUB ingress milestone and contract CAT are satisfied; dependent financial slices (PR-010+) hard-gate on SF1 certification.",
-  "safeParallelExecution": [
-    {
-      "after": "STI-P2-PR-001",
-      "parallel": [
-        "STI-P2-PR-020 scaffolding",
-        "SUB-P2 lifecycle ingress"
-      ]
-    },
-    {
-      "after": "CBE-GATE-SF1",
-      "parallel": [
-        "STI-P2-PR-010",
-        "STI-P2-PR-012",
-        "STI-P2-PR-014",
-        "STI-P2-PR-018"
-      ]
-    }
+  "foundationDependencyGraphFile": "STI_P2_FOUNDATION_DEPENDENCY_GRAPH.json",
+  "sf1AdmissionReconciliation": {
+    "PR-003_merge_requires_completed_SF1": false,
+    "PR-003_is_required_SF1_contribution": true,
+    "SF1_certification_follows_PR-003_and_peer_CAT_evidence": true,
+    "downstream_PRS_010_plus_require_SF1_certified": true,
+    "repository_level_SF1_does_not_require_production_deploy": true
+  },
+  "autonomousEligibleImplementationPrs": [
+    "STI-P2-PR-001",
+    "STI-P2-PR-002",
+    "STI-P2-PR-003",
+    "STI-P2-PR-010",
+    "STI-P2-PR-012",
+    "STI-P2-PR-014",
+    "STI-P2-PR-016",
+    "STI-P2-PR-018",
+    "STI-P2-PR-020",
+    "STI-P2-PR-022",
+    "STI-P2-PR-024 (harness code; Stripe runs separately authorized)"
   ],
   "implementationPullRequests": [
     {
+      "authorizationModel": {
+        "planningAuthorization": "SYNQDRIVE_STI_P2_MASTER_IMPLEMENTATION_PLAN",
+        "ownerPlanAdmission": "REQUIRED_ONCE before first implementation PR",
+        "autonomousImplementationEligible": "YES_AFTER_OWNER_PLAN_ADMISSION_AND_PR_PREDICATES",
+        "autonomousRepositoryMergeEligible": "YES_AFTER_CI_INDEPENDENT_REVIEW",
+        "externalStripeTestModeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "productionDeployment": "SEPARATE_OWNER_AUTHORIZATION",
+        "liveStripeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "opd04ProductionCatalogConsumerActivation": "SEPARATE_OWNER_AUTHORIZATION"
+      },
+      "ownerEscalation": [],
+      "evidenceArtifacts": [],
+      "securityRequirements": [
+        "tenant isolation",
+        "IAM financial permission guards"
+      ],
+      "migrationImplications": "none",
       "id": "STI-P2-PR-001",
       "phase": "PH-SF0-API",
-      "objective": "Pin Stripe API version and startup configuration validation",
-      "scope": "stripe-client factory, env validation, webhook version contract doc",
-      "excluded": "Dashboard version changes; business logic",
-      "findings": [
+      "objective": "Pin Stripe API version, startup configuration policy, customer identity hardening, account env documentation",
+      "admissionPredicates": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "dependencies": [],
+      "findingsAddressed": [
         "STI-F001",
         "STI-F008",
-        "STI-F019"
+        "STI-F022",
+        "STI-F023"
       ],
-      "deps": [],
-      "pre": [
-        "Master plan admission"
+      "filesInScope": [
+        "backend/src/modules/billing/stripe-client.util.ts",
+        "backend/src/modules/billing/stripe.config.ts",
+        "backend/src/modules/billing/stripe-billing.service.ts",
+        "backend/.env.example"
       ],
-      "tests": [
-        "unit stripe client",
-        "config fail-closed"
+      "filesExcluded": [
+        "frontend/**",
+        "SUB lifecycle modules",
+        "contracts/cbe type barrel implementation"
       ],
-      "accept": "apiVersion pinned; misconfig fails startup",
-      "rollback": "revert pin + redeploy",
-      "auto": "YES after SF0 gate"
+      "deliverables": [
+        "Pinned apiVersion with webhook dashboard alignment doc",
+        "Explicit missing-Stripe boot policy (fail-closed prod option) (F022)",
+        "ensureCustomer: uniqueness + Stripe Idempotency-Key + race-safe upsert (F008)",
+        "STRIPE_ACCOUNT_ID in .env.example + verification hook for catalog mappings (F023 partial)"
+      ],
+      "acceptanceTestIds": [
+        "ACC-F001-API-PIN",
+        "ACC-F008-CUSTOMER-RACE",
+        "ACC-F022-STARTUP-POLICY",
+        "ACC-F023-ENV-DOC"
+      ],
+      "rollback": "Revert apiVersion pin; relax boot policy via env",
+      "autonomousEligibility": {
+        "implementation": "YES_AFTER_ADMISSION",
+        "merge": "YES_AFTER_CI_AND_REVIEW",
+        "blockedBySf1": false
+      }
     },
     {
+      "authorizationModel": {
+        "planningAuthorization": "SYNQDRIVE_STI_P2_MASTER_IMPLEMENTATION_PLAN",
+        "ownerPlanAdmission": "REQUIRED_ONCE before first implementation PR",
+        "autonomousImplementationEligible": "YES_AFTER_OWNER_PLAN_ADMISSION_AND_PR_PREDICATES",
+        "autonomousRepositoryMergeEligible": "YES_AFTER_CI_INDEPENDENT_REVIEW",
+        "externalStripeTestModeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "productionDeployment": "SEPARATE_OWNER_AUTHORIZATION",
+        "liveStripeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "opd04ProductionCatalogConsumerActivation": "SEPARATE_OWNER_AUTHORIZATION"
+      },
+      "ownerEscalation": [],
+      "evidenceArtifacts": [],
+      "securityRequirements": [
+        "tenant isolation",
+        "IAM financial permission guards"
+      ],
+      "migrationImplications": "none",
       "id": "STI-P2-PR-002",
       "phase": "PH-SF1-INGEST",
-      "objective": "Webhook ingress hardening: signature, dedup, DLQ hooks",
-      "scope": "webhook controller, dedup store, replay skeleton",
-      "excluded": "lifecycle commands (SUB)",
-      "findings": [
-        "STI-F006",
-        "STI-F007"
+      "objective": "Webhook ingress hardening, replay, mapping recovery, fixture matrix",
+      "admissionPredicates": [
+        "OWNER_PLAN_ADMISSION",
+        "STI-P2-PR-001 merged"
       ],
-      "deps": [
+      "dependencies": [
         "STI-P2-PR-001"
       ],
-      "pre": [
-        "SUB contract review CAT-01"
+      "findingsAddressed": [
+        "STI-F006",
+        "STI-F007",
+        "STI-F019",
+        "STI-F025"
       ],
-      "tests": [
-        "integration signature",
-        "duplicate event"
+      "filesInScope": [
+        "backend/src/modules/billing/stripe-webhook.controller.ts",
+        "backend/src/modules/billing/stripe-webhook.service.ts",
+        "backend/src/modules/billing/stripe-webhook.processor.ts",
+        "backend/src/modules/billing/stripe-webhook.util.ts",
+        "backend/src/modules/billing/stripe-webhook-dispatcher.service.ts",
+        "backend/src/modules/billing/domain/stripe-webhook-matrix.ts",
+        "backend/src/modules/billing/stripe-webhook.matrix.spec.ts",
+        "backend/src/modules/billing/domain/stripe-webhook-matrix.spec.ts",
+        "backend/src/modules/billing/stripe-webhook*.spec.ts"
       ],
-      "accept": "invalid signature rejected; dedup id stable",
-      "rollback": "disable new dedup path via flag",
-      "auto": "YES"
+      "filesExcluded": [
+        "SUB lifecycle ingress"
+      ],
+      "deliverables": [
+        "Full webhook replay/recovery for STUCK_WEBHOOK paths (F006)",
+        "Recoverable UNRESOLVED_MAPPING queue with remediation retries (F007)",
+        "HttpException + retry semantics for livemode mismatch (F019; retain UNVERIFIED until evidenced)",
+        "Webhook fixture matrix coverage per STI_P1_WEBHOOK_EVENT_MATRIX.md (F025)"
+      ],
+      "acceptanceTestIds": [
+        "ACC-F006-REPLAY",
+        "ACC-F007-MAPPING-RETRY",
+        "ACC-F019-HTTP-MISMATCH",
+        "ACC-F025-FIXTURE-MATRIX"
+      ],
+      "rollback": "Disable replay and mapping-retry queues via feature flags",
+      "autonomousEligibility": {
+        "implementation": "YES_AFTER_ADMISSION",
+        "merge": "YES_AFTER_CI_AND_REVIEW",
+        "blockedBySf1": false
+      }
     },
     {
+      "authorizationModel": {
+        "planningAuthorization": "SYNQDRIVE_STI_P2_MASTER_IMPLEMENTATION_PLAN",
+        "ownerPlanAdmission": "REQUIRED_ONCE before first implementation PR",
+        "autonomousImplementationEligible": "YES_AFTER_OWNER_PLAN_ADMISSION_AND_PR_PREDICATES",
+        "autonomousRepositoryMergeEligible": "YES_AFTER_CI_INDEPENDENT_REVIEW",
+        "externalStripeTestModeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "productionDeployment": "SEPARATE_OWNER_AUTHORIZATION",
+        "liveStripeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "opd04ProductionCatalogConsumerActivation": "SEPARATE_OWNER_AUTHORIZATION"
+      },
+      "ownerEscalation": [],
+      "evidenceArtifacts": [],
+      "securityRequirements": [
+        "tenant isolation",
+        "IAM financial permission guards"
+      ],
+      "migrationImplications": "Outbox aggregateId backfill or dual-read",
       "id": "STI-P2-PR-003",
       "phase": "PH-SF1-SYNC",
-      "objective": "Shared foundation: WebhookLifecycleAdapter + outbound listener aggregateId",
-      "scope": "adapter module, origin propagation, sync listener guard",
-      "excluded": "SUB ingress implementation",
-      "findings": [
+      "objective": "SF1 STI contributions: WebhookLifecycleAdapter, sync listener, aggregateId, loop prevention",
+      "admissionPredicates": [
+        "OWNER_PLAN_ADMISSION",
+        "STI-P2-PR-002 merged",
+        "cbe-provider-sync-schemas.v1 sealed on main",
+        "SUB lifecycle ingress readiness milestone"
+      ],
+      "dependencies": [
+        "STI-P2-PR-002",
+        "SUB-ingress-milestone",
+        "sealed-cbe-contracts"
+      ],
+      "findingsAddressed": [
         "STI-F002",
         "STI-F003",
         "STI-F009",
         "STI-F021"
       ],
-      "deps": [
-        "STI-P2-PR-002",
-        "SUB-ingress-milestone"
+      "filesInScope": [
+        "backend/src/modules/billing/events/billing-stripe-sync.listener.service.ts",
+        "backend/src/modules/billing/events/billing-stripe-sync.listener.service.spec.ts",
+        "backend/src/modules/billing/domain/stripe-subscription-orchestrator.ts",
+        "backend/src/modules/billing/stripe-subscription-orchestrator.service.ts",
+        "backend/src/modules/billing/domain/mappers/stripe-subscription-status.mapper.ts",
+        "backend/src/modules/billing/stripe-billing.service.ts"
       ],
-      "pre": [
-        "cbe-provider-sync-schemas.v1 merged"
+      "filesExcluded": [
+        "SUB lifecycle command handlers",
+        "entitlement bridge",
+        "frontend"
       ],
-      "tests": [
-        "CAT-01",
-        "CAT-02",
-        "DB integration loop prevention"
+      "deliverables": [
+        "WebhookLifecycleAdapter \u2192 SUB ingress only (SF1-3)",
+        "Outbox aggregateId remediation / migration flag (SF1-4, F003)",
+        "Origin-aware outbound sync suppression (F002)",
+        "stripeMode on customer mapping persist (F009)",
+        "Preserve CANCEL_SCHEDULED modeling; domainStatus contract for SUB (F021)"
       ],
-      "accept": "SF1-3 SF1-4 evidence",
-      "rollback": "feature-flag adapter",
-      "auto": "NO until SF1 certified"
+      "acceptanceTestIds": [
+        "ACC-CAT-01",
+        "ACC-CAT-02",
+        "ACC-F002-LOOP-GUARD",
+        "ACC-F003-AGGREGATE",
+        "ACC-F009-STRIPE-MODE",
+        "ACC-F021-DISPLAY-CONTRACT"
+      ],
+      "rollback": "Disable adapter feature flag",
+      "autonomousEligibility": {
+        "implementation": "YES_AFTER_ADMISSION_AND_PREDICATES",
+        "merge": "YES_AFTER_CI_AND_SUB_PEER_REVIEW",
+        "blockedBySf1": false,
+        "note": "SF1 certification follows PR-003; SF1 is not a merge prerequisite for PR-003"
+      }
     },
     {
+      "authorizationModel": {
+        "planningAuthorization": "SYNQDRIVE_STI_P2_MASTER_IMPLEMENTATION_PLAN",
+        "ownerPlanAdmission": "REQUIRED_ONCE before first implementation PR",
+        "autonomousImplementationEligible": "YES_AFTER_OWNER_PLAN_ADMISSION_AND_PR_PREDICATES",
+        "autonomousRepositoryMergeEligible": "YES_AFTER_CI_INDEPENDENT_REVIEW",
+        "externalStripeTestModeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "productionDeployment": "SEPARATE_OWNER_AUTHORIZATION",
+        "liveStripeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "opd04ProductionCatalogConsumerActivation": "SEPARATE_OWNER_AUTHORIZATION"
+      },
+      "ownerEscalation": [
+        "OPD-03 unsupported mapping",
+        "BLK-DISC-STRIPE-LIMIT if documented"
+      ],
+      "evidenceArtifacts": [],
+      "securityRequirements": [
+        "tenant isolation",
+        "IAM financial permission guards"
+      ],
+      "migrationImplications": "none",
       "id": "STI-P2-PR-010",
       "phase": "PH-3-DISC",
-      "objective": "Discount projection to Stripe coupons/credits per OD-003",
-      "scope": "projection service, mapping registry, fail-safe on sync failure",
-      "excluded": "commercial discount SSOT",
-      "findings": [
+      "objective": "Discount projection with provider financial safety controls",
+      "admissionPredicates": [
+        "OWNER_PLAN_ADMISSION",
+        "CBE-GATE-SF1 certified"
+      ],
+      "dependencies": [
+        "CBE-GATE-SF1",
+        "SUB-discount-command-contract"
+      ],
+      "findingsAddressed": [
         "STI-F004"
       ],
-      "deps": [
-        "CBE-GATE-SF1",
-        "SUB discount commands"
+      "filesInScope": [
+        "backend/src/modules/billing/domain/stripe-subscription-orchestrator.ts",
+        "NEW stripe/discount-projection/**"
       ],
-      "pre": [
-        "OPD-03 mappings validated"
+      "filesExcluded": [
+        "commercial discount SSOT",
+        "SUB discount intent store"
       ],
-      "tests": [
-        "contract",
-        "mocked Stripe",
-        "100% discount scenario plan"
+      "deliverables": [
+        "Mapping-driven projection",
+        "Financial safety strategy in STI_P2_PROVIDER_FINANCIAL_SAFETY.md"
       ],
-      "accept": "unsupported mapping fails closed; no renewal without SUB",
-      "rollback": "disable projection flag",
-      "auto": "NO"
+      "acceptanceTestIds": [
+        "ACC-CAT-03",
+        "ACC-F004-FAILSAFE",
+        "ACC-JA-STI-01",
+        "ACC-JA-STI-02",
+        "ACC-JA-STI-09"
+      ],
+      "rollback": "Disable projection feature flag",
+      "autonomousEligibility": {
+        "implementation": "YES_AFTER_ADMISSION_AND_SF1",
+        "merge": "YES_AFTER_CI",
+        "blockedBySf1": true
+      }
     },
     {
+      "authorizationModel": {
+        "planningAuthorization": "SYNQDRIVE_STI_P2_MASTER_IMPLEMENTATION_PLAN",
+        "ownerPlanAdmission": "REQUIRED_ONCE before first implementation PR",
+        "autonomousImplementationEligible": "YES_AFTER_OWNER_PLAN_ADMISSION_AND_PR_PREDICATES",
+        "autonomousRepositoryMergeEligible": "YES_AFTER_CI_INDEPENDENT_REVIEW",
+        "externalStripeTestModeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "productionDeployment": "SEPARATE_OWNER_AUTHORIZATION",
+        "liveStripeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "opd04ProductionCatalogConsumerActivation": "SEPARATE_OWNER_AUTHORIZATION"
+      },
+      "ownerEscalation": [],
+      "evidenceArtifacts": [],
+      "securityRequirements": [
+        "tenant isolation",
+        "IAM financial permission guards"
+      ],
+      "migrationImplications": "none",
       "id": "STI-P2-PR-012",
       "phase": "PH-4-PM",
-      "objective": "Hybrid PM provider APIs (SetupIntent, Portal)",
-      "scope": "STI REST/M2M for SUB UI; PM webhooks",
-      "excluded": "Payment Element UI",
-      "findings": [
-        "STI-F010",
-        "STI-F011",
-        "STI-F020"
+      "objective": "Hybrid payment method provider APIs (SetupIntent, Portal)",
+      "admissionPredicates": [
+        "OWNER_PLAN_ADMISSION",
+        "CBE-GATE-SF1 certified"
       ],
-      "deps": [
+      "dependencies": [
         "CBE-GATE-SF1"
       ],
-      "pre": [
-        "IAM financial permissions unchanged scope"
+      "findingsAddressed": [
+        "STI-F010"
       ],
-      "tests": [
-        "SetupIntent integration",
-        "webhook PM attach"
+      "filesInScope": [
+        "backend/src/modules/billing/stripe-payment-method.service.ts",
+        "backend/src/modules/billing/domain/stripe-payment-methods.ts",
+        "backend/src/modules/billing/stripe-prepared.service.ts"
       ],
-      "accept": "no raw PAN persistence",
-      "rollback": "disable setup routes",
-      "auto": "NO"
+      "filesExcluded": [
+        "frontend TenantPaymentMethodsSection.tsx",
+        "STI-F011 Master Admin tab (SUB)",
+        "F020 push workflow (PR-018)"
+      ],
+      "deliverables": [
+        "SetupIntent + Customer Portal session endpoints for SUB UI"
+      ],
+      "acceptanceTestIds": [
+        "ACC-F010-SETUP-INTENT",
+        "ACC-JA-STI-03"
+      ],
+      "rollback": "Disable routes",
+      "autonomousEligibility": {
+        "implementation": "YES_AFTER_ADMISSION_AND_SF1",
+        "merge": "YES_AFTER_CI",
+        "blockedBySf1": true
+      }
     },
     {
+      "authorizationModel": {
+        "planningAuthorization": "SYNQDRIVE_STI_P2_MASTER_IMPLEMENTATION_PLAN",
+        "ownerPlanAdmission": "REQUIRED_ONCE before first implementation PR",
+        "autonomousImplementationEligible": "YES_AFTER_OWNER_PLAN_ADMISSION_AND_PR_PREDICATES",
+        "autonomousRepositoryMergeEligible": "YES_AFTER_CI_INDEPENDENT_REVIEW",
+        "externalStripeTestModeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "productionDeployment": "SEPARATE_OWNER_AUTHORIZATION",
+        "liveStripeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "opd04ProductionCatalogConsumerActivation": "SEPARATE_OWNER_AUTHORIZATION"
+      },
+      "ownerEscalation": [],
+      "evidenceArtifacts": [],
+      "securityRequirements": [
+        "tenant isolation",
+        "IAM financial permission guards"
+      ],
+      "migrationImplications": "none",
       "id": "STI-P2-PR-014",
       "phase": "PH-5-INV",
       "objective": "Invoice and payment mirror completeness",
-      "scope": "invoice event handlers, PDF contract, pending/failed semantics",
-      "excluded": "grace policy",
-      "findings": [
+      "admissionPredicates": [
+        "OWNER_PLAN_ADMISSION",
+        "CBE-GATE-SF1 certified"
+      ],
+      "dependencies": [
+        "CBE-GATE-SF1"
+      ],
+      "findingsAddressed": [
         "STI-F012",
         "STI-F013",
         "STI-F014",
         "STI-F015"
       ],
-      "deps": [
-        "CBE-GATE-SF1"
+      "filesInScope": [
+        "backend/src/modules/billing/stripe-invoice-mirror.service.ts",
+        "backend/src/modules/billing/domain/stripe-invoice-mirror.ts",
+        "backend/src/modules/billing/domain/stripe-webhook-matrix.ts",
+        "backend/src/modules/billing/tenant-billing-invoices.service.ts"
       ],
-      "tests": [
-        "webhook invoice suite",
-        "list/detail API contract"
+      "filesExcluded": [
+        "SUB grace policy"
       ],
-      "accept": "mirror states match matrix",
-      "rollback": "read-only mirrors",
-      "auto": "NO"
+      "deliverables": [
+        "invoice.updated handling",
+        "mirror guard relaxation where safe",
+        "distinct hosted-invoice errors"
+      ],
+      "acceptanceTestIds": [
+        "ACC-F012",
+        "ACC-F013",
+        "ACC-F014",
+        "ACC-F015",
+        "ACC-JA-STI-04"
+      ],
+      "rollback": "Read-only mirror mode",
+      "autonomousEligibility": {
+        "implementation": "YES_AFTER_ADMISSION_AND_SF1",
+        "merge": "YES_AFTER_CI",
+        "blockedBySf1": true
+      }
     },
     {
+      "authorizationModel": {
+        "planningAuthorization": "SYNQDRIVE_STI_P2_MASTER_IMPLEMENTATION_PLAN",
+        "ownerPlanAdmission": "REQUIRED_ONCE before first implementation PR",
+        "autonomousImplementationEligible": "YES_AFTER_OWNER_PLAN_ADMISSION_AND_PR_PREDICATES",
+        "autonomousRepositoryMergeEligible": "YES_AFTER_CI_INDEPENDENT_REVIEW",
+        "externalStripeTestModeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "productionDeployment": "SEPARATE_OWNER_AUTHORIZATION",
+        "liveStripeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "opd04ProductionCatalogConsumerActivation": "SEPARATE_OWNER_AUTHORIZATION"
+      },
+      "ownerEscalation": [],
+      "evidenceArtifacts": [],
+      "securityRequirements": [
+        "tenant isolation",
+        "IAM financial permission guards"
+      ],
+      "migrationImplications": "none",
       "id": "STI-P2-PR-016",
       "phase": "PH-5-DUN",
-      "objective": "Provider dunning: Smart Retry + failure evidence to SUB",
-      "scope": "Stripe retry config mirror, event delivery to SUB grace engine",
-      "excluded": "product suspension",
-      "findings": [
-        "STI-F016"
+      "objective": "Stripe Smart Retry observation and payment failure evidence to SUB",
+      "admissionPredicates": [
+        "OWNER_PLAN_ADMISSION",
+        "CBE-GATE-SF1 certified"
       ],
-      "deps": [
+      "dependencies": [
         "STI-P2-PR-014"
       ],
-      "pre": [
-        "OPD-01"
+      "findingsAddressed": [
+        "STI-F016"
       ],
-      "tests": [
-        "payment_failed pipeline"
+      "filesInScope": [
+        "backend/src/modules/billing/stripe-webhook.service.ts",
+        "payment_failed handlers"
       ],
-      "accept": "SUB receives evidence; STI does not suspend",
-      "rollback": "disable evidence fanout",
-      "auto": "NO"
+      "filesExcluded": [
+        "local dunning scheduler",
+        "product suspension"
+      ],
+      "deliverables": [
+        "Document Smart Retry reliance",
+        "Emit settlement/failure evidence to SUB (OPD-01)"
+      ],
+      "acceptanceTestIds": [
+        "ACC-F016-SMART-RETRY-EVIDENCE",
+        "ACC-JA-STI-06"
+      ],
+      "rollback": "Disable evidence fanout only",
+      "autonomousEligibility": {
+        "implementation": "YES_AFTER_ADMISSION_AND_SF1",
+        "merge": "YES_AFTER_CI",
+        "blockedBySf1": true
+      }
     },
     {
+      "authorizationModel": {
+        "planningAuthorization": "SYNQDRIVE_STI_P2_MASTER_IMPLEMENTATION_PLAN",
+        "ownerPlanAdmission": "REQUIRED_ONCE before first implementation PR",
+        "autonomousImplementationEligible": "YES_AFTER_OWNER_PLAN_ADMISSION_AND_PR_PREDICATES",
+        "autonomousRepositoryMergeEligible": "YES_AFTER_CI_INDEPENDENT_REVIEW",
+        "externalStripeTestModeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "productionDeployment": "SEPARATE_OWNER_AUTHORIZATION",
+        "liveStripeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "opd04ProductionCatalogConsumerActivation": "SEPARATE_OWNER_AUTHORIZATION"
+      },
+      "ownerEscalation": [],
+      "evidenceArtifacts": [],
+      "securityRequirements": [
+        "tenant isolation",
+        "IAM financial permission guards"
+      ],
+      "migrationImplications": "none",
       "id": "STI-P2-PR-018",
       "phase": "PH-6-RECON",
-      "objective": "Reconciliation jobs and divergence detection",
-      "scope": "customer/sub/invoice/PM/catalog checks",
-      "excluded": "new infra",
-      "findings": [
-        "STI-F017",
-        "STI-F018",
-        "STI-F022"
+      "objective": "Reconciliation, DLQ replay, authorized admin push workflow",
+      "admissionPredicates": [
+        "OWNER_PLAN_ADMISSION",
+        "CBE-GATE-SF1 certified"
       ],
-      "deps": [
+      "dependencies": [
         "CBE-GATE-SF1"
       ],
-      "tests": [
-        "reconciliation integration",
-        "DLQ"
+      "findingsAddressed": [
+        "STI-F017",
+        "STI-F018",
+        "STI-F020"
       ],
-      "accept": "alerts on divergence",
-      "rollback": "pause schedulers",
-      "auto": "NO"
+      "filesInScope": [
+        "backend/src/modules/billing/billing-reconciliation.ts",
+        "backend/src/modules/billing/billing-domain-event-outbox/**",
+        "backend/src/modules/billing/billing.controller.ts"
+      ],
+      "filesExcluded": [
+        "SUB lifecycle push SSOT"
+      ],
+      "deliverables": [
+        "Tier\u2192flat WRONG_PRICE_ID detection (F017)",
+        "Authorized billing DLQ replay API (F018)",
+        "Authorized reconciliation/push workflow replacing pull-only admin sync expectation (F020)"
+      ],
+      "acceptanceTestIds": [
+        "ACC-F017-TIER-FLAT",
+        "ACC-F018-DLQ-REPLAY",
+        "ACC-F020-PUSH-WORKFLOW"
+      ],
+      "rollback": "Pause schedulers; disable replay API",
+      "autonomousEligibility": {
+        "implementation": "YES_AFTER_ADMISSION_AND_SF1",
+        "merge": "YES_AFTER_CI",
+        "blockedBySf1": true
+      }
     },
     {
+      "authorizationModel": {
+        "planningAuthorization": "SYNQDRIVE_STI_P2_MASTER_IMPLEMENTATION_PLAN",
+        "ownerPlanAdmission": "REQUIRED_ONCE before first implementation PR",
+        "autonomousImplementationEligible": "YES_AFTER_OWNER_PLAN_ADMISSION_AND_PR_PREDICATES",
+        "autonomousRepositoryMergeEligible": "YES_AFTER_CI_INDEPENDENT_REVIEW",
+        "externalStripeTestModeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "productionDeployment": "SEPARATE_OWNER_AUTHORIZATION",
+        "liveStripeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "opd04ProductionCatalogConsumerActivation": "SEPARATE_OWNER_AUTHORIZATION"
+      },
+      "ownerEscalation": [],
+      "evidenceArtifacts": [],
+      "securityRequirements": [
+        "tenant isolation",
+        "IAM financial permission guards"
+      ],
+      "migrationImplications": "none",
       "id": "STI-P2-PR-020",
       "phase": "PH-6-OPS",
-      "objective": "Observability and structured audit for provider path",
-      "scope": "metrics, logs, audit fields",
-      "findings": [
+      "objective": "Provider observability and reconciliation performance",
+      "admissionPredicates": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "dependencies": [
+        "STI-P2-PR-001",
+        "STI-P2-PR-018 for F027 performance acceptance"
+      ],
+      "findingsAddressed": [
         "STI-F027"
       ],
-      "deps": [
-        "PH-SF1-SYNC"
+      "filesInScope": [
+        "backend/src/modules/billing/billing-reconciliation.ts",
+        "metrics/logging hooks in stripe webhook path"
       ],
-      "tests": [
-        "log schema"
+      "filesExcluded": [
+        "docs-only logging without perf change for closure"
       ],
-      "accept": "finance-safe log redaction",
+      "deliverables": [
+        "Scaffold metrics after PR-001",
+        "Measurable reconciliation batching/p95 target for F027 closure with PR-018"
+      ],
+      "acceptanceTestIds": [
+        "ACC-F027-PERF-P95"
+      ],
       "rollback": "n/a",
-      "auto": "YES"
+      "autonomousEligibility": {
+        "implementation": "YES_AFTER_ADMISSION",
+        "merge": "YES_AFTER_CI",
+        "blockedBySf1": false,
+        "scaffoldAfter": "STI-P2-PR-001",
+        "fullF027ClosureAfter": "STI-P2-PR-018"
+      }
     },
     {
+      "authorizationModel": {
+        "planningAuthorization": "SYNQDRIVE_STI_P2_MASTER_IMPLEMENTATION_PLAN",
+        "ownerPlanAdmission": "REQUIRED_ONCE before first implementation PR",
+        "autonomousImplementationEligible": "YES_AFTER_OWNER_PLAN_ADMISSION_AND_PR_PREDICATES",
+        "autonomousRepositoryMergeEligible": "YES_AFTER_CI_INDEPENDENT_REVIEW",
+        "externalStripeTestModeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "productionDeployment": "SEPARATE_OWNER_AUTHORIZATION",
+        "liveStripeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "opd04ProductionCatalogConsumerActivation": "SEPARATE_OWNER_AUTHORIZATION"
+      },
+      "ownerEscalation": [
+        "OPD-04 production catalog consumer activation"
+      ],
+      "evidenceArtifacts": [],
+      "securityRequirements": [
+        "tenant isolation",
+        "IAM financial permission guards"
+      ],
+      "migrationImplications": "none",
       "id": "STI-P2-PR-022",
-      "phase": "PH-6-CAT-GATE",
-      "objective": "Published Pricebook catalog projection (non-prod activation)",
-      "scope": "catalog sync worker, immutable price versioning",
-      "excluded": "OPD-04 production activation",
-      "findings": [
+      "phase": "PH-6-CAT",
+      "objective": "Catalog projection implementation (non-prod); account verification",
+      "admissionPredicates": [
+        "OWNER_PLAN_ADMISSION",
+        "CBE-GATE-SF1 certified"
+      ],
+      "dependencies": [
+        "CBE-GATE-SF1",
+        "Pricebook published-release contract"
+      ],
+      "findingsAddressed": [
         "STI-F005",
         "STI-F023"
       ],
-      "deps": [
-        "Pricebook published gate",
-        "CBE-GATE-SF1"
+      "filesInScope": [
+        "backend/src/modules/billing/stripe-catalog-sync.service.ts",
+        "backend/src/modules/billing/stripe-catalog-mapping.service.ts",
+        "backend/src/modules/billing/billing-stripe-catalog-v2-outbox.processor.service.ts",
+        "backend/src/modules/billing/domain/billing-stripe-catalog-v2-consumer.ts"
       ],
-      "pre": [
-        "Owner OPD-04"
+      "filesExcluded": [
+        "OPD-04 production consumer activation flag"
       ],
-      "tests": [
-        "dry-run sync Test Mode"
+      "deliverables": [
+        "Catalog sync worker + dry-run manifest validation (F005 non-prod)",
+        "Account ID verify flow completing F023"
       ],
-      "accept": "existing customer price protected",
-      "rollback": "disable sync job",
-      "auto": "NO"
+      "acceptanceTestIds": [
+        "ACC-F005-MOCK-DRYRUN",
+        "ACC-F005-CONTRACT",
+        "ACC-F023-ACCOUNT-VERIFY"
+      ],
+      "rollback": "Disable sync job; keep fail-closed consumer default",
+      "autonomousEligibility": {
+        "implementation": "YES_AFTER_ADMISSION_AND_SF1",
+        "merge": "YES_AFTER_CI",
+        "blockedBySf1": true
+      },
+      "opd04Disposition": "OPD-04 does not block this PR; blocks production activation only"
     },
     {
+      "authorizationModel": {
+        "planningAuthorization": "SYNQDRIVE_STI_P2_MASTER_IMPLEMENTATION_PLAN",
+        "ownerPlanAdmission": "REQUIRED_ONCE before first implementation PR",
+        "autonomousImplementationEligible": "YES_AFTER_OWNER_PLAN_ADMISSION_AND_PR_PREDICATES",
+        "autonomousRepositoryMergeEligible": "YES_AFTER_CI_INDEPENDENT_REVIEW",
+        "externalStripeTestModeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "productionDeployment": "SEPARATE_OWNER_AUTHORIZATION",
+        "liveStripeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "opd04ProductionCatalogConsumerActivation": "SEPARATE_OWNER_AUTHORIZATION"
+      },
+      "ownerEscalation": [],
+      "evidenceArtifacts": [],
+      "securityRequirements": [
+        "tenant isolation",
+        "IAM financial permission guards"
+      ],
+      "migrationImplications": "none",
       "id": "STI-P2-PR-024",
       "phase": "PH-7-TM",
-      "objective": "Genuine Stripe Test Mode certification harness",
-      "scope": "cert scenarios, evidence bundle",
-      "excluded": "production writes",
-      "findings": [
-        "STI-F024",
-        "STI-F025"
+      "objective": "Stripe Test Mode certification harness (code) and evidence playbook",
+      "admissionPredicates": [
+        "OWNER_PLAN_ADMISSION",
+        "STI-P2-PR-010/012/014 merged"
       ],
-      "deps": [
-        "Owner Stripe Test Mode auth"
+      "dependencies": [
+        "STI-P2-PR-010",
+        "STI-P2-PR-012",
+        "STI-P2-PR-014"
       ],
-      "pre": [
-        "PR-010,012,014 merged"
+      "findingsAddressed": [
+        "STI-F024"
       ],
-      "tests": [
-        "Test Mode E2E bundle C/D/F"
+      "filesInScope": [
+        "backend/src/modules/billing/stripe-sandbox.fixture.util.ts",
+        "NEW scripts/cert/stripe-test-mode/**"
       ],
-      "accept": "joint acceptance matrix green",
+      "filesExcluded": [
+        "production"
+      ],
+      "deliverables": [
+        "Harness implementing JA matrix scenarios",
+        "Evidence bundle format"
+      ],
+      "acceptanceTestIds": [
+        "ACC-F024-TM-BUNDLE"
+      ],
       "rollback": "n/a",
-      "auto": "NO"
+      "autonomousEligibility": {
+        "implementation": "YES_AFTER_ADMISSION",
+        "merge": "YES_AFTER_CI",
+        "blockedBySf1": false,
+        "stripeTestModeExecution": "SEPARATE_OWNER_AUTHORIZATION"
+      }
     },
     {
+      "authorizationModel": {
+        "planningAuthorization": "SYNQDRIVE_STI_P2_MASTER_IMPLEMENTATION_PLAN",
+        "ownerPlanAdmission": "REQUIRED_ONCE before first implementation PR",
+        "autonomousImplementationEligible": "YES_AFTER_OWNER_PLAN_ADMISSION_AND_PR_PREDICATES",
+        "autonomousRepositoryMergeEligible": "YES_AFTER_CI_INDEPENDENT_REVIEW",
+        "externalStripeTestModeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "productionDeployment": "SEPARATE_OWNER_AUTHORIZATION",
+        "liveStripeMutation": "SEPARATE_OWNER_AUTHORIZATION",
+        "opd04ProductionCatalogConsumerActivation": "SEPARATE_OWNER_AUTHORIZATION"
+      },
+      "ownerEscalation": [],
+      "evidenceArtifacts": [],
+      "securityRequirements": [
+        "tenant isolation",
+        "IAM financial permission guards"
+      ],
+      "migrationImplications": "none",
       "id": "STI-P2-PR-099",
       "phase": "PH-0-BOUNDARY",
-      "objective": "No STI implementation \u2014 documented boundaries",
-      "scope": "docs only",
-      "findings": [
+      "objective": "Boundary documentation only",
+      "admissionPredicates": [
+        "OWNER_PLAN_ADMISSION"
+      ],
+      "dependencies": [],
+      "findingsAddressed": [
         "STI-F026",
         "STI-F028"
       ],
-      "deps": [],
-      "tests": [],
-      "accept": "SUB/IAM owns",
+      "filesInScope": [
+        "architecture/billing-saas/audits/stripe-integration/**"
+      ],
+      "filesExcluded": [
+        "backend implementation"
+      ],
+      "deliverables": [
+        "F026 SUB entitlement boundary",
+        "F028 IAM peer review record"
+      ],
+      "acceptanceTestIds": [
+        "ACC-F026-BOUNDARY",
+        "ACC-F028-IAM-PEER"
+      ],
       "rollback": "n/a",
-      "auto": "N/A"
+      "autonomousEligibility": {
+        "implementation": "N/A",
+        "merge": "YES_AFTER_CI",
+        "blockedBySf1": false
+      }
     }
   ]
 }

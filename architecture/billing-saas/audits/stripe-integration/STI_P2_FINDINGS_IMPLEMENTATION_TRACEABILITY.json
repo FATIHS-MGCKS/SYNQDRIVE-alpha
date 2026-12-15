@@ -1,19 +1,9 @@
 {
-  "schema": "sti.p2.findings_implementation_traceability.v1",
-  "generatedAt": "2026-12-15T05:43:51Z",
+  "schema": "sti.p2.findings_implementation_traceability.v2",
   "canonicalFindingAuthority": "STI_P1_FINDINGS_REGISTER.json",
   "stiFindingsTotal": 28,
-  "ownerApprovalsPreserved": [
-    "OD-CBE-P2-001",
-    "OD-CBE-P2-002",
-    "OD-CBE-P2-003",
-    "OD-CBE-P2-004",
-    "OD-CBE-P2-005",
-    "OD-CBE-P2-006",
-    "OD-CBE-P2-007",
-    "OPD-01",
-    "OPD-02"
-  ],
+  "stiFindingsActionable": 28,
+  "ownerApprovalsPreserved": 9,
   "rows": [
     {
       "findingId": "STI-F001",
@@ -22,28 +12,23 @@
       "title": "Unpinned Stripe API version",
       "sourceEvidence": {
         "exactEvidence": "backend/src/modules/billing/stripe-client.util.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0025"
-        ],
-        "ownerObservations": []
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "No explicit apiVersion in getStripeClient (stripe-client.util.ts:16)",
       "bindingArchitectureRequirement": "Pin apiVersion in client factory",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-SF0-API",
-      "proposedImplementationPr": "STI-P2-PR-001",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-001"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "MOCKED_INTEGRATION",
+      "acceptanceTestIds": [
+        "ACC-F001-API-PIN"
+      ],
       "requiredEvidenceTier": "MOCKED_INTEGRATION",
-      "securityAndFinancialRisks": {
-        "financial": "Indirect \u2014 object shape drift could mis-map amounts/status",
-        "security": "Low"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F002",
@@ -52,35 +37,23 @@
       "title": "Redundant outbound Stripe sync after webhook projection (loop risk)",
       "sourceEvidence": {
         "exactEvidence": "BillingStripeSyncListenerService + dispatcher",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0011",
-          "CBE-INV-0013",
-          "CBE-INV-0010"
-        ],
-        "ownerObservations": [
-          "OBS-001"
-        ]
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "No origin/suppression gate between webhook pull path and push listener (dispatcher.ts:190-221 + listener.ts:31-58)",
       "bindingArchitectureRequirement": "Break loop or gate push on webhook-origin",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-SF1-SYNC",
-      "proposedImplementationPr": "STI-P2-PR-003",
-      "dependencies": [
-        "CBE-GATE-SF1",
-        "SUB-F-006"
+      "proposedImplementationPrs": [
+        "STI-P2-PR-003"
       ],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "DATABASE_INTEGRATION",
+      "dependencies": [],
+      "acceptanceTestIds": [
+        "ACC-F002-LOOP-GUARD"
+      ],
       "requiredEvidenceTier": "DATABASE_INTEGRATION",
-      "securityAndFinancialRisks": {
-        "financial": "Potential duplicate proration/charges UNVERIFIED without live trace",
-        "security": "Low"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F003",
@@ -89,33 +62,23 @@
       "title": "Webhook outbox aggregateId uses Stripe sub id; listener expects local UUID",
       "sourceEvidence": {
         "exactEvidence": "stripe-webhook-dispatcher + listener",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0013",
-          "CBE-INV-0011",
-          "CBE-INV-0012"
-        ],
-        "ownerObservations": []
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "Webhook outbox rows omit local subscriptionId in payload and misuse aggregateId namespace",
       "bindingArchitectureRequirement": "Include local subscriptionId in webhook outbox payload",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-SF1-SYNC",
-      "proposedImplementationPr": "STI-P2-PR-003",
-      "dependencies": [
-        "CBE-GATE-SF1",
-        "SUB-F-006"
+      "proposedImplementationPrs": [
+        "STI-P2-PR-003"
       ],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "MOCKED_INTEGRATION",
+      "dependencies": [],
+      "acceptanceTestIds": [
+        "ACC-F003-AGGREGATE"
+      ],
       "requiredEvidenceTier": "MOCKED_INTEGRATION",
-      "securityAndFinancialRisks": {
-        "financial": "Stripe may diverge from DB when webhook-originated sync never runs",
-        "security": "Low"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F004",
@@ -124,34 +87,25 @@
       "title": "No Stripe coupon create/attach for local BillingDiscount",
       "sourceEvidence": {
         "exactEvidence": "billing-subscription-admin.service.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0010",
-          "CBE-INV-0022"
-        ],
-        "ownerObservations": [
-          "OBS-005"
-        ]
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "No Stripe coupon create/sync on discount mutation paths",
       "bindingArchitectureRequirement": "Coupon mirror + sync on discount mutations",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-3-DISC",
-      "proposedImplementationPr": "STI-P2-PR-010",
-      "dependencies": [
-        "CBE-GATE-SF1",
-        "SUB-F-016"
+      "proposedImplementationPrs": [
+        "STI-P2-PR-010"
       ],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "REAL_STRIPE_TEST_MODE",
+      "dependencies": [
+        "CBE-GATE-SF1"
+      ],
+      "acceptanceTestIds": [
+        "ACC-F004-FAILSAFE"
+      ],
       "requiredEvidenceTier": "REAL_STRIPE_TEST_MODE",
-      "securityAndFinancialRisks": {
-        "financial": "Risk of unintended charges after discount expiry if Stripe lacks coupon (not production-proven)",
-        "security": "Low"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F005",
@@ -160,28 +114,24 @@
       "title": "Stripe catalog v2 consumer gated OFF by env (Pricebook release authority)",
       "sourceEvidence": {
         "exactEvidence": "billing-stripe-catalog-v2-consumer.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0022"
-        ],
-        "ownerObservations": []
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "Intentional fail-closed rollout gate \u2014 not unilateral defect",
       "bindingArchitectureRequirement": "Follow admitted Pricebook release + mapping verification; do not arm consumer outside that authority",
-      "disposition": "RELEASE_GATE_DOCUMENT_ONLY",
+      "disposition": "RELEASE_GATE_PROD_ONLY",
+      "dispositionNote": "F005 is DOCUMENTED_RELEASE_GATE; non-prod implementation in PR-022; prod activation OPD-04",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-6-CAT-GATE",
-      "proposedImplementationPr": "STI-P2-PR-099-BOUNDARY",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-022"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "MOCKED_INTEGRATION",
+      "acceptanceTestIds": [
+        "ACC-F005-MOCK-DRYRUN",
+        "ACC-F005-CONTRACT"
+      ],
       "requiredEvidenceTier": "MOCKED_INTEGRATION",
-      "securityAndFinancialRisks": {
-        "financial": "Prices may not exist in Stripe until gate lifted",
-        "security": "Low"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "F005 is DOCUMENTED_RELEASE_GATE; non-prod implementation in PR-022; prod activation OPD-04",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F006",
@@ -190,32 +140,23 @@
       "title": "StripeWebhookProcessorService stub; no replay",
       "sourceEvidence": {
         "exactEvidence": "stripe-webhook.processor.service.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0011"
-        ],
-        "ownerObservations": [
-          "OBS-009"
-        ]
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Implement replay or document Stripe-only retry",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-SF1-INGEST",
-      "proposedImplementationPr": "STI-P2-PR-002",
-      "dependencies": [
-        "CBE-GATE-SF1"
+      "proposedImplementationPrs": [
+        "STI-P2-PR-002"
       ],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "MOCKED_INTEGRATION",
+      "dependencies": [],
+      "acceptanceTestIds": [
+        "ACC-F006-REPLAY"
+      ],
       "requiredEvidenceTier": "MOCKED_INTEGRATION",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F007",
@@ -224,32 +165,23 @@
       "title": "UNRESOLVED_MAPPING terminal for webhooks",
       "sourceEvidence": {
         "exactEvidence": "stripe-webhook.service.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0011"
-        ],
-        "ownerObservations": [
-          "OBS-010"
-        ]
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Reprocess queue when mapping appears",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-SF1-INGEST",
-      "proposedImplementationPr": "STI-P2-PR-002",
-      "dependencies": [
-        "CBE-GATE-SF1"
+      "proposedImplementationPrs": [
+        "STI-P2-PR-002"
       ],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "MOCKED_INTEGRATION",
+      "dependencies": [],
+      "acceptanceTestIds": [
+        "ACC-F007-MAPPING-RETRY"
+      ],
       "requiredEvidenceTier": "MOCKED_INTEGRATION",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F008",
@@ -258,30 +190,23 @@
       "title": "Duplicate ensureCustomer race; no Stripe idempotency",
       "sourceEvidence": {
         "exactEvidence": "stripe-billing.service.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0009"
-        ],
-        "ownerObservations": [
-          "OBS-010"
-        ]
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Idempotency-Key on customers.create",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-SF0-ID",
-      "proposedImplementationPr": "STI-P2-PR-001",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-001"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "MOCKED_INTEGRATION",
+      "acceptanceTestIds": [
+        "ACC-F008-CUSTOMER-RACE"
+      ],
       "requiredEvidenceTier": "MOCKED_INTEGRATION",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F009",
@@ -290,32 +215,23 @@
       "title": "stripeMode not set on initial customer mapping",
       "sourceEvidence": {
         "exactEvidence": "stripe-billing.service.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0009"
-        ],
-        "ownerObservations": [
-          "OBS-001"
-        ]
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Persist stripeMode on customer write",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-SF1-SYNC",
-      "proposedImplementationPr": "STI-P2-PR-003",
-      "dependencies": [
-        "CBE-GATE-SF1"
+      "proposedImplementationPrs": [
+        "STI-P2-PR-003"
       ],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "DATABASE_INTEGRATION",
+      "dependencies": [],
+      "acceptanceTestIds": [
+        "ACC-F009-STRIPE-MODE"
+      ],
       "requiredEvidenceTier": "DATABASE_INTEGRATION",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F010",
@@ -324,30 +240,25 @@
       "title": "Tenant SetupIntent API unused; add-PM portal-only",
       "sourceEvidence": {
         "exactEvidence": "TenantPaymentMethodsSection.tsx",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0063"
-        ],
-        "ownerObservations": [
-          "OBS-010"
-        ]
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Wire UI or remove API",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-4-PM",
-      "proposedImplementationPr": "STI-P2-PR-012",
-      "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "BROWSER_E2E",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-012"
+      ],
+      "dependencies": [
+        "CBE-GATE-SF1"
+      ],
+      "acceptanceTestIds": [
+        "ACC-F010-SETUP-INTENT"
+      ],
       "requiredEvidenceTier": "BROWSER_E2E",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F011",
@@ -356,28 +267,25 @@
       "title": "Master PM admin tab unmounted",
       "sourceEvidence": {
         "exactEvidence": "BillingPaymentMethodsTab.tsx",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [],
-        "ownerObservations": [
-          "OBS-007"
-        ]
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "SUB UX remediation",
-      "disposition": "IMPLEMENT",
-      "owningWorkstream": "STI",
-      "implementationPhase": "PH-4-PM",
-      "proposedImplementationPr": "STI-P2-PR-012",
-      "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "STATIC",
+      "disposition": "SUB_PEER_UX",
+      "dispositionNote": "Master Admin PM tab \u2014 SUB implements; STI provides APIs only",
+      "owningWorkstream": "SUB",
+      "proposedImplementationPrs": [
+        "SUB-P2 (Master Admin PM UI)"
+      ],
+      "dependencies": [
+        "STI-P2-PR-012 APIs available"
+      ],
+      "acceptanceTestIds": [
+        "ACC-F011-SUB-MA-PM-TAB"
+      ],
       "requiredEvidenceTier": "STATIC",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Master Admin PM tab \u2014 SUB implements; STI provides APIs only",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F012",
@@ -386,30 +294,23 @@
       "title": "Invoice mirror skips without local subscription",
       "sourceEvidence": {
         "exactEvidence": "stripe-invoice-mirror.service.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0017"
-        ],
-        "ownerObservations": [
-          "OBS-009"
-        ]
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Relax guard or sync subscription first",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-5-INV",
-      "proposedImplementationPr": "STI-P2-PR-014",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-014"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "MOCKED_INTEGRATION",
+      "acceptanceTestIds": [
+        "ACC-F012"
+      ],
       "requiredEvidenceTier": "MOCKED_INTEGRATION",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F013",
@@ -418,30 +319,23 @@
       "title": "invoice.updated not in webhook matrix",
       "sourceEvidence": {
         "exactEvidence": "stripe-webhook-matrix.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0011"
-        ],
-        "ownerObservations": [
-          "OBS-009"
-        ]
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Add handler or retrieve on finalized only",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-5-INV",
-      "proposedImplementationPr": "STI-P2-PR-014",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-014"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "MOCKED_INTEGRATION",
+      "acceptanceTestIds": [
+        "ACC-F013"
+      ],
       "requiredEvidenceTier": "MOCKED_INTEGRATION",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F014",
@@ -450,30 +344,23 @@
       "title": "Invoice API version drift (parent.subscription_details)",
       "sourceEvidence": {
         "exactEvidence": "stripe-invoice-mirror.service.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0017"
-        ],
-        "ownerObservations": [
-          "OBS-009"
-        ]
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Pin apiVersion + integration test",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-5-INV",
-      "proposedImplementationPr": "STI-P2-PR-014",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-014"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "MOCKED_INTEGRATION",
+      "acceptanceTestIds": [
+        "ACC-F014"
+      ],
       "requiredEvidenceTier": "MOCKED_INTEGRATION",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F015",
@@ -482,30 +369,23 @@
       "title": "Hosted invoice missing returns INVOICE_NOT_FOUND",
       "sourceEvidence": {
         "exactEvidence": "tenant-billing-invoices.service.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0067"
-        ],
-        "ownerObservations": [
-          "OBS-009"
-        ]
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Distinct error code",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-5-INV",
-      "proposedImplementationPr": "STI-P2-PR-014",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-014"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "UNIT",
+      "acceptanceTestIds": [
+        "ACC-F015"
+      ],
       "requiredEvidenceTier": "UNIT",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F016",
@@ -514,26 +394,23 @@
       "title": "Dunning relies on Stripe Smart Retry; no first-party dunning engine",
       "sourceEvidence": {
         "exactEvidence": "\u2014",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [],
-        "ownerObservations": []
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "Provider-owned retry strategy chosen; local notification/ops workflows not implemented in STI scope",
       "bindingArchitectureRequirement": "Document + reconcile past_due",
-      "disposition": "IMPLEMENT",
+      "disposition": "PROVIDER_STRATEGY",
+      "dispositionNote": "Stripe Smart Retry only; no competing STI scheduler",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-5-DUN",
-      "proposedImplementationPr": "STI-P2-PR-016",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-016"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "STATIC",
+      "acceptanceTestIds": [
+        "ACC-F016-SMART-RETRY-EVIDENCE"
+      ],
       "requiredEvidenceTier": "STATIC",
-      "securityAndFinancialRisks": {
-        "financial": "Cash collection timing depends on Stripe retry configuration",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Stripe Smart Retry only; no competing STI scheduler",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F017",
@@ -542,28 +419,23 @@
       "title": "Reconciliation WRONG_PRICE_ID misses tier\u2192flat mapping",
       "sourceEvidence": {
         "exactEvidence": "billing-reconciliation.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0015"
-        ],
-        "ownerObservations": []
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Parity/tier scheme detector",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-6-RECON",
-      "proposedImplementationPr": "STI-P2-PR-018",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-018"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "MOCKED_INTEGRATION",
+      "acceptanceTestIds": [
+        "ACC-F017-TIER-FLAT"
+      ],
       "requiredEvidenceTier": "MOCKED_INTEGRATION",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F018",
@@ -572,28 +444,23 @@
       "title": "Outbox DLQ no billing replay API",
       "sourceEvidence": {
         "exactEvidence": "billing-domain-event-outbox",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0012"
-        ],
-        "ownerObservations": []
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Authorized replay tool",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-6-RECON",
-      "proposedImplementationPr": "STI-P2-PR-018",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-018"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "MOCKED_INTEGRATION",
+      "acceptanceTestIds": [
+        "ACC-F018-DLQ-REPLAY"
+      ],
       "requiredEvidenceTier": "MOCKED_INTEGRATION",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F019",
@@ -602,28 +469,23 @@
       "title": "Webhook livemode mismatch throws unhandled StripeEnvironmentViolationError",
       "sourceEvidence": {
         "exactEvidence": "stripe-webhook.service.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0004"
-        ],
-        "ownerObservations": []
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "Environment authority throws plain Error subclass without dedicated HTTP exception filter",
       "bindingArchitectureRequirement": "Map to explicit HttpException + document Stripe retry expectations with provider evidence",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_VERIFY",
+      "dispositionNote": "Retain UNVERIFIED_RISK until HTTP+retry evidence",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-SF0-ID",
-      "proposedImplementationPr": "STI-P2-PR-001",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-002"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "UNIT",
+      "acceptanceTestIds": [
+        "ACC-F019-HTTP-MISMATCH"
+      ],
       "requiredEvidenceTier": "UNIT",
-      "securityAndFinancialRisks": {
-        "financial": "Low indirect",
-        "security": "Medium \u2014 misconfigured webhook source handling"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Retain UNVERIFIED_RISK until HTTP+retry evidence",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F020",
@@ -632,30 +494,23 @@
       "title": "Admin sync-stripe is pull-only not contract push",
       "sourceEvidence": {
         "exactEvidence": "billing.controller.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0009"
-        ],
-        "ownerObservations": [
-          "OBS-001"
-        ]
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Document + SUB lifecycle path",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-4-PM",
-      "proposedImplementationPr": "STI-P2-PR-012",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-018"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "STATIC",
+      "acceptanceTestIds": [
+        "ACC-F020-PUSH-WORKFLOW"
+      ],
       "requiredEvidenceTier": "STATIC",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F021",
@@ -664,32 +519,23 @@
       "title": "CANCEL_SCHEDULED stored as BillingStatus.ACTIVE by design",
       "sourceEvidence": {
         "exactEvidence": "stripe-subscription-status.mapper.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0010"
-        ],
-        "ownerObservations": [
-          "OBS-001"
-        ]
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "Legacy Prisma enum narrower than domain; intentional comment in mapper",
       "bindingArchitectureRequirement": "SUB display layer",
-      "disposition": "IMPLEMENT",
+      "disposition": "INTENTIONAL_MODEL",
+      "dispositionNote": "STI mapper; SUB display ownership",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-SF1-SYNC",
-      "proposedImplementationPr": "STI-P2-PR-003",
-      "dependencies": [
-        "CBE-GATE-SF1"
+      "proposedImplementationPrs": [
+        "STI-P2-PR-003"
       ],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "UNIT",
+      "dependencies": [],
+      "acceptanceTestIds": [
+        "ACC-F021-DISPLAY-CONTRACT"
+      ],
       "requiredEvidenceTier": "UNIT",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "STI mapper; SUB display ownership",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F022",
@@ -698,28 +544,23 @@
       "title": "Boot continues with Stripe unconfigured",
       "sourceEvidence": {
         "exactEvidence": "stripe.config.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0025"
-        ],
-        "ownerObservations": []
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Fail-closed prod option",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-6-OPS",
-      "proposedImplementationPr": "STI-P2-PR-018",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-001"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "STATIC",
+      "acceptanceTestIds": [
+        "ACC-F022-STARTUP-POLICY"
+      ],
       "requiredEvidenceTier": "STATIC",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F023",
@@ -728,28 +569,25 @@
       "title": "STRIPE_ACCOUNT_ID not in .env.example",
       "sourceEvidence": {
         "exactEvidence": "stripe-catalog-mapping.service.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0022"
-        ],
-        "ownerObservations": []
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Document + verify flow",
-      "disposition": "RELEASE_GATE_NO_IMPL_UNTIL_OWNER",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-6-CAT-GATE",
-      "proposedImplementationPr": "STI-P2-PR-099-BOUNDARY",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-001",
+        "STI-P2-PR-022"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "STATIC",
+      "acceptanceTestIds": [
+        "ACC-F023-ENV-DOC",
+        "ACC-F023-ACCOUNT-VERIFY"
+      ],
       "requiredEvidenceTier": "STATIC",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F024",
@@ -758,28 +596,23 @@
       "title": "No REAL_STRIPE_TEST_MODE CI evidence",
       "sourceEvidence": {
         "exactEvidence": "billing-stripe-sandbox.matrix.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0088"
-        ],
-        "ownerObservations": []
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Owner-authorized Test Mode harness",
-      "disposition": "VERIFICATION_TEST_MODE",
+      "disposition": "TEST_MODE_CERT",
+      "dispositionNote": "Harness PR-024; execution needs Owner auth",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-7-TM",
-      "proposedImplementationPr": "STI-P2-PR-099-BOUNDARY",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-024"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "REAL_STRIPE_TEST_MODE",
-      "requiredEvidenceTier": "Genuine Stripe Test Mode",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "acceptanceTestIds": [
+        "ACC-F024-TM-BUNDLE"
+      ],
+      "requiredEvidenceTier": "REAL_STRIPE_TEST_MODE",
+      "closureRequirements": "Harness PR-024; execution needs Owner auth",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F025",
@@ -788,28 +621,23 @@
       "title": "Webhook fixtures cover ~12/23 matrix types",
       "sourceEvidence": {
         "exactEvidence": "__fixtures__/stripe-sandbox/events",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0011"
-        ],
-        "ownerObservations": []
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Expand fixtures",
-      "disposition": "VERIFICATION_TEST_MODE",
+      "disposition": "FIXTURE_MATRIX",
+      "dispositionNote": "PR-002 completes fixtures; Test Mode supplements F024",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-7-TM",
-      "proposedImplementationPr": "STI-P2-PR-099-BOUNDARY",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-002"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "MOCKED_INTEGRATION",
-      "requiredEvidenceTier": "Genuine Stripe Test Mode",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "acceptanceTestIds": [
+        "ACC-F025-FIXTURE-MATRIX"
+      ],
+      "requiredEvidenceTier": "MOCKED_INTEGRATION",
+      "closureRequirements": "PR-002 completes fixtures; Test Mode supplements F024",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F026",
@@ -818,30 +646,23 @@
       "title": "Products assign does not touch Stripe (verified)",
       "sourceEvidence": {
         "exactEvidence": "products.service.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0033"
-        ],
-        "ownerObservations": [
-          "OBS-002"
-        ]
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "SUB entitlement audit",
-      "disposition": "INTENTIONAL_BOUNDARY_NO_STI_ENTITLEMENT",
+      "disposition": "AUTHORITY_BOUNDARY",
+      "dispositionNote": "SUB entitlements \u2014 no STI implementation",
       "owningWorkstream": "SUB",
-      "implementationPhase": "PH-0-BOUNDARY",
-      "proposedImplementationPr": "TBD",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-099"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "STATIC",
+      "acceptanceTestIds": [
+        "ACC-F026-BOUNDARY"
+      ],
       "requiredEvidenceTier": "STATIC",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "SUB entitlements \u2014 no STI implementation",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F027",
@@ -850,30 +671,23 @@
       "title": "Reconciliation full scan + 150ms sleep per sub",
       "sourceEvidence": {
         "exactEvidence": "billing-reconciliation.service.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0015"
-        ],
-        "ownerObservations": [
-          "OBS-008"
-        ]
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Batch tuning",
-      "disposition": "IMPLEMENT",
+      "disposition": "IMPLEMENT_OR_VERIFY",
+      "dispositionNote": "",
       "owningWorkstream": "STI",
-      "implementationPhase": "PH-6-OPS",
-      "proposedImplementationPr": "STI-P2-PR-020",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-020"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "STATIC",
+      "acceptanceTestIds": [
+        "ACC-F027-PERF-P95"
+      ],
       "requiredEvidenceTier": "STATIC",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Code + tests + acceptance IDs",
+      "preservedFromP1": true
     },
     {
       "findingId": "STI-F028",
@@ -882,30 +696,23 @@
       "title": "BillingController Stripe mutations require MASTER_ADMIN not delegate",
       "sourceEvidence": {
         "exactEvidence": "billing.controller.ts",
-        "reproductionStatus": "CODE_TRACED",
-        "inventoryIds": [
-          "CBE-INV-0034"
-        ],
-        "ownerObservations": [
-          "OBS-007"
-        ]
+        "reproductionStatus": "CODE_TRACED"
       },
       "rootCauseOrEvidenceGap": "None unless noted",
       "bindingArchitectureRequirement": "Owner policy decision required to expand delegate financial mutations",
-      "disposition": "POLICY_IAM_PEER_REVIEW_ONLY",
-      "owningWorkstream": "PEER",
-      "implementationPhase": "PH-0-IAM-REVIEW",
-      "proposedImplementationPr": "TBD",
+      "disposition": "IAM_PEER",
+      "dispositionNote": "Policy intentional; IAM peer review",
+      "owningWorkstream": "IAM_PEER",
+      "proposedImplementationPrs": [
+        "STI-P2-PR-099"
+      ],
       "dependencies": [],
-      "fileModuleOwnership": "backend/src/modules/billing/** (STI exclusive per CBE_P3_EXCLUSIVE_IMPLEMENTATION_OWNERSHIP.md)",
-      "acceptanceCriteria": "STATIC",
+      "acceptanceTestIds": [
+        "ACC-F028-IAM-PEER"
+      ],
       "requiredEvidenceTier": "STATIC",
-      "securityAndFinancialRisks": {
-        "financial": "See finding title/classification",
-        "security": "Low unless noted"
-      },
-      "migrationAndReleaseImplications": "Per STI_P2_MIGRATION_RELEASE_ROLLBACK_PLAN.md",
-      "closureRequirements": "Finding-specific closure in STI_P2_TEST_AND_ACCEPTANCE_MATRIX.md"
+      "closureRequirements": "Policy intentional; IAM peer review",
+      "preservedFromP1": true
     }
   ]
 }

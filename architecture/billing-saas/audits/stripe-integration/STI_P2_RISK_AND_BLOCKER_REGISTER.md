@@ -2,7 +2,8 @@
 
 | ID | Type | Description | Mitigation | Owner |
 |----|------|-------------|------------|-------|
-| BLK-CI-P2B5 | Blocker | P2B.5 not SUCCESS on #2728 head at planning certification | Re-run exact-head CI before implementation admission | CI/Coordinator |
+| BLK-CI-P2B5-PRED | Resolved | #2728 head P2B.5 run `49463443126` **success** (see admission append) | N/A | — |
+| BLK-CI-P2B5-2730 | Monitor | PR #2730 P2B.5 on run `49473637873` | Wait for success before merge | CI |
 | BLK-CI-I18N-AUTH | Risk | i18n Authority Protection workflow startup_failure on #2728 head | Confirm whether mandatory for billing planning; treat as investigate | CI |
 | RISK-LOOP | Financial | Webhook/outbox loop unverified in prod (F002) | Origin gate in PR-003 | STI |
 | RISK-DISC-RENEW | Financial | Renewal charge if discount sync fails | SUB hold + preview verification (not flag-only) | STI+SUB |
