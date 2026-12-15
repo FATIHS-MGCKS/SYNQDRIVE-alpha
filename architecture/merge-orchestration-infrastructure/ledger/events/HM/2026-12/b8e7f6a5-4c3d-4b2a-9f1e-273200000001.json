@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b8e7f6a5-4c3d-4b2a-9f1e-273200000001",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-15T23:59:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P3-P3D-INDEPENDENT-REVIEWS",
+      "2026-12-15",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "[#2732](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2732)",
+      "tech + security PASS on P3-D scope / #2729",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "branch `cursor/hm-p3d-independent-reviews-29cb`",
+      "[`evidence/HM_P3_P3D_INDEPENDENT_TECHNICAL_REVIEW_2026-12-15.md`](../high-mobility/evidence/HM_P3_P3D_INDEPENDENT_TECHNICAL_REVIEW_2026-12-15.md)",
+      "exact-head CI pending on post-MCE recovery HEAD",
+      "implementation after merge"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P3_P3D_INDEPENDENT_TECHNICAL_REVIEW_2026-12-15.md",
+    "architecture/high-mobility/evidence/HM_P3_P3D_INDEPENDENT_SECURITY_REVIEW_2026-12-15.md",
+    "architecture/high-mobility/evidence/HM_MCE_P3_RECOVERY_2026-12-15.md"
+  ]
+}
