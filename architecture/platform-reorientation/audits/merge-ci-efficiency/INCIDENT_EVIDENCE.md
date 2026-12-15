@@ -1,6 +1,7 @@
 # Incident evidence — PRs #2717, #2727, #2732
 
-Audit time: **2026-12-15 ~12:15 Europe/Berlin** · `main` = `08b4c5eba`.
+Audit time: **2026-12-15 ~12:15 Europe/Berlin** · `main` = `08b4c5eba`.  
+**Closeout refresh:** **~13:35 Europe/Berlin** · `main` = `5a5ca6df5`.
 
 ---
 
@@ -24,7 +25,7 @@ Audit time: **2026-12-15 ~12:15 Europe/Berlin** · `main` = `08b4c5eba`.
 | PR head | `953c28fec852ecc5a1b03c5570fb6034bc36836f` |
 | PR base (GitHub) | `e2a27746882229eafcb0b7ba767ef6d8d869fac5` |
 | `origin/main` | `08b4c5ebad493db199d77de481ad3426e86be392` |
-| Base behind `main` | **1** commit (`git rev-list --count base..main`) |
+| Base behind `main` | **3** commits at closeout (`git rev-list --count base..main`) · was **1** at initial audit |
 
 ### Real conflict vs stale base
 
@@ -76,7 +77,7 @@ Parallel edits in frozen snapshot zone (POPS row formatting) also appear in merg
 |-------|-------|
 | Created | 2026-12-15T02:22:08Z |
 | Head / base | `19c13f0f` / `9ec187df` |
-| Behind `main` | **7** commits |
+| Behind `main` | **9** commits at closeout (was **7**) |
 | `mergeable` / `mergeable_state` | **true** / **unstable** |
 | Diff | +778 / −9 · 32 files |
 | Shared hotspots | `production-database-guard-bundle.manifest.sha256`, `backend/package.json`, master-dashboard contracts |
@@ -93,7 +94,7 @@ Parallel edits in frozen snapshot zone (POPS row formatting) also appear in merg
 |-------|-------|
 | Created | 2026-12-15T07:18:07Z |
 | Head / base | `d189a637` / `112838836` (P3-D scope merge) |
-| Behind `main` | **5** commits |
+| Behind `main` | **7** commits at closeout (was **5**) |
 | `mergeable` / `mergeable_state` | **true** / **clean** |
 | Diff | +86 / −2 · 4 files (evidence + ledger) |
 
