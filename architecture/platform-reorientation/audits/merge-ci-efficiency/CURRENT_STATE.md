@@ -80,5 +80,8 @@ Used in [`CONFLICT_HOTSPOT_MATRIX.md`](CONFLICT_HOTSPOT_MATRIX.md):
 | Root causes | [`ROOT_CAUSE_REGISTER.md`](ROOT_CAUSE_REGISTER.md) |
 | Options | [`SOLUTION_COMPARISON.md`](SOLUTION_COMPARISON.md) |
 | Owner proposals | [`OWNER_DECISION_PROPOSALS.md`](OWNER_DECISION_PROPOSALS.md) |
+| Owner adopted | [`OWNER_DECISIONS_RECORD.md`](OWNER_DECISIONS_RECORD.md) |
+| Master plan | [`MASTER_IMPLEMENTATION_PLAN.md`](MASTER_IMPLEMENTATION_PLAN.md) |
+| Plan digest | [`PLAN_DIGEST.md`](PLAN_DIGEST.md) |
 | Consolidated report | [`FINAL_AUDIT_REPORT.md`](FINAL_AUDIT_REPORT.md) |
 | Ledger fragment | **Omitted** (closeout) — non-`moi.ledger.event.v1` JSON failed run [49537201047](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49537201047); audit evidence in this directory only |
