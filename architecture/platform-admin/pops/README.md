@@ -12,8 +12,10 @@
 | Phase | Status | Path |
 |-------|--------|------|
 | **POPS-P0A** Cross-workstream discovery | **MERGED** [#2712](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2712) @ `6d84fec88` | [`p0a/`](p0a/) |
-| **POPS-P0B** Deep audit | **OWNER REVIEW** [#2716](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2716) | [`p0b/`](p0b/) |
-| POPS-P1 Target architecture | Not authorized | — |
+| **POPS-P0B** Deep audit | **MERGED** [#2716](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2716) @ `2594e8e30` | [`p0b/`](p0b/) |
+| **POPS-P1** Target architecture | **MERGED** [#2723](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2723) @ `fa75e16cc` | [`p1/`](p1/) |
+| **POPS-P2** Master implementation plan | **MERGED** [#2733](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2733) @ `e2a27746882229eafcb0b7ba767ef6d8d869fac5` | [`p2/`](p2/) |
+| **POPS Owner Plan Admission** | **PENDING** (admission PR) | [`plans/POPS_OWNER_PLAN_ADMISSION_RECORD.md`](plans/POPS_OWNER_PLAN_ADMISSION_RECORD.md) |
 
 ## P0A deliverable index
 

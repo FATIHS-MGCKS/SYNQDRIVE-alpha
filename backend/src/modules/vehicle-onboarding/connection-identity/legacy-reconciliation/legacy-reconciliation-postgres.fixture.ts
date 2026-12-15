@@ -8,6 +8,14 @@ import {
 import { randomUUID } from 'node:crypto';
 import { VO_PG_DIMO_SOFTWARE_RAW_JSON } from '../../testing/dimo-mirror-postgres.fixture';
 
+/** Globally-unique dimo_vehicles.token_id for disposable Postgres CI (int4-safe, avoids uq collisions). */
+function uniqueDimoTokenIdForTests(): number {
+  const hex = randomUUID().replace(/-/g, '').slice(0, 12);
+  const spread = BigInt(`0x${hex}`);
+  const modulus = 2_147_383_647n; // stay below PostgreSQL int4 max
+  return 100_000 + Number(spread % modulus);
+}
+
 export async function createLegacyReconcileOrg(prisma: PrismaClient): Promise<string> {
   const id = randomUUID();
   await prisma.organization.create({
@@ -70,7 +78,7 @@ export async function createLegacyDimoLinkFixture(
     id: dimoId,
     externalId: input.externalId,
     rawJson: input.rawJson,
-    tokenId: input.tokenId ?? Math.floor(Math.random() * 1_000_000) + 3_000_000,
+    tokenId: input.tokenId ?? uniqueDimoTokenIdForTests(),
   });
 
   const lifecycle = input.registryLifecycle ?? VehicleRegistryLifecycle.ACTIVE;

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MCE ledger reconcile PR admission",
+  "type": "object",
+  "required": ["schema", "operation", "authorized"],
+  "properties": {
+    "schema": { "const": "mce.ledger.reconcile.admission.v1" },
+    "operation": { "const": "MCE_LEDGER_RECONCILE" },
+    "authorized": { "const": true },
+    "allows_frozen_snapshot_edit": { "type": "boolean" },
+    "reason": { "type": "string" },
+    "coordinator_workstream": { "type": "string" }
+  },
+  "additionalProperties": true
+}

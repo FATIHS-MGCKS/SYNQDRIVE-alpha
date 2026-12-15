@@ -13,3 +13,12 @@ export const MASTER_DASHBOARD_P6_PR4_SIGNAL_TTL_MS = {
   dimoR9WebhookStale: 300_000,
   highMobilityIngestion: 3_600_000,
 } as const;
+
+/** P6-PR5 rows 16–19 (operational signal contract §2 / §6). */
+export const MASTER_DASHBOARD_P6_PR5_SIGNAL_TTL_MS = {
+  notifications: 300_000,
+  /** Align freshness stale boundary to code ok window (26h) — status uses backupAgeStatus separately. */
+  localBackupOk: 26 * 60 * 60 * 1000,
+  offsiteBackup: 7 * 24 * 60 * 60 * 1000,
+  restoreValidation: 7 * 24 * 60 * 60 * 1000,
+} as const;

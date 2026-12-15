@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synqdrive.eu/schemas/platform-admin/master-dashboard-v2/sections/resilience.schema.json",
+  "title": "MasterDashboardResilienceSectionPayloadV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "asOf", "presentation", "backupThresholdPolicy", "signals"],
+  "properties": {
+    "contractVersion": { "const": "1.0.0" },
+    "asOf": { "type": "string", "format": "date-time" },
+    "presentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["generatedAt", "overall", "source", "postgres", "clickhouse", "offsite", "restoreValidation"],
+      "properties": {
+        "generatedAt": { "type": "string", "format": "date-time" },
+        "overall": { "enum": ["healthy", "warning", "critical", "unknown"] },
+        "source": { "enum": ["json", "prometheus_textfile", "none"] },
+        "postgres": { "$ref": "#/$defs/tier" },
+        "clickhouse": { "$ref": "#/$defs/tier" },
+        "offsite": { "$ref": "#/$defs/offsite" },
+        "restoreValidation": { "$ref": "#/$defs/restore" }
+      }
+    },
+    "backupThresholdPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "codeOkMaxAgeHours",
+        "codeCriticalMinAgeHours",
+        "alertRuleStaleHours",
+        "alignmentDisposition"
+      ],
+      "properties": {
+        "codeOkMaxAgeHours": { "type": "number" },
+        "codeCriticalMinAgeHours": { "type": "number" },
+        "alertRuleStaleHours": { "type": "number" },
+        "alignmentDisposition": { "const": "PAD-CON-003_OPEN" }
+      }
+    },
+    "signals": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "$ref": "#/$defs/signal" }
+    }
+  },
+  "$defs": {
+    "tier": {
+      "type": "object",
+      "required": ["lastSuccessAt", "status"],
+      "properties": {
+        "lastSuccessAt": { "type": ["string", "null"], "format": "date-time" },
+        "status": { "enum": ["ok", "stale", "failed", "unknown"] }
+      }
+    },
+    "offsite": {
+      "type": "object",
+      "required": ["lastSyncAt", "status"],
+      "properties": {
+        "lastSyncAt": { "type": ["string", "null"], "format": "date-time" },
+        "status": { "enum": ["ok", "stale", "failed", "unknown"] }
+      }
+    },
+    "restore": {
+      "type": "object",
+      "required": ["lastRunAt", "status"],
+      "properties": {
+        "lastRunAt": { "type": ["string", "null"], "format": "date-time" },
+        "status": { "enum": ["passed", "failed", "overdue", "unknown"] }
+      }
+    },
+    "signal": {
+      "type": "object",
+      "required": ["rowId", "signalKey", "required", "configured", "freshness", "state"],
+      "properties": {
+        "rowId": { "enum": [16, 17, 18, 19] },
+        "signalKey": {
+          "enum": ["notifications", "local_backup", "offsite_backup", "restore_validation"]
+        },
+        "required": { "type": "boolean" },
+        "configured": { "type": "boolean" },
+        "sourceObservedAt": { "type": ["string", "null"] },
+        "freshness": { "enum": ["FRESH", "STALE", "UNAVAILABLE"] },
+        "state": {
+          "enum": ["HEALTHY", "DEGRADED", "CRITICAL", "UNKNOWN", "NOT_CONFIGURED", "NOT_APPLICABLE"]
+        },
+        "details": { "type": "object" }
+      }
+    }
+  }
+}

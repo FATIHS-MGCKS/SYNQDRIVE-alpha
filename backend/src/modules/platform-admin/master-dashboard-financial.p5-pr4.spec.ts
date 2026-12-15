@@ -11,6 +11,7 @@ import type { BillingDashboardKpiPort } from './master-dashboard-read-model/port
 import { billingKpiBlockedExternal } from './master-dashboard-read-model/ports/billing-dashboard-kpi.types';
 import { masterDashboardActionCenterReaderMock } from './testing/master-dashboard-action-center-reader.mock';
 import { masterDashboardProcessingReaderMock } from './testing/master-dashboard-processing-reader.mock';
+import { masterDashboardResilienceReaderMock } from './testing/master-dashboard-resilience-reader.mock';
 
 const repoRoot = join(process.cwd(), '..');
 
@@ -84,6 +85,7 @@ function buildComposer(billingPort: BillingDashboardKpiPort) {
     financialReader,
     masterDashboardActionCenterReaderMock() as any,
     masterDashboardProcessingReaderMock() as any,
+    masterDashboardResilienceReaderMock() as any,
   );
 }
 

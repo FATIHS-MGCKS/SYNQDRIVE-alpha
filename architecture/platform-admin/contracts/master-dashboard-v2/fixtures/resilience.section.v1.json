@@ -1,0 +1,86 @@
+{
+  "contractVersion": "1.0.0",
+  "asOf": "2026-12-15T12:00:00.000Z",
+  "presentation": {
+    "generatedAt": "2026-12-15T12:00:00.000Z",
+    "overall": "warning",
+    "source": "json",
+    "postgres": {
+      "lastSuccessAt": "2026-12-14T08:00:00.000Z",
+      "status": "stale"
+    },
+    "clickhouse": {
+      "lastSuccessAt": null,
+      "status": "unknown"
+    },
+    "offsite": {
+      "lastSyncAt": "2026-12-13T02:00:00.000Z",
+      "status": "ok"
+    },
+    "restoreValidation": {
+      "lastRunAt": "2026-12-01T02:00:00.000Z",
+      "status": "overdue"
+    }
+  },
+  "backupThresholdPolicy": {
+    "codeOkMaxAgeHours": 26,
+    "codeCriticalMinAgeHours": 72,
+    "alertRuleStaleHours": 48,
+    "alignmentDisposition": "PAD-CON-003_OPEN"
+  },
+  "signals": [
+    {
+      "rowId": 16,
+      "signalKey": "notifications",
+      "required": false,
+      "configured": true,
+      "sourceObservedAt": "2026-12-15T11:59:00.000Z",
+      "freshness": "FRESH",
+      "state": "HEALTHY",
+      "details": { "firingCritical": 0, "firingWarning": 0, "pending": 0, "silenced": 0, "source": "alertmanager" }
+    },
+    {
+      "rowId": 17,
+      "signalKey": "local_backup",
+      "required": true,
+      "configured": true,
+      "sourceObservedAt": "2026-12-14T08:00:00.000Z",
+      "freshness": "STALE",
+      "state": "DEGRADED",
+      "details": {
+        "postgresBackupStatus": "stale",
+        "source": "json",
+        "backupThresholdPolicy": {
+          "codeOkMaxAgeHours": 26,
+          "codeCriticalMinAgeHours": 72,
+          "alertRuleStaleHours": 48,
+          "alignmentDisposition": "PAD-CON-003_OPEN"
+        }
+      }
+    },
+    {
+      "rowId": 18,
+      "signalKey": "offsite_backup",
+      "required": true,
+      "configured": true,
+      "sourceObservedAt": "2026-12-13T02:00:00.000Z",
+      "freshness": "FRESH",
+      "state": "HEALTHY",
+      "details": { "offsiteStatus": "ok", "source": "json" }
+    },
+    {
+      "rowId": 19,
+      "signalKey": "restore_validation",
+      "required": true,
+      "configured": true,
+      "sourceObservedAt": "2026-12-01T02:00:00.000Z",
+      "freshness": "STALE",
+      "state": "DEGRADED",
+      "details": {
+        "restoreValidationStatus": "overdue",
+        "restoreOkDoesNotImplyOverallHealthy": true,
+        "source": "json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b1c2d3e4-f5a6-4789-a012-3456789abc01",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-15T07:10:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P2-MASTER-PLAN-OPEN",
+      "2026-12-15",
+      "Billing (SynqDrive SaaS)",
+      "SUB-P2 planning PR [#2731](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2731)",
+      "`SYNQDRIVE_SUB_P2_MASTER_IMPLEMENTATION_PLAN`; planning-only; baseline `1412e288a` on `main`; predecessors #2709–#2728 PASS incl. P2B.5 `49463443126`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "30/30 findings mapped; 9/9 Owner decisions; 30 impl PRs + PR-099; CBE-GATE-SF1 non-circular; **IMPLEMENTATION_AUTHORIZED=NO**",
+      "[`plans/subscription-management/SUB_P2_MASTER_IMPLEMENTATION_PLAN.md`](../../billing-saas/plans/subscription-management/SUB_P2_MASTER_IMPLEMENTATION_PLAN.md) · [`SUB_P2_FINAL_PLAN_CERTIFICATION.md`](../../billing-saas/plans/subscription-management/SUB_P2_FINAL_PLAN_CERTIFICATION.md)",
+      "exact-head CI on SUB-P2 plan PR HEAD",
+      "Owner merge planning PR; joint STI-P2 #2730 reconciliation then explicit Owner Plan Admission"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/plans/subscription-management/SUB_P2_FINAL_PLAN_CERTIFICATION.md",
+    "architecture/billing-saas/audits/commercial-billing-e2e/CBE_P3_SUB_MASTER_PLAN_HANDOFF.md"
+  ],
+  "predecessor_event_id": "a8b9c0d1-e2f3-4567-8901-234567890abc"
+}

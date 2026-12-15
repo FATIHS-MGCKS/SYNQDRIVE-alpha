@@ -17,6 +17,7 @@ import { MasterDashboardIdentitiesSectionReader } from './identities/master-dash
 import { MasterDashboardOrganizationsSectionReader } from './organizations/master-dashboard-organizations-section.reader';
 import { MasterDashboardActionCenterSectionReader } from './action-center/master-dashboard-action-center-section.reader';
 import { MasterDashboardProcessingSectionReader } from './processing/master-dashboard-processing-section.reader';
+import { MasterDashboardResilienceSectionReader } from './resilience/master-dashboard-resilience-section.reader';
 import { MasterDashboardConnectivitySectionReader } from './readers/master-dashboard-connectivity-section.reader';
 
 export interface MasterDashboardComposeEnvelopeOptions {
@@ -44,6 +45,7 @@ export class MasterDashboardReadModelComposer {
     private readonly financialSectionReader: MasterDashboardFinancialSectionReader,
     private readonly actionCenterSectionReader: MasterDashboardActionCenterSectionReader,
     private readonly processingSectionReader: MasterDashboardProcessingSectionReader,
+    private readonly resilienceSectionReader: MasterDashboardResilienceSectionReader,
     @Optional() private readonly sectionCache?: MasterDashboardReadModelCacheService,
   ) {}
 
@@ -504,6 +506,59 @@ export class MasterDashboardReadModelComposer {
       }
     }
 
+    let resiliencePayload: MasterDashboardV2ReadModelEnvelope['sections']['resilience'] = {
+      availability: 'UNAVAILABLE',
+      payload: null,
+      cacheGeneration: 0,
+    };
+
+    if (mayUseCache) {
+      try {
+        const cachedResilience = await this.sectionCache!.readSectionSlot(
+          'resilience',
+          cacheCtx!.identity,
+          cacheCtx!.params,
+        );
+        if (cachedResilience) {
+          resiliencePayload = cachedResilience as MasterDashboardV2SectionSlot;
+        }
+      } catch {
+        /* fail-open to live readers */
+      }
+    }
+
+    if (resiliencePayload.availability !== 'READY') {
+      try {
+        const payload = await this.resilienceSectionReader.readResilienceSection({
+          evaluationNow: now,
+        });
+        resiliencePayload = {
+          availability: 'READY',
+          payload: payload as unknown as Record<string, unknown>,
+          cacheGeneration: 0,
+        };
+        if (mayUseCache) {
+          try {
+            await this.sectionCache!.writeSectionSlot(
+              'resilience',
+              cacheCtx!.identity,
+              resiliencePayload,
+              cacheCtx!.params,
+            );
+          } catch {
+            /* cache write is best-effort */
+          }
+        }
+      } catch (err: unknown) {
+        moduleErrors.resilienceSection = (err as Error).message ?? 'resilience_section_read_failed';
+        resiliencePayload = {
+          availability: 'UNAVAILABLE',
+          payload: null,
+          cacheGeneration: 0,
+        };
+      }
+    }
+
     return {
       contractVersion: MASTER_DASHBOARD_V2_READ_MODEL_CONTRACT_VERSION,
       generatedAt,
@@ -522,6 +577,7 @@ export class MasterDashboardReadModelComposer {
         billing_snapshot: billingSnapshotPayload,
         action_center: actionCenterPayload,
         processing: processingPayload,
+        resilience: resiliencePayload,
       },
       observations: {
         clientMustNotTreatGeneratedAtAsSourceObservation: true,
