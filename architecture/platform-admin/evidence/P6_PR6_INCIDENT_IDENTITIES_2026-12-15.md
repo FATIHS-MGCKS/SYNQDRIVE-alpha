@@ -11,7 +11,7 @@
 
 ## Deliverables
 
-- `dashboard-incident-identity.ts` — canonical `{domain}:{signalRow}:{stableKey}` IDs for `buildDashboardIncidents`.
+- `dashboard-incident-identity.ts` — canonical `{domain}:{signalRow}:{stableKey}` IDs for `buildDashboardIncidents` (mirrored under `shared/platform-operational-status/` for cross-runtime parity).
 - Action Center `sourceId` inherits stable projection ids (no presentation-derived keys).
 - **PAD-DEC-015:** regression via shared `mergeRetainedCriticalSignals` state machine tests (projection-only).
 - **GATE_PHASE_P6_EXIT** manifest gate + `test:master-dashboard-p6-phase-exit` npm script.
