@@ -11,8 +11,11 @@ See mermaid in [`MASTER_IMPLEMENTATION_PLAN.md`](MASTER_IMPLEMENTATION_PLAN.md).
 | P5 | P6.2 | Health publisher before health API |
 | P6 | P7, P8, P9 | APIs before UI/export |
 | P6 | P11 | Read models before MAD adapters |
-| P11.3, P11.4 | P11.5, P12 | Bilateral before cutover |
-| P7–P12 | P13 | Terminal cert |
+| P11.2 | P12.1 | Dual-read compare before migration drills |
+| P12.1 | P12.2 | Drill sequence |
+| P11.3, P11.4 | P12.2 | Bilateral evidence before cutover certification closeout |
+| P11.3, P11.4, P12.2 | P11.5 | Retirement readiness then prod activation (flag-gated) |
+| P7–P11.5, P12 | P13 | Terminal cert (legacy remains prod until P11.5 activation gate) |
 | P13 | RELEASE | OD-19 gate |
 
 ## Soft / parallel

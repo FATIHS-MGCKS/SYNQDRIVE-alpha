@@ -18,6 +18,8 @@ See [`IMPLEMENTATION_PHASE_REGISTER.md`](IMPLEMENTATION_PHASE_REGISTER.md) and [
 
 Expand-only Prisma migrations, representative data drill OD-18
 
+**Migration DAG (acyclic):** POPS-P12.1 drills run with **legacy projection still authoritative in production**; POPS-P12.2 closes cutover certification after bilateral PASS; **POPS-P11.5 production activation** follows P12.2 — no `P11.5 → P12.1` hard edge.
+
 ## Acceptance
 
 Terminal requirements: [`41_TERMINAL_CERTIFICATION_REQUIREMENTS.md`](41_TERMINAL_CERTIFICATION_REQUIREMENTS.md). Per-phase tests: [`37_MASTER_TEST_AND_REGRESSION_PLAN.md`](37_MASTER_TEST_AND_REGRESSION_PLAN.md).

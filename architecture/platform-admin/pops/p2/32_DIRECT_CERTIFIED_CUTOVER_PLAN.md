@@ -8,7 +8,7 @@
 |-------|-----------------|----------------|-------|
 | **Pre-cutover dev/staging** | Ingestion → DB; optional projection **compare-only** adapter | DB primary + projection diff metrics | Bounded verification — **not** production shadow |
 | **Production cutover** | **Single** Incident Authority (DB) | DB + canonical read APIs | Feature-flag gated; Owner RELEASE |
-| **Post-cutover** | DB only | DB; legacy projection **read-only** brief window if needed | Retire adapter in P11.5 |
+| **Post-cutover** | DB only | DB canonical APIs | **POPS-P11.5** activates retirement only after P12.2 + bilateral PASS + Owner RELEASE (not before) |
 
 ## Cutover prerequisites (all required)
 

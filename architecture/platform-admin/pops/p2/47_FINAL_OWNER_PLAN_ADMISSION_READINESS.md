@@ -18,8 +18,8 @@ See [`IMPLEMENTATION_PHASE_REGISTER.md`](IMPLEMENTATION_PHASE_REGISTER.md) and [
 | Canonical plan path | `architecture/platform-admin/pops/p2/MASTER_IMPLEMENTATION_PLAN.md` |
 | Phase register | `IMPLEMENTATION_PHASE_REGISTER.md` |
 | Plan candidate SHA | **Set at Owner review** — post-merge immutable pin |
-| Plan content SHA256 | `dffa151551761b5e4c5aa6b7f58504ec4fef75a094aba56dc52be71839b8720a` (all `p2/*.md` except `48_`, `51_`; see `51_`) |
-| Plan content candidate SHA | `261b7530ab0ac599b3614db1ca1cb89a3d3c9342` |
+| Plan content SHA256 | `5564e41f03cfcb8abae5f463d5670866c7166dd178f1eadb6a793fe606b65301` — see `52_P2_PLAN_CONTENT_DIGEST_SPEC.md` |
+| Plan content candidate SHA | `ff954ed208ea636f9ba27163237c62ba10bbe158` |
 | Phases | 11 (`POPS-P3` … `POPS-P13`) + `POPS-RELEASE` |
 | Implementation subphases | **49** |
 | Release subphases | **1** (`POPS-RELEASE.1`) |

@@ -17,10 +17,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Module authority + registry rows updated per `06_`; `validate-module-registry.sh` PASS.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -48,10 +48,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Contract stubs compile in BE/FE; parity test per F09 / `14_`.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -79,10 +79,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** IAM design doc merged; negative auth test plan for all 21 proposed slugs.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -110,10 +110,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Feature-flag registry lists all POPS flags; test harness boots in CI.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -141,10 +141,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Prisma migration expand-only; persistence integration for F23.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -172,10 +172,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Idempotency keys dedupe replay; F11 billing onset test.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -203,10 +203,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** FSM transitions match OD-13; admin reopen step-up test AF09.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -234,10 +234,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Temporal provenance fields on API; golden timestamps F08/F13.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -265,10 +265,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Recurrence fingerprint stable across duplicate ingest events.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -296,10 +296,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Billing adapter single-writer; XWS-01 test P0B-AF04.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -327,10 +327,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Support adapter emits incidents per AF02 contract.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -358,10 +358,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Monitoring/worker/infra adapters cover F14/F20 signal types.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -389,10 +389,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Health dimension matrix matches HEALTH-01; F18 tooltip test.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -420,10 +420,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Maintenance window suppresses scoped ingest only OD-17.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -451,10 +451,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Health Authority replaces computeGlobalState path; F25 test.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -482,10 +482,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Incident read API v1 contract snapshot AF13/P0B-AF01.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -513,10 +513,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Health read API staleness semantics P0B-AF02.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -544,10 +544,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Diagnostic orchestrator provider registry F12.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -575,10 +575,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** BillingProvider diagnostics F17 fixture.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -606,10 +606,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Monitoring/telemetry/worker providers F15/F16/P0B-AF08.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -637,10 +637,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Support/communication providers contract tests.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -668,10 +668,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Five tabs + opsTab routing F05; P0B-AF13 poll test.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -699,10 +699,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Incidents list/drawer parity F03/F06/F19/F24 scenarios.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -730,10 +730,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Overview canonical cards F26/AF07.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -761,10 +761,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** System & infrastructure tab chip navigation.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -792,10 +792,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Integrations tab read-only contract F22.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -823,10 +823,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Observability shell routes AF12.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -854,10 +854,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Nine-locale snapshots F01/P0B-AF14; i18n:check clean.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -885,10 +885,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Mandatory visual regression F10 across breakpoints.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -916,10 +916,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Runbook registry delivery; scenario 7 E2E F04.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -947,10 +947,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Shared investigation progress OD-16 B without task system.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -978,10 +978,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Investigation audit hooks + OD-12 tier alignment.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -1009,10 +1009,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Native metrics surfacing OBS-01.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -1040,10 +1040,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Grafana deeplink gateway AF12/AF15.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -1071,10 +1071,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Bounded logs query step-up + redaction.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -1102,10 +1102,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** OD-15 export matrix + preview parity tests.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -1133,10 +1133,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Retention worker enforces OD-12 12mo/90d/36mo rules.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -1164,10 +1164,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Diagnostic snapshot expiry job.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -1195,10 +1195,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Anonymized statistics rollups 36 months.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -1226,10 +1226,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Single 60s poll owner F20; perf budgets `30_`.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -1257,10 +1257,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Action Center consumer XWS-03 AF05.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -1288,10 +1288,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Dual-read compare harness OD-18 non-prod.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -1319,10 +1319,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** BIL-POPS-BILLING-01 evidence recorded.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -1350,10 +1350,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** BIL-POPS-MAD-01 regression evidence recorded.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -1368,12 +1368,12 @@
 ## POPS-P11.5 — Legacy projection retirement plan execution
 
 - **Objective:** Deliver Legacy projection retirement plan execution.
-- **Scope:** Bounded to POPS-P11; no cross-workstream scope creep.
+- **Scope:** (A) **Readiness** — flag-gated retirement paths, runbooks, tests while legacy projection **continues serving production**; (B) **Production activation** — disable legacy projection only at Owner-authorized cutover (OD-18/19), never as a side effect of merging readiness PRs alone.
 - **Canonical owner:** Platform Admin (Core monolith).
-- **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
-- **Hard dependencies:** POPS-P11.3, POPS-P11.4, POPS-P12.1
-- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
-- **External acceptance:** NO
+- **Preconditions:** Final Owner Plan Admission recorded; BIL-POPS-BILLING-01 and BIL-POPS-MAD-01 PASS for any production activation.
+- **Hard dependencies:** POPS-P11.3, POPS-P11.4, POPS-P12.2
+- **Soft dependencies:** POPS-P12.1 may complete in parallel with readiness work; P11.5 must not depend on P12.1 (acyclic).
+- **External acceptance:** YES — Billing and MAD bilateral PASS required before production activation.
 - **Owner decisions:** OD-18
 - **Finding IDs:** AF10
 - **Repository paths:** backend/src/modules/platform-admin/master-dashboard-read-model/
@@ -1381,19 +1381,19 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** AF10 adapter test proves legacy path still works with retirement flag **off**; with flag **on** in non-prod, canonical read APIs match dual-read harness; production activation checklist requires bilateral artifacts + Owner cutover ack.
 - **Evidence:** PR links, test logs, authority updates when substantive.
-- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
-- **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
-- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES for readiness merges; production activation requires OWNER_DECISION
+- **Rollback / forward-fix:** Re-enable legacy projection feature flag; no destructive rollback of incident history.
+- **Stop conditions:** Failed CI; missing bilateral when activating in prod; out-of-plan scope.
 - **AUTONOMOUS_EXECUTION_ELIGIBLE:** YES
 - **AUTONOMOUS_MERGE_ELIGIBLE:** YES
-- **OWNER_DECISION_REQUIRED:** NO
-- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
-- **PRODUCTION_MUTATION_REQUIRED:** NO
+- **OWNER_DECISION_REQUIRED:** YES for production activation only
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** YES
+- **PRODUCTION_MUTATION_REQUIRED:** NO until Owner-authorized activation
 - **DEPLOYMENT_REQUIRED:** NO
 
 ## POPS-P12.1 — Representative data migration drill
@@ -1403,7 +1403,7 @@
 - **Canonical owner:** Platform Admin (Core monolith).
 - **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
 - **Hard dependencies:** POPS-P11.2
-- **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
+- **Soft dependencies:** Bilateral PASS not required for non-prod drill execution; required before cutover sign-off in P12.2.
 - **External acceptance:** NO
 - **Owner decisions:** OD-18
 - **Finding IDs:** F07
@@ -1412,10 +1412,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
-- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Tests:** Representative org migration script per `31_`; legacy projection remains production authority during drill.
+- **Acceptance criteria:** F07 dual-read inventory documents parity gaps; migration replay idempotent on fixture dataset; no production cutover in this subphase.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -1433,9 +1433,9 @@
 - **Scope:** Bounded to POPS-P12; no cross-workstream scope creep.
 - **Canonical owner:** Platform Admin (Core monolith).
 - **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
-- **Hard dependencies:** POPS-P12.1
+- **Hard dependencies:** POPS-P12.1, POPS-P11.3, POPS-P11.4
 - **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
-- **External acceptance:** NO
+- **External acceptance:** YES — bilateral artifacts attached to cutover certification bundle.
 - **Owner decisions:** OD-18
 - **Finding IDs:** —
 - **Repository paths:** backend/prisma/migrations/, backend/scripts/run-operational-status-service-path.mjs
@@ -1443,10 +1443,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
-- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Tests:** Forward-fix drill per `33_`; feature-flag rollback without data loss.
+- **Acceptance criteria:** Rollback drill PASS documented; BIL-POPS-BILLING-01 and BIL-POPS-MAD-01 evidence linked; certifies readiness for P11.5 production activation — **does not** activate cutover.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -1464,7 +1464,7 @@
 - **Scope:** Bounded to POPS-P13; no cross-workstream scope creep.
 - **Canonical owner:** Platform Admin (Core monolith).
 - **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
-- **Hard dependencies:** POPS-P7.8, POPS-P8.3, POPS-P9.4, POPS-P10.4, POPS-P12.2
+- **Hard dependencies:** POPS-P7.8, POPS-P8.3, POPS-P9.4, POPS-P10.4, POPS-P12.2, POPS-P11.5
 - **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
 - **External acceptance:** NO
 - **Owner decisions:** All
@@ -1474,10 +1474,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Full regression `37_` + security cert `38_` on representative data.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=YES
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -1505,10 +1505,10 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
 - **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Acceptance criteria:** Terminal evidence bundle `41_` complete for Owner.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=NO
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
@@ -1528,7 +1528,7 @@
 - **Preconditions:** Final Owner Plan Admission recorded; hard deps merged.
 - **Hard dependencies:** POPS-P13.2
 - **Soft dependencies:** See PHASE_DEPENDENCY_DAG.md for parallel lanes.
-- **External acceptance:** NO
+- **External acceptance:** YES — BIL-POPS-BILLING-01 and BIL-POPS-MAD-01 PASS required before deploy.
 - **Owner decisions:** OD-19
 - **Finding IDs:** `42_`, `44_`
 - **Repository paths:** .cursor/scripts/cloud-agent-deploy.sh, architecture/dsrg/PRODUCTION_VPS_ACCESS_AND_DEPLOY_RUNBOOK.md
@@ -1536,18 +1536,18 @@
 - **Database:** Migrate only in P4+ subphases; expand-compatible.
 - **API:** Controllers under `platform-admin.controller.ts` when applicable.
 - **Frontend:** `frontend/src/master/platform-ops/` when applicable.
-- **Security:** OD-14 permission guards; step-up for T2/T3 surfaces.
+- **Security:** OD-14 permission guards; T2 requires applicable permissions **and** Step-up MFA; **T3 disclosure prohibited** under all circumstances (including after Step-up MFA); audit-read capability requires Step-up MFA per OD-14.
 - **i18n:** Nine locales for user-visible changes (I18N-01).
-- **Tests:** Automated tests per 37_; bilateral cert for P11.3/P11.4.
-- **Acceptance criteria:** Subphase scope verified; CI mandatory checks pass.
+- **Tests:** DSRG deploy script dry-run; `44_` post-deploy checklist executed on production after Owner deploy authorization.
+- **Acceptance criteria:** `CLOUD_AGENT_OWNER_DEPLOY_AUTHORIZED=1` recorded in task; exact-head CI SUCCESS on requested deploy SHA; post-deploy health + five-tab smoke per `44_`; P11.5 activation only if cutover bundle includes bilateral + P12.2 evidence.
 - **Evidence:** PR links, test logs, authority updates when substantive.
 - **Merge eligibility:** AUTONOMOUS_MERGE_ELIGIBLE=NO
 - **Rollback / forward-fix:** Disable feature flags; no destructive rollback of incident history.
-- **Stop conditions:** Failed CI; missing bilateral; out-of-plan scope.
+- **Stop conditions:** Failed CI; missing bilateral; missing Owner deploy authorization; out-of-plan scope.
 - **AUTONOMOUS_EXECUTION_ELIGIBLE:** NO
 - **AUTONOMOUS_MERGE_ELIGIBLE:** NO
 - **OWNER_DECISION_REQUIRED:** YES
-- **EXTERNAL_ACCEPTANCE_REQUIRED:** NO
+- **EXTERNAL_ACCEPTANCE_REQUIRED:** YES
 - **PRODUCTION_MUTATION_REQUIRED:** YES
 - **DEPLOYMENT_REQUIRED:** YES
 

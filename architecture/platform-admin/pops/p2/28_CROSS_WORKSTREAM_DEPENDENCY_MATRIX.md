@@ -21,7 +21,8 @@
 | 2 | POPS-P11.2 dual-read compare in non-prod + pre-cutover window |
 | 3 | **POPS-P11.3** Billing bilateral PASS required before cutover |
 | 4 | **POPS-P11.4** MAD regression PASS required before cutover |
-| 5 | POPS-P11.5 removes legacy adapter only after POPS-P12.1/12.2 drills — **not** before |
-| 6 | Rollback = re-enable legacy read flag (forward-fix preferred per `33_`) |
+| 5 | **POPS-P11.5** delivers flag-gated retirement readiness after **POPS-P11.3/11.4** bilateral PASS and **POPS-P12.2** certification — **no cyclic dep on P12.1 inside P11.5** |
+| 6 | **Production** legacy adapter removal = P11.5 activation at Owner-authorized cutover (OD-18/19) — not merely merging readiness code |
+| 7 | Rollback = re-enable legacy read flag (forward-fix preferred per `33_`); no mandatory 72h/7d parallel production |
 
 **Contradiction resolved:** P11.5 is **not** early deletion of production compatibility; it is gated deprecation after certification + bilateral evidence.
