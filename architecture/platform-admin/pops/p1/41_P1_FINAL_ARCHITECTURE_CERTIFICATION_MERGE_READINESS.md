@@ -19,7 +19,7 @@ Owner inspection claim of eight PR workflows **success** per predecessor is **co
 
 | Field | Value |
 |-------|-------|
-| **FINAL_REMOTE_HEAD_SHA** (certification closeout commit) | `f0bfbdd0f035e4fc227bd9352ec79a39f61c3395` |
+| **FINAL_REMOTE_HEAD_SHA** (certification closeout commit) | `6ef324b8604cbe5d87bcdfffdc4a29569cbb41f2` |
 | **LATEST_MAIN_SHA** | `1334819f733d99b8c47f066cf599bfd8c321d541` |
 | **MERGE_BASE_SHA** | `ef8dbcf6264a0a10d3dd814bb501cd6c12638ee6` |
 
@@ -32,7 +32,7 @@ OPERATION=SYNQDRIVE_POPS_P1_FINAL_CERTIFICATION_AND_MERGE_READINESS
 WORKSTREAM_ID=POPS
 PHASE=POPS-P1
 PR_NUMBER=2723
-FINAL_REMOTE_HEAD_SHA=f0bfbdd0f035e4fc227bd9352ec79a39f61c3395
+FINAL_REMOTE_HEAD_SHA=6ef324b8604cbe5d87bcdfffdc4a29569cbb41f2
 LATEST_MAIN_SHA=1334819f733d99b8c47f066cf599bfd8c321d541
 MERGE_BASE_SHA=ef8dbcf6264a0a10d3dd814bb501cd6c12638ee6
 PREDECESSOR_P0A_EXACT_HEAD_CI=SUCCESS (8 checks on 70151fed6 — historical addendum)
