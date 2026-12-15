@@ -44,7 +44,7 @@ See `SUB_P2_PLAN_MANIFEST.md`.
 ## Peer alignment
 
 `SUB_P2_STI_PEER_ALIGNMENT_REGISTER.md` + `SUB_P2_STI_DEPENDENCY_AND_HANDOFF_REGISTER.md`.  
-`JOINT_SUB_STI_PLAN_READINESS=PENDING` until STI-P2 PR #2730 merges and PA-01 bilateral graph sign-off.  
+`JOINT_SUB_STI_PLAN_READINESS=PENDING` until **PA-01** bilateral graph sign-off (STI-P2 PR #2730 **merged** @ `ef8c38bb77603bcb98df0c3b2737ede39ab2c791`).  
 **Implementation PR count (closeout):** 31 + `SUB-P2-PR-099` documentation boundary (32 total).  
 **Discount dependency:** `SUB-P2-PR-029` → `MILESTONE-SUB-DISCOUNT-COMMAND` → `STI-P2-PR-010` (acyclic combined graph).
 

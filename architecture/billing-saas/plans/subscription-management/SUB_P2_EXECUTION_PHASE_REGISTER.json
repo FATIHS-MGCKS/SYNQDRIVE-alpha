@@ -394,10 +394,9 @@
       ],
       "sf1Producer": false,
       "autonomous": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
-      "financialActivationBlockedUntil": [
-        "STI-P2-PR-010",
-        "CAT-03"
-      ]
+      "financialActivationGate": null,
+      "financialActivationBlockedUntil": [],
+      "notes": "Produces MILESTONE-SUB-DISCOUNT-COMMAND; no inbound milestone or STI projection dependency for repository merge."
     },
     {
       "id": "SUB-P2-PR-030",
@@ -424,12 +423,10 @@
       "producesMilestone": null,
       "contributesEvidenceToGate": null,
       "certifiesGate": null,
-      "acceptanceDeps": [
-        "STI-P2-PR-010 for T3/CAT-03 financial truth"
-      ],
+      "acceptanceDeps": [],
+      "financialActivationGate": "GATE-FINANCIAL-ACTIVATION-CAT-03",
       "financialActivationBlockedUntil": [
-        "STI-P2-PR-010",
-        "CAT-03"
+        "GATE-FINANCIAL-ACTIVATION-CAT-03"
       ]
     },
     {

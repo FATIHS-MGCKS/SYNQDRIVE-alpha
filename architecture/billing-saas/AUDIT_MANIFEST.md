@@ -19,6 +19,7 @@
 | CBE_P3_TARGET_ARCHITECTURE | 2026-12-15 — Owner-approved decisions (7/7) + coordinated STI/SUB target architecture (design); [`audits/commercial-billing-e2e/CBE_P3_FINAL_ARCHITECTURE_CERTIFICATION.md`](audits/commercial-billing-e2e/CBE_P3_FINAL_ARCHITECTURE_CERTIFICATION.md) @ baseline `be703ebdb` |
 | CBE_P3_COMMERCIAL_POLICY_CLOSEOUT | 2026-12-15 — OPD-01/02 Owner-approved commercial policies (9/9 total approvals); [`audits/commercial-billing-e2e/CBE_P3_FINAL_COMMERCIAL_POLICY_CERTIFICATION.md`](audits/commercial-billing-e2e/CBE_P3_FINAL_COMMERCIAL_POLICY_CERTIFICATION.md) @ baseline `1334819f7` |
 | SUB_P2_MASTER_PLAN | 2026-12-15 — SUB master implementation plan (planning only); [`plans/subscription-management/SUB_P2_MASTER_IMPLEMENTATION_PLAN.md`](plans/subscription-management/SUB_P2_MASTER_IMPLEMENTATION_PLAN.md) @ baseline `1412e288a` |
+| STI_P2_MASTER_PLAN | 2026-12-15 — STI master implementation plan (planning-only, no implementation); [`audits/stripe-integration/STI_P2_MASTER_IMPLEMENTATION_PLAN.md`](audits/stripe-integration/STI_P2_MASTER_IMPLEMENTATION_PLAN.md) @ baseline `1412e288a`; merged `ef8c38bb77603bcb98df0c3b2737ede39ab2c791` (#2730) |
 
 ## Scope (repository, confirmed)
 

@@ -1075,10 +1075,8 @@
       "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
       "externalExecutionAuthorization": "Stripe T3 / production deploy separate gates",
       "certificationBarrier": null,
-      "financialActivationBlockedUntil": [
-        "STI-P2-PR-010",
-        "CAT-03"
-      ]
+      "financialActivationGate": null,
+      "financialActivationBlockedUntil": []
     },
     {
       "prId": "SUB-P2-PR-030",
@@ -1111,7 +1109,6 @@
         "SUB-P2-PR-029"
       ],
       "acceptanceDeps": [
-        "STI-P2-PR-010 for T3/CAT-03 financial truth"
       ],
       "intermediateMilestones": [],
       "requiresGate": "CBE-GATE-SF1",
@@ -1158,9 +1155,9 @@
       "autonomousImplementationEligible": "AUTONOMOUS_AFTER_OWNER_PLAN_ADMISSION",
       "externalExecutionAuthorization": "Stripe T3 / production deploy separate gates",
       "certificationBarrier": null,
+      "financialActivationGate": "GATE-FINANCIAL-ACTIVATION-CAT-03",
       "financialActivationBlockedUntil": [
-        "STI-P2-PR-010",
-        "CAT-03"
+        "GATE-FINANCIAL-ACTIVATION-CAT-03"
       ]
     },
     {

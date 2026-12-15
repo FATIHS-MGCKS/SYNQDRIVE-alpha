@@ -1,22 +1,29 @@
 {
-  "schema": "sub.p2.combined_sub_sti_dependency_graph.v2",
-  "generatedAt": "2026-12-15T08:13:40Z",
-  "stiPeerHeadVerified": "0397638a10f555261248bcfb0b6c435bc79877cc",
+  "schema": "sub.p2.combined_sub_sti_dependency_graph.v3",
+  "generatedAt": "2026-12-15T08:19:06Z",
+  "stiPeerMergeVerified": "ef8c38bb77603bcb98df0c3b2737ede39ab2c791",
+  "stiPeerPlanPr": 2730,
   "edgeKinds": [
     "implementation_admission",
     "acceptance_evidence",
-    "financial_activation",
     "gate_admission",
+    "gate_evidence_supply",
     "produces_milestone",
     "certifies_gate"
   ],
-  "edgeCount": 110,
-  "uniqueDirectedEdges": 110,
-  "acyclic": true,
+  "financialActivationMode": "downstream_gates_not_merge_edges",
+  "edgeCount": 106,
+  "uniqueDirectedEdges": 106,
+  "implementationGraphAcyclic": true,
+  "completeGraphAcyclic": true,
   "nodes": [
     {
       "id": "CBE-GATE-SF1",
       "kind": "milestone"
+    },
+    {
+      "id": "GATE-FINANCIAL-ACTIVATION-CAT-03",
+      "kind": "financial_gate"
     },
     {
       "id": "MILESTONE-SEALED-CBE-CONTRACTS",
@@ -59,10 +66,6 @@
       "kind": "STI"
     },
     {
-      "id": "STI-P2-PR-010 for T3/CAT-03 financial truth",
-      "kind": "STI"
-    },
-    {
       "id": "STI-P2-PR-012",
       "kind": "STI"
     },
@@ -75,7 +78,7 @@
       "kind": "STI"
     },
     {
-      "id": "STI-P2-PR-016 for settlement evidence (JA-SC-06 T3)",
+      "id": "STI-P2-PR-022",
       "kind": "STI"
     },
     {
@@ -229,11 +232,6 @@
       "kind": "implementation_admission"
     },
     {
-      "from": "STI-P2-PR-003",
-      "to": "SUB-P2-PR-005",
-      "kind": "acceptance_evidence"
-    },
-    {
       "from": "CBE-GATE-SF1",
       "to": "SUB-P2-PR-010",
       "kind": "gate_admission"
@@ -269,11 +267,6 @@
       "kind": "implementation_admission"
     },
     {
-      "from": "STI-P2-PR-016 for settlement evidence (JA-SC-06 T3)",
-      "to": "SUB-P2-PR-020",
-      "kind": "acceptance_evidence"
-    },
-    {
       "from": "SUB-P2-PR-020",
       "to": "SUB-P2-PR-021",
       "kind": "implementation_admission"
@@ -299,11 +292,6 @@
       "kind": "gate_admission"
     },
     {
-      "from": "STI-P2-PR-010",
-      "to": "SUB-P2-PR-029",
-      "kind": "financial_activation"
-    },
-    {
       "from": "SUB-P2-PR-029",
       "to": "MILESTONE-SUB-DISCOUNT-COMMAND",
       "kind": "produces_milestone"
@@ -317,16 +305,6 @@
       "from": "CBE-GATE-SF1",
       "to": "SUB-P2-PR-030",
       "kind": "gate_admission"
-    },
-    {
-      "from": "STI-P2-PR-010 for T3/CAT-03 financial truth",
-      "to": "SUB-P2-PR-030",
-      "kind": "acceptance_evidence"
-    },
-    {
-      "from": "STI-P2-PR-010",
-      "to": "SUB-P2-PR-030",
-      "kind": "financial_activation"
     },
     {
       "from": "SUB-P2-PR-030",
@@ -349,19 +327,9 @@
       "kind": "implementation_admission"
     },
     {
-      "from": "STI-P2-PR-012",
-      "to": "SUB-P2-PR-043",
-      "kind": "acceptance_evidence"
-    },
-    {
       "from": "SUB-P2-PR-040",
       "to": "SUB-P2-PR-043",
       "kind": "implementation_admission"
-    },
-    {
-      "from": "STI-P2-PR-014",
-      "to": "SUB-P2-PR-044",
-      "kind": "acceptance_evidence"
     },
     {
       "from": "SUB-P2-PR-040",
@@ -509,21 +477,6 @@
       "kind": "implementation_admission"
     },
     {
-      "from": "STI-P2-PR-003",
-      "to": "SUB-P2-PR-050",
-      "kind": "acceptance_evidence"
-    },
-    {
-      "from": "STI-P2-PR-012",
-      "to": "SUB-P2-PR-050",
-      "kind": "acceptance_evidence"
-    },
-    {
-      "from": "STI-P2-PR-014",
-      "to": "SUB-P2-PR-050",
-      "kind": "acceptance_evidence"
-    },
-    {
       "from": "SUB-P2-PR-015",
       "to": "SUB-P2-PR-051",
       "kind": "implementation_admission"
@@ -587,21 +540,6 @@
       "from": "SUB-P2-PR-033",
       "to": "SUB-P2-PR-052",
       "kind": "implementation_admission"
-    },
-    {
-      "from": "STI-P2-PR-010",
-      "to": "SUB-P2-PR-052",
-      "kind": "acceptance_evidence"
-    },
-    {
-      "from": "STI-P2-PR-016",
-      "to": "SUB-P2-PR-052",
-      "kind": "acceptance_evidence"
-    },
-    {
-      "from": "STI-P2-PR-024",
-      "to": "SUB-P2-PR-052",
-      "kind": "acceptance_evidence"
     },
     {
       "from": "SUB-P2-PR-005",
@@ -674,46 +612,6 @@
       "kind": "implementation_admission"
     },
     {
-      "from": "STI-P2-PR-010",
-      "to": "SUB-P2-PR-053",
-      "kind": "acceptance_evidence"
-    },
-    {
-      "from": "STI-P2-PR-016",
-      "to": "SUB-P2-PR-053",
-      "kind": "acceptance_evidence"
-    },
-    {
-      "from": "STI-P2-PR-024",
-      "to": "SUB-P2-PR-053",
-      "kind": "acceptance_evidence"
-    },
-    {
-      "from": "STI-P2-PR-001",
-      "to": "STI-P2-PR-002",
-      "kind": "implementation_admission"
-    },
-    {
-      "from": "STI-P2-PR-002",
-      "to": "STI-P2-PR-003",
-      "kind": "implementation_admission"
-    },
-    {
-      "from": "STI-P2-PR-010",
-      "to": "STI-P2-PR-024",
-      "kind": "implementation_admission"
-    },
-    {
-      "from": "STI-P2-PR-012",
-      "to": "STI-P2-PR-024",
-      "kind": "implementation_admission"
-    },
-    {
-      "from": "STI-P2-PR-014",
-      "to": "STI-P2-PR-016",
-      "kind": "implementation_admission"
-    },
-    {
       "from": "SUB-P2-PR-001",
       "to": "MILESTONE-SEALED-CBE-CONTRACTS",
       "kind": "produces_milestone"
@@ -744,6 +642,11 @@
       "kind": "acceptance_evidence"
     },
     {
+      "from": "STI-P2-PR-003",
+      "to": "SUB-P2-PR-005",
+      "kind": "acceptance_evidence"
+    },
+    {
       "from": "SUB-P2-PR-005",
       "to": "CBE-GATE-SF1",
       "kind": "certifies_gate"
@@ -754,9 +657,117 @@
       "kind": "implementation_admission"
     },
     {
+      "from": "STI-P2-PR-001",
+      "to": "STI-P2-PR-002",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "STI-P2-PR-002",
+      "to": "STI-P2-PR-003",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "STI-P2-PR-010",
+      "to": "STI-P2-PR-024",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "STI-P2-PR-012",
+      "to": "STI-P2-PR-024",
+      "kind": "implementation_admission"
+    },
+    {
+      "from": "STI-P2-PR-014",
+      "to": "STI-P2-PR-016",
+      "kind": "implementation_admission"
+    },
+    {
       "from": "STI-P2-PR-016",
       "to": "SUB-P2-PR-020",
       "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-003",
+      "to": "SUB-P2-PR-050",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-012",
+      "to": "SUB-P2-PR-050",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-014",
+      "to": "SUB-P2-PR-050",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-010",
+      "to": "SUB-P2-PR-052",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-016",
+      "to": "SUB-P2-PR-052",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-024",
+      "to": "SUB-P2-PR-052",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-010",
+      "to": "SUB-P2-PR-053",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-016",
+      "to": "SUB-P2-PR-053",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "STI-P2-PR-024",
+      "to": "SUB-P2-PR-053",
+      "kind": "acceptance_evidence"
+    },
+    {
+      "from": "MILESTONE-SUB-DISCOUNT-COMMAND",
+      "to": "GATE-FINANCIAL-ACTIVATION-CAT-03",
+      "kind": "gate_evidence_supply"
+    },
+    {
+      "from": "STI-P2-PR-010",
+      "to": "GATE-FINANCIAL-ACTIVATION-CAT-03",
+      "kind": "gate_evidence_supply"
+    }
+  ],
+  "financialActivationGates": [
+    {
+      "gateId": "GATE-FINANCIAL-ACTIVATION-CAT-03",
+      "canonicalAcceptance": "CAT-03",
+      "requirements": [
+        "STI-P2-PR-010",
+        "ACC-CAT-03",
+        "SUB-P2-PR-052 T3 evidence when armed"
+      ],
+      "blocksFinancialActivationOf": [
+        "SUB-P2-PR-030",
+        "SUB-P2-PR-031"
+      ],
+      "doesNotBlockRepositoryMergeOf": [
+        "SUB-P2-PR-029",
+        "SUB-P2-PR-030",
+        "SUB-P2-PR-031"
+      ],
+      "producerAdmissionOrder": [
+        "SUB-P2-PR-029 produces MILESTONE-SUB-DISCOUNT-COMMAND",
+        "STI-P2-PR-010 consumes milestone (SUB-discount-command-contract)",
+        "Gate clears only after projection + CAT-03 evidence"
+      ],
+      "opdReferences": [
+        "OPD-03"
+      ]
     }
   ]
 }
