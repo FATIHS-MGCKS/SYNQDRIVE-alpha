@@ -15,7 +15,7 @@ The STI-P2 master implementation plan pack is **complete for Owner Plan Admissio
 | `IMPLEMENTATION_AUTHORIZED` | **NO** |
 | `AUTONOMOUS_EXECUTION_ACTIVE` | **NO** |
 | `OWNER_MERGE_REQUIRED` | **YES** (planning PR #2730) |
-| `MERGE_RECOMMENDATION` | **MERGE** after PR #2730 exact-head CI green (incl. P2B.5 run on branch head) |
+| `MERGE_RECOMMENDATION` | **MERGE** (planning PR) — exact-head `51b0092aa` branch CI **6/6 success** per 2026-12-15 attestation; Owner review still required |
 
 ## Counts (reconciled)
 
@@ -31,7 +31,7 @@ The STI-P2 master implementation plan pack is **complete for Owner Plan Admissio
 ## Blockers (remaining)
 
 1. **Owner Plan Admission** — explicit approval of reconciled STI+SUB plan SHAs.  
-2. **PR #2730 CI** — confirm P2B.5 **success** on latest head (not predecessor runs only).
+2. ~~PR #2730 CI~~ **Cleared** on `51b0092aa` (6/6 checks success — see admission append).
 
 ## Prohibitions attestation
 

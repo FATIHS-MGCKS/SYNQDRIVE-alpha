@@ -61,3 +61,7 @@ Workflow: standalone `pull_request_target` job. **startup_failure** (0s). **Disp
 ### STI-P2 exact-head CI (PR #2730)
 
 **Do not** cite predecessor workflow IDs as #2730 evidence. Re-verify `49473637873` (or latest run on branch head) before merge recommendation.
+
+| Timestamp (UTC) | Event |
+|-----------------|-------|
+| 2026-12-15T07:29Z+ | **Closeout head** `51b0092aab7478e57189a051b421c2d56ce356d4` — branch CI subscription reports **6/6 checks success** (no failures). Representative runs: Module registry `49484558521` success; i18n new-debt `49484558528` success; S4A PG `49484558614` success. Standalone i18n Authority Protection `49484554291` startup_failure (same disposition as above). |
