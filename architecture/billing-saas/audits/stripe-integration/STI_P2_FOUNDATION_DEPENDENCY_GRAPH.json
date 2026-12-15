@@ -1,0 +1,140 @@
+{
+  "schema": "sti.p2.foundation_dependency_graph.v1",
+  "nonCircular": true,
+  "productionDeployRequiredForSf1": false,
+  "nodes": [
+    {
+      "id": "OWNER_PLAN_ADMISSION",
+      "kind": "gate"
+    },
+    {
+      "id": "STI-P2-PR-001",
+      "kind": "pr"
+    },
+    {
+      "id": "STI-P2-PR-002",
+      "kind": "pr"
+    },
+    {
+      "id": "SUB_INGRESS_MILESTONE",
+      "kind": "peer"
+    },
+    {
+      "id": "SEALED_CBE_CONTRACTS",
+      "kind": "artifact"
+    },
+    {
+      "id": "STI-P2-PR-003",
+      "kind": "pr"
+    },
+    {
+      "id": "CBE-GATE-SF1",
+      "kind": "gate"
+    },
+    {
+      "id": "STI-P2-PR-010",
+      "kind": "pr"
+    },
+    {
+      "id": "STI-P2-PR-012",
+      "kind": "pr"
+    },
+    {
+      "id": "STI-P2-PR-014",
+      "kind": "pr"
+    },
+    {
+      "id": "STI-P2-PR-016",
+      "kind": "pr"
+    },
+    {
+      "id": "STI-P2-PR-018",
+      "kind": "pr"
+    },
+    {
+      "id": "STI-P2-PR-020",
+      "kind": "pr"
+    },
+    {
+      "id": "STI-P2-PR-022",
+      "kind": "pr"
+    },
+    {
+      "id": "STI-P2-PR-024",
+      "kind": "pr"
+    }
+  ],
+  "edges": [
+    {
+      "from": "OWNER_PLAN_ADMISSION",
+      "to": "STI-P2-PR-001"
+    },
+    {
+      "from": "STI-P2-PR-001",
+      "to": "STI-P2-PR-002"
+    },
+    {
+      "from": "STI-P2-PR-001",
+      "to": "STI-P2-PR-020",
+      "label": "scaffold only"
+    },
+    {
+      "from": "STI-P2-PR-002",
+      "to": "STI-P2-PR-003"
+    },
+    {
+      "from": "SUB_INGRESS_MILESTONE",
+      "to": "STI-P2-PR-003"
+    },
+    {
+      "from": "SEALED_CBE_CONTRACTS",
+      "to": "STI-P2-PR-003"
+    },
+    {
+      "from": "STI-P2-PR-003",
+      "to": "CBE-GATE-SF1",
+      "label": "certification evidence"
+    },
+    {
+      "from": "CBE-GATE-SF1",
+      "to": "STI-P2-PR-010"
+    },
+    {
+      "from": "CBE-GATE-SF1",
+      "to": "STI-P2-PR-012"
+    },
+    {
+      "from": "CBE-GATE-SF1",
+      "to": "STI-P2-PR-014"
+    },
+    {
+      "from": "CBE-GATE-SF1",
+      "to": "STI-P2-PR-018"
+    },
+    {
+      "from": "CBE-GATE-SF1",
+      "to": "STI-P2-PR-022"
+    },
+    {
+      "from": "STI-P2-PR-014",
+      "to": "STI-P2-PR-016"
+    },
+    {
+      "from": "STI-P2-PR-018",
+      "to": "STI-P2-PR-020",
+      "label": "F027 perf closure"
+    },
+    {
+      "from": "STI-P2-PR-010",
+      "to": "STI-P2-PR-024"
+    },
+    {
+      "from": "STI-P2-PR-012",
+      "to": "STI-P2-PR-024"
+    },
+    {
+      "from": "STI-P2-PR-014",
+      "to": "STI-P2-PR-024"
+    }
+  ]
+}
