@@ -269,17 +269,42 @@ export class HighMobilityVehicleLinkService {
     });
     if (!link) return;
 
-    await this.prisma.vehicleDataSourceLink.update({
-      where: { id: link.id },
-      data: { isActive: false, deactivatedAt: new Date() },
-    });
+    const now = new Date();
+    const hmVehicleId = link.sourceReferenceId;
 
-    // Unlink from HM vehicle record
-    if (link.sourceReferenceId) {
-      await this.prisma.highMobilityVehicle.updateMany({
-        where: { id: link.sourceReferenceId, synqdriveVehicleId },
-        data: { isLinked: false },
-      });
+    await this.prisma.$transaction([
+      this.prisma.vehicleDataSourceLink.update({
+        where: { id: link.id },
+        data: {
+          isActive: false,
+          deactivatedAt: now,
+          deactivationReason: 'HM_HEALTH_DISCONNECTED',
+        },
+      }),
+      ...(hmVehicleId
+        ? [
+            this.prisma.highMobilityVehicle.updateMany({
+              where: { id: hmVehicleId, synqdriveVehicleId },
+              data: { isLinked: false },
+            }),
+          ]
+        : []),
+    ]);
+
+    if (hmVehicleId) {
+      try {
+        await this.prisma.highMobilityStatusHistory.create({
+          data: {
+            highMobilityVehicleId: hmVehicleId,
+            eventType: 'UNLINKED',
+            oldStatus: 'APPROVED',
+            newStatus: 'APPROVED',
+            payloadJson: { synqdriveVehicleId, disconnectedAt: now.toISOString() },
+          },
+        });
+      } catch {
+        /* non-critical */
+      }
     }
 
     this.logger.log(`HM Health deactivated for SynqDrive vehicle ${synqdriveVehicleId}`);
