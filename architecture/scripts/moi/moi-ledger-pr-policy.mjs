@@ -115,13 +115,22 @@ export function listChangedFiles(baseRef, headRef = 'HEAD', repoRoot) {
 
 /**
  * @param {string[]} names
+ * @param {string} [repoRoot]
  */
-export function assertFragmentsOnlyScope(names) {
+export function assertFragmentsOnlyScope(names, repoRoot) {
+  const root = repoRoot || policyRoot();
   const forbidden = [];
   for (const n of names) {
     if (n === LEDGER_REL) forbidden.push(n);
-    if (n === MCE_RECONCILE_ADMISSION_REL) forbidden.push(n);
-    if (n.startsWith(`${RECONCILE_ADMISSIONS_DIR_REL}/`)) forbidden.push(n);
+    if (n === MCE_RECONCILE_ADMISSION_REL) {
+      if (fs.existsSync(path.join(root, n))) {
+        forbidden.push(n);
+      }
+      continue;
+    }
+    if (n.startsWith(`${RECONCILE_ADMISSIONS_DIR_REL}/`) && n.endsWith('.json')) {
+      forbidden.push(n);
+    }
   }
   if (forbidden.length) {
     throw new Error(
@@ -237,7 +246,7 @@ export function resolveValidateMode(options = {}) {
     }
     const names = listChangedFiles(baseSha, afterSha, repoRoot);
     if (!ledgerRelChangedInDiff(baseSha, afterSha, repoRoot)) {
-      assertFragmentsOnlyScope(names);
+      assertFragmentsOnlyScope(names, repoRoot);
       return { mode: 'fragments-only' };
     }
     const admissions = admissionFilesInDiff(baseSha, afterSha, repoRoot);
@@ -269,7 +278,7 @@ export function resolveValidateMode(options = {}) {
 
   const changed = listChangedFiles(baseSha, headRef, repoRoot);
   if (!ledgerRelChangedInDiff(baseSha, headRef, repoRoot)) {
-    assertFragmentsOnlyScope(changed);
+    assertFragmentsOnlyScope(changed, repoRoot);
     return { mode: 'fragments-only' };
   }
 
