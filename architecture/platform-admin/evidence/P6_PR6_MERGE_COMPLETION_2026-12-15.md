@@ -13,7 +13,7 @@
 | Attest verified HEAD | `2f4fe2ef1f1625de74da46c27a185d77dcc49976` |
 | Attest CI | **35/35** (33 success, 2 skipped; **CI gate (Master Dashboard certification)** green) |
 | Closeout PR | [#2753](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2753) → `6702d8adf` on `main` |
-| Closeout verified HEAD | `8b700cecbffad91e9adfa90a93de158c7c1e9c7b` |
+| Closeout verified HEAD | `8b700cecb98bf51d1f61e98a86a01d82c23aa300` |
 | Closeout CI | **35/37** (35 success, 2 skipped; **CI gate (Master Dashboard certification)** green) |
 
 **Phase:** Master Dashboard V2 **P6-PR6 MERGED** on `main` — PAD-DEC-014/015 incident projection identities + **`GATE_PHASE_P6_EXIT`**.
