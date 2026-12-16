@@ -226,7 +226,7 @@ function buildLinkService(prisma: PrismaClient) {
         actorUserId: null,
       });
       expect(result.success).toBe(true);
-      expect(result.vehicleId).toBeTruthy();
+      expect(result.synqdriveVehicleId).toBeTruthy();
 
       const activeHmOnlyMirrors = await prisma.highMobilityVehicle.count({
         where: {
