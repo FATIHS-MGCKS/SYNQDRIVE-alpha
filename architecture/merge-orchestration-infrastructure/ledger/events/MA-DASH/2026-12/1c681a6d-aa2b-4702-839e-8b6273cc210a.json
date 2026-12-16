@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "1c681a6d-aa2b-4702-839e-8b6273cc210a",
+  "workstream_id": "MA-DASH",
+  "occurred_at": "2026-12-16T00:15:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MA-DASH-P6-PR6-MERGED",
+      "2026-12-16",
+      "Master Dashboard V2 P6",
+      "[#2745](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2745)",
+      "merge `570d1493e`; MCE recovery @ `9047b49ff`; **GOVERNANCE_REFRESH=V1.2**",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P6-INC-01; **GATE_PHASE_P6_EXIT** on `main`; MCE_ADOPTION=COMPLETE",
+      "[`P6_PR6_MERGE_COMPLETION_2026-12-15.md`](../../platform-admin/evidence/P6_PR6_MERGE_COMPLETION_2026-12-15.md)",
+      "MD CI gate SUCCESS @ `9047b49ff` (FSD foreign flake documented)",
+      "P6-PR6 attest closeout"
+    ]
+  },
+  "refs": [
+    "architecture/platform-admin/evidence/P6_PR6_MERGE_COMPLETION_2026-12-15.md",
+    "architecture/platform-admin/evidence/P6_PR6_MCE_RECOVERY_2026-12-15.md"
+  ],
+  "predecessor_event_id": "c8f4e2a1-7b3d-4e9f-a2c1-6d8e5f0a3b4c"
+}
