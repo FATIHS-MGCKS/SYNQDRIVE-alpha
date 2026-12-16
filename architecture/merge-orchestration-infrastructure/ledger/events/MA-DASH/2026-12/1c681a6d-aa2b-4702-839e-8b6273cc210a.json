@@ -10,13 +10,13 @@
       "2026-12-16",
       "Master Dashboard V2 P6",
       "[#2745](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2745)",
-      "merge `570d1493e`; attest [#2749](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2749) @ `038bde05c`; **GOVERNANCE_REFRESH=V1.2**",
+      "merge `570d1493e`; attest [#2749](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2749) @ `038bde05c`; closeout [#2753](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2753) @ `6702d8adf`; **GOVERNANCE_REFRESH=V1.2**",
       "**MERGED**",
       "**NO**",
       "**NOT_CLAIMED**",
       "P6-INC-01; **GATE_PHASE_P6_EXIT** on `main`; MCE_ADOPTION=COMPLETE",
       "[`P6_PR6_MERGE_COMPLETION_2026-12-15.md`](../../platform-admin/evidence/P6_PR6_MERGE_COMPLETION_2026-12-15.md)",
-      "`EVIDENCE_COMPLETE_OK` MD CI @ `9047b49ff`; attest **35/35** @ `2f4fe2ef1`",
+      "`EVIDENCE_COMPLETE_OK` MD CI @ `9047b49ff`; attest **35/35** @ `2f4fe2ef1`; closeout **35/37** @ `8b700cecb`",
       "—"
     ]
   },
