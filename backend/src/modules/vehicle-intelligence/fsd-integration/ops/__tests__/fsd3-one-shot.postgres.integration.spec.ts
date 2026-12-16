@@ -251,16 +251,20 @@ function scopeFor(seed: Awaited<ReturnType<typeof seedDimoBinding>>, discoveryRe
     const catalogBlock = new Promise<void>((resolve) => {
       releaseCatalog = resolve;
     });
-    let catalogWorkersAtGate = 0;
+    let concurrentPreflightsCompleted = 0;
+    let leaderBlockedAtCatalogGate = false;
+    const maybeReleaseConcurrentCatalogGate = () => {
+      if (leaderBlockedAtCatalogGate && concurrentPreflightsCompleted >= 2) {
+        releaseCatalog();
+      }
+    };
     const provider = createFsd3MockDiscoveryProvider({
       mode: 'TESLA_REFERENCE_26',
       catalogGate: {
         blockUntilReleased: catalogBlock,
         onCatalogEntered: () => {
-          catalogWorkersAtGate += 1;
-          if (catalogWorkersAtGate >= 2) {
-            releaseCatalog();
-          }
+          leaderBlockedAtCatalogGate = true;
+          maybeReleaseConcurrentCatalogGate();
         },
       },
     }) as ReturnType<typeof createFsd3MockDiscoveryProvider> & {
@@ -270,6 +274,8 @@ function scopeFor(seed: Awaited<ReturnType<typeof seedDimoBinding>>, discoveryRe
 
     const executeOnce = async () => {
       const pre = await preflight.runAuthorizedReadOnlyPreflight({ actorUserId, scope });
+      concurrentPreflightsCompleted += 1;
+      maybeReleaseConcurrentCatalogGate();
       return execution.executeOneShot({
         scope,
         preflight: pre,
