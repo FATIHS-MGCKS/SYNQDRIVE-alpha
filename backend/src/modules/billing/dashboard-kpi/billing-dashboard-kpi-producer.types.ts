@@ -24,3 +24,14 @@ export function billingKpiProducerBlockedExternal(
     error: { code: 'BLOCKED_EXTERNAL', message },
   };
 }
+
+export function billingKpiProducerInvalidWindow(message: string): BillingKpiProducerResult<never> {
+  return {
+    ok: false,
+    error: { code: 'INVALID_WINDOW', message },
+  };
+}
+
+export function billingKpiProducerOk<T>(value: T): BillingKpiProducerResult<T> {
+  return { ok: true, value };
+}

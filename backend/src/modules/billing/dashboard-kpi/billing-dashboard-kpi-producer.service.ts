@@ -1,38 +1,41 @@
 import { Injectable } from '@nestjs/common';
 import { billingKpiProducerBlockedExternal, type BillingKpiProducerWindow } from './billing-dashboard-kpi-producer.types';
+import { BillingDashboardKpiFinancialReader } from './billing-dashboard-kpi-financial.reader';
 
 /**
- * BILLING-KPI-PR1 — Billing module producer shell for BillingDashboardKpiPort v1 (9 methods).
- * Returns BLOCKED_EXTERNAL until BILLING-KPI-PR2…PR6 implement real aggregates (no fabricated KPI values).
+ * BillingDashboardKpiPort v1 producer — BILLING-KPI-PR2 implements P5-KPI-01…06 + incident projection.
+ * PR3/PR4 retain product attribution and reconciliation drift stubs until those phases merge.
  */
 @Injectable()
 export class BillingDashboardKpiProducerService {
-  getContractedMrr(_window: BillingKpiProducerWindow) {
-    return Promise.resolve(billingKpiProducerBlockedExternal());
+  constructor(private readonly financialReader: BillingDashboardKpiFinancialReader) {}
+
+  getContractedMrr(window: BillingKpiProducerWindow) {
+    return this.financialReader.getContractedMrr(window);
   }
 
-  getInvoicedRecurring(_window: BillingKpiProducerWindow) {
-    return Promise.resolve(billingKpiProducerBlockedExternal());
+  getInvoicedRecurring(window: BillingKpiProducerWindow) {
+    return this.financialReader.getInvoicedRecurring(window);
   }
 
-  getUsageEstimate(_window: BillingKpiProducerWindow) {
-    return Promise.resolve(billingKpiProducerBlockedExternal());
+  getUsageEstimate(window: BillingKpiProducerWindow) {
+    return this.financialReader.getUsageEstimate(window);
   }
 
-  getCollectedCash(_window: BillingKpiProducerWindow) {
-    return Promise.resolve(billingKpiProducerBlockedExternal());
+  getCollectedCash(window: BillingKpiProducerWindow) {
+    return this.financialReader.getCollectedCash(window);
   }
 
-  getReceivables(_asOf: Date) {
-    return Promise.resolve(billingKpiProducerBlockedExternal());
+  getReceivables(asOf: Date) {
+    return this.financialReader.getReceivables(asOf);
   }
 
   getReconciliationDriftCount(_asOf: Date) {
     return Promise.resolve(billingKpiProducerBlockedExternal());
   }
 
-  getCommercialClassification(_orgId: string) {
-    return Promise.resolve(billingKpiProducerBlockedExternal());
+  getCommercialClassification(orgId: string) {
+    return this.financialReader.getCommercialClassification(orgId);
   }
 
   getProductAttribution(_window: BillingKpiProducerWindow) {
@@ -40,6 +43,6 @@ export class BillingDashboardKpiProducerService {
   }
 
   getBillingIncidentProjection() {
-    return Promise.resolve(billingKpiProducerBlockedExternal());
+    return this.financialReader.getBillingIncidentProjection();
   }
 }

@@ -84,6 +84,7 @@ import { BillingReconciliationService } from './billing-reconciliation.service';
 import { BillingSubscriptionsOperationalService } from './billing-subscriptions-operational.service';
 import { BillingMonitoringService } from './billing-monitoring.service';
 import { StripeWebhookProcessorService } from './stripe-webhook.processor';
+import { BillingDashboardKpiFinancialReader } from './dashboard-kpi/billing-dashboard-kpi-financial.reader';
 import { BillingDashboardKpiProducerService } from './dashboard-kpi/billing-dashboard-kpi-producer.service';
 
 @Module({
@@ -167,6 +168,7 @@ import { BillingDashboardKpiProducerService } from './dashboard-kpi/billing-dash
     BillingMonitoringService,
     StripePaymentLedgerService,
     StripeWebhookProcessorService,
+    BillingDashboardKpiFinancialReader,
     BillingDashboardKpiProducerService,
   ],
   exports: [
