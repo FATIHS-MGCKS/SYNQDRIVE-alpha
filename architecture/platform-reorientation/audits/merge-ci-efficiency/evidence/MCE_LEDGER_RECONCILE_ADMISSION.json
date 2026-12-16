@@ -1,0 +1,8 @@
+{
+  "schema": "mce.ledger.reconcile.admission.v1",
+  "operation": "MCE_LEDGER_RECONCILE",
+  "authorized": true,
+  "allows_frozen_snapshot_edit": false,
+  "reason": "MOI render reconcile for MA-DASH P6-PR6 merge attestation fragments",
+  "coordinator_workstream": "MA-DASH"
+}
