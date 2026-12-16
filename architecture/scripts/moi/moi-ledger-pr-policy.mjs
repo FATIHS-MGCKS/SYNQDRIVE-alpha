@@ -229,7 +229,10 @@ function loadReconcileAdmissionFromDiff(baseSha, headRef, ctx, repoRoot) {
  * @returns {{ mode: 'fragments-only'|'reconcile', admission?: object }}
  */
 export function resolveValidateMode(options = {}) {
-  const event = process.env.GITHUB_EVENT_NAME || options.event;
+  const event =
+    Object.prototype.hasOwnProperty.call(options, 'event')
+      ? options.event
+      : process.env.GITHUB_EVENT_NAME;
   const headRef = options.headRef || 'HEAD';
   const repoRoot = policyRoot(options);
 
