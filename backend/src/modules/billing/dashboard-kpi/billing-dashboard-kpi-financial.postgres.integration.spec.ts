@@ -1,5 +1,5 @@
 /**
- * BILLING-KPI-PR2 — disposable PostgreSQL integration for P5-KPI-01…06 producer reads.
+ * BILLING-KPI-PR2/PR3 — disposable PostgreSQL integration for P5-KPI-01…07 producer reads.
  */
 import {
   BillingCatalogStatus,
@@ -101,13 +101,15 @@ const WINDOW = {
     const commercial = await prisma.organization.create({
       data: { companyName: `KPI Attr ${Date.now()}`, businessType: BusinessType.RENTAL },
     });
-    const product = await prisma.billingCatalogProduct.create({
-      data: {
-        key: `kpi_attr_product_${Date.now()}`,
-        name: 'Rental core KPI',
+    const product = await prisma.billingCatalogProduct.upsert({
+      where: { key: 'RENTAL' },
+      create: {
+        key: 'RENTAL',
+        name: 'RENTAL',
         productRole: BillingProductRole.BASE_PLAN,
         status: BillingCatalogStatus.ACTIVE,
       },
+      update: {},
     });
     const commercialSub = await prisma.billingSubscription.create({
       data: {
