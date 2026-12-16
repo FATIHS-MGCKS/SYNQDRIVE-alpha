@@ -2,6 +2,7 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-16 | P6-PR6 attest merged #2749 → `038bde05c`; MOI fragment `1c681a6d` reconcile + closeout DAG | `main` / closeout PR |
 | 2026-12-16 | P6-PR6 merged #2745 → `570d1493e` on `main`; MCE recovery + attest DAG | `main` |
 | 2026-12-15 | P6-PR6: PAD-DEC-014/015 incident `{domain}:{signalRow}:{stableKey}` ids + `GATE_PHASE_P6_EXIT` | #2745 |
 | 2026-12-14 | **POPS-P0A** cross-workstream discovery pack (documentation-only): `architecture/platform-admin/pops/p0a/*` — 26 Owner findings + P0B scope; baseline `a75cd36a7` | POPS PR |

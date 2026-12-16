@@ -9,7 +9,9 @@
 | MCE recovery | [`P6_PR6_MCE_RECOVERY_2026-12-15.md`](P6_PR6_MCE_RECOVERY_2026-12-15.md) **MCE_ADOPTION=COMPLETE** |
 | CI gate | **SUCCESS** — **CI gate (Master Dashboard certification)** @ verified PR HEAD; moi-ledger validate **PASS** |
 | Governance | **GOVERNANCE_REFRESH=V1.2** (Coordinator §27 exact-HEAD attestation) |
-| Attest PR | [#2749](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2749) — verified HEAD `afc691846` (post-reconcile with `main` @ `1f5902d29`) |
+| Attest PR | [#2749](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2749) → `038bde05c` on `main` |
+| Attest verified HEAD | `2f4fe2ef1f1625de74da46c27a185d77dcc49976` |
+| Attest CI | **35/35** (33 success, 2 skipped; **CI gate (Master Dashboard certification)** green) |
 
 **Phase:** Master Dashboard V2 **P6-PR6 MERGED** on `main` — PAD-DEC-014/015 incident projection identities + **`GATE_PHASE_P6_EXIT`**.
 
