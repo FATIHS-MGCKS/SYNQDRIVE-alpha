@@ -5,7 +5,7 @@
 | **Phase** | HM-P3 P3-D |
 | **Branch** | `cursor/hm-p3d-implementation-29cb` |
 | **Prerequisite** | Reviews #2732 merged @ `1f5902d29`; cert HEAD `7b5146828` |
-| **MCE_ADOPTION** | **COMPLETE** — MOI fragments only; no frozen `PROGRESS_LEDGER` edits |
+| **MCE_ADOPTION** | **COMPLETE** — MOI fragments only; **MCE_LEDGER_HOTFIX** (#2757 @ `1fd71e677`): no `PROGRESS_LEDGER` / reconcile-admissions on #2750 |
 | **Credentialed / production / P8 execution** | **DENIED** |
 
 ## Delivered
