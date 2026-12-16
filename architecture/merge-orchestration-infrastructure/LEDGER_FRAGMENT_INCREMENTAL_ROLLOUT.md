@@ -24,7 +24,7 @@ MOI merge-intent ledger coupling is **historical only**; new fragments use works
 | Path | PR diff | CI validation |
 |------|---------|---------------|
 | **Ordinary feature / milestone** | May touch `ledger/events/{WORKSTREAM}/**` only — **no** `PROGRESS_LEDGER.md` | `moi-ledger-validate --layer-a-only` (layer **(a)**) |
-| **Authorized reconcile** | Includes `PROGRESS_LEDGER.md` **and** [`MCE_LEDGER_RECONCILE_ADMISSION.json`](../platform-reorientation/audits/merge-ci-efficiency/evidence/MCE_LEDGER_RECONCILE_ADMISSION.json) | Full **(a)+(c)** hash match |
+| **Authorized reconcile** | Includes `PROGRESS_LEDGER.md` **and** one new [`reconcile-admissions/{uuid}.json`](../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/README.md) (v2 admission) | Full **(a)+(c)** hash match |
 
 **Labels** (e.g. `moi-reconcile`) do **not** authorize reconcile. Frozen snapshot edits require `allows_frozen_snapshot_edit: true` on the admission JSON.
 

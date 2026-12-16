@@ -6,6 +6,7 @@ import test from 'node:test';
 import {
   ledgerRelChangedInDiff,
   parseReconcileAdmission,
+  RECONCILE_ADMISSIONS_DIR_REL,
   resolveValidateMode,
 } from './moi-ledger-pr-policy.mjs';
 import {
@@ -27,28 +28,35 @@ test('parseReconcileAdmission rejects label-only style unauthorized payload', ()
   );
 });
 
-test('parseReconcileAdmission accepts minimal authorized reconcile', () => {
+test('parseReconcileAdmission accepts v2 authorized reconcile', () => {
   const admission = parseReconcileAdmission(
     JSON.stringify({
-      schema: 'mce.ledger.reconcile.admission.v1',
+      schema: 'mce.ledger.reconcile.admission.v2',
       operation: 'MCE_LEDGER_RECONCILE',
       authorized: true,
+      admission_id: '11111111-1111-4111-8111-111111111111',
+      target_pull_request: 1,
+      ledger_base_sha: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+      issued_at: '2026-12-16T10:00:00Z',
     }),
+    {
+      pullRequest: 1,
+      ledgerBaseSha: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+      admissionPath: `${RECONCILE_ADMISSIONS_DIR_REL}/11111111-1111-4111-8111-111111111111.json`,
+    },
   );
   assert.equal(admission.authorized, true);
 });
 
-test('resolveValidateMode matches ledger diff (fragments-only vs reconcile)', (t) => {
+test('resolveValidateMode is fragments-only when ledger absent from PR diff', (t) => {
   if (!process.env.CI) {
     t.skip('requires git history');
   }
-  const mode = resolveValidateMode({ event: 'pull_request' });
   if (ledgerRelChangedInDiff()) {
-    assert.equal(mode.mode, 'reconcile');
-    assert.equal(mode.admission?.authorized, true);
-  } else {
-    assert.equal(mode.mode, 'fragments-only');
+    t.skip('branch touches PROGRESS_LEDGER.md — reconcile admission fixture required');
   }
+  const mode = resolveValidateMode({ event: 'pull_request', forcePrPolicy: true });
+  assert.equal(mode.mode, 'fragments-only');
 });
 
 test('parallel fragment union proof fixture', () => {

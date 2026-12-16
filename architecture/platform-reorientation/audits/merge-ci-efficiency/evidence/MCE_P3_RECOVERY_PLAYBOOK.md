@@ -22,6 +22,6 @@
 ## Coordinator checklist after recover
 
 - [ ] `node architecture/scripts/moi/moi-ledger-validate.mjs`
-- [ ] Reconcile PR includes `MCE_LEDGER_RECONCILE_ADMISSION.json` if `PROGRESS_LEDGER.md` changes
+- [ ] Reconcile PR adds `reconcile-admissions/{admission_id}.json` (v2) if `PROGRESS_LEDGER.md` changes
 - [ ] `npm ci` verify in `backend/` when lockfiles regenerated
 - [ ] Full P2B.5 / domain CI on PR head before merge

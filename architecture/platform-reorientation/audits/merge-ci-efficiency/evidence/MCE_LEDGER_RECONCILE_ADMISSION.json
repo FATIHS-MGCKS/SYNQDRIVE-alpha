@@ -1,8 +1,0 @@
-{
-  "schema": "mce.ledger.reconcile.admission.v1",
-  "operation": "MCE_LEDGER_RECONCILE",
-  "authorized": true,
-  "allows_frozen_snapshot_edit": false,
-  "reason": "MOI generated-tail reconcile: MA-DASH P6-PR6 attest closeout (#2749 merged); frozen snapshot unchanged.",
-  "coordinator_workstream": "PLATFORM"
-}
