@@ -3,6 +3,6 @@
   "operation": "MCE_LEDGER_RECONCILE",
   "authorized": true,
   "allows_frozen_snapshot_edit": false,
-  "reason": "HM #2732: append HM P3-D milestone fragments; regenerate MOI generated tail only (frozen snapshot unchanged).",
+  "reason": "HM #2750: append P3-D REVIEWS-MERGED + IMPLEMENTATION fragments; regenerate generated tail only.",
   "coordinator_workstream": "HM"
 }
