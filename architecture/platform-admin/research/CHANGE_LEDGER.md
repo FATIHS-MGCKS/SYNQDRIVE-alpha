@@ -2,7 +2,8 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
-| 2026-12-15 | P6-PR6: PAD-DEC-014/015 incident `{domain}:{signalRow}:{stableKey}` ids + `GATE_PHASE_P6_EXIT` | feature branch |
+| 2026-12-16 | P6-PR6 merged #2745 → `570d1493e` on `main`; MCE recovery + attest DAG | `main` |
+| 2026-12-15 | P6-PR6: PAD-DEC-014/015 incident `{domain}:{signalRow}:{stableKey}` ids + `GATE_PHASE_P6_EXIT` | #2745 |
 | 2026-12-14 | **POPS-P0A** cross-workstream discovery pack (documentation-only): `architecture/platform-admin/pops/p0a/*` — 26 Owner findings + P0B scope; baseline `a75cd36a7` | POPS PR |
 | 2026-12-14 | P6-PR1 merge attest #2692 → `7d578662b` on `main` (MAD-31); CI 32/32 @ `6e167d571` | `main` |
 | 2026-12-14 | P6-PR1 merged #2690 → `b7ac15c55` on `main`; CI 67/67 @ `33191f4cb` | `main` |

@@ -20,10 +20,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Dry-run render matches committed generated tail
+      - name: Resolve MCE ledger validation mode (P1)
+        id: mce_policy
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_EVENT_NAME: pull_request
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          MODE=$(node architecture/scripts/moi/moi-ledger-pr-policy.mjs)
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+      - name: Dry-run render (and tail consistency when required)
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: |
           node architecture/scripts/moi/moi-ledger-render.mjs > /tmp/rendered.md
-          node architecture/scripts/moi/moi-ledger-validate.mjs
+          if [ "${{ github.event_name }}" = "pull_request" ] && [ "${{ steps.mce_policy.outputs.mode }}" = "fragments-only" ]; then
+            node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only
+          else
+            node architecture/scripts/moi/moi-ledger-validate.mjs
+          fi

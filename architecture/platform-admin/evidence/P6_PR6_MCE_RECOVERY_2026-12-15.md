@@ -5,7 +5,8 @@
 | Operation | `SYNQDRIVE_MCE_ADOPTION_AND_WORKSTREAM_RECOVERY` |
 | PR | [#2745](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2745) |
 | Recovery base | `origin/main` @ `95817dc28` (#2748 MCE closeout) |
-| **MCE_ADOPTION** | **COMPLETE** (feature branch) |
+| **MCE_ADOPTION** | **COMPLETE** |
+| Feature merge on `main` | `570d1493e` (#2745) |
 | GOVERNANCE_REFRESH | V1.2 |
 | Production | **DENIED** |
 
@@ -27,7 +28,7 @@
 
 ## Recovery HEAD
 
-`f14dfa4ca` (MCE recovery push; exact-head CI pending).
+Verified PR HEAD `9047b49ff` → squash merge `570d1493e` on `main`.
 
 ## Post-merge fragment
 

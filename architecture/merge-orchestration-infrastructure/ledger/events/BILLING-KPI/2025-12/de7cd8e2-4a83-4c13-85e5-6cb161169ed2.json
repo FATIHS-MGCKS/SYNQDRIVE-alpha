@@ -1,0 +1,26 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "de7cd8e2-4a83-4c13-85e5-6cb161169ed2",
+  "workstream_id": "BILLING-KPI",
+  "occurred_at": "2026-12-14T14:12:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "BILLING-KPI-PR2-OPEN",
+      "2026-12-14",
+      "Billing (SynqDrive SaaS)",
+      "[#2717](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2717)",
+      "P5-KPI-01…06 + incident projection; `cursor/billing-kpi-pr2-financial-kpis-c433`; base `main` @ `f1adb0b5a`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Financial reader + disposable PG integration; PR3/PR4 methods remain blocked",
+      "[`plans/evidence/BILLING_DASHBOARD_KPI_PR2_INDEPENDENT_REVIEW_2026-12-14.md`](../../billing-saas/plans/evidence/BILLING_DASHBOARD_KPI_PR2_INDEPENDENT_REVIEW_2026-12-14.md)",
+      "exact-head CI pending on PR2 HEAD `7824835cd`",
+      "Autonomous merge per matrix when CI green"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/plans/evidence/BILLING_DASHBOARD_KPI_PR2_INDEPENDENT_REVIEW_2026-12-14.md"
+  ]
+}
