@@ -32,3 +32,13 @@
 
 - Canonical registration → `HighMobilityRegistrationService` + VO convergence harness (P3-A).
 - Link rollback → `HighMobilityVehicleLinkService.deactivateHealthLink` (P3-C).
+
+## CI (2026-12-16 Europe/Berlin)
+
+| Check | Result @ `4162c9f69` / `8abf48fa2` |
+|-------|-------------------------------------|
+| VO-5B (incl. `HM_P3D_LEGACY_UPGRADE_PG=1`) | **PASS** |
+| moi-certification / ledger | **PASS** (post `3f14cc512` reconcile) |
+| FSD unit, adapter, Postgres, quality gates | **FAIL** — foreign flake: `fsd3-one-shot.postgres.integration.spec.ts` concurrent catalog gate **180s Jest timeout** (2× on `4162c9f69` + empty retrigger `8abf48fa2`) |
+
+**MCE recovery:** do **not** patch FSD on this HM branch — [`ACTIVE_WORKSTREAM_RECOVERY.md`](../../platform-reorientation/audits/merge-ci-efficiency/ACTIVE_WORKSTREAM_RECOVERY.md). §27 merge blocked until FSD matrix green on exact HEAD or Owner/coordinator routes an FSD fix via `main`.
