@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "e8f9a0b1-c2d3-4e5f-9a0b-1c2d3e4f5a6b",
+  "workstream_id": "BILLING-KPI",
+  "occurred_at": "2026-12-16T07:05:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "BILLING-KPI-PR3-MERGED",
+      "2026-12-16",
+      "Billing (SynqDrive SaaS)",
+      "[#2752](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2752)",
+      "squash merge `baaaf05858805c1441326418e0b7d9552de5a22f` on `main`; certified PR branch HEAD `ecb3039fe53ffeefcd31a54c4c270ecdabd6f483`; P5-KPI-07 product attribution",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "BILLING-KPI-PR3 exit; PR4 reconciliation drift authorized",
+      "[`plans/evidence/BILLING_DASHBOARD_KPI_PR3_INDEPENDENT_REVIEW_2026-12-16.md`](../../billing-saas/plans/evidence/BILLING_DASHBOARD_KPI_PR3_INDEPENDENT_REVIEW_2026-12-16.md)",
+      "exact-head CI 61/61 @ `ecb3039fe`",
+      "**BILLING-KPI-PR4**"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/plans/evidence/BILLING_DASHBOARD_KPI_PR3_INDEPENDENT_REVIEW_2026-12-16.md",
+    "architecture/billing-saas/plans/BILLING_DASHBOARD_KPI_PRODUCER_AMENDMENT_PLAN.md"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
+  "workstream_id": "BILLING-KPI",
+  "occurred_at": "2026-12-16T07:10:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "BILLING-KPI-PR4-OPEN",
+      "2026-12-16",
+      "Billing (SynqDrive SaaS)",
+      "[#2756](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2756)",
+      "P5-KPI-08 `getReconciliationDriftCount(asOf)`; branch `cursor/billing-kpi-pr4-reconciliation-drift-c433`; base `main` post-PR3",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Open reconciliation drift count; commercial scope + stripeMode + asOf point-in-time",
+      "[`plans/evidence/BILLING_DASHBOARD_KPI_PR4_INDEPENDENT_REVIEW_2026-12-16.md`](../../billing-saas/plans/evidence/BILLING_DASHBOARD_KPI_PR4_INDEPENDENT_REVIEW_2026-12-16.md)",
+      "exact-head CI pending on PR4 HEAD",
+      "Autonomous merge per matrix when CI green"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/plans/BILLING_DASHBOARD_KPI_PRODUCER_AMENDMENT_PLAN.md",
+    "architecture/platform-admin/contracts/master-dashboard-v2/billing-dashboard-kpi-port.v1.md"
+  ]
+}

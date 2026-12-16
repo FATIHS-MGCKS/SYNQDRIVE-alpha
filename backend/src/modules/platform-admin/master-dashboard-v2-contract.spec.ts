@@ -63,6 +63,21 @@ describe('master-dashboard-v2-contract (P3-CON-01)', () => {
     expect(ok).toBe(true);
   });
 
+  it('validates historical-fact-record.v1.json against historical-fact-record.v1.schema.json (P7-PR1)', () => {
+    const historicalSchema = readJson(
+      'architecture/platform-admin/contracts/master-dashboard-v2/historical/historical-fact-record.v1.schema.json',
+    );
+    const historicalFixture = readJson(
+      'architecture/platform-admin/contracts/master-dashboard-v2/fixtures/historical-fact-record.v1.json',
+    );
+    const validateHistorical = ajv.compile(historicalSchema as object);
+    const ok = validateHistorical(historicalFixture);
+    if (!ok) {
+      throw new Error(ajv.errorsText(validateHistorical.errors));
+    }
+    expect(ok).toBe(true);
+  });
+
   it('validates resilience.section.v1.json against resilience.schema.json', () => {
     const resilienceSchema = readJson(
       'architecture/platform-admin/contracts/master-dashboard-v2/sections/resilience.schema.json',
