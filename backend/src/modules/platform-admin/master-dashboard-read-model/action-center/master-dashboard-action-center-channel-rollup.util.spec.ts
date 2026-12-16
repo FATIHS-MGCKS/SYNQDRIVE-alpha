@@ -20,9 +20,9 @@ function item(
 describe('master-dashboard-action-center-channel-rollup (P6-SEP-01)', () => {
   it('P6-SEP-01: commercial severities do not elevate technicalAttentionPeak', () => {
     const items = [
-      item({ sourceId: 'incident:source:billing-failed-payments', channel: 'COMMERCIAL', severity: 'warning' }),
+      item({ sourceId: 'commercial:14:failed-payments', channel: 'COMMERCIAL', severity: 'warning' }),
       item({
-        sourceId: 'incident:source:billing-reconciliation-drift',
+        sourceId: 'commercial:15:reconciliation-drifts',
         channel: 'COMMERCIAL',
         severity: 'critical',
       }),
@@ -35,16 +35,16 @@ describe('master-dashboard-action-center-channel-rollup (P6-SEP-01)', () => {
 
   it('technicalAttentionPeak derives from TECHNICAL channel only', () => {
     const items = [
-      item({ sourceId: 'incident:source:billing-failed-payments', channel: 'COMMERCIAL', severity: 'critical' }),
-      item({ sourceId: 'incident:source:workers-queue-critical', channel: 'TECHNICAL', severity: 'warning' }),
+      item({ sourceId: 'commercial:14:failed-payments', channel: 'COMMERCIAL', severity: 'critical' }),
+      item({ sourceId: 'technical:6:queue-critical', channel: 'TECHNICAL', severity: 'warning' }),
     ];
     expect(technicalAttentionPeakFromItems(items)).toBe('warning');
     items.push(
-      item({ sourceId: 'incident:source:stripe-sync-errors', channel: 'COMMERCIAL', severity: 'critical' }),
+      item({ sourceId: 'commercial:14:stripe-sync-errors', channel: 'COMMERCIAL', severity: 'critical' }),
     );
     expect(technicalAttentionPeakFromItems(items)).toBe('warning');
     items.push(
-      item({ sourceId: 'incident:source:platform-queue-degraded', channel: 'TECHNICAL', severity: 'critical' }),
+      item({ sourceId: 'technical:6:queue-degraded', channel: 'TECHNICAL', severity: 'critical' }),
     );
     expect(technicalAttentionPeakFromItems(items)).toBe('critical');
   });

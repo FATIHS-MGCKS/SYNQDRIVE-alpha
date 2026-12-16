@@ -94,7 +94,7 @@ describe('P2A safety invariants S01–S15 (executable)', () => {
         overallStatus: 'warning',
         incidents: [
           {
-            id: 'incident:source:workers-queue-critical',
+            id: 'technical:6:queue-critical',
             severity: 'critical',
             summary: 'Queue critical',
             affectedComponent: 'Workers',

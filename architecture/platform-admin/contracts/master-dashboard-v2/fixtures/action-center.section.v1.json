@@ -14,7 +14,7 @@
   },
   "items": [
     {
-      "sourceId": "incident:source:workers-queue-critical",
+      "sourceId": "technical:6:queue-critical",
       "channel": "TECHNICAL",
       "severity": "critical",
       "summary": "2 Queue(s) kritisch · 4 fehlgeschlagene Jobs",

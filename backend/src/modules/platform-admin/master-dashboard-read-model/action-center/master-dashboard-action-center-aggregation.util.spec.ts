@@ -1,3 +1,4 @@
+import { DASHBOARD_INCIDENT_SOURCE_IDS } from '../../../../synq/platform-operational-status/dashboard-incident-identity';
 import { buildDashboardIncidents } from '../../../../synq/platform-operational-status/platform-operational-dashboard-projection';
 import {
   aggregateMasterDashboardActionCenter,
@@ -35,7 +36,7 @@ describe('master-dashboard-action-center-aggregation (P6-ACT-01)', () => {
       evaluatedAt: EVAL_AT,
       asOf: EVAL_AT,
     });
-    expect(payload.items[0]?.sourceId).toBe('incident:source:workers-queue-critical');
+    expect(payload.items[0]?.sourceId).toBe(DASHBOARD_INCIDENT_SOURCE_IDS.workersQueueCritical);
     expect(payload.items[0]?.channel).toBe('TECHNICAL');
     expect(payload.contractVersion).toBe('1.1.0');
     expect(payload.summary.technicalAttentionPeak).toBe('critical');
@@ -77,10 +78,10 @@ describe('master-dashboard-action-center-aggregation (P6-ACT-01)', () => {
     const sortedCopy = [...payload.items].sort(compareActionCenterItems);
     expect(payload.items).toEqual(sortedCopy);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids[0]).toBe('incident:source:workers-queue-critical');
-    expect(ids).toContain('organization:attention:org_a');
-    expect(ids).toContain('incident:source:billing-failed-payments');
-    const billingItem = payload.items.find((i) => i.sourceId === 'incident:source:billing-failed-payments');
+    expect(ids[0]).toBe('organization:attention:org_a');
+    expect(ids).toContain(DASHBOARD_INCIDENT_SOURCE_IDS.workersQueueCritical);
+    expect(ids).toContain(DASHBOARD_INCIDENT_SOURCE_IDS.billingFailedPayments);
+    const billingItem = payload.items.find((i) => i.sourceId === DASHBOARD_INCIDENT_SOURCE_IDS.billingFailedPayments);
     expect(billingItem?.channel).toBe('COMMERCIAL');
     expect(payload.summary.channelRollup.COMMERCIAL.warningCount).toBeGreaterThanOrEqual(1);
     expect(payload.summary.technicalAttentionPeak).toBe('critical');

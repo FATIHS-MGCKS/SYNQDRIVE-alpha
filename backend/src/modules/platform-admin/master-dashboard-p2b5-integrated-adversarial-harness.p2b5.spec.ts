@@ -149,7 +149,7 @@ describe('P2B.5 integrated adversarial — production HTTP harness (INT04, INT06
     expect(res.body.billing).toEqual(expect.objectContaining({ mrr: 2500, reconciliationDrifts: 2 }));
     expect(res.body.incidents.some((i: { severity?: string }) => i.severity === 'critical')).toBe(true);
     expect(res.body.incidentSummary?.highestSeverity).toBe('critical');
-    expect(res.body.incidents.some((i: { id?: string }) => i.id === 'incident:source:billing-reconciliation-drifts')).toBe(
+    expect(res.body.incidents.some((i: { id?: string }) => i.id === 'commercial:15:reconciliation-drifts')).toBe(
       true,
     );
   });
