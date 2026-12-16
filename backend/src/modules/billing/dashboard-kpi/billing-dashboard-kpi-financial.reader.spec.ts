@@ -124,6 +124,27 @@ describe('BillingDashboardKpiFinancialReader', () => {
     }
   });
 
+  it('P5-FIN-08: counts open reconciliation drifts for commercial orgs in TEST stripe mode', async () => {
+    const asOf = new Date('2026-01-15T00:00:00Z');
+    (prisma.billingReconciliationDrift.count as jest.Mock).mockResolvedValue(2);
+
+    const result = await reader.getReconciliationDriftCount(asOf);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.driftCount).toBe(2);
+    }
+
+    expect(prisma.billingReconciliationDrift.count).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          organizationId: { in: ['org-commercial-a'] },
+          stripeMode: 'TEST',
+          detectedAt: { lte: asOf },
+        }),
+      }),
+    );
+  });
+
   it('P5-FIN-06: classifies platform sentinel without DB lookup', async () => {
     const result = await reader.getCommercialClassification('__SYNQDRIVE_PLATFORM_AGGREGATE__');
     expect(result).toEqual({ ok: true, value: 'COMMERCIAL' });

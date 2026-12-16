@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { billingKpiProducerBlockedExternal, type BillingKpiProducerWindow } from './billing-dashboard-kpi-producer.types';
+import type { BillingKpiProducerWindow } from './billing-dashboard-kpi-producer.types';
 import { BillingDashboardKpiFinancialReader } from './billing-dashboard-kpi-financial.reader';
 
 /**
  * BillingDashboardKpiPort v1 producer — BILLING-KPI-PR2 implements P5-KPI-01…06 + incident projection.
- * PR3 implements P5-KPI-07 product attribution; PR4 retains reconciliation drift stub until that phase merges.
+ * PR3 implements P5-KPI-07 product attribution; PR4 implements P5-KPI-08 reconciliation drift count.
  */
 @Injectable()
 export class BillingDashboardKpiProducerService {
@@ -30,8 +30,8 @@ export class BillingDashboardKpiProducerService {
     return this.financialReader.getReceivables(asOf);
   }
 
-  getReconciliationDriftCount(_asOf: Date) {
-    return Promise.resolve(billingKpiProducerBlockedExternal());
+  getReconciliationDriftCount(asOf: Date) {
+    return this.financialReader.getReconciliationDriftCount(asOf);
   }
 
   getCommercialClassification(orgId: string) {
