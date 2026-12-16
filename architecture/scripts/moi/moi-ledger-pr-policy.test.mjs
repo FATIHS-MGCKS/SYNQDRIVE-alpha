@@ -4,9 +4,11 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import {
+  MCE_RECONCILE_ADMISSION_REL,
   parseReconcileAdmission,
   resolveValidateMode,
 } from './moi-ledger-pr-policy.mjs';
+import { REPO_ROOT } from './ledger-constants.mjs';
 import {
   loadAndValidateAllEvents,
   renderGeneratedRows,
@@ -37,12 +39,17 @@ test('parseReconcileAdmission accepts minimal authorized reconcile', () => {
   assert.equal(admission.authorized, true);
 });
 
-test('resolveValidateMode fragments-only when ledger unchanged', (t) => {
+test('resolveValidateMode matches PR diff (fragments-only vs reconcile)', (t) => {
   if (!process.env.CI) {
     t.skip('requires git history');
   }
+  const admissionPath = path.join(REPO_ROOT, MCE_RECONCILE_ADMISSION_REL);
   const mode = resolveValidateMode({ event: 'pull_request' });
-  assert.equal(mode.mode, 'fragments-only');
+  if (fs.existsSync(admissionPath)) {
+    assert.equal(mode.mode, 'reconcile');
+  } else {
+    assert.equal(mode.mode, 'fragments-only');
+  }
 });
 
 test('parallel fragment union proof fixture', () => {
