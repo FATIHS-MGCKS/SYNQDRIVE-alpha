@@ -546,10 +546,20 @@ Check GitHub mergeability (and local `git merge-tree` / test merge when needed) 
 6. Renew mandatory exact-HEAD CI and **independent** review on the new HEAD (§7, §8).
 7. **Never** merge on stale passing CI.
 
-### 18.4 Rebase discipline
+### 18.4 Rebase discipline and certification HEAD freeze (MCE V1.1)
 
 - Rebase/merge with `main` when required for mergeability or branch protection — **not** on every unrelated `main` commit when GitHub still reports mergeable and branch protection allows merge.
 - Avoid rebase churn that repeatedly invalidates CI without advancing merge readiness.
+
+**Certification HEAD freeze (binding on Coordinator-certified PRs):**
+
+1. After independent review + exact-HEAD CI success on SHA `H`, treat `H` as the **certification HEAD** until merge or explicit invalidation.
+2. **Forbidden without logged reason:** cosmetic-only commits, status-line edits, README nudges, or branch updates merely because `main` advanced while GitHub still reports the PR mergeable and branch protection does not require update.
+3. **Allowed certification-invalidating updates only for:** verified merge conflicts with admitted scope, relevant dependency/security fixes on the hot path, material defects found in review or CI, or mandatory branch-protection / required-check updates documented on the PR.
+4. Every new HEAD that invalidates prior certification **must** record in the PR discussion or evidence note: prior SHA, new SHA, category from (3), and whether independent review must renew.
+5. Once exact-HEAD gates return green on the final SHA, **merge promptly** — do not leave certified HEADs idle across unrelated `main` churn.
+
+Playbook companion (non-authoritative detail): [`architecture/platform-reorientation/audits/merge-ci-efficiency/evidence/MCE_V1_1_CERTIFICATION_FREEZE_PLAYBOOK.md`](platform-reorientation/audits/merge-ci-efficiency/evidence/MCE_V1_1_CERTIFICATION_FREEZE_PLAYBOOK.md).
 
 ---
 
