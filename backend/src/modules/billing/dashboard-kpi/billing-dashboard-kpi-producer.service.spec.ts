@@ -12,6 +12,7 @@ describe('BILLING-KPI-PR2 — BillingDashboardKpiProducerService', () => {
     getCollectedCash: jest.fn(),
     getReceivables: jest.fn(),
     getCommercialClassification: jest.fn(),
+    getProductAttribution: jest.fn(),
     getBillingIncidentProjection: jest.fn(),
   } as unknown as jest.Mocked<BillingDashboardKpiFinancialReader>;
 
@@ -30,9 +31,17 @@ describe('BILLING-KPI-PR2 — BillingDashboardKpiProducerService', () => {
     expect(financialReader.getContractedMrr).toHaveBeenCalledWith(WINDOW);
   });
 
-  it('keeps PR3/PR4 port methods fail-closed', async () => {
+  it('delegates P5-KPI-07 product attribution to financial reader', async () => {
+    financialReader.getProductAttribution.mockResolvedValue({
+      ok: true,
+      value: [{ productCode: 'RENTAL_CORE', minorUnits: 100, currency: 'EUR' }],
+    });
+    await producer.getProductAttribution(WINDOW);
+    expect(financialReader.getProductAttribution).toHaveBeenCalledWith(WINDOW);
+  });
+
+  it('keeps PR4 reconciliation drift fail-closed', async () => {
     const blocked = billingKpiProducerBlockedExternal();
     expect(await producer.getReconciliationDriftCount(new Date())).toEqual(blocked);
-    expect(await producer.getProductAttribution(WINDOW)).toEqual(blocked);
   });
 });
