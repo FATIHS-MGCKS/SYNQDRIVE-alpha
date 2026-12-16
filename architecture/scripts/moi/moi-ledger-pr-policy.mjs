@@ -233,7 +233,11 @@ export function resolveValidateMode(options = {}) {
     Object.prototype.hasOwnProperty.call(options, 'event')
       ? options.event
       : process.env.GITHUB_EVENT_NAME;
-  const headRef = options.headRef || 'HEAD';
+  const headRef =
+    options.headSha ||
+    process.env.GITHUB_HEAD_SHA ||
+    options.headRef ||
+    'HEAD';
   const repoRoot = policyRoot(options);
 
   let baseSha = options.baseSha || process.env.GITHUB_BASE_SHA;

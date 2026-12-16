@@ -31,6 +31,7 @@ jobs:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           GITHUB_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           MODE=$(node architecture/scripts/moi/moi-ledger-pr-policy.mjs)
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
