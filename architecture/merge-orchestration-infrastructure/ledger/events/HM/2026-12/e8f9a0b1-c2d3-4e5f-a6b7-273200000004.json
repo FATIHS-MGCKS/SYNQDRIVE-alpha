@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "e8f9a0b1-c2d3-4e5f-a6b7-273200000004",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-16T16:45:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P3-P3D-IMPLEMENTATION-MERGED",
+      "2026-12-16",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "[#2750](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2750)",
+      "merge `09df2f8568fc677ca71a5d8118e63aa4a75e1375`; PR HEAD `2cd947769`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P3-D legacy PG + writer inventory on `main`",
+      "[`evidence/HM_P3_P3D_IMPLEMENTATION_2026-12-16.md`](../high-mobility/evidence/HM_P3_P3D_IMPLEMENTATION_2026-12-16.md)",
+      "CI gate (Master Dashboard certification) SUCCESS @ `2cd947769`",
+      "P3-E scope"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P3_P3D_IMPLEMENTATION_2026-12-16.md",
+    "architecture/platform-reorientation/audits/merge-ci-efficiency/evidence/MCE_LEDGER_HOTFIX_COORDINATOR_ADOPTION.md"
+  ]
+}
