@@ -1,12 +1,28 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "MCE ledger reconcile PR admission",
+  "title": "MCE ledger reconcile PR admission (single-use)",
   "type": "object",
-  "required": ["schema", "operation", "authorized"],
+  "required": [
+    "schema",
+    "operation",
+    "authorized",
+    "admission_id",
+    "target_pull_request",
+    "ledger_base_sha",
+    "issued_at"
+  ],
   "properties": {
-    "schema": { "const": "mce.ledger.reconcile.admission.v1" },
+    "schema": { "const": "mce.ledger.reconcile.admission.v2" },
     "operation": { "const": "MCE_LEDGER_RECONCILE" },
     "authorized": { "const": true },
+    "admission_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "target_pull_request": { "type": "integer", "minimum": 1 },
+    "ledger_base_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "issued_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
     "allows_frozen_snapshot_edit": { "type": "boolean" },
     "reason": { "type": "string" },
     "coordinator_workstream": { "type": "string" }

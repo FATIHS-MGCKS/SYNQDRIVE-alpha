@@ -5,6 +5,7 @@ on:
     paths:
       - 'architecture/merge-orchestration-infrastructure/ledger/events/**'
       - 'architecture/platform-reorientation/PROGRESS_LEDGER.md'
+      - 'architecture/platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/**'
       - 'architecture/platform-reorientation/audits/merge-ci-efficiency/evidence/MCE_LEDGER_RECONCILE_ADMISSION.json'
       - 'architecture/scripts/moi/**'
       - '.github/workflows/moi-ledger-*.yml'
@@ -14,6 +15,7 @@ on:
     paths:
       - 'architecture/platform-reorientation/PROGRESS_LEDGER.md'
       - 'architecture/merge-orchestration-infrastructure/ledger/events/**'
+      - 'architecture/platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/**'
       - 'architecture/scripts/moi/**'
       - '.github/workflows/moi-ledger-*.yml'
 
@@ -35,25 +37,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Resolve MCE ledger validation mode (P1)
+      - name: Resolve MCE ledger validation mode (P1 + push)
         id: mce_policy
-        if: github.event_name == 'pull_request'
         env:
-          GITHUB_EVENT_NAME: pull_request
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GITHUB_BEFORE_SHA: ${{ github.event.before }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           MODE=$(node architecture/scripts/moi/moi-ledger-pr-policy.mjs)
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
       - name: Validate fragments (layer a) and ledger tail when required
-        env:
-          GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            if [ "${{ steps.mce_policy.outputs.mode }}" = "fragments-only" ]; then
-              node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only
-            else
-              node architecture/scripts/moi/moi-ledger-validate.mjs
-            fi
+          if [ "${{ steps.mce_policy.outputs.mode }}" = "fragments-only" ]; then
+            node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only
           else
             node architecture/scripts/moi/moi-ledger-validate.mjs
           fi
@@ -61,3 +60,4 @@ jobs:
         run: |
           node --test architecture/scripts/moi/ledger-lib.test.mjs
           node --test architecture/scripts/moi/moi-ledger-pr-policy.test.mjs
+          node --test architecture/scripts/moi/mce-ledger-hotfix-policy.test.mjs

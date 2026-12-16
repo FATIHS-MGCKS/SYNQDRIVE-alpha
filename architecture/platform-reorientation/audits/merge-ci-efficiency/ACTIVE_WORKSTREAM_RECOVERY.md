@@ -4,7 +4,7 @@
 
 **MCE shipped:** P1 [#2744](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2744) @ `ef16e8653`; P2 [#2746](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2746) @ `9a9f82c59`. **P3 playbook:** [`evidence/MCE_P3_RECOVERY_PLAYBOOK.md`](evidence/MCE_P3_RECOVERY_PLAYBOOK.md) · script `architecture/scripts/mce/mechanical-conflict-recover.sh`.
 
-**P1 policy:** fragments-only PRs; reconcile requires [`evidence/MCE_LEDGER_RECONCILE_ADMISSION.json`](evidence/MCE_LEDGER_RECONCILE_ADMISSION.json). Checklist: [`evidence/MCE_P1_COORDINATOR_PR_CHECKLIST.md`](evidence/MCE_P1_COORDINATOR_PR_CHECKLIST.md).
+**P1 policy:** fragments-only PRs; reconcile requires a **new** [`evidence/reconcile-admissions/{uuid}.json`](evidence/reconcile-admissions/README.md) (v2). Hotfix adoption: [`evidence/MCE_LEDGER_HOTFIX_COORDINATOR_ADOPTION.md`](evidence/MCE_LEDGER_HOTFIX_COORDINATOR_ADOPTION.md). Checklist: [`evidence/MCE_P1_COORDINATOR_PR_CHECKLIST.md`](evidence/MCE_P1_COORDINATOR_PR_CHECKLIST.md).
 
 **Owner order (OD-MCE-P0-03):** **#2732 → #2727 → #2717**. **Binding:** no **foreign** workstream branch writes by MCE audit/plan agents.
 
