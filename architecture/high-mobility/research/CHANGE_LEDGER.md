@@ -31,4 +31,4 @@
 | 2026-12-15 | P3-C implementation: disconnect/offboard PG proofs + link history | #2725 `6d92068a0`; CI @ `d61676d21` |
 | 2026-12-15 | P3-D scope: legacy upgrade/rollback fixtures admission | #2729 `112838836`; CI @ `67e0eaf82` |
 | 2026-12-15 | P3-D independent technical + security reviews (scope PASS); MCE fragment ledger recovery | #2732 `1f5902d29`; CI @ `7b5146828` |
-| 2026-12-16 | P3-D implementation: legacy upgrade PG + DIMO_PLUS_HM writer inventory | impl PR pending |
+| 2026-12-16 | P3-D implementation: legacy upgrade PG + DIMO_PLUS_HM writer inventory | #2750 pending |
