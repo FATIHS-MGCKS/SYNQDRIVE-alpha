@@ -32,4 +32,5 @@
 | 2026-12-15 | P3-D scope: legacy upgrade/rollback fixtures admission | #2729 `112838836`; CI @ `67e0eaf82` |
 | 2026-12-15 | P3-D independent technical + security reviews (scope PASS); MCE fragment ledger recovery | #2732 `1f5902d29`; CI @ `7b5146828` |
 | 2026-12-16 | P3-D implementation: legacy upgrade PG + DIMO_PLUS_HM writer inventory (MCE hotfix fragments-only) | #2750 `09df2f856`; CI @ `2cd947769` |
-| 2026-12-16 | P3-E scope: DIMO + V2B regression matrix admission | branch `cursor/hm-p3e-scope-29cb` |
+| 2026-12-16 | P3-E scope: DIMO + V2B regression matrix admission | #2761 `b69c0b60d`; CI @ `f131db3b9` |
+| 2026-12-16 | P3-E independent reviews (scope PASS) | branch `cursor/hm-p3e-independent-reviews-29cb` |
