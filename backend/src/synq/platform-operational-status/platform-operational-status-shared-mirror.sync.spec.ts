@@ -8,6 +8,7 @@ const PLATFORM_OPERATIONAL_STATUS_FILES = [
   'operational-status-contract.ts',
   'operational-client-projection.ts',
   'platform-operational-evaluation.ts',
+  'dashboard-incident-identity.ts',
 ] as const;
 
 function readRepositoryFile(relativePath: string): string {

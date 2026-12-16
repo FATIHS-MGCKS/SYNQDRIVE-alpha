@@ -11,6 +11,10 @@ import type {
   PlatformHealthProjectionSource,
   ResilienceStatusDto,
 } from './dashboard-projection.types';
+import {
+  DASHBOARD_INCIDENT_SOURCE_IDS,
+  dashboardAlertIncidentSourceId,
+} from './dashboard-incident-identity';
 
 export function computeDomainStatus(input: {
   platformHealth: PlatformHealthProjectionSource | null;
@@ -173,7 +177,7 @@ export function buildDashboardIncidents(input: {
       (['Polling', 'Workers', 'Platform'] as readonly string[]).includes(String(alert.affectedComponent))
         ? String(alert.affectedComponent)
         : 'Platform';
-    const stableId = `incident:alert:${alertKey}:${componentKey}`;
+    const stableId = dashboardAlertIncidentSourceId(alertKey, componentKey);
     const authoritativeOnset = Boolean(alert.firstSeen && alert.lastSeen);
     push({
       id: stableId,
@@ -195,7 +199,7 @@ export function buildDashboardIncidents(input: {
     const failedPayments = input.billing.failedPayments;
     if (failedPayments != null && failedPayments > 0) {
       push({
-        id: 'incident:source:billing-failed-payments',
+        id: DASHBOARD_INCIDENT_SOURCE_IDS.billingFailedPayments,
         severity: 'warning',
         summary: `${failedPayments} historische fehlgeschlagene Zahlungsversuche`,
         affectedComponent: 'Billing',
@@ -212,7 +216,7 @@ export function buildDashboardIncidents(input: {
     const reconciliationDrifts = input.billing.reconciliationDrifts;
     if (reconciliationDrifts != null && reconciliationDrifts > 0) {
       push({
-        id: 'incident:source:billing-reconciliation-drifts',
+        id: DASHBOARD_INCIDENT_SOURCE_IDS.billingReconciliationDrifts,
         severity: 'critical',
         onsetAuthoritative: false,
         summary: `${reconciliationDrifts} offene Abgleichsabweichung(en)`,
@@ -228,7 +232,7 @@ export function buildDashboardIncidents(input: {
     }
     if (input.billing.pastDueSubscriptions > 0) {
       push({
-        id: 'incident:source:billing-past-due-subscriptions',
+        id: DASHBOARD_INCIDENT_SOURCE_IDS.billingPastDueSubscriptions,
         severity: 'warning',
         onsetAuthoritative: false,
         summary: `${input.billing.pastDueSubscriptions} überfällige Verträge`,
@@ -244,7 +248,7 @@ export function buildDashboardIncidents(input: {
     const stripeSyncErrors = input.billing.stripeSyncErrors;
     if (stripeSyncErrors != null && stripeSyncErrors > 0) {
       push({
-        id: 'incident:source:billing-stripe-sync-errors',
+        id: DASHBOARD_INCIDENT_SOURCE_IDS.billingStripeSyncErrors,
         severity: 'warning',
         onsetAuthoritative: false,
         summary: `${stripeSyncErrors} fehlgeschlagene Stripe-Webhooks`,
@@ -272,7 +276,7 @@ export function buildDashboardIncidents(input: {
       0,
     );
     push({
-      id: 'incident:source:workers-queue-critical',
+      id: DASHBOARD_INCIDENT_SOURCE_IDS.workersQueueCritical,
       severity: 'critical',
       summary: `${queueCritical.length} Queue(s) kritisch · ${failedSum} fehlgeschlagene Jobs`,
       affectedComponent: 'Workers',
@@ -289,7 +293,7 @@ export function buildDashboardIncidents(input: {
 
   if (input.resilience.overall === 'critical') {
     push({
-      id: 'incident:source:resilience-overall-critical',
+      id: DASHBOARD_INCIDENT_SOURCE_IDS.resilienceOverallCritical,
       severity: 'critical',
       onsetAuthoritative: false,
       summary: 'Backup- oder Recovery-Status kritisch',
@@ -304,7 +308,7 @@ export function buildDashboardIncidents(input: {
     });
   } else if (input.resilience.overall === 'warning') {
     push({
-      id: 'incident:source:resilience-overall-warning',
+      id: DASHBOARD_INCIDENT_SOURCE_IDS.resilienceOverallWarning,
       severity: 'warning',
       onsetAuthoritative: false,
       summary: 'Backup- oder Offsite-Status veraltet',
@@ -322,7 +326,7 @@ export function buildDashboardIncidents(input: {
     input.resilience.postgres.status === 'ok'
   ) {
     push({
-      id: 'incident:source:resilience-restore-validation-unknown',
+      id: DASHBOARD_INCIDENT_SOURCE_IDS.resilienceRestoreValidationUnknown,
       severity: 'warning',
       onsetAuthoritative: false,
       summary: 'Wiederherstellungsvalidierung nicht gemeldet',
@@ -339,7 +343,7 @@ export function buildDashboardIncidents(input: {
 
   if (input.supportCriticalOpen > 0) {
     push({
-      id: 'incident:source:support-critical-open',
+      id: DASHBOARD_INCIDENT_SOURCE_IDS.supportCriticalOpen,
       severity: 'warning',
       onsetAuthoritative: false,
       summary: `${input.supportCriticalOpen} kritische Support-Tickets offen`,

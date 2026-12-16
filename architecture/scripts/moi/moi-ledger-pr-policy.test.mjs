@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import {
+  ledgerRelChangedInDiff,
   parseReconcileAdmission,
   resolveValidateMode,
 } from './moi-ledger-pr-policy.mjs';
@@ -37,12 +38,17 @@ test('parseReconcileAdmission accepts minimal authorized reconcile', () => {
   assert.equal(admission.authorized, true);
 });
 
-test('resolveValidateMode fragments-only when ledger unchanged', (t) => {
+test('resolveValidateMode matches ledger diff (fragments-only vs reconcile)', (t) => {
   if (!process.env.CI) {
     t.skip('requires git history');
   }
   const mode = resolveValidateMode({ event: 'pull_request' });
-  assert.equal(mode.mode, 'fragments-only');
+  if (ledgerRelChangedInDiff()) {
+    assert.equal(mode.mode, 'reconcile');
+    assert.equal(mode.admission?.authorized, true);
+  } else {
+    assert.equal(mode.mode, 'fragments-only');
+  }
 });
 
 test('parallel fragment union proof fixture', () => {

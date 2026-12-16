@@ -7,6 +7,7 @@ import { MasterDashboardReadModelComposer } from './master-dashboard-read-model/
 import { masterDashboardProcessingReaderMock } from './testing/master-dashboard-processing-reader.mock';
 import { masterDashboardResilienceReaderMock } from './testing/master-dashboard-resilience-reader.mock';
 import { MasterDashboardActionCenterSectionReader } from './master-dashboard-read-model/action-center/master-dashboard-action-center-section.reader';
+import { DASHBOARD_INCIDENT_SOURCE_IDS } from '../../synq/platform-operational-status/dashboard-incident-identity';
 const repoRoot = join(process.cwd(), '..');
 const EVAL_AT = '2026-12-15T12:00:00.000Z';
 
@@ -179,7 +180,7 @@ describe('Master Dashboard P6-PR1 action center (P6-ACT-01)', () => {
     const payload = await reader.readActionCenterSection({
       evaluationNow: new Date(EVAL_AT),
     });
-    expect(payload.items.some((i) => i.sourceId === 'incident:source:workers-queue-critical')).toBe(
+    expect(payload.items.some((i) => i.sourceId === DASHBOARD_INCIDENT_SOURCE_IDS.workersQueueCritical)).toBe(
       true,
     );
     expect(validateActionCenter(payload)).toBe(true);

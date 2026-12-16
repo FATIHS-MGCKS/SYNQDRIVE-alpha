@@ -1,0 +1,26 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "dc4f8a21-3b6e-4c9d-a1f0-272900000001",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-15T07:17:15Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P3-P3D-SCOPE-MERGED",
+      "2026-12-15",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "[#2729](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2729)",
+      "merge `112838836540f06f9bf96b9a48950f0e00461da2`; PR HEAD `67e0eaf82`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P3-D scope on `main`",
+      "[`evidence/HM_P3_P3D_SCOPE_2026-12-15.md`](../high-mobility/evidence/HM_P3_P3D_SCOPE_2026-12-15.md)",
+      "CI gate (Master Dashboard certification) SUCCESS @ `67e0eaf82`",
+      "P3-D independent reviews"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P3_P3D_SCOPE_2026-12-15.md"
+  ]
+}

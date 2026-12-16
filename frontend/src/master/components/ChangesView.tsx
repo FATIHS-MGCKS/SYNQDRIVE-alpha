@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p6-pr6-incident-identities-2026-12-15',
+    version: '4.9.5064',
+    title: 'MA-DASH P6-PR6 — incident identities (PAD-DEC-014/015)',
+    summary: [
+      'Dashboard incidents and Action Center sourceId use stable {domain}:{signalRow}:{stableKey} projection ids (not summaries or positional keys).',
+      'Same-signal recovery remains projection-only: authoritative healthy snapshots with complete incident lists clear retained critical signals (P6-INC-01).',
+      'GATE_PHASE_P6_EXIT adds P6 certification matrix including action center, processing, connectivity, resilience, and incident projection tests.',
+    ],
+    reason: 'Master Dashboard V2 P6 DAG P6-PR6 after P6-PR5 closeout on main @ d7ed637f8.',
+    previousBehavior: 'Incidents used legacy incident:source:* and incident:alert:* string prefixes.',
+    details: 'architecture/platform-admin/evidence/P6_PR6_INCIDENT_IDENTITIES_2026-12-15.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-15T20:30:00.000Z',
+  },
+  {
     id: 'ma-dash-p6-pr5-backup-recoverability-2026-12-15',
     version: '4.9.5063',
     title: 'MA-DASH P6-PR5 — backup / recoverability (resilience section)',

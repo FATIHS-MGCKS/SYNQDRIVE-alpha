@@ -127,6 +127,12 @@
       "description": "Master Dashboard V2 P5 phase exit (P5-PR5): product attribution KPI + billing gate suite",
       "npmScript": "test:master-dashboard-p5-phase-exit",
       "requiresDisposableInfraGuard": false
+    },
+    {
+      "id": "GATE_PHASE_P6_EXIT",
+      "description": "Master Dashboard V2 P6 phase exit (P6-PR6): incident identity PAD-DEC-014/015 + P6 action center / processing / connectivity / resilience suite",
+      "npmScript": "test:master-dashboard-p6-phase-exit",
+      "requiresDisposableInfraGuard": false
     }
   ]
 }
