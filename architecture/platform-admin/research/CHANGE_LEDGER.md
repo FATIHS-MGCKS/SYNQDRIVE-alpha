@@ -2,6 +2,8 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-16 | P7-PR1 attest closeout (MAD-51); MOI fragment finalize fragments-only | closeout PR |
+| 2026-12-16 | P7-PR1 merge attest merged #2760 → `257e89f01` (MAD-50); CI 35/37 @ `bbb3abae6` | `main` |
 | 2026-12-16 | P7-PR1 merge attestation (MAD-50); MOI `b7e8f9a0` fragments-only | attest PR |
 | 2026-12-16 | P7-PR1 merged #2755 → `35a2999af` on `main`; CI 117/117 @ `cacc70be1` | `main` |
 | 2026-12-16 | P7-PR1: historical fact expand migration + contracts (P7-HIS-01, P7-MIG-01/02) | feature PR |
