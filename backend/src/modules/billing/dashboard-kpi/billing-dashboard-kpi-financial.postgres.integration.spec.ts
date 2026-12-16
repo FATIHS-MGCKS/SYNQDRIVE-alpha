@@ -1,9 +1,11 @@
 /**
- * BILLING-KPI-PR2/PR3 — disposable PostgreSQL integration for P5-KPI-01…07 producer reads.
+ * BILLING-KPI-PR2/PR3/PR4 — disposable PostgreSQL integration for P5-KPI-01…08 producer reads.
  */
 import {
   BillingCatalogStatus,
   BillingProductRole,
+  BillingReconciliationDriftSeverity,
+  BillingReconciliationDriftType,
   BillingStatus,
   BillingStripeMode,
   BillingSubscriptionItemRole,
@@ -158,6 +160,56 @@ const WINDOW = {
       expect(result.value).toEqual([
         { productCode: product.key, minorUnits: 2_500, currency: 'EUR' },
       ]);
+    }
+  });
+
+  it('P5-KPI-08: reconciliation drift count excludes resolved and sandbox-scoped drifts', async () => {
+    const commercial = await prisma.organization.create({
+      data: { companyName: `KPI Drift ${Date.now()}`, businessType: BusinessType.RENTAL },
+    });
+    const sandboxOrgId = `org-sandbox-drift-${randomUUID()}`;
+    await prisma.organization.create({
+      data: {
+        id: sandboxOrgId,
+        companyName: 'Sandbox drift org',
+        businessType: BusinessType.RENTAL,
+      },
+    });
+    const asOf = new Date('2026-01-20T00:00:00.000Z');
+    await prisma.billingReconciliationDrift.createMany({
+      data: [
+        {
+          organizationId: commercial.id,
+          driftType: BillingReconciliationDriftType.STATUS_MISMATCH,
+          severity: BillingReconciliationDriftSeverity.WARNING,
+          suggestedAction: 'review',
+          detectedAt: new Date('2026-01-10T00:00:00.000Z'),
+          stripeMode: BillingStripeMode.TEST,
+        },
+        {
+          organizationId: commercial.id,
+          driftType: BillingReconciliationDriftType.STATUS_MISMATCH,
+          severity: BillingReconciliationDriftSeverity.INFO,
+          suggestedAction: 'review',
+          detectedAt: new Date('2026-01-12T00:00:00.000Z'),
+          resolvedAt: new Date('2026-01-18T00:00:00.000Z'),
+          stripeMode: BillingStripeMode.TEST,
+        },
+        {
+          organizationId: sandboxOrgId,
+          driftType: BillingReconciliationDriftType.STATUS_MISMATCH,
+          severity: BillingReconciliationDriftSeverity.CRITICAL,
+          suggestedAction: 'review',
+          detectedAt: new Date('2026-01-11T00:00:00.000Z'),
+          stripeMode: BillingStripeMode.TEST,
+        },
+      ],
+    });
+
+    const result = await reader.getReconciliationDriftCount(asOf);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.driftCount).toBe(1);
     }
   });
 });

@@ -62,6 +62,10 @@ type ProductAttributionRow = {
   readonly currency: string;
 };
 
+type ReconciliationDriftCountValue = {
+  readonly driftCount: number;
+};
+
 @Injectable()
 export class BillingDashboardKpiFinancialReader {
   constructor(
@@ -334,6 +338,34 @@ export class BillingDashboardKpiFinancialReader {
     }
 
     return billingKpiProducerOk({ minorUnits, currency });
+  }
+
+  async getReconciliationDriftCount(asOf: Date): Promise<BillingKpiProducerResult<ReconciliationDriftCountValue>> {
+    if (!(asOf instanceof Date) || Number.isNaN(asOf.getTime())) {
+      return billingKpiProducerInvalidWindow('asOf must be a valid Date');
+    }
+
+    const stripeEnvironment = this.resolveStripeEnvironment();
+    const stripeMode = billingDashboardStripeEnvironmentToPrismaMode(stripeEnvironment);
+    if (!stripeMode) {
+      return billingKpiProducerBlockedExternal('Stripe environment not configured for billing KPI producer');
+    }
+
+    const commercialOrgIds = await this.resolveCommercialOrganizationIds();
+    if (commercialOrgIds.length === 0) {
+      return billingKpiProducerOk({ driftCount: 0 });
+    }
+
+    const driftCount = await this.prisma.billingReconciliationDrift.count({
+      where: {
+        detectedAt: { lte: asOf },
+        OR: [{ resolvedAt: null }, { resolvedAt: { gt: asOf } }],
+        organizationId: { in: commercialOrgIds },
+        stripeMode,
+      },
+    });
+
+    return billingKpiProducerOk({ driftCount });
   }
 
   async getCommercialClassification(orgId: string): Promise<

@@ -1,4 +1,3 @@
-import { billingKpiProducerBlockedExternal } from './billing-dashboard-kpi-producer.types';
 import { BillingDashboardKpiProducerService } from './billing-dashboard-kpi-producer.service';
 import type { BillingDashboardKpiFinancialReader } from './billing-dashboard-kpi-financial.reader';
 
@@ -11,6 +10,7 @@ describe('BILLING-KPI-PR2 — BillingDashboardKpiProducerService', () => {
     getUsageEstimate: jest.fn(),
     getCollectedCash: jest.fn(),
     getReceivables: jest.fn(),
+    getReconciliationDriftCount: jest.fn(),
     getCommercialClassification: jest.fn(),
     getProductAttribution: jest.fn(),
     getBillingIncidentProjection: jest.fn(),
@@ -40,8 +40,13 @@ describe('BILLING-KPI-PR2 — BillingDashboardKpiProducerService', () => {
     expect(financialReader.getProductAttribution).toHaveBeenCalledWith(WINDOW);
   });
 
-  it('keeps PR4 reconciliation drift fail-closed', async () => {
-    const blocked = billingKpiProducerBlockedExternal();
-    expect(await producer.getReconciliationDriftCount(new Date())).toEqual(blocked);
+  it('delegates P5-KPI-08 reconciliation drift count to financial reader', async () => {
+    const asOf = new Date('2026-01-15T00:00:00Z');
+    financialReader.getReconciliationDriftCount.mockResolvedValue({
+      ok: true,
+      value: { driftCount: 3 },
+    });
+    await producer.getReconciliationDriftCount(asOf);
+    expect(financialReader.getReconciliationDriftCount).toHaveBeenCalledWith(asOf);
   });
 });

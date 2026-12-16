@@ -10,6 +10,7 @@ export function createBlockedBillingDashboardKpiFinancialReaderMock(): BillingDa
     getUsageEstimate: blocked,
     getCollectedCash: blocked,
     getReceivables: blocked,
+    getReconciliationDriftCount: blocked,
     getCommercialClassification: blocked,
     getProductAttribution: blocked,
     getBillingIncidentProjection: blocked,
