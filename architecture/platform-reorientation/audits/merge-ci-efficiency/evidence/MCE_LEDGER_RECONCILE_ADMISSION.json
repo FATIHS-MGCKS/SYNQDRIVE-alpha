@@ -3,6 +3,6 @@
   "operation": "MCE_LEDGER_RECONCILE",
   "authorized": true,
   "allows_frozen_snapshot_edit": false,
-  "reason": "MOI render reconcile for MA-DASH P6-PR6 merge attestation fragments",
-  "coordinator_workstream": "MA-DASH"
+  "reason": "MOI generated-tail reconcile: HM P3-D (#2732) + MA-DASH P6-PR6 attest (#2749); frozen snapshot unchanged.",
+  "coordinator_workstream": "PLATFORM"
 }
