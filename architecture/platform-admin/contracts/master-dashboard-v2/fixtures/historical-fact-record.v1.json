@@ -1,0 +1,11 @@
+{
+  "factType": "platform.queue.depth",
+  "subjectId": "org:00000000-0000-4000-8000-000000000001",
+  "observedAtUtc": "2026-12-16T00:00:00.000Z",
+  "reportingTimeZone": "Europe/Berlin",
+  "value": {
+    "waiting": 3,
+    "delayed": 0
+  },
+  "sourceRevision": "p7-pr1-contract-fixture"
+}

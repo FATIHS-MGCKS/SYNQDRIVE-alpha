@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synqdrive.eu/schemas/master-dashboard-v2/historical-fact-record.v1.json",
+  "title": "MasterDashboardHistoricalFactRecordV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["factType", "subjectId", "observedAtUtc", "value"],
+  "properties": {
+    "factType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-z][a-z0-9._-]*$"
+    },
+    "subjectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "observedAtUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reportingTimeZone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "default": "Europe/Berlin"
+    },
+    "value": {
+      "type": "object"
+    },
+    "sourceRevision": {
+      "type": "string",
+      "maxLength": 128
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a9e3f1c2-4b5d-4e8f-9a1b-2c3d4e5f6a7b",
+  "workstream_id": "MA-DASH",
+  "occurred_at": "2026-12-16T06:45:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MA-DASH-P7-PR1-OPEN",
+      "2026-12-16",
+      "Master Dashboard V2 P7",
+      "(PR pending)",
+      "historical schema expand + contracts; base `main` @ `6702d8adf`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P7-HIS-01, P7-MIG-01, P7-MIG-02 (OD-MD-P7-REPORTING-TZ)",
+      "[`P7_PR1_HISTORICAL_SCHEMA_2026-12-16.md`](../../platform-admin/evidence/P7_PR1_HISTORICAL_SCHEMA_2026-12-16.md)",
+      "exact-head CI pending on feature PR HEAD",
+      "P7-PR1 attest DAG"
+    ]
+  },
+  "refs": [
+    "architecture/platform-admin/evidence/P7_PR1_HISTORICAL_SCHEMA_2026-12-16.md",
+    "docs/ops/master-dashboard-historical-rollback.md"
+  ],
+  "predecessor_event_id": "1c681a6d-aa2b-4702-839e-8b6273cc210a"
+}
