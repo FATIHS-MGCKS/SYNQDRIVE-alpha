@@ -1,9 +1,13 @@
 /**
- * BILLING-KPI-PR2 — disposable PostgreSQL integration for P5-KPI-01…06 producer reads.
+ * BILLING-KPI-PR2/PR3 — disposable PostgreSQL integration for P5-KPI-01…07 producer reads.
  */
 import {
+  BillingCatalogStatus,
+  BillingProductRole,
   BillingStatus,
   BillingStripeMode,
+  BillingSubscriptionItemRole,
+  BillingSubscriptionItemStatus,
   BusinessType,
   InvoiceStatus,
   PrismaClient,
@@ -90,6 +94,70 @@ const WINDOW = {
       expect(result.value.minorUnits).toBe(4_200);
       expect(result.value.stripeEnvironment).toBe('TEST');
       expect(result.value.commercialScope).toBe('COMMERCIAL');
+    }
+  });
+
+  it('P5-KPI-07: product attribution sums invoice lines by BillingCatalogProduct.key', async () => {
+    const commercial = await prisma.organization.create({
+      data: { companyName: `KPI Attr ${Date.now()}`, businessType: BusinessType.RENTAL },
+    });
+    const product = await prisma.billingCatalogProduct.upsert({
+      where: { key: 'RENTAL' },
+      create: {
+        key: 'RENTAL',
+        name: 'RENTAL',
+        productRole: BillingProductRole.BASE_PLAN,
+        status: BillingCatalogStatus.ACTIVE,
+      },
+      update: {},
+    });
+    const commercialSub = await prisma.billingSubscription.create({
+      data: {
+        organizationId: commercial.id,
+        status: BillingStatus.ACTIVE,
+        stripeMode: BillingStripeMode.TEST,
+      },
+    });
+    const item = await prisma.billingSubscriptionItem.create({
+      data: {
+        subscriptionId: commercialSub.id,
+        organizationId: commercial.id,
+        billingProductId: product.id,
+        itemRole: BillingSubscriptionItemRole.BASE_PLAN,
+        status: BillingSubscriptionItemStatus.ACTIVE,
+        validFrom: new Date('2025-12-01T00:00:00.000Z'),
+        quantity: 1,
+        stripeMode: BillingStripeMode.TEST,
+      },
+    });
+    const invoice = await prisma.billingInvoice.create({
+      data: {
+        subscriptionId: commercialSub.id,
+        amountCents: 2_500,
+        currency: 'EUR',
+        status: InvoiceStatus.PAID,
+        invoiceDate: new Date('2026-01-10T00:00:00.000Z'),
+        stripeMode: BillingStripeMode.TEST,
+      },
+    });
+    await prisma.billingInvoiceLine.create({
+      data: {
+        invoiceId: invoice.id,
+        subscriptionItemId: item.id,
+        description: 'Core subscription',
+        quantity: 1,
+        subtotalCents: 2_500,
+        totalCents: 2_500,
+        stripeMode: BillingStripeMode.TEST,
+      },
+    });
+
+    const result = await reader.getProductAttribution(WINDOW);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value).toEqual([
+        { productCode: product.key, minorUnits: 2_500, currency: 'EUR' },
+      ]);
     }
   });
 });
