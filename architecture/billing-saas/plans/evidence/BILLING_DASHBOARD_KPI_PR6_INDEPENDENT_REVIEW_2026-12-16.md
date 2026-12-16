@@ -15,6 +15,10 @@
 - `pricebook-publish-postgres-ci.sh` runs HTTP security + `producer_required` when PR6 on `main`.
 - No production deploy; no Stripe LIVE.
 
+## MCE coordination
+
+- **MCE_V1_1_ADOPTION=ACTIVE** — post [#2766](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2766) on `main`; PR6 uses full certification path (`producer_required` pricebook postgres bundle). Original cert HEAD `77e121b19`; main sync only for mergeability (DIRTY vs `094c3631f`).
+
 ## Residual
 
-- PR6 branch stacks PR5 until [#2758](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2758) merges; MOI **PR5-MERGED** fragment added at PR6 open on updated `main`.
+- Await exact-head CI after required `origin/main` merge for squash [#2759](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2759).

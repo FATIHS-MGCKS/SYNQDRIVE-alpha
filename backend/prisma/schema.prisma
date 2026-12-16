@@ -1772,6 +1772,7 @@ model Organization {
   insightRuns                                               DashboardInsightRun[]
   insights                                                  DashboardInsight[]
   platformDashboardHistoricalFacts                          PlatformDashboardHistoricalFact[]
+  platformDashboardHistoricalAggregates                     PlatformDashboardHistoricalAggregate[]
   providerConsents                                          VehicleProviderConsent[]
   generatedDocuments                                        GeneratedDocument[]
   legalDocuments                                            OrganizationLegalDocument[]
@@ -19018,4 +19019,39 @@ model PlatformDashboardHistoricalFact {
   @@index([organizationId, factType, observedAtUtc])
   @@index([factType, subjectId, observedAtUtc])
   @@map("platform_dashboard_historical_fact")
+}
+
+enum PlatformDashboardHistoricalBucketGrain {
+  DAILY
+  MONTHLY
+}
+
+/// Master Dashboard P7 derived aggregates (idempotent upsert; not authoritative facts).
+model PlatformDashboardHistoricalAggregate {
+  id                String                               @id @default(uuid())
+  organizationId    String                               @map("organization_id")
+  factType          String                               @map("fact_type")
+  subjectId         String                               @map("subject_id")
+  bucketGrain       PlatformDashboardHistoricalBucketGrain @map("bucket_grain")
+  bucketStartUtc    DateTime                             @map("bucket_start_utc") @db.Timestamptz(6)
+  bucketEndUtc      DateTime                             @map("bucket_end_utc") @db.Timestamptz(6)
+  reportingTimeZone String                               @default("Europe/Berlin") @map("reporting_time_zone")
+  factCount         Int                                  @map("fact_count")
+  valueJson         Json                                 @map("value_json")
+  createdAt         DateTime                             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime                             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, factType, subjectId, bucketGrain, bucketStartUtc], map: "platform_dashboard_historical_aggregate_natural_key")
+  @@index([organizationId, bucketGrain, bucketStartUtc])
+  @@map("platform_dashboard_historical_aggregate")
+}
+
+model PlatformDashboardHistoricalAggCheckpoint {
+  jobKey            String    @id @map("job_key")
+  lastBucketStartUtc DateTime? @map("last_bucket_start_utc") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("platform_dashboard_historical_agg_checkpoint")
 }

@@ -1,0 +1,17 @@
+import { Module } from '@nestjs/common';
+import { SchedulerLeaderElectionModule } from '@shared/scheduler-leader/scheduler-leader-election.module';
+import { PrismaModule } from '@shared/database/prisma.module';
+import { MasterDashboardHistoricalAggregationRepository } from './master-dashboard-historical-aggregation.repository';
+import { MasterDashboardHistoricalAggregationProcessorService } from './master-dashboard-historical-aggregation.processor.service';
+import { MasterDashboardHistoricalAggregationSchedulerService } from './master-dashboard-historical-aggregation.scheduler.service';
+
+@Module({
+  imports: [PrismaModule, SchedulerLeaderElectionModule],
+  providers: [
+    MasterDashboardHistoricalAggregationRepository,
+    MasterDashboardHistoricalAggregationProcessorService,
+    MasterDashboardHistoricalAggregationSchedulerService,
+  ],
+  exports: [MasterDashboardHistoricalAggregationProcessorService],
+})
+export class MasterDashboardHistoricalModule {}
