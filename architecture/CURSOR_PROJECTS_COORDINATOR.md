@@ -532,9 +532,9 @@ Check GitHub mergeability (and local `git merge-tree` / test merge when needed) 
 | GitHub signal | Treatment |
 |---------------|-----------|
 | `mergeable: false`, `CONFLICTING`, `DIRTY` | Autonomous recovery required in scope |
-| `BEHIND` | Reconcile with latest `origin/main` when merge is in scope |
+| `BEHIND` | Reconcile with latest `origin/main` **only** when mergeability/branch protection requires it — **not** for unrelated `main` advancement while still mergeable (§18.4 certification HEAD freeze) |
 | `UNKNOWN` | Refresh PR metadata; fetch `main`; retry after short backoff — do not merge blind |
-| `clean` + mergeable | Still require exact-HEAD CI + review (§8) |
+| `clean` + mergeable | Still require exact-HEAD CI + review (§8); do **not** invalidate certification HEAD without reason (§18.4) |
 
 ### 18.3 Recovery procedure
 
@@ -553,7 +553,8 @@ Check GitHub mergeability (and local `git merge-tree` / test merge when needed) 
 
 **Certification HEAD freeze (binding on Coordinator-certified PRs):**
 
-1. After independent review + exact-HEAD CI success on SHA `H`, treat `H` as the **certification HEAD** until merge or explicit invalidation.
+0. **Sequence:** complete implementation → renew **independent** technical + security reviews on candidate SHA → **then freeze** certification HEAD → run final exact-HEAD mandatory CI once on that frozen SHA → merge promptly when green (no cosmetic commits after freeze).
+1. After independent review attests SHA `H`, treat `H` as the **certification HEAD** until merge or explicit invalidation (final CI runs against `H`).
 2. **Forbidden without logged reason:** cosmetic-only commits, status-line edits, README nudges, or branch updates merely because `main` advanced while GitHub still reports the PR mergeable and branch protection does not require update.
 3. **Allowed certification-invalidating updates only for:** verified merge conflicts with admitted scope, relevant dependency/security fixes on the hot path, material defects found in review or CI, or mandatory branch-protection / required-check updates documented on the PR.
 4. Every new HEAD that invalidates prior certification **must** record in the PR discussion or evidence note: prior SHA, new SHA, category from (3), and whether independent review must renew.
