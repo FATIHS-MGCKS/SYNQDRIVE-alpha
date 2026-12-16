@@ -86,10 +86,18 @@ import { BillingMonitoringService } from './billing-monitoring.service';
 import { StripeWebhookProcessorService } from './stripe-webhook.processor';
 import { BillingDashboardKpiFinancialReader } from './dashboard-kpi/billing-dashboard-kpi-financial.reader';
 import { BillingDashboardKpiProducerService } from './dashboard-kpi/billing-dashboard-kpi-producer.service';
+import { BillingDashboardKpiReadController } from './dashboard-kpi/billing-dashboard-kpi-read.controller';
 
 @Module({
   imports: [OutboundEmailModule],
-  controllers: [BillingController, StripeWebhookController, MasterSubscriptionController, StripeCatalogMappingController, BillingEmailDeliveryController],
+  controllers: [
+    BillingController,
+    StripeWebhookController,
+    MasterSubscriptionController,
+    StripeCatalogMappingController,
+    BillingEmailDeliveryController,
+    BillingDashboardKpiReadController,
+  ],
   providers: [
     BillingService,
     PricebookService,

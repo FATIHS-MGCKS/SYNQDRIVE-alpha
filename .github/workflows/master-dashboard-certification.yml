@@ -31,6 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       p2b5_matrix: ${{ steps.mce_classify.outputs.p2b5_matrix }}
+      p2b5_heavy_matrix_required: ${{ steps.mce_classify.outputs.p2b5_heavy_matrix_required }}
       module_registry_required: ${{ steps.mce_classify.outputs.module_registry_required }}
     steps:
       - uses: actions/checkout@v4
@@ -45,6 +46,7 @@ jobs:
         env:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node architecture/scripts/mce/mce-ci-diff-classifier.mjs --format=github
 
   install-lockfile:
@@ -91,7 +93,7 @@ jobs:
   typecheck:
     name: Typecheck
     needs: [install-lockfile, execution-authority, cert-diff-scope]
-    if: ${{ !(github.event_name == 'pull_request' && needs.cert-diff-scope.outputs.p2b5_matrix == 'docs_fast') }}
+    if: ${{ github.event_name != 'pull_request' || needs.cert-diff-scope.outputs.p2b5_heavy_matrix_required == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -117,7 +119,7 @@ jobs:
   backend-certification:
     name: Backend certification matrix
     needs: [install-lockfile, execution-authority, cert-diff-scope]
-    if: ${{ !(github.event_name == 'pull_request' && needs.cert-diff-scope.outputs.p2b5_matrix == 'docs_fast') }}
+    if: ${{ github.event_name != 'pull_request' || needs.cert-diff-scope.outputs.p2b5_heavy_matrix_required == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -153,7 +155,7 @@ jobs:
   frontend-certification:
     name: Frontend dashboard certification
     needs: [install-lockfile, execution-authority, cert-diff-scope]
-    if: ${{ !(github.event_name == 'pull_request' && needs.cert-diff-scope.outputs.p2b5_matrix == 'docs_fast') }}
+    if: ${{ github.event_name != 'pull_request' || needs.cert-diff-scope.outputs.p2b5_heavy_matrix_required == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -183,7 +185,7 @@ jobs:
   playwright-p2a:
     name: Playwright P2A/P2B (67 cases + manifest)
     needs: [install-lockfile, execution-authority, cert-diff-scope]
-    if: ${{ !(github.event_name == 'pull_request' && needs.cert-diff-scope.outputs.p2b5_matrix == 'docs_fast') }}
+    if: ${{ github.event_name != 'pull_request' || needs.cert-diff-scope.outputs.p2b5_heavy_matrix_required == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -231,7 +233,7 @@ jobs:
   i18n-authority:
     name: i18n authority protection
     needs: [install-lockfile, execution-authority, cert-diff-scope]
-    if: ${{ !(github.event_name == 'pull_request' && needs.cert-diff-scope.outputs.p2b5_matrix == 'docs_fast') }}
+    if: ${{ github.event_name != 'pull_request' || needs.cert-diff-scope.outputs.p2b5_heavy_matrix_required == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -257,7 +259,7 @@ jobs:
   production-build:
     name: Production build + runtime assets
     needs: [install-lockfile, execution-authority, cert-diff-scope]
-    if: ${{ !(github.event_name == 'pull_request' && needs.cert-diff-scope.outputs.p2b5_matrix == 'docs_fast') }}
+    if: ${{ github.event_name != 'pull_request' || needs.cert-diff-scope.outputs.p2b5_heavy_matrix_required == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -283,7 +285,7 @@ jobs:
   nest-boot-check:
     name: Nest production boot check (disposable)
     needs: [install-lockfile, execution-authority, cert-diff-scope]
-    if: ${{ !(github.event_name == 'pull_request' && needs.cert-diff-scope.outputs.p2b5_matrix == 'docs_fast') }}
+    if: ${{ github.event_name != 'pull_request' || needs.cert-diff-scope.outputs.p2b5_heavy_matrix_required == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -326,7 +328,7 @@ jobs:
   release-isolation-proof:
     name: Release isolation proof (exact head SHA)
     needs: [install-lockfile, execution-authority, cert-diff-scope]
-    if: ${{ !(github.event_name == 'pull_request' && needs.cert-diff-scope.outputs.p2b5_matrix == 'docs_fast') }}
+    if: ${{ github.event_name != 'pull_request' || needs.cert-diff-scope.outputs.p2b5_heavy_matrix_required == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -358,7 +360,7 @@ jobs:
   module-registry:
     name: Module registry validator
     needs: [install-lockfile, execution-authority, cert-diff-scope]
-    if: ${{ github.event_name != 'pull_request' || needs.cert-diff-scope.outputs.p2b5_matrix != 'docs_fast' || needs.cert-diff-scope.outputs.module_registry_required == 'true' }}
+    if: ${{ github.event_name != 'pull_request' || needs.cert-diff-scope.outputs.p2b5_heavy_matrix_required == 'true' || needs.cert-diff-scope.outputs.module_registry_required == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -399,14 +401,14 @@ jobs:
           NEEDS='${{ toJson(needs) }}'
           node -e "
           const needs = JSON.parse(process.env.NEEDS_JSON);
-          const matrix = process.env.P2B5_MATRIX || 'full';
-          const docsFastSkippable = new Set([
+          const heavyRequired = process.env.P2B5_HEAVY_REQUIRED === 'true';
+          const heavySkippable = new Set([
             'typecheck','backend-certification','frontend-certification','playwright-p2a',
             'i18n-authority','production-build','nest-boot-check','release-isolation-proof','module-registry',
           ]);
           const failed = Object.entries(needs).filter(([k,v]) => {
             if (k === 'cert-diff-scope') return v.result !== 'success';
-            if (matrix === 'docs_fast' && docsFastSkippable.has(k) && v.result === 'skipped') return false;
+            if (!heavyRequired && heavySkippable.has(k) && v.result === 'skipped') return false;
             return v.result !== 'success';
           }).map(([k]) => k);
           if (failed.length) {
@@ -417,27 +419,28 @@ jobs:
         env:
           NEEDS_JSON: ${{ toJson(needs) }}
           P2B5_MATRIX: ${{ needs.cert-diff-scope.outputs.p2b5_matrix }}
+          P2B5_HEAVY_REQUIRED: ${{ needs.cert-diff-scope.outputs.p2b5_heavy_matrix_required }}
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
       - uses: actions/download-artifact@v4
-        if: needs.cert-diff-scope.outputs.p2b5_matrix != 'docs_fast'
+        if: needs.cert-diff-scope.outputs.p2b5_heavy_matrix_required == 'true'
         with:
           pattern: p2b5-evidence-job-*-${{ env.P2B5_EVIDENCE_ARTIFACT_SCOPE }}
           path: master-dashboard-p2b5-cert-evidence
           merge-multiple: true
       - name: Ingest merged job evidence (reject duplicate gates before flatten)
-        if: needs.cert-diff-scope.outputs.p2b5_matrix != 'docs_fast'
+        if: needs.cert-diff-scope.outputs.p2b5_heavy_matrix_required == 'true'
         run: >-
           node backend/scripts/test/master-dashboard-p2b5-gate-orchestrator.mjs
           --ingest-merged-evidence master-dashboard-p2b5-cert-evidence
           master-dashboard-p2b5-cert-evidence-aggregate
       - name: Verify mandatory gate evidence (fail-closed aggregate)
-        if: needs.cert-diff-scope.outputs.p2b5_matrix != 'docs_fast'
+        if: needs.cert-diff-scope.outputs.p2b5_heavy_matrix_required == 'true'
         run: node backend/scripts/test/master-dashboard-p2b5-gate-orchestrator.mjs --validate-evidence master-dashboard-p2b5-cert-evidence-aggregate
-      - name: Docs-only fast path attestation (MCE P2)
-        if: needs.cert-diff-scope.outputs.p2b5_matrix == 'docs_fast'
+      - name: Fast path attestation (MCE P2 / V1.1 — NOT_APPLICABLE, not PASS)
+        if: needs.cert-diff-scope.outputs.p2b5_heavy_matrix_required != 'true'
         run: >-
-          echo "P2B5 heavy matrix skipped-not-applicable (MCE docs_fast);
-          install + execution-authority executed; gate identity green."
+          echo "P2B5 heavy matrix NOT_APPLICABLE (classifier=${{ needs.cert-diff-scope.outputs.p2b5_matrix }});
+          install + execution-authority executed; moi-ledger/moi-security run on separate workflows when paths match."
       - run: echo "All mandatory Master Dashboard P2B.5 certification gates passed (fail-closed aggregate)."
