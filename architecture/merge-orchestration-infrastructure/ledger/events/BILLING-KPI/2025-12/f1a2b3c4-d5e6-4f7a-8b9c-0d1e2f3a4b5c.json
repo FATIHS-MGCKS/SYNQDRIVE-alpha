@@ -9,7 +9,7 @@
       "BILLING-KPI-PR4-OPEN",
       "2026-12-16",
       "Billing (SynqDrive SaaS)",
-      "PR TBD",
+      "[#2756](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2756)",
       "P5-KPI-08 `getReconciliationDriftCount(asOf)`; branch `cursor/billing-kpi-pr4-reconciliation-drift-c433`; base `main` post-PR3",
       "**OPEN**",
       "**NO**",
