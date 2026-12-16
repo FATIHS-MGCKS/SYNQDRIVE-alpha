@@ -63,6 +63,21 @@ describe('master-dashboard-v2-contract (P3-CON-01)', () => {
     expect(ok).toBe(true);
   });
 
+  it('validates historical-aggregate-value.v1.json against historical-aggregate-value.v1.schema.json (P7-PR2)', () => {
+    const aggregateSchema = readJson(
+      'architecture/platform-admin/contracts/master-dashboard-v2/historical/historical-aggregate-value.v1.schema.json',
+    );
+    const aggregateFixture = readJson(
+      'architecture/platform-admin/contracts/master-dashboard-v2/fixtures/historical-aggregate-value.v1.json',
+    );
+    const validateAggregate = ajv.compile(aggregateSchema as object);
+    const ok = validateAggregate(aggregateFixture);
+    if (!ok) {
+      throw new Error(ajv.errorsText(validateAggregate.errors));
+    }
+    expect(ok).toBe(true);
+  });
+
   it('validates historical-fact-record.v1.json against historical-fact-record.v1.schema.json (P7-PR1)', () => {
     const historicalSchema = readJson(
       'architecture/platform-admin/contracts/master-dashboard-v2/historical/historical-fact-record.v1.schema.json',

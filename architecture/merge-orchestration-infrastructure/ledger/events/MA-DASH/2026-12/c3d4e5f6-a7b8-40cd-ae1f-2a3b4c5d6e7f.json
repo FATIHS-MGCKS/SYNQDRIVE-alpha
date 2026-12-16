@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c3d4e5f6-a7b8-40cd-ae1f-2a3b4c5d6e7f",
+  "workstream_id": "MA-DASH",
+  "occurred_at": "2026-12-16T18:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MA-DASH-P7-PR2-OPEN",
+      "2026-12-16",
+      "Master Dashboard V2 P7",
+      "(PR pending)",
+      "daily/monthly aggregation jobs; base `main` @ `5b6886134`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P7-AGG-01, P7-MISS-01",
+      "[`P7_PR2_DAILY_MONTHLY_AGGREGATION_2026-12-16.md`](../../platform-admin/evidence/P7_PR2_DAILY_MONTHLY_AGGREGATION_2026-12-16.md)",
+      "exact-head CI pending on feature PR HEAD",
+      "P7-PR2 attest DAG"
+    ]
+  },
+  "refs": [
+    "architecture/platform-admin/evidence/P7_PR2_DAILY_MONTHLY_AGGREGATION_2026-12-16.md",
+    "architecture/platform-admin/plans/MASTER_DASHBOARD_V2_P3_P9_MIGRATION_SAFETY.md"
+  ],
+  "predecessor_event_id": "b7e8f9a0-c1d2-4e3f-8a5b-6c7d8e9f0a1b"
+}
