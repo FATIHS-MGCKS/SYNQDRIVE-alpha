@@ -9,7 +9,7 @@
       "BILLING-KPI-PR5-OPEN",
       "2026-12-16",
       "Billing (SynqDrive SaaS)",
-      "PR TBD",
+      "[#2758](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2758)",
       "HTTP read routes `admin/billing/dashboard-kpi/v1/*`; P5-IAM-02/03; branch `cursor/billing-kpi-pr5-http-read-iam-c433`",
       "**OPEN**",
       "**NO**",
