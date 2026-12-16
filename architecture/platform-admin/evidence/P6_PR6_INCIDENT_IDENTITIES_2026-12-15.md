@@ -7,6 +7,7 @@
 | Acceptance | **P6-INC-01** (PAD-DEC-014/015) |
 | Predecessor | P6-PR5 merged on `main` @ `df8682f93` |
 | Base | `main` @ `d7ed637f8` |
+| Merged on `main` | `570d1493e` ([#2745](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2745)) |
 | Production | **DENIED** |
 
 ## Deliverables
