@@ -1,4 +1,3 @@
-import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'path';
 import {
@@ -57,20 +56,7 @@ describe('Master Dashboard P7-PR1 historical schema expand', () => {
     ).not.toThrow();
   });
 
-  const migrateLive = process.env.MASTER_DASHBOARD_HISTORICAL_P7_PR1_MIGRATE_INTEGRATION === '1';
-  (migrateLive ? it : it.skip)(
-    'P7-MIG-01: expand migration applies on empty and seeded ephemeral PostgreSQL',
-    () => {
-      execSync('bash scripts/test/master-dashboard-historical-p7-pr1-migration-ephemeral.sh', {
-        cwd: process.cwd(),
-        stdio: 'inherit',
-        env: process.env,
-      });
-    },
-    300_000,
-  );
-
-  it('P7-PR1 migrate npm script is registered', () => {
+  it('P7-PR1 migrate npm script is registered (P7-MIG-01 CI runs via nest-boot ephemeral gate)', () => {
     const pkg = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8')) as {
       scripts?: Record<string, string>;
     };

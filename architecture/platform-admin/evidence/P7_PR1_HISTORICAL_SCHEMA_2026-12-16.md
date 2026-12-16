@@ -11,7 +11,7 @@
 
 - Prisma expand migration `20261216120000_master_dashboard_historical_p7_pr1_expand` → `platform_dashboard_historical_fact` (UTC `observed_at_utc`, default reporting TZ **Europe/Berlin**).
 - Contract `historical/historical-fact-record.v1.schema.json` + fixture; validation + fail-closed writer guard (`MASTER_DASHBOARD_HISTORICAL_CONTRACT_V1_ENABLED`).
-- Ephemeral migrate gate: `npm run test:master-dashboard-p7-pr1-migrate` / opt-in `MASTER_DASHBOARD_HISTORICAL_P7_PR1_MIGRATE_INTEGRATION=1`.
+- Ephemeral migrate gate (P7-MIG-01): `npm run test:master-dashboard-p7-pr1-migrate` on MD certification `nest-boot-check` job (ephemeral PostgreSQL).
 - Rollback runbook: `docs/ops/master-dashboard-historical-rollback.md`.
 
 ## Explicit non-goals
