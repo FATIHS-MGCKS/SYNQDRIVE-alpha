@@ -6,6 +6,8 @@
 | Acceptance | **P7-HIS-01**, **P7-MIG-01**, **P7-MIG-02** |
 | Predecessor | P6-PR3+ (P6 phase exit **GATE_PHASE_P6_EXIT** on `main`) |
 | Governance | **GOVERNANCE_REFRESH=V1.2** |
+| Feature PR | [#2755](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2755) → `main` @ `35a2999af` |
+| Verified feature HEAD | `cacc70be1e88504d676ce6dd72f228d57a4f2405` |
 
 ## Delivered
 
@@ -20,4 +22,4 @@
 - Historical series read APIs / UI.
 - Production deploy.
 
-Independent review + attest + closeout per P6/P7 DAG after CI green.
+Independent review: [`P7_PR1_INDEPENDENT_REVIEW_2026-12-16.md`](P7_PR1_INDEPENDENT_REVIEW_2026-12-16.md) **PASS**. Merge attestation + closeout (MAD-50/MAD-51) per P7 DAG; MCE fragments-only.
