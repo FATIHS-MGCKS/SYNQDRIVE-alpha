@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **PR** | [#2766](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2766) |
-| **Certification HEAD** | `6eb0757a3` (post–`SYNQDRIVE_MCE_V1_1_FINAL_TARGETED_CORRECTION`) |
+| **Certification HEAD** | `3c6b9d39969be28c873c5288b10d98bfd4471366` (implementation `6eb0757a3` + renewed evidence) |
 | **Date** | 2026-12-16 (Europe/Berlin) |
 
 ## Verdict: PASS (corrected scope)
