@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b4c5d6e7-f8a9-4b0c-1d2e-3f4a5b6c7d8e",
+  "workstream_id": "BILLING-KPI",
+  "occurred_at": "2026-12-16T10:25:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "BILLING-KPI-PR5-OPEN",
+      "2026-12-16",
+      "Billing (SynqDrive SaaS)",
+      "PR TBD",
+      "HTTP read routes `admin/billing/dashboard-kpi/v1/*`; P5-IAM-02/03; branch `cursor/billing-kpi-pr5-http-read-iam-c433`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Producer HTTP + IAM security specs; PR6 producer certification follows",
+      "[`plans/evidence/BILLING_DASHBOARD_KPI_PR5_INDEPENDENT_REVIEW_2026-12-16.md`](../../billing-saas/plans/evidence/BILLING_DASHBOARD_KPI_PR5_INDEPENDENT_REVIEW_2026-12-16.md)",
+      "exact-head CI pending on PR5 HEAD",
+      "Autonomous merge per matrix when CI green"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/plans/BILLING_DASHBOARD_KPI_PRODUCER_AMENDMENT_PLAN.md",
+    "architecture/billing-saas/plans/evidence/BILLING_DASHBOARD_KPI_AUTONOMOUS_IMPLEMENTATION_MATRIX.md"
+  ]
+}
