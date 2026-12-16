@@ -8,11 +8,10 @@ import { resolveValidateMode } from './moi-ledger-pr-policy.mjs';
 let ledgerArgs = '';
 try {
   const { mode } = resolveValidateMode();
-  if (mode === 'fragments-only') {
-    ledgerArgs = '--layer-a-only';
-  }
-} catch {
-  // Non-PR / local: full layer a+c
+  ledgerArgs = mode === 'fragments-only' ? '--layer-a-only' : '';
+} catch (err) {
+  console.error(`moi-certification-validate: policy FAIL ${err.message || err}`);
+  process.exit(1);
 }
 
 execSync(`node architecture/scripts/moi/moi-ledger-validate.mjs ${ledgerArgs}`.trim(), {
