@@ -2,6 +2,7 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-16 | P7-PR1: historical fact expand migration + contracts (P7-HIS-01, P7-MIG-01/02) | feature PR |
 | 2026-12-16 | P6-PR6 attest merged #2749 → `038bde05c`; MOI fragment `1c681a6d` reconcile + closeout DAG | `main` / closeout PR |
 | 2026-12-16 | P6-PR6 merged #2745 → `570d1493e` on `main`; MCE recovery + attest DAG | `main` |
 | 2026-12-15 | P6-PR6: PAD-DEC-014/015 incident `{domain}:{signalRow}:{stableKey}` ids + `GATE_PHASE_P6_EXIT` | #2745 |

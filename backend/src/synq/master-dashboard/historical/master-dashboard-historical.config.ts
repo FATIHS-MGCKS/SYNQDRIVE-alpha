@@ -1,0 +1,26 @@
+/** Master Dashboard P7 historical intelligence — env gates (writers off by default). */
+
+export const MASTER_DASHBOARD_HISTORICAL_FACT_CONTRACT_VERSION = '1.0.0' as const;
+
+/** When not `1`, historical fact persistence contracts must remain read-only (P7-MIG-02). */
+export const MASTER_DASHBOARD_HISTORICAL_CONTRACT_V1_ENV =
+  'MASTER_DASHBOARD_HISTORICAL_CONTRACT_V1_ENABLED' as const;
+
+/** Kill switch for aggregation enqueue (P7-PR2+); default allows scheduler wiring tests only. */
+export const MASTER_DASHBOARD_HISTORICAL_AGG_DISABLED_ENV =
+  'MASTER_DASHBOARD_HISTORICAL_AGG_DISABLED' as const;
+
+export const MASTER_DASHBOARD_DEFAULT_REPORTING_TIME_ZONE = 'Europe/Berlin' as const;
+
+export function isMasterDashboardHistoricalContractV1Enabled(
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
+  return env[MASTER_DASHBOARD_HISTORICAL_CONTRACT_V1_ENV] === '1';
+}
+
+export function isMasterDashboardHistoricalAggregationDisabled(
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
+  const raw = env[MASTER_DASHBOARD_HISTORICAL_AGG_DISABLED_ENV];
+  return raw === '1' || raw === 'true';
+}
