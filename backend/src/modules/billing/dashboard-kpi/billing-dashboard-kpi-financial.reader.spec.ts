@@ -8,12 +8,14 @@ describe('BillingDashboardKpiFinancialReader', () => {
   const organizationFindMany = jest.fn();
   const billingSubscriptionFindMany = jest.fn();
   const billingInvoiceFindMany = jest.fn();
+  const billingInvoiceLineFindMany = jest.fn();
   const organizationFindUnique = jest.fn();
 
   const prisma = {
     organization: { findMany: organizationFindMany, findUnique: organizationFindUnique },
     billingSubscription: { findMany: billingSubscriptionFindMany, count: jest.fn() },
     billingInvoice: { findMany: billingInvoiceFindMany },
+    billingInvoiceLine: { findMany: billingInvoiceLineFindMany },
     billingUsageSnapshot: { findMany: jest.fn().mockResolvedValue([]) },
     billingPayment: { findMany: jest.fn().mockResolvedValue([]), count: jest.fn() },
     billingReconciliationDrift: { count: jest.fn() },
@@ -87,6 +89,38 @@ describe('BillingDashboardKpiFinancialReader', () => {
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.error.code).toBe('INVALID_WINDOW');
+    }
+  });
+
+  it('P5-FIN-07: aggregates product attribution by catalog product key', async () => {
+    billingInvoiceLineFindMany.mockResolvedValue([
+      {
+        totalCents: 400,
+        productSnapshotJson: null,
+        invoice: { currency: 'EUR' },
+        subscriptionItem: { billingProduct: { key: 'RENTAL_CORE' } },
+      },
+      {
+        totalCents: 150,
+        productSnapshotJson: null,
+        invoice: { currency: 'EUR' },
+        subscriptionItem: { billingProduct: { key: 'RENTAL_CORE' } },
+      },
+      {
+        totalCents: 90,
+        productSnapshotJson: { productKey: 'TELEMATICS_ADDON' },
+        invoice: { currency: 'EUR' },
+        subscriptionItem: null,
+      },
+    ]);
+
+    const result = await reader.getProductAttribution(WINDOW);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value).toEqual([
+        { productCode: 'RENTAL_CORE', minorUnits: 550, currency: 'EUR' },
+        { productCode: 'TELEMATICS_ADDON', minorUnits: 90, currency: 'EUR' },
+      ]);
     }
   });
 

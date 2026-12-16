@@ -56,6 +56,12 @@ type IncidentProjectionValue = {
   readonly missingPaymentMethods: number;
 };
 
+type ProductAttributionRow = {
+  readonly productCode: string;
+  readonly minorUnits: number;
+  readonly currency: string;
+};
+
 @Injectable()
 export class BillingDashboardKpiFinancialReader {
   constructor(
@@ -350,6 +356,89 @@ export class BillingDashboardKpiFinancialReader {
     }
 
     return billingKpiProducerOk(classifyBillingDashboardOrganizationCommercial(trimmed));
+  }
+
+  private resolveInvoiceLineProductCode(line: {
+    subscriptionItem: { billingProduct: { key: string } } | null;
+    productSnapshotJson: unknown;
+  }): string {
+    const fromCatalog = line.subscriptionItem?.billingProduct?.key?.trim();
+    if (fromCatalog) {
+      return fromCatalog;
+    }
+    const snapshot = line.productSnapshotJson;
+    if (snapshot && typeof snapshot === 'object' && snapshot !== null) {
+      const record = snapshot as Record<string, unknown>;
+      for (const field of ['productKey', 'productCode', 'key'] as const) {
+        const value = record[field];
+        if (typeof value === 'string' && value.trim().length > 0) {
+          return value.trim();
+        }
+      }
+    }
+    return 'UNKNOWN';
+  }
+
+  async getProductAttribution(
+    window: BillingKpiProducerWindow,
+  ): Promise<BillingKpiProducerResult<readonly ProductAttributionRow[]>> {
+    const invalid = this.assertValidWindow(window);
+    if (invalid) {
+      return invalid;
+    }
+    const stripeEnvironment = this.resolveStripeEnvironment();
+    const stripeMode = billingDashboardStripeEnvironmentToPrismaMode(stripeEnvironment);
+    if (!stripeMode) {
+      return billingKpiProducerBlockedExternal('Stripe environment not configured for billing KPI producer');
+    }
+
+    const commercialOrgIds = await this.resolveCommercialOrganizationIds();
+    if (commercialOrgIds.length === 0) {
+      return billingKpiProducerOk([]);
+    }
+
+    const lines = await this.prisma.billingInvoiceLine.findMany({
+      where: {
+        invoice: {
+          stripeMode,
+          invoiceDate: { gte: window.start, lte: window.end },
+          status: { in: [InvoiceStatus.PAID, InvoiceStatus.OPEN] },
+          subscription: { organizationId: { in: commercialOrgIds } },
+        },
+      },
+      select: {
+        totalCents: true,
+        productSnapshotJson: true,
+        invoice: { select: { currency: true } },
+        subscriptionItem: {
+          select: { billingProduct: { select: { key: true } } },
+        },
+      },
+    });
+
+    const buckets = new Map<string, ProductAttributionRow>();
+    for (const line of lines) {
+      const productCode = this.resolveInvoiceLineProductCode(line);
+      const currency = (line.invoice.currency ?? 'EUR').trim().toUpperCase() || 'EUR';
+      const key = `${productCode}\0${currency}`;
+      const existing = buckets.get(key);
+      if (existing) {
+        buckets.set(key, {
+          productCode,
+          currency,
+          minorUnits: existing.minorUnits + line.totalCents,
+        });
+      } else {
+        buckets.set(key, { productCode, currency, minorUnits: line.totalCents });
+      }
+    }
+
+    const rows = [...buckets.values()].sort((a, b) => {
+      const byCode = a.productCode.localeCompare(b.productCode);
+      return byCode !== 0 ? byCode : a.currency.localeCompare(b.currency);
+    });
+
+    return billingKpiProducerOk(rows);
   }
 
   async getBillingIncidentProjection(): Promise<BillingKpiProducerResult<IncidentProjectionValue>> {

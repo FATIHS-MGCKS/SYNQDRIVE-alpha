@@ -3,6 +3,6 @@
   "operation": "MCE_LEDGER_RECONCILE",
   "authorized": true,
   "allows_frozen_snapshot_edit": false,
-  "reason": "HM #2750 post-merge main: union HM P3-D fragments with main tail (#2717/#2749/#2751); regenerate generated tail only.",
+  "reason": "HM #2750 pre-merge: reconcile with main f6506d4f6 (#2753/#2754); keep HM P3-D fragments; generated tail only.",
   "coordinator_workstream": "HM"
 }

@@ -4,7 +4,7 @@ import { BillingDashboardKpiFinancialReader } from './billing-dashboard-kpi-fina
 
 /**
  * BillingDashboardKpiPort v1 producer — BILLING-KPI-PR2 implements P5-KPI-01…06 + incident projection.
- * PR3/PR4 retain product attribution and reconciliation drift stubs until those phases merge.
+ * PR3 implements P5-KPI-07 product attribution; PR4 retains reconciliation drift stub until that phase merges.
  */
 @Injectable()
 export class BillingDashboardKpiProducerService {
@@ -38,8 +38,8 @@ export class BillingDashboardKpiProducerService {
     return this.financialReader.getCommercialClassification(orgId);
   }
 
-  getProductAttribution(_window: BillingKpiProducerWindow) {
-    return Promise.resolve(billingKpiProducerBlockedExternal());
+  getProductAttribution(window: BillingKpiProducerWindow) {
+    return this.financialReader.getProductAttribution(window);
   }
 
   getBillingIncidentProjection() {
