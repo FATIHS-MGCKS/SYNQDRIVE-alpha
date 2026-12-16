@@ -1771,6 +1771,7 @@ model Organization {
   insightPolicy                                             TenantInsightPolicy?
   insightRuns                                               DashboardInsightRun[]
   insights                                                  DashboardInsight[]
+  platformDashboardHistoricalFacts                          PlatformDashboardHistoricalFact[]
   providerConsents                                          VehicleProviderConsent[]
   generatedDocuments                                        GeneratedDocument[]
   legalDocuments                                            OrganizationLegalDocument[]
@@ -18998,4 +18999,23 @@ model CommunicationRetentionPurgeRun {
 
   @@index([organizationId, startedAt])
   @@map("communication_retention_purge_runs")
+}
+
+/// Master Dashboard P7 authoritative historical facts (append-only; UTC storage).
+model PlatformDashboardHistoricalFact {
+  id                String   @id @default(uuid())
+  organizationId    String   @map("organization_id")
+  factType          String   @map("fact_type")
+  subjectId         String   @map("subject_id")
+  observedAtUtc     DateTime @map("observed_at_utc") @db.Timestamptz(6)
+  reportingTimeZone String   @default("Europe/Berlin") @map("reporting_time_zone")
+  valueJson         Json     @map("value_json")
+  sourceRevision    String?  @map("source_revision")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, factType, observedAtUtc])
+  @@index([factType, subjectId, observedAtUtc])
+  @@map("platform_dashboard_historical_fact")
 }
