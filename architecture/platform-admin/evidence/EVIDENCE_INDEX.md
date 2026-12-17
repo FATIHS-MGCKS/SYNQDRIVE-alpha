@@ -37,7 +37,7 @@
 | PAD-EV-P7-PR2 | CONFIRMED | P7-PR2 aggregation merged #2764 @ `094c3631f`; DAG closed | [`P7_PR2_DAILY_MONTHLY_AGGREGATION_2026-12-16.md`](P7_PR2_DAILY_MONTHLY_AGGREGATION_2026-12-16.md) |
 | PAD-EV-P7-PR3 | CONFIRMED | P7-PR3 retention merged #2769 @ `84911e05a`; DAG closed #2771 @ `cdfdc41f4` | [`P7_PR3_RETENTION_ERASURE_2026-12-16.md`](P7_PR3_RETENTION_ERASURE_2026-12-16.md) |
 | PAD-EV-P7-PR4 | CONFIRMED | P7-PR4 backfill merged #2772 @ `3be8f1bd6`; attest DAG (MAD-56) | [`P7_PR4_BOUNDED_BACKFILL_2026-12-17.md`](P7_PR4_BOUNDED_BACKFILL_2026-12-17.md) |
-| PAD-EV-P7-PR5 | PROPOSED | P7-PR5 trend read APIs; feature PR pending | [`P7_PR5_TREND_APIS_2026-12-17.md`](P7_PR5_TREND_APIS_2026-12-17.md) |
+| PAD-EV-P7-PR5 | CONFIRMED | P7-PR5 trend APIs merged #2781 @ `312e33ddc`; attest MAD-58 pending | [`P7_PR5_TREND_APIS_2026-12-17.md`](P7_PR5_TREND_APIS_2026-12-17.md) |
 
 ## Supporting flat memos (non-authoritative)
 

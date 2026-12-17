@@ -5,7 +5,8 @@
 | Inventory | P7-PR5 |
 | Predecessor | P7-PR4 DAG closed on `main` @ `fbcd1a906` |
 | Governance | **GOVERNANCE_REFRESH=V1.2** · **MCE_V1_3** preflight on certify HEAD · fragments-only attest/closeout |
-| Feature PR | (pending) |
+| Feature PR | [#2781](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2781) → `main` @ `312e33ddc` |
+| Certified feature HEAD | `e6840fce4779c8c3d1d75f50fe655e1b2c1336f6` (117/117) |
 
 ## Delivered (feature PR)
 
@@ -22,4 +23,4 @@
 - Master Dashboard UI trend charts (P8-PR6).
 - Production deploy or enabling historical contract flags in any environment.
 
-Independent review: pending feature certification HEAD (inventory `independentReview: true`).
+Independent review: [`P7_PR5_INDEPENDENT_REVIEW_2026-12-17.md`](P7_PR5_INDEPENDENT_REVIEW_2026-12-17.md) **PASS**. Merge attestation MAD-58 + closeout MAD-59 per P7 DAG.
