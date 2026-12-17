@@ -2,6 +2,7 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-17 | P7-PR5 trend APIs; MOI `d5e6f7a8` OPEN | feature PR |
 | 2026-12-17 | P7-PR4 closeout (MAD-57); DAG closed | closeout PR |
 | 2026-12-17 | P7-PR4 attest merged #2777 → `eb732a140` (MAD-56) | `main` |
 | 2026-12-17 | P7-PR4 merge attestation (MAD-56); MOI `a2b3c4d5` fragments-only | attest PR #2777 |

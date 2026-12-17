@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synqdrive.eu/schemas/master-dashboard-v2/historical-series.v1.json",
+  "title": "MasterDashboardHistoricalSeriesV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "availability", "series", "points"],
+  "properties": {
+    "contractVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "availability": {
+      "type": "string",
+      "enum": ["COMPLETE", "INSUFFICIENT_DATA", "CONTRACT_DISABLED"]
+    },
+    "series": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organizationId",
+        "factType",
+        "subjectId",
+        "bucketGrain",
+        "reportingTimeZone",
+        "window"
+      ],
+      "properties": {
+        "organizationId": { "type": "string", "format": "uuid" },
+        "factType": { "type": "string", "minLength": 1 },
+        "subjectId": { "type": "string", "minLength": 1 },
+        "bucketGrain": { "type": "string", "enum": ["DAILY", "MONTHLY"] },
+        "reportingTimeZone": { "type": "string", "minLength": 1 },
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start", "end"],
+          "properties": {
+            "start": { "type": "string", "format": "date-time" },
+            "end": { "type": "string", "format": "date-time" }
+          }
+        }
+      }
+    },
+    "points": {
+      "type": "array",
+      "maxItems": 400,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["bucketStartUtc", "bucketEndUtc", "factCount", "value"],
+        "properties": {
+          "bucketStartUtc": { "type": "string", "format": "date-time" },
+          "bucketEndUtc": { "type": "string", "format": "date-time" },
+          "factCount": { "type": "integer", "minimum": 0 },
+          "value": {
+            "$ref": "https://synqdrive.eu/schemas/master-dashboard-v2/historical-aggregate-value.v1.json"
+          }
+        }
+      }
+    }
+  }
+}
