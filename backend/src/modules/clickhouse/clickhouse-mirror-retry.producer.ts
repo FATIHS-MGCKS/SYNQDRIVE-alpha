@@ -4,7 +4,10 @@ import { Queue } from 'bullmq';
 import { QUEUE_NAMES } from '../../workers/queues/queue-names';
 import { sanitizeBullMqJobId } from '@shared/queue/bullmq-job-id.sanitizer';
 
-export type ClickHouseMirrorRetryJobType = 'telemetry_snapshot' | 'telemetry_state_changes';
+export type ClickHouseMirrorRetryJobType =
+  | 'telemetry_snapshot'
+  | 'telemetry_state_changes'
+  | 'hm_telemetry_observation';
 
 export interface ClickHouseMirrorRetryJobData {
   type: ClickHouseMirrorRetryJobType;

@@ -75,5 +75,6 @@ npm run test:high-mobility:p3d-legacy-upgrade:postgres
 npm run test:high-mobility:p3e-regression-matrix:unit
 npm run test:high-mobility:p3e-regression-matrix:postgres
 npm run test:high-mobility:p4b-current-state:postgres
+bash "$(dirname "$0")/hm-p4c-clickhouse-history-ci.sh"
 npm run test:vehicle-onboarding:v2b-provider-billing-parity:postgres
 npm run test:vehicle-onboarding:v2b-hm-readiness-observation:postgres
