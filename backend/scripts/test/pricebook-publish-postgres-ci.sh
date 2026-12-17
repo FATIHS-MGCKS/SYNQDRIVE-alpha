@@ -66,7 +66,18 @@ bash scripts/ci/verify-billing-dashboard-kpi-gate.sh
 log 'run BILLING-KPI producer binding unit specs'
 npm run test:billing:dashboard-kpi-producer
 
+log 'run BILLING-KPI-PR6 producer terminal certification specs'
+npm run test:billing:dashboard-kpi-producer-cert
+
+log 'run BILLING-KPI-PR5 HTTP IAM security specs'
+npm run test:billing:dashboard-kpi-http-security
+
 log 'run BILLING-KPI-PR2 financial postgres integration'
 npm run test:billing:dashboard-kpi-financial:postgres
+
+log 'BILLING-KPI-PR6 producer_required gate (guarded admitted flag)'
+export BILLING_DASHBOARD_KPI_GATE_MODE='producer_required'
+export BILLING_KPI_PRODUCER_ADMITTED='1'
+bash scripts/ci/verify-billing-dashboard-kpi-gate.sh
 
 log 'PASS'
