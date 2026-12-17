@@ -9,8 +9,8 @@
 | **DECENTRALIZED_TEST_RUNNER** | **IMPLEMENTED** — `backend/scripts/test/workstreams/` registry + `npm run test:workstream`; pilot `mce-pilot` only |
 | **BACKWARD_COMPATIBILITY** | **PRESERVED** — existing npm scripts unchanged except single `test:workstream` entry; CI job names untouched |
 | **SHA256_INTEGRITY** | **PRESERVED** — auto regen via `mce-sha256-manifest-regen.mjs` / guard script; guard manifest updated for `package.json` pin |
-| **PARALLEL_CONFLICT_TESTS** | **PASS** — `mce-v1-2-acceptance.test.mjs` + extended merge unit tests (11 node tests in spec) |
-| **INDEPENDENT_REVIEW** | **PASS** — [`MCE_V1_2_INDEPENDENT_TECHNICAL_REVIEW_2026-12-17.md`](MCE_V1_2_INDEPENDENT_TECHNICAL_REVIEW_2026-12-17.md), [`MCE_V1_2_INDEPENDENT_SECURITY_REVIEW_2026-12-17.md`](MCE_V1_2_INDEPENDENT_SECURITY_REVIEW_2026-12-17.md) |
+| **PARALLEL_CONFLICT_TESTS** | **PASS** — 17 node tests in `mechanical-conflict-recover.spec.sh` (deletion + lock + npmScript regressions) |
+| **INDEPENDENT_REVIEW** | **PASS** (corrected) — [`MCE_V1_2_INDEPENDENT_TECHNICAL_REVIEW_CORRECTED_2026-12-17.md`](MCE_V1_2_INDEPENDENT_TECHNICAL_REVIEW_CORRECTED_2026-12-17.md), [`MCE_V1_2_INDEPENDENT_SECURITY_REVIEW_CORRECTED_2026-12-17.md`](MCE_V1_2_INDEPENDENT_SECURITY_REVIEW_CORRECTED_2026-12-17.md) |
 | **EXACT_HEAD_CI** | **PENDING** — attestation on PR merge queue |
 | **ADDITIONAL_COST** | **ZERO** |
 | **FINAL_VERDICT** | **READY_FOR_MERGE_WHEN_EXACT_HEAD_CI_GREEN** |

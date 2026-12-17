@@ -45,13 +45,21 @@ export function mergePackageJsonObjects(base, ours, theirs) {
 
     const oursDeleted = key in base && !(key in ours);
     const theirsDeleted = key in base && !(key in theirs);
-    if (oursDeleted && !theirsDeleted && !deepEqual(t, b)) {
-      throw new Error(`delete vs modify top-level key ${key} (ours removed, theirs changed)`);
-    }
-    if (theirsDeleted && !oursDeleted && !deepEqual(o, b)) {
-      throw new Error(`delete vs modify top-level key ${key} (theirs removed, ours changed)`);
-    }
     if (oursDeleted && theirsDeleted) {
+      delete out[key];
+      continue;
+    }
+    if (oursDeleted && !theirsDeleted) {
+      if (!deepEqual(t, b)) {
+        throw new Error(`delete vs modify top-level key ${key} (ours removed, theirs changed)`);
+      }
+      delete out[key];
+      continue;
+    }
+    if (theirsDeleted && !oursDeleted) {
+      if (!deepEqual(o, b)) {
+        throw new Error(`delete vs modify top-level key ${key} (theirs removed, ours changed)`);
+      }
       delete out[key];
       continue;
     }
@@ -78,9 +86,18 @@ export function mergePackageJsonObjects(base, ours, theirs) {
   ]);
   for (const dep of mergedDeps) {
     const inOut = out.dependencies?.[dep];
-    const inTheirs = theirs.dependencies?.[dep];
-    const inBase = base.dependencies?.[dep];
-    if (inOut === undefined && (inTheirs ?? inBase)) {
+    if (inOut !== undefined) {
+      continue;
+    }
+    const depsOurs = /** @type {Record<string, string>} */ (ours.dependencies ?? {});
+    const depsTheirs = /** @type {Record<string, string>} */ (theirs.dependencies ?? {});
+    const depsBase = /** @type {Record<string, string>} */ (base.dependencies ?? {});
+    const oursDeleted = dep in depsBase && !(dep in depsOurs);
+    const theirsDeleted = dep in depsBase && !(dep in depsTheirs);
+    if (oursDeleted || theirsDeleted) {
+      continue;
+    }
+    if (dep in depsOurs || dep in depsTheirs) {
       throw new Error(`dependency integrity: would drop ${dep}`);
     }
   }
@@ -106,17 +123,32 @@ function mergeFlatObject(base, ours, theirs, label) {
     const t = theirs[k];
     const oursDeleted = k in base && !(k in ours);
     const theirsDeleted = k in base && !(k in theirs);
-    if (oursDeleted && !theirsDeleted && t !== b) {
-      throw new Error(`conflicting ${label} key ${k}: delete vs modify`);
+
+    if (oursDeleted && theirsDeleted) {
+      delete out[k];
+      continue;
     }
-    if (theirsDeleted && !oursDeleted && o !== b) {
-      throw new Error(`conflicting ${label} key ${k}: delete vs modify`);
+    if (oursDeleted && !theirsDeleted) {
+      if (t !== b) {
+        throw new Error(`conflicting ${label} key ${k}: delete vs modify`);
+      }
+      delete out[k];
+      continue;
     }
-    if (o === undefined && t !== undefined) {
+    if (theirsDeleted && !oursDeleted) {
+      if (o !== b) {
+        throw new Error(`conflicting ${label} key ${k}: delete vs modify`);
+      }
+      delete out[k];
+      continue;
+    }
+
+    if (!(k in ours) && k in theirs) {
       out[k] = t;
       continue;
     }
-    if (o !== undefined && t === undefined) {
+    if (k in ours && !(k in theirs)) {
+      out[k] = o;
       continue;
     }
     if (o === t || o === b) {
@@ -124,6 +156,7 @@ function mergeFlatObject(base, ours, theirs, label) {
       continue;
     }
     if (t === b) {
+      out[k] = o;
       continue;
     }
     throw new Error(`conflicting ${label} key ${k}: ours=${o} theirs=${t}`);

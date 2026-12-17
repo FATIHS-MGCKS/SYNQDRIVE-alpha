@@ -17,6 +17,11 @@
       "suiteId": "workstream-runner-self",
       "runner": "nodeTest",
       "path": "backend/scripts/test/workstreams/run-workstream.test.mjs"
+    },
+    {
+      "suiteId": "npm-script-smoke",
+      "runner": "npmScript",
+      "npmScript": "test:workstream:smoke"
     }
   ]
 }

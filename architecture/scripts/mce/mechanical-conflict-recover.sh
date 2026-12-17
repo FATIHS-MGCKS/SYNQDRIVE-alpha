@@ -88,6 +88,41 @@ recover_ledger() {
   rm -f "$tmp_main"
 }
 
+lock_needs_recovery() {
+  local lock_rel="$1"
+  if git -C "$ROOT" ls-files -u -- "$lock_rel" | grep -q .; then
+    return 0
+  fi
+  if [[ "$REFRESH_LOCKS" -eq 1 || "$VERIFY_NPM_CI" -eq 1 ]]; then
+    return 0
+  fi
+  return 1
+}
+
+reconcile_lockfile() {
+  local rel_pkg="$1"
+  local dir lock_rel lock_dir
+  dir="$(dirname "$rel_pkg")"
+  lock_rel="${dir}/package-lock.json"
+  lock_dir="$ROOT/$dir"
+  if [[ ! -f "$lock_dir/package.json" ]]; then
+    return 0
+  fi
+  if ! lock_needs_recovery "$lock_rel"; then
+    return 0
+  fi
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    log "packages: dry-run would reconcile $lock_rel (npm install + verify)"
+    return 0
+  fi
+  log "packages: reconciling $lock_rel (npm install; Node 20 toolchain)"
+  (cd "$lock_dir" && npm install)
+  if [[ "$VERIFY_NPM_CI" -eq 1 ]]; then
+    log "packages: verify npm ci in $dir"
+    (cd "$lock_dir" && npm ci)
+  fi
+}
+
 merge_one_package_json() {
   local rel="$1"
   local abs="$ROOT/$rel"
@@ -136,12 +171,18 @@ merge_one_package_json() {
   if [[ -f "$abs" ]] && cmp -s "$abs" "$tmerged"; then
     log "packages: $rel already reconciled"
     rm -f "$tmerged"
+    if [[ -n "$lock" ]]; then
+      reconcile_lockfile "$rel"
+    fi
     return 0
   fi
 
   if [[ "$DRY_RUN" -eq 1 ]]; then
     log "packages: dry-run would write $rel"
     rm -f "$tmerged"
+    if [[ -n "$lock" ]]; then
+      reconcile_lockfile "$rel"
+    fi
     return 0
   fi
 
@@ -149,16 +190,11 @@ merge_one_package_json() {
   rm -f "$tmerged"
   log "packages: wrote merged $rel"
 
-  if [[ -n "$lock" && "$REFRESH_LOCKS" -eq 1 ]]; then
-    local lock_dir="$ROOT/$dir"
-    log "packages: refreshing $dir/$lock (npm install; pinned Node 20)"
-    (cd "$lock_dir" && npm install)
-    if [[ "$VERIFY_NPM_CI" -eq 1 ]]; then
-      log "packages: verify npm ci in $dir"
-      (cd "$lock_dir" && npm ci)
+  if [[ -n "$lock" ]]; then
+    reconcile_lockfile "$rel"
+    if [[ "$REFRESH_LOCKS" -eq 0 && "$VERIFY_NPM_CI" -eq 0 ]] && ! lock_needs_recovery "${dir}/${lock}"; then
+      log "packages: $rel changed — pass --refresh-locks [--verify-npm-ci] to update $dir/$lock"
     fi
-  elif [[ -n "$lock" ]]; then
-    log "packages: $rel changed — pass --refresh-locks [--verify-npm-ci] to update $dir/$lock"
   fi
 }
 

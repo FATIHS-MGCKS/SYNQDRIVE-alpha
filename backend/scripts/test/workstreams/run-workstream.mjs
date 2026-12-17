@@ -5,11 +5,20 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const WORKSTREAMS_DIR = path.dirname(fileURLToPath(import.meta.url));
-const BACKEND_ROOT = path.resolve(WORKSTREAMS_DIR, '../..');
-const REPO_ROOT = path.resolve(BACKEND_ROOT, '../..');
+
+export function resolveBackendRoot(workstreamsDir = WORKSTREAMS_DIR) {
+  return path.resolve(workstreamsDir, '../../..');
+}
+
+export function resolveRepoRoot(workstreamsDir = WORKSTREAMS_DIR) {
+  return path.resolve(resolveBackendRoot(workstreamsDir), '..');
+}
+
+const BACKEND_ROOT = resolveBackendRoot();
+const REPO_ROOT = resolveRepoRoot();
 
 const ID_RE = /^[a-z][a-z0-9-]{0,62}$/;
 
@@ -114,18 +123,14 @@ function runNodeTest(relPath) {
 }
 
 function runNpmScript(scriptName) {
-  if (!ID_RE.test(scriptName.replace(/:/g, '-'))) {
+  if (!/^[a-z0-9][a-z0-9:@._-]*$/i.test(scriptName)) {
     fail(`invalid npm script name: ${scriptName}`);
   }
   const pkg = loadJson(path.join(BACKEND_ROOT, 'package.json'));
   if (!pkg.scripts?.[scriptName]) {
     fail(`npm script not defined: ${scriptName}`);
   }
-  const npm = process.env.npm_execpath;
-  if (!npm) {
-    fail('npm_execpath missing — invoke via npm run test:workstream');
-  }
-  const r = spawnSync(process.execPath, [npm, 'run', scriptName], {
+  const r = spawnSync('npm', ['run', scriptName], {
     cwd: BACKEND_ROOT,
     stdio: 'inherit',
     env: process.env,
@@ -186,4 +191,10 @@ function main() {
   }
 }
 
-main();
+const isCli =
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (isCli) {
+  main();
+}
