@@ -22,3 +22,42 @@ test('merge fails on conflicting script key', () => {
     ),
   );
 });
+
+test('merge fails on delete vs modify script key', () => {
+  assert.throws(() =>
+    mergePackageJsonObjects(
+      { scripts: { foo: 'a' } },
+      { scripts: {} },
+      { scripts: { foo: 'b' } },
+    ),
+  );
+});
+
+test('merge fails on conflicting top-level license field', () => {
+  assert.throws(() =>
+    mergePackageJsonObjects(
+      { license: 'A' },
+      { license: 'B' },
+      { license: 'C' },
+    ),
+  );
+});
+
+test('unilateral script deletion wins when other side unchanged', () => {
+  const merged = mergePackageJsonObjects(
+    { scripts: { a: '1', drop: 'x' } },
+    { scripts: { a: '1' } },
+    { scripts: { a: '1', drop: 'x' } },
+  );
+  assert.equal(merged.scripts.a, '1');
+  assert.equal(merged.scripts.drop, undefined);
+});
+
+test('does not silently restore key deleted on our side', () => {
+  const merged = mergePackageJsonObjects(
+    { scripts: { stale: 'run' } },
+    { scripts: {} },
+    { scripts: { stale: 'run' } },
+  );
+  assert.equal(merged.scripts.stale, undefined);
+});
