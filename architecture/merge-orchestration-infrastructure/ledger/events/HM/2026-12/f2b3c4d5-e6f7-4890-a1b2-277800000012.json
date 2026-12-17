@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f2b3c4d5-e6f7-4890-a1b2-277800000012",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-17T13:40:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P4-P4B-SCOPE",
+      "2026-12-17",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "(PR pending)",
+      "branch `cursor/hm-p4b-scope-29cb`; PostgreSQL current-state persistence scope",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P4-B scope admission after P4-A merge",
+      "[`evidence/HM_P4_P4B_SCOPE_2026-12-17.md`](../high-mobility/evidence/HM_P4_P4B_SCOPE_2026-12-17.md)",
+      "exact-head CI pending on scope PR HEAD",
+      "P4-B independent reviews"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P4_P4B_SCOPE_2026-12-17.md",
+    "architecture/high-mobility/evidence/HM_P4_P4A_IMPLEMENTATION_2026-12-17.md",
+    "architecture/high-mobility/plans/HM_MASTER_IMPLEMENTATION_PLAN.md"
+  ]
+}

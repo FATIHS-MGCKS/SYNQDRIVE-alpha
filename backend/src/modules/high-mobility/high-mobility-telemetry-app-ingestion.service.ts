@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
 import type { HmNormalizedTelemetryDto, HmStreamSyncLogDto } from './dto/high-mobility.dto';
-import { extractHmSignalValue, resolveHmSignalEntry } from './high-mobility-mqtt-payload.util';
+import { normalizeHmMqttTelemetryPayload } from './high-mobility-telemetry-normalize.util';
 import { capRawPayload } from '@shared/utils/json-payload.util';
 
 /**
@@ -62,7 +62,14 @@ export class HighMobilityTelemetryAppIngestionService {
         }).catch(() => null)
       : null;
 
-    const normalized = this.normalizePayload(messageId, vin, hmRecord?.id ?? null, topic, messageTimestamp, parsedPayload ?? {});
+    const normalized = normalizeHmMqttTelemetryPayload(
+      messageId,
+      vin,
+      hmRecord?.id ?? null,
+      topic,
+      messageTimestamp,
+      parsedPayload ?? {},
+    );
 
     await this.persistLog({
       messageId, topic, messageTimestamp, ingestStatus: 'STORED', isDuplicate: false,
@@ -145,94 +152,6 @@ export class HighMobilityTelemetryAppIngestionService {
     if (!ts) return null;
     const d = new Date(ts as string);
     return isNaN(d.getTime()) ? null : d;
-  }
-
-  private normalizePayload(messageId: string, vin: string | null, hmVehicleId: string | null,
-    topic: string, messageTimestamp: Date, payload: Record<string, unknown>): HmNormalizedTelemetryDto {
-    // MQTT V2 payloads ship signals under `data` with full-qualified capability IDs
-    // (e.g. `vehicle_location.get.coordinates`). The old REST-style aliases
-    // (`location.get.location`, `odometer.get.mileage`, …) almost never matched
-    // a Mercedes fleet-cleared payload, so every normalized field silently
-    // collapsed to null. resolveHmSignalEntry() walks the keyed object and
-    // returns the signal entry regardless of whether it sits at the top level
-    // or nested under `data`/`properties`.
-    const props = (payload?.data ?? payload?.properties ?? {}) as Record<string, any>;
-    const getEntry = (keys: string[]): unknown => {
-      for (const k of keys) {
-        const entry = resolveHmSignalEntry(payload, k);
-        if (entry !== null && entry !== undefined) return entry;
-      }
-      return null;
-    };
-    const getVal = (keys: string[]): any => extractHmSignalValue(getEntry(keys));
-    const getNum = (keys: string[]): number | null => {
-      const v = getVal(keys);
-      if (v === null || v === undefined) return null;
-      const n = Number(v);
-      return Number.isFinite(n) ? n : null;
-    };
-
-    // Vehicle location is delivered as `{ latitude, longitude, altitude? }`
-    // either on the value directly or wrapped as `{ value: { lat, lng } }`.
-    const locationVal = getVal([
-      'vehicle_location.get.coordinates',
-      'vehicle_location.coordinates',
-      'location.get.location',
-      'location',
-    ]);
-    const latitude = locationVal && typeof locationVal === 'object'
-      ? Number(locationVal.latitude ?? locationVal.lat ?? NaN)
-      : NaN;
-    const longitude = locationVal && typeof locationVal === 'object'
-      ? Number(locationVal.longitude ?? locationVal.lng ?? NaN)
-      : NaN;
-
-    return {
-      messageId, vin: vin ?? '', hmVehicleId, topic,
-      messageTimestamp: messageTimestamp.toISOString(),
-      latitude: Number.isFinite(latitude) ? latitude : null,
-      longitude: Number.isFinite(longitude) ? longitude : null,
-      speedKmh: getNum([
-        'vehicle_status.get.speed',
-        'vehicle_speed.get.vehicle_speed',
-        'vehicle_speed',
-      ]),
-      ignitionOn: (() => {
-        const v = getVal([
-          'vehicle_status.get.ignition',
-          'ignition.get.status',
-          'ignition.status',
-          'ignition_status',
-        ]);
-        if (v === null || v === undefined) return null;
-        if (typeof v === 'boolean') return v;
-        if (typeof v === 'string') return ['on', 'true', 'accessory', 'running'].includes(v.toLowerCase());
-        return Boolean(v);
-      })(),
-      odometerId: getNum([
-        'diagnostics.get.odometer',
-        'odometer.get.mileage',
-        'odometer.mileage',
-        'odometer',
-      ]),
-      fuelLevelPercent: getNum([
-        'diagnostics.get.fuel_level',
-        'fueling.get.fuel_level',
-        'fueling.fuel_level',
-        'fuel_level',
-      ]),
-      batteryVoltage: getNum([
-        'diagnostics.get.battery_voltage',
-        'diagnostics.battery_voltage',
-        'battery_voltage',
-      ]),
-      engineCoolantTemperatureC: getNum([
-        'diagnostics.get.engine_coolant_temperature',
-        'diagnostics.engine_coolant_temperature',
-        'engine_coolant_temperature',
-      ]),
-      rawSignals: props,
-    };
   }
 
   private buildSummary(dto: HmNormalizedTelemetryDto): Record<string, unknown> {

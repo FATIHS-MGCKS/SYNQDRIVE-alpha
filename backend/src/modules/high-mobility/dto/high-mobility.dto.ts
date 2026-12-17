@@ -281,6 +281,16 @@ export interface HmStreamSyncLogDto {
 
 // ── Phase 2: Normalized telemetry signal (source-agnostic staging) ──
 
+/** NC-06.1 attribution contract (P4-A); wired into persistence in P4-B+. */
+export interface HmTelemetryProvenance {
+  provider: 'HIGH_MOBILITY';
+  appContainerType: 'HM_TELEMETRY_APP' | 'HM_HEALTH_APP';
+  schemaVersion: string | null;
+  eventTimeIso: string;
+  ingestionTimeIso: string;
+  authorizedLinkId: string | null;
+}
+
 export interface HmNormalizedTelemetryDto {
   messageId: string;
   vin: string;
