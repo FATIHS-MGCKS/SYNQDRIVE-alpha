@@ -20,4 +20,4 @@ CREATE INDEX "platform_dashboard_historical_retention_purge_runs_org_started_idx
 
 ALTER TABLE "platform_dashboard_historical_retention_purge_runs"
     ADD CONSTRAINT "platform_dashboard_historical_retention_purge_runs_organization_id_fkey"
-    FOREIGN KEY ("organization_id") REFERENCES "Organization"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+    FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE SET NULL ON UPDATE CASCADE;
