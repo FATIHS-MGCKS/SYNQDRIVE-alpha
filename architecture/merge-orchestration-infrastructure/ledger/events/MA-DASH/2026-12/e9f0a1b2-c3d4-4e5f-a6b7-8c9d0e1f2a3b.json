@@ -10,14 +10,14 @@
       "2026-12-17",
       "Master Dashboard V2 P7",
       "[#2769](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2769)",
-      "merge `84911e05a`; certified feature HEAD `8e0f07210`; attest PR pending; **MCE V1.1** · fragments-only",
+      "merge `84911e05a`; attest [#2770](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2770) @ `5bf992878`; closeout PR pending; **MCE V1.1** · fragments-only",
       "**MERGED**",
       "**NO**",
       "**NOT_CLAIMED**",
       "P7-RET-01, P7-PRIV-01; feature CI **117/117** @ `8e0f07210`",
       "[`P7_PR3_MERGE_COMPLETION_2026-12-17.md`](../../platform-admin/evidence/P7_PR3_MERGE_COMPLETION_2026-12-17.md)",
-      "`EVIDENCE_COMPLETE_OK`; independent review **PASS**",
-      "MAD-55 closeout DAG"
+      "attest **35/35** @ `de1d17ef4`; `EVIDENCE_COMPLETE_OK`",
+      "—"
     ]
   },
   "refs": [
