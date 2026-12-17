@@ -78,6 +78,29 @@ describe('master-dashboard-v2-contract (P3-CON-01)', () => {
     expect(ok).toBe(true);
   });
 
+  it('validates historical-series.v1.json against historical-series.schema.json (P7-PR5)', () => {
+    const aggregateSchema = readJson(
+      'architecture/platform-admin/contracts/master-dashboard-v2/historical/historical-aggregate-value.v1.schema.json',
+    );
+    const aggregateSchemaId =
+      'https://synqdrive.eu/schemas/master-dashboard-v2/historical-aggregate-value.v1.json';
+    if (!ajv.getSchema(aggregateSchemaId)) {
+      ajv.addSchema(aggregateSchema as object);
+    }
+    const seriesSchema = readJson(
+      'architecture/platform-admin/contracts/master-dashboard-v2/sections/historical-series.schema.json',
+    );
+    const seriesFixture = readJson(
+      'architecture/platform-admin/contracts/master-dashboard-v2/fixtures/historical-series.v1.json',
+    );
+    const validateSeries = ajv.compile(seriesSchema as object);
+    const ok = validateSeries(seriesFixture);
+    if (!ok) {
+      throw new Error(ajv.errorsText(validateSeries.errors));
+    }
+    expect(ok).toBe(true);
+  });
+
   it('validates historical-fact-record.v1.json against historical-fact-record.v1.schema.json (P7-PR1)', () => {
     const historicalSchema = readJson(
       'architecture/platform-admin/contracts/master-dashboard-v2/historical/historical-fact-record.v1.schema.json',

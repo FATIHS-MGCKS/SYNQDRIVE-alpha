@@ -19046,6 +19046,7 @@ model PlatformDashboardHistoricalAggregate {
 
   @@unique([organizationId, factType, subjectId, bucketGrain, bucketStartUtc], map: "platform_dashboard_historical_aggregate_natural_key")
   @@index([organizationId, bucketGrain, bucketStartUtc])
+  @@index([organizationId, factType, subjectId, bucketGrain, bucketStartUtc], map: "platform_dashboard_historical_aggregate_trend_series_idx")
   @@map("platform_dashboard_historical_aggregate")
 }
 
