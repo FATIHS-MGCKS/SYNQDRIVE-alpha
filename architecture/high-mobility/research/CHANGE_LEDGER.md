@@ -41,4 +41,5 @@
 | 2026-12-17 | P4-A implementation: mapping contract + normalize util (MCE fragments-only) | #2778 `c91d27cc6`; cert HEAD `2bf410b10` |
 | 2026-12-17 | P4-B scope: PostgreSQL current-state persistence admission | #2782 `234dada29`; cert HEAD `0771d9465` |
 | 2026-12-17 | P4-B independent reviews (scope PASS) | #2783 `d63e69ab3`; cert HEAD `94bc0cf4a` |
-| 2026-12-17 | P4-B implementation: PG current-state persistence + migration | branch `cursor/hm-p4b-implementation-29cb` (open) |
+| 2026-12-17 | P4-B implementation: PG current-state persistence + migration | #2784 `5d33a2609`; cert HEAD `c484104ab` |
+| 2026-12-17 | P4-C scope: ClickHouse historical stream admission | branch `cursor/hm-p4c-scope-29cb` (open) |
