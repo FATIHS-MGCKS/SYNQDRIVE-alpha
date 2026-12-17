@@ -24,4 +24,4 @@ TRUNCATE TABLE platform_dashboard_historical_fact;
 
 ## Production
 
-No automatic data repair. Forward recovery = re-enable flag + backfill (P7-PR4) when admitted.
+No automatic data repair. Forward recovery = `MASTER_DASHBOARD_HISTORICAL_BACKFILL_ENABLED=1` + clear `MASTER_DASHBOARD_HISTORICAL_AGG_DISABLED` (bounded 31d / 500k rows per run).

@@ -7,6 +7,8 @@ import { MasterDashboardHistoricalAggregationSchedulerService } from './master-d
 import { MasterDashboardHistoricalRetentionRepository } from './master-dashboard-historical-retention.repository';
 import { MasterDashboardHistoricalRetentionProcessorService } from './master-dashboard-historical-retention.processor.service';
 import { MasterDashboardHistoricalRetentionSchedulerService } from './master-dashboard-historical-retention.scheduler.service';
+import { MasterDashboardHistoricalBackfillProcessorService } from './master-dashboard-historical-backfill.processor.service';
+import { MasterDashboardHistoricalBackfillSchedulerService } from './master-dashboard-historical-backfill.scheduler.service';
 
 @Module({
   imports: [PrismaModule, SchedulerLeaderElectionModule],
@@ -17,10 +19,13 @@ import { MasterDashboardHistoricalRetentionSchedulerService } from './master-das
     MasterDashboardHistoricalRetentionRepository,
     MasterDashboardHistoricalRetentionProcessorService,
     MasterDashboardHistoricalRetentionSchedulerService,
+    MasterDashboardHistoricalBackfillProcessorService,
+    MasterDashboardHistoricalBackfillSchedulerService,
   ],
   exports: [
     MasterDashboardHistoricalAggregationProcessorService,
     MasterDashboardHistoricalRetentionProcessorService,
+    MasterDashboardHistoricalBackfillProcessorService,
   ],
 })
 export class MasterDashboardHistoricalModule {}
