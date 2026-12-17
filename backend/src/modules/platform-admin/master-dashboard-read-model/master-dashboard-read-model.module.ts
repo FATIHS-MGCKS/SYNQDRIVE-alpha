@@ -25,6 +25,8 @@ import { BillingDashboardKpiReadController } from './ports/billing-dashboard-kpi
 import { BILLING_DASHBOARD_KPI_PORT } from './ports/billing-dashboard-kpi.port';
 import { MASTER_DASHBOARD_INTEGRATION_SIGNAL_PORT } from './ports/integration-signal.port';
 import { MasterDashboardIntegrationSignalProducerAdapter } from './ports/integration-signal-producer.adapter';
+import { MasterDashboardHistoricalModule } from '../master-dashboard-historical/master-dashboard-historical.module';
+import { MasterDashboardHistoricalTrendReadController } from './historical/master-dashboard-historical-trend-read.controller';
 
 @Module({
   imports: [
@@ -36,8 +38,9 @@ import { MasterDashboardIntegrationSignalProducerAdapter } from './ports/integra
     DimoModule,
     ObservabilityModule,
     forwardRef(() => BillingModule),
+    MasterDashboardHistoricalModule,
   ],
-  controllers: [BillingDashboardKpiReadController],
+  controllers: [BillingDashboardKpiReadController, MasterDashboardHistoricalTrendReadController],
   providers: [
     MasterDashboardConnectivitySectionReader,
     MasterDashboardExecutiveKpiReader,
