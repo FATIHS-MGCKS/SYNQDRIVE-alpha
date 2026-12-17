@@ -7,6 +7,8 @@
 | Owner decision | **OD-MD-P7-BACKFILL** (31d window; 500k fact rows/run; checkpointed idempotent) |
 | Predecessor | P7-PR3 DAG closed on `main` @ `cdfdc41f4` |
 | Governance | **GOVERNANCE_REFRESH=V1.2** · **MCE_V1_1_ADOPTION=ACTIVE** · fragments-only attest/closeout |
+| Feature PR | [#2772](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2772) → `main` @ `3be8f1bd6` |
+| Certified feature HEAD | `a5e0d1bd16c611a7f178474e27ca10f7b74cb902` |
 
 ## Delivered (feature PR)
 
