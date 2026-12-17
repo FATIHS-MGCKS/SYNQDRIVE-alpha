@@ -10,6 +10,10 @@ export const MASTER_DASHBOARD_HISTORICAL_CONTRACT_V1_ENV =
 export const MASTER_DASHBOARD_HISTORICAL_AGG_DISABLED_ENV =
   'MASTER_DASHBOARD_HISTORICAL_AGG_DISABLED' as const;
 
+/** Kill switch for retention / erasure jobs (P7-PR3); default allows wiring tests only. */
+export const MASTER_DASHBOARD_HISTORICAL_RETENTION_DISABLED_ENV =
+  'MASTER_DASHBOARD_HISTORICAL_RETENTION_DISABLED' as const;
+
 export const MASTER_DASHBOARD_DEFAULT_REPORTING_TIME_ZONE = 'Europe/Berlin' as const;
 
 export function isMasterDashboardHistoricalContractV1Enabled(
@@ -23,4 +27,20 @@ export function isMasterDashboardHistoricalAggregationDisabled(
 ): boolean {
   const raw = env[MASTER_DASHBOARD_HISTORICAL_AGG_DISABLED_ENV];
   return raw === '1' || raw === 'true';
+}
+
+export function isMasterDashboardHistoricalRetentionDisabled(
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
+  const raw = env[MASTER_DASHBOARD_HISTORICAL_RETENTION_DISABLED_ENV];
+  return raw === '1' || raw === 'true';
+}
+
+export function shouldRunMasterDashboardHistoricalRetentionJobs(
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
+  return (
+    isMasterDashboardHistoricalContractV1Enabled(env) &&
+    !isMasterDashboardHistoricalRetentionDisabled(env)
+  );
 }
