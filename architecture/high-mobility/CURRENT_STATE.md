@@ -71,4 +71,5 @@ See `plans/P0_FINDINGS.md` and `contradictions/KNOWLEDGE_GAPS.md`.
 | 2026-12-17 | HM-P4 P4-B scope | [#2782](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2782) `234dada29` — [`evidence/HM_P4_P4B_SCOPE_2026-12-17.md`](evidence/HM_P4_P4B_SCOPE_2026-12-17.md) |
 | 2026-12-17 | HM-P4 P4-B independent reviews | [#2783](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2783) `d63e69ab3` — [`evidence/HM_P4_P4B_INDEPENDENT_TECHNICAL_REVIEW_2026-12-17.md`](evidence/HM_P4_P4B_INDEPENDENT_TECHNICAL_REVIEW_2026-12-17.md) |
 | 2026-12-17 | HM-P4 P4-B implementation | [#2784](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2784) `5d33a2609` — [`evidence/HM_P4_P4B_IMPLEMENTATION_2026-12-17.md`](evidence/HM_P4_P4B_IMPLEMENTATION_2026-12-17.md) |
-| 2026-12-17 | HM-P4 P4-C scope (open) | ClickHouse historical handoff admission — [`evidence/HM_P4_P4C_SCOPE_2026-12-17.md`](evidence/HM_P4_P4C_SCOPE_2026-12-17.md) |
+| 2026-12-17 | HM-P4 P4-C scope | [#2788](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2788) `a313625d8` — [`evidence/HM_P4_P4C_SCOPE_2026-12-17.md`](evidence/HM_P4_P4C_SCOPE_2026-12-17.md) |
+| 2026-12-17 | HM-P4 P4-C independent reviews (open) | Scope PASS — branch `cursor/hm-p4c-independent-reviews-29cb` |
