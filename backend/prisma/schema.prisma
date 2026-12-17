@@ -18525,6 +18525,11 @@ model HmLatestTelemetryState {
   id               String             @id @default(uuid())
   vin              String
   appContainerType HmAppContainerType @default(HM_TELEMETRY_APP) @map("app_container_type")
+  organizationId         String?   @map("organization_id")
+  vehicleDataSourceLinkId String?  @map("vehicle_data_source_link_id")
+  telemetryProvider      String    @default("HIGH_MOBILITY") @map("telemetry_provider")
+  telemetrySchemaVersion String?   @map("telemetry_schema_version")
+  lastEventAt            DateTime? @map("last_event_at")
   hmVehicleId      String?            @map("hm_vehicle_id")
   lastMessageId    String?            @map("last_message_id")
   lastReceivedAt   DateTime           @map("last_received_at")
@@ -18542,6 +18547,8 @@ model HmLatestTelemetryState {
   @@unique([vin, appContainerType], name: "uq_hm_latest_telemetry_vin_app")
   @@index([vin])
   @@index([appContainerType])
+  @@index([organizationId])
+  @@index([vehicleDataSourceLinkId])
   @@map("hm_latest_telemetry_states")
 }
 
