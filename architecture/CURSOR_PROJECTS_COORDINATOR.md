@@ -526,6 +526,9 @@ Check GitHub mergeability (and local `git merge-tree` / test merge when needed) 
 - Before ending a turn while a PR waits on merge
 - After detecting `origin/main` advancement relevant to the PR base
 - **Immediately before** merge execution (§20)
+- **Before pushing** a certification candidate: `node architecture/scripts/mce/mce-certification-preflight.mjs` (MCE V1.3 — non-mutating; detects `VERIFIED_CONFLICT` before remote CI)
+
+During existing CI status polls, also classify mergeability vs current `origin/main` via `architecture/scripts/mce/mce-mergeability.mjs` / `mce-cancel-obsolete-ci.mjs` (`coordinatorCiMonitor`). States: `MERGEABLE`, `VERIFIED_CONFLICT`, `UNKNOWN`, `UNRELATED_MAIN_ADVANCEMENT` — never treat `UNKNOWN` or unrelated main advance as conflict. If certification-invalidating recovery replaces HEAD, cancel only **queued/in_progress** runs for the **obsolete HEAD** on the **owned PR** (`MCE_CI_CANCEL_AUTHORIZED=1`); record `CANCELLED_OBSOLETE` (never PASS). Playbook: [`MCE_V1_3_EARLY_CONFLICT_DETECTION_PLAYBOOK.md`](platform-reorientation/audits/merge-ci-efficiency/evidence/MCE_V1_3_EARLY_CONFLICT_DETECTION_PLAYBOOK.md).
 
 ### 18.2 Automatic investigation triggers
 
