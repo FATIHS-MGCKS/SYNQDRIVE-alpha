@@ -31,6 +31,25 @@ test('semantic conflict on same script key fails closed', () => {
   );
 });
 
+test('production-database-guard manifest matches backend/package.json', () => {
+  const pkgSha = spawnSync('sha256sum', [path.join(REPO_ROOT, 'backend/package.json')], {
+    encoding: 'utf8',
+  })
+    .stdout.split(/\s+/)[0]
+    .trim();
+  const manifestLine = fs
+    .readFileSync(
+      path.join(
+        REPO_ROOT,
+        'backend/scripts/ops/contracts/production-database-guard-bundle.manifest.sha256',
+      ),
+      'utf8',
+    )
+    .split('\n')
+    .find((l) => l.includes('backend/package.json'));
+  assert.ok(manifestLine?.startsWith(pkgSha), `manifest pin drift: pkg=${pkgSha} line=${manifestLine}`);
+});
+
 test('manifest regen dry-run is deterministic id list', () => {
   const a = regeneratePinnedSha256Manifests({ dryRun: true, repoRoot: REPO_ROOT });
   const b = regeneratePinnedSha256Manifests({ dryRun: true, repoRoot: REPO_ROOT });
