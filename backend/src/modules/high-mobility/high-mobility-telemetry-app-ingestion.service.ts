@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
 import type { HmNormalizedTelemetryDto, HmStreamSyncLogDto } from './dto/high-mobility.dto';
 import { normalizeHmMqttTelemetryPayload } from './high-mobility-telemetry-normalize.util';
-import { capRawPayload } from '@shared/utils/json-payload.util';
+import { HighMobilityTelemetryCurrentStateService } from './high-mobility-telemetry-current-state.service';
 
 /**
  * HighMobilityTelemetryAppIngestionService
@@ -18,7 +18,10 @@ import { capRawPayload } from '@shared/utils/json-payload.util';
 export class HighMobilityTelemetryAppIngestionService {
   private readonly logger = new Logger(HighMobilityTelemetryAppIngestionService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly telemetryCurrentState: HighMobilityTelemetryCurrentStateService,
+  ) {}
 
   async ingest(rawMessage: {
     messageId: string;
@@ -77,22 +80,47 @@ export class HighMobilityTelemetryAppIngestionService {
       errorMessage: null, hmVehicleId: hmRecord?.id ?? null, vin,
     });
 
-    if (vin) {
-      await this.upsertLatestTelemetryState(vin, hmRecord?.id ?? null, messageId, receivedAt, normalized).catch(err =>
-        this.logger.warn(`[HM Telemetry-APP] Failed to upsert latest telemetry state for VIN ${vin}: ${err?.message}`),
-      );
-
-      // Flip streamingState to CONNECTED the first time a valid MQTT payload
-      // is ingested. Keeps the HM vehicle record consistent with actual
-      // streaming reality so the UI no longer shows NOT_CONFIGURED forever.
-      if (hmRecord && hmRecord.streamingState !== 'CONNECTED') {
-        await this.prisma.highMobilityVehicle.update({
-          where: { id: hmRecord.id },
-          data: { streamingState: 'CONNECTED', updatedAt: new Date() },
-        }).catch(err =>
-          this.logger.debug(`[HM Telemetry-APP] Failed to flip streamingState for ${vin}: ${err?.message}`),
+    if (vin && hmRecord?.organizationId && hmRecord.id) {
+      const link = await this.telemetryCurrentState
+        .resolveActiveFullTelemetryLink(hmRecord.id, hmRecord.organizationId)
+        .catch(() => null);
+      if (link) {
+        const schemaVersion =
+          typeof parsedPayload?.schema_version === 'string'
+            ? parsedPayload.schema_version
+            : typeof parsedPayload?.version === 'string'
+              ? parsedPayload.version
+              : null;
+        await this.telemetryCurrentState
+          .upsertFromNormalized({
+            vin,
+            hmVehicleId: hmRecord.id,
+            organizationId: hmRecord.organizationId,
+            vehicleDataSourceLinkId: link.id,
+            messageId,
+            receivedAt,
+            normalized,
+            schemaVersion,
+          })
+          .catch(err =>
+            this.logger.warn(
+              `[HM Telemetry-APP] Failed to upsert latest telemetry state for VIN ${vin}: ${err?.message}`,
+            ),
+          );
+      } else {
+        this.logger.debug(
+          `[HM Telemetry-APP] No active HM_FULL_TELEMETRY link for VIN ${vin} — skip current-state (P4-B identity scope)`,
         );
       }
+    }
+
+    if (vin && hmRecord && hmRecord.streamingState !== 'CONNECTED') {
+      await this.prisma.highMobilityVehicle.update({
+        where: { id: hmRecord.id },
+        data: { streamingState: 'CONNECTED', updatedAt: new Date() },
+      }).catch(err =>
+        this.logger.debug(`[HM Telemetry-APP] Failed to flip streamingState for ${vin}: ${err?.message}`),
+      );
     }
 
     if (hmRecord) {
@@ -161,42 +189,6 @@ export class HighMobilityTelemetryAppIngestionService {
     if (dto.speedKmh !== null) s.speedKmh = dto.speedKmh;
     if (dto.ignitionOn !== null) s.ignition = dto.ignitionOn;
     return s;
-  }
-
-  private async upsertLatestTelemetryState(
-    vin: string,
-    hmVehicleId: string | null,
-    messageId: string,
-    receivedAt: Date,
-    normalized: HmNormalizedTelemetryDto,
-  ): Promise<void> {
-    // Merge accumulated raw signals across MQTT messages — a single message
-    // only carries one capability group, so blindly overwriting would drop
-    // older groups (fuel_level, ignition, etc.) as soon as a location-only
-    // message arrives.
-    const existing = await (this.prisma as any).hmLatestTelemetryState
-      .findUnique({
-        where: { uq_hm_latest_telemetry_vin_app: { vin, appContainerType: 'HM_TELEMETRY_APP' } },
-      })
-      .catch(() => null);
-
-    const prevRaw = (existing?.rawSignalsJson as Record<string, any> | null) ?? {};
-    const mergedRaw = capRawPayload({ ...prevRaw, ...(normalized.rawSignals ?? {}) });
-
-    const base = {
-      hmVehicleId: hmVehicleId ?? undefined, lastMessageId: messageId, lastReceivedAt: receivedAt,
-      latitude: normalized.latitude ?? undefined, longitude: normalized.longitude ?? undefined,
-      speedKmh: normalized.speedKmh ?? undefined, ignitionOn: normalized.ignitionOn ?? undefined,
-      odometerKm: normalized.odometerId ?? undefined,
-      fuelLevelPercent: normalized.fuelLevelPercent ?? undefined,
-      batteryVoltage: normalized.batteryVoltage ?? undefined,
-      rawSignalsJson: mergedRaw as any,
-    };
-    await (this.prisma as any).hmLatestTelemetryState.upsert({
-      where: { uq_hm_latest_telemetry_vin_app: { vin, appContainerType: 'HM_TELEMETRY_APP' } },
-      create: { vin, appContainerType: 'HM_TELEMETRY_APP', ...base },
-      update: base,
-    });
   }
 
   private async persistLog(data: {
