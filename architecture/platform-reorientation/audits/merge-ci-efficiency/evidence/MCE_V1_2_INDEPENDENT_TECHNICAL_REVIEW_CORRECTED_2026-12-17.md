@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|--------|
 | **Operation** | Bounded pre-merge correction on [#2775](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2775) |
-| **Certification HEAD (frozen)** | `b3c4022656c5a5f691b4c923220b0168097ca58f` |
+| **Certification HEAD (frozen)** | `85ff4ff714e880b824f59e29e649841508081089` |
 | **Supersedes** | `MCE_V1_2_INDEPENDENT_TECHNICAL_REVIEW_2026-12-17.md` |
 | **Date** | 2026-12-17 |
 

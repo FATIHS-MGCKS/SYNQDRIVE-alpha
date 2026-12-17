@@ -1,7 +1,7 @@
 # MCE V1.2 — Shared file decoupling — final report
 
 **Operation:** `SYNQDRIVE_MCE_V1_2_SHARED_FILE_DECOUPLING` · **Strategy:** OPTION_A_PLUS_B  
-**Certification HEAD (frozen):** `dc58d5c1b871ec390d9a3b2ee7af9da54fb727eb` (§18.4 — no post-freeze cosmetic commits)
+**Certification HEAD (frozen):** `85ff4ff714e880b824f59e29e649841508081089` (§18.4 — corrected pre-merge; no post-freeze cosmetic commits)
 
 | Owner field | Status |
 |-------------|--------|
