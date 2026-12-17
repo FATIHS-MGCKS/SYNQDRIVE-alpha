@@ -1,0 +1,6 @@
+{
+  "schema": "synqdrive.test.workstream.registry.v1",
+  "entries": {
+    "mce-pilot": "definitions/mce-pilot.workstream.json"
+  }
+}

@@ -22,3 +22,23 @@ test('merge fails on conflicting script key', () => {
     ),
   );
 });
+
+test('merge fails on delete vs modify script key', () => {
+  assert.throws(() =>
+    mergePackageJsonObjects(
+      { scripts: { foo: 'a' } },
+      { scripts: {} },
+      { scripts: { foo: 'b' } },
+    ),
+  );
+});
+
+test('merge fails on conflicting top-level license field', () => {
+  assert.throws(() =>
+    mergePackageJsonObjects(
+      { license: 'A' },
+      { license: 'B' },
+      { license: 'C' },
+    ),
+  );
+});

@@ -1,0 +1,22 @@
+{
+  "schema": "synqdrive.test.workstream.definition.v1",
+  "workstreamId": "mce-pilot",
+  "description": "MCE V1.2 pilot — structured package merge + runner smoke (not a production certification matrix)",
+  "suites": [
+    {
+      "suiteId": "package-json-merge-unit",
+      "runner": "nodeTest",
+      "path": "architecture/scripts/mce/mce-package-json-merge.test.mjs"
+    },
+    {
+      "suiteId": "v1-2-acceptance",
+      "runner": "nodeTest",
+      "path": "architecture/scripts/mce/mce-v1-2-acceptance.test.mjs"
+    },
+    {
+      "suiteId": "workstream-runner-self",
+      "runner": "nodeTest",
+      "path": "backend/scripts/test/workstreams/run-workstream.test.mjs"
+    }
+  ]
+}

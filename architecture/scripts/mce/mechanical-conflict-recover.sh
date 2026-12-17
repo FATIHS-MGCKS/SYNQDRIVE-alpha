@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MCE P3 — idempotent mechanical conflict recovery (ledger / locks / guard).
+# MCE P3 + V1.2 — idempotent mechanical conflict recovery (ledger / packages / guard).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
@@ -8,9 +8,12 @@ MODE="all"
 DRY_RUN=0
 WRITE_LEDGER=0
 FORCE_LEGACY=0
+REFRESH_LOCKS=0
+VERIFY_NPM_CI=0
+PKG_PATHS=(backend/package.json frontend/package.json)
 
 usage() {
-  echo "usage: mechanical-conflict-recover.sh --mode ledger|locks|guard|all [--dry-run] [--write-ledger] [--force-legacy]" >&2
+  echo "usage: mechanical-conflict-recover.sh --mode ledger|locks|packages|guard|all [--dry-run] [--write-ledger] [--force-legacy] [--refresh-locks] [--verify-npm-ci]" >&2
 }
 
 while [[ $# -gt 0 ]]; do
@@ -19,6 +22,8 @@ while [[ $# -gt 0 ]]; do
     --dry-run) DRY_RUN=1; shift ;;
     --write-ledger) WRITE_LEDGER=1; shift ;;
     --force-legacy) FORCE_LEGACY=1; shift ;;
+    --refresh-locks) REFRESH_LOCKS=1; shift ;;
+    --verify-npm-ci) VERIFY_NPM_CI=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "unknown arg: $1" >&2; usage; exit 1 ;;
   esac
@@ -36,14 +41,11 @@ run() {
 recover_ledger() {
   log "ledger: fetch origin/main"
   run git -C "$ROOT" fetch origin main
-  local mb main_ledger cur_ledger
-  mb="$(git -C "$ROOT" merge-base HEAD origin/main)"
+  local main_ledger
   main_ledger="$(git -C "$ROOT" show "origin/main:${LEDGER_REL}")"
-  cur_ledger="$(cat "$ROOT/${LEDGER_REL}")"
 
-  local tmp_main tmp_out
+  local tmp_main
   tmp_main="$(mktemp)"
-  tmp_out="$(mktemp)"
   printf '%s' "$main_ledger" >"$tmp_main"
 
   node -e "
@@ -83,47 +85,114 @@ recover_ledger() {
     log "ledger: render dry-run OK (use --write-ledger for reconcile commit)"
     run node "$ROOT/architecture/scripts/moi/moi-ledger-render.mjs" >/dev/null
   fi
-  rm -f "$tmp_main" "$tmp_out"
+  rm -f "$tmp_main"
+}
+
+merge_one_package_json() {
+  local rel="$1"
+  local abs="$ROOT/$rel"
+  local dir name lock
+  dir="$(dirname "$rel")"
+  name="$(basename "$rel")"
+  if [[ "$name" == package.json ]]; then
+    lock="package-lock.json"
+  else
+    lock=""
+  fi
+
+  if [[ ! -f "$abs" ]] && ! git -C "$ROOT" ls-files -u -- "$rel" | grep -q .; then
+    log "packages: skip missing $rel"
+    return 0
+  fi
+
+  local tmerged
+  tmerged="$(mktemp)"
+  local use_index=0
+  if git -C "$ROOT" ls-files -u -- "$rel" | grep -q .; then
+    use_index=1
+    log "packages: merging $rel from git index stages (1=base,2=ours,3=theirs)"
+    if [[ "$DRY_RUN" -eq 1 ]]; then
+      node "$ROOT/architecture/scripts/mce/mce-package-json-merge.mjs" --from-index "$rel" "$tmerged" >/dev/null || {
+        rm -f "$tmerged"
+        return 1
+      }
+    else
+      node "$ROOT/architecture/scripts/mce/mce-package-json-merge.mjs" --from-index "$rel" "$tmerged"
+    fi
+  else
+    log "packages: three-way merge $rel (merge-base / branch / origin/main)"
+    local mb tbase tours ttheirs
+    mb="$(git -C "$ROOT" merge-base HEAD origin/main)"
+    tbase="$(mktemp)"
+    tours="$(mktemp)"
+    ttheirs="$(mktemp)"
+    git -C "$ROOT" show "${mb}:${rel}" >"$tbase" 2>/dev/null || echo '{}' >"$tbase"
+    cp "$abs" "$tours"
+    git -C "$ROOT" show "origin/main:${rel}" >"$ttheirs" 2>/dev/null || echo '{}' >"$ttheirs"
+    node "$ROOT/architecture/scripts/mce/mce-package-json-merge.mjs" "$tbase" "$tours" "$ttheirs" "$tmerged"
+    rm -f "$tbase" "$tours" "$ttheirs"
+  fi
+
+  if [[ -f "$abs" ]] && cmp -s "$abs" "$tmerged"; then
+    log "packages: $rel already reconciled"
+    rm -f "$tmerged"
+    return 0
+  fi
+
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    log "packages: dry-run would write $rel"
+    rm -f "$tmerged"
+    return 0
+  fi
+
+  cp "$tmerged" "$abs"
+  rm -f "$tmerged"
+  log "packages: wrote merged $rel"
+
+  if [[ -n "$lock" && "$REFRESH_LOCKS" -eq 1 ]]; then
+    local lock_dir="$ROOT/$dir"
+    log "packages: refreshing $dir/$lock (npm install; pinned Node 20)"
+    (cd "$lock_dir" && npm install)
+    if [[ "$VERIFY_NPM_CI" -eq 1 ]]; then
+      log "packages: verify npm ci in $dir"
+      (cd "$lock_dir" && npm ci)
+    fi
+  elif [[ -n "$lock" ]]; then
+    log "packages: $rel changed — pass --refresh-locks [--verify-npm-ci] to update $dir/$lock"
+  fi
+}
+
+recover_packages() {
+  run git -C "$ROOT" fetch origin main
+  for rel in "${PKG_PATHS[@]}"; do
+    merge_one_package_json "$rel"
+  done
 }
 
 recover_locks() {
-  run git -C "$ROOT" fetch origin main
-  local mb pkg="$ROOT/backend/package.json"
-  mb="$(git -C "$ROOT" merge-base HEAD origin/main)"
-  local tbase tours ttheirs
-  tbase="$(mktemp)"; tours="$(mktemp)"; ttheirs="$(mktemp)"
-  git -C "$ROOT" show "${mb}:backend/package.json" >"$tbase" 2>/dev/null || echo '{}' >"$tbase"
-  cp "$pkg" "$tours"
-  git -C "$ROOT" show "origin/main:backend/package.json" >"$ttheirs"
-  local tmerged
-  tmerged="$(mktemp)"
-  node "$ROOT/architecture/scripts/mce/mce-package-json-merge.mjs" "$tbase" "$tours" "$ttheirs" "$tmerged"
-  if cmp -s "$pkg" "$tmerged"; then
-    log "locks: backend/package.json already merged"
-  else
-    log "locks: writing merged backend/package.json"
-    if [[ "$DRY_RUN" -eq 0 ]]; then
-      cp "$tmerged" "$pkg"
-    fi
-    log "locks: run npm install + npm ci in backend/ (pinned Node) to refresh lockfile"
-  fi
-  rm -f "$tbase" "$tours" "$ttheirs" "$tmerged"
+  REFRESH_LOCKS=0
+  recover_packages
 }
 
 recover_guard() {
   local script="$ROOT/backend/scripts/ops/update-production-database-guard-bundle-manifest.sh"
   [[ -f "$script" ]] || { echo "missing $script" >&2; exit 1; }
-  log "guard: regenerate production-database-guard-bundle manifest"
-  run bash "$script"
+  log "guard: regenerate production-database-guard-bundle manifest (no hand-edited hashes)"
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    node "$ROOT/architecture/scripts/mce/mce-sha256-manifest-regen.mjs" --dry-run
+  else
+    bash "$script"
+  fi
 }
 
 case "$MODE" in
   ledger) recover_ledger ;;
   locks) recover_locks ;;
+  packages) recover_packages ;;
   guard) recover_guard ;;
   all)
     recover_ledger
-    recover_locks
+    recover_packages
     recover_guard
     ;;
   *) echo "invalid --mode $MODE" >&2; exit 1 ;;
