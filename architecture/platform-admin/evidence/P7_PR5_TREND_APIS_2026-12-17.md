@@ -23,4 +23,4 @@
 - Master Dashboard UI trend charts (P8-PR6).
 - Production deploy or enabling historical contract flags in any environment.
 
-Independent review: [`P7_PR5_INDEPENDENT_REVIEW_2026-12-17.md`](P7_PR5_INDEPENDENT_REVIEW_2026-12-17.md) **PASS**. Merge attestation MAD-58 + closeout MAD-59 per P7 DAG.
+Independent review: [`P7_PR5_INDEPENDENT_REVIEW_2026-12-17.md`](P7_PR5_INDEPENDENT_REVIEW_2026-12-17.md) **PASS**. **P7-PR5 DAG closed** (MAD-58/MAD-59).

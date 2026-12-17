@@ -2,7 +2,9 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
-| 2026-12-17 | P7-PR5 merge attestation (MAD-58); MOI `e6f7a8b9` fragments-only | attest PR |
+| 2026-12-17 | P7-PR5 closeout (MAD-59); DAG closed | closeout PR |
+| 2026-12-17 | P7-PR5 attest merged #2785 → `04c312051` (MAD-58) | `main` |
+| 2026-12-17 | P7-PR5 merge attestation (MAD-58); MOI `e6f7a8b9` fragments-only | attest PR #2785 |
 | 2026-12-17 | P7-PR5 merged #2781 → `312e33ddc` on `main`; MD gate @ `e6840fce4` | `main` |
 | 2026-12-17 | P7-PR5 trend APIs; MOI `d5e6f7a8` OPEN | feature PR |
 | 2026-12-17 | P7-PR4 closeout (MAD-57); DAG closed | closeout PR |
