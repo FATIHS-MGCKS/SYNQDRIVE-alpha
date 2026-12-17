@@ -14,6 +14,10 @@ export const MASTER_DASHBOARD_HISTORICAL_AGG_DISABLED_ENV =
 export const MASTER_DASHBOARD_HISTORICAL_RETENTION_DISABLED_ENV =
   'MASTER_DASHBOARD_HISTORICAL_RETENTION_DISABLED' as const;
 
+/** Explicit enable for bounded backfill (P7-PR4); default off per migration safety. */
+export const MASTER_DASHBOARD_HISTORICAL_BACKFILL_ENABLED_ENV =
+  'MASTER_DASHBOARD_HISTORICAL_BACKFILL_ENABLED' as const;
+
 export const MASTER_DASHBOARD_DEFAULT_REPORTING_TIME_ZONE = 'Europe/Berlin' as const;
 
 export function isMasterDashboardHistoricalContractV1Enabled(
@@ -42,5 +46,21 @@ export function shouldRunMasterDashboardHistoricalRetentionJobs(
   return (
     isMasterDashboardHistoricalContractV1Enabled(env) &&
     !isMasterDashboardHistoricalRetentionDisabled(env)
+  );
+}
+
+export function isMasterDashboardHistoricalBackfillEnabled(
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
+  return env[MASTER_DASHBOARD_HISTORICAL_BACKFILL_ENABLED_ENV] === '1';
+}
+
+export function shouldRunMasterDashboardHistoricalBackfillJobs(
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
+  return (
+    isMasterDashboardHistoricalContractV1Enabled(env) &&
+    isMasterDashboardHistoricalBackfillEnabled(env) &&
+    !isMasterDashboardHistoricalAggregationDisabled(env)
   );
 }

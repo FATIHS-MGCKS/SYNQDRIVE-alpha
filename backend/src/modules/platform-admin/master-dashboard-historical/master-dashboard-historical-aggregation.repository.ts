@@ -109,4 +109,34 @@ export class MasterDashboardHistoricalAggregationRepository {
       update: { lastBucketStartUtc },
     });
   }
+
+  async getCheckpointLastBucketStart(jobKey: string): Promise<Date | null> {
+    const row = await this.prisma.platformDashboardHistoricalAggCheckpoint.findUnique({
+      where: { jobKey },
+      select: { lastBucketStartUtc: true },
+    });
+    return row?.lastBucketStartUtc ?? null;
+  }
+
+  async countFactsInObservedWindow(params: {
+    bucketStartUtc: Date;
+    bucketEndUtc: Date;
+  }): Promise<number> {
+    return this.prisma.platformDashboardHistoricalFact.count({
+      where: {
+        observedAtUtc: {
+          gte: params.bucketStartUtc,
+          lte: params.bucketEndUtc,
+        },
+      },
+    });
+  }
+
+  async earliestFactObservedAtUtc(): Promise<Date | null> {
+    const row = await this.prisma.platformDashboardHistoricalFact.findFirst({
+      orderBy: { observedAtUtc: 'asc' },
+      select: { observedAtUtc: true },
+    });
+    return row?.observedAtUtc ?? null;
+  }
 }

@@ -79,6 +79,7 @@ export const SINGLETON_GLOBAL_SCHEDULER_NAMES = [
   'di_v0_m7a_road_assignment_shadow_v1',
   'master_dashboard_historical_agg',
   'master_dashboard_historical_retention',
+  'master_dashboard_historical_backfill',
 ] as const;
 
 export type SingletonGlobalSchedulerName =

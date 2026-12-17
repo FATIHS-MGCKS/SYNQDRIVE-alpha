@@ -2,7 +2,9 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
-| 2026-12-17 | P7-PR3 merge attestation (MAD-54); MOI `e9f0a1b2` fragments-only | attest PR |
+| 2026-12-17 | P7-PR4 bounded backfill (P7-MIG-03/04); MOI `f1e2d3c4` OPEN | feature PR |
+| 2026-12-17 | P7-PR3 closeout (MAD-55); DAG closed @ `cdfdc41f4` | closeout #2771 |
+| 2026-12-17 | P7-PR3 merge attestation (MAD-54); MOI `e9f0a1b2` fragments-only | attest PR #2770 |
 | 2026-12-17 | P7-PR3 merged #2769 → `84911e05a` on `main`; CI 117/117 @ `8e0f07210` | `main` |
 | 2026-12-16 | P7-PR2 merge attestation (MAD-52); MOI `d8e9f0a1` fragments-only | attest PR |
 | 2026-12-16 | P7-PR2 merged #2764 → `094c3631f` on `main`; MD cert gate @ `7839279c` | `main` |
