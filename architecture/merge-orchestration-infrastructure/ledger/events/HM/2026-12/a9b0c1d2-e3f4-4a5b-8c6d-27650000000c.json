@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a9b0c1d2-e3f4-4a5b-8c6d-27650000000c",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-17T06:10:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P3-PHASE-EXIT-MERGED",
+      "2026-12-17",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "[#2773](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2773)",
+      "merge `defb3fcba52545f4d595b15b5174a89d8b568d3b`; PR HEAD `8bccc11c9`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "`HM-P3_PHASE_EXIT=YES` on `main`",
+      "[`evidence/HM_P3_PHASE_EXIT_2026-12-17.md`](../high-mobility/evidence/HM_P3_PHASE_EXIT_2026-12-17.md)",
+      "CI gate (Master Dashboard certification) SUCCESS @ `8bccc11c9`",
+      "HM-P4 P4-A scope"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P3_PHASE_EXIT_2026-12-17.md",
+    "architecture/high-mobility/evidence/HM_P4_KICKOFF_SCOPE_2026-12-17.md"
+  ]
+}
