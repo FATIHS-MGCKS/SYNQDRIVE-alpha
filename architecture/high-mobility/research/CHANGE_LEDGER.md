@@ -33,4 +33,5 @@
 | 2026-12-15 | P3-D independent technical + security reviews (scope PASS); MCE fragment ledger recovery | #2732 `1f5902d29`; CI @ `7b5146828` |
 | 2026-12-16 | P3-D implementation: legacy upgrade PG + DIMO_PLUS_HM writer inventory (MCE hotfix fragments-only) | #2750 `09df2f856`; CI @ `2cd947769` |
 | 2026-12-16 | P3-E scope: DIMO + V2B regression matrix admission | #2761 `b69c0b60d`; CI @ `f131db3b9` |
-| 2026-12-16 | P3-E independent reviews (scope PASS) | branch `cursor/hm-p3e-independent-reviews-29cb` |
+| 2026-12-16 | P3-E independent reviews (scope PASS) | #2763 `cf39bdbbd`; CI @ `5a36bfbd4` |
+| 2026-12-16 | P3-E implementation: regression matrix gate + VO-5B P3D/P3E wiring (MCE fragments-only) | branch `cursor/hm-p3e-implementation-29cb` (open) |

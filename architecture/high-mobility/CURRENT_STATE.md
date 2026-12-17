@@ -64,3 +64,4 @@ See `plans/P0_FINDINGS.md` and `contradictions/KNOWLEDGE_GAPS.md`.
 | 2026-12-15 | HM-P3 P3-C impl | PG disconnect/offboard + `UNLINKED` history — [#2725](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2725) `6d92068a0` |
 | 2026-12-15 | HM-P3 P3-D scope | Legacy upgrade/rollback fixtures admission — [`evidence/HM_P3_P3D_SCOPE_2026-12-15.md`](evidence/HM_P3_P3D_SCOPE_2026-12-15.md) |
 | 2026-12-16 | HM-P3 P3-D implementation | Legacy cohort PG + writer inventory — [`evidence/HM_P3_P3D_IMPLEMENTATION_2026-12-16.md`](evidence/HM_P3_P3D_IMPLEMENTATION_2026-12-16.md) |
+| 2026-12-16 | HM-P3 P3-E implementation (open) | Regression matrix pin + VO-5B P3D/P3E wiring — [`evidence/HM_P3_P3E_IMPLEMENTATION_2026-12-16.md`](evidence/HM_P3_P3E_IMPLEMENTATION_2026-12-16.md) |
