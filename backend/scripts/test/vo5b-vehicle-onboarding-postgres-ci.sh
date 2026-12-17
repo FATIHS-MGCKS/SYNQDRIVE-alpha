@@ -17,6 +17,7 @@ export HM_P3A_REGISTER_CANONICAL_PG=1
 export HM_P3B_EXCLUSIVITY_IDENTITY_PG=1
 export HM_P3C_DISCONNECT_OFFBOARD_PG=1
 export HM_P3D_LEGACY_UPGRADE_PG=1
+export HM_P3E_REGRESSION_MATRIX_PG=1
 export V2B_PROVIDER_BILLING_PARITY_PG=1
 export V2B_HM_CANONICAL_READINESS_OBSERVATION_PG=1
 
@@ -69,5 +70,8 @@ npm run test:vehicle-onboarding:v2b-hm-only-pg03:postgres
 npm run test:high-mobility:p3a-register-canonical:postgres
 npm run test:high-mobility:p3b-exclusivity-identity:postgres
 npm run test:high-mobility:p3c-disconnect-offboard:postgres
+npm run test:high-mobility:p3d-legacy-upgrade:postgres
+npm run test:high-mobility:p3e-regression-matrix:unit
+npm run test:high-mobility:p3e-regression-matrix:postgres
 npm run test:vehicle-onboarding:v2b-provider-billing-parity:postgres
 npm run test:vehicle-onboarding:v2b-hm-readiness-observation:postgres

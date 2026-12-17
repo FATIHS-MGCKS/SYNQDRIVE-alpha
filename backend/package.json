@@ -170,6 +170,8 @@
     "test:high-mobility:p3b-exclusivity-identity:postgres": "HM_P3B_EXCLUSIVITY_IDENTITY_PG=1 jest high-mobility-p3b-exclusivity-identity.postgres.integration --runInBand --forceExit",
     "test:high-mobility:p3c-disconnect-offboard:postgres": "HM_P3C_DISCONNECT_OFFBOARD_PG=1 jest high-mobility-p3c-disconnect-offboard.postgres.integration --runInBand --forceExit",
     "test:high-mobility:p3d-legacy-upgrade:postgres": "HM_P3D_LEGACY_UPGRADE_PG=1 jest high-mobility-p3d-legacy-upgrade.postgres.integration --runInBand --forceExit",
+    "test:high-mobility:p3e-regression-matrix:unit": "jest high-mobility-p3e-regression-matrix.unit --runInBand --forceExit",
+    "test:high-mobility:p3e-regression-matrix:postgres": "HM_P3E_REGRESSION_MATRIX_PG=1 jest high-mobility-p3e-regression-matrix.postgres.integration --runInBand --forceExit",
     "test:vehicle-onboarding:v2b-hm-readiness-observation:postgres": "V2B_HM_CANONICAL_READINESS_OBSERVATION_PG=1 jest v2b-hm-canonical-readiness-observation.postgres.integration v2b-hm-shadow-legacy-registration.postgres.integration --runInBand --forceExit",
     "test:vehicle-onboarding:v2b-provider-billing-parity:postgres": "V2B_PROVIDER_BILLING_PARITY_PG=1 jest v2b-provider-billing-outbox-parity.postgres.integration --runInBand --forceExit",
     "test:vehicle-onboarding:vo5c-p1:postgres": "VO5C_P1_OFFBOARD_PG=1 jest 'vo5c-p1-(offboard|registry-admission)\\.postgres\\.integration' --runInBand --forceExit",

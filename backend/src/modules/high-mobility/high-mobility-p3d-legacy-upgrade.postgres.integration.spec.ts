@@ -101,13 +101,18 @@ async function seedLegacyDualLinkVehicle(
     synqdriveVehicleId: vehicleId,
     isLinked: true,
   });
+  const dimoId = randomUUID();
+  await prisma.$executeRaw`
+    INSERT INTO dimo_vehicles (id, external_id, vin, make, model, year, fuel_type, connection_status, created_at, updated_at)
+    VALUES (${dimoId}, ${`ext-${dimoId.slice(0, 8)}`}, ${vin}, 'BMW', '330e', 2023, 'HYBRID', 'CONNECTED'::"DimoConnectionStatus", NOW(), NOW())
+  `;
   await prisma.vehicleDataSourceLink.create({
     data: {
       id: randomUUID(),
       vehicleId,
       provider: 'DIMO',
       sourceType: 'DIMO',
-      dimoVehicleId: randomUUID(),
+      dimoVehicleId: dimoId,
       isActive: true,
     },
   });
