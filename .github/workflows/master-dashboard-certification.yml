@@ -142,6 +142,7 @@ jobs:
       - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_PHASE_P4_EXIT
       - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_PHASE_P5_EXIT
       - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_PHASE_P6_EXIT
+      - run: bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_PHASE_P7_EXIT
       - uses: actions/upload-artifact@v4
         if: always()
         with:
