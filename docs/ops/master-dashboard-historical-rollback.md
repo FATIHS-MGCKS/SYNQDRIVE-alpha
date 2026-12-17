@@ -5,7 +5,8 @@ Normative: [`architecture/platform-admin/plans/MASTER_DASHBOARD_V2_P3_P9_MIGRATI
 ## P7-PR1 expand only (no writers enabled)
 
 1. **Disable contract writers:** unset `MASTER_DASHBOARD_HISTORICAL_CONTRACT_V1_ENABLED` (default off). Redeploy; no historical fact persistence APIs run.
-2. **Disable aggregation (future):** set `MASTER_DASHBOARD_HISTORICAL_AGG_DISABLED=1`.
+2. **Disable aggregation:** set `MASTER_DASHBOARD_HISTORICAL_AGG_DISABLED=1`.
+3. **Disable retention (P7-PR3+):** set `MASTER_DASHBOARD_HISTORICAL_RETENTION_DISABLED=1`.
 3. **Git revert** the P7-PR1 merge if schema/code must be removed from the application binary.
 
 ## Data on `platform_dashboard_historical_fact`

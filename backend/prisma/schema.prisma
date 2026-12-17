@@ -1773,6 +1773,7 @@ model Organization {
   insights                                                  DashboardInsight[]
   platformDashboardHistoricalFacts                          PlatformDashboardHistoricalFact[]
   platformDashboardHistoricalAggregates                     PlatformDashboardHistoricalAggregate[]
+  platformDashboardHistoricalRetentionPurgeRuns             PlatformDashboardHistoricalRetentionPurgeRun[]
   providerConsents                                          VehicleProviderConsent[]
   generatedDocuments                                        GeneratedDocument[]
   legalDocuments                                            OrganizationLegalDocument[]
@@ -19054,4 +19055,21 @@ model PlatformDashboardHistoricalAggCheckpoint {
   updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("platform_dashboard_historical_agg_checkpoint")
+}
+
+/// Audit trail for Master Dashboard P7 historical retention / erasure runs.
+model PlatformDashboardHistoricalRetentionPurgeRun {
+  id             String    @id @default(uuid())
+  organizationId String?   @map("organization_id")
+  trigger        String
+  dryRun         Boolean   @default(false) @map("dry_run")
+  status         String
+  report         Json      @default("{}")
+  startedAt      DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  completedAt    DateTime? @map("completed_at") @db.Timestamptz(6)
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, startedAt])
+  @@map("platform_dashboard_historical_retention_purge_runs")
 }
