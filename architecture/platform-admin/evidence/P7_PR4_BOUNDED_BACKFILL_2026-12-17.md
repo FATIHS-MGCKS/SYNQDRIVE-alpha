@@ -23,4 +23,4 @@
 - Trend APIs (P7-PR5), scheduler leadership certification (P7-PR6 / **P7-SCHED-01**).
 - Production deploy or automatic backfill enablement in any environment.
 
-Independent review + merge attestation + closeout (MAD-56/MAD-57) per P7 DAG after exact-head CI on feature HEAD.
+Independent review: [`P7_PR4_INDEPENDENT_REVIEW_2026-12-17.md`](P7_PR4_INDEPENDENT_REVIEW_2026-12-17.md) **PASS**. Merge attestation + closeout (MAD-56/MAD-57) per P7 DAG; MCE fragments-only.
