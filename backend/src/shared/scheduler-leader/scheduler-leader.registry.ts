@@ -77,6 +77,8 @@ export const SINGLETON_GLOBAL_SCHEDULER_NAMES = [
   'ds4_rpm_hf_v1b_shadow_v1',
   'di_v0_ds4_assessment_v1',
   'di_v0_m7a_road_assignment_shadow_v1',
+  'master_dashboard_historical_agg',
+  'master_dashboard_historical_retention',
 ] as const;
 
 export type SingletonGlobalSchedulerName =

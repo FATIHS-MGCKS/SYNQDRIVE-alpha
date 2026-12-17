@@ -35,7 +35,7 @@ if [[ ! -f "${BILATERAL_PATH}" ]]; then
   exit 1
 fi
 
-if ! grep -q 'OD-MD-BILLING-BILATERAL' "${BILATERAL_PATH}" || ! grep -q 'OWNER_APPROVED' "${BILATERAL_PATH}"; then
+if ! grep -Fq 'OD-MD-BILLING-BILATERAL' "${BILATERAL_PATH}" || ! grep -Fq 'OWNER_APPROVED' "${BILATERAL_PATH}"; then
   echo "verify-billing-dashboard-kpi-gate: bilateral amendment not owner-authorized" >&2
   exit 1
 fi
@@ -51,7 +51,7 @@ if [[ "${BILLING_KPI_PRODUCER_BINDING_REQUIRED:-0}" == "1" ]]; then
 fi
 
 if [[ "${GATE_MODE}" == "producer_required" ]]; then
-  if [[ ! -f "${ADMISSION_RECORD_PATH}" ]] || ! grep -q '| **ADMISSION_RECORD_STATUS** | **`ADMITTED`** |' "${ADMISSION_RECORD_PATH}"; then
+  if [[ ! -f "${ADMISSION_RECORD_PATH}" ]] || ! grep -Fq '| **ADMISSION_RECORD_STATUS** | **`ADMITTED`** |' "${ADMISSION_RECORD_PATH}"; then
     echo "verify-billing-dashboard-kpi-gate: admission record not ADMITTED" >&2
     exit 1
   fi

@@ -1,0 +1,8 @@
+{
+  "contractVersion": "1.0.0",
+  "availability": "COMPLETE",
+  "factCount": 2,
+  "metrics": {
+    "waiting": { "sum": 5, "count": 2 }
+  }
+}

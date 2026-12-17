@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f118c634-d129-4716-b59e-8ed4248e29f0",
+  "workstream_id": "BILLING-KPI",
+  "occurred_at": "2026-12-16T10:35:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "BILLING-KPI-PR6-OPEN",
+      "2026-12-16",
+      "Billing (SynqDrive SaaS)",
+      "[#2759](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2759)",
+      "Producer terminal certification + pricebook CI `producer_required`; stacked on PR5 until #2758 merges",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Guarded gate + HTTP security in postgres bundle; PR5-MERGED fragment after #2758",
+      "[`plans/evidence/BILLING_DASHBOARD_KPI_PRODUCER_TERMINAL_CERTIFICATION_2026-12-16.md`](../../billing-saas/plans/evidence/BILLING_DASHBOARD_KPI_PRODUCER_TERMINAL_CERTIFICATION_2026-12-16.md)",
+      "exact-head CI pending on PR6 stack",
+      "Autonomous merge per matrix after PR5 on `main`"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/plans/evidence/BILLING_DASHBOARD_KPI_PRODUCER_TERMINAL_CERTIFICATION_2026-12-16.md",
+    "architecture/billing-saas/plans/BILLING_DASHBOARD_KPI_PRODUCER_AMENDMENT_PLAN.md"
+  ]
+}
