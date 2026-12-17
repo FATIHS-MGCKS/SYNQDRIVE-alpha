@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b0c1d2e3-f4a5-4b6c-9d7e-27650000000d",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-17T06:12:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P4-P4A-SCOPE",
+      "2026-12-17",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "(PR pending)",
+      "branch `cursor/hm-p4a-scope-29cb`; telemetry mapping / quality contract scope",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P4-A scope admission (HM-P4 first slice)",
+      "[`evidence/HM_P4_P4A_SCOPE_2026-12-17.md`](../high-mobility/evidence/HM_P4_P4A_SCOPE_2026-12-17.md)",
+      "exact-head CI pending on scope PR HEAD",
+      "P4-A independent reviews"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P4_P4A_SCOPE_2026-12-17.md",
+    "architecture/high-mobility/evidence/HM_P4_KICKOFF_SCOPE_2026-12-17.md",
+    "architecture/high-mobility/plans/HM_MASTER_IMPLEMENTATION_PLAN.md"
+  ]
+}
