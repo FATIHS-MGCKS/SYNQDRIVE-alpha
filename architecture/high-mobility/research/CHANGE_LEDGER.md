@@ -42,4 +42,5 @@
 | 2026-12-17 | P4-B scope: PostgreSQL current-state persistence admission | #2782 `234dada29`; cert HEAD `0771d9465` |
 | 2026-12-17 | P4-B independent reviews (scope PASS) | #2783 `d63e69ab3`; cert HEAD `94bc0cf4a` |
 | 2026-12-17 | P4-B implementation: PG current-state persistence + migration | #2784 `5d33a2609`; cert HEAD `c484104ab` |
-| 2026-12-17 | P4-C scope: ClickHouse historical stream admission | branch `cursor/hm-p4c-scope-29cb` (open) |
+| 2026-12-17 | P4-C scope: ClickHouse historical stream admission | #2788 `a313625d8`; cert HEAD `6311615b9` |
+| 2026-12-17 | P4-C independent reviews (scope PASS) | branch `cursor/hm-p4c-independent-reviews-29cb` (open) |
