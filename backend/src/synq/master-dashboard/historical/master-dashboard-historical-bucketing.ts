@@ -65,6 +65,17 @@ export function previousDailyBucket(
   return dailyBucketForInstant(previousInstant, reportingTimeZone);
 }
 
+/** Next calendar day bucket strictly after `bucketStartUtc` in reporting TZ. */
+export function nextDailyBucketAfter(
+  bucketStartUtc: Date,
+  reportingTimeZone: string,
+): MasterDashboardHistoricalBucketBounds {
+  const dateOnly = zonedDateOnly(bucketStartUtc, reportingTimeZone);
+  const start = zonedStartOfDayToUtc(dateOnly, reportingTimeZone);
+  const nextInstant = new Date(start.getTime() + 36 * 60 * 60 * 1000);
+  return dailyBucketForInstant(nextInstant, reportingTimeZone);
+}
+
 /** Previous calendar month in reporting TZ. */
 export function previousMonthlyBucket(
   reference: Date,

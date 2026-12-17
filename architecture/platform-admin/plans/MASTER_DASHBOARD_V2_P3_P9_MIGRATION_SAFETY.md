@@ -41,6 +41,7 @@
 | Max rows per run | 500_000 | OD-MD-P7-BACKFILL |
 | Concurrency | 1 per leader | — |
 | Kill switch env | `MASTER_DASHBOARD_HISTORICAL_AGG_DISABLED=1` | — |
+| Backfill enable env | `MASTER_DASHBOARD_HISTORICAL_BACKFILL_ENABLED=1` (default off) | P7-PR4 |
 
 ## 6. Retention & privacy (OD-MD-P7-RETENTION — Owner approved; statutory not assumed)
 

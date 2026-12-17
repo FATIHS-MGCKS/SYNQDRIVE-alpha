@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f1e2d3c4-b5a6-4789-a012-3456789abcde",
+  "workstream_id": "MA-DASH",
+  "occurred_at": "2026-12-17T05:45:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MA-DASH-P7-PR4-OPEN",
+      "2026-12-17",
+      "Master Dashboard V2 P7",
+      "(PR pending)",
+      "bounded backfill; base `main` @ `cdfdc41f4`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P7-MIG-03, P7-MIG-04; OD-MD-P7-BACKFILL",
+      "[`P7_PR4_BOUNDED_BACKFILL_2026-12-17.md`](../../platform-admin/evidence/P7_PR4_BOUNDED_BACKFILL_2026-12-17.md)",
+      "exact-head CI pending on feature PR HEAD",
+      "P7-PR4 attest DAG"
+    ]
+  },
+  "refs": [
+    "architecture/platform-admin/evidence/P7_PR4_BOUNDED_BACKFILL_2026-12-17.md",
+    "architecture/platform-admin/plans/MASTER_DASHBOARD_V2_P3_P9_MIGRATION_SAFETY.md"
+  ],
+  "predecessor_event_id": "e9f0a1b2-c3d4-4e5f-a6b7-8c9d0e1f2a3b"
+}
