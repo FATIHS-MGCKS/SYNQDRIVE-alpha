@@ -133,6 +133,12 @@
       "description": "Master Dashboard V2 P6 phase exit (P6-PR6): incident identity PAD-DEC-014/015 + P6 action center / processing / connectivity / resilience suite",
       "npmScript": "test:master-dashboard-p6-phase-exit",
       "requiresDisposableInfraGuard": false
+    },
+    {
+      "id": "GATE_PHASE_P7_EXIT",
+      "description": "Master Dashboard V2 P7 phase exit (P7-PR6): historical schema/migration, aggregation/retention/backfill, trend APIs, scheduler leadership P7-SCHED-01",
+      "npmScript": "test:master-dashboard-p7-phase-exit",
+      "requiresDisposableInfraGuard": false
     }
   ]
 }

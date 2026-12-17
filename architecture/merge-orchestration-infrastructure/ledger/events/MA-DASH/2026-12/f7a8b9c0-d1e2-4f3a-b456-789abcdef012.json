@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f7a8b9c0-d1e2-4f3a-b456-789abcdef012",
+  "workstream_id": "MA-DASH",
+  "occurred_at": "2026-12-17T19:40:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MA-DASH-P7-PR6-OPEN",
+      "2026-12-17",
+      "Master Dashboard V2 P7",
+      "(PR pending)",
+      "scheduler leadership / GATE_PHASE_P7_EXIT; base `main` @ `cc401e4f0`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P7-SCHED-01 lease tests; phase-exit gate registration",
+      "[`P7_PR6_SCHEDULER_LEADERSHIP_2026-12-17.md`](../../platform-admin/evidence/P7_PR6_SCHEDULER_LEADERSHIP_2026-12-17.md)",
+      "exact-head CI pending on feature PR HEAD",
+      "P7-PR6 attest DAG"
+    ]
+  },
+  "refs": [
+    "architecture/platform-admin/evidence/P7_PR6_SCHEDULER_LEADERSHIP_2026-12-17.md",
+    "backend/scripts/test/master-dashboard-historical-p7-pr6-scheduler-leadership-ephemeral.sh"
+  ],
+  "predecessor_event_id": "e6f7a8b9-c0d1-4789-a012-456789abcdef"
+}
