@@ -1,7 +1,7 @@
 # MCE V1.3 — Early conflict detection — final report
 
 **Operation:** `SYNQDRIVE_MCE_V1_3_EARLY_CONFLICT_DETECTION` · **Tracker:** MCE-11  
-**Certification HEAD:** set on PR freeze after reviews (§18.4)
+**Certification HEAD (initial):** `ae004625ab13ed872a473041be675d613cb1a436` — re-pin on §18.4 freeze after reviews
 
 | Owner field | Status |
 |-------------|--------|
