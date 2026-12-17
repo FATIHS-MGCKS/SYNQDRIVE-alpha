@@ -68,4 +68,5 @@ See `plans/P0_FINDINGS.md` and `contradictions/KNOWLEDGE_GAPS.md`.
 | 2026-12-17 | HM-P3 phase exit | `HM-P3_PHASE_EXIT=YES` — [#2773](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2773) `defb3fcba` — [`evidence/HM_P3_PHASE_EXIT_2026-12-17.md`](evidence/HM_P3_PHASE_EXIT_2026-12-17.md) |
 | 2026-12-17 | HM-P4 P4-A scope | [#2774](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2774) — [`evidence/HM_P4_P4A_SCOPE_2026-12-17.md`](evidence/HM_P4_P4A_SCOPE_2026-12-17.md) |
 | 2026-12-17 | HM-P4 P4-A implementation | [#2778](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2778) `c91d27cc6` — mapping contracts + shared normalizer — [`evidence/HM_P4_P4A_IMPLEMENTATION_2026-12-17.md`](evidence/HM_P4_P4A_IMPLEMENTATION_2026-12-17.md) |
-| 2026-12-17 | HM-P4 P4-B scope (open) | PostgreSQL current-state persistence admission — [`evidence/HM_P4_P4B_SCOPE_2026-12-17.md`](evidence/HM_P4_P4B_SCOPE_2026-12-17.md) |
+| 2026-12-17 | HM-P4 P4-B scope | [#2782](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2782) `234dada29` — [`evidence/HM_P4_P4B_SCOPE_2026-12-17.md`](evidence/HM_P4_P4B_SCOPE_2026-12-17.md) |
+| 2026-12-17 | HM-P4 P4-B independent reviews (open) | Scope tech + security PASS pending merge — [`evidence/HM_P4_P4B_INDEPENDENT_TECHNICAL_REVIEW_2026-12-17.md`](evidence/HM_P4_P4B_INDEPENDENT_TECHNICAL_REVIEW_2026-12-17.md) |
