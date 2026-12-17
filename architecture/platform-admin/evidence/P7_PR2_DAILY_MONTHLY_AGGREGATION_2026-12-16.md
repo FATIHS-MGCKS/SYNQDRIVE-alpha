@@ -4,8 +4,10 @@
 |-------|-------|
 | Inventory | P7-PR2 |
 | Acceptance | **P7-AGG-01**, **P7-MISS-01** |
-| Predecessor | P7-PR1 on `main` @ `5b6886134` |
+| Predecessor | P7-PR1 DAG closed on `main` @ `5b6886134` |
 | Governance | **GOVERNANCE_REFRESH=V1.2** · MCE fragments-only |
+| Feature PR | [#2764](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2764) → `main` @ `094c3631f` |
+| Certified feature HEAD | `7839279c589fb3401f404a73e77a2d1ae3106be6` |
 
 ## Delivered
 
@@ -20,4 +22,4 @@
 - Retention/erasure (P7-PR3), backfill (P7-PR4), trend APIs (P7-PR5), scheduler leadership certification (P7-PR6 / **P7-SCHED-01**).
 - Production deploy.
 
-Independent review + attest + closeout per P7 DAG after CI green.
+Independent review: [`P7_PR2_INDEPENDENT_REVIEW_2026-12-16.md`](P7_PR2_INDEPENDENT_REVIEW_2026-12-16.md) **PASS**. Merge attestation + closeout (MAD-52/MAD-53) per P7 DAG; MCE fragments-only.
