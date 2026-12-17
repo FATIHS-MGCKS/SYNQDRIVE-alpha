@@ -39,4 +39,5 @@
 | 2026-12-17 | P4-A scope: telemetry mapping / quality contract admission | #2774 `82f45a7d2`; cert HEAD `a8b5e6554` |
 | 2026-12-17 | P4-A independent reviews (scope PASS) | #2776 `210d37dde`; cert HEAD `94306dca2` |
 | 2026-12-17 | P4-A implementation: mapping contract + normalize util (MCE fragments-only) | #2778 `c91d27cc6`; cert HEAD `2bf410b10` |
-| 2026-12-17 | P4-B scope: PostgreSQL current-state persistence admission | branch `cursor/hm-p4b-scope-29cb` (open) |
+| 2026-12-17 | P4-B scope: PostgreSQL current-state persistence admission | #2782 `234dada29`; cert HEAD `0771d9465` |
+| 2026-12-17 | P4-B independent reviews (scope PASS) | branch `cursor/hm-p4b-independent-reviews-29cb` (open) |
