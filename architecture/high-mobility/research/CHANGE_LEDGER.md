@@ -37,4 +37,5 @@
 | 2026-12-16 | P3-E implementation: regression matrix gate + VO-5B P3D/P3E wiring (MCE fragments-only) | #2765 `14620fc18`; cert HEAD `20304b33e` |
 | 2026-12-17 | HM-P3 phase exit attestation + HM-P4 kickoff scope (docs; MCE fragments-only) | #2773 `defb3fcba`; cert HEAD `8bccc11c9` |
 | 2026-12-17 | P4-A scope: telemetry mapping / quality contract admission | #2774 `82f45a7d2`; cert HEAD `a8b5e6554` |
-| 2026-12-17 | P4-A independent reviews (scope PASS) | branch `cursor/hm-p4a-independent-reviews-29cb` (pending) |
+| 2026-12-17 | P4-A independent reviews (scope PASS) | #2776 `210d37dde`; cert HEAD `94306dca2` |
+| 2026-12-17 | P4-A implementation: mapping contract + normalize util (MCE fragments-only) | branch `cursor/hm-p4a-implementation-29cb` (open) |

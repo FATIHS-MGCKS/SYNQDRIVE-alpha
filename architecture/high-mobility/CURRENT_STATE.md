@@ -66,4 +66,5 @@ See `plans/P0_FINDINGS.md` and `contradictions/KNOWLEDGE_GAPS.md`.
 | 2026-12-16 | HM-P3 P3-D implementation | Legacy cohort PG + writer inventory — [`evidence/HM_P3_P3D_IMPLEMENTATION_2026-12-16.md`](evidence/HM_P3_P3D_IMPLEMENTATION_2026-12-16.md) |
 | 2026-12-16 | HM-P3 P3-E implementation | Regression matrix pin + VO-5B P3D/P3E wiring — [#2765](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2765) `14620fc18` — [`evidence/HM_P3_P3E_IMPLEMENTATION_2026-12-16.md`](evidence/HM_P3_P3E_IMPLEMENTATION_2026-12-16.md) |
 | 2026-12-17 | HM-P3 phase exit | `HM-P3_PHASE_EXIT=YES` — [#2773](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2773) `defb3fcba` — [`evidence/HM_P3_PHASE_EXIT_2026-12-17.md`](evidence/HM_P3_PHASE_EXIT_2026-12-17.md) |
-| 2026-12-17 | HM-P4 P4-A scope (pending) | Mapping / quality contracts — [`evidence/HM_P4_P4A_SCOPE_2026-12-17.md`](evidence/HM_P4_P4A_SCOPE_2026-12-17.md) |
+| 2026-12-17 | HM-P4 P4-A scope | [#2774](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2774) — [`evidence/HM_P4_P4A_SCOPE_2026-12-17.md`](evidence/HM_P4_P4A_SCOPE_2026-12-17.md) |
+| 2026-12-17 | HM-P4 P4-A implementation (open) | Mapping contracts + shared normalizer — [`evidence/HM_P4_P4A_IMPLEMENTATION_2026-12-17.md`](evidence/HM_P4_P4A_IMPLEMENTATION_2026-12-17.md) |
