@@ -3685,6 +3685,12 @@ export const api = {
       get<import('../master/dashboard/types').MasterDashboardOperationalDto>('/admin/dashboard/operational', {
         ...(options?.signal ? { signal: options.signal } : {}),
       }),
+    dashboardReadModelV2Envelope: (options?: { signal?: AbortSignal }) =>
+      get<import('../master/dashboard-v2/executive/master-dashboard-v2-executive.types').MasterDashboardV2ReadModelEnvelope>(
+        '/admin/dashboard/read-model/v2/envelope',
+        { ...(options?.signal ? { signal: options.signal } : {}),
+        },
+      ),
     resilienceStatus: () => get<import('../master/dashboard/types').ResilienceStatusDto>('/admin/ops/resilience-status'),
     connectivityPlatformSummary: () =>
       get<import('../master/dashboard/types').ConnectivityPlatformSummaryDto>('/admin/connectivity/platform-summary'),
