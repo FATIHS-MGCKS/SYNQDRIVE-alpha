@@ -124,6 +124,7 @@ export class DataRetentionScheduler implements OnModuleInit {
       { label: 'high_mobility_stream_sync_logs', model: this.prisma.highMobilityStreamSyncLog, dateField: 'createdAt', days: Number(d.hmStreamSyncLogs ?? 0) },
       // HighMobilityHealthSyncLog has no createdAt column — uses requestedAt.
       { label: 'high_mobility_health_sync_logs', model: this.prisma.highMobilityHealthSyncLog, dateField: 'requestedAt', days: Number(d.hmHealthSyncLogs ?? 0) },
+      { label: 'high_mobility_status_history', model: this.prisma.highMobilityStatusHistory, dateField: 'createdAt', days: Number(d.hmStatusHistory ?? 0) },
       { label: 'trip_repairs', model: this.prisma.tripRepair, dateField: 'createdAt', days: Number(d.tripRepairs ?? 0) },
       // RefreshToken: prune tokens that EXPIRED more than N days ago (expiresAt < cutoff).
       { label: 'refresh_tokens', model: this.prisma.refreshToken, dateField: 'expiresAt', days: Number(d.refreshTokens ?? 0) },

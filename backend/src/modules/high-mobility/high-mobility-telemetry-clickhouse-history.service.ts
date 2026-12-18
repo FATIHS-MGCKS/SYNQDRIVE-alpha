@@ -102,4 +102,32 @@ export class HighMobilityTelemetryClickhouseHistoryService {
       format: 'JSONEachRow',
     });
   }
+
+  /**
+   * Org-scoped erasure for authorized tenant delete (P4-D / TE-07).
+   * Does not mutate rows for other organizations.
+   */
+  async deleteObservationsForTenantLink(organizationId: string, vehicleDataSourceLinkId: string): Promise<void> {
+    if (!this.ch.isAvailable) {
+      this.logger.debug('[HM CH history] ClickHouse unavailable — skip tenant delete');
+      return;
+    }
+    if (!organizationId?.trim() || !vehicleDataSourceLinkId?.trim()) {
+      throw new Error('HM_CH_DELETE: organizationId and vehicleDataSourceLinkId are required');
+    }
+    await this.ch.getClient().command({
+      query: `
+        ALTER TABLE ${HM_OBSERVATIONS_TABLE}
+        DELETE WHERE org_id = {orgId:String}
+          AND vehicle_data_source_link_id = {linkId:String}
+      `,
+      query_params: {
+        orgId: organizationId,
+        linkId: vehicleDataSourceLinkId,
+      },
+      clickhouse_settings: {
+        mutations_sync: '1',
+      },
+    });
+  }
 }

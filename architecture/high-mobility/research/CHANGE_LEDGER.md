@@ -46,4 +46,5 @@
 | 2026-12-17 | P4-C independent reviews (scope PASS) | #2789 `3b00c0f9c`; cert HEAD `f257fce14` |
 | 2026-12-17 | P4-C implementation: ClickHouse historical handoff | #2790 `c1b68e208`; cert HEAD `a5dbfc4e0` |
 | 2026-12-18 | P4-D scope: tenant retention/delete semantics | #2793 `6844f76b1`; cert HEAD `4ac17c2af` |
-| 2026-12-18 | P4-D independent reviews (scope PASS) | branch `cursor/hm-p4d-independent-reviews-29cb` (open) |
+| 2026-12-18 | P4-D independent reviews (scope PASS) | #2794 `0ac7b92de`; cert HEAD `548c7ffb6` |
+| 2026-12-18 | P4-D implementation: retention/delete semantics | branch `cursor/hm-p4d-implementation-29cb` (open) |
