@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Status** | `AUDIT_IN_PROGRESS` |
-| **Production audit** | VSN P0 read-only aggregates 2026-12-18 (no mutations); see [`evidence/VSN_VSI_P0_COMPREHENSIVE_AUDIT_2026-12-18.md`](evidence/VSN_VSI_P0_COMPREHENSIVE_AUDIT_2026-12-18.md) |
+| **Production audit** | VSN P0/P0B read-only aggregates 2026-12-18 (no mutations); see [`evidence/VSN_VSI_P0_COMPREHENSIVE_AUDIT_2026-12-18.md`](evidence/VSN_VSI_P0_COMPREHENSIVE_AUDIT_2026-12-18.md) and [`evidence/p0b/P0B_EVIDENCE_INDEX.md`](evidence/p0b/P0B_EVIDENCE_INDEX.md) |
 
 ## Entry documents
 

@@ -14,7 +14,9 @@
 
 ## 1. Executive summary
 
-SynqDrive already has a **mature Vehicle Signal Intelligence (VSI)** vertical (profiles, declared vs observed reconciliation, FSD persistence, Master Admin read surfaces) but **no separate VSN product module or authority**. Owner-mandated **VSN** is a **greenfield normalization layer** atop existing VSI canonical vocabulary (`vsi-canonical-signal-v1`, 22 keys) and parallel domain registries (Driving Intelligence chassis catalog, Battery V2 canonical envelopes, HM compatibility seed).
+SynqDrive already has a **mature Vehicle Signal Intelligence (VSI)** vertical (profiles, declared vs observed reconciliation, FSD persistence, Master Admin read surfaces) but **no separate VSN product module or authority**. Owner-mandated **VSN** is a **greenfield normalization layer** atop existing VSI canonical vocabulary (`vsi-canonical-signal-v1`, **21** keys) and parallel domain registries (Driving Intelligence chassis catalog, Battery V2 canonical envelopes, HM compatibility seed).
+
+**P0B extension (same PR #2800):** exhaustive inventories, reconciliation, HM/Ruptela research, consumer matrix, UI/API audit, and gate closeout live under [`evidence/p0b/`](p0b/P0B_EVIDENCE_INDEX.md) — use P0B for final certification prep; this document remains the preliminary baseline.
 
 **Audit verdict:** P0 reconstruction is **sufficient for Owner P0 review** on architecture, gaps, and dependencies, with **explicit incomplete coverage** on: (a) fleet-wide DIMO `availableSignals` union at scale, (b) full official High Mobility compatibility matrix import, (c) structured Ruptela SVL export, (d) production parity with `main` after HM closeout. **Do not certify production-equivalent behavior** until post-HM deploy reconciliation (Owner stop condition).
 
@@ -141,7 +143,7 @@ flowchart TB
 | **B. VSI materialization** | `VSI_PROFILE_MATERIALIZATION_KEYS` | **12** keys with profile snapshots |
 | **C. P3A declared catalog mapping** | `VSI_P3A_MATERIALIZATION_CATALOG_KEYS` | **8** DIMO `availableSignals` axes |
 | **D. Routine DIMO snapshot poll** | `buildLatestSnapshotQuery` field selection | **~30** scalar/location signals per poll |
-| **E. HF historical poll** | `high-frequency.query.ts` | **+10** averaged signals (not native frequency) |
+| **E. HF historical poll** | `high-frequency.query.ts` | **15** averaged fields (not native frequency) |
 | **F. Native discovery (VLS walk)** | Top-level `rawPayloadJson` keys, bounded 512 | **Unbounded union** per vehicle; merged into profile JSONB when flags ON |
 | **G. FSD persisted evidence** | Production `fsd_discovery_signal_evidence` | **56** distinct names (small fleet) |
 | **H. Audit scripts** | brake/tire/fleet connectivity audits | Module-specific DIMO name lists |

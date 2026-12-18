@@ -1,0 +1,494 @@
+{
+  "generated_at": "2026-12-18T08:07:06.534Z",
+  "source": "production_postgresql_readonly",
+  "database": "synqdrive",
+  "table": "fsd_discovery_signal_evidence",
+  "distinct_count": 56,
+  "signals": [
+    {
+      "signal_name": "__fsd3_declared_catalog_fingerprint__",
+      "evidence_states": [
+        "OBSERVED"
+      ],
+      "row_count": 4,
+      "synthetic_meta": true
+    },
+    {
+      "signal_name": "cabinDoorRow1DriverSideIsOpen",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "cabinDoorRow1DriverSideWindowIsOpen",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "cabinDoorRow1PassengerSideIsOpen",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "cabinDoorRow1PassengerSideWindowIsOpen",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "cabinDoorRow2DriverSideIsOpen",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "cabinDoorRow2DriverSideWindowIsOpen",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "cabinDoorRow2PassengerSideIsOpen",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "cabinDoorRow2PassengerSideWindowIsOpen",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "chassisAxleRow1WheelLeftTirePressure",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "chassisAxleRow1WheelRightTirePressure",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "chassisAxleRow2WheelLeftTirePressure",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "chassisAxleRow2WheelRightTirePressure",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "currentLocationAltitude",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 6,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "currentLocationCoordinates",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 8,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "currentLocationHeading",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 6,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "exteriorAirTemperature",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 8,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "isIgnitionOn",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 6,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "lowVoltageBatteryCurrentVoltage",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 3,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "obdBarometricPressure",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 3,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "obdDTCList",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "obdDistanceWithMIL",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 3,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "obdEngineLoad",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 6,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "obdFuelRailPressure",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 3,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "obdFuelTypeName",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 6,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "obdIntakeTemp",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 3,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "obdIsPluggedIn",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 3,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "obdLongTermFuelTrim1",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 3,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "obdLongTermFuelTrim2",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 3,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "obdMAP",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 3,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "obdMaxMAF",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 3,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "obdOilTemperature",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 3,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "obdRunTime",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 6,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "obdStatusDTCCount",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 3,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "obdThrottlePosition",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 6,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainCombustionEngineDieselExhaustFluidLevel",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 1,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainCombustionEngineECT",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 3,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainCombustionEngineSpeed",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 6,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainCombustionEngineTPS",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 6,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainFuelSystemAbsoluteLevel",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 3,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainFuelSystemRelativeLevel",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainRange",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainTractionBatteryChargingAddedEnergy",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainTractionBatteryChargingChargeCurrentAC",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainTractionBatteryChargingChargeLimit",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainTractionBatteryChargingChargeVoltageUnknownType",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainTractionBatteryChargingIsCharging",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainTractionBatteryChargingIsChargingCableConnected",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainTractionBatteryCurrentPower",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainTractionBatteryStateOfChargeCurrent",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainTractionBatteryStateOfChargeCurrentEnergy",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainTransmissionActualGear",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 2,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainTransmissionActualGearRatio",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 1,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainTransmissionTravelledDistance",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 8,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "powertrainType",
+      "evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "row_count": 3,
+      "synthetic_meta": false
+    },
+    {
+      "signal_name": "speed",
+      "evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "row_count": 8,
+      "synthetic_meta": false
+    }
+  ]
+}
