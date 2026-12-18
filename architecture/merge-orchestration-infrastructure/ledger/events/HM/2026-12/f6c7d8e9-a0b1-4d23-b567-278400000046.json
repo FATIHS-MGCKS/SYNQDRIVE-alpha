@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f6c7d8e9-a0b1-4d23-b567-278400000046",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-18T20:55:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P6-REVIEWS-MERGED",
+      "2026-12-18",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "(PR pending)",
+      "branch `cursor/hm-p6-independent-reviews-29cb`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P6 independent tech + security PASS",
+      "[`evidence/HM_P6_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md`](../high-mobility/evidence/HM_P6_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md)",
+      "exact-head scope-class CI pending",
+      "P6 implementation"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P6_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md",
+    "architecture/high-mobility/evidence/HM_P6_INDEPENDENT_SECURITY_REVIEW_2026-12-18.md",
+    "architecture/high-mobility/evidence/HM_P6_SCOPE_2026-12-18.md"
+  ]
+}
