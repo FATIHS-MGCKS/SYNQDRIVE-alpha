@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c0d1e2f3-a4b5-4c9a-9d14-278400000049",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-18T22:56:08Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P6-IMPLEMENTATION-MERGED",
+      "2026-12-18",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "[#2821](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2821)",
+      "squash `1cc80c343d112cd8c2e1bb59878fcfffcbd3d614`; cert HEAD `33ffb21cb`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P6 MA Vehicles hub on `main`",
+      "[`evidence/HM_P6_IMPLEMENTATION_2026-12-18.md`](../high-mobility/evidence/HM_P6_IMPLEMENTATION_2026-12-18.md)",
+      "CI SUCCESS @ `33ffb21cb` (62 checks; 59 pass, 3 skip)",
+      "HM-P6 phase exit"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P6_IMPLEMENTATION_2026-12-18.md",
+    "architecture/high-mobility/evidence/HM_P6_SCOPE_2026-12-18.md"
+  ]
+}

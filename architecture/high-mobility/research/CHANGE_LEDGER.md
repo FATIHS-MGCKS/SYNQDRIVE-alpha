@@ -57,5 +57,6 @@
 | 2026-12-18 | HM-P5 implementation: HM connectivityRuntime bridge + negative tests | [#2814](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2814) `3170b4e5`; cert HEAD `50d4dcbda` |
 | 2026-12-18 | HM-P5 phase exit attestation | [#2816](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2816) `9ed375cb9`; cert HEAD `3a8d4a60c` — [`evidence/HM_P5_PHASE_EXIT_2026-12-18.md`](../evidence/HM_P5_PHASE_EXIT_2026-12-18.md) |
 | 2026-12-18 | HM-P6 scope: MA Vehicles hub + registration | [#2819](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2819) `3aacf9aaa`; cert HEAD `53b34d7b1` |
-| 2026-12-18 | HM-P6 independent reviews (scope PASS) | branch `cursor/hm-p6-independent-reviews-29cb` (open) |
-| 2026-12-18 | HM-P6 implementation: MA Vehicles hub + registration UX | branch `cursor/hm-p6-implementation-29cb` — [`evidence/HM_P6_IMPLEMENTATION_2026-12-18.md`](../evidence/HM_P6_IMPLEMENTATION_2026-12-18.md) |
+| 2026-12-18 | HM-P6 independent reviews (scope PASS) | [#2820](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2820) `b42763a82`; cert HEAD `ebc725b78` |
+| 2026-12-18 | HM-P6 implementation: MA Vehicles hub + registration UX | [#2821](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2821) `1cc80c343`; cert HEAD `33ffb21cb` — [`evidence/HM_P6_IMPLEMENTATION_2026-12-18.md`](../evidence/HM_P6_IMPLEMENTATION_2026-12-18.md) |
+| 2026-12-18 | HM-P6 phase exit attestation | branch `cursor/hm-p6-phase-exit-29cb` (open) — [`evidence/HM_P6_PHASE_EXIT_2026-12-18.md`](../evidence/HM_P6_PHASE_EXIT_2026-12-18.md) |
