@@ -14,6 +14,7 @@ import {
   assembleVehicleConnectivityRuntimeStates,
   type ConnectivityRuntimeVehicleRow,
 } from '../../vehicles/connectivity/vehicle-connectivity-runtime-batch.assembler';
+import { loadHmConnectivityContextByVehicleId } from '../../vehicles/connectivity/hm-connectivity-context.loader';
 import { ConnectivityAlertService } from '../connectivity-alert/connectivity-alert.service';
 import {
   ConnectivityDiagnosticTransitionTracker,
@@ -36,6 +37,7 @@ const CONNECTIVITY_RUNTIME_VEHICLE_SELECT = {
   make: true,
   model: true,
   licensePlate: true,
+  vin: true,
   dimoVehicleId: true,
   dimoVehicle: { select: { connectionStatus: true, tokenId: true, lastSignal: true } },
   latestState: {
@@ -58,7 +60,13 @@ const CONNECTIVITY_RUNTIME_VEHICLE_SELECT = {
     },
   },
   dataSourceLinks: {
-    where: { provider: 'DIMO' },
+    where: {
+      OR: [
+        { provider: 'DIMO' },
+        { provider: 'HIGH_MOBILITY' },
+        { sourceType: 'HIGH_MOBILITY' },
+      ],
+    },
     orderBy: { activatedAt: 'desc' as const },
     select: {
       id: true,
@@ -70,7 +78,7 @@ const CONNECTIVITY_RUNTIME_VEHICLE_SELECT = {
     },
   },
   providerConsents: {
-    where: { provider: 'DIMO' },
+    where: { provider: { in: ['DIMO', 'HIGH_MOBILITY'] } },
     orderBy: { grantedAt: 'desc' as const },
     select: {
       organizationId: true,
@@ -124,10 +132,14 @@ export class VehicleConnectivityRuntimeProjectionService {
     }
 
     const orgAuthorization = await this.loadOrgAuthorization(organizationId);
-    const bundle = assembleVehicleConnectivityRuntimeBundle(
-      vehicle as ConnectivityRuntimeVehicleRow,
-      orgAuthorization,
-    );
+    const hmByVehicle = await loadHmConnectivityContextByVehicleId(this.prisma, [
+      vehicle.id,
+    ]);
+    const row: ConnectivityRuntimeVehicleRow = {
+      ...(vehicle as ConnectivityRuntimeVehicleRow),
+      hmConnectivity: hmByVehicle.get(vehicle.id) ?? null,
+    };
+    const bundle = assembleVehicleConnectivityRuntimeBundle(row, orgAuthorization);
 
     const runtime = await this.applyWebhookConfigurationEvidence(
       bundle.runtime,
@@ -174,8 +186,16 @@ export class VehicleConnectivityRuntimeProjectionService {
       this.loadOrgAuthorization(organizationId),
     ]);
 
+    const hmByVehicle = await loadHmConnectivityContextByVehicleId(
+      this.prisma,
+      vehicles.map((v) => v.id),
+    );
+    const enriched: ConnectivityRuntimeVehicleRow[] = vehicles.map((vehicle) => ({
+      ...(vehicle as ConnectivityRuntimeVehicleRow),
+      hmConnectivity: hmByVehicle.get(vehicle.id) ?? null,
+    }));
     const runtimes = assembleVehicleConnectivityRuntimeStates(
-      vehicles as ConnectivityRuntimeVehicleRow[],
+      enriched,
       orgAuthorization,
     );
 

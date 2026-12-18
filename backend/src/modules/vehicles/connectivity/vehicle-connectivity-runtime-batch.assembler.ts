@@ -26,10 +26,17 @@ import {
   type BuildVehicleConnectivityRuntimeStateInput,
 } from './domain/vehicle-connectivity-runtime-state.builder';
 import { isRegistryLifecycleOperationallyBlocked } from '../synqdrive-dimo-access.util';
+import type { HmConnectivityContext } from './hm-connectivity-context.types';
+import {
+  assembleHmConnectivityRuntimeBundle,
+  shouldUseHmConnectivityRuntime,
+} from './hm-connectivity-runtime.assembler';
 
 export interface ConnectivityRuntimeVehicleRow {
   id: string;
   organizationId: string;
+  vin?: string | null;
+  hmConnectivity?: HmConnectivityContext | null;
   hardwareType: string | null;
   fuelType: string | null;
   /**
@@ -140,6 +147,10 @@ export function assembleVehicleConnectivityRuntimeBundle(
   orgAuthorization: OrgAuthorizationRow | null,
   nowMs: number = Date.now(),
 ): ConnectivityRuntimeAssemblyResult {
+  if (shouldUseHmConnectivityRuntime(vehicle)) {
+    return assembleHmConnectivityRuntimeBundle(vehicle, orgAuthorization, nowMs);
+  }
+
   const providerEvidence = assembleProviderLinkEvidence({
     organizationId: vehicle.organizationId,
     vehicleId: vehicle.id,

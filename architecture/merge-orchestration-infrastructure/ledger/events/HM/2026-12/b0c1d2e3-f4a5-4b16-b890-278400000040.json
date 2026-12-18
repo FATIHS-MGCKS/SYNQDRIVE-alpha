@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b0c1d2e3-f4a5-4b16-b890-278400000040",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-18T13:06:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P5-IMPLEMENTATION-OPEN",
+      "2026-12-18",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "(PR pending)",
+      "branch `cursor/hm-p5-implementation-29cb`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P5 minimal HM connectivityRuntime + downstream negative tests",
+      "[`evidence/HM_P5_IMPLEMENTATION_2026-12-18.md`](../high-mobility/evidence/HM_P5_IMPLEMENTATION_2026-12-18.md)",
+      "exact-head CI pending",
+      "§27 merge when green; HM-P5 phase exit"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P5_IMPLEMENTATION_2026-12-18.md",
+    "architecture/high-mobility/evidence/HM_P5_SCOPE_2026-12-18.md",
+    "architecture/high-mobility/evidence/HM_P5_DEFERRED_FINDINGS_OWN15_2026-12-18.md"
+  ]
+}
