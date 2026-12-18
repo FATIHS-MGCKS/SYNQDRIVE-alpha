@@ -76,4 +76,4 @@ Coverage: [`VSN_P1_HM_REFERENCE_SOURCE_COVERAGE.md`](VSN_P1_HM_REFERENCE_SOURCE_
 
 ## Independent review pointer
 
-After push, record **exact remote HEAD** in [`VSN_P1_MACHINE_CLOSEOUT.yaml`](VSN_P1_MACHINE_CLOSEOUT.yaml) field `REMOTE_HEAD_SHA` for Grok 4.7 / human review.
+**Remote HEAD for independent review:** `3c0a49dfaecf3430364dd1a23641c5d5e9648407` on `origin/cursor/vsn-p1-target-architecture-a21b` (also in [`VSN_P1_MACHINE_CLOSEOUT.yaml`](VSN_P1_MACHINE_CLOSEOUT.yaml)).
