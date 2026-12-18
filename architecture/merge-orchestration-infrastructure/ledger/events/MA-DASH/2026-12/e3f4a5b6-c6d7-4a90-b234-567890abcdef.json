@@ -10,13 +10,13 @@
       "2026-12-18",
       "Master Dashboard V2 P8",
       "[#2815](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2815)",
-      "merge `e89cdac4f`; attest *(pending)*; **MCE V1.3** · fragments-only",
+      "merge `e89cdac4f`; attest [#2817](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2817) @ `bf80571c5`; **MCE V1.3** · fragments-only",
       "**MERGED**",
       "**NO**",
       "**NOT_CLAIMED**",
       "P8-FEUX-01, P8-UX-01, P8-UX-02; MD gate @ `41ac3984a`",
       "[`P8_PR2_MERGE_COMPLETION_2026-12-18.md`](../../platform-admin/evidence/P8_PR2_MERGE_COMPLETION_2026-12-18.md)",
-      "attest exact-head CI pending",
+      "attest **40/40** @ `464c1143b`; `EVIDENCE_COMPLETE_OK`",
       "—"
     ]
   },
