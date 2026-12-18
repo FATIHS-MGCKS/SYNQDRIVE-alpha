@@ -9,7 +9,7 @@
 | Pillar | Status |
 |--------|--------|
 | Cursor Projects Coordinator **V1.1** | **ACTIVE** |
-| Ledger fragments + `moi-ledger-validate` / render dry-run | **ACTIVE** |
+| Ledger fragments + `moi-governance-validate.yml` (MCE V1.4 shared bundle; job names `moi-ledger-validate`, render, security, certification) | **ACTIVE** |
 | CI governance (`workflow-supersede-policy`, credential audit, retired-workflow scan) | **ACTIVE** |
 
 **Retired (fail-closed):** merge integration, admission, watchdog reconcile, App auth, integration candidate certify, live queue certify, merge validate — see retired workflow stubs; runtime scripts call `assertMoiRuntimeAllowed`.

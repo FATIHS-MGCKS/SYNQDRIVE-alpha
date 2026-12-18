@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b4c5d6e7-f8a9-4b0c-8d1e-2f3a4b5c6d7e",
+  "workstream_id": "MOI",
+  "occurred_at": "2026-12-18T10:50:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MCE-V1-4-GOVERNANCE-CI-DEDUP-OPEN",
+      "2026-12-18",
+      "Merge CI efficiency / MOI governance",
+      "(PR pending)",
+      "MCE V1.4: consolidate moi-governance MOI ledger/security/certification/render into one shared-bundle workflow; preserve mandatory check names",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "MOI runtime RETIRED; #2757 push layer-(a) preserved; fragments-only PR policy unchanged",
+      "[`MCE_V1_4_GOVERNANCE_CI_DEDUPLICATION_FINAL_REPORT.md`](../../../platform-reorientation/audits/merge-ci-efficiency/evidence/MCE_V1_4_GOVERNANCE_CI_DEDUPLICATION_FINAL_REPORT.md)",
+      "`moi-governance-validate.yml` + bundle/gate scripts; measured CI baseline vs exact-HEAD post-change",
+      "**MERGE_HOLD** — Owner merge; independent technical + security review"
+    ]
+  },
+  "refs": [
+    ".github/workflows/moi-governance-validate.yml",
+    "architecture/scripts/moi/moi-governance-ci-bundle.mjs",
+    "architecture/scripts/moi/moi-governance-ci-gate.mjs"
+  ],
+  "predecessor_event_id": "e72d82bc-49ad-4299-b174-4db451115a06"
+}

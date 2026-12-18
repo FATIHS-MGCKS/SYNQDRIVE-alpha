@@ -37,8 +37,7 @@ const DOGFOOD_PATH_PREFIXES = [
   'architecture/scripts/mce/',
   '.github/workflows/master-dashboard-certification.yml',
   '.github/workflows/module-registry-governance.yml',
-  '.github/workflows/moi-ledger-validate.yml',
-  '.github/workflows/moi-certification-validate.yml',
+  '.github/workflows/moi-governance-validate.yml',
 ];
 
 const DOCS_FAST_ALLOWED_PREFIXES = [

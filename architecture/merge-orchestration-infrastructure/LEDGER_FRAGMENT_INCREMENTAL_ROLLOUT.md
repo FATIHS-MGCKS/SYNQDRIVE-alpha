@@ -28,6 +28,6 @@ MOI merge-intent ledger coupling is **historical only**; new fragments use works
 
 **Labels** (e.g. `moi-reconcile`) do **not** authorize reconcile. Frozen snapshot edits require `allows_frozen_snapshot_edit: true` on the admission JSON.
 
-**On-demand render (reconcile PR only):** run `node architecture/scripts/moi/moi-ledger-render.mjs --write` locally or via `workflow_dispatch` on `moi-ledger-render.yml`; commit rendered tail in the **same** reconcile PR that carries admission JSON.
+**On-demand render (reconcile PR only):** run `node architecture/scripts/moi/moi-ledger-render.mjs --write` locally or via `workflow_dispatch` on `moi-governance-validate.yml`; commit rendered tail in the **same** reconcile PR that carries admission JSON.
 
 Coordinator PR checklist: [`MCE_P1_COORDINATOR_PR_CHECKLIST.md`](../platform-reorientation/audits/merge-ci-efficiency/evidence/MCE_P1_COORDINATOR_PR_CHECKLIST.md).

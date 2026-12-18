@@ -1,0 +1,145 @@
+name: MOI governance validate
+
+# MCE V1.4 — one PR/push trigger; shared validator execution; preserved mandatory job names.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'architecture/merge-orchestration-infrastructure/decisions/DECISION_MOI_RETIREMENT_*'
+      - 'architecture/merge-orchestration-infrastructure/ledger/**'
+      - 'architecture/merge-orchestration-infrastructure/ledger/events/**'
+      - 'architecture/platform-reorientation/PROGRESS_LEDGER.md'
+      - 'architecture/platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/**'
+      - 'architecture/platform-reorientation/audits/merge-ci-efficiency/evidence/MCE_LEDGER_RECONCILE_ADMISSION.json'
+      - 'architecture/scripts/moi/**'
+      - '.github/workflows/moi-governance-validate.yml'
+      - '.github/workflows/moi-*.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'architecture/merge-orchestration-infrastructure/decisions/DECISION_MOI_RETIREMENT_*'
+      - 'architecture/merge-orchestration-infrastructure/ledger/events/**'
+      - 'architecture/platform-reorientation/PROGRESS_LEDGER.md'
+      - 'architecture/platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/**'
+      - 'architecture/scripts/moi/**'
+      - '.github/workflows/moi-governance-validate.yml'
+      - '.github/workflows/moi-*.yml'
+
+concurrency:
+  group: moi-governance-validate-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  MOI_GOV_ARTIFACT_DIR: moi-governance-ci-artifact
+  MOI_GOV_RESULTS_BASENAME: results.json
+
+jobs:
+  governance-core:
+    name: governance-core (shared bundle)
+    runs-on: ubuntu-latest
+    outputs:
+      bundle_outcome: ${{ steps.bundle.outcome }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run shared MOI governance validators (single candidate)
+        id: bundle
+        continue-on-error: true
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+          GITHUB_BEFORE_SHA: ${{ github.event.before }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node architecture/scripts/moi/moi-governance-ci-bundle.mjs
+      - name: Stage governance CI artifact (canonical layout)
+        if: always()
+        run: |
+          mkdir -p "${{ env.MOI_GOV_ARTIFACT_DIR }}"
+          cp architecture/scripts/moi/moi-governance-ci-results.json \
+            "${{ env.MOI_GOV_ARTIFACT_DIR }}/${{ env.MOI_GOV_RESULTS_BASENAME }}"
+          cp architecture/scripts/moi/moi-governance-ci-gate.mjs \
+            "${{ env.MOI_GOV_ARTIFACT_DIR }}/moi-governance-ci-gate.mjs"
+      - name: Upload governance CI artifact bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: moi-governance-ci-bundle
+          path: ${{ env.MOI_GOV_ARTIFACT_DIR }}/
+          retention-days: 7
+      - name: Fail core if bundle failed
+        if: steps.bundle.outcome == 'failure'
+        run: exit 1
+
+  moi-ledger-validate:
+    name: moi-ledger-validate
+    needs: governance-core
+    if: always() && needs.governance-core.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: moi-governance-ci-bundle
+          path: ${{ env.MOI_GOV_ARTIFACT_DIR }}
+      - name: Assert ledger gate (shared results)
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          MOI_GOVERNANCE_CI_RESULTS_REL: ${{ env.MOI_GOV_ARTIFACT_DIR }}/${{ env.MOI_GOV_RESULTS_BASENAME }}
+        run: node "${{ env.MOI_GOV_ARTIFACT_DIR }}/moi-governance-ci-gate.mjs" moi-ledger-validate
+
+  moi-security-validate:
+    name: moi-security-validate
+    needs: governance-core
+    if: always() && needs.governance-core.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: moi-governance-ci-bundle
+          path: ${{ env.MOI_GOV_ARTIFACT_DIR }}
+      - name: Assert security gate (shared results)
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          MOI_GOVERNANCE_CI_RESULTS_REL: ${{ env.MOI_GOV_ARTIFACT_DIR }}/${{ env.MOI_GOV_RESULTS_BASENAME }}
+        run: node "${{ env.MOI_GOV_ARTIFACT_DIR }}/moi-governance-ci-gate.mjs" moi-security-validate
+
+  moi-certification-validate:
+    name: moi-certification-validate
+    needs: governance-core
+    if: always() && needs.governance-core.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: moi-governance-ci-bundle
+          path: ${{ env.MOI_GOV_ARTIFACT_DIR }}
+      - name: Assert certification gate (shared results)
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          MOI_GOVERNANCE_CI_RESULTS_REL: ${{ env.MOI_GOV_ARTIFACT_DIR }}/${{ env.MOI_GOV_RESULTS_BASENAME }}
+        run: node "${{ env.MOI_GOV_ARTIFACT_DIR }}/moi-governance-ci-gate.mjs" moi-certification-validate
+
+  moi-ledger-render:
+    name: moi-ledger-render (dry-run)
+    needs: governance-core
+    if: always() && needs.governance-core.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: moi-governance-ci-bundle
+          path: ${{ env.MOI_GOV_ARTIFACT_DIR }}
+      - name: Assert render dry-run gate (shared results)
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          MOI_GOVERNANCE_CI_RESULTS_REL: ${{ env.MOI_GOV_ARTIFACT_DIR }}/${{ env.MOI_GOV_RESULTS_BASENAME }}
+        run: node "${{ env.MOI_GOV_ARTIFACT_DIR }}/moi-governance-ci-gate.mjs" moi-ledger-render
