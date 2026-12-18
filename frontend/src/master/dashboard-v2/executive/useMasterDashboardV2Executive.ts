@@ -40,6 +40,9 @@ export function useMasterDashboardV2Executive(enabled: boolean): UseMasterDashbo
     setError(false);
     try {
       const envelope = await api.admin.dashboardReadModelV2Envelope();
+      if (!envelope || typeof envelope !== 'object') {
+        throw new Error('empty_v2_envelope');
+      }
       const next = readExecutiveSlot(envelope);
       setAvailability(next.availability);
       setPayload(next.payload);
