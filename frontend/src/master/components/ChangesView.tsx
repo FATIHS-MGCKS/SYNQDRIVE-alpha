@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p8-pr3-action-center-ui-2026-12-18',
+    version: '4.9.5066',
+    title: 'MA-DASH P8-PR3 — Action Center UI (v2 envelope)',
+    summary: [
+      'Overview hub adds Action Center panel from read-model v2 `action_center` slot (P6-ACT-01 contract v1.1.0).',
+      'Summary metrics, channel/severity presentation, and drilldown navigation via existing master drilldown URLs.',
+      'FEUX screen `master.dashboard.v2.actions`; nine-locale copy; Playwright desktop-1280 + vitest P8-PR3.',
+    ],
+    reason: 'Master Dashboard V2 P8-PR3 after P8-PR2 DAG closed on main @ 909a6e4fe.',
+    previousBehavior: 'Overview showed executive KPIs and legacy operational dashboard only; no action_center consumer UI.',
+    details: 'architecture/platform-admin/evidence/P8_PR3_ACTION_CENTER_UI_2026-12-18.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-18T22:30:00.000Z',
+  },
+  {
     id: 'ma-dash-p8-pr1-ia-routes-nav-2026-12-18',
     version: '4.9.5065',
     title: 'MA-DASH P8-PR1 — V2 three-hub dashboard IA (mdHub)',

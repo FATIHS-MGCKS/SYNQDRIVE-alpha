@@ -3,6 +3,7 @@ import { masterDashboardP2c3Cs } from './master-dashboard-p2c3-i18n-pack';
 import { masterDashboardP2c5Cs } from './master-dashboard-p2c5-i18n-pack';
 import { masterDashboardP8Pr1Cs } from './master-dashboard-p8-pr1-i18n-pack';
 import { masterDashboardP8Pr2Cs } from './master-dashboard-p8-pr2-i18n-pack';
+import { masterDashboardP8Pr3Cs } from './master-dashboard-p8-pr3-i18n-pack';
 
 export const masterDashboardCs = {
   'master.dashboard.page.title': 'Přehled platformy',
@@ -101,4 +102,5 @@ export const masterDashboardCs = {
   ...masterDashboardP2c5Cs,
   ...masterDashboardP8Pr1Cs,
   ...masterDashboardP8Pr2Cs,
+  ...masterDashboardP8Pr3Cs,
 } as const;

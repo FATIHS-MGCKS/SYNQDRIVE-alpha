@@ -2,7 +2,8 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
-| 2026-12-18 | P8-PR2 closeout (MAD-65); DAG closed | closeout PR pending |
+| 2026-12-18 | P8-PR3 Action Center UI OPEN; MOI `f4a5b6c7-4012` fragments-only | feature PR pending |
+| 2026-12-18 | P8-PR2 closeout (MAD-65); DAG closed @ `909a6e4fe` | `main` |
 | 2026-12-18 | P8-PR2 attest merged #2817 → `bf80571c5` (MAD-64) | `main` |
 | 2026-12-18 | P8-PR2 merged #2815 → `e89cdac4f` on `main`; MD gate @ `41ac3984a` | `main` |
 | 2026-12-18 | P8-PR1 closeout merged #2813 → `6c4962c55` (MAD-63); DAG closed | `main` |
