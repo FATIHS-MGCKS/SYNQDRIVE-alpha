@@ -4,8 +4,9 @@
 |-------|-------|
 | **Registry coverage status** | `AUDIT_IN_PROGRESS` |
 | **Product focus** | Per-vehicle, per-provider-source-link **signal capability profiles** (declared vs observed) |
-| **Last updated** | 2026-12-18 (P0 reconciliation + HM architecture alignment on PR #2800 — docs; `IMPLEMENTATION_AUTHORIZED=NO`) |
+| **Last updated** | 2026-12-18 (P0 baseline merged #2800; P1 target architecture design — docs only) |
 | **P0 authoritative baseline** | [`evidence/p0-reconciliation/P0_FINAL_RECONCILIATION_REPORT.md`](evidence/p0-reconciliation/P0_FINAL_RECONCILIATION_REPORT.md) · HM binding [`P0_HM_ARCHITECTURE_ALIGNMENT.md`](evidence/p0-reconciliation/P0_HM_ARCHITECTURE_ALIGNMENT.md) |
+| **P1 target architecture (conceptual)** | [`plans/VSN_P1_TARGET_ARCHITECTURE.md`](plans/VSN_P1_TARGET_ARCHITECTURE.md) · index [`evidence/p1-target/VSN_P1_TARGET_INDEX.md`](evidence/p1-target/VSN_P1_TARGET_INDEX.md) — **IMPLEMENTATION_AUTHORIZED=NO** |
 | **Product charter** | [`VSI_PRODUCT_CHARTER.md`](VSI_PRODUCT_CHARTER.md) |
 | **Master roadmap** | [`VSI_MASTER_ROADMAP.md`](VSI_MASTER_ROADMAP.md) |
 | **P0+P1 on `main`** | Merged PR #2034 @ `eb5f1f2ee` — **not** equivalent to Production deploy ([evidence](evidence/VSI_P0P1_MERGE_BASELINE_2026-10-15.md)) |

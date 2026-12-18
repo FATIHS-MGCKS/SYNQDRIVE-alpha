@@ -3,7 +3,8 @@
 | Field | Value |
 |-------|-------|
 | **Companion** | [`VSI_PRODUCT_CHARTER.md`](VSI_PRODUCT_CHARTER.md) |
-| **Last updated** | 2026-10-17 |
+| **Last updated** | 2026-12-18 |
+| **P1 target (VSN product)** | Conceptual architecture [`plans/VSN_P1_TARGET_ARCHITECTURE.md`](plans/VSN_P1_TARGET_ARCHITECTURE.md) — two-tab Master Admin (VSN+VSI); not implementation |
 | **Legend** | **MERGED** = on `main` · **DEPLOYED** = production runtime proven separately |
 
 ---

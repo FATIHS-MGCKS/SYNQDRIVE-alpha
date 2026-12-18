@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a8f3c2d1-9e4b-4a7f-8c6d-5e4b3a2f1c0d",
+  "workstream_id": "VSN",
+  "occurred_at": "2026-12-18T12:35:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "VSN-P1-FINAL-ARCHITECTURE-ACCEPTANCE",
+      "2026-12-18",
+      "VSN / Vehicle Signal Intelligence (`AUDIT_IN_PROGRESS`)",
+      "[#2804](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2804)",
+      "Owner APPROVED_WITH_CONDITIONS; baseline `ae785a33d247ee375e715b83b39420a65defbcae`; G5 bindings recorded",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "Architecture-only acceptance; no merge; P2 planning eligible after Owner merge",
+      "[`evidence/p1-target/VSN_P1_FINAL_ARCHITECTURE_ACCEPTANCE.md`](../../vehicle-signal-intelligence/evidence/p1-target/VSN_P1_FINAL_ARCHITECTURE_ACCEPTANCE.md)",
+      "`bash architecture/scripts/validate-module-registry.sh`",
+      "`AWAIT_OWNER_MERGE`"
+    ]
+  },
+  "refs": [
+    "architecture/vehicle-signal-intelligence/evidence/p1-target/VSN_P1_FINAL_ARCHITECTURE_ACCEPTANCE.md",
+    "architecture/vehicle-signal-intelligence/evidence/p1-target/VSN_P1_G5_ADMISSION_CONDITIONS.md",
+    "architecture/vehicle-signal-intelligence/evidence/p1-target/VSN_P1_ARCHITECTURE_ACCEPTANCE_MACHINE.yaml"
+  ]
+}

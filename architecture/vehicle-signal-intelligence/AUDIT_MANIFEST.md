@@ -4,6 +4,7 @@
 |-------|-------|
 | **Status** | `AUDIT_IN_PROGRESS` |
 | **Production audit** | VSN P0/P0B/reconciliation read-only aggregates 2026-12-18; authoritative baseline [`evidence/p0-reconciliation/P0_FINAL_RECONCILIATION_REPORT.md`](evidence/p0-reconciliation/P0_FINAL_RECONCILIATION_REPORT.md); HM binding [`evidence/p0-reconciliation/P0_HM_ARCHITECTURE_ALIGNMENT.md`](evidence/p0-reconciliation/P0_HM_ARCHITECTURE_ALIGNMENT.md) |
+| **P1 design** | Target architecture [`plans/VSN_P1_TARGET_ARCHITECTURE.md`](plans/VSN_P1_TARGET_ARCHITECTURE.md) — `AWAIT_OWNER_P1_ARCHITECTURE_REVIEW` |
 
 ## Entry documents
 

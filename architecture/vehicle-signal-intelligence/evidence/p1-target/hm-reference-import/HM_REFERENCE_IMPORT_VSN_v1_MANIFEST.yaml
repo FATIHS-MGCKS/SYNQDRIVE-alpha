@@ -1,0 +1,56 @@
+# HM_REFERENCE_IMPORT_VSN_v1 — offline corpus manifest (proposed, not executed)
+# Purpose: versioned pins for VSN G3 declared-interval freeze without production SDK deps.
+# Importer: future admitted tooling only; IMPLEMENTATION_AUTHORIZED=NO at reconciliation time.
+
+schema: synqdrive.vsn.hm_reference_import_manifest.v1
+status: OWNER_SEALED
+owner_decision: VSN-OD-07_APPROVED_OPTION_D
+production_sdk_dependency: DENIED
+empirical_interval_profiling: DENIED
+hm_outreach: DENIED
+airtable_manual_export: DENIED
+
+artifacts:
+  - id: open-api-specifications
+    type: git-tree
+    repository: https://github.com/highmobility/open-api-specifications
+    commit: 20c0e4a476532721afd4e515175bb38cc765e602
+    paths:
+      - hm-fleet-clearance-v1.yml
+      - hm-oauth-rest-v1.yml
+      - hm-eligibility-v1.yml
+      - json-schema/janus/0002/spec.json
+      - json-schema/auto-api/0002/spec.json
+    notes: OpenAPI SHA-256 for trio matches PROVIDER_CONTRACT_PIN_2026-12-09 where applicable.
+
+  - id: auto-api-json-schema-l13
+    type: git-tree
+    repository: https://github.com/highmobility/auto-api-json-schema
+    commit: b05b45ac46752b63781e137031fa9d0650228f89
+    paths:
+      - L13/capabilities/*.schema.json
+    notes: 45 capability files; semantic parity with auto-api/0002 monolith spec.
+
+  - id: docs-llms-full
+    type: https-blob
+    url: https://docs.high-mobility.com/llms-full.txt
+    sha256: 46f76a35664d643371148c15c6f72f18ebafe7203584f8848add5c2cbffe6b99
+    notes: OEM guides + interval tables; parse offline to structured interval rows with source_ref.
+
+excluded_by_policy:
+  - airtable_compatibility_matrices
+  - credentialed_hm_platform_api_export
+  - npm_maven_swift_hmkit_runtime_packages_as_corpus
+
+downstream_artifacts:
+  - signal_inventory_from_auto_api_schema  # native paths + types (+ units when present)
+  - oem_interval_rows_from_llms_extract    # OEM, model, MY, package, interval, delivery_method
+  - compatibility_matrix_sparse            # UNKNOWN where OEM guide silent
+
+coverage_gaps_documented:
+  - G-HM-01
+  - G-HM-02
+  - G-HM-03
+  - G-HM-04
+  - G-HM-05
+  - G-HM-06
