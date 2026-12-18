@@ -4,7 +4,8 @@
 |-------|-------|
 | **Companion** | [`VSI_PRODUCT_CHARTER.md`](VSI_PRODUCT_CHARTER.md) |
 | **Last updated** | 2026-12-18 |
-| **P1 target (VSN product)** | Conceptual architecture [`plans/VSN_P1_TARGET_ARCHITECTURE.md`](plans/VSN_P1_TARGET_ARCHITECTURE.md) — two-tab Master Admin (VSN+VSI); not implementation |
+| **P1 target (VSN product)** | On `main` via #2804 — [`plans/VSN_P1_TARGET_ARCHITECTURE.md`](plans/VSN_P1_TARGET_ARCHITECTURE.md) |
+| **P2 master plan (VSN program)** | [`plans/VSN_P2_MASTER_IMPLEMENTATION_PLAN.md`](plans/VSN_P2_MASTER_IMPLEMENTATION_PLAN.md) — implementation **not** authorized until Owner G4/G5 |
 | **Legend** | **MERGED** = on `main` · **DEPLOYED** = production runtime proven separately |
 
 ---

@@ -1,0 +1,26 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "1744a24c-647a-4f5b-969d-3a6cd257bdd8",
+  "workstream_id": "VSN",
+  "occurred_at": "2026-12-18T12:10:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "VSN-P2-INDEPENDENT-MASTER-PLAN-REVIEW",
+      "2026-12-18",
+      "VSN / Vehicle Signal Intelligence (`AUDIT_IN_PROGRESS`)",
+      "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2809",
+      "Reviewed `3636bb961e528f4d11144445972827bb1e527d44`; ACCEPT_WITH_CONDITIONS; B-01..B-04",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "48/48 subphases; OD 10/10; DAG acyclic; admission NOT_READY",
+      "[`VSN_P2_INDEPENDENT_MASTER_PLAN_REVIEW.md`](../../vehicle-signal-intelligence/evidence/p2-master/VSN_P2_INDEPENDENT_MASTER_PLAN_REVIEW.md)",
+      "`node architecture/scripts/moi/moi-certification-validate.mjs`",
+      "`AWAIT_OWNER_P2_REVIEW`"
+    ]
+  },
+  "refs": [
+    "architecture/vehicle-signal-intelligence/evidence/p2-master/VSN_P2_INDEPENDENT_MASTER_PLAN_REVIEW.md"
+  ]
+}
