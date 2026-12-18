@@ -16,6 +16,7 @@ import type {
   HmStreamingReadinessDto
 } from '../../lib/api';
 import { toast } from 'sonner';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 /* ── Design-system token helpers ── */
 const CARD = 'surface-premium overflow-hidden';
@@ -1258,6 +1259,7 @@ export function HighMobilityDataView({
   embedInVehiclesHub = false,
   panel,
 }: HighMobilityDataViewProps) {
+  const { t } = useLanguage();
   const hubPanel =
     panel ?? (initialTab === 'streaming' ? 'diagnostics' : initialTab === 'eligibility' ? 'fleet' : 'fleet');
   const [tab, setTab] = useState<'vehicles' | 'eligibility' | 'streaming'>(
@@ -1273,7 +1275,7 @@ export function HighMobilityDataView({
 
   const openAddFromEligibility = (vin: string, brand: string) => {
     if (embedInVehiclesHub) {
-      toast.message('Use Overview → Register vehicle for SynqDrive onboarding.');
+      toast.message(t('master.cv.hub.hm.registrationViaHub'));
       return;
     }
     setAddVin(vin);
