@@ -7,6 +7,7 @@ import { masterProductCatalogTr } from './master.productCatalog.tr';
 import { masterCreditManagementTr } from './master.creditManagement.tr';
 import { masterBillingInvoicesTr } from './master.billing.invoices.tr';
 import { masterBillingPricingTr } from './master.billing.pricing.tr';
+import { masterCvHubP6Tr } from './master.cv.hub.p6.i18n';
 import { masterCvTechnicalSpecsTr } from './master.cv.technicalSpecs.tr';
 import { masterCvDimoPrivilegeTr } from './master.cv.dimoPrivilege.tr';
 import { masterCvOemSpecsTr } from './master.cv.oemSpecs.tr';
@@ -32,6 +33,7 @@ export const tr = {
   ...masterCreditManagementTr,
   ...masterBillingInvoicesTr,
   ...masterBillingPricingTr,
+  ...masterCvHubP6Tr,
   ...masterCvTechnicalSpecsTr,
   ...masterCvDimoPrivilegeTr,
   ...masterCvOemSpecsTr,

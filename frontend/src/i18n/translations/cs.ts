@@ -21,6 +21,7 @@ import { masterProductCatalogCs } from './master.productCatalog.cs';
 import { masterCreditManagementCs } from './master.creditManagement.cs';
 import { masterBillingInvoicesCs } from './master.billing.invoices.cs';
 import { masterBillingPricingCs } from './master.billing.pricing.cs';
+import { masterCvHubP6Cs } from './master.cv.hub.p6.i18n';
 import { masterCvTechnicalSpecsCs } from './master.cv.technicalSpecs.cs';
 import { masterCvDimoPrivilegeCs } from './master.cv.dimoPrivilege.cs';
 import { masterCvOemSpecsCs } from './master.cv.oemSpecs.cs';
@@ -234,6 +235,7 @@ export const cs = {
   ...masterCreditManagementCs,
   ...masterBillingInvoicesCs,
   ...masterBillingPricingCs,
+  ...masterCvHubP6Cs,
   ...masterCvTechnicalSpecsCs,
   ...masterCvDimoPrivilegeCs,
   ...masterCvOemSpecsCs,
