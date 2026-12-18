@@ -1,5 +1,7 @@
 # VSN P2 — findings-to-phase coverage
 
+Post-autonomy reconciliation: [`VSN_P2_AUTONOMY_RECONCILIATION.md`](VSN_P2_AUTONOMY_RECONCILIATION.md) · 48 subphases: [`VSN_P2_SUBPHASE_COVERAGE_MATRIX.md`](VSN_P2_SUBPHASE_COVERAGE_MATRIX.md).
+
 | Finding | Severity | Binding G5? | Primary phase(s) | Evidence artifact |
 |---------|----------|-----------|------------------|-------------------|
 | VSN-P1R-01 | Medium | **Yes** | PH1.3, PH4.1, PH8.1 | VO exclusivity slice + limitation docs |
