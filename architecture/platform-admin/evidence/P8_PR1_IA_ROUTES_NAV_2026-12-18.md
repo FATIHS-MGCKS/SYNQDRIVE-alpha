@@ -24,7 +24,7 @@
 - Executive KPI UI (P8-PR2), Action Center / Business / Technical section content (P8-PR3–PR5), historical charts (P8-PR6).
 - Production deploy.
 
-Independent review: [`P8_PR1_INDEPENDENT_REVIEW_2026-12-18.md`](P8_PR1_INDEPENDENT_REVIEW_2026-12-18.md) **PASS**. Merge attestation MAD-62 + closeout MAD-63 per P8 DAG.
+Independent review: [`P8_PR1_INDEPENDENT_REVIEW_2026-12-18.md`](P8_PR1_INDEPENDENT_REVIEW_2026-12-18.md) **PASS**. **P8-PR1 DAG closed** (MAD-62/MAD-63).
 
 ## CI stabilization (post-feature)
 
