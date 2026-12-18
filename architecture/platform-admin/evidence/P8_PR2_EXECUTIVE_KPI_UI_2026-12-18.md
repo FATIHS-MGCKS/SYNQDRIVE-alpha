@@ -28,4 +28,7 @@ cd frontend && npx vitest run master-dashboard-v2-executive.p8-pr2
 cd frontend && npx playwright test -c e2e/playwright.config.ts master-dashboard-p8-pr2-executive-kpi.spec.ts --project=desktop-1280 --project=mobile-375
 ```
 
-Feature PR + certified HEAD: *(pending)*
+| Feature PR | [#2815](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2815) → `main` @ `e89cdac4f` |
+| Certified feature HEAD | `41ac3984a8fa4b295fc4bdb9d029ea7609138571` (**75/75**) |
+
+Independent review: [`P8_PR2_INDEPENDENT_REVIEW_2026-12-18.md`](P8_PR2_INDEPENDENT_REVIEW_2026-12-18.md) **PASS**. **P8-PR2 DAG open** until MAD-65 closeout.
