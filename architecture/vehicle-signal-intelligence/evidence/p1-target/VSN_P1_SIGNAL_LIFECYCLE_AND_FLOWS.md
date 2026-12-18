@@ -32,7 +32,7 @@ flowchart TB
   subgraph vsn [VSN authority]
     ONTO[Ontology revision]
     MAP[Mapping registry]
-    COMPAT[HM compatibility import]
+    COMPAT[HM_REFERENCE_IMPORT_VSN_v1]
     CONS[Consumer registry]
     ONTO --> MAP
     COMPAT --> MAP

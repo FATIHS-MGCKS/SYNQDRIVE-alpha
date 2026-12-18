@@ -2,27 +2,31 @@
 
 **IMPLEMENTATION_AUTHORIZED:** NO — strategy only.
 
+**Seal:** [`VSN_P1_FINAL_OWNER_DECISION_SEAL.md`](VSN_P1_FINAL_OWNER_DECISION_SEAL.md) — migrate **existing** consumers, not new-path-only.
+
 ## Phased consumer cutover (strangler)
 
 | Phase | Name | Scope | Safety |
 |-------|------|-------|--------|
-| M0 | Registry truth | Publish consumer registry + mapping drafts in VSN UI (read-only) | No runtime change |
-| M1 | Profile enrichment | VSI materialization uses VSN mappings for DIMO paths already in profiles | Feature flag default OFF |
-| M2 | Resolver expansion | Domains call resolver for **new** code paths only | Module-by-module Owner slices |
-| M3 | Direct read deprecation | Lint/CI guard: no new `rawPayloadJson` native reads in domain modules | Existing debt grandfathered per key |
-| M4 | Legacy retirement | Remove duplicate native maps after trace shows zero STATIC hits | Requires G2 certification |
+| M0 | Registry truth | Publish consumer registry + mapping drafts in **read-only** VSN UI | No runtime change |
+| M1 | Profile enrichment | VSI materialization uses VSN mappings for paths already in profiles | Feature flag default OFF |
+| M2 | Resolver expansion | Domains move **existing and new** code paths to resolver/profile gates **module-by-module** | Owner slices per module; **no new-path-only rule** |
+| M3 | Direct read deprecation | Lint/CI guard: no new `rawPayloadJson` native reads; **scheduled retirement** of grandfathered hits per key | P0 consumer trace drives backlog |
+| M4 | Legacy retirement | Remove duplicate native maps after trace shows zero STATIC hits for module | Requires **G2a** module subset — not full G2 |
 
 **P0 input:** [`P0_RECONCILIATION_CONSUMER_TRACE.json`](../p0-reconciliation/P0_RECONCILIATION_CONSUMER_TRACE.json) seeds M0 rows.
+
+**Admission order (**VSN-OD-09**):** M0/M1 data foundation (**C**) before Master two-tab UI (**B**).
 
 ## Backwards compatibility
 
 | Surface | Rule |
 |---------|------|
-| Internal inspection APIs | Additive fields only until M2+ Owner slice |
-| Profile contract v2 | v3 adds canonical mapping revision id — readers tolerate missing |
+| Internal inspection APIs | Additive fields only until module cutover slice admitted |
+| Profile contract v2 | v3 adds canonical mapping revision id + per-signal refs — readers tolerate missing |
 | DIMO processors | No projection changes in VSN design phase |
 | HM-P4 | No contract change from VSN |
-| Master 7-tab routes | HTTP 302 or query redirect to VSN/VSI (**VSN-OD-01**) during UI impl |
+| Master 7-tab routes | Redirect to VSN/VSI under **same** Master Intelligence anchor |
 
 ## Dual HM app / multi-link legacy
 
@@ -39,6 +43,8 @@
 - Mapping revisions are **append-only**; rollback = activate previous revision pointer, not delete rows.
 - Feature flags per phase; no broad DB restore.
 
-## Certification before cutover
+## Certification coupling (acyclic)
 
-Each phase requires **G2** subset checks (see [`VSN_P1_DEPENDENCY_GATES.md`](VSN_P1_DEPENDENCY_GATES.md)) — no phase skips production evidence where claims are made.
+- Phase **M0/M1** declared metadata may use **`HM_REFERENCE_IMPORT_VSN_v1`** without G2 native OBSERVED proof.
+- Phase **M4** per-module retirement requires **G2a** for that module only — not G3 catalog freeze.
+- See [`VSN_P1_DEPENDENCY_GATES.md`](VSN_P1_DEPENDENCY_GATES.md).

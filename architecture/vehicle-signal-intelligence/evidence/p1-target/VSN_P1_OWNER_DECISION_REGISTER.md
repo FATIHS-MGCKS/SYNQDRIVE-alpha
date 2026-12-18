@@ -2,22 +2,24 @@
 
 **Reconciliation:** [`VSN_P1_OWNER_DECISION_RECONCILIATION.md`](VSN_P1_OWNER_DECISION_RECONCILIATION.md) (PR [#2804](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2804)).
 
-## Owner-approved (2026-12-18)
+## Owner-approved — **FINAL SEAL** (2026-12-18)
+
+Authoritative seal: [`VSN_P1_FINAL_OWNER_DECISION_SEAL.md`](VSN_P1_FINAL_OWNER_DECISION_SEAL.md).
 
 | ID | Status | Choice |
 |----|--------|--------|
-| VSN-OD-01 | **APPROVED** | **C+** (Master Intelligence route + explicit VSN/VSI two-tab split) |
-| VSN-OD-02 | **APPROVED** | **B** |
-| VSN-OD-03 | **APPROVED** | **A+** |
-| VSN-OD-04 | **APPROVED** | **A+** |
-| VSN-OD-05 | **APPROVED** | **A** |
-| VSN-OD-06 | **APPROVED** | **A** |
-| VSN-OD-07 | **PENDING** | **Proposed Option D** — see § VSN-OD-07 below |
-| VSN-OD-08 | **APPROVED** | **C+** |
-| VSN-OD-09 | **APPROVED** | **C_then_B** (sequencing) |
-| VSN-OD-10 | **APPROVED** | **C** |
+| VSN-OD-01 | **SEALED** | **C+** |
+| VSN-OD-02 | **SEALED** | **B** |
+| VSN-OD-03 | **SEALED** | **A+** — on-demand approved batches; **no quarterly mandate** |
+| VSN-OD-04 | **SEALED** | **A+** — root + per-signal revision refs when root insufficient |
+| VSN-OD-05 | **SEALED** | **A** |
+| VSN-OD-06 | **SEALED** | **A** |
+| VSN-OD-07 | **SEALED** | **Option D** — `HM_REFERENCE_IMPORT_VSN_v1`; production SDK **denied** |
+| VSN-OD-08 | **SEALED** | **C+** |
+| VSN-OD-09 | **SEALED** | **C_then_B** |
+| VSN-OD-10 | **SEALED** | **C** |
 
-**Stop:** `AWAIT_OWNER_OD_07_APPROVAL` — all other OD items are recorded; implementation remains **denied**.
+**Stop:** `AWAIT_INDEPENDENT_P1_REVIEW`.
 
 ---
 
@@ -65,7 +67,9 @@ Format: **VSN-OD-NN** — question, options, tradeoffs, **recommended** (non-bin
 | **B** | Batch quarterly ontology revisions with Owner review | Predictable; lag for urgent keys |
 | **C** | Engineering adds keys with architecture review only; Owner ratifies at freeze | Faster; risks drift before G3 |
 
-**Recommended:** **A** until **G3 catalog freeze**; then **B** for maintenance.
+**Recommended (draft):** **A** until **G3 catalog freeze**; then **B** for maintenance.
+
+**Sealed (supersedes draft):** **A+** — on-demand Owner-approved **batch** revisions only; no mandatory quarterly schedule.
 
 ---
 
@@ -79,7 +83,9 @@ Format: **VSN-OD-NN** — question, options, tradeoffs, **recommended** (non-bin
 | **B** | Per-signal mapping id in profile v3 signals | Precise; larger payload |
 | **C** | Separate join table profile_signal_mapping | Normalized; more joins |
 
-**Recommended:** **A** + optional **B** for disputed signals only.
+**Recommended (draft):** **A** + optional **B** for disputed signals only.
+
+**Sealed:** **A+** — per-signal mapping revision references whenever root revision alone cannot reconstruct mappings (includes disputed overlays).
 
 ---
 
@@ -123,7 +129,7 @@ Format: **VSN-OD-NN** — question, options, tradeoffs, **recommended** (non-bin
 
 **Recommended (draft):** **A** when Owner grants export; interim **B** does not satisfy G3 alone.
 
-### Proposed Option D — versioned offline HM reference import (pending Owner approval)
+### Option D — versioned offline HM reference import (**SEALED**)
 
 | Aspect | Description |
 |--------|-------------|

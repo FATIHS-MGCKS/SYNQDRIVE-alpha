@@ -73,7 +73,13 @@ Legend: **FULL** = machine-parseable completeness for that dimension at schema l
 | **B** OEM guides + manual curation | **Necessary** for intervals/packages; insufficient alone for machine signal inventory |
 | **C** HM platform API export | Defers to HM workstream; coupling + credentials; not used in this investigation |
 
-**Proposed VSN-OD-07 Option D** combines **S1 + S2 + S3** as a **versioned offline import** (manifest + pinned blobs), with **B-like** OEM table extraction **without** claiming Airtable completeness.
+**Sealed VSN-OD-07 Option D** combines **S1 + S2 + S3** as **`HM_REFERENCE_IMPORT_VSN_v1`** (manifest + pinned blobs), with OEM table extraction **without** claiming Airtable completeness. Import execution requires future **G5** admission; policy is sealed on P1.
+
+## HM_REFERENCE_POLICY (Owner seal)
+
+- Validate extraction accuracy and **source provenance** on every derived row.
+- Preserve gaps **G-HM-01 … G-HM-06**; unknown compatibility stays **UNKNOWN**.
+- No HM outreach, manual Airtable exports, paid API, production SDK dependencies, or empirical HM interval profiling.
 
 ## Cross-references
 

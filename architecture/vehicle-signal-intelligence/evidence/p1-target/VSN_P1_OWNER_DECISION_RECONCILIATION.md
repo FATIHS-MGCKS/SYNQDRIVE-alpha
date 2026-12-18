@@ -5,7 +5,7 @@
 | **Operation** | `SYNQDRIVE_VSN_P1_OWNER_DECISION_RECONCILIATION` |
 | **PR** | [#2804](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2804) |
 | **Implementation** | **NOT AUTHORIZED** |
-| **Stop** | `AWAIT_OWNER_OD_07_APPROVAL` |
+| **Stop** | **Superseded** by [`VSN_P1_FINAL_OWNER_DECISION_SEAL.md`](VSN_P1_FINAL_OWNER_DECISION_SEAL.md) → `AWAIT_INDEPENDENT_P1_REVIEW` |
 
 ## Owner-approved decisions (recorded)
 
@@ -15,11 +15,11 @@ Literal Owner selections from 2026-12-18 reconciliation message:
 |----|--------------|-----------|
 | **VSN-OD-01** | **C+** | **C** — VSN/VSI under existing **Master Intelligence** route; **+** — explicit **two-tab** split (VSN catalog vs VSI operations), not title-only rename. Updates [`VSN_P1_UI_INFORMATION_ARCHITECTURE.md`](VSN_P1_UI_INFORMATION_ARCHITECTURE.md) intent. |
 | **VSN-OD-02** | **B** | Add `licensePlate` API alias; deprecate `license` with compatibility window. |
-| **VSN-OD-03** | **A+** | **A** — Owner approval per ontology key before enum/DB change; **+** — after **G3 catalog freeze**, maintenance batch cadence per prior register recommendation (**B**). |
+| **VSN-OD-03** | **A+** | **A** — Owner approval per ontology key; **+** — **on-demand approved batches** (seal amends: **no quarterly mandate**). |
 | **VSN-OD-04** | **A+** | **A** — `mapping_revision` on profile root; **+** — per-signal mapping id (**B**) for **disputed** signals only. |
 | **VSN-OD-05** | **A** | Global provider mappings only (no org overrides in initial slice). |
 | **VSN-OD-06** | **A** | Owner-facing labels default; technical ids in drawer. |
-| **VSN-OD-07** | **REQUIRES_REVISED_OPTION_D** | See § OD-07 below — **proposed Option D** pending Owner approval. |
+| **VSN-OD-07** | **SEALED** | **Option D** — see final seal doc. |
 | **VSN-OD-08** | **C+** | **C** — Owner-declared fleet subset for first freeze; **+** — admit separate **A** (DIMO batch sweep) only as future scoped operation. |
 | **VSN-OD-09** | **C_then_B** | Implementation sequencing: **C** mapping registry + DIMO seed **first**, then **B** VSN UI read-only + VSI two-tab shell. |
 | **VSN-OD-10** | **C** | Grant P0 docs baseline; runtime OBSERVED capability attestation remains separate from doc acceptance. |

@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "330d649c-a931-491b-95b3-3ae19586d2ae",
+  "workstream_id": "VSN",
+  "occurred_at": "2026-12-18T12:20:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "VSN-P1-FINAL-OWNER-DECISION-SEAL",
+      "2026-12-18",
+      "VSN / Vehicle Signal Intelligence (`AUDIT_IN_PROGRESS`)",
+      "[#2804](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2804)",
+      "`SYNQDRIVE_VSN_P1_FINAL_OWNER_DECISION_SEAL`; all VSN-OD-01..10 sealed; final P1 architecture candidate",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "No implementation; no catalog freeze; no merge; HM_REFERENCE_IMPORT_VSN_v1 policy sealed",
+      "[`plans/VSN_P1_TARGET_ARCHITECTURE.md`](../../vehicle-signal-intelligence/plans/VSN_P1_TARGET_ARCHITECTURE.md)",
+      "`bash architecture/scripts/validate-module-registry.sh`",
+      "`AWAIT_INDEPENDENT_P1_REVIEW`"
+    ]
+  },
+  "refs": [
+    "architecture/vehicle-signal-intelligence/plans/VSN_P1_TARGET_ARCHITECTURE.md",
+    "architecture/vehicle-signal-intelligence/evidence/p1-target/VSN_P1_FINAL_OWNER_DECISION_SEAL.md",
+    "architecture/vehicle-signal-intelligence/evidence/p1-target/VSN_P1_MACHINE_CLOSEOUT.yaml"
+  ]
+}

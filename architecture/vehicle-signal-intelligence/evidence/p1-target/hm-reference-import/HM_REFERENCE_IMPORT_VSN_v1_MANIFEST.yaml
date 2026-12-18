@@ -3,8 +3,12 @@
 # Importer: future admitted tooling only; IMPLEMENTATION_AUTHORIZED=NO at reconciliation time.
 
 schema: synqdrive.vsn.hm_reference_import_manifest.v1
-status: PROPOSED
-owner_decision: VSN-OD-07_OPTION_D_PENDING_APPROVAL
+status: OWNER_SEALED
+owner_decision: VSN-OD-07_APPROVED_OPTION_D
+production_sdk_dependency: DENIED
+empirical_interval_profiling: DENIED
+hm_outreach: DENIED
+airtable_manual_export: DENIED
 
 artifacts:
   - id: open-api-specifications

@@ -2,19 +2,21 @@
 
 | Field | Value |
 |-------|-------|
-| **Operation** | `SYNQDRIVE_VSN_P1_TARGET_ARCHITECTURE` |
+| **Operation** | `SYNQDRIVE_VSN_P1_FINAL_OWNER_DECISION_SEAL` |
 | **Workstream** | VSN |
-| **Mode** | Architecture and Owner decision design |
+| **Mode** | **Final P1 architecture candidate** (docs only) |
 | **Predecessor** | PR [#2800](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2800) merged → `main` |
 | **P0 baseline** | Conditional acceptance — [`P0_FINAL_RECONCILIATION_REPORT.md`](../evidence/p0-reconciliation/P0_FINAL_RECONCILIATION_REPORT.md) |
+| **Owner seal** | [`../evidence/p1-target/VSN_P1_FINAL_OWNER_DECISION_SEAL.md`](../evidence/p1-target/VSN_P1_FINAL_OWNER_DECISION_SEAL.md) — **VSN-OD-01 … 10 SEALED** |
 | **HM binding** | [`P0_HM_ARCHITECTURE_ALIGNMENT.md`](../evidence/p0-reconciliation/P0_HM_ARCHITECTURE_ALIGNMENT.md) |
+| **HM reference** | **`HM_REFERENCE_IMPORT_VSN_v1`** (Option D sealed) — **no production SDK** |
 | **IMPLEMENTATION_AUTHORIZED** | **NO** |
-| **Catalog freeze** | **NOT REQUESTED** — Owner selection required per **G3** |
-| **STOP** | `AWAIT_OWNER_P1_ARCHITECTURE_REVIEW` |
+| **Catalog freeze** | **NOT REQUESTED** |
+| **STOP** | `AWAIT_INDEPENDENT_P1_REVIEW` |
 
 ## 0. Executive contract
 
-This document defines the **target** Vehicle Signal Normalization (VSN) and Vehicle Signal Intelligence (VSI) architecture for Master Admin and Core platform consumers. It is a **conceptual design** and **Owner decision package** only.
+This document is the **final P1 architecture candidate** for Vehicle Signal Normalization (VSN) and Vehicle Signal Intelligence (VSI) after Owner decision seal on PR [#2804](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2804). It remains **design-only** — no implementation, deploy, or catalog freeze.
 
 - **Single canonical signal authority:** one versioned ontology and one mapping registry — no competing normalization stacks in Core.
 - **Reuse ingestion:** DIMO and High Mobility **existing** contracts (VDC/VLS/DIMO processors; HM-P4 normalize + persist) — VSN does not re-parse provider transports.
@@ -30,13 +32,14 @@ Supporting artifacts:
 | [`../evidence/p1-target/VSN_P1_SIGNAL_LIFECYCLE_AND_FLOWS.md`](../evidence/p1-target/VSN_P1_SIGNAL_LIFECYCLE_AND_FLOWS.md) | Lifecycle + data-flow diagrams |
 | [`../evidence/p1-target/VSN_P1_UI_INFORMATION_ARCHITECTURE.md`](../evidence/p1-target/VSN_P1_UI_INFORMATION_ARCHITECTURE.md) | Two-tab IA, VSN/VSI UX |
 | [`../evidence/p1-target/VSN_P1_MIGRATION_AND_COMPATIBILITY.md`](../evidence/p1-target/VSN_P1_MIGRATION_AND_COMPATIBILITY.md) | Consumer cutover strategy |
-| [`../evidence/p1-target/VSN_P1_OWNER_DECISION_REGISTER.md`](../evidence/p1-target/VSN_P1_OWNER_DECISION_REGISTER.md) | Numbered proposals (not decided here) |
+| [`../evidence/p1-target/VSN_P1_FINAL_OWNER_DECISION_SEAL.md`](../evidence/p1-target/VSN_P1_FINAL_OWNER_DECISION_SEAL.md) | Sealed Owner decisions |
+| [`../evidence/p1-target/VSN_P1_OWNER_DECISION_REGISTER.md`](../evidence/p1-target/VSN_P1_OWNER_DECISION_REGISTER.md) | Options archive + sealed table |
 | [`../evidence/p1-target/VSN_P1_DEPENDENCY_GATES.md`](../evidence/p1-target/VSN_P1_DEPENDENCY_GATES.md) | Gates G1–G6 + P1 extensions |
 | [`../evidence/p1-target/VSN_P1_TARGET_INDEX.md`](../evidence/p1-target/VSN_P1_TARGET_INDEX.md) | Index |
 
 ## 1. Design principles (target)
 
-1. **Provider-independent ontology** — Product semantics use stable `VsiCanonicalSignalKey` (and explicit extensions via versioned ontology revisions). Provider native names are **mapped**, never primary keys in consumer contracts.
+1. **Provider-independent ontology** — Product semantics use stable `VsiCanonicalSignalKey` (and explicit extensions via **on-demand Owner-approved batch** ontology revisions — **VSN-OD-03**). Provider native names are **mapped**, never primary keys. **No duplicate canonical keys** for semantically identical signals across providers.
 2. **One normalization registry** — Versioned **provider-native → canonical** rows (units, transforms, quality hints, provenance class) live under VSN authority; HM seed / DIMO GraphQL inventory **feed** the registry, not duplicate it.
 3. **Ingestion stays in provider modules** — DIMO snapshot/HF paths and HM-P4 `HmNormalizedTelemetryDto` remain authoritative for **bytes → typed observation** at the provider boundary.
 4. **Declared ≠ observed ≠ current availability** — HM documented intervals and compatibility matrices inform **declared** metadata; VLS/HM current-state inform **observed**; freshness/classifiers inform **current availability** for operations.
@@ -50,7 +53,8 @@ Supporting artifacts:
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
 │ Master Admin FEUX                                                       │
-│   Tab VSN — registry · mappings · consumers · intervals (Airtable-like) │
+│   Master Intelligence shell (existing VSI anchor)                         │
+│   Tab VSN — one row per canonical signal · read-only catalog initially   │
 │   Tab VSI — per-org/link intelligence (declared / observed / limits)    │
 └───────────────────────────────┬─────────────────────────────────────────┘
                                 │ read APIs (MASTER_ADMIN)
@@ -78,7 +82,8 @@ Supporting artifacts:
 ### 3.1 Canonical key set (baseline)
 
 - **Starting set:** **21** keys in `backend/.../canonical-signal-keys.ts` (P0 reconciled count).
-- **Target rule:** Keys are **semantic and stable**; new keys require **ontology revision** (`vsn_ontology_revision` monotonic integer) and Owner approval when product-visible — see **VSN-OD-03** in Owner register.
+- **Target rule:** Keys are **semantic and stable**; new keys require **on-demand Owner-approved batch** ontology revision (`vsn_ontology_revision` monotonic integer) — **no quarterly mandate** (**VSN-OD-03**).
+- **Alias rule:** Providers map into **existing** canonical keys where semantics match; creating a provider-prefixed duplicate canonical key for the same quantity is **forbidden**.
 - **Extensions:** Optional **namespace prefixes** for non-DIMO/HM sources (e.g. future Smartcar) without parallel enum files — single registry table keyed by `(ontology_revision, canonical_key)`.
 
 ### 3.2 What the ontology defines (per key)
@@ -144,7 +149,7 @@ Mapping execution may live in a **thin VSN service** called from existing VSI ma
 | Quality defaults | Staleness tier hints feeding VSI classifiers |
 | Supersession | `supersedes_mapping_id`, `retired_at` |
 
-**HM documented interval** (Airtable / `HM_COMPATIBILITY_IMPORT_v1`): attached to **declared** side of mapping row — separate column group `declared_delivery_mode`, `declared_interval_ms`, `declared_source_doc_pin`.
+**HM declared delivery** (`HM_REFERENCE_IMPORT_VSN_v1` extract): per **model + package + signal** — `declared_delivery_mode`, `declared_interval_ms` (when periodic), `declared_trigger_conditions` (event-triggered / ignition-off / journey-end per OEM docs), `declared_source_doc_pin`, `unknown_reason` when public docs silent. **No empirical profiling.**
 
 ## 7. Declared and observed availability (DIMO + HM)
 
@@ -160,15 +165,18 @@ Mapping execution may live in a **thin VSN service** called from existing VSI ma
 
 - **P0 artifact:** [`P0_RECONCILIATION_CONSUMER_TRACE.json`](../evidence/p0-reconciliation/P0_RECONCILIATION_CONSUMER_TRACE.json) (+ P0B matrix).
 - **Target:** `vsn_module_consumer_registry` — rows: `(canonical_key, module_slug, file_symbols, evidence_class: STATIC|RUNTIME, cutover_phase)`.
-- **VSN UI:** surfaces registry in Airtable-like table with filters; **VSI UI** links from signal row → consumers.
-- **Migration:** phased deprecation of direct `rawPayloadJson` reads — see migration doc.
+- **VSN UI:** **read-only** registry — **one table row per canonical signal**; provider mappings and HM interval rows in **signal detail**; filters include signal-filtered vehicle/model lists **per provider**.
+- **VSI UI** links from signal row → consumers and operational matrix.
+- **Migration:** **existing** direct consumers move through phased cutover — not new-path-only — see migration doc.
 
-## 9. Master Admin — two tabs only
+## 9. Master Admin — two tabs only (existing Intelligence anchor)
+
+**Navigation:** **VSN-OD-01 C+** — retain current **Master Intelligence** route (VSI anchor today); **exactly two** sibling tabs — **VSN** and **VSI**.
 
 | Tab | Audience intent | Replaces (from 7-tab shell) |
 |-----|-----------------|----------------------------|
-| **VSN** | Platform / catalog owners — signal registry, mappings, HM/DIMO origins, intervals, consumers | `signals`, `profiles` (registry facets), technical naming |
-| **VSI** | Operations / intelligence — per vehicle/link declared vs observed, evidence, runs | `overview`, `queries`, `evidence`, `runs`, `ledger` (consolidated) |
+| **VSN** | Platform catalog — **one row per canonical signal** (read-only initially); provider mappings + declared HM intervals in detail | `signals`, registry facets of `profiles` |
+| **VSI** | Operations — per vehicle/link declared vs observed, evidence, runs | `overview`, `queries`, `evidence`, `runs`, `ledger` (consolidated) |
 
 **FSD / Ledger:** Technical FSD run/evidence moves under **VSI** sub-panels with deduplicated presentation — not a third top-level tab. Details: [`VSN_P1_UI_INFORMATION_ARCHITECTURE.md`](../evidence/p1-target/VSN_P1_UI_INFORMATION_ARCHITECTURE.md).
 
@@ -176,7 +184,7 @@ Mapping execution may live in a **thin VSN service** called from existing VSI ma
 
 ## 10. License plate and vehicle identification (VSI)
 
-**Known defect (P0):** list DTO `license` vs UI `licensePlate`. **Target:** single contract field name across API and UI (**VSN-OD-02** options) — implemented only after implementation admission.
+**Known defect (P0):** list DTO `license` vs UI `licensePlate`. **Target:** **VSN-OD-02 B** — `licensePlate` API alias + deprecate `license` — implemented only after implementation admission.
 
 ## 11. Constraints checklist
 
@@ -193,9 +201,15 @@ Mapping execution may live in a **thin VSN service** called from existing VSI ma
 
 ## 12. Owner decisions and gates (summary)
 
-- **Unresolved product choices** → [`VSN_P1_OWNER_DECISION_REGISTER.md`](../evidence/p1-target/VSN_P1_OWNER_DECISION_REGISTER.md) (**VSN-OD-01** …).
-- **Certification / implementation** blocked until **G2–G5** and explicit Owner admission.
+- **All VSN-OD-01 … 10** → **SEALED** — [`VSN_P1_FINAL_OWNER_DECISION_SEAL.md`](../evidence/p1-target/VSN_P1_FINAL_OWNER_DECISION_SEAL.md).
+- **Certification** follows **acyclic** gate rules in [`VSN_P1_DEPENDENCY_GATES.md`](../evidence/p1-target/VSN_P1_DEPENDENCY_GATES.md) — G3 declared import does not require G2 native OBSERVED; G2 does not require G3 freeze.
+- **Implementation / merge / production** remain blocked (**G5 DENIED**).
 
-## 13. STOP
+## 13. Profile mapping revision (**VSN-OD-04**)
 
-`AWAIT_OWNER_P1_ARCHITECTURE_REVIEW` — Owner reviews target architecture + decision register; **does not** authorize implementation or catalog freeze.
+- Profile root stores global `mapping_revision` / ontology pin.
+- **Per-signal** `mapping_id` + `mapping_revision` required when root revision cannot alone reconstruct mappings (multi-provider rows, partial supersession, disputed overlays).
+
+## 14. STOP
+
+`AWAIT_INDEPENDENT_P1_REVIEW` — independent architecture review (e.g. Grok 4.7) against sealed candidate + remote HEAD; **no** implementation, catalog freeze, merge, or production mutations authorized.
