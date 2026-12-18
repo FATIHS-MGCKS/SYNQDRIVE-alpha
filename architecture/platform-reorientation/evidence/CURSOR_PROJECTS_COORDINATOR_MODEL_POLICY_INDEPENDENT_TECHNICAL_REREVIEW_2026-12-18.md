@@ -163,18 +163,6 @@ This PASS is **not** a waiver of §13.1: autonomous Coordinator merge of #2802 r
 | V1.2 §24–§29 numbering collision | **Avoided** (V1.3) |
 | V1.2 §29.1 exclusivity conflict | **CLOSED** (TR-01) |
 
-## Post-recovery renewal (2026-12-18 UTC, mechanical)
-
-| Field | Value |
-|-------|-------|
-| **Event** | MCE merge recovery — `origin/main` → PR branch, **no conflicts** |
-| **Post-recovery PR tip** | `123e757bdfe4826202a92c38c9355432b20582d4` |
-| **Governance text vs `ccece720b`** | **Identical** (diff empty on Coordinator / AGENTS / master plan / CURSOR fragment) |
-| **Technical verdict @ `ccece720b`** | **PASS** — **carried forward** for amendment content |
-| **Renewal** | Full TR re-run **not** required (no binding-text change); exact-HEAD CI must run on `123e757bd` |
-
-See [`CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_MERGE_RECOVERY_2026-12-18.md`](CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_MERGE_RECOVERY_2026-12-18.md).
-
 ARCHITECTURE_GOVERNANCE
 - substantive_change: NO
 - registry_review: NOT_APPLICABLE
