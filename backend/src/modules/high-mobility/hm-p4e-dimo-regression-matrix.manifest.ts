@@ -17,7 +17,9 @@ export const HM_P4E_VO5B_ENV_GATES = [
 export const HM_P4E_PINNED_NPM_SCRIPTS = [
   ...HM_P3E_PINNED_NPM_SCRIPTS,
   'test:high-mobility:p4a-mapping-contract:unit',
+  'test:high-mobility:p4b-current-state:postgres',
   'test:high-mobility:p4c-clickhouse-history:integration',
+  'test:high-mobility:p4d-retention-delete:postgres',
   'test:high-mobility:p4d-clickhouse-delete:integration',
   'test:high-mobility:p4e-dimo-regression-matrix:unit',
   'test:high-mobility:p4e-dimo-regression-matrix:postgres',
