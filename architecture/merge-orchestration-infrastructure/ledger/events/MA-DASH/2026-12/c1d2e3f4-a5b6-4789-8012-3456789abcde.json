@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c1d2e3f4-a5b6-4789-8012-3456789abcde",
+  "workstream_id": "MA-DASH",
+  "occurred_at": "2026-12-18T11:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MA-DASH-P8-PR1-MERGED",
+      "2026-12-18",
+      "Master Dashboard V2 P8",
+      "[#2798](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2798)",
+      "merge `ce9b8eeda`; attest PR pending (MAD-62); closeout PR pending (MAD-63); **MCE V1.3** · fragments-only",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P8-IA-01, P8-PERM-01; MD gate @ `6c6d15a78`",
+      "[`P8_PR1_MERGE_COMPLETION_2026-12-18.md`](../../platform-admin/evidence/P8_PR1_MERGE_COMPLETION_2026-12-18.md)",
+      "feature CI **76/76** @ `6c6d15a78`; attest exact-head pending",
+      "—"
+    ]
+  },
+  "refs": [
+    "architecture/platform-admin/evidence/P8_PR1_MERGE_COMPLETION_2026-12-18.md",
+    "architecture/platform-admin/evidence/P8_PR1_INDEPENDENT_REVIEW_2026-12-18.md",
+    "architecture/platform-admin/evidence/P8_PR1_IA_ROUTES_NAV_2026-12-18.md"
+  ],
+  "predecessor_event_id": "b9c0d1e2-f3a4-4567-8901-23456789abcd"
+}
