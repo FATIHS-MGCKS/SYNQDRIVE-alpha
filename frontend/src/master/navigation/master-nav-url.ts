@@ -43,7 +43,7 @@ export function normalizeMasterNavLocation(search: string): MasterNavLocationSta
     if (!params.get('cvSection')) {
       params.set('cvSection', 'highMobility');
     }
-    hmTab = undefined;
+    hmTab = null;
   }
   if (view === 'health-tracking') {
     view = 'architektur';

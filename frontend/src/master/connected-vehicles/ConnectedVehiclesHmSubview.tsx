@@ -3,6 +3,7 @@ import { Loader2, RefreshCw, Wifi } from 'lucide-react';
 import { StatusChip } from '../../components/patterns';
 import { Button } from '../../components/ui/button';
 import { useLanguage } from '../../i18n/LanguageContext';
+import type { TranslationKey } from '../../i18n/translations/en';
 import { api } from '../../lib/api';
 import { HighMobilityDataView } from '../components/HighMobilityDataView';
 import { HighMobilityCompatibilityView } from '../components/HighMobilityCompatibilityView';
@@ -97,7 +98,7 @@ function HmTechnicalEnvironmentPanel({
   envLoading: boolean;
   envView: ReturnType<typeof buildHmTechnicalEnvironmentView>;
   onRefresh: () => void;
-  t: (key: string) => string;
+  t: (key: TranslationKey, vars?: Record<string, string | number>) => string;
 }) {
   return (
     <div className="surface-premium border border-border p-4 space-y-3" data-testid="cv-hm-technical-env">
