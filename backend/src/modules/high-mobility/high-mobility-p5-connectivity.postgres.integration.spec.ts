@@ -11,6 +11,7 @@ import {
   FuelType,
   HealthStatus,
   HmClearanceStatus,
+  type Prisma,
   PrismaClient,
   ProductSlug,
   VehicleRegistryLifecycle,
@@ -80,7 +81,7 @@ const HM_RUNTIME_VEHICLE_SELECT = {
       resolvedAt: true,
     },
   },
-} as const;
+} satisfies Prisma.VehicleSelect;
 
 (run ? describe : describe.skip)('HM-P5 connectivity projection (PostgreSQL)', () => {
   let prisma: PrismaClient;
@@ -107,7 +108,7 @@ const HM_RUNTIME_VEHICLE_SELECT = {
     }
     const hmByVehicle = await loadHmConnectivityContextByVehicleId(prisma, [vehicleId]);
     const row: ConnectivityRuntimeVehicleRow = {
-      ...(vehicle as ConnectivityRuntimeVehicleRow),
+      ...(vehicle as unknown as ConnectivityRuntimeVehicleRow),
       latestState: null,
       hmConnectivity: hmByVehicle.get(vehicleId) ?? null,
     };
