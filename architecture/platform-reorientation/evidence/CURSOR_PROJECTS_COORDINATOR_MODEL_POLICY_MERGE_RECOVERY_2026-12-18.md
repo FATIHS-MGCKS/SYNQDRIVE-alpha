@@ -20,7 +20,14 @@
 - `architecture/platform-reorientation/SYNQDRIVE_ALPHA_PLATFORM_MASTER_PLAN.md`
 - CURSOR fragment `a3c4d5e6-f7a8-49b0-8c1d-2e3f4a5b6c7d.json`
 
-Independent Grok 4.7 re-reviews @ `ccece720b` remain authoritative for amendment text. This recovery does **not** waive exact-HEAD CI or Owner merge on the **new** PR tip.
+Independent Grok 4.7 re-reviews @ `ccece720b` remain authoritative for amendment text. **Do not edit** the `*_REREVIEW_*` reviewer artifacts after submission; recovery attestation lives **only** in this file.
+
+| Review | Pristine reviewer commit (unchanged bytes) |
+|--------|---------------------------------------------|
+| Technical | `d1d7494fa51ae490eabbab87b765b2c59f260e02` |
+| Security | `06cfcbb39d0fd70a7c873faec36225e15ff94eac` |
+
+**PASS carried forward:** `git diff ccece720b..<PR tip>` on V1.3 binding paths remains empty after recovery. This recovery does **not** waive exact-HEAD CI or Owner merge on the **new** PR tip.
 
 ## MCE validators (local, post-merge)
 
