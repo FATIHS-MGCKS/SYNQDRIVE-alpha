@@ -16,7 +16,7 @@
       "**NOT_CLAIMED**",
       "`HM-P6_PHASE_EXIT=YES` on `main`",
       "[`evidence/HM_P6_PHASE_EXIT_2026-12-18.md`](../high-mobility/evidence/HM_P6_PHASE_EXIT_2026-12-18.md)",
-      "scope-class CI pending",
+      "scope-class CI SUCCESS @ `dc9837adb` (27 checks; 24 pass, 3 skip)",
       "HM-P7 admission"
     ]
   },
