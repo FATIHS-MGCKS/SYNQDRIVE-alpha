@@ -1,19 +1,19 @@
 # VSN P2 — plan pack content digest
 
-Owner pin: combined SHA-256 over all plan-pack paths below **except this digest file** (self-exclusion avoids circular hash).
+Owner pin: combined SHA-256 over canonical plan-pack paths. **Excludes** this digest file and `VSN_P2_MACHINE_CLOSEOUT.yaml` (operational closeout metadata).
 
 | Field | Value |
 |-------|-------|
-| **Branch HEAD at generation** | `f4d6b9a27bb33c28a60cd4b330148ea00e4160d4` |
+| **Generation branch HEAD** | `c6944ec1292754e1afc9414b96d3330d08130a25` |
 | **Algorithm** | SHA-256 |
 
-## Combined digest (excludes this file)
+## Combined digest
 
 ```text
-ed3ab7ebc315c9069b798694008acc5ec52f6291bfee3e561b1cac8094c2e6f7
+9c89ee66ae7b2665dfa56cf534fc973292993a7a59bb1752879c857a511cd256
 ```
 
-## Per-file SHA-256
+## Per-file SHA-256 (included in combined)
 
 ```text
 5b3e8011043b4fc21f9a3460646f673b058a64da54d0a3b8fbdc840dc88d56a3  architecture/vehicle-signal-intelligence/evidence/p2-master/VSN_P2_ACCEPTANCE_CERTIFICATION_CONTRACTS.md
@@ -27,7 +27,6 @@ e78941ff8664a5a6ed02aa5e533bbeb21cdbcb6142bec1bc2f4bedc1ebf0e61a  architecture/v
 c2967543674221d0cf02a57520850c65c47463d574910cb57081afdef4e55173  architecture/vehicle-signal-intelligence/evidence/p2-master/VSN_P2_FINDINGS_COVERAGE.md
 57fd55dfa0d7ddba2d9c7547d4658c4177909e9a615949343a1329430b56fc05  architecture/vehicle-signal-intelligence/evidence/p2-master/VSN_P2_INDEPENDENT_MASTER_PLAN_REVIEW.md
 a60cbfc2d9cc8e2399a408a57b37d96414f2007e656c05beedfcc2ee7c764500  architecture/vehicle-signal-intelligence/evidence/p2-master/VSN_P2_INDEX.md
-25e8c62884836dca6a9f19f65291ae618b5ad07d2eeac96fdd58de3020f1403a  architecture/vehicle-signal-intelligence/evidence/p2-master/VSN_P2_MACHINE_CLOSEOUT.yaml
 32342a7a8a8a4590f6484fed4488a0db4738ed81d4a8c4b885dec1e44e716dca  architecture/vehicle-signal-intelligence/evidence/p2-master/VSN_P2_OWNER_DECISION_COMPLIANCE.md
 7bab2d63c983a07032692b12385e4d156ad8f3f35467352ac10e73b2f2b1c78e  architecture/vehicle-signal-intelligence/evidence/p2-master/VSN_P2_OWNER_PLAN_ADMISSION_CHARTER.md
 f56b72ff4a1f86d720c280e5a7b8d6666c14be56a7dad9b39748ad7d432c74cb  architecture/vehicle-signal-intelligence/evidence/p2-master/VSN_P2_PH1_IMPLEMENTATION_START_GATE.md
