@@ -2,6 +2,7 @@
 
 | Date | Entry |
 |------|-------|
+| 2026-12-18 | P8-PR1 Master Dashboard V2 3-hub IA (`mdHub`, `MasterDashboardV2Route`); screen matrix dashboard row | MAUX-P8-PR1-IA |
 | 2026-12-07 | Organizations list↔detail navigation fix (`navigateMaster` + `orgTab` list guard); mandatory E2E `master-organizations-navigation.spec.ts` | MAUX-EVID-ORG-NAV-2026-12-07 |
 | 2026-11-22 | Independent product authority (PR #2490). |
 | 2026-11-23 | UX-005 organization detail responsive tab bar — active-tab scroll-into-view | MAUX-EVID-UX005-2026-11-23 |

@@ -116,6 +116,18 @@ export function buildMasterNavSearch(
 
   params.set('view', state.view);
 
+  if (state.view === 'dashboard') {
+    const source =
+      searchSource ??
+      (typeof window !== 'undefined' ? window.location.search : '');
+    const mdHub = source ? new URLSearchParams(source).get('mdHub') : null;
+    if (mdHub) {
+      params.set('mdHub', mdHub);
+    }
+  } else {
+    params.delete('mdHub');
+  }
+
   if (state.view === 'settings' && state.settingsTab) {
     params.set('settingsTab', state.settingsTab);
   }

@@ -6,7 +6,7 @@
 
 | `?view=` | Root component | PageContainer | URL helpers | Notes |
 |----------|----------------|---------------|-------------|-------|
-| dashboard | `MasterDashboardView` | wide | `view` | |
+| dashboard | `MasterDashboardV2Route` → Overview: `MasterDashboardView`; Business/Technical: P8 placeholders | wide | `view`, `mdHub` | OD-MD-P8-IA 3-hub shell (P8-PR1) |
 | organizations | `OrganizationsView` / `OrganizationDetailView` | standard | `orgId`, `orgTab` | UX-011: org table pagination ARIA + create wizard `Dialog.Title`; 8 detail tabs (UX-005); **E2E** `e2e/master-organizations-navigation.spec.ts` (list↔detail, deep link, back/forward, cross-hub; mobile Chromium 375, WebKit iPhone 13, tablet 768, desktop 1280) |
 | prospects | `ProspectsView` | standard | | |
 | security-access | `SecurityAccessHub` | wide | `security-access-url` | 7 sections |

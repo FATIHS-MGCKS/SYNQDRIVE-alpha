@@ -417,20 +417,10 @@ function assertIdentityBoundary(): OperationalDashboardIdentity | null {
       verificationState = 'UNVERIFIED';
     }
     boundIdentityKey = key;
-  commitSnapshot({ atResponseReceipt: serverEvaluatedAtMs != null && verificationState === 'VERIFIED' });
-} else if (identity && !canAccessOperationalDashboardCache(identity)) {
-    abortInflightOperationalTransport('authorization-downgrade');
-    requestGeneration += 1;
-    inflight = null;
-    inflightGeneration = 0;
-    cached = null;
-    cachedAt = 0;
-    retainedCriticalSignals = [];
-    compositionReceiptMs = null;
-    serverEvaluatedAtMs = null;
-    verificationState = 'UNVERIFIED';
-    boundIdentityKey = null;
-    commitSnapshot();
+    commitSnapshot({ atResponseReceipt: serverEvaluatedAtMs != null && verificationState === 'VERIFIED' });
+  }
+
+  if (identity && !canAccessOperationalDashboardCache(identity)) {
     return null;
   }
 

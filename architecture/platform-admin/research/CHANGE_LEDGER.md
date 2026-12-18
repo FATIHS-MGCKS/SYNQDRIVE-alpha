@@ -2,6 +2,7 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-18 | P8-PR1 IA routes + nav (3-hub `mdHub`); MOI `b9c0d1e2` OPEN | feature PR |
 | 2026-12-17 | P7-PR6 closeout (MAD-61); DAG closed | closeout PR |
 | 2026-12-17 | P7-PR6 attest merged #2791 → `a29aaefda` (MAD-60) | `main` |
 | 2026-12-17 | P7-PR6 merge attestation (MAD-60); MOI `a8b9c0d1` fragments-only | attest PR #2791 |

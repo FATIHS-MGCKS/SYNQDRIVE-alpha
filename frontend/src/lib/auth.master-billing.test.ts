@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getStoredUser, hasMasterBillingAccess } from './auth';
+import { canAccessMasterApp, getStoredUser, hasMasterBillingAccess } from './auth';
 
 const USER_KEY = 'synqdrive_user';
 
@@ -37,6 +37,43 @@ describe('hasMasterBillingAccess', () => {
       }),
     );
     expect(hasMasterBillingAccess()).toBe(false);
+  });
+});
+
+describe('canAccessMasterApp', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('denies unauthenticated users', () => {
+    expect(canAccessMasterApp()).toBe(false);
+  });
+
+  it('allows MASTER_ADMIN', () => {
+    localStorage.setItem('synqdrive_token', 't');
+    localStorage.setItem(USER_KEY, JSON.stringify({ platformRole: 'MASTER_ADMIN' }));
+    expect(canAccessMasterApp()).toBe(true);
+  });
+
+  it('allows master-billing delegates', () => {
+    localStorage.setItem('synqdrive_token', 't');
+    localStorage.setItem(
+      USER_KEY,
+      JSON.stringify({
+        platformRole: 'master-billing',
+        platformPermissions: ['master-billing'],
+      }),
+    );
+    expect(canAccessMasterApp()).toBe(true);
+  });
+
+  it('denies tenant users without master billing permission', () => {
+    localStorage.setItem('synqdrive_token', 't');
+    localStorage.setItem(
+      USER_KEY,
+      JSON.stringify({ platformRole: 'ORG_ADMIN', platformPermissions: [] }),
+    );
+    expect(canAccessMasterApp()).toBe(false);
   });
 });
 
