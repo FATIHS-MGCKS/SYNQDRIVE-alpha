@@ -253,3 +253,189 @@ ARCHITECTURE_GOVERNANCE
 - registry_review: NOT_APPLICABLE
 - reason: independent technical re-review evidence only; no module implementation or registry metadata change
 ```
+
+---
+
+## FINAL_REREVIEW_2026-12-18
+
+| Field | Value |
+|-------|--------|
+| **Operation** | `SYNQDRIVE_MCE_V1_4_GOVERNANCE_CI_DEDUPLICATION` |
+| **Date** | 2026-12-18 (Europe/Berlin) |
+| **Reviewer role** | Independent final technical re-review (**not** the implementer; **no merge**) |
+| **PR** | [#2805](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2805) |
+| **Head branch** | `cursor/mce-v1-4-governance-ci-dedup-b2f6` |
+| **Requested SHA** | `8a12d32072950678ff3c6d43fc03a6ba3bbc9128` |
+| **Exact HEAD reviewed** | `0f3d9931ba2b46602eaacf6ea5c07cf9f36d5cda` (latest on the PR branch at review close) |
+| **Implementation identity** | Workflow, bundle, gate, `#2757` policy, certification, ledger, security, and render blobs on `0f3d9931b` are identical to `8a12d3207` |
+| **Docs-only commits after requested SHA** | `77ae3f47d62b1361d687a6466a40ee37912d59fb`; `0f3d9931ba2b46602eaacf6ea5c07cf9f36d5cda` |
+| **Base (`origin/main`) at exact-HEAD CI** | `ce9b8eedaedf3df99b2d02b52b130463a047782b` |
+| **PR merge ref exercised by CI** | `77a8bc69d016c1bcf73cc76121f7cbf61c0f7f6b` (`Merge 0f3d9931b into ce9b8eeda`) |
+| **Exact-HEAD governance run** | [50285567559](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/50285567559) |
+| **Prior technical HOLDs** | this file, original HOLD on `da093e5fbe3057a91046d3c94c47425ad0d0ae7b`; `REREVIEW_2026-12-18` HOLD on `53ceb388f2d117dc654d81ca109cce3a9120fcd1` |
+| **Reviewer execution** | Cloud Agent `bc-01e646cf-ea0b-5f9e-8ace-0ec9fd6cf1e3` (`https://cursor.com/agents/bc-01e646cf-ea0b-5f9e-8ace-0ec9fd6cf1e3`) |
+| **Implementer execution** | Cloud Agent `bc-01a2665c-0986-7b77-9026-6223135cb2f6` — **excluded** |
+| **`reviewer_model_verified`** | **PARTIAL** — `cursor-cloud` `run-info` returned `originalModelName: null`; assignment is Grok 4.7 |
+| **Verdict** | **PASS** (design verification only; **not** merge authorization) |
+
+This final re-review does **not** authorize merge, deploy, or MOI runtime reactivation. Original HOLD text and the `53ceb388f` HOLD re-review above are preserved.
+
+Exact-HEAD governance jobs are green. Broader PR CI on `0f3d9931b` was **not** fully terminal at review close (`Install (lockfile)` still `in_progress`; `mergeable_state=unstable`). Per the review instruction, **PASS** here is design verification of the requested control-plane items. It is **not** merge authorization.
+
+### Independence attestation
+
+1. This execution did **not** author the V1.4 CI consolidation or the HOLD-fix commits on `8a12d3207`.
+2. Reviewer agent id `bc-01e646cf-ea0b-5f9e-8ace-0ec9fd6cf1e3` **≠** implementer `bc-01a2665c-0986-7b77-9026-6223135cb2f6`.
+3. Writing this evidence section is the review deliverable. No workflow, validator, or secret material was changed by this reviewer.
+
+### Method
+
+- Fetched the PR branch at latest HEAD `0f3d9931b` and confirmed implementation blobs match requested SHA `8a12d3207`.
+- Read `.github/workflows/moi-governance-validate.yml`, `moi-governance-ci-bundle.mjs`, `moi-governance-ci-gate.mjs`, `moi-ledger-pr-policy.mjs`, and the four deleted `origin/main` workflows.
+- Recomputed `pull_request` / `main` push path-filter union against current `origin/main` `ce9b8eed` using GitHub-style globs on the union of tracked paths.
+- Re-ran local bundle + four gates, and adversarial `GITHUB_ACTIONS=true` gate fixtures.
+- Inspected exact-HEAD run [50285567559](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/50285567559), downloaded artifact `17222555212`, hashed the bundled gate script against the committed file, and read all four preserved gate job logs.
+- Confirmed `#2757` policy blob identity versus `origin/main`.
+
+### Requested verification matrix
+
+| Criterion | Result | Evidence |
+|-----------|--------|----------|
+| `moi-governance-ci-bundle` artifact layout (`results.json` + `gate.mjs`) | **PASS** | Live zip members are exactly those two files. Bundled gate SHA-256 `31b3167fee25626ba152f18da49bc91e287accc09200babbb27f0342f4e78925` equals the committed `architecture/scripts/moi/moi-governance-ci-gate.mjs`. |
+| Gate jobs without checkout / setup-node | **PASS** | Workflow YAML and live job steps: each preserved gate runs only `actions/download-artifact@v4` then runner `node` on the bundled gate. No `actions/checkout` or `actions/setup-node`. |
+| Mandatory job names | **PASS** | Job `name:` values remain `moi-ledger-validate`, `moi-security-validate`, `moi-certification-validate`, `moi-ledger-render (dry-run)`. Shared producer is `governance-core (shared bundle)`. |
+| Trigger union | **PASS** | Versus the four deleted `origin/main` workflows: PR gaps **0**, push gaps **0**. `workflow_dispatch` remains. |
+| `#2757` | **PASS** | `moi-ledger-pr-policy.mjs` blob `fc61e49acab60cfd5d712b0663dcfc83eea67969` is identical to `origin/main`. Bundle still calls `resolveValidateMode()` and `--layer-a-only` for `fragments-only`. Live log: `moi-ledger-validate: OK layer=a fragments=109 events=109`. |
+| Fail-closed `gate.mjs` | **PASS** | Missing/invalid `GITHUB_SHA`, missing payload `head_sha`, SHA mismatch, unexpected `skip`, fail entry, missing file, and invalid JSON all exit 1. Render skip is allowed only when the message contains `not required on push`. Live payload `head_sha` equals gate-job `GITHUB_SHA`. |
+| Exact-HEAD mandatory governance checks green | **PASS** | Run 50285567559: all five governance jobs **success**. |
+| Full PR CI green / merge authorization | **NOT CLAIMED** | Broader CI still in progress at review close. This PASS is design verification only. |
+
+### HOLD-R1 closed — canonical artifact layout consumed by lean gate jobs
+
+On `8a12d3207` / current HEAD, `governance-core` stages a canonical directory and uploads artifact `moi-governance-ci-bundle`:
+
+- checkout of merge ref `77a8bc69d` (`Merge 0f3d9931b into ce9b8eeda`)
+- bundle writes `architecture/scripts/moi/moi-governance-ci-results.json`
+- staging copies that JSON to `moi-governance-ci-artifact/results.json` **and** copies `architecture/scripts/moi/moi-governance-ci-gate.mjs` into the same directory
+- upload log: `With the provided path, there will be 2 files uploaded`; artifact ID `17222555212`; size 1566 bytes; digest `sha256:abe1898b11fdac8efb2a7d235db3e1876687b3c2e3b73f4d425032fd2a62484d`
+
+Downloaded zip members:
+
+| Member | Size | SHA-256 |
+|--------|------|---------|
+| `results.json` | 478 | `4333aaf6bb83665386d86f124870bd4536616547948d6035f1dadfee730bf85f` |
+| `moi-governance-ci-gate.mjs` | 2732 | `31b3167fee25626ba152f18da49bc91e287accc09200babbb27f0342f4e78925` |
+
+Live payload: `head_sha=77a8bc69d016c1bcf73cc76121f7cbf61c0f7f6b`, `policy_mode=fragments-only`, `event_name=pull_request`, all four checks `pass`.
+
+Gate jobs download that artifact into `moi-governance-ci-artifact/` and execute `node moi-governance-ci-artifact/moi-governance-ci-gate.mjs`. Live ledger-gate log:
+
+```
+node "moi-governance-ci-artifact/moi-governance-ci-gate.mjs" moi-ledger-validate
+GITHUB_SHA: 77a8bc69d016c1bcf73cc76121f7cbf61c0f7f6b
+MOI_GOVERNANCE_CI_RESULTS_REL: moi-governance-ci-artifact/results.json
+moi-ledger-validate: OK (shared governance bundle)
+```
+
+The same artifact ID and digest were consumed by all four preserved checks. Exact-HEAD conclusions:
+
+| Check | Job | Conclusion |
+|-------|-----|------------|
+| `governance-core (shared bundle)` | [155102498355](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/50285567559/job/155102498355) | **success** |
+| `moi-ledger-validate` | [155102740444](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/50285567559/job/155102740444) | **success** |
+| `moi-security-validate` | [155102740678](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/50285567559/job/155102740678) | **success** |
+| `moi-certification-validate` | [155102740503](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/50285567559/job/155102740503) | **success** |
+| `moi-ledger-render (dry-run)` | [155102740422](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/50285567559/job/155102740422) | **success** |
+
+HOLD-1 (hidden results file) and HOLD-R1 (nested extract path mismatch) are closed on this SHA.
+
+The same design was already exercised successfully on requested SHA `8a12d3207` (run [50285018600](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/50285018600), artifact `17221431558`) and on docs-only SHA `77ae3f47d` (run [50285285642](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/50285285642), artifact `17221696639`).
+
+### Gate jobs without checkout / setup-node
+
+`governance-core` still checks out the merge ref and runs `actions/setup-node@v4` with Node 22, which is required to execute the shared validators.
+
+Each preserved gate job has exactly two steps after runner setup:
+
+1. `actions/download-artifact@v4` of `moi-governance-ci-bundle` into `moi-governance-ci-artifact`
+2. `node "${{ env.MOI_GOV_ARTIFACT_DIR }}/moi-governance-ci-gate.mjs" <check>`
+
+Live `moi-ledger-validate` job log on ubuntu-26.04 lists only `actions/download-artifact@v4` among prepared actions. The gate script is stdlib-only ESM, so the runner-preinstalled `node` is sufficient. That dependency is proven on the current hosted image; it is residual operational coupling, not a HOLD, because the live jobs succeeded without `setup-node`.
+
+### Mandatory job names and trigger union
+
+Deleted `origin/main` job names are preserved exactly. The consolidated workflow keeps `workflow_dispatch` from legacy `moi-ledger-render.yml`.
+
+Path-filter comparison against the four deleted workflows on current `origin/main` `ce9b8eed`, evaluated on 20,355 tracked paths from `origin/main` ∪ HEAD:
+
+- `pull_request` gaps (legacy covered, new not): **0** (186 legacy-covered paths)
+- `push` to `main` gaps: **0** (186 legacy-covered paths)
+- Remaining retired stubs such as `.github/workflows/moi-merge-admission.yml` match both the legacy security glob `.github/workflows/moi-*.yml` and the new glob on PR and push.
+
+HOLD-2 remains closed after `main` moved from `d5d41be8` to `ce9b8eed`.
+
+### `#2757` unchanged
+
+`git diff origin/main...HEAD -- architecture/scripts/moi/moi-ledger-pr-policy.mjs` is empty. Bundle import of `resolveValidateMode` is unchanged. Exact-HEAD CI used `fragments-only` and `--layer-a-only`. Local policy invocation printed `fragments-only`. Hotfix test `push mode: two sequential fragment-only commits resolve fragments-only` PASS.
+
+Security validators remain identical to `origin/main`: `moi-security-validate.mjs`, `verify-moi-runtime-retired.mjs`, `workflow-credential-audit.mjs`. Live bundle log: `verify-moi-runtime-retired: OK`, `workflow-credential-audit: OK`, `moi-security-validate: OK`, then `moi-certification-validate: OK (governance-only; bundle attestation)`.
+
+### Fail-closed `gate.mjs`
+
+Local adversarial fixtures against the committed gate with `GITHUB_ACTIONS=true`:
+
+| Fixture | Exit |
+|---------|------|
+| Matching SHA + `pass` | 0 |
+| Missing `GITHUB_SHA` | **1** |
+| Invalid `GITHUB_SHA=local` | **1** |
+| Missing payload `head_sha` | **1** |
+| Present unequal SHAs | **1** |
+| `moi-ledger-validate=skip` | **1** |
+| `moi-security-validate=skip` | **1** |
+| `moi-certification-validate=skip` | **1** |
+| Render skip with `not required on push` | 0 |
+| Render skip with any other message | **1** |
+| Fail entry | **1** |
+| Missing results file | **1** |
+| Invalid JSON | **1** |
+
+Live gates bound to merge SHA `77a8bc69d016c1bcf73cc76121f7cbf61c0f7f6b`, matching the uploaded payload. Binding remains within-run merge-SHA equality, not `pull_request.head.sha` (`0f3d9931b`). That is consistent for this workflow and fail-closed on mismatch or absence.
+
+### Residual non-blocking observations
+
+- Upload still resolves `if-no-files-found: warn`. Live upload found 2 files. Gate jobs fail closed if the artifact or results file is missing, so this is not a current merge-path hole.
+- Gate jobs depend on runner-preinstalled Node because they omit `setup-node`. Proven on ubuntu-26.04 for this run.
+- `governance-core` uses `continue-on-error: true` on the bundle step, then fails the job if `steps.bundle.outcome == 'failure'`. Staging and upload run `if: always()`, so a failed bundle can still publish fail entries for the preserved checks.
+
+### Exact-HEAD CI snapshot (final re-review close)
+
+| Check | Conclusion |
+|-------|------------|
+| `governance-core (shared bundle)` | **success** |
+| `moi-ledger-validate` | **success** |
+| `moi-security-validate` | **success** |
+| `moi-certification-validate` | **success** |
+| `moi-ledger-render (dry-run)` | **success** |
+| `MCE registry diff classifier` | success |
+| `Cert diff scope classifier` | success |
+| `validate-module-registry` | success |
+| `i18n-new-debt-gate` | success |
+| `S4A PostgreSQL integration` | success |
+| `Install (lockfile)` | **in_progress** at review close |
+| Broader PR CI | **not fully terminal**; `mergeable_state=unstable` |
+
+### Verdict
+
+**PASS** — design verification of `0f3d9931ba2b46602eaacf6ea5c07cf9f36d5cda` (implementation identical to requested `8a12d32072950678ff3c6d43fc03a6ba3bbc9128`).
+
+Closed relative to the prior technical HOLDs: artifact publication and gate consumption (HOLD-1 / HOLD-R1); path-filter union (HOLD-2); certification attestation after ledger + security (HOLD-3); preserved job names; lean gate jobs without checkout/setup-node; `#2757`; fail-closed `gate.mjs`.
+
+This PASS is **not** merge authorization. Broader PR CI was not fully green at review close. Do not merge from this review record.
+
+```
+ARCHITECTURE_GOVERNANCE
+- substantive_change: NO
+- registry_review: NOT_APPLICABLE
+- reason: independent technical final re-review evidence only; no module implementation or registry metadata change
+```
