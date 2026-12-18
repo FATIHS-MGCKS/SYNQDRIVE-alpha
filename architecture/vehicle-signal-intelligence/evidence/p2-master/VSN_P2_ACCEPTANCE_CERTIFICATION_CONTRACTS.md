@@ -17,12 +17,12 @@ Uses **existing gates only**. Autonomy reconciliation: [`VSN_P2_AUTONOMY_RECONCI
 | Phase | Must pass before phase merge |
 |-------|------------------------------|
 | PH0 | Charter template filed; 48-subphase matrix; MOI fragment |
-| PH1 | HM closeout attestation; prod recon; exclusivity owner; no HM code diff |
+| PH1 | [`VSN_P2_PH1_IMPLEMENTATION_START_GATE.md`](VSN_P2_PH1_IMPLEMENTATION_START_GATE.md) **PASS**; lightweight independent review complete |
 | PH2 | Full PH2 subphases; G3b; **VSN-P1R-06** verified on tooling |
 | PH3 | Migrate local; VSN tests; **VSN-P1R-04/08**; independent tech+security review |
-| PH4 | VSI + registry guard tests |
+| PH4 | VSI + registry guards; **VSN-P1R-01** fail-closed before persisted materialization |
 | PH5 | Per module G2a; **VSN-P1R-01** before M4 merge |
-| PH6 | `i18n:check`; E2E; **G1b**; independent UI/FEUX review |
+| PH6 | `i18n:check`; E2E; keyboard/a11y labels; **G1b**; independent UI/FEUX review |
 | PH7 | Exact-HEAD CI; RBAC specs |
 | PH8 | Four G5 bindings rollup; P0 G2 per scope; PH8.3 review; **not** deploy |
 
@@ -45,12 +45,9 @@ Uses **existing gates only**. Autonomy reconciliation: [`VSN_P2_AUTONOMY_RECONCI
 
 | Touchpoint | Trigger | Blocking for merge? |
 |------------|---------|---------------------|
-| P2 plan | This reconciliation | Before unified admission |
-| PH2 import tooling | Executable import merged | **Yes** |
-| PH3 | First VSN schema/API merge | **Yes** |
-| PH5 | First M4 cutover PR | **Yes** |
-| PH6 | Master intelligence UI phase | **Yes** (incl. G1b outcome) |
-| PH8.3 | Program closeout | **Yes** for final cert PR |
+| P2 plan + delta | Before unified admission | **Yes** |
+| **Every** autonomous phase PR | Coordinator §9.3 | **Yes** (lightweight OK; **no waiver**) |
+| PH5 M4 | Each cutover PR | **Yes** (incl. **VSN-P1R-01** re-verify) |
 
 Uses existing **G1c** class reviews; **no new gate IDs**.
 

@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "4a421f18-e76f-4830-9f82-f961e3513b48",
+  "workstream_id": "VSN",
+  "occurred_at": "2026-12-18T12:20:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "VSN-P2-FINDINGS-BLOCKER-CLOSURE",
+      "2026-12-18",
+      "VSN / Vehicle Signal Intelligence (`AUDIT_IN_PROGRESS`)",
+      "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2809",
+      "B-01..B-04 NB-01..NB-04 closed; delta review ACCEPT; digest pinned",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "48/48; OD 10/10; STOP AWAIT_OWNER_FINAL_P2_PLAN_REVIEW",
+      "[`VSN_P2_FINDINGS_CLOSURE_MATRIX.md`](../../vehicle-signal-intelligence/evidence/p2-master/VSN_P2_FINDINGS_CLOSURE_MATRIX.md)",
+      "`node architecture/scripts/moi/moi-certification-validate.mjs`",
+      "`AWAIT_OWNER_FINAL_P2_PLAN_REVIEW`"
+    ]
+  },
+  "refs": [
+    "architecture/vehicle-signal-intelligence/evidence/p2-master/VSN_P2_FINDINGS_CLOSURE_MATRIX.md",
+    "architecture/vehicle-signal-intelligence/evidence/p2-master/VSN_P2_DELTA_INDEPENDENT_REVIEW.md",
+    "architecture/vehicle-signal-intelligence/evidence/p2-master/VSN_P2_PLAN_CONTENT_DIGEST.md"
+  ]
+}

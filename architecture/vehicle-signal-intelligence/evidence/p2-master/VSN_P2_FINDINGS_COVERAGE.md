@@ -4,7 +4,7 @@ Post-autonomy reconciliation: [`VSN_P2_AUTONOMY_RECONCILIATION.md`](VSN_P2_AUTON
 
 | Finding | Severity | Binding G5? | Primary phase(s) | Evidence artifact |
 |---------|----------|-----------|------------------|-------------------|
-| VSN-P1R-01 | Medium | **Yes** | PH1.3, PH4.1, PH8.1 | VO exclusivity slice + limitation docs |
+| VSN-P1R-01 | Medium | **Yes** | PH1.3, PH4.1, PH5.5, PH8.1 | Fail-closed materialization; M4 re-verify |
 | VSN-P1R-04 | Medium | **Yes** | PH3.5, PH4.1, PH8.1 | Unit tests + profile schema |
 | VSN-P1R-06 | Medium | **Yes** | PH2.3–4, PH7.2, PH8.1 | Import QA log + UNKNOWN rows |
 | VSN-P1R-08 | Low | **Yes** | PH3.4, PH6.4, PH7.1, PH8.1 | Security specs |

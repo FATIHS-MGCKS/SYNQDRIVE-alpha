@@ -14,9 +14,9 @@ PH0 → PH1 → PH2 (all subphases) → PH3 → PH5 → PH7 → PH8
 
 | From | To | Condition |
 |------|-----|-----------|
-| HM workstream closeout | PH3+ | PH1 attests HM-P4/P5/P8 contracts + EXT-HM-03; **no VSN HM code** |
-| Production baseline | PH3+ | PH1.2 + PH1.4 evidence |
-| VO / HM | PH5 M4, PH4 materialization | **VSN-P1R-01** enforcement or limitation mode |
+| HM workstream closeout | PH3+ | [`VSN_P2_PH1_IMPLEMENTATION_START_GATE.md`](VSN_P2_PH1_IMPLEMENTATION_START_GATE.md) **PASS**; **no deferral** |
+| Production baseline | PH3+ | Same gate (PH1.2 + PH1.4 executed) |
+| VO / HM | PH4 materialization, PH5 M4 | **VSN-P1R-01** fail-closed; VO/HM link authority; re-verify at M4 |
 | Owner | PH0.2, G3, PH8.5 | Unified admission; catalog scope; deploy only |
 | FEUX Owner | PH6 **merge** | **G1b** (not PH6.1 entry) |
 
@@ -27,7 +27,7 @@ PH0 → PH1 → PH2 (all subphases) → PH3 → PH5 → PH7 → PH8
 | PH2.1 DIMO inventory | PH2.3 HM import design | Both must finish before **any** PH3 |
 | PH3.6 Consumer seed | PH3.2 mappings | After PH3.1 only |
 | PH4 VSI evaluator | PH5.1 registry audit | After PH3.2 |
-| PH6.6 VSI tab work | PH6.2 VSN table | Shared PH6.1 shell |
+| PH6.6 VSI tab work | PH6.2 VSN table | PH6.6 requires **PH4.6**; PH6.2 requires PH3.4 only |
 | PH5 module migrations | PH6 UI | Read-only VSN may ship before M4 |
 
 ## Forbidden parallel (reconciliation)

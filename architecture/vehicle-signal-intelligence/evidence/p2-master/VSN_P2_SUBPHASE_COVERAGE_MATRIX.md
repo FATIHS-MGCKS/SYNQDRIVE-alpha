@@ -39,7 +39,7 @@
 | PH6.3 | 6 | YES | No | PH6 PR | Mapping drawer |
 | PH6.4 | 6 | YES | No | PH6 PR | Vehicle drill-through |
 | PH6.5 | 6 | YES | No | PH6 PR | licensePlate OD-02 |
-| PH6.6 | 6 | YES | No | PH6 PR | VSI tab consolidation |
+| PH6.6 | 6 | YES | No | PH6 PR | VSI tab; **entry PH4.6** |
 | PH6.7 | 6 | YES | No | PH6 PR | Locale date/time |
 | PH7.1 | 7 | YES | No | PH7 PR | RBAC regression |
 | PH7.2 | 7 | YES | No | PH7 PR | Import fail-closed tests |

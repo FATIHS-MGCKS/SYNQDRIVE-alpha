@@ -25,11 +25,11 @@ Legend: **Entry** = prerequisites · **Exit** = evidence · **Parallel** = may o
 | PH1.3 | Exclusive link assessment | P0 HM alignment | Document: `uq_data_source_link_active` vs HM-OWN-04; **VO/HM** remediation slice id (**VSN-P1R-01**) | VSN + **coordinate** VO issue |
 | PH1.4 | Post-deploy SHA reconcile | Latest `main` deploy SHA known | Compare prod vs repo; no mutation | Evidence |
 
-**Acceptance:** Reconciliation report; HM workstream **not** modified; exclusivity owner = VO/HM confirmed in writing.
+**Acceptance:** [`VSN_P2_PH1_IMPLEMENTATION_START_GATE.md`](VSN_P2_PH1_IMPLEMENTATION_START_GATE.md) **PASS**; HM workstream **not** modified; exclusivity owner = VO/HM documented (PH1.3).
 
 **Parallel:** None until PH1.3 complete.
 
-**Implementation block:** No PH3+ product code until **PH1 phase exit** (HM closeout attestation + production reconciliation).
+**Implementation block:** No PH2 import executables or PH3+ product code until PH1 gate **PASS** (binary; **no** worker gap-note substitute; **no** HM deferral authorized).
 
 ---
 
@@ -73,14 +73,14 @@ Legend: **Entry** = prerequisites · **Exit** = evidence · **Parallel** = may o
 
 | Sub | Work | Entry | Exit | Write scope |
 |-----|------|-------|------|-------------|
-| PH4.1 | Declared / observed / availability axes | PH3.2 | Evaluator uses registry; documented HM cadence only | VSI services |
+| PH4.1 | Declared / observed / availability axes | PH3.2; PH1.3 exclusivity record | Evaluator uses registry; **no persisted materialization** until active link resolved (**VSN-P1R-01**) | VSI services |
 | PH4.2 | Historical availability | Existing revision history | As-of queries unchanged contract | VSI read |
 | PH4.3 | FSD vs native separation | P0 FSD evidence | Zero native OBSERVED not mislabeled; synthetic fingerprint explicit | VSI + FSD guards |
 | PH4.4 | Source timestamps | VDC/VLS contract | `sourceTimestamp` / provenance labels in UI contract | VSI DTOs |
 | PH4.5 | DIMO empirical cadence | Composer path | No HM empirical profiling | VSI |
 | PH4.6 | Evidence / ledger semantics | PH4.1 | Single timeline model in VSI tab spec | FE contract doc |
 
-**Acceptance:** Existing VSI PG specs green + new registry guard tests.
+**Acceptance:** VSI PG specs + registry guard tests; **materialization fail-closed** on ambiguous multi-provider links (limitation codes; **no** silent provider pick; VO/HM retains link authority).
 
 **Parallel:** PH4.1 starts after PH3.2; PH4 ∥ PH5 partial after PH3.5.
 
@@ -96,7 +96,7 @@ Legend: **Entry** = prerequisites · **Exit** = evidence · **Parallel** = may o
 | PH5.2 | Direct dependency audit | PH5.1 | List all `rawPayloadJson` native reads | Evidence |
 | PH5.3 | Module slice M1 | PH4.1; admitted module | Profile enrichment flag | Per-module |
 | PH5.4 | Module slice M2–M3 | PH5.3 | **Existing** consumers migrated; CI guard no new bypasses | Per-module |
-| PH5.5 | M4 retirement | G2a per module | Duplicate maps removed | Per-module |
+| PH5.5 | M4 retirement | G2a per module; **VSN-P1R-01** re-verified | Duplicate maps removed; exclusivity tests green | Per-module |
 
 **Acceptance:** Per-module regression tests; trace STATIC hits → zero before M4.
 
@@ -113,12 +113,12 @@ Legend: **Entry** = prerequisites · **Exit** = evidence · **Parallel** = may o
 | PH6.3 | Signal detail drawer | PH6.2 | Nested provider mappings + HM intervals | FE |
 | PH6.4 | Vehicle/model views | PH6.2 | Signal-filtered drill-through all providers | FE + APIs |
 | PH6.5 | `licensePlate` alias | **OD-02** | API + UI contract tests | Backend DTO + FE |
-| PH6.6 | VSI tab consolidation | PH6.1 | 7-tab legacy removed/redirected | FE |
+| PH6.6 | VSI tab consolidation | PH6.1 **and PH4.6** | 7-tab legacy removed/redirected; timeline semantics from PH4.6 contract | FE |
 | PH6.7 | Date/time UX | i18n | Locale-aware; de explicit clarity | FE i18n |
 
-**Acceptance:** Playwright Master intelligence smoke; `npm run i18n:check`; **G1b** at **PH6 phase merge** (not per subphase).
+**Acceptance:** Playwright Master intelligence smoke; `npm run i18n:check`; **keyboard navigation** and **accessible names** (`aria-label` / visible labels) on VSN table and nested drawer per SHARED_DESIGN_SYSTEM; **G1b** at **PH6 phase merge** (not per subphase).
 
-**Parallel:** PH6.6 ∥ PH6.2 after PH6.1 shell only; data UI requires PH3.4.
+**Parallel:** PH6.2 after PH6.1 + PH3.4; PH6.6 after PH6.1 + **PH4.6** (not blocked on PH6.2).
 
 ---
 

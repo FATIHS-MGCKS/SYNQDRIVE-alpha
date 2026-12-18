@@ -34,32 +34,34 @@ Owner admits merge policy **once** with plan admission. Coordinator may merge ph
 
 | Phase PR | Merge allowed when | Independent review (G1c class) |
 |----------|-------------------|-------------------------------|
-| **PH1** | PH1 exit matrix; HM + prod recon evidence; **no** product VSN schema | Recommended; not blocking if read-only only |
-| **PH2** | PH2 exit; G3b UNKNOWN policy demo; **VSN-P1R-06** controls verified on import tooling | **Required** before merge if import executables merged |
+| **PH1** | [`VSN_P2_PH1_IMPLEMENTATION_START_GATE.md`](VSN_P2_PH1_IMPLEMENTATION_START_GATE.md) **PASS**; no product VSN schema | **Required** — lightweight read-only delta review (**§9.3**) |
+| **PH2** | PH2 exit; G3b UNKNOWN policy demo; **VSN-P1R-06** controls verified on import tooling | **Required** before merge |
 | **PH3** | PH3 exit; **VSN-P1R-04/08** tests green; RBAC read APIs | **Required** technical + security |
-| **PH4** | PH4 exit; registry guard tests; no HM empirical profiling | Required before merge |
-| **PH5** | Per admitted module: G2a + regression; **VSN-P1R-01** at M4 cutover | Required before **first** M4 cutover PR; recommended per module PR |
-| **PH6** | PH6 exit; **G1b** FEUX sign-off; `i18n:check` | **Required** (UI + FEUX) |
-| **PH7** | PH7 exit; exact-HEAD CI on phase branch | Required if security-critical delta since PH3 |
+| **PH4** | PH4 exit; registry guards; **no persisted materialization** without **VSN-P1R-01** fail-closed link semantics | **Required** before merge |
+| **PH5** | Per admitted module: G2a + regression; **VSN-P1R-01** re-verified at **M4** cutover | **Required** before **every** M4 cutover PR |
+| **PH6** | PH6 exit; **G1b**; `i18n:check`; keyboard/a11y acceptance | **Required** (UI + FEUX) |
+| **PH7** | PH7 exit; exact-HEAD CI on phase branch | **Required** — security/regression delta review (**no waiver**) |
 | **PH8** | PH8.1–8.4; **not** PH8.5 deploy | **Required** program closeout (PH8.3) |
+
+**Coordinator §9.3:** Independent review must be **complete** on **every** autonomously merged PR. Lightweight scope is allowed; **discretionary waiver is forbidden**.
 
 **Production deploy (PH8.5–8.6):** Owner instruction only — merge authorization **never** implies deploy.
 
 ## 3. Implementation start (hard prerequisites)
 
-Even after **G5**, Workers **must not** open product code until:
+Even after **G5**, Workers **must not** open product code until **[`VSN_P2_PH1_IMPLEMENTATION_START_GATE.md`](VSN_P2_PH1_IMPLEMENTATION_START_GATE.md) is PASS**:
 
-1. **HM workstream closeout attestation** recorded in PH1 (contracts HM-P4/P5/P8 + EXT-HM-03; **no VSN edits** to HM scope).
-2. **Production baseline reconciliation** (PH1.2 + PH1.4) complete with gaps explicit.
-3. **No DIMO-only bypass:** **PH2 phase exit** (all six subphases) required before **PH3.1** (ontology / Prisma).
+1. **HM-P4 / HM-P5 / HM-P8** attested **COMPLETE** on main (evidence-backed; **no** worker gap-note substitute; **no** HM deferral authorized).
+2. **Production baseline + deploy SHA reconciliation** (PH1.2 + PH1.4) **executed** with evidence artifacts (**no** gap-note substitute).
+3. **No DIMO-only bypass:** **PH2 phase exit** (all six subphases) before **PH3.1**.
 
-PH1.1–PH1.4 remain **read-only / evidence** and may begin immediately after unified admission.
+PH1 subphases are **read-only / evidence** and may start after unified admission, but **PH1 phase exit ≠ PASS** until the binary gate file criteria are met.
 
 ## 4. Four G5 binding conditions (define → verify)
 
 | ID | Define (before first relevant code) | Verify (before) |
 |----|-----------------------------------|-----------------|
-| **VSN-P1R-01** | Exclusive telemetry owner = VO/HM; limitation mode in PH1.3 | PH5 M4 cutover merge; PH8.1 |
+| **VSN-P1R-01** | Exclusive telemetry owner = VO/HM; limitation mode in PH1.3 | **PH4** before persisted materialization; **PH5.5** M4 cutover; PH8.1 |
 | **VSN-P1R-04** | Profile mapping revision algorithm charter in PH3.5 | PH3 phase merge; PH8.1 |
 | **VSN-P1R-06** | Import provenance + fail-closed UNKNOWN in PH2.4 design | PH2 merge (if tooling); PH8.1 |
 | **VSN-P1R-08** | MASTER_ADMIN controller scoping rules in PH3.4 design | PH3 phase merge; PH8.1 |
@@ -101,4 +103,4 @@ All **48** original subphases retained — see [`VSN_P2_SUBPHASE_COVERAGE_MATRIX
 | Independent review only PH8 | Reviews at PH2 (tooling), PH3, PH5 M4, PH6, PH8 |
 | Routine Owner per subphase | **Removed** — Coordinator §10 |
 
-**STOP:** `AWAIT_INDEPENDENT_P2_PLAN_REVIEW`
+**STOP:** `AWAIT_OWNER_FINAL_P2_PLAN_REVIEW` (after findings closure + delta review)

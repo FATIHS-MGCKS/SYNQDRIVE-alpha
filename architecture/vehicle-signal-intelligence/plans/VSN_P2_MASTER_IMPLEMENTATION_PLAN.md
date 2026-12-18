@@ -9,8 +9,8 @@
 | **Accepted P1 architecture (logical)** | `ae785a33d247ee375e715b83b39420a65defbcae` |
 | **IMPLEMENTATION_AUTHORIZED** | **NO** (plan only) |
 | **Catalog freeze** | **NOT AUTHORIZED** (Owner milestone **G3** remains separate) |
-| **P2 plan admission** | **NOT_READY** until B-01…B-04 and a signed unified Owner charter |
-| **STOP** | `AWAIT_OWNER_P2_REVIEW` — independent review recorded; admission **NOT_READY** until B-01…B-04 |
+| **P2 plan admission** | **NOT_AUTHORIZED** until Owner final review + signed unified charter |
+| **STOP** | `AWAIT_OWNER_FINAL_P2_PLAN_REVIEW` |
 
 ## 0. Purpose
 
@@ -72,7 +72,10 @@ flowchart TB
   PH3 --> PH5
   PH4 --> PH5
   PH3 --> PH6
-  PH4 --> PH6
+  PH46[PH4.6 evidence contract]
+  PH66[PH6.6 VSI tab]
+  PH4 --> PH46
+  PH46 -.-> PH66
   PH5 --> PH7
   PH6 --> PH7
   PH7 --> PH8
@@ -124,7 +127,7 @@ Subphases run under Coordinator §10 with **single G5** — **no** repeated Owne
 - **One** canonical key per semantic quantity; **no** provider-specific canonical aliases.
 - **≤1** active telemetry provider per vehicle at materialization (**VO/HM** enforcement — **VSN-P1R-01**).
 - **No** MOI runtime reactivation (ledger fragments only).
-- **No** autonomous merge/deploy (Coordinator §9 + DSRG).
+- **Autonomous merge** to `main` only after unified Owner admission + admitted phase merge gates + Coordinator §9 (exact-HEAD CI, completed independent review per PR). **Production deploy** remains **Owner-only** (DSRG); merge **never** implies deploy.
 
 ## 6. Rollback and migration (program-level)
 
@@ -154,4 +157,4 @@ Charter: [`../evidence/p2-master/VSN_P2_OWNER_PLAN_ADMISSION_CHARTER.md`](../evi
 
 ## 9. STOP
 
-`AWAIT_OWNER_P2_REVIEW` — Independent review: [`../evidence/p2-master/VSN_P2_INDEPENDENT_MASTER_PLAN_REVIEW.md`](../evidence/p2-master/VSN_P2_INDEPENDENT_MASTER_PLAN_REVIEW.md) (`3636bb961e528f4d11144445972827bb1e527d44`). **ACCEPT_WITH_CONDITIONS.** Owner Plan Admission stays **NOT_READY** until B-01…B-04. No implementation, catalog freeze, autonomous merge, or deploy.
+`AWAIT_OWNER_FINAL_P2_PLAN_REVIEW` — Findings closure: [`../evidence/p2-master/VSN_P2_FINDINGS_CLOSURE_MATRIX.md`](../evidence/p2-master/VSN_P2_FINDINGS_CLOSURE_MATRIX.md). Delta review: [`../evidence/p2-master/VSN_P2_DELTA_INDEPENDENT_REVIEW.md`](../evidence/p2-master/VSN_P2_DELTA_INDEPENDENT_REVIEW.md). No implementation, catalog freeze, autonomous merge, or deploy until Owner signs unified charter.

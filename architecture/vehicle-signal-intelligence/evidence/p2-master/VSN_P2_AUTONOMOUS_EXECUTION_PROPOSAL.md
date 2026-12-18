@@ -6,16 +6,16 @@
 
 | Field | Value |
 |-------|-------|
-| `workstream_id` | `VSN-P2` |
+| `workstream_id` | **`VSN`** (module authority; MOI ledger) |
+| `concurrency_group` | `vsn-p2-program` (Coordinator optional umbrella; **not** a second workstream) |
 | `repository` | `SYNQDRIVE-alpha` |
 | `base_branch` | `main` (reconcile HEAD at each checkpoint) |
-| `concurrency_group` | `vsn-p2-program` (optional umbrella) |
 | `governance` | [`CURSOR_PROJECTS_COORDINATOR.md`](../../../CURSOR_PROJECTS_COORDINATOR.md) **effective on `origin/main` at execution time** |
 
 ## Owner involvement (minimum)
 
 ```text
-Independent P2 plan review → STOP AWAIT_INDEPENDENT_P2_PLAN_REVIEW
+Independent P2 + delta review → STOP AWAIT_OWNER_FINAL_P2_PLAN_REVIEW
 Owner: Unified Plan Admission once (G4 + G5 + autonomous merge charter)
   — does NOT grant G3 freeze or deploy
 Coordinator: PH1 (HM closeout + prod recon) — no PH3 until PH1+PH2 exit
