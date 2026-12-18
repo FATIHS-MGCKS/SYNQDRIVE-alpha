@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigModule } from '@nestjs/config';
+import { ClickHouseModule } from '@modules/clickhouse/clickhouse.module';
 import { ClickHouseService } from '@modules/clickhouse/clickhouse.service';
-import { ClickHouseSchemaService } from '@modules/clickhouse/clickhouse-schema.service';
 import { HighMobilityTelemetryClickhouseHistoryService } from './high-mobility-telemetry-clickhouse-history.service';
 import type { HmNormalizedTelemetryDto } from './dto/high-mobility.dto';
 
@@ -14,8 +14,8 @@ const runRealEngine =
 
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      imports: [ConfigModule.forRoot({ isGlobal: true })],
-      providers: [ClickHouseService, ClickHouseSchemaService, HighMobilityTelemetryClickhouseHistoryService],
+      imports: [ConfigModule.forRoot({ isGlobal: true }), ClickHouseModule],
+      providers: [HighMobilityTelemetryClickhouseHistoryService],
     }).compile();
     ch = module.get(ClickHouseService);
     await module.init();
