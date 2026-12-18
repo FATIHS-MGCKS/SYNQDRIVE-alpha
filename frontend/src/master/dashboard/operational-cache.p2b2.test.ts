@@ -450,6 +450,14 @@ describe('P2B2 CACHE acceptance matrix (frontend CACHE01–CACHE20)', () => {
       expect(result).toBeNull();
       expect(apiMock.dashboardOperational).not.toHaveBeenCalled();
     });
+
+    it('billing-only getSnapshot is referentially stable (useSyncExternalStore)', () => {
+      setAuth('token-d', billingUser, 'refresh-d');
+      beginAuthenticatedSession();
+      const first = getOperationalDashboardSnapshot();
+      const second = getOperationalDashboardSnapshot();
+      expect(second).toBe(first);
+    });
   });
 
   describe('CACHE14', () => {

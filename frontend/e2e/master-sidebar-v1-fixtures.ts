@@ -17,6 +17,20 @@ export const mockMasterSidebarAdmin = {
   permissions: {},
 };
 
+/** Billing delegate — must match `/auth/me` + localStorage for P8-PERM-01 e2e. */
+export const mockMasterSidebarBillingOnly = {
+  id: 'billing-only-e2e',
+  email: 'billing-only@synqdrive.eu',
+  name: 'Billing Only',
+  platformRole: 'master-billing',
+  platformPermissions: ['master-billing'],
+  membershipRole: 'master-billing',
+  organizationId: null,
+  organizationName: null,
+  organizationLogoUrl: null,
+  permissions: {},
+};
+
 function json(route: Route, body: unknown, status = 200) {
   return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 }
@@ -109,6 +123,29 @@ export async function seedMasterSidebarAuth(page: Page, locale: 'de' | 'en' = 'd
     {
       token: 'master-sidebar-e2e-token',
       user: mockMasterSidebarAdmin,
+      locale,
+      theme: 'light',
+    },
+  );
+}
+
+/** Installs sidebar mocks and overrides `/auth/me` for billing-only identity. */
+export async function installMasterBillingOnlySidebarMocks(page: Page) {
+  await installMasterSidebarMocks(page);
+  await page.route('**/auth/me', async (route) => json(route, mockMasterSidebarBillingOnly));
+}
+
+export async function seedMasterBillingOnlySidebarAuth(page: Page, locale: 'de' | 'en' = 'en') {
+  await page.addInitScript(
+    ({ token, user, locale: loc, theme }) => {
+      localStorage.setItem('synqdrive_token', token);
+      localStorage.setItem('synqdrive_user', JSON.stringify(user));
+      localStorage.setItem('synqdrive.locale', loc);
+      localStorage.setItem('synqdrive-theme-preference', theme);
+    },
+    {
+      token: 'master-sidebar-e2e-token',
+      user: mockMasterSidebarBillingOnly,
       locale,
       theme: 'light',
     },

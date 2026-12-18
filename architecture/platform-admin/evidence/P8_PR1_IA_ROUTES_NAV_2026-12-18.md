@@ -23,3 +23,9 @@
 - Production deploy.
 
 Independent review: [`P8_PR1_INDEPENDENT_REVIEW_2026-12-18.md`](P8_PR1_INDEPENDENT_REVIEW_2026-12-18.md) (pending cert HEAD).
+
+## CI stabilization (post-feature)
+
+- E2E hub tab `data-testid` uses `-tab-` (not `-tab-control-`) per `MasterPageTabs`.
+- Billing Playwright fixtures: `/auth/me` override + `canAccessMasterApp()` on `/master` route (billing delegates).
+- **Operational cache:** `assertIdentityBoundary()` no longer `commitSnapshot()` on every `getSnapshot` for unauthorized principals (fixes React infinite loop for billing-only dashboard).

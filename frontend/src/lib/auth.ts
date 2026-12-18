@@ -86,3 +86,12 @@ export function hasMasterBillingAccess(): boolean {
   if (user.platformRole === 'MASTER_ADMIN') return true;
   return (user.platformPermissions ?? []).includes(MASTER_BILLING_PLATFORM_PERMISSION);
 }
+
+/** Master Admin shell: platform admins plus master-billing delegates (P8-PERM-01). */
+export function canAccessMasterApp(): boolean {
+  if (!isAuthenticated()) return false;
+  if (isMasterAdmin()) return true;
+  const user = getStoredUser();
+  if (!user || user.platformRole === 'MASTER_ADMIN') return false;
+  return hasMasterBillingAccess();
+}
