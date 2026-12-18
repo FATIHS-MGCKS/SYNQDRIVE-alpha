@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c5d6e7f8-a9b0-4b71-8345-278400000035",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-18T12:10:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P5-SCOPE-MERGED",
+      "2026-12-18",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "[#2807](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2807)",
+      "squash `4ea4a442920afc1ad553209635170e08147aea2f`; cert HEAD `913c7aaca`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P5 scope on `main`",
+      "[`evidence/HM_P5_SCOPE_2026-12-18.md`](../high-mobility/evidence/HM_P5_SCOPE_2026-12-18.md)",
+      "CI SUCCESS @ `913c7aaca` (24 checks)",
+      "P5 independent reviews"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P5_SCOPE_2026-12-18.md",
+    "architecture/high-mobility/evidence/HM_P5_DEFERRED_FINDINGS_OWN15_2026-12-18.md"
+  ]
+}
