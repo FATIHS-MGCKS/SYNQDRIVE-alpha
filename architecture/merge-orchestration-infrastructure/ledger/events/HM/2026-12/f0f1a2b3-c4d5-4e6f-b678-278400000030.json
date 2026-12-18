@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f0f1a2b3-c4d5-4e6f-b678-278400000030",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-18T06:58:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P4-P4E-IMPLEMENTATION-OPEN",
+      "2026-12-18",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "(PR pending)",
+      "branch `cursor/hm-p4e-implementation-29cb`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P4-E DIMO unchanged regression matrix",
+      "[`evidence/HM_P4_P4E_IMPLEMENTATION_2026-12-18.md`](../high-mobility/evidence/HM_P4_P4E_IMPLEMENTATION_2026-12-18.md)",
+      "exact-head CI pending",
+      "§27 merge when green; HM-P4 phase exit"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P4_P4E_IMPLEMENTATION_2026-12-18.md",
+    "architecture/high-mobility/evidence/HM_P4_P4E_SCOPE_2026-12-18.md"
+  ]
+}

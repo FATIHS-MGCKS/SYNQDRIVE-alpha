@@ -18,6 +18,7 @@ export HM_P3B_EXCLUSIVITY_IDENTITY_PG=1
 export HM_P3C_DISCONNECT_OFFBOARD_PG=1
 export HM_P3D_LEGACY_UPGRADE_PG=1
 export HM_P3E_REGRESSION_MATRIX_PG=1
+export HM_P4E_DIMO_REGRESSION_MATRIX_PG=1
 export HM_P4B_CURRENT_STATE_PG=1
 export V2B_PROVIDER_BILLING_PARITY_PG=1
 export V2B_HM_CANONICAL_READINESS_OBSERVATION_PG=1
@@ -74,6 +75,9 @@ npm run test:high-mobility:p3c-disconnect-offboard:postgres
 npm run test:high-mobility:p3d-legacy-upgrade:postgres
 npm run test:high-mobility:p3e-regression-matrix:unit
 npm run test:high-mobility:p3e-regression-matrix:postgres
+npm run test:high-mobility:p4a-mapping-contract:unit
+npm run test:high-mobility:p4e-dimo-regression-matrix:unit
+npm run test:high-mobility:p4e-dimo-regression-matrix:postgres
 npm run test:high-mobility:p4b-current-state:postgres
 bash "$(dirname "$0")/hm-p4c-clickhouse-history-ci.sh"
 npm run test:high-mobility:p4d-retention-delete:postgres
