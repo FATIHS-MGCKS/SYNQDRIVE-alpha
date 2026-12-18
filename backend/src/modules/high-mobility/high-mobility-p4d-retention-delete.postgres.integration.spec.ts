@@ -45,7 +45,7 @@ const run = process.env.HM_P4D_RETENTION_DELETE_PG === '1';
     const newMsg = `hm-p4d-new-${randomUUID()}`;
     const tenDaysAgo = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
 
-    await prisma.highMobilityStreamSyncLog.create({
+    const oldLog = await prisma.highMobilityStreamSyncLog.create({
       data: {
         messageId: oldMsg,
         topic: 'test',
@@ -53,7 +53,7 @@ const run = process.env.HM_P4D_RETENTION_DELETE_PG === '1';
         isDuplicate: false,
       },
     });
-    await prisma.highMobilityStreamSyncLog.create({
+    const newLog = await prisma.highMobilityStreamSyncLog.create({
       data: {
         messageId: newMsg,
         topic: 'test',
@@ -62,7 +62,7 @@ const run = process.env.HM_P4D_RETENTION_DELETE_PG === '1';
       },
     });
     await prisma.highMobilityStreamSyncLog.update({
-      where: { uq_hm_stream_message_id: oldMsg },
+      where: { id: oldLog.id },
       data: { createdAt: tenDaysAgo },
     });
 
@@ -70,12 +70,8 @@ const run = process.env.HM_P4D_RETENTION_DELETE_PG === '1';
     const hmResult = results.find(r => r.table === 'high_mobility_stream_sync_logs');
     expect(hmResult?.deleted ?? 0).toBeGreaterThanOrEqual(1);
 
-    const oldRow = await prisma.highMobilityStreamSyncLog.findUnique({
-      where: { uq_hm_stream_message_id: oldMsg },
-    });
-    const newRow = await prisma.highMobilityStreamSyncLog.findUnique({
-      where: { uq_hm_stream_message_id: newMsg },
-    });
+    const oldRow = await prisma.highMobilityStreamSyncLog.findUnique({ where: { id: oldLog.id } });
+    const newRow = await prisma.highMobilityStreamSyncLog.findUnique({ where: { id: newLog.id } });
     expect(oldRow).toBeNull();
     expect(newRow).not.toBeNull();
   });
@@ -128,11 +124,10 @@ const run = process.env.HM_P4D_RETENTION_DELETE_PG === '1';
       ],
     });
     const tenDaysAgo = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
-    await prisma.$executeRawUnsafe(
-      `UPDATE high_mobility_status_history SET created_at = $1::timestamptz WHERE id = $2::uuid`,
-      tenDaysAgo.toISOString(),
-      oldHistId,
-    );
+    await prisma.highMobilityStatusHistory.update({
+      where: { id: oldHistId },
+      data: { createdAt: tenDaysAgo },
+    });
 
     await scheduler.runOnce('manual');
 
