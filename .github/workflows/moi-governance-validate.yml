@@ -13,6 +13,7 @@ on:
       - 'architecture/platform-reorientation/audits/merge-ci-efficiency/evidence/MCE_LEDGER_RECONCILE_ADMISSION.json'
       - 'architecture/scripts/moi/**'
       - '.github/workflows/moi-governance-validate.yml'
+      - '.github/workflows/moi-*.yml'
   push:
     branches:
       - main
@@ -21,15 +22,9 @@ on:
       - 'architecture/merge-orchestration-infrastructure/ledger/events/**'
       - 'architecture/platform-reorientation/PROGRESS_LEDGER.md'
       - 'architecture/platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/**'
-      - 'architecture/scripts/moi/moi-certification-validate.mjs'
-      - 'architecture/scripts/moi/moi-ledger-*'
-      - 'architecture/scripts/moi/ledger-*'
-      - 'architecture/scripts/moi/workflow-*'
-      - 'architecture/scripts/moi/verify-moi-runtime-retired.mjs'
-      - 'architecture/scripts/moi/moi-security-validate.mjs'
-      - 'architecture/scripts/moi/moi-runtime-retired-guard.mjs'
-      - 'architecture/scripts/moi/moi-governance-ci-*'
+      - 'architecture/scripts/moi/**'
       - '.github/workflows/moi-governance-validate.yml'
+      - '.github/workflows/moi-*.yml'
 
 concurrency:
   group: moi-governance-validate-${{ github.ref }}
@@ -67,7 +62,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: moi-governance-ci-results
-          path: architecture/scripts/moi/.moi-governance-ci-results.json
+          path: architecture/scripts/moi/moi-governance-ci-results.json
           retention-days: 7
       - name: Fail core if bundle failed
         if: steps.bundle.outcome == 'failure'
@@ -89,7 +84,7 @@ jobs:
       - name: Assert ledger gate (shared results)
         env:
           GITHUB_SHA: ${{ github.sha }}
-          MOI_GOVERNANCE_CI_RESULTS_REL: .moi-governance-ci-results.json
+          MOI_GOVERNANCE_CI_RESULTS_REL: architecture/scripts/moi/moi-governance-ci-results.json
         run: node architecture/scripts/moi/moi-governance-ci-gate.mjs moi-ledger-validate
 
   moi-security-validate:
@@ -108,7 +103,7 @@ jobs:
       - name: Assert security gate (shared results)
         env:
           GITHUB_SHA: ${{ github.sha }}
-          MOI_GOVERNANCE_CI_RESULTS_REL: .moi-governance-ci-results.json
+          MOI_GOVERNANCE_CI_RESULTS_REL: architecture/scripts/moi/moi-governance-ci-results.json
         run: node architecture/scripts/moi/moi-governance-ci-gate.mjs moi-security-validate
 
   moi-certification-validate:
@@ -127,7 +122,7 @@ jobs:
       - name: Assert certification gate (shared results)
         env:
           GITHUB_SHA: ${{ github.sha }}
-          MOI_GOVERNANCE_CI_RESULTS_REL: .moi-governance-ci-results.json
+          MOI_GOVERNANCE_CI_RESULTS_REL: architecture/scripts/moi/moi-governance-ci-results.json
         run: node architecture/scripts/moi/moi-governance-ci-gate.mjs moi-certification-validate
 
   moi-ledger-render:
@@ -146,5 +141,5 @@ jobs:
       - name: Assert render dry-run gate (shared results)
         env:
           GITHUB_SHA: ${{ github.sha }}
-          MOI_GOVERNANCE_CI_RESULTS_REL: .moi-governance-ci-results.json
+          MOI_GOVERNANCE_CI_RESULTS_REL: architecture/scripts/moi/moi-governance-ci-results.json
         run: node architecture/scripts/moi/moi-governance-ci-gate.mjs moi-ledger-render

@@ -5,6 +5,17 @@
 import { execSync } from 'node:child_process';
 import { resolveValidateMode } from './moi-ledger-pr-policy.mjs';
 
+if (process.env.MOI_GOVERNANCE_CI_BUNDLE_ATTEST === '1') {
+  try {
+    resolveValidateMode();
+  } catch (err) {
+    console.error(`moi-certification-validate: policy FAIL ${err.message || err}`);
+    process.exit(1);
+  }
+  console.log('moi-certification-validate: OK (governance-only; bundle attestation)');
+  process.exit(0);
+}
+
 let ledgerArgs = '';
 try {
   const { mode } = resolveValidateMode();

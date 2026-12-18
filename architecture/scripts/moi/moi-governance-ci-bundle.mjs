@@ -14,7 +14,7 @@ import { resolveValidateMode } from './moi-ledger-pr-policy.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RESULTS_REL =
   process.env.MOI_GOVERNANCE_CI_RESULTS_REL ||
-  'architecture/scripts/moi/.moi-governance-ci-results.json';
+  'architecture/scripts/moi/moi-governance-ci-results.json';
 
 const CHECKS = [
   'moi-ledger-validate',
@@ -51,11 +51,12 @@ function includeRender() {
 
 let ledgerArgs = '';
 let policyMode = 'full';
+let policyOk = false;
 try {
   const resolved = resolveValidateMode();
   policyMode = resolved.mode;
   ledgerArgs = policyMode === 'fragments-only' ? '--layer-a-only' : '';
-  results['moi-certification-validate'] = { status: 'pass' };
+  policyOk = true;
 } catch (err) {
   const message = err instanceof Error ? err.message : String(err);
   results['moi-certification-validate'] = { status: 'fail', message };
@@ -66,7 +67,7 @@ try {
   }
 }
 
-if (results['moi-certification-validate'].status === 'pass') {
+if (policyOk) {
   runCheck('moi-ledger-validate', () => {
     execSync(
       `node architecture/scripts/moi/moi-ledger-validate.mjs ${ledgerArgs}`.trim(),
@@ -100,6 +101,29 @@ if (results['moi-certification-validate'].status === 'pass') {
     results['moi-ledger-render'] = {
       status: 'skip',
       message: 'render dry-run not required on push (pre-V1.4 moi-ledger-render.yml behavior)',
+    };
+  }
+
+  const integratedOk =
+    results['moi-ledger-validate'].status === 'pass' &&
+    results['moi-security-validate'].status === 'pass';
+  if (integratedOk) {
+    try {
+      execSync('node architecture/scripts/moi/moi-certification-validate.mjs', {
+        stdio: 'inherit',
+        env: { ...process.env, MOI_GOVERNANCE_CI_BUNDLE_ATTEST: '1' },
+      });
+      results['moi-certification-validate'] = { status: 'pass' };
+    } catch (err) {
+      results['moi-certification-validate'] = {
+        status: 'fail',
+        message: err instanceof Error ? err.message : String(err),
+      };
+    }
+  } else {
+    results['moi-certification-validate'] = {
+      status: 'fail',
+      message: 'certification requires ledger + security bundle checks pass',
     };
   }
 }

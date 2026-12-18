@@ -24,7 +24,7 @@ if (!checkId || !VALID.has(checkId)) {
 
 const resultsRel =
   process.env.MOI_GOVERNANCE_CI_RESULTS_REL ||
-  'architecture/scripts/moi/.moi-governance-ci-results.json';
+  'architecture/scripts/moi/moi-governance-ci-results.json';
 const resultsPath = path.resolve(resultsRel);
 
 if (!fs.existsSync(resultsPath)) {
@@ -41,8 +41,20 @@ try {
   process.exit(1);
 }
 
+const inActions = process.env.GITHUB_ACTIONS === 'true';
 const expectedSha = process.env.GITHUB_SHA;
-if (
+if (inActions) {
+  if (!expectedSha || !/^[0-9a-f]{40}$/i.test(expectedSha)) {
+    console.error('moi-governance-ci-gate: GITHUB_SHA missing or invalid in Actions');
+    process.exit(1);
+  }
+  if (!payload.head_sha || payload.head_sha !== expectedSha) {
+    console.error(
+      `moi-governance-ci-gate: head_sha mismatch bundle=${payload.head_sha || '(missing)'} github=${expectedSha}`,
+    );
+    process.exit(1);
+  }
+} else if (
   expectedSha &&
   payload.head_sha &&
   payload.head_sha !== expectedSha &&
@@ -65,6 +77,13 @@ if (entry.status === 'pass') {
   process.exit(0);
 }
 if (entry.status === 'skip') {
+  const renderPushSkip =
+    checkId === 'moi-ledger-render' &&
+    entry.message?.includes('not required on push');
+  if (!renderPushSkip) {
+    console.error(`${checkId}: unexpected SKIP ${entry.message || ''}`);
+    process.exit(1);
+  }
   process.stdout.write(`${checkId}: SKIP ${entry.message || ''}\n`);
   process.exit(0);
 }
