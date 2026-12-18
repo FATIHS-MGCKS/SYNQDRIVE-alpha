@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAppTheme } from '../context/AppThemeContext';
 import { Sidebar, type MasterView } from './components/Sidebar';
 import { MasterGlobalChrome } from './components/MasterGlobalChrome';
-import { MasterDashboardView } from './components/MasterDashboardView';
+import { MasterDashboardV2Route } from './dashboard-v2/MasterDashboardV2Route';
 import { OrganizationsView } from './components/OrganizationsView';
 import { OrganizationDetailView } from './components/OrganizationDetailView';
 import { ConnectedVehiclesHub } from './connected-vehicles/ConnectedVehiclesHub';
@@ -465,7 +465,11 @@ function MasterAppInner() {
 
         {currentView === 'dashboard' && (
           <PageContainer variant="wide">
-            <MasterDashboardView onViewChange={(view) => { handleMasterNavigate(view); }} />
+            <MasterDashboardV2Route
+              onViewChange={(view) => {
+                handleMasterNavigate(view);
+              }}
+            />
           </PageContainer>
         )}
 

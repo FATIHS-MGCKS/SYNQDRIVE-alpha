@@ -1,6 +1,7 @@
 import { masterDashboardP2c1Pl } from './master-dashboard-p2c1-i18n-pack';
 import { masterDashboardP2c3Pl } from './master-dashboard-p2c3-i18n-pack';
 import { masterDashboardP2c5Pl } from './master-dashboard-p2c5-i18n-pack';
+import { masterDashboardP8Pr1Pl } from './master-dashboard-p8-pr1-i18n-pack';
 
 export const masterDashboardPl = {
   'master.dashboard.page.title': 'Przegląd platformy',
@@ -98,4 +99,5 @@ export const masterDashboardPl = {
   ...masterDashboardP2c1Pl,
   ...masterDashboardP2c3Pl,
   ...masterDashboardP2c5Pl,
+  ...masterDashboardP8Pr1Pl,
 } as const;

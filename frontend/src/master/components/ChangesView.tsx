@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p8-pr1-ia-routes-nav-2026-12-18',
+    version: '4.9.5065',
+    title: 'MA-DASH P8-PR1 — V2 three-hub dashboard IA (mdHub)',
+    summary: [
+      'Master dashboard view wraps a V2 hub shell: Overview (default, legacy operational dashboard), Business, and Technical tabs (OD-MD-P8-IA).',
+      'URL query mdHub syncs hub selection; billing-only users see Overview + Business only (P8-PERM-01).',
+      'Business/Technical hubs use empty-state placeholders until P8-PR4/PR5; no fabricated KPIs.',
+    ],
+    reason: 'Master Dashboard V2 P8-PR1 after P7 phase exit on main @ e43fce69c.',
+    previousBehavior: 'Dashboard was a single monolithic MasterDashboardView without hub sub-navigation.',
+    details: 'architecture/platform-admin/evidence/P8_PR1_IA_ROUTES_NAV_2026-12-18.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-18T07:00:00.000Z',
+  },
+  {
     id: 'ma-dash-p6-pr6-incident-identities-2026-12-15',
     version: '4.9.5064',
     title: 'MA-DASH P6-PR6 — incident identities (PAD-DEC-014/015)',
