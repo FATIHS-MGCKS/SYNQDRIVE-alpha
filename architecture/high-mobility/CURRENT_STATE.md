@@ -77,4 +77,5 @@ See `plans/P0_FINDINGS.md` and `contradictions/KNOWLEDGE_GAPS.md`.
 | 2026-12-18 | HM-P4 P4-D scope | [#2793](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2793) `6844f76b1` — [`evidence/HM_P4_P4D_SCOPE_2026-12-18.md`](evidence/HM_P4_P4D_SCOPE_2026-12-18.md) |
 | 2026-12-18 | HM-P4 P4-D independent reviews | [#2794](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2794) `0ac7b92de` |
 | 2026-12-18 | HM-P4 P4-D implementation | [#2795](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2795) `0869dd304` — [`evidence/HM_P4_P4D_IMPLEMENTATION_2026-12-18.md`](evidence/HM_P4_P4D_IMPLEMENTATION_2026-12-18.md) |
-| 2026-12-18 | HM-P4 P4-E scope (open) | [`evidence/HM_P4_P4E_SCOPE_2026-12-18.md`](evidence/HM_P4_P4E_SCOPE_2026-12-18.md) |
+| 2026-12-18 | HM-P4 P4-E scope | [#2796](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2796) `ded23034e` — [`evidence/HM_P4_P4E_SCOPE_2026-12-18.md`](evidence/HM_P4_P4E_SCOPE_2026-12-18.md) |
+| 2026-12-18 | HM-P4 P4-E independent reviews (open) | [`evidence/HM_P4_P4E_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md`](evidence/HM_P4_P4E_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md) |
