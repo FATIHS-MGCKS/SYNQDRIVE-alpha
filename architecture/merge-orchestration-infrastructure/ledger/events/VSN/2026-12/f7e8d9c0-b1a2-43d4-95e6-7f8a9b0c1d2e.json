@@ -1,0 +1,26 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f7e8d9c0-b1a2-43d4-95e6-7f8a9b0c1d2e",
+  "workstream_id": "VSN",
+  "occurred_at": "2026-12-18T12:48:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "VSN-P1-MERGED-MAIN",
+      "2026-12-18",
+      "VSN / Vehicle Signal Intelligence (`AUDIT_IN_PROGRESS`)",
+      "[#2804](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2804)",
+      "P1 architecture merged to `main` @ `e852d4fa1`; baseline `ae785a33…` on main; P2 planning eligible",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "Implementation and G5 remain denied; G5 conditions VSN-P1R-01/04/06/08 binding",
+      "[`evidence/p1-target/VSN_P1_MERGE_ATTESTATION.md`](../../vehicle-signal-intelligence/evidence/p1-target/VSN_P1_MERGE_ATTESTATION.md)",
+      "`bash architecture/scripts/validate-module-registry.sh`",
+      "`VSN_P1_ARCHITECTURE_ON_MAIN`"
+    ]
+  },
+  "refs": [
+    "architecture/vehicle-signal-intelligence/evidence/p1-target/VSN_P1_MERGE_ATTESTATION.md"
+  ]
+}
