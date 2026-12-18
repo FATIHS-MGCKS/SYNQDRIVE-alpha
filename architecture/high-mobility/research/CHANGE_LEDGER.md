@@ -51,4 +51,5 @@
 | 2026-12-18 | P4-E scope: DIMO unchanged regression matrix | #2796 `ded23034e`; cert HEAD `a45eb10d3` |
 | 2026-12-18 | P4-E independent reviews (scope PASS) | #2797 `cb9588f4d`; cert HEAD `bd46f4312` |
 | 2026-12-18 | P4-E implementation: DIMO unchanged regression matrix | #2799 `9be3f61e6`; cert HEAD `19a1c2a25` |
-| 2026-12-18 | HM-P4 phase exit attestation | branch `cursor/hm-p4-phase-exit-29cb` (open) |
+| 2026-12-18 | HM-P4 phase exit attestation | [#2801](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2801) `91a6647c8`; cert HEAD `cbd6b1c26` |
+| 2026-12-18 | HM-P5 scope: minimal connectivity + downstream boundary | branch `cursor/hm-p5-scope-29cb` (open) |
