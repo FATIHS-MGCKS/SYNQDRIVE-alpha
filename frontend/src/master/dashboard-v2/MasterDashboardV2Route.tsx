@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { MasterDashboardView } from '../components/MasterDashboardView';
 import type { MasterView } from '../navigation/master-nav.types';
+import { MasterDashboardV2ExecutivePanel } from './executive/MasterDashboardV2ExecutivePanel';
 import { MasterDashboardV2HubPlaceholder } from './MasterDashboardV2HubPlaceholder';
 import { MasterDashboardV2HubShell } from './MasterDashboardV2HubShell';
 import { getVisibleMasterDashboardV2HubIds } from './master-dashboard-v2-ia-permissions';
@@ -59,6 +60,7 @@ export function MasterDashboardV2Route({ onViewChange }: MasterDashboardV2RouteP
           aria-labelledby="master-dashboard-v2-hub-tab-control-overview"
           className="min-w-0"
         >
+          <MasterDashboardV2ExecutivePanel enabled />
           <MasterDashboardView onViewChange={onViewChange} />
         </div>
       ) : null}
