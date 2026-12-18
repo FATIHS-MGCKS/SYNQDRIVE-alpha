@@ -73,4 +73,5 @@ See `plans/P0_FINDINGS.md` and `contradictions/KNOWLEDGE_GAPS.md`.
 | 2026-12-17 | HM-P4 P4-B implementation | [#2784](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2784) `5d33a2609` — [`evidence/HM_P4_P4B_IMPLEMENTATION_2026-12-17.md`](evidence/HM_P4_P4B_IMPLEMENTATION_2026-12-17.md) |
 | 2026-12-17 | HM-P4 P4-C scope | [#2788](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2788) `a313625d8` — [`evidence/HM_P4_P4C_SCOPE_2026-12-17.md`](evidence/HM_P4_P4C_SCOPE_2026-12-17.md) |
 | 2026-12-17 | HM-P4 P4-C independent reviews | [#2789](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2789) `3b00c0f9c` |
-| 2026-12-17 | HM-P4 P4-C implementation (open) | ClickHouse history handoff — [`evidence/HM_P4_P4C_IMPLEMENTATION_2026-12-17.md`](evidence/HM_P4_P4C_IMPLEMENTATION_2026-12-17.md) |
+| 2026-12-18 | HM-P4 P4-C implementation | [#2790](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2790) `c1b68e208` — [`evidence/HM_P4_P4C_IMPLEMENTATION_2026-12-17.md`](evidence/HM_P4_P4C_IMPLEMENTATION_2026-12-17.md) |
+| 2026-12-18 | HM-P4 P4-D scope (open) | Tenant retention/delete admission — [`evidence/HM_P4_P4D_SCOPE_2026-12-18.md`](evidence/HM_P4_P4D_SCOPE_2026-12-18.md) |

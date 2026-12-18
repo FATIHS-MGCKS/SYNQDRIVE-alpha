@@ -73,4 +73,5 @@
 | [HM_P4_P4C_INDEPENDENT_TECHNICAL_REVIEW_2026-12-17.md](HM_P4_P4C_INDEPENDENT_TECHNICAL_REVIEW_2026-12-17.md) | P4-C independent technical review (scope PASS) |
 | [HM_P4_P4C_INDEPENDENT_SECURITY_REVIEW_2026-12-17.md](HM_P4_P4C_INDEPENDENT_SECURITY_REVIEW_2026-12-17.md) | P4-C independent security review (scope PASS) |
 | [HM_P4_P4C_IMPLEMENTATION_2026-12-17.md](HM_P4_P4C_IMPLEMENTATION_2026-12-17.md) | P4-C ClickHouse historical handoff implementation |
+| [HM_P4_P4D_SCOPE_2026-12-18.md](HM_P4_P4D_SCOPE_2026-12-18.md) | P4-D tenant retention/delete semantics scope |
 | [HM_P3_P3E_IMPLEMENTATION_2026-12-16.md](HM_P3_P3E_IMPLEMENTATION_2026-12-16.md) | P3-E implementation slice |
