@@ -105,7 +105,7 @@ useLanguage() in Rental / Operator / Master / Login components
 
 | Layer | Mechanism |
 |-------|-----------|
-| Layer 0 | `.github/workflows/i18n-authority-protection.yml` — `pull_request_target`, no checkout, label + trusted actor |
+| Layer 0 | `.github/workflows/i18n-authority-protection.yml` — `pull_request_target`, no checkout, label + trusted actor. **Runtime (2025-12-18):** GitHub public-repo default **`pull_request_target` block** → `startup_failure` (0 jobs) until Owner **Actions event policy** allows the trigger — see [`evidence/I18N_AUTHORITY_PROTECTION_STARTUP_FAILURE_REPAIR_2026-12-18.md`](evidence/I18N_AUTHORITY_PROTECTION_STARTUP_FAILURE_REPAIR_2026-12-18.md) |
 | Layer 1–2 | `.github/workflows/i18n-governance-new-debt.yml` — scanner tests, `i18n:check:ci`, `i18n:pr-gate` |
 | Authority path SSOT | `frontend/scripts/lib/i18n-governance/authority-path-contract.mjs` |
 | Workflow classifier parser | `workflow-authority-classifier.mjs` (structural, fail-closed) |
