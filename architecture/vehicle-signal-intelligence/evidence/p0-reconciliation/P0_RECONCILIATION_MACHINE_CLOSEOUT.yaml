@@ -68,8 +68,11 @@ P1_READINESS_RECOMMENDATION:
 
 HM_BASELINE_RECONCILIATION_STATUS: PENDING_POST_HM_DEPLOY_ON_PRODUCTION
 
-FINAL_REMOTE_HEAD_SHA: 5e2fb00e9857c1436488bb03b1149f199a9a6bf2
-EXACT_HEAD_CI_STATUS: pending_poll_after_push
+FINAL_REMOTE_HEAD_SHA: 4f6d066f86cf53f91c7afef9ac1ef0fba3bc4fe8
+EXACT_HEAD_CI_STATUS: pending_ci_after_moi_fix
+MOI_FIX_NOTE: >-
+  Removed illegal hand-edits inside MOI_LEDGER_GENERATED_*; VSN milestones appended
+  via architecture/merge-orchestration-infrastructure/ledger/events/VSN/2026-12/*.json only.
 
 MERGE_RECOMMENDATION: MERGE_DOCS_WHEN_CI_GREEN_NOT_OWNER_P0_FINAL_ACCEPTANCE
 
