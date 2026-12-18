@@ -26,7 +26,7 @@ Consolidates P0, P0B, and adversarial review. **No empirical HM cadence profilin
 | Fact | Verdict |
 |------|---------|
 | `hm_compatibility_records` ×17 / signals ×289 | **Starter seed** (`seed-hm-compatibility.ts`), not OEM-complete |
-| HM→VSI canonical mapping | **Immature** — not 1:1 with `vsi-canonical-signal-v1` |
+| HM→VSI canonical mapping | **Immature** for `VsiCanonicalSignalKey` — **HM-P4 normalization contracts exist** on `main`; VSN must reuse [`P0_HM_ARCHITECTURE_ALIGNMENT.md`](P0_HM_ARCHITECTURE_ALIGNMENT.md) § HM-P4 reuse |
 | Production runtime HM telemetry | **Not observable** on 2026-12-07 release |
 
 ## Import feasibility (authorized only)

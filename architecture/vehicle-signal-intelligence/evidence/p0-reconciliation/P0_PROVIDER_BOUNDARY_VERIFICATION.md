@@ -2,7 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| **Policy name (Owner)** | One active telemetry provider per vehicle (logical product rule) |
+| **Policy name (Owner)** | **HM-OWN-04:** at most one active **telemetry provider** per vehicle (binding admitted HM plan) |
+| **HM alignment** | [`P0_HM_ARCHITECTURE_ALIGNMENT.md`](P0_HM_ARCHITECTURE_ALIGNMENT.md) |
 | **Verification** | Schema + integration tests + production aggregate (2026-12-18) |
 
 ## Database enforcement
@@ -14,7 +15,11 @@
 | Provider reference CHECK | same migration `provider_reference_check` | HM vs DIMO column invariants |
 | Prisma comment | `schema.prisma:18134-18135` | Documents partial unique index |
 
-**Important nuance:** A vehicle **may** have **multiple active links** if they differ by `source_type` / `source_subtype` (e.g. DIMO + HM Telemetry + HM Health). That is **multi-binding**, not “one DIMO + one HM each,” — Owner “one provider per vehicle” must be interpreted as **one primary telemetry authority per vehicle for VSN normalization**, not necessarily a single DB row globally.
+### Legacy schema vs HM target (reconciled)
+
+**Target (binding):** **HM-OWN-04** — no simultaneous telemetry providers; **HM-OWN-10** — one HM app per environment (Health + Telemetry scopes consolidated). See [`P0_HM_ARCHITECTURE_ALIGNMENT.md`](P0_HM_ARCHITECTURE_ALIGNMENT.md).
+
+**Legacy implementation:** Partial unique indexes still allow **multiple active** `VehicleDataSourceLink` rows when `source_type` / `source_subtype` differ (e.g. DIMO + HM subtypes, or split HM Health/Telemetry). That is **repository/production legacy**, not approved end-state. VSN P1 normalization **must assume exclusive telemetry authority per vehicle** under HM target; legacy multi-row vehicles require **HM-P3/P8 cohort disposition**, not an open Owner re-decision on HM-OWN-04.
 
 ## Production observation (read-only)
 
@@ -46,6 +51,7 @@ Active links per vehicle (sample): each of **4** fleet vehicles with active DIMO
 | DB prevents duplicate active link **per scope** | **CONFIRMED** |
 | DB prevents duplicate active **DIMO vehicle** mapping | **CONFIRMED** |
 | Product never reads telemetry except via VSI | **FALSE** — direct domain paths documented |
-| Owner one-provider rule equals single DB row | **NEEDS OWNER SEMANTIC** — schema allows typed multi-bindings |
+| Owner one-provider rule equals single DB row | **FALSE for legacy** — schema allows typed multi-bindings; **TRUE as product rule** under HM-OWN-04 target |
+| HM Health + HM Telemetry as separate active integrations | **TARGET: forbidden** (HM-OWN-10); **LEGACY: may exist in code/config** until HM-P2 convergence |
 
-**Owner decision required:** Whether VSN treats HM Health + HM Telemetry + DIMO as one-provider violation or scoped multi-binding under a single normalization owner.
+**Owner decision:** **Not reopened** — HM-OWN-04/10/11 admitted. VSN treats simultaneous telemetry providers and dual HM app integrations as **violations of target architecture** and **legacy debt** where still present in repository or production.

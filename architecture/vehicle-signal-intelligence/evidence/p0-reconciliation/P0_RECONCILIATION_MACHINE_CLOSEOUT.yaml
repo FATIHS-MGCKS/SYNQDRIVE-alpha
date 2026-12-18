@@ -48,6 +48,19 @@ HM_SOURCE_REQUIREMENTS:
   artifact: architecture/vehicle-signal-intelligence/evidence/p0-reconciliation/P0_HM_SOURCE_REQUIREMENTS.md
   empirical_hm_cadence_profiling_required: false
 
+HM_ARCHITECTURE_ALIGNMENT:
+  operation: SYNQDRIVE_VSN_P0_HM_ARCHITECTURE_ALIGNMENT
+  artifact: architecture/vehicle-signal-intelligence/evidence/p0-reconciliation/P0_HM_ARCHITECTURE_ALIGNMENT.md
+  binding_hm_master_plan_pr: 2582
+  binding_hm_owner_admission_pr: 2584
+  owner_decisions: HM-OWN-01_through_HM-OWN-36
+  reopen_owner_decisions: DENIED
+  one_hm_app_per_environment: HM-OWN-10
+  no_separate_hm_health_telemetry_integrations_target: true
+  one_active_telemetry_provider_per_vehicle: HM-OWN-04
+  hm_p4_reuse_required: true
+  hm_workstream_independence: preserved_no_hm_tree_edits
+
 HISTORICAL_EVIDENCE:
   artifact: architecture/vehicle-signal-intelligence/evidence/p0-reconciliation/P0_HISTORICAL_EVIDENCE_ATTRIBUTION.md
   clickhouse_production_counts: not_accessible_no_client
@@ -76,4 +89,4 @@ MOI_FIX_NOTE: >-
 
 MERGE_RECOMMENDATION: MERGE_DOCS_WHEN_CI_GREEN_NOT_OWNER_P0_FINAL_ACCEPTANCE
 
-STOP: AWAIT_OWNER_P0_FINAL_ACCEPTANCE
+STOP: AWAIT_OWNER_P0_BASELINE_ACCEPTANCE

@@ -10,7 +10,8 @@ Legend: **BLOCKER** = must close before gate; **DEFERRAL** = may proceed with do
 |------|--------|----------|-----------|------------|-----------|--------|
 | Canonical 21-key model | **CLOSED** | `canonical-signal-keys.ts` | — | VSN | P0 recon | No |
 | Two-tab Master target vs 7-tab UI | **OPEN** | `VsiMasterIntelligenceView.tsx:288-320` | IA / routing design | VSN + FEUX | P1 design | **Yes** |
-| One-provider semantics | **OPEN** | `P0_PROVIDER_BOUNDARY_VERIFICATION.md` | Define DIMO+HM multi-binding | Owner + VO | P1 design | **Yes** |
+| One-provider semantics | **CLOSED (docs)** | `P0_HM_ARCHITECTURE_ALIGNMENT.md` + HM-OWN-04/10 | Reopen HM-OWN rows | **Denied** — admitted plan | P1 design must conform | **Yes** |
+| Legacy multi-link / dual HM app code | **TRACKED** | Same + HM-P2/P3 | Production cohort repair | HM workstream | Pre impl | **Yes** |
 | HM official matrix | **DEFERRAL** | Seed + docs inventory | Authorized Airtable/export | HM + VSN | Pre catalog freeze | **Yes** |
 | Fleet `availableSignals` union | **DEFERRAL** | Per-link P3A (8 natives prod) | Authorized discovery or sweep | VSN | P1 design OK with bounds | Optional |
 | FSD OBSERVED semantics | **CLOSED** | Zero native OBSERVED prod | — | VSN | P0 recon | No |

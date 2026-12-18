@@ -13,7 +13,9 @@
 | R-009 | HIGH | CONFIRMED | CH production row counts **not collected** (`clickhouse-client` absent) | P0B blocker | **UNCHANGED** |
 | R-010 | HIGH | CONFIRMED | Fleet `availableSignals` union **not** executed | P0B | **UNCHANGED** |
 | R-011 | HIGH | CONFIRMED | HM Airtable matrix **not imported** | P0B | **UNCHANGED** — `P0_HM_SOURCE_REQUIREMENTS.md` |
-| R-012 | MED | CONFIRMED | DB enforces active link uniqueness **per scope**; multi-type bindings possible | New depth | **CONFIRMED** — `P0_PROVIDER_BOUNDARY_VERIFICATION.md` |
+| R-012 | MED | CONFIRMED | DB enforces active link uniqueness **per scope**; multi-type bindings **legacy only** | HM alignment | **RECONCILED** — target = HM-OWN-04 exclusive telemetry; see `P0_HM_ARCHITECTURE_ALIGNMENT.md` |
+| R-016 | HIGH | CONFIRMED | Prior P0 left “multi-binding” as open Owner semantic | HM alignment | **CLOSED** — HM-OWN-04/10/11 admitted; no reopen |
+| R-017 | MED | CONFIRMED | HM-P4 normalization contracts on `main` must be reused by VSN | HM alignment | **NEW** — handoff table in `P0_HM_ARCHITECTURE_ALIGNMENT.md` |
 | R-013 | HIGH | CONFIRMED | Production deploy **lags** `main` / HM-P4 | P0 | **CONFIRMED** — re-SSH not required |
 | R-014 | MED | CONFIRMED | Ruptela = hardware qualification only | P0B | **CONFIRMED** |
 | R-015 | INFO | CONFIRMED | FSD attribution: **4 runs × 4 vehicles × 4 links** with 27–32 signals each | New SQL | **NEW** |

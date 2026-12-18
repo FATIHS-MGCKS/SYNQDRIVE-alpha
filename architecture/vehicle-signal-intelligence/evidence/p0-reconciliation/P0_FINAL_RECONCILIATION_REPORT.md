@@ -19,7 +19,7 @@ This package **supersedes narrative inconsistencies** across P0/P0B while **pres
 2. **Zero** native production FSD signals in `OBSERVED` state — four `OBSERVED` rows are synthetic catalog fingerprint only.
 3. License plate bug = **`license` vs `licensePlate`** on org vehicle list DTO (not missing DB column).
 4. Static trace of **67** native names: widespread **domain-direct** DIMO consumption; **9** FSD-production names have **no** non-test backend string reference.
-5. One-active-link rules are **DB-enforced per scope**; multi-binding across source types remains possible — Owner must define VSN normalization owner vs VO multi-binding.
+5. One-active-link rules are **DB-enforced per scope** (legacy); **HM target (HM-OWN-04/10)** requires **one telemetry provider per vehicle** and **one HM app** — see [`P0_HM_ARCHITECTURE_ALIGNMENT.md`](P0_HM_ARCHITECTURE_ALIGNMENT.md).
 
 ## Authoritative artifact index
 
@@ -32,6 +32,7 @@ This package **supersedes narrative inconsistencies** across P0/P0B while **pres
 | `P0_HISTORICAL_EVIDENCE_ATTRIBUTION.md` | Production SQL attribution |
 | `P0_PROVIDER_BOUNDARY_VERIFICATION.md` | Provider / link enforcement |
 | `P0_HM_SOURCE_REQUIREMENTS.md` | HM reference import requirements |
+| `P0_HM_ARCHITECTURE_ALIGNMENT.md` | Binding HM plan/admissions vs VSN handoff |
 | `P0_DEPENDENCY_GATES.md` | P1/P2/impl/cert gates |
 | `P0_RECONCILIATION_MACHINE_CLOSEOUT.yaml` | Owner machine block |
 
@@ -51,4 +52,4 @@ Accept reconciled documentation as the **authoritative P0 evidence baseline** fo
 
 ## STOP
 
-`AWAIT_OWNER_P0_FINAL_ACCEPTANCE`
+`AWAIT_OWNER_P0_BASELINE_ACCEPTANCE` (P0 baseline docs; HM alignment reconciliation 2026-12-18)

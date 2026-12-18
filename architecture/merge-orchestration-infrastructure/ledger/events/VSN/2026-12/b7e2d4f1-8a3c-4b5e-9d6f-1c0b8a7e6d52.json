@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b7e2d4f1-8a3c-4b5e-9d6f-1c0b8a7e6d52",
+  "workstream_id": "VSN",
+  "occurred_at": "2026-12-18T09:50:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "VSN-P0-HM-ARCHITECTURE-ALIGNMENT",
+      "2026-12-18",
+      "VSN / Vehicle Signal Intelligence (`AUDIT_IN_PROGRESS`)",
+      "[#2800](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2800)",
+      "`SYNQDRIVE_VSN_P0_HM_ARCHITECTURE_ALIGNMENT`; HM #2582/#2584 binding; HM-OWN-04/10; HM-P4 reuse handoff; docs-only",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "Target vs legacy; no HM workstream edits; MOI fragments-only",
+      "[`evidence/p0-reconciliation/P0_HM_ARCHITECTURE_ALIGNMENT.md`](../../vehicle-signal-intelligence/evidence/p0-reconciliation/P0_HM_ARCHITECTURE_ALIGNMENT.md)",
+      "`bash architecture/scripts/validate-module-registry.sh`",
+      "`AWAIT_OWNER_P0_BASELINE_ACCEPTANCE`"
+    ]
+  },
+  "refs": [
+    "architecture/vehicle-signal-intelligence/evidence/p0-reconciliation/P0_HM_ARCHITECTURE_ALIGNMENT.md",
+    "architecture/high-mobility/evidence/HM_MASTER_PLAN_CONTENT_PIN.md"
+  ]
+}
