@@ -5,7 +5,7 @@
 | **Prerequisite** | HM-P6 scope [#2819](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2819); independent reviews `cursor/hm-p6-independent-reviews-29cb` |
 | **Branch** | `cursor/hm-p6-implementation-29cb` |
 | **Normative** | [`HM_P6_SCOPE_2026-12-18.md`](HM_P6_SCOPE_2026-12-18.md); NC-09; HM-OWN-28/29; UI-01–04 |
-| **Status** | **OPEN** — implementation PR |
+| **Status** | **MERGED** — [#2821](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2821) `1cc80c343`; cert `33ffb21cb` |
 
 ## Delivered (repository)
 

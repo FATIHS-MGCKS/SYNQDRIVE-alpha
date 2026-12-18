@@ -92,4 +92,5 @@
 | [HM_P6_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md](HM_P6_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md) | P6 independent technical review (scope PASS) |
 | [HM_P6_INDEPENDENT_SECURITY_REVIEW_2026-12-18.md](HM_P6_INDEPENDENT_SECURITY_REVIEW_2026-12-18.md) | P6 independent security review (scope PASS) |
 | [HM_P6_IMPLEMENTATION_2026-12-18.md](HM_P6_IMPLEMENTATION_2026-12-18.md) | P6 Master Admin Vehicles hub + registration implementation |
+| [HM_P6_PHASE_EXIT_2026-12-18.md](HM_P6_PHASE_EXIT_2026-12-18.md) | P6 phase exit — `HM-P6_PHASE_EXIT=YES` attestation |
 | [HM_P3_P3E_IMPLEMENTATION_2026-12-16.md](HM_P3_P3E_IMPLEMENTATION_2026-12-16.md) | P3-E implementation slice |
