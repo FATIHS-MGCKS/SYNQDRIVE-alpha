@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b5567232-81f8-41ab-a7f5-16a631b91018",
+  "workstream_id": "VSN",
+  "occurred_at": "2026-12-18T13:00:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "VSN-P2-MASTER-IMPLEMENTATION-PLAN",
+      "2026-12-18",
+      "VSN / Vehicle Signal Intelligence (`AUDIT_IN_PROGRESS`)",
+      "(PR pending)",
+      "`SYNQDRIVE_VSN_P2_MASTER_IMPLEMENTATION_PLAN`; PH0–PH8; no implementation authorized",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "Eight packages; G5 bindings; autonomous proposal; catalog freeze not authorized",
+      "[`plans/VSN_P2_MASTER_IMPLEMENTATION_PLAN.md`](../../vehicle-signal-intelligence/plans/VSN_P2_MASTER_IMPLEMENTATION_PLAN.md)",
+      "`bash architecture/scripts/validate-module-registry.sh`",
+      "`AWAIT_OWNER_P2_MASTER_PLAN_REVIEW`"
+    ]
+  },
+  "refs": [
+    "architecture/vehicle-signal-intelligence/plans/VSN_P2_MASTER_IMPLEMENTATION_PLAN.md",
+    "architecture/vehicle-signal-intelligence/evidence/p2-master/VSN_P2_INDEX.md",
+    "architecture/vehicle-signal-intelligence/evidence/p2-master/VSN_P2_MACHINE_CLOSEOUT.yaml"
+  ]
+}

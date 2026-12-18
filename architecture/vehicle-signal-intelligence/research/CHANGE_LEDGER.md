@@ -4,6 +4,7 @@ Append-only architecture change record.
 
 | Date | Change | Phase | Evidence |
 |------|--------|-------|----------|
+| 2026-12-18 | **VSN P2 master implementation plan** — PH0–PH8; eight packages; DAG + matrices; autonomous proposal; IMPLEMENTATION_AUTHORIZED=NO; STOP `AWAIT_OWNER_P2_MASTER_PLAN_REVIEW` | VSN P2 planning | [`plans/VSN_P2_MASTER_IMPLEMENTATION_PLAN.md`](../plans/VSN_P2_MASTER_IMPLEMENTATION_PLAN.md) · [`evidence/p2-master/VSN_P2_INDEX.md`](../evidence/p2-master/VSN_P2_INDEX.md) |
 | 2026-12-18 | **VSN P1 final architecture acceptance** — Owner APPROVED_WITH_CONDITIONS; baseline `ae785a33…`; G5 bindings VSN-P1R-01/04/06/08; P2 planning after merge only; STOP `AWAIT_OWNER_MERGE` | VSN P1 governance | [`evidence/p1-target/VSN_P1_FINAL_ARCHITECTURE_ACCEPTANCE.md`](../evidence/p1-target/VSN_P1_FINAL_ARCHITECTURE_ACCEPTANCE.md) |
 | 2026-12-18 | **VSN P1 independent final review** — Grok 4.7 vs `ae785a33…`; OD 10/10; technical and security ACCEPT_WITH_CONDITIONS; P2 NOT_READY; STOP `AWAIT_OWNER_INDEPENDENT_P1_REVIEW` | VSN P1 review | [`evidence/p1-target/VSN_P1_INDEPENDENT_FINAL_REVIEW.md`](../evidence/p1-target/VSN_P1_INDEPENDENT_FINAL_REVIEW.md) |
 | 2026-12-18 | **VSN P1 final Owner decision seal** — all OD-01..10 sealed; Option D HM import policy; architecture candidate reconciled; STOP `AWAIT_INDEPENDENT_P1_REVIEW` | VSN P1 governance | [`evidence/p1-target/VSN_P1_FINAL_OWNER_DECISION_SEAL.md`](../evidence/p1-target/VSN_P1_FINAL_OWNER_DECISION_SEAL.md) · [`plans/VSN_P1_TARGET_ARCHITECTURE.md`](../plans/VSN_P1_TARGET_ARCHITECTURE.md) |
