@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "d2367fe1-e7e2-4d5b-a031-ca82f62254fc",
+  "workstream_id": "VSN",
+  "occurred_at": "2026-12-18T13:00:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "VSN-P2-FINAL-OWNER-PLAN-ADMISSION",
+      "2026-12-18",
+      "VSN / Vehicle Signal Intelligence (`AUDIT_IN_PROGRESS`)",
+      "TBD admission PR",
+      "`SYNQDRIVE_VSN_P2_FINAL_OWNER_PLAN_ADMISSION`; G4+G5 YES_CONDITIONAL; 48 subphases; digest `9c89ee66…`; predecessor `148508909…`",
+      "**OPEN**",
+      "**ON_HOLD**",
+      "**NOT_CLAIMED**",
+      "Owner APPROVED; implementation start ON_HOLD; product blocked until HM gate; autonomous merge after admission on main",
+      "[`VSN_P2_FINAL_OWNER_PLAN_ADMISSION.md`](../../vehicle-signal-intelligence/evidence/p2-master/VSN_P2_FINAL_OWNER_PLAN_ADMISSION.md) · [`VSN_P2_ADMISSION_VERIFICATION.md`](../../vehicle-signal-intelligence/evidence/p2-master/VSN_P2_ADMISSION_VERIFICATION.md)",
+      "`node architecture/scripts/moi/moi-certification-validate.mjs`; `bash architecture/scripts/validate-module-registry.sh`",
+      "`AWAIT_OWNER_ADMISSION_MERGE`"
+    ]
+  },
+  "refs": [
+    "architecture/vehicle-signal-intelligence/evidence/p2-master/VSN_P2_FINAL_OWNER_PLAN_ADMISSION.md",
+    "architecture/vehicle-signal-intelligence/evidence/p2-master/VSN_P2_ADMISSION_VERIFICATION.md",
+    "architecture/vehicle-signal-intelligence/evidence/p2-master/VSN_P2_ADMITTED_SUBPHASES.yaml"
+  ]
+}
