@@ -1,0 +1,3772 @@
+{
+  "generated_at": "2026-12-18T09:17:56.422Z",
+  "methodology": "Static ripgrep over backend/src (excludes *spec.ts, __tests__, evidence); not a runtime proof of activation",
+  "limitations": [
+    "Does not prove production feature flags",
+    "String matches may include comments or unrelated identifiers",
+    "Frontend native DIMO names mostly indirect via APIs"
+  ],
+  "summary": {
+    "native_signals_traced": 67,
+    "native_with_zero_hits": 9,
+    "canonical_keys_traced": 21,
+    "canonical_registry_only": 0
+  },
+  "dimo_native_traces": [
+    {
+      "dimo_native_signal": "cabinDoorRow1DriverSideIsOpen",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 3,
+      "modules": {
+        "OTHER_BACKEND": 1,
+        "FSD": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/fsd-integration/ops/p6c/fsd-p6c-fleet-vehicle-profiles.v1.ts",
+          "line": 15,
+          "excerpt": "'cabinDoorRow1DriverSideIsOpen',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 60,
+          "excerpt": "'cabinDoorRow1DriverSideIsOpen',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/__fixtures__/fsd-p2e-tesla.fixture.v1.ts",
+          "line": 17,
+          "excerpt": "'cabinDoorRow1DriverSideIsOpen',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "cabinDoorRow1DriverSideWindowIsOpen",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 3,
+      "modules": {
+        "OTHER_BACKEND": 1,
+        "FSD": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/fsd-integration/ops/p6c/fsd-p6c-fleet-vehicle-profiles.v1.ts",
+          "line": 16,
+          "excerpt": "'cabinDoorRow1DriverSideWindowIsOpen',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 61,
+          "excerpt": "'cabinDoorRow1DriverSideWindowIsOpen',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/__fixtures__/fsd-p2e-tesla.fixture.v1.ts",
+          "line": 18,
+          "excerpt": "'cabinDoorRow1DriverSideWindowIsOpen',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "cabinDoorRow1PassengerSideIsOpen",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 3,
+      "modules": {
+        "OTHER_BACKEND": 1,
+        "FSD": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/fsd-integration/ops/p6c/fsd-p6c-fleet-vehicle-profiles.v1.ts",
+          "line": 17,
+          "excerpt": "'cabinDoorRow1PassengerSideIsOpen',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 62,
+          "excerpt": "'cabinDoorRow1PassengerSideIsOpen',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/__fixtures__/fsd-p2e-tesla.fixture.v1.ts",
+          "line": 19,
+          "excerpt": "'cabinDoorRow1PassengerSideIsOpen',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "cabinDoorRow1PassengerSideWindowIsOpen",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 3,
+      "modules": {
+        "FSD": 2,
+        "OTHER_BACKEND": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 63,
+          "excerpt": "'cabinDoorRow1PassengerSideWindowIsOpen',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/fsd-integration/ops/p6c/fsd-p6c-fleet-vehicle-profiles.v1.ts",
+          "line": 18,
+          "excerpt": "'cabinDoorRow1PassengerSideWindowIsOpen',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/__fixtures__/fsd-p2e-tesla.fixture.v1.ts",
+          "line": 20,
+          "excerpt": "'cabinDoorRow1PassengerSideWindowIsOpen',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "cabinDoorRow2DriverSideIsOpen",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 2,
+      "modules": {
+        "FSD": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 64,
+          "excerpt": "'cabinDoorRow2DriverSideIsOpen',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/__fixtures__/fsd-p2e-tesla.fixture.v1.ts",
+          "line": 21,
+          "excerpt": "'cabinDoorRow2DriverSideIsOpen',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "cabinDoorRow2DriverSideWindowIsOpen",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 2,
+      "modules": {
+        "FSD": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 65,
+          "excerpt": "'cabinDoorRow2DriverSideWindowIsOpen',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/__fixtures__/fsd-p2e-tesla.fixture.v1.ts",
+          "line": 22,
+          "excerpt": "'cabinDoorRow2DriverSideWindowIsOpen',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "cabinDoorRow2PassengerSideIsOpen",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 2,
+      "modules": {
+        "FSD": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 66,
+          "excerpt": "'cabinDoorRow2PassengerSideIsOpen',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/__fixtures__/fsd-p2e-tesla.fixture.v1.ts",
+          "line": 23,
+          "excerpt": "'cabinDoorRow2PassengerSideIsOpen',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "cabinDoorRow2PassengerSideWindowIsOpen",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 2,
+      "modules": {
+        "FSD": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 67,
+          "excerpt": "'cabinDoorRow2PassengerSideWindowIsOpen',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/__fixtures__/fsd-p2e-tesla.fixture.v1.ts",
+          "line": 24,
+          "excerpt": "'cabinDoorRow2PassengerSideWindowIsOpen',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "chassisAxleRow1WheelLeftTirePressure",
+      "usage_class": "VSI_AND_OR_DOMAIN",
+      "hit_count": 14,
+      "modules": {
+        "DIMO_CLIENT": 6,
+        "OTHER_BACKEND": 3,
+        "FSD": 2,
+        "REFERENCE_CAPTURE": 2,
+        "VSI_CORE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/dimo-tire-pressure.normalizer.ts",
+          "line": 5,
+          "excerpt": "*   chassisAxleRow1WheelLeftTirePressure  → FL, kPa"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-tire-pressure.normalizer.ts",
+          "line": 57,
+          "excerpt": "fl: 'chassisAxleRow1WheelLeftTirePressure',"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/tire-pressure-history.query.ts",
+          "line": 20,
+          "excerpt": "chassisAxleRow1WheelLeftTirePressure(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 36,
+          "excerpt": "chassisAxleRow1WheelLeftTirePressure { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 909,
+          "excerpt": "typeof s.chassisAxleRow1WheelLeftTirePressure === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 911,
+          "excerpt": "s.chassisAxleRow1WheelLeftTirePressure,"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/fsd-integration/ops/p6c/fsd-p6c-fleet-vehicle-profiles.v1.ts",
+          "line": 9,
+          "excerpt": "'chassisAxleRow1WheelLeftTirePressure',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 51,
+          "excerpt": "'chassisAxleRow1WheelLeftTirePressure',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "chassisAxleRow1WheelRightTirePressure",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 14,
+      "modules": {
+        "DIMO_CLIENT": 6,
+        "OTHER_BACKEND": 4,
+        "REFERENCE_CAPTURE": 2,
+        "FSD": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/dimo-tire-pressure.normalizer.ts",
+          "line": 6,
+          "excerpt": "*   chassisAxleRow1WheelRightTirePressure → FR, kPa"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-tire-pressure.normalizer.ts",
+          "line": 58,
+          "excerpt": "fr: 'chassisAxleRow1WheelRightTirePressure',"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/tire-pressure-history.query.ts",
+          "line": 21,
+          "excerpt": "chassisAxleRow1WheelRightTirePressure(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 37,
+          "excerpt": "chassisAxleRow1WheelRightTirePressure { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 915,
+          "excerpt": "typeof s.chassisAxleRow1WheelRightTirePressure === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 917,
+          "excerpt": "s.chassisAxleRow1WheelRightTirePressure,"
+        },
+        {
+          "file": "backend/src/modules/platform-admin/vehicle-logbook.service.ts",
+          "line": 304,
+          "excerpt": "add('Odometer', 'Fleet Status / Vehicle Detail', 'odometerKm', 'chassisAxleRow1WheelRightTirePressure → aftermarket.odo', state?.odometerKm, lu);"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/fsd-integration/ops/p6c/fsd-p6c-fleet-vehicle-profiles.v1.ts",
+          "line": 10,
+          "excerpt": "'chassisAxleRow1WheelRightTirePressure',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "chassisAxleRow2WheelLeftTirePressure",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 13,
+      "modules": {
+        "OTHER_BACKEND": 3,
+        "DIMO_CLIENT": 6,
+        "FSD": 2,
+        "REFERENCE_CAPTURE": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/fsd-integration/ops/p6c/fsd-p6c-fleet-vehicle-profiles.v1.ts",
+          "line": 11,
+          "excerpt": "'chassisAxleRow2WheelLeftTirePressure',"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-tire-pressure.normalizer.ts",
+          "line": 7,
+          "excerpt": "*   chassisAxleRow2WheelLeftTirePressure  → RL, kPa"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-tire-pressure.normalizer.ts",
+          "line": 59,
+          "excerpt": "rl: 'chassisAxleRow2WheelLeftTirePressure',"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/tire-pressure-history.query.ts",
+          "line": 22,
+          "excerpt": "chassisAxleRow2WheelLeftTirePressure(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 38,
+          "excerpt": "chassisAxleRow2WheelLeftTirePressure { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 921,
+          "excerpt": "typeof s.chassisAxleRow2WheelLeftTirePressure === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 923,
+          "excerpt": "s.chassisAxleRow2WheelLeftTirePressure,"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/tires/tire-dimo-signal-capability.ts",
+          "line": 16,
+          "excerpt": "| 'chassisAxleRow2WheelLeftTirePressure'"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "chassisAxleRow2WheelRightTirePressure",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 13,
+      "modules": {
+        "DIMO_CLIENT": 6,
+        "FSD": 2,
+        "OTHER_BACKEND": 3,
+        "REFERENCE_CAPTURE": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/dimo-tire-pressure.normalizer.ts",
+          "line": 8,
+          "excerpt": "*   chassisAxleRow2WheelRightTirePressure → RR, kPa"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-tire-pressure.normalizer.ts",
+          "line": 60,
+          "excerpt": "rr: 'chassisAxleRow2WheelRightTirePressure',"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/tire-pressure-history.query.ts",
+          "line": 23,
+          "excerpt": "chassisAxleRow2WheelRightTirePressure(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 39,
+          "excerpt": "chassisAxleRow2WheelRightTirePressure { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 927,
+          "excerpt": "typeof s.chassisAxleRow2WheelRightTirePressure === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 929,
+          "excerpt": "s.chassisAxleRow2WheelRightTirePressure,"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 54,
+          "excerpt": "'chassisAxleRow2WheelRightTirePressure',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/fsd-integration/ops/p6c/fsd-p6c-fleet-vehicle-profiles.v1.ts",
+          "line": 12,
+          "excerpt": "'chassisAxleRow2WheelRightTirePressure',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "chassisTireSystemIsWarningOn",
+      "usage_class": "VSI_AND_OR_DOMAIN",
+      "hit_count": 13,
+      "modules": {
+        "INGESTION_WORKER": 1,
+        "DIMO_CLIENT": 1,
+        "OTHER_BACKEND": 9,
+        "REFERENCE_CAPTURE": 1,
+        "VSI_CORE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 1020,
+          "excerpt": "const tpmsWarningField = signals.chassisTireSystemIsWarningOn as"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 40,
+          "excerpt": "chassisTireSystemIsWarningOn { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/tires/tire-dimo-signal-capability.ts",
+          "line": 12,
+          "excerpt": "| 'chassisTireSystemIsWarningOn'"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/tires/tire-dimo-signal-capability.ts",
+          "line": 59,
+          "excerpt": "chassisTireSystemIsWarningOn: {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/tires/tire-dimo-context.builder.ts",
+          "line": 95,
+          "excerpt": ": signalName === 'chassisTireSystemIsWarningOn'"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/tires/tire-dimo-context.builder.ts",
+          "line": 117,
+          "excerpt": "signalName === 'chassisTireSystemIsWarningOn',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/tires/tire-dimo-context.builder.ts",
+          "line": 148,
+          "excerpt": "signalName === 'chassisTireSystemIsWarningOn',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/tires/tire-dimo-context.builder.ts",
+          "line": 280,
+          "excerpt": "'chassisTireSystemIsWarningOn',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "connectivityCellularIsJammingDetected",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 5,
+      "modules": {
+        "OTHER_BACKEND": 3,
+        "DIMO_CLIENT": 1,
+        "REFERENCE_CAPTURE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 232,
+          "excerpt": "'connectivityCellularIsJammingDetected',"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-data-coverage.ts",
+          "line": 91,
+          "excerpt": "hasRawSignal(raw, 'connectivityCellularIsJammingDetected')"
+        },
+        {
+          "file": "backend/src/shared/utils/connectivity-signals.ts",
+          "line": 84,
+          "excerpt": "const jamRaw = signals.connectivityCellularIsJammingDetected;"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 43,
+          "excerpt": "connectivityCellularIsJammingDetected { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-query-builder.ts",
+          "line": 142,
+          "excerpt": "'connectivityCellularIsJammingDetected',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "currentLocationAltitude",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 8,
+      "modules": {
+        "DIMO_CLIENT": 4,
+        "OTHER_BACKEND": 2,
+        "FSD": 1,
+        "REFERENCE_CAPTURE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/queries/high-frequency.query.ts",
+          "line": 35,
+          "excerpt": "currentLocationAltitude(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 251,
+          "excerpt": "/** Meters from currentLocationAltitude — optional post-trip context */"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 1008,
+          "excerpt": "typeof s.currentLocationAltitude === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 1009,
+          "excerpt": "? s.currentLocationAltitude"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-signals/canonical-driving-signal-mapper.config.ts",
+          "line": 99,
+          "excerpt": "dimoSignalName: 'currentLocationAltitude',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-capability/dimo-preflight-classifier.config.ts",
+          "line": 52,
+          "excerpt": "{ key: 'altitude', dimoSignalName: 'currentLocationAltitude', label: 'Altitude', category: 'LOCATION' },"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 57,
+          "excerpt": "'currentLocationAltitude',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-signal-schema.registry.ts",
+          "line": 102,
+          "excerpt": "'currentLocationAltitude',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "currentLocationCoordinates",
+      "usage_class": "VSI_AND_OR_DOMAIN",
+      "hit_count": 34,
+      "modules": {
+        "INGESTION_WORKER": 1,
+        "OTHER_BACKEND": 9,
+        "DIMO_CLIENT": 5,
+        "VSI_CORE": 6,
+        "DRIVING_INTELLIGENCE": 4,
+        "FSD": 5,
+        "REFERENCE_CAPTURE": 4
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 1014,
+          "excerpt": "const locCoords = signals.currentLocationCoordinates as"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 203,
+          "excerpt": "hasRawSignal(raw, 'currentLocationCoordinates');"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 242,
+          "excerpt": "hasRawSignal(raw, 'currentLocationCoordinates'),"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-data-coverage.ts",
+          "line": 63,
+          "excerpt": "hasRawSignal(raw, 'currentLocationCoordinates')"
+        },
+        {
+          "file": "backend/src/modules/vehicles/vehicles.service.ts",
+          "line": 1574,
+          "excerpt": "raw.currentLocationCoordinates,"
+        },
+        {
+          "file": "backend/src/modules/vehicles/vehicles.service.ts",
+          "line": 2076,
+          "excerpt": "const loc = signals.currentLocationCoordinates as"
+        },
+        {
+          "file": "backend/src/modules/vehicles/vehicles.service.ts",
+          "line": 2214,
+          "excerpt": "const loc = signals.currentLocationCoordinates as"
+        },
+        {
+          "file": "backend/src/shared/utils/connectivity-signals.ts",
+          "line": 63,
+          "excerpt": "const loc = signals.currentLocationCoordinates as"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "currentLocationHeading",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 7,
+      "modules": {
+        "OTHER_BACKEND": 3,
+        "FSD": 1,
+        "REFERENCE_CAPTURE": 3
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicles/vehicles.service.ts",
+          "line": 1573,
+          "excerpt": "raw.currentLocationHeading,"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-signals/canonical-driving-signal-mapper.config.ts",
+          "line": 108,
+          "excerpt": "dimoSignalName: 'currentLocationHeading',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-capability/dimo-preflight-classifier.config.ts",
+          "line": 53,
+          "excerpt": "{ key: 'heading', dimoSignalName: 'currentLocationHeading', label: 'Heading', category: 'LOCATION' },"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 56,
+          "excerpt": "'currentLocationHeading',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-temporal.util.ts",
+          "line": 34,
+          "excerpt": "'currentLocationHeading',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd003-video-gt-export.ts",
+          "line": 31,
+          "excerpt": "'currentLocationHeading',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-signal-schema.registry.ts",
+          "line": 101,
+          "excerpt": "'currentLocationHeading',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "exteriorAirTemperature",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 28,
+      "modules": {
+        "DIMO_CLIENT": 7,
+        "OTHER_BACKEND": 14,
+        "REFERENCE_CAPTURE": 2,
+        "FSD": 5
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/queries/high-frequency.query.ts",
+          "line": 34,
+          "excerpt": "exteriorAirTemperature(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/environment-temperature.query.ts",
+          "line": 21,
+          "excerpt": "exteriorAirTemperature(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 249,
+          "excerpt": "/** °C from exteriorAirTemperature — never a coolant substitute */"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 821,
+          "excerpt": "s.timestamp && typeof s.exteriorAirTemperature === 'number',"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 825,
+          "excerpt": "temperatureC: s.exteriorAirTemperature,"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 1004,
+          "excerpt": "typeof s.exteriorAirTemperature === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 1005,
+          "excerpt": "? s.exteriorAirTemperature"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-signals/canonical-driving-signal-mapper.config.ts",
+          "line": 91,
+          "excerpt": "dimoSignalName: 'exteriorAirTemperature',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "isIgnitionOn",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 127,
+      "modules": {
+        "OTHER_BACKEND": 82,
+        "INGESTION_WORKER": 6,
+        "CLICKHOUSE": 12,
+        "DIMO_CLIENT": 11,
+        "FSD": 1,
+        "REFERENCE_CAPTURE": 2,
+        "BATTERY_V2": 12,
+        "DRIVING_INTELLIGENCE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/workers/schedulers/dimo-snapshot.scheduler.ts",
+          "line": 188,
+          "excerpt": "isIgnitionOn: true,"
+        },
+        {
+          "file": "backend/src/workers/schedulers/dimo-snapshot.scheduler.ts",
+          "line": 256,
+          "excerpt": "isIgnitionOn: v.latestState?.isIgnitionOn ?? null,"
+        },
+        {
+          "file": "backend/src/workers/schedulers/snapshot-polling/derive-snapshot-polling-tier.ts",
+          "line": 36,
+          "excerpt": "isIgnitionOn: boolean | null;"
+        },
+        {
+          "file": "backend/src/workers/schedulers/snapshot-polling/derive-snapshot-polling-tier.ts",
+          "line": 77,
+          "excerpt": "return input.isIgnitionOn === true;"
+        },
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 650,
+          "excerpt": "isIgnitionOn: normalized.isIgnitionOn ?? null,"
+        },
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 670,
+          "excerpt": "isIgnitionOn: previousState.isIgnitionOn,"
+        },
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 919,
+          "excerpt": "normalized.isIgnitionOn != null ||"
+        },
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 941,
+          "excerpt": "isIgnitionOn: normalized.isIgnitionOn ?? null,"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "lowVoltageBatteryCurrentVoltage",
+      "usage_class": "VSI_AND_OR_DOMAIN",
+      "hit_count": 20,
+      "modules": {
+        "DIMO_CLIENT": 7,
+        "OTHER_BACKEND": 2,
+        "BATTERY_V2": 8,
+        "VSI_CORE": 2,
+        "REFERENCE_CAPTURE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 45,
+          "excerpt": "lowVoltageBatteryCurrentVoltage { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/battery-crank.query.ts",
+          "line": 32,
+          "excerpt": "lowVoltageBatteryCurrentVoltage(agg: MIN)"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.fixtures.ts",
+          "line": 9,
+          "excerpt": "lowVoltageBatteryCurrentVoltage: null,"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.fixtures.ts",
+          "line": 48,
+          "excerpt": "lowVoltageBatteryCurrentVoltage: {"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.mapper.ts",
+          "line": 103,
+          "excerpt": "dimoSignalName: 'lowVoltageBatteryCurrentVoltage',"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 1586,
+          "excerpt": "typeof s.lowVoltageBatteryCurrentVoltage === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 1587,
+          "excerpt": "? s.lowVoltageBatteryCurrentVoltage"
+        },
+        {
+          "file": "backend/src/modules/platform-admin/vehicle-logbook.service.ts",
+          "line": 307,
+          "excerpt": "add('12V Battery', 'Vehicle Health Box', 'lvBatteryVoltage', 'lowVoltageBatteryCurrentVoltage', state?.lvBatteryVoltage, lu);"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "obdBarometricPressure",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 3,
+      "modules": {
+        "OTHER_BACKEND": 3
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/tires/tire-dimo-signal-capability.ts",
+          "line": 21,
+          "excerpt": "| 'obdBarometricPressure';"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/tires/tire-dimo-signal-capability.ts",
+          "line": 131,
+          "excerpt": "obdBarometricPressure: {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/tires/tire-dimo-signal-capability.ts",
+          "line": 146,
+          "excerpt": "'obdBarometricPressure',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "obdDTCList",
+      "usage_class": "VSI_AND_OR_DOMAIN",
+      "hit_count": 27,
+      "modules": {
+        "OTHER_BACKEND": 9,
+        "INGESTION_WORKER": 4,
+        "DIMO_CLIENT": 5,
+        "REFERENCE_CAPTURE": 3,
+        "FSD": 2,
+        "VSI_CORE": 4
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 224,
+          "excerpt": "hasRawSignal(raw, 'obdDTCList') ||"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 273,
+          "excerpt": "hasRawSignal(raw, 'obdDTCList') || hasRawSignal(raw, 'obdDtcList'),"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-data-coverage.ts",
+          "line": 49,
+          "excerpt": "hasRawSignal(input.rawSignals, 'obdDTCList') ||"
+        },
+        {
+          "file": "backend/src/workers/processors/dimo-dtc.processor.ts",
+          "line": 295,
+          "excerpt": "obdDTCList { timestamp value }"
+        },
+        {
+          "file": "backend/src/workers/processors/dimo-dtc.processor.ts",
+          "line": 329,
+          "excerpt": "const dtcSignal = result?.data?.signalsLatest?.obdDTCList ?? null;"
+        },
+        {
+          "file": "backend/src/workers/processors/dimo-dtc.processor.ts",
+          "line": 410,
+          "excerpt": "obdDTCList { timestamp value }"
+        },
+        {
+          "file": "backend/src/workers/processors/dimo-dtc.processor.ts",
+          "line": 422,
+          "excerpt": "const dtcSignal = result?.data?.signalsLatest?.obdDTCList ?? null;"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-triggers.service.ts",
+          "line": 218,
+          "excerpt": "await this.subscribeVehicle(webhookId, tokenId, ['obdDTCList']);"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "obdDistanceWithMIL",
+      "usage_class": "NO_BACKEND_HIT",
+      "hit_count": 0,
+      "modules": {},
+      "sample_hits": []
+    },
+    {
+      "dimo_native_signal": "obdEngineLoad",
+      "usage_class": "VSI_AND_OR_DOMAIN",
+      "hit_count": 55,
+      "modules": {
+        "INGESTION_WORKER": 1,
+        "DIMO_CLIENT": 5,
+        "OTHER_BACKEND": 8,
+        "DRIVING_INTELLIGENCE": 12,
+        "FSD": 1,
+        "REFERENCE_CAPTURE": 26,
+        "VSI_CORE": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 1064,
+          "excerpt": "engineLoad: numVal(signals.obdEngineLoad),"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/high-frequency.query.ts",
+          "line": 30,
+          "excerpt": "obdEngineLoad(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/performance.query.ts",
+          "line": 24,
+          "excerpt": "obdEngineLoad(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 44,
+          "excerpt": "obdEngineLoad { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 873,
+          "excerpt": "typeof s.obdEngineLoad === 'number' ? s.obdEngineLoad : null,"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 992,
+          "excerpt": "typeof s.obdEngineLoad === 'number' ? s.obdEngineLoad : null,"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-capability/dimo-preflight-classifier.config.ts",
+          "line": 35,
+          "excerpt": "{ key: 'engineLoad', dimoSignalName: 'obdEngineLoad', label: 'Engine Load', category: 'ENGINE', iceOnly: true },"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-signals/canonical-driving-signal-mapper.config.ts",
+          "line": 46,
+          "excerpt": "dimoSignalName: 'obdEngineLoad',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "obdFuelRailPressure",
+      "usage_class": "NO_BACKEND_HIT",
+      "hit_count": 0,
+      "modules": {},
+      "sample_hits": []
+    },
+    {
+      "dimo_native_signal": "obdFuelTypeName",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 5,
+      "modules": {
+        "FSD": 2,
+        "REFERENCE_CAPTURE": 3
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 20,
+          "excerpt": "const STRING_FIELDS = new Set(['obdDTCList', 'obdFuelTypeName', 'vin']);"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 23,
+          "excerpt": "const LATEST_ONLY_STRING_FIELDS = new Set(['obdDTCList', 'obdFuelTypeName']);"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-signal-schema.registry.ts",
+          "line": 40,
+          "excerpt": "const SIGNAL_STRING_FIELDS = new Set(['obdDTCList', 'obdFuelTypeName', 'vin']);"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-signal-schema.registry.ts",
+          "line": 43,
+          "excerpt": "const LATEST_ONLY_FIELDS = new Set(['obdDTCList', 'obdFuelTypeName']);"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-signal-schema.registry.ts",
+          "line": 110,
+          "excerpt": "registerString('obdFuelTypeName');"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "obdIntakeTemp",
+      "usage_class": "NO_BACKEND_HIT",
+      "hit_count": 0,
+      "modules": {},
+      "sample_hits": []
+    },
+    {
+      "dimo_native_signal": "obdIsPluggedIn",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 103,
+      "modules": {
+        "OTHER_BACKEND": 28,
+        "INGESTION_WORKER": 4,
+        "DIMO_CLIENT": 70,
+        "REFERENCE_CAPTURE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 194,
+          "excerpt": "obdIsPluggedIn: boolean | null;"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 227,
+          "excerpt": "const obdPlugRawPresent = hasRawSignal(raw, 'obdIsPluggedIn');"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 228,
+          "excerpt": "const obdPlugAvailable = input.obdIsPluggedIn != null;"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 545,
+          "excerpt": "obdIsPluggedIn: conn.obdIsPluggedIn,"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 580,
+          "excerpt": "obdIsPluggedIn: conn.obdIsPluggedIn,"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 637,
+          "excerpt": "obdIsPluggedIn: conn.obdIsPluggedIn,"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 690,
+          "excerpt": "obdPluggedIn: vehicles.filter((v) => v.obdIsPluggedIn === true).length,"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 691,
+          "excerpt": "obdUnplugged: vehicles.filter((v) => v.obdIsPluggedIn === false).length,"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "obdLongTermFuelTrim1",
+      "usage_class": "NO_BACKEND_HIT",
+      "hit_count": 0,
+      "modules": {},
+      "sample_hits": []
+    },
+    {
+      "dimo_native_signal": "obdLongTermFuelTrim2",
+      "usage_class": "NO_BACKEND_HIT",
+      "hit_count": 0,
+      "modules": {},
+      "sample_hits": []
+    },
+    {
+      "dimo_native_signal": "obdMAP",
+      "usage_class": "NO_BACKEND_HIT",
+      "hit_count": 0,
+      "modules": {},
+      "sample_hits": []
+    },
+    {
+      "dimo_native_signal": "obdMaxMAF",
+      "usage_class": "NO_BACKEND_HIT",
+      "hit_count": 0,
+      "modules": {},
+      "sample_hits": []
+    },
+    {
+      "dimo_native_signal": "obdOilTemperature",
+      "usage_class": "NO_BACKEND_HIT",
+      "hit_count": 0,
+      "modules": {},
+      "sample_hits": []
+    },
+    {
+      "dimo_native_signal": "obdRunTime",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 9,
+      "modules": {
+        "DIMO_CLIENT": 3,
+        "OTHER_BACKEND": 3,
+        "FSD": 1,
+        "REFERENCE_CAPTURE": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/queries/high-frequency.query.ts",
+          "line": 31,
+          "excerpt": "obdRunTime(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 243,
+          "excerpt": "/** Seconds since engine start (obdRunTime) */"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 994,
+          "excerpt": "typeof s.obdRunTime === 'number' ? s.obdRunTime : null,"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-capability/dimo-preflight-classifier.config.ts",
+          "line": 38,
+          "excerpt": "{ key: 'engineRuntime', dimoSignalName: 'obdRunTime', label: 'Engine Runtime', category: 'ENGINE', iceOnly: true },"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-signals/canonical-driving-signal-mapper.config.ts",
+          "line": 82,
+          "excerpt": "dimoSignalName: 'obdRunTime',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 59,
+          "excerpt": "'obdRunTime',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-detector-capability/driving-detector-capability.registry.ts",
+          "line": 57,
+          "excerpt": "req('signal', 'obdRunTime'),"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd003-video-gt-export.ts",
+          "line": 33,
+          "excerpt": "'obdRunTime',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "obdStatusDTCCount",
+      "usage_class": "NO_BACKEND_HIT",
+      "hit_count": 0,
+      "modules": {},
+      "sample_hits": []
+    },
+    {
+      "dimo_native_signal": "obdThrottlePosition",
+      "usage_class": "VSI_AND_OR_DOMAIN",
+      "hit_count": 50,
+      "modules": {
+        "DIMO_CLIENT": 6,
+        "OTHER_BACKEND": 6,
+        "FSD": 1,
+        "REFERENCE_CAPTURE": 26,
+        "DRIVING_INTELLIGENCE": 9,
+        "VSI_CORE": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/queries/high-frequency.query.ts",
+          "line": 29,
+          "excerpt": "obdThrottlePosition(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/performance.query.ts",
+          "line": 23,
+          "excerpt": "obdThrottlePosition(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 869,
+          "excerpt": "typeof s.obdThrottlePosition === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 870,
+          "excerpt": "? s.obdThrottlePosition"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 988,
+          "excerpt": "typeof s.obdThrottlePosition === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 989,
+          "excerpt": "? s.obdThrottlePosition"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-capability/dimo-preflight-classifier.config.ts",
+          "line": 34,
+          "excerpt": "{ key: 'throttle', dimoSignalName: 'obdThrottlePosition', label: 'Throttle', category: 'ENGINE', iceOnly: true },"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 37,
+          "excerpt": "'obdThrottlePosition',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainCombustionEngineDieselExhaustFluidLevel",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 3,
+      "modules": {
+        "INGESTION_WORKER": 1,
+        "DIMO_CLIENT": 1,
+        "REFERENCE_CAPTURE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 1041,
+          "excerpt": "defLevel: numVal(signals.powertrainCombustionEngineDieselExhaustFluidLevel),"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 34,
+          "excerpt": "powertrainCombustionEngineDieselExhaustFluidLevel { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-query-builder.ts",
+          "line": 133,
+          "excerpt": "'powertrainCombustionEngineDieselExhaustFluidLevel',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainCombustionEngineECT",
+      "usage_class": "VSI_AND_OR_DOMAIN",
+      "hit_count": 23,
+      "modules": {
+        "INGESTION_WORKER": 1,
+        "DIMO_CLIENT": 7,
+        "CLICKHOUSE": 1,
+        "OTHER_BACKEND": 4,
+        "REFERENCE_CAPTURE": 1,
+        "DRIVING_INTELLIGENCE": 7,
+        "VSI_CORE": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 1068,
+          "excerpt": "coolantTempC: numVal(signals.powertrainCombustionEngineECT),"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/high-frequency.query.ts",
+          "line": 27,
+          "excerpt": "powertrainCombustionEngineECT(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/performance.query.ts",
+          "line": 21,
+          "excerpt": "powertrainCombustionEngineECT(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 35,
+          "excerpt": "powertrainCombustionEngineECT { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 861,
+          "excerpt": "typeof s.powertrainCombustionEngineECT === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 862,
+          "excerpt": "? s.powertrainCombustionEngineECT"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 980,
+          "excerpt": "typeof s.powertrainCombustionEngineECT === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 981,
+          "excerpt": "? s.powertrainCombustionEngineECT"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainCombustionEngineEngineOilRelativeLevel",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 3,
+      "modules": {
+        "INGESTION_WORKER": 1,
+        "DIMO_CLIENT": 1,
+        "REFERENCE_CAPTURE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 1040,
+          "excerpt": "oilLevelRelative: numVal(signals.powertrainCombustionEngineEngineOilRelativeLevel),"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 33,
+          "excerpt": "powertrainCombustionEngineEngineOilRelativeLevel { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-query-builder.ts",
+          "line": 132,
+          "excerpt": "'powertrainCombustionEngineEngineOilRelativeLevel',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainCombustionEngineSpeed",
+      "usage_class": "VSI_AND_OR_DOMAIN",
+      "hit_count": 67,
+      "modules": {
+        "DIMO_CLIENT": 9,
+        "CLICKHOUSE": 2,
+        "OTHER_BACKEND": 10,
+        "FSD": 1,
+        "REFERENCE_CAPTURE": 30,
+        "VSI_CORE": 6,
+        "DRIVING_INTELLIGENCE": 9
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/queries/high-frequency.query.ts",
+          "line": 28,
+          "excerpt": "powertrainCombustionEngineSpeed(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/performance.query.ts",
+          "line": 22,
+          "excerpt": "powertrainCombustionEngineSpeed(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/battery-crank.query.ts",
+          "line": 33,
+          "excerpt": "powertrainCombustionEngineSpeed(agg: MAX)"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 865,
+          "excerpt": "typeof s.powertrainCombustionEngineSpeed === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 866,
+          "excerpt": "? s.powertrainCombustionEngineSpeed"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 984,
+          "excerpt": "typeof s.powertrainCombustionEngineSpeed === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 985,
+          "excerpt": "? s.powertrainCombustionEngineSpeed"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 1590,
+          "excerpt": "typeof s.powertrainCombustionEngineSpeed === 'number'"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainCombustionEngineTPS",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 24,
+      "modules": {
+        "FSD": 1,
+        "REFERENCE_CAPTURE": 21,
+        "DRIVING_INTELLIGENCE": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 38,
+          "excerpt": "'powertrainCombustionEngineTPS',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd003-video-gt-alignment.ts",
+          "line": 51,
+          "excerpt": "'powertrainCombustionEngineTPS',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd003-video-gt-export.ts",
+          "line": 28,
+          "excerpt": "'powertrainCombustionEngineTPS',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd003-video-gt-export.ts",
+          "line": 379,
+          "excerpt": "powertrainCombustionEngineTPS: 'throttle-powertrain.csv',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-signal-schema.registry.ts",
+          "line": 83,
+          "excerpt": "'powertrainCombustionEngineTPS',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-temporal.util.ts",
+          "line": 19,
+          "excerpt": "'powertrainCombustionEngineTPS',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd004-a-segment-a.ts",
+          "line": 62,
+          "excerpt": "'powertrainCombustionEngineTPS',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd004-a-segment-a.ts",
+          "line": 1434,
+          "excerpt": "const tps = assessSegmentField(rows, 'powertrainCombustionEngineTPS');"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainCombustionEngineTorque",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 17,
+      "modules": {
+        "DIMO_CLIENT": 8,
+        "OTHER_BACKEND": 3,
+        "FSD": 2,
+        "REFERENCE_CAPTURE": 4
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/queries/high-frequency.query.ts",
+          "line": 32,
+          "excerpt": "powertrainCombustionEngineTorque(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/high-frequency.query.ts",
+          "line": 33,
+          "excerpt": "powertrainCombustionEngineTorquePercent(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 245,
+          "excerpt": "/** Nm from powertrainCombustionEngineTorque */"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 247,
+          "excerpt": "/** Percent from powertrainCombustionEngineTorquePercent */"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 996,
+          "excerpt": "typeof s.powertrainCombustionEngineTorque === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 997,
+          "excerpt": "? s.powertrainCombustionEngineTorque"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 1000,
+          "excerpt": "typeof s.powertrainCombustionEngineTorquePercent === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 1001,
+          "excerpt": "? s.powertrainCombustionEngineTorquePercent"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainCombustionEngineTorquePercent",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 8,
+      "modules": {
+        "DIMO_CLIENT": 4,
+        "OTHER_BACKEND": 1,
+        "REFERENCE_CAPTURE": 2,
+        "FSD": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/queries/high-frequency.query.ts",
+          "line": 33,
+          "excerpt": "powertrainCombustionEngineTorquePercent(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 247,
+          "excerpt": "/** Percent from powertrainCombustionEngineTorquePercent */"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 1000,
+          "excerpt": "typeof s.powertrainCombustionEngineTorquePercent === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 1001,
+          "excerpt": "? s.powertrainCombustionEngineTorquePercent"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-signals/canonical-driving-signal-mapper.config.ts",
+          "line": 64,
+          "excerpt": "dimoSignalName: 'powertrainCombustionEngineTorquePercent',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-temporal.util.ts",
+          "line": 22,
+          "excerpt": "'powertrainCombustionEngineTorquePercent',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 42,
+          "excerpt": "'powertrainCombustionEngineTorquePercent',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-signal-schema.registry.ts",
+          "line": 87,
+          "excerpt": "'powertrainCombustionEngineTorquePercent',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainFuelSystemAbsoluteLevel",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 28,
+      "modules": {
+        "INGESTION_WORKER": 1,
+        "OTHER_BACKEND": 7,
+        "DIMO_CLIENT": 19,
+        "REFERENCE_CAPTURE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 1066,
+          "excerpt": "fuelLevelAbsolute: numVal(signals.powertrainFuelSystemAbsoluteLevel),"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 216,
+          "excerpt": "hasRawSignal(raw, 'powertrainFuelSystemAbsoluteLevel');"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 261,
+          "excerpt": "hasRawSignal(raw, 'powertrainFuelSystemAbsoluteLevel'),"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-data-coverage.ts",
+          "line": 77,
+          "excerpt": "hasRawSignal(raw, 'powertrainFuelSystemAbsoluteLevel')"
+        },
+        {
+          "file": "backend/src/modules/vehicles/vehicles.service.ts",
+          "line": 1478,
+          "excerpt": "*   - powertrainFuelSystemAbsoluteLevel  (liters, often more current or the only signal)"
+        },
+        {
+          "file": "backend/src/modules/vehicles/vehicles.service.ts",
+          "line": 1502,
+          "excerpt": "const absTs = this.signalTimestamp(raw.powertrainFuelSystemAbsoluteLevel);"
+        },
+        {
+          "file": "backend/src/modules/vehicles/vehicles.service.ts",
+          "line": 1507,
+          "excerpt": "const absVal = this.signalValue(raw.powertrainFuelSystemAbsoluteLevel);"
+        },
+        {
+          "file": "backend/src/modules/dimo/energy-events/parse-energy-event-segment.ts",
+          "line": 41,
+          "excerpt": "const fuelAbs = pick('powertrainFuelSystemAbsoluteLevel');"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainFuelSystemRelativeLevel",
+      "usage_class": "VSI_AND_OR_DOMAIN",
+      "hit_count": 30,
+      "modules": {
+        "OTHER_BACKEND": 8,
+        "INGESTION_WORKER": 1,
+        "DIMO_CLIENT": 19,
+        "REFERENCE_CAPTURE": 1,
+        "VSI_CORE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 215,
+          "excerpt": "hasRawSignal(raw, 'powertrainFuelSystemRelativeLevel') ||"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 260,
+          "excerpt": "hasRawSignal(raw, 'powertrainFuelSystemRelativeLevel') ||"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-data-coverage.ts",
+          "line": 76,
+          "excerpt": "hasRawSignal(raw, 'powertrainFuelSystemRelativeLevel') ||"
+        },
+        {
+          "file": "backend/src/modules/vehicles/vehicles.service.ts",
+          "line": 1477,
+          "excerpt": "*   - powertrainFuelSystemRelativeLevel  (percentage, not all vehicles report it)"
+        },
+        {
+          "file": "backend/src/modules/vehicles/vehicles.service.ts",
+          "line": 1501,
+          "excerpt": "const relTs = this.signalTimestamp(raw.powertrainFuelSystemRelativeLevel);"
+        },
+        {
+          "file": "backend/src/modules/vehicles/vehicles.service.ts",
+          "line": 1506,
+          "excerpt": "const relVal = this.signalValue(raw.powertrainFuelSystemRelativeLevel);"
+        },
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 1065,
+          "excerpt": "fuelLevelRelative: numVal(signals.powertrainFuelSystemRelativeLevel),"
+        },
+        {
+          "file": "backend/src/modules/dimo/energy-events/parse-energy-event-segment.ts",
+          "line": 42,
+          "excerpt": "const fuelRel = pick('powertrainFuelSystemRelativeLevel');"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainRange",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 5,
+      "modules": {
+        "FSD": 5
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 68,
+          "excerpt": "'powertrainRange',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/orchestration/fsd4-mock-p2e-historical.v1.ts",
+          "line": 38,
+          "excerpt": "if (fieldName === 'powertrainRange') {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/orchestration/fsd4-historical-evidence.v1.ts",
+          "line": 111,
+          "excerpt": "if (input.fieldName === 'powertrainRange' && coverage.nullBucketCount > 0 && coverage.validValueBucketCount === 0) {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/__fixtures__/fsd-p2e-tesla.fixture.v1.ts",
+          "line": 25,
+          "excerpt": "'powertrainRange',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/__fixtures__/fsd-p2e-tesla.fixture.v1.ts",
+          "line": 52,
+          "excerpt": "nullOnlySignal: 'powertrainRange',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTractionBatteryChargingAddedEnergy",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 22,
+      "modules": {
+        "DIMO_CLIENT": 12,
+        "FSD": 2,
+        "REFERENCE_CAPTURE": 1,
+        "BATTERY_V2": 7
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 40,
+          "excerpt": "{ name: 'powertrainTractionBatteryChargingAddedEnergy', values: [0.12, 14.04] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 61,
+          "excerpt": "{ name: 'powertrainTractionBatteryChargingAddedEnergy', values: [0.0, 4.8] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 79,
+          "excerpt": "{ name: 'powertrainTractionBatteryChargingAddedEnergy', values: [0.0, 7.0] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 104,
+          "excerpt": "{ name: 'powertrainTractionBatteryChargingAddedEnergy', values: [0.0, 15.18] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 126,
+          "excerpt": "{ name: 'powertrainTractionBatteryChargingAddedEnergy', values: [0.0, 4.1] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 149,
+          "excerpt": "{ name: 'powertrainTractionBatteryChargingAddedEnergy', values: [0, 9.5] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.query.ts",
+          "line": 31,
+          "excerpt": "{ name: 'powertrainTractionBatteryChargingAddedEnergy', agg: 'MIN' },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.query.ts",
+          "line": 32,
+          "excerpt": "{ name: 'powertrainTractionBatteryChargingAddedEnergy', agg: 'MAX' },"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTractionBatteryChargingChargeCurrentAC",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 2,
+      "modules": {
+        "FSD": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 70,
+          "excerpt": "'powertrainTractionBatteryChargingChargeCurrentAC',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/__fixtures__/fsd-p2e-tesla.fixture.v1.ts",
+          "line": 27,
+          "excerpt": "'powertrainTractionBatteryChargingChargeCurrentAC',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTractionBatteryChargingChargeLimit",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 8,
+      "modules": {
+        "DIMO_CLIENT": 3,
+        "FSD": 2,
+        "REFERENCE_CAPTURE": 1,
+        "BATTERY_V2": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 29,
+          "excerpt": "powertrainTractionBatteryChargingChargeLimit { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.fixtures.ts",
+          "line": 34,
+          "excerpt": "powertrainTractionBatteryChargingChargeLimit: {"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.mapper.ts",
+          "line": 153,
+          "excerpt": "dimoSignalName: 'powertrainTractionBatteryChargingChargeLimit',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 71,
+          "excerpt": "'powertrainTractionBatteryChargingChargeLimit',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/__fixtures__/fsd-p2e-tesla.fixture.v1.ts",
+          "line": 28,
+          "excerpt": "'powertrainTractionBatteryChargingChargeLimit',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-query-builder.ts",
+          "line": 128,
+          "excerpt": "'powertrainTractionBatteryChargingChargeLimit',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/battery-health/capability-preflight/battery-capability-signals.registry.ts",
+          "line": 66,
+          "excerpt": "signalName: 'powertrainTractionBatteryChargingChargeLimit',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/battery-health/capability-preflight/battery-capability-signals.registry.ts",
+          "line": 67,
+          "excerpt": "dimoSignalName: 'powertrainTractionBatteryChargingChargeLimit',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTractionBatteryChargingChargeVoltageUnknownType",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 2,
+      "modules": {
+        "FSD": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 72,
+          "excerpt": "'powertrainTractionBatteryChargingChargeVoltageUnknownType',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/__fixtures__/fsd-p2e-tesla.fixture.v1.ts",
+          "line": 29,
+          "excerpt": "'powertrainTractionBatteryChargingChargeVoltageUnknownType',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTractionBatteryChargingIsCharging",
+      "usage_class": "VSI_AND_OR_DOMAIN",
+      "hit_count": 26,
+      "modules": {
+        "DIMO_CLIENT": 15,
+        "FSD": 4,
+        "BATTERY_V2": 4,
+        "REFERENCE_CAPTURE": 2,
+        "VSI_CORE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 41,
+          "excerpt": "{ name: 'powertrainTractionBatteryChargingIsCharging', values: [0, 1] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 42,
+          "excerpt": "{ name: 'powertrainTractionBatteryChargingIsChargingCableConnected', values: [0, 1] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 127,
+          "excerpt": "{ name: 'powertrainTractionBatteryChargingIsCharging', values: [1, 1] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.query.ts",
+          "line": 33,
+          "excerpt": "{ name: 'powertrainTractionBatteryChargingIsCharging', agg: 'MIN' },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.query.ts",
+          "line": 34,
+          "excerpt": "{ name: 'powertrainTractionBatteryChargingIsCharging', agg: 'MAX' },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.query.ts",
+          "line": 36,
+          "excerpt": "name: 'powertrainTractionBatteryChargingIsChargingCableConnected',"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.query.ts",
+          "line": 40,
+          "excerpt": "name: 'powertrainTractionBatteryChargingIsChargingCableConnected',"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.normalizer.ts",
+          "line": 206,
+          "excerpt": "'powertrainTractionBatteryChargingIsCharging',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTractionBatteryChargingIsChargingCableConnected",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 12,
+      "modules": {
+        "DIMO_CLIENT": 7,
+        "FSD": 2,
+        "REFERENCE_CAPTURE": 1,
+        "BATTERY_V2": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 42,
+          "excerpt": "{ name: 'powertrainTractionBatteryChargingIsChargingCableConnected', values: [0, 1] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.query.ts",
+          "line": 36,
+          "excerpt": "name: 'powertrainTractionBatteryChargingIsChargingCableConnected',"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.query.ts",
+          "line": 40,
+          "excerpt": "name: 'powertrainTractionBatteryChargingIsChargingCableConnected',"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.normalizer.ts",
+          "line": 210,
+          "excerpt": "'powertrainTractionBatteryChargingIsChargingCableConnected',"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 27,
+          "excerpt": "powertrainTractionBatteryChargingIsChargingCableConnected { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.fixtures.ts",
+          "line": 26,
+          "excerpt": "powertrainTractionBatteryChargingIsChargingCableConnected: {"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.mapper.ts",
+          "line": 187,
+          "excerpt": "dimoSignalName: 'powertrainTractionBatteryChargingIsChargingCableConnected',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 74,
+          "excerpt": "'powertrainTractionBatteryChargingIsChargingCableConnected',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTractionBatteryChargingPower",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 6,
+      "modules": {
+        "DIMO_CLIENT": 3,
+        "REFERENCE_CAPTURE": 1,
+        "BATTERY_V2": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 28,
+          "excerpt": "powertrainTractionBatteryChargingPower { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.fixtures.ts",
+          "line": 39,
+          "excerpt": "powertrainTractionBatteryChargingPower: null,"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.mapper.ts",
+          "line": 139,
+          "excerpt": "dimoSignalName: 'powertrainTractionBatteryChargingPower',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-query-builder.ts",
+          "line": 127,
+          "excerpt": "'powertrainTractionBatteryChargingPower',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/battery-health/capability-preflight/battery-capability-signals.registry.ts",
+          "line": 94,
+          "excerpt": "signalName: 'powertrainTractionBatteryChargingPower',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/battery-health/capability-preflight/battery-capability-signals.registry.ts",
+          "line": 95,
+          "excerpt": "dimoSignalName: 'powertrainTractionBatteryChargingPower',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTractionBatteryCurrentPower",
+      "usage_class": "VSI_AND_OR_DOMAIN",
+      "hit_count": 22,
+      "modules": {
+        "DIMO_CLIENT": 7,
+        "OTHER_BACKEND": 7,
+        "FSD": 2,
+        "VSI_CORE": 2,
+        "REFERENCE_CAPTURE": 2,
+        "BATTERY_V2": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/queries/high-frequency.query.ts",
+          "line": 38,
+          "excerpt": "powertrainTractionBatteryCurrentPower(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 23,
+          "excerpt": "powertrainTractionBatteryCurrentPower { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.fixtures.ts",
+          "line": 30,
+          "excerpt": "powertrainTractionBatteryCurrentPower: {"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.mapper.ts",
+          "line": 131,
+          "excerpt": "dimoSignalName: 'powertrainTractionBatteryCurrentPower',"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 257,
+          "excerpt": "/** kW from powertrainTractionBatteryCurrentPower (W → kW) */"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 972,
+          "excerpt": "typeof s.powertrainTractionBatteryCurrentPower === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 973,
+          "excerpt": "? s.powertrainTractionBatteryCurrentPower"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-capability/dimo-preflight-classifier.config.ts",
+          "line": 56,
+          "excerpt": "dimoSignalName: 'powertrainTractionBatteryCurrentPower',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTractionBatteryCurrentVoltage",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 5,
+      "modules": {
+        "DIMO_CLIENT": 3,
+        "BATTERY_V2": 1,
+        "REFERENCE_CAPTURE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 24,
+          "excerpt": "powertrainTractionBatteryCurrentVoltage { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.fixtures.ts",
+          "line": 40,
+          "excerpt": "powertrainTractionBatteryCurrentVoltage: null,"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.mapper.ts",
+          "line": 160,
+          "excerpt": "dimoSignalName: 'powertrainTractionBatteryCurrentVoltage',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/battery-health/hv-h1/m3-3-hv-h1-signal-inventory.ts",
+          "line": 4,
+          "excerpt": "export const HV_MAPPER_ONLY_DIMO_SIGNAL = 'powertrainTractionBatteryCurrentVoltage' as const;"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-query-builder.ts",
+          "line": 123,
+          "excerpt": "'powertrainTractionBatteryCurrentVoltage',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTractionBatteryGrossCapacity",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 6,
+      "modules": {
+        "DIMO_CLIENT": 3,
+        "REFERENCE_CAPTURE": 1,
+        "BATTERY_V2": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 32,
+          "excerpt": "powertrainTractionBatteryGrossCapacity { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.fixtures.ts",
+          "line": 42,
+          "excerpt": "powertrainTractionBatteryGrossCapacity: null,"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.mapper.ts",
+          "line": 174,
+          "excerpt": "dimoSignalName: 'powertrainTractionBatteryGrossCapacity',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-query-builder.ts",
+          "line": 131,
+          "excerpt": "'powertrainTractionBatteryGrossCapacity',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/battery-health/capability-preflight/battery-capability-signals.registry.ts",
+          "line": 87,
+          "excerpt": "signalName: 'powertrainTractionBatteryGrossCapacity',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/battery-health/capability-preflight/battery-capability-signals.registry.ts",
+          "line": 88,
+          "excerpt": "dimoSignalName: 'powertrainTractionBatteryGrossCapacity',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTractionBatteryRange",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 3,
+      "modules": {
+        "INGESTION_WORKER": 1,
+        "DIMO_CLIENT": 1,
+        "REFERENCE_CAPTURE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 1042,
+          "excerpt": "rangeKm: numVal(signals.powertrainTractionBatteryRange),"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 31,
+          "excerpt": "powertrainTractionBatteryRange { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-query-builder.ts",
+          "line": 130,
+          "excerpt": "'powertrainTractionBatteryRange',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTractionBatteryStateOfChargeCurrent",
+      "usage_class": "VSI_AND_OR_DOMAIN",
+      "hit_count": 63,
+      "modules": {
+        "OTHER_BACKEND": 6,
+        "DIMO_CLIENT": 41,
+        "BATTERY_V2": 6,
+        "FSD": 4,
+        "VSI_CORE": 2,
+        "REFERENCE_CAPTURE": 4
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 220,
+          "excerpt": "hasRawSignal(raw, 'powertrainTractionBatteryStateOfChargeCurrent');"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 267,
+          "excerpt": "hasRawSignal(raw, 'powertrainTractionBatteryStateOfChargeCurrent'),"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-data-coverage.ts",
+          "line": 82,
+          "excerpt": "hasRawSignal(raw, 'powertrainTractionBatteryStateOfChargeCurrent')"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 38,
+          "excerpt": "{ name: 'powertrainTractionBatteryStateOfChargeCurrent', values: [41.2, 48.5] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 39,
+          "excerpt": "{ name: 'powertrainTractionBatteryStateOfChargeCurrentEnergy', values: [23.1, 26.74] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 59,
+          "excerpt": "{ name: 'powertrainTractionBatteryStateOfChargeCurrent', values: [52.0, 60.7] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 60,
+          "excerpt": "{ name: 'powertrainTractionBatteryStateOfChargeCurrentEnergy', values: [29.1, 33.62] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 77,
+          "excerpt": "{ name: 'powertrainTractionBatteryStateOfChargeCurrent', values: [44.0, 56.4] },"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTractionBatteryStateOfChargeCurrentEnergy",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 25,
+      "modules": {
+        "DIMO_CLIENT": 19,
+        "BATTERY_V2": 3,
+        "FSD": 2,
+        "REFERENCE_CAPTURE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 39,
+          "excerpt": "{ name: 'powertrainTractionBatteryStateOfChargeCurrentEnergy', values: [23.1, 26.74] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 60,
+          "excerpt": "{ name: 'powertrainTractionBatteryStateOfChargeCurrentEnergy', values: [29.1, 33.62] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 78,
+          "excerpt": "{ name: 'powertrainTractionBatteryStateOfChargeCurrentEnergy', values: [24.5, 31.14] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 103,
+          "excerpt": "{ name: 'powertrainTractionBatteryStateOfChargeCurrentEnergy', values: [19.5, 34.0] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 125,
+          "excerpt": "{ name: 'powertrainTractionBatteryStateOfChargeCurrentEnergy', values: [33.5, 38.2] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 148,
+          "excerpt": "{ name: 'powertrainTractionBatteryStateOfChargeCurrentEnergy', values: [18, 28] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.query.ts",
+          "line": 24,
+          "excerpt": "name: 'powertrainTractionBatteryStateOfChargeCurrentEnergy',"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.query.ts",
+          "line": 28,
+          "excerpt": "name: 'powertrainTractionBatteryStateOfChargeCurrentEnergy',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTractionBatteryStateOfHealth",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 7,
+      "modules": {
+        "DIMO_CLIENT": 3,
+        "REFERENCE_CAPTURE": 1,
+        "BATTERY_V2": 3
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 22,
+          "excerpt": "powertrainTractionBatteryStateOfHealth { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-query-builder.ts",
+          "line": 121,
+          "excerpt": "'powertrainTractionBatteryStateOfHealth',"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.fixtures.ts",
+          "line": 38,
+          "excerpt": "powertrainTractionBatteryStateOfHealth: null,"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.mapper.ts",
+          "line": 124,
+          "excerpt": "dimoSignalName: 'powertrainTractionBatteryStateOfHealth',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/battery-health/capability-preflight/battery-capability-signals.registry.ts",
+          "line": 73,
+          "excerpt": "signalName: 'powertrainTractionBatteryStateOfHealth',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/battery-health/capability-preflight/battery-capability-signals.registry.ts",
+          "line": 74,
+          "excerpt": "dimoSignalName: 'powertrainTractionBatteryStateOfHealth',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/battery-health/hv-snapshot-observation.policy.ts",
+          "line": 74,
+          "excerpt": "const SOH_SIGNAL = 'powertrainTractionBatteryStateOfHealth';"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTractionBatteryTemperatureAverage",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 10,
+      "modules": {
+        "DIMO_CLIENT": 7,
+        "BATTERY_V2": 2,
+        "REFERENCE_CAPTURE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/queries/high-frequency.query.ts",
+          "line": 40,
+          "excerpt": "powertrainTractionBatteryTemperatureAverage(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/queries/latest-vehicle-snapshot.query.ts",
+          "line": 25,
+          "excerpt": "powertrainTractionBatteryTemperatureAverage { timestamp value }"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.fixtures.ts",
+          "line": 41,
+          "excerpt": "powertrainTractionBatteryTemperatureAverage: null,"
+        },
+        {
+          "file": "backend/src/modules/dimo/mappers/dimo-battery-signal.mapper.ts",
+          "line": 167,
+          "excerpt": "dimoSignalName: 'powertrainTractionBatteryTemperatureAverage',"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 261,
+          "excerpt": "/** °C from powertrainTractionBatteryTemperatureAverage */"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 1023,
+          "excerpt": "typeof s.powertrainTractionBatteryTemperatureAverage === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 1024,
+          "excerpt": "? s.powertrainTractionBatteryTemperatureAverage"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/battery-health/capability-preflight/battery-capability-signals.registry.ts",
+          "line": 80,
+          "excerpt": "signalName: 'powertrainTractionBatteryTemperatureAverage',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTransmissionActualGear",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 46,
+      "modules": {
+        "FSD": 1,
+        "DRIVING_INTELLIGENCE": 1,
+        "REFERENCE_CAPTURE": 44
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 45,
+          "excerpt": "'powertrainTransmissionActualGear',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-intelligence-v2/driving-intelligence-v2-canonical-design.ts",
+          "line": 112,
+          "excerpt": "signals: ['powertrainTransmissionActualGear', 'powertrainTransmissionActualGearRatio'],"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd003-video-gt-external-observations.ts",
+          "line": 481,
+          "excerpt": "}, 'Video gear observation — not powertrainTransmissionActualGear timing proof'),"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd004-a-segment-a.ts",
+          "line": 64,
+          "excerpt": "'powertrainTransmissionActualGear',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd004-a-segment-a.ts",
+          "line": 65,
+          "excerpt": "'powertrainTransmissionActualGearRatio',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd004-a-segment-a.ts",
+          "line": 1355,
+          "excerpt": "r.providerField === 'powertrainTransmissionActualGear' &&"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd004-a-segment-a.ts",
+          "line": 1360,
+          "excerpt": "r.providerField === 'powertrainTransmissionActualGearRatio' &&"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd004-a-segment-a.ts",
+          "line": 1436,
+          "excerpt": "const gear = assessSegmentField(rows, 'powertrainTransmissionActualGear');"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTransmissionActualGearRatio",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 18,
+      "modules": {
+        "REFERENCE_CAPTURE": 17,
+        "DRIVING_INTELLIGENCE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd004-a-segment-a.ts",
+          "line": 65,
+          "excerpt": "'powertrainTransmissionActualGearRatio',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd004-a-segment-a.ts",
+          "line": 1360,
+          "excerpt": "r.providerField === 'powertrainTransmissionActualGearRatio' &&"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd004-a-segment-a.ts",
+          "line": 1437,
+          "excerpt": "const gearRatio = assessSegmentField(rows, 'powertrainTransmissionActualGearRatio');"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd004-a-segment-a.ts",
+          "line": 1456,
+          "excerpt": "powertrainTransmissionActualGearRatio: gearRatio,"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd004-b-segment-b.ts",
+          "line": 201,
+          "excerpt": "'powertrainTransmissionActualGearRatio',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd004-b-segment-b.ts",
+          "line": 2099,
+          "excerpt": "'powertrainTransmissionActualGearRatio',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd004-b-segment-b.ts",
+          "line": 2125,
+          "excerpt": "powertrainTransmissionActualGearRatio: gearRatio,"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/reference-capture/reference-capture-rd004-b-segment-b.ts",
+          "line": 2202,
+          "excerpt": "r.providerField === 'powertrainTransmissionActualGearRatio' &&"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTransmissionCurrentGear",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 11,
+      "modules": {
+        "DIMO_CLIENT": 4,
+        "FSD": 1,
+        "OTHER_BACKEND": 3,
+        "REFERENCE_CAPTURE": 1,
+        "DRIVING_INTELLIGENCE": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/dimo/queries/high-frequency.query.ts",
+          "line": 36,
+          "excerpt": "powertrainTransmissionCurrentGear(agg: AVG)"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 253,
+          "excerpt": "/** Current gear from powertrainTransmissionCurrentGear */"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 1012,
+          "excerpt": "typeof s.powertrainTransmissionCurrentGear === 'number'"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+          "line": 1013,
+          "excerpt": "? s.powertrainTransmissionCurrentGear"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/full-signal-discovery/fsd-signal-shape.classifier.v1.ts",
+          "line": 44,
+          "excerpt": "'powertrainTransmissionCurrentGear',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-capability/dimo-preflight-classifier.config.ts",
+          "line": 40,
+          "excerpt": "{ key: 'gear', dimoSignalName: 'powertrainTransmissionCurrentGear', label: 'Gear', category: 'DRIVETRAIN', iceOnly: true },"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-detector-capability/driving-detector-capability.registry.ts",
+          "line": 100,
+          "excerpt": "req('signal', 'powertrainTransmissionCurrentGear'),"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-signals/chassis-signal-catalog.ts",
+          "line": 20,
+          "excerpt": "dimoSignalName: 'powertrainTransmissionCurrentGear',"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainTransmissionTravelledDistance",
+      "usage_class": "VSI_AND_OR_DOMAIN",
+      "hit_count": 40,
+      "modules": {
+        "OTHER_BACKEND": 16,
+        "DIMO_CLIENT": 17,
+        "INGESTION_WORKER": 1,
+        "FSD": 2,
+        "REFERENCE_CAPTURE": 2,
+        "VSI_CORE": 2
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 207,
+          "excerpt": "hasRawSignal(raw, 'powertrainTransmissionTravelledDistance');"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 248,
+          "excerpt": "hasRawSignal(raw, 'powertrainTransmissionTravelledDistance'),"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-data-coverage.ts",
+          "line": 68,
+          "excerpt": "hasRawSignal(raw, 'powertrainTransmissionTravelledDistance')"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.fixtures.ts",
+          "line": 43,
+          "excerpt": "{ name: 'powertrainTransmissionTravelledDistance', values: [179100, 179100] },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.query.ts",
+          "line": 19,
+          "excerpt": "{ name: 'powertrainTransmissionTravelledDistance', agg: 'MIN' },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.query.ts",
+          "line": 20,
+          "excerpt": "{ name: 'powertrainTransmissionTravelledDistance', agg: 'MAX' },"
+        },
+        {
+          "file": "backend/src/modules/dimo/recharge-segments/dimo-recharge-segments.normalizer.ts",
+          "line": 256,
+          "excerpt": "odometerKm: pickNumericExtrema(grouped, 'powertrainTransmissionTravelledDistance'),"
+        },
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 1039,
+          "excerpt": "odometerKm: numVal(signals.powertrainTransmissionTravelledDistance),"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "powertrainType",
+      "usage_class": "DOMAIN_DIRECT",
+      "hit_count": 32,
+      "modules": {
+        "OTHER_BACKEND": 18,
+        "DIMO_CLIENT": 13,
+        "REFERENCE_CAPTURE": 1
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicles/vehicle-specification-canonical.contract.ts",
+          "line": 143,
+          "excerpt": "powertrainType?: string | null;"
+        },
+        {
+          "file": "backend/src/modules/vehicles/vehicle-specification-canonical.contract.ts",
+          "line": 148,
+          "excerpt": "const powertrain = String(input.powertrainType ?? '')"
+        },
+        {
+          "file": "backend/src/modules/vehicle-onboarding/vehicle-identity-review/vehicle-identity-canonical.util.ts",
+          "line": 125,
+          "excerpt": "powertrainType?: string;"
+        },
+        {
+          "file": "backend/src/modules/vehicle-onboarding/vehicle-identity-review/vehicle-identity-canonical.util.ts",
+          "line": 135,
+          "excerpt": "powertrainType: powerKind != null ? String(powerKind) : undefined,"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-vehicle-sync.service.ts",
+          "line": 14,
+          "excerpt": "powertrainType?: string;"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-vehicle-sync.service.ts",
+          "line": 46,
+          "excerpt": "powertrainType: dv.powertrainType ?? null,"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-vehicle-sync.service.ts",
+          "line": 62,
+          "excerpt": "powertrainType: dv.powertrainType ?? undefined,"
+        },
+        {
+          "file": "backend/src/modules/dimo/dimo-vehicle-sync.service.ts",
+          "line": 99,
+          "excerpt": "powertrainType: dv.powertrainType ?? null,"
+        }
+      ]
+    },
+    {
+      "dimo_native_signal": "speed",
+      "usage_class": "VSI_AND_OR_DOMAIN",
+      "hit_count": 2964,
+      "modules": {
+        "OTHER_BACKEND": 1176,
+        "DIMO_CLIENT": 248,
+        "INGESTION_WORKER": 5,
+        "CLICKHOUSE": 51,
+        "FSD": 28,
+        "DRIVING_INTELLIGENCE": 930,
+        "REFERENCE_CAPTURE": 425,
+        "VSI_CORE": 27,
+        "BATTERY_V2": 74
+      },
+      "sample_hits": [
+        {
+          "file": "backend/src/workers/schedulers/dimo-snapshot.scheduler.ts",
+          "line": 187,
+          "excerpt": "speedKmh: true,"
+        },
+        {
+          "file": "backend/src/workers/schedulers/dimo-snapshot.scheduler.ts",
+          "line": 255,
+          "excerpt": "speedKmh: v.latestState?.speedKmh ?? null,"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity-api.mapper.ts",
+          "line": 15,
+          "excerpt": "'speed',"
+        },
+        {
+          "file": "backend/src/workers/schedulers/snapshot-polling/derive-snapshot-polling-tier.ts",
+          "line": 35,
+          "excerpt": "speedKmh: number | null;"
+        },
+        {
+          "file": "backend/src/workers/schedulers/snapshot-polling/derive-snapshot-polling-tier.ts",
+          "line": 75,
+          "excerpt": "const speed = input.speedKmh ?? 0;"
+        },
+        {
+          "file": "backend/src/workers/schedulers/snapshot-polling/derive-snapshot-polling-tier.ts",
+          "line": 76,
+          "excerpt": "if (speed > config.movementSpeedKmh) return true;"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 57,
+          "excerpt": "'speed',"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity.util.ts",
+          "line": 188,
+          "excerpt": "speedKmh: number | null | undefined;"
+        }
+      ]
+    }
+  ],
+  "vsi_canonical_traces": [
+    {
+      "vsi_canonical_key": "lv_voltage",
+      "usage_class": "REFERENCED",
+      "hit_count": 21,
+      "sample_hits": [
+        {
+          "file": "backend/src/workers/schedulers/snapshot-polling/adaptive-polling-shadow/apd-shadow-vsi-lv-availability.loader.ts",
+          "line": 61,
+          "excerpt": "(s) => s.canonicalSignalKey === 'lv_voltage',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-p0a-signal-integrity-audit.engine.ts",
+          "line": 152,
+          "excerpt": "(canonicalSignal === 'engine_rpm' || canonicalSignal === 'lv_voltage'"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-signal-registry-coverage.ts",
+          "line": 37,
+          "excerpt": "(key === 'lv_voltage' ||"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-lv-standby-transmission-profile-resolver.util.ts",
+          "line": 392,
+          "excerpt": "signal: 'lv_voltage',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-profile-cadence-stats.util.ts",
+          "line": 592,
+          "excerpt": "signal: 'lv_voltage',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-readonly-composer.engine.ts",
+          "line": 262,
+          "excerpt": "if (!identity.treatsAsPhysicalHardwareDevice && key === 'lv_voltage') {"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "hv_battery_soc",
+      "usage_class": "REFERENCED",
+      "hit_count": 15,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-signal-registry-coverage.ts",
+          "line": 38,
+          "excerpt": "key === 'hv_battery_soc' ||"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-readonly-composer.engine.ts",
+          "line": 407,
+          "excerpt": "if (key === 'hv_battery_soc' && input.latestState && stateAttributed) {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-readonly-composer.engine.ts",
+          "line": 408,
+          "excerpt": "const def = getVsiCanonicalSignalDefinition('hv_battery_soc');"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-readonly-composer.engine.ts",
+          "line": 411,
+          "excerpt": "const aliasVerdict = evaluateCanonicalProviderNativeAlias('hv_battery_soc', displayAlias);"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-fallback-approval.registry.ts",
+          "line": 42,
+          "excerpt": "toCanonicalSignalKey: 'hv_battery_soc',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-readonly-composer.types.ts",
+          "line": 8,
+          "excerpt": "'hv_battery_soc',"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "hv_charging_active",
+      "usage_class": "REFERENCED",
+      "hit_count": 3,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 68,
+          "excerpt": "| 'hv_charging_active'"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 152,
+          "excerpt": "hv_charging_active: {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 153,
+          "excerpt": "key: 'hv_charging_active',"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "fuel_level_relative",
+      "usage_class": "REFERENCED",
+      "hit_count": 10,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+          "line": 152,
+          "excerpt": "signalName: 'fuel_level_relative',"
+        },
+        {
+          "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+          "line": 158,
+          "excerpt": "storageLocation: 'vehicle_latest_states.fuel_level_relative',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-profile-empirical-extractor.ts",
+          "line": 27,
+          "excerpt": "'fuel_level_relative',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-profile-empirical-extractor.ts",
+          "line": 104,
+          "excerpt": "case 'fuel_level_relative': {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-p3a-catalog-axis.contract.ts",
+          "line": 12,
+          "excerpt": "'fuel_level_relative',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-profile.types.ts",
+          "line": 24,
+          "excerpt": "'fuel_level_relative',"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "engine_rpm",
+      "usage_class": "REFERENCED",
+      "hit_count": 36,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/data-analyse/data-analyse.utils.ts",
+          "line": 107,
+          "excerpt": "'engine_rpm',"
+        },
+        {
+          "file": "backend/src/modules/data-analyse/data-analyse.utils.ts",
+          "line": 219,
+          "excerpt": "engine_rpm: ['rpm', 'engine_rpm'],"
+        },
+        {
+          "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+          "line": 292,
+          "excerpt": "'engine_rpm',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-signals/canonical-driving-signal-mapper.types.ts",
+          "line": 12,
+          "excerpt": "| 'engine_rpm'"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-signals/canonical-driving-signal-mapper.config.ts",
+          "line": 27,
+          "excerpt": "key: 'engine_rpm',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-intelligence/rpm-hf-v1a/ds4-rpm-hf-v1a-profile.reader.ts",
+          "line": 24,
+          "excerpt": "if (row.canonicalSignalKey !== 'engine_rpm') {"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "vehicle_speed",
+      "usage_class": "REFERENCED",
+      "hit_count": 21,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/high-mobility/high-mobility-health-app-ingestion.service.ts",
+          "line": 212,
+          "excerpt": "'vehicle_speed.get.vehicle_speed',"
+        },
+        {
+          "file": "backend/src/modules/high-mobility/high-mobility-health-app-ingestion.service.ts",
+          "line": 213,
+          "excerpt": "'vehicle_speed',"
+        },
+        {
+          "file": "backend/src/modules/high-mobility/high-mobility-telemetry-normalize.util.ts",
+          "line": 54,
+          "excerpt": "'vehicle_speed.get.vehicle_speed',"
+        },
+        {
+          "file": "backend/src/modules/high-mobility/high-mobility-telemetry-normalize.util.ts",
+          "line": 55,
+          "excerpt": "'vehicle_speed',"
+        },
+        {
+          "file": "backend/src/modules/high-mobility/high-mobility-telemetry-ingestion.service.ts",
+          "line": 214,
+          "excerpt": "speedKmh: getVal(['vehicle_speed.get.vehicle_speed', 'vehicle_speed']) !== null ? Number(getVal(['vehicle_speed.get.vehicle_speed', 'vehicle_speed'])) : null,"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-intelligence/core/kinematics/motion-fsm.ts",
+          "line": 463,
+          "excerpt": "reason = 'vehicle_speed_sample_zero';"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "odometer",
+      "usage_class": "REFERENCED",
+      "hit_count": 1498,
+      "sample_hits": [
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 652,
+          "excerpt": "odometerKm: normalized.odometerKm,"
+        },
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 709,
+          "excerpt": "odometerKm: normalized.odometerKm,"
+        },
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 920,
+          "excerpt": "normalized.odometerKm != null ||"
+        },
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 947,
+          "excerpt": "odometerKm: normalized.odometerKm,"
+        },
+        {
+          "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+          "line": 1039,
+          "excerpt": "odometerKm: numVal(signals.powertrainTransmissionTravelledDistance),"
+        },
+        {
+          "file": "backend/src/modules/vehicles/fleet-connectivity-api.mapper.ts",
+          "line": 14,
+          "excerpt": "'odometer',"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "position_coordinates",
+      "usage_class": "REFERENCED",
+      "hit_count": 9,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-consumer-requirements.registry.ts",
+          "line": 84,
+          "excerpt": "requirementId: 'di.position_coordinates.observed',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-consumer-requirements.registry.ts",
+          "line": 85,
+          "excerpt": "canonicalSignalKeys: ['position_coordinates'],"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-profile-empirical-extractor.ts",
+          "line": 29,
+          "excerpt": "'position_coordinates',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-profile-empirical-extractor.ts",
+          "line": 124,
+          "excerpt": "case 'position_coordinates': {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-p3a-catalog-axis.contract.ts",
+          "line": 11,
+          "excerpt": "'position_coordinates',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-profile.types.ts",
+          "line": 26,
+          "excerpt": "'position_coordinates',"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "trip_activity",
+      "usage_class": "REFERENCED",
+      "hit_count": 24,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/clickhouse/clickhouse-table-registry.ts",
+          "line": 89,
+          "excerpt": "table: 'trip_activity_windows',"
+        },
+        {
+          "file": "backend/src/modules/clickhouse/migrations/001_initial_schema.sql",
+          "line": 82,
+          "excerpt": "-- 4. trip_activity_windows"
+        },
+        {
+          "file": "backend/src/modules/clickhouse/migrations/001_initial_schema.sql",
+          "line": 86,
+          "excerpt": "CREATE TABLE IF NOT EXISTS synqdrive.trip_activity_windows ("
+        },
+        {
+          "file": "backend/src/modules/clickhouse/migrations/002_retention_ttl_and_storage_policy.sql",
+          "line": 23,
+          "excerpt": "--     trip_activity_windows    -> window_start  (start of the analytical window)"
+        },
+        {
+          "file": "backend/src/modules/clickhouse/migrations/002_retention_ttl_and_storage_policy.sql",
+          "line": 43,
+          "excerpt": "--   trip_activity_windows    365 days"
+        },
+        {
+          "file": "backend/src/modules/clickhouse/migrations/002_retention_ttl_and_storage_policy.sql",
+          "line": 59,
+          "excerpt": "-- trip_activity_windows: analytical summaries -> 365 days."
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "device_connectivity",
+      "usage_class": "REFERENCED",
+      "hit_count": 10,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-signal-registry-coverage.ts",
+          "line": 40,
+          "excerpt": "key === 'device_connectivity' ||"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-readonly-composer.engine.ts",
+          "line": 282,
+          "excerpt": "if (key === 'provider_source_timestamp' || key === 'device_connectivity') {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-readonly-composer.engine.ts",
+          "line": 333,
+          "excerpt": "if (key === 'device_connectivity' && input.latestState && stateAttributed) {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-readonly-composer.types.ts",
+          "line": 10,
+          "excerpt": "'device_connectivity',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-profile.types.ts",
+          "line": 19,
+          "excerpt": "'device_connectivity',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 75,
+          "excerpt": "| 'device_connectivity'"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "provider_source_timestamp",
+      "usage_class": "REFERENCED",
+      "hit_count": 20,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-signal-registry-coverage.ts",
+          "line": 39,
+          "excerpt": "key === 'provider_source_timestamp' ||"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-signal-registry-coverage.ts",
+          "line": 62,
+          "excerpt": "historicalQualityAvailable: key === 'provider_source_timestamp',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-signal-quality.classifier.ts",
+          "line": 66,
+          "excerpt": "/** Bundle-level source timestamp advancement (provider_source_timestamp only). */"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-capability-resolver.test-registry.ts",
+          "line": 38,
+          "excerpt": "canonicalSignalKeys: ['provider_source_timestamp'],"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-readonly-composer.engine.ts",
+          "line": 282,
+          "excerpt": "if (key === 'provider_source_timestamp' || key === 'device_connectivity') {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-readonly-composer.engine.ts",
+          "line": 289,
+          "excerpt": "if (key === 'provider_source_timestamp') {"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "provider_last_successful_fetch",
+      "usage_class": "REFERENCED",
+      "hit_count": 12,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-signal-registry-coverage.ts",
+          "line": 41,
+          "excerpt": "key === 'provider_last_successful_fetch' ||"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-signal-quality.classifier.ts",
+          "line": 103,
+          "excerpt": "if (signal.canonicalSignalKey === 'provider_last_successful_fetch') {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-profile-fingerprint.util.ts",
+          "line": 30,
+          "excerpt": "'provider_last_successful_fetch',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-p0a-signal-integrity-audit.classifier.ts",
+          "line": 106,
+          "excerpt": "if (lim || key === 'provider_last_successful_fetch') {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-profile-evaluator.ts",
+          "line": 159,
+          "excerpt": "key !== 'provider_last_successful_fetch'"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-profile-evaluator.ts",
+          "line": 241,
+          "excerpt": "if (key === 'provider_last_successful_fetch' && stateAttributed && input.latestState) {"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "device_wake_event",
+      "usage_class": "REFERENCED",
+      "hit_count": 3,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 78,
+          "excerpt": "| 'device_wake_event'"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 251,
+          "excerpt": "device_wake_event: {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 252,
+          "excerpt": "key: 'device_wake_event',"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "device_reconnect_event",
+      "usage_class": "REFERENCED",
+      "hit_count": 3,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 79,
+          "excerpt": "| 'device_reconnect_event'"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 259,
+          "excerpt": "device_reconnect_event: {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 260,
+          "excerpt": "key: 'device_reconnect_event',"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "diagnostic_trouble_code",
+      "usage_class": "REFERENCED",
+      "hit_count": 13,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-dtc-complete-evidence.util.ts",
+          "line": 45,
+          "excerpt": "* Resolves diagnostic_trouble_code empirical evidence for VSI materialization."
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-dtc-complete-evidence.util.ts",
+          "line": 239,
+          "excerpt": "if (row.canonicalSignalKey !== 'diagnostic_trouble_code') continue;"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/dtc/adaptive/dtc-02-adaptive-vsi-snapshot.util.ts",
+          "line": 2,
+          "excerpt": "* Read obdDTCList / diagnostic_trouble_code freshness from persisted VSI profile snapshots."
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/dtc/adaptive/dtc-02-adaptive-vsi-snapshot.util.ts",
+          "line": 16,
+          "excerpt": "if (key === 'diagnostic_trouble_code') {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-consumer-requirements.registry.ts",
+          "line": 156,
+          "excerpt": "requirementId: 'dtc.diagnostic_trouble_code.observed_or_empty',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-consumer-requirements.registry.ts",
+          "line": 157,
+          "excerpt": "canonicalSignalKeys: ['diagnostic_trouble_code'],"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "tire_pressure",
+      "usage_class": "REFERENCED",
+      "hit_count": 50,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicles/vehicle-provider-consent.service.ts",
+          "line": 105,
+          "excerpt": "scopes: input.scopes ?? ['health', 'tire_pressure', 'service_info'],"
+        },
+        {
+          "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+          "line": 182,
+          "excerpt": "signalName: 'tire_pressure_fl',"
+        },
+        {
+          "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+          "line": 188,
+          "excerpt": "storageLocation: 'vehicle_latest_states.tire_pressure_fl',"
+        },
+        {
+          "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+          "line": 192,
+          "excerpt": "signalName: 'tire_pressure_fr',"
+        },
+        {
+          "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+          "line": 198,
+          "excerpt": "storageLocation: 'vehicle_latest_states.tire_pressure_fr',"
+        },
+        {
+          "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+          "line": 202,
+          "excerpt": "signalName: 'tire_pressure_rl',"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "warning_indicator",
+      "usage_class": "REFERENCED",
+      "hit_count": 4,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 82,
+          "excerpt": "| 'warning_indicator'"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 286,
+          "excerpt": "'warning_indicator is not interchangeable with scalar tire_pressure',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 289,
+          "excerpt": "warning_indicator: {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 290,
+          "excerpt": "key: 'warning_indicator',"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "provider_catalog_listing",
+      "usage_class": "REFERENCED",
+      "hit_count": 3,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 83,
+          "excerpt": "| 'provider_catalog_listing'"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 298,
+          "excerpt": "provider_catalog_listing: {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 299,
+          "excerpt": "key: 'provider_catalog_listing',"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "provider_authorization_result",
+      "usage_class": "REFERENCED",
+      "hit_count": 3,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 84,
+          "excerpt": "| 'provider_authorization_result'"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 306,
+          "excerpt": "provider_authorization_result: {"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 307,
+          "excerpt": "key: 'provider_authorization_result',"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "accelerator_pedal_position",
+      "usage_class": "REFERENCED",
+      "hit_count": 13,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-capability-resolver.test-registry.ts",
+          "line": 20,
+          "excerpt": "canonicalSignalKeys: ['accelerator_pedal_position'],"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-capability-resolver.test-registry.ts",
+          "line": 56,
+          "excerpt": "canonicalSignalKeys: ['vehicle_speed', 'accelerator_pedal_position'],"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-capability-resolver.test-registry.ts",
+          "line": 75,
+          "excerpt": "fromCanonicalSignalKey: 'accelerator_pedal_position',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-fallback-approval.registry.ts",
+          "line": 32,
+          "excerpt": "fromCanonicalSignalKey: 'accelerator_pedal_position',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-consumer-requirements.registry.ts",
+          "line": 102,
+          "excerpt": "requirementId: 'di.accelerator_pedal_position.observed',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-consumer-requirements.registry.ts",
+          "line": 103,
+          "excerpt": "canonicalSignalKeys: ['accelerator_pedal_position'],"
+        }
+      ]
+    },
+    {
+      "vsi_canonical_key": "brake_pedal_position",
+      "usage_class": "REFERENCED",
+      "hit_count": 9,
+      "sample_hits": [
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-signals/canonical-driving-signal-mapper.types.ts",
+          "line": 28,
+          "excerpt": "| 'brake_pedal_position'"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/driving-signals/chassis-signal-catalog.ts",
+          "line": 78,
+          "excerpt": "key: 'brake_pedal_position',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-consumer-requirements.registry.ts",
+          "line": 120,
+          "excerpt": "requirementId: 'di.brake_pedal_position.observed',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-consumer-requirements.registry.ts",
+          "line": 121,
+          "excerpt": "canonicalSignalKeys: ['brake_pedal_position'],"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/vsi-consumer-requirements.registry.ts",
+          "line": 132,
+          "excerpt": "evidenceReference: 'No brake_pedal_position materialization key — NOT_ASSESSABLE until domain defines key',"
+        },
+        {
+          "file": "backend/src/modules/vehicle-intelligence/vehicle-signal-intelligence/canonical-signal-keys.ts",
+          "line": 86,
+          "excerpt": "| 'brake_pedal_position';"
+        }
+      ]
+    }
+  ],
+  "persistence_consumer_samples": {
+    "clickhouse": [
+      {
+        "file": "backend/src/workers/processors/clickhouse-mirror-retry.processor.ts",
+        "line": 5,
+        "excerpt": "import { ClickHouseTelemetryService } from '../../modules/clickhouse/clickhouse-telemetry.service';"
+      },
+      {
+        "file": "backend/src/workers/processors/clickhouse-mirror-retry.processor.ts",
+        "line": 14,
+        "excerpt": "private readonly telemetry: ClickHouseTelemetryService,"
+      },
+      {
+        "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+        "line": 15,
+        "excerpt": "import { ClickHouseTelemetryService } from '../../modules/clickhouse/clickhouse-telemetry.service';"
+      },
+      {
+        "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+        "line": 85,
+        "excerpt": "@Optional() private readonly chTelemetry: ClickHouseTelemetryService,"
+      },
+      {
+        "file": "backend/src/modules/dimo/dimo-segments.service.ts",
+        "line": 950,
+        "excerpt": "// into ClickHouse (telemetry_hf_points + telemetry_hf_events) by"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-table-registry.ts",
+        "line": 9,
+        "excerpt": "table: 'telemetry_snapshots',"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-table-registry.ts",
+        "line": 16,
+        "excerpt": "'ClickHouseTelemetryService.insertSnapshot ← DimoSnapshotProcessor',"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-table-registry.ts",
+        "line": 32,
+        "excerpt": "'ClickHouseTelemetryService.detectAndInsertStateChanges ← DimoSnapshotProcessor',"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-table-registry.ts",
+        "line": 42,
+        "excerpt": "table: 'telemetry_hf_points',"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-table-registry.ts",
+        "line": 49,
+        "excerpt": "'ClickHouseHfService.insertHfPoints ← HfMirrorService ← TripBehaviorEnrichmentService (HF_MIRROR_ENABLED)',"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-table-registry.ts",
+        "line": 51,
+        "excerpt": "'ClickHouseHfService',"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-table-registry.ts",
+        "line": 67,
+        "excerpt": "'ClickHouseHfService.insertHfEvents ← HfMirrorService ← TripBehaviorEnrichmentService (HF_MIRROR_ENABLED)',"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-table-registry.ts",
+        "line": 69,
+        "excerpt": "'ClickHouseHfService',"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-table-registry.ts",
+        "line": 99,
+        "excerpt": "'Evidence-only cache. Live detector still reads telemetry_snapshots. Default off.',"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-table-registry.ts",
+        "line": 121,
+        "excerpt": "'ClickHouseHfService.insertHfWindows ← HfMirrorService ← TripBehaviorEnrichmentService (HF_MIRROR_ENABLED)',"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/migrations/007_legacy_mirror_org_id_columns.sql",
+        "line": 19,
+        "excerpt": "ALTER TABLE synqdrive.telemetry_snapshots"
+      },
+      {
+        "file": "backend/src/modules/dimo/device-connection-episode-reconciliation/device-connection-episode-reconciliation-historical.loader.ts",
+        "line": 8,
+        "excerpt": "const SNAPSHOTS_TABLE = 'telemetry_snapshots';"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/migrations/001_initial_schema.sql",
+        "line": 20,
+        "excerpt": "-- 1. telemetry_snapshots"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/migrations/001_initial_schema.sql",
+        "line": 23,
+        "excerpt": "CREATE TABLE IF NOT EXISTS synqdrive.telemetry_snapshots ("
+      },
+      {
+        "file": "backend/src/modules/clickhouse/migrations/002_retention_ttl_and_storage_policy.sql",
+        "line": 20,
+        "excerpt": "--     telemetry_snapshots      -> recorded_at   (event time of the poll snapshot)"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/migrations/002_retention_ttl_and_storage_policy.sql",
+        "line": 40,
+        "excerpt": "--   telemetry_snapshots      180 days"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/migrations/002_retention_ttl_and_storage_policy.sql",
+        "line": 47,
+        "excerpt": "-- telemetry_snapshots: high-volume raw mirror -> 180 days."
+      },
+      {
+        "file": "backend/src/modules/clickhouse/migrations/002_retention_ttl_and_storage_policy.sql",
+        "line": 48,
+        "excerpt": "ALTER TABLE synqdrive.telemetry_snapshots"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/migrations/003_high_frequency_telemetry.sql",
+        "line": 20,
+        "excerpt": "--   telemetry_hf_points    90 days   (high-volume raw/normalized signal stream)"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/migrations/003_high_frequency_telemetry.sql",
+        "line": 26,
+        "excerpt": "-- 1. telemetry_hf_points"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/migrations/003_high_frequency_telemetry.sql",
+        "line": 29,
+        "excerpt": "CREATE TABLE IF NOT EXISTS synqdrive.telemetry_hf_points ("
+      },
+      {
+        "file": "backend/src/modules/clickhouse/migrations/004_waypoints_provenance.sql",
+        "line": 9,
+        "excerpt": "--   tenant-attributable and traceable, matching telemetry_hf_points."
+      },
+      {
+        "file": "backend/src/modules/clickhouse/signal-quality-read.service.ts",
+        "line": 3,
+        "excerpt": "import { ClickHouseHfService } from './clickhouse-hf.service';"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/signal-quality-read.service.ts",
+        "line": 20,
+        "excerpt": "private readonly clickHouseHf: ClickHouseHfService,"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-hf.types.ts",
+        "line": 39,
+        "excerpt": "/** A single normalized HF signal point (maps to telemetry_hf_points). */"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-hf.types.ts",
+        "line": 223,
+        "excerpt": "/** Single RPM HF point read from telemetry_hf_points (trip-scoped). */"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-activity-windows.types.ts",
+        "line": 12,
+        "excerpt": "| 'telemetry_snapshots'"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-analytics.service.ts",
+        "line": 289,
+        "excerpt": "FROM telemetry_snapshots"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-analytics.service.ts",
+        "line": 363,
+        "excerpt": "FROM telemetry_snapshots"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-analytics.service.ts",
+        "line": 431,
+        "excerpt": "FROM telemetry_snapshots"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-telemetry.service.ts",
+        "line": 45,
+        "excerpt": "* ClickHouseTelemetryService"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-telemetry.service.ts",
+        "line": 51,
+        "excerpt": "export class ClickHouseTelemetryService {"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-telemetry.service.ts",
+        "line": 52,
+        "excerpt": "private readonly logger = new Logger(ClickHouseTelemetryService.name);"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-telemetry.service.ts",
+        "line": 67,
+        "excerpt": "this.recordMirror('telemetry_snapshots', 'skipped_unavailable');"
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-telemetry.service.ts",
+        "line": 74,
+        "excerpt": "this.recordMirror('telemetry_snapshots', 'skipped_duplicate');"
+      }
+    ],
+    "vls_postgresql": [
+      {
+        "file": "backend/src/workers/processors/dimo-snapshot.processor.ts",
+        "line": 761,
+        "excerpt": "// Patch VehicleLatestState.syncJobRef so the state row traces back to this poll run"
+      },
+      {
+        "file": "backend/src/modules/vehicles/connectivity/domain/connectivity-diagnostic-state.ts",
+        "line": 6,
+        "excerpt": "* - observation time (`VehicleLatestState.sourceTimestamp` → `lastTelemetryAt`)"
+      },
+      {
+        "file": "backend/src/modules/vehicles/connectivity/domain/connectivity-diagnostic-state.ts",
+        "line": 10,
+        "excerpt": "* - provider fetch time (`VehicleLatestState.providerFetchedAt` → `lastReceivedAt`)"
+      },
+      {
+        "file": "backend/src/modules/vehicles/vehicles.service.ts",
+        "line": 693,
+        "excerpt": "* subtracting this value from the current `VehicleLatestState.odometerKm`."
+      },
+      {
+        "file": "backend/src/modules/vehicles/vehicles.service.ts",
+        "line": 1474,
+        "excerpt": "* Resolve the best fuel percentage from VehicleLatestState."
+      },
+      {
+        "file": "backend/src/workers/schedulers/snapshot-polling/fast-reconciliation-cohort.ts",
+        "line": 44,
+        "excerpt": "): Prisma.VehicleLatestStateWhereInput {"
+      },
+      {
+        "file": "backend/src/shared/utils/json-payload.util.ts",
+        "line": 5,
+        "excerpt": "* (`vehicle_latest_states.raw_payload_json`, `hm_latest_*.raw_signals_json`)."
+      },
+      {
+        "file": "backend/src/shared/utils/connectivity-signals.ts",
+        "line": 3,
+        "excerpt": "* (stored on VehicleLatestState.rawPayloadJson)."
+      },
+      {
+        "file": "backend/src/modules/clickhouse/clickhouse-table-registry.ts",
+        "line": 22,
+        "excerpt": "notes: 'Best-effort fire-and-forget mirror after PostgreSQL vehicle_latest_states upsert.',"
+      },
+      {
+        "file": "backend/src/modules/dimo/device-connection-physical-state/device-connection-physical-state.service.ts",
+        "line": 6,
+        "excerpt": "type VehicleLatestStateObdRow,"
+      },
+      {
+        "file": "backend/src/modules/dimo/device-connection-physical-state/device-connection-physical-state.service.ts",
+        "line": 85,
+        "excerpt": "row: VehicleLatestStateObdRow,"
+      },
+      {
+        "file": "backend/src/modules/dimo/device-connection-physical-state/device-connection-physical-state.obd-evidence.ts",
+        "line": 25,
+        "excerpt": "export interface VehicleLatestStateObdRow {"
+      },
+      {
+        "file": "backend/src/modules/dimo/device-connection-physical-state/device-connection-physical-state.obd-evidence.ts",
+        "line": 145,
+        "excerpt": "row: VehicleLatestStateObdRow,"
+      },
+      {
+        "file": "backend/src/modules/dimo/device-connection-physical-state/physical-state-preseed-evidence.discovery.ts",
+        "line": 62,
+        "excerpt": "prisma: Prisma.TransactionClient | { dimoDeviceConnectionEvent: Prisma.DimoDeviceConnectionEventDelegate; vehicleLatestState: Prisma.VehicleLatestStateDelegate },"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse.types.ts",
+        "line": 51,
+        "excerpt": "| 'vehicle_latest_states'"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 30,
+        "excerpt": "storageLocation: 'vehicle_latest_states.latitude',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 40,
+        "excerpt": "storageLocation: 'vehicle_latest_states.longitude',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 51,
+        "excerpt": "storageLocation: 'vehicle_latest_states.speed_kmh',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 52,
+        "excerpt": "storageTable: 'vehicle_latest_states',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 66,
+        "excerpt": "storageLocation: 'vehicle_latest_states.odometer_km',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 76,
+        "excerpt": "storageLocation: 'vehicle_latest_states.is_ignition_on',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 87,
+        "excerpt": "storageLocation: 'vehicle_latest_states.engine_load',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 88,
+        "excerpt": "storageTable: 'vehicle_latest_states',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 102,
+        "excerpt": "storageLocation: 'vehicle_latest_states.lv_battery_voltage',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 112,
+        "excerpt": "storageLocation: 'vehicle_latest_states.ev_soc',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 123,
+        "excerpt": "storageLocation: 'vehicle_latest_states.traction_battery_power_kw',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 124,
+        "excerpt": "storageTable: 'vehicle_latest_states',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 138,
+        "excerpt": "storageLocation: 'vehicle_latest_states.traction_battery_soh_percent',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 148,
+        "excerpt": "storageLocation: 'vehicle_latest_states.traction_battery_current_voltage',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 158,
+        "excerpt": "storageLocation: 'vehicle_latest_states.fuel_level_relative',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 168,
+        "excerpt": "storageLocation: 'vehicle_latest_states.fuel_level_absolute',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 178,
+        "excerpt": "storageLocation: 'vehicle_latest_states.range_km',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 188,
+        "excerpt": "storageLocation: 'vehicle_latest_states.tire_pressure_fl',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 198,
+        "excerpt": "storageLocation: 'vehicle_latest_states.tire_pressure_fr',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 208,
+        "excerpt": "storageLocation: 'vehicle_latest_states.tire_pressure_rl',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 218,
+        "excerpt": "storageLocation: 'vehicle_latest_states.tire_pressure_rr',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 228,
+        "excerpt": "storageLocation: 'vehicle_latest_states.tire_health_percent',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 238,
+        "excerpt": "storageLocation: 'vehicle_latest_states.brake_pad_percent',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 249,
+        "excerpt": "storageLocation: 'vehicle_latest_states.coolant_temp_c',"
+      },
+      {
+        "file": "backend/src/modules/data-analyse/data-analyse-signal-catalog.ts",
+        "line": 250,
+        "excerpt": "storageTable: 'vehicle_latest_states',"
+      }
+    ]
+  }
+}

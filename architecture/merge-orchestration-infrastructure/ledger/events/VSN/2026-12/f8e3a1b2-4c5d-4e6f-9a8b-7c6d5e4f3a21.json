@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f8e3a1b2-4c5d-4e6f-9a8b-7c6d5e4f3a21",
+  "workstream_id": "VSN",
+  "occurred_at": "2026-12-18T08:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "VSN-P0-P0B-DEEP-AUDIT",
+      "2026-12-18",
+      "VSN / Vehicle Signal Intelligence (`AUDIT_IN_PROGRESS`)",
+      "[#2800](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2800)",
+      "`SYNQDRIVE_VSN_P0B_DEEP_AUDIT_GAP_CLOSURE`; P0 baseline preserved; docs-only; **IMPLEMENTATION_AUTHORIZED=NO**",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P0B DIMO/HM/Ruptela inventories; 56 FSD production enum; consumer matrix; Master VSI UI/API audit",
+      "[`evidence/p0b/P0B_GATE_CLOSEOUT.md`](../../vehicle-signal-intelligence/evidence/p0b/P0B_GATE_CLOSEOUT.md) · [`VSN_VSI_P0_COMPREHENSIVE_AUDIT_2026-12-18.md`](../../vehicle-signal-intelligence/evidence/VSN_VSI_P0_COMPREHENSIVE_AUDIT_2026-12-18.md)",
+      "`bash architecture/scripts/validate-module-registry.sh` central PASS; exact-head CI on P0B HEAD",
+      "Owner P0 final review; HM baseline recon after HM production deploy"
+    ]
+  },
+  "refs": [
+    "architecture/vehicle-signal-intelligence/evidence/p0b/P0B_GATE_CLOSEOUT.md",
+    "architecture/vehicle-signal-intelligence/evidence/VSN_VSI_P0_COMPREHENSIVE_AUDIT_2026-12-18.md"
+  ]
+}
