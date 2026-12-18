@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f0e1f2a3-b4c5-4d67-8b45-278400000020",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-17T23:35:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P4-P4C-IMPLEMENTATION-OPEN",
+      "2026-12-17",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "(PR pending)",
+      "branch `cursor/hm-p4c-implementation-29cb`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P4-C ClickHouse historical handoff",
+      "[`evidence/HM_P4_P4C_IMPLEMENTATION_2026-12-17.md`](../high-mobility/evidence/HM_P4_P4C_IMPLEMENTATION_2026-12-17.md)",
+      "exact-head CI pending",
+      "§27 merge when green"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P4_P4C_IMPLEMENTATION_2026-12-17.md",
+    "architecture/high-mobility/evidence/HM_P4_P4C_SCOPE_2026-12-17.md"
+  ]
+}

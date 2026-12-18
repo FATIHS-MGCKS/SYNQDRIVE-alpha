@@ -43,4 +43,5 @@
 | 2026-12-17 | P4-B independent reviews (scope PASS) | #2783 `d63e69ab3`; cert HEAD `94bc0cf4a` |
 | 2026-12-17 | P4-B implementation: PG current-state persistence + migration | #2784 `5d33a2609`; cert HEAD `c484104ab` |
 | 2026-12-17 | P4-C scope: ClickHouse historical stream admission | #2788 `a313625d8`; cert HEAD `6311615b9` |
-| 2026-12-17 | P4-C independent reviews (scope PASS) | branch `cursor/hm-p4c-independent-reviews-29cb` (open) |
+| 2026-12-17 | P4-C independent reviews (scope PASS) | #2789 `3b00c0f9c`; cert HEAD `f257fce14` |
+| 2026-12-17 | P4-C implementation: ClickHouse historical handoff | branch `cursor/hm-p4c-implementation-29cb` (open) |

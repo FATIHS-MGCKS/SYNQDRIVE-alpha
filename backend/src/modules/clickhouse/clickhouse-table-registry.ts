@@ -124,6 +124,19 @@ export const CLICKHOUSE_TABLE_REGISTRY: ClickHouseTableRegistryEntry[] = [
       'Post-trip aggregation mirror. Gated by HF_MIRROR_ENABLED. Does not write final misuse/score verdicts.',
   },
   {
+    table: 'hm_telemetry_observations',
+    purpose: 'HM Telemetry-APP historical observation mirror (post-PG current-state)',
+    futureUseCase: 'HM telemetry timelines, quality audits, P5 analytics consumers',
+    producerStatus: 'active',
+    mvpStatus: 'active',
+    expectedEmptyAllowed: true,
+    writeProducer:
+      'HighMobilityTelemetryClickhouseHistoryService ← HighMobilityTelemetryAppIngestionService (after PG upsert)',
+    readConsumers: [],
+    notes:
+      'Best-effort ReplacingMergeTree mirror; idempotent on (org_id, link_id, message_id). Does not block PG ingest.',
+  },
+  {
     table: 'schema_migrations',
     purpose: 'ClickHouse schema migration tracking',
     futureUseCase: null,

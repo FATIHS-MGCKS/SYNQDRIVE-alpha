@@ -20,6 +20,7 @@ import { HighMobilityTelemetryAppAuthService } from './high-mobility-telemetry-a
 import { HighMobilityTelemetryAppFleetService } from './high-mobility-telemetry-app-fleet.service';
 import { HighMobilityTelemetryAppIngestionService } from './high-mobility-telemetry-app-ingestion.service';
 import { HighMobilityTelemetryCurrentStateService } from './high-mobility-telemetry-current-state.service';
+import { HighMobilityTelemetryClickhouseHistoryService } from './high-mobility-telemetry-clickhouse-history.service';
 import { HighMobilityTelemetryAppMqttConsumerService } from './high-mobility-telemetry-app-mqtt-consumer.service';
 
 // ── Shared / legacy services (backward-compat wrappers and shared infra) ────
@@ -79,6 +80,7 @@ import { VehicleRegistrationConvergenceModule } from '@modules/vehicle-onboardin
     HighMobilityTelemetryAppFleetService,
     HighMobilityTelemetryAppIngestionService,
     HighMobilityTelemetryCurrentStateService,
+    HighMobilityTelemetryClickhouseHistoryService,
     HighMobilityTelemetryAppMqttConsumerService,
 
     // ── Shared / backward-compat ──────────────────────────────────────────
@@ -113,6 +115,7 @@ import { VehicleRegistrationConvergenceModule } from '@modules/vehicle-onboardin
     HighMobilityTelemetryIngestionService,
     HighMobilityHealthAppIngestionService,
     HighMobilityTelemetryAppIngestionService,
+    HighMobilityTelemetryClickhouseHistoryService,
     HmVehicleActivationService,
     HmSignalUsageService,
     HighMobilityCompatibilityService,

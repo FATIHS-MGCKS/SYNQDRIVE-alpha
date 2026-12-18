@@ -4,6 +4,7 @@ import { PrismaService } from '@shared/database/prisma.service';
 import type { HmNormalizedTelemetryDto, HmStreamSyncLogDto } from './dto/high-mobility.dto';
 import { normalizeHmMqttTelemetryPayload } from './high-mobility-telemetry-normalize.util';
 import { HighMobilityTelemetryCurrentStateService } from './high-mobility-telemetry-current-state.service';
+import { HighMobilityTelemetryClickhouseHistoryService } from './high-mobility-telemetry-clickhouse-history.service';
 
 /**
  * HighMobilityTelemetryAppIngestionService
@@ -21,6 +22,7 @@ export class HighMobilityTelemetryAppIngestionService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly telemetryCurrentState: HighMobilityTelemetryCurrentStateService,
+    private readonly telemetryClickhouseHistory: HighMobilityTelemetryClickhouseHistoryService,
   ) {}
 
   async ingest(rawMessage: {
@@ -91,7 +93,7 @@ export class HighMobilityTelemetryAppIngestionService {
             : typeof parsedPayload?.version === 'string'
               ? parsedPayload.version
               : null;
-        await this.telemetryCurrentState
+        const upsertResult = await this.telemetryCurrentState
           .upsertFromNormalized({
             vin,
             hmVehicleId: hmRecord.id,
@@ -102,11 +104,27 @@ export class HighMobilityTelemetryAppIngestionService {
             normalized,
             schemaVersion,
           })
-          .catch(err =>
+          .catch(err => {
             this.logger.warn(
               `[HM Telemetry-APP] Failed to upsert latest telemetry state for VIN ${vin}: ${err?.message}`,
-            ),
-          );
+            );
+            return null;
+          });
+        if (upsertResult?.applied) {
+          await this.telemetryClickhouseHistory
+            .mirrorAfterCurrentStateCommit({
+              organizationId: hmRecord.organizationId,
+              vehicleId: link.vehicleId,
+              vehicleDataSourceLinkId: link.id,
+              hmVehicleId: hmRecord.id,
+              vin,
+              messageId,
+              eventAt: messageTimestamp,
+              schemaVersion,
+              normalized,
+            })
+            .catch(() => undefined);
+        }
       } else {
         this.logger.debug(
           `[HM Telemetry-APP] No active HM_FULL_TELEMETRY link for VIN ${vin} — skip current-state (P4-B identity scope)`,
