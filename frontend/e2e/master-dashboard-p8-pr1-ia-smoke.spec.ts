@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { installMasterSidebarMocks, openMasterSidebarView } from './master-sidebar-v1-fixtures';
+import { openP2c5Dashboard } from './master-dashboard-p2c5-refresh-helpers';
+import { installMasterSidebarMocks } from './master-sidebar-v1-fixtures';
 
 test.beforeEach(({ }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440', 'P8-PR1 IA smoke uses desktop-1440');
@@ -11,7 +12,7 @@ test.describe.configure({ mode: 'serial' });
 test('P8-IA-01 — dashboard defaults to Overview hub with legacy operational shell', async ({
   page,
 }) => {
-  await openMasterSidebarView(page, 'dashboard');
+  await openP2c5Dashboard(page, 'en', 'light', undefined, { width: 1440, height: 900 });
   await expect(page.getByTestId('master-dashboard-v2-hub-shell')).toBeVisible();
   await expect(page.getByTestId('master-dashboard-v2-hub-tab-control-overview')).toHaveAttribute(
     'aria-selected',
@@ -23,7 +24,7 @@ test('P8-IA-01 — dashboard defaults to Overview hub with legacy operational sh
 });
 
 test('P8-IA-01 — hub navigation updates mdHub query param', async ({ page }) => {
-  await openMasterSidebarView(page, 'dashboard');
+  await openP2c5Dashboard(page, 'en', 'light', undefined, { width: 1440, height: 900 });
   await page.getByTestId('master-dashboard-v2-hub-tab-control-business').click();
   await expect(page).toHaveURL(/mdHub=business/);
   await expect(page.getByTestId('master-dashboard-v2-hub-panel-business')).toBeVisible();
