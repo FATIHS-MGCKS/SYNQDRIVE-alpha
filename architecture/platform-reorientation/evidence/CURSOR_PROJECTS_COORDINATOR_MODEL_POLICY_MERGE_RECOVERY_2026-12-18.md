@@ -39,6 +39,14 @@ Independent Grok 4.7 re-reviews @ `ccece720b` remain authoritative for amendment
 
 - [#2803](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2803) — do not merge; security rereview evidence lives on #2802.
 
+## Second main integration (2026-12-18 UTC)
+
+| Field | Value |
+|-------|-------|
+| **Incoming `main`** | `d349541f169913c51b63ed956994894fa64b40f1` ([#2800](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2800) VSN/VSI P0 evidence) |
+| **Conflicts** | **None** |
+| **V1.3 binding paths vs `ccece720b`** | Still **empty diff** after merge |
+
 ## Merge authority
 
-Autonomous merge of #2802 remains **DENIED** (§13.1). Owner merge only after exact-HEAD CI green and `i18n-governance-authority-change` label when required.
+Autonomous merge of #2802 remains **DENIED** (§13.1). Owner merge only after exact-HEAD CI green and `i18n-governance-authority-change` label when required (Owner applies; agents must not).
