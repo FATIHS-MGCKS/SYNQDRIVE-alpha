@@ -9,8 +9,8 @@
 | **Accepted P1 architecture (logical)** | `ae785a33d247ee375e715b83b39420a65defbcae` |
 | **IMPLEMENTATION_AUTHORIZED** | **NO** (plan only) |
 | **Catalog freeze** | **NOT AUTHORIZED** (Owner milestone **G3** remains separate) |
-| **P2 plan admission** | **NOT AUTHORIZED** until independent P2 plan review + unified Owner charter |
-| **STOP** | `AWAIT_INDEPENDENT_P2_PLAN_REVIEW` (after autonomy reconciliation) |
+| **P2 plan admission** | **NOT_READY** until B-01…B-04 and a signed unified Owner charter |
+| **STOP** | `AWAIT_OWNER_P2_REVIEW` — independent review recorded; admission **NOT_READY** until B-01…B-04 |
 
 ## 0. Purpose
 
@@ -154,4 +154,4 @@ Charter: [`../evidence/p2-master/VSN_P2_OWNER_PLAN_ADMISSION_CHARTER.md`](../evi
 
 ## 9. STOP
 
-`AWAIT_INDEPENDENT_P2_PLAN_REVIEW` — Independent review of plan + autonomy reconciliation; **does not** authorize implementation, autonomous merge, catalog freeze, or deploy until Owner unified charter.
+`AWAIT_OWNER_P2_REVIEW` — Independent review: [`../evidence/p2-master/VSN_P2_INDEPENDENT_MASTER_PLAN_REVIEW.md`](../evidence/p2-master/VSN_P2_INDEPENDENT_MASTER_PLAN_REVIEW.md) (`3636bb961e528f4d11144445972827bb1e527d44`). **ACCEPT_WITH_CONDITIONS.** Owner Plan Admission stays **NOT_READY** until B-01…B-04. No implementation, catalog freeze, autonomous merge, or deploy.
