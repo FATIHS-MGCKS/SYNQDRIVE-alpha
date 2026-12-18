@@ -4,6 +4,8 @@
 
 **Amendment V1.1:** `ACTIVE` — sections **§17–§23** (§5.15–§5.21) are **binding** on `main` since Owner-approved merge of [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) @ `dbe573fb31bca03c701ed3fd53205ac3270a551f` (2026-12-11 UTC). Prior `PROPOSED` text on feature branches and frozen ledger rows are historical only.
 
+**Amendment V1.3 (model policy):** `PROPOSED` on feature branch until Owner merge — **§6**, **§7.2**, and **§22.3** model selection policy (Owner decision **APPROVED_FOR_PR_PREPARATION**; merge **not** autonomous; distinct from V1.2 §24–§29). Evidence: [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md).
+
 **Amendment V1.2:** `ACTIVE` — sections **§24–§29** (§5.22–§5.27) are **binding** on `main` since Owner-approved merge of [#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2691) @ `ba664ba2a16c425e5449fdf3113763b40d57ec4b` (2026-12-14T04:08:31Z). Lifecycle reconciliation: **§15.3** + [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_2_ACTIVATION_CLOSEOUT_2026-12-14.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_2_ACTIVATION_CLOSEOUT_2026-12-14.md). Source integration (historical): [`platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md`](platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md).
 
 **Scope:** Repository-wide operational governance for **autonomous Cursor Projects** coordination within **SYNQDRIVE-alpha** (and delegated work in granted repositories). This document **does not** replace registered module authorities, the central module registry, platform master plan, DSRG production rules, or `.cursor/rules/*`.
@@ -179,24 +181,64 @@ On governance **conflicts** between sources: **fail closed** on execution and me
 
 ---
 
-## 6. Intelligent model escalation (§5.6)
+## 6. Model selection and bounded escalation (§5.6)
 
-The Coordinator may assign **stronger available models** when complexity, repeated failures, architectural ambiguity, or security-sensitive implementation warrants it.
+**Binding when Amendment V1.3 (model policy) is ACTIVE** on `main` (header + §15.4). This text **explicitly supersedes** prior §5.6 “intelligent model escalation” wording on `main` that discouraged hardcoded model names.
 
-- Use cost-efficient models for routine, clearly bounded tasks.
-- Escalate difficult reasoning, unresolved defects, and high-risk reviews when justified.
-- **Do not** hardcode vendor-specific model names into permanent governance text.
-- Record **material** escalation decisions in phase evidence (reason, scope, outcome).
+### 6.1 Default model (mandatory)
 
-If model selection or subagent orchestration is **not** supported by the actual execution environment, disclose the limitation and proceed with the safest supported workflow.
+| Agent class | Default model slug | Applies to |
+|-------------|-------------------|------------|
+| Coordinator | `composer-2.5` | Routine coordination, integration, evidence, mechanical recovery |
+| Worker (implementation) | `composer-2.5` | Backend, frontend, docs-in-scope, harness repair |
+| Test Agent | `composer-2.5` | Jest/Vitest/Playwright, CI diagnosis within scope |
+| Architecture / investigation Worker | `composer-2.5` | Unless §6.2 escalation applies |
+| Reviewer (AI) | **Not** Composer default — use §7.2 | Independent review only |
 
-**Never claim** that unavailable capabilities were exercised.
+The Coordinator **must** pin **Composer 2.5** for its own routine turns and for **every new** delegated Worker and Test Agent unless §6.2 escalation applies.
+
+**Hard boundaries (model usage):**
+
+- **Included Cursor Build subscription** usage only — allowed catalog slugs `composer-2.5`, `cursor-grok-4.7-*` per Owner policy; **no** external paid model APIs.
+- **No** automatic paid-model fallback.
+- **ZERO_ADDITIONAL_COST** beyond the Owner’s existing subscription.
+
+If Composer 2.5 is **unavailable**: **HOLD**, record the platform error, escalate to Owner — **Grok 4.7 is not** a default substitute for missing Composer 2.5.
+
+### 6.2 Bounded escalation to Grok 4.7
+
+Escalate **implementation or coordination** (Coordinator turn or a **new** delegated Worker) to **Grok 4.7** (`cursor-grok-4.7-*` per platform catalog) **only** for:
+
+| Trigger | Examples |
+|---------|----------|
+| Complex or unresolved technical defects | Root cause unknown after bounded investigation |
+| Repeated unsuccessful recovery attempts | Same blocker after documented retries per §5.5 / §21 |
+| Architectural ambiguity | Conflicting authorities, unclear ownership, unsafe inference |
+| Complex merge conflicts | Cross-module conflicts outside trivial hunks |
+| Security-sensitive reasoning | AuthZ, tenant isolation, secret/credential paths |
+| Unexpected Coordinator or execution stalls | `UNEXPECTED_STALL` (§17.3) where model-level intervention is justified |
+
+**Escalation discipline:**
+
+- Assign each escalation target a **stable `blocker_id`** (short slug + date, recorded in evidence). **One** Grok 4.7 escalation per `blocker_id`.
+- A **second** Grok escalation for the same `blocker_id` requires **Owner authorization** or a **new** `blocker_id` with materially new evidence (new CI run, new mergeability state, new defect class) — not mere log churn.
+- After failed escalation: **HOLD** or §11 Owner escalation — **no** repeated Grok loops on the same id.
+- Record: **actual model slug** (mandatory when claiming escalation ran), **`blocker_id`**, reason, outcome, remaining blockers. No verified slug → do not claim the model ran.
+- Escalation **does not** waive mandatory CI, review, merge gates, or §7 independence rules.
+
+**Security-sensitive implementation** (AuthZ, tenant isolation, secrets/credentials handling): **must** either escalate implementation to Grok 4.7 per §6.2 or remain on Composer 2.5 **only** when compensating **Grok 4.7** §7.2 review will run on the resulting PR HEAD before merge.
+
+**Never claim** Grok 4.7 (or any model) ran without verifiable platform evidence (agent model field, run transcript, or subagent `model` pin).
+
+If Grok 4.7 is **unavailable**: **HOLD** and escalate to Owner — do not bypass escalation requirements with an unverified substitute.
 
 ---
 
 ## 7. Independent review (§5.7)
 
 Every **substantive implementation PR** requires **genuine** independent review.
+
+**§7.2 binds when Amendment V1.3 (model policy) is ACTIVE** on `main` (header + §15.4).
 
 ### 7.1 Reviewer independence (binding)
 
@@ -205,9 +247,26 @@ Every **substantive implementation PR** requires **genuine** independent review.
 | Separate conversation turn | **Insufficient alone** to establish independence |
 | Distinct agent execution | Reviewer must be a **distinct** agent execution (e.g. separate subagent, separate Cloud Agent run, or human reviewer) that **did not participate in implementing** the reviewed changes |
 | Same session implementer | Implementing agent **must not** be the sole reviewer or certifier |
+| Model switch in same session | Changing models within the **same** implementing agent session **does not** establish independence |
+| Coordinator-briefed reviewer subagent | Reviewer execution **must not** be spawned by the implementing Coordinator with implementer-authored verdict language; prefer a **separate Cloud Agent run** for governance/security certification PRs |
 | Unavailable independence | Report **HOLD**, escalate to Owner — **do not** substitute self-review |
 
 Participation includes authoring commits, editing files in the reviewed diff, or integrating worker output for that PR scope.
+
+### 7.2 AI independent review model (binding when V1.3 model policy ACTIVE)
+
+For **every AI-based review required by §7** after V1.3 is ACTIVE on `main` (technical, security, architecture, adversarial/counter-audit, final certification, and governance amendments), including ordinary substantive-PR review when performed by an AI reviewer:
+
+| Requirement | Value |
+|-------------|--------|
+| Reviewer model | **Grok 4.7** — pin `cursor-grok-4.7-high` or another `cursor-grok-4.7-*` catalog slug on a **distinct** reviewer agent |
+| Reviewer identity | Reviewer agent id / run **≠** implementer agent id; reviewer did not author the reviewed diff |
+| Verification | Record **actual** reviewer model slug from platform evidence; **never** claim Grok 4.7 without verification |
+| Human reviewer | **Owner** (or human explicitly named in an Owner Decision / admitted plan) **only** — Coordinator may not designate ad-hoc humans |
+| Unavailable Grok 4.7 or distinct reviewer | **HOLD** — escalate to Owner; **preserve** existing mandatory review and certification requirements — no waiver |
+| Effective time | From V1.3 merge SHA on `main`: **any newly launched** AI review must satisfy this section **immediately** (§22.3 does not defer §7.2 for new reviews) |
+
+**Grandfathering:** Independent review evidence **completed before** V1.3 merge time on `main`, on PR HEAD SHAs that were **certified/verified before** that merge and **unchanged since**, remains valid — do not re-run solely because V1.3 merged.
 
 Review the **actual diff** against:
 
@@ -375,6 +434,7 @@ Every phase closeout must include:
 - Actual PR references and commit SHAs
 - Executed tests and CI run identifiers on the verified HEAD
 - Independent review status and reviewer independence attestation
+- Model policy (when V1.3 ACTIVE): default model, any §6.2 escalation, reviewer model slug for AI reviews
 - Architecture governance updates (`ARCHITECTURE_GOVERNANCE` block when substantive)
 - Open risks and deferred debt
 - Acceptance verdict: **PASS**, **HOLD**, or **FAIL**
@@ -390,6 +450,8 @@ PLAN_SHA=<admitted plan commit>
 PR=<url> HEAD=<verified pr head sha>
 MERGE_SHA=<if merged>
 INDEPENDENT_REVIEW=PASS|HOLD|FAIL
+REVIEWER_MODEL=<slug or HUMAN_OWNER|N/A>
+DEFAULT_MODEL=<composer-2.5|escalated-grok-4.7|HOLD>
 CI=<run id + conclusion on HEAD>
 ARCHITECTURE_GOVERNANCE=<per AGENTS.md / Architectur-Updates.mdc>
 ACCEPTANCE=PASS|HOLD|FAIL
@@ -443,6 +505,25 @@ BLOCKERS=<none|list>
 | Activation closeout evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_2_ACTIVATION_CLOSEOUT_2026-12-14.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_2_ACTIVATION_CLOSEOUT_2026-12-14.md) |
 | Activation PR merge policy | Autonomous Coordinator merge **DENIED** for #2691 (§13.1); Owner merged 2026-12-14 |
 | Non-goals (inherited) | No MOI merge controller, App executor, admission queue, exclusive ruleset, or replacement for GitHub merge |
+
+### 15.4 Amendment V1.3 (model policy) record (pending Owner merge)
+
+| Field | Value |
+|-------|-------|
+| Owner decision | `APPROVED_FOR_PR_PREPARATION` (not autonomous merge authorization) |
+| Amendment scope | §6 Composer 2.5 default + bounded Grok 4.7 escalation; §7.2 AI independent reviews; §22.3 adoption; §29.1 pillar A |
+| Distinct from | **V1.2** §24–§29 (already ACTIVE on `main`) |
+| Reverses prior §6 | **Yes** — Owner-approved explicit model names (§15.4; see evidence) |
+| Autonomous merge | **Denied** (§13.1) |
+| Evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md) |
+| Hard boundaries | **ZERO_ADDITIONAL_COST**; included Build subscription only; **no** MOI reactivation; **MCE V1.0–V1.3** preserved |
+
+Upon Owner merge:
+
+1. Set header **Amendment V1.3 (model policy)** to `ACTIVE` and remove `PROPOSED` qualifier.
+2. Fill PR number and merge SHA in this table; append ledger row per §15.
+3. Update §29.1 pillar A and [`AGENTS.md`](../AGENTS.md) Coordinator section if not already merged in the same PR.
+4. Confirm §6/§7.2 text on `main` reads as **binding** (no stale “PROPOSED” in-section banners).
 
 ---
 
@@ -623,7 +704,7 @@ Expected-HEAD safeguards (compare verified SHA to live PR head) are **mandatory*
 - Recover ordinary implementation, CI, mergeability, and integration blockers **within admitted scope** without Owner prompts.
 - Maintain **checkpoints**: last known good SHA, open PRs, blocker class (§17.3), next authorized action.
 - After blocker clearance, **resume the next authorized action in the same workstream** — do not stop at “CI green” if mergeability or merge authorization remains outstanding.
-- Use bounded retries with exponential backoff; escalate model tier per §6 when justified.
+- Use bounded retries with exponential backoff; at most **one** Grok 4.7 escalation per `blocker_id` per §6.2 — then HOLD or Owner escalation.
 - Escalate to Owner only for §11 cases or genuinely unrecoverable blockers after documented attempts.
 - **Never** silently abandon an admitted workstream — record `HOLD` with evidence instead.
 
@@ -654,6 +735,24 @@ When V1.1 merges, each **active** admitted Cursor Project **must** before the ne
 4. Record adoption in phase evidence: `GOVERNANCE_REFRESH=V1.1` + timestamp + open PR list.
 
 Existing admitted plan SHAs and Owner decisions remain immutable.
+
+### 22.3 Adopting V1.3 model policy on active workstreams
+
+When Amendment V1.3 (model policy) merges:
+
+| Rule | Requirement |
+|------|-------------|
+| §7.2 for new AI reviews | **Immediate** from V1.3 merge on `main` (see §7.2) |
+| Composer default / evidence token | At the **next** §22.1 checkpoint (non-exhaustive list: session resumption/handoff, phase transition, post-recovery checkpoint, immediately before next merge) |
+
+At that checkpoint each **active** admitted Cursor Project **must**:
+
+1. Apply **Composer 2.5** default and §6.2 rules to **new** Coordinator turns and **new** delegated Workers/Test Agents.
+2. Record `GOVERNANCE_REFRESH=V1.3_MODEL_POLICY` + timestamp.
+3. **Preserve** grandfathered review evidence per §7.2 — do not invalidate CI or re-open completed phases solely for adoption.
+4. **Do not** restart workstreams, reopen completed phases, invalidate CI solely for adoption, or amend admitted implementation plan SHAs.
+
+**MCE V1.0–V1.3** (merge-ci-efficiency playbooks and scripts) remains **unchanged** by this amendment.
 
 ---
 
@@ -772,7 +871,7 @@ Existing admitted plan SHAs and Owner decisions remain immutable.
 
 | Pillar | V1.2 role |
 |--------|-----------|
-| **A — Coordinator** | This document; V1.1 + V1.2 only |
+| **A — Coordinator** | This document; V1.1 + V1.2; **+ V1.3 (model policy)** when ACTIVE per §15.4 |
 | **B — CI efficiency** | Path-filter discipline, supersede policy — see MOI retirement measured baseline evidence |
 | **C — Ledger fragments** | Optional milestones per §26 |
 
