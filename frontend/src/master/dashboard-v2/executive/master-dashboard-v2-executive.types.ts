@@ -1,5 +1,7 @@
 /** Client mirror of P4 executive section (read-model v2 envelope slot). */
 
+import type { MasterDashboardV2ActionCenterSectionPayload } from '../action-center/master-dashboard-v2-action-center.types';
+
 export const MASTER_DASHBOARD_V2_EXECUTIVE_CONTRACT_VERSION = '1.0.0' as const;
 
 export type MasterDashboardV2SectionAvailability =
@@ -46,6 +48,7 @@ export interface MasterDashboardV2ReadModelEnvelope {
   correlationId: string;
   sections: Partial<{
     executive: MasterDashboardV2SectionSlot<MasterDashboardV2ExecutiveSectionPayload | null>;
+    action_center: MasterDashboardV2SectionSlot<MasterDashboardV2ActionCenterSectionPayload | null>;
   }>;
   observations: Record<string, unknown>;
   moduleErrors?: Partial<Record<string, string>>;

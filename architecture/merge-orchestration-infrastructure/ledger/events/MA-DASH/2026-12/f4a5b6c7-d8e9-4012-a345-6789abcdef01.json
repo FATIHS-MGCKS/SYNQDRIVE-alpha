@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f4a5b6c7-d8e9-4012-a345-6789abcdef01",
+  "workstream_id": "MA-DASH",
+  "occurred_at": "2026-12-18T22:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MA-DASH-P8-PR3-OPEN",
+      "2026-12-18",
+      "Master Dashboard V2 P8",
+      "(PR pending)",
+      "Action Center UI (actions hub on Overview); base `main` @ `b42763a82`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P8-UX-01 regression; FEUX screen `master.dashboard.v2.actions`",
+      "[`P8_PR3_ACTION_CENTER_UI_2026-12-18.md`](../../platform-admin/evidence/P8_PR3_ACTION_CENTER_UI_2026-12-18.md)",
+      "exact-head CI pending on feature PR HEAD",
+      "P8-PR3 attest DAG (MAD-73)"
+    ]
+  },
+  "refs": [
+    "architecture/platform-admin/evidence/P8_PR3_ACTION_CENTER_UI_2026-12-18.md",
+    "frontend/e2e/master-dashboard-p8-pr3-action-center.spec.ts",
+    "frontend/src/master/dashboard-v2/action-center/master-dashboard-v2-action-center.p8-pr3.test.ts"
+  ],
+  "predecessor_event_id": "e3f4a5b6-c6d7-4a90-b234-567890abcdef"
+}

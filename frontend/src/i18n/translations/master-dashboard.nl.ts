@@ -3,6 +3,7 @@ import { masterDashboardP2c3Nl } from './master-dashboard-p2c3-i18n-pack';
 import { masterDashboardP2c5Nl } from './master-dashboard-p2c5-i18n-pack';
 import { masterDashboardP8Pr1Nl } from './master-dashboard-p8-pr1-i18n-pack';
 import { masterDashboardP8Pr2Nl } from './master-dashboard-p8-pr2-i18n-pack';
+import { masterDashboardP8Pr3Nl } from './master-dashboard-p8-pr3-i18n-pack';
 
 export const masterDashboardNl = {
   'master.dashboard.page.title': 'Platformoverzicht',
@@ -102,4 +103,5 @@ export const masterDashboardNl = {
   ...masterDashboardP2c5Nl,
   ...masterDashboardP8Pr1Nl,
   ...masterDashboardP8Pr2Nl,
+  ...masterDashboardP8Pr3Nl,
 } as const;
