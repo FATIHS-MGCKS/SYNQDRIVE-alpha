@@ -82,4 +82,5 @@ See `plans/P0_FINDINGS.md` and `contradictions/KNOWLEDGE_GAPS.md`.
 | 2026-12-18 | HM-P4 P4-E implementation | [#2799](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2799) `9be3f61e6` — [`evidence/HM_P4_P4E_IMPLEMENTATION_2026-12-18.md`](evidence/HM_P4_P4E_IMPLEMENTATION_2026-12-18.md) |
 | 2026-12-18 | HM-P4 phase exit | [#2801](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2801) `91a6647c8` — [`evidence/HM_P4_PHASE_EXIT_2026-12-18.md`](evidence/HM_P4_PHASE_EXIT_2026-12-18.md) |
 | 2026-12-18 | HM-P5 scope | [#2807](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2807) `4ea4a4429` — [`evidence/HM_P5_SCOPE_2026-12-18.md`](evidence/HM_P5_SCOPE_2026-12-18.md) |
-| 2026-12-18 | HM-P5 independent reviews (open) | [`evidence/HM_P5_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md`](evidence/HM_P5_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md) |
+| 2026-12-18 | HM-P5 independent reviews | [#2810](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2810) `22a13bff2` — [`evidence/HM_P5_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md`](evidence/HM_P5_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md) |
+| 2026-12-18 | HM-P5 implementation (open) | [`evidence/HM_P5_IMPLEMENTATION_2026-12-18.md`](evidence/HM_P5_IMPLEMENTATION_2026-12-18.md) — branch `cursor/hm-p5-implementation-29cb` |
