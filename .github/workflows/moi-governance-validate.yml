@@ -33,6 +33,10 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  MOI_GOV_ARTIFACT_DIR: moi-governance-ci-artifact
+  MOI_GOV_RESULTS_BASENAME: results.json
+
 jobs:
   governance-core:
     name: governance-core (shared bundle)
@@ -57,12 +61,20 @@ jobs:
           GITHUB_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
           GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node architecture/scripts/moi/moi-governance-ci-bundle.mjs
-      - name: Upload governance bundle results
+      - name: Stage governance CI artifact (canonical layout)
+        if: always()
+        run: |
+          mkdir -p "${{ env.MOI_GOV_ARTIFACT_DIR }}"
+          cp architecture/scripts/moi/moi-governance-ci-results.json \
+            "${{ env.MOI_GOV_ARTIFACT_DIR }}/${{ env.MOI_GOV_RESULTS_BASENAME }}"
+          cp architecture/scripts/moi/moi-governance-ci-gate.mjs \
+            "${{ env.MOI_GOV_ARTIFACT_DIR }}/moi-governance-ci-gate.mjs"
+      - name: Upload governance CI artifact bundle
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: moi-governance-ci-results
-          path: architecture/scripts/moi/moi-governance-ci-results.json
+          name: moi-governance-ci-bundle
+          path: ${{ env.MOI_GOV_ARTIFACT_DIR }}/
           retention-days: 7
       - name: Fail core if bundle failed
         if: steps.bundle.outcome == 'failure'
@@ -74,29 +86,15 @@ jobs:
     if: always() && needs.governance-core.result != 'cancelled'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: moi-governance-ci-results
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Resolve bundle results path (artifact extract layout)
-        id: bundle_results
-        run: |
-          if [ -f moi-governance-ci-results.json ]; then
-            echo "rel=moi-governance-ci-results.json" >> "$GITHUB_OUTPUT"
-          elif [ -f architecture/scripts/moi/moi-governance-ci-results.json ]; then
-            echo "rel=architecture/scripts/moi/moi-governance-ci-results.json" >> "$GITHUB_OUTPUT"
-          else
-            echo "::error::moi-governance-ci-results.json not found after download-artifact"
-            exit 1
-          fi
+          name: moi-governance-ci-bundle
+          path: ${{ env.MOI_GOV_ARTIFACT_DIR }}
       - name: Assert ledger gate (shared results)
         env:
           GITHUB_SHA: ${{ github.sha }}
-          MOI_GOVERNANCE_CI_RESULTS_REL: ${{ steps.bundle_results.outputs.rel }}
-        run: node architecture/scripts/moi/moi-governance-ci-gate.mjs moi-ledger-validate
+          MOI_GOVERNANCE_CI_RESULTS_REL: ${{ env.MOI_GOV_ARTIFACT_DIR }}/${{ env.MOI_GOV_RESULTS_BASENAME }}
+        run: node "${{ env.MOI_GOV_ARTIFACT_DIR }}/moi-governance-ci-gate.mjs" moi-ledger-validate
 
   moi-security-validate:
     name: moi-security-validate
@@ -104,29 +102,15 @@ jobs:
     if: always() && needs.governance-core.result != 'cancelled'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: moi-governance-ci-results
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Resolve bundle results path (artifact extract layout)
-        id: bundle_results
-        run: |
-          if [ -f moi-governance-ci-results.json ]; then
-            echo "rel=moi-governance-ci-results.json" >> "$GITHUB_OUTPUT"
-          elif [ -f architecture/scripts/moi/moi-governance-ci-results.json ]; then
-            echo "rel=architecture/scripts/moi/moi-governance-ci-results.json" >> "$GITHUB_OUTPUT"
-          else
-            echo "::error::moi-governance-ci-results.json not found after download-artifact"
-            exit 1
-          fi
+          name: moi-governance-ci-bundle
+          path: ${{ env.MOI_GOV_ARTIFACT_DIR }}
       - name: Assert security gate (shared results)
         env:
           GITHUB_SHA: ${{ github.sha }}
-          MOI_GOVERNANCE_CI_RESULTS_REL: ${{ steps.bundle_results.outputs.rel }}
-        run: node architecture/scripts/moi/moi-governance-ci-gate.mjs moi-security-validate
+          MOI_GOVERNANCE_CI_RESULTS_REL: ${{ env.MOI_GOV_ARTIFACT_DIR }}/${{ env.MOI_GOV_RESULTS_BASENAME }}
+        run: node "${{ env.MOI_GOV_ARTIFACT_DIR }}/moi-governance-ci-gate.mjs" moi-security-validate
 
   moi-certification-validate:
     name: moi-certification-validate
@@ -134,29 +118,15 @@ jobs:
     if: always() && needs.governance-core.result != 'cancelled'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: moi-governance-ci-results
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Resolve bundle results path (artifact extract layout)
-        id: bundle_results
-        run: |
-          if [ -f moi-governance-ci-results.json ]; then
-            echo "rel=moi-governance-ci-results.json" >> "$GITHUB_OUTPUT"
-          elif [ -f architecture/scripts/moi/moi-governance-ci-results.json ]; then
-            echo "rel=architecture/scripts/moi/moi-governance-ci-results.json" >> "$GITHUB_OUTPUT"
-          else
-            echo "::error::moi-governance-ci-results.json not found after download-artifact"
-            exit 1
-          fi
+          name: moi-governance-ci-bundle
+          path: ${{ env.MOI_GOV_ARTIFACT_DIR }}
       - name: Assert certification gate (shared results)
         env:
           GITHUB_SHA: ${{ github.sha }}
-          MOI_GOVERNANCE_CI_RESULTS_REL: ${{ steps.bundle_results.outputs.rel }}
-        run: node architecture/scripts/moi/moi-governance-ci-gate.mjs moi-certification-validate
+          MOI_GOVERNANCE_CI_RESULTS_REL: ${{ env.MOI_GOV_ARTIFACT_DIR }}/${{ env.MOI_GOV_RESULTS_BASENAME }}
+        run: node "${{ env.MOI_GOV_ARTIFACT_DIR }}/moi-governance-ci-gate.mjs" moi-certification-validate
 
   moi-ledger-render:
     name: moi-ledger-render (dry-run)
@@ -164,26 +134,12 @@ jobs:
     if: always() && needs.governance-core.result != 'cancelled'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: moi-governance-ci-results
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Resolve bundle results path (artifact extract layout)
-        id: bundle_results
-        run: |
-          if [ -f moi-governance-ci-results.json ]; then
-            echo "rel=moi-governance-ci-results.json" >> "$GITHUB_OUTPUT"
-          elif [ -f architecture/scripts/moi/moi-governance-ci-results.json ]; then
-            echo "rel=architecture/scripts/moi/moi-governance-ci-results.json" >> "$GITHUB_OUTPUT"
-          else
-            echo "::error::moi-governance-ci-results.json not found after download-artifact"
-            exit 1
-          fi
+          name: moi-governance-ci-bundle
+          path: ${{ env.MOI_GOV_ARTIFACT_DIR }}
       - name: Assert render dry-run gate (shared results)
         env:
           GITHUB_SHA: ${{ github.sha }}
-          MOI_GOVERNANCE_CI_RESULTS_REL: ${{ steps.bundle_results.outputs.rel }}
-        run: node architecture/scripts/moi/moi-governance-ci-gate.mjs moi-ledger-render
+          MOI_GOVERNANCE_CI_RESULTS_REL: ${{ env.MOI_GOV_ARTIFACT_DIR }}/${{ env.MOI_GOV_RESULTS_BASENAME }}
+        run: node "${{ env.MOI_GOV_ARTIFACT_DIR }}/moi-governance-ci-gate.mjs" moi-ledger-render
