@@ -24,4 +24,4 @@
 - Enabling historical contract flags or production deploy.
 - P8 historical UI (charts).
 
-Independent review: [`P7_PR6_INDEPENDENT_REVIEW_2026-12-17.md`](P7_PR6_INDEPENDENT_REVIEW_2026-12-17.md) **PASS**. Merge attestation MAD-60 + closeout MAD-61 per P7 DAG.
+Independent review: [`P7_PR6_INDEPENDENT_REVIEW_2026-12-17.md`](P7_PR6_INDEPENDENT_REVIEW_2026-12-17.md) **PASS**. **P7-PR6 DAG closed** (MAD-60/MAD-61); **`GATE_PHASE_P7_EXIT`** active on `main`.
