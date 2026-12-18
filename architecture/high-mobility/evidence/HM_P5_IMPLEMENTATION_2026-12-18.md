@@ -3,9 +3,10 @@
 | Field | Value |
 |-------|-------|
 | **Prerequisite** | HM-P5 scope [#2807](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2807); independent reviews [#2810](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2810) |
-| **Branch** | `cursor/hm-p5-implementation-29cb` |
+| **Merge** | [#2814](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2814) squash `3170b4e590d3aaf95e2a778f8bd6519a51c64bec` |
+| **Cert HEAD** | `50d4dcbda2ea7d0e43adc06eb2b6388887fd9152` |
 | **Normative** | [`HM_P5_SCOPE_2026-12-18.md`](HM_P5_SCOPE_2026-12-18.md); NC-08.1; CO-02; HM-F-010 repair |
-| **Status** | **CANDIDATE** — pending merge + cert HEAD |
+| **Status** | **MERGED** on `main` — CI 104/104 (103 pass, 1 skip) @ cert HEAD |
 
 ## Delivered (repository)
 
@@ -36,4 +37,4 @@
 
 ## Certification
 
-Exact-head ~102-check CI on implementation PR HEAD (record merge SHA + tally on merge).
+Exact-head CI on implementation PR HEAD: **104 checks** @ `50d4dcbda` (103 pass, 1 skip); merge SHA `3170b4e5`.

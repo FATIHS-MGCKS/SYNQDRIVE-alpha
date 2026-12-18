@@ -87,4 +87,5 @@
 | [HM_P5_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md](HM_P5_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md) | P5 independent technical review (scope PASS) |
 | [HM_P5_INDEPENDENT_SECURITY_REVIEW_2026-12-18.md](HM_P5_INDEPENDENT_SECURITY_REVIEW_2026-12-18.md) | P5 independent security review (scope PASS) |
 | [HM_P5_IMPLEMENTATION_2026-12-18.md](HM_P5_IMPLEMENTATION_2026-12-18.md) | P5 minimal connectivity + downstream boundary implementation |
+| [HM_P5_PHASE_EXIT_2026-12-18.md](HM_P5_PHASE_EXIT_2026-12-18.md) | HM-P5 phase exit attestation (`HM-P5_PHASE_EXIT=YES`) |
 | [HM_P3_P3E_IMPLEMENTATION_2026-12-16.md](HM_P3_P3E_IMPLEMENTATION_2026-12-16.md) | P3-E implementation slice |
