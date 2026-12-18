@@ -5,6 +5,7 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import {
   DataAuthorizationSourceType,
+  type Prisma,
 } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
 import type { VehicleConnectivityRuntimeState } from '../../vehicles/connectivity/domain/connectivity-domain.types';
@@ -78,7 +79,9 @@ const CONNECTIVITY_RUNTIME_VEHICLE_SELECT = {
     },
   },
   providerConsents: {
-    where: { provider: { in: ['DIMO', 'HIGH_MOBILITY'] } },
+    where: {
+      OR: [{ provider: 'DIMO' }, { provider: 'HIGH_MOBILITY' }],
+    },
     orderBy: { grantedAt: 'desc' as const },
     select: {
       organizationId: true,
@@ -102,7 +105,7 @@ const CONNECTIVITY_RUNTIME_VEHICLE_SELECT = {
       resolvedAt: true,
     },
   },
-} as const;
+} satisfies Prisma.VehicleSelect;
 
 @Injectable()
 export class VehicleConnectivityRuntimeProjectionService {

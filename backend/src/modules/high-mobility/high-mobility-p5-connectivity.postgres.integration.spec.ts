@@ -7,6 +7,7 @@ import {
   DriveType,
   FuelType,
   HealthStatus,
+  HmClearanceStatus,
   PrismaClient,
   ProductSlug,
   VehicleRegistryLifecycle,
@@ -37,7 +38,7 @@ const run = process.env.HM_P5_CONNECTIVITY_PG === '1';
     await prisma?.$disconnect();
   });
 
-  async function seedHmOnlyVehicle(clearanceStatus: string) {
+  async function seedHmOnlyVehicle(clearanceStatus: HmClearanceStatus) {
     const orgId = randomUUID();
     await prisma.organization.create({
       data: {
@@ -102,7 +103,9 @@ const run = process.env.HM_P5_CONNECTIVITY_PG === '1';
   }
 
   it('P5-PG-01 projects HM_ONLY vehicle with approved clearance + latest telemetry', async () => {
-    const { orgId, vehicleId, vin, linkId } = await seedHmOnlyVehicle('APPROVED');
+    const { orgId, vehicleId, vin, linkId } = await seedHmOnlyVehicle(
+      HmClearanceStatus.APPROVED,
+    );
     const now = new Date();
     await prisma.hmLatestTelemetryState.create({
       data: {
@@ -128,7 +131,9 @@ const run = process.env.HM_P5_CONNECTIVITY_PG === '1';
   });
 
   it('P5-PG-02 pending clearance without telemetry stays non-fabricated', async () => {
-    const { orgId, vehicleId } = await seedHmOnlyVehicle('CLEARANCE_PENDING');
+    const { orgId, vehicleId } = await seedHmOnlyVehicle(
+      HmClearanceStatus.CLEARANCE_PENDING,
+    );
     const runtime = await projection.projectForVehicle(orgId, vehicleId);
     expect(runtime.providerLinkState).toBe(ProviderLinkState.REAUTH_REQUIRED);
     expect(runtime.telemetryState).toBe('no_signal');
