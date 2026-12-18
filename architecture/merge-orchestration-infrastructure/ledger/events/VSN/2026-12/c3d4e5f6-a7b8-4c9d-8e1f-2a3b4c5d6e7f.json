@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c3d4e5f6-a7b8-4c9d-8e1f-2a3b4c5d6e7f",
+  "workstream_id": "VSN",
+  "occurred_at": "2026-12-18T10:15:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "VSN-P1-TARGET-ARCHITECTURE",
+      "2026-12-18",
+      "VSN / Vehicle Signal Intelligence (`AUDIT_IN_PROGRESS`)",
+      "PR_TBD",
+      "`SYNQDRIVE_VSN_P1_TARGET_ARCHITECTURE`; two-tab VSN+VSI; VSN-OD-01..10; IMPLEMENTATION_AUTHORIZED=NO",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "Conceptual ontology, mapping registry, UI IA, migration strategy; no catalog freeze",
+      "[`plans/VSN_P1_TARGET_ARCHITECTURE.md`](../../vehicle-signal-intelligence/plans/VSN_P1_TARGET_ARCHITECTURE.md)",
+      "`bash architecture/scripts/validate-module-registry.sh`",
+      "`AWAIT_OWNER_P1_ARCHITECTURE_REVIEW`"
+    ]
+  },
+  "refs": [
+    "architecture/vehicle-signal-intelligence/plans/VSN_P1_TARGET_ARCHITECTURE.md",
+    "architecture/vehicle-signal-intelligence/evidence/p1-target/VSN_P1_OWNER_DECISION_REGISTER.md"
+  ]
+}

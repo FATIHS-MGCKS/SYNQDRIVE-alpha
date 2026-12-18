@@ -4,6 +4,7 @@ Append-only architecture change record.
 
 | Date | Change | Phase | Evidence |
 |------|--------|-------|----------|
+| 2026-12-18 | **VSN P1 target architecture** — ontology, single authority, HM/DIMO reuse, two-tab Master IA, migration phases, VSN-OD-01..10; IMPLEMENTATION_AUTHORIZED=NO | VSN P1 design | [`plans/VSN_P1_TARGET_ARCHITECTURE.md`](../plans/VSN_P1_TARGET_ARCHITECTURE.md) · [`evidence/p1-target/VSN_P1_TARGET_INDEX.md`](../evidence/p1-target/VSN_P1_TARGET_INDEX.md) |
 | 2026-12-18 | **VSN P0 HM architecture alignment** — binding HM plan #2582 / admission #2584 / HM-OWN-01..36; target vs legacy; HM-P4 reuse + VSN handoff; no HM code changes | VSN P0 | [`evidence/p0-reconciliation/P0_HM_ARCHITECTURE_ALIGNMENT.md`](../evidence/p0-reconciliation/P0_HM_ARCHITECTURE_ALIGNMENT.md) |
 | 2026-12-18 | **VSN P0 final audit reconciliation** — merged P0/P0B/adversarial findings; static consumer trace; production FSD attribution; provider gates; dependency gates; IMPLEMENTATION_AUTHORIZED=NO | VSN P0 | [`evidence/p0-reconciliation/P0_FINAL_RECONCILIATION_REPORT.md`](../evidence/p0-reconciliation/P0_FINAL_RECONCILIATION_REPORT.md) |
 | 2026-12-18 | **VSN P0B deep audit gap closure** — machine DIMO/HM/Ruptela inventories, production FSD 56 enumeration, consumer matrix, UI/API contract audit, independent technical/security reviews; IMPLEMENTATION_AUTHORIZED=NO | VSN P0B | [`evidence/p0b/P0B_GATE_CLOSEOUT.md`](../evidence/p0b/P0B_GATE_CLOSEOUT.md) |
