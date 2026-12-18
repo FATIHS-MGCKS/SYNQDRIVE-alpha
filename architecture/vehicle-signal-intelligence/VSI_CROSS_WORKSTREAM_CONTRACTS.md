@@ -106,6 +106,26 @@ Reference: VDC change ledger APDS-9.x evidence; `vsi-apds-consumer.adapter.contr
 
 ---
 
+## High Mobility ↔ VSI (P0 HM alignment — docs only)
+
+**Binding:** HM Master Plan PR [#2582](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2582), Owner admission [#2584](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2584), **HM-OWN-01…36** — see [`evidence/p0-reconciliation/P0_HM_ARCHITECTURE_ALIGNMENT.md`](evidence/p0-reconciliation/P0_HM_ARCHITECTURE_ALIGNMENT.md).
+
+| Party | Owns | Must not own |
+|-------|------|--------------|
+| **HM (Core)** | HM app config, ingest, **HM-P4 normalization**, PG current state + CH history for HM, provenance (`HmTelemetryProvenance`), link-scoped identity guards | `VsiCanonicalSignalKey` mapping; VSI profiles; FSD LISTED/OBSERVED; Master VSI intelligence UX |
+| **VSI/VSN** | Canonical keys; declared/observed profiles; mapping **from** `HmNormalizedTelemetryDto` / projected current state **to** canonical keys; availability intelligence | HM MQTT/REST parsing; duplicate `normalizeHmMqttTelemetryPayload`; HM vehicle registration; HM-P4 writers |
+| **VO** | Exclusive active telemetry provider link per vehicle (**HM-OWN-04** target); provider switch | Signal normalization |
+
+**Empirical path (target):**
+
+```text
+HM ingest → HM-P4 normalize + persist → (approved read ports) → VSI composer (link-scoped) → profiles / FSD inputs
+```
+
+**Forbidden:** VSN implementation PRs that add a parallel HM native parser, second HM app integration, or simultaneous DIMO+HM telemetry normalization owner on one vehicle (**HM-OWN-04**). **HM-OWN-15:** HM-P5 does not deliver VSI profiles — VSN remains a separate admitted workstream.
+
+---
+
 ## Incident / drift escalation
 
 | Symptom | First owner | VSI action |

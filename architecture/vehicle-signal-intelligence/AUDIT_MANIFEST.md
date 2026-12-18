@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Status** | `AUDIT_IN_PROGRESS` |
-| **Production audit** | Not required for P0+P1 schema-only migration (not executed in Production) |
+| **Production audit** | VSN P0/P0B/reconciliation read-only aggregates 2026-12-18; authoritative baseline [`evidence/p0-reconciliation/P0_FINAL_RECONCILIATION_REPORT.md`](evidence/p0-reconciliation/P0_FINAL_RECONCILIATION_REPORT.md); HM binding [`evidence/p0-reconciliation/P0_HM_ARCHITECTURE_ALIGNMENT.md`](evidence/p0-reconciliation/P0_HM_ARCHITECTURE_ALIGNMENT.md) |
 
 ## Entry documents
 

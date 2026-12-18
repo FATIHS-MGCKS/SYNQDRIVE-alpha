@@ -1,0 +1,775 @@
+{
+  "generated_at": "2026-12-18T08:07:43.515Z",
+  "methodology": "Static code path curation for canonical keys; production FSD states from read-only SQL; supplementary rg file hits in P0B_CONSUMER_DEPENDENCY_MATRIX.partial.json",
+  "canonical_keys": [
+    {
+      "signal": "lv_voltage",
+      "usage": "ACTIVE_RUNTIME_USAGE",
+      "modules": [
+        "battery_v2_lv",
+        "vsi_profile",
+        "vsi_composer",
+        "canonical_battery"
+      ],
+      "freshness": "provider_source_timestamp; battery_measurements cadence for LV standby",
+      "units": "volt"
+    },
+    {
+      "signal": "hv_battery_soc",
+      "usage": "ACTIVE_RUNTIME_USAGE",
+      "modules": [
+        "battery_v2_hv",
+        "vsi_profile",
+        "dimo_snapshot_columns"
+      ],
+      "freshness": "sourceTimestamp on VLS",
+      "units": "percent"
+    },
+    {
+      "signal": "hv_charging_active",
+      "usage": "IMPLEMENTED_NOT_ACTIVATED",
+      "modules": [
+        "vsi_registry_only",
+        "dimo_snapshot_query"
+      ],
+      "freshness": "n/a materialization",
+      "units": "dimensionless"
+    },
+    {
+      "signal": "fuel_level_relative",
+      "usage": "ACTIVE_RUNTIME_USAGE",
+      "modules": [
+        "vsi_profile",
+        "energy_events",
+        "vls_columns"
+      ],
+      "freshness": "sourceTimestamp",
+      "units": "percent"
+    },
+    {
+      "signal": "engine_rpm",
+      "usage": "ACTIVE_RUNTIME_USAGE",
+      "modules": [
+        "vsi_profile_cadence_hf",
+        "driving_intelligence_ds4_hf",
+        "clickhouse_hf_points"
+      ],
+      "freshness": "HF trip windows; profile evaluation time vs observation documented UI gap",
+      "units": "rpm"
+    },
+    {
+      "signal": "vehicle_speed",
+      "usage": "ACTIVE_RUNTIME_USAGE",
+      "modules": [
+        "trips",
+        "driving_intelligence",
+        "vsi_profile",
+        "vls_speed_kmh",
+        "clickhouse_snapshots"
+      ],
+      "freshness": "sourceTimestamp",
+      "units": "km/h"
+    },
+    {
+      "signal": "odometer",
+      "usage": "ACTIVE_RUNTIME_USAGE",
+      "modules": [
+        "trips",
+        "rental",
+        "vsi_profile",
+        "vls_odometer_km"
+      ],
+      "freshness": "sourceTimestamp",
+      "units": "km"
+    },
+    {
+      "signal": "position_coordinates",
+      "usage": "ACTIVE_RUNTIME_USAGE",
+      "modules": [
+        "trips",
+        "fleet_map",
+        "vsi_profile",
+        "vls_lat_lon"
+      ],
+      "freshness": "sourceTimestamp",
+      "units": "degree pair"
+    },
+    {
+      "signal": "diagnostic_trouble_code",
+      "usage": "ACTIVE_RUNTIME_USAGE",
+      "modules": [
+        "dtc_module",
+        "vsi_profile",
+        "dtc_01a_bridge"
+      ],
+      "freshness": "bundle or dtc_source_heads",
+      "units": "dimensionless list"
+    },
+    {
+      "signal": "tire_pressure",
+      "usage": "NO_KNOWN_USAGE",
+      "modules": [
+        "tire_health_audit_scripts",
+        "vsi_registry"
+      ],
+      "freshness": "n/a VSI materialization",
+      "units": "pascal family"
+    },
+    {
+      "signal": "warning_indicator",
+      "usage": "ACTIVE_RUNTIME_USAGE",
+      "modules": [
+        "tire_health",
+        "dimo_snapshot"
+      ],
+      "freshness": "sourceTimestamp",
+      "units": "dimensionless"
+    },
+    {
+      "signal": "accelerator_pedal_position",
+      "usage": "IMPLEMENTED_NOT_ACTIVATED",
+      "modules": [
+        "vsi_profile_extractor",
+        "driving_intelligence_requirement_pending"
+      ],
+      "freshness": "empirical when extracted",
+      "units": "percent"
+    },
+    {
+      "signal": "brake_pedal_position",
+      "usage": "PLANNED_USAGE",
+      "modules": [
+        "vsi_registry",
+        "di_consumer_requirement_only"
+      ],
+      "freshness": "n/a",
+      "units": "percent"
+    },
+    {
+      "signal": "trip_activity",
+      "usage": "UNKNOWN_USAGE",
+      "modules": [
+        "vsi_registry_metadata"
+      ],
+      "freshness": "n/a",
+      "units": "n/a"
+    },
+    {
+      "signal": "device_connectivity",
+      "usage": "ACTIVE_RUNTIME_USAGE",
+      "modules": [
+        "vsi_composer",
+        "connectivity_state"
+      ],
+      "freshness": "derived from VLS/poll context",
+      "units": "n/a"
+    },
+    {
+      "signal": "provider_source_timestamp",
+      "usage": "ACTIVE_RUNTIME_USAGE",
+      "modules": [
+        "vsi_composer",
+        "trip_fsm_context",
+        "apds_design_consumer"
+      ],
+      "freshness": "bundle strict advance",
+      "units": "metadata"
+    },
+    {
+      "signal": "provider_last_successful_fetch",
+      "usage": "ACTIVE_RUNTIME_USAGE",
+      "modules": [
+        "vsi_materialization_meta",
+        "quality_classifier"
+      ],
+      "freshness": "wall clock fetch",
+      "units": "metadata"
+    },
+    {
+      "signal": "device_wake_event",
+      "usage": "NO_KNOWN_USAGE",
+      "modules": [
+        "vsi_registry"
+      ],
+      "freshness": "n/a",
+      "units": "event"
+    },
+    {
+      "signal": "device_reconnect_event",
+      "usage": "NO_KNOWN_USAGE",
+      "modules": [
+        "vsi_registry"
+      ],
+      "freshness": "n/a",
+      "units": "event"
+    },
+    {
+      "signal": "provider_catalog_listing",
+      "usage": "ACTIVE_RUNTIME_USAGE",
+      "modules": [
+        "fsd",
+        "p3a_catalog",
+        "preflight"
+      ],
+      "freshness": "preflight checked_at",
+      "units": "metadata"
+    },
+    {
+      "signal": "provider_authorization_result",
+      "usage": "UNKNOWN_USAGE",
+      "modules": [
+        "vsi_registry"
+      ],
+      "freshness": "n/a",
+      "units": "metadata"
+    }
+  ],
+  "production_fsd_signals": [
+    {
+      "signal_name": "__fsd3_declared_catalog_fingerprint__",
+      "production_evidence_states": [
+        "OBSERVED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": true,
+      "usage_class": "PROVIDER_META"
+    },
+    {
+      "signal_name": "cabinDoorRow1DriverSideIsOpen",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "cabinDoorRow1DriverSideWindowIsOpen",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "cabinDoorRow1PassengerSideIsOpen",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "cabinDoorRow1PassengerSideWindowIsOpen",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "cabinDoorRow2DriverSideIsOpen",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "cabinDoorRow2DriverSideWindowIsOpen",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "cabinDoorRow2PassengerSideIsOpen",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "cabinDoorRow2PassengerSideWindowIsOpen",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "chassisAxleRow1WheelLeftTirePressure",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": "tire_pressure",
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "chassisAxleRow1WheelRightTirePressure",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "chassisAxleRow2WheelLeftTirePressure",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "chassisAxleRow2WheelRightTirePressure",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "currentLocationAltitude",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "currentLocationCoordinates",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": "position_coordinates",
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "currentLocationHeading",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "exteriorAirTemperature",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "isIgnitionOn",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "lowVoltageBatteryCurrentVoltage",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": "lv_voltage",
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "obdBarometricPressure",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "obdDTCList",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": "diagnostic_trouble_code",
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "obdDistanceWithMIL",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "obdEngineLoad",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "obdFuelRailPressure",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "obdFuelTypeName",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "obdIntakeTemp",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "obdIsPluggedIn",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "obdLongTermFuelTrim1",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "obdLongTermFuelTrim2",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "obdMAP",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "obdMaxMAF",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "obdOilTemperature",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "obdRunTime",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "obdStatusDTCCount",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "obdThrottlePosition",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainCombustionEngineDieselExhaustFluidLevel",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainCombustionEngineECT",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainCombustionEngineSpeed",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": "engine_rpm",
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainCombustionEngineTPS",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainFuelSystemAbsoluteLevel",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainFuelSystemRelativeLevel",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": "fuel_level_relative",
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainRange",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainTractionBatteryChargingAddedEnergy",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainTractionBatteryChargingChargeCurrentAC",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainTractionBatteryChargingChargeLimit",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainTractionBatteryChargingChargeVoltageUnknownType",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainTractionBatteryChargingIsCharging",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": "hv_charging_active",
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainTractionBatteryChargingIsChargingCableConnected",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainTractionBatteryCurrentPower",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainTractionBatteryStateOfChargeCurrent",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": "hv_battery_soc",
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainTractionBatteryStateOfChargeCurrentEnergy",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainTransmissionActualGear",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainTransmissionActualGearRatio",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainTransmissionTravelledDistance",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": "odometer",
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "powertrainType",
+      "production_evidence_states": [
+        "NOT_EVALUABLE"
+      ],
+      "vsi_canonical_mapping": null,
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    },
+    {
+      "signal_name": "speed",
+      "production_evidence_states": [
+        "DECLARED_ONLY",
+        "DEFERRED"
+      ],
+      "vsi_canonical_mapping": "vehicle_speed",
+      "synthetic_meta": false,
+      "usage_class": "NO_KNOWN_USAGE_UNLESS_MAPPED"
+    }
+  ],
+  "crosswalk_summary": {
+    "canonical_count": 21,
+    "fsd_production_distinct": 56,
+    "fsd_with_canonical_primary_mapping": 11
+  }
+}

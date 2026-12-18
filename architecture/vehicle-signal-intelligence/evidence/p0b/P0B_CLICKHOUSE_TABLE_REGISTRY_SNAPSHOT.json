@@ -1,0 +1,65 @@
+{
+  "generated_at": "2026-12-18T12:00:00.000Z",
+  "source": "backend/src/modules/clickhouse/clickhouse-table-registry.ts",
+  "production_row_counts": "NOT_COLLECTED_P0B",
+  "production_blocker": "clickhouse-client not available on synqdrive-admin PATH during P0B",
+  "tables": [
+    {
+      "table": "telemetry_snapshots",
+      "producer": "ClickHouseTelemetryService.insertSnapshot ← DimoSnapshotProcessor",
+      "readConsumers": [
+        "ClickHouseAnalyticsService.summarizeActivityWindow",
+        "DataAnalyseService",
+        "ActivityWindowDetector"
+      ],
+      "signal_semantics": "DIMO latest-snapshot mirror columns (not 1:1 native name registry in CH DDL — mirrored payload fields)"
+    },
+    {
+      "table": "telemetry_state_changes",
+      "producer": "ClickHouseTelemetryService.detectAndInsertStateChanges",
+      "readConsumers": [
+        "ClickHouseAnalyticsService.findIgnitionSegments",
+        "IgnitionSegmentDetector",
+        "MotionSegmentDetector"
+      ]
+    },
+    {
+      "table": "telemetry_hf_points",
+      "producer": "HfMirrorService (HF_MIRROR_ENABLED)",
+      "readConsumers": [
+        "ClickHouseHfService",
+        "DataAnalyseService",
+        "SignalQualityReadService",
+        "TripEvidenceReadService",
+        "VSI RPM HF cadence (getTripRpmHfPoints)"
+      ],
+      "native_fields": "HF poll field subset — see dimo_queries_hf_poll in P0B_DIMO_SIGNAL_INVENTORY.json"
+    },
+    {
+      "table": "telemetry_hf_events",
+      "producer": "HfMirrorService",
+      "readConsumers": ["ClickHouseHfService", "DataAnalyseService", "TripEvidenceReadService"]
+    },
+    {
+      "table": "telemetry_waypoints",
+      "producer": "WaypointMirrorService (WAYPOINT_MIRROR_ENABLED)",
+      "readConsumers": ["DataAnalyseService", "TripEvidenceReadService"]
+    },
+    {
+      "table": "trip_activity_windows",
+      "producer": "ActivityWindowProducerService (ACTIVITY_WINDOW_MIRROR_ENABLED)",
+      "readConsumers": ["DataAnalyseService"]
+    },
+    {
+      "table": "telemetry_hf_windows",
+      "producer": "HfMirrorService",
+      "readConsumers": ["SignalQualityReadService", "TripEvidenceReadService", "DataAnalyseService"]
+    },
+    {
+      "table": "hm_telemetry_observations",
+      "producer": "HighMobilityTelemetryClickhouseHistoryService",
+      "readConsumers": [],
+      "notes": "HM native paths; no production HM links on cited deploy"
+    }
+  ]
+}

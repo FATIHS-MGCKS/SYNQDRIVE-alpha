@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "1a9b8c7d-6e5f-4a3b-8c1d-0e9f8a7b6c5d",
+  "workstream_id": "VSN",
+  "occurred_at": "2026-12-18T09:45:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "VSN-P0-FINAL-RECONCILIATION",
+      "2026-12-18",
+      "VSN / Vehicle Signal Intelligence (`AUDIT_IN_PROGRESS`)",
+      "[#2800](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2800)",
+      "P0+P0B+adversarial merge; static consumer trace; production FSD attribution; provider/HM gates",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "Authoritative baseline + conditional P0 acceptance recommendation",
+      "[`evidence/p0-reconciliation/P0_FINAL_RECONCILIATION_REPORT.md`](../../vehicle-signal-intelligence/evidence/p0-reconciliation/P0_FINAL_RECONCILIATION_REPORT.md)",
+      "MOI moi-certification-validate; module registry validator",
+      "`AWAIT_OWNER_P0_FINAL_ACCEPTANCE`"
+    ]
+  },
+  "refs": [
+    "architecture/vehicle-signal-intelligence/evidence/p0-reconciliation/P0_FINAL_RECONCILIATION_REPORT.md",
+    "architecture/vehicle-signal-intelligence/evidence/p0-reconciliation/P0_RECONCILIATION_MACHINE_CLOSEOUT.yaml"
+  ]
+}
