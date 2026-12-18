@@ -1,0 +1,26 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f8d9e0f1-a2b3-4c4d-b234-278400000028",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-18T05:35:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P4-P4E-SCOPE-MERGED",
+      "2026-12-18",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "[#2796](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2796)",
+      "squash `ded23034ea1aff754daae894f1fbff1d09cbefdb`; cert HEAD `a45eb10d3`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P4-E scope on `main`",
+      "[`evidence/HM_P4_P4E_SCOPE_2026-12-18.md`](../high-mobility/evidence/HM_P4_P4E_SCOPE_2026-12-18.md)",
+      "CI SUCCESS @ `a45eb10d3` (24 checks)",
+      "P4-E independent reviews"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P4_P4E_SCOPE_2026-12-18.md"
+  ]
+}
