@@ -40,8 +40,8 @@ MQTT reconnect in base service; webhook HMAC fail-closed in production; messageI
 
 ## Current limitations
 
-- Telemetry routing does not call trip/health/battery pipelines.
-- VDC connectivity runtime does not project HM freshness for HM-only vehicles.
+- Telemetry routing does not call trip/health/battery pipelines (P5 negative tests lock boundary).
+- HM-only `connectivityRuntime` projection is **implemented** on `main` (P5); credentialed fleet proof remains deferred (P8).
 - No automated sandbox certification suite.
 
 ## Non-claims
@@ -83,4 +83,5 @@ See `plans/P0_FINDINGS.md` and `contradictions/KNOWLEDGE_GAPS.md`.
 | 2026-12-18 | HM-P4 phase exit | [#2801](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2801) `91a6647c8` — [`evidence/HM_P4_PHASE_EXIT_2026-12-18.md`](evidence/HM_P4_PHASE_EXIT_2026-12-18.md) |
 | 2026-12-18 | HM-P5 scope | [#2807](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2807) `4ea4a4429` — [`evidence/HM_P5_SCOPE_2026-12-18.md`](evidence/HM_P5_SCOPE_2026-12-18.md) |
 | 2026-12-18 | HM-P5 independent reviews | [#2810](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2810) `22a13bff2` — [`evidence/HM_P5_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md`](evidence/HM_P5_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md) |
-| 2026-12-18 | HM-P5 implementation (open) | [`evidence/HM_P5_IMPLEMENTATION_2026-12-18.md`](evidence/HM_P5_IMPLEMENTATION_2026-12-18.md) — branch `cursor/hm-p5-implementation-29cb` |
+| 2026-12-18 | HM-P5 implementation | [#2814](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2814) `3170b4e5` — [`evidence/HM_P5_IMPLEMENTATION_2026-12-18.md`](evidence/HM_P5_IMPLEMENTATION_2026-12-18.md) |
+| 2026-12-18 | HM-P5 phase exit (open) | [`evidence/HM_P5_PHASE_EXIT_2026-12-18.md`](evidence/HM_P5_PHASE_EXIT_2026-12-18.md) — branch `cursor/hm-p5-phase-exit-29cb` |
