@@ -50,4 +50,5 @@
 | 2026-12-18 | P4-D implementation: retention/delete semantics | #2795 `0869dd304`; cert HEAD `539de0c5d` |
 | 2026-12-18 | P4-E scope: DIMO unchanged regression matrix | #2796 `ded23034e`; cert HEAD `a45eb10d3` |
 | 2026-12-18 | P4-E independent reviews (scope PASS) | #2797 `cb9588f4d`; cert HEAD `bd46f4312` |
-| 2026-12-18 | P4-E implementation: DIMO unchanged regression matrix | branch `cursor/hm-p4e-implementation-29cb` (open) |
+| 2026-12-18 | P4-E implementation: DIMO unchanged regression matrix | #2799 `9be3f61e6`; cert HEAD `19a1c2a25` |
+| 2026-12-18 | HM-P4 phase exit attestation | branch `cursor/hm-p4-phase-exit-29cb` (open) |
