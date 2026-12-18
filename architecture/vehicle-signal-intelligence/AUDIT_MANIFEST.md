@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Status** | `AUDIT_IN_PROGRESS` |
-| **Production audit** | Not required for P0+P1 schema-only migration (not executed in Production) |
+| **Production audit** | VSN P0 read-only aggregates 2026-12-18 (no mutations); see [`evidence/VSN_VSI_P0_COMPREHENSIVE_AUDIT_2026-12-18.md`](evidence/VSN_VSI_P0_COMPREHENSIVE_AUDIT_2026-12-18.md) |
 
 ## Entry documents
 
