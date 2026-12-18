@@ -81,10 +81,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Resolve bundle results path (artifact extract layout)
+        id: bundle_results
+        run: |
+          if [ -f moi-governance-ci-results.json ]; then
+            echo "rel=moi-governance-ci-results.json" >> "$GITHUB_OUTPUT"
+          elif [ -f architecture/scripts/moi/moi-governance-ci-results.json ]; then
+            echo "rel=architecture/scripts/moi/moi-governance-ci-results.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::moi-governance-ci-results.json not found after download-artifact"
+            exit 1
+          fi
       - name: Assert ledger gate (shared results)
         env:
           GITHUB_SHA: ${{ github.sha }}
-          MOI_GOVERNANCE_CI_RESULTS_REL: architecture/scripts/moi/moi-governance-ci-results.json
+          MOI_GOVERNANCE_CI_RESULTS_REL: ${{ steps.bundle_results.outputs.rel }}
         run: node architecture/scripts/moi/moi-governance-ci-gate.mjs moi-ledger-validate
 
   moi-security-validate:
@@ -100,10 +111,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Resolve bundle results path (artifact extract layout)
+        id: bundle_results
+        run: |
+          if [ -f moi-governance-ci-results.json ]; then
+            echo "rel=moi-governance-ci-results.json" >> "$GITHUB_OUTPUT"
+          elif [ -f architecture/scripts/moi/moi-governance-ci-results.json ]; then
+            echo "rel=architecture/scripts/moi/moi-governance-ci-results.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::moi-governance-ci-results.json not found after download-artifact"
+            exit 1
+          fi
       - name: Assert security gate (shared results)
         env:
           GITHUB_SHA: ${{ github.sha }}
-          MOI_GOVERNANCE_CI_RESULTS_REL: architecture/scripts/moi/moi-governance-ci-results.json
+          MOI_GOVERNANCE_CI_RESULTS_REL: ${{ steps.bundle_results.outputs.rel }}
         run: node architecture/scripts/moi/moi-governance-ci-gate.mjs moi-security-validate
 
   moi-certification-validate:
@@ -119,10 +141,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Resolve bundle results path (artifact extract layout)
+        id: bundle_results
+        run: |
+          if [ -f moi-governance-ci-results.json ]; then
+            echo "rel=moi-governance-ci-results.json" >> "$GITHUB_OUTPUT"
+          elif [ -f architecture/scripts/moi/moi-governance-ci-results.json ]; then
+            echo "rel=architecture/scripts/moi/moi-governance-ci-results.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::moi-governance-ci-results.json not found after download-artifact"
+            exit 1
+          fi
       - name: Assert certification gate (shared results)
         env:
           GITHUB_SHA: ${{ github.sha }}
-          MOI_GOVERNANCE_CI_RESULTS_REL: architecture/scripts/moi/moi-governance-ci-results.json
+          MOI_GOVERNANCE_CI_RESULTS_REL: ${{ steps.bundle_results.outputs.rel }}
         run: node architecture/scripts/moi/moi-governance-ci-gate.mjs moi-certification-validate
 
   moi-ledger-render:
@@ -138,8 +171,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Resolve bundle results path (artifact extract layout)
+        id: bundle_results
+        run: |
+          if [ -f moi-governance-ci-results.json ]; then
+            echo "rel=moi-governance-ci-results.json" >> "$GITHUB_OUTPUT"
+          elif [ -f architecture/scripts/moi/moi-governance-ci-results.json ]; then
+            echo "rel=architecture/scripts/moi/moi-governance-ci-results.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::moi-governance-ci-results.json not found after download-artifact"
+            exit 1
+          fi
       - name: Assert render dry-run gate (shared results)
         env:
           GITHUB_SHA: ${{ github.sha }}
-          MOI_GOVERNANCE_CI_RESULTS_REL: architecture/scripts/moi/moi-governance-ci-results.json
+          MOI_GOVERNANCE_CI_RESULTS_REL: ${{ steps.bundle_results.outputs.rel }}
         run: node architecture/scripts/moi/moi-governance-ci-gate.mjs moi-ledger-render
