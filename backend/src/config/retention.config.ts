@@ -41,6 +41,8 @@ export default registerAs('retention', () => ({
     tripTrackingRuns: intEnv('RETENTION_TRIP_TRACKING_RUNS_DAYS', 30),
     hmStreamSyncLogs: intEnv('RETENTION_HM_STREAM_SYNC_LOGS_DAYS', 14),
     hmHealthSyncLogs: intEnv('RETENTION_HM_HEALTH_SYNC_LOGS_DAYS', 30),
+    /** HM status audit trail — default disabled; enable via RETENTION_HM_STATUS_HISTORY_DAYS. */
+    hmStatusHistory: intEnv('RETENTION_HM_STATUS_HISTORY_DAYS', 0),
     tripRepairs: intEnv('RETENTION_TRIP_REPAIRS_DAYS', 365),
     refreshTokens: intEnv('RETENTION_REFRESH_TOKENS_DAYS', 30),
 
