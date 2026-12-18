@@ -105,6 +105,18 @@ The first technical review HOLD items that affect security gates are closed in *
 | Production deploy | **NO** |
 | Exact-HEAD CI complete | **NO** at review timestamp (queued checks remain) |
 
+## Post-recovery renewal (2026-12-18 UTC, mechanical)
+
+| Field | Value |
+|-------|-------|
+| **Event** | MCE merge recovery — `origin/main` @ `91a6647c` into PR branch; **no conflicts** |
+| **Post-recovery PR tip** | `123e757bdfe4826202a92c38c9355432b20582d4` |
+| **Security posture vs `ccece720b`** | **Unchanged** on V1.3 governance paths (empty diff) |
+| **Security verdict @ `ccece720b`** | **PASS** — **carried forward** |
+| **Renewal** | Full security re-run **not** required; exact-HEAD CI on new tip + Owner `i18n-governance-authority-change` when applicable |
+
+See [`CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_MERGE_RECOVERY_2026-12-18.md`](CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_MERGE_RECOVERY_2026-12-18.md).
+
 ## Verdict
 
 **PASS**
