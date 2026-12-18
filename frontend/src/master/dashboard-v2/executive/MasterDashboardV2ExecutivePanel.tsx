@@ -135,7 +135,8 @@ function ExecutivePanelHeader({
 }
 
 export function MasterDashboardV2ExecutivePanel({ enabled }: { enabled: boolean }) {
-  const { t, locale } = useLanguage();
+  const { t: translate, locale } = useLanguage();
+  const t = translate as MasterDashboardTranslate;
   const { availability, payload, loading, error, reload } = useMasterDashboardV2Executive(enabled);
 
   const statusMessage = executiveSectionStatusMessage(
