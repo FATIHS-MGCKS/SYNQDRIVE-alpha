@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a3c4d5e6-f7a8-49b0-8c1d-2e3f4a5b6c7d",
+  "workstream_id": "CURSOR",
+  "occurred_at": "2026-12-18T09:00:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "CURSOR-COORD-GOV-V1-3-MODEL-POLICY-OPEN",
+      "2026-12-18",
+      "Platform governance",
+      "[#2802](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2802)",
+      "Amendment V1.3 model policy: Composer 2.5 default; Grok 4.7 escalation + AI reviews; distinct from V1.2 §24–§29",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Owner APPROVED_FOR_PR_PREPARATION; autonomous merge **DENIED**; MCE V1.0–V1.3 preserved",
+      "[`CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md`](evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md)",
+      "exact-head CI on governance PR HEAD",
+      "**MERGE_HOLD** — Owner merge only"
+    ]
+  },
+  "refs": [
+    "architecture/CURSOR_PROJECTS_COORDINATOR.md",
+    "architecture/platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md"
+  ],
+  "predecessor_event_id": "f1a2b3c4-d5e6-4789-a012-3456789abc01"
+}
