@@ -38,6 +38,13 @@ export function normalizeMasterNavLocation(search: string): MasterNavLocationSta
     view = 'high-mobility';
     hmTab = hmTab ?? 'eligibility';
   }
+  if (view === 'high-mobility') {
+    view = 'vehicles';
+    if (!params.get('cvSection')) {
+      params.set('cvSection', 'highMobility');
+    }
+    hmTab = undefined;
+  }
   if (view === 'health-tracking') {
     view = 'architektur';
     archCategory = archCategory ?? 'health';

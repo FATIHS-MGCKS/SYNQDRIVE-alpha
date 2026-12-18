@@ -1248,15 +1248,34 @@ function StreamingTab() {
 
 interface HighMobilityDataViewProps {
   initialTab?: 'vehicles' | 'eligibility' | 'streaming';
+  /** Vehicles hub embed: single-app panels, no parallel registration rail. */
+  embedInVehiclesHub?: boolean;
+  panel?: 'fleet' | 'diagnostics';
 }
 
-export function HighMobilityDataView({ initialTab = 'vehicles' }: HighMobilityDataViewProps) {
-  const [tab, setTab] = useState<'vehicles' | 'eligibility' | 'streaming'>(initialTab);
+export function HighMobilityDataView({
+  initialTab = 'vehicles',
+  embedInVehiclesHub = false,
+  panel,
+}: HighMobilityDataViewProps) {
+  const hubPanel =
+    panel ?? (initialTab === 'streaming' ? 'diagnostics' : initialTab === 'eligibility' ? 'fleet' : 'fleet');
+  const [tab, setTab] = useState<'vehicles' | 'eligibility' | 'streaming'>(
+    embedInVehiclesHub
+      ? hubPanel === 'diagnostics'
+        ? 'streaming'
+        : 'vehicles'
+      : initialTab,
+  );
   const [addVin, setAddVin] = useState('');
   const [addBrand, setAddBrand] = useState('');
   const [showAdd, setShowAdd] = useState(false);
 
   const openAddFromEligibility = (vin: string, brand: string) => {
+    if (embedInVehiclesHub) {
+      toast.message('Use Overview → Register vehicle for SynqDrive onboarding.');
+      return;
+    }
     setAddVin(vin);
     setAddBrand(brand);
     setShowAdd(true);
@@ -1269,8 +1288,9 @@ export function HighMobilityDataView({ initialTab = 'vehicles' }: HighMobilityDa
     { id: 'streaming', label: 'MQTT Diagnostics', icon: <Signal className="w-3 h-3" /> },
   ];
 
-  return (
-    <>
+  const body = (
+  <>
+      {!embedInVehiclesHub ? (
       <MasterPageHeader
         title="High Mobility"
         icon={<Radio className="w-4 h-4" />}
@@ -1286,8 +1306,9 @@ export function HighMobilityDataView({ initialTab = 'vehicles' }: HighMobilityDa
         tabsAriaLabel="High Mobility"
         tabsTestIdPrefix="hm-data"
       />
+      ) : null}
 
-      {/* Domain rules notice */}
+      {!embedInVehiclesHub ? (
       <div className={`flex items-start gap-2.5 px-4 py-3 rounded-xl border text-xs sq-tone-info`}>
         <Shield className="w-4 h-4 mt-0.5 shrink-0" />
         <div>
@@ -1297,13 +1318,15 @@ export function HighMobilityDataView({ initialTab = 'vehicles' }: HighMobilityDa
           Never mix app container credentials, state, or routing.
         </div>
       </div>
+      ) : null}
 
       {tab === 'vehicles' && <VehicleListTab />}
-      {tab === 'eligibility' && <EligibilityTab onAddToList={openAddFromEligibility} />}
+      {!embedInVehiclesHub && tab === 'eligibility' ? (
+        <EligibilityTab onAddToList={openAddFromEligibility} />
+      ) : null}
       {tab === 'streaming' && <DualAppStreamingTab />}
 
-      {/* Add modal from eligibility redirect */}
-      {showAdd && (
+      {!embedInVehiclesHub && showAdd && (
         <AddVehicleModal
           onClose={() => setShowAdd(false)}
           prefillVin={addVin}
@@ -1315,6 +1338,11 @@ export function HighMobilityDataView({ initialTab = 'vehicles' }: HighMobilityDa
           }}
         />
       )}
-    </>
+  </>
   );
+
+  if (embedInVehiclesHub) {
+    return <div data-testid="hm-data-embedded">{body}</div>;
+  }
+  return body;
 }

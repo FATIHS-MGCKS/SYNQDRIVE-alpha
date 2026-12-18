@@ -10,7 +10,7 @@ SynqDrive ships a **dual-app** High Mobility integration (Health + Telemetry) wi
 
 - `HighMobilityModule` — controllers, fleet, registration, ingestion, routing stubs
 - Workers — health polling scheduler, MQTT consumers (leader-guarded)
-- Master Admin — `HighMobilityDataView`, `HighMobilityCompatibilityView`
+- Master Admin — `ConnectedVehiclesHub` (Overview / DIMO / HM / Smartcar-reserved); embedded `HighMobilityDataView` + `HighMobilityCompatibilityView` under HM subview; legacy `?view=high-mobility` redirects into hub (P6)
 
 ## Configuration reachability
 
@@ -87,3 +87,4 @@ See `plans/P0_FINDINGS.md` and `contradictions/KNOWLEDGE_GAPS.md`.
 | 2026-12-18 | HM-P5 phase exit | [#2816](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2816) `9ed375cb9` — [`evidence/HM_P5_PHASE_EXIT_2026-12-18.md`](evidence/HM_P5_PHASE_EXIT_2026-12-18.md); **`HM-P5_PHASE_EXIT=YES`** |
 | 2026-12-18 | HM-P6 scope | [#2819](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2819) `3aacf9aaa` — [`evidence/HM_P6_SCOPE_2026-12-18.md`](evidence/HM_P6_SCOPE_2026-12-18.md) |
 | 2026-12-18 | HM-P6 independent reviews (open) | [`evidence/HM_P6_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md`](evidence/HM_P6_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md) — branch `cursor/hm-p6-independent-reviews-29cb` |
+| 2026-12-18 | HM-P6 implementation (open) | [`evidence/HM_P6_IMPLEMENTATION_2026-12-18.md`](evidence/HM_P6_IMPLEMENTATION_2026-12-18.md) — `cursor/hm-p6-implementation-29cb` |

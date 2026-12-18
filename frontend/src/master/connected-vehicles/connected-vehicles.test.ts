@@ -23,6 +23,17 @@ describe('connected-vehicles cv.utils', () => {
     expect(loc.vehicleId).toBe('abc');
   });
 
+  it('maps legacy high-mobility view to highMobility section', () => {
+    const loc = readCvLocation('?view=high-mobility');
+    expect(loc.section).toBe('highMobility');
+    expect(loc.provider).toBe('hm');
+  });
+
+  it('maps cvProvider dimo filter from URL', () => {
+    const loc = readCvLocation('?view=vehicles&cvSection=dimo&cvProvider=dimo');
+    expect(loc.provider).toBe('dimo');
+  });
+
   it('builds operational query from url state', () => {
     const q = urlToCvQuery({ cvPage: '2', cvAttention: 'true', cvRegistrationState: 'unregistered' });
     expect(q.page).toBe(2);

@@ -15,6 +15,8 @@ interface ConnectedVehiclesOverviewViewProps {
   onGoVehicles: (filters?: Record<string, string>) => void;
   onOpenVehicle: (vehicleId: string | null, dimoVehicleId: string | null) => void;
   onGoPlatformHealth: () => void;
+  onRegisterVehicle: () => void;
+  onOpenAdvancedImport: () => void;
 }
 
 const TELEMETRY_ORDER = ['live', 'standby', 'signal_delayed', 'offline', 'no_signal'] as const;
@@ -27,6 +29,8 @@ export function ConnectedVehiclesOverviewView({
   onGoVehicles,
   onOpenVehicle,
   onGoPlatformHealth,
+  onRegisterVehicle,
+  onOpenAdvancedImport,
 }: ConnectedVehiclesOverviewViewProps) {
   const { t } = useLanguage();
 
@@ -69,6 +73,15 @@ export function ConnectedVehiclesOverviewView({
 
   return (
     <div className="space-y-5" data-testid="cv-overview">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <Button type="button" onClick={onRegisterVehicle} data-testid="cv-overview-register-cta">
+          {t('master.cv.hub.registerPrimary')}
+        </Button>
+        <Button type="button" variant="outline" onClick={onOpenAdvancedImport}>
+          {t('master.cv.hub.importAdvanced')}
+        </Button>
+      </div>
+
       {overview.platformDimoDegraded ? (
         <div
           className="surface-premium border border-[color:var(--status-critical)]/30 p-4 flex flex-col sm:flex-row sm:items-center gap-3"

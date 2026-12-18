@@ -1,11 +1,52 @@
 import type { StatusTone } from '../../components/patterns';
 import type {
+  CvProvider,
   CvSection,
   IntegrationConnectivity,
   TelemetryFreshness,
   VehicleAttentionSeverity,
+  VehicleOperationalRowDto,
   VehiclesOperationalQuery,
 } from './types';
+
+const CV_SECTIONS: CvSection[] = [
+  'overview',
+  'dimo',
+  'highMobility',
+  'smartcar',
+  'vehicles',
+  'import',
+];
+
+export function normalizeCvSection(raw: string | null, viewParam?: string | null): CvSection {
+  if (viewParam === 'high-mobility' && (!raw || raw === 'overview')) {
+    return 'highMobility';
+  }
+  if (!raw) return 'overview';
+  if (raw === 'high-mobility') return 'highMobility';
+  if (CV_SECTIONS.includes(raw as CvSection)) return raw as CvSection;
+  return 'overview';
+}
+
+export function cvProviderForSection(section: CvSection): CvProvider | null {
+  if (section === 'dimo') return 'dimo';
+  if (section === 'highMobility') return 'hm';
+  if (section === 'smartcar') return 'smartcar';
+  return null;
+}
+
+export function matchesCvProvider(row: VehicleOperationalRowDto, provider: CvProvider): boolean {
+  if (provider === 'dimo') {
+    return row.dimoLinkStatus === 'linked' || Boolean(row.dimoVehicleId);
+  }
+  if (provider === 'hm') {
+    return row.integrationConnectivity !== 'none';
+  }
+  if (provider === 'smartcar') {
+    return false;
+  }
+  return true;
+}
 
 const ATTENTION_LABELS: Record<string, string> = {
   MAPPING_CONFLICT: 'Zuordnungskonflikt',
@@ -69,14 +110,22 @@ export function readCvLocation(search: string): {
   vehicleId: string | null;
   dimoVehicleId: string | null;
   organizationId: string | null;
+  provider: CvProvider | null;
 } {
   const p = new URLSearchParams(search);
-  const section = (p.get('cvSection') as CvSection) ?? 'overview';
+  const viewParam = p.get('view') ?? p.get('masterView');
+  const section = normalizeCvSection(p.get('cvSection'), viewParam);
+  const providerParam = p.get('cvProvider') as CvProvider | null;
+  const provider =
+    providerParam === 'dimo' || providerParam === 'hm' || providerParam === 'smartcar'
+      ? providerParam
+      : cvProviderForSection(section);
   return {
-    section: section === 'vehicles' || section === 'import' ? section : 'overview',
+    section,
     vehicleId: p.get('vehicleId'),
     dimoVehicleId: p.get('dimoVehicleId'),
     organizationId: p.get('organizationId'),
+    provider,
   };
 }
 
@@ -92,6 +141,7 @@ export function readCvListStateFromUrl(): Record<string, string> {
     'cvAttention',
     'cvSort',
     'cvRegistryLifecycle',
+    'cvProvider',
     'organizationId',
   ];
   const state: Record<string, string> = {};
@@ -144,6 +194,7 @@ export function writeCvListStateToUrl(state: Record<string, string | undefined>,
     'cvAttention',
     'cvSort',
     'cvRegistryLifecycle',
+    'cvProvider',
     'organizationId',
   ];
   for (const k of keys) p.delete(k);
@@ -162,7 +213,11 @@ export function syncCvSectionUrl(
   if (typeof window === 'undefined') return;
   const p = new URLSearchParams(window.location.search);
   p.set('view', 'vehicles');
+  p.delete('hmTab');
   p.set('cvSection', section);
+  const provider = cvProviderForSection(section);
+  if (provider) p.set('cvProvider', provider);
+  else p.delete('cvProvider');
   if (opts?.vehicleId) {
     p.set('vehicleId', opts.vehicleId);
     p.delete('dimoVehicleId');

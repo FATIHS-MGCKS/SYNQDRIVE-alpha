@@ -77,6 +77,7 @@ import { masterCreditManagementDe } from './master.creditManagement.de';
 import { masterBillingInvoicesDe } from './master.billing.invoices.de';
 import { masterBillingPricingDe } from './master.billing.pricing.de';
 import { masterRegistrationBrakeDe } from './master.registration.brake.de';
+import { masterCvHubP6De } from './master.cv.hub.p6.i18n';
 import { masterCvTechnicalSpecsDe } from './master.cv.technicalSpecs.de';
 import { masterCvDimoPrivilegeDe } from './master.cv.dimoPrivilege.de';
 import { masterCvOemSpecsDe } from './master.cv.oemSpecs.de';
@@ -6055,6 +6056,7 @@ export const de: Record<TranslationKey, string> = {
   ...masterBillingInvoicesDe,
   ...masterBillingPricingDe,
   ...masterRegistrationBrakeDe,
+  ...masterCvHubP6De,
   ...masterCvTechnicalSpecsDe,
   ...masterCvDimoPrivilegeDe,
   ...masterCvOemSpecsDe,

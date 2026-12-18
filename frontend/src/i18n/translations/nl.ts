@@ -21,6 +21,7 @@ import { masterProductCatalogNl } from './master.productCatalog.nl';
 import { masterCreditManagementNl } from './master.creditManagement.nl';
 import { masterBillingInvoicesNl } from './master.billing.invoices.nl';
 import { masterBillingPricingNl } from './master.billing.pricing.nl';
+import { masterCvHubP6Nl } from './master.cv.hub.p6.i18n';
 import { masterCvTechnicalSpecsNl } from './master.cv.technicalSpecs.nl';
 import { masterCvDimoPrivilegeNl } from './master.cv.dimoPrivilege.nl';
 import { masterCvOemSpecsNl } from './master.cv.oemSpecs.nl';
@@ -235,6 +236,7 @@ export const nl = {
   ...masterCreditManagementNl,
   ...masterBillingInvoicesNl,
   ...masterBillingPricingNl,
+  ...masterCvHubP6Nl,
   ...masterCvTechnicalSpecsNl,
   ...masterCvDimoPrivilegeNl,
   ...masterCvOemSpecsNl,

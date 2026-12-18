@@ -9,8 +9,12 @@ describe('master-nav-url', () => {
 
   it('redirects legacy hm-compatibility to high-mobility eligibility tab', () => {
     const loc = normalizeMasterNavLocation('?view=hm-compatibility');
-    expect(loc.view).toBe('high-mobility');
-    expect(loc.hmTab).toBe('eligibility');
+    expect(loc.view).toBe('vehicles');
+  });
+
+  it('redirects legacy high-mobility view to vehicles hub HM section', () => {
+    const loc = normalizeMasterNavLocation('?view=high-mobility');
+    expect(loc.view).toBe('vehicles');
   });
 
   it('redirects health-tracking to architektur health category', () => {
