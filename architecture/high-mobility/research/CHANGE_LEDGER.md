@@ -55,4 +55,4 @@
 | 2026-12-18 | HM-P5 scope: minimal connectivity + downstream boundary | [#2807](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2807) `4ea4a4429`; cert HEAD `913c7aaca` |
 | 2026-12-18 | HM-P5 independent reviews (scope PASS) | [#2810](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2810) `22a13bff2`; cert HEAD `3a6d57e4a` |
 | 2026-12-18 | HM-P5 implementation: HM connectivityRuntime bridge + negative tests | [#2814](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2814) `3170b4e5`; cert HEAD `50d4dcbda` |
-| 2026-12-18 | HM-P5 phase exit attestation | branch `cursor/hm-p5-phase-exit-29cb` (open) — [`evidence/HM_P5_PHASE_EXIT_2026-12-18.md`](../evidence/HM_P5_PHASE_EXIT_2026-12-18.md) |
+| 2026-12-18 | HM-P5 phase exit attestation | [#2816](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2816); cert HEAD `9d53783c6` — [`evidence/HM_P5_PHASE_EXIT_2026-12-18.md`](../evidence/HM_P5_PHASE_EXIT_2026-12-18.md) |

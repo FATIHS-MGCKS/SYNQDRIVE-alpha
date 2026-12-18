@@ -9,14 +9,14 @@
       "HM-P5-PHASE-EXIT-MERGED",
       "2026-12-18",
       "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
-      "(PR pending)",
-      "merge pending; attestation on squash",
+      "[#2816](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2816)",
+      "PR HEAD `9d53783c6f24797a0dcd5f3322e05edf282e594e`; squash on merge",
       "**MERGED**",
       "**NO**",
       "**NOT_CLAIMED**",
       "`HM-P5_PHASE_EXIT=YES` on `main`",
       "[`evidence/HM_P5_PHASE_EXIT_2026-12-18.md`](../high-mobility/evidence/HM_P5_PHASE_EXIT_2026-12-18.md)",
-      "scope-class CI pending @ PR HEAD",
+      "scope-class CI SUCCESS @ `9d53783c6` (27 checks; 24 pass, 3 skip)",
       "HM-P6 scope admission"
     ]
   },
