@@ -159,9 +159,15 @@ Warnings TR-13–TR-20 should be closed in the same text pass; they are not inde
 - The amendment does **not** modify MCE V1.0–V1.3 scripts or playbooks.
 - Numbering the model-policy amendment **V1.3** is correct. Colliding with V1.2 §24–§29 would have been FAIL; that collision was avoided.
 
+## Remediation follow-up (implementer, same PR branch)
+
+Blocking items TR-01–TR-12 addressed in subsequent commits: §29.1 pillar A, §7.2 scope/timing/grandfathering, §22.3 + §22.1 checkpoints, §6.2 `blocker_id`, §21 wording, §6.1 table, Owner-only human review, AGENTS.md + master plan + PROGRESS_LEDGER row, §15.4 activation checklist.
+
+**Independent re-review of remediated HEAD:** Owner or new Grok 4.7 reviewer run on final PR HEAD before merge recommended.
+
 ## Verdict
 
-**HOLD**
+**HOLD** (initial review of first diff only)
 
 The draft is directionally additive and correctly numbered **V1.3** rather than colliding with ACTIVE V1.2 §24–§29. MCE V1.0–V1.3 is preserved on this diff. The text is **not** ready for Owner merge: binding language still permits delayed or skipped Grok review, Coordinator-shaped self-review, and repeated Grok escalation, and ACTIVE §29.1 still says the Coordinator document is V1.1+V1.2 only.
 
