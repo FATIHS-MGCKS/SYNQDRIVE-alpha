@@ -61,18 +61,21 @@ const run = process.env.HM_P4D_RETENTION_DELETE_PG === '1';
         isDuplicate: false,
       },
     });
-    await prisma.$executeRawUnsafe(
-      `UPDATE high_mobility_stream_sync_logs SET created_at = $1::timestamptz WHERE message_id = $2`,
-      tenDaysAgo.toISOString(),
-      oldMsg,
-    );
+    await prisma.highMobilityStreamSyncLog.update({
+      where: { uq_hm_stream_message_id: oldMsg },
+      data: { createdAt: tenDaysAgo },
+    });
 
     const results = await scheduler.runOnce('manual');
     const hmResult = results.find(r => r.table === 'high_mobility_stream_sync_logs');
     expect(hmResult?.deleted ?? 0).toBeGreaterThanOrEqual(1);
 
-    const oldRow = await prisma.highMobilityStreamSyncLog.findUnique({ where: { messageId: oldMsg } });
-    const newRow = await prisma.highMobilityStreamSyncLog.findUnique({ where: { messageId: newMsg } });
+    const oldRow = await prisma.highMobilityStreamSyncLog.findUnique({
+      where: { uq_hm_stream_message_id: oldMsg },
+    });
+    const newRow = await prisma.highMobilityStreamSyncLog.findUnique({
+      where: { uq_hm_stream_message_id: newMsg },
+    });
     expect(oldRow).toBeNull();
     expect(newRow).not.toBeNull();
   });
