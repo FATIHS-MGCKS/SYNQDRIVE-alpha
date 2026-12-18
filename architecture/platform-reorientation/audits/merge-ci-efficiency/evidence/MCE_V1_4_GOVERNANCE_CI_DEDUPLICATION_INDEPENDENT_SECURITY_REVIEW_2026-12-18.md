@@ -204,3 +204,165 @@ ARCHITECTURE_GOVERNANCE
 - registry_review: NOT_APPLICABLE
 - reason: independent security-review evidence only; no module implementation or registry metadata change
 ```
+
+---
+
+## REREVIEW_2026-12-18
+
+| Field | Value |
+|-------|--------|
+| **Operation** | `SYNQDRIVE_MCE_V1_4_GOVERNANCE_CI_DEDUPLICATION` |
+| **Date** | 2026-12-18 (Europe/Berlin) |
+| **Reviewer role** | Independent security re-review after artifact/gate fixes (**not** the implementer; **no merge**) |
+| **PR** | [#2805](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2805) |
+| **Head branch** | `cursor/mce-v1-4-governance-ci-dedup-b2f6` |
+| **Exact HEAD reviewed** | `53ceb388f2d117dc654d81ca109cce3a9120fcd1` |
+| **HOLD-fix commits on that SHA** | `b48899736260eceed3088c789b6e6a379a53ce64` (artifact path, path filters, certification attestation, gate fail-closed); `53ceb388f2d117dc654d81ca109cce3a9120fcd1` (stop tracking generated results JSON) |
+| **Base (`origin/main`)** | `d5d41be8e0dd286a4b660c3eae0b92d3449f1434` |
+| **PR merge ref exercised by CI** | `25f1632f5f599f6a52b68277a65429e5a57f9fc5` |
+| **Exact-HEAD governance run** | [50283791675](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/50283791675) |
+| **Prior security HOLD** | this file, verdict on `e42ee4c7dca1cec8e805446f6cd7893b020e8eb8` |
+| **Reviewer execution** | Cloud Agent `bc-9c7f26ba-b08e-50e0-a7d9-d5546367721b` (`https://cursor.com/agents/bc-9c7f26ba-b08e-50e0-a7d9-d5546367721b`) |
+| **Implementer execution** | Cloud Agent `bc-01a2665c-0986-7b77-9026-6223135cb2f6` — **excluded** |
+| **Prior security reviewer** | Cloud Agent `bc-15734d11-87fd-5964-9c3a-61141498bf82` — **excluded** |
+| **`reviewer_model_verified`** | **YES** — `cursor-cloud` `run-info` returned `originalModelName: grok-4.7-high` |
+| **Technical rereview on branch** | [`MCE_V1_4_GOVERNANCE_CI_DEDUPLICATION_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md`](MCE_V1_4_GOVERNANCE_CI_DEDUPLICATION_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md) — **HOLD** on `53ceb388f`; this security record is independent |
+| **Verdict** | **HOLD** |
+
+This re-review does **not** authorize merge, deploy, or MOI runtime reactivation. Original HOLD text above is preserved.
+
+Later branch commits after `53ceb388f` (`26a82df6d` technical rereview, `0fdbc4d2b` / `8a12d3207` artifact-path follow-ups) are **out of scope** for this requested SHA. They are not reviewed here.
+
+### Independence attestation
+
+1. This execution did **not** author the V1.4 CI consolidation or the HOLD-fix commits on `53ceb388f`.
+2. Reviewer agent id `bc-9c7f26ba-b08e-50e0-a7d9-d5546367721b` **≠** implementer `bc-01a2665c-0986-7b77-9026-6223135cb2f6` and **≠** prior security reviewer `bc-15734d11-87fd-5964-9c3a-61141498bf82`.
+3. Writing this evidence section is the review deliverable. No workflow, validator, or secret material was changed by this reviewer.
+
+### Method
+
+- Checked out `53ceb388f` and compared `origin/main...53ceb388f` plus `72913c7c0..53ceb388f`.
+- Re-read `.github/workflows/moi-governance-validate.yml`, `moi-governance-ci-bundle.mjs`, `moi-governance-ci-gate.mjs`, `moi-certification-validate.mjs`, and the four deleted `origin/main` workflow path filters.
+- Compared security-validator blobs against `origin/main`.
+- Re-ran local validators and adversarial gate fixtures (SHA mismatch, missing SHA, skip, partial bundle, missing artifact, Actions fail-closed).
+- Forced a local security-validator failure and confirmed certification is marked `fail`.
+- Inspected exact-HEAD run [50283791675](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/50283791675), downloaded artifact `17220313884`, and read all four preserved gate job logs.
+- Secret-scanned the workflow (`permissions: contents: read`; no `secrets.*`).
+
+### HOLD-fix matrix
+
+| Prior item | Re-review result | Evidence |
+|------------|------------------|----------|
+| HOLD-S1 shared results artifact not published | **HOLD** (upload repaired; gate consumption still broken) | Non-hidden file uploaded (415 bytes). `download-artifact@v4` extracts basename at workspace root. Gate reads nested path and fails closed. |
+| HOLD-S2 gate can green without overall bundle pass | **PASS** in producer + gate script; **not exercised live** | Security/certification `skip` now exit 1. Certification waits for ledger + security. Live gates never read the JSON. |
+| HOLD-S3 certification identity skipped the chain | **PASS** (bundle semantics) | Bundle runs ledger + security, then `moi-certification-validate.mjs` with `MOI_GOVERNANCE_CI_BUNDLE_ATTEST=1`. Forced security fail → certification `fail`. |
+| HOLD-S4 credential / retirement trigger coverage | **PASS** | PR and `main` push filters include `.github/workflows/moi-*.yml`; push also includes `architecture/scripts/moi/**`. |
+| HOLD-S5 / missing SHA fail-open | **PASS** in Actions | `GITHUB_ACTIONS=true` + missing/invalid `GITHUB_SHA` or missing payload `head_sha` → exit 1. |
+| No new secrets / tokens / credentials | **PASS** | Workflow still `contents: read`. Live job token: `Contents: read`, `Metadata: read`. |
+| MOI runtime remains RETIRED | **PASS** | `CURRENT_STATE.md` still `RETIRED_NOT_ACTIVATED`. Live bundle: `verify-moi-runtime-retired: OK`. |
+
+### HOLD-R1 — Gate jobs cannot consume the uploaded results artifact
+
+HOLD-S1’s hidden-file defect is repaired on `53ceb388f`:
+
+- Bundle writes `architecture/scripts/moi/moi-governance-ci-results.json`. `.gitignore` lists that basename. `53ceb388f` removed the accidentally tracked `.moi-governance-ci-results.json` from `b48899736`. HEAD tree tracks no results JSON.
+- Exact-HEAD `governance-core` ([job 155096445350](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/50283791675/job/155096445350)) concluded **success**.
+- Upload log: `With the provided path, there will be 1 file uploaded`; artifact ID `17220313884`; size 415 bytes. Run artifacts API `total_count=1`.
+- Downloaded zip member is a single root file: `moi-governance-ci-results.json`. Payload: `head_sha=25f1632f5f599f6a52b68277a65429e5a57f9fc5`, all four checks `pass`.
+- Bundle log: ledger layer (a) 108/108; `verify-moi-runtime-retired: OK`; `workflow-credential-audit: OK`; `moi-security-validate: OK`; `moi-certification-validate: OK (governance-only; bundle attestation)`.
+
+The preserved security gate still cannot consume that artifact. `actions/upload-artifact@v4` stores a single-file path by **basename**. `actions/download-artifact@v4` without `path:` extracts into the workspace root. Gate jobs then set:
+
+`MOI_GOVERNANCE_CI_RESULTS_REL: architecture/scripts/moi/moi-governance-ci-results.json`
+
+Exact-HEAD `moi-security-validate` ([job 155097276768](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/50283791675/job/155097276768)):
+
+- `download-artifact` **success**
+- Gate **failure**:
+
+```
+moi-governance-ci-gate: missing bundle results at architecture/scripts/moi/moi-governance-ci-results.json
+```
+
+The same missing-path failure is confirmed on:
+
+| Check | Job | Conclusion |
+|-------|-----|------------|
+| `moi-ledger-validate` | [155097276707](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/50283791675/job/155097276707) | **failure** |
+| `moi-security-validate` | [155097276768](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/50283791675/job/155097276768) | **failure** |
+| `moi-certification-validate` | [155097276752](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/50283791675/job/155097276752) | **failure** |
+| `moi-ledger-render (dry-run)` | [155097276736](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/50283791675/job/155097276736) | **failure** |
+
+This fail-closed outcome does **not** green the preserved checks. It also means the shared-artifact security gate is still not an operating control on this SHA: `governance-core` success is not evidence that `moi-security-validate` consumed a passing bundle.
+
+Residual hardening (non-blocking relative to HOLD-R1): live upload still resolved `if-no-files-found: warn`. Original HOLD asked for `error`.
+
+Required repair (not applied by this reviewer): make the download destination and `MOI_GOVERNANCE_CI_RESULTS_REL` the same location.
+
+### Closed prior HOLD items (script / trigger / producer)
+
+**HOLD-S2.** Gate now accepts `skip` only for `moi-ledger-render` when the message includes `not required on push`. Local fixtures: security skip → exit 1; certification skip → exit 1; unexpected render skip → exit 1. Push-event bundle still emits the allowed render skip and the gate accepts it.
+
+**HOLD-S3.** `moi-certification-validate.mjs` blob changed (`1bc935e62fcf586f6ab54b1c43db0554acf9a48b` vs `main` `3c6dc0e34a33c2d8e87e912ac517bc46bb9b38b1`) to add the attest short-circuit. Standalone invocation without the env still chains ledger → retirement → security. Bundle attests only after ledger + security pass. Local forced `moi-security-validate` failure produced certification `fail` (`certification requires ledger + security bundle checks pass`) and both gates exited 1.
+
+Residual (non-blocking relative to HOLD-R1): each gate still trusts only its own JSON entry. A hand-edited payload could mark certification `pass` independently; the live bundle writer does not emit that combination. Attest env is a local footgun if invoked outside the bundle; CI gate jobs do not set it.
+
+**HOLD-S4.** Consolidated PR paths now include `.github/workflows/moi-*.yml` and `ledger/**`. Push paths include `architecture/scripts/moi/**` and `moi-*.yml`. That restores the retired-stub security trigger that the first review found missing.
+
+**SHA binding.** With `GITHUB_ACTIONS=true`: missing `GITHUB_SHA` → exit 1; invalid `GITHUB_SHA=local` → exit 1; missing payload `head_sha` → exit 1; present unequal SHAs → exit 1; matching 40-hex SHA + `pass` → exit 0. Outside Actions, missing SHA remains fail-open; live PR jobs set `GITHUB_ACTIONS=true`. Recorded SHA is still the merge commit (`25f1632f…`), consistent within a run, not `pull_request.head.sha`.
+
+### Unchanged security validators
+
+| File | Blob vs `origin/main` |
+|------|------------------------|
+| `moi-security-validate.mjs` | identical `3c85d70221315d1cba08eb179a778e9c720f4efd` |
+| `workflow-credential-audit.mjs` | identical `982d4a075a844eca873c829bd86216748bb74250` |
+| `verify-moi-runtime-retired.mjs` | identical `8e66860505ef467ca5a3e38c29bdf50f57a58297` |
+| `moi-runtime-retired-guard.mjs` | identical `4d4e9fe3be70e081ef2992c404e6329507ac12bd` |
+| `moi-certification-validate.mjs` | **changed** (attest branch only) |
+
+### Local command evidence
+
+```
+node architecture/scripts/moi/moi-security-validate.mjs
+  verify-moi-runtime-retired: OK
+  workflow-credential-audit: OK
+  moi-security-validate: OK (ledger governance; MOI runtime retired)
+
+node architecture/scripts/moi/moi-certification-validate.mjs
+  moi-ledger-validate: OK layer=a fragments=108 events=108
+  verify-moi-runtime-retired: OK
+  moi-security-validate: OK
+  moi-certification-validate: OK (governance-only)
+
+MOI_GOVERNANCE_CI_BUNDLE_ATTEST=1 node architecture/scripts/moi/moi-certification-validate.mjs
+  moi-certification-validate: OK (governance-only; bundle attestation)
+
+node --test architecture/scripts/moi/moi-governance-ci-bundle.test.mjs
+  2/2 PASS  (pass entry; fail entry only — skip/SHA fixtures still uncovered by committed tests)
+```
+
+### Out of scope / non-claims
+
+- This re-review does not merge PR #2805.
+- Later SHAs after `53ceb388f` are not attested here.
+- GitHub branch protection / ruleset mutation was not performed.
+- `i18n-authority-protection` `startup_failure` on `pull_request_target` remains a pre-existing workflow condition.
+
+### Verdict
+
+**HOLD** — do not merge `53ceb388f2d117dc654d81ca109cce3a9120fcd1`.
+
+Blocking security item:
+
+1. Shared results artifact uploads, but preserved gate jobs (including `moi-security-validate`) look at `architecture/scripts/moi/moi-governance-ci-results.json` after `download-artifact@v4` extracts `moi-governance-ci-results.json` at the workspace root. All four mandatory governance checks are red on exact HEAD.
+
+Closed relative to the prior HOLD, and **not** sufficient to override HOLD-R1: path-filter union; certification attestation after ledger + security; unexpected-`skip` rejection; Actions `head_sha` fail-closed; non-hidden artifact upload; unchanged scanner scripts; no new secrets; MOI runtime remains RETIRED.
+
+```
+ARCHITECTURE_GOVERNANCE
+- substantive_change: NO
+- registry_review: NOT_APPLICABLE
+- reason: independent security re-review evidence only; no module implementation or registry metadata change
+```
+
