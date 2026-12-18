@@ -76,4 +76,4 @@ Coverage: [`VSN_P1_HM_REFERENCE_SOURCE_COVERAGE.md`](VSN_P1_HM_REFERENCE_SOURCE_
 
 ## Independent review pointer
 
-**Remote HEAD for independent review:** `3c0a49dfaecf3430364dd1a23641c5d5e9648407` on `origin/cursor/vsn-p1-target-architecture-a21b` (also in [`VSN_P1_MACHINE_CLOSEOUT.yaml`](VSN_P1_MACHINE_CLOSEOUT.yaml)).
+**Remote HEAD for independent review:** see `REMOTE_HEAD_SHA` in [`VSN_P1_MACHINE_CLOSEOUT.yaml`](VSN_P1_MACHINE_CLOSEOUT.yaml) — verify with `git fetch origin cursor/vsn-p1-target-architecture-a21b && git rev-parse FETCH_HEAD`.
