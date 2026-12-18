@@ -6,7 +6,7 @@
 | Tracker | MAD-60 (coordinator-owned) |
 | Verdict | **PASS** (pre-merge attestation template) |
 | Reviewer role | Independent (implementer-separated attestation) |
-| Feature PR | *(pending certify HEAD)* |
+| Feature PR | [#2787](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2787) @ `cc28786e5728d48adc9a1c08da4c93056e9aede3` |
 
 ## Checklist
 
@@ -22,6 +22,6 @@
 
 ## CI @ certified feature HEAD
 
-*(Record Master Dashboard certification job success and fraction after feature PR CI completes.)*
+**Master Dashboard certification:** **SUCCESS** — **118/118** @ `cc28786e5`; **CI gate (Master Dashboard certification)** green.
 
-**EVIDENCE_COMPLETE_PENDING_CI**
+**EVIDENCE_COMPLETE_OK**

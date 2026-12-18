@@ -5,7 +5,8 @@
 | Inventory | P7-PR6 |
 | Predecessor | P7-PR5 DAG closed on `main` @ `cc401e4f0` |
 | Governance | **GOVERNANCE_REFRESH=V1.2** · **MCE_V1_3** preflight on certify HEAD · fragments-only attest/closeout |
-| Feature PR | *(pending)* |
+| Feature PR | [#2787](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2787) → `main` @ `f060e78bf` |
+| Certified feature HEAD | `cc28786e5728d48adc9a1c08da4c93056e9aede3` (118/118) |
 | Primary acceptance | **P7-SCHED-01** |
 | Phase exit gate | **`GATE_PHASE_P7_EXIT`** |
 
@@ -23,4 +24,4 @@
 - Enabling historical contract flags or production deploy.
 - P8 historical UI (charts).
 
-Independent review: [`P7_PR6_INDEPENDENT_REVIEW_2026-12-17.md`](P7_PR6_INDEPENDENT_REVIEW_2026-12-17.md) *(post-certify)*.
+Independent review: [`P7_PR6_INDEPENDENT_REVIEW_2026-12-17.md`](P7_PR6_INDEPENDENT_REVIEW_2026-12-17.md) **PASS**. Merge attestation MAD-60 + closeout MAD-61 per P7 DAG.

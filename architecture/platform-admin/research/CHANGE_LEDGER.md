@@ -2,6 +2,8 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-17 | P7-PR6 merge attestation (MAD-60); MOI `a8b9c0d1` fragments-only | attest PR |
+| 2026-12-17 | P7-PR6 merged #2787 → `f060e78bf` on `main`; MD gate @ `cc28786e5` | `main` |
 | 2026-12-17 | P7-PR6 scheduler leadership + GATE_PHASE_P7_EXIT; MOI `f7a8b9c0` OPEN | feature PR |
 | 2026-12-17 | P7-PR5 closeout (MAD-59); DAG closed | closeout PR |
 | 2026-12-17 | P7-PR5 attest merged #2785 → `04c312051` (MAD-58) | `main` |
