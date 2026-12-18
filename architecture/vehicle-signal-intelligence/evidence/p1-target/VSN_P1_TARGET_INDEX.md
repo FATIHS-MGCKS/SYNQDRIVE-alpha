@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| **Operation** | `SYNQDRIVE_VSN_P1_FINAL_OWNER_DECISION_SEAL` |
-| **STOP** | `AWAIT_OWNER_INDEPENDENT_P1_REVIEW` |
+| **Operation** | `SYNQDRIVE_VSN_P1_FINAL_ARCHITECTURE_ACCEPTANCE` |
+| **STOP** | `AWAIT_OWNER_MERGE` |
 
 ## Documents
 
