@@ -1,0 +1,76 @@
+OPERATION: SYNQDRIVE_VSN_P0_FINAL_AUDIT_RECONCILIATION
+WORKSTREAM_ID: VSN
+MODE: TARGETED_GAP_CLOSURE
+IMPLEMENTATION_AUTHORIZED: NO
+PR_NUMBER: 2800
+PR_URL: https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2800
+
+AUTHORITATIVE_BASELINE: architecture/vehicle-signal-intelligence/evidence/p0-reconciliation/P0_FINAL_RECONCILIATION_REPORT.md
+
+CORRECTED_COUNTS:
+  vsi_canonical_keys: 21
+  dimo_latest_snapshot_fields: 32
+  dimo_hf_poll_fields: 15
+  production_fsd_distinct_names: 56
+  production_native_fsd_observed: 0
+  production_fsd_observed_synthetic_rows: 4
+  repo_union_plus_production_fsd: 83
+  static_native_trace_union: 67
+  static_native_zero_backend_hits: 9
+
+LICENSE_PLATE_CONTRACT:
+  db_column: licensePlate
+  list_dto_field: license
+  ui_expects: licensePlate
+  backend_evidence: backend/src/modules/vehicles/vehicles.service.ts:1075
+  ui_evidence: frontend/src/master/intelligence/VsiMasterIntelligenceView.tsx:164-166
+
+I18N_ASSESSMENT:
+  master_vsi_tab_labels: i18n_keys_not_hardcoded_english
+  nine_locales_tab_overview_key: present_in_master_intelligence_locale_files
+  full_tab_key_parity_all_nine: NOT_CERTIFIED_IN_THIS_PASS
+  i18n_check_ci: required_on_pr_green
+
+EXHAUSTIVE_STATIC_CONSUMER_TRACE:
+  artifact: architecture/vehicle-signal-intelligence/evidence/p0-reconciliation/P0_RECONCILIATION_CONSUMER_TRACE.json
+  generator: architecture/vehicle-signal-intelligence/evidence/p0-reconciliation/scripts/generate-static-consumer-trace.mjs
+  scope: backend_src_static_rg_excludes_specs
+  not_proven: production_feature_flag_activation
+
+PROVIDER_BOUNDARY:
+  artifact: architecture/vehicle-signal-intelligence/evidence/p0-reconciliation/P0_PROVIDER_BOUNDARY_VERIFICATION.md
+  db_active_scope_unique: true
+  db_active_dimo_vehicle_unique: true
+  production_multi_active_per_vehicle_sample: none_in_four_vehicle_fleet
+  domain_bypass_vsi: confirmed
+
+HM_SOURCE_REQUIREMENTS:
+  artifact: architecture/vehicle-signal-intelligence/evidence/p0-reconciliation/P0_HM_SOURCE_REQUIREMENTS.md
+  empirical_hm_cadence_profiling_required: false
+
+HISTORICAL_EVIDENCE:
+  artifact: architecture/vehicle-signal-intelligence/evidence/p0-reconciliation/P0_HISTORICAL_EVIDENCE_ATTRIBUTION.md
+  clickhouse_production_counts: not_accessible_no_client
+
+DEPENDENCY_GATES:
+  artifact: architecture/vehicle-signal-intelligence/evidence/p0-reconciliation/P0_DEPENDENCY_GATES.md
+  g1_conceptual_p1_architecture: MAY_PROCEED_WITH_CONSTRAINTS
+  g2_p1_final_certification: NOT_READY
+  g3_vsn_catalog_freeze: NOT_READY
+  g4_p2_master_plan_admission: NOT_READY
+  g5_implementation_start: DENIED
+  g6_production_certification: NOT_STARTED
+
+P0_CERTIFICATION_RECOMMENDATION: CONDITIONAL_P0_BASELINE_ACCEPTANCE
+P1_READINESS_RECOMMENDATION:
+  architecture_design: READY_WITH_CONSTRAINTS
+  certification_and_impl: NOT_READY
+
+HM_BASELINE_RECONCILIATION_STATUS: PENDING_POST_HM_DEPLOY_ON_PRODUCTION
+
+FINAL_REMOTE_HEAD_SHA: 259ed9c76821eb01f8bcf6351a66f1814f4c5038
+EXACT_HEAD_CI_STATUS: pending_poll_after_push
+
+MERGE_RECOMMENDATION: MERGE_DOCS_WHEN_CI_GREEN_NOT_OWNER_P0_FINAL_ACCEPTANCE
+
+STOP: AWAIT_OWNER_P0_FINAL_ACCEPTANCE

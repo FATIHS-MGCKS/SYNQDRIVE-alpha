@@ -4,6 +4,7 @@ Append-only architecture change record.
 
 | Date | Change | Phase | Evidence |
 |------|--------|-------|----------|
+| 2026-12-18 | **VSN P0 final audit reconciliation** — merged P0/P0B/adversarial findings; static consumer trace; production FSD attribution; provider gates; dependency gates; IMPLEMENTATION_AUTHORIZED=NO | VSN P0 | [`evidence/p0-reconciliation/P0_FINAL_RECONCILIATION_REPORT.md`](../evidence/p0-reconciliation/P0_FINAL_RECONCILIATION_REPORT.md) |
 | 2026-12-18 | **VSN P0B deep audit gap closure** — machine DIMO/HM/Ruptela inventories, production FSD 56 enumeration, consumer matrix, UI/API contract audit, independent technical/security reviews; IMPLEMENTATION_AUTHORIZED=NO | VSN P0B | [`evidence/p0b/P0B_GATE_CLOSEOUT.md`](../evidence/p0b/P0B_GATE_CLOSEOUT.md) |
 | 2026-12-18 | **VSN/VSI P0 comprehensive audit** — architecture reconstruction, DIMO/HM/Ruptela inventory bounds, gap/consumer matrices, Master UI findings, production read-only aggregates; IMPLEMENTATION_AUTHORIZED=NO | VSN P0 | [`evidence/VSN_VSI_P0_COMPREHENSIVE_AUDIT_2026-12-18.md`](../evidence/VSN_VSI_P0_COMPREHENSIVE_AUDIT_2026-12-18.md) |
 | 2026-11-10 | **VSI 2.0 P1 FSD read projection (draft)** — read-only `admin/master-intelligence/vsi/.../fsd/*` summary, signal explorer, run history, run inspector; `MASTER_ADMIN` + tenant/link/run scope; P6D authoritative catalog provenance guard; no provider dispatch, no schema migrations, no VSI profile writes | VSI 2.0 P1 | `vsi-master-fsd-read.*`, [`docs/api/vsi-master-fsd-read-v1.md`](../../docs/api/vsi-master-fsd-read-v1.md) |

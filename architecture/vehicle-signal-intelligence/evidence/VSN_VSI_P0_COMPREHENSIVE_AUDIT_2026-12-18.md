@@ -16,7 +16,9 @@
 
 SynqDrive already has a **mature Vehicle Signal Intelligence (VSI)** vertical (profiles, declared vs observed reconciliation, FSD persistence, Master Admin read surfaces) but **no separate VSN product module or authority**. Owner-mandated **VSN** is a **greenfield normalization layer** atop existing VSI canonical vocabulary (`vsi-canonical-signal-v1`, **21** keys) and parallel domain registries (Driving Intelligence chassis catalog, Battery V2 canonical envelopes, HM compatibility seed).
 
-**P0B extension (same PR #2800):** exhaustive inventories, reconciliation, HM/Ruptela research, consumer matrix, UI/API audit, and gate closeout live under [`evidence/p0b/`](p0b/P0B_EVIDENCE_INDEX.md) — use P0B for final certification prep; this document remains the preliminary baseline.
+**P0B extension (same PR #2800):** inventories under [`evidence/p0b/`](p0b/P0B_EVIDENCE_INDEX.md).
+
+**P0 final reconciliation (authoritative baseline):** [`evidence/p0-reconciliation/P0_RECONCILIATION_INDEX.md`](p0-reconciliation/P0_RECONCILIATION_INDEX.md) supersedes conflicting P0/P0B narrative; this document remains the preliminary architecture discovery narrative with reconciled footnotes.
 
 **Audit verdict:** P0 reconstruction is **sufficient for Owner P0 review** on architecture, gaps, and dependencies, with **explicit incomplete coverage** on: (a) fleet-wide DIMO `availableSignals` union at scale, (b) full official High Mobility compatibility matrix import, (c) structured Ruptela SVL export, (d) production parity with `main` after HM closeout. **Do not certify production-equivalent behavior** until post-HM deploy reconciliation (Owner stop condition).
 
@@ -47,7 +49,7 @@ SynqDrive already has a **mature Vehicle Signal Intelligence (VSI)** vertical (p
 | Distinct P3A native names (catalog) | 8 | CONFIRMED |
 | `fsd_discovery_runs` | 4 | CONFIRMED |
 | `fsd_discovery_signal_evidence` | 187 rows, **56** distinct `signal_name` | CONFIRMED |
-| FSD evidence by state | DEFERRED 67, DECLARED_ONLY 67, NOT_EVALUABLE 49, **OBSERVED 4** | CONFIRMED |
+| FSD evidence by state | DEFERRED 67, DECLARED_ONLY 67, NOT_EVALUABLE 49, **OBSERVED 4** | CONFIRMED (rows) — **reconciled:** all 4 OBSERVED = synthetic `__fsd3_declared_catalog_fingerprint__`; **0 native signals OBSERVED** — see [`p0-reconciliation/P0_HISTORICAL_EVIDENCE_ATTRIBUTION.md`](p0-reconciliation/P0_HISTORICAL_EVIDENCE_ATTRIBUTION.md) |
 | `vehicle_latest_states` | 6 | CONFIRMED |
 | `vehicle_provider_source_observations` (VSI03 P2C) | 1288 | CONFIRMED |
 | HM compatibility DB | 17 records, 289 signal rows | CONFIRMED (starter seed scale) |

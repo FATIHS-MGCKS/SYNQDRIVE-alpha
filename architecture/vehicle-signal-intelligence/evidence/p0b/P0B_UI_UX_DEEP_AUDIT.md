@@ -13,11 +13,12 @@
 
 | Layer | Finding |
 |-------|---------|
-| Frontend | `vehicleOptions` label: `` `${v.model || v.make} (${v.licensePlate})` `` |
-| API type | `api.vehicles.listByOrg` → `{ license?: string }` pattern |
-| Backend | `vehicles.service.ts` `mapToVehicleData` maps DB `license` → **`license`** field, **not** `licensePlate` |
-| **Root cause class** | **API contract mismatch** (confirmed via static trace), not missing DB column |
-| Duplicate | `ApdsMasterIntelligenceView.tsx` same pattern |
+| Frontend | `vehicleOptions` label: `[v.make, v.model, v.licensePlate].filter(Boolean).join(' · ')` |
+| Frontend files | `VsiMasterIntelligenceView.tsx:164-166`, `ApdsMasterIntelligenceView.tsx:76-78` |
+| API | `api.vehicles.listByOrg` → `/organizations/:orgId/vehicles` (`frontend/src/lib/api.ts:4722-4723`) |
+| Backend | Prisma `licensePlate` → DTO field **`license`** in `mapToVehicleData` (`vehicles.service.ts:1075`); list path `findByOrganization` → `mapToVehicleData` (`1645-1653`) |
+| **Root cause class** | **API contract mismatch** (`license` vs `licensePlate`), not missing DB column |
+| i18n (tabs) | Tab labels use `t('master.intelligence.vsi.tabs.*')` — keys present in all **9** `master.intelligence.{locale}.ts` files for core tabs; extended copy in `master.intelligence.vsi-v2.*` bundles — full parity not certified by `i18n:check` in this audit |
 
 ### Misleading evidence timestamps
 
