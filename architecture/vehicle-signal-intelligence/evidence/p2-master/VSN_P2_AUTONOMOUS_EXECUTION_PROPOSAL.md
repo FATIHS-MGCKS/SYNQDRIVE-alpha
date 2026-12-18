@@ -1,6 +1,6 @@
 # VSN P2 — autonomous execution proposal (Cursor Projects)
 
-**Effective only after:** Owner **P2 Plan Admission** (G4) + **G5 IMPLEMENTATION_AUTHORIZED** for scoped phases.
+**Effective only after:** **[`VSN_P2_OWNER_PLAN_ADMISSION_CHARTER.md`](VSN_P2_OWNER_PLAN_ADMISSION_CHARTER.md)** granted (**G4 + G5 once**). See [`VSN_P2_AUTONOMY_RECONCILIATION.md`](VSN_P2_AUTONOMY_RECONCILIATION.md).
 
 ## Coordinator workstream definition
 
@@ -8,33 +8,31 @@
 |-------|-------|
 | `workstream_id` | `VSN-P2` |
 | `repository` | `SYNQDRIVE-alpha` |
-| `base_branch` | `main` (post-#2804) |
+| `base_branch` | `main` (reconcile HEAD at each checkpoint) |
 | `concurrency_group` | `vsn-p2-program` (optional umbrella) |
+| `governance` | [`CURSOR_PROJECTS_COORDINATOR.md`](../../../CURSOR_PROJECTS_COORDINATOR.md) **effective on `origin/main` at execution time** |
+
+## Owner involvement (minimum)
+
+```text
+Independent P2 plan review → STOP AWAIT_INDEPENDENT_P2_PLAN_REVIEW
+Owner: Unified Plan Admission once (G4 + G5 + autonomous merge charter)
+  — does NOT grant G3 freeze or deploy
+Coordinator: PH1 (HM closeout + prod recon) — no PH3 until PH1+PH2 exit
+Coordinator: PH2 → PH3 → … → PH8 via phase merge gates (§9)
+Independent technical/security review: PH2 tooling, PH3, PH5 M4, PH6, PH8.3
+Owner: G3 catalog scope when freeze claims needed (separate)
+Owner: Deploy instruction (DSRG) only
+```
+
+**Removed:** repeated Owner G5 arms per phase (PH3, PH5, PH6, …).
 
 ## Worker admission pattern
 
-1. **One phase branch** per admitted slice: `cursor/vsn-p2-ph{N}-{topic}-a21b`.
-2. Each Worker prompt **must** cite: `VSN_P2_EXECUTION_MATRIX.md` subphase, `write_scope`, and forbidden paths (HM tree, DIMO processors).
-3. **Merge authority:** Coordinator §9 — exact-HEAD CI, no autonomous deploy.
-4. **MOI:** append fragment per milestone; **no** `PROGRESS_LEDGER` hand-edits in generated regions.
-
-## Suggested autonomous sequence (minimal Owner interrupts)
-
-```text
-Owner: P2 plan admission (once)
-Owner: G5 arm PH1–PH2 (inventory + recon)
-  → Workers PH1 + PH2 (parallel lanes per DAG)
-Owner: G5 arm PH3 (registry) — optional G3a subset doc if freeze planned later
-  → Workers PH3; parallel PH4.1 start
-Owner: G5 arm PH5 per module list (from PH5.2 audit)
-  → One module per Worker
-Owner: G5 arm PH6 after PH3.4 + G1b scheduled
-  → FE Worker PH6
-Owner: G3 catalog subset + freeze (if production catalog claims needed)
-  → Worker G3a seed only
-Coordinator: PH7 + PH8 + independent review
-Owner: Deploy instruction (DSRG)
-```
+1. **One phase branch** per merge unit: `cursor/vsn-p2-ph{N}-{topic}-a21b`.
+2. Each Worker prompt cites: [`VSN_P2_EXECUTION_MATRIX.md`](VSN_P2_EXECUTION_MATRIX.md) subphase(s), `write_scope`, forbidden paths (HM tree, unauthorized DIMO processors).
+3. **Merge authority:** Coordinator §9 + phase row in autonomy reconciliation §2 — exact-HEAD CI; **no** autonomous deploy.
+4. **MOI:** append fragment per milestone; no frozen `PROGRESS_LEDGER` hand-edits.
 
 ## Write scope manifest (template)
 
@@ -47,16 +45,13 @@ allowed_paths:
   - architecture/vehicle-signal-intelligence/**
 forbidden_paths:
   - backend/src/modules/high-mobility/**
-  - backend/src/workers/processors/dimo-snapshot.processor.ts  # unless explicit DIMO-owned slice
+  - backend/src/workers/processors/dimo-snapshot.processor.ts  # unless DIMO-owned slice admitted
   - .github/workflows/**  # unless Coordinator infra slice admitted
 ```
-
-## Model policy
-
-Per Coordinator **V1.3 model policy** on branch until Owner merge: use admitted model tiers for Workers; Reviewer pass at PH8.
 
 ## Risk controls
 
 - Feature flags default **OFF** for materialization and UI.
 - Append-only mapping revisions.
-- Rollback = revision pointer + flag disable (see master plan §6).
+- Rollback = revision pointer + flag disable (master plan §6).
+- **No DIMO-only path:** PH3 blocked until PH2 phase complete.

@@ -9,8 +9,8 @@
 | **Accepted P1 architecture (logical)** | `ae785a33d247ee375e715b83b39420a65defbcae` |
 | **IMPLEMENTATION_AUTHORIZED** | **NO** (plan only) |
 | **Catalog freeze** | **NOT AUTHORIZED** (Owner milestone **G3** remains separate) |
-| **P2 plan admission** | **NOT AUTHORIZED** until Owner reviews this document |
-| **STOP** | `AWAIT_OWNER_P2_MASTER_PLAN_REVIEW` |
+| **P2 plan admission** | **NOT AUTHORIZED** until independent P2 plan review + unified Owner charter |
+| **STOP** | `AWAIT_INDEPENDENT_P2_PLAN_REVIEW` (after autonomy reconciliation) |
 
 ## 0. Purpose
 
@@ -101,17 +101,20 @@ HM dependency register: [`../evidence/p2-master/VSN_P2_EXTERNAL_DEPENDENCIES.md`
 
 ## 4. Owner-controlled milestones (minimum routine involvement)
 
+Reconciled autonomy: [`../evidence/p2-master/VSN_P2_AUTONOMY_RECONCILIATION.md`](../evidence/p2-master/VSN_P2_AUTONOMY_RECONCILIATION.md).
+
 | Milestone | Gate | Owner? | Frequency |
 |-----------|------|--------|-----------|
-| **P2 master plan admission** | G4 | **Yes** | Once |
-| **Implementation start** | G5 | **Yes** | Once per program (or per admitted slice if scoped) |
-| **Final signal catalog scope / freeze** | G3 + **OD-08** subset | **Yes** | Once before production catalog claims |
-| **Ontology key batches** | **OD-03** | **Yes** | **On-demand** batches only (not per subphase) |
-| **FEUX two-tab sign-off** | G1b | **Yes** | Once before non-read-only VSN or public copy freeze |
+| **Independent P2 plan review** | (review policy) | Reviewer | Once before charter |
+| **Unified Plan Admission** | **G4 + G5** | **Yes** | **Once** for PH1–PH8 + merge charter |
+| **Implementation start (runtime)** | PH1 exit + PH2 before PH3 | Coordinator | After HM closeout + prod recon |
+| **Final signal catalog scope / freeze** | G3 + **OD-08** | **Yes** | Separate from G5 |
+| **Ontology key batches** | **OD-03** | **Yes** | On-demand only |
+| **FEUX two-tab sign-off** | G1b | **Yes** | PH6 **phase merge** (not PH6.1 entry) |
 | **Production deploy** | DSRG | **Yes** | Per release |
-| **Post-deploy certification** | G6 | **Yes** | Per deploy attestation |
+| **Post-deploy certification** | G6 | **Yes** | Per deploy |
 
-Subphases run **autonomously** within admitted write scopes when G5 is armed and HM external dependencies are satisfied — **no per-subphase Owner approval** unless scope expands.
+Subphases run under Coordinator §10 with **single G5** — **no** repeated Owner G5 per phase/subphase. Autonomous **merge** per [`CURSOR_PROJECTS_COORDINATOR.md`](../../CURSOR_PROJECTS_COORDINATOR.md) §9 when phase merge gates pass; governance bound to **`origin/main` at execution time**.
 
 ## 5. Non-negotiable constraints (carried from P1)
 
@@ -132,13 +135,14 @@ Subphases run **autonomously** within admitted write scopes when G5 is armed and
 
 ## 7. Autonomous execution (preview)
 
-After **Owner P2 Plan Admission** + **G5**:
+After **unified Owner Plan Admission** (G4 + G5 once):
 
-1. Coordinator admits **phase-scoped** Workers with explicit `write_scope` paths (optional V1.2 `concurrency_group` for non-overlapping PH3 vs PH2 artifacts).
-2. **PH3** and **PH4** partial parallel only after PH2 exit; **PH6** blocked until PH3 read APIs + **G1b** FEUX readiness.
-3. Independent review at **PH8** and at any **G3** freeze boundary.
+1. PH1 attests **HM workstream closeout** + production reconciliation before **any** PH3 product code; **full PH2 exit** before PH3 (**no DIMO-only bypass**).
+2. Coordinator merges phase PRs when §9 + phase merge table satisfied; **no** autonomous deploy.
+3. Independent technical/security reviews at PH2 tooling, PH3, PH5 M4, PH6, and PH8.3 — **not** PH8-only.
+4. **G3** catalog scope remains a **separate** Owner milestone.
 
-Proposal: [`../evidence/p2-master/VSN_P2_AUTONOMOUS_EXECUTION_PROPOSAL.md`](../evidence/p2-master/VSN_P2_AUTONOMOUS_EXECUTION_PROPOSAL.md).
+Charter: [`../evidence/p2-master/VSN_P2_OWNER_PLAN_ADMISSION_CHARTER.md`](../evidence/p2-master/VSN_P2_OWNER_PLAN_ADMISSION_CHARTER.md). Proposal: [`../evidence/p2-master/VSN_P2_AUTONOMOUS_EXECUTION_PROPOSAL.md`](../evidence/p2-master/VSN_P2_AUTONOMOUS_EXECUTION_PROPOSAL.md). **48 subphases:** [`../evidence/p2-master/VSN_P2_SUBPHASE_COVERAGE_MATRIX.md`](../evidence/p2-master/VSN_P2_SUBPHASE_COVERAGE_MATRIX.md).
 
 ## 8. Coverage matrices
 
@@ -150,4 +154,4 @@ Proposal: [`../evidence/p2-master/VSN_P2_AUTONOMOUS_EXECUTION_PROPOSAL.md`](../e
 
 ## 9. STOP
 
-`AWAIT_OWNER_P2_MASTER_PLAN_REVIEW` — Owner reviews this plan and evidence pack; **does not** authorize implementation, catalog freeze, or deploy.
+`AWAIT_INDEPENDENT_P2_PLAN_REVIEW` — Independent review of plan + autonomy reconciliation; **does not** authorize implementation, autonomous merge, catalog freeze, or deploy until Owner unified charter.

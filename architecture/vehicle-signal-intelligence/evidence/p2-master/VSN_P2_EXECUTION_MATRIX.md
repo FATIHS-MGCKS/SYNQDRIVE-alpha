@@ -1,18 +1,18 @@
 # VSN P2 — phase and subphase execution matrix
 
-**Plan:** [`../../plans/VSN_P2_MASTER_IMPLEMENTATION_PLAN.md`](../../plans/VSN_P2_MASTER_IMPLEMENTATION_PLAN.md) · **IMPLEMENTATION_AUTHORIZED:** NO
+**Plan:** [`../../plans/VSN_P2_MASTER_IMPLEMENTATION_PLAN.md`](../../plans/VSN_P2_MASTER_IMPLEMENTATION_PLAN.md) · **Autonomy:** [`VSN_P2_AUTONOMY_RECONCILIATION.md`](VSN_P2_AUTONOMY_RECONCILIATION.md) · **IMPLEMENTATION_AUTHORIZED:** NO
 
-Legend: **Entry** = prerequisites · **Exit** = evidence · **Parallel** = may overlap with noted phase
+Legend: **Entry** = prerequisites · **Exit** = evidence · **Parallel** = may overlap only where DAG allows · **Owner** = milestones **outside** per-subphase approval (see reconciliation doc).
 
 ## PH0 — Plan admission and execution charter
 
 | Sub | Work | Entry | Exit | Write scope |
 |-----|------|-------|------|-------------|
-| PH0.1 | Owner P2 plan review | P1 on `main` | Owner signs G4 admission record | `architecture/vehicle-signal-intelligence/**` plan docs |
-| PH0.2 | G5 slice charter | G4 granted | Documented phase list + flags; G5 still **denied** until Owner arms | Same |
-| PH0.3 | Coordinator manifest | G4 granted | `write_scope` paths per PH; no extra gates | Coordinator evidence only |
+| PH0.1 | Independent P2 plan review + Owner ack | P1 on `main`; reconciliation on PR | Review record; Owner ready for unified admission | Plan docs only |
+| PH0.2 | Unified Owner Plan Admission | PH0.1 | **One** charter: **G4 + G5** for PH1–PH8 + autonomous merge policy (**not** G3/G6) | [`VSN_P2_OWNER_PLAN_ADMISSION_CHARTER.md`](VSN_P2_OWNER_PLAN_ADMISSION_CHARTER.md) |
+| PH0.3 | Coordinator manifest | PH0.2 granted | `write_scope` per PH; governance = **`origin/main` at execution time**; §9 merge gates | Coordinator evidence |
 
-**Acceptance:** MOI fragment for plan admission; Coordinator checklist §2 satisfied.
+**Acceptance:** MOI fragment; §48 subphases in [`VSN_P2_SUBPHASE_COVERAGE_MATRIX.md`](VSN_P2_SUBPHASE_COVERAGE_MATRIX.md); **no** per-phase G5 re-approval.
 
 ---
 
@@ -29,6 +29,8 @@ Legend: **Entry** = prerequisites · **Exit** = evidence · **Parallel** = may o
 
 **Parallel:** None until PH1.3 complete.
 
+**Implementation block:** No PH3+ product code until **PH1 phase exit** (HM closeout attestation + production reconciliation).
+
 ---
 
 ## PH2 — Provider reference inventory (Package 2)
@@ -44,7 +46,7 @@ Legend: **Entry** = prerequisites · **Exit** = evidence · **Parallel** = may o
 
 **Acceptance:** G3b QA sign-off; no Airtable; no HM SDK at runtime; synthetic DIMO paths forbidden.
 
-**Parallel:** PH2.1 ∥ PH2.3 after PH1 exit.
+**Parallel:** PH2.1 ∥ PH2.3 after PH1 exit only; **PH3 forbidden** until **all** PH2 subphases exit (**no DIMO-only bypass**).
 
 ---
 
@@ -52,7 +54,7 @@ Legend: **Entry** = prerequisites · **Exit** = evidence · **Parallel** = may o
 
 | Sub | Work | Entry | Exit | Write scope |
 |-----|------|-------|------|-------------|
-| PH3.1 | Ontology revision store | G5 armed; PH2 exit | Migration + 21-key baseline + revision metadata | `backend/.../vehicle-signal-intelligence`, prisma |
+| PH3.1 | Ontology revision store | Unified **G5** + **PH2 phase exit** + PH1 exit | Migration + 21-key baseline + revision metadata | `backend/.../vehicle-signal-intelligence`, prisma |
 | PH3.2 | Mapping registry CRUD (internal) | PH3.1 | `vsn_provider_signal_mapping_*`; unit transforms validated | VSN module |
 | PH3.3 | HM declared delivery rows | PH2.6 | Separate table; **no** duplicate interval on mapping (**VSN-P1R-05**) | VSN module |
 | PH3.4 | Read APIs (registry) | PH3.2 | MASTER_ADMIN read; pagination; no tenant leak on catalog | Controllers per **VSN-P1R-08** |
@@ -106,7 +108,7 @@ Legend: **Entry** = prerequisites · **Exit** = evidence · **Parallel** = may o
 
 | Sub | Work | Entry | Exit | Write scope |
 |-----|------|-------|------|-------------|
-| PH6.1 | Two-tab shell | G1b FEUX; PH3.4 APIs | VSN+VSI under existing Intelligence anchor (**OD-01**) | `frontend/src/master/intelligence/**` |
+| PH6.1 | Two-tab shell | FEUX **read-first** complete; PH3.4 APIs (**G1b not** entry) | VSN+VSI under existing Intelligence anchor (**OD-01**) | `frontend/src/master/intelligence/**` |
 | PH6.2 | VSN read-only table | PH6.1 | One row per canonical signal | FE + i18n 9 locales |
 | PH6.3 | Signal detail drawer | PH6.2 | Nested provider mappings + HM intervals | FE |
 | PH6.4 | Vehicle/model views | PH6.2 | Signal-filtered drill-through all providers | FE + APIs |
@@ -114,9 +116,9 @@ Legend: **Entry** = prerequisites · **Exit** = evidence · **Parallel** = may o
 | PH6.6 | VSI tab consolidation | PH6.1 | 7-tab legacy removed/redirected | FE |
 | PH6.7 | Date/time UX | i18n | Locale-aware; de explicit clarity | FE i18n |
 
-**Acceptance:** Playwright Master intelligence smoke; `npm run i18n:check`; FEUX review record.
+**Acceptance:** Playwright Master intelligence smoke; `npm run i18n:check`; **G1b** at **PH6 phase merge** (not per subphase).
 
-**Parallel:** PH6.2–4 after PH3.4; PH6.6 ∥ PH6.2 with shared shell.
+**Parallel:** PH6.6 ∥ PH6.2 after PH6.1 shell only; data UI requires PH3.4.
 
 ---
 
@@ -140,8 +142,8 @@ Legend: **Entry** = prerequisites · **Exit** = evidence · **Parallel** = may o
 |-----|------|-------|------|-------------|
 | PH8.1 | G5 condition verification | PH7 | VSN-P1R-01/04/06/08 evidence closed | Certification doc |
 | PH8.2 | P0 G2 obligations | PH7 | OBSERVED/CH/HM parity/UI per scope or documented deferral | Evidence |
-| PH8.3 | Independent review | PH8.1 | Second-pass architecture review | Evidence |
-| PH8.4 | FEUX acceptance | PH6 | Sign-off artifact | FEUX |
+| PH8.3 | Independent program review | PH8.1 | Final architecture + security review (also at PH2/PH3/PH6 merges) | Evidence |
+| PH8.4 | FEUX rollup | PH6 merge **G1b** artifact | Attestation only unless scope changed | FEUX evidence |
 | PH8.5 | Owner deploy | DSRG | **Owner instruction only**; post-deploy health | Ops |
 | PH8.6 | G6 attestation | PH8.5 | Production certification record | DSRG evidence |
 
