@@ -104,7 +104,7 @@ Scientific history of the i18n rebuild workstream. No runtime code changes in th
 
 | Field | Detail |
 |-------|--------|
-| **CHANGE** | Document GitHub `pull_request_target` public-repo policy root cause; workflow policy header + `issues: write`; dispatch read-only smoke job |
+| **CHANGE** | Document GitHub `pull_request_target` public-repo policy root cause; workflow policy header; `pull-requests: write` only; dispatch read-only smoke; final security review |
 | **WHY** | Layer-0 gate blocked at GitHub scheduler (not classifier logic); preserve `pull_request_target` trust model |
 | **EVIDENCE** | [`evidence/I18N_AUTHORITY_PROTECTION_STARTUP_FAILURE_REPAIR_2026-12-18.md`](../evidence/I18N_AUTHORITY_PROTECTION_STARTUP_FAILURE_REPAIR_2026-12-18.md) |
 | **OWNER** | Actions event policy must allow `pull_request_target` before PR events resume |

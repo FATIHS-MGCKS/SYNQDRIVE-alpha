@@ -1,5 +1,5 @@
 # Layer-0 i18n governance (P2.3.4A). Executes from trusted base via pull_request_target — not PR-head code.
-# Public-repo requirement: GitHub Actions event policy MUST allow pull_request_target (default block since 2025-12-02).
+# Public-repo requirement: GitHub Actions event policy MUST allow pull_request_target (default block since 2026-12-02).
 # Without that policy, runs end in startup_failure with zero jobs (not a YAML defect). See:
 # architecture/internationalization/evidence/I18N_AUTHORITY_PROTECTION_STARTUP_FAILURE_REPAIR_2026-12-18.md
 name: i18n Governance — Authority Protection
@@ -25,7 +25,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
   pull-requests: write
 
 jobs:
