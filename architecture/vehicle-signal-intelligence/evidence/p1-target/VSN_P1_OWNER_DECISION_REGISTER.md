@@ -1,8 +1,29 @@
-# VSN P1 — Owner decision proposals (not decided)
+# VSN P1 — Owner decision register
 
-**Agent status:** Presents options only. **No Owner choice is recorded as approved** in this document.
+**Reconciliation:** [`VSN_P1_OWNER_DECISION_RECONCILIATION.md`](VSN_P1_OWNER_DECISION_RECONCILIATION.md) (PR [#2804](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2804)).
 
-Format: **VSN-OD-NN** — question, options, tradeoffs, **recommended** (non-binding).
+## Owner-approved (2026-12-18)
+
+| ID | Status | Choice |
+|----|--------|--------|
+| VSN-OD-01 | **APPROVED** | **C+** (Master Intelligence route + explicit VSN/VSI two-tab split) |
+| VSN-OD-02 | **APPROVED** | **B** |
+| VSN-OD-03 | **APPROVED** | **A+** |
+| VSN-OD-04 | **APPROVED** | **A+** |
+| VSN-OD-05 | **APPROVED** | **A** |
+| VSN-OD-06 | **APPROVED** | **A** |
+| VSN-OD-07 | **PENDING** | **Proposed Option D** — see § VSN-OD-07 below |
+| VSN-OD-08 | **APPROVED** | **C+** |
+| VSN-OD-09 | **APPROVED** | **C_then_B** (sequencing) |
+| VSN-OD-10 | **APPROVED** | **C** |
+
+**Stop:** `AWAIT_OWNER_OD_07_APPROVAL` — all other OD items are recorded; implementation remains **denied**.
+
+---
+
+## Options reference (original proposals)
+
+Format: **VSN-OD-NN** — question, options, tradeoffs, **recommended** (non-binding at draft time).
 
 ---
 
@@ -100,7 +121,17 @@ Format: **VSN-OD-NN** — question, options, tradeoffs, **recommended** (non-bin
 | **B** | Official OEM guides + selective manual curation | Partial; lower import risk |
 | **C** | HM platform API export when HM workstream certifies | Best freshness; coupling to HM P8 |
 
-**Recommended:** **A** when Owner grants export; interim **B** does not satisfy G3 alone.
+**Recommended (draft):** **A** when Owner grants export; interim **B** does not satisfy G3 alone.
+
+### Proposed Option D — versioned offline HM reference import (pending Owner approval)
+
+| Aspect | Description |
+|--------|-------------|
+| **D** | **`HM_REFERENCE_IMPORT_VSN_v1`:** pin at known commits/SHA-256: `highmobility/open-api-specifications` (OpenAPI trio + `json-schema/janus/0002` + `json-schema/auto-api/0002`), `highmobility/auto-api-json-schema` (`L13/capabilities/*`, 45 files), and `docs.high-mobility.com/llms-full.txt`. Offline importer builds (1) native signal inventory from Auto API JSON Schema, (2) sparse OEM/package/interval rows parsed from OEM guide text with `source_ref`, marking **UNKNOWN** where public docs are silent. **No** production HM SDK package dependency, **no** Airtable, **no** credentialed HM export API, **no** HM contact. |
+| **Tradeoffs** | Strong machine signal/units coverage; **incomplete** VIN-level compatibility vs Airtable; interval rows require parse QA and push-vs-pull discipline (P0B). |
+| **Evidence** | [`VSN_P1_HM_REFERENCE_SOURCE_COVERAGE.md`](VSN_P1_HM_REFERENCE_SOURCE_COVERAGE.md), [`hm-reference-import/HM_REFERENCE_IMPORT_VSN_v1_MANIFEST.yaml`](hm-reference-import/HM_REFERENCE_IMPORT_VSN_v1_MANIFEST.yaml) |
+
+**Agent recommendation (post-investigation):** **D** satisfies Owner constraints better than **B** alone and avoids **A**/**C** restrictions.
 
 ---
 

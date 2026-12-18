@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "24803746-8244-457e-817f-512e2f839296",
+  "workstream_id": "VSN",
+  "occurred_at": "2026-12-18T11:55:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "VSN-P1-OD-RECONCILIATION",
+      "2026-12-18",
+      "VSN / Vehicle Signal Intelligence (`AUDIT_IN_PROGRESS`)",
+      "[#2804](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2804)",
+      "`SYNQDRIVE_VSN_P1_OWNER_DECISION_RECONCILIATION`; OD-01..10 except OD-07 pending; proposed HM offline import Option D",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "HM public source coverage matrix; `HM_REFERENCE_IMPORT_VSN_v1` manifest; no implementation",
+      "[`evidence/p1-target/VSN_P1_OWNER_DECISION_RECONCILIATION.md`](../../vehicle-signal-intelligence/evidence/p1-target/VSN_P1_OWNER_DECISION_RECONCILIATION.md)",
+      "`bash architecture/scripts/validate-module-registry.sh`",
+      "`AWAIT_OWNER_OD_07_APPROVAL`"
+    ]
+  },
+  "refs": [
+    "architecture/vehicle-signal-intelligence/evidence/p1-target/VSN_P1_OWNER_DECISION_RECONCILIATION.md",
+    "architecture/vehicle-signal-intelligence/evidence/p1-target/VSN_P1_HM_REFERENCE_SOURCE_COVERAGE.md",
+    "architecture/vehicle-signal-intelligence/evidence/p1-target/hm-reference-import/HM_REFERENCE_IMPORT_VSN_v1_MANIFEST.yaml"
+  ]
+}

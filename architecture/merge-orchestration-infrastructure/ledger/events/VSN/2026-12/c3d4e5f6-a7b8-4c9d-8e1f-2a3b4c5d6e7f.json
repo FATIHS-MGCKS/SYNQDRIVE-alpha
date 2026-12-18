@@ -9,7 +9,7 @@
       "VSN-P1-TARGET-ARCHITECTURE",
       "2026-12-18",
       "VSN / Vehicle Signal Intelligence (`AUDIT_IN_PROGRESS`)",
-      "PR_TBD",
+      "[#2804](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2804)",
       "`SYNQDRIVE_VSN_P1_TARGET_ARCHITECTURE`; two-tab VSN+VSI; VSN-OD-01..10; IMPLEMENTATION_AUTHORIZED=NO",
       "**OPEN**",
       "**NO**",
