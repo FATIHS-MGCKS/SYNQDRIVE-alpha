@@ -84,4 +84,6 @@
 | [HM_P4_PHASE_EXIT_2026-12-18.md](HM_P4_PHASE_EXIT_2026-12-18.md) | HM-P4 phase exit attestation |
 | [HM_P5_SCOPE_2026-12-18.md](HM_P5_SCOPE_2026-12-18.md) | HM-P5 minimal connectivity / downstream boundary scope |
 | [HM_P5_DEFERRED_FINDINGS_OWN15_2026-12-18.md](HM_P5_DEFERRED_FINDINGS_OWN15_2026-12-18.md) | HM-F-004/F-011 OWN-15 deferral + F-010 in-scope repair |
+| [HM_P5_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md](HM_P5_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md) | P5 independent technical review (scope PASS) |
+| [HM_P5_INDEPENDENT_SECURITY_REVIEW_2026-12-18.md](HM_P5_INDEPENDENT_SECURITY_REVIEW_2026-12-18.md) | P5 independent security review (scope PASS) |
 | [HM_P3_P3E_IMPLEMENTATION_2026-12-16.md](HM_P3_P3E_IMPLEMENTATION_2026-12-16.md) | P3-E implementation slice |
