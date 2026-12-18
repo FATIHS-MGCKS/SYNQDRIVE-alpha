@@ -1,6 +1,9 @@
 /**
- * HM-P5 — PostgreSQL projection smoke (VDC runtime bridge).
+ * HM-P5 — PostgreSQL bridge smoke (loader + HM runtime assembler).
  * Gate: `HM_P5_CONNECTIVITY_PG=1`.
+ *
+ * Uses the HM assembly path directly so the harness does not depend on
+ * `latestState` columns that may lag Prisma schema in disposable CI DBs.
  */
 import {
   BusinessType,
@@ -14,16 +17,73 @@ import {
   VehicleStatus,
 } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
-import { PrismaService } from '@shared/database/prisma.service';
-import { VehicleConnectivityRuntimeProjectionService } from '../dimo/device-connection-episode-resolution/vehicle-connectivity-runtime-projection.service';
-import { ProviderLinkState } from '../vehicles/connectivity/domain/connectivity-domain.types';
 import { ensureOrganizationProductEntitlement } from '@modules/vehicle-onboarding/testing/org-product-test.harness';
+import { ProviderLinkState } from '../vehicles/connectivity/domain/connectivity-domain.types';
+import { loadHmConnectivityContextByVehicleId } from '../vehicles/connectivity/hm-connectivity-context.loader';
+import {
+  assembleVehicleConnectivityRuntimeBundle,
+  type ConnectivityRuntimeVehicleRow,
+} from '../vehicles/connectivity/vehicle-connectivity-runtime-batch.assembler';
 
 const run = process.env.HM_P5_CONNECTIVITY_PG === '1';
 
+const HM_RUNTIME_VEHICLE_SELECT = {
+  id: true,
+  organizationId: true,
+  vin: true,
+  hardwareType: true,
+  fuelType: true,
+  dimoVehicleId: true,
+  dimoVehicle: { select: { connectionStatus: true, tokenId: true, lastSignal: true } },
+  dataSourceLinks: {
+    where: {
+      OR: [
+        { provider: 'DIMO' },
+        { provider: 'HIGH_MOBILITY' },
+        { sourceType: 'HIGH_MOBILITY' },
+      ],
+    },
+    orderBy: { activatedAt: 'desc' as const },
+    select: {
+      id: true,
+      sourceType: true,
+      sourceSubtype: true,
+      isActive: true,
+      provider: true,
+      dimoVehicleId: true,
+    },
+  },
+  providerConsents: {
+    where: {
+      OR: [{ provider: 'DIMO' }, { provider: 'HIGH_MOBILITY' }],
+    },
+    orderBy: { grantedAt: 'desc' as const },
+    select: {
+      organizationId: true,
+      provider: true,
+      status: true,
+      grantedAt: true,
+      expiresAt: true,
+      revokedAt: true,
+    },
+  },
+  deviceConnectionEpisodes: {
+    orderBy: { openedAt: 'desc' as const },
+    take: 2,
+    select: {
+      id: true,
+      deviceBindingId: true,
+      openedAt: true,
+      status: true,
+      resolutionMethod: true,
+      resolutionEvidenceAt: true,
+      resolvedAt: true,
+    },
+  },
+} as const;
+
 (run ? describe : describe.skip)('HM-P5 connectivity projection (PostgreSQL)', () => {
   let prisma: PrismaClient;
-  let projection: VehicleConnectivityRuntimeProjectionService;
 
   beforeAll(async () => {
     if (!process.env.DATABASE_URL) {
@@ -31,12 +91,28 @@ const run = process.env.HM_P5_CONNECTIVITY_PG === '1';
     }
     prisma = new PrismaClient();
     await prisma.$connect();
-    projection = new VehicleConnectivityRuntimeProjectionService(prisma as unknown as PrismaService);
   });
 
   afterAll(async () => {
     await prisma?.$disconnect();
   });
+
+  async function assembleHmRuntimeFromDb(organizationId: string, vehicleId: string) {
+    const vehicle = await prisma.vehicle.findFirst({
+      where: { id: vehicleId, organizationId },
+      select: HM_RUNTIME_VEHICLE_SELECT,
+    });
+    if (!vehicle) {
+      throw new Error(`Vehicle ${vehicleId} missing for HM P5 PG smoke`);
+    }
+    const hmByVehicle = await loadHmConnectivityContextByVehicleId(prisma, [vehicleId]);
+    const row: ConnectivityRuntimeVehicleRow = {
+      ...(vehicle as ConnectivityRuntimeVehicleRow),
+      latestState: null,
+      hmConnectivity: hmByVehicle.get(vehicleId) ?? null,
+    };
+    return assembleVehicleConnectivityRuntimeBundle(row, null).runtime;
+  }
 
   async function seedHmOnlyVehicle(clearanceStatus: HmClearanceStatus) {
     const orgId = randomUUID();
@@ -122,7 +198,7 @@ const run = process.env.HM_P5_CONNECTIVITY_PG === '1';
       },
     });
 
-    const runtime = await projection.projectForVehicle(orgId, vehicleId);
+    const runtime = await assembleHmRuntimeFromDb(orgId, vehicleId);
     expect(runtime.providerLinkState).toBe(ProviderLinkState.ACTIVE);
     expect(runtime.telemetryState).toBe('live');
     expect(runtime.evidence.openUnpluggedEpisode).toBe(false);
@@ -134,7 +210,7 @@ const run = process.env.HM_P5_CONNECTIVITY_PG === '1';
     const { orgId, vehicleId } = await seedHmOnlyVehicle(
       HmClearanceStatus.CLEARANCE_PENDING,
     );
-    const runtime = await projection.projectForVehicle(orgId, vehicleId);
+    const runtime = await assembleHmRuntimeFromDb(orgId, vehicleId);
     expect(runtime.providerLinkState).toBe(ProviderLinkState.REAUTH_REQUIRED);
     expect(runtime.telemetryState).toBe('no_signal');
   });
