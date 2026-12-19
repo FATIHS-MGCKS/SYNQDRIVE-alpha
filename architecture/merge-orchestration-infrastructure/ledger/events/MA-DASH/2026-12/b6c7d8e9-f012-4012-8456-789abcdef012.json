@@ -1,6 +1,6 @@
 {
   "schema": "moi.ledger.event.v1",
-  "event_id": "b6c7d8e9-f012-4012-c456-789abcdef123",
+  "event_id": "b6c7d8e9-f012-4012-8456-789abcdef012",
   "workstream_id": "MA-DASH",
   "occurred_at": "2026-12-19T00:55:00Z",
   "type": "MILESTONE",
