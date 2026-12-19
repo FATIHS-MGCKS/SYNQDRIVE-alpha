@@ -11,6 +11,9 @@ import type { Organization } from '../data/platform-data';
 import { MasterPageHeader } from '../shell';
 import { ConnectedVehiclesOverviewView } from './ConnectedVehiclesOverviewView';
 import { ConnectedVehiclesListView } from './ConnectedVehiclesListView';
+import { ConnectedVehiclesDimoSubview } from './ConnectedVehiclesDimoSubview';
+import { ConnectedVehiclesHmSubview } from './ConnectedVehiclesHmSubview';
+import { ConnectedVehiclesSmartcarSubview } from './ConnectedVehiclesSmartcarSubview';
 import { ConnectedVehicleDetailDrawer } from './ConnectedVehicleDetailDrawer';
 import { ConnectedVehicleImportWizard } from './ConnectedVehicleImportWizard';
 import {
@@ -18,6 +21,7 @@ import {
   useConnectedVehiclesOverview,
 } from './useConnectedVehiclesOperational';
 import type { CvSection, VehicleOperationalRowDto } from './types';
+import { readViewParam } from '../navigation/master-nav-url';
 import { readCvLocation, syncCvSectionUrl } from './cv.utils';
 import { blockingReasonsFromError } from './vehicle-offboard.api-error';
 import type { VehicleOffboardPreflightWarningCode, VehicleOffboardReasonCode } from './vehicle-offboard.types';
@@ -62,6 +66,9 @@ export function ConnectedVehiclesHub({
   const { isDarkMode } = useAppTheme();
   const initial = useMemo(() => readCvLocation(window.location.search), []);
   const [section, setSection] = useState<CvSection>(initial.section);
+  const [legacyHmNotice, setLegacyHmNotice] = useState(
+    () => readViewParam(window.location.search) === 'high-mobility',
+  );
   const [vehicleId, setVehicleId] = useState<string | null>(initial.vehicleId);
   const [dimoVehicleId, setDimoVehicleId] = useState<string | null>(initial.dimoVehicleId);
   const [listFilters, setListFilters] = useState<Record<string, string>>({});
@@ -84,24 +91,39 @@ export function ConnectedVehiclesHub({
     organizationId: string;
   } | null>(null);
 
+  const sectionForFleetDetail = useCallback((current: CvSection): CvSection => {
+    if (current === 'dimo' || current === 'vehicles' || current === 'highMobility') return current;
+    return 'dimo';
+  }, []);
+
+  const openRegistrationModal = useCallback(() => {
+    setRegistrationDimo(null);
+    setRegistrationPrefillOrgId(null);
+    setEditExistingVehicle(null);
+    setEditBaselineVehicle(null);
+    setRegistrationOpen(true);
+  }, []);
+
   const navigateSection = useCallback((next: CvSection, replace = false) => {
     setSection(next);
     syncCvSectionUrl(next, { vehicleId: null, dimoVehicleId: null, replace });
     setVehicleId(null);
     setDimoVehicleId(null);
+    setLegacyHmNotice(false);
   }, []);
 
   const openVehicle = useCallback((rowOrId: VehicleOperationalRowDto | string | null, dimoId?: string | null) => {
+    const detailSection = sectionForFleetDetail(section);
     if (typeof rowOrId === 'string') {
       setVehicleId(rowOrId);
       setDimoVehicleId(null);
-      syncCvSectionUrl('vehicles', { vehicleId: rowOrId });
+      syncCvSectionUrl(detailSection, { vehicleId: rowOrId });
       return;
     }
     if (rowOrId) {
       setVehicleId(rowOrId.vehicleId);
       setDimoVehicleId(rowOrId.vehicleId ? null : rowOrId.dimoVehicleId);
-      syncCvSectionUrl('vehicles', {
+      syncCvSectionUrl(detailSection, {
         vehicleId: rowOrId.vehicleId,
         dimoVehicleId: rowOrId.vehicleId ? null : rowOrId.dimoVehicleId,
       });
@@ -109,8 +131,8 @@ export function ConnectedVehiclesHub({
     }
     setVehicleId(null);
     setDimoVehicleId(dimoId ?? null);
-    syncCvSectionUrl('vehicles', { vehicleId: null, dimoVehicleId: dimoId ?? null });
-  }, []);
+    syncCvSectionUrl(detailSection, { vehicleId: null, dimoVehicleId: dimoId ?? null });
+  }, [section, sectionForFleetDetail]);
 
   const closeDetail = useCallback(() => {
     setVehicleId(null);
@@ -131,9 +153,15 @@ export function ConnectedVehiclesHub({
 
   useEffect(() => {
     if (initial.vehicleId || initial.dimoVehicleId) {
-      setSection('vehicles');
+      setSection(sectionForFleetDetail(initial.section));
     }
-  }, [initial.vehicleId, initial.dimoVehicleId]);
+  }, [initial.dimoVehicleId, initial.section, initial.vehicleId, sectionForFleetDetail]);
+
+  useEffect(() => {
+    if (readViewParam(window.location.search) !== 'high-mobility') return;
+    syncCvSectionUrl('highMobility', { replace: true });
+    setSection('highMobility');
+  }, []);
 
   useEffect(() => {
     const fp = intentSession.peekFingerprint();
@@ -274,9 +302,15 @@ export function ConnectedVehiclesHub({
 
   const tabs = [
     { id: 'overview', label: t('master.cv.hub.tab.overview') },
-    { id: 'vehicles', label: t('master.cv.hub.tab.vehicles') },
-    { id: 'import', label: t('master.cv.hub.tab.import') },
+    { id: 'dimo', label: t('master.cv.hub.tab.dimo') },
+    { id: 'highMobility', label: t('master.cv.hub.tab.highMobility') },
+    { id: 'smartcar', label: t('master.cv.hub.tab.smartcar') },
   ] as const;
+
+  const headerActions =
+    section === 'overview' ? (
+      <ConnectedVehicleAddMenu onRegisterVehicle={openRegistrationModal} />
+    ) : null;
 
   const flushPendingSpecsEdit = useCallback(() => {
     const pending = pendingSpecsEditRef.current;
@@ -414,7 +448,7 @@ export function ConnectedVehiclesHub({
         setRegistrationPrefillOrgId(null);
         overviewState.refresh();
         emitConnectedVehiclesRefresh();
-        navigateSection('vehicles');
+        navigateSection('dimo');
         openVehicle(result.vehicleId);
       } catch (e) {
         const message =
@@ -437,13 +471,33 @@ export function ConnectedVehiclesHub({
       <MasterPageHeader
         title={t('master.cv.hub.title')}
         description={t('master.cv.hub.description')}
-        actions={
-          <ConnectedVehicleAddMenu onImportDimo={() => navigateSection('import')} />
-        }
+        actions={headerActions}
         tabs={tabs.map((tab) => ({ id: tab.id, label: tab.label }))}
-        activeTabId={section}
+        activeTabId={
+          section === 'vehicles' || section === 'import' ? 'overview' : section
+        }
         onTabChange={(id) => navigateSection(id as CvSection)}
       />
+
+      {legacyHmNotice ? (
+        <div
+          className="surface-premium border border-border p-4 flex flex-col sm:flex-row sm:items-center gap-3"
+          role="status"
+          data-testid="cv-legacy-hm-notice"
+        >
+          <div className="min-w-0">
+            <p className="font-semibold text-foreground">{t('master.cv.hub.legacyHmRedirect.title')}</p>
+            <p className="text-sm text-muted-foreground mt-1">{t('master.cv.hub.legacyHmRedirect.body')}</p>
+          </div>
+          <button
+            type="button"
+            className="text-sm font-medium text-brand shrink-0"
+            onClick={() => setLegacyHmNotice(false)}
+          >
+            {t('master.cv.hub.legacyHmRedirect.dismiss')}
+          </button>
+        </div>
+      ) : null}
 
       {section === 'overview' ? (
         <ConnectedVehiclesOverviewView
@@ -453,15 +507,30 @@ export function ConnectedVehiclesHub({
           onRetry={overviewState.refresh}
           onGoVehicles={(filters) => {
             setListFilters(filters ?? {});
-            navigateSection('vehicles');
+            navigateSection('dimo');
           }}
           onOpenVehicle={(vid, did) => {
             if (vid) openVehicle(vid);
             else if (did) openVehicle(null, did);
           }}
           onGoPlatformHealth={() => onOpenPlatformHealth?.()}
+          onRegisterVehicle={openRegistrationModal}
+          onOpenAdvancedImport={() => navigateSection('import')}
         />
       ) : null}
+
+      {section === 'dimo' ? (
+        <ConnectedVehiclesDimoSubview
+          initialFilters={listFilters}
+          onOpenVehicle={(row) => openVehicle(row)}
+        />
+      ) : null}
+
+      {section === 'highMobility' ? (
+        <ConnectedVehiclesHmSubview isDarkMode={isDarkMode} />
+      ) : null}
+
+      {section === 'smartcar' ? <ConnectedVehiclesSmartcarSubview /> : null}
 
       {section === 'vehicles' ? (
         <ConnectedVehiclesListView

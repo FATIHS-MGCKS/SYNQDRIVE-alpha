@@ -2,6 +2,26 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-19 | P8-PR5 merge attestation (MAD-80); MOI MERGED `f0a1b2c3-4012` fragments-only | attest PR |
+| 2026-12-19 | P8-PR5 merged #2833 → `8a521697a` on `main`; MD gate @ `76b519c24` | `main` |
+| 2026-12-19 | P8-PR5 Technical hub OPEN; MOI `e9f0a1b2-4012` fragments-only | feature #2833 |
+| 2026-12-19 | P8-PR4 closeout merged #2832 → `3a9ab49ef` (MAD-78); DAG sealed | `main` |
+| 2026-12-19 | P8-PR4 attest merged #2831 → `759ff4add` (MAD-77); **40/40** @ `e946510a4` | `main` |
+| 2026-12-19 | P8-PR4 merge attestation (MAD-77); MOI MERGED `c7d8e9f0-4012` fragments-only | #2831 |
+| 2026-12-19 | P8-PR4 merged #2828 → `776b9ea1e` on `main`; MD gate @ `62f890060` | `main` |
+| 2026-12-19 | P8-PR4 Business hub UI OPEN; MOI `b6c7d8e9-4012-8456` | feature #2828 |
+| 2026-12-19 | P8-PR3 closeout merged #2827 → `b6e3653ba` (MAD-75); DAG sealed | `main` |
+| 2026-12-19 | P8-PR3 attest merged #2825 → `bc1b378e2` (MAD-73) | `main` |
+| 2026-12-19 | P8-PR3 merge attestation (MAD-73); MOI MERGED `a5b6c7d8-4012` fragments-only | #2825 |
+| 2026-12-19 | P8-PR3 merged #2822 → `c4154aa55` on `main`; MD gate @ `4eb211858` | `main` |
+| 2026-12-18 | P8-PR3 Action Center UI OPEN; MOI `f4a5b6c7-4012` fragments-only | feature #2822 |
+| 2026-12-18 | P8-PR2 closeout (MAD-65); DAG closed @ `909a6e4fe` | `main` |
+| 2026-12-18 | P8-PR2 attest merged #2817 → `bf80571c5` (MAD-64) | `main` |
+| 2026-12-18 | P8-PR2 merged #2815 → `e89cdac4f` on `main`; MD gate @ `41ac3984a` | `main` |
+| 2026-12-18 | P8-PR1 closeout merged #2813 → `6c4962c55` (MAD-63); DAG closed | `main` |
+| 2026-12-18 | P8-PR1 attest merged #2806 → `34081f132` (MAD-62) | `main` |
+| 2026-12-18 | P8-PR1 merge attestation (MAD-62); MOI `c1d2e3f4-8012` fragments-only | attest PR #2806 |
+| 2026-12-18 | P8-PR1 merged #2798 → `ce9b8eeda` on `main`; MD gate @ `6c6d15a78` | `main` |
 | 2026-12-18 | P8-PR1 IA routes + nav (3-hub `mdHub`); MOI `b9c0d1e2` OPEN | feature PR |
 | 2026-12-17 | P7-PR6 closeout (MAD-61); DAG closed | closeout PR |
 | 2026-12-17 | P7-PR6 attest merged #2791 → `a29aaefda` (MAD-60) | `main` |

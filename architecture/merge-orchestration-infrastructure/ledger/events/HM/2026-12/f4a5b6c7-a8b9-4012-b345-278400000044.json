@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f4a5b6c7-a8b9-4012-b345-278400000044",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-18T19:35:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P6-SCOPE",
+      "2026-12-18",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "(PR pending)",
+      "branch `cursor/hm-p6-scope-29cb`; unified MA Vehicles + central registration",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P6 scope admission (NC-09; HM-OWN-28/29; UI-01..04)",
+      "[`evidence/HM_P6_SCOPE_2026-12-18.md`](../high-mobility/evidence/HM_P6_SCOPE_2026-12-18.md)",
+      "exact-head scope-class CI pending",
+      "HM-P6 independent reviews"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P6_SCOPE_2026-12-18.md",
+    "architecture/high-mobility/plans/HM_MASTER_IMPLEMENTATION_PLAN.md"
+  ]
+}

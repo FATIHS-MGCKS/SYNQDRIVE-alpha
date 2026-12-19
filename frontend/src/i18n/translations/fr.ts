@@ -21,6 +21,7 @@ import { masterProductCatalogFr } from './master.productCatalog.fr';
 import { masterCreditManagementFr } from './master.creditManagement.fr';
 import { masterBillingInvoicesFr } from './master.billing.invoices.fr';
 import { masterBillingPricingFr } from './master.billing.pricing.fr';
+import { masterCvHubP6Fr } from './master.cv.hub.p6.i18n';
 import { masterCvTechnicalSpecsFr } from './master.cv.technicalSpecs.fr';
 import { masterCvDimoPrivilegeFr } from './master.cv.dimoPrivilege.fr';
 import { masterCvOemSpecsFr } from './master.cv.oemSpecs.fr';
@@ -985,6 +986,7 @@ export const fr = {
   ...masterCreditManagementFr,
   ...masterBillingInvoicesFr,
   ...masterBillingPricingFr,
+  ...masterCvHubP6Fr,
   ...masterCvTechnicalSpecsFr,
   ...masterCvDimoPrivilegeFr,
   ...masterCvOemSpecsFr,

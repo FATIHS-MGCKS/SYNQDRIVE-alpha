@@ -1,4 +1,12 @@
-export type CvSection = 'overview' | 'vehicles' | 'import';
+export type CvSection =
+  | 'overview'
+  | 'dimo'
+  | 'highMobility'
+  | 'smartcar'
+  | 'vehicles'
+  | 'import';
+
+export type CvProvider = 'dimo' | 'hm' | 'smartcar';
 
 export type RegistrationState = 'registered' | 'unregistered';
 export type RegistryLifecycleFilter = 'ACTIVE' | 'OFFBOARDED' | 'ARCHIVED' | 'all';

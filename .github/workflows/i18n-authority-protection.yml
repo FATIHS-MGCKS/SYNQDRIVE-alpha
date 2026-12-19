@@ -1,6 +1,16 @@
+# Layer-0 i18n governance (P2.3.4A). Executes from trusted base via pull_request_target — not PR-head code.
+# Public-repo requirement: GitHub Actions event policy MUST allow pull_request_target (default block since 2026-12-02).
+# Without that policy, runs end in startup_failure with zero jobs (not a YAML defect). See:
+# architecture/internationalization/evidence/I18N_AUTHORITY_PROTECTION_STARTUP_FAILURE_REPAIR_2026-12-18.md
 name: i18n Governance — Authority Protection
 
 on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Optional post-policy smoke — pull request number to evaluate (same classifier as PR events)
+        required: true
+        type: string
   pull_request_target:
     types:
       - opened
@@ -18,8 +28,26 @@ permissions:
   pull-requests: write
 
 jobs:
+  i18n-authority-protection-dispatch-smoke:
+    name: i18n-authority-protection (dispatch smoke)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Post-policy API smoke (read-only PR metadata)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '{number, state, changed_files, base: .base.ref, head: .head.sha}'
+          echo "I18N_AUTHORITY_PROTECTION_DISPATCH_SMOKE=OK"
+
   i18n-authority-protection:
     name: i18n-authority-protection
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     env:
       TRUSTED_AUTHORITY_ACTOR: FATIHS-MGCKS

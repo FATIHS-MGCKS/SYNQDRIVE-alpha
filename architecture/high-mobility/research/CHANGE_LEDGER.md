@@ -52,4 +52,13 @@
 | 2026-12-18 | P4-E independent reviews (scope PASS) | #2797 `cb9588f4d`; cert HEAD `bd46f4312` |
 | 2026-12-18 | P4-E implementation: DIMO unchanged regression matrix | #2799 `9be3f61e6`; cert HEAD `19a1c2a25` |
 | 2026-12-18 | HM-P4 phase exit attestation | [#2801](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2801) `91a6647c8`; cert HEAD `cbd6b1c26` |
-| 2026-12-18 | HM-P5 scope: minimal connectivity + downstream boundary | branch `cursor/hm-p5-scope-29cb` (open) |
+| 2026-12-18 | HM-P5 scope: minimal connectivity + downstream boundary | [#2807](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2807) `4ea4a4429`; cert HEAD `913c7aaca` |
+| 2026-12-18 | HM-P5 independent reviews (scope PASS) | [#2810](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2810) `22a13bff2`; cert HEAD `3a6d57e4a` |
+| 2026-12-18 | HM-P5 implementation: HM connectivityRuntime bridge + negative tests | [#2814](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2814) `3170b4e5`; cert HEAD `50d4dcbda` |
+| 2026-12-18 | HM-P5 phase exit attestation | [#2816](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2816) `9ed375cb9`; cert HEAD `3a8d4a60c` — [`evidence/HM_P5_PHASE_EXIT_2026-12-18.md`](../evidence/HM_P5_PHASE_EXIT_2026-12-18.md) |
+| 2026-12-18 | HM-P6 scope: MA Vehicles hub + registration | [#2819](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2819) `3aacf9aaa`; cert HEAD `53b34d7b1` |
+| 2026-12-18 | HM-P6 independent reviews (scope PASS) | [#2820](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2820) `b42763a82`; cert HEAD `ebc725b78` |
+| 2026-12-18 | HM-P6 implementation: MA Vehicles hub + registration UX | [#2821](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2821) `1cc80c343`; cert HEAD `33ffb21cb` — [`evidence/HM_P6_IMPLEMENTATION_2026-12-18.md`](../evidence/HM_P6_IMPLEMENTATION_2026-12-18.md) |
+| 2026-12-18 | HM-P6 phase exit attestation | [#2823](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2823) `04c4b5140`; cert HEAD `dc9837adb` — [`evidence/HM_P6_PHASE_EXIT_2026-12-18.md`](../evidence/HM_P6_PHASE_EXIT_2026-12-18.md) |
+| 2026-12-19 | HM-P7 scope: commercial integration + repository certification | [#2826](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2826) `cd50125f4`; cert HEAD `e3e5e2569` — [`evidence/HM_P7_SCOPE_2026-12-19.md`](../evidence/HM_P7_SCOPE_2026-12-19.md) |
+| 2026-12-19 | HM-P7 independent reviews (scope PASS) | branch `cursor/hm-p7-independent-reviews-29cb` (open) |

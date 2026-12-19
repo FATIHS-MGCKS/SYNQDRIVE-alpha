@@ -8,6 +8,8 @@
 | Governance | **MCE V1.3** · MOI OPEN fragment-only on feature PR · no `PROGRESS_LEDGER` on feature |
 | Primary acceptance | **P8-IA-01**, **P8-PERM-01** |
 | Gate | Playwright smoke (`master-dashboard-p8-pr1-ia-smoke.spec.ts`) |
+| Feature PR | [#2798](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2798) → `main` @ `ce9b8eeda` |
+| Certified feature HEAD | `6c6d15a78ce2c46affc02697fd4a13751c70e5cd` (**76/76**) |
 
 ## Delivered (feature PR)
 
@@ -22,7 +24,7 @@
 - Executive KPI UI (P8-PR2), Action Center / Business / Technical section content (P8-PR3–PR5), historical charts (P8-PR6).
 - Production deploy.
 
-Independent review: [`P8_PR1_INDEPENDENT_REVIEW_2026-12-18.md`](P8_PR1_INDEPENDENT_REVIEW_2026-12-18.md) (pending cert HEAD).
+Independent review: [`P8_PR1_INDEPENDENT_REVIEW_2026-12-18.md`](P8_PR1_INDEPENDENT_REVIEW_2026-12-18.md) **PASS**. **P8-PR1 DAG closed** (MAD-62/MAD-63).
 
 ## CI stabilization (post-feature)
 

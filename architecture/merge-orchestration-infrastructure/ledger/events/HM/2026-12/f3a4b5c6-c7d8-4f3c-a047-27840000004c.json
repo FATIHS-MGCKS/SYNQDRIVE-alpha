@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f3a4b5c6-c7d8-4f3c-a047-27840000004c",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-18T23:50:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P7-SCOPE",
+      "2026-12-19",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "(PR pending)",
+      "branch `cursor/hm-p7-scope-29cb`; commercial + repository certification",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P7 scope admission (BI-01..05; F-007/013/020/028)",
+      "[`evidence/HM_P7_SCOPE_2026-12-19.md`](../high-mobility/evidence/HM_P7_SCOPE_2026-12-19.md)",
+      "exact-head scope-class CI pending",
+      "HM-P7 independent reviews"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P7_SCOPE_2026-12-19.md",
+    "architecture/high-mobility/evidence/HM_P7_BILLING_PREREQUISITE_CHECK_2026-12-19.md",
+    "architecture/high-mobility/plans/HM_MASTER_IMPLEMENTATION_PLAN.md"
+  ]
+}

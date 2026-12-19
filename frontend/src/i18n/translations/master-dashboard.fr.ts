@@ -2,6 +2,10 @@ import { masterDashboardP2c1Fr } from './master-dashboard-p2c1-i18n-pack';
 import { masterDashboardP2c3Fr } from './master-dashboard-p2c3-i18n-pack';
 import { masterDashboardP2c5Fr } from './master-dashboard-p2c5-i18n-pack';
 import { masterDashboardP8Pr1Fr } from './master-dashboard-p8-pr1-i18n-pack';
+import { masterDashboardP8Pr2Fr } from './master-dashboard-p8-pr2-i18n-pack';
+import { masterDashboardP8Pr3Fr } from './master-dashboard-p8-pr3-i18n-pack';
+import { masterDashboardP8Pr4Fr } from './master-dashboard-p8-pr4-i18n-pack';
+import { masterDashboardP8Pr5Fr } from './master-dashboard-p8-pr5-i18n-pack';
 
 export const masterDashboardFr = {
   'master.dashboard.page.title': 'Vue d’ensemble de la plateforme',
@@ -100,4 +104,8 @@ export const masterDashboardFr = {
   ...masterDashboardP2c3Fr,
   ...masterDashboardP2c5Fr,
   ...masterDashboardP8Pr1Fr,
+  ...masterDashboardP8Pr2Fr,
+  ...masterDashboardP8Pr3Fr,
+  ...masterDashboardP8Pr4Fr,
+  ...masterDashboardP8Pr5Fr,
 } as const;

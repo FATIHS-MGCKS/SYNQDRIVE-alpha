@@ -114,7 +114,7 @@ describe('Master Admin Sidebar V1', () => {
   });
 
   it('normalizes legacy Master URL aliases', () => {
-    expect(normalizeMasterNavLocation('?view=hm-compatibility').view).toBe('high-mobility');
+    expect(normalizeMasterNavLocation('?view=hm-compatibility').view).toBe('vehicles');
     expect(normalizeMasterNavLocation('?view=platform-health').view).toBe('platform-ops');
     expect(normalizeMasterNavLocation('?view=users').view).toBe('security-access');
     expect(normalizeMasterNavLocation('?view=vehicle-logbook').view).toBe('vehicles');

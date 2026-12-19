@@ -75,6 +75,7 @@ import { masterCreditManagementEn } from './master.creditManagement.en';
 import { masterBillingInvoicesEn } from './master.billing.invoices.en';
 import { masterBillingPricingEn } from './master.billing.pricing.en';
 import { masterRegistrationBrakeEn } from './master.registration.brake.en';
+import { masterCvHubP6En } from './master.cv.hub.p6.i18n';
 import { masterCvTechnicalSpecsEn } from './master.cv.technicalSpecs.en';
 import { masterCvDimoPrivilegeEn } from './master.cv.dimoPrivilege.en';
 import { masterCvOemSpecsEn } from './master.cv.oemSpecs.en';
@@ -6043,6 +6044,7 @@ export const en = {
   ...masterBillingInvoicesEn,
   ...masterBillingPricingEn,
   ...masterRegistrationBrakeEn,
+  ...masterCvHubP6En,
   ...masterCvTechnicalSpecsEn,
   ...masterCvDimoPrivilegeEn,
   ...masterCvOemSpecsEn,

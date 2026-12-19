@@ -23,7 +23,6 @@ import HvBatteryInspectionView from './battery-v2-hv-inspection/HvBatteryInspect
 import { VsiMasterIntelligenceView } from './intelligence/VsiMasterIntelligenceView';
 import { ApdsMasterIntelligenceView } from './intelligence/ApdsMasterIntelligenceView';
 import TireCalibrationCenterView from './tire-v3-calibration-center/TireCalibrationCenterView';
-import { HighMobilityDataView } from './components/HighMobilityDataView';
 import { PlatformOpsHub } from './platform-ops/PlatformOpsHub';
 import { migratePlatformHealthParams, syncPlatformOpsUrl } from './platform-ops/platform-ops-url';
 import { SecurityAccessHub } from './security-access/SecurityAccessHub';
@@ -702,7 +701,11 @@ function MasterAppInner() {
 
         {currentView === 'high-mobility' && (
           <PageContainer variant="standard">
-            <HighMobilityDataView initialTab={hmTab} />
+            <ConnectedVehiclesHub
+              organizations={organizations}
+              onOpenOrganization={(orgId) => navigateMaster('organizations', { orgId, keepOrg: true })}
+              onOpenPlatformHealth={() => navigateMaster('platform-ops')}
+            />
           </PageContainer>
         )}
       </MasterMfaGate>

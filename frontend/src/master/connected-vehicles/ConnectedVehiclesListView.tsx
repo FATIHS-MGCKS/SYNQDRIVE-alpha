@@ -5,7 +5,8 @@ import type { DataTableColumn } from '../../components/patterns';
 import { Button } from '../../components/ui/button';
 import { MasterErrorState, MasterLoadingState, MasterTableShell } from '../shell';
 import { useConnectedVehiclesList } from './useConnectedVehiclesOperational';
-import type { VehicleOperationalRowDto } from './types';
+import type { CvProvider, VehicleOperationalRowDto } from './types';
+import { matchesCvProvider } from './cv.utils';
 import {
   CvAttentionChip,
   CvIntegrationChip,
@@ -17,6 +18,8 @@ import { useLanguage } from '../../i18n/LanguageContext';
 interface ConnectedVehiclesListViewProps {
   onOpenVehicle: (row: VehicleOperationalRowDto) => void;
   initialFilters?: Record<string, string>;
+  providerFilter?: CvProvider | null;
+  hideAddActions?: boolean;
 }
 
 function VehicleMobileCard({
@@ -64,10 +67,13 @@ function VehicleMobileCard({
 export function ConnectedVehiclesListView({
   onOpenVehicle,
   initialFilters,
+  providerFilter = null,
 }: ConnectedVehiclesListViewProps) {
   const { t } = useLanguage();
   const { data, loading, error, query, setQuery, refresh } = useConnectedVehiclesList();
-  const rows = data?.data ?? [];
+  const rows = (data?.data ?? []).filter((row) =>
+    providerFilter ? matchesCvProvider(row, providerFilter) : true,
+  );
   const meta = data?.meta;
   const page = query.page ?? 1;
   const totalPages = meta?.totalPages ?? 1;

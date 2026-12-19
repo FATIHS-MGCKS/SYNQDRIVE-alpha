@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b9c0d1e2-f3a4-4b9a-8c13-278400000048",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-18T21:35:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P6-IMPLEMENTATION-OPEN",
+      "2026-12-18",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "(PR pending)",
+      "branch `cursor/hm-p6-implementation-29cb`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P6 MA Vehicles hub + central registration UI",
+      "[`evidence/HM_P6_IMPLEMENTATION_2026-12-18.md`](../high-mobility/evidence/HM_P6_IMPLEMENTATION_2026-12-18.md)",
+      "exact-head CI pending",
+      "§27 merge when green; HM-P6 phase exit"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P6_IMPLEMENTATION_2026-12-18.md",
+    "architecture/high-mobility/evidence/HM_P6_SCOPE_2026-12-18.md",
+    "architecture/high-mobility/evidence/HM_P6_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md"
+  ]
+}

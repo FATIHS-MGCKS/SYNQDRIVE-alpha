@@ -17,7 +17,7 @@
 | HM-F-007 | **DOCUMENTED_INTENTIONAL** | NC-10.2 | HM-P7 billing cert |
 | HM-F-008 | **TRACKED → P2** | NC-03.1 | HM-P2 webhook |
 | HM-F-009 | **TRACKED → P1/P2** | NC-01 consolidation plan | HM-P2 implementation |
-| HM-F-010 | **TRACKED → P5** | NC-08 | HM-P5 connectivity |
+| HM-F-010 | **CLOSED** | NC-08; P5 implementation [#2814](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2814) `3170b4e5` | Repository repair on `main`; P8 credentialed proof separate |
 | HM-F-011 | **DEFERRED_BY_OWNER_SCOPE** | NC-06.4 | HM-P5 |
 | HM-F-012 | **TRACKED → P8** | NC-11, activation doc | HM-P8-B |
 | HM-F-013 | **TRACKED → P7** | [`P1_CI_HARNESS_INVENTORY_2026-12-10.md`](P1_CI_HARNESS_INVENTORY_2026-12-10.md) | HM-P7 |

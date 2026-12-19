@@ -10,7 +10,7 @@ SynqDrive ships a **dual-app** High Mobility integration (Health + Telemetry) wi
 
 - `HighMobilityModule` — controllers, fleet, registration, ingestion, routing stubs
 - Workers — health polling scheduler, MQTT consumers (leader-guarded)
-- Master Admin — `HighMobilityDataView`, `HighMobilityCompatibilityView`
+- Master Admin — `ConnectedVehiclesHub` (Overview / DIMO / HM / Smartcar-reserved); embedded `HighMobilityDataView` + `HighMobilityCompatibilityView` under HM subview; legacy `?view=high-mobility` redirects into hub (P6)
 
 ## Configuration reachability
 
@@ -40,8 +40,8 @@ MQTT reconnect in base service; webhook HMAC fail-closed in production; messageI
 
 ## Current limitations
 
-- Telemetry routing does not call trip/health/battery pipelines.
-- VDC connectivity runtime does not project HM freshness for HM-only vehicles.
+- Telemetry routing does not call trip/health/battery pipelines (P5 negative tests lock boundary).
+- HM-only `connectivityRuntime` projection is **implemented** on `main` (P5); credentialed fleet proof remains deferred (P8).
 - No automated sandbox certification suite.
 
 ## Non-claims
@@ -81,4 +81,13 @@ See `plans/P0_FINDINGS.md` and `contradictions/KNOWLEDGE_GAPS.md`.
 | 2026-12-18 | HM-P4 P4-E independent reviews | [#2797](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2797) `cb9588f4d` |
 | 2026-12-18 | HM-P4 P4-E implementation | [#2799](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2799) `9be3f61e6` — [`evidence/HM_P4_P4E_IMPLEMENTATION_2026-12-18.md`](evidence/HM_P4_P4E_IMPLEMENTATION_2026-12-18.md) |
 | 2026-12-18 | HM-P4 phase exit | [#2801](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2801) `91a6647c8` — [`evidence/HM_P4_PHASE_EXIT_2026-12-18.md`](evidence/HM_P4_PHASE_EXIT_2026-12-18.md) |
-| 2026-12-18 | HM-P5 scope (open) | [`evidence/HM_P5_SCOPE_2026-12-18.md`](evidence/HM_P5_SCOPE_2026-12-18.md) |
+| 2026-12-18 | HM-P5 scope | [#2807](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2807) `4ea4a4429` — [`evidence/HM_P5_SCOPE_2026-12-18.md`](evidence/HM_P5_SCOPE_2026-12-18.md) |
+| 2026-12-18 | HM-P5 independent reviews | [#2810](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2810) `22a13bff2` — [`evidence/HM_P5_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md`](evidence/HM_P5_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md) |
+| 2026-12-18 | HM-P5 implementation | [#2814](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2814) `3170b4e5` — [`evidence/HM_P5_IMPLEMENTATION_2026-12-18.md`](evidence/HM_P5_IMPLEMENTATION_2026-12-18.md) |
+| 2026-12-18 | HM-P5 phase exit | [#2816](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2816) `9ed375cb9` — [`evidence/HM_P5_PHASE_EXIT_2026-12-18.md`](evidence/HM_P5_PHASE_EXIT_2026-12-18.md); **`HM-P5_PHASE_EXIT=YES`** |
+| 2026-12-18 | HM-P6 scope | [#2819](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2819) `3aacf9aaa` — [`evidence/HM_P6_SCOPE_2026-12-18.md`](evidence/HM_P6_SCOPE_2026-12-18.md) |
+| 2026-12-18 | HM-P6 independent reviews | [#2820](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2820) `b42763a82` — [`evidence/HM_P6_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md`](evidence/HM_P6_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md) |
+| 2026-12-18 | HM-P6 implementation | [#2821](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2821) `1cc80c343` — [`evidence/HM_P6_IMPLEMENTATION_2026-12-18.md`](evidence/HM_P6_IMPLEMENTATION_2026-12-18.md) |
+| 2026-12-18 | HM-P6 phase exit | [#2823](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2823) `04c4b5140` — [`evidence/HM_P6_PHASE_EXIT_2026-12-18.md`](evidence/HM_P6_PHASE_EXIT_2026-12-18.md); **`HM-P6_PHASE_EXIT=YES`** |
+| 2026-12-19 | HM-P7 scope | [#2826](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2826) `cd50125f4` — [`evidence/HM_P7_SCOPE_2026-12-19.md`](evidence/HM_P7_SCOPE_2026-12-19.md) |
+| 2026-12-19 | HM-P7 independent reviews (open) | [`evidence/HM_P7_INDEPENDENT_TECHNICAL_REVIEW_2026-12-19.md`](evidence/HM_P7_INDEPENDENT_TECHNICAL_REVIEW_2026-12-19.md) — `cursor/hm-p7-independent-reviews-29cb` |
