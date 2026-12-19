@@ -9,9 +9,13 @@
 | Independent review | [`P8_PR7_INDEPENDENT_REVIEW_2026-12-19.md`](P8_PR7_INDEPENDENT_REVIEW_2026-12-19.md) **PASS** |
 | Feature CI | **SUCCESS** — **75/75** — **CI gate (Master Dashboard certification)** @ `273791a95` |
 | Governance | **MCE V1.3** stack active |
-| Attest PR (MAD-86) | *(this PR)* |
-| Closeout PR (MAD-87) | pending |
+| Attest PR (MAD-86) | [#2845](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2845) → `7f283d450` on `main` |
+| Attest verified HEAD | `57bb53d51` (pre-squash branch tip) |
+| Attest CI | **SUCCESS** — **CI gate (Master Dashboard certification)** @ attest branch |
+| Closeout PR (MAD-87) | *(this PR)* |
 
 **Phase:** Master Dashboard V2 **P8-PR7** — Responsive + a11y + nine-locale (**P8-A11Y-01**, **P8-I18N-01**, **`GATE_PHASE_P8_EXIT`**).
 
 **Production:** not deployed.
+
+**P8-PR7 DAG closed** (MAD-86/MAD-87) on `main`. **`GATE_PHASE_P8_EXIT`** certified via P2B.5 on `main` @ `7f283d450`+.

@@ -31,4 +31,4 @@ See [`P8_PR7_GOVERNANCE_COMPANION_2026-12-19.md`](P8_PR7_GOVERNANCE_COMPANION_20
 
 ## Status
 
-- Feature merged **#2843** → `9854ec662` (MAD-85); attest DAG (MAD-86) in flight.
+- **CONFIRMED** — DAG closed (MAD-85/86/87); feature `9854ec662`, attest `7f283d450`, `GATE_PHASE_P8_EXIT` on `main`.
