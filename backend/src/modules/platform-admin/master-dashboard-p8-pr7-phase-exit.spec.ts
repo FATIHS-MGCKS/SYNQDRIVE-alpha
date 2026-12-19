@@ -1,5 +1,4 @@
-import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'path';
 
 const repoRoot = join(process.cwd(), '..');
@@ -11,26 +10,24 @@ describe('Master Dashboard P8-PR7 / GATE_PHASE_P8_EXIT', () => {
         join(repoRoot, 'backend/scripts/test/master-dashboard-p2b5-gate-suite-manifest.json'),
         'utf8',
       ),
-    ) as { mandatoryGates: { id: string; shell?: string }[] };
+    ) as { mandatoryGates: { id: string; npmScript?: string }[] };
     const gate = manifest.mandatoryGates.find((g) => g.id === 'GATE_PHASE_P8_EXIT');
     expect(gate).toBeTruthy();
-    expect(gate?.shell).toMatch(/i18n:check:ci/);
-    expect(gate?.shell).toMatch(/master-dashboard-v2-ia\.p8-pr1-nine-locale/);
-    expect(gate?.shell).not.toMatch(/master-dashboard-p8-pr7-phase-exit/);
+    expect(gate?.npmScript).toBe('test:master-dashboard-p8-phase-exit');
   });
 
-  it('test:master-dashboard-p8-phase-exit npm script is registered', () => {
+  it('test:master-dashboard-p8-phase-exit gate script covers jest wiring + P8 nine-locale rollup', () => {
     const pkg = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8')) as {
       scripts: Record<string, string>;
     };
     expect(pkg.scripts['test:master-dashboard-p8-phase-exit']).toContain(
-      'master-dashboard-p8-pr7-phase-exit.spec.ts',
+      'master-dashboard-p8-phase-exit-gate.sh',
     );
-    const listed = execSync('npm run test:master-dashboard-p8-phase-exit -- --listTests 2>/dev/null | wc -l', {
-      cwd: process.cwd(),
-      encoding: 'utf8',
-      shell: '/bin/bash',
-    });
-    expect(Number(listed.trim())).toBeGreaterThan(0);
+    const gateScript = join(repoRoot, 'backend/scripts/test/master-dashboard-p8-phase-exit-gate.sh');
+    expect(existsSync(gateScript)).toBe(true);
+    const body = readFileSync(gateScript, 'utf8');
+    expect(body).toMatch(/master-dashboard-p8-pr7-phase-exit\.spec\.ts/);
+    expect(body).toMatch(/i18n:check:ci/);
+    expect(body).toMatch(/master-dashboard-v2-ia\.p8-pr1-nine-locale/);
   });
 });
