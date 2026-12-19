@@ -1,6 +1,10 @@
 /** Client mirror of P4 executive section (read-model v2 envelope slot). */
 
 import type { MasterDashboardV2ActionCenterSectionPayload } from '../action-center/master-dashboard-v2-action-center.types';
+import type {
+  MasterDashboardV2FinancialSectionPayload,
+  MasterDashboardV2OrganizationsSectionPayload,
+} from '../business/master-dashboard-v2-business.types';
 
 export const MASTER_DASHBOARD_V2_EXECUTIVE_CONTRACT_VERSION = '1.0.0' as const;
 
@@ -49,6 +53,8 @@ export interface MasterDashboardV2ReadModelEnvelope {
   sections: Partial<{
     executive: MasterDashboardV2SectionSlot<MasterDashboardV2ExecutiveSectionPayload | null>;
     action_center: MasterDashboardV2SectionSlot<MasterDashboardV2ActionCenterSectionPayload | null>;
+    billing_snapshot: MasterDashboardV2SectionSlot<MasterDashboardV2FinancialSectionPayload | null>;
+    organizations: MasterDashboardV2SectionSlot<MasterDashboardV2OrganizationsSectionPayload | null>;
   }>;
   observations: Record<string, unknown>;
   moduleErrors?: Partial<Record<string, string>>;
