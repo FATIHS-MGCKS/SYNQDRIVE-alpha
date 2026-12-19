@@ -2,9 +2,10 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
-| 2026-12-19 | P8-PR4 Business hub UI OPEN; MOI `b6c7d8e9-4012` | feature #2828 |
+| 2026-12-19 | P8-PR4 Business hub UI OPEN; MOI `b6c7d8e9-4012-8456` | feature #2828 |
+| 2026-12-19 | P8-PR3 closeout merged #2827 → `b6e3653ba` (MAD-75); DAG sealed | `main` |
 | 2026-12-19 | P8-PR3 attest merged #2825 → `bc1b378e2` (MAD-73) | `main` |
-| 2026-12-19 | P8-PR3 closeout (MAD-75) pending merge | #2827 |
+| 2026-12-19 | P8-PR3 merge attestation (MAD-73); MOI MERGED `a5b6c7d8-4012` fragments-only | #2825 |
 | 2026-12-19 | P8-PR3 merged #2822 → `c4154aa55` on `main`; MD gate @ `4eb211858` | `main` |
 | 2026-12-18 | P8-PR3 Action Center UI OPEN; MOI `f4a5b6c7-4012` fragments-only | feature #2822 |
 | 2026-12-18 | P8-PR2 closeout (MAD-65); DAG closed @ `909a6e4fe` | `main` |
