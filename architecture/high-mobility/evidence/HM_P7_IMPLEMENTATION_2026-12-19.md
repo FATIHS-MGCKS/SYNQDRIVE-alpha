@@ -3,10 +3,12 @@
 | Field | Value |
 |-------|-------|
 | **Prerequisite** | Scope [#2826](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2826); reviews [#2829](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2829) `4d164be73` |
-| **Branch** | `cursor/hm-p7-implementation-29cb` |
+| **PR** | [#2830](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2830) |
+| **Squash merge** | `35466fb6714ed298d51337a12862dd53a323e579` |
+| **Cert HEAD** | `4a616cd4c1a062600ee2d5d1dd0e26f6284d72e8` (105/105 CI) |
 | **Billing prerequisite** | [`HM_P7_BILLING_PREREQUISITE_CHECK_2026-12-19.md`](HM_P7_BILLING_PREREQUISITE_CHECK_2026-12-19.md) refreshed on implementation base |
 | **Normative** | [`HM_P7_SCOPE_2026-12-19.md`](HM_P7_SCOPE_2026-12-19.md) |
-| **Status** | **OPEN** — implementation PR (full CI) |
+| **Status** | **MERGED** — implementation complete (HV-58); phase exit separate |
 | **Exit vocabulary** | **`REPOSITORY_CERTIFIED_RELEASE_READY_AWAITING_OWNER_AUTHORIZATION`** — **phase-exit PR only** |
 
 ## Delivered (repository)

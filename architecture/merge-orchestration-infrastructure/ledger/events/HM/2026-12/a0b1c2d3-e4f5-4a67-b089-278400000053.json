@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a0b1c2d3-e4f5-4a67-b089-278400000053",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-19T10:58:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P7-PHASE-EXIT",
+      "2026-12-19",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "PR `cursor/hm-p7-phase-exit-29cb`",
+      "`origin/main` `35466fb6714ed298d51337a12862dd53a323e579`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "`REPOSITORY_CERTIFIED_RELEASE_READY_AWAITING_OWNER_AUTHORIZATION` attestation",
+      "[`evidence/HM_P7_PHASE_EXIT_2026-12-19.md`](../high-mobility/evidence/HM_P7_PHASE_EXIT_2026-12-19.md)",
+      "scope-class CI pending",
+      "HM-P8-A docs-only preflight"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P7_PHASE_EXIT_2026-12-19.md",
+    "architecture/high-mobility/evidence/HM_P8A_PREFLIGHT_PLAN_2026-12-19.md",
+    "architecture/high-mobility/plans/HM_MASTER_IMPLEMENTATION_PLAN.md"
+  ]
+}
