@@ -64,4 +64,6 @@
 | 2026-12-19 | HM-P7 independent reviews (scope PASS) | [#2829](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2829) `4d164be73`; cert HEAD `e2b625e75` — [`evidence/HM_P7_INDEPENDENT_TECHNICAL_REVIEW_2026-12-19.md`](../evidence/HM_P7_INDEPENDENT_TECHNICAL_REVIEW_2026-12-19.md) |
 | 2026-12-19 | HM-P7 implementation: commercial PG + CI harness | [#2830](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2830) `35466fb67`; cert HEAD `4a616cd4c` — [`evidence/HM_P7_IMPLEMENTATION_2026-12-19.md`](../evidence/HM_P7_IMPLEMENTATION_2026-12-19.md) |
 | 2026-12-19 | HM-P7 phase exit attestation | [#2836](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2836) `aee4dc8cf`; cert HEAD `023cfc6b5` — [`evidence/HM_P7_PHASE_EXIT_2026-12-19.md`](../evidence/HM_P7_PHASE_EXIT_2026-12-19.md) |
-| 2026-12-19 | HM-P8-A preflight plan skeleton (docs-only) | same PR — [`evidence/HM_P8A_PREFLIGHT_PLAN_2026-12-19.md`](../evidence/HM_P8A_PREFLIGHT_PLAN_2026-12-19.md) |
+| 2026-12-19 | HM-P8-A preflight plan skeleton (docs-only) | [#2836](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2836) — [`evidence/HM_P8A_PREFLIGHT_PLAN_2026-12-19.md`](../evidence/HM_P8A_PREFLIGHT_PLAN_2026-12-19.md) |
+| 2026-12-19 | HM-P7 phase-exit merge reconcile MOI | [#2838](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2838) — `HM-P7-PHASE-EXIT-MERGED` fragment |
+| 2026-12-19 | HM-P8-A preflight docs expansion | `cursor/hm-p8a-preflight-29cb` — [`evidence/HM_P8A_PREFLIGHT_COMPLETION_2026-12-19.md`](../evidence/HM_P8A_PREFLIGHT_COMPLETION_2026-12-19.md) |
