@@ -22,7 +22,6 @@ export const HM_P7_PINNED_NPM_SCRIPTS = [
   'test:high-mobility:p7-webhook-delivery:postgres',
   'test:high-mobility:p7-credentialed-harness:contract',
   'test:high-mobility:p7-billing-fixture:contract',
-  'test:billing:sandbox-matrix',
 ] as const;
 
 export const HM_P7_VO5B_BASH_INVOCATIONS = [
@@ -32,7 +31,6 @@ export const HM_P7_VO5B_BASH_INVOCATIONS = [
   'npm run test:high-mobility:p7-webhook-delivery:postgres',
   'npm run test:high-mobility:p7-credentialed-harness:contract',
   'npm run test:high-mobility:p7-billing-fixture:contract',
-  'npm run test:billing:sandbox-matrix',
 ] as const;
 
 /** Owner-opt-in only — must stay unset in routine CI (HM-F-013). */

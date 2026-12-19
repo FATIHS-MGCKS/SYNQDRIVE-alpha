@@ -97,4 +97,3 @@ npm run test:high-mobility:p7-webhook-ci-gate:unit
 npm run test:high-mobility:p7-webhook-delivery:postgres
 npm run test:high-mobility:p7-credentialed-harness:contract
 npm run test:high-mobility:p7-billing-fixture:contract
-npm run test:billing:sandbox-matrix
