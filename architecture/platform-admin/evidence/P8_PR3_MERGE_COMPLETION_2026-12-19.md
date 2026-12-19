@@ -11,10 +11,10 @@
 | Attest PR (MAD-73) | [#2825](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2825) → `bc1b378e2` on `main` |
 | Attest verified HEAD | `298e788309e1d9cad232de9b37a09b662455253b` |
 | Attest CI | **40/40** @ `298e78830` |
-| Closeout PR (MAD-74) | *(this PR)* |
+| Closeout PR (MAD-75) | *(this PR)* |
 
 **Phase:** Master Dashboard V2 **P8-PR3** — Action Center UI on Overview hub (FEUX `master.dashboard.v2.actions`, **P8-UX-01** regression).
 
 **Production:** not deployed.
 
-**P8-PR3 DAG closed** (MAD-73/MAD-74) on `main`.
+**P8-PR3 DAG closed** (MAD-73/MAD-75) on `main`.
