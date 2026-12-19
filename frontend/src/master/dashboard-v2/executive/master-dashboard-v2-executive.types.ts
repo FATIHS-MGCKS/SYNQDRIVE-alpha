@@ -5,6 +5,7 @@ import type {
   MasterDashboardV2FinancialSectionPayload,
   MasterDashboardV2OrganizationsSectionPayload,
 } from '../business/master-dashboard-v2-business.types';
+import type { MasterDashboardV2TechnicalSectionPayload } from '../technical/master-dashboard-v2-technical.types';
 
 export const MASTER_DASHBOARD_V2_EXECUTIVE_CONTRACT_VERSION = '1.0.0' as const;
 
@@ -55,6 +56,7 @@ export interface MasterDashboardV2ReadModelEnvelope {
     action_center: MasterDashboardV2SectionSlot<MasterDashboardV2ActionCenterSectionPayload | null>;
     billing_snapshot: MasterDashboardV2SectionSlot<MasterDashboardV2FinancialSectionPayload | null>;
     organizations: MasterDashboardV2SectionSlot<MasterDashboardV2OrganizationsSectionPayload | null>;
+    technical: MasterDashboardV2SectionSlot<MasterDashboardV2TechnicalSectionPayload | null>;
   }>;
   observations: Record<string, unknown>;
   moduleErrors?: Partial<Record<string, string>>;

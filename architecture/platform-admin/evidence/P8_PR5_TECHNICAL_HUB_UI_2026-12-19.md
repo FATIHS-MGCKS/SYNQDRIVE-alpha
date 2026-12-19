@@ -1,0 +1,26 @@
+# P8-PR5 — Technical hub UI
+
+| Field | Value |
+|-------|-------|
+| Inventory | P8-PR5 |
+| Predecessors | P8-PR1, P6-PR6 on `main` |
+| Regression | **P8-A11Y-01**, **P8-UX-01** |
+| FEUX screen ID | `master.dashboard.v2.technical` |
+| Governance | **MCE V1.3** · MOI OPEN fragment-only · no `PROGRESS_LEDGER` on feature |
+| Gate | Playwright desktop-1280 + vitest `master-dashboard-v2-technical.p8-pr5*` |
+
+## Delivered (feature PR — target)
+
+- **`frontend/src/master/dashboard-v2/technical/`** — Technical hub consumes v2 envelope `technical` section (connectivity reader v1.0.0); tabular signal presentation with state/freshness/observed-at; fail-closed unavailable/blocked-external copy.
+- Nine-locale keys.
+
+## Non-goals
+
+- Historical charts (P8-PR6), production deploy.
+
+## Verification
+
+```bash
+cd frontend && npx vitest run master-dashboard-v2-technical.p8-pr5
+cd frontend && npx playwright test -c e2e/playwright.config.ts master-dashboard-p8-pr5-technical-hub.spec.ts --project=desktop-1280
+```
