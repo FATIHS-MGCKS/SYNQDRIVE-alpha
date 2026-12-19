@@ -4,6 +4,7 @@ import { masterDashboardP2c5KeysEn } from './master-dashboard-p2c5-keys';
 import { masterDashboardP8Pr1KeysEn } from './master-dashboard-p8-pr1-keys';
 import { masterDashboardP8Pr2KeysEn } from './master-dashboard-p8-pr2-keys';
 import { masterDashboardP8Pr3KeysEn } from './master-dashboard-p8-pr3-keys';
+import { masterDashboardP8Pr4KeysEn } from './master-dashboard-p8-pr4-keys';
 
 export const masterDashboardEn = {
   'master.dashboard.page.title': 'Platform overview',
@@ -105,4 +106,5 @@ export const masterDashboardEn = {
   ...masterDashboardP8Pr1KeysEn,
   ...masterDashboardP8Pr2KeysEn,
   ...masterDashboardP8Pr3KeysEn,
+  ...masterDashboardP8Pr4KeysEn,
 } as const;

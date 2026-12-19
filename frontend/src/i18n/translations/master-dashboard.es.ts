@@ -4,6 +4,7 @@ import { masterDashboardP2c5Es } from './master-dashboard-p2c5-i18n-pack';
 import { masterDashboardP8Pr1Es } from './master-dashboard-p8-pr1-i18n-pack';
 import { masterDashboardP8Pr2Es } from './master-dashboard-p8-pr2-i18n-pack';
 import { masterDashboardP8Pr3Es } from './master-dashboard-p8-pr3-i18n-pack';
+import { masterDashboardP8Pr4Es } from './master-dashboard-p8-pr4-i18n-pack';
 
 export const masterDashboardEs = {
   'master.dashboard.page.title': 'Resumen de la plataforma',
@@ -104,4 +105,5 @@ export const masterDashboardEs = {
   ...masterDashboardP8Pr1Es,
   ...masterDashboardP8Pr2Es,
   ...masterDashboardP8Pr3Es,
+  ...masterDashboardP8Pr4Es,
 } as const;

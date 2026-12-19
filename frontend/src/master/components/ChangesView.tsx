@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p8-pr4-business-hub-ui-2026-12-19',
+    version: '4.9.5067',
+    title: 'MA-DASH P8-PR4 — Business hub UI (financial + organizations)',
+    summary: [
+      'Business hub replaces placeholder with billing_snapshot financial KPIs (P5 financial v1.3.0) and organizations lifecycle metrics.',
+      'Stripe TEST watermark on TEST money KPIs; BLOCKED_EXTERNAL/unavailable fail-closed presentation.',
+      'FEUX `master.dashboard.v2.business`; nine-locale keys; Playwright desktop-1280 + vitest P8-PR4.',
+    ],
+    reason: 'Master Dashboard V2 P8-PR4 after P8-PR3 on main.',
+    previousBehavior: 'Business hub showed non-KPI EmptyState placeholder only.',
+    details: 'architecture/platform-admin/evidence/P8_PR4_BUSINESS_HUB_UI_2026-12-19.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-19T00:55:00.000Z',
+  },
+  {
     id: 'ma-dash-p8-pr3-action-center-ui-2026-12-18',
     version: '4.9.5066',
     title: 'MA-DASH P8-PR3 — Action Center UI (v2 envelope)',
