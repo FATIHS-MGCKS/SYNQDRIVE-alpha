@@ -6,6 +6,7 @@ import { masterDashboardP8Pr2It } from './master-dashboard-p8-pr2-i18n-pack';
 import { masterDashboardP8Pr3It } from './master-dashboard-p8-pr3-i18n-pack';
 import { masterDashboardP8Pr4It } from './master-dashboard-p8-pr4-i18n-pack';
 import { masterDashboardP8Pr5It } from './master-dashboard-p8-pr5-i18n-pack';
+import { masterDashboardP8Pr6It } from './master-dashboard-p8-pr6-i18n-pack';
 
 export const masterDashboardIt = {
   'master.dashboard.page.title': 'Panoramica piattaforma',
@@ -108,4 +109,5 @@ export const masterDashboardIt = {
   ...masterDashboardP8Pr3It,
   ...masterDashboardP8Pr4It,
   ...masterDashboardP8Pr5It,
+  ...masterDashboardP8Pr6It,
 } as const;
