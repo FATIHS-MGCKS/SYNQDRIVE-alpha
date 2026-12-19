@@ -28,4 +28,6 @@ cd frontend && npx playwright test -c e2e/playwright.config.ts master-dashboard-
 
 ## Status
 
-- Feature PR pending · MOI OPEN `a1b2c3d4-e567-4012-9456-789abcdef017`.
+- Feature [#2837](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2837) merged → `main` @ **`1d0933db3`** (certified HEAD **`0570df9e2`**, MD **75/75**).
+- Independent review: [`P8_PR6_INDEPENDENT_REVIEW_2026-12-19.md`](P8_PR6_INDEPENDENT_REVIEW_2026-12-19.md) **PASS**.
+- Attest (MAD-83) / closeout (MAD-84) in flight.
