@@ -1,0 +1,30 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c8d9e0f1-b234-4012-9456-789abcdef019",
+  "workstream_id": "MA-DASH",
+  "occurred_at": "2026-12-19T15:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MA-DASH-P8-PR7-OPEN",
+      "2026-12-19",
+      "Master Dashboard V2 P8",
+      "(PR pending)",
+      "Responsive + a11y + nine-locale; GATE_PHASE_P8_EXIT; base `main` @ `e78ffcf94` (post P8-PR6 closeout)",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P8-A11Y-01 · P8-I18N-01; FEUX v2 screen IDs",
+      "[`P8_PR7_RESPONSIVE_A11Y_2026-12-19.md`](../../platform-admin/evidence/P8_PR7_RESPONSIVE_A11Y_2026-12-19.md)",
+      "exact-head CI pending on feature PR HEAD",
+      "P8-PR7 attest DAG"
+    ]
+  },
+  "refs": [
+    "architecture/platform-admin/evidence/P8_PR7_RESPONSIVE_A11Y_2026-12-19.md",
+    "frontend/e2e/master-dashboard-p8-pr7-phase-exit.spec.ts",
+    "frontend/src/master/dashboard-v2/master-dashboard-v2-p8-pr7-nine-locale-completion.test.ts",
+    "backend/scripts/test/master-dashboard-p2b5-gate-suite-manifest.json"
+  ],
+  "predecessor_event_id": "b2c3d4e5-f678-4012-9456-789abcdef018"
+}

@@ -30,7 +30,8 @@ export function MasterDashboardV2HistoricalTrendChart({ points, testId, valueLab
   }
 
   return (
-    <div className="h-56 w-full min-w-0" data-testid={testId}>
+    <div className="h-56 w-full min-w-0" data-testid={testId} role="img" aria-label={valueLabel}>
+      <div className="h-full w-full" aria-hidden>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" className="stroke-border/60" />
@@ -55,6 +56,7 @@ export function MasterDashboardV2HistoricalTrendChart({ points, testId, valueLab
           />
         </LineChart>
       </ResponsiveContainer>
+      </div>
     </div>
   );
 }

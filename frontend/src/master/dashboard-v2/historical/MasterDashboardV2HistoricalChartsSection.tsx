@@ -13,9 +13,13 @@ export function MasterDashboardV2HistoricalChartsSection({ enabled }: { enabled:
   const { charts, loading, error, organizationMissing, reload } = useMasterDashboardV2HistoricalCharts(enabled, t);
 
   return (
+    <section aria-labelledby="master-dashboard-v2-historical-heading" className="min-w-0">
     <MasterPageSection variant="card" className="min-w-0">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
+        <h2
+          id="master-dashboard-v2-historical-heading"
+          className="flex items-center gap-2 text-base font-semibold text-foreground"
+        >
           <LineChart className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
           {t('master.dashboard.v2.historical.title')}
         </h2>
@@ -69,5 +73,6 @@ export function MasterDashboardV2HistoricalChartsSection({ enabled }: { enabled:
           })
         : null}
     </MasterPageSection>
+    </section>
   );
 }
