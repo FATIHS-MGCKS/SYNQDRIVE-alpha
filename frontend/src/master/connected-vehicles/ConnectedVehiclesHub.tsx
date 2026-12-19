@@ -21,7 +21,7 @@ import {
   useConnectedVehiclesOverview,
 } from './useConnectedVehiclesOperational';
 import type { CvSection, VehicleOperationalRowDto } from './types';
-import { readViewParam } from '../navigation/master-nav-url';
+import { CV_LEGACY_HM_NOTICE_STORAGE_KEY, readViewParam } from '../navigation/master-nav-url';
 import { readCvLocation, syncCvSectionUrl } from './cv.utils';
 import { blockingReasonsFromError } from './vehicle-offboard.api-error';
 import type { VehicleOffboardPreflightWarningCode, VehicleOffboardReasonCode } from './vehicle-offboard.types';
@@ -66,9 +66,22 @@ export function ConnectedVehiclesHub({
   const { isDarkMode } = useAppTheme();
   const initial = useMemo(() => readCvLocation(window.location.search), []);
   const [section, setSection] = useState<CvSection>(initial.section);
-  const [legacyHmNotice, setLegacyHmNotice] = useState(
-    () => readViewParam(window.location.search) === 'high-mobility',
-  );
+  const [legacyHmNotice, setLegacyHmNotice] = useState(() => {
+    if (readViewParam(window.location.search) === 'high-mobility') return true;
+    try {
+      return sessionStorage.getItem(CV_LEGACY_HM_NOTICE_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const dismissLegacyHmNotice = useCallback(() => {
+    setLegacyHmNotice(false);
+    try {
+      sessionStorage.removeItem(CV_LEGACY_HM_NOTICE_STORAGE_KEY);
+    } catch {
+      /* ignore */
+    }
+  }, []);
   const [vehicleId, setVehicleId] = useState<string | null>(initial.vehicleId);
   const [dimoVehicleId, setDimoVehicleId] = useState<string | null>(initial.dimoVehicleId);
   const [listFilters, setListFilters] = useState<Record<string, string>>({});
@@ -109,8 +122,8 @@ export function ConnectedVehiclesHub({
     syncCvSectionUrl(next, { vehicleId: null, dimoVehicleId: null, replace });
     setVehicleId(null);
     setDimoVehicleId(null);
-    setLegacyHmNotice(false);
-  }, []);
+    dismissLegacyHmNotice();
+  }, [dismissLegacyHmNotice]);
 
   const openVehicle = useCallback((rowOrId: VehicleOperationalRowDto | string | null, dimoId?: string | null) => {
     const detailSection = sectionForFleetDetail(section);
@@ -494,7 +507,7 @@ export function ConnectedVehiclesHub({
           <button
             type="button"
             className="text-sm font-medium text-brand shrink-0"
-            onClick={() => setLegacyHmNotice(false)}
+            onClick={dismissLegacyHmNotice}
           >
             {t('master.cv.hub.legacyHmRedirect.dismiss')}
           </button>
