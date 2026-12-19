@@ -1,0 +1,56 @@
+# VSN P2 — Owner-admitted subphases (48)
+# Certified with unified Owner Plan Admission; do not edit without Owner scope change.
+
+workstream_id: VSN
+authorized_subphase_count: 48
+phases: [PH0, PH1, PH2, PH3, PH4, PH5, PH6, PH7, PH8]
+
+subphases:
+  - PH0.1
+  - PH0.2
+  - PH0.3
+  - PH1.1
+  - PH1.2
+  - PH1.3
+  - PH1.4
+  - PH2.1
+  - PH2.2
+  - PH2.3
+  - PH2.4
+  - PH2.5
+  - PH2.6
+  - PH3.1
+  - PH3.2
+  - PH3.3
+  - PH3.4
+  - PH3.5
+  - PH3.6
+  - PH4.1
+  - PH4.2
+  - PH4.3
+  - PH4.4
+  - PH4.5
+  - PH4.6
+  - PH5.1
+  - PH5.2
+  - PH5.3
+  - PH5.4
+  - PH5.5
+  - PH6.1
+  - PH6.2
+  - PH6.3
+  - PH6.4
+  - PH6.5
+  - PH6.6
+  - PH6.7
+  - PH7.1
+  - PH7.2
+  - PH7.3
+  - PH7.4
+  - PH7.5
+  - PH8.1
+  - PH8.2
+  - PH8.3
+  - PH8.4
+  - PH8.5
+  - PH8.6
