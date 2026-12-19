@@ -6,6 +6,7 @@ import { masterDashboardP8Pr2Tr } from './master-dashboard-p8-pr2-i18n-pack';
 import { masterDashboardP8Pr3Tr } from './master-dashboard-p8-pr3-i18n-pack';
 import { masterDashboardP8Pr4Tr } from './master-dashboard-p8-pr4-i18n-pack';
 import { masterDashboardP8Pr5Tr } from './master-dashboard-p8-pr5-i18n-pack';
+import { masterDashboardP8Pr6Tr } from './master-dashboard-p8-pr6-i18n-pack';
 
 export const masterDashboardTr = {
   'master.dashboard.page.title': 'Platform özeti',
@@ -108,4 +109,5 @@ export const masterDashboardTr = {
   ...masterDashboardP8Pr3Tr,
   ...masterDashboardP8Pr4Tr,
   ...masterDashboardP8Pr5Tr,
+  ...masterDashboardP8Pr6Tr,
 } as const;

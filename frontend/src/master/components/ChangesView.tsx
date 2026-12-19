@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p8-pr6-historical-charts-ui-2026-12-19',
+    version: '4.9.5069',
+    title: 'MA-DASH P8-PR6 — Historical charts (P7 trend APIs)',
+    summary: [
+      'Technical hub adds historical trend line charts via `read-model/v2/historical/trend` (series contract v1.0.0).',
+      'Fail-closed org scope + CONTRACT_DISABLED / INSUFFICIENT_DATA presentation; no fabricated points.',
+      'Nine-locale keys; Playwright desktop-1280 + vitest P8-PR6.',
+    ],
+    reason: 'Master Dashboard V2 P8-PR6 after P8-PR5 closeout on main.',
+    previousBehavior: 'Technical hub showed connectivity signals only; no historical chart UI.',
+    details: 'architecture/platform-admin/evidence/P8_PR6_HISTORICAL_CHARTS_2026-12-19.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-19T11:15:00.000Z',
+  },
+  {
     id: 'ma-dash-p8-pr5-technical-hub-ui-2026-12-19',
     version: '4.9.5068',
     title: 'MA-DASH P8-PR5 — Technical hub UI (connectivity signals)',
