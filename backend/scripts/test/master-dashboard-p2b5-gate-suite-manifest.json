@@ -142,7 +142,7 @@
     },
     {
       "id": "GATE_PHASE_P8_EXIT",
-      "description": "Master Dashboard V2 P8 phase exit (P8-PR7): jest wiring + i18n:check:ci + P8-PR1..PR6 nine-locale vitest rollup (Playwright axe/responsive: GATE_FRONTEND_DASHBOARD)",
+      "description": "Master Dashboard V2 P8 phase exit (P8-PR7): jest manifest wiring; i18n + nine-locale via GATE_I18N_AUTHORITY + GATE_FRONTEND_DASHBOARD; axe/responsive via GATE_FRONTEND_DASHBOARD Playwright",
       "npmScript": "test:master-dashboard-p8-phase-exit",
       "requiresDisposableInfraGuard": false
     }
