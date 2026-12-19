@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "e1f2a3b4-c456-4012-9456-789abcdef021",
+  "workstream_id": "MA-DASH",
+  "occurred_at": "2026-12-19T23:15:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MA-DASH-P9-PR1-OPEN",
+      "2026-12-19",
+      "Master Dashboard V2 P9",
+      "(PR pending)",
+      "Cert harness + P3–P8 acceptance trace; base `main` @ `649a6d412` (post P8 closeout)",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P9-CERT-01; GATE_TRACEABILITY rollup",
+      "[`P9_PR1_CERT_HARNESS_2026-12-19.md`](../../platform-admin/evidence/P9_PR1_CERT_HARNESS_2026-12-19.md)",
+      "exact-head CI pending on feature PR HEAD",
+      "P9-PR1 attest DAG"
+    ]
+  },
+  "refs": [
+    "architecture/platform-admin/evidence/P9_PR1_CERT_HARNESS_2026-12-19.md",
+    "architecture/platform-admin/plans/MASTER_DASHBOARD_V2_P3_P8_ACCEPTANCE_TRACE.json",
+    "backend/scripts/test/verify-p3-p9-acceptance-trace.sh"
+  ],
+  "predecessor_event_id": "d0e1f2a3-b345-4012-9456-789abcdef020"
+}

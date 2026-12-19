@@ -31,7 +31,7 @@
     },
     {
       "id": "GATE_TRACEABILITY",
-      "description": "P2A/P2B1–P2B4 acceptance ids bound to executable tests (traceability only)",
+      "description": "P2A/P2B1–P2B4 integrity + P9-PR1 P3–P8 canonical acceptance trace (P9-CERT-01)",
       "npmScript": "test:master-dashboard:certification:traceability"
     },
     {
