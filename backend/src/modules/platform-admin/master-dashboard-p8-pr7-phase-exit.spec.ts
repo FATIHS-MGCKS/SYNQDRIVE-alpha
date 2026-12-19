@@ -14,8 +14,9 @@ describe('Master Dashboard P8-PR7 / GATE_PHASE_P8_EXIT', () => {
     ) as { mandatoryGates: { id: string; shell?: string }[] };
     const gate = manifest.mandatoryGates.find((g) => g.id === 'GATE_PHASE_P8_EXIT');
     expect(gate).toBeTruthy();
-    expect(gate?.shell).toMatch(/master-dashboard-p8-pr7-phase-exit/);
     expect(gate?.shell).toMatch(/i18n:check:ci/);
+    expect(gate?.shell).toMatch(/master-dashboard-v2-ia\.p8-pr1-nine-locale/);
+    expect(gate?.shell).not.toMatch(/master-dashboard-p8-pr7-phase-exit/);
   });
 
   it('test:master-dashboard-p8-phase-exit npm script is registered', () => {
