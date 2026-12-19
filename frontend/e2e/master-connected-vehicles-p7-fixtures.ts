@@ -29,7 +29,7 @@ export async function installConnectedVehiclesP7Mocks(page: Page) {
   await installMasterSidebarMocks(page);
   await page.route('**/api/**', async (route) => {
     const url = route.request().url();
-    if (url.includes('/vehicles/operational-overview')) {
+    if (url.includes('/admin/vehicles/operational/overview')) {
       return json(route, overviewFixture);
     }
     if (url.includes('/admin/high-mobility/stream/consumer-status')) {
@@ -42,7 +42,7 @@ export async function installConnectedVehiclesP7Mocks(page: Page) {
     if (url.includes('/admin/high-mobility/vehicles')) {
       return json(route, { data: [], meta: { total: 0, page: 1, limit: 25, totalPages: 0 } });
     }
-    return route.continue();
+    return route.fallback();
   });
 }
 
