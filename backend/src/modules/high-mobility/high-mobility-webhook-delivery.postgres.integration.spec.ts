@@ -71,7 +71,9 @@ describe('HM webhook delivery inbox (PostgreSQL)', () => {
     const service = new HighMobilityWebhookService(
       prisma as any,
       hmConfig,
-      { refreshAllSignalGroupsIfHmHealthLinked: jest.fn() } as any,
+      {
+        refreshAllSignalGroupsIfHmHealthLinked: jest.fn().mockResolvedValue(undefined),
+      } as any,
       { recordHmConsent: jest.fn(), revokeByProvider: jest.fn() } as any,
       { record: jest.fn() } as any,
       deliveryService,

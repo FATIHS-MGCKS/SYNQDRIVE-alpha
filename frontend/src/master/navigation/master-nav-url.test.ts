@@ -17,6 +17,13 @@ describe('master-nav-url', () => {
     expect(loc.view).toBe('vehicles');
   });
 
+  it('builds vehicles hub HM params when canonicalizing legacy high-mobility URL', () => {
+    const qs = buildMasterNavSearch({ view: 'vehicles' }, false, '?view=high-mobility');
+    expect(qs).toContain('view=vehicles');
+    expect(qs).toContain('cvSection=highMobility');
+    expect(qs).toContain('cvProvider=hm');
+  });
+
   it('redirects health-tracking to architektur health category', () => {
     const loc = normalizeMasterNavLocation('?view=health-tracking');
     expect(loc.view).toBe('architektur');

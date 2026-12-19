@@ -26,9 +26,43 @@ export function readViewParam(search: string): string | null {
   return params.get('view') ?? params.get('masterView');
 }
 
+export const CV_LEGACY_HM_NOTICE_STORAGE_KEY = 'synqdrive:cv-legacy-hm-notice';
+
+function markLegacyHighMobilityNoticePending(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.setItem(CV_LEGACY_HM_NOTICE_STORAGE_KEY, '1');
+  } catch {
+    /* ignore quota / privacy mode */
+  }
+}
+
+function appendConnectedVehiclesParamsFromSearch(
+  params: URLSearchParams,
+  searchSource: string,
+): void {
+  const srcParams = new URLSearchParams(searchSource);
+  if (readViewParam(searchSource) === 'high-mobility') {
+    params.set('cvSection', srcParams.get('cvSection') ?? 'highMobility');
+    params.set('cvProvider', srcParams.get('cvProvider') ?? 'hm');
+    return;
+  }
+  for (const key of [
+    'cvSection',
+    'cvProvider',
+    'vehicleId',
+    'dimoVehicleId',
+    'organizationId',
+  ] as const) {
+    const val = srcParams.get(key);
+    if (val) params.set(key, val);
+  }
+}
+
 export function normalizeMasterNavLocation(search: string): MasterNavLocationState {
   const params = new URLSearchParams(search);
-  let view = (readViewParam(search) ?? 'dashboard') as MasterView;
+  const rawView = readViewParam(search);
+  let view = (rawView ?? 'dashboard') as MasterView;
   let settingsTab = params.get('settingsTab') ?? undefined;
   const orgId = params.get('orgId');
   let archCategory = params.get('archCategory');
@@ -39,6 +73,9 @@ export function normalizeMasterNavLocation(search: string): MasterNavLocationSta
     hmTab = hmTab ?? 'eligibility';
   }
   if (view === 'high-mobility') {
+    if (rawView === 'high-mobility') {
+      markLegacyHighMobilityNoticePending();
+    }
     view = 'vehicles';
     if (!params.get('cvSection')) {
       params.set('cvSection', 'highMobility');
@@ -157,6 +194,14 @@ export function buildMasterNavSearch(
   }
   if (state.view === 'high-mobility' && state.hmTab) {
     params.set('hmTab', state.hmTab);
+  }
+  if (state.view === 'vehicles') {
+    const source =
+      searchSource ??
+      (typeof window !== 'undefined' ? window.location.search : '');
+    if (source) {
+      appendConnectedVehiclesParamsFromSearch(params, source);
+    }
   }
 
   if (state.view === 'security-access') {

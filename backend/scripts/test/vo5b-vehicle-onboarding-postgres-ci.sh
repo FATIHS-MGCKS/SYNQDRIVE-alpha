@@ -20,6 +20,8 @@ export HM_P3D_LEGACY_UPGRADE_PG=1
 export HM_P3E_REGRESSION_MATRIX_PG=1
 export HM_P4E_DIMO_REGRESSION_MATRIX_PG=1
 export HM_P5_CONNECTIVITY_PG=1
+export HM_P7_COMMERCIAL_PG=1
+export HM_P2B_WEBHOOK_DELIVERY_POSTGRES=1
 export HM_P4B_CURRENT_STATE_PG=1
 export V2B_PROVIDER_BILLING_PARITY_PG=1
 export V2B_HM_CANONICAL_READINESS_OBSERVATION_PG=1
@@ -89,3 +91,9 @@ npm run test:high-mobility:p4d-retention-delete:postgres
 bash "$(dirname "$0")/hm-p4d-clickhouse-delete-ci.sh"
 npm run test:vehicle-onboarding:v2b-provider-billing-parity:postgres
 npm run test:vehicle-onboarding:v2b-hm-readiness-observation:postgres
+npm run test:high-mobility:p7-regression-matrix:unit
+npm run test:high-mobility:p7-commercial:postgres
+npm run test:high-mobility:p7-webhook-ci-gate:unit
+npm run test:high-mobility:p7-webhook-delivery:postgres
+npm run test:high-mobility:p7-credentialed-harness:contract
+npm run test:high-mobility:p7-billing-fixture:contract
