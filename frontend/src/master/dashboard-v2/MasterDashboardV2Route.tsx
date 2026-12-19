@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { MasterDashboardView } from '../components/MasterDashboardView';
 import type { MasterView } from '../navigation/master-nav.types';
 import { MasterDashboardV2ActionCenterPanel } from './action-center/MasterDashboardV2ActionCenterPanel';
+import { MasterDashboardV2BusinessPanel } from './business/MasterDashboardV2BusinessPanel';
 import { MasterDashboardV2ExecutivePanel } from './executive/MasterDashboardV2ExecutivePanel';
 import { MasterDashboardV2HubPlaceholder } from './MasterDashboardV2HubPlaceholder';
 import { MasterDashboardV2HubShell } from './MasterDashboardV2HubShell';
@@ -66,7 +67,7 @@ export function MasterDashboardV2Route({ onViewChange }: MasterDashboardV2RouteP
           <MasterDashboardView onViewChange={onViewChange} />
         </div>
       ) : null}
-      {hub === 'business' ? <MasterDashboardV2HubPlaceholder hubId="business" /> : null}
+      {hub === 'business' ? <MasterDashboardV2BusinessPanel enabled /> : null}
       {hub === 'technical' ? <MasterDashboardV2HubPlaceholder hubId="technical" /> : null}
     </MasterDashboardV2HubShell>
   );

@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b6c7d8e9-f012-4012-8456-789abcdef012",
+  "workstream_id": "MA-DASH",
+  "occurred_at": "2026-12-19T00:55:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MA-DASH-P8-PR4-OPEN",
+      "2026-12-19",
+      "Master Dashboard V2 P8",
+      "(PR pending)",
+      "Business hub UI; base `main` @ `bc1b378e2` (post P8-PR3 feature)",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P8-I18N-01, P8-UX-01 regression; FEUX `master.dashboard.v2.business`",
+      "[`P8_PR4_BUSINESS_HUB_UI_2026-12-19.md`](../../platform-admin/evidence/P8_PR4_BUSINESS_HUB_UI_2026-12-19.md)",
+      "exact-head CI pending on feature PR HEAD",
+      "P8-PR4 attest DAG"
+    ]
+  },
+  "refs": [
+    "architecture/platform-admin/evidence/P8_PR4_BUSINESS_HUB_UI_2026-12-19.md",
+    "frontend/e2e/master-dashboard-p8-pr4-business-hub.spec.ts",
+    "frontend/src/master/dashboard-v2/business/master-dashboard-v2-business.p8-pr4.test.ts"
+  ],
+  "predecessor_event_id": "a5b6c7d8-e9f0-4012-b456-789abcdef012"
+}
