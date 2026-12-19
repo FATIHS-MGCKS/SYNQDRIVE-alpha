@@ -3,8 +3,10 @@
 | Field | Value |
 |-------|-------|
 | **Exit criterion** | Master plan §4 HM-P7 — commercial repository certification + permanent CI harness |
-| **`origin/main` @ attestation** | `35466fb6714ed298d51337a12862dd53a323e579` ([#2830](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2830) P7 implementation squash) |
-| **P7 certified PR HEAD** | `4a616cd4c1a062600ee2d5d1dd0e26f6284d72e8` (105/105 integrated CI) |
+| **Phase-exit PR** | [#2836](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2836) squash `aee4dc8cf30df0fdd264b90ab0c79892b017880a` |
+| **Phase-exit cert HEAD** | `023cfc6b545664a7cdf6c8eb9d6cffac34e1a1c6` (27/27 scope-class CI) |
+| **`origin/main` @ implementation** | `35466fb6714ed298d51337a12862dd53a323e579` ([#2830](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2830)) |
+| **P7 implementation cert HEAD** | `4a616cd4c1a062600ee2d5d1dd0e26f6284d72e8` (105/105 integrated CI) |
 | **Plan pin** | `f64c6ad6fec994689f202c7781cef9c6d46475d9` |
 | **MCE** | **Fragments only** — no `PROGRESS_LEDGER.md` ([#2757](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2757)) |
 | **Credentialed / production** | **NOT CLAIMED** — F-013 credentialed leg **OPEN**; P8-B/C/D denied without separate Owner scope |
