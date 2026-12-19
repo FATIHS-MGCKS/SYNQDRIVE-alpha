@@ -19,7 +19,7 @@
 | Billing fixtures BI-04 | Contract spec over Stripe sandbox fixture `livemode:false` |
 | F-013 gate | `HM_P7_CREDENTIALED_HARNESS_GATE.md` + contract spec (opt-in env documented) |
 | F-020 Playwright | `master-connected-vehicles-hub-p7.spec.ts` in frontend certification gate |
-| VO-5B workflow | `high-mobility/**` path triggers |
+| VO-5B workflow | Triggered via `backend/package.json` / `vo5b-*` script paths on this PR (no workflow path edit — i18n governance authority) |
 
 ## Explicit non-effects
 
