@@ -477,6 +477,8 @@ export function ConnectedVehiclesHub({
           section === 'vehicles' || section === 'import' ? 'overview' : section
         }
         onTabChange={(id) => navigateSection(id as CvSection)}
+        tabsAriaLabel={t('master.cv.hub.title')}
+        tabsTestIdPrefix="connected-vehicles-hub"
       />
 
       {legacyHmNotice ? (

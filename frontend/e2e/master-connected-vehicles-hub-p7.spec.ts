@@ -17,7 +17,7 @@ test('P7-CV-E2E-01 — overview hub shows registration CTA and add menu', async 
 
 test('P7-CV-E2E-02 — High Mobility subview renders under hub tab', async ({ page }) => {
   await openConnectedVehiclesHub(page);
-  await page.getByRole('tab', { name: /High Mobility/i }).click();
+  await page.getByTestId('connected-vehicles-hub-tab-highMobility').click();
   await expect(page).toHaveURL(/cvSection=highMobility/);
   await expect(page.getByTestId('cv-hm-subview')).toBeVisible({ timeout: 60_000 });
 });
