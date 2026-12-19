@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'ma-dash-p8-pr5-technical-hub-ui-2026-12-19',
+    version: '4.9.5068',
+    title: 'MA-DASH P8-PR5 — Technical hub UI (connectivity signals)',
+    summary: [
+      'Technical hub replaces placeholder with v2 envelope `technical` connectivity signals (reader v1.0.0).',
+      'Tabular state/freshness/observed-at presentation; fail-closed unavailable/blocked-external copy.',
+      'FEUX `master.dashboard.v2.technical`; nine-locale keys; Playwright desktop-1280 + vitest P8-PR5.',
+    ],
+    reason: 'Master Dashboard V2 P8-PR5 after P8-PR4 on main.',
+    previousBehavior: 'Technical hub showed non-signal EmptyState placeholder only.',
+    details: 'architecture/platform-admin/evidence/P8_PR5_TECHNICAL_HUB_UI_2026-12-19.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-19T05:10:00.000Z',
+  },
+  {
     id: 'ma-dash-p8-pr4-business-hub-ui-2026-12-19',
     version: '4.9.5067',
     title: 'MA-DASH P8-PR4 — Business hub UI (financial + organizations)',

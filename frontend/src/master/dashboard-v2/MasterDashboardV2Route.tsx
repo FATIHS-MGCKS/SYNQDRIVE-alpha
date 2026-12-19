@@ -3,8 +3,8 @@ import { MasterDashboardView } from '../components/MasterDashboardView';
 import type { MasterView } from '../navigation/master-nav.types';
 import { MasterDashboardV2ActionCenterPanel } from './action-center/MasterDashboardV2ActionCenterPanel';
 import { MasterDashboardV2BusinessPanel } from './business/MasterDashboardV2BusinessPanel';
+import { MasterDashboardV2TechnicalPanel } from './technical/MasterDashboardV2TechnicalPanel';
 import { MasterDashboardV2ExecutivePanel } from './executive/MasterDashboardV2ExecutivePanel';
-import { MasterDashboardV2HubPlaceholder } from './MasterDashboardV2HubPlaceholder';
 import { MasterDashboardV2HubShell } from './MasterDashboardV2HubShell';
 import { getVisibleMasterDashboardV2HubIds } from './master-dashboard-v2-ia-permissions';
 import type { MasterDashboardV2HubId } from './master-dashboard-v2-ia.types';
@@ -68,7 +68,7 @@ export function MasterDashboardV2Route({ onViewChange }: MasterDashboardV2RouteP
         </div>
       ) : null}
       {hub === 'business' ? <MasterDashboardV2BusinessPanel enabled /> : null}
-      {hub === 'technical' ? <MasterDashboardV2HubPlaceholder hubId="technical" /> : null}
+      {hub === 'technical' ? <MasterDashboardV2TechnicalPanel enabled /> : null}
     </MasterDashboardV2HubShell>
   );
 }
