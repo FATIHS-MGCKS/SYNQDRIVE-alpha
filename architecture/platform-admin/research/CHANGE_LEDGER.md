@@ -2,6 +2,7 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-19 | P8-PR7 OPEN (MAD-85); GATE_PHASE_P8_EXIT + axe/responsive/i18n; MOI `c8d9e0f1-b234` fragments-only | feature PR |
 | 2026-12-19 | P8-PR6 closeout (MAD-84); DAG sealed after attest #2841 @ `171187d28` | closeout PR |
 | 2026-12-19 | P8-PR6 merge attestation (MAD-83); MOI MERGED `b2c3d4e5-f678` fragments-only | attest PR |
 | 2026-12-19 | P8-PR6 merged #2837 → `1d0933db3` on `main`; MD gate @ `0570df9e2` | `main` |
