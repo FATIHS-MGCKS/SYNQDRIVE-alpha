@@ -30,4 +30,4 @@ cd frontend && npx playwright test -c e2e/playwright.config.ts master-dashboard-
 
 - Feature [#2828](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2828) merged → `main` @ **`776b9ea1e`** (certified HEAD **`62f890060`**, MD **75/75**).
 - Independent review: [`P8_PR4_INDEPENDENT_REVIEW_2026-12-19.md`](P8_PR4_INDEPENDENT_REVIEW_2026-12-19.md) **PASS**.
-- Attest / closeout (MAD-76/77) in progress.
+- Attest [#2831](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2831) @ **`759ff4add`** (**40/40** @ `e946510a4`). **P8-PR4 DAG closed** (MAD-77/MAD-78).
