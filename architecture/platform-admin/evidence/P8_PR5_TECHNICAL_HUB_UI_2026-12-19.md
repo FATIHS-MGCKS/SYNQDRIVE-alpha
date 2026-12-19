@@ -24,3 +24,9 @@
 cd frontend && npx vitest run master-dashboard-v2-technical.p8-pr5
 cd frontend && npx playwright test -c e2e/playwright.config.ts master-dashboard-p8-pr5-technical-hub.spec.ts --project=desktop-1280
 ```
+
+## Status
+
+- Feature [#2833](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2833) merged → `main` @ **`8a521697a`** (certified HEAD **`76b519c24`**, MD **75/75**).
+- Independent review: [`P8_PR5_INDEPENDENT_REVIEW_2026-12-19.md`](P8_PR5_INDEPENDENT_REVIEW_2026-12-19.md) **PASS**.
+- Attest / closeout (MAD-80/MAD-81) in progress.
