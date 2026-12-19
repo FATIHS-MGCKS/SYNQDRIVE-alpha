@@ -14,10 +14,10 @@ test.beforeEach(({}, testInfo) => {
 
 test('P8-PR6 — Technical hub renders historical trend chart', async ({ page }) => {
   const envelope = masterDashboardV2EnvelopeTechnicalReadyFixture();
-  await installMasterDashboardV2HistoricalRoutes(page);
   const envelopeReady = waitForMasterDashboardV2EnvelopeResponse(page);
-  const trendReady = waitForMasterDashboardV2HistoricalTrendResponse(page);
   await openP2c5Dashboard(page, 'en', 'light', { readModelV2Envelope: envelope }, { width: 1280, height: 900 });
+  await installMasterDashboardV2HistoricalRoutes(page);
+  const trendReady = waitForMasterDashboardV2HistoricalTrendResponse(page);
   await page.getByTestId('master-dashboard-v2-hub-tab-technical').click();
   await envelopeReady;
   await trendReady;
@@ -28,8 +28,8 @@ test('P8-PR6 — Technical hub renders historical trend chart', async ({ page })
 
 test('P8-UX-01 — overview hub still reachable with historical charts loaded', async ({ page }) => {
   const envelope = masterDashboardV2EnvelopeTechnicalReadyFixture();
-  await installMasterDashboardV2HistoricalRoutes(page);
   await openP2c5Dashboard(page, 'en', 'light', { readModelV2Envelope: envelope }, { width: 1280, height: 900 });
+  await installMasterDashboardV2HistoricalRoutes(page);
   await page.getByTestId('master-dashboard-v2-hub-tab-technical').click();
   await page.getByTestId('master-dashboard-v2-hub-tab-overview').click();
   await expect(page.getByTestId('master-dashboard-v2-hub-panel-overview')).toBeVisible();

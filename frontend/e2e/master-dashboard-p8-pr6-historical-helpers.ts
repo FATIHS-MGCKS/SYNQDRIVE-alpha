@@ -8,6 +8,7 @@ import type { MasterDashboardV2HistoricalSeriesV1 } from '../src/master/dashboar
 const TREND_PATH = /\/api\/v1\/admin\/dashboard\/read-model\/v2\/historical\/trend/;
 const ORG_LIST_PATH = /\/api\/v1\/admin\/organizations(\?|$)/;
 
+/** Register after installMasterSidebarMocks so handlers win over the sidebar api catch-all route. */
 export function installMasterDashboardV2HistoricalRoutes(
   page: Page,
   options?: {
