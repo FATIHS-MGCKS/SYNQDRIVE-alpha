@@ -66,4 +66,5 @@
 | 2026-12-19 | HM-P7 phase exit attestation | [#2836](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2836) `aee4dc8cf`; cert HEAD `023cfc6b5` — [`evidence/HM_P7_PHASE_EXIT_2026-12-19.md`](../evidence/HM_P7_PHASE_EXIT_2026-12-19.md) |
 | 2026-12-19 | HM-P8-A preflight plan skeleton (docs-only) | [#2836](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2836) — [`evidence/HM_P8A_PREFLIGHT_PLAN_2026-12-19.md`](../evidence/HM_P8A_PREFLIGHT_PLAN_2026-12-19.md) |
 | 2026-12-19 | HM-P7 phase-exit merge reconcile MOI | [#2838](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2838) — `HM-P7-PHASE-EXIT-MERGED` fragment |
-| 2026-12-19 | HM-P8-A preflight docs expansion | `cursor/hm-p8a-preflight-29cb` — [`evidence/HM_P8A_PREFLIGHT_COMPLETION_2026-12-19.md`](../evidence/HM_P8A_PREFLIGHT_COMPLETION_2026-12-19.md) |
+| 2026-12-19 | HM-P8-A preflight docs expansion | [#2839](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2839) `6fcdac336` — [`evidence/HM_P8A_PREFLIGHT_COMPLETION_2026-12-19.md`](../evidence/HM_P8A_PREFLIGHT_COMPLETION_2026-12-19.md) |
+| 2026-12-19 | HM-P8-A preflight merge reconcile MOI | `cursor/hm-p8a-preflight-merge-reconcile-29cb` — `HM-P8-A-PREFLIGHT-DOCS-MERGED` fragment |

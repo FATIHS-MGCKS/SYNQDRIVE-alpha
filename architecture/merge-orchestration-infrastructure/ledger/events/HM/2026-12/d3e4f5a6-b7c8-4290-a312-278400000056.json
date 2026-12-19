@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "d3e4f5a6-b7c8-4290-a312-278400000056",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-19T13:20:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P8-A-PREFLIGHT-DOCS-MERGED",
+      "2026-12-19",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "[#2839](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2839)",
+      "cert HEAD `b67a9a072cd4596eaef1faac7c154999dbe3b21a`; squash `6fcdac3365509a5b5e883112c7202b5297365220`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "`HM-P8-A_PREFLIGHT_DOCS=YES` on `main`",
+      "[`evidence/HM_P8A_PREFLIGHT_COMPLETION_2026-12-19.md`](../high-mobility/evidence/HM_P8A_PREFLIGHT_COMPLETION_2026-12-19.md)",
+      "scope-class CI 27/27 @ cert HEAD",
+      "HM-P8-B/C/D denied until Owner scope"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P8A_PREFLIGHT_PLAN_2026-12-19.md",
+    "architecture/high-mobility/evidence/HM_P8A_PREFLIGHT_COMPLETION_2026-12-19.md"
+  ]
+}
