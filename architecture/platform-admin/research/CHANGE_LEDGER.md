@@ -2,6 +2,8 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-19 | P8-PR7 merge attestation (MAD-86); MOI MERGED `d0e1f2a3-b345` fragments-only | attest PR |
+| 2026-12-19 | P8-PR7 feature merged #2843 @ `9854ec662` (MAD-85); cert @ `273791a95` **75/75** | `main` |
 | 2026-12-19 | P8-PR7 OPEN (MAD-85); GATE_PHASE_P8_EXIT + axe/responsive/i18n; MOI `c8d9e0f1-b234` fragments-only | feature PR |
 | 2026-12-19 | P8-PR6 closeout (MAD-84); DAG sealed after attest #2841 @ `171187d28` | closeout PR |
 | 2026-12-19 | P8-PR6 merge attestation (MAD-83); MOI MERGED `b2c3d4e5-f678` fragments-only | attest PR |

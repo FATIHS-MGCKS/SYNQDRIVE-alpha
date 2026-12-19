@@ -31,4 +31,4 @@ See [`P8_PR7_GOVERNANCE_COMPANION_2026-12-19.md`](P8_PR7_GOVERNANCE_COMPANION_20
 
 ## Status
 
-- Feature PR in flight (MAD-85); **STOP_AT_OWNER_REVIEW** (no agent merge).
+- Feature merged **#2843** → `9854ec662` (MAD-85); attest DAG (MAD-86) in flight.
