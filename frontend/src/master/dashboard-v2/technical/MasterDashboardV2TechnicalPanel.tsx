@@ -12,6 +12,7 @@ import {
   technicalSignalLabelKey,
 } from './master-dashboard-v2-technical-presentation';
 import type { MasterDashboardV2TechnicalSectionPayload } from './master-dashboard-v2-technical.types';
+import { MasterDashboardV2HistoricalChartsSection } from '../historical/MasterDashboardV2HistoricalChartsSection';
 import { useMasterDashboardV2TechnicalHub } from './useMasterDashboardV2TechnicalHub';
 
 function SignalsTable({
@@ -132,6 +133,7 @@ export function MasterDashboardV2TechnicalPanel({ enabled }: { enabled: boolean 
           <SignalsTable payload={payload} t={t} locale={locale} />
         ) : null}
       </MasterPageSection>
+      <MasterDashboardV2HistoricalChartsSection enabled={enabled} />
     </div>
   );
 }

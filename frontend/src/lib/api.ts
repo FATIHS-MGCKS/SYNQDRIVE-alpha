@@ -3691,6 +3691,28 @@ export const api = {
         { ...(options?.signal ? { signal: options.signal } : {}),
         },
       ),
+    dashboardReadModelV2HistoricalTrend: (params: {
+      organizationId: string;
+      factType: string;
+      subjectId: string;
+      bucketGrain: 'DAILY' | 'MONTHLY';
+      from: string;
+      to: string;
+      signal?: AbortSignal;
+    }) => {
+      const q = new URLSearchParams({
+        organizationId: params.organizationId,
+        factType: params.factType,
+        subjectId: params.subjectId,
+        bucketGrain: params.bucketGrain,
+        from: params.from,
+        to: params.to,
+      });
+      return get<import('../master/dashboard-v2/historical/master-dashboard-v2-historical.types').MasterDashboardV2HistoricalSeriesV1>(
+        `/admin/dashboard/read-model/v2/historical/trend?${q.toString()}`,
+        { ...(params.signal ? { signal: params.signal } : {}) },
+      );
+    },
     resilienceStatus: () => get<import('../master/dashboard/types').ResilienceStatusDto>('/admin/ops/resilience-status'),
     connectivityPlatformSummary: () =>
       get<import('../master/dashboard/types').ConnectivityPlatformSummaryDto>('/admin/connectivity/platform-summary'),

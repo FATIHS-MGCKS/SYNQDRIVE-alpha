@@ -2,6 +2,7 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-19 | P8-PR6 Historical charts OPEN (MAD-82); MOI `a1b2c3d4-e567` fragments-only | feature PR |
 | 2026-12-19 | P8-PR5 closeout (MAD-81); DAG sealed after attest #2834 @ `e74eb7511` | closeout PR |
 | 2026-12-19 | P8-PR5 attest merged #2834 → `e74eb7511` (MAD-80); **40/40** @ `bf24178fe` | `main` |
 | 2026-12-19 | P8-PR5 merge attestation (MAD-80); MOI MERGED `f0a1b2c3-4012` fragments-only | #2834 |
