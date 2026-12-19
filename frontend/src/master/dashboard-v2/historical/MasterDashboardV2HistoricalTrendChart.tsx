@@ -37,7 +37,10 @@ export function MasterDashboardV2HistoricalTrendChart({ points, testId, valueLab
           <XAxis dataKey="label" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
           <YAxis tick={{ fontSize: 11 }} width={48} tickFormatter={(v) => String(v)} />
           <Tooltip
-            formatter={(value: number) => [value, valueLabel]}
+            formatter={(value) => {
+              const n = typeof value === 'number' ? value : Number(value);
+              return [Number.isFinite(n) ? n : '—', valueLabel];
+            }}
             labelFormatter={(_, payload) => payload?.[0]?.payload?.label ?? ''}
             contentStyle={{ fontSize: 12 }}
           />
