@@ -10,9 +10,8 @@
 
 ## Delivered (feature PR — target)
 
-- **`GATE_PHASE_P8_EXIT`** in `master-dashboard-p2b5-gate-suite-manifest.json` — Playwright axe per FEUX screen ID (`overview`, `actions`, `business`, `technical`) on **desktop-1280** + **mobile-375**, `i18n:check:ci`, consolidated nine-locale vitest across P8-PR1..PR6 keys.
-- **`frontend/e2e/master-dashboard-p8-pr7-phase-exit.spec.ts`** + helpers; vitest `master-dashboard-v2-p8-pr7-nine-locale-completion`.
-- Historical chart surface: labeled `role="img"` wrapper + section `aria-labelledby`; decorative Recharts SVG hidden from accessibility tree.
+- **`GATE_PHASE_P8_EXIT`** in `master-dashboard-p2b5-gate-suite-manifest.json` — Playwright axe per FEUX screen ID (`overview`, `actions`, `business`, `technical`) on **desktop-1280** + **mobile-375**, `i18n:check:ci`, rollup of existing P8-PR1..PR6 `*-nine-locale` vitest suites (**P8-I18N-01**).
+- **`frontend/e2e/master-dashboard-p8-pr7-phase-exit.spec.ts`** + helpers (authority-only diff; no mixed governance/product TSX in this PR).
 
 ## Non-goals
 
@@ -22,7 +21,7 @@
 
 ```bash
 cd backend && npm run test:master-dashboard-p8-phase-exit
-cd frontend && npx vitest run master-dashboard-v2-p8-pr7-nine-locale-completion
+cd frontend && npx vitest run master-dashboard-v2-ia.p8-pr1-nine-locale master-dashboard-v2-executive.p8-pr2-nine-locale master-dashboard-v2-action-center.p8-pr3-nine-locale master-dashboard-v2-business.p8-pr4-nine-locale master-dashboard-v2-technical.p8-pr5-nine-locale master-dashboard-v2-historical.p8-pr6-nine-locale
 cd frontend && npx playwright test -c e2e/playwright.config.ts master-dashboard-p8-pr7-phase-exit.spec.ts --project=desktop-1280 --project=mobile-375
 ```
 
