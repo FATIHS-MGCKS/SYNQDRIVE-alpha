@@ -89,3 +89,4 @@ See `plans/P0_FINDINGS.md` and `contradictions/KNOWLEDGE_GAPS.md`.
 | 2026-12-18 | HM-P6 independent reviews | [#2820](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2820) `b42763a82` — [`evidence/HM_P6_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md`](evidence/HM_P6_INDEPENDENT_TECHNICAL_REVIEW_2026-12-18.md) |
 | 2026-12-18 | HM-P6 implementation | [#2821](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2821) `1cc80c343` — [`evidence/HM_P6_IMPLEMENTATION_2026-12-18.md`](evidence/HM_P6_IMPLEMENTATION_2026-12-18.md) |
 | 2026-12-18 | HM-P6 phase exit | [#2823](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2823) `04c4b5140` — [`evidence/HM_P6_PHASE_EXIT_2026-12-18.md`](evidence/HM_P6_PHASE_EXIT_2026-12-18.md); **`HM-P6_PHASE_EXIT=YES`** |
+| 2026-12-19 | HM-P7 scope (open) | [`evidence/HM_P7_SCOPE_2026-12-19.md`](evidence/HM_P7_SCOPE_2026-12-19.md) — `cursor/hm-p7-scope-29cb`; commercial + repository certification admission |
