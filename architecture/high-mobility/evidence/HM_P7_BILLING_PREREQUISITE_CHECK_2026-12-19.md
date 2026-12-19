@@ -2,7 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| **Checked @ `origin/main`** | `4d164be73ed7d44c49aa50ba2e8d23da93133409` (2026-12-19 implementation refresh — post #2829) |
+| **Checked @ `origin/main`** | `35466fb6714ed298d51337a12862dd53a323e579` (2026-12-19 phase-exit refresh — post #2830) |
+| **Prior implementation refresh** | `4d164be73ed7d44c49aa50ba2e8d23da93133409` (post #2829) |
 | **Prior scope refresh** | `c4154aa557032bbbb9ea0294e43e9eb8b28ba288` (HV-56 scope admission) |
 | **Normative** | Master plan §4 HM-P7 prerequisite; **NC-10.4**; [`P1_CROSS_WORKSTREAM_WRITE_MATRIX_2026-12-10.md`](P1_CROSS_WORKSTREAM_WRITE_MATRIX_2026-12-10.md) |
 | **Method** | Read-only: billing admission artifacts, VO↔billing PG harness inventory, Stripe fixture utilities — **not assumed** without cited `main` evidence |
