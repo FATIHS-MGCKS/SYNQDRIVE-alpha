@@ -3,7 +3,9 @@
 | Field | Value |
 |-------|-------|
 | **Exit criterion** | Master plan §4 HM-P8-A — read-only preflight plan |
-| **`origin/main` baseline** | `b217506d24bd23df53256c9343a2349143cd596b` — reconcile MOI ([#2838](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2838) squash) atop P7 exit `aee4dc8cf` |
+| **P8-A PR** | [#2839](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2839) squash `6fcdac3365509a5b5e883112c7202b5297365220` |
+| **P8-A cert HEAD** | `b67a9a072cd4596eaef1faac7c154999dbe3b21a` (27/27 CI) |
+| **`origin/main` baseline (pre-P8-A)** | `b217506d24bd23df53256c9343a2349143cd596b` — P7 phase-exit reconcile ([#2838](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2838)) |
 | **Primary artifact** | [`HM_P8A_PREFLIGHT_PLAN_2026-12-19.md`](HM_P8A_PREFLIGHT_PLAN_2026-12-19.md) (expanded from skeleton) |
 | **MCE** | **Fragments only** — no `PROGRESS_LEDGER.md` |
 | **Server / credentialed** | **NOT CLAIMED** |
