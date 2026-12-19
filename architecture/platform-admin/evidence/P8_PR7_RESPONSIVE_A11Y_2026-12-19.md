@@ -10,7 +10,7 @@
 
 ## Delivered (feature PR — target)
 
-- **`GATE_PHASE_P8_EXIT`** registered via governance PR [#2844](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2844) (manifest + workflow + `i18n-governance-authority-change` label). This feature PR adds Playwright axe per FEUX screen ID (`overview`, `actions`, `business`, `technical`) on **desktop-1280** + **mobile-375**, `i18n:check:ci`, rollup of existing P8-PR1..PR6 `*-nine-locale` vitest suites (**P8-I18N-01**).
+- **`GATE_PHASE_P8_EXIT`** wiring on governance [#2844](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2844); **this PR** adds Playwright axe per FEUX screen ID via **mandatory `GATE_FRONTEND_DASHBOARD`** (`overview`, `actions`, `business`, `technical`) on **desktop-1280** + **mobile-375**, `i18n:check:ci`, rollup of existing P8-PR1..PR6 `*-nine-locale` vitest suites (**P8-I18N-01**).
 - **`frontend/e2e/master-dashboard-p8-pr7-phase-exit.spec.ts`** + helpers (authority-only diff; no mixed governance/product TSX in this PR).
 
 ## Non-goals
@@ -25,6 +25,10 @@ cd frontend && npx vitest run master-dashboard-v2-ia.p8-pr1-nine-locale master-d
 cd frontend && npx playwright test -c e2e/playwright.config.ts master-dashboard-p8-pr7-phase-exit.spec.ts --project=desktop-1280 --project=mobile-375
 ```
 
+## CI split / merge order
+
+See [`P8_PR7_GOVERNANCE_COMPANION_2026-12-19.md`](P8_PR7_GOVERNANCE_COMPANION_2026-12-19.md) — governance **#2844** first (label `i18n-governance-authority-change`), then this feature **#2843**. Playwright axe certified here via `GATE_FRONTEND_DASHBOARD`.
+
 ## Status
 
-- Feature PR in flight (MAD-85).
+- Feature PR in flight (MAD-85); **STOP_AT_OWNER_REVIEW** (no agent merge).
