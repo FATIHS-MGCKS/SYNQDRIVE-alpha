@@ -10,13 +10,13 @@
       "2026-12-19",
       "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
       "[#2829](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2829)",
-      "PR HEAD `044a75e01684ae55ecfc21214166dfc5d5a12342`; squash on merge",
+      "cert HEAD `e2b625e752455284bb12da43f7a26f2f06706dd8`; squash `4d164be73ed7d44c49aa50ba2e8d23da93133409`",
       "**MERGED**",
       "**NO**",
       "**NOT_CLAIMED**",
       "P7 independent tech + security PASS on `main`",
       "[`evidence/HM_P7_INDEPENDENT_TECHNICAL_REVIEW_2026-12-19.md`](../high-mobility/evidence/HM_P7_INDEPENDENT_TECHNICAL_REVIEW_2026-12-19.md)",
-      "scope-class CI pending",
+      "scope-class CI 27/27 (24 pass, 3 skip) @ cert HEAD",
       "HM-P7 implementation"
     ]
   },

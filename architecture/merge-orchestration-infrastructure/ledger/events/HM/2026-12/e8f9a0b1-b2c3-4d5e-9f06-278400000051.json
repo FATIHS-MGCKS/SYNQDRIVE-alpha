@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "e8f9a0b1-b2c3-4d5e-9f06-278400000051",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-19T02:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P7-IMPLEMENTATION",
+      "2026-12-19",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "(PR pending)",
+      "branch `cursor/hm-p7-implementation-29cb`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P7 commercial PG + permanent CI harness",
+      "[`evidence/HM_P7_IMPLEMENTATION_2026-12-19.md`](../high-mobility/evidence/HM_P7_IMPLEMENTATION_2026-12-19.md)",
+      "full integrated certification CI pending",
+      "HM-P7 phase exit"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P7_IMPLEMENTATION_2026-12-19.md",
+    "architecture/high-mobility/evidence/HM_P7_CI_HARNESS_INVENTORY_2026-12-19.md",
+    "architecture/high-mobility/evidence/HM_P7_SCOPE_2026-12-19.md"
+  ]
+}

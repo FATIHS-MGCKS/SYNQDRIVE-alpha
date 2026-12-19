@@ -97,4 +97,7 @@
 | [HM_P7_SCOPE_2026-12-19.md](HM_P7_SCOPE_2026-12-19.md) | P7 commercial integration + repository certification scope |
 | [HM_P7_INDEPENDENT_TECHNICAL_REVIEW_2026-12-19.md](HM_P7_INDEPENDENT_TECHNICAL_REVIEW_2026-12-19.md) | P7 independent technical review (scope PASS) |
 | [HM_P7_INDEPENDENT_SECURITY_REVIEW_2026-12-19.md](HM_P7_INDEPENDENT_SECURITY_REVIEW_2026-12-19.md) | P7 independent security review (scope PASS) |
+| [HM_P7_IMPLEMENTATION_2026-12-19.md](HM_P7_IMPLEMENTATION_2026-12-19.md) | P7 commercial PG + CI harness implementation |
+| [HM_P7_CI_HARNESS_INVENTORY_2026-12-19.md](HM_P7_CI_HARNESS_INVENTORY_2026-12-19.md) | P7 permanent CI harness inventory |
+| [HM_P7_CREDENTIALED_HARNESS_GATE.md](HM_P7_CREDENTIALED_HARNESS_GATE.md) | P7 credentialed harness opt-in gate (F-013) |
 | [HM_P3_P3E_IMPLEMENTATION_2026-12-16.md](HM_P3_P3E_IMPLEMENTATION_2026-12-16.md) | P3-E implementation slice |
