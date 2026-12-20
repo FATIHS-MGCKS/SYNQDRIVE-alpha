@@ -85,6 +85,7 @@ bash scripts/ops/billing-pricebook-cutover-executor.contract.selftest.sh
 npx jest src/modules/billing/pricebook-cutover-503.contract.spec.ts --runInBand
 
 log 'billing cutover backup restore rehearsal (disposable PG)'
+export BILLING_CUTOVER_REHEARSAL_SOURCE_DB="${EPHEMERAL_DB}"
 bash scripts/test/billing-pricebook-cutover-backup-restore-rehearsal.sh
 
 log 'PASS'

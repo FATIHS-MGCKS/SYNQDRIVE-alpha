@@ -15,7 +15,7 @@
 | 3 | Hardened shutdown verification | HOLD exit 47; legacy mutators manifest; port checks |
 | 4 | Full non-rolling lifecycle | `vps-billing-pricebook-cutover-release.sh` phases P0–P4 + P4B16 hooks |
 | 5 | Hardened preflight | `prisma migrate status` → FAIL; maintenance preflight mode |
-| 6 | CI | Jobs in `pricebook-publish-postgres-ci.yml` + backup-restore rehearsal |
+| 6 | CI | Appended to `pricebook-publish-postgres-ci.sh` (no new workflow file — i18n authority gate) |
 | 7 | Runbook | `BILLING_PRICEBOOK_CONTROLLED_CUTOVER_RUNBOOK.md` (this tree) |
 
 ## Backup restore rehearsal
