@@ -46,7 +46,9 @@ gzip -t "$BACKUP_FILE" || fail "gzip integrity"
 psql -v ON_ERROR_STOP=1 -U "$PG_SUPERUSER" -d postgres -c "CREATE DATABASE \"${DST_DB}\" OWNER \"${PG_USER}\";"
 
 log "restore into fresh database"
-gunzip -c "$BACKUP_FILE" | psql -v ON_ERROR_STOP=1 -U "$PG_USER" -d "$DST_DB" >/dev/null
+# Host pg_dump may be newer than CI Postgres 16 — strip PG17+ session GUC lines from plain SQL dumps.
+gunzip -c "$BACKUP_FILE" | grep -vE '^SET (transaction_timeout|idle_in_transaction_session_timeout)' \
+  | psql -v ON_ERROR_STOP=1 -U "$PG_USER" -d "$DST_DB" >/dev/null
 
 COUNT_SRC="$(psql -U "$PG_USER" -d "$SRC_DB" -tAc "SELECT COUNT(*) FROM _prisma_migrations")"
 COUNT_DST="$(psql -U "$PG_USER" -d "$DST_DB" -tAc "SELECT COUNT(*) FROM _prisma_migrations")"
