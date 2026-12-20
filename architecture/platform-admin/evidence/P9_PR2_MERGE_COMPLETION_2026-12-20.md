@@ -11,11 +11,13 @@
 | Feature CI | **SUCCESS** — **40/40** — **CI gate (Master Dashboard certification)** @ `9e09e86ca` |
 | Governance CI | **SUCCESS** — **114/114** @ `b570e5979` (post-label `i18n-governance-authority-change`) |
 | Governance | **MCE V1.3** stack active |
-| Attest PR (MAD-93) | *(this PR)* |
-| Closeout PR (MAD-94) | pending |
+| Attest PR (MAD-93) | [#2852](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2852) → `0950a51ad` on `main` |
+| Attest verified HEAD | `0cdd727b4` (pre-squash branch tip) |
+| Attest CI | **SUCCESS** — **CI gate (Master Dashboard certification)** @ attest branch |
+| Closeout PR (MAD-94) | *(this PR)* |
 
 **Phase:** Master Dashboard V2 **P9-PR2** — Final certification (**37/37**), **RELEASE_READY_AWAITING_OWNER_AUTHORIZATION**, **`GATE_PHASE_P9_EXIT`**.
 
 **Production:** not deployed.
 
-**P9-PR2 DAG** — feature + governance on `main`; attest → closeout seals **PAD-EV-P9-PR2** and P9 phase exit.
+**P9-PR2 DAG closed** (MAD-93/MAD-94) on `main`. **`GATE_PHASE_P9_EXIT`** certified via P2B.5 on `main` @ `b7a61523e`+. **P3–P9** implementation seal: [`P9_PHASE_P3_P9_IMPLEMENTATION_SEAL_2026-12-20.md`](P9_PHASE_P3_P9_IMPLEMENTATION_SEAL_2026-12-20.md).

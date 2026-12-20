@@ -11,9 +11,9 @@
 
 | Check | Status |
 |-------|--------|
-| P2B.5 mandatory gates (15) + `GATE_PHASE_P3_EXIT` … `GATE_PHASE_P8_EXIT` | **ACTIVE** on `main` @ `f09af6810`+ |
+| P2B.5 mandatory gates (15) + `GATE_PHASE_P3_EXIT` … **`GATE_PHASE_P9_EXIT`** | **ACTIVE** on `main` @ `b7a61523e`+ |
 | P3–P8 acceptance trace (**P9-CERT-01**) | [`verify-p3-p9-acceptance-trace.sh`](../../../backend/scripts/test/verify-p3-p9-acceptance-trace.sh) |
-| **`GATE_PHASE_P9_EXIT`** | Introduced on P9-PR2 feature PR |
+| **`GATE_PHASE_P9_EXIT`** | Governance #2851 on `main`; jest `test:master-dashboard-p9-phase-exit` |
 | Independent final acceptance pack | [`P9_PR2_INDEPENDENT_FINAL_ACCEPTANCE_2026-12-20.md`](P9_PR2_INDEPENDENT_FINAL_ACCEPTANCE_2026-12-20.md) |
 
 ## External capabilities (**P9-CERT-04** — explicit partial)

@@ -15,4 +15,4 @@
 
 ## Status
 
-- **MERGED** on `main` (feature `df53f493a`, governance `b7a61523e`) — attest / closeout DAG (MAD-93 / MAD-94).
+- **CONFIRMED** — DAG closed (MAD-92/93/94); feature `df53f493a`, governance `b7a61523e`, **`GATE_PHASE_P9_EXIT`** on `main`.

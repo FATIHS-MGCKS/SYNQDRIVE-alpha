@@ -2,6 +2,8 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-20 | MAD-1 program closeout report; MOI `d6e7f8a9-b890`; **37/37** P3–P9 **CLOSED** (repository) | closeout PR |
+| 2026-12-20 | P9-PR2 closeout (MAD-94); DAG sealed + P3–P9 implementation seal; PAD-EV-P9-PR2 **CONFIRMED** | closeout PR |
 | 2026-12-20 | P9-PR2 merge attestation (MAD-93); MOI MERGED `c5d6e7f8-a789` fragments-only | attest PR |
 | 2026-12-20 | P9-PR2 governance merged #2851 @ `b7a61523e` (MAD-92); `GATE_PHASE_P9_EXIT` on `main` | `main` |
 | 2026-12-20 | P9-PR2 feature merged #2850 @ `df53f493a` (MAD-92); cert @ `9e09e86ca` **40/40** | `main` |
