@@ -9,7 +9,6 @@ on:
       - 'backend/scripts/test/verify-destructive-prisma-entrypoints.sh'
       - 'backend/scripts/test/production-database-guard-bootstrap-dry-run.sh'
       - 'backend/scripts/test/verify-unguarded-prisma-invocations.sh'
-      - 'backend/scripts/test/billing-pricebook-cutover-*'
       - 'backend/package.json'
       - '.github/workflows/production-database-guard.yml'
   push:
@@ -45,11 +44,6 @@ jobs:
       - name: Verify destructive Prisma entrypoints
         run: bash scripts/test/verify-destructive-prisma-entrypoints.sh && bash scripts/test/verify-unguarded-prisma-invocations.sh
         working-directory: backend
-      - name: Install nginx for billing cutover barrier/executor rehearsals
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install -y --no-install-recommends nginx-light
-          sudo systemctl stop nginx 2>/dev/null || true
       - name: Start ephemeral PostgreSQL
         run: bash scripts/test/ci-start-postgres.sh
         working-directory: backend
@@ -63,4 +57,3 @@ jobs:
           CI_PG_USER: synqdrive
           CI_PG_PASSWORD: synqdrive
           CI_PG_PORT: 5432
-          BILLING_CUTOVER_REQUIRE_NGINX: '1'

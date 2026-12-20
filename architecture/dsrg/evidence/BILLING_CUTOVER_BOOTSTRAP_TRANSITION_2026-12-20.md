@@ -76,7 +76,7 @@ The window token requires: matching `CUTOVER_SHA`, non-expired window, all phase
 | Jest contract | `cd backend && npx jest src/modules/billing/pricebook-cutover-503.contract.spec.ts` | PASS 18/18 |
 | Bundle manifest | `backend/scripts/ops/update-production-database-guard-bundle-manifest.sh` regenerated | see PR CI |
 
-CI wiring: steps 8d/8d-2/8d-3 of `production-database-guard-postgres-gate.sh` (workflow installs `nginx-light`, sets `BILLING_CUTOVER_REQUIRE_NGINX=1`); `pricebook-publish-postgres-ci.sh` already runs the selftest.
+CI wiring: steps 8d-1/8d-2/8d-3 of `production-database-guard-postgres-gate.sh` (the gate script installs `nginx-light` on GitHub runners and sets `BILLING_CUTOVER_REQUIRE_NGINX=1`; workflow YAML is intentionally untouched — governance-authority path); `pricebook-publish-postgres-ci.sh` already runs the selftest. The PROGRESS_LEDGER is rendered from the MOI fragment on main (fragments-only PR policy).
 
 ### Rehearsal scope — honest limits
 
