@@ -1,0 +1,83 @@
+name: billing-pricebook-cutover-executor
+
+on:
+  pull_request:
+    paths:
+      - 'backend/scripts/ops/**billing-pricebook-cutover**'
+      - 'backend/scripts/ops/lib/billing-pricebook-cutover.lib.sh'
+      - 'backend/scripts/ops/vps-billing-pricebook-cutover-release.sh'
+      - 'backend/scripts/ops/vps-deploy-release.sh'
+      - 'backend/src/modules/billing/pricebook-cutover-503.contract.spec.ts'
+      - 'backend/scripts/ops/billing-pricebook-cutover-executor.contract.selftest.sh'
+      - 'backend/scripts/test/billing-pricebook-cutover-backup-restore-rehearsal.sh'
+      - '.github/workflows/billing-pricebook-cutover-executor-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'backend/scripts/ops/**billing-pricebook-cutover**'
+      - 'backend/scripts/ops/lib/billing-pricebook-cutover.lib.sh'
+
+concurrency:
+  group: billing-pricebook-cutover-executor-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cutover-executor-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Cutover executor shell contract
+        working-directory: backend
+        run: bash scripts/ops/billing-pricebook-cutover-executor.contract.selftest.sh
+      - name: Jest cutover contract spec
+        working-directory: backend
+        run: npx jest src/modules/billing/pricebook-cutover-503.contract.spec.ts --runInBand
+
+  cutover-backup-restore-rehearsal:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend deps
+        working-directory: backend
+        run: npm ci
+      - name: Create synqdrive role and rehearsal DB
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$ BEGIN
+            CREATE ROLE synqdrive LOGIN PASSWORD 'synqdrive';
+          EXCEPTION WHEN duplicate_object THEN NULL;
+          END $$;
+          SQL
+      - name: Backup restore rehearsal
+        working-directory: backend
+        env:
+          CI_PG_HOST: 127.0.0.1
+          CI_PG_PORT: 5432
+          CI_PG_USER: synqdrive
+          CI_PG_PASSWORD: synqdrive
+        run: bash scripts/test/billing-pricebook-cutover-backup-restore-rehearsal.sh

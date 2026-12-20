@@ -1,0 +1,19 @@
+# HTTP mutation paths subject to CUTOVER-503 external barrier (nginx) and in-app guard coverage audit.
+# Format: METHOD<TAB>path-pattern (nginx-compatible prefix or regex documented in barrier snippet)
+# Reads: GET/HEAD/OPTIONS are never listed here.
+POST	/api/v1/admin/billing/pricebooks
+POST	/api/v1/admin/billing/pricebooks/
+POST	/api/v1/admin/billing/price-versions/
+PUT	/api/v1/admin/billing/price-versions/
+POST	/api/v1/admin/billing/price-versions/
+DELETE	/api/v1/admin/billing/price-versions/
+POST	/api/v1/admin/billing/price-versions/*/stripe-mappings/connect
+POST	/api/v1/admin/billing/price-versions/*/stripe-sync
+POST	/api/v1/admin/billing/stripe-catalog-mappings/
+POST	/api/v1/admin/billing/stripe-catalog-sync/
+PATCH	/api/v1/admin/billing/organizations/*/subscription/price-version
+POST	/api/v1/admin/billing/organizations/*/subscription/schedule-price-version-change
+POST	/api/v1/admin/billing/organizations/*/subscription/activate
+POST	/api/v1/admin/billing/organizations/*/subscription/assign-rental
+POST	/api/v1/admin/billing/organizations/*/subscription/assign-fleet
+POST	/api/v1/admin/billing/organizations/*/subscription/schedule-tariff-change

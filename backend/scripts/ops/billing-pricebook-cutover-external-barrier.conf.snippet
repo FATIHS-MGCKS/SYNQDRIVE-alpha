@@ -1,0 +1,41 @@
+# CUTOVER-503 external mutation barrier — effective against OLD binaries (e.g. 1f8e091) BEFORE new code is live.
+# Include ONLY while BILLING_PRICEBOOK_MUTATIONS_DRAINING maintenance is active.
+# Installed by billing-pricebook-cutover-external-barrier-enable.sh into sites-enabled drop-in.
+#
+# Authority: architecture/billing-saas/contracts/LOCK_NAMESPACE_AND_SERIALIZATION.md
+# Path manifest: backend/scripts/ops/billing-pricebook-cutover-mutation-http-paths.manifest
+
+map $request_method $billing_pricebook_cutover_is_mutation {
+    default 1;
+    GET     0;
+    HEAD    0;
+    OPTIONS 0;
+}
+
+# Returns 503 JSON PRICEBOOK_MUTATIONS_DRAINING + Retry-After for pricebook-related admin mutations.
+location ~ ^/api/v1/admin/billing/(pricebooks|price-versions) {
+    if ($billing_pricebook_cutover_is_mutation) {
+        add_header Retry-After 300 always;
+        add_header Content-Type application/json always;
+        return 503 '{"code":"PRICEBOOK_MUTATIONS_DRAINING","message":"Pricebook mutations are temporarily unavailable during maintenance."}';
+    }
+    include /etc/nginx/snippets/synqdrive-proxy-common.conf;
+}
+
+location ~ ^/api/v1/admin/billing/stripe-catalog {
+    if ($billing_pricebook_cutover_is_mutation) {
+        add_header Retry-After 300 always;
+        add_header Content-Type application/json always;
+        return 503 '{"code":"PRICEBOOK_MUTATIONS_DRAINING","message":"Pricebook mutations are temporarily unavailable during maintenance."}';
+    }
+    include /etc/nginx/snippets/synqdrive-proxy-common.conf;
+}
+
+location ~ ^/api/v1/admin/billing/organizations/[^/]+/subscription/(price-version|schedule-price-version-change|activate|assign-rental|assign-fleet|schedule-tariff-change) {
+    if ($billing_pricebook_cutover_is_mutation) {
+        add_header Retry-After 300 always;
+        add_header Content-Type application/json always;
+        return 503 '{"code":"PRICEBOOK_MUTATIONS_DRAINING","message":"Pricebook mutations are temporarily unavailable during maintenance."}';
+    }
+    include /etc/nginx/snippets/synqdrive-proxy-common.conf;
+}

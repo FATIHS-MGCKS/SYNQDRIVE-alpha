@@ -1,0 +1,6 @@
+# In-process pricebook writers not covered by the eight-route Nest CUTOVER-503 decorator set.
+# Containment during cutover: stop all PM2 API replicas (no HTTP, no in-process schedulers).
+billing-domain-event-outbox
+subscription-scheduled-price-assignment
+billing-stripe-catalog-v2-outbox-consumer
+stripe-catalog-sync-scheduler

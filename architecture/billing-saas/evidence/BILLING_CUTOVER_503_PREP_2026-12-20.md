@@ -10,9 +10,11 @@
 ## Repository changes
 
 - HTTP barrier: `BILLING_PRICEBOOK_MUTATIONS_DRAINING=true` → HTTP **503** `PRICEBOOK_MUTATIONS_DRAINING` + `Retry-After` on decorated admin pricebook mutation routes (`BillingController`).
-- Contract tests: `backend/src/modules/billing/pricebook-cutover-503.contract.spec.ts`.
+- **External barrier (Phase 1, old binaries):** `backend/scripts/ops/billing-pricebook-cutover-external-barrier*.sh` + nginx snippet; see `architecture/dsrg/evidence/BILLING_PRICEBOOK_EXTERNAL_BARRIER_2026-12-20.md`.
+- **Terminal closure (2026-12-20):** rolling interlock, full cutover executor phases, CI — `BILLING_CUTOVER_TERMINAL_CLOSURE_2026-12-20.md`, `BILLING_PRICEBOOK_CONTROLLED_CUTOVER_RUNBOOK.md`.
+- Contract tests: `backend/src/modules/billing/pricebook-cutover-503.contract.spec.ts`, `billing-pricebook-cutover-executor.contract.selftest.sh`.
 - Ops read-only preflight: `backend/scripts/ops/billing-pricebook-production-preflight-readonly.sh`.
-- Operator runbook + recovery procedures: Project store `docs/billing-pricebook-controlled-cutover-runbook.md`, `docs/billing-cutover-recovery-procedures.md`.
+- Operator runbook + recovery procedures: Project store `docs/billing-pricebook-controlled-cutover-runbook.md`, `docs/billing-cutover-recovery-procedures.md`; repository mirror `BILLING_PRICEBOOK_CONTROLLED_CUTOVER_RUNBOOK.md`.
 
 ## Explicit non-claims
 

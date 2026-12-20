@@ -1,0 +1,14 @@
+{
+  "eventId": "BILLING-CUTOVER-TERMINAL-CLOSURE-2026-12-20",
+  "workstreamId": "BILLING-CUTOVER",
+  "timestamp": "2026-12-20T16:30:00Z",
+  "summary": "Billing pricebook controlled cutover terminal closure: external nginx barrier, fail-closed rolling interlock, full non-rolling executor phases, CI rehearsal.",
+  "pr": 2854,
+  "branch": "cursor/billing-cutover-prep-19e7",
+  "productionMutations": false,
+  "evidence": [
+    "architecture/billing-saas/evidence/BILLING_CUTOVER_TERMINAL_CLOSURE_2026-12-20.md",
+    "architecture/billing-saas/evidence/BILLING_PRICEBOOK_CONTROLLED_CUTOVER_RUNBOOK.md",
+    "architecture/dsrg/evidence/BILLING_PRICEBOOK_EXTERNAL_BARRIER_2026-12-20.md"
+  ]
+}

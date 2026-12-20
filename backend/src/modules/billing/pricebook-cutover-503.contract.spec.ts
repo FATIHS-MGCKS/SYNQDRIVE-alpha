@@ -83,6 +83,29 @@ describe('CUTOVER-503 pricebook mutations draining barrier', () => {
     expect(existsSync(join(root, 'scripts/ops/vps-billing-pricebook-cutover-release.sh'))).toBe(true);
     const deploy = readFileSync(join(root, 'scripts/ops/vps-deploy-release.sh'), 'utf8');
     expect(deploy).toContain('SYNQDRIVE_BILLING_PRICEBOOK_CUTOVER_NO_ROLLING');
+    expect(deploy).toContain('billing_pricebook_cutover_assert_canonical_rolling_deploy_allowed');
+  });
+
+  it('documents external nginx barrier before new binaries', () => {
+    const { readFileSync, existsSync } = require('node:fs');
+    const { join } = require('node:path');
+    const root = join(__dirname, '../../..');
+    const snippet = join(root, 'scripts/ops/billing-pricebook-cutover-external-barrier.conf.snippet');
+    expect(existsSync(snippet)).toBe(true);
+    expect(readFileSync(snippet, 'utf8')).toContain('PRICEBOOK_MUTATIONS_DRAINING');
+  });
+
+  it('lists P2–P5 migration manifest for rolling interlock', () => {
+    const { readFileSync, existsSync } = require('node:fs');
+    const { join } = require('node:path');
+    const manifest = join(
+      __dirname,
+      '../../../scripts/ops/billing-pricebook-cutover-p2-p5-migrations.manifest',
+    );
+    expect(existsSync(manifest)).toBe(true);
+    const body = readFileSync(manifest, 'utf8');
+    expect(body).toContain('20261208110000_billing_pricebook_p2_integrity_atomicity');
+    expect(body).toContain('20261210100000_billing_pricebook_p5_mapping_account_identity');
   });
 
   it('documents BILLING_PRICEBOOK_MUTATIONS_DRAINING in backend/.env.example (default unset/false)', () => {
