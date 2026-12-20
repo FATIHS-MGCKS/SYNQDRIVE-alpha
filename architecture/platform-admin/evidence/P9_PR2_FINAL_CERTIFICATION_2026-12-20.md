@@ -11,7 +11,7 @@
 ## Delivered
 
 - Release-ready attestation + independent final acceptance evidence pack.
-- **`GATE_PHASE_P9_EXIT`** manifest/workflow + `test:master-dashboard-p9-phase-exit` jest gate.
+- **`GATE_PHASE_P9_EXIT`** wiring on companion governance PR (owner i18n label); this PR is evidence-only per MCE/P8 split.
 
 ## Status
 
