@@ -10,6 +10,7 @@ import { SubscriptionPriceAssignmentService } from './subscription-price-assignm
 import { SubscriptionScheduledPriceAssignmentExecutorService } from './subscription-scheduled-price-assignment.executor.service';
 import { SubscriptionScheduledPriceAssignmentWorkerService } from './subscription-scheduled-price-assignment.worker.service';
 import { PricebookSafeDeleteRuntimeAttestationService } from './pricebook-safe-delete-runtime-attestation.service';
+import { PricebookMutationsDrainingGuard } from './pricebook-mutations-draining.guard';
 import { BillingUsageService } from './billing-usage.service';
 import { BillingAuditService } from './billing-audit.service';
 import { BillableVehiclesService } from './billable-vehicles.service';
@@ -107,6 +108,7 @@ import { BillingDashboardKpiReadController } from './dashboard-kpi/billing-dashb
     SubscriptionScheduledPriceAssignmentExecutorService,
     SubscriptionScheduledPriceAssignmentWorkerService,
     PricebookSafeDeleteRuntimeAttestationService,
+    PricebookMutationsDrainingGuard,
     BillingUsageService,
     BillingAuditService,
     BillableVehiclesService,

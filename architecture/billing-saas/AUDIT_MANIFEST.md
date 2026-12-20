@@ -36,6 +36,7 @@
 | P2 pinned mutation authority | `PricebookMutationAuthorityService` (`pg.PoolClient`, raw lock namespace) |
 | P2 schema guard | migration `20261208110000_billing_pricebook_p2_integrity_atomicity` |
 | P2 evidence | [`evidence/P2_INTEGRITY_ATOMICITY_IMPLEMENTATION_2026-12-08.md`](evidence/P2_INTEGRITY_ATOMICITY_IMPLEMENTATION_2026-12-08.md) |
+| Cutover bootstrap transition (repo-only, 2026-12-20) | [`evidence/BILLING_PRICEBOOK_CONTROLLED_CUTOVER_RUNBOOK.md`](evidence/BILLING_PRICEBOOK_CONTROLLED_CUTOVER_RUNBOOK.md) · [`../dsrg/evidence/BILLING_CUTOVER_BOOTSTRAP_TRANSITION_2026-12-20.md`](../dsrg/evidence/BILLING_CUTOVER_BOOTSTRAP_TRANSITION_2026-12-20.md) |
 
 ## Promotion gate
 

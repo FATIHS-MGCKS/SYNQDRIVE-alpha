@@ -182,4 +182,28 @@ while read -r line; do
 done < "$MANIFEST"
 bash scripts/test/production-database-guard-bootstrap-dry-run.sh
 
+log "8d) billing pricebook cutover executor shell contract"
+bash scripts/ops/billing-pricebook-cutover-executor.contract.selftest.sh
+
+if ! command -v nginx >/dev/null 2>&1 && [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
+  log "8d-1) install nginx for billing cutover rehearsals (CI runner only)"
+  sudo apt-get update -y >/dev/null
+  sudo apt-get install -y --no-install-recommends nginx-light >/dev/null
+  sudo systemctl stop nginx 2>/dev/null || true
+fi
+if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then export BILLING_CUTOVER_REQUIRE_NGINX=1; fi
+
+log "8d-2) billing cutover nginx barrier rehearsal (real nginx, production-derived site)"
+bash scripts/test/billing-pricebook-cutover-nginx-barrier-rehearsal.sh
+
+log "8d-3) billing cutover executor rehearsal (real nginx, fake root PM2, stub candidate release)"
+bash scripts/test/billing-pricebook-cutover-executor-rehearsal.sh
+
+log "8e) billing pricebook cutover jest contract"
+npx jest src/modules/billing/pricebook-cutover-503.contract.spec.ts --runInBand --forceExit
+
+log "8f) billing cutover backup restore rehearsal (ephemeral)"
+export CI_PG_HOST="${CI_PG_HOST:-127.0.0.1}"
+bash scripts/test/billing-pricebook-cutover-backup-restore-rehearsal.sh
+
 log "ALL production-database-guard gate checks PASS"

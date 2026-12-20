@@ -80,4 +80,12 @@ export BILLING_DASHBOARD_KPI_GATE_MODE='producer_required'
 export BILLING_KPI_PRODUCER_ADMITTED='1'
 bash scripts/ci/verify-billing-dashboard-kpi-gate.sh
 
+log 'billing pricebook cutover executor contract (T1 fail-closed prep)'
+bash scripts/ops/billing-pricebook-cutover-executor.contract.selftest.sh
+npx jest src/modules/billing/pricebook-cutover-503.contract.spec.ts --runInBand
+
+log 'billing cutover backup restore rehearsal (disposable PG)'
+export BILLING_CUTOVER_REHEARSAL_SOURCE_DB="${EPHEMERAL_DB}"
+bash scripts/test/billing-pricebook-cutover-backup-restore-rehearsal.sh
+
 log 'PASS'

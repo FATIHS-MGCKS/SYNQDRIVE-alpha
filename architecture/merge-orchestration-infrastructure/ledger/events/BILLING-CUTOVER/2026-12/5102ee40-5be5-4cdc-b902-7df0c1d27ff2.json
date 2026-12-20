@@ -1,0 +1,26 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "5102ee40-5be5-4cdc-b902-7df0c1d27ff2",
+  "workstream_id": "BILLING-CUTOVER",
+  "occurred_at": "2026-12-20T11:50:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "BILLING-CUTOVER-503-PREP-OPEN",
+      "2026-12-20",
+      "Billing (SynqDrive SaaS)",
+      "[#2854](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2854)",
+      "CUTOVER-503 HTTP barrier + controlled cutover runbook prep; base review `13ce838a`; **no production mutations**",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Implements `BILLING_PRICEBOOK_MUTATIONS_DRAINING`; runbook forbids ordinary rolling for first cutover; P7 checklist rows still CHECKLIST_PENDING",
+      "[`evidence/BILLING_CUTOVER_503_PREP_2026-12-20.md`](../../billing-saas/evidence/BILLING_CUTOVER_503_PREP_2026-12-20.md)",
+      "`pricebook-cutover-503.contract.spec.ts` PASS locally",
+      "Owner OD-RELEASE-AUTH + production rehearsal"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/evidence/BILLING_CUTOVER_503_PREP_2026-12-20.md"
+  ]
+}

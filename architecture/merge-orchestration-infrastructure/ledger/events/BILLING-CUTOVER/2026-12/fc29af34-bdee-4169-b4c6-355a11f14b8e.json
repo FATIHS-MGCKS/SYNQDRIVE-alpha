@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "fc29af34-bdee-4169-b4c6-355a11f14b8e",
+  "workstream_id": "BILLING-CUTOVER",
+  "occurred_at": "2026-12-20T20:00:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "BILLING-CUTOVER-BOOTSTRAP-TRANSITION-2026-12-20",
+      "2026-12-20",
+      "Billing (SynqDrive SaaS) / DSRG",
+      "[#2854](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2854)",
+      "Hash-verified cutover ops bootstrap + real-layout nginx barrier + root-PM2 principal + legacy-path interlock + phase-enforced executor; disposable rehearsals; **no production mutations, bootstrap NOT installed**",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Repository-only; Owner authorization required for bootstrap install, OD-RELEASE-AUTH for release",
+      "[`evidence/BILLING_CUTOVER_BOOTSTRAP_TRANSITION_2026-12-20.md`](../../dsrg/evidence/BILLING_CUTOVER_BOOTSTRAP_TRANSITION_2026-12-20.md)",
+      "contract selftest + nginx barrier rehearsal + executor rehearsal PASS (nginx 1.24.0); jest 18/18",
+      "Owner-authorized bootstrap install; VPS rehearsal checklist"
+    ]
+  },
+  "refs": [
+    "architecture/dsrg/evidence/BILLING_CUTOVER_BOOTSTRAP_TRANSITION_2026-12-20.md",
+    "architecture/billing-saas/evidence/BILLING_PRICEBOOK_CONTROLLED_CUTOVER_RUNBOOK.md",
+    "architecture/dsrg/evidence/BILLING_PRICEBOOK_EXTERNAL_BARRIER_2026-12-20.md"
+  ]
+}

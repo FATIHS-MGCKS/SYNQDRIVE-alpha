@@ -1,0 +1,26 @@
+# CUTOVER-503 external barrier — HTTP context (map only; no location/server directives).
+# Installed by billing-pricebook-cutover-external-barrier-enable.sh as
+#   <nginx>/conf.d/00-synqdrive-billing-cutover-barrier-map.conf
+# (nginx.conf includes conf.d/*.conf at http level BEFORE sites-enabled/*).
+#
+# Mutation = any method other than GET/HEAD/OPTIONS. Path match is case-insensitive on the
+# normalized $uri (Express routes are case-insensitive by default).
+# Path set mirrors billing-pricebook-cutover-mutation-http-paths.manifest.
+
+map $request_method $synqdrive_billing_cutover_method_mutates {
+    default 1;
+    GET     0;
+    HEAD    0;
+    OPTIONS 0;
+}
+
+map $uri $synqdrive_billing_cutover_path_covered {
+    default 0;
+    ~*^/api/v1/admin/billing/(pricebooks|price-versions|stripe-catalog) 1;
+    ~*^/api/v1/admin/billing/organizations/[^/]+/subscription/(price-version|schedule-price-version-change|activate|assign-rental|assign-fleet|schedule-tariff-change) 1;
+}
+
+map "$synqdrive_billing_cutover_method_mutates$synqdrive_billing_cutover_path_covered" $synqdrive_billing_cutover_block {
+    default 0;
+    "11"    1;
+}
