@@ -6,7 +6,7 @@
 | Primary acceptance | P9-CERT-02 … P9-REL-01 |
 | Phase exit | **`GATE_PHASE_P9_EXIT`** |
 | Predecessor | P9-PR1 @ `f09af6810` |
-| Governance | **MCE V1.3** · MOI OPEN fragment |
+| Governance | **MCE V1.3** · MOI OPEN fragment-only · no `PROGRESS_LEDGER` on feature |
 
 ## Delivered
 
