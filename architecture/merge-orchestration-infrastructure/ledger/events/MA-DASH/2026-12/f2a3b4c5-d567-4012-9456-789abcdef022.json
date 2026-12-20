@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f2a3b4c5-d567-4012-9456-789abcdef022",
+  "workstream_id": "MA-DASH",
+  "occurred_at": "2026-12-20T01:00:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MA-DASH-P9-PR1-MERGED",
+      "2026-12-20",
+      "Master Dashboard V2 P9",
+      "[#2847](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2847)",
+      "merge `04c271382`; feature cert @ `ce7af2bb0`; **MCE V1.3** · fragments-only",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P9-CERT-01; GATE_TRACEABILITY rollup on `main`",
+      "[`P9_PR1_MERGE_COMPLETION_2026-12-19.md`](../../platform-admin/evidence/P9_PR1_MERGE_COMPLETION_2026-12-19.md)",
+      "attest pending; **EVIDENCE_COMPLETE_OK**",
+      "P9-PR1 closeout DAG"
+    ]
+  },
+  "refs": [
+    "architecture/platform-admin/evidence/P9_PR1_MERGE_COMPLETION_2026-12-19.md",
+    "architecture/platform-admin/evidence/P9_PR1_INDEPENDENT_REVIEW_2026-12-19.md",
+    "architecture/platform-admin/plans/MASTER_DASHBOARD_V2_P3_P8_ACCEPTANCE_TRACE.json"
+  ],
+  "predecessor_event_id": "e1f2a3b4-c456-4012-9456-789abcdef021"
+}

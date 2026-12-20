@@ -27,4 +27,4 @@ bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_TRACEABILITY
 
 ## Status
 
-- Feature PR in flight (MAD-89).
+- Feature merged **#2847** → `04c271382` (MAD-89); attest DAG in flight.
