@@ -8,8 +8,12 @@
 | Independent review | [`P9_PR1_INDEPENDENT_REVIEW_2026-12-19.md`](P9_PR1_INDEPENDENT_REVIEW_2026-12-19.md) **PASS** |
 | Feature CI | **SUCCESS** — **118/118** @ `ce7af2bb0` |
 | Governance | **MCE V1.3** stack active |
-| Attest PR | *(this PR)* |
+| Attest PR (MAD-90) | [#2848](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2848) → `152ae70d2` on `main` |
+| Attest verified HEAD | `da3d39367` |
+| Closeout PR | *(this PR)* |
 
 **Phase:** Master Dashboard V2 **P9-PR1** — Cert harness (**P9-CERT-01**).
 
 **Production:** not deployed.
+
+**P9-PR1 DAG closed** on `main`. **36/37** features complete; **P9-PR2** next.
