@@ -27,24 +27,16 @@ CREATED_SRC=0
 BACKUP_FILE="$(mktemp --suffix=.sql.gz)"
 trap 'rm -f "$BACKUP_FILE"; if [[ "$CREATED_SRC" == 1 ]]; then psql -U "$PG_SUPERUSER" -d postgres -c "DROP DATABASE IF EXISTS \"${SRC_DB}\";" 2>/dev/null || true; fi; psql -U "$PG_SUPERUSER" -d postgres -c "DROP DATABASE IF EXISTS \"${DST_DB}\";" 2>/dev/null || true' EXIT
 
-<<<<<<< HEAD
-psql -v ON_ERROR_STOP=1 -U "$PG_SUPERUSER" -d postgres -c "CREATE DATABASE \"${SRC_DB}\" OWNER \"${PG_USER}\";"
-
-export DATABASE_URL="postgresql://${PG_USER}:${PG_PASSWORD}@${PG_HOST}:${PG_PORT}/${SRC_DB}?schema=public"
-export SYNQDRIVE_DATABASE_IDENTITY_PROFILE=ephemeral
-log "migrate deploy (partial rehearsal — latest migrations on disposable DB)"
-PRISMA_MIGRATE_EPHEMERAL_RECOVERY=1 bash scripts/test/prisma-migrate-deploy-resilient.sh
-=======
 if [[ -z "${BILLING_CUTOVER_REHEARSAL_SOURCE_DB:-}" ]]; then
   psql -v ON_ERROR_STOP=1 -U "$PG_SUPERUSER" -d postgres -c "CREATE DATABASE \"${SRC_DB}\" OWNER \"${PG_USER}\";"
   CREATED_SRC=1
   export DATABASE_URL="postgresql://${PG_USER}:${PG_PASSWORD}@${PG_HOST}:${PG_PORT}/${SRC_DB}?schema=public"
+  export SYNQDRIVE_DATABASE_IDENTITY_PROFILE=ephemeral
   log "migrate deploy (greenfield — resilient CI path)"
   PRISMA_MIGRATE_EPHEMERAL_RECOVERY=1 bash scripts/test/prisma-migrate-deploy-resilient.sh
 else
   log "using migrated source database ${SRC_DB} (nested in pricebook gate)"
 fi
->>>>>>> 19892e8ef (fix(ci): backup rehearsal reuses migrated pricebook PG)
 
 log "pg_dump rehearsal"
 pg_dump -U "$PG_USER" "$SRC_DB" | gzip >"$BACKUP_FILE"
