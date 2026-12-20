@@ -27,4 +27,4 @@ bash backend/scripts/test/master-dashboard-p2b5-exec-gate.sh GATE_TRACEABILITY
 
 ## Status
 
-- Feature merged **#2847** → `04c271382` (MAD-89); attest DAG in flight.
+- **CONFIRMED** — DAG closed (MAD-89/90); feature `04c271382`, attest `152ae70d2`.
