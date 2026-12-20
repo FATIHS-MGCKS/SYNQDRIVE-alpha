@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "fe1355e0-56bf-425f-812c-08d7e75c13db",
+  "workstream_id": "BILLING-CUTOVER",
+  "occurred_at": "2026-12-20T16:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "BILLING-CUTOVER-TERMINAL-CLOSURE-2026-12-20",
+      "2026-12-20",
+      "Billing (SynqDrive SaaS)",
+      "[#2854](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2854)",
+      "Terminal cutover closure: external nginx barrier, fail-closed rolling interlock, executor phases, CI rehearsal; **no production mutations**",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Repository-only; Owner OD-RELEASE-AUTH before production",
+      "[`evidence/BILLING_CUTOVER_TERMINAL_CLOSURE_2026-12-20.md`](../../billing-saas/evidence/BILLING_CUTOVER_TERMINAL_CLOSURE_2026-12-20.md)",
+      "`billing-pricebook-cutover-executor.contract.selftest.sh` + postgres gate hooks",
+      "External barrier enablement on VPS"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/evidence/BILLING_CUTOVER_TERMINAL_CLOSURE_2026-12-20.md",
+    "architecture/billing-saas/evidence/BILLING_PRICEBOOK_CONTROLLED_CUTOVER_RUNBOOK.md",
+    "architecture/dsrg/evidence/BILLING_PRICEBOOK_EXTERNAL_BARRIER_2026-12-20.md"
+  ]
+}

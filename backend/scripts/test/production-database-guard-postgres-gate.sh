@@ -182,4 +182,14 @@ while read -r line; do
 done < "$MANIFEST"
 bash scripts/test/production-database-guard-bootstrap-dry-run.sh
 
+log "8d) billing pricebook cutover executor shell contract"
+bash scripts/ops/billing-pricebook-cutover-executor.contract.selftest.sh
+
+log "8e) billing pricebook cutover jest contract"
+npx jest src/modules/billing/pricebook-cutover-503.contract.spec.ts --runInBand --forceExit
+
+log "8f) billing cutover backup restore rehearsal (ephemeral)"
+export CI_PG_HOST="${CI_PG_HOST:-127.0.0.1}"
+bash scripts/test/billing-pricebook-cutover-backup-restore-rehearsal.sh
+
 log "ALL production-database-guard gate checks PASS"
