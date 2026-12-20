@@ -29,8 +29,9 @@ trap 'rm -f "$BACKUP_FILE"; psql -U "$PG_SUPERUSER" -d postgres -c "DROP DATABAS
 psql -v ON_ERROR_STOP=1 -U "$PG_SUPERUSER" -d postgres -c "CREATE DATABASE \"${SRC_DB}\" OWNER \"${PG_USER}\";"
 
 export DATABASE_URL="postgresql://${PG_USER}:${PG_PASSWORD}@${PG_HOST}:${PG_PORT}/${SRC_DB}?schema=public"
+export SYNQDRIVE_DATABASE_IDENTITY_PROFILE=ephemeral
 log "migrate deploy (partial rehearsal — latest migrations on disposable DB)"
-npm run prisma:migrate:deploy
+PRISMA_MIGRATE_EPHEMERAL_RECOVERY=1 bash scripts/test/prisma-migrate-deploy-resilient.sh
 
 log "pg_dump rehearsal"
 pg_dump -U "$PG_USER" "$SRC_DB" | gzip >"$BACKUP_FILE"
