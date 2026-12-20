@@ -1,0 +1,21 @@
+# CUTOVER-503 external barrier — SERVER context (included from inside the live app server {} block).
+# Installed by billing-pricebook-cutover-external-barrier-enable.sh as
+#   <nginx>/synqdrive-billing-cutover/server-barrier.conf
+# Never placed under sites-enabled/ or conf.d/ (those are http-context includes; location/if are illegal there).
+#
+# Server-level `if` + `return` runs in the rewrite phase before location selection, so the live
+# `location /` proxy block (and its headers) are untouched; GET/HEAD/OPTIONS and uncovered paths proxy as before.
+# Placeholder __RETRY_AFTER_SECONDS__ is substituted by the enable script.
+
+error_page 503 @synqdrive_billing_cutover_503;
+
+if ($synqdrive_billing_cutover_block) {
+    return 503;
+}
+
+location @synqdrive_billing_cutover_503 {
+    default_type application/json;
+    add_header Retry-After __RETRY_AFTER_SECONDS__ always;
+    add_header Cache-Control "no-store" always;
+    return 503 '{"code":"PRICEBOOK_MUTATIONS_DRAINING","message":"Pricebook mutations are temporarily unavailable during maintenance."}';
+}

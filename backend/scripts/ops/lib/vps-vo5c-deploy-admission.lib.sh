@@ -76,6 +76,18 @@ vps_vo5c_assert_deploy_target_admitted() {
     return 1
   fi
 
+  # Billing pricebook T1 interlock — sourced from the CANDIDATE tree so an older executor on `current`
+  # (which does not know about it) still refuses before any migration, build or process change.
+  local billing_cutover_lib="${release_dir}/backend/scripts/ops/lib/billing-pricebook-cutover.lib.sh"
+  if [[ -f "$billing_cutover_lib" ]]; then
+    # shellcheck source=lib/billing-pricebook-cutover.lib.sh
+    source "$billing_cutover_lib"
+    if ! billing_pricebook_cutover_assert_canonical_rolling_deploy_allowed "$release_dir" "$requested_sha"; then
+      vps_vo5c_log "ABORT: billing_pricebook_cutover_interlock sha=${requested_sha}"
+      return 1
+    fi
+  fi
+
   return 0
 }
 

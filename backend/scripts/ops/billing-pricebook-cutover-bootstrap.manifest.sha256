@@ -1,0 +1,19 @@
+# Billing pricebook cutover bootstrap — critical file SHA-256 manifest (regenerate: billing-pricebook-cutover-bootstrap-write-manifest.sh)
+7d2fb152e77eff47ca2f3147a3eb743891e9df1dba170c6b9dfc99cd5de9b24c  backend/scripts/ops/billing-pricebook-cutover-bootstrap-install.sh
+69cfb2a17404e1dd6af2279c85bb62cde014cc5c4413431ab5b2ac1a5c3ad447  backend/scripts/ops/billing-pricebook-cutover-entry.sh
+12d8165a7f7527562c2f941d1570935573f9b1f3a5fb7acb80931165cb09500f  backend/scripts/ops/vps-billing-pricebook-cutover-release.sh
+846c3ef06c4d04fc28d244f99f9afa48164108e7a79e7f27f82dfa704686846f  backend/scripts/ops/lib/billing-pricebook-cutover.lib.sh
+74054c7c1311eb6dddfc6fca563de11199cad618f2b0cfdc709f98749936da35  backend/scripts/ops/lib/billing-pricebook-cutover-nginx-barrier.lib.sh
+6f2a2febc8fbf3ea5a6b587908849a3ed83106d2f9b1350debef65423e39a039  backend/scripts/ops/billing-pricebook-cutover-external-barrier-enable.sh
+cc352761480d04fd604887cd4d5d3ace440dd2bf6101579a2865de2510a10729  backend/scripts/ops/billing-pricebook-cutover-external-barrier-verify.sh
+9408f2bc209e3652f869a15fe28d08e35108ff353882f43b209d63b86f85d395  backend/scripts/ops/billing-pricebook-cutover-external-barrier-disable.sh
+c3092ec437994e808675dfbbbccfa2e4e7cae2894b97ed4bbc44c841360b586a  backend/scripts/ops/billing-pricebook-cutover-nginx-barrier.http.conf.tmpl
+33b1a3b320776ef8183824ca5eeb0b9fabccc780cae661904add009ea99f6261  backend/scripts/ops/billing-pricebook-cutover-nginx-barrier.server.conf.tmpl
+dcd42f1c816851aa99b5f3ca353c22eda5f668f0813cbb3ace10b27f348709dd  backend/scripts/ops/billing-pricebook-cutover-legacy-mutators.manifest
+3274a45ab9c11a6f6c1c308aeb8a0edff5ec2904e0166e01f8436d84f1b5dfb8  backend/scripts/ops/billing-pricebook-cutover-mutation-http-paths.manifest
+8d3648c4e6792fd97f31d40f4f27f2c942d1c14751a9c56fb72a44abebad72f0  backend/scripts/ops/billing-pricebook-cutover-p2-p5-migrations.manifest
+93e5ffbddb229e9caec297293f66db65c4d69ac4f4c0b5168b51121a85398c48  backend/scripts/ops/vps-deploy-release.sh
+c4cf72bbbd40dc0dace6ca48a86f3693f2b4c7b50963721408c22cfaebccde1b  backend/scripts/ops/lib/vps-vo5c-deploy-admission.lib.sh
+4095a57dca898daa25b60194241d09e101e71c9730a310025b1f446ffff22fd8  backend/scripts/ops/lib/vps-production-replica.lib.sh
+702288049fcdf894bd8592106e08b132e4a584e1e443ca957cfc2c4ccbe5cfaf  backend/scripts/ops/vps-production-replica-topology.config.sh
+499192ba335a1360e7c1d0fd8b8301abfc782ef4872b4ddaf27efb0b50dc8169  backend/scripts/ops/vps-production-database-deploy-preflight.sh

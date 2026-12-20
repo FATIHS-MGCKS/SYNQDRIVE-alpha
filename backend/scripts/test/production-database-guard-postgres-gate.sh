@@ -185,6 +185,12 @@ bash scripts/test/production-database-guard-bootstrap-dry-run.sh
 log "8d) billing pricebook cutover executor shell contract"
 bash scripts/ops/billing-pricebook-cutover-executor.contract.selftest.sh
 
+log "8d-2) billing cutover nginx barrier rehearsal (real nginx, production-derived site)"
+bash scripts/test/billing-pricebook-cutover-nginx-barrier-rehearsal.sh
+
+log "8d-3) billing cutover executor rehearsal (real nginx, fake root PM2, stub candidate release)"
+bash scripts/test/billing-pricebook-cutover-executor-rehearsal.sh
+
 log "8e) billing pricebook cutover jest contract"
 npx jest src/modules/billing/pricebook-cutover-503.contract.spec.ts --runInBand --forceExit
 

@@ -90,9 +90,13 @@ describe('CUTOVER-503 pricebook mutations draining barrier', () => {
     const { readFileSync, existsSync } = require('node:fs');
     const { join } = require('node:path');
     const root = join(__dirname, '../../..');
-    const snippet = join(root, 'scripts/ops/billing-pricebook-cutover-external-barrier.conf.snippet');
-    expect(existsSync(snippet)).toBe(true);
-    expect(readFileSync(snippet, 'utf8')).toContain('PRICEBOOK_MUTATIONS_DRAINING');
+    expect(existsSync(join(root, 'scripts/ops/billing-pricebook-cutover-external-barrier.conf.snippet'))).toBe(false);
+    const httpTmpl = readFileSync(join(root, 'scripts/ops/billing-pricebook-cutover-nginx-barrier.http.conf.tmpl'), 'utf8');
+    const serverTmpl = readFileSync(join(root, 'scripts/ops/billing-pricebook-cutover-nginx-barrier.server.conf.tmpl'), 'utf8');
+    expect(httpTmpl).toContain('map $request_method');
+    expect(httpTmpl).not.toMatch(/^\s*location\b/m);
+    expect(serverTmpl).toContain('PRICEBOOK_MUTATIONS_DRAINING');
+    expect(serverTmpl).not.toMatch(/^\s*map\b/m);
   });
 
   it('lists P2–P5 migration manifest for rolling interlock', () => {

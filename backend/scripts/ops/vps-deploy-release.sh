@@ -143,11 +143,10 @@ if ! vps_vo5c_assert_deploy_target_admitted "$RELEASE_DIR" "$REQUESTED_SHA"; the
 fi
 echo "==> VO5C deploy target admitted: ${REQUESTED_SHA:0:12}"
 
-if [[ "${SYNQDRIVE_BILLING_PRICEBOOK_CUTOVER_NO_ROLLING:-0}" != "1" ]]; then
-  # shellcheck source=lib/billing-pricebook-cutover.lib.sh
-  source "${RELEASE_OPS_DIR}/lib/billing-pricebook-cutover.lib.sh"
-  billing_pricebook_cutover_assert_canonical_rolling_deploy_allowed "$RELEASE_DIR" || exit "$?"
-fi
+# Billing pricebook T1 interlock (DB-truth pending P2–P5 migrations; cutover window token required otherwise).
+# shellcheck source=lib/billing-pricebook-cutover.lib.sh
+source "${RELEASE_OPS_DIR}/lib/billing-pricebook-cutover.lib.sh"
+billing_pricebook_cutover_assert_canonical_rolling_deploy_allowed "$RELEASE_DIR" "$REQUESTED_SHA" || exit "$?"
 
 echo "==> Link shared env/uploads"
 ln -sfn /opt/synqdrive/shared/backend.env "$RELEASE_DIR/backend/.env"
