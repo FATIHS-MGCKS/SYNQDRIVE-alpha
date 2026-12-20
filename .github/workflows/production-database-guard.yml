@@ -5,6 +5,7 @@ on:
     paths:
       - 'backend/scripts/ops/**'
       - 'backend/scripts/test/production-database-guard-postgres-gate.sh'
+      - 'backend/scripts/test/billing-pricebook-cutover-nginx-barrier-rehearsal.sh'
       - 'backend/scripts/test/prisma-migrate-deploy-resilient.sh'
       - 'backend/scripts/test/verify-destructive-prisma-entrypoints.sh'
       - 'backend/scripts/test/production-database-guard-bootstrap-dry-run.sh'
@@ -17,6 +18,7 @@ on:
     paths:
       - 'backend/scripts/ops/**'
       - 'backend/scripts/test/production-database-guard-postgres-gate.sh'
+      - 'backend/scripts/test/billing-pricebook-cutover-nginx-barrier-rehearsal.sh'
       - 'backend/scripts/test/prisma-migrate-deploy-resilient.sh'
       - 'backend/scripts/test/verify-destructive-prisma-entrypoints.sh'
       - 'backend/scripts/test/production-database-guard-bootstrap-dry-run.sh'
