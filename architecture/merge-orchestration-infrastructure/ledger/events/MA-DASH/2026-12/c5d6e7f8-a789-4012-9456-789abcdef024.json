@@ -1,0 +1,30 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c5d6e7f8-a789-4012-9456-789abcdef024",
+  "workstream_id": "MA-DASH",
+  "occurred_at": "2026-12-20T08:20:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "MA-DASH-P9-PR2-MERGED",
+      "2026-12-20",
+      "Master Dashboard V2 P9",
+      "[#2850](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2850) + [#2851](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2851)",
+      "feature merge `df53f493a` @ `9e09e86ca` **40/40**; governance `b7a61523e` @ `b570e5979` (**114/114**); **MCE V1.3** · fragments-only",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P9-CERT-02..04; P9-NO-01; P9-REL-01; `GATE_PHASE_P9_EXIT` on `main`",
+      "[`P9_PR2_MERGE_COMPLETION_2026-12-20.md`](../../platform-admin/evidence/P9_PR2_MERGE_COMPLETION_2026-12-20.md)",
+      "attest pending (MAD-93); **EVIDENCE_COMPLETE_OK**",
+      "P9-PR2 closeout DAG (MAD-94)"
+    ]
+  },
+  "refs": [
+    "architecture/platform-admin/evidence/P9_PR2_MERGE_COMPLETION_2026-12-20.md",
+    "architecture/platform-admin/evidence/P9_PR2_INDEPENDENT_REVIEW_2026-12-20.md",
+    "architecture/platform-admin/evidence/P9_PR2_FINAL_CERTIFICATION_2026-12-20.md",
+    "architecture/platform-admin/evidence/MASTER_DASHBOARD_V2_RELEASE_READY_ATTESTATION_2026-12-20.md"
+  ],
+  "predecessor_event_id": "a3b4c5d6-e678-4012-9456-789abcdef023"
+}
