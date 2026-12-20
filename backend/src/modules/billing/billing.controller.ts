@@ -22,6 +22,8 @@ import {
 
   UseGuards,
 
+  UseFilters,
+
   NotFoundException,
 
   BadRequestException,
@@ -114,6 +116,13 @@ import {
 } from './dto/billing.dto';
 import { draftRevisionRequired } from './pricebook-mutation.errors';
 import { PricebookSafeDeleteRuntimeAttestationService } from './pricebook-safe-delete-runtime-attestation.service';
+import { PricebookMutationsDrainingGuard } from './pricebook-mutations-draining.guard';
+import { PricebookMutationsDrainingExceptionFilter } from './pricebook-mutations-draining-exception.filter';
+import { PricebookMutationRoute } from './pricebook-mutations-draining.decorator';
+import {
+  getPricebookMutationsDrainingRetryAfterSeconds,
+  isPricebookMutationsDrainingEnabled,
+} from './pricebook-mutations-draining.config';
 
 import { TenantInvoiceQueryDto } from './dto/tenant-billing-invoices.dto';
 import {
@@ -132,7 +141,15 @@ import { TenantBillableVehicleListQueryDto } from './dto/tenant-billing-tariff.d
 
 @Controller()
 
-@UseGuards(RolesGuard, PermissionsGuard, MasterAdminMfaGuard, MasterBillingDelegateMfaGuard)
+@UseGuards(
+  RolesGuard,
+  PermissionsGuard,
+  MasterAdminMfaGuard,
+  MasterBillingDelegateMfaGuard,
+  PricebookMutationsDrainingGuard,
+)
+
+@UseFilters(PricebookMutationsDrainingExceptionFilter)
 
 @RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_BILLING)
 
@@ -1344,6 +1361,8 @@ export class BillingController {
 
   getPricebookMutationCapabilities() {
 
+    const mutationsDraining = isPricebookMutationsDrainingEnabled();
+
     return {
 
       compositeSaveDraft: true,
@@ -1351,6 +1370,12 @@ export class BillingController {
       draftDeleteHttp: this.safeDeleteAttestation.isHttpDeleteEnabled(),
 
       lockVersionRequired: true,
+
+      mutationsDraining,
+
+      mutationsDrainingRetryAfterSeconds: mutationsDraining
+        ? getPricebookMutationsDrainingRetryAfterSeconds()
+        : null,
 
     };
 
@@ -1386,6 +1411,8 @@ export class BillingController {
 
   @Roles('MASTER_ADMIN')
 
+  @PricebookMutationRoute()
+
   async createPriceBook(@Body() body: CreatePriceBookDto, @Req() req: any) {
 
     return this.pricebookService.createPriceBook(body, req?.user?.id);
@@ -1397,6 +1424,8 @@ export class BillingController {
   @Post('admin/billing/pricebooks/:priceBookId/versions')
 
   @Roles('MASTER_ADMIN')
+
+  @PricebookMutationRoute()
 
   async createDraftVersion(
 
@@ -1423,6 +1452,8 @@ export class BillingController {
   @Put('admin/billing/price-versions/:versionId/draft')
 
   @Roles('MASTER_ADMIN')
+
+  @PricebookMutationRoute()
 
   async saveDraftPriceVersion(
 
@@ -1469,6 +1500,8 @@ export class BillingController {
 
   @Roles('MASTER_ADMIN')
 
+  @PricebookMutationRoute()
+
   async publishPriceVersion(
 
     @Param('versionId') versionId: string,
@@ -1499,6 +1532,8 @@ export class BillingController {
 
   @Roles('MASTER_ADMIN')
 
+  @PricebookMutationRoute()
+
   async duplicatePriceVersion(
 
     @Param('versionId') versionId: string,
@@ -1516,6 +1551,8 @@ export class BillingController {
   @Post('admin/billing/price-versions/:versionId/archive')
 
   @Roles('MASTER_ADMIN')
+
+  @PricebookMutationRoute()
 
   async archivePriceVersion(
 
@@ -1535,6 +1572,8 @@ export class BillingController {
 
   @Roles('MASTER_ADMIN')
 
+  @PricebookMutationRoute()
+
   async cancelScheduledPriceVersion(
 
     @Param('versionId') versionId: string,
@@ -1552,6 +1591,8 @@ export class BillingController {
   @Delete('admin/billing/price-versions/:versionId')
 
   @Roles('MASTER_ADMIN')
+
+  @PricebookMutationRoute()
 
   async deleteDraftPriceVersion(
 
