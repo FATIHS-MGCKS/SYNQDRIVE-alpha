@@ -2,6 +2,9 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-20 | P9-PR2 merge attestation (MAD-93); MOI MERGED `c5d6e7f8-a789` fragments-only | attest PR |
+| 2026-12-20 | P9-PR2 governance merged #2851 @ `b7a61523e` (MAD-92); `GATE_PHASE_P9_EXIT` on `main` | `main` |
+| 2026-12-20 | P9-PR2 feature merged #2850 @ `df53f493a` (MAD-92); cert @ `9e09e86ca` **40/40** | `main` |
 | 2026-12-20 | P9-PR2 OPEN (MAD-92); GATE_PHASE_P9_EXIT + RELEASE_READY evidence; MOI `a3b4c5d6-e678` | feature PR |
 | 2026-12-20 | P9-PR1 closeout; DAG sealed after attest #2848 @ `152ae70d2` | closeout PR |
 | 2026-12-20 | P9-PR1 merge attestation (MAD-90); MOI MERGED `f2a3b4c5-d567` fragments-only | attest PR |

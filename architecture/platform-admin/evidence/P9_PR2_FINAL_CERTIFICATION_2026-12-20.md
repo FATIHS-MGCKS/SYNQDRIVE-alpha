@@ -11,8 +11,8 @@
 ## Delivered
 
 - Release-ready attestation + independent final acceptance evidence pack.
-- **`GATE_PHASE_P9_EXIT`** wiring on companion governance PR (owner i18n label); this PR is evidence-only per MCE/P8 split.
+- **`GATE_PHASE_P9_EXIT`** on `main` @ `b7a61523e`+ via governance [#2851](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2851); feature evidence via [#2850](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2850) (MCE/P8 split).
 
 ## Status
 
-Feature PR in flight (MAD-92).
+- **MERGED** on `main` (feature `df53f493a`, governance `b7a61523e`) — attest / closeout DAG (MAD-93 / MAD-94).

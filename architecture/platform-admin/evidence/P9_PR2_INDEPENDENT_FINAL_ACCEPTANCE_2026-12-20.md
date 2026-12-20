@@ -28,4 +28,4 @@ All `GATE_PHASE_P3_EXIT` through `GATE_PHASE_P9_EXIT` registered; `verify-p3-p9-
 
 Release vocabulary: **`RELEASE_READY_AWAITING_OWNER_AUTHORIZATION`** — not deployed.
 
-**EVIDENCE_COMPLETE_OK** (pending exact-head CI on feature PR HEAD).
+**EVIDENCE_COMPLETE_OK** — feature cert **40/40** @ `9e09e86ca`; governance **114/114** @ `b570e5979`.
