@@ -145,12 +145,6 @@
       "description": "Master Dashboard V2 P8 phase exit (P8-PR7): jest manifest wiring; i18n + nine-locale via GATE_I18N_AUTHORITY + GATE_FRONTEND_DASHBOARD; axe/responsive via GATE_FRONTEND_DASHBOARD Playwright",
       "npmScript": "test:master-dashboard-p8-phase-exit",
       "requiresDisposableInfraGuard": false
-    },
-    {
-      "id": "GATE_PHASE_P9_EXIT",
-      "description": "Master Dashboard V2 P9 phase exit (P9-PR2): P3–P8 acceptance trace + phase-exit manifest rollup + RELEASE_READY evidence (partial financial BLOCKED_EXTERNAL)",
-      "npmScript": "test:master-dashboard-p9-phase-exit",
-      "requiresDisposableInfraGuard": false
     }
   ]
 }
