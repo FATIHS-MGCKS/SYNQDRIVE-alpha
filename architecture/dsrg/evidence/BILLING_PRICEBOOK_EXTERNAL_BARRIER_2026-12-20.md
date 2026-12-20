@@ -32,7 +32,7 @@ sudo -n -H .../billing-cutover-entry.sh status
 
 Standalone use (break-glass, same scripts from the verified tree): `billing-pricebook-cutover-external-barrier-{enable,verify on|off,disable}.sh`.
 
-Behavior contract: mutating methods on covered paths (case-insensitive) → **503** JSON `PRICEBOOK_MUTATIONS_DRAINING` with `Retry-After`; GET/HEAD/OPTIONS and uncovered paths unchanged (`GET /api/v1/health` stays 200); the port-80 redirect server is untouched; removal restores the site byte-identically (sha256 compare, exit 5 on drift).
+Behavior contract: mutating methods on covered paths (case-insensitive) → **503** JSON `PRICEBOOK_MUTATIONS_DRAINING` with `Retry-After`; GET/HEAD/OPTIONS and uncovered paths unchanged (`GET /api/v1/health` stays 200); the port-80 redirect server is untouched; removal restores the site byte-identically (sha256 compare, exit 5 on drift). After `disable` + `nginx -s reload`, graceful worker retirement may briefly keep returning **503** on covered mutations; `verify off` and the CI nginx rehearsal wait for consecutive non-503 / upstream **202** respectively (same retry knobs as enable-side verify).
 
 ## Historical (SUPERSEDED) — original 2026-12-20 morning text
 

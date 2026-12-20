@@ -97,6 +97,20 @@ export SYNQDRIVE_BARRIER_TEST_HARNESS=1 NGINX_CONF_ROOT="$CONF" SYNQDRIVE_NGINX_
   BILLING_CUTOVER_BARRIER_BASE_URL="http://127.0.0.1:${PORT_FRONT}" BILLING_PRICEBOOK_MUTATIONS_DRAINING_RETRY_AFTER_SECONDS=120
 
 c() { curl -sS -o /dev/null -w '%{http_code}' --max-time 5 "$@"; }
+# After disable, old nginx workers may still return 503 until graceful reload finishes (same class as verify off).
+wait_covered_put_upstream() {
+  local attempt=0 ok=0 need="${BILLING_CUTOVER_BARRIER_VERIFY_CONSECUTIVE:-6}" max="${BILLING_CUTOVER_BARRIER_VERIFY_RETRIES:-60}" code=000
+  while :; do
+    code="$(c -X PUT -d '{}' "$COVERED")"
+    attempt=$((attempt + 1))
+    if [[ "$code" == "202" ]]; then ok=$((ok + 1)); else ok=0; fi
+    [[ "$ok" -ge "$need" || "$attempt" -ge "$max" ]] && break
+    sleep 0.25
+  done
+  if [[ "$ok" -lt "$need" ]]; then
+    fail "mutation reaches upstream after disable (want consecutive ${need}x HTTP 202; last_http_code=${code})"
+  fi
+}
 U="http://127.0.0.1:${PORT_FRONT}"
 COVERED="${U}/api/v1/admin/billing/pricebooks/abc/versions"
 
@@ -146,8 +160,8 @@ bash "${OPS}/billing-pricebook-cutover-external-barrier-disable.sh" || fail "dis
 [[ "$(sha256sum "$SITE" | awk '{print $1}')" == "$SITE_SHA" ]] || fail "site must be byte-identical after disable"
 [[ ! -e "${CONF}/conf.d/00-synqdrive-billing-cutover-barrier-map.conf" && ! -e "${CONF}/synqdrive-billing-cutover" ]] || fail "barrier files removed"
 [[ ! -f "${T}/shared/state/billing-pricebook-cutover/external-503-barrier.enabled" ]] || fail "marker removed"
-[[ "$(c -X PUT -d '{}' "$COVERED")" == "202" ]] || fail "mutation reaches upstream after disable"
 bash "${OPS}/billing-pricebook-cutover-external-barrier-verify.sh" off || fail "verify off"
+wait_covered_put_upstream
 pass "barrier_off_exact_restore"
 
 # 6) fault injection: nginx -t fails after install -> automatic rollback to byte-identical site, no stray files
