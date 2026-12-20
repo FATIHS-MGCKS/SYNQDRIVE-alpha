@@ -1,0 +1,1495 @@
+{
+  "schema": "master-dashboard.p3-p8.acceptance_trace.v1",
+  "generatedAt": "2026-12-19T22:00:00Z",
+  "inventoryPath": "architecture/platform-admin/plans/MASTER_DASHBOARD_V2_P3_P9_CANONICAL_INVENTORY.json",
+  "acceptanceIds": {
+    "P3-ARC-01": {
+      "primaryPr": "P3-PR1",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/master-dashboard-read-model.composer.spec.ts",
+          "needle": "P3-ARC-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/testing/master-dashboard-arch-boundary.spec.ts",
+          "needle": "P3-ARC-01"
+        }
+      ]
+    },
+    "P3-ARC-02": {
+      "primaryPr": "P3-PR1",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/testing/master-dashboard-arch-boundary.spec.ts",
+          "needle": "P3-ARC-02"
+        }
+      ]
+    },
+    "P3-ARC-03": {
+      "primaryPr": "P3-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/platform-operational-status.projection.ts",
+          "needle": "P3-ARC-03"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/testing/master-dashboard-arch-boundary.spec.ts",
+          "needle": "P3-ARC-03"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/dashboard-projection.types.ts",
+          "needle": "P3-ARC-03"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/platform-operational-dashboard-projection.ts",
+          "needle": "P3-ARC-03"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P3-ARC-03"
+        }
+      ]
+    },
+    "P3-CON-01": {
+      "primaryPr": "P3-PR1",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-v2-contract.spec.ts",
+          "needle": "P3-CON-01"
+        }
+      ]
+    },
+    "P3-SIG-01": {
+      "primaryPr": "P3-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/readers/master-dashboard-signal.mapper.spec.ts",
+          "needle": "P3-SIG-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P3-SIG-01"
+        }
+      ]
+    },
+    "P3-SIG-02": {
+      "primaryPr": "P3-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P3-SIG-02"
+        }
+      ]
+    },
+    "P3-SIG-03": {
+      "primaryPr": "P3-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P3-SIG-03"
+        }
+      ]
+    },
+    "P3-SIG-04": {
+      "primaryPr": "P3-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P3-SIG-04"
+        }
+      ]
+    },
+    "P3-SIG-05": {
+      "primaryPr": "P3-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/testing/master-dashboard-signal-contract.p3.spec.ts",
+          "needle": "P3-SIG-05"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/backend-replica-coverage.spec.ts",
+          "needle": "P3-SIG-05"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P3-SIG-05"
+        }
+      ]
+    },
+    "P3-SIG-06": {
+      "primaryPr": "P3-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/readers/master-dashboard-signal.mapper.spec.ts",
+          "needle": "P3-SIG-06"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P3-SIG-06"
+        }
+      ]
+    },
+    "P3-SIG-07": {
+      "primaryPr": "P3-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P3-SIG-07"
+        }
+      ]
+    },
+    "P3-SIG-08": {
+      "primaryPr": "P3-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P3-SIG-08"
+        }
+      ]
+    },
+    "P3-SIG-09": {
+      "primaryPr": "P3-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P3-SIG-09"
+        }
+      ]
+    },
+    "P3-SIG-10": {
+      "primaryPr": "P3-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/readers/master-dashboard-signal.mapper.spec.ts",
+          "needle": "P3-SIG-10"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P3-SIG-10"
+        }
+      ]
+    },
+    "P3-SIG-11": {
+      "primaryPr": "P3-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-connectivity.p6-pr4.spec.ts",
+          "needle": "P3-SIG-11"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P3-SIG-11"
+        }
+      ]
+    },
+    "P3-SIG-12": {
+      "primaryPr": "P3-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-connectivity.p6-pr4.spec.ts",
+          "needle": "P3-SIG-12"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P3-SIG-12"
+        }
+      ]
+    },
+    "P3-SIG-13": {
+      "primaryPr": "P6-PR4",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-connectivity.p6-pr4.spec.ts",
+          "needle": "P3-SIG-13"
+        }
+      ]
+    },
+    "P3-SIG-14": {
+      "primaryPr": "P6-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-action-center.p6-pr2.spec.ts",
+          "needle": "P3-SIG-14"
+        }
+      ]
+    },
+    "P3-SIG-15": {
+      "primaryPr": "P6-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-action-center.p6-pr2.spec.ts",
+          "needle": "P3-SIG-15"
+        }
+      ]
+    },
+    "P3-SIG-16": {
+      "primaryPr": "P6-PR5",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-resilience.p6-pr5.spec.ts",
+          "needle": "P3-SIG-16"
+        }
+      ]
+    },
+    "P3-SIG-17": {
+      "primaryPr": "P3-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P3-SIG-17"
+        }
+      ]
+    },
+    "P3-SIG-18": {
+      "primaryPr": "P6-PR5",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "architecture/platform-admin/evidence/P6_PR5_INDEPENDENT_REVIEW_2026-12-15.md",
+          "needle": "P3-SIG-18"
+        },
+        {
+          "kind": "fileContains",
+          "path": "architecture/platform-admin/evidence/P6_PR5_BACKUP_RECOVERABILITY_2026-12-15.md",
+          "needle": "P3-SIG-18"
+        }
+      ]
+    },
+    "P3-SIG-19": {
+      "primaryPr": "P6-PR5",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "architecture/platform-admin/evidence/P6_PR5_INDEPENDENT_REVIEW_2026-12-15.md",
+          "needle": "P3-SIG-19"
+        },
+        {
+          "kind": "fileContains",
+          "path": "architecture/platform-admin/evidence/P6_PR5_BACKUP_RECOVERABILITY_2026-12-15.md",
+          "needle": "P3-SIG-19"
+        }
+      ]
+    },
+    "P3-COV-01": {
+      "primaryPr": "P3-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/testing/master-dashboard-signal-contract.p3.spec.ts",
+          "needle": "P3-COV-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/backend-replica-coverage.spec.ts",
+          "needle": "P3-COV-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P3-COV-01"
+        }
+      ]
+    },
+    "P3-COV-02": {
+      "primaryPr": "P3-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/expected-backend-targets.ts",
+          "needle": "P3-COV-02"
+        }
+      ]
+    },
+    "P3-COV-03": {
+      "primaryPr": "P3-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "architecture/platform-admin/evidence/P3_PR3_INDEPENDENT_REVIEW_2026-12-11.md",
+          "needle": "P3-COV-03"
+        },
+        {
+          "kind": "disposition",
+          "note": "PRODUCTION_ONLY attestation; excluded from mandatory repo CI per P3 contract §11"
+        }
+      ]
+    },
+    "P3-COV-04": {
+      "primaryPr": "P3-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/scripts/run-operational-status-regression.mjs",
+          "needle": "FIX04"
+        },
+        {
+          "kind": "fileContains",
+          "path": "architecture/platform-admin/plans/MASTER_DASHBOARD_V2_P3_P9_FINDINGS_DISPOSITION.md",
+          "needle": "P3-COV-04"
+        }
+      ]
+    },
+    "P3-CACHE-01": {
+      "primaryPr": "P3-PR4",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/cache/master-dashboard-cache-security.p3.spec.ts",
+          "needle": "P3-CACHE-01"
+        }
+      ]
+    },
+    "P3-CACHE-02": {
+      "primaryPr": "P3-PR4",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/cache/master-dashboard-cache-security.p3.spec.ts",
+          "needle": "P3-CACHE-02"
+        }
+      ]
+    },
+    "P3-PERF-01": {
+      "primaryPr": "P3-PR5",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/perf/master-dashboard-operational-compose.perf.p3.integration.spec.ts",
+          "needle": "P3-PERF-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/perf/master-dashboard-p3-performance-budgets.ts",
+          "needle": "P3-PERF-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/perf/master-dashboard-performance-budgets.p3.spec.ts",
+          "needle": "P3-PERF-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P3-PERF-01"
+        }
+      ]
+    },
+    "P3-PERF-02": {
+      "primaryPr": "P3-PR5",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/perf/master-dashboard-p3-performance-budgets.ts",
+          "needle": "P3-PERF-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/perf/master-dashboard-performance-budgets.p3.spec.ts",
+          "needle": "P3-PERF-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/perf/master-dashboard-section-readers.perf.p3.spec.ts",
+          "needle": "P3-PERF-02"
+        }
+      ]
+    },
+    "P3-PERF-03": {
+      "primaryPr": "P3-PR5",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/perf/master-dashboard-p3-performance-budgets.ts",
+          "needle": "P3-PERF-03"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/perf/master-dashboard-performance-budgets.p3.spec.ts",
+          "needle": "P3-PERF-03"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/perf/master-dashboard-section-readers.perf.p3.spec.ts",
+          "needle": "P3-PERF-03"
+        }
+      ]
+    },
+    "P3-POLL-01": {
+      "primaryPr": "P3-PR6",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/master-dashboard-polling-budget.p3.spec.ts",
+          "needle": "P3-POLL-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/master-dashboard/master-dashboard-polling-budget.ts",
+          "needle": "P3-POLL-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P3-POLL-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/dashboard/master-dashboard-polling-optimization.p3.test.ts",
+          "needle": "P3-POLL-01"
+        }
+      ]
+    },
+    "P3-DOM-01": {
+      "primaryPr": "P3-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/testing/master-dashboard-domain-status.p3-pr2.spec.ts",
+          "needle": "P3-DOM-01"
+        }
+      ]
+    },
+    "P3-LEG-01": {
+      "primaryPr": "P3-PR7",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-legacy-api.p3.spec.ts",
+          "needle": "P3-LEG-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P3-LEG-01"
+        },
+        {
+          "kind": "gateManifest",
+          "gateId": "GATE_PHASE_P3_EXIT"
+        }
+      ]
+    },
+    "P4-KPI-01": {
+      "primaryPr": "P4-PR1",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/executive/master-dashboard-executive-kpi.p4.spec.ts",
+          "needle": "P4-KPI-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P4-KPI-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/dashboard-v2/executive/master-dashboard-v2-executive.p8-pr2.test.ts",
+          "needle": "P4-KPI-01"
+        }
+      ]
+    },
+    "P4-KPI-02": {
+      "primaryPr": "P4-PR1",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/executive/master-dashboard-executive-kpi.p4.spec.ts",
+          "needle": "P4-KPI-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P4-KPI-02"
+        }
+      ]
+    },
+    "P4-KPI-03": {
+      "primaryPr": "P4-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/organizations/master-dashboard-organizations.p4-pr2.spec.ts",
+          "needle": "P4-KPI-03"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P4-KPI-03"
+        }
+      ]
+    },
+    "P4-KPI-04": {
+      "primaryPr": "P4-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/organizations/master-dashboard-organizations.p4-pr2.spec.ts",
+          "needle": "P4-KPI-04"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P4-KPI-04"
+        }
+      ]
+    },
+    "P4-KPI-05": {
+      "primaryPr": "P4-PR4",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/fleet/master-dashboard-fleet-section.types.ts",
+          "needle": "P4-KPI-05"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/fleet/master-dashboard-fleet.p4-pr4.spec.ts",
+          "needle": "P4-KPI-05"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P4-KPI-05"
+        },
+        {
+          "kind": "gateManifest",
+          "gateId": "GATE_PHASE_P4_EXIT"
+        }
+      ]
+    },
+    "P4-KPI-06": {
+      "primaryPr": "P4-PR4",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/fleet/master-dashboard-fleet-section.types.ts",
+          "needle": "P4-KPI-06"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/fleet/master-dashboard-fleet.p4-pr4.spec.ts",
+          "needle": "P4-KPI-06"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P4-KPI-06"
+        },
+        {
+          "kind": "gateManifest",
+          "gateId": "GATE_PHASE_P4_EXIT"
+        }
+      ]
+    },
+    "P4-ORG-01": {
+      "primaryPr": "P4-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/organizations/master-dashboard-organizations.p4-pr2.spec.ts",
+          "needle": "P4-ORG-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P4-ORG-01"
+        }
+      ]
+    },
+    "P4-ORG-02": {
+      "primaryPr": "P4-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/organizations/master-dashboard-organizations.p4-pr2.spec.ts",
+          "needle": "P4-ORG-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P4-ORG-02"
+        }
+      ]
+    },
+    "P4-ID-01": {
+      "primaryPr": "P4-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/identities/master-dashboard-identities-section.types.ts",
+          "needle": "P4-ID-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/identities/master-dashboard-identities.p4-pr3.spec.ts",
+          "needle": "P4-ID-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/identities/master-dashboard-identity-metrics.util.ts",
+          "needle": "P4-ID-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P4-ID-01"
+        }
+      ]
+    },
+    "P4-ID-02": {
+      "primaryPr": "P4-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/identities/master-dashboard-identities-section.types.ts",
+          "needle": "P4-ID-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/identities/master-dashboard-identities.p4-pr3.spec.ts",
+          "needle": "P4-ID-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/identities/master-dashboard-identity-metrics.util.ts",
+          "needle": "P4-ID-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P4-ID-02"
+        }
+      ]
+    },
+    "P4-FLT-01": {
+      "primaryPr": "P4-PR4",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/fleet/master-dashboard-fleet-section.types.ts",
+          "needle": "P4-FLT-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/fleet/master-dashboard-fleet.p4-pr4.spec.ts",
+          "needle": "P4-FLT-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P4-FLT-01"
+        },
+        {
+          "kind": "gateManifest",
+          "gateId": "GATE_PHASE_P4_EXIT"
+        }
+      ]
+    },
+    "P4-CON-01": {
+      "primaryPr": "P4-PR4",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/fleet/master-dashboard-fleet-section.types.ts",
+          "needle": "P4-CON-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/fleet/master-dashboard-fleet-telemetry.util.ts",
+          "needle": "P4-CON-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/fleet/master-dashboard-fleet.p4-pr4.spec.ts",
+          "needle": "P4-CON-01"
+        },
+        {
+          "kind": "gateManifest",
+          "gateId": "GATE_PHASE_P4_EXIT"
+        }
+      ]
+    },
+    "P4-PERF-01": {
+      "primaryPr": "P4-PR4",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/fleet/master-dashboard-fleet-section.perf.p4.spec.ts",
+          "needle": "P4-PERF-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/perf/master-dashboard-p4-performance-budgets.ts",
+          "needle": "P4-PERF-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P4-PERF-01"
+        },
+        {
+          "kind": "gateManifest",
+          "gateId": "GATE_PHASE_P4_EXIT"
+        }
+      ]
+    },
+    "P5-GATE-01": {
+      "primaryPr": "P5-PR1",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-financial.p5-pr2.spec.ts",
+          "needle": "P5-GATE-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-financial.p5-pr3.spec.ts",
+          "needle": "P5-GATE-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-financial.p5-pr4.spec.ts",
+          "needle": "P5-GATE-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-financial.p5-pr5.spec.ts",
+          "needle": "P5-GATE-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/ports/billing-dashboard-kpi-gate.p5-pr1.spec.ts",
+          "needle": "P5-GATE-01"
+        }
+      ]
+    },
+    "P5-FIN-01": {
+      "primaryPr": "P5-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-financial.p5-pr2.spec.ts",
+          "needle": "P5-FIN-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/financial/master-dashboard-financial-section.types.ts",
+          "needle": "P5-FIN-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P5-FIN-01"
+        }
+      ]
+    },
+    "P5-FIN-02": {
+      "primaryPr": "P5-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/financial/master-dashboard-financial-section.types.ts",
+          "needle": "P5-FIN-02"
+        }
+      ]
+    },
+    "P5-FIN-03": {
+      "primaryPr": "P5-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-financial.p5-pr3.spec.ts",
+          "needle": "P5-FIN-03"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/financial/master-dashboard-financial-section.types.ts",
+          "needle": "P5-FIN-03"
+        }
+      ]
+    },
+    "P5-FIN-04": {
+      "primaryPr": "P5-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/financial/master-dashboard-financial-section.types.ts",
+          "needle": "P5-FIN-04"
+        }
+      ]
+    },
+    "P5-FIN-05": {
+      "primaryPr": "P5-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/financial/master-dashboard-financial-section.types.ts",
+          "needle": "P5-FIN-05"
+        }
+      ]
+    },
+    "P5-FIN-06": {
+      "primaryPr": "P5-PR4",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-financial.p5-pr4.spec.ts",
+          "needle": "P5-FIN-06"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/financial/master-dashboard-financial-currency.util.ts",
+          "needle": "P5-FIN-06"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/financial/master-dashboard-financial-section.types.ts",
+          "needle": "P5-FIN-06"
+        }
+      ]
+    },
+    "P5-KPI-07": {
+      "primaryPr": "P5-PR5",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-financial.p5-pr5.spec.ts",
+          "needle": "P5-KPI-07"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/financial/master-dashboard-financial-section.types.ts",
+          "needle": "P5-KPI-07"
+        },
+        {
+          "kind": "gateManifest",
+          "gateId": "GATE_PHASE_P5_EXIT"
+        }
+      ]
+    },
+    "P5-KPI-08": {
+      "primaryPr": "P5-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-financial.p5-pr3.spec.ts",
+          "needle": "P5-KPI-08"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/financial/master-dashboard-financial-section.types.ts",
+          "needle": "P5-KPI-08"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P5-KPI-08"
+        }
+      ]
+    },
+    "P5-PRD-01": {
+      "primaryPr": "P5-PR1",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-financial.p5-pr5.spec.ts",
+          "needle": "P5-PRD-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/financial/master-dashboard-financial-section.types.ts",
+          "needle": "P5-PRD-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/ports/billing-dashboard-kpi.port.p5-pr1.spec.ts",
+          "needle": "P5-PRD-01"
+        }
+      ]
+    },
+    "P5-IAM-01": {
+      "primaryPr": "P5-PR1",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-billing-kpi-port.http-security.p5-pr1.spec.ts",
+          "needle": "P5-IAM-01"
+        }
+      ]
+    },
+    "P5-IAM-02": {
+      "primaryPr": "P5-PR1",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-billing-kpi-port.http-security.p5-pr1.spec.ts",
+          "needle": "P5-IAM-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/ports/billing-dashboard-kpi-read.controller.ts",
+          "needle": "P5-IAM-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P5-IAM-02"
+        }
+      ]
+    },
+    "P5-IAM-03": {
+      "primaryPr": "P5-PR1",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-billing-kpi-port.http-security.p5-pr1.spec.ts",
+          "needle": "P5-IAM-03"
+        }
+      ]
+    },
+    "P6-ACT-01": {
+      "primaryPr": "P6-PR1",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-action-center.p6-pr1.spec.ts",
+          "needle": "P6-ACT-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/action-center/master-dashboard-action-center-aggregation.util.spec.ts",
+          "needle": "P6-ACT-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P6-ACT-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/dashboard-v2/action-center/master-dashboard-v2-action-center.p8-pr3.test.ts",
+          "needle": "P6-ACT-01"
+        }
+      ]
+    },
+    "P6-ACT-02": {
+      "primaryPr": "P6-PR5",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-resilience.p6-pr5.spec.ts",
+          "needle": "P6-ACT-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P6-ACT-02"
+        }
+      ]
+    },
+    "P6-INC-01": {
+      "primaryPr": "P6-PR6",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-incident-projection.p6-pr6.spec.ts",
+          "needle": "P6-INC-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/dashboard-incident-identity.ts",
+          "needle": "P6-INC-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P6-INC-01"
+        },
+        {
+          "kind": "gateManifest",
+          "gateId": "GATE_PHASE_P6_EXIT"
+        }
+      ]
+    },
+    "P6-SEP-01": {
+      "primaryPr": "P6-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-action-center.p6-pr2.spec.ts",
+          "needle": "P6-SEP-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/action-center/master-dashboard-action-center-channel-rollup.util.spec.ts",
+          "needle": "P6-SEP-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/action-center/master-dashboard-action-center-channel-rollup.util.ts",
+          "needle": "P6-SEP-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P6-SEP-01"
+        }
+      ]
+    },
+    "P6-SEP-02": {
+      "primaryPr": "P6-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-action-center.p6-pr2.spec.ts",
+          "needle": "P6-SEP-02"
+        }
+      ]
+    },
+    "P6-SEP-03": {
+      "primaryPr": "P6-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-action-center.p6-pr2.spec.ts",
+          "needle": "P6-SEP-03"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P6-SEP-03"
+        }
+      ]
+    },
+    "P6-QUE-01": {
+      "primaryPr": "P6-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-processing.p6-pr3.spec.ts",
+          "needle": "P6-QUE-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-read-model/processing/master-dashboard-processing-section.mapper.ts",
+          "needle": "P6-QUE-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P6-QUE-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P6-QUE-01"
+        }
+      ]
+    },
+    "P6-QUE-02": {
+      "primaryPr": "P3-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-processing.p6-pr3.spec.ts",
+          "needle": "P6-QUE-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P6-QUE-02"
+        }
+      ]
+    },
+    "P6-BAK-01": {
+      "primaryPr": "P6-PR5",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-resilience.p6-pr5.spec.ts",
+          "needle": "P6-BAK-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P6-BAK-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P6-BAK-01"
+        }
+      ]
+    },
+    "P6-BAK-02": {
+      "primaryPr": "P3-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-resilience.p6-pr5.spec.ts",
+          "needle": "P6-BAK-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P6-BAK-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P6-BAK-02"
+        }
+      ]
+    },
+    "P6-HM-01": {
+      "primaryPr": "P6-PR4",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-connectivity.p6-pr4.spec.ts",
+          "needle": "P6-HM-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P6-HM-01"
+        }
+      ]
+    },
+    "P6-HM-02": {
+      "primaryPr": "P6-PR4",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-connectivity.p6-pr4.spec.ts",
+          "needle": "P6-HM-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/platform-operational-status/operational-signal-row-registry.ts",
+          "needle": "P6-HM-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P6-HM-02"
+        }
+      ]
+    },
+    "P7-HIS-01": {
+      "primaryPr": "P7-PR1",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-historical.p7-pr1.spec.ts",
+          "needle": "P7-HIS-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/master-dashboard/historical/master-dashboard-historical-fact.validation.ts",
+          "needle": "P7-HIS-01"
+        }
+      ]
+    },
+    "P7-AGG-01": {
+      "primaryPr": "P7-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-historical.p7-pr2.spec.ts",
+          "needle": "P7-AGG-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/master-dashboard/historical/master-dashboard-historical-aggregation.compute.ts",
+          "needle": "P7-AGG-01"
+        }
+      ]
+    },
+    "P7-MISS-01": {
+      "primaryPr": "P7-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-historical.p7-pr2.spec.ts",
+          "needle": "P7-MISS-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/master-dashboard/historical/master-dashboard-historical-aggregation.compute.ts",
+          "needle": "P7-MISS-01"
+        }
+      ]
+    },
+    "P7-RET-01": {
+      "primaryPr": "P7-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-historical.p7-pr3.spec.ts",
+          "needle": "P7-RET-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/master-dashboard/historical/master-dashboard-historical-retention.policy.ts",
+          "needle": "P7-RET-01"
+        }
+      ]
+    },
+    "P7-SCHED-01": {
+      "primaryPr": "P7-PR6",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/scripts/test/master-dashboard-historical-p7-pr6-scheduler-leadership-ephemeral.sh",
+          "needle": "P7-SCHED-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/scripts/test/master-dashboard-p2b5-gate-suite-manifest.json",
+          "needle": "P7-SCHED-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-historical-scheduler-leadership.p7-pr6.integration.spec.ts",
+          "needle": "P7-SCHED-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-historical.p7-pr6.spec.ts",
+          "needle": "P7-SCHED-01"
+        },
+        {
+          "kind": "gateManifest",
+          "gateId": "GATE_PHASE_P7_EXIT"
+        }
+      ]
+    },
+    "P7-MIG-01": {
+      "primaryPr": "P7-PR1",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/scripts/test/master-dashboard-historical-p7-pr1-migration-ephemeral.sh",
+          "needle": "P7-MIG-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-historical.p7-pr1.spec.ts",
+          "needle": "P7-MIG-01"
+        }
+      ]
+    },
+    "P7-MIG-02": {
+      "primaryPr": "P7-PR1",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-historical.p7-pr1.spec.ts",
+          "needle": "P7-MIG-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/master-dashboard/historical/master-dashboard-historical-writer.guard.ts",
+          "needle": "P7-MIG-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/synq/master-dashboard/historical/master-dashboard-historical.config.ts",
+          "needle": "P7-MIG-02"
+        }
+      ]
+    },
+    "P7-MIG-03": {
+      "primaryPr": "P7-PR4",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-historical.p7-pr4.spec.ts",
+          "needle": "P7-MIG-03"
+        }
+      ]
+    },
+    "P7-MIG-04": {
+      "primaryPr": "P7-PR4",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-historical.p7-pr4.spec.ts",
+          "needle": "P7-MIG-04"
+        }
+      ]
+    },
+    "P7-PRIV-01": {
+      "primaryPr": "P7-PR3",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-historical.p7-pr3.spec.ts",
+          "needle": "P7-PRIV-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "backend/src/modules/platform-admin/master-dashboard-historical/master-dashboard-historical-retention.repository.ts",
+          "needle": "P7-PRIV-01"
+        }
+      ]
+    },
+    "P8-IA-01": {
+      "primaryPr": "P8-PR1",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "frontend/e2e/master-dashboard-p8-pr1-ia-smoke.spec.ts",
+          "needle": "P8-IA-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/dashboard-v2/master-dashboard-v2-ia.p8-pr1.test.ts",
+          "needle": "P8-IA-01"
+        }
+      ]
+    },
+    "P8-UX-01": {
+      "primaryPr": "P8-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "frontend/e2e/master-dashboard-p8-pr2-executive-kpi.spec.ts",
+          "needle": "P8-UX-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/e2e/master-dashboard-p8-pr3-action-center.spec.ts",
+          "needle": "P8-UX-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/e2e/master-dashboard-p8-pr4-business-hub.spec.ts",
+          "needle": "P8-UX-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/e2e/master-dashboard-p8-pr5-technical-hub.spec.ts",
+          "needle": "P8-UX-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/e2e/master-dashboard-p8-pr6-historical-charts.spec.ts",
+          "needle": "P8-UX-01"
+        }
+      ]
+    },
+    "P8-UX-02": {
+      "primaryPr": "P8-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "frontend/e2e/master-dashboard-p8-pr2-executive-kpi.spec.ts",
+          "needle": "P8-UX-02"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/dashboard-v2/executive/master-dashboard-v2-executive.p8-pr2.test.ts",
+          "needle": "P8-UX-02"
+        }
+      ]
+    },
+    "P8-I18N-01": {
+      "primaryPr": "P8-PR7",
+      "verifiers": [
+        {
+          "kind": "gateManifest",
+          "gateId": "GATE_PHASE_P8_EXIT"
+        }
+      ]
+    },
+    "P8-A11Y-01": {
+      "primaryPr": "P8-PR7",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "frontend/e2e/master-dashboard-p8-pr7-phase-exit.spec.ts",
+          "needle": "P8-A11Y-01"
+        },
+        {
+          "kind": "gateManifest",
+          "gateId": "GATE_PHASE_P8_EXIT"
+        }
+      ]
+    },
+    "P8-FEUX-01": {
+      "primaryPr": "P8-PR2",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "frontend/e2e/master-dashboard-p8-pr2-executive-kpi.spec.ts",
+          "needle": "P8-FEUX-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/dashboard-v2/executive/master-dashboard-v2-executive.p8-pr2.test.ts",
+          "needle": "P8-FEUX-01"
+        }
+      ]
+    },
+    "P8-PERM-01": {
+      "primaryPr": "P8-PR1",
+      "verifiers": [
+        {
+          "kind": "fileContains",
+          "path": "frontend/e2e/master-dashboard-p8-pr1-ia-smoke.spec.ts",
+          "needle": "P8-PERM-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/e2e/master-sidebar-v1-fixtures.ts",
+          "needle": "P8-PERM-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/components/ChangesView.tsx",
+          "needle": "P8-PERM-01"
+        },
+        {
+          "kind": "fileContains",
+          "path": "frontend/src/master/dashboard-v2/master-dashboard-v2-ia.p8-pr1.test.ts",
+          "needle": "P8-PERM-01"
+        }
+      ]
+    }
+  }
+}

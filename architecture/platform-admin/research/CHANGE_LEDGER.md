@@ -2,6 +2,7 @@
 
 | Date | Record | SHA / ref |
 |------|--------|-----------|
+| 2026-12-19 | P9-PR1 OPEN (MAD-89); P3–P8 acceptance trace + GATE_TRACEABILITY rollup; MOI `e1f2a3b4-c456` | feature PR |
 | 2026-12-19 | P8-PR7 closeout (MAD-87); DAG sealed after attest #2845 @ `7f283d450` | closeout PR |
 | 2026-12-19 | P8-PR7 merge attestation (MAD-86); MOI MERGED `d0e1f2a3-b345` fragments-only | attest PR |
 | 2026-12-19 | P8-PR7 feature merged #2843 @ `9854ec662` (MAD-85); cert @ `273791a95` **75/75** | `main` |
