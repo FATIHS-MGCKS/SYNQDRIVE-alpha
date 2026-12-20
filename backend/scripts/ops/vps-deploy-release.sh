@@ -189,6 +189,13 @@ if [[ -z "${DATABASE_URL:-}" && -f /opt/synqdrive/shared/backend.env ]]; then
   export DATABASE_URL
 fi
 vps_run_production_db_preflight "${PRE_DEPLOY_BACKUP}" "$RELEASE_OPS_DIR"
+if [[ "${SYNQDRIVE_BILLING_PRICEBOOK_CUTOVER_NO_ROLLING:-0}" == "1" ]]; then
+  # shellcheck source=lib/billing-pricebook-cutover.lib.sh
+  source "${RELEASE_OPS_DIR}/lib/billing-pricebook-cutover.lib.sh"
+  billing_pricebook_cutover_assert_draining_enabled || exit 42
+  billing_pricebook_cutover_assert_replicas_stopped || exit 42
+  echo "==> Billing pricebook cutover: replica stop + draining gate OK before migrate"
+fi
 STAMP_PATH="${PDB_GUARD_AUTHORITY_STAMP_PATH:-/opt/synqdrive/shared/state/migration-authority.stamp}"
 export SYNQDRIVE_MIGRATION_PREFLIGHT_NONCE="$(pdb_guard_read_migration_preflight_nonce "$STAMP_PATH")"
 export SYNQDRIVE_STAMP_OID_LIVE="$(
@@ -218,6 +225,14 @@ cd "$RELEASE_DIR/backend"
 if ! SYNQDRIVE_BOOT_CHECK=1 timeout 120 node dist/src/main.js; then
   echo "!! ABORT: release ${RELEASE_ID} failed to bootstrap — current release left untouched" >&2
   exit 1
+fi
+
+if [[ "${SYNQDRIVE_BILLING_PRICEBOOK_CUTOVER_NO_ROLLING:-0}" == "1" ]]; then
+  echo "==> Billing pricebook cutover: migrate/build/boot complete — skipping current switch and rolling"
+  echo "RELEASE_DIR=${RELEASE_DIR}"
+  echo "REQUESTED_SHA=${REQUESTED_SHA}"
+  echo "NEXT: operator runbook — promote current and start replicas manually (no vps_replica_rolling_deploy)"
+  exit 0
 fi
 
 echo "==> Switch current + rolling multi-replica restart"

@@ -76,6 +76,15 @@ describe('CUTOVER-503 pricebook mutations draining barrier', () => {
     expect(status).toHaveBeenCalledWith(503);
   });
 
+  it('ships controlled cutover release wrapper (no canonical rolling)', () => {
+    const { readFileSync, existsSync } = require('node:fs');
+    const { join } = require('node:path');
+    const root = join(__dirname, '../../..');
+    expect(existsSync(join(root, 'scripts/ops/vps-billing-pricebook-cutover-release.sh'))).toBe(true);
+    const deploy = readFileSync(join(root, 'scripts/ops/vps-deploy-release.sh'), 'utf8');
+    expect(deploy).toContain('SYNQDRIVE_BILLING_PRICEBOOK_CUTOVER_NO_ROLLING');
+  });
+
   it('documents BILLING_PRICEBOOK_MUTATIONS_DRAINING in backend/.env.example (default unset/false)', () => {
     const { readFileSync } = require('node:fs');
     const { join } = require('node:path');
