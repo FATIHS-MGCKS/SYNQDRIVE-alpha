@@ -11,7 +11,7 @@
       ],
       "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2866",
       "branch": "cursor/pdi-pr-004c-install-mutations-13c4",
-      "head_sha": "deafdda181eaf30fa98656a5ce442b6a13b84f6e",
+      "head_sha": "9b2e1ddedfc7659beef89036b3fe5d6bf752faa9",
       "ci_status": "pending"
     }
   ],
@@ -53,7 +53,7 @@
     "PDI-TD-IAM-MFA-001": "INTEL_READ_STEP_UP_WIRED_MASTER_AUDIT_EXPORT; GA_CERT_REQUIRES_IAM_FORMAL_ATTESTATION",
     "PDI-TD-VO-SEARCH-001": "PDI_VEHICLE_INSTALL_SEARCH_ENDPOINT_SHIPPED_VO_DELEGATE"
   },
-  "last_main_verified_sha": "6ce728ee1f2178adbe52266b7b6c46fdf2c4bea2",
+  "last_main_verified_sha": "e61d052af7efddef32ea0eda67f76375a5392201",
   "coordinator_agent_id": "bc-01a2965e-ad5f-72e2-b9ba-6a6d8d37705d",
   "normative_bundle_sha256": "9171603406d4e609f24353696ca41f241bd86e3ee87f852b95c8804803d4fcf1",
   "normative_bundle_verified": "unchanged; zero diffs in 14-file manifest on branch base",
