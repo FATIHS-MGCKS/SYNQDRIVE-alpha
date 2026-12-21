@@ -1,0 +1,30 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "7f3e8d9a-1b2c-4d5e-8f90-a1b2c3d4e5f6",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-21T07:55:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P2-PR-004-OUTBOX-UUID-OPEN",
+      "2026-12-21",
+      "Billing (SynqDrive SaaS)",
+      "(PR pending)",
+      "SUB-P2-PR-004 atomic `cbe.outbox.subscription-changed.v1` producer; UUID aggregateId; flag `BILLING_OUTBOX_UUID_AGGREGATE_ID`; depends SUB-P2-PR-002 @ `c580824c8`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Producer for SUB-F-006 / CAT-02; STI sync listener dual-read remains STI-P2 scope",
+      "[`CHANGE_RECORD_SUB_P2_PR_004_OUTBOX_UUID_2026-12-21.md`](../../billing-saas/CHANGE_RECORD_SUB_P2_PR_004_OUTBOX_UUID_2026-12-21.md)",
+      "exact-head CI on PR HEAD",
+      "Autonomous merge when CI green (V1.2)"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/CHANGE_RECORD_SUB_P2_PR_004_OUTBOX_UUID_2026-12-21.md",
+    "backend/src/modules/billing/domain/billing-outbox.ts",
+    "backend/src/modules/billing/events/subscription-changed.publisher.ts",
+    "backend/src/modules/billing/events/billing-event.publisher.ts"
+  ],
+  "predecessor_event_id": "4a8c1e2f-9b3d-4f56-a789-0bcdef123456"
+}
