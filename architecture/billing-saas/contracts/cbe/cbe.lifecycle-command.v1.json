@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.lifecycle-command.v1.json",
+  "title": "CBE LifecycleCommandRequest v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "commandName",
+    "idempotencyKey",
+    "correlationId",
+    "organizationId",
+    "billingSubscriptionId",
+    "eventOrigin",
+    "requestedAt"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "cbe.lifecycle-command.v1" },
+    "commandName": {
+      "type": "string",
+      "enum": [
+        "ApplyStripeSubscriptionProjection",
+        "MarkPastDue",
+        "ClearPastDue",
+        "AcknowledgeScheduledCancel",
+        "AcknowledgeTerminalCancel",
+        "SyncProviderIdentifiers"
+      ]
+    },
+    "idempotencyKey": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/IdempotencyKey" },
+    "correlationId": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/CorrelationId" },
+    "stripeEventId": {
+      "type": "string",
+      "description": "Required when eventOrigin=WEBHOOK"
+    },
+    "organizationId": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/UuidLocal" },
+    "billingSubscriptionId": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/UuidLocal" },
+    "stripeSubscriptionId": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/StripeId" },
+    "eventOrigin": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/EventOrigin" },
+    "requestedAt": { "type": "string", "format": "date-time" },
+    "payload": { "type": "object", "additionalProperties": true },
+    "providerFinancialFacts": {
+      "type": "object",
+      "description": "Read-only Stripe fields; not commercial policy",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": { "eventOrigin": { "const": "WEBHOOK" } },
+        "required": ["eventOrigin"]
+      },
+      "then": { "required": ["stripeEventId"] }
+    }
+  ]
+}
