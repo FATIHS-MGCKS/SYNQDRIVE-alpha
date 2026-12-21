@@ -53,6 +53,16 @@ and **FAIL** (exit 1) when any replica runs under the root or operator PM2 home,
 
 Documented legacy in-process writers: `billing-pricebook-cutover-legacy-mutators.manifest`.
 
+## Owner gates — official commercial production launch
+
+These gates apply to the **official commercial production launch** (first commercial activation: LIVE Stripe, billing workers, commercial pricebook consumption, customer-facing paid usage). They are **separate** from the cutover authorization gates above and are **not** satisfied by a technical deploy, a merged PR or a green CI gate.
+
+| Gate | Requirement | Status |
+|------|-------------|--------|
+| **OD-OFFSITE-BACKUP** | A **verified offsite backup** must exist **before** the official commercial production launch. “Verified” means all of: (1) offsite sync armed on the production host with a scheduled job (`vps-install-offsite-backup-cron.sh`, `offsite-backup.env`; see [`MASTER_ADMIN_OFFSITE_BACKUPS_2026-07-26.md`](../../MASTER_ADMIN_OFFSITE_BACKUPS_2026-07-26.md)); (2) `vps-verify-offsite-backups.sh` passes against the offsite target; (3) a **key-holder restore drill** of a recent offsite `*.dump.gpg` (decrypt with the offline private recovery key, `pg_restore` into an isolated database, never production) is filed as evidence. Closes knowledge gap `PAD-GAP-005`. | **OPEN — launch-blocking** |
+
+**Alpha-phase Owner decision (2026-12-21):** during the Alpha phase (no official commercial production launch yet) the Owner **defers offsite backup** and **accepts the risk of unrecoverable data loss if the single production VPS is lost** (local backups share the host; only provider-level VM backups exist off-host, outside SynqDrive control and unverified). This acceptance covers the Alpha-phase production deploy only and **expires at the official commercial production launch**. It does not waive `OD-OFFSITE-BACKUP`, does not authorize any deploy or activation, and must be re-confirmed if the Alpha scope changes (for example paying customers, regulated or contractual data-retention obligations).
+
 ## Validation (repository)
 
 ```bash
