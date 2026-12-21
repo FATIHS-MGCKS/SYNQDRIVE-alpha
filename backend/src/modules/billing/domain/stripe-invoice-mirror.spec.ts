@@ -7,6 +7,7 @@ import {
   mergeImmutableLineSnapshots,
   resolveMirroredPaidAt,
   resolveMirroredVoidedAt,
+  resolveStripeInvoiceSubscriptionId,
 } from './stripe-invoice-mirror';
 
 const organization = {
@@ -96,6 +97,26 @@ function buildStripeInvoice(
 }
 
 describe('stripe-invoice-mirror domain', () => {
+  it('reads subscription id from top-level subscription field (ACC-F014)', () => {
+    expect(
+      resolveStripeInvoiceSubscriptionId(
+        buildStripeInvoice({ status: 'open', subscription: 'sub_legacy' }),
+      ),
+    ).toBe('sub_legacy');
+  });
+
+  it('reads subscription id from parent.subscription_details (ACC-F014)', () => {
+    const invoice = buildStripeInvoice({
+      status: 'open',
+      subscription: null,
+    });
+    (invoice as Stripe.Invoice & { parent?: unknown }).parent = {
+      subscription_details: { subscription: 'sub_nested' },
+    };
+
+    expect(resolveStripeInvoiceSubscriptionId(invoice)).toBe('sub_nested');
+  });
+
   it('maps draft invoice without official number', () => {
     const payload = buildMirroredInvoicePayload({
       invoice: buildStripeInvoice({ status: 'draft', number: null }),

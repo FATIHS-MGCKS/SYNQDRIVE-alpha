@@ -4,7 +4,7 @@ import { StripeInvoiceMirrorService } from './stripe-invoice-mirror.service';
 
 describe('StripeInvoiceMirrorService characterization', () => {
   const prisma = {
-    billingSubscription: { findFirst: jest.fn() },
+    billingSubscription: { findFirst: jest.fn(), findUnique: jest.fn() },
     organization: { findUnique: jest.fn() },
     billingInvoice: { findUnique: jest.fn() },
     $transaction: jest.fn(),
@@ -172,11 +172,11 @@ describe('StripeInvoiceMirrorService characterization', () => {
 
   it('returns null when no local subscription mapping exists', async () => {
     prisma.billingSubscription.findFirst.mockResolvedValue(null);
+    prisma.billingInvoice.findUnique.mockResolvedValue(null);
 
     const id = await service.mirrorStripeInvoice(stripeInvoice);
 
     expect(id).toBeNull();
-    expect(prisma.billingInvoice.findUnique).not.toHaveBeenCalled();
   });
 
   it('mirrors draft invoice without official number', async () => {

@@ -7,6 +7,8 @@ import {
   mergeImmutableInvoiceSnapshots,
   mergeImmutableLineSnapshots,
   MirroredInvoiceLinePayload,
+  resolveMirroredStripeMode,
+  resolveStripeInvoiceSubscriptionId,
 } from './domain/stripe-invoice-mirror';
 
 @Injectable()
@@ -27,9 +29,7 @@ export class StripeInvoiceMirrorService {
   async findSubscriptionForStripeInvoice(
     invoice: Stripe.Invoice,
   ): Promise<BillingSubscription | null> {
-    const subscriptionRef = invoice.subscription;
-    const subscriptionId =
-      typeof subscriptionRef === 'string' ? subscriptionRef : subscriptionRef?.id;
+    const subscriptionId = resolveStripeInvoiceSubscriptionId(invoice);
 
     if (subscriptionId) {
       const bySub = await this.prisma.billingSubscription.findFirst({
@@ -45,6 +45,38 @@ export class StripeInvoiceMirrorService {
     return this.prisma.billingSubscription.findFirst({
       where: { stripeCustomerId: customerId },
       orderBy: { updatedAt: 'desc' },
+    });
+  }
+
+  private async resolveSubscriptionForMirror(
+    invoice: Stripe.Invoice,
+  ): Promise<BillingSubscription | null> {
+    const direct = await this.findSubscriptionForStripeInvoice(invoice);
+    if (direct) {
+      return direct;
+    }
+
+    if (!invoice.id) {
+      return null;
+    }
+
+    const stripeMode = resolveMirroredStripeMode(invoice);
+    const existing = await this.prisma.billingInvoice.findUnique({
+      where: {
+        stripeInvoiceId_stripeMode: {
+          stripeInvoiceId: invoice.id,
+          stripeMode,
+        },
+      },
+      select: { subscriptionId: true },
+    });
+
+    if (!existing?.subscriptionId) {
+      return null;
+    }
+
+    return this.prisma.billingSubscription.findUnique({
+      where: { id: existing.subscriptionId },
     });
   }
 
@@ -70,7 +102,7 @@ export class StripeInvoiceMirrorService {
   async mirrorStripeInvoice(invoice: Stripe.Invoice): Promise<string | null> {
     if (!invoice.id) return null;
 
-    const subscription = await this.findSubscriptionForStripeInvoice(invoice);
+    const subscription = await this.resolveSubscriptionForMirror(invoice);
     if (!subscription) {
       this.logger.warn(
         `Skipping invoice mirror ${invoice.id}: no local subscription mapping`,

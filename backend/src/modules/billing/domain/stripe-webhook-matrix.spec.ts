@@ -15,6 +15,7 @@ describe('stripe-webhook-matrix domain', () => {
       'customer.subscription.deleted',
       'invoice.created',
       'invoice.finalized',
+      'invoice.updated',
       'invoice.paid',
       'invoice.payment_failed',
       'invoice.voided',
@@ -61,8 +62,13 @@ describe('stripe-webhook-matrix domain', () => {
     expect(mapStripeDisputeStatus('charge_refunded')).toBe('CHARGE_REFUNDED');
   });
 
-  it('covers all 23 matrix types with fixture registry entries (F025)', () => {
-    expect(STRIPE_BILLING_WEBHOOK_EVENT_TYPES).toHaveLength(23);
+  it('includes invoice.updated for hosted URL refresh (ACC-F013)', () => {
+    expect(isSupportedStripeBillingWebhookEvent('invoice.updated')).toBe(true);
+    expect(requiresOrganizationMapping('invoice.updated')).toBe(true);
+  });
+
+  it('covers all 24 matrix types with fixture registry entries (F025)', () => {
+    expect(STRIPE_BILLING_WEBHOOK_EVENT_TYPES).toHaveLength(24);
     for (const eventType of STRIPE_BILLING_WEBHOOK_EVENT_TYPES) {
       expect(STRIPE_BILLING_WEBHOOK_FIXTURE_FILES[eventType]?.length).toBeGreaterThan(0);
     }

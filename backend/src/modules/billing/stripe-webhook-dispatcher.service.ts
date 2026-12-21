@@ -19,6 +19,7 @@ import { buildSafeStripeWebhookPayload } from './stripe-webhook.util';
 import { StripeWebhookLifecycleAdapterService } from './stripe-webhook-lifecycle-adapter.service';
 import { buildStripeSubscriptionDisplayContract } from './domain/mappers/stripe-subscription-status.mapper';
 import { resolveSubscriptionChangedOutboxAggregateId } from './domain/billing-outbox';
+import { resolveStripeInvoiceSubscriptionId } from './domain/stripe-invoice-mirror';
 
 export interface StripeWebhookDispatchContext {
   event: Stripe.Event;
@@ -100,6 +101,7 @@ export class StripeWebhookDispatcherService {
         );
       case 'invoice.created':
       case 'invoice.finalized':
+      case 'invoice.updated':
       case 'invoice.paid':
       case 'invoice.payment_failed':
       case 'invoice.voided':
@@ -329,11 +331,8 @@ export class StripeWebhookDispatcherService {
   ): Promise<StripeWebhookDispatchResult> {
     const localInvoiceId = await this.invoiceMirror.mirrorStripeInvoice(invoice);
 
-    if (invoice.subscription) {
-      const subscriptionId =
-        typeof invoice.subscription === 'string'
-          ? invoice.subscription
-          : invoice.subscription.id;
+    const subscriptionId = resolveStripeInvoiceSubscriptionId(invoice);
+    if (subscriptionId) {
       const stripe = getStripeClient(this.configService.get<string>('stripe.secretKey'));
       if (stripe) {
         const sub = await stripe.subscriptions.retrieve(subscriptionId);

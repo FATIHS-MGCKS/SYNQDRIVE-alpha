@@ -80,6 +80,32 @@ function readId(value: string | { id: string } | null | undefined): string | nul
   return typeof value === 'string' ? value : value.id ?? null;
 }
 
+/** STI-F014 — legacy `subscription` plus pinned-api `parent.subscription_details`. */
+export function resolveStripeInvoiceSubscriptionId(
+  invoice: Stripe.Invoice,
+): string | null {
+  const topLevel = readId(invoice.subscription as string | { id: string } | null | undefined);
+  if (topLevel) {
+    return topLevel;
+  }
+
+  const parent = (invoice as Stripe.Invoice & {
+    parent?: {
+      subscription_details?: {
+        subscription?: string | { id: string } | null;
+      } | null;
+    } | null;
+  }).parent;
+
+  return readId(parent?.subscription_details?.subscription);
+}
+
+export function resolveMirroredStripeMode(
+  invoice: Stripe.Invoice,
+): 'TEST' | 'LIVE' {
+  return invoice.livemode === false ? 'TEST' : 'LIVE';
+}
+
 function unixToDate(value: number | null | undefined): Date | null {
   if (!value) return null;
   return new Date(value * 1000);
