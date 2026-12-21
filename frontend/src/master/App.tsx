@@ -549,7 +549,11 @@ function MasterAppInner() {
               organizations={organizations}
               onNavigateView={(view, params) => {
                 const resolved = applyMasterDrilldownUrl(view, params);
-                handleMasterNavigate(resolved);
+                if (resolved === 'organizations' && params?.orgId) {
+                  handleMasterNavigate(resolved, { orgId: params.orgId });
+                } else {
+                  handleMasterNavigate(resolved);
+                }
               }}
             />
           </PageContainer>

@@ -31,6 +31,7 @@ import {
   PHYSICAL_DEVICE_MODEL_CODES,
   PDI_IDENTITY_DRIFT_REASON_CODES,
   type PdiIdentityDriftReasonCode,
+  type PdiIdentityMonitoringDeviceRowDto,
   type PdiIdentityMonitoringSnapshotDto,
   type PhysicalDeviceListItemDto,
   type PhysicalDeviceStockSummaryDto,
@@ -103,11 +104,11 @@ export function PhysicalDeviceInventoryHub({
     }
   }, []);
 
-  const driftByDeviceId = useMemo(() => {
-    const map = new Map<string, PdiIdentityDriftReasonCode>();
+  const monitoringByDeviceId = useMemo(() => {
+    const map = new Map<string, PdiIdentityMonitoringDeviceRowDto>();
     if (identitySnapshot) {
       for (const row of identitySnapshot.devices) {
-        map.set(row.physicalDeviceId, row.identityStatus);
+        map.set(row.physicalDeviceId, row);
       }
     }
     return map;
@@ -187,10 +188,10 @@ export function PhysicalDeviceInventoryHub({
       PDI_IDENTITY_DRIFT_REASON_CODES.includes(driftFilter as PdiIdentityDriftReasonCode)
     ) {
       const code = driftFilter as PdiIdentityDriftReasonCode;
-      rows = rows.filter((row) => driftByDeviceId.get(row.id) === code);
+      rows = rows.filter((row) => monitoringByDeviceId.get(row.id)?.identityStatus === code);
     }
     return rows;
-  }, [items, ownerFilter, driftFilter, driftByDeviceId]);
+  }, [items, ownerFilter, driftFilter, monitoringByDeviceId]);
 
   const handleIntake = async () => {
     if (!intakeLocation.trim()) return;
@@ -255,7 +256,7 @@ export function PhysicalDeviceInventoryHub({
         key: 'driftAlignment',
         header: t('master.physicalDeviceInventory.col.driftAlignment'),
         cell: (row: PhysicalDeviceListItemDto) => {
-          const drift = driftByDeviceId.get(row.id);
+          const drift = monitoringByDeviceId.get(row.id)?.identityStatus;
           if (!drift) return '—';
           return (
             <span className={cn('text-xs font-medium', driftStatusTone(drift))}>
@@ -343,12 +344,41 @@ export function PhysicalDeviceInventoryHub({
         cell: (row: PhysicalDeviceListItemDto) => row.serialNumberMasked ?? '—',
       },
       {
+        key: 'imeiMasked',
+        header: t('master.physicalDeviceInventory.col.imei'),
+        cell: (row: PhysicalDeviceListItemDto) => row.imeiMasked ?? '—',
+      },
+      {
+        key: 'dimoToken',
+        header: t('master.physicalDeviceInventory.monitoring.col.token'),
+        cell: (row: PhysicalDeviceListItemDto) => {
+          const monitoring = monitoringByDeviceId.get(row.id);
+          return monitoring?.dimoTokenId ?? '—';
+        },
+      },
+      {
+        key: 'expectedSerial',
+        header: t('master.physicalDeviceInventory.monitoring.col.expected'),
+        cell: (row: PhysicalDeviceListItemDto) => {
+          const monitoring = monitoringByDeviceId.get(row.id);
+          return monitoring?.expectedSerialMasked ?? '—';
+        },
+      },
+      {
+        key: 'observedSerial',
+        header: t('master.physicalDeviceInventory.monitoring.col.observed'),
+        cell: (row: PhysicalDeviceListItemDto) => {
+          const monitoring = monitoringByDeviceId.get(row.id);
+          return monitoring?.observedSerialMasked ?? '—';
+        },
+      },
+      {
         key: 'warehouseLocation',
         header: t('master.physicalDeviceInventory.col.location'),
         cell: (row: PhysicalDeviceListItemDto) => row.warehouseLocation,
       },
     ],
-    [t, orgNameById, driftByDeviceId, onNavigateView],
+    [t, orgNameById, monitoringByDeviceId, onNavigateView],
   );
 
   const kpiLoading = loading && !summary;

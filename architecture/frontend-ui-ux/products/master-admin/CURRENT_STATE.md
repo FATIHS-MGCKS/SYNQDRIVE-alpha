@@ -113,6 +113,17 @@ MFA step-up retry flows in App.tsx; hub-level error states vary by maturity (INF
 
 See [`contradictions/KNOWLEDGE_GAPS.md`](./contradictions/KNOWLEDGE_GAPS.md).
 
+## Physical Device Inventory hub (`?view=device-inventory`)
+
+| Item | Epistemic |
+|------|-----------|
+| Unified OD-001 page (no `MasterPageTabs` stock/monitoring split) | CONFIRMED — PDI-PR-005 |
+| Cross-hub org chips → `navigateMaster('organizations', { orgId })` | CONFIRMED — fixes drilldown without dropped `detailOrgId` |
+| DIMO identity columns (token, expected/observed masked serial) on primary table | CONFIRMED — merged from live snapshot per installed R1 row |
+
+See PDI module evidence `PDI_P5_PR005_HUB_UI_IMPLEMENTATION_EVIDENCE.md`; screen matrix row updated 2026-12-21.
+
 ## Last evidence
 
-MAUX-EVID-CODE-001 — full-tree inspection anchor at `413175e8c`.
+MAUX-EVID-CODE-001 — full-tree inspection anchor at `413175e8c`.  
+MAUX-EVID-PDI-HUB-2026-12-21 — device-inventory unified hub + navigation (PDI-PR-005).

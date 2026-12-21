@@ -12,14 +12,15 @@
 | Filters | Search, status, model, warehouse, owner org, DIMO drift alignment (page-local when snapshot-backed) |
 | Pagination | Server `limit`/`offset` (50/page) with range label and prev/next |
 | P3 parity | Vehicle/org projections in table; masked serial; dedicated list load error i18n |
-| Identity | Drift column merged from `identity-monitoring/live-snapshot` map by `physicalDeviceId` |
-| Navigation | Vehicle/org drilldown via `applyMasterDrilldownUrl` from `App.tsx` |
+| Identity | Drift column plus **DIMO token**, **expected/observed masked serial**, and **IMEI** columns (snapshot merge for installed R1 rows; warehouse rows show —) |
+| Navigation | Vehicle/org drilldown via `applyMasterDrilldownUrl` from `App.tsx`; organizations path passes `orgId` into `handleMasterNavigate` so detail opens |
 | States | `MasterLoadingState`, `MasterErrorState`, empty |
 
 ## Known limitations (documented)
 
 - Platform-owned (`ownerOrganizationId: null`) and drift alignment filters apply to the **current server page** until list API supports those query dimensions.
 - Detail entry remains `PhysicalDeviceDetailDialog` (drawer: PDI-T-601 / PDI-PR-006).
+- Monitoring-only columns not on primary table (e.g. mirror sync timestamp, technical detail codes) remain on `PhysicalDeviceIdentityMonitoringPanel` for reuse/reference — not mounted on hub; row detail dialog does not duplicate full monitoring grid (acceptable per OD-001 integrated-column approach).
 
 ## Validation (PR HEAD)
 
