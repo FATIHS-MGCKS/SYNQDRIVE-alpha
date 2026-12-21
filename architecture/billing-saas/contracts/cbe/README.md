@@ -1,6 +1,6 @@
 # CBE shared contracts (design authority)
 
-**Status:** SUB-P2-PR-001 sealed v1 JSON Schemas + backend barrel (`backend/src/modules/billing/contracts/cbe`).
+**Status:** SUB-P2-PR-001 sealed v1 JSON Schemas + backend barrel (`backend/src/modules/billing/contracts/cbe`). **SF1 (`CBE-GATE-SF1`)** certification evidence: [`../plans/subscription-management/evidence/SF1_CAT_ATTESTATION.md`](../plans/subscription-management/evidence/SF1_CAT_ATTESTATION.md) (SUB-P2-PR-005, CAT-01/02).
 
 | Rule | Detail |
 |------|--------|

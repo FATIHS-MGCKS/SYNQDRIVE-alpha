@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f1a2b3c4-d5e6-4f78-9abc-def012345678",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-21T18:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P2-PR-005-SF1-CAT-OPEN",
+      "2026-12-21",
+      "Billing (SynqDrive SaaS)",
+      "(PR pending)",
+      "SUB-P2-PR-005 SF1 joint certification (CAT-01/02); **certifies `CBE-GATE-SF1`**; base `main` @ `a60b4931` + STI-P2-PR-003 #2871; SUB producers PR-001..004 merged",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Repository T1 CAT-01/02; unblocks SUB-P2-PR-010+; no production deploy",
+      "[`SF1_CAT_ATTESTATION.md`](../../billing-saas/plans/subscription-management/evidence/SF1_CAT_ATTESTATION.md) · [`CHANGE_RECORD_SUB_P2_PR_005_SF1_CAT_2026-12-21.md`](../../billing-saas/CHANGE_RECORD_SUB_P2_PR_005_SF1_CAT_2026-12-21.md)",
+      "exact-head CI on PR HEAD",
+      "Autonomous merge when CI green (V1.2)"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/plans/subscription-management/evidence/SF1_CAT_ATTESTATION.md",
+    "architecture/billing-saas/CHANGE_RECORD_SUB_P2_PR_005_SF1_CAT_2026-12-21.md",
+    "backend/src/modules/billing/sf1-cbe-gate-cat-certification.spec.ts"
+  ],
+  "predecessor_event_id": "7f3e8d9a-1b2c-4d5e-8f90-a1b2c3d4e5f6"
+}

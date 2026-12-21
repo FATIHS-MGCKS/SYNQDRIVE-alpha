@@ -41,5 +41,31 @@ describe('stripe-webhook-lifecycle domain', () => {
     expect(command.stripeEventId).toBe('evt_webhook_0001');
     expect(command.providerFinancialFacts?.displayState).toBe('cancel_scheduled');
     expect(command.providerFinancialFacts?.domainStatus).toBe('CANCEL_SCHEDULED');
+    expect(command.billingSubscriptionId).toBe(BILLING_SUB_ID);
+    expect(command.billingSubscriptionId).not.toMatch(/^sub_/);
+  });
+
+  it('derives stable idempotencyKey for duplicate webhook delivery (CAT-02)', () => {
+    const stripeEvent = {
+      id: 'evt_dup_delivery',
+      type: 'customer.subscription.updated',
+      created: 1_700_000_200,
+    } as const;
+
+    const inputs = {
+      organizationId: ORG_ID,
+      billingSubscriptionId: BILLING_SUB_ID,
+      stripeSubscription: {
+        id: 'sub_stripe_dup',
+        customer: 'cus_1',
+        status: 'active',
+        cancel_at_period_end: false,
+      } as never,
+      stripeEvent: stripeEvent as never,
+    };
+
+    const a = buildStripeWebhookLifecycleCommand(inputs);
+    const b = buildStripeWebhookLifecycleCommand(inputs);
+    expect(a.idempotencyKey).toBe(b.idempotencyKey);
   });
 });
