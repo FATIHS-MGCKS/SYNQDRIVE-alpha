@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json",
+  "title": "CBE Common Definitions v1",
+  "$defs": {
+    "SchemaVersion": {
+      "type": "string",
+      "pattern": "^cbe\\.[a-z0-9-]+\\.v[0-9]+$"
+    },
+    "UuidLocal": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Local org-scoped entity id namespace"
+    },
+    "BillingSubscriptionAggregateId": {
+      "allOf": [
+        { "$ref": "#/$defs/UuidLocal" },
+        { "not": { "pattern": "^sub_" } }
+      ],
+      "description": "MUST be billingSubscriptionId UUID — never Stripe sub_*"
+    },
+    "StripeId": {
+      "type": "string",
+      "description": "Stripe object id namespace sub_*, cus_*, in_*, etc."
+    },
+    "CorrelationId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "IdempotencyKey": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 255
+    },
+    "EventOrigin": {
+      "type": "string",
+      "enum": ["LIFECYCLE", "WEBHOOK", "OUTBOUND_SYNC", "RECONCILIATION", "MANUAL_OPERATOR"]
+    }
+  }
+}

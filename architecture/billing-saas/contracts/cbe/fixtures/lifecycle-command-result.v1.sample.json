@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "cbe.lifecycle-command-result.v1",
+  "correlationId": "corr-lifecycle-0001",
+  "status": "ACCEPTED",
+  "outboxEventIds": ["b2c3d4e5-f6a7-4890-b123-456789abcdef"],
+  "lockVersion": 3
+}
