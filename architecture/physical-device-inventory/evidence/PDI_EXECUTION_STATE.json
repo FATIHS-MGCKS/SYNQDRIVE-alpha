@@ -6,7 +6,7 @@
       "scope": "PDI-PR-003B-READ-MODELS",
       "branch": "cursor/pdi-pr-003b-read-models",
       "tasks": ["PDI-T-301", "PDI-T-302", "PDI-T-303"],
-      "head_sha": "PENDING_PUSH",
+      "head_sha": "d513659ae",
       "ci_status": "PENDING"
     }
   ],
