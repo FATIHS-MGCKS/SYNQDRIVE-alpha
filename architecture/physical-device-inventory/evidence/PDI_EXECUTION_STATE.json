@@ -8,7 +8,7 @@
       "tasks": ["PDI-T-301", "PDI-T-302", "PDI-T-303"],
       "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2859",
       "branch": "cursor/pdi-pr-003b-read-models",
-      "head_sha": "640c222e051e552857f480efdcfe8ec87c9519e0",
+      "head_sha": "9430bbf2998de0f67d61abfe69de31130540d919",
       "ci_status": "pending"
     }
   ],
