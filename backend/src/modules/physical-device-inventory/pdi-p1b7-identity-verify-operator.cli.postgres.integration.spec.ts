@@ -20,7 +20,7 @@ import {
   createPdiP1b7IdentityVerifyOperatorApplicationContext,
   runPdiP1b7IdentityVerifyOperator,
 } from './pdi-p1b7-identity-verify-operator.runner';
-import { PhysicalDeviceInventoryService } from './physical-device-inventory.service';
+import { createPhysicalDeviceInventoryServiceForTests } from './testing/physical-device-inventory-service.test-harness';
 import { PrismaService } from '@shared/database/prisma.service';
 import { AuditService } from '@modules/activity-log/audit.service';
 import {
@@ -369,7 +369,7 @@ const ATTESTATION = 'Owner authorized PDI P1B.7 Gate C identity verify test';
   });
 
   it('reports partial success when activity audit fails after domain commit', async () => {
-    const service = new PhysicalDeviceInventoryService(prisma as unknown as PrismaService);
+    const service = createPhysicalDeviceInventoryServiceForTests(prisma as unknown as PrismaService);
     const audit = new AuditService(prisma as unknown as PrismaService);
     const recordSpy = jest.spyOn(audit, 'record').mockResolvedValue(null);
     const device = await service.getDeviceDetail(PDI_P1B7_AUTHORIZED_IDENTITY_VERIFY.physicalDeviceId);

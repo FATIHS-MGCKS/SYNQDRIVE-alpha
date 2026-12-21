@@ -10,7 +10,8 @@ import {
   VehicleStatus,
 } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
-import { PhysicalDeviceInventoryService } from './physical-device-inventory.service';
+import type { PhysicalDeviceInventoryService } from './physical-device-inventory.service';
+import { createPhysicalDeviceInventoryServiceForTests } from './testing/physical-device-inventory-service.test-harness';
 import { PrismaService } from '@shared/database/prisma.service';
 import { PhysicalDeviceIdentityAttestationKind } from './dto/verify-physical-device-identity.dto';
 import { PhysicalDeviceLossAttestationKind } from './dto/mark-physical-device-lost.dto';
@@ -92,7 +93,7 @@ describeLive('PhysicalDeviceInventory P1B.2 (PostgreSQL)', () => {
           AND "idempotency_key" IS NOT NULL
       `,
     );
-    service = new PhysicalDeviceInventoryService(prisma as unknown as PrismaService);
+    service = createPhysicalDeviceInventoryServiceForTests(prisma as unknown as PrismaService);
   });
 
   afterAll(async () => {

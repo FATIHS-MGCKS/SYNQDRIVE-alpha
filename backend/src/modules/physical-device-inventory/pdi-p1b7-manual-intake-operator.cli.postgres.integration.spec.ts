@@ -19,7 +19,7 @@ import {
   createPdiP1b7OperatorApplicationContext,
   runPdiP1b7ManualIntakeOperator,
 } from './pdi-p1b7-manual-intake-operator.runner';
-import { PhysicalDeviceInventoryService } from './physical-device-inventory.service';
+import { createPhysicalDeviceInventoryServiceForTests } from './testing/physical-device-inventory-service.test-harness';
 import { PrismaService } from '@shared/database/prisma.service';
 import { AuditService } from '@modules/activity-log/audit.service';
 import {
@@ -277,7 +277,7 @@ const ATTESTATION = 'Owner authorized PDI P1B.7 Gate B test';
   });
 
   it('reports partial success when activity audit fails after domain commit', async () => {
-    const service = new PhysicalDeviceInventoryService(prisma as unknown as PrismaService);
+    const service = createPhysicalDeviceInventoryServiceForTests(prisma as unknown as PrismaService);
     const audit = new AuditService(prisma as unknown as PrismaService);
     const serial = `R1-PARTIAL-${randomUUID().slice(0, 8)}`;
     const orgId = randomUUID();

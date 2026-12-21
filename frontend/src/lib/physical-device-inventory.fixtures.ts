@@ -6,6 +6,9 @@ import type {
 /** Representative backend list payload for contract and UI tests. */
 export const physicalDeviceListFixture: PhysicalDeviceListResponseDto = {
   total: 1,
+  limit: 50,
+  offset: 0,
+  hasMore: false,
   items: [
     {
       id: 'dev-contract-1',

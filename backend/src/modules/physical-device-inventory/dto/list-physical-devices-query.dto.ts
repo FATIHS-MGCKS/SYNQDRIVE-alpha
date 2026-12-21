@@ -1,6 +1,22 @@
 import { PhysicalDeviceInventoryStatus, PhysicalDeviceModelCode } from '@prisma/client';
 import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import {
+  IsEnum,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
+import {
+  PDI_READ_LIST_SORT_FIELDS,
+  PDI_READ_LIST_SORT_ORDERS,
+  type PdiReadListSortField,
+  type PdiReadListSortOrder,
+} from '../pdi-read-projection.types';
 
 export class ListPhysicalDevicesQueryDto {
   @IsOptional()
@@ -38,4 +54,12 @@ export class ListPhysicalDevicesQueryDto {
   @Min(0)
   @Max(100_000)
   offset?: number;
+
+  @IsOptional()
+  @IsIn([...PDI_READ_LIST_SORT_FIELDS])
+  sortBy?: PdiReadListSortField;
+
+  @IsOptional()
+  @IsIn([...PDI_READ_LIST_SORT_ORDERS])
+  sortOrder?: PdiReadListSortOrder;
 }

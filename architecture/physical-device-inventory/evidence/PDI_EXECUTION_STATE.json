@@ -1,0 +1,25 @@
+{
+  "admitted_plan_sha": "eda00ed23694c6240b9de27973a5c78bdbd6cf03",
+  "current_phase": "PDI-P3",
+  "open_prs": [
+    {
+      "scope": "PDI-PR-003B-READ-MODELS",
+      "branch": "cursor/pdi-pr-003b-read-models",
+      "tasks": ["PDI-T-301", "PDI-T-302", "PDI-T-303"],
+      "head_sha": "PENDING_PUSH",
+      "ci_status": "PENDING"
+    }
+  ],
+  "completed_prs": [],
+  "blocking_findings": [],
+  "dependency_status": {
+    "PDI-TD-IAM-PLATE-001": "P3_MINIMUM_OMISSION_IN_PROGRESS",
+    "PDI-TD-IAM-MFA-001": "DEPENDENCY_HOLD",
+    "PDI-TD-VO-SEARCH-001": "DEPENDENCY_HOLD"
+  },
+  "last_main_verified_sha": "da21eeaf20bc30da928f9b2bd1d8c6ce9c688984",
+  "coordinator_agent_id": "bc-01a2965e-ad5f-72e2-b9ba-6a6d8d37705d",
+  "limitation_notes": [
+    "PDI-PR-003A-F008 parallel; 003B does not modify pdi-identity-monitoring F-008 spec scope."
+  ]
+}
