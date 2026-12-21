@@ -8,8 +8,8 @@
       "tasks": ["PDI-T-601", "PDI-T-602"],
       "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2875",
       "branch": "cursor/pdi-pr-006-drawer-typeahead-f9ad",
-      "head_sha": "07f27764501a0c939e7d2efd3f4e474c4119d799",
-      "ci_status": "pending"
+      "head_sha": "51f31ab9998a575e813bf9cd0da7513e830e97a5",
+      "ci_status": "green"
     }
   ],
   "completed_prs": [
