@@ -8,7 +8,7 @@
       "tasks": ["PDI-T-501"],
       "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2872",
       "branch": "cursor/pdi-pr-005-hub-ui-eca6",
-      "head_sha": "e956b6ce2f0d64d8fdf3e9b41e67b95bd19b536e",
+      "head_sha": "2dbc5cefc085e2eef718194eb6831afdc7fd3f8e",
       "ci_status": "pending"
     }
   ],
