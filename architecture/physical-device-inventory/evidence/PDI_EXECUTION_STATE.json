@@ -5,10 +5,13 @@
   "open_prs": [
     {
       "id": "PDI-PR-004C-INSTALL-MUTATIONS",
-      "tasks": ["PDI-T-403", "PDI-T-404"],
+      "tasks": [
+        "PDI-T-403",
+        "PDI-T-404"
+      ],
       "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2866",
       "branch": "cursor/pdi-pr-004c-install-mutations-13c4",
-      "head_sha": "9b50032ece579d37cebcd30accefb29a20c96e78",
+      "head_sha": "476a591b31fe67a9c2b2c778d94a1fa5ffc60727",
       "ci_status": "pending"
     }
   ],
@@ -21,13 +24,19 @@
     },
     {
       "id": "PDI-PR-003B-READ-MODELS",
-      "tasks": ["PDI-T-301", "PDI-T-302", "PDI-T-303"],
+      "tasks": [
+        "PDI-T-301",
+        "PDI-T-302",
+        "PDI-T-303"
+      ],
       "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2859",
       "merge_sha": "48e72912ca121a8d05bf17eb172ab40ae4f1cf92"
     },
     {
       "id": "PDI-PR-004A-SERIALIZER",
-      "tasks": ["PDI-T-401"],
+      "tasks": [
+        "PDI-T-401"
+      ],
       "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2862",
       "merge_sha": "821298481e30f35b3ca9cd738fa6b746c5e8f364"
     },
