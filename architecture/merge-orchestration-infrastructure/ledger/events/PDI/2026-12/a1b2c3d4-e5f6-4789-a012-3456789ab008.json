@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a1b2c3d4-e5f6-4789-a012-3456789ab008",
+  "workstream_id": "PDI",
+  "occurred_at": "2026-12-21T02:20:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PDI-PR-003A-F008-OPEN",
+      "2026-12-21",
+      "Physical Device Inventory (`AUDIT_IN_PROGRESS`)",
+      "PR `cursor/pdi-pr-003a-f008`",
+      "`origin/main` `da21eeaf20bc30da928f9b2bd1d8c6ce9c688984`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "PDI-T-008 F-008 deterministic identity-monitoring tests",
+      "[`evidence/PDI_P3_PR003A_F008_IMPLEMENTATION_EVIDENCE.md`](../physical-device-inventory/evidence/PDI_P3_PR003A_F008_IMPLEMENTATION_EVIDENCE.md)",
+      "`npm test -- pdi-identity-monitoring.service.spec.ts` 5/5 on PR HEAD",
+      "PDI-PR-003B-READ-MODELS parallel"
+    ]
+  },
+  "refs": [
+    "architecture/physical-device-inventory/evidence/PDI_P3_PR003A_F008_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/physical-device-inventory/plans/PDI_IMPLEMENTATION_TASK_INVENTORY.md",
+    "backend/src/modules/physical-device-inventory/pdi-identity-monitoring.service.spec.ts"
+  ]
+}

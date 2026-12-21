@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { DimoPollJobType, DimoPollStatus } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
 import { loadPdiIdentityDriftObservationData } from './pdi-identity-drift-shadow.data-loader';
@@ -7,8 +7,11 @@ import {
   PdiIdentityDriftConfidence,
   PdiIdentityDriftReasonCode,
 } from './pdi-identity-drift-shadow.types';
-import { maskR1Serial } from './pdi-identity-drift-shadow.serial';
-
+import {
+  defaultPdiIdentityMonitoringClock,
+  PDI_IDENTITY_MONITORING_CLOCK,
+  type PdiIdentityMonitoringClock,
+} from './pdi-identity-monitoring.clock';
 export type PdiIdentityMonitoringDeviceRowDto = {
   physicalDeviceId: string;
   vehicleId: string;
@@ -41,10 +44,19 @@ export type PdiIdentityMonitoringSnapshotDto = {
 
 @Injectable()
 export class PdiIdentityMonitoringService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly clock: PdiIdentityMonitoringClock;
+
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional()
+    @Inject(PDI_IDENTITY_MONITORING_CLOCK)
+    clock?: PdiIdentityMonitoringClock,
+  ) {
+    this.clock = clock ?? defaultPdiIdentityMonitoringClock;
+  }
 
   async getLiveSnapshot(): Promise<PdiIdentityMonitoringSnapshotDto> {
-    const now = new Date();
+    const now = this.clock();
     const syncRunId = `master-admin-live-${now.getTime()}`;
 
     const [inventoryRegisteredCount, inventoryInstalledCount, lastSync, loadResult] =

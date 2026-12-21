@@ -20,7 +20,7 @@
 |----------|------|-------|
 | Unit / firewall | `*.spec.ts` (identifier, lifecycle, security metadata) | Mostly pass |
 | Postgres integration | `*.postgres.integration.spec.ts`, operator CLI specs | Skipped without PG in quick run |
-| Identity monitoring | `pdi-identity-monitoring.service.spec.ts` | **FAIL** on baseline (PDI-P0-F-008) |
+| Identity monitoring | `pdi-identity-monitoring.service.spec.ts` | **REMEDIATED** on PDI-PR-003A-F008 (`PDI-T-008`) — injectable clock + boundary cases; was **FAIL** (PDI-P0-F-008) on `main` |
 | Operator P1B7 | `pdi-p1b7-identity-verify-operator.spec.ts` | Worker crash in aggregate run |
 
 **CI workflow:** [`.github/workflows/physical-device-inventory-postgres-ci.yml`](../../../.github/workflows/physical-device-inventory-postgres-ci.yml) — dedicated PG gate (not executed in P0 agent run).
