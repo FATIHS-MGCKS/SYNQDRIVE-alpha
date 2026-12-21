@@ -411,23 +411,31 @@ describeLive('PhysicalDeviceInventory P1B.1 (PostgreSQL)', () => {
     const serialB = `R1-OCC-B-${randomUUID().slice(0, 8)}`;
     const org = await createOrg();
     const vehicleId = await createActiveVehicle(org);
+    const vehicleForBVerify = await createActiveVehicle(org);
     await attachActiveR1DimoProviderLink(org, vehicleId, serialA);
-    await attachActiveR1DimoProviderLink(org, vehicleId, serialB);
+    await attachActiveR1DimoProviderLink(org, vehicleForBVerify, serialB);
 
     const deviceA = await intakeR1(serialA, org);
     const deviceB = await intakeR1(serialB, org);
 
-    for (const device of [deviceA, deviceB]) {
-      await service.verifyIdentity(
-        device.id,
-        {
-          attestationKind: PhysicalDeviceIdentityAttestationKind.PROVIDER_DIMO_SERIAL_RECONCILIATION,
-          providerReconciliationVehicleId: vehicleId,
-          reviewerUserId: 'master-admin',
-        },
-        'master-admin',
-      );
-    }
+    await service.verifyIdentity(
+      deviceA.id,
+      {
+        attestationKind: PhysicalDeviceIdentityAttestationKind.PROVIDER_DIMO_SERIAL_RECONCILIATION,
+        providerReconciliationVehicleId: vehicleId,
+        reviewerUserId: 'master-admin',
+      },
+      'master-admin',
+    );
+    await service.verifyIdentity(
+      deviceB.id,
+      {
+        attestationKind: PhysicalDeviceIdentityAttestationKind.PROVIDER_DIMO_SERIAL_RECONCILIATION,
+        providerReconciliationVehicleId: vehicleForBVerify,
+        reviewerUserId: 'master-admin',
+      },
+      'master-admin',
+    );
 
     await service.installOnVehicle(
       deviceA.id,
