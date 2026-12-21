@@ -1,6 +1,6 @@
 {
   "schema": "moi.ledger.event.v1",
-  "event_id": "a3b4c5d6-e7f8-9012-3456-7890abcdef12",
+  "event_id": "3dc3e627-55cd-4caa-9dd3-d23a3ba66dab",
   "workstream_id": "PDI",
   "occurred_at": "2026-12-21T20:00:00Z",
   "type": "MILESTONE",
