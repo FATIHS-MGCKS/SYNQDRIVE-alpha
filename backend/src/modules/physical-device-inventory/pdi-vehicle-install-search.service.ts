@@ -1,7 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { PhysicalDeviceAssignmentKind } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
-import { VehiclesOperationalService } from '@modules/vehicles/vehicles-operational.service';
+import {
+  buildPaginatedResult,
+  parsePagination,
+} from '@shared/utils/pagination';
+import { buildRegisteredOperationalWherePdiInstallPicker } from '@modules/vehicles/vehicles-operational-query.util';
 import type { VehicleInstallSearchQueryDto } from './dto/vehicle-install-search-query.dto';
 import { buildPdiVehicleDisplayLabel } from './pdi-read-projection.mapper';
 import { assertPdiReadJsonOmitsPlateFields } from './pdi-read-projection.omission';
@@ -12,63 +16,79 @@ import type {
 
 @Injectable()
 export class PdiVehicleInstallSearchService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly vehiclesOperational: VehiclesOperationalService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * PDI-T-404 — VO operational search contract with PDI install-eligibility filter
-   * (ACTIVE registry, not already holding another open PDI install).
+   * PDI-T-404 — VO-aligned operational scope (ACTIVE registered) via shared query util;
+   * plate-free `q` and `displayLabel`; excludes vehicles with open PDI INSTALL assignments.
+   *
+   * Pagination meta reflects VO-style totals on the **pre-occupancy** registered set; `data`
+   * may be shorter than `limit` when occupied vehicles appear on the page (F-06 residual).
    */
   async searchForInstall(query: VehicleInstallSearchQueryDto): Promise<PdiVehicleInstallSearchResponseDto> {
     const page = query.page ?? 1;
     const limit = Math.min(50, Math.max(1, query.limit ?? 20));
+    const { skip, take } = parsePagination({ page, limit });
 
-    const voResult = await this.vehiclesOperational.findAllOperational({
+    const where = buildRegisteredOperationalWherePdiInstallPicker({
       page,
-      limit: Math.min(50, limit),
+      limit,
       q: query.q,
       organizationId: query.organizationId,
       registrationState: 'registered',
       registryLifecycle: 'ACTIVE',
-      sort: 'vehicle',
     });
 
-    const vehicleIds = voResult.data
-      .map((row) => row.vehicleId)
-      .filter((id): id is string => id != null);
+    const [vehicles, total] = await Promise.all([
+      this.prisma.vehicle.findMany({
+        where,
+        skip,
+        take,
+        orderBy: [{ make: 'asc' }, { model: 'asc' }, { id: 'asc' }],
+        select: {
+          id: true,
+          vehicleName: true,
+          make: true,
+          model: true,
+          licensePlate: true,
+          organizationId: true,
+          organization: { select: { companyName: true } },
+        },
+      }),
+      this.prisma.vehicle.count({ where }),
+    ]);
 
+    const vehicleIds = vehicles.map((v) => v.id);
     const occupiedIds = await this.loadOccupiedVehicleIds(vehicleIds);
 
     const rows: PdiVehicleInstallSearchRowDto[] = [];
-    for (const row of voResult.data) {
-      if (!row.vehicleId || occupiedIds.has(row.vehicleId)) {
+    for (const vehicle of vehicles) {
+      if (occupiedIds.has(vehicle.id) || !vehicle.organizationId) {
         continue;
       }
       const mapped: PdiVehicleInstallSearchRowDto = {
-        vehicleId: row.vehicleId,
-        displayLabel:
-          row.displayTitle?.trim() ||
-          buildPdiVehicleDisplayLabel({
-            id: row.vehicleId,
-            vehicleName: null,
-            make: row.make,
-            model: row.model,
-          }),
-        organizationId: row.organizationId ?? '',
-        organizationName: row.organizationName,
+        vehicleId: vehicle.id,
+        displayLabel: buildPdiVehicleDisplayLabel({
+          id: vehicle.id,
+          vehicleName: vehicle.vehicleName,
+          make: vehicle.make,
+          model: vehicle.model,
+        }),
+        organizationId: vehicle.organizationId,
+        organizationName: vehicle.organization?.companyName ?? null,
       };
-      if (!mapped.organizationId) {
-        continue;
-      }
       assertPdiReadJsonOmitsPlateFields(mapped);
+      const serialized = JSON.stringify(mapped);
+      if (vehicle.licensePlate?.trim() && serialized.includes(vehicle.licensePlate.trim())) {
+        throw new Error('PDI install search displayLabel must not embed license plate');
+      }
       rows.push(mapped);
     }
 
+    const paginated = buildPaginatedResult(rows, total, { page, limit });
     const response: PdiVehicleInstallSearchResponseDto = {
-      data: rows,
-      meta: voResult.meta,
+      data: paginated.data,
+      meta: paginated.meta,
     };
     assertPdiReadJsonOmitsPlateFields(response);
     return response;

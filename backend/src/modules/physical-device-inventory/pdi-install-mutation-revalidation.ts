@@ -79,6 +79,11 @@ export function toInstallMutationDeviceSnapshot(
   };
 }
 
+/** Serialize concurrent installs targeting the same vehicle (PDI-T-403 / cert race invariant). */
+export async function lockVehicleRowForInstallMutation(tx: Tx, vehicleId: string): Promise<void> {
+  await tx.$executeRaw`SELECT id FROM vehicles WHERE id = ${vehicleId} FOR UPDATE`;
+}
+
 export async function loadInstallMutationVehicleSnapshot(
   tx: Tx,
   vehicleId: string,

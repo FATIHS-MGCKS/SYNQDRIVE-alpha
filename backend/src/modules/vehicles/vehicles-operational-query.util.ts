@@ -41,6 +41,27 @@ export function buildRegisteredOperationalWhere(
   return where;
 }
 
+/**
+ * PDI install picker (SEC-GAP-001): same registered operational scope as VO list,
+ * but `q` must not match `licensePlate` (default-deny plate oracle on typeahead).
+ */
+export function buildRegisteredOperationalWherePdiInstallPicker(
+  query: VehiclesOperationalQueryDto,
+): Prisma.VehicleWhereInput {
+  const where = buildRegisteredOperationalWhere({ ...query, q: undefined });
+  if (query.q?.trim()) {
+    const q = query.q.trim();
+    where.OR = [
+      { vin: { contains: q, mode: 'insensitive' } },
+      { vehicleName: { contains: q, mode: 'insensitive' } },
+      { make: { contains: q, mode: 'insensitive' } },
+      { model: { contains: q, mode: 'insensitive' } },
+      { organization: { companyName: { contains: q, mode: 'insensitive' } } },
+    ];
+  }
+  return where;
+}
+
 export function buildRegisteredListQueryForOverviewSampling(
   organizationId?: string,
 ): VehiclesOperationalQueryDto {

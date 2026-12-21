@@ -8,7 +8,9 @@
 
 - **PDI-T-403:** `pdi-install-mutation-revalidation.ts` — centralized install mutation eligibility (device, vehicle registry/org, `VEHICLE_PDI_INSTALL_OCCUPIED`); wired from `physical-device-inventory-p1b1.writes.ts` transaction path (independent of search UI).
 - **Authorization:** Existing controller guards retained; extended `physical-device-inventory.controller.security.spec.ts` for install/uninstall `MASTER_INTEGRATIONS` step-up and vehicle-install-search read step-up.
-- **PDI-T-404:** `GET admin/physical-device-inventory/vehicle-install-search` via `PdiVehicleInstallSearchService` delegating to `VehiclesOperationalService.findAllOperational` (`registryLifecycle: ACTIVE`, bounded `limit` ≤ 50); excludes vehicles with open PDI INSTALL assignments; plate omitted on response JSON.
+- **PDI-T-404:** `GET admin/physical-device-inventory/vehicle-install-search` via `PdiVehicleInstallSearchService` using VO-aligned `buildRegisteredOperationalWherePdiInstallPicker` (no `licensePlate` in `q`); `displayLabel` from `buildPdiVehicleDisplayLabel` only; bounded `limit` ≤ 50; excludes occupied vehicles.
+- **PDI-T-403 race:** `lockVehicleRowForInstallMutation` (`vehicles` `FOR UPDATE`) in install transaction after device lock.
+- **MOI:** `02dfda5c-2a11-48f4-af60-4da78362b18e` (replaced invalid fragment).
 - **Execution state:** Reconciled merged PDI-PR-004B into `completed_prs`; opened PDI-PR-004C tracking row.
 
 ## Validation (local)

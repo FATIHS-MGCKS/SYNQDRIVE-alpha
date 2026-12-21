@@ -38,6 +38,7 @@ import {
   assertInstallMutationDeviceExists,
   isVehicleOccupiedByOtherActiveInstall,
   loadInstallMutationVehicleSnapshot,
+  lockVehicleRowForInstallMutation,
   revalidateInstallMutationEligibility,
   toInstallMutationDeviceSnapshot,
 } from './pdi-install-mutation-revalidation';
@@ -375,6 +376,7 @@ export async function installPhysicalDeviceOnVehicleTx(
       });
       assertInstallMutationDeviceExists(device);
 
+      await lockVehicleRowForInstallMutation(tx, dto.vehicleId);
       const vehicle = await loadInstallMutationVehicleSnapshot(tx, dto.vehicleId);
       const vehicleOccupiedByOtherDevice = await isVehicleOccupiedByOtherActiveInstall(
         tx,

@@ -1,14 +1,19 @@
 import { PdiVehicleInstallSearchService } from './pdi-vehicle-install-search.service';
-import type { VehiclesOperationalService } from '@modules/vehicles/vehicles-operational.service';
 import type { PrismaService } from '@shared/database/prisma.service';
 
-describe('PdiVehicleInstallSearchService (PDI-T-404)', () => {
-  const vehiclesOperational = {
-    findAllOperational: jest.fn(),
-  } as unknown as jest.Mocked<VehiclesOperationalService>;
+jest.mock('@modules/vehicles/vehicles-operational-query.util', () => ({
+  buildRegisteredOperationalWherePdiInstallPicker: jest.fn(() => ({ registryLifecycle: 'ACTIVE' })),
+}));
 
+describe('PdiVehicleInstallSearchService (PDI-T-404)', () => {
+  const findManyVehicles = jest.fn();
+  const countVehicles = jest.fn();
   const findManyAssignments = jest.fn();
   const prisma = {
+    vehicle: {
+      findMany: findManyVehicles,
+      count: countVehicles,
+    },
     physicalDeviceAssignment: {
       findMany: findManyAssignments,
     },
@@ -18,74 +23,70 @@ describe('PdiVehicleInstallSearchService (PDI-T-404)', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-    service = new PdiVehicleInstallSearchService(prisma, vehiclesOperational);
+    service = new PdiVehicleInstallSearchService(prisma);
   });
 
-  it('delegates to VO operational read with ACTIVE registered scope and caps limit', async () => {
-    vehiclesOperational.findAllOperational.mockResolvedValue({
-      data: [
-        {
-          vehicleId: 'v-open',
-          displayTitle: 'VW Tiguan',
-          make: 'VW',
-          model: 'Tiguan',
-          organizationId: 'org-1',
-          organizationName: 'Org One',
-        },
-        {
-          vehicleId: 'v-busy',
-          displayTitle: 'Busy Van',
-          make: 'Ford',
-          model: 'Transit',
-          organizationId: 'org-1',
-          organizationName: 'Org One',
-        },
-      ],
-      meta: { total: 2, page: 1, limit: 20, totalPages: 1 },
-    } as Awaited<ReturnType<VehiclesOperationalService['findAllOperational']>>);
-
+  it('uses plate-free displayLabel and caps limit', async () => {
+    findManyVehicles.mockResolvedValue([
+      {
+        id: 'v-open',
+        vehicleName: 'Fleet Tiguan',
+        make: 'VW',
+        model: 'Tiguan',
+        licensePlate: 'B-AB 1234',
+        organizationId: 'org-1',
+        organization: { companyName: 'Org One' },
+      },
+      {
+        id: 'v-busy',
+        vehicleName: null,
+        make: 'Ford',
+        model: 'Transit',
+        licensePlate: 'B-CD 5678',
+        organizationId: 'org-1',
+        organization: { companyName: 'Org One' },
+      },
+    ]);
+    countVehicles.mockResolvedValue(2);
     findManyAssignments.mockResolvedValue([{ vehicleId: 'v-busy' }]);
 
     const result = await service.searchForInstall({ q: 'tig', limit: 99 });
 
-    expect(vehiclesOperational.findAllOperational).toHaveBeenCalledWith(
+    expect(findManyVehicles).toHaveBeenCalledWith(
       expect.objectContaining({
-        q: 'tig',
-        limit: 50,
-        registrationState: 'registered',
-        registryLifecycle: 'ACTIVE',
+        take: 50,
+        skip: 0,
       }),
     );
     expect(result.data).toHaveLength(1);
     expect(result.data[0]).toEqual({
       vehicleId: 'v-open',
-      displayLabel: 'VW Tiguan',
+      displayLabel: 'Fleet Tiguan',
       organizationId: 'org-1',
       organizationName: 'Org One',
     });
+    expect(JSON.stringify(result)).not.toContain('B-AB 1234');
     expect(JSON.stringify(result)).not.toMatch(/licensePlate/i);
   });
 
-  it('omits licensePlate from response rows (default-deny plate policy)', async () => {
-    vehiclesOperational.findAllOperational.mockResolvedValue({
-      data: [
-        {
-          vehicleId: 'v-1',
-          displayTitle: 'Plate Test',
-          make: 'VW',
-          model: 'Golf',
-          licensePlate: 'B-XX 123',
-          organizationId: 'org-1',
-          organizationName: 'Org',
-        },
-      ],
-      meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
-    } as Awaited<ReturnType<VehiclesOperationalService['findAllOperational']>>);
-
+  it('does not copy VO-style plate-first displayTitle into displayLabel', async () => {
+    findManyVehicles.mockResolvedValue([
+      {
+        id: 'v-1',
+        vehicleName: null,
+        make: 'VW',
+        model: 'Golf',
+        licensePlate: 'B-XX 123',
+        organizationId: 'org-1',
+        organization: { companyName: 'Org' },
+      },
+    ]);
+    countVehicles.mockResolvedValue(1);
     findManyAssignments.mockResolvedValue([]);
 
     const result = await service.searchForInstall({ limit: 10 });
+    expect(result.data[0].displayLabel).toBe('VW Golf');
+    expect(JSON.stringify(result)).not.toContain('B-XX 123');
     expect(result.data[0]).not.toHaveProperty('licensePlate');
-    expect(JSON.stringify(result)).not.toContain('B-XX');
   });
 });
