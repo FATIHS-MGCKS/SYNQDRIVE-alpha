@@ -1,0 +1,11 @@
+{
+  "schema": "mce.ledger.reconcile.admission.v2",
+  "operation": "MCE_LEDGER_RECONCILE",
+  "authorized": true,
+  "admission_id": "d5e6f7a8-b9c0-4d1e-8f01-23456789abcd",
+  "target_pull_request": 2867,
+  "ledger_base_sha": "81b79abeb4c0e731ee0d14c2cb05bc8ce59a181d",
+  "issued_at": "2026-12-21T10:55:00Z",
+  "reason": "STI startup Phase 3 tail reconcile after #2864; PDI fragment union without render on merge tip",
+  "coordinator_workstream": "STI"
+}
