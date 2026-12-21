@@ -545,7 +545,13 @@ function MasterAppInner() {
 
         {currentView === 'device-inventory' && (
           <PageContainer variant="wide">
-            <PhysicalDeviceInventoryHub organizations={organizations} />
+            <PhysicalDeviceInventoryHub
+              organizations={organizations}
+              onNavigateView={(view, params) => {
+                const resolved = applyMasterDrilldownUrl(view, params);
+                handleMasterNavigate(resolved);
+              }}
+            />
           </PageContainer>
         )}
 

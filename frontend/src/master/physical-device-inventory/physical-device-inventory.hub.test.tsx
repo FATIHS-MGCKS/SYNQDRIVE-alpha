@@ -9,9 +9,27 @@ import {
   physicalDeviceSummaryFixture,
 } from '../../lib/physical-device-inventory.fixtures';
 
-const { summaryMock, listDevicesMock } = vi.hoisted(() => ({
-  summaryMock: vi.fn(async () => physicalDeviceSummaryFixture),
+const { summaryMock, listDevicesMock, snapshotMock } = vi.hoisted(() => ({
+  summaryMock: vi.fn(async () => ({
+    ...physicalDeviceSummaryFixture,
+    identitySummary: {
+      evaluatedAt: '2026-10-22T10:00:00.000Z',
+      matchCount: 2,
+      driftCount: 0,
+      unconfirmedCount: 1,
+    },
+  })),
   listDevicesMock: vi.fn(async () => physicalDeviceListFixture),
+  snapshotMock: vi.fn(async () => ({
+    evaluatedAt: '2026-10-22T10:00:00.000Z',
+    evaluationScope: 'RUPTELA_R1_ACTIVE_INSTALL',
+    lastSuccessfulDimoVehicleSyncAt: '2026-10-22T09:46:12.000Z',
+    inventoryRegisteredCount: 3,
+    inventoryInstalledCount: 3,
+    summary: { matchCount: 3, driftCount: 0, unconfirmedCount: 0 },
+    devices: [],
+    note: 'test',
+  })),
 }));
 
 vi.mock('sonner', () => ({
@@ -28,16 +46,7 @@ vi.mock('../../lib/api', () => ({
         summary: summaryMock,
         listDevices: listDevicesMock,
         manualIntake: vi.fn(),
-        identityMonitoringLiveSnapshot: vi.fn(async () => ({
-          evaluatedAt: '2026-10-22T10:00:00.000Z',
-          evaluationScope: 'RUPTELA_R1_ACTIVE_INSTALL',
-          lastSuccessfulDimoVehicleSyncAt: '2026-10-22T09:46:12.000Z',
-          inventoryRegisteredCount: 3,
-          inventoryInstalledCount: 3,
-          summary: { matchCount: 3, driftCount: 0, unconfirmedCount: 0 },
-          devices: [],
-          note: 'test',
-        })),
+        identityMonitoringLiveSnapshot: snapshotMock,
       },
     },
   },
@@ -50,6 +59,7 @@ describe('PhysicalDeviceInventoryHub', () => {
   beforeEach(() => {
     summaryMock.mockClear();
     listDevicesMock.mockClear();
+    snapshotMock.mockClear();
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -60,7 +70,7 @@ describe('PhysicalDeviceInventoryHub', () => {
     container.remove();
   });
 
-  it('loads inventory list from API and renders masked serial', async () => {
+  it('loads unified hub with pagination params and renders inventory row', async () => {
     await act(async () => {
       root.render(
         createElement(LanguageProvider, {
@@ -74,8 +84,18 @@ describe('PhysicalDeviceInventoryHub', () => {
     });
 
     expect(summaryMock).toHaveBeenCalled();
-    expect(listDevicesMock).toHaveBeenCalled();
+    expect(listDevicesMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        limit: 50,
+        offset: 0,
+        sortBy: 'recordedAt',
+        sortOrder: 'desc',
+      }),
+    );
+    expect(snapshotMock).toHaveBeenCalled();
+    expect(container.querySelector('[data-testid="physical-device-inventory-hub"]')).toBeTruthy();
     expect(container.textContent).toContain('R1-1***0068');
     expect(container.textContent).toContain('PDI-CONTRACT-001');
+    expect(container.textContent).not.toContain('Device identity monitoring');
   });
 });

@@ -3737,6 +3737,8 @@ export const api = {
         if (params?.ownerOrganizationId) q.set('ownerOrganizationId', params.ownerOrganizationId);
         if (params?.limit != null) q.set('limit', String(params.limit));
         if (params?.offset != null) q.set('offset', String(params.offset));
+        if (params?.sortBy) q.set('sortBy', params.sortBy);
+        if (params?.sortOrder) q.set('sortOrder', params.sortOrder);
         const suffix = q.toString() ? `?${q.toString()}` : '';
         return get<import('./physical-device-inventory.types').PhysicalDeviceListResponseDto>(
           `/admin/physical-device-inventory/devices${suffix}`,

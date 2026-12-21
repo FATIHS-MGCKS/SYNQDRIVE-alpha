@@ -1,17 +1,14 @@
 {
   "schema": "pdi.execution_state.v1",
   "admitted_plan_sha": "eda00ed23694c6240b9de27973a5c78bdbd6cf03",
-  "current_phase": "PDI-P4",
+  "current_phase": "PDI-P5",
   "open_prs": [
     {
-      "id": "PDI-PR-004C-INSTALL-MUTATIONS",
-      "tasks": [
-        "PDI-T-403",
-        "PDI-T-404"
-      ],
-      "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2866",
-      "branch": "cursor/pdi-pr-004c-install-mutations-13c4",
-      "head_sha": "9b2e1ddedfc7659beef89036b3fe5d6bf752faa9",
+      "id": "PDI-PR-005-HUB-UI",
+      "tasks": ["PDI-T-501"],
+      "url": "pending",
+      "branch": "cursor/pdi-pr-005-hub-ui-eca6",
+      "head_sha": "pending",
       "ci_status": "pending"
     }
   ],
@@ -24,27 +21,27 @@
     },
     {
       "id": "PDI-PR-003B-READ-MODELS",
-      "tasks": [
-        "PDI-T-301",
-        "PDI-T-302",
-        "PDI-T-303"
-      ],
+      "tasks": ["PDI-T-301", "PDI-T-302", "PDI-T-303"],
       "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2859",
       "merge_sha": "48e72912ca121a8d05bf17eb172ab40ae4f1cf92"
     },
     {
       "id": "PDI-PR-004A-SERIALIZER",
-      "tasks": [
-        "PDI-T-401"
-      ],
+      "tasks": ["PDI-T-401"],
       "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2862",
       "merge_sha": "821298481e30f35b3ca9cd738fa6b746c5e8f364"
     },
     {
       "id": "PDI-PR-004B-INTEL-MFA",
-      "task": "PDI-T-402",
+      "tasks": ["PDI-T-402"],
       "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2865",
       "merge_sha": "6ce728ee1f2178adbe52266b7b6c46fdf2c4bea2"
+    },
+    {
+      "id": "PDI-PR-004C-INSTALL-MUTATIONS",
+      "tasks": ["PDI-T-403", "PDI-T-404"],
+      "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2866",
+      "merge_sha": "d2b464f6c99438a03cd34f06fa841b2db772acf4"
     }
   ],
   "blocking_findings": [],
@@ -53,13 +50,14 @@
     "PDI-TD-IAM-MFA-001": "INTEL_READ_STEP_UP_WIRED_MASTER_AUDIT_EXPORT; GA_CERT_REQUIRES_IAM_FORMAL_ATTESTATION",
     "PDI-TD-VO-SEARCH-001": "PDI_VEHICLE_INSTALL_SEARCH_ENDPOINT_SHIPPED_VO_DELEGATE"
   },
-  "last_main_verified_sha": "e61d052af7efddef32ea0eda67f76375a5392201",
+  "last_main_verified_sha": "d2b464f6c99438a03cd34f06fa841b2db772acf4",
   "coordinator_agent_id": "bc-01a2965e-ad5f-72e2-b9ba-6a6d8d37705d",
   "normative_bundle_sha256": "9171603406d4e609f24353696ca41f241bd86e3ee87f852b95c8804803d4fcf1",
   "normative_bundle_verified": "unchanged; zero diffs in 14-file manifest on branch base",
   "limitation_notes": [
     "Intelligence panel GA certification still requires IAM formal attestation per lifecycle definitions.",
-    "Coordinator merges when gates pass; worker does not merge."
+    "Coordinator merges when gates pass; worker does not merge.",
+    "Hub drift/owner-platform filters are page-local until list API query support."
   ],
-  "updated_at": "2026-12-21T11:02:18Z"
+  "updated_at": "2026-12-21T17:30:00Z"
 }
