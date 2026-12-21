@@ -114,7 +114,13 @@ import {
 
   RunBillingReconciliationDto,
 
+  BillingOutboxPrimaryReplayDto,
+
+  PushOrganizationStripeDto,
+
 } from './dto/billing.dto';
+import { BillingAuditService } from './billing-audit.service';
+import { BillingDomainEventOutboxReplayService } from './billing-domain-event-outbox-replay.service';
 import { draftRevisionRequired } from './pricebook-mutation.errors';
 import { PricebookSafeDeleteRuntimeAttestationService } from './pricebook-safe-delete-runtime-attestation.service';
 import { PricebookMutationsDrainingGuard } from './pricebook-mutations-draining.guard';
@@ -207,6 +213,10 @@ export class BillingController {
     private readonly safeDeleteAttestation: PricebookSafeDeleteRuntimeAttestationService,
 
     private readonly subscriptionLifecycle: SubscriptionLifecycleService,
+
+    private readonly billingAudit: BillingAuditService,
+
+    private readonly outboxReplay: BillingDomainEventOutboxReplayService,
 
   ) {}
 
@@ -986,6 +996,106 @@ export class BillingController {
   async syncOrganizationStripe(@Param('orgId') orgId: string) {
 
     return this.stripePreparedService.syncOrganizationStripe(orgId);
+
+  }
+
+
+
+  @Post('admin/billing/organizations/:orgId/push-stripe')
+
+  @Roles('MASTER_ADMIN')
+
+  @UseGuards(MasterBillingGuard)
+
+  @RequireMasterBilling()
+
+  async pushOrganizationStripe(
+
+    @Param('orgId') orgId: string,
+
+    @Body() body: PushOrganizationStripeDto,
+
+    @Req() req: any,
+
+  ) {
+
+    const result = await this.stripePreparedService.pushOrganizationStripe({
+
+      organizationId: orgId,
+
+      subscriptionId: body.subscriptionId,
+
+      actorUserId: req?.user?.id,
+
+    });
+
+    await this.billingAudit.log({
+
+      organizationId: orgId,
+
+      actorUserId: req?.user?.id,
+
+      action: 'BILLING_STRIPE_PUSH_WORKFLOW',
+
+      entityType: 'Organization',
+
+      entityId: orgId,
+
+      reason: body.reason?.trim() || null,
+
+      after: {
+
+        direction: result.direction,
+
+        workflow: result.workflow,
+
+        synced: result.synced,
+
+        subscriptionId:
+
+          'subscriptionId' in result ? (result.subscriptionId as string | null) : null,
+
+      },
+
+    });
+
+    return result;
+
+  }
+
+
+
+  @Post('admin/billing/domain-event-outbox/deliveries/:deliveryId/replay')
+
+  @Roles('MASTER_ADMIN')
+
+  @UseGuards(MasterBillingGuard)
+
+  @RequireMasterBilling()
+
+  async replayBillingOutboxDelivery(
+
+    @Param('deliveryId') deliveryId: string,
+
+    @Body() body: BillingOutboxPrimaryReplayDto,
+
+    @Headers('idempotency-key') idempotencyKey: string | undefined,
+
+    @Req() req: any,
+
+  ) {
+
+    return this.outboxReplay.replayPrimaryDeadLetter({
+
+      deliveryId,
+
+      actorUserId: req?.user?.id,
+
+      reason: body.reason,
+
+      idempotencyKey: idempotencyKey ?? null,
+
+    });
 
   }
 

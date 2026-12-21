@@ -362,6 +362,7 @@ export class StripeBillingService {
 
     if (!this.isStripeConfigured()) {
       return {
+        direction: 'pull' as const,
         status: 'NOT_CONFIGURED' as const,
         prepared: true,
         message: 'Stripe is not configured. Set STRIPE_SECRET_KEY.',
@@ -375,12 +376,66 @@ export class StripeBillingService {
     const subscription = await this.syncSubscriptionFromStripe(organizationId);
 
     return {
+      direction: 'pull' as const,
       status: 'SYNCED' as const,
       organizationId,
       synced: true,
       customerId,
       paymentMethods,
       subscription,
+    };
+  }
+
+  async pushOrganizationStripe(input: {
+    organizationId: string;
+    subscriptionId?: string;
+    actorUserId?: string | null;
+  }) {
+    const org = await this.prisma.organization.findUnique({
+      where: { id: input.organizationId },
+      select: { id: true },
+    });
+    if (!org) throw new NotFoundException('Organization not found');
+
+    if (!this.isStripeConfigured()) {
+      return {
+        direction: 'push' as const,
+        status: 'NOT_CONFIGURED' as const,
+        prepared: true,
+        message: 'Stripe is not configured. Set STRIPE_SECRET_KEY.',
+        organizationId: input.organizationId,
+        synced: false,
+      };
+    }
+
+    const result = await this.subscriptionOrchestrator.syncOrganizationSubscription({
+      organizationId: input.organizationId,
+      subscriptionId: input.subscriptionId,
+      actorUserId: input.actorUserId,
+    });
+
+    const mapped = await this.prisma.billingSubscription.findUnique({
+      where: { id: result.subscriptionId },
+      select: { status: true, cancelAtPeriodEnd: true },
+    });
+
+    return {
+      direction: 'push' as const,
+      workflow: 'SUBSCRIPTION_ORCHESTRATOR_PUSH',
+      organizationId: input.organizationId,
+      actorUserId: input.actorUserId ?? null,
+      prepared: false,
+      created: result.created,
+      subscriptionId: result.subscriptionId,
+      stripeSubscriptionId: result.stripeSubscriptionId,
+      status: mapped
+        ? mapStripeSubscriptionStatus(
+            result.syncStatus === 'SYNCED' ? 'active' : 'incomplete',
+            { cancelAtPeriodEnd: mapped.cancelAtPeriodEnd },
+          )
+        : mapStripeSubscriptionStatus('active'),
+      quantity: result.itemCount,
+      synced: true,
     };
   }
 

@@ -285,6 +285,21 @@ export class RecordManualPaymentDto {
   receiptNote?: string;
 }
 
+export class BillingOutboxPrimaryReplayDto {
+  @IsString()
+  reason!: string;
+}
+
+export class PushOrganizationStripeDto {
+  @IsOptional()
+  @IsString()
+  subscriptionId?: string;
+
+  @IsOptional()
+  @IsString()
+  reason?: string;
+}
+
 export class RunBillingReconciliationDto {
   @IsOptional()
   @IsString()

@@ -37,6 +37,7 @@ import {
   BillingReconciliationStripeInvoice,
   BillingReconciliationStripeSubscription,
   BillingReconciliationStripeSubscriptionItem,
+  buildTierFlatReconciliationAcceptableStripePriceIds,
   detectBillingReconciliationDrift,
   extractStripeBillingAnchorDay,
   sleepForBillingReconciliation,
@@ -532,17 +533,38 @@ export class BillingReconciliationService {
     const { subscription, stripeMode, stripe } = input;
     const now = new Date();
 
-    const priceMappings = await Promise.all(
-      subscription.items
-        .filter((item) => item.priceVersionId)
-        .map(async (item) => {
-          const mapping = item.priceVersionId
-            ? await this.catalogMappings.getMappingForVersion(item.priceVersionId, stripeMode)
-            : null;
-          return { itemId: item.id, stripePriceId: mapping?.stripePriceId ?? null };
-        }),
+    const versionIds = [
+      ...new Set(
+        subscription.items
+          .map((item) => item.priceVersionId)
+          .filter((id): id is string => Boolean(id)),
+      ),
+    ];
+    const versionContexts = await this.loadReconciliationPriceVersionContexts(versionIds, stripeMode);
+
+    const priceMappings = subscription.items.map((item) => {
+      if (!item.priceVersionId) {
+        return { itemId: item.id, stripePriceId: null, acceptableStripePriceIds: [] as string[] };
+      }
+      const context = versionContexts.get(item.priceVersionId);
+      const catalogStripePriceId = context?.catalogStripePriceId ?? null;
+      const acceptableStripePriceIds = buildTierFlatReconciliationAcceptableStripePriceIds({
+        localTierCount: context?.tierCount ?? 0,
+        catalogStripePriceId,
+        legacyPriceBookStripePriceId: context?.legacyPriceBookStripePriceId ?? null,
+      });
+      return {
+        itemId: item.id,
+        stripePriceId: catalogStripePriceId,
+        acceptableStripePriceIds,
+      };
+    });
+    const priceByItemId = new Map(
+      priceMappings.map((row) => [
+        row.itemId,
+        { expected: row.stripePriceId, acceptable: row.acceptableStripePriceIds },
+      ]),
     );
-    const priceByItemId = new Map(priceMappings.map((row) => [row.itemId, row.stripePriceId]));
 
     const paymentMethods = await this.prisma.billingPaymentMethod.findMany({
       where: { organizationId: subscription.organizationId },
@@ -646,7 +668,8 @@ export class BillingReconciliationService {
         stripeSubscriptionItemId: item.stripeSubscriptionItemId,
         stripeMode: item.stripeMode,
         validTo: item.validTo,
-        expectedStripePriceId: priceByItemId.get(item.id) ?? null,
+        expectedStripePriceId: priceByItemId.get(item.id)?.expected ?? null,
+        acceptableStripePriceIds: priceByItemId.get(item.id)?.acceptable ?? [],
       })),
       discounts: subscription.discounts.map((discount) => ({
         id: discount.id,
@@ -741,6 +764,66 @@ export class BillingReconciliationService {
     }
 
     return rows;
+  }
+
+  private async loadReconciliationPriceVersionContexts(
+    priceVersionIds: string[],
+    stripeMode: BillingStripeMode,
+  ): Promise<
+    Map<
+      string,
+      {
+        tierCount: number;
+        catalogStripePriceId: string | null;
+        legacyPriceBookStripePriceId: string | null;
+      }
+    >
+  > {
+    const result = new Map<
+      string,
+      {
+        tierCount: number;
+        catalogStripePriceId: string | null;
+        legacyPriceBookStripePriceId: string | null;
+      }
+    >();
+    if (priceVersionIds.length === 0) {
+      return result;
+    }
+
+    const versions = await this.prisma.billingPriceVersion.findMany({
+      where: { id: { in: priceVersionIds } },
+      select: {
+        id: true,
+        priceBookId: true,
+        _count: { select: { tiers: true } },
+      },
+    });
+
+    const priceBookIds = [...new Set(versions.map((row) => row.priceBookId))];
+    const legacyMappings = await this.prisma.billingStripePriceMapping.findMany({
+      where: {
+        priceBookId: { in: priceBookIds },
+        stripeMode,
+      },
+      select: { priceBookId: true, stripePriceId: true },
+    });
+    const legacyByBookId = new Map(
+      legacyMappings.map((row) => [row.priceBookId, row.stripePriceId ?? null]),
+    );
+
+    await Promise.all(
+      versions.map(async (version) => {
+        const catalog = await this.catalogMappings.getMappingForVersion(version.id, stripeMode);
+        result.set(version.id, {
+          tierCount: version._count.tiers,
+          catalogStripePriceId: catalog?.stripePriceId ?? null,
+          legacyPriceBookStripePriceId: legacyByBookId.get(version.priceBookId) ?? null,
+        });
+      }),
+    );
+
+    return result;
   }
 
   private mapStripeSubscription(

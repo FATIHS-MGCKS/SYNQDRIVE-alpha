@@ -5,8 +5,8 @@ import {
   estimateBillingReconciliationRateLimitFloorMs,
 } from './billing-reconciliation';
 
-describe('billing reconciliation observability (STI-F027 scaffold)', () => {
-  it('defines batch p95 target and rate-limit floor for ACC-F027-PERF-P95 scaffold', () => {
+describe('billing reconciliation observability (STI-F027 / STI-P2-PR-018)', () => {
+  it('defines batch p95 target and rate-limit floor for ACC-F027-PERF-P95', () => {
     expect(BILLING_RECONCILIATION_BATCH_P95_TARGET_MS).toBeGreaterThan(0);
     const floor = estimateBillingReconciliationRateLimitFloorMs(
       BILLING_RECONCILIATION_DEFAULT_BATCH_SIZE,

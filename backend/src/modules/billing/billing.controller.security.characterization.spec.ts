@@ -92,6 +92,8 @@ describe('BillingController security characterization', () => {
       'getAdminOverview',
       'listOrganizationsBilling',
       'syncOrganizationStripe',
+      'pushOrganizationStripe',
+      'replayBillingOutboxDelivery',
       'listAdminInvoices',
       'listAuditLog',
       'findAllSubscriptions',
@@ -121,6 +123,8 @@ describe('BillingController security characterization', () => {
   describe('master billing mutation endpoints', () => {
     const mutationHandlers = [
       'syncOrganizationStripe',
+      'pushOrganizationStripe',
+      'replayBillingOutboxDelivery',
       'syncOrganizationPaymentMethods',
       'adminSetDefaultPaymentMethod',
       'adminDetachPaymentMethod',
@@ -212,6 +216,8 @@ describe('BillingController tenant org isolation characterization', () => {
       prisma as never,
       safeDeleteAttestation as never,
       subscriptionLifecycle as never,
+      { log: jest.fn() } as never,
+      { replayPrimaryDeadLetter: jest.fn() } as never,
     );
   });
 
@@ -361,6 +367,8 @@ describe('BillingController tenant org isolation characterization', () => {
         prisma as never,
         safeDeleteAttestation as never,
         subscriptionLifecycle as never,
+        { log: jest.fn() } as never,
+        { replayPrimaryDeadLetter: jest.fn() } as never,
       );
       await expect(
         blockedController.createSubscription(

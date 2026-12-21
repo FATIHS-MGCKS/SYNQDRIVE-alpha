@@ -146,6 +146,37 @@ export class StripePreparedService {
       };
     }
 
-    return this.stripeBilling.syncOrganizationStripe(organizationId);
+    const result = await this.stripeBilling.syncOrganizationStripe(organizationId);
+    return {
+      ...result,
+      direction: 'pull' as const,
+      workflow: 'STRIPE_MIRROR_PULL',
+    };
+  }
+
+  async pushOrganizationStripe(input: {
+    organizationId: string;
+    subscriptionId?: string;
+    actorUserId?: string | null;
+  }) {
+    const org = await this.prisma.organization.findUnique({
+      where: { id: input.organizationId },
+      select: { id: true },
+    });
+    if (!org) {
+      throw new NotFoundException('Organization not found');
+    }
+
+    if (!this.isStripeConfigured()) {
+      return {
+        direction: 'push' as const,
+        workflow: 'SUBSCRIPTION_ORCHESTRATOR_PUSH',
+        ...this.notConfiguredPayload('Stripe push'),
+        organizationId: input.organizationId,
+        synced: false,
+      };
+    }
+
+    return this.stripeBilling.pushOrganizationStripe(input);
   }
 }

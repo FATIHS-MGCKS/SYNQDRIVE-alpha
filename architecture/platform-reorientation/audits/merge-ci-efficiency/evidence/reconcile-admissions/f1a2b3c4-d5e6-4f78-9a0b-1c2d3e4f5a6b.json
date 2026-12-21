@@ -1,0 +1,11 @@
+{
+  "schema": "mce.ledger.reconcile.admission.v2",
+  "operation": "MCE_LEDGER_RECONCILE",
+  "authorized": true,
+  "admission_id": "f1a2b3c4-d5e6-4f78-9a0b-1c2d3e4f5a6b",
+  "target_pull_request": 2879,
+  "ledger_base_sha": "c44be3622f30e304f097b39bb8e49e3f1ab83797",
+  "issued_at": "2026-12-22T03:10:00Z",
+  "reason": "STI-P2-PR-018 MOI generated-tail reconcile: STI-P2-PR-018-RECON-DLQ-PUSH milestone fragment render on PR #2879",
+  "coordinator_workstream": "STI"
+}

@@ -18,6 +18,7 @@ export class BillingStripeMetricsService implements OnModuleInit {
   readonly outboxDeadLetter: Gauge<string>;
   readonly webhookBacklog: Gauge<string>;
   readonly openReconciliationDrift: Gauge<string>;
+  readonly outboxReplay: Counter<string>;
 
   constructor(private readonly tripMetrics: TripMetricsService) {
     const register = this.tripMetrics.registry;
@@ -93,6 +94,13 @@ export class BillingStripeMetricsService implements OnModuleInit {
       labelNames: ['severity'],
       registers: [register],
     });
+
+    this.outboxReplay = new Counter({
+      name: 'synqdrive_billing_domain_event_outbox_replay_total',
+      help: 'Authorized billing domain event outbox dead-letter replays',
+      labelNames: ['consumer', 'outcome'],
+      registers: [register],
+    });
   }
 
   onModuleInit(): void {
@@ -154,6 +162,13 @@ export class BillingStripeMetricsService implements OnModuleInit {
 
   recordOutboundSyncPrevented(reason: string): void {
     this.outboundSyncPrevented.inc({ reason: normalizeMetricToken(reason) });
+  }
+
+  recordOutboxReplay(outcome: string, consumer = 'billing.primary'): void {
+    this.outboxReplay.inc({
+      consumer: normalizeMetricToken(consumer),
+      outcome: normalizeMetricToken(outcome),
+    });
   }
 }
 
