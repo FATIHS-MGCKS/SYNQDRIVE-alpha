@@ -1,0 +1,11 @@
+{
+  "schema": "mce.ledger.reconcile.admission.v2",
+  "operation": "MCE_LEDGER_RECONCILE",
+  "authorized": true,
+  "admission_id": "d1e2f3a4-b5c6-4d7e-8f9a-0b1c2d3e4f5a",
+  "target_pull_request": 2868,
+  "ledger_base_sha": "81b79abeb4c0e731ee0d14c2cb05bc8ce59a181d",
+  "issued_at": "2026-12-21T10:55:00Z",
+  "reason": "STI #2864 follow-up: MOI generated tail reconcile after PDI fragment e8f1a2b3 on main (Owner-authorized)",
+  "coordinator_workstream": "STI"
+}
