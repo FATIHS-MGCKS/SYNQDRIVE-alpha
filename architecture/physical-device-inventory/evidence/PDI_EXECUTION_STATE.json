@@ -2,7 +2,16 @@
   "schema": "pdi.execution_state.v1",
   "admitted_plan_sha": "eda00ed23694c6240b9de27973a5c78bdbd6cf03",
   "current_phase": "PDI-P3",
-  "open_prs": [],
+  "open_prs": [
+    {
+      "id": "PDI-PR-003A-F008",
+      "task": "PDI-T-008",
+      "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2858",
+      "branch": "cursor/pdi-pr-003a-f008",
+      "head_sha": "8ea1b3ff6bf1ea65558d7b69b256ea17de9078d4",
+      "ci_status": "pending"
+    }
+  ],
   "completed_prs": [],
   "blocking_findings": ["PDI-P0-F-008"],
   "dependency_status": {},

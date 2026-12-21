@@ -4,7 +4,7 @@
 |-------|-------|
 | **Task** | PDI-T-008 |
 | **Finding** | PDI-P0-F-008 |
-| **PR** | PDI-PR-003A-F008 (`cursor/pdi-pr-003a-f008`) |
+| **PR** | [#2858](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2858) · `cursor/pdi-pr-003a-f008` · HEAD `8ea1b3ff6` |
 | **Write scope** | `pdi-identity-monitoring*.ts`, specs only |
 | **Status** | **IMPLEMENTED** on PR branch — merge pending |
 
