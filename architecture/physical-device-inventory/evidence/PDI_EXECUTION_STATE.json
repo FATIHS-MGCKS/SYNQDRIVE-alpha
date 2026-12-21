@@ -8,7 +8,7 @@
       "tasks": ["PDI-T-501"],
       "url": "pending",
       "branch": "cursor/pdi-pr-005-hub-ui-eca6",
-      "head_sha": "3fc0991b0ccc59f348eb47a7d689005dac2fee83",
+      "head_sha": "289cd6c52eef056f688810d4951751ddc3b5e4c8",
       "ci_status": "pending"
     }
   ],
