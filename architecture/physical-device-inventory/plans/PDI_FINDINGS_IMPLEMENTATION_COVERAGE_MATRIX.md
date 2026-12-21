@@ -13,7 +13,7 @@
 | PDI-F05 | VERIFIED | P1 | No vehicle projection | PDI-T-301, PDI-T-303 | P3 | BE unit | Field auth audit | Same |
 | PDI-F06 | PARTIAL | P2 | Partial org map | PDI-T-301 | P3 | Integration | — | Same |
 | PDI-F07 | PARTIAL | P2 | Privacy matrix | PDI-T-303, PDI-T-401, PDI-T-402 | P3,P4 | Security matrix | Policy attestation | Serializer+MFA |
-| PDI-P0-F-008 | VERIFIED | P2 | Wall-clock fixture | PDI-T-008 | P3 | Jest stable | N/A | CI green — **PDI-PR-003A-F008 OPEN** |
+| PDI-P0-F-008 | VERIFIED | P2 | Wall-clock fixture | PDI-T-008 | P3 | Jest stable | N/A | CI green |
 | PDI-P0-F-009 | VERIFIED | P2 | KPI underuse | PDI-T-302 + PDI-T-501 | P3,P5 | Vitest | — | Same |
 | PDI-P0-F-010 | VERIFIED | P2 | No pagination UI | PDI-T-302,501 | P3,P5 | Playwright | — | Same |
 | PDI-P0-F-011 | VERIFIED | P3 | Wrong error i18n | PDI-T-501 error state | P5 | Vitest/i18n | — | Same |

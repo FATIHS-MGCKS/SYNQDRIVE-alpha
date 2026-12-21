@@ -4,9 +4,11 @@
 |-------|-------|
 | **Task** | PDI-T-008 |
 | **Finding** | PDI-P0-F-008 |
-| **PR** | [#2858](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2858) · `cursor/pdi-pr-003a-f008` · HEAD `8ea1b3ff6` |
-| **Write scope** | `pdi-identity-monitoring*.ts`, specs only |
-| **Status** | **IMPLEMENTED** on PR branch — merge pending |
+| **PR** | [#2858](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2858) · `cursor/pdi-pr-003a-f008` |
+| **Write scope** | `pdi-identity-monitoring*.ts`, specs, non-bundle authority/evidence only |
+| **Status** | **IMPLEMENTED** — CI gate pass @ `640e85cc3` — merge pending |
+| **Normative bundle** | **UNCHANGED** vs admitted pin `eda00ed23` · `PLAN_BUNDLE_SHA256=9171603406d4e609f24353696ca41f241bd86e3ee87f852b95c8804803d4fcf1` (no edits under 14-file manifest) |
+| **Findings coverage (F-008)** | PDI-T-008 delivered on this PR; **do not** edit `PDI_FINDINGS_IMPLEMENTATION_COVERAGE_MATRIX.md` on implementation PRs — record here only |
 
 ## Change summary
 
