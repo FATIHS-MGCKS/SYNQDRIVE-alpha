@@ -17,6 +17,7 @@ import {
 import { BillingCommandStatus } from '@prisma/client';
 import { SubscriptionLifecycleService } from './subscription-lifecycle.service';
 import { PriceVersionAssignabilityService } from './price-version-assignability.service';
+import { buildStripeWebhookLifecycleCommand } from './domain/stripe-webhook-lifecycle';
 
 describe('SubscriptionLifecycleService', () => {
   const orgId = 'faa710c9-6d91-4079-a7d5-91fdccdec14a';
@@ -409,6 +410,38 @@ describe('SubscriptionLifecycleService', () => {
       const second = await service.ingestLifecycleCommand({
         ...baseCommand(),
         correlationId: 'corr-lifecycle-0002',
+      });
+      expect(second.status).toBe('DUPLICATE');
+    });
+
+    it('returns DUPLICATE for duplicate WEBHOOK lifecycle command (SUB-P2-PR-005 / CAT-02)', async () => {
+      withIngressEnv(true);
+      await service.createDraft({ organizationId: orgId });
+      await assignRentalDraft();
+      await service.activate({ subscriptionId: subId, priceVersionId });
+
+      const webhookCommand = buildStripeWebhookLifecycleCommand({
+        organizationId: orgId,
+        billingSubscriptionId: subId,
+        stripeSubscription: {
+          id: 'sub_stripe_cat02',
+          customer: 'cus_1',
+          status: 'active',
+          cancel_at_period_end: false,
+        } as never,
+        stripeEvent: {
+          id: 'evt_sf1_cat02_dup',
+          type: 'customer.subscription.updated',
+          created: 1_700_000_300,
+        } as never,
+      });
+
+      const first = await service.ingestLifecycleCommand(webhookCommand);
+      expect(first.status).toBe('ACCEPTED');
+
+      const second = await service.ingestLifecycleCommand({
+        ...webhookCommand,
+        correlationId: 'evt_sf1_cat02_dup-replay',
       });
       expect(second.status).toBe('DUPLICATE');
     });
