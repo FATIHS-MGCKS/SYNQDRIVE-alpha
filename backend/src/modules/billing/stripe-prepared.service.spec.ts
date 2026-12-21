@@ -22,6 +22,7 @@ describe('StripePreparedService', () => {
   const paymentMethods = {
     getDefaultPaymentMethodView: jest.fn(),
     listOrganizationPaymentMethods: jest.fn(),
+    createCustomerPortalSession: jest.fn(),
     createSetupIntent: jest.fn(),
     syncPaymentMethods: jest.fn(),
     setDefaultPaymentMethod: jest.fn(),
@@ -67,13 +68,16 @@ describe('StripePreparedService', () => {
     }
   });
 
-  it('delegates portal session when Stripe configured', async () => {
+  it('delegates portal session to payment method service when Stripe configured (ACC-F010-SETUP-INTENT)', async () => {
     (stripeBilling.isStripeConfigured as jest.Mock).mockReturnValue(true);
-    (stripeBilling.createCustomerPortalSession as jest.Mock).mockResolvedValue({
+    paymentMethods.createCustomerPortalSession.mockResolvedValue({
       url: 'https://billing.stripe.com/p/session',
+      customerId: 'cus_1',
+      returnUrl: 'http://localhost:5173/rental/settings',
     });
     const result = await service.createCustomerPortalSession('org-1');
     expect(result.url).toContain('stripe.com');
+    expect(paymentMethods.createCustomerPortalSession).toHaveBeenCalledWith('org-1', undefined);
   });
 
   it('returns prepared sync payload for master admin when Stripe missing', async () => {

@@ -86,7 +86,7 @@ export class StripePreparedService {
         HttpStatus.NOT_IMPLEMENTED,
       );
     }
-    return this.stripeBilling.createCustomerPortalSession(organizationId, returnUrl);
+    return this.paymentMethods.createCustomerPortalSession(organizationId, returnUrl);
   }
 
   async createSetupIntent(organizationId: string, paymentMethodType?: 'card' | 'sepa_debit') {

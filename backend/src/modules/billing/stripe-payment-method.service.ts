@@ -28,10 +28,15 @@ import {
   PaymentMethodSyncResult,
   SafePaymentMethodView,
   StripePaymentMethodErrorCode,
+  StripeSubCustomerPortalSessionResult,
+  StripeSubSetupIntentProviderResult,
   SupportedSetupPaymentMethodType,
   assertSetupIntentOrganization,
+  buildSetupIntentIdempotencyKey,
+  buildSetupIntentMetadata,
   mapCardExpiryStatus,
   mapSepaMandateStatusToLocalStatus,
+  normalizeSupportedSetupPaymentMethodType,
   resolveBillingPaymentState,
   toSafePaymentMethodView,
 } from './domain/stripe-payment-methods';
@@ -78,7 +83,10 @@ export class StripePaymentMethodService {
     return this.stripeBilling.resolvePortalReturnUrl(requested);
   }
 
-  async createCustomerPortalSession(organizationId: string, returnUrl?: string) {
+  async createCustomerPortalSession(
+    organizationId: string,
+    returnUrl?: string,
+  ): Promise<StripeSubCustomerPortalSessionResult> {
     const stripe = this.requireStripe();
     const customerId = await this.stripeBilling.ensureCustomerForOrganization(organizationId);
     const resolvedReturnUrl = this.resolvePortalReturnUrl(returnUrl);
@@ -87,6 +95,10 @@ export class StripePaymentMethodService {
       customer: customerId,
       return_url: resolvedReturnUrl,
     });
+
+    if (!session.url) {
+      throw new BadRequestException('Stripe did not return a customer portal session URL');
+    }
 
     return {
       url: session.url,
@@ -98,21 +110,23 @@ export class StripePaymentMethodService {
   async createSetupIntent(
     organizationId: string,
     paymentMethodType: SupportedSetupPaymentMethodType = 'card',
-  ) {
+  ): Promise<StripeSubSetupIntentProviderResult> {
     const stripe = this.requireStripe();
     const customerId = await this.stripeBilling.ensureCustomerForOrganization(organizationId);
     const stripeMode = this.requireRuntimeStripeMode();
+    const resolvedType = normalizeSupportedSetupPaymentMethodType(paymentMethodType);
 
-    const intent = await stripe.setupIntents.create({
-      customer: customerId,
-      usage: 'off_session',
-      payment_method_types: [paymentMethodType],
-      metadata: {
-        organizationId,
-        synqdrive: 'true',
-        stripeMode,
+    const intent = await stripe.setupIntents.create(
+      {
+        customer: customerId,
+        usage: 'off_session',
+        payment_method_types: [resolvedType],
+        metadata: buildSetupIntentMetadata({ organizationId, stripeMode }),
       },
-    });
+      {
+        idempotencyKey: buildSetupIntentIdempotencyKey(organizationId, resolvedType),
+      },
+    );
 
     if (!intent.client_secret) {
       throw new BadRequestException('Stripe did not return a setup intent client secret');
@@ -122,7 +136,7 @@ export class StripePaymentMethodService {
       clientSecret: intent.client_secret,
       customerId,
       setupIntentId: intent.id,
-      paymentMethodType,
+      paymentMethodType: resolvedType,
       stripeMode,
     };
   }
@@ -350,23 +364,20 @@ export class StripePaymentMethodService {
       return;
     }
     assertSetupIntentOrganization(setupIntent.metadata ?? {}, organizationId);
-    await this.prisma.$transaction(async (tx) => {
-      await this.outbox.enqueue(tx, {
-        eventType: BillingDomainEventType.PAYMENT_METHOD_SYNCED,
-        aggregateType: 'BillingPaymentMethod',
-        aggregateId: setupIntent.id,
-        organizationId,
-        idempotencyKey: buildBillingOutboxIdempotencyKey([
-          'setup-intent-failed',
-          setupIntent.id,
-        ]),
-        payload: {
-          organizationId,
-          action: 'SETUP_FAILED',
-          setupIntentId: setupIntent.id,
-          lastSetupError: setupIntent.last_setup_error?.code ?? null,
-        },
-      });
+    await this.enqueueSetupIntentOutcome(organizationId, setupIntent.id, {
+      action: 'SETUP_FAILED',
+      lastSetupError: setupIntent.last_setup_error?.code ?? null,
+    });
+  }
+
+  async handleSetupIntentCanceled(setupIntent: Stripe.SetupIntent) {
+    const organizationId = setupIntent.metadata?.organizationId?.trim();
+    if (!organizationId) {
+      return;
+    }
+    assertSetupIntentOrganization(setupIntent.metadata ?? {}, organizationId);
+    await this.enqueueSetupIntentOutcome(organizationId, setupIntent.id, {
+      action: 'SETUP_CANCELED',
     });
   }
 
@@ -396,6 +407,31 @@ export class StripePaymentMethodService {
       return;
     }
     await this.syncPaymentMethods(orgId);
+  }
+
+  private async enqueueSetupIntentOutcome(
+    organizationId: string,
+    setupIntentId: string,
+    payload: Record<string, unknown>,
+  ) {
+    await this.prisma.$transaction(async (tx) => {
+      await this.outbox.enqueue(tx, {
+        eventType: BillingDomainEventType.PAYMENT_METHOD_SYNCED,
+        aggregateType: 'BillingPaymentMethod',
+        aggregateId: setupIntentId,
+        organizationId,
+        idempotencyKey: buildBillingOutboxIdempotencyKey([
+          'setup-intent-outcome',
+          setupIntentId,
+          String(payload.action ?? 'unknown'),
+        ]),
+        payload: {
+          organizationId,
+          setupIntentId,
+          ...payload,
+        },
+      });
+    });
   }
 
   private async buildSafePaymentMethodPayload(input: {
