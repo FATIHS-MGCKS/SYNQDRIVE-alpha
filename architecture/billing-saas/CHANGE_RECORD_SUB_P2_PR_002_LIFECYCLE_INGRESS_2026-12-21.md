@@ -23,6 +23,7 @@ OD-CBE-P2-005: subscription lifecycle service becomes sole write authority for p
 
 - `npm test -- subscription-lifecycle.service.spec.ts` (ingress positive/negative cases)
 - `bash architecture/scripts/validate-module-registry.sh`
+- MOI: `ledger/events/SUB/2026-12/30649b91-28ae-4eb1-aeb7-fc6708650704.json` (no direct `PROGRESS_LEDGER.md` edit on feature PR)
 
 ## Non-effects
 
