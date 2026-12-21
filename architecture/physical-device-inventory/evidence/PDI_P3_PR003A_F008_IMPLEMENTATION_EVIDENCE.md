@@ -10,8 +10,8 @@
 
 ## Change summary
 
-- Added injectable `PdiIdentityMonitoringClock` (`pdi-identity-monitoring.clock.ts`); production default remains wall clock.
-- `PdiIdentityMonitoringService.getLiveSnapshot()` uses `this.clock()` instead of `new Date()`.
+- Added injectable `PdiIdentityMonitoringClock` via `PDI_IDENTITY_MONITORING_CLOCK` token (`pdi-identity-monitoring.clock.ts`); module registers `defaultPdiIdentityMonitoringClock`.
+- `PdiIdentityMonitoringService.getLiveSnapshot()` uses injected clock instead of `new Date()` (Nest-safe `@Optional()` `@Inject` — avoids full AppModule boot DI failure).
 - Expanded `pdi-identity-monitoring.service.spec.ts` with frozen `now`, fresh / inclusive 25h boundary / stale / missing mirror cases, and fake-timer defense test.
 
 ## Validation

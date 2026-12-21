@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { DimoPollJobType, DimoPollStatus } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
 import { loadPdiIdentityDriftObservationData } from './pdi-identity-drift-shadow.data-loader';
@@ -9,6 +9,7 @@ import {
 } from './pdi-identity-drift-shadow.types';
 import {
   defaultPdiIdentityMonitoringClock,
+  PDI_IDENTITY_MONITORING_CLOCK,
   type PdiIdentityMonitoringClock,
 } from './pdi-identity-monitoring.clock';
 export type PdiIdentityMonitoringDeviceRowDto = {
@@ -43,10 +44,16 @@ export type PdiIdentityMonitoringSnapshotDto = {
 
 @Injectable()
 export class PdiIdentityMonitoringService {
+  private readonly clock: PdiIdentityMonitoringClock;
+
   constructor(
     private readonly prisma: PrismaService,
-    private readonly clock: PdiIdentityMonitoringClock = defaultPdiIdentityMonitoringClock,
-  ) {}
+    @Optional()
+    @Inject(PDI_IDENTITY_MONITORING_CLOCK)
+    clock?: PdiIdentityMonitoringClock,
+  ) {
+    this.clock = clock ?? defaultPdiIdentityMonitoringClock;
+  }
 
   async getLiveSnapshot(): Promise<PdiIdentityMonitoringSnapshotDto> {
     const now = this.clock();
