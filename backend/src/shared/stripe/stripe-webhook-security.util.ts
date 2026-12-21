@@ -163,6 +163,13 @@ export function resolveStripeWebhookMappingRetryEnabled(
   return raw?.trim().toLowerCase() !== 'false';
 }
 
+/** Default off — enable with STRIPE_WEBHOOK_LIFECYCLE_ADAPTER_ENABLED=true (STI-P2-PR-003 rollback). */
+export function resolveStripeWebhookLifecycleAdapterEnabled(
+  raw: string | undefined | null,
+): boolean {
+  return raw?.trim().toLowerCase() === 'true';
+}
+
 export function formatStripeWebhookLog(
   code: string,
   fields: Record<string, string | number | boolean | null | undefined>,

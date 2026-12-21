@@ -85,6 +85,7 @@ import { BillingReconciliationService } from './billing-reconciliation.service';
 import { BillingSubscriptionsOperationalService } from './billing-subscriptions-operational.service';
 import { BillingMonitoringService } from './billing-monitoring.service';
 import { StripeWebhookProcessorService } from './stripe-webhook.processor';
+import { StripeWebhookLifecycleAdapterService } from './stripe-webhook-lifecycle-adapter.service';
 import { BillingDashboardKpiFinancialReader } from './dashboard-kpi/billing-dashboard-kpi-financial.reader';
 import { BillingDashboardKpiProducerService } from './dashboard-kpi/billing-dashboard-kpi-producer.service';
 import { BillingDashboardKpiReadController } from './dashboard-kpi/billing-dashboard-kpi-read.controller';
@@ -171,6 +172,7 @@ import { BillingDashboardKpiReadController } from './dashboard-kpi/billing-dashb
     StripeSubscriptionOrchestratorService,
     StripePaymentMethodService,
     StripeWebhookDispatcherService,
+    StripeWebhookLifecycleAdapterService,
     BillingPaymentLedgerService,
     BillingManualPaymentService,
     BillingReconciliationService,
@@ -248,6 +250,7 @@ import { BillingDashboardKpiReadController } from './dashboard-kpi/billing-dashb
     StripeSubscriptionOrchestratorService,
     StripePaymentMethodService,
     StripeWebhookDispatcherService,
+    StripeWebhookLifecycleAdapterService,
     BillingPaymentLedgerService,
     BillingManualPaymentService,
     BillingReconciliationService,

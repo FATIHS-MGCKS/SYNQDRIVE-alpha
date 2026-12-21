@@ -19,7 +19,13 @@ describe('StripeWebhookDispatcherService matrix', () => {
   const stripeBilling = {
     findOrganizationIdByStripeCustomer: jest.fn(),
     findOrganizationIdByStripeSubscription: jest.fn(),
+    findBillingSubscriptionByStripeSubscriptionId: jest.fn(),
     syncPaymentMethods: jest.fn(),
+  };
+
+  const webhookLifecycleAdapter = {
+    isEnabled: jest.fn(() => false),
+    applyStripeSubscriptionFromWebhook: jest.fn(async () => ({ path: 'legacy' as const })),
   };
 
   const stripeAdapter = {
@@ -67,10 +73,15 @@ describe('StripeWebhookDispatcherService matrix', () => {
       paymentMethods as never,
       paymentLedger as never,
       outbox as never,
+      webhookLifecycleAdapter as never,
     );
     jest.spyOn(stripeClientUtil, 'getStripeClient').mockReturnValue(stripeMock as never);
     stripeBilling.findOrganizationIdByStripeCustomer.mockResolvedValue('org-1');
     stripeBilling.findOrganizationIdByStripeSubscription.mockResolvedValue('org-1');
+    stripeBilling.findBillingSubscriptionByStripeSubscriptionId.mockResolvedValue({
+      id: 'a1b2c3d4-e5f6-4789-a012-3456789abcde',
+      organizationId: 'org-1',
+    });
     stripeMock.subscriptions.retrieve.mockResolvedValue({ id: 'sub_1', status: 'active' });
   });
 

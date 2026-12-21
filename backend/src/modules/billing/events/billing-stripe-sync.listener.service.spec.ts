@@ -52,6 +52,21 @@ describe('BillingStripeSyncListenerService', () => {
     });
   });
 
+  it('skips sync when webhook origin guard is set (ACC-F002-LOOP-GUARD)', async () => {
+    await listener({
+      type: BillingDomainEventType.SUBSCRIPTION_CHANGED,
+      organizationId: 'org-1',
+      occurredAt: new Date(),
+      payload: {
+        subscriptionId: 'a1b2c3d4-e5f6-4789-a012-3456789abcde',
+        eventOrigin: 'WEBHOOK',
+        skipOutboundSync: true,
+      },
+    });
+
+    expect(orchestrator.syncOrganizationSubscription).not.toHaveBeenCalled();
+  });
+
   it('ignores non-lifecycle events', async () => {
     await listener({
       type: BillingDomainEventType.INVOICE_MIRRORED,

@@ -397,14 +397,34 @@ export class StripeBillingService {
   }
 
   async findOrganizationIdByStripeSubscription(subscriptionId: string): Promise<string | null> {
+    const row = await this.findBillingSubscriptionByStripeSubscriptionId(subscriptionId);
+    return row?.organizationId ?? null;
+  }
+
+  async findBillingSubscriptionByStripeSubscriptionId(
+    stripeSubscriptionId: string,
+    organizationId?: string,
+  ): Promise<{ id: string; organizationId: string } | null> {
     const stripeMode = this.catalogMappings.getRuntimeStripeMode();
     const sub = await this.prisma.billingSubscription.findFirst({
       where: {
-        stripeSubscriptionId: subscriptionId,
+        stripeSubscriptionId,
+        ...(organizationId ? { organizationId } : {}),
         ...(stripeMode ? { stripeMode } : {}),
       },
-      select: { organizationId: true },
+      select: { id: true, organizationId: true },
     });
-    return sub?.organizationId ?? null;
+    return sub;
+  }
+
+  async findBillingSubscriptionByIdAndOrganization(
+    billingSubscriptionId: string,
+    organizationId: string,
+  ): Promise<{ id: string; organizationId: string } | null> {
+    const sub = await this.prisma.billingSubscription.findFirst({
+      where: { id: billingSubscriptionId, organizationId },
+      select: { id: true, organizationId: true },
+    });
+    return sub;
   }
 }
