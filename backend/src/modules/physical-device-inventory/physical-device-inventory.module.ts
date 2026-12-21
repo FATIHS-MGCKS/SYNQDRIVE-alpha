@@ -4,6 +4,10 @@ import { IamMfaModule } from '@modules/iam-mfa/iam-mfa.module';
 import { AuthApiModule } from '@modules/auth/auth.module';
 import { PhysicalDeviceInventoryController } from './physical-device-inventory.controller';
 import { PhysicalDeviceInventoryService } from './physical-device-inventory.service';
+import {
+  defaultPdiIdentityMonitoringClock,
+  PDI_IDENTITY_MONITORING_CLOCK,
+} from './pdi-identity-monitoring.clock';
 import { PdiIdentityMonitoringService } from './pdi-identity-monitoring.service';
 import { PdiMasterIntelligenceReadController } from './pdi-master-intelligence-read.controller';
 import { PdiMasterIntelligenceReadService } from './pdi-master-intelligence-read.service';
@@ -12,6 +16,10 @@ import { PdiMasterIntelligenceReadService } from './pdi-master-intelligence-read
   imports: [ActivityLogModule, IamMfaModule, AuthApiModule],
   controllers: [PhysicalDeviceInventoryController, PdiMasterIntelligenceReadController],
   providers: [
+    {
+      provide: PDI_IDENTITY_MONITORING_CLOCK,
+      useValue: defaultPdiIdentityMonitoringClock,
+    },
     PhysicalDeviceInventoryService,
     PdiIdentityMonitoringService,
     PdiMasterIntelligenceReadService,

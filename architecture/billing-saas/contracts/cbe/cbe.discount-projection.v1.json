@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.discount-projection.v1.json",
+  "title": "CBE DiscountProjectionCommand v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "operation",
+    "idempotencyKey",
+    "billingDiscountId",
+    "billingSubscriptionId",
+    "organizationId"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "cbe.discount-projection.v1" },
+    "operation": {
+      "enum": ["CREATE_COUPON", "ATTACH", "UPDATE", "DETACH", "EXPIRE", "RECONCILE_DRIFT"]
+    },
+    "idempotencyKey": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/IdempotencyKey" },
+    "correlationId": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/CorrelationId" },
+    "billingDiscountId": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/UuidLocal" },
+    "billingSubscriptionId": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/UuidLocal" },
+    "organizationId": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/UuidLocal" },
+    "commercialClassification": { "type": "string" },
+    "percentOff": { "type": "number", "minimum": 0, "maximum": 100 },
+    "amountOffMinor": { "type": "integer", "minimum": 0 },
+    "currency": { "type": "string", "minLength": 3, "maxLength": 3 },
+    "validFrom": { "type": "string", "format": "date-time" },
+    "validTo": { "type": ["string", "null"], "format": "date-time" },
+    "itemScopes": { "type": "array", "items": { "type": "string" } },
+    "failSafeBlockCharges": { "type": "boolean", "default": true }
+  },
+  "additionalProperties": false
+}

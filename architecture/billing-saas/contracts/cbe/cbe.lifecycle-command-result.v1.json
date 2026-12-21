@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.lifecycle-command-result.v1.json",
+  "title": "CBE LifecycleCommandResult v1",
+  "type": "object",
+  "required": ["schemaVersion", "correlationId", "status"],
+  "properties": {
+    "schemaVersion": { "const": "cbe.lifecycle-command-result.v1" },
+    "correlationId": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/CorrelationId" },
+    "status": { "enum": ["ACCEPTED", "REJECTED", "DUPLICATE", "DEFERRED"] },
+    "rejectCode": { "type": "string" },
+    "outboxEventIds": {
+      "type": "array",
+      "items": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/UuidLocal" }
+    },
+    "lockVersion": { "type": "integer", "minimum": 0 }
+  },
+  "additionalProperties": false
+}

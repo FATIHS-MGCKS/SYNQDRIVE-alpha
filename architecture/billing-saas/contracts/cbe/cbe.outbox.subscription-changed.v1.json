@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.outbox.subscription-changed.v1.json",
+  "title": "CBE SubscriptionChangedOutboxPayload v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "eventType",
+    "aggregateId",
+    "organizationId",
+    "billingSubscriptionId",
+    "eventOrigin",
+    "sequence"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "cbe.outbox.subscription-changed.v1" },
+    "eventType": { "const": "SUBSCRIPTION_CHANGED" },
+    "aggregateId": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/BillingSubscriptionAggregateId" },
+    "organizationId": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/UuidLocal" },
+    "billingSubscriptionId": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/UuidLocal" },
+    "eventOrigin": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/EventOrigin" },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonic per subscription"
+    },
+    "correlationId": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/CorrelationId" },
+    "idempotencyKey": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/IdempotencyKey" },
+    "commercialSnapshot": { "type": "object" },
+    "skipOutboundSync": { "type": "boolean", "default": false }
+  },
+  "additionalProperties": false
+}

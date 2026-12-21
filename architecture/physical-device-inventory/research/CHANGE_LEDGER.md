@@ -11,4 +11,5 @@
 | 2026-12-10 | **PDI-P2 final seal** — 13-task inventory, normative bundle manifest, PDI-T-303/P4 security sequencing, certification lifecycle, renewal independent review PASS, PR #2608 | Documentation only |
 | 2026-12-11 | **PDI-P2 plan merged** — PR #2608 → main `eda00ed23`; bundle `9171603406…fcf1` verified on merge | Documentation only |
 | 2026-12-11 | **PDI-OD-PLAN-ADMIT** — Final Owner admission record; decision register; startup contract; evidence (admission PR pending) | Documentation only |
-| 2026-12-21 | **PDI-P3 / PDI-PR-003B-READ-MODELS** — Backend list/detail/summary read projections; stable sort + `hasMore` pagination; PDI-T-303 plate omission tests; `PDI_EXECUTION_STATE.json` bootstrap | `backend/…/physical-device-inventory/*`, `frontend/…/physical-device-inventory.types.ts` |
+| 2026-12-21 | **PDI-P3 / PDI-PR-003A-F008** — PDI-T-008 deterministic identity-monitoring tests; injectable clock on monitoring service; F-008 fresh/stale/boundary/missing cases | Backend unit tests + authority evidence · merged PR #2858 |
+| 2026-12-21 | **PDI-P3 / PDI-PR-003B-READ-MODELS** — Backend list/detail/summary read projections; stable sort + `hasMore` pagination; PDI-T-303 plate omission tests | `backend/…/physical-device-inventory/*`, `frontend/…/physical-device-inventory.types.ts` |

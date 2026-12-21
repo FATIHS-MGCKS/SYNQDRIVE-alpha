@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "cbe.outbox.subscription-changed.v1",
+  "eventType": "SUBSCRIPTION_CHANGED",
+  "aggregateId": "a1b2c3d4-e5f6-4789-a012-3456789abcde",
+  "organizationId": "faa710c9-6d91-4079-a7d5-91fdccdec14a",
+  "billingSubscriptionId": "a1b2c3d4-e5f6-4789-a012-3456789abcde",
+  "eventOrigin": "LIFECYCLE",
+  "sequence": 1,
+  "correlationId": "corr-outbox-0001",
+  "skipOutboundSync": false
+}
