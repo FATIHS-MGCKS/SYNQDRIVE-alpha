@@ -18,6 +18,7 @@ import {
 } from '@shared/stripe/stripe-webhook-security.util';
 import { getStripeClient } from './stripe-client.util';
 import { StripeWebhookDispatcherService } from './stripe-webhook-dispatcher.service';
+import { BillingStripeMetricsService } from './observability/billing-stripe-metrics.service';
 import {
   isSupportedStripeBillingWebhookEvent,
 } from './domain/stripe-webhook-matrix';
@@ -50,6 +51,7 @@ export class StripeWebhookService {
     private readonly configService: ConfigService,
     private readonly dispatcher: StripeWebhookDispatcherService,
     private readonly stripeEnvironment: StripeEnvironmentService,
+    private readonly billingMetrics: BillingStripeMetricsService,
   ) {}
 
   constructEvent(rawBody: Buffer, signature: string | undefined): Stripe.Event {
@@ -121,6 +123,11 @@ export class StripeWebhookService {
     }
 
     if (ingestAction === 'skip_terminal') {
+      const terminalOutcome =
+        existing!.status === StripeWebhookEventStatus.PROCESSED
+          ? 'skipped_processed'
+          : 'skipped_terminal';
+      this.billingMetrics.recordWebhookIngest(event.type, terminalOutcome);
       this.logger.log(
         formatStripeWebhookLog('BILLING_SKIP_TERMINAL', {
           stripeEventId: event.id,
@@ -160,6 +167,8 @@ export class StripeWebhookService {
           errorMessage: null,
         },
       });
+      this.billingMetrics.recordWebhookIngest(event.type, 'ignored');
+      this.recordWebhookLag(event);
       this.logger.log(
         formatStripeWebhookLog('BILLING_IGNORED_EVENT_TYPE', {
           stripeEventId: event.id,
@@ -177,8 +186,11 @@ export class StripeWebhookService {
     }
 
     try {
+      this.recordWebhookLag(event);
+      const processingStarted = Date.now();
       const result = await this.dispatcher.dispatch({ event, organizationId });
       const status = this.mapOutcomeToStatus(result.outcome);
+      const responseStatus = this.mapOutcomeToResponseStatus(result.outcome);
 
       await this.prisma.stripeWebhookEvent.update({
         where: { stripeEventId: event.id },
@@ -189,6 +201,13 @@ export class StripeWebhookService {
           errorMessage: result.message ?? null,
         },
       });
+
+      this.billingMetrics.recordWebhookIngest(event.type, responseStatus);
+      this.billingMetrics.recordWebhookProcessingSeconds(
+        event.type,
+        responseStatus,
+        (Date.now() - processingStarted) / 1000,
+      );
 
       this.logger.log(
         formatStripeWebhookLog('BILLING_PROCESSED', {
@@ -205,11 +224,12 @@ export class StripeWebhookService {
         duplicate: isRetry,
         eventId: event.id,
         type: event.type,
-        status: this.mapOutcomeToResponseStatus(result.outcome),
+        status: responseStatus,
         organizationId: result.organizationId ?? organizationId,
       };
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Webhook processing failed';
+      this.billingMetrics.recordWebhookIngest(event.type, 'failed');
       this.logger.warn(
         formatStripeWebhookLog('BILLING_PROCESS_FAILED', {
           stripeEventId: event.id,
@@ -227,6 +247,14 @@ export class StripeWebhookService {
       });
       throw err;
     }
+  }
+
+  private recordWebhookLag(event: Stripe.Event): void {
+    if (typeof event.created !== 'number') {
+      return;
+    }
+    const lagSeconds = Date.now() / 1000 - event.created;
+    this.billingMetrics.recordWebhookLagSeconds(event.type, lagSeconds);
   }
 
   private mapOutcomeToStatus(

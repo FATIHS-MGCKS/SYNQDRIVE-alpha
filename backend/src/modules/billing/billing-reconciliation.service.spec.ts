@@ -181,6 +181,12 @@ describe('BillingReconciliationService', () => {
 
     jest.spyOn(stripeClientUtil, 'getStripeClient').mockReturnValue(stripeMock as any);
 
+    const billingMetrics = {
+      recordReconciliationBatch: jest.fn(),
+      recordReconciliationSubscriptionScan: jest.fn(),
+      recordReconciliationDrift: jest.fn(),
+    };
+
     service = new BillingReconciliationService(
       prisma,
       configService as any,
@@ -189,6 +195,7 @@ describe('BillingReconciliationService', () => {
       audit as any,
       monitoring as any,
       { processStoredEvent: jest.fn().mockResolvedValue('processed') } as any,
+      billingMetrics as any,
     );
   });
 

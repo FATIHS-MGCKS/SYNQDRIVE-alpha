@@ -2,6 +2,8 @@ import { HttpException } from '@nestjs/common';
 import { BillingDomainEventType } from '../domain/billing-domain.events';
 import { BillingStripeSyncListenerService } from './billing-stripe-sync.listener.service';
 
+const BILLING_SUB_ID = 'a1b2c3d4-e5f6-4789-a012-3456789abcde';
+
 describe('BillingStripeSyncListenerService', () => {
   const orchestrator = {
     syncOrganizationSubscription: jest.fn(),
@@ -11,6 +13,10 @@ describe('BillingStripeSyncListenerService', () => {
   };
   const configService = {
     get: jest.fn(() => true),
+  };
+
+  const billingMetrics = {
+    recordOutboundSyncPrevented: jest.fn(),
   };
 
   let service: BillingStripeSyncListenerService;
@@ -26,6 +32,7 @@ describe('BillingStripeSyncListenerService', () => {
       publisher as never,
       orchestrator as never,
       configService as never,
+      billingMetrics as never,
     );
     service.onModuleInit();
   });
@@ -35,19 +42,21 @@ describe('BillingStripeSyncListenerService', () => {
   });
 
   it('syncs Stripe subscription after activation event', async () => {
-    orchestrator.syncOrganizationSubscription.mockResolvedValue({ subscriptionId: 'sub-1' });
+    orchestrator.syncOrganizationSubscription.mockResolvedValue({
+      subscriptionId: BILLING_SUB_ID,
+    });
 
     await listener({
       type: BillingDomainEventType.SUBSCRIPTION_ACTIVATED,
       organizationId: 'org-1',
       occurredAt: new Date(),
-      payload: { subscriptionId: 'sub-1', actorUserId: 'admin-1' },
-      correlationId: 'sub-1',
+      payload: { subscriptionId: BILLING_SUB_ID, actorUserId: 'admin-1' },
+      correlationId: BILLING_SUB_ID,
     });
 
     expect(orchestrator.syncOrganizationSubscription).toHaveBeenCalledWith({
       organizationId: 'org-1',
-      subscriptionId: 'sub-1',
+      subscriptionId: BILLING_SUB_ID,
       actorUserId: 'admin-1',
     });
   });
@@ -65,6 +74,7 @@ describe('BillingStripeSyncListenerService', () => {
     });
 
     expect(orchestrator.syncOrganizationSubscription).not.toHaveBeenCalled();
+    expect(billingMetrics.recordOutboundSyncPrevented).toHaveBeenCalledWith('origin_guard');
   });
 
   it('ignores non-lifecycle events', async () => {
@@ -88,7 +98,7 @@ describe('BillingStripeSyncListenerService', () => {
         type: BillingDomainEventType.SUBSCRIPTION_CHANGED,
         organizationId: 'org-1',
         occurredAt: new Date(),
-        payload: { subscriptionId: 'sub-1' },
+        payload: { subscriptionId: BILLING_SUB_ID },
       }),
     ).resolves.toBeUndefined();
   });

@@ -89,6 +89,8 @@ import { StripeWebhookLifecycleAdapterService } from './stripe-webhook-lifecycle
 import { BillingDashboardKpiFinancialReader } from './dashboard-kpi/billing-dashboard-kpi-financial.reader';
 import { BillingDashboardKpiProducerService } from './dashboard-kpi/billing-dashboard-kpi-producer.service';
 import { BillingDashboardKpiReadController } from './dashboard-kpi/billing-dashboard-kpi-read.controller';
+import { BillingStripeMetricsService } from './observability/billing-stripe-metrics.service';
+import { BillingStripeMetricsRefreshService } from './observability/billing-stripe-metrics-refresh.service';
 
 @Module({
   imports: [OutboundEmailModule],
@@ -182,6 +184,8 @@ import { BillingDashboardKpiReadController } from './dashboard-kpi/billing-dashb
     StripeWebhookProcessorService,
     BillingDashboardKpiFinancialReader,
     BillingDashboardKpiProducerService,
+    BillingStripeMetricsService,
+    BillingStripeMetricsRefreshService,
   ],
   exports: [
     BillingService,
@@ -259,6 +263,7 @@ import { BillingDashboardKpiReadController } from './dashboard-kpi/billing-dashb
     StripePaymentLedgerService,
     StripeWebhookProcessorService,
     BillingDashboardKpiProducerService,
+    BillingStripeMetricsService,
   ],
 })
 export class BillingModule {}
