@@ -1,8 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { BillingDomainEvent, BillingDomainEventType } from '../domain/billing-domain.events';
 import { BillingAuditService } from '../billing-audit.service';
+import { SubscriptionChangedOutboxPublisher } from './subscription-changed.publisher';
 
 export type BillingDomainEventListener = (event: BillingDomainEvent) => void | Promise<void>;
+
+export { SubscriptionChangedOutboxPublisher } from './subscription-changed.publisher';
 
 /**
  * Publishes billing domain events for audit and downstream handlers.
@@ -14,6 +17,14 @@ export class BillingEventPublisher {
   private readonly listeners = new Set<BillingDomainEventListener>();
 
   constructor(private readonly audit: BillingAuditService) {}
+
+  /**
+   * Factory for the CBE subscription-changed outbox producer (feature-flagged).
+   * Callers participate in the same Prisma transaction as the lifecycle mutation.
+   */
+  subscriptionChangedOutbox(): SubscriptionChangedOutboxPublisher {
+    return new SubscriptionChangedOutboxPublisher();
+  }
 
   registerListener(listener: BillingDomainEventListener): () => void {
     this.listeners.add(listener);

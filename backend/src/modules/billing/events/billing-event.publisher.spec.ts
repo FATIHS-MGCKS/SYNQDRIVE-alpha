@@ -32,4 +32,9 @@ describe('BillingEventPublisher', () => {
       }),
     );
   });
+
+  it('exposes a subscription-changed outbox producer factory', () => {
+    const outboxProducer = publisher.subscriptionChangedOutbox();
+    expect(outboxProducer.isEnabled()).toBe(false);
+  });
 });
