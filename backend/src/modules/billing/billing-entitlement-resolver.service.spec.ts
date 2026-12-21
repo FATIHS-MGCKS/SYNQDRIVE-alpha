@@ -96,6 +96,10 @@ describe('BillingEntitlementResolver', () => {
     expect(snapshot.baseProduct).toBeNull();
   });
 
+  it('exposes EntitlementBridgeService via lazy composition', () => {
+    expect(resolver.getEntitlementBridge()).toBe(resolver.getEntitlementBridge());
+  });
+
   it('resolves addon entitlements from billing subscription items', async () => {
     items.push({
       id: 'item-addon',
