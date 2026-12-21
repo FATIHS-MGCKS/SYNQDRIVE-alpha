@@ -1,0 +1,16 @@
+{
+  "id": "evt_sandbox_sub_deleted_001",
+  "object": "event",
+  "type": "customer.subscription.deleted",
+  "created": 1752614400,
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "sub_sandbox_deleted_001",
+      "object": "subscription",
+      "customer": "cus_sandbox_001",
+      "status": "canceled",
+      "metadata": { "synqdriveOrganizationId": "org-sandbox-billing-e2e", "organizationId": "org-sandbox-billing-e2e" }
+    }
+  }
+}

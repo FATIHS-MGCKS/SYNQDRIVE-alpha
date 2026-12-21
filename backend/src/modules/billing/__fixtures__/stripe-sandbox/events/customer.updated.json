@@ -1,0 +1,17 @@
+{
+  "id": "evt_sandbox_customer_updated_001",
+  "object": "event",
+  "type": "customer.updated",
+  "created": 1752614400,
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "cus_sandbox_001",
+      "object": "customer",
+      "metadata": {
+        "synqdriveOrganizationId": "org-sandbox-billing-e2e",
+        "organizationId": "org-sandbox-billing-e2e"
+      }
+    }
+  }
+}

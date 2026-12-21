@@ -1,0 +1,16 @@
+{
+  "id": "evt_sandbox_seti_failed_001",
+  "object": "event",
+  "type": "setup_intent.setup_failed",
+  "created": 1752614400,
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "seti_sandbox_failed_001",
+      "object": "setup_intent",
+      "customer": "cus_sandbox_001",
+      "status": "requires_payment_method",
+      "metadata": { "synqdriveOrganizationId": "org-sandbox-billing-e2e", "organizationId": "org-sandbox-billing-e2e" }
+    }
+  }
+}

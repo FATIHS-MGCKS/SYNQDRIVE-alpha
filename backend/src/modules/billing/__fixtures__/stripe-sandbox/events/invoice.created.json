@@ -1,0 +1,17 @@
+{
+  "id": "evt_sandbox_invoice_created_001",
+  "object": "event",
+  "type": "invoice.created",
+  "created": 1752614400,
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "in_sandbox_created_001",
+      "object": "invoice",
+      "customer": "cus_sandbox_001",
+      "subscription": "sub_sandbox_001",
+      "status": "draft",
+      "metadata": { "synqdriveOrganizationId": "org-sandbox-billing-e2e" }
+    }
+  }
+}

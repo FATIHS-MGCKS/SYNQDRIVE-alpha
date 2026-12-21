@@ -1,4 +1,10 @@
+import { BadRequestException } from '@nestjs/common';
 import Stripe from 'stripe';
+import { StripeEnvironmentService } from '@shared/stripe/stripe-environment.service';
+import {
+  STRIPE_ENVIRONMENT_ERROR,
+  StripeEnvironmentViolationError,
+} from '@shared/stripe/stripe-environment.util';
 import {
   isSupportedStripeBillingWebhookEvent,
   StripeBillingWebhookEventType,
@@ -77,3 +83,74 @@ export function sanitizeSafePayload(
 ): Record<string, unknown> {
   return { ...payload };
 }
+
+export const STORED_WEBHOOK_REPLAY_EVENT_KEY = 'event' as const;
+
+export interface StoredWebhookReplaySnapshot {
+  id: string;
+  type: string;
+  created: number;
+  livemode: boolean;
+  data: { object: Record<string, unknown> };
+}
+
+/** Persist summary fields plus a replayable Stripe event snapshot (F006). */
+export function buildStoredWebhookSafePayload(
+  event: Stripe.Event,
+  organizationId: string | null = null,
+): Record<string, unknown> {
+  const summary = buildSafeStripeWebhookPayload(event, organizationId);
+  const object = event.data.object as unknown as Record<string, unknown>;
+  return {
+    ...sanitizeSafePayload(summary),
+    [STORED_WEBHOOK_REPLAY_EVENT_KEY]: {
+      id: event.id,
+      type: event.type,
+      created: event.created,
+      livemode: event.livemode,
+      data: { object },
+    } satisfies StoredWebhookReplaySnapshot,
+  };
+}
+
+export function parseReplayableStripeEvent(safePayload: unknown): Stripe.Event | null {
+  if (!safePayload || typeof safePayload !== 'object') {
+    return null;
+  }
+  const record = safePayload as Record<string, unknown>;
+  const snapshot = record[STORED_WEBHOOK_REPLAY_EVENT_KEY];
+  if (!snapshot || typeof snapshot !== 'object') {
+    return null;
+  }
+  const event = snapshot as StoredWebhookReplaySnapshot;
+  if (!event.id || !event.type || !event.data?.object) {
+    return null;
+  }
+  return event as unknown as Stripe.Event;
+}
+
+/**
+ * Map livemode mismatch to HTTP 400 — configuration error; Stripe should not retry (F019).
+ * UNVERIFIED_RISK retained until provider retry evidence is captured.
+ */
+export function assertBillingWebhookLivemodeOrThrow(
+  stripeEnvironment: StripeEnvironmentService,
+  livemode: boolean,
+): void {
+  try {
+    stripeEnvironment.assertWebhookLivemode(livemode);
+  } catch (error) {
+    if (
+      error instanceof StripeEnvironmentViolationError &&
+      error.code === STRIPE_ENVIRONMENT_ERROR.WEBHOOK_LIVEMODE_MISMATCH
+    ) {
+      throw new BadRequestException({
+        code: STRIPE_ENVIRONMENT_ERROR.WEBHOOK_LIVEMODE_MISMATCH,
+        message: error.message,
+        stripeShouldRetry: false,
+      });
+    }
+    throw error;
+  }
+}
+

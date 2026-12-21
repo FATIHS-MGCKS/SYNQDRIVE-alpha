@@ -22,9 +22,9 @@ import {
   isSupportedStripeBillingWebhookEvent,
 } from './domain/stripe-webhook-matrix';
 import {
-  buildSafeStripeWebhookPayload,
+  assertBillingWebhookLivemodeOrThrow,
+  buildStoredWebhookSafePayload,
   extractStripeObjectId,
-  sanitizeSafePayload,
 } from './stripe-webhook.util';
 export interface StripeWebhookIngestResult {
   received: boolean;
@@ -86,7 +86,7 @@ export class StripeWebhookService {
   }
 
   private assertWebhookLivemodeMatchesRuntime(event: Stripe.Event): void {
-    this.stripeEnvironment.assertWebhookLivemode(event.livemode);
+    assertBillingWebhookLivemodeOrThrow(this.stripeEnvironment, event.livemode);
   }
 
   async ingestRawWebhook(
@@ -97,9 +97,7 @@ export class StripeWebhookService {
     this.assertWebhookLivemodeMatchesRuntime(event);
     const payloadHash = hashStripeWebhookPayload(rawBody);
     const organizationId = await this.dispatcher.resolveOrganizationId(event);
-    const safePayload = sanitizeSafePayload(
-      buildSafeStripeWebhookPayload(event, organizationId),
-    );
+    const safePayload = buildStoredWebhookSafePayload(event, organizationId);
 
     const existing = await this.prisma.stripeWebhookEvent.findUnique({
       where: { stripeEventId: event.id },

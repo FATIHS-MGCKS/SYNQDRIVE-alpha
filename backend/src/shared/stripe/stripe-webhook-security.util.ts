@@ -53,10 +53,29 @@ export function constructVerifiedStripeEvent(
   );
 }
 
-export function isTerminalBillingWebhookStatus(status: StripeWebhookEventStatus): boolean {
+/** Terminal for successful completion — duplicate Stripe deliveries are no-ops. */
+export function isHardTerminalBillingWebhookStatus(
+  status: StripeWebhookEventStatus,
+): boolean {
   return (
     status === StripeWebhookEventStatus.PROCESSED ||
-    status === StripeWebhookEventStatus.IGNORED ||
+    status === StripeWebhookEventStatus.IGNORED
+  );
+}
+
+/**
+ * Legacy alias: UNRESOLVED_MAPPING is recoverable (F007) and must not block retries.
+ */
+export function isTerminalBillingWebhookStatus(status: StripeWebhookEventStatus): boolean {
+  return isHardTerminalBillingWebhookStatus(status);
+}
+
+export function isRecoverableBillingWebhookStatus(
+  status: StripeWebhookEventStatus,
+): boolean {
+  return (
+    status === StripeWebhookEventStatus.RECEIVED ||
+    status === StripeWebhookEventStatus.FAILED ||
     status === StripeWebhookEventStatus.UNRESOLVED_MAPPING
   );
 }
@@ -132,6 +151,16 @@ export function resolveConnectWebhookIngestAction(params: {
   }
 
   return 'retry';
+}
+
+export function resolveStripeWebhookReplayEnabled(raw: string | undefined | null): boolean {
+  return raw?.trim().toLowerCase() !== 'false';
+}
+
+export function resolveStripeWebhookMappingRetryEnabled(
+  raw: string | undefined | null,
+): boolean {
+  return raw?.trim().toLowerCase() !== 'false';
 }
 
 export function formatStripeWebhookLog(

@@ -3,6 +3,8 @@ import {
   mapStripeDisputeStatus,
   requiresOrganizationMapping,
   shouldApplyOutOfOrderUpdate,
+  STRIPE_BILLING_WEBHOOK_EVENT_TYPES,
+  STRIPE_BILLING_WEBHOOK_FIXTURE_FILES,
 } from './stripe-webhook-matrix';
 
 describe('stripe-webhook-matrix domain', () => {
@@ -57,5 +59,12 @@ describe('stripe-webhook-matrix domain', () => {
     expect(mapStripeDisputeStatus('warning_needs_response')).toBe('WARNING_NEEDS_RESPONSE');
     expect(mapStripeDisputeStatus('won')).toBe('WON');
     expect(mapStripeDisputeStatus('charge_refunded')).toBe('CHARGE_REFUNDED');
+  });
+
+  it('covers all 23 matrix types with fixture registry entries (F025)', () => {
+    expect(STRIPE_BILLING_WEBHOOK_EVENT_TYPES).toHaveLength(23);
+    for (const eventType of STRIPE_BILLING_WEBHOOK_EVENT_TYPES) {
+      expect(STRIPE_BILLING_WEBHOOK_FIXTURE_FILES[eventType]?.length).toBeGreaterThan(0);
+    }
   });
 });

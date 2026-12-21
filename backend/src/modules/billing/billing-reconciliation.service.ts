@@ -22,6 +22,7 @@ import { StripeCatalogMappingService } from './stripe-catalog-mapping.service';
 import { StripePaymentMethodService } from './stripe-payment-method.service';
 import { BillingAuditService } from './billing-audit.service';
 import { BillingMonitoringService } from './billing-monitoring.service';
+import { StripeWebhookProcessorService } from './stripe-webhook.processor';
 import { resolveStripeModeFromSecretKey } from './migration/billing-legacy-backfill.util';
 import {
   BILLING_RECONCILIATION_DEFAULT_BATCH_SIZE,
@@ -80,6 +81,7 @@ export class BillingReconciliationService {
     private readonly paymentMethods: StripePaymentMethodService,
     private readonly audit: BillingAuditService,
     private readonly monitoring: BillingMonitoringService,
+    private readonly webhookProcessor: StripeWebhookProcessorService,
   ) {}
 
   async runBatch(
@@ -433,9 +435,16 @@ export class BillingReconciliationService {
         this.paymentMethods.syncPaymentMethods(drift.organizationId),
       );
     } else if (drift.driftType === BillingReconciliationDriftType.STUCK_WEBHOOK) {
+      const stripeEventId = drift.stripeValue?.trim();
+      if (!stripeEventId) {
+        throw new BadRequestException({
+          code: BillingReconciliationErrorCode.NOT_AUTO_FIXABLE,
+          message: 'STUCK_WEBHOOK drift is missing stripe event id',
+        });
+      }
       await this.prisma.stripeWebhookEvent.updateMany({
         where: {
-          stripeEventId: drift.stripeValue ?? undefined,
+          stripeEventId,
           status: { in: [StripeWebhookEventStatus.FAILED, StripeWebhookEventStatus.RECEIVED] },
         },
         data: {
@@ -444,6 +453,7 @@ export class BillingReconciliationService {
           errorMessage: null,
         },
       });
+      await this.webhookProcessor.processStoredEvent(stripeEventId);
     } else {
       throw new BadRequestException({
         code: BillingReconciliationErrorCode.NOT_AUTO_FIXABLE,

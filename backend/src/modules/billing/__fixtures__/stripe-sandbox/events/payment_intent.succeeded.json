@@ -1,0 +1,18 @@
+{
+  "id": "evt_sandbox_pi_succeeded_001",
+  "object": "event",
+  "type": "payment_intent.succeeded",
+  "created": 1752614400,
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "pi_sandbox_succeeded_001",
+      "object": "payment_intent",
+      "customer": "cus_sandbox_001",
+      "status": "succeeded",
+      "amount": 3000,
+      "currency": "eur",
+      "metadata": { "synqdriveOrganizationId": "org-sandbox-billing-e2e" }
+    }
+  }
+}

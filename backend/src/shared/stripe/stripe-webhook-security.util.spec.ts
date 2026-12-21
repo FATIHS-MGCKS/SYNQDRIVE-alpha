@@ -20,13 +20,25 @@ describe('stripe-webhook-security.util', () => {
     expect(hashStripeWebhookPayload(body)).toBe(hashStripeWebhookPayload(body));
   });
 
-  it('treats billing terminal statuses as non-retryable', () => {
+  it('treats only processed/ignored billing statuses as terminal (F007)', () => {
     expect(isTerminalBillingWebhookStatus(StripeWebhookEventStatus.PROCESSED)).toBe(true);
     expect(isTerminalBillingWebhookStatus(StripeWebhookEventStatus.IGNORED)).toBe(true);
     expect(isTerminalBillingWebhookStatus(StripeWebhookEventStatus.UNRESOLVED_MAPPING)).toBe(
-      true,
+      false,
     );
     expect(isTerminalBillingWebhookStatus(StripeWebhookEventStatus.FAILED)).toBe(false);
+  });
+
+  it('retries unresolved mapping on duplicate delivery', () => {
+    expect(
+      resolveBillingWebhookIngestAction({
+        existing: {
+          status: StripeWebhookEventStatus.UNRESOLVED_MAPPING,
+          payloadHash: 'abc',
+        },
+        payloadHash: 'abc',
+      }),
+    ).toBe('retry');
   });
 
   it('treats connect terminal statuses as non-retryable', () => {
