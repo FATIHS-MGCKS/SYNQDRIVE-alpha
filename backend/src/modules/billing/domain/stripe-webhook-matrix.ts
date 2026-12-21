@@ -127,3 +127,39 @@ export function isDisputeClosedStatus(
 ): boolean {
   return status === 'WON' || status === 'LOST' || status === 'CHARGE_REFUNDED';
 }
+
+/** ACC-F025 — every matrix event type has at least one sandbox fixture file. */
+export const STRIPE_BILLING_WEBHOOK_FIXTURE_FILES: Record<
+  StripeBillingWebhookEventType,
+  readonly string[]
+> = {
+  'customer.subscription.created': ['customer.subscription.created.json'],
+  'customer.subscription.updated': [
+    'customer.subscription.updated-trial.json',
+    'customer.subscription.updated-cancel-at-period-end.json',
+  ],
+  'customer.subscription.deleted': ['customer.subscription.deleted.json'],
+  'customer.subscription.trial_will_end': ['customer.subscription.trial_will_end.json'],
+  'invoice.created': ['invoice.created.json'],
+  'invoice.finalized': ['invoice.finalized.json'],
+  'invoice.paid': ['invoice.paid.json'],
+  'invoice.payment_failed': ['invoice.payment_failed.json'],
+  'invoice.voided': ['invoice.voided.json'],
+  'invoice.marked_uncollectible': ['invoice.marked_uncollectible.json'],
+  'payment_intent.succeeded': ['payment_intent.succeeded.json'],
+  'payment_intent.payment_failed': ['payment_intent.payment_failed.json'],
+  'setup_intent.succeeded': [
+    'setup_intent.succeeded-card.json',
+    'setup_intent.succeeded-sepa.json',
+  ],
+  'setup_intent.setup_failed': ['setup_intent.setup_failed.json'],
+  'payment_method.attached': ['payment_method.attached.json'],
+  'payment_method.detached': ['payment_method.detached.json'],
+  'payment_method.updated': ['payment_method.updated.json'],
+  'payment_method.automatically_updated': ['payment_method.automatically_updated.json'],
+  'charge.refunded': ['charge.refunded-full.json', 'charge.refunded-partial.json'],
+  'credit_note.created': ['credit_note.created.json'],
+  'charge.dispute.created': ['charge.dispute.created.json'],
+  'charge.dispute.closed': ['charge.dispute.closed.json'],
+  'customer.updated': ['customer.updated.json'],
+};

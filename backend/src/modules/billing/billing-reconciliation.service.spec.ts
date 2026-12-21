@@ -188,6 +188,7 @@ describe('BillingReconciliationService', () => {
       paymentMethodService as any,
       audit as any,
       monitoring as any,
+      { processStoredEvent: jest.fn().mockResolvedValue('processed') } as any,
     );
   });
 

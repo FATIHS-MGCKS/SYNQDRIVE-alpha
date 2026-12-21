@@ -8,7 +8,11 @@ import {
   resolveStripeRequiredInProduction,
   validateStripeStartupPolicyOrThrow,
 } from '@shared/stripe/stripe-startup-policy.util';
-import { DEFAULT_STRIPE_WEBHOOK_TOLERANCE_SECONDS } from '@shared/stripe/stripe-webhook-security.util';
+import {
+  DEFAULT_STRIPE_WEBHOOK_TOLERANCE_SECONDS,
+  resolveStripeWebhookMappingRetryEnabled,
+  resolveStripeWebhookReplayEnabled,
+} from '@shared/stripe/stripe-webhook-security.util';
 
 export default registerAs('stripe', () => {
   const nodeEnv = process.env.NODE_ENV || 'development';
@@ -65,6 +69,12 @@ export default registerAs('stripe', () => {
       : DEFAULT_STRIPE_WEBHOOK_TOLERANCE_SECONDS,
     configured: Boolean(secretKey),
     webhookConfigured: Boolean(webhookSecret),
+    webhookReplayEnabled: resolveStripeWebhookReplayEnabled(
+      process.env.STRIPE_WEBHOOK_REPLAY_ENABLED,
+    ),
+    webhookMappingRetryEnabled: resolveStripeWebhookMappingRetryEnabled(
+      process.env.STRIPE_WEBHOOK_MAPPING_RETRY_ENABLED,
+    ),
     connectWebhookConfigured: Boolean(connectWebhookSecret),
     environment: environment.explicitEnvironment ?? environment.runtimeEnvironment,
     explicitEnvironmentSetting: process.env.STRIPE_ENVIRONMENT?.trim() || null,

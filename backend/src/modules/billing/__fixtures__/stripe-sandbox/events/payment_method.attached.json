@@ -1,0 +1,16 @@
+{
+  "id": "evt_sandbox_pm_attached_001",
+  "object": "event",
+  "type": "payment_method.attached",
+  "created": 1752614400,
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "pm_sandbox_attached_001",
+      "object": "payment_method",
+      "customer": "cus_sandbox_001",
+      "type": "card",
+      "metadata": { "synqdriveOrganizationId": "org-sandbox-billing-e2e" }
+    }
+  }
+}

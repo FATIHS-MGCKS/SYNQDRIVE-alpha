@@ -1,0 +1,17 @@
+{
+  "id": "evt_sandbox_dispute_closed_001",
+  "object": "event",
+  "type": "charge.dispute.closed",
+  "created": 1752614400,
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "dp_sandbox_closed_001",
+      "object": "dispute",
+      "charge": "ch_sandbox_001",
+      "amount": 3000,
+      "status": "won",
+      "metadata": { "synqdriveOrganizationId": "org-sandbox-billing-e2e" }
+    }
+  }
+}

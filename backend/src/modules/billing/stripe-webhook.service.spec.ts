@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { STRIPE_ENVIRONMENT_ERROR } from '@shared/stripe/stripe-environment.util';
 import { ConfigService } from '@nestjs/config';
 import { Prisma, StripeWebhookEventStatus } from '@prisma/client';
 import { StripeWebhookService } from './stripe-webhook.service';
@@ -76,11 +77,12 @@ describe('StripeWebhookService ingest', () => {
       data: { object: { id: 'in_live' } },
     });
 
-    // Environment mismatch is enforced by the shared Stripe environment authority
-    // (StripeEnvironmentViolationError / STRIPE_WEBHOOK_LIVEMODE_MISMATCH), not a generic 400.
+  // F019 — explicit HttpException; Stripe should not retry config/livemode mismatches.
     await expect(service.ingestRawWebhook(Buffer.from('{}'), 'sig')).rejects.toMatchObject({
-      name: 'StripeEnvironmentViolationError',
-      code: 'STRIPE_WEBHOOK_LIVEMODE_MISMATCH',
+      response: {
+        code: STRIPE_ENVIRONMENT_ERROR.WEBHOOK_LIVEMODE_MISMATCH,
+        stripeShouldRetry: false,
+      },
     });
     expect(dispatcher.dispatch).not.toHaveBeenCalled();
   });
@@ -255,6 +257,33 @@ describe('StripeWebhookService ingest', () => {
 
     await service.ingestRawWebhook(Buffer.from('{}'), 'sig');
 
+    expect(dispatcher.dispatch).toHaveBeenCalled();
+  });
+
+  it('retries UNRESOLVED_MAPPING events on Stripe redelivery (ACC-F007)', async () => {
+    stripeMock.webhooks.constructEvent.mockReturnValue({
+      id: 'evt_unmap_retry',
+      type: 'customer.subscription.updated',
+      created: 1,
+      livemode: false,
+      data: { object: { id: 'sub_x', customer: 'cus_1', status: 'active' } },
+    });
+    prisma.stripeWebhookEvent.findUnique.mockResolvedValue({
+      stripeEventId: 'evt_unmap_retry',
+      status: StripeWebhookEventStatus.UNRESOLVED_MAPPING,
+      retryCount: 1,
+      payloadHash: EMPTY_BODY_HASH,
+      organizationId: null,
+    });
+    prisma.stripeWebhookEvent.update.mockResolvedValue({ retryCount: 2 });
+    dispatcher.dispatch.mockResolvedValue({
+      outcome: 'processed',
+      organizationId: 'org-1',
+    });
+
+    const result = await service.ingestRawWebhook(Buffer.from('{}'), 'sig');
+
+    expect(result.status).toBe('processed');
     expect(dispatcher.dispatch).toHaveBeenCalled();
   });
 

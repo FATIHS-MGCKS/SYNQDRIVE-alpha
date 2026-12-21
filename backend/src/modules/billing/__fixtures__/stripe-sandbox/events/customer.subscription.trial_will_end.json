@@ -1,0 +1,16 @@
+{
+  "id": "evt_sandbox_sub_trial_end_001",
+  "object": "event",
+  "type": "customer.subscription.trial_will_end",
+  "created": 1752614400,
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "sub_sandbox_trial_001",
+      "object": "subscription",
+      "customer": "cus_sandbox_001",
+      "status": "trialing",
+      "metadata": { "synqdriveOrganizationId": "org-sandbox-billing-e2e", "organizationId": "org-sandbox-billing-e2e" }
+    }
+  }
+}
