@@ -4,10 +4,10 @@
   "current_phase": "PDI-P4",
   "open_prs": [
     {
-      "id": "PDI-PR-004A-SERIALIZER",
-      "tasks": ["PDI-T-401"],
+      "id": "PDI-PR-004B-INTEL-MFA",
+      "tasks": ["PDI-T-402"],
       "url": "pending",
-      "branch": "cursor/pdi-pr-004a-serializer-5d61",
+      "branch": "cursor/pdi-pr-004b-intel-mfa-9b9c",
       "head_sha": "pending",
       "ci_status": "pending"
     }
@@ -24,21 +24,27 @@
       "tasks": ["PDI-T-301", "PDI-T-302", "PDI-T-303"],
       "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2859",
       "merge_sha": "48e72912ca121a8d05bf17eb172ab40ae4f1cf92"
+    },
+    {
+      "id": "PDI-PR-004A-SERIALIZER",
+      "tasks": ["PDI-T-401"],
+      "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2862",
+      "merge_sha": "821298481e30f35b3ca9cd738fa6b746c5e8f364"
     }
   ],
   "blocking_findings": [],
   "dependency_status": {
-    "PDI-TD-IAM-PLATE-001": "MONITORING_DEFAULT_DENY_SERIALIZER_IN_PROGRESS",
-    "PDI-TD-IAM-MFA-001": "DEPENDENCY_HOLD",
+    "PDI-TD-IAM-PLATE-001": "MONITORING_DEFAULT_DENY_SERIALIZER_SHIPPED",
+    "PDI-TD-IAM-MFA-001": "STEP_UP_WIRED_MASTER_AUDIT_EXPORT_PENDING_IAM_GA_ATTESTATION",
     "PDI-TD-VO-SEARCH-001": "DEPENDENCY_HOLD"
   },
-  "last_main_verified_sha": "48e72912ca121a8d05bf17eb172ab40ae4f1cf92",
+  "last_main_verified_sha": "821298481e30f35b3ca9cd738fa6b746c5e8f364",
   "coordinator_agent_id": "bc-01a2965e-ad5f-72e2-b9ba-6a6d8d37705d",
   "normative_bundle_sha256": "9171603406d4e609f24353696ca41f241bd86e3ee87f852b95c8804803d4fcf1",
   "normative_bundle_verified": "unchanged; zero diffs in 14-file manifest on branch base",
   "limitation_notes": [
-    "PDI-PR-004A monitoring serializer only; search surfaces follow PDI-PR-004C.",
+    "Intelligence panel GA certification still requires IAM formal attestation per lifecycle definitions.",
     "Coordinator merges when gates pass; worker does not merge."
   ],
-  "updated_at": "2026-12-21T07:45:00Z"
+  "updated_at": "2026-12-21T09:00:00Z"
 }

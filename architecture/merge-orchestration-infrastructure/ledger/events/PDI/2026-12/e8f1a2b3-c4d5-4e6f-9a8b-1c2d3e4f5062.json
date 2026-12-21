@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "e8f1a2b3-c4d5-4e6f-9a8b-1c2d3e4f5062",
+  "workstream_id": "PDI",
+  "occurred_at": "2026-12-21T08:55:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PDI-P4-PR-004B-INTEL-MFA-OPEN",
+      "2026-12-21",
+      "Physical Device Inventory (`AUDIT_IN_PROGRESS`)",
+      "PR pending",
+      "`PDI-PR-004B-INTEL-MFA`; branch `cursor/pdi-pr-004b-intel-mfa-9b9c`; task PDI-T-402",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Intelligence read MFA step-up (`MASTER_AUDIT_EXPORT`); security metadata tests",
+      "[`physical-device-inventory/evidence/PDI_P4_PR004B_INTEL_MFA_IMPLEMENTATION_EVIDENCE.md`](../../physical-device-inventory/evidence/PDI_P4_PR004B_INTEL_MFA_IMPLEMENTATION_EVIDENCE.md)",
+      "`npm test -- pdi-master-intelligence-read.controller.security.spec.ts`",
+      "Independent review in Project store; Coordinator merge"
+    ]
+  },
+  "refs": [
+    "architecture/physical-device-inventory/evidence/PDI_P4_PR004B_INTEL_MFA_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/physical-device-inventory/pdi-master-intelligence-read.controller.ts",
+    "backend/src/modules/physical-device-inventory/pdi-master-intelligence-read.controller.security.spec.ts"
+  ]
+}

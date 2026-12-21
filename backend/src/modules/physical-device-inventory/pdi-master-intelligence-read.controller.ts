@@ -1,13 +1,18 @@
 import { BadRequestException, Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { Roles } from '@shared/decorators/roles.decorator';
 import { RolesGuard } from '@shared/auth/roles.guard';
+import { MasterAdminMfaGuard } from '@shared/auth/master-admin-mfa.guard';
+import { RequireMasterAdminMfa } from '@shared/decorators/require-master-admin-mfa.decorator';
+import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
 import { PdiMasterIntelligenceReadService } from './pdi-master-intelligence-read.service';
 
 /**
- * Read-only Master Admin PDI device intelligence (PR4). No provisioning writes, no MFA step-up.
+ * Read-only Master Admin PDI device intelligence (PR4). Sensitive reads require IAM step-up
+ * (`MASTER_AUDIT_EXPORT` per PDI-DEC-SEC-GAP-002 / PDI-T-402) when Master Admin MFA flags are enforced.
  */
 @Controller('admin/master-intelligence/pdi')
-@UseGuards(RolesGuard)
+@UseGuards(RolesGuard, MasterAdminMfaGuard)
+@RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_AUDIT_EXPORT)
 @Roles('MASTER_ADMIN')
 export class PdiMasterIntelligenceReadController {
   constructor(private readonly reads: PdiMasterIntelligenceReadService) {}
