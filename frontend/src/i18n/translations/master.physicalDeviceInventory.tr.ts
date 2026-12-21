@@ -174,4 +174,12 @@ export const masterPhysicalDeviceInventoryTr = {
   'master.physicalDeviceInventory.audit.RETIRE': 'Hurdaya ayrıldı',
   'master.physicalDeviceInventory.assignment.INVENTORY_INTAKE': 'Envanter girişi',
   'master.physicalDeviceInventory.assignment.INSTALL': 'Araç kurulumu',
+  'master.physicalDeviceInventory.drawer.section.identityAlignment': 'Kimlik hizalaması',
+  'master.physicalDeviceInventory.drawer.section.hardware': 'Donanım meta verileri',
+  'master.physicalDeviceInventory.drawer.identityAlignment.notEvaluated':
+    'Değerlendirilmedi (cihaz kurulu R1 izleme kapsamında değil).',
+  'master.physicalDeviceInventory.drawer.field.identityEvidence': 'Kimlik kanıtı özeti',
+  'master.physicalDeviceInventory.drawer.field.manufacturer': 'Üretici',
+  'master.physicalDeviceInventory.drawer.history.sort.event': 'Olay',
+  'master.physicalDeviceInventory.drawer.history.sort.date': 'Tarih',
 };

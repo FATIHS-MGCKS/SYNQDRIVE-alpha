@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { DetailDrawer, StatusChip } from '../../components/patterns';
@@ -12,7 +12,11 @@ import { Textarea } from '../../components/ui/textarea';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { api } from '../../lib/api';
 import { getStoredUser } from '../../lib/auth';
-import type { PhysicalDeviceDetailDto } from '../../lib/physical-device-inventory.types';
+import type {
+  PdiIdentityMonitoringDeviceRowDto,
+  PhysicalDeviceDetailDto,
+} from '../../lib/physical-device-inventory.types';
+import { cn } from '../../components/ui/utils';
 import { PhysicalDeviceIntelligencePanel } from './PhysicalDeviceIntelligencePanel';
 import { PdiVehicleInstallTypeahead } from './PdiVehicleInstallTypeahead';
 
@@ -35,6 +39,29 @@ interface PhysicalDeviceDetailDrawerProps {
   onUpdated: () => void;
   returnFocusRef?: RefObject<HTMLElement | null>;
   onNavigateView?: (view: string, params?: Record<string, string>) => void;
+  identityMonitoring?: PdiIdentityMonitoringDeviceRowDto | null;
+  identityEvaluatedAt?: string | null;
+}
+
+type HistorySortKey = 'date' | 'label';
+
+function EntityNavChip({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick?: () => void;
+}) {
+  if (!onClick) {
+    return <StatusChip tone="neutral">{label}</StatusChip>;
+  }
+  return (
+    <button type="button" onClick={onClick} className="inline-flex max-w-full">
+      <StatusChip tone="neutral" className="cursor-pointer hover:bg-muted">
+        {label}
+      </StatusChip>
+    </button>
+  );
 }
 
 export function PhysicalDeviceDetailDrawer({
@@ -44,6 +71,8 @@ export function PhysicalDeviceDetailDrawer({
   onUpdated,
   returnFocusRef,
   onNavigateView,
+  identityMonitoring = null,
+  identityEvaluatedAt = null,
 }: PhysicalDeviceDetailDrawerProps) {
   const { t, locale } = useLanguage();
   const [loading, setLoading] = useState(false);
@@ -65,6 +94,14 @@ export function PhysicalDeviceDetailDrawer({
   const [retireReason, setRetireReason] = useState('');
   const [retireConfirm, setRetireConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [auditSort, setAuditSort] = useState<{ key: HistorySortKey; desc: boolean }>({
+    key: 'date',
+    desc: true,
+  });
+  const [assignmentSort, setAssignmentSort] = useState<{ key: HistorySortKey; desc: boolean }>({
+    key: 'date',
+    desc: true,
+  });
   const uninstallIdempotencyKey = useRef(crypto.randomUUID());
   const returnIdempotencyKey = useRef(crypto.randomUUID());
   const defectiveIdempotencyKey = useRef(crypto.randomUUID());
@@ -264,6 +301,48 @@ export function PhysicalDeviceDetailDrawer({
     detail?.currentVehicle?.displayLabel ??
     (detail?.currentVehicleId ? detail.currentVehicleId : null);
 
+  const ownerLabel =
+    detail?.ownerOrganization?.displayName ??
+    (detail?.ownerOrganizationId
+      ? detail.ownerOrganizationId
+      : detail
+        ? t('master.physicalDeviceInventory.ownerPlatform')
+        : null);
+
+  const sortedAudit = useMemo(() => {
+    if (!detail) return [];
+    const rows = [...detail.auditHistory];
+    rows.sort((a, b) => {
+      const cmp =
+        auditSort.key === 'date'
+          ? new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+          : pdiAuditEventLabel(t, a.eventKind).localeCompare(
+              pdiAuditEventLabel(t, b.eventKind),
+            );
+      return auditSort.desc ? -cmp : cmp;
+    });
+    return rows;
+  }, [auditSort, detail, t]);
+
+  const sortedAssignments = useMemo(() => {
+    if (!detail) return [];
+    const rows = [...detail.assignmentHistory];
+    rows.sort((a, b) => {
+      const cmp =
+        assignmentSort.key === 'date'
+          ? new Date(a.effectiveFrom).getTime() - new Date(b.effectiveFrom).getTime()
+          : pdiAssignmentKindLabel(t, a.assignmentKind).localeCompare(
+              pdiAssignmentKindLabel(t, b.assignmentKind),
+            );
+      return assignmentSort.desc ? -cmp : cmp;
+    });
+    return rows;
+  }, [assignmentSort, detail, t]);
+
+  const showVerifyFooter =
+    detail?.identityStatus === 'NEEDS_CLARIFICATION' && detail.modelCode === 'RUPTELA_R1';
+  const showInstallFooter = Boolean(detail?.installEligible);
+
   return (
     <DetailDrawer
       open={open && !!deviceId}
@@ -282,9 +361,31 @@ export function PhysicalDeviceDetailDrawer({
       closeLabel={t('master.physicalDeviceInventory.drawer.close')}
       returnFocusRef={returnFocusRef}
       footer={
-        <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-          {t('common.cancel')}
-        </Button>
+        <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+          {showVerifyFooter ? (
+            <Button
+              type="button"
+              size="sm"
+              disabled={submitting || !reconcileVehicleId}
+              onClick={() => void handleVerify()}
+            >
+              {t('master.physicalDeviceInventory.verifySubmit')}
+            </Button>
+          ) : null}
+          {showInstallFooter ? (
+            <Button
+              type="button"
+              size="sm"
+              disabled={submitting || !installVehicleId || !installConfirm}
+              onClick={() => void handleInstall()}
+            >
+              {t('master.physicalDeviceInventory.installSubmit')}
+            </Button>
+          ) : null}
+          <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+            {t('common.cancel')}
+          </Button>
+        </div>
       }
     >
       {loading || !detail ? (
@@ -353,10 +454,21 @@ export function PhysicalDeviceDetailDrawer({
               <div>
                 <dt className="text-muted-foreground">{t('master.physicalDeviceInventory.ownerOrg')}</dt>
                 <dd>
-                  {detail.ownerOrganization?.displayName ??
-                    (detail.ownerOrganizationId
-                      ? detail.ownerOrganizationId
-                      : t('master.physicalDeviceInventory.ownerPlatform'))}
+                  {ownerLabel ? (
+                    <EntityNavChip
+                      label={ownerLabel}
+                      onClick={
+                        detail.ownerOrganizationId && onNavigateView
+                          ? () =>
+                              onNavigateView('organizations', {
+                                orgId: detail.ownerOrganizationId!,
+                              })
+                          : undefined
+                      }
+                    />
+                  ) : (
+                    '—'
+                  )}
                 </dd>
               </div>
               <div>
@@ -387,7 +499,104 @@ export function PhysicalDeviceDetailDrawer({
               {detail.assignedOrganization?.displayName ? (
                 <div>
                   <dt className="text-muted-foreground">{t('master.physicalDeviceInventory.col.assignedOrg')}</dt>
-                  <dd>{detail.assignedOrganization.displayName}</dd>
+                  <dd>
+                    <EntityNavChip
+                      label={detail.assignedOrganization.displayName}
+                      onClick={
+                        detail.assignedOrganization.organizationId && onNavigateView
+                          ? () =>
+                              onNavigateView('organizations', {
+                                orgId: detail.assignedOrganization!.organizationId,
+                              })
+                          : undefined
+                      }
+                    />
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+          </section>
+
+          <section aria-labelledby="pdi-section-identity-alignment">
+            <h3
+              id="pdi-section-identity-alignment"
+              className="mb-2 text-xs font-semibold uppercase text-muted-foreground"
+            >
+              {t('master.physicalDeviceInventory.drawer.section.identityAlignment')}
+            </h3>
+            {identityMonitoring ? (
+              <dl className="grid gap-2 text-xs">
+                <div>
+                  <dt className="text-muted-foreground">
+                    {t('master.physicalDeviceInventory.monitoring.col.status')}
+                  </dt>
+                  <dd
+                    className={cn(
+                      'font-medium',
+                      identityMonitoring.identityStatus === 'MATCH'
+                        ? 'text-emerald-700 dark:text-emerald-300'
+                        : 'text-amber-800 dark:text-amber-200',
+                    )}
+                  >
+                    {t(
+                      `master.physicalDeviceInventory.monitoring.status.${identityMonitoring.identityStatus}`,
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">
+                    {t('master.physicalDeviceInventory.monitoring.col.expected')}
+                  </dt>
+                  <dd>{identityMonitoring.expectedSerialMasked}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">
+                    {t('master.physicalDeviceInventory.monitoring.col.observed')}
+                  </dt>
+                  <dd>{identityMonitoring.observedSerialMasked ?? '—'}</dd>
+                </div>
+                {identityEvaluatedAt ? (
+                  <div>
+                    <dt className="text-muted-foreground">
+                      {t('master.physicalDeviceInventory.monitoring.evaluatedAt')}
+                    </dt>
+                    <dd>{new Date(identityEvaluatedAt).toLocaleString(locale)}</dd>
+                  </div>
+                ) : null}
+                {identityMonitoring.evidenceStale ? (
+                  <p className="text-amber-800 dark:text-amber-200">
+                    {t('master.physicalDeviceInventory.monitoring.staleWarning')}
+                  </p>
+                ) : null}
+              </dl>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                {t('master.physicalDeviceInventory.drawer.identityAlignment.notEvaluated')}
+              </p>
+            )}
+          </section>
+
+          <section aria-labelledby="pdi-section-hardware">
+            <h3 id="pdi-section-hardware" className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
+              {t('master.physicalDeviceInventory.drawer.section.hardware')}
+            </h3>
+            <dl className="grid gap-2">
+              <div>
+                <dt className="text-muted-foreground">{t('master.physicalDeviceInventory.col.model')}</dt>
+                <dd>{t(`master.physicalDeviceInventory.model.${detail.modelCode}`)}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">
+                  {t('master.physicalDeviceInventory.drawer.field.manufacturer')}
+                </dt>
+                <dd>{detail.manufacturer}</dd>
+              </div>
+              {detail.identityEvidenceSummary ? (
+                <div>
+                  <dt className="text-muted-foreground">
+                    {t('master.physicalDeviceInventory.drawer.field.identityEvidence')}
+                  </dt>
+                  <dd className="whitespace-pre-wrap text-xs">{detail.identityEvidenceSummary}</dd>
                 </div>
               ) : null}
             </dl>
@@ -417,36 +626,146 @@ export function PhysicalDeviceDetailDrawer({
                 </TabsTrigger>
               </TabsList>
               <TabsContent value="assignments" className="mt-3">
-                <ul className="max-h-40 space-y-2 overflow-y-auto text-xs text-muted-foreground">
-                  {detail.assignmentHistory.length === 0 ? (
-                    <li>—</li>
-                  ) : (
-                    detail.assignmentHistory.map((row) => (
-                      <li key={row.id}>
-                        <span className="font-medium text-foreground">
-                          {pdiAssignmentKindLabel(t, row.assignmentKind)}
-                        </span>
-                        {' · '}
-                        {row.vehicle?.displayLabel ?? row.vehicleId ?? '—'}
-                        {' · '}
-                        {new Date(row.effectiveFrom).toLocaleString(locale)}
-                      </li>
-                    ))
-                  )}
-                </ul>
+                <div className="max-h-48 overflow-auto rounded-lg border border-border/60">
+                  <table className="w-full text-xs">
+                    <thead className="sticky top-0 bg-background">
+                      <tr>
+                        <th className="px-2 py-1.5 text-left font-medium">
+                          <button
+                            type="button"
+                            className="hover:underline"
+                            aria-sort={
+                              assignmentSort.key === 'label'
+                                ? assignmentSort.desc
+                                  ? 'descending'
+                                  : 'ascending'
+                                : 'none'
+                            }
+                            onClick={() =>
+                              setAssignmentSort((s) => ({
+                                key: 'label',
+                                desc: s.key === 'label' ? !s.desc : false,
+                              }))
+                            }
+                          >
+                            {t('master.physicalDeviceInventory.drawer.history.sort.event')}
+                          </button>
+                        </th>
+                        <th className="px-2 py-1.5 text-left font-medium">
+                          {t('master.physicalDeviceInventory.col.vehicle')}
+                        </th>
+                        <th className="px-2 py-1.5 text-left font-medium">
+                          <button
+                            type="button"
+                            className="hover:underline"
+                            aria-sort={
+                              assignmentSort.key === 'date'
+                                ? assignmentSort.desc
+                                  ? 'descending'
+                                  : 'ascending'
+                                : 'none'
+                            }
+                            onClick={() =>
+                              setAssignmentSort((s) => ({
+                                key: 'date',
+                                desc: s.key === 'date' ? !s.desc : true,
+                              }))
+                            }
+                          >
+                            {t('master.physicalDeviceInventory.drawer.history.sort.date')}
+                          </button>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sortedAssignments.length === 0 ? (
+                        <tr>
+                          <td colSpan={3} className="px-2 py-2 text-muted-foreground">
+                            —
+                          </td>
+                        </tr>
+                      ) : (
+                        sortedAssignments.map((row) => (
+                          <tr key={row.id} className="border-t border-border/40">
+                            <td className="px-2 py-1.5 font-medium">
+                              {pdiAssignmentKindLabel(t, row.assignmentKind)}
+                            </td>
+                            <td className="px-2 py-1.5 text-muted-foreground">
+                              {row.vehicle?.displayLabel ?? row.vehicleId ?? '—'}
+                            </td>
+                            <td className="px-2 py-1.5 text-muted-foreground">
+                              {new Date(row.effectiveFrom).toLocaleString(locale)}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </TabsContent>
               <TabsContent value="audit" className="mt-3">
-                <ul className="max-h-40 space-y-2 overflow-y-auto text-xs text-muted-foreground">
-                  {detail.auditHistory.map((e) => (
-                    <li key={e.id}>
-                      <span className="font-medium text-foreground">
-                        {pdiAuditEventLabel(t, e.eventKind)}
-                      </span>
-                      {' · '}
-                      {new Date(e.createdAt).toLocaleString(locale)}
-                    </li>
-                  ))}
-                </ul>
+                <div className="max-h-48 overflow-auto rounded-lg border border-border/60">
+                  <table className="w-full text-xs">
+                    <thead className="sticky top-0 bg-background">
+                      <tr>
+                        <th className="px-2 py-1.5 text-left font-medium">
+                          <button
+                            type="button"
+                            className="hover:underline"
+                            aria-sort={
+                              auditSort.key === 'label'
+                                ? auditSort.desc
+                                  ? 'descending'
+                                  : 'ascending'
+                                : 'none'
+                            }
+                            onClick={() =>
+                              setAuditSort((s) => ({
+                                key: 'label',
+                                desc: s.key === 'label' ? !s.desc : false,
+                              }))
+                            }
+                          >
+                            {t('master.physicalDeviceInventory.drawer.history.sort.event')}
+                          </button>
+                        </th>
+                        <th className="px-2 py-1.5 text-left font-medium">
+                          <button
+                            type="button"
+                            className="hover:underline"
+                            aria-sort={
+                              auditSort.key === 'date'
+                                ? auditSort.desc
+                                  ? 'descending'
+                                  : 'ascending'
+                                : 'none'
+                            }
+                            onClick={() =>
+                              setAuditSort((s) => ({
+                                key: 'date',
+                                desc: s.key === 'date' ? !s.desc : true,
+                              }))
+                            }
+                          >
+                            {t('master.physicalDeviceInventory.drawer.history.sort.date')}
+                          </button>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sortedAudit.map((e) => (
+                        <tr key={e.id} className="border-t border-border/40">
+                          <td className="px-2 py-1.5 font-medium">
+                            {pdiAuditEventLabel(t, e.eventKind)}
+                          </td>
+                          <td className="px-2 py-1.5 text-muted-foreground">
+                            {new Date(e.createdAt).toLocaleString(locale)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </TabsContent>
             </Tabs>
           </section>

@@ -173,5 +173,13 @@ export const masterPhysicalDeviceInventoryCs = {
   'master.physicalDeviceInventory.audit.MARK_LOST': 'Označeno jako ztracené',
   'master.physicalDeviceInventory.audit.RETIRE': 'Vyřazeno',
   'master.physicalDeviceInventory.assignment.INVENTORY_INTAKE': 'Příjem do inventáře',
+  'master.physicalDeviceInventory.drawer.section.identityAlignment': 'Sladění identity',
+  'master.physicalDeviceInventory.drawer.section.hardware': 'Hardwarová metadata',
+  'master.physicalDeviceInventory.drawer.identityAlignment.notEvaluated':
+    'Neohodnoceno (zařízení není v rozsahu monitoringu instalovaného R1).',
+  'master.physicalDeviceInventory.drawer.field.identityEvidence': 'Shrnutí důkazu identity',
+  'master.physicalDeviceInventory.drawer.field.manufacturer': 'Výrobce',
+  'master.physicalDeviceInventory.drawer.history.sort.event': 'Událost',
+  'master.physicalDeviceInventory.drawer.history.sort.date': 'Datum',
   'master.physicalDeviceInventory.assignment.INSTALL': 'Instalace na vozidlo',
 };

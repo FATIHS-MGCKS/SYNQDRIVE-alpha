@@ -120,7 +120,7 @@ See [`contradictions/KNOWLEDGE_GAPS.md`](./contradictions/KNOWLEDGE_GAPS.md).
 | Unified OD-001 page (no `MasterPageTabs` stock/monitoring split) | CONFIRMED — PDI-PR-005 |
 | Cross-hub org chips → `navigateMaster('organizations', { orgId })` | CONFIRMED — fixes drilldown without dropped `detailOrgId` |
 | DIMO identity columns (token, expected/observed masked serial) on primary table | CONFIRMED — merged from live snapshot per installed R1 row |
-| Device detail `DetailDrawer` + `?pdiDeviceId=` deep link + vehicle-install typeahead | CONFIRMED — PDI-PR-006 |
+| Device detail `DetailDrawer` + `?pdiDeviceId=` deep link (survives `App.tsx` / `buildMasterNavSearch` normalize) + vehicle-install typeahead | CONFIRMED — PDI-PR-006 |
 
 See PDI module evidence `PDI_P5_PR005_HUB_UI_IMPLEMENTATION_EVIDENCE.md`, `PDI_P6_PR006_DRAWER_TYPEAHEAD_IMPLEMENTATION_EVIDENCE.md`; screen matrix row updated 2026-12-21.
 

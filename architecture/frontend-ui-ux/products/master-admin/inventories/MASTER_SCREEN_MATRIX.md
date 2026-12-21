@@ -11,7 +11,7 @@
 | prospects | `ProspectsView` | standard | | |
 | security-access | `SecurityAccessHub` | wide | `security-access-url` | 7 sections |
 | vehicles | `ConnectedVehiclesHub` | wide | `cvSection`, vehicle ids | |
-| device-inventory | `PhysicalDeviceInventoryHub` | wide | `pdiDeviceId`, `physicalDeviceId` (detail deep link) | OD-001 unified hub (PDI-T-501): single page — KPI, filters, server pagination; inventory + DIMO drift columns (live snapshot merge); `onNavigateView` org drilldown preserves `orgId` |
+| device-inventory | `PhysicalDeviceInventoryHub` + `PhysicalDeviceDetailDrawer` | wide | `pdiDeviceId` (canonical detail drawer deep link; legacy `physicalDeviceId` migrated at nav normalize) | P5 OD-001 unified hub + P6 drawer: `DetailDrawer` detail, vehicle-install typeahead, localized audit history; `buildMasterNavSearch` preserves `pdiDeviceId`; org/vehicle drilldown chips in drawer |
 | vehicle-logbook | `VehicleLogbookView` | standard | | |
 | billing | `BillingControlCenter` | wide | `masterBilling*` | multi-section |
 | product-management | `ProductManagementView` | standard **(in-view)** | | `PageContainer` inside view; App.tsx does not double-wrap (UX-001 verified) |

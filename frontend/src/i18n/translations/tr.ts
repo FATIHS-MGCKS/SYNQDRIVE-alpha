@@ -19,12 +19,14 @@ import { serviceIntelligenceTr } from './service-intelligence.tr';
 import { rentalMisuseStressStressGateTr } from './rental.misuseStress.stressGate.i18n';
 import { operatorTodayTr } from './operator.today.tr';
 import { masterDashboardTr } from './master-dashboard.tr';
+import { masterPhysicalDeviceInventoryTr } from './master.physicalDeviceInventory.tr';
 
 /**
  * Turkish product-copy dictionary (partial).
  * Sparse native coverage — runtime uses explicit English fallback for missing keys.
  */
 export const tr = {
+  ...masterPhysicalDeviceInventoryTr,
   ...masterVehicleIdentityTr,
   ...masterOneAutoTr,
   ...masterOrganizationsTr,

@@ -1,4 +1,8 @@
 import {
+  appendPhysicalDeviceInventoryParamsFromSearch,
+  stripPhysicalDeviceInventoryParams,
+} from '../physical-device-inventory/pdi-inventory-url';
+import {
   appendSecurityAccessNavParamsFromSearch,
   stripSecurityAccessNavParams,
 } from '../security-access/security-access-url';
@@ -216,6 +220,17 @@ export function buildMasterNavSearch(
     if (state.view !== 'organizations' && state.view !== 'billing') {
       params.delete('orgId');
     }
+  }
+
+  if (state.view === 'device-inventory') {
+    const source =
+      searchSource ??
+      (typeof window !== 'undefined' ? window.location.search : '');
+    if (source) {
+      appendPhysicalDeviceInventoryParamsFromSearch(params, source);
+    }
+  } else {
+    stripPhysicalDeviceInventoryParams(params);
   }
 
   const qs = params.toString();

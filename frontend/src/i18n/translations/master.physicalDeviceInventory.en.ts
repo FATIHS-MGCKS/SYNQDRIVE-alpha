@@ -177,4 +177,12 @@ export const masterPhysicalDeviceInventoryEn = {
   'master.physicalDeviceInventory.audit.RETIRE': 'Retired',
   'master.physicalDeviceInventory.assignment.INVENTORY_INTAKE': 'Inventory intake',
   'master.physicalDeviceInventory.assignment.INSTALL': 'Vehicle install',
+  'master.physicalDeviceInventory.drawer.section.identityAlignment': 'Identity alignment',
+  'master.physicalDeviceInventory.drawer.section.hardware': 'Hardware metadata',
+  'master.physicalDeviceInventory.drawer.identityAlignment.notEvaluated':
+    'Not evaluated (device not in installed R1 monitoring scope).',
+  'master.physicalDeviceInventory.drawer.field.identityEvidence': 'Identity evidence summary',
+  'master.physicalDeviceInventory.drawer.field.manufacturer': 'Manufacturer',
+  'master.physicalDeviceInventory.drawer.history.sort.event': 'Event',
+  'master.physicalDeviceInventory.drawer.history.sort.date': 'Date',
 };

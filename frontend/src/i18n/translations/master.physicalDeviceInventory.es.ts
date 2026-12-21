@@ -175,4 +175,12 @@ export const masterPhysicalDeviceInventoryEs = {
   'master.physicalDeviceInventory.audit.RETIRE': 'Retirado',
   'master.physicalDeviceInventory.assignment.INVENTORY_INTAKE': 'Ingreso de inventario',
   'master.physicalDeviceInventory.assignment.INSTALL': 'Instalación en vehículo',
+  'master.physicalDeviceInventory.drawer.section.identityAlignment': 'Alineación de identidad',
+  'master.physicalDeviceInventory.drawer.section.hardware': 'Metadatos de hardware',
+  'master.physicalDeviceInventory.drawer.identityAlignment.notEvaluated':
+    'No evaluado (dispositivo fuera del alcance de monitorización R1 instalado).',
+  'master.physicalDeviceInventory.drawer.field.identityEvidence': 'Resumen de evidencia de identidad',
+  'master.physicalDeviceInventory.drawer.field.manufacturer': 'Fabricante',
+  'master.physicalDeviceInventory.drawer.history.sort.event': 'Evento',
+  'master.physicalDeviceInventory.drawer.history.sort.date': 'Fecha',
 };

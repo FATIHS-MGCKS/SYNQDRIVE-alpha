@@ -175,4 +175,12 @@ export const masterPhysicalDeviceInventoryNl = {
   'master.physicalDeviceInventory.audit.RETIRE': 'Buiten gebruik gesteld',
   'master.physicalDeviceInventory.assignment.INVENTORY_INTAKE': 'Voorraadintake',
   'master.physicalDeviceInventory.assignment.INSTALL': 'Voertuiginstallatie',
+  'master.physicalDeviceInventory.drawer.section.identityAlignment': 'Identiteitsafstemming',
+  'master.physicalDeviceInventory.drawer.section.hardware': 'Hardware-metadata',
+  'master.physicalDeviceInventory.drawer.identityAlignment.notEvaluated':
+    'Niet geëvalueerd (apparaat buiten geïnstalleerd R1-bewakingsbereik).',
+  'master.physicalDeviceInventory.drawer.field.identityEvidence': 'Samenvatting identiteitsbewijs',
+  'master.physicalDeviceInventory.drawer.field.manufacturer': 'Fabrikant',
+  'master.physicalDeviceInventory.drawer.history.sort.event': 'Gebeurtenis',
+  'master.physicalDeviceInventory.drawer.history.sort.date': 'Datum',
 };

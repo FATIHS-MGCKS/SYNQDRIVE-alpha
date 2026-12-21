@@ -174,4 +174,12 @@ export const masterPhysicalDeviceInventoryPl = {
   'master.physicalDeviceInventory.audit.RETIRE': 'Wycofano',
   'master.physicalDeviceInventory.assignment.INVENTORY_INTAKE': 'Przyjęcie inwentaryzacyjne',
   'master.physicalDeviceInventory.assignment.INSTALL': 'Montaż w pojeździe',
+  'master.physicalDeviceInventory.drawer.section.identityAlignment': 'Zgodność tożsamości',
+  'master.physicalDeviceInventory.drawer.section.hardware': 'Metadane sprzętu',
+  'master.physicalDeviceInventory.drawer.identityAlignment.notEvaluated':
+    'Nie oceniono (urządzenie poza zakresem monitoringu R1).',
+  'master.physicalDeviceInventory.drawer.field.identityEvidence': 'Podsumowanie dowodu tożsamości',
+  'master.physicalDeviceInventory.drawer.field.manufacturer': 'Producent',
+  'master.physicalDeviceInventory.drawer.history.sort.event': 'Zdarzenie',
+  'master.physicalDeviceInventory.drawer.history.sort.date': 'Data',
 };

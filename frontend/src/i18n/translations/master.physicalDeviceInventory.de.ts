@@ -177,4 +177,12 @@ export const masterPhysicalDeviceInventoryDe = {
   'master.physicalDeviceInventory.audit.RETIRE': 'Ausgesondert',
   'master.physicalDeviceInventory.assignment.INVENTORY_INTAKE': 'Bestandsaufnahme',
   'master.physicalDeviceInventory.assignment.INSTALL': 'Fahrzeugeinbau',
+  'master.physicalDeviceInventory.drawer.section.identityAlignment': 'Identitätsabgleich',
+  'master.physicalDeviceInventory.drawer.section.hardware': 'Hardware-Metadaten',
+  'master.physicalDeviceInventory.drawer.identityAlignment.notEvaluated':
+    'Nicht ausgewertet (Gerät nicht im installierten R1-Überwachungsumfang).',
+  'master.physicalDeviceInventory.drawer.field.identityEvidence': 'Identitätsnachweis (Zusammenfassung)',
+  'master.physicalDeviceInventory.drawer.field.manufacturer': 'Hersteller',
+  'master.physicalDeviceInventory.drawer.history.sort.event': 'Ereignis',
+  'master.physicalDeviceInventory.drawer.history.sort.date': 'Datum',
 };

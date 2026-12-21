@@ -110,14 +110,24 @@ export function PhysicalDeviceInventoryHub({
     }
   }, []);
 
-  useEffect(() => {
+  const syncDrawerFromUrl = useCallback(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     const deepLinkId = params.get('pdiDeviceId') ?? params.get('physicalDeviceId');
     if (deepLinkId && /^[0-9a-f-]{36}$/i.test(deepLinkId.trim())) {
-      openDeviceDetail(deepLinkId.trim());
+      setDetailDeviceId(deepLinkId.trim());
+      setDetailOpen(true);
+    } else {
+      setDetailOpen(false);
+      setDetailDeviceId(null);
     }
-  }, [openDeviceDetail]);
+  }, []);
+
+  useEffect(() => {
+    syncDrawerFromUrl();
+    window.addEventListener('popstate', syncDrawerFromUrl);
+    return () => window.removeEventListener('popstate', syncDrawerFromUrl);
+  }, [syncDrawerFromUrl]);
 
   const monitoringByDeviceId = useMemo(() => {
     const map = new Map<string, PdiIdentityMonitoringDeviceRowDto>();
@@ -610,6 +620,10 @@ export function PhysicalDeviceInventoryHub({
         onUpdated={() => void load()}
         returnFocusRef={drawerReturnFocusRef}
         onNavigateView={onNavigateView}
+        identityMonitoring={
+          detailDeviceId ? monitoringByDeviceId.get(detailDeviceId) ?? null : null
+        }
+        identityEvaluatedAt={identitySnapshot?.evaluatedAt ?? null}
       />
 
       <Dialog open={intakeOpen} onOpenChange={setIntakeOpen}>
