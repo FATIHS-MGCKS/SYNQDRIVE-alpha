@@ -2,6 +2,10 @@ import {
   BillingStatus,
   BillingSubscriptionItemStatus,
 } from '@prisma/client';
+import type { CbeLifecycleCommandResultV1, CbeLifecycleCommandV1 } from '../contracts/cbe';
+import {
+  CBE_LIFECYCLE_COMMAND_RESULT_V1,
+} from '../contracts/cbe';
 import { SubscriptionStatus } from './billing-domain.types';
 import { mapPrismaBillingStatusToDomain } from './mappers/stripe-subscription-status.mapper';
 
@@ -156,3 +160,93 @@ export function isAllowedTransition(
 }
 
 export const SUBSCRIPTION_LIFECYCLE_TRANSITIONS = ALLOWED_TRANSITIONS;
+
+/** BillingCommand.command_type for CBE lifecycle ingress idempotency inbox rows. */
+export const CBE_LIFECYCLE_INGEST_BILLING_COMMAND_TYPE =
+  'cbe.lifecycle_command.ingest' as const;
+
+export const LifecycleCommandRejectCode = {
+  SCHEMA_VALIDATION_FAILED: 'SCHEMA_VALIDATION_FAILED',
+  INGRESS_DISABLED: 'INGRESS_DISABLED',
+  CROSS_TENANT_SCOPE_VIOLATION: 'CROSS_TENANT_SCOPE_VIOLATION',
+  SUBSCRIPTION_NOT_FOUND: 'SUBSCRIPTION_NOT_FOUND',
+  STALE_COMMAND: 'STALE_COMMAND',
+  UNKNOWN_COMMAND: 'UNKNOWN_COMMAND',
+  INVALID_TRANSITION: 'INVALID_TRANSITION',
+  OPTIMISTIC_LOCK_FAILED: 'OPTIMISTIC_LOCK_FAILED',
+  IDEMPOTENCY_PAYLOAD_MISMATCH: 'IDEMPOTENCY_PAYLOAD_MISMATCH',
+  CONCURRENT_COMMAND_IN_PROGRESS: 'CONCURRENT_COMMAND_IN_PROGRESS',
+  PROJECTION_PAYLOAD_INVALID: 'PROJECTION_PAYLOAD_INVALID',
+} as const;
+
+export type LifecycleCommandRejectCode =
+  (typeof LifecycleCommandRejectCode)[keyof typeof LifecycleCommandRejectCode];
+
+export type BillingLifecycleIngressMode = 'disabled' | 'shadow' | 'active';
+
+export function resolveBillingLifecycleIngressMode(
+  env: NodeJS.ProcessEnv = process.env,
+): BillingLifecycleIngressMode {
+  if (env.BILLING_LIFECYCLE_INGRESS_ENABLED === 'true') {
+    return 'active';
+  }
+  if (env.BILLING_LIFECYCLE_INGRESS_SHADOW === 'true') {
+    return 'shadow';
+  }
+  return 'disabled';
+}
+
+export function buildLifecycleCommandResult(
+  input: Omit<CbeLifecycleCommandResultV1, 'schemaVersion'> & {
+    schemaVersion?: typeof CBE_LIFECYCLE_COMMAND_RESULT_V1;
+  },
+): CbeLifecycleCommandResultV1 {
+  return {
+    schemaVersion: CBE_LIFECYCLE_COMMAND_RESULT_V1,
+    ...input,
+  };
+}
+
+export function extractLifecycleCommandLockVersion(
+  command: Pick<CbeLifecycleCommandV1, 'payload'>,
+): number | null {
+  const payload = command.payload;
+  if (!payload || typeof payload !== 'object') {
+    return null;
+  }
+  const record = payload as Record<string, unknown>;
+  const raw =
+    record.subscriptionLockVersion ?? record.lockVersion ?? record.expectedLockVersion;
+  return typeof raw === 'number' && Number.isInteger(raw) ? raw : null;
+}
+
+export function isStaleLifecycleCommand(params: {
+  commandLockVersion: number | null;
+  subscriptionLockVersion: number;
+}): boolean {
+  if (params.commandLockVersion == null) {
+    return false;
+  }
+  return params.commandLockVersion < params.subscriptionLockVersion;
+}
+
+export function assertLifecycleCommandTenantScope(params: {
+  commandOrganizationId: string;
+  subscriptionOrganizationId: string;
+  billingSubscriptionId: string;
+  commandBillingSubscriptionId: string;
+}): void {
+  if (params.commandOrganizationId !== params.subscriptionOrganizationId) {
+    throw new LifecycleCommandScopeError(LifecycleCommandRejectCode.CROSS_TENANT_SCOPE_VIOLATION);
+  }
+  if (params.commandBillingSubscriptionId !== params.billingSubscriptionId) {
+    throw new LifecycleCommandScopeError(LifecycleCommandRejectCode.CROSS_TENANT_SCOPE_VIOLATION);
+  }
+}
+
+export class LifecycleCommandScopeError extends Error {
+  constructor(readonly rejectCode: LifecycleCommandRejectCode) {
+    super(rejectCode);
+    this.name = 'LifecycleCommandScopeError';
+  }
+}

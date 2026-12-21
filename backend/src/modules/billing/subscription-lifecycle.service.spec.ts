@@ -9,13 +9,18 @@ import {
   BillingSubscriptionItemStatus,
 } from '@prisma/client';
 import { SubscriptionStatus } from './domain/billing-domain.types';
-import { SubscriptionLifecycleErrorCode } from './domain/subscription-lifecycle';
+import {
+  LifecycleCommandRejectCode,
+  resolveBillingLifecycleIngressMode,
+  SubscriptionLifecycleErrorCode,
+} from './domain/subscription-lifecycle';
+import { BillingCommandStatus } from '@prisma/client';
 import { SubscriptionLifecycleService } from './subscription-lifecycle.service';
 import { PriceVersionAssignabilityService } from './price-version-assignability.service';
 
 describe('SubscriptionLifecycleService', () => {
-  const orgId = 'org-1';
-  const subId = 'sub-1';
+  const orgId = 'faa710c9-6d91-4079-a7d5-91fdccdec14a';
+  const subId = 'a1b2c3d4-e5f6-4789-a012-3456789abcde';
   const itemId = 'item-base';
   const rentalProductId = 'prod-rental';
   const fleetProductId = 'prod-fleet';
@@ -27,6 +32,7 @@ describe('SubscriptionLifecycleService', () => {
   let priceVersions: Map<string, any>;
   let auditLogs: any[];
   let publishedEvents: any[];
+  const billingCommands = new Map<string, any>();
 
   const prisma: any = {
     organization: {
@@ -115,6 +121,31 @@ describe('SubscriptionLifecycleService', () => {
     billingAuditLog: {
       findMany: jest.fn(async () => auditLogs),
     },
+    billingCommand: {
+      findUnique: jest.fn(async ({ where }: any) => {
+        const key = `${where.organizationId_idempotencyKey.organizationId}:${where.organizationId_idempotencyKey.idempotencyKey}`;
+        return billingCommands.get(key) ?? null;
+      }),
+      create: jest.fn(async ({ data }: any) => {
+        const row = {
+          id: `cmd-${billingCommands.size + 1}`,
+          ...data,
+          resultJson: null,
+        };
+        billingCommands.set(`${data.organizationId}:${data.idempotencyKey}`, row);
+        return row;
+      }),
+      update: jest.fn(async ({ where, data }: any) => {
+        for (const [key, row] of billingCommands.entries()) {
+          if (row.id === where.id) {
+            const next = { ...row, ...data };
+            billingCommands.set(key, next);
+            return next;
+          }
+        }
+        throw new Error('command not found');
+      }),
+    },
     $executeRaw: jest.fn(async () => undefined),
     $transaction: jest.fn(async (fn: any) => fn(prisma)),
   };
@@ -150,6 +181,7 @@ describe('SubscriptionLifecycleService', () => {
     jest.clearAllMocks();
     auditLogs = [];
     publishedEvents = [];
+    billingCommands.clear();
     items = [];
     baseItem = null;
     priceVersions = new Map([[priceVersionId, activePriceVersion]]);
@@ -318,5 +350,108 @@ describe('SubscriptionLifecycleService', () => {
     await expect(
       service.activate({ subscriptionId: 'missing', priceVersionId }),
     ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  describe('CBE lifecycle command ingress (SUB-P2-PR-002)', () => {
+    const baseCommand = () => ({
+      schemaVersion: 'cbe.lifecycle-command.v1' as const,
+      commandName: 'MarkPastDue' as const,
+      idempotencyKey: 'idem-lifecycle-mark-past-due-01',
+      correlationId: 'corr-lifecycle-0001',
+      organizationId: orgId,
+      billingSubscriptionId: subId,
+      eventOrigin: 'LIFECYCLE' as const,
+      requestedAt: '2026-12-20T10:00:00.000Z',
+    });
+
+    const withIngressEnv = (enabled: boolean, shadow = false) => {
+      if (enabled) {
+        process.env.BILLING_LIFECYCLE_INGRESS_ENABLED = 'true';
+        delete process.env.BILLING_LIFECYCLE_INGRESS_SHADOW;
+      } else if (shadow) {
+        delete process.env.BILLING_LIFECYCLE_INGRESS_ENABLED;
+        process.env.BILLING_LIFECYCLE_INGRESS_SHADOW = 'true';
+      } else {
+        delete process.env.BILLING_LIFECYCLE_INGRESS_ENABLED;
+        delete process.env.BILLING_LIFECYCLE_INGRESS_SHADOW;
+      }
+    };
+
+    afterEach(() => {
+      withIngressEnv(false);
+    });
+
+    it('resolves ingress mode from feature flags', () => {
+      withIngressEnv(false);
+      expect(resolveBillingLifecycleIngressMode()).toBe('disabled');
+      withIngressEnv(false, true);
+      expect(resolveBillingLifecycleIngressMode()).toBe('shadow');
+      withIngressEnv(true);
+      expect(resolveBillingLifecycleIngressMode()).toBe('active');
+    });
+
+    it('returns INGRESS_DISABLED when writes are gated off', async () => {
+      withIngressEnv(false);
+      const result = await service.ingestLifecycleCommand(baseCommand());
+      expect(result.status).toBe('REJECTED');
+      expect(result.rejectCode).toBe(LifecycleCommandRejectCode.INGRESS_DISABLED);
+    });
+
+    it('returns DUPLICATE for duplicate idempotencyKey (CAT-02)', async () => {
+      withIngressEnv(true);
+      await service.createDraft({ organizationId: orgId });
+      await assignRentalDraft();
+      await service.activate({ subscriptionId: subId, priceVersionId });
+
+      const first = await service.ingestLifecycleCommand(baseCommand());
+      expect(first.status).toBe('ACCEPTED');
+
+      const second = await service.ingestLifecycleCommand({
+        ...baseCommand(),
+        correlationId: 'corr-lifecycle-0002',
+      });
+      expect(second.status).toBe('DUPLICATE');
+    });
+
+    it('rejects cross-tenant command', async () => {
+      withIngressEnv(true);
+      const result = await service.ingestLifecycleCommand({
+        ...baseCommand(),
+        organizationId: 'b2c3d4e5-f6a7-4890-b123-456789abcdef',
+      });
+      expect(result.status).toBe('REJECTED');
+      expect(result.rejectCode).toBe(LifecycleCommandRejectCode.CROSS_TENANT_SCOPE_VIOLATION);
+    });
+
+    it('rejects stale commands when payload lockVersion lags subscription', async () => {
+      withIngressEnv(true);
+      await service.createDraft({ organizationId: orgId });
+      subscription.lockVersion = 3;
+
+      const result = await service.ingestLifecycleCommand({
+        ...baseCommand(),
+        payload: { lockVersion: 1 },
+      });
+      expect(result.status).toBe('REJECTED');
+      expect(result.rejectCode).toBe(LifecycleCommandRejectCode.STALE_COMMAND);
+      expect(result.lockVersion).toBe(3);
+    });
+
+    it('DEFERRED in shadow mode without mutating subscription status', async () => {
+      withIngressEnv(false, true);
+      await service.createDraft({ organizationId: orgId });
+      await assignRentalDraft();
+      await service.activate({ subscriptionId: subId, priceVersionId });
+      const statusBefore = subscription.status;
+
+      const result = await service.ingestLifecycleCommand(baseCommand());
+      expect(result.status).toBe('DEFERRED');
+      expect(subscription.status).toBe(statusBefore);
+
+      const stored = [...billingCommands.values()].find(
+        (row) => row.status === BillingCommandStatus.COMPLETED,
+      );
+      expect(stored?.resultJson?.status).toBe('DEFERRED');
+    });
   });
 });
