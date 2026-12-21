@@ -24,6 +24,7 @@
 | STI_P2_OWNER_PLAN_ADMISSION | 2026-12-15 — STI-OD-PLAN-ADMIT **PENDING_EFFECTIVE**; [`audits/stripe-integration/evidence/STI_P2_OWNER_PLAN_ADMISSION_RECORD.md`](audits/stripe-integration/evidence/STI_P2_OWNER_PLAN_ADMISSION_RECORD.md) (PR #2737) |
 | SUB_P2_OWNER_PLAN_ADMISSION | 2026-12-15 — Owner Plan Admission record **SUB-OD-PLAN-ADMIT** (pending PR #2736); [`plans/subscription-management/SUB_P2_OWNER_PLAN_ADMISSION_RECORD.md`](plans/subscription-management/SUB_P2_OWNER_PLAN_ADMISSION_RECORD.md) |
 | SUB_P2_PR_002_LIFECYCLE_INGRESS | 2026-12-21 — CBE lifecycle command ingress (flag-off default); [`CHANGE_RECORD_SUB_P2_PR_002_LIFECYCLE_INGRESS_2026-12-21.md`](CHANGE_RECORD_SUB_P2_PR_002_LIFECYCLE_INGRESS_2026-12-21.md) |
+| SUB_P2_PR_003_LEGACY_CREATE_BYPASS | 2026-12-21 — Legacy `POST billing/subscriptions` gated (410 → lifecycle ingress); [`CHANGE_RECORD_SUB_P2_PR_003_LEGACY_CREATE_BYPASS_2026-12-21.md`](CHANGE_RECORD_SUB_P2_PR_003_LEGACY_CREATE_BYPASS_2026-12-21.md) |
 
 ## Scope (repository, confirmed)
 
