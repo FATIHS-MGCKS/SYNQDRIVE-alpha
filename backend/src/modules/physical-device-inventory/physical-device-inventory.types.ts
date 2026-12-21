@@ -3,6 +3,11 @@ import type {
   PhysicalDeviceInventoryStatus,
   PhysicalDeviceModelCode,
 } from '@prisma/client';
+import type {
+  PdiIdentitySummaryProjectionDto,
+  PdiOrganizationDisplayProjectionDto,
+  PdiVehicleDisplayProjectionDto,
+} from './pdi-read-projection.types';
 
 export const PHYSICAL_DEVICE_MANUFACTURER_BY_MODEL: Record<PhysicalDeviceModelCode, string> = {
   RUPTELA_R1: 'Ruptela',
@@ -26,6 +31,20 @@ export type PhysicalDeviceListItemDto = {
   currentVehicleId: string | null;
   /** False for manual intake until independent identity confirmation exists (P1A). */
   installEligible: boolean;
+  /** PDI-T-301 — hardware owner org display (no plate fields). */
+  ownerOrganization?: PdiOrganizationDisplayProjectionDto | null;
+  /** PDI-T-301 — vehicle org for active install when distinct from owner. */
+  assignedOrganization?: PdiOrganizationDisplayProjectionDto | null;
+  /** PDI-T-301 — active vehicle display (make/model or vehicle name). */
+  currentVehicle?: PdiVehicleDisplayProjectionDto | null;
+};
+
+export type PhysicalDeviceListResponseDto = {
+  items: PhysicalDeviceListItemDto[];
+  total: number;
+  limit: number;
+  offset: number;
+  hasMore: boolean;
 };
 
 export type PhysicalDeviceStockSummaryDto = {
@@ -33,6 +52,8 @@ export type PhysicalDeviceStockSummaryDto = {
   byStatus: Record<PhysicalDeviceInventoryStatus, number>;
   byModel: Record<PhysicalDeviceModelCode, number>;
   byWarehouseLocation: Array<{ warehouseLocation: string; count: number }>;
+  /** PDI-T-302 — R1 identity drift headline counts (no device row payload). */
+  identitySummary?: PdiIdentitySummaryProjectionDto | null;
 };
 
 export type PhysicalDeviceAssignmentHistoryItemDto = {
@@ -43,6 +64,8 @@ export type PhysicalDeviceAssignmentHistoryItemDto = {
   effectiveFrom: string;
   effectiveTo: string | null;
   actorUserId: string | null;
+  vehicle?: PdiVehicleDisplayProjectionDto | null;
+  organization?: PdiOrganizationDisplayProjectionDto | null;
 };
 
 export type PhysicalDeviceAuditHistoryItemDto = {

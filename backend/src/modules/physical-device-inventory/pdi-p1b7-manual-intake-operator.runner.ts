@@ -5,6 +5,7 @@ import type { PrismaClient } from '@prisma/client';
 import { AppModule } from '../../app.module';
 import { AuditService } from '@modules/activity-log/audit.service';
 import { PrismaService } from '@shared/database/prisma.service';
+import { PDI_IDENTITY_MONITORING_STUB_PROVIDER } from './pdi-identity-monitoring.service.stub';
 import { PhysicalDeviceInventoryService } from './physical-device-inventory.service';
 import {
   assertPdiP1b7ExecuteGates,
@@ -45,7 +46,12 @@ export async function createPdiP1b7OperatorApplicationContext(
 ): Promise<INestApplicationContext> {
   if (options?.prisma) {
     const moduleRef = await Test.createTestingModule({
-      providers: [PrismaService, PhysicalDeviceInventoryService, AuditService],
+      providers: [
+        PrismaService,
+        PhysicalDeviceInventoryService,
+        AuditService,
+        PDI_IDENTITY_MONITORING_STUB_PROVIDER,
+      ],
     })
       .overrideProvider(PrismaService)
       .useValue(options.prisma)

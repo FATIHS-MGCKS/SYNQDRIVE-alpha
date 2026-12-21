@@ -11,7 +11,8 @@ import {
   UserStatus,
 } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
-import { PhysicalDeviceInventoryService } from './physical-device-inventory.service';
+import type { PhysicalDeviceInventoryService } from './physical-device-inventory.service';
+import { createPhysicalDeviceInventoryServiceForTests } from './testing/physical-device-inventory-service.test-harness';
 import { PrismaService } from '@shared/database/prisma.service';
 import { AuditService } from '@modules/activity-log/audit.service';
 import {
@@ -29,7 +30,7 @@ const LIVE =
 
   beforeAll(async () => {
     prisma = new PrismaClient();
-    service = new PhysicalDeviceInventoryService(prisma as unknown as PrismaService);
+    service = createPhysicalDeviceInventoryServiceForTests(prisma as unknown as PrismaService);
     audit = new AuditService(prisma as unknown as PrismaService);
   });
 

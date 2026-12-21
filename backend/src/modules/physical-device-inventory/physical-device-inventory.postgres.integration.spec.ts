@@ -3,8 +3,9 @@
  */
 import { BusinessType, PhysicalDeviceModelCode, PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
-import { PhysicalDeviceInventoryService } from './physical-device-inventory.service';
 import { PrismaService } from '@shared/database/prisma.service';
+import type { PhysicalDeviceInventoryService } from './physical-device-inventory.service';
+import { createPhysicalDeviceInventoryServiceForTests } from './testing/physical-device-inventory-service.test-harness';
 import {
   PHYSICAL_DEVICE_IDEMPOTENCY_PAYLOAD_MISMATCH,
   PHYSICAL_DEVICE_SERIAL_CONFLICT,
@@ -22,7 +23,7 @@ describeLive('PhysicalDeviceInventoryService (PostgreSQL)', () => {
 
   beforeAll(async () => {
     prisma = new PrismaClient();
-    service = new PhysicalDeviceInventoryService(prisma as unknown as PrismaService);
+    service = createPhysicalDeviceInventoryServiceForTests(prisma as unknown as PrismaService);
   });
 
   afterAll(async () => {

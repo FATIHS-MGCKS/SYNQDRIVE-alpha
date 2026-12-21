@@ -13,7 +13,8 @@ import {
 import { VO_CONNECTION_IDENTITY_CONTRACT_VERSION } from '@modules/vehicle-onboarding/connection-identity/vehicle-connection-identity.contract';
 import { VO_SOURCE_LINK_CONNECTION_IDENTITY_VERSION } from '@modules/vehicle-onboarding/connection-identity/source-link-connection-identity.metadata';
 import { randomUUID } from 'node:crypto';
-import { PhysicalDeviceInventoryService } from './physical-device-inventory.service';
+import type { PhysicalDeviceInventoryService } from './physical-device-inventory.service';
+import { createPhysicalDeviceInventoryServiceForTests } from './testing/physical-device-inventory-service.test-harness';
 import { PrismaService } from '@shared/database/prisma.service';
 import { PhysicalDeviceIdentityAttestationKind } from './dto/verify-physical-device-identity.dto';
 import {
@@ -39,7 +40,7 @@ describeLive('PhysicalDeviceInventory P1B.1 (PostgreSQL)', () => {
   beforeAll(() => {
     process.env.PHYSICAL_DEVICE_INVENTORY_P1B1_WRITES_ENABLED = '1';
     prisma = new PrismaClient();
-    service = new PhysicalDeviceInventoryService(prisma as unknown as PrismaService);
+    service = createPhysicalDeviceInventoryServiceForTests(prisma as unknown as PrismaService);
   });
 
   afterAll(async () => {

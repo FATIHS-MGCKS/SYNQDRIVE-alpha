@@ -28,6 +28,23 @@ export const PHYSICAL_DEVICE_IDENTITY_STATUSES = ['VERIFIED', 'NEEDS_CLARIFICATI
 
 export type PhysicalDeviceIdentityStatus = (typeof PHYSICAL_DEVICE_IDENTITY_STATUSES)[number];
 
+export type PdiVehicleDisplayProjectionDto = {
+  vehicleId: string;
+  displayLabel: string;
+};
+
+export type PdiOrganizationDisplayProjectionDto = {
+  organizationId: string;
+  displayName: string;
+};
+
+export type PdiIdentitySummaryProjectionDto = {
+  evaluatedAt: string;
+  matchCount: number;
+  driftCount: number;
+  unconfirmedCount: number;
+};
+
 export type PhysicalDeviceListItemDto = {
   id: string;
   internalInventoryNumber: string;
@@ -42,11 +59,17 @@ export type PhysicalDeviceListItemDto = {
   recordedAt: string;
   currentVehicleId: string | null;
   installEligible: boolean;
+  ownerOrganization?: PdiOrganizationDisplayProjectionDto | null;
+  assignedOrganization?: PdiOrganizationDisplayProjectionDto | null;
+  currentVehicle?: PdiVehicleDisplayProjectionDto | null;
 };
 
 export type PhysicalDeviceListResponseDto = {
   items: PhysicalDeviceListItemDto[];
   total: number;
+  limit: number;
+  offset: number;
+  hasMore: boolean;
 };
 
 export type PhysicalDeviceStockSummaryDto = {
@@ -54,6 +77,7 @@ export type PhysicalDeviceStockSummaryDto = {
   byStatus: Record<PhysicalDeviceInventoryStatus, number>;
   byModel: Record<PhysicalDeviceModelCode, number>;
   byWarehouseLocation: Array<{ warehouseLocation: string; count: number }>;
+  identitySummary?: PdiIdentitySummaryProjectionDto | null;
 };
 
 export type ManualIntakePhysicalDeviceRequest = {
@@ -76,6 +100,8 @@ export type PhysicalDeviceAssignmentHistoryItemDto = {
   effectiveFrom: string;
   effectiveTo: string | null;
   actorUserId: string | null;
+  vehicle?: PdiVehicleDisplayProjectionDto | null;
+  organization?: PdiOrganizationDisplayProjectionDto | null;
 };
 
 export type PhysicalDeviceAuditHistoryItemDto = {
@@ -146,6 +172,19 @@ export type RetirePhysicalDeviceRequest = {
   idempotencyKey?: string;
 };
 
+export const PDI_READ_LIST_SORT_FIELDS = [
+  'internalInventoryNumber',
+  'status',
+  'recordedAt',
+  'updatedAt',
+] as const;
+
+export type PdiReadListSortField = (typeof PDI_READ_LIST_SORT_FIELDS)[number];
+
+export const PDI_READ_LIST_SORT_ORDERS = ['asc', 'desc'] as const;
+
+export type PdiReadListSortOrder = (typeof PDI_READ_LIST_SORT_ORDERS)[number];
+
 export type ListPhysicalDevicesQuery = {
   search?: string;
   status?: PhysicalDeviceInventoryStatus;
@@ -154,6 +193,8 @@ export type ListPhysicalDevicesQuery = {
   ownerOrganizationId?: string;
   limit?: number;
   offset?: number;
+  sortBy?: PdiReadListSortField;
+  sortOrder?: PdiReadListSortOrder;
 };
 
 export function isPhysicalDeviceModelCode(value: string): value is PhysicalDeviceModelCode {

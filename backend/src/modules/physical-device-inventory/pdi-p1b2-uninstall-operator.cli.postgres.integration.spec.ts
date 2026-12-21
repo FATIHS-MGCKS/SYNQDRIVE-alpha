@@ -15,7 +15,8 @@ import {
   createPdiP1b2UninstallOperatorApplicationContext,
   runPdiP1b2UninstallOperator,
 } from './pdi-p1b2-uninstall-operator.runner';
-import { PhysicalDeviceInventoryService } from './physical-device-inventory.service';
+import type { PhysicalDeviceInventoryService } from './physical-device-inventory.service';
+import { createPhysicalDeviceInventoryServiceForTests } from './testing/physical-device-inventory-service.test-harness';
 import { PrismaService } from '@shared/database/prisma.service';
 import { createOperatorTestMasterAdmin } from './pdi-p1b7-operator-cli.fixture';
 import { PhysicalDeviceUninstallCondition } from './dto/uninstall-physical-device.dto';
@@ -36,7 +37,7 @@ const ATTESTATION =
     process.env.PHYSICAL_DEVICE_INVENTORY_P1B1_WRITES_ENABLED = 'true';
     process.env.PHYSICAL_DEVICE_INVENTORY_P1B2_WRITES_ENABLED = 'true';
     masterAdmin = await createOperatorTestMasterAdmin(prisma);
-    service = new PhysicalDeviceInventoryService(prisma as unknown as PrismaService);
+    service = createPhysicalDeviceInventoryServiceForTests(prisma as unknown as PrismaService);
     app = await createPdiP1b2UninstallOperatorApplicationContext({ prisma });
   }, 60_000);
 

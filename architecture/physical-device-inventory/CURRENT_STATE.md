@@ -1,6 +1,6 @@
 # PDI — Current state (repository baseline)
 
-**Baseline SHA:** `33e456a13b567d1178be9c05d363cb00a149fe2c` · **Epistemic:** repository-inspected `CONFIRMED` · Production runtime `UNKNOWN`
+**Baseline SHA:** `da21eeaf20bc30da928f9b2bd1d8c6ce9c688984` (+ PDI-PR-003B branch) · **Epistemic:** repository-inspected `CONFIRMED` · Production runtime `UNKNOWN`
 
 ## Product surface
 
@@ -11,7 +11,7 @@
 ## Backend module
 
 - **Nest module:** [`physical-device-inventory.module.ts`](../../backend/src/modules/physical-device-inventory/physical-device-inventory.module.ts)
-- **Inventory API:** `@Controller('admin/physical-device-inventory')` — summary, list, detail, manual intake, verify, install/uninstall/return/defective/lost/retire, identity-monitoring snapshot
+- **Inventory API:** `@Controller('admin/physical-device-inventory')` — summary (incl. optional `identitySummary` headline metrics), list (`total`/`limit`/`offset`/`hasMore`, stable `sortBy`/`sortOrder`, vehicle/org projections), detail (history projections), manual intake, verify, install/uninstall/return/defective/lost/retire, identity-monitoring snapshot (plates unchanged on live-snapshot until PDI-T-401)
 - **Intelligence read API:** `@Controller('admin/master-intelligence/pdi')` — device intelligence + connection episodes (read-only, no MFA step-up on controller)
 
 ## Persistence
