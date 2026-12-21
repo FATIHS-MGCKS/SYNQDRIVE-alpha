@@ -112,6 +112,30 @@ export type PhysicalDeviceAuditHistoryItemDto = {
   evidenceSummary: string;
 };
 
+export type PdiVehicleInstallSearchRowDto = {
+  vehicleId: string;
+  displayLabel: string;
+  organizationId: string;
+  organizationName: string | null;
+};
+
+export type PdiVehicleInstallSearchResponseDto = {
+  data: PdiVehicleInstallSearchRowDto[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+};
+
+export type PdiVehicleInstallSearchQuery = {
+  q?: string;
+  page?: number;
+  limit?: number;
+  organizationId?: string;
+};
+
 export type PhysicalDeviceDetailDto = PhysicalDeviceListItemDto & {
   intakeNotes: string | null;
   identityEvidenceSummary: string | null;

@@ -2,6 +2,7 @@
 
 | Date | Entry |
 |------|-------|
+| 2026-12-21 | Physical Device Inventory detail drawer + install typeahead (PDI-PR-006): `DetailDrawer`, `pdiDeviceId` URL sync, vehicle-install-search typeahead | MAUX-EVID-PDI-DRAWER-2026-12-21 |
 | 2026-12-21 | Physical Device Inventory unified hub (PDI-PR-005 / OD-001): `device-inventory` screen matrix + org drilldown `navigateMaster({ orgId })`; wide `PhysicalDeviceInventoryHub` without stock/monitoring tabs | MAUX-EVID-PDI-HUB-2026-12-21 |
 | 2026-12-18 | P8-PR1 Master Dashboard V2 3-hub IA (`mdHub`, `MasterDashboardV2Route`); screen matrix dashboard row | MAUX-P8-PR1-IA |
 | 2026-12-07 | Organizations list↔detail navigation fix (`navigateMaster` + `orgTab` list guard); mandatory E2E `master-organizations-navigation.spec.ts` | MAUX-EVID-ORG-NAV-2026-12-07 |

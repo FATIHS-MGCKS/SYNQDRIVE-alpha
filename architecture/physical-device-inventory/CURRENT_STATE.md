@@ -6,7 +6,7 @@
 
 - **Route:** Master Admin URL `?view=device-inventory` ([`master-nav.config.ts`](../../frontend/src/master/navigation/master-nav.config.ts))
 - **Shell:** [`PhysicalDeviceInventoryHub.tsx`](../../frontend/src/master/physical-device-inventory/PhysicalDeviceInventoryHub.tsx) inside `PageContainer variant="wide"`
-- **Hub (OD-001):** Single unified page — KPI row, shared filters, server-paginated inventory table with P3 vehicle/org projections and DIMO drift column (live snapshot merge); intake + detail dialog; monitoring tab removed
+- **Hub (OD-001):** Single unified page — KPI row, shared filters, server-paginated inventory table with P3 vehicle/org projections and DIMO drift column (live snapshot merge); intake + **DetailDrawer** device detail (`?pdiDeviceId=` deep link, focus return); monitoring tab removed
 
 ## Backend module
 
