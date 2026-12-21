@@ -7,7 +7,6 @@ import {
   resolveOutboundSyncBillingSubscriptionId,
   shouldSkipOutboundStripeSyncForLifecyclePayload,
 } from '../domain/stripe-subscription-orchestrator';
-import type { BillingDomainEvent } from '../domain/billing-domain.events';
 
 const STRIPE_SYNC_LIFECYCLE_EVENT_TYPES = new Set<string>([
   BillingDomainEventType.SUBSCRIPTION_ACTIVATED,
