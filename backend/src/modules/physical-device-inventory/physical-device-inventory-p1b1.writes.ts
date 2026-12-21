@@ -30,11 +30,17 @@ import {
   physicalDeviceIdempotencyPayloadMismatch,
   physicalDeviceIdentityEvidenceInsufficient,
   physicalDeviceNotFound,
-  physicalDeviceNotInstallEligible,
   physicalDeviceReviewerMismatch,
   physicalDeviceVehicleNotEligible,
   physicalDeviceVehicleOrgMismatch,
 } from './physical-device-inventory.errors';
+import {
+  assertInstallMutationDeviceExists,
+  isVehicleOccupiedByOtherActiveInstall,
+  loadInstallMutationVehicleSnapshot,
+  revalidateInstallMutationEligibility,
+  toInstallMutationDeviceSnapshot,
+} from './pdi-install-mutation-revalidation';
 import type { PhysicalDeviceListItemDto } from './physical-device-inventory.types';
 
 type Tx = Prisma.TransactionClient;
@@ -367,34 +373,19 @@ export async function installPhysicalDeviceOnVehicleTx(
           },
         },
       });
-      if (!device) throw physicalDeviceNotFound();
+      assertInstallMutationDeviceExists(device);
 
-      if (device.identityStatus !== PhysicalDeviceIdentityStatus.VERIFIED) {
-        throw physicalDeviceNotInstallEligible('IDENTITY_NOT_VERIFIED');
-      }
-      if (device.assignments.some((a) => a.vehicleId)) {
-        throw physicalDeviceAlreadyInstalled();
-      }
-      if (device.status !== PhysicalDeviceInventoryStatus.AVAILABLE) {
-        throw physicalDeviceNotInstallEligible(`STATUS_${device.status}`);
-      }
-
-      const vehicle = await tx.vehicle.findUnique({
-        where: { id: dto.vehicleId },
-        select: { id: true, organizationId: true, registryLifecycle: true },
+      const vehicle = await loadInstallMutationVehicleSnapshot(tx, dto.vehicleId);
+      const vehicleOccupiedByOtherDevice = await isVehicleOccupiedByOtherActiveInstall(
+        tx,
+        vehicle.id,
+        deviceId,
+      );
+      revalidateInstallMutationEligibility({
+        device: toInstallMutationDeviceSnapshot(device),
+        vehicle,
+        vehicleOccupiedByOtherDevice,
       });
-      if (!vehicle) {
-        throw physicalDeviceVehicleNotEligible('VEHICLE_NOT_FOUND');
-      }
-      if (vehicle.registryLifecycle !== VehicleRegistryLifecycle.ACTIVE) {
-        throw physicalDeviceVehicleNotEligible(`REGISTRY_${vehicle.registryLifecycle}`);
-      }
-      if (
-        device.ownerOrganizationId &&
-        device.ownerOrganizationId !== vehicle.organizationId
-      ) {
-        throw physicalDeviceVehicleOrgMismatch();
-      }
 
       const effectiveFrom = new Date();
       await tx.physicalDevice.update({

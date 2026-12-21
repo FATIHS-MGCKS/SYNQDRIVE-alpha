@@ -406,6 +406,49 @@ describeLive('PhysicalDeviceInventory P1B.1 (PostgreSQL)', () => {
     });
   });
 
+  it('rejects install when vehicle already has another active PDI install', async () => {
+    const serialA = `R1-OCC-A-${randomUUID().slice(0, 8)}`;
+    const serialB = `R1-OCC-B-${randomUUID().slice(0, 8)}`;
+    const org = await createOrg();
+    const vehicleId = await createActiveVehicle(org);
+    await attachActiveR1DimoProviderLink(org, vehicleId, serialA);
+    await attachActiveR1DimoProviderLink(org, vehicleId, serialB);
+
+    const deviceA = await intakeR1(serialA, org);
+    const deviceB = await intakeR1(serialB, org);
+
+    for (const device of [deviceA, deviceB]) {
+      await service.verifyIdentity(
+        device.id,
+        {
+          attestationKind: PhysicalDeviceIdentityAttestationKind.PROVIDER_DIMO_SERIAL_RECONCILIATION,
+          providerReconciliationVehicleId: vehicleId,
+          reviewerUserId: 'master-admin',
+        },
+        'master-admin',
+      );
+    }
+
+    await service.installOnVehicle(
+      deviceA.id,
+      { vehicleId, installConfirmation: true, idempotencyKey: `occ-a-${randomUUID()}` },
+      'master-admin',
+    );
+
+    await expect(
+      service.installOnVehicle(
+        deviceB.id,
+        { vehicleId, installConfirmation: true, idempotencyKey: `occ-b-${randomUUID()}` },
+        'master-admin',
+      ),
+    ).rejects.toMatchObject({
+      response: {
+        code: PHYSICAL_DEVICE_VEHICLE_NOT_ELIGIBLE,
+        reasonCode: 'VEHICLE_PDI_INSTALL_OCCUPIED',
+      },
+    });
+  });
+
   it('rejects install idempotency key reused on a different physical device', async () => {
     const serialA = `R1-IDEM-A-${randomUUID().slice(0, 8)}`;
     const serialB = `R1-IDEM-B-${randomUUID().slice(0, 8)}`;

@@ -21,6 +21,7 @@ export const PDI_PLATE_OMISSION_AUDITED_READ_SURFACES = [
   'GET admin/physical-device-inventory/devices/:deviceId',
   'GET admin/physical-device-inventory/summary',
   'GET admin/physical-device-inventory/identity-monitoring/live-snapshot',
+  'GET admin/physical-device-inventory/vehicle-install-search',
 ] as const;
 
 /**

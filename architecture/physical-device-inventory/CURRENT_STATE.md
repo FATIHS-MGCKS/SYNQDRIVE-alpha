@@ -11,7 +11,7 @@
 ## Backend module
 
 - **Nest module:** [`physical-device-inventory.module.ts`](../../backend/src/modules/physical-device-inventory/physical-device-inventory.module.ts)
-- **Inventory API:** `@Controller('admin/physical-device-inventory')` — summary (incl. optional `identitySummary` headline metrics), list (`total`/`limit`/`offset`/`hasMore`, stable `sortBy`/`sortOrder`, vehicle/org projections), detail (history projections), manual intake, verify, install/uninstall/return/defective/lost/retire, identity-monitoring live-snapshot (**default-deny:** no `licensePlate` on read JSON after PDI-T-401 serializer)
+- **Inventory API:** `@Controller('admin/physical-device-inventory')` — summary (incl. optional `identitySummary` headline metrics), list (`total`/`limit`/`offset`/`hasMore`, stable `sortBy`/`sortOrder`, vehicle/org projections), detail (history projections), **`vehicle-install-search`** (VO operational delegate, PDI-T-404), manual intake, verify, install/uninstall/return/defective/lost/retire (install path **mutation revalidation** PDI-T-403), identity-monitoring live-snapshot (**default-deny:** no `licensePlate` on read JSON after PDI-T-401 serializer)
 - **Intelligence read API:** `@Controller('admin/master-intelligence/pdi')` — device intelligence + connection episodes (read-only; `MasterAdminMfaGuard` + class `MASTER_AUDIT_EXPORT` step-up per PDI-T-402)
 
 ## Persistence
