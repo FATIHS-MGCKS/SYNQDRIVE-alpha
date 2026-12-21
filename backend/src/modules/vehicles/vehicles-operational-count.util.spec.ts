@@ -1,4 +1,8 @@
-import { buildRegisteredOperationalWhere, resolveRegistryLifecycleFilter } from './vehicles-operational-query.util';
+import {
+  buildRegisteredOperationalWhere,
+  buildRegisteredOperationalWherePdiInstallPicker,
+  resolveRegistryLifecycleFilter,
+} from './vehicles-operational-query.util';
 
 describe('vehicles-operational-query.util', () => {
   it('defaults omitted registryLifecycle to ACTIVE for list parity', () => {
@@ -29,5 +33,17 @@ describe('vehicles-operational-query.util', () => {
     expect(
       buildRegisteredOperationalWhere({ registryLifecycle: 'ARCHIVED' }).registryLifecycle,
     ).toBe('ARCHIVED');
+  });
+
+  it('PDI install picker search omits licensePlate from q OR clauses', () => {
+    const where = buildRegisteredOperationalWherePdiInstallPicker({
+      q: 'tig',
+      registryLifecycle: 'ACTIVE',
+    });
+    const or = where.OR ?? [];
+    expect(or.length).toBeGreaterThan(0);
+    expect(JSON.stringify(or)).not.toMatch(/licensePlate/i);
+    const voWhere = buildRegisteredOperationalWhere({ q: 'tig', registryLifecycle: 'ACTIVE' });
+    expect(JSON.stringify(voWhere.OR ?? [])).toMatch(/licensePlate/i);
   });
 });

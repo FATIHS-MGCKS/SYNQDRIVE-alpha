@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "02dfda5c-2a11-48f4-af60-4da78362b18e",
+  "workstream_id": "PDI",
+  "occurred_at": "2026-12-21T10:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PDI-P4-PR-004C-INSTALL-MUTATIONS-OPEN",
+      "2026-12-21",
+      "Physical Device Inventory (`AUDIT_IN_PROGRESS`)",
+      "PR https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2866",
+      "`PDI-PR-004C-INSTALL-MUTATIONS`; branch `cursor/pdi-pr-004c-install-mutations-13c4`; tasks PDI-T-403, PDI-T-404",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Install mutation revalidation + vehicle-install-search (VO-aligned plate-free picker); reconciled 004B completion in execution state",
+      "[`physical-device-inventory/evidence/PDI_P4_PR004C_INSTALL_MUTATIONS_IMPLEMENTATION_EVIDENCE.md`](../../physical-device-inventory/evidence/PDI_P4_PR004C_INSTALL_MUTATIONS_IMPLEMENTATION_EVIDENCE.md)",
+      "`npm test -- pdi-install-mutation-revalidation pdi-vehicle-install-search physical-device-inventory.controller.security`",
+      "Independent re-review after review FAIL fixes; Coordinator merge when CI green"
+    ]
+  },
+  "refs": [
+    "architecture/physical-device-inventory/evidence/PDI_P4_PR004C_INSTALL_MUTATIONS_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/physical-device-inventory/evidence/PDI_EXECUTION_STATE.json",
+    "backend/src/modules/physical-device-inventory/pdi-install-mutation-revalidation.ts",
+    "backend/src/modules/physical-device-inventory/pdi-vehicle-install-search.service.ts"
+  ]
+}

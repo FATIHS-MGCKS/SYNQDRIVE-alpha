@@ -37,4 +37,33 @@ describe('PhysicalDeviceInventoryController security', () => {
     ) as string;
     expect(verifyStepUp).toBe(STEP_UP_ACTION.MASTER_INTEGRATIONS);
   });
+
+  it('requires MASTER_INTEGRATIONS step-up for install mutation', () => {
+    const installStepUp = Reflect.getMetadata(
+      MASTER_ADMIN_MFA_ACTION_KEY,
+      PhysicalDeviceInventoryController.prototype.installOnVehicle,
+    ) as string;
+    expect(installStepUp).toBe(STEP_UP_ACTION.MASTER_INTEGRATIONS);
+  });
+
+  it('requires MASTER_INTEGRATIONS step-up for uninstall mutation', () => {
+    const uninstallStepUp = Reflect.getMetadata(
+      MASTER_ADMIN_MFA_ACTION_KEY,
+      PhysicalDeviceInventoryController.prototype.uninstallFromVehicle,
+    ) as string;
+    expect(uninstallStepUp).toBe(STEP_UP_ACTION.MASTER_INTEGRATIONS);
+  });
+
+  it('vehicle install search inherits platform-settings step-up from controller class', () => {
+    const methodStepUp = Reflect.getMetadata(
+      MASTER_ADMIN_MFA_ACTION_KEY,
+      PhysicalDeviceInventoryController.prototype.vehicleInstallSearch,
+    );
+    expect(methodStepUp).toBeUndefined();
+    const classStepUp = Reflect.getMetadata(
+      MASTER_ADMIN_MFA_ACTION_KEY,
+      PhysicalDeviceInventoryController,
+    ) as string;
+    expect(classStepUp).toBe(STEP_UP_ACTION.MASTER_PLATFORM_SETTINGS);
+  });
 });

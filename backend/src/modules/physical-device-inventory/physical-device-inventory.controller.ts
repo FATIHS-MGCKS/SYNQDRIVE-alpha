@@ -18,6 +18,8 @@ import { MarkPhysicalDeviceLostDto } from './dto/mark-physical-device-lost.dto';
 import { RetirePhysicalDeviceDto } from './dto/retire-physical-device.dto';
 import { assertPhysicalDeviceLifecycleActivityRecorded } from './physical-device-inventory-lifecycle-activity';
 import { PdiIdentityMonitoringService } from './pdi-identity-monitoring.service';
+import { VehicleInstallSearchQueryDto } from './dto/vehicle-install-search-query.dto';
+import { PdiVehicleInstallSearchService } from './pdi-vehicle-install-search.service';
 
 @Controller('admin/physical-device-inventory')
 @UseGuards(RolesGuard, MasterAdminMfaGuard)
@@ -27,6 +29,7 @@ export class PhysicalDeviceInventoryController {
   constructor(
     private readonly inventory: PhysicalDeviceInventoryService,
     private readonly identityMonitoring: PdiIdentityMonitoringService,
+    private readonly vehicleInstallSearchService: PdiVehicleInstallSearchService,
     private readonly audit: AuditService,
   ) {}
 
@@ -44,6 +47,12 @@ export class PhysicalDeviceInventoryController {
   @Get('devices')
   async listDevices(@Query() query: ListPhysicalDevicesQueryDto) {
     return this.inventory.listDevices(query);
+  }
+
+  /** PDI-T-404 — bounded install vehicle typeahead (VO operational read + PDI eligibility filter). */
+  @Get('vehicle-install-search')
+  async vehicleInstallSearch(@Query() query: VehicleInstallSearchQueryDto) {
+    return this.vehicleInstallSearchService.searchForInstall(query);
   }
 
   @Get('devices/:deviceId')
