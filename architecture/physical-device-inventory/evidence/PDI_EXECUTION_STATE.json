@@ -1,14 +1,14 @@
 {
   "schema": "pdi.execution_state.v1",
   "admitted_plan_sha": "eda00ed23694c6240b9de27973a5c78bdbd6cf03",
-  "current_phase": "PDI-P3",
+  "current_phase": "PDI-P4",
   "open_prs": [
     {
-      "id": "PDI-PR-003B-READ-MODELS",
-      "tasks": ["PDI-T-301", "PDI-T-302", "PDI-T-303"],
-      "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2859",
-      "branch": "cursor/pdi-pr-003b-read-models",
-      "head_sha": "9430bbf2998de0f67d61abfe69de31130540d919",
+      "id": "PDI-PR-004A-SERIALIZER",
+      "tasks": ["PDI-T-401"],
+      "url": "pending",
+      "branch": "cursor/pdi-pr-004a-serializer-5d61",
+      "head_sha": "pending",
       "ci_status": "pending"
     }
   ],
@@ -18,21 +18,27 @@
       "task": "PDI-T-008",
       "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2858",
       "merge_sha": "e35fe6a3376048ea483ced9a44183ac7ff34b15b"
+    },
+    {
+      "id": "PDI-PR-003B-READ-MODELS",
+      "tasks": ["PDI-T-301", "PDI-T-302", "PDI-T-303"],
+      "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2859",
+      "merge_sha": "48e72912ca121a8d05bf17eb172ab40ae4f1cf92"
     }
   ],
   "blocking_findings": [],
   "dependency_status": {
-    "PDI-TD-IAM-PLATE-001": "P3_MINIMUM_OMISSION_IN_PROGRESS",
+    "PDI-TD-IAM-PLATE-001": "MONITORING_DEFAULT_DENY_SERIALIZER_IN_PROGRESS",
     "PDI-TD-IAM-MFA-001": "DEPENDENCY_HOLD",
     "PDI-TD-VO-SEARCH-001": "DEPENDENCY_HOLD"
   },
-  "last_main_verified_sha": "e35fe6a3376048ea483ced9a44183ac7ff34b15b",
+  "last_main_verified_sha": "48e72912ca121a8d05bf17eb172ab40ae4f1cf92",
   "coordinator_agent_id": "bc-01a2965e-ad5f-72e2-b9ba-6a6d8d37705d",
   "normative_bundle_sha256": "9171603406d4e609f24353696ca41f241bd86e3ee87f852b95c8804803d4fcf1",
-  "normative_bundle_verified": "unchanged after merge origin/main; zero diffs in 14-file manifest vs origin/main",
+  "normative_bundle_verified": "unchanged; zero diffs in 14-file manifest on branch base",
   "limitation_notes": [
-    "PDI-PR-003A-F008 merged to main; 003B retains operator identity-monitoring stub for minimal Nest modules.",
-    "Coordinator merges #2859; agent does not merge."
+    "PDI-PR-004A monitoring serializer only; search surfaces follow PDI-PR-004C.",
+    "Coordinator merges when gates pass; worker does not merge."
   ],
-  "updated_at": "2026-12-21T06:05:00Z"
+  "updated_at": "2026-12-21T07:45:00Z"
 }

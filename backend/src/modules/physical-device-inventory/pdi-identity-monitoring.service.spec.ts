@@ -2,6 +2,7 @@ import { DimoPollJobType, DimoPollStatus } from '@prisma/client';
 import { PDI_IDENTITY_DRIFT_MIRROR_MAX_AGE_MS } from './pdi-identity-drift-shadow.config';
 import { PdiIdentityDriftReasonCode } from './pdi-identity-drift-shadow.types';
 import { PdiIdentityMonitoringService } from './pdi-identity-monitoring.service';
+import { assertPdiReadJsonOmitsPlateFields } from './pdi-read-projection.omission';
 
 const FROZEN_NOW = new Date('2026-10-22T12:00:00.000Z');
 const VEHICLE_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -57,7 +58,6 @@ describe('PdiIdentityMonitoringService', () => {
         make: 'VW',
         model: 'Tiguan',
         vehicleName: 'Tiguan',
-        licensePlate: 'WOB X 123',
       },
     ]);
   });
@@ -79,7 +79,9 @@ describe('PdiIdentityMonitoringService', () => {
     expect(snapshot.summary.matchCount).toBe(1);
     expect(snapshot.devices[0].identityStatus).toBe(PdiIdentityDriftReasonCode.MATCH);
     expect(snapshot.devices[0].evidenceStale).toBe(false);
-    expect(snapshot.devices[0].licensePlate).toBe('WOB X 123');
+    expect(snapshot.devices[0].vehicleLabel).toBe('Tiguan');
+    expect(snapshot.devices[0]).not.toHaveProperty('licensePlate');
+    assertPdiReadJsonOmitsPlateFields(snapshot);
     expect(prisma.dimoPollLog.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({

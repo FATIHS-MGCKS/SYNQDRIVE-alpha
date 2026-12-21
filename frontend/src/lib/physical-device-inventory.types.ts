@@ -221,7 +221,8 @@ export type PdiIdentityMonitoringDeviceRowDto = {
   physicalDeviceId: string;
   vehicleId: string;
   vehicleLabel: string;
-  licensePlate: string | null;
+  /** Omitted from API until IAM plate permission is proven (PDI-T-401 default-deny). */
+  licensePlate?: string | null;
   dimoTokenId: number | null;
   expectedSerialMasked: string;
   observedSerialMasked: string | null;

@@ -13,3 +13,4 @@
 | 2026-12-11 | **PDI-OD-PLAN-ADMIT** — Final Owner admission record; decision register; startup contract; evidence (admission PR pending) | Documentation only |
 | 2026-12-21 | **PDI-P3 / PDI-PR-003A-F008** — PDI-T-008 deterministic identity-monitoring tests; injectable clock on monitoring service; F-008 fresh/stale/boundary/missing cases | Backend unit tests + authority evidence · merged PR #2858 |
 | 2026-12-21 | **PDI-P3 / PDI-PR-003B-READ-MODELS** — Backend list/detail/summary read projections; stable sort + `hasMore` pagination; PDI-T-303 plate omission tests | `backend/…/physical-device-inventory/*`, `frontend/…/physical-device-inventory.types.ts` |
+| 2026-12-21 | **PDI-P4 / PDI-PR-004A-SERIALIZER** — PDI-T-401 monitoring live-snapshot central serializer; omit `licensePlate` on `identity-monitoring/live-snapshot`; leakage unit tests | `pdi-read-response.serializer.*`, `pdi-identity-monitoring.service.*` |
