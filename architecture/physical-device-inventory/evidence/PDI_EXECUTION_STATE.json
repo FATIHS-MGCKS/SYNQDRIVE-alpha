@@ -1,0 +1,15 @@
+{
+  "schema": "pdi.execution_state.v1",
+  "admitted_plan_sha": "eda00ed23694c6240b9de27973a5c78bdbd6cf03",
+  "current_phase": "PDI-P3",
+  "open_prs": [],
+  "completed_prs": [],
+  "blocking_findings": ["PDI-P0-F-008"],
+  "dependency_status": {},
+  "last_main_verified_sha": "da21eeaf20bc30da928f9b2bd1d8c6ce9c688984",
+  "coordinator_agent_id": "bc-01a2965e-ad5f-72e2-b9ba-6a6d8d37705d",
+  "limitation_notes": [
+    "PDI-P0-F-008 remediation on open PR until merge clears blocking_findings entry"
+  ],
+  "updated_at": "2026-12-21T02:25:00Z"
+}

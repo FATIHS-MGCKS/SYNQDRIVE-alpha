@@ -122,6 +122,7 @@ Severity: **P0** critical/blocking · **P1** high · **P2** medium · **P3** low
 | Baseline attribution | **Pre-existing on `origin/main` @ `33e456a13`** — reproduced on clean `main` checkout; **not introduced by PR #2604** (docs-only). |
 | Evidence | Local Jest 2026-12-10; seal re-run on `main` 2026-12-10 — same failure |
 | Impact | Monitoring service unit signal unreliable on main over calendar time; may or may not surface in CI matrices that execute this spec |
+| Remediation (PDI-P3) | **PDI-T-008** on **PDI-PR-003A-F008** — injectable `PdiIdentityMonitoringClock`; expanded spec (fresh / 25h inclusive boundary / stale / missing); see [`PDI_P3_PR003A_F008_IMPLEMENTATION_EVIDENCE.md`](PDI_P3_PR003A_F008_IMPLEMENTATION_EVIDENCE.md). **Closure:** pending merge to `main`. |
 
 ### PDI-P0-F-009
 

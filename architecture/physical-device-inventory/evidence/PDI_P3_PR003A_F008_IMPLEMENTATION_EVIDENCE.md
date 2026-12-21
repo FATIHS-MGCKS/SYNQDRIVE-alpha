@@ -1,0 +1,29 @@
+# PDI-P3 — PDI-PR-003A-F008 implementation evidence (PDI-T-008)
+
+| Field | Value |
+|-------|-------|
+| **Task** | PDI-T-008 |
+| **Finding** | PDI-P0-F-008 |
+| **PR** | PDI-PR-003A-F008 (`cursor/pdi-pr-003a-f008`) |
+| **Write scope** | `pdi-identity-monitoring*.ts`, specs only |
+| **Status** | **IMPLEMENTED** on PR branch — merge pending |
+
+## Change summary
+
+- Added injectable `PdiIdentityMonitoringClock` (`pdi-identity-monitoring.clock.ts`); production default remains wall clock.
+- `PdiIdentityMonitoringService.getLiveSnapshot()` uses `this.clock()` instead of `new Date()`.
+- Expanded `pdi-identity-monitoring.service.spec.ts` with frozen `now`, fresh / inclusive 25h boundary / stale / missing mirror cases, and fake-timer defense test.
+
+## Validation
+
+```bash
+cd backend && npm test -- pdi-identity-monitoring.service.spec.ts
+```
+
+**Expected:** 5/5 pass regardless of host calendar date.
+
+## Non-effects
+
+- No Prisma schema changes.
+- No read-model DTO/mapper changes (PDI-PR-003B scope).
+- Evaluator freshness semantics unchanged (`PDI_IDENTITY_DRIFT_MIRROR_MAX_AGE_MS`).
