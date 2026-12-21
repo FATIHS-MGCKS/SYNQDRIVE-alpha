@@ -6,8 +6,9 @@
       "scope": "PDI-PR-003B-READ-MODELS",
       "branch": "cursor/pdi-pr-003b-read-models",
       "tasks": ["PDI-T-301", "PDI-T-302", "PDI-T-303"],
-      "head_sha": "d513659ae",
-      "ci_status": "PENDING"
+      "head_sha": "d513659ae115bdf94a1ae05cc61a1605d93f6c77",
+      "ci_status": "PENDING",
+      "pr_url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2859"
     }
   ],
   "completed_prs": [],
