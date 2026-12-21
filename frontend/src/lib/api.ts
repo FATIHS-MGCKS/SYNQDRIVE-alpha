@@ -3753,6 +3753,19 @@ export const api = {
         get<import('./physical-device-inventory.types').PhysicalDeviceDetailDto>(
           `/admin/physical-device-inventory/devices/${encodeURIComponent(deviceId)}`,
         ),
+      vehicleInstallSearch: (
+        params?: import('./physical-device-inventory.types').PdiVehicleInstallSearchQuery,
+      ) => {
+        const q = new URLSearchParams();
+        if (params?.q) q.set('q', params.q);
+        if (params?.page != null) q.set('page', String(params.page));
+        if (params?.limit != null) q.set('limit', String(params.limit));
+        if (params?.organizationId) q.set('organizationId', params.organizationId);
+        const suffix = q.toString() ? `?${q.toString()}` : '';
+        return get<import('./physical-device-inventory.types').PdiVehicleInstallSearchResponseDto>(
+          `/admin/physical-device-inventory/vehicle-install-search${suffix}`,
+        );
+      },
       verifyIdentity: (
         deviceId: string,
         body: import('./physical-device-inventory.types').VerifyPhysicalDeviceIdentityRequest,

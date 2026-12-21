@@ -69,10 +69,16 @@ vi.mock('../../lib/api', () => ({
         summary: summaryMock,
         listDevices: listDevicesMock,
         manualIntake: vi.fn(),
+        getDevice: vi.fn(),
+        vehicleInstallSearch: vi.fn(),
         identityMonitoringLiveSnapshot: snapshotMock,
       },
     },
   },
+}));
+
+vi.mock('./PhysicalDeviceDetailDrawer', () => ({
+  PhysicalDeviceDetailDrawer: () => null,
 }));
 
 describe('PhysicalDeviceInventoryHub', () => {

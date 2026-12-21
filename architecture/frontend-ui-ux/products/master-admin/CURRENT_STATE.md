@@ -120,10 +120,12 @@ See [`contradictions/KNOWLEDGE_GAPS.md`](./contradictions/KNOWLEDGE_GAPS.md).
 | Unified OD-001 page (no `MasterPageTabs` stock/monitoring split) | CONFIRMED — PDI-PR-005 |
 | Cross-hub org chips → `navigateMaster('organizations', { orgId })` | CONFIRMED — fixes drilldown without dropped `detailOrgId` |
 | DIMO identity columns (token, expected/observed masked serial) on primary table | CONFIRMED — merged from live snapshot per installed R1 row |
+| Device detail `DetailDrawer` + `?pdiDeviceId=` deep link + vehicle-install typeahead | CONFIRMED — PDI-PR-006 |
 
-See PDI module evidence `PDI_P5_PR005_HUB_UI_IMPLEMENTATION_EVIDENCE.md`; screen matrix row updated 2026-12-21.
+See PDI module evidence `PDI_P5_PR005_HUB_UI_IMPLEMENTATION_EVIDENCE.md`, `PDI_P6_PR006_DRAWER_TYPEAHEAD_IMPLEMENTATION_EVIDENCE.md`; screen matrix row updated 2026-12-21.
 
 ## Last evidence
 
 MAUX-EVID-CODE-001 — full-tree inspection anchor at `413175e8c`.  
-MAUX-EVID-PDI-HUB-2026-12-21 — device-inventory unified hub + navigation (PDI-PR-005).
+MAUX-EVID-PDI-HUB-2026-12-21 — device-inventory unified hub + navigation (PDI-PR-005).  
+MAUX-EVID-PDI-DRAWER-2026-12-21 — device detail drawer + typeahead (PDI-PR-006).

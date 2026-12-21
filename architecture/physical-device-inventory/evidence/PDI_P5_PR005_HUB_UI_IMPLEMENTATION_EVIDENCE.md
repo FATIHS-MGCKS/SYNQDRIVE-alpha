@@ -19,7 +19,7 @@
 ## Known limitations (documented)
 
 - Platform-owned (`ownerOrganizationId: null`) and drift alignment filters apply to the **current server page** until list API supports those query dimensions.
-- Detail entry remains `PhysicalDeviceDetailDialog` (drawer: PDI-T-601 / PDI-PR-006).
+- Detail entry was `PhysicalDeviceDetailDialog` at P5 ship; superseded by `PhysicalDeviceDetailDrawer` in PDI-PR-006 (PDI-T-601).
 - Monitoring-only columns not on primary table (e.g. mirror sync timestamp, technical detail codes) remain on `PhysicalDeviceIdentityMonitoringPanel` for reuse/reference — not mounted on hub; row detail dialog does not duplicate full monitoring grid (acceptable per OD-001 integrated-column approach).
 
 ## Validation (PR HEAD)

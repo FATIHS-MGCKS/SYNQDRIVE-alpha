@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Loader2, Package, Plus, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -36,7 +36,8 @@ import {
   type PhysicalDeviceListItemDto,
   type PhysicalDeviceStockSummaryDto,
 } from '../../lib/physical-device-inventory.types';
-import { PhysicalDeviceDetailDialog } from './PhysicalDeviceDetailDialog';
+import { PhysicalDeviceDetailDrawer } from './PhysicalDeviceDetailDrawer';
+import { syncPdiDeviceIdInUrl } from './pdi-inventory-url';
 import { cn } from '../../components/ui/utils';
 
 const PAGE_SIZE = 50;
@@ -93,16 +94,30 @@ export function PhysicalDeviceInventoryHub({
   const [intakeNotes, setIntakeNotes] = useState('');
   const [detailDeviceId, setDetailDeviceId] = useState<string | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+  const drawerReturnFocusRef = useRef<HTMLElement | null>(null);
+
+  const openDeviceDetail = useCallback((id: string) => {
+    setDetailDeviceId(id);
+    setDetailOpen(true);
+    syncPdiDeviceIdInUrl(id);
+  }, []);
+
+  const handleDetailOpenChange = useCallback((next: boolean) => {
+    setDetailOpen(next);
+    if (!next) {
+      setDetailDeviceId(null);
+      syncPdiDeviceIdInUrl(null);
+    }
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     const deepLinkId = params.get('pdiDeviceId') ?? params.get('physicalDeviceId');
     if (deepLinkId && /^[0-9a-f-]{36}$/i.test(deepLinkId.trim())) {
-      setDetailDeviceId(deepLinkId.trim());
-      setDetailOpen(true);
+      openDeviceDetail(deepLinkId.trim());
     }
-  }, []);
+  }, [openDeviceDetail]);
 
   const monitoringByDeviceId = useMemo(() => {
     const map = new Map<string, PdiIdentityMonitoringDeviceRowDto>();
@@ -542,8 +557,10 @@ export function PhysicalDeviceInventoryHub({
             rows={visibleItems}
             getRowKey={(row) => row.id}
             onRowClick={(row) => {
-              setDetailDeviceId(row.id);
-              setDetailOpen(true);
+              if (document.activeElement instanceof HTMLElement) {
+                drawerReturnFocusRef.current = document.activeElement;
+              }
+              openDeviceDetail(row.id);
             }}
           />
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
@@ -586,11 +603,13 @@ export function PhysicalDeviceInventoryHub({
         </>
       )}
 
-      <PhysicalDeviceDetailDialog
+      <PhysicalDeviceDetailDrawer
         deviceId={detailDeviceId}
         open={detailOpen}
-        onOpenChange={setDetailOpen}
+        onOpenChange={handleDetailOpenChange}
         onUpdated={() => void load()}
+        returnFocusRef={drawerReturnFocusRef}
+        onNavigateView={onNavigateView}
       />
 
       <Dialog open={intakeOpen} onOpenChange={setIntakeOpen}>
