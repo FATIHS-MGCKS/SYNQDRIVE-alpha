@@ -6,9 +6,9 @@
     {
       "id": "PDI-PR-004C-INSTALL-MUTATIONS",
       "tasks": ["PDI-T-403", "PDI-T-404"],
-      "url": "pending",
+      "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2866",
       "branch": "cursor/pdi-pr-004c-install-mutations-13c4",
-      "head_sha": "a7afcb82c7f9a66ac9bc53bda183c899b47551ee",
+      "head_sha": "303591e6c9cc4011d21b71a962fa68b78cd80b1a",
       "ci_status": "pending"
     }
   ],
