@@ -632,6 +632,10 @@ export class BillingController {
 
 
 
+  /**
+   * @deprecated Retired when `BILLING_LEGACY_CREATE_BLOCKED=true` or lifecycle ingress is active.
+   * Use `POST billing/lifecycle/commands` (`cbe.lifecycle-command.v1`) instead.
+   */
   @Post('billing/subscriptions')
 
   @Roles('MASTER_ADMIN')

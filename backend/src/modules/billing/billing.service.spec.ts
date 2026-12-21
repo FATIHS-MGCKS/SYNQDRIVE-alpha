@@ -1,5 +1,66 @@
 import { BillingService } from './billing.service';
 import { InvoiceStatus } from '@prisma/client';
+import {
+  assertLegacySubscriptionCreateAllowed,
+  BILLING_LEGACY_SUBSCRIPTION_CREATE_BLOCKED_CODE,
+  BILLING_LIFECYCLE_COMMAND_INGRESS_HTTP_PATH,
+  isLegacySubscriptionCreateBypassRetired,
+  LegacySubscriptionCreateRetiredHttpException,
+} from './billing.service';
+
+describe('BillingService legacy subscription create bypass retirement', () => {
+  const env = { ...process.env };
+
+  afterEach(() => {
+    process.env = { ...env };
+  });
+
+  it('allows legacy create when ingress disabled and cutover flag off', () => {
+    delete process.env.BILLING_LEGACY_CREATE_BLOCKED;
+    delete process.env.BILLING_LIFECYCLE_INGRESS_ENABLED;
+    delete process.env.BILLING_LIFECYCLE_INGRESS_SHADOW;
+    expect(isLegacySubscriptionCreateBypassRetired()).toBe(false);
+    expect(() => assertLegacySubscriptionCreateAllowed()).not.toThrow();
+  });
+
+  it('blocks legacy create when BILLING_LEGACY_CREATE_BLOCKED=true', () => {
+    process.env.BILLING_LEGACY_CREATE_BLOCKED = 'true';
+    expect(isLegacySubscriptionCreateBypassRetired()).toBe(true);
+    expect(() => assertLegacySubscriptionCreateAllowed()).toThrow(
+      LegacySubscriptionCreateRetiredHttpException,
+    );
+    try {
+      assertLegacySubscriptionCreateAllowed();
+    } catch (error) {
+      const response = (error as LegacySubscriptionCreateRetiredHttpException).getResponse() as Record<
+        string,
+        unknown
+      >;
+      expect(response.code).toBe(BILLING_LEGACY_SUBSCRIPTION_CREATE_BLOCKED_CODE);
+      expect(response.lifecycleCommandIngressPath).toBe(BILLING_LIFECYCLE_COMMAND_INGRESS_HTTP_PATH);
+      expect((error as LegacySubscriptionCreateRetiredHttpException).getStatus()).toBe(410);
+    }
+  });
+
+  it('blocks legacy create when lifecycle ingress is active', () => {
+    process.env.BILLING_LIFECYCLE_INGRESS_ENABLED = 'true';
+    delete process.env.BILLING_LEGACY_CREATE_BLOCKED;
+    expect(isLegacySubscriptionCreateBypassRetired()).toBe(true);
+    expect(() => assertLegacySubscriptionCreateAllowed()).toThrow(
+      LegacySubscriptionCreateRetiredHttpException,
+    );
+  });
+
+  it('createSubscription surfaces HTTP 410 when bypass retired', async () => {
+    process.env.BILLING_LEGACY_CREATE_BLOCKED = 'true';
+    const prisma = { billingSubscription: { create: jest.fn() } };
+    const svc = new BillingService(prisma as never, {} as never, {} as never, {} as never);
+    await expect(
+      svc.createSubscription('org-1', 'cus_1', 'sub_1', 'actor-1'),
+    ).rejects.toBeInstanceOf(LegacySubscriptionCreateRetiredHttpException);
+    expect(prisma.billingSubscription.create).not.toHaveBeenCalled();
+  });
+});
 
 describe('BillingService.formatInvoice legacy safety', () => {
   const build = () => {

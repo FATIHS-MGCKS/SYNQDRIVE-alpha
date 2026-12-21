@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import {
   BillingSubscription,
   BillingInvoice,
@@ -16,6 +16,56 @@ import { BillingUsageService } from './billing-usage.service';
 import { PricebookService } from './pricebook.service';
 import { BillingAuditService } from './billing-audit.service';
 import { mapPrismaInvoiceToDisplayStatus } from './domain';
+import { resolveBillingLifecycleIngressMode } from './domain/subscription-lifecycle';
+
+/** Stable rejection code when legacy `POST billing/subscriptions` bypass is retired (SUB-F-005 / SUB-P2-PR-003). */
+export const BILLING_LEGACY_SUBSCRIPTION_CREATE_BLOCKED_CODE =
+  'BILLING_LEGACY_SUBSCRIPTION_CREATE_BLOCKED' as const;
+
+export const BILLING_LIFECYCLE_COMMAND_INGRESS_HTTP_PATH = 'billing/lifecycle/commands';
+
+export function isBillingLegacySubscriptionCreateBlocked(
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
+  return env.BILLING_LEGACY_CREATE_BLOCKED === 'true';
+}
+
+/**
+ * Legacy subscription create bypass is retired when cutover flag is on or lifecycle ingress is active.
+ * Shadow ingress mode keeps the legacy endpoint available until explicit cutover.
+ */
+export function isLegacySubscriptionCreateBypassRetired(
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
+  if (isBillingLegacySubscriptionCreateBlocked(env)) {
+    return true;
+  }
+  return resolveBillingLifecycleIngressMode(env) === 'active';
+}
+
+export class LegacySubscriptionCreateRetiredHttpException extends HttpException {
+  constructor() {
+    super(
+      {
+        statusCode: HttpStatus.GONE,
+        code: BILLING_LEGACY_SUBSCRIPTION_CREATE_BLOCKED_CODE,
+        message:
+          'Legacy subscription creation is retired. Submit lifecycle commands via the canonical ingress.',
+        lifecycleCommandIngressPath: BILLING_LIFECYCLE_COMMAND_INGRESS_HTTP_PATH,
+        alternateRoute: `POST /api/v1/${BILLING_LIFECYCLE_COMMAND_INGRESS_HTTP_PATH}`,
+      },
+      HttpStatus.GONE,
+    );
+  }
+}
+
+export function assertLegacySubscriptionCreateAllowed(
+  env: NodeJS.ProcessEnv = process.env,
+): void {
+  if (isLegacySubscriptionCreateBypassRetired(env)) {
+    throw new LegacySubscriptionCreateRetiredHttpException();
+  }
+}
 
 const PLAN_RANK: Record<string, number> = {
   STARTER: 0,
@@ -380,6 +430,7 @@ export class BillingService {
     stripeSubscriptionId: string,
     actorUserId?: string,
   ): Promise<BillingSubscription> {
+    assertLegacySubscriptionCreateAllowed();
     const sub = await this.prisma.billingSubscription.create({
       data: {
         organizationId: orgId,

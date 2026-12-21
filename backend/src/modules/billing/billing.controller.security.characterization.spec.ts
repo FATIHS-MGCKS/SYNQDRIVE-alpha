@@ -6,6 +6,10 @@ import { PERMISSION_KEY } from '@shared/decorators/require-permission.decorator'
 import { ROLES_KEY } from '@shared/decorators/roles.decorator';
 import { MASTER_BILLING_KEY } from '@shared/decorators/require-master-billing.decorator';
 import { BillingController } from './billing.controller';
+import {
+  BillingService,
+  LegacySubscriptionCreateRetiredHttpException,
+} from './billing.service';
 
 function permissionOf(target: object, method: string) {
   const handler = (target as Record<string, (...args: unknown[]) => unknown>)[method];
@@ -319,5 +323,53 @@ describe('BillingController tenant org isolation characterization', () => {
       }),
     ).rejects.toBeInstanceOf(ForbiddenException);
     expect(tenantInvoicesService.getInvoiceDetail).not.toHaveBeenCalled();
+  });
+
+  it('createSubscription returns HTTP 410 when legacy bypass retired', async () => {
+    const envBackup = { ...process.env };
+    process.env.BILLING_LEGACY_CREATE_BLOCKED = 'true';
+    try {
+      const legacyBlockedBilling = new BillingService(
+        { billingSubscription: { create: jest.fn() } } as never,
+        {} as never,
+        {} as never,
+        {} as never,
+      );
+      const blockedController = new BillingController(
+        legacyBlockedBilling as never,
+        pricebookService as never,
+        usageService as never,
+        adminService as never,
+        summaryService as never,
+        subscriptionOverviewService as never,
+        tenantInvoicesService as never,
+        tenantPaymentsService as never,
+        tenantPaymentMethodsService as never,
+        tenantVehicleLicensesService as never,
+        tenantTariffService as never,
+        tenantBillableVehiclesListService as never,
+        tenantVehicleBillingChangesService as never,
+        tenantPaymentsListService as never,
+        tenantContractHistoryService as never,
+        tenantEmailHistoryService as never,
+        billableVehiclesService as never,
+        stripePreparedService as never,
+        paymentLedgerService as never,
+        manualPaymentService as never,
+        reconciliationService as never,
+        operationalSubscriptionsService as never,
+        prisma as never,
+        safeDeleteAttestation as never,
+        subscriptionLifecycle as never,
+      );
+      await expect(
+        blockedController.createSubscription(
+          { orgId: 'org-a', stripeCustomerId: 'cus_a', stripeSubscriptionId: 'sub_a' },
+          { user: { id: 'master-1', platformRole: 'MASTER_ADMIN' } },
+        ),
+      ).rejects.toBeInstanceOf(LegacySubscriptionCreateRetiredHttpException);
+    } finally {
+      process.env = envBackup;
+    }
   });
 });
