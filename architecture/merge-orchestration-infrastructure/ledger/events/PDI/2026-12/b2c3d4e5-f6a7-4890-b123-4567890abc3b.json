@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b2c3d4e5-f6a7-4890-b123-4567890abc3b",
+  "workstream_id": "PDI",
+  "occurred_at": "2026-12-21T02:25:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PDI-P3-PR-003B-READ-MODELS-OPEN",
+      "2026-12-21",
+      "Physical Device Inventory (`AUDIT_IN_PROGRESS`)",
+      "[#2859](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2859)",
+      "`PDI-PR-003B-READ-MODELS`; branch `cursor/pdi-pr-003b-read-models`; tasks PDI-T-301/302/303",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Read projections; pagination `hasMore`; merge-blocked PDI-T-303 omission tests",
+      "[`physical-device-inventory/CURRENT_STATE.md`](../../physical-device-inventory/CURRENT_STATE.md) · [`evidence/PDI_EXECUTION_STATE.json`](../../physical-device-inventory/evidence/PDI_EXECUTION_STATE.json)",
+      "`npm test -- physical-device-inventory-read-models pdi-read-projection`",
+      "CI green; parallel [#2858](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2858) F-008"
+    ]
+  },
+  "refs": [
+    "architecture/physical-device-inventory/CURRENT_STATE.md",
+    "architecture/physical-device-inventory/evidence/PDI_EXECUTION_STATE.json",
+    "backend/src/modules/physical-device-inventory/physical-device-inventory-read-models.spec.ts"
+  ]
+}
