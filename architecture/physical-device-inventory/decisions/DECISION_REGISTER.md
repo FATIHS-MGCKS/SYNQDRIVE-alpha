@@ -52,7 +52,7 @@ Canonical Owner decisions and architecture decisions for PDI. Graph prefix: `PDI
 | **CHANGE** | Reuse **existing** IAM/MFA authorities only — no PDI-specific auth stack; standard authorized non-sensitive reads without extra step-up unless platform policy already mandates; sensitive reads per existing classification; mutations per existing guards + step-up |
 | **EXPECTED_EFFECT** | Consistent platform MFA story for PDI |
 | **VALIDATION** | MFA security specs; operation matrix in P1 security contract |
-| **REMAINING_GAPS** | Sensitivity **classified** in [PDI_P1_SECURITY_PRIVACY_AUTHORIZATION_CONTRACT.md](../evidence/PDI_P1_SECURITY_PRIVACY_AUTHORIZATION_CONTRACT.md) (intelligence + episodes = Sensitive); **IAM `STEP_UP_ACTION` assignment** remains **IMPLEMENTATION_PENDING** (PDI-TD-IAM-MFA-001) per PDI-DEC-SEC-GAP-002 |
+| **REMAINING_GAPS** | Sensitivity **classified** in [PDI_P1_SECURITY_PRIVACY_AUTHORIZATION_CONTRACT.md](../evidence/PDI_P1_SECURITY_PRIVACY_AUTHORIZATION_CONTRACT.md) (intelligence + episodes = Sensitive); **IAM workstream formal attestation** of `MASTER_AUDIT_EXPORT` binding may remain open for intelligence panel **GA certification** — controller wired per [PDI_P4_PR004B_INTEL_MFA_IMPLEMENTATION_EVIDENCE.md](../evidence/PDI_P4_PR004B_INTEL_MFA_IMPLEMENTATION_EVIDENCE.md) (PDI-T-402) |
 | **EVIDENCE** | [`iam-mfa.policy.ts`](../../../backend/src/modules/iam-mfa/iam-mfa.policy.ts) · PDI-P0-F-013 |
 
 ---
@@ -124,8 +124,8 @@ Canonical Owner decisions and architecture decisions for PDI. Graph prefix: `PDI
 | **STATUS** | **APPROVED** (Owner 2026-12-10) |
 | **POLICY** | Sensitive PDI Intelligence reads use existing IAM + Step-up MFA; routine non-sensitive inventory reads avoid extra friction; mutations keep existing step-up (`MASTER_INTEGRATIONS`) |
 | **FORBIDDEN** | PDI-specific MFA stack; downgrade of guards; uncoordinated IAM policy file edits |
-| **BASELINE (code)** | Inventory controller: `MasterAdminMfaGuard` + class `MASTER_PLATFORM_SETTINGS` ([`physical-device-inventory.controller.ts`](../../../backend/src/modules/physical-device-inventory/physical-device-inventory.controller.ts)); Intelligence controller: **Roles only** ([`pdi-master-intelligence-read.controller.ts`](../../../backend/src/modules/physical-device-inventory/pdi-master-intelligence-read.controller.ts)) |
-| **TECHNICAL_MAPPING** | **COORDINATION_REQUIRED** — assign `STEP_UP_ACTION` per operation table in security contract; **fail-closed** on sensitive routes until mapped |
+| **BASELINE (code)** | Inventory controller: `MasterAdminMfaGuard` + class `MASTER_PLATFORM_SETTINGS` ([`physical-device-inventory.controller.ts`](../../../backend/src/modules/physical-device-inventory/physical-device-inventory.controller.ts)); Intelligence controller: `MasterAdminMfaGuard` + class `MASTER_AUDIT_EXPORT` ([`pdi-master-intelligence-read.controller.ts`](../../../backend/src/modules/physical-device-inventory/pdi-master-intelligence-read.controller.ts)) — PDI-PR-004B |
+| **TECHNICAL_MAPPING** | **IMPLEMENTED** (PDI-T-402) — `MASTER_AUDIT_EXPORT` on intelligence routes; runtime fail-closed under enforced MFA flags; formal IAM attestation tracked for GA certification |
 | **EVIDENCE** | [PDI_P1_SECURITY_PRIVACY_AUTHORIZATION_CONTRACT.md](../evidence/PDI_P1_SECURITY_PRIVACY_AUTHORIZATION_CONTRACT.md) § Operation matrix |
 
 ---
