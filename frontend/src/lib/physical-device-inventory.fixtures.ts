@@ -46,4 +46,10 @@ export const physicalDeviceSummaryFixture: PhysicalDeviceStockSummaryDto = {
     OTHER: 0,
   },
   byWarehouseLocation: [{ warehouseLocation: 'WH-EU-01', count: 1 }],
+  identitySummary: {
+    evaluatedAt: '2026-10-22T10:00:00.000Z',
+    matchCount: 0,
+    driftCount: 0,
+    unconfirmedCount: 1,
+  },
 };

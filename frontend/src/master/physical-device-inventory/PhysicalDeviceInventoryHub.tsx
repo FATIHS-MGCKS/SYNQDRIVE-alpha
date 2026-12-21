@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, Package, Plus, Radar, RefreshCw } from 'lucide-react';
+import { AlertTriangle, Loader2, Package, Plus, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { api } from '../../lib/api';
 import { DataTable, EmptyState, MetricCard, SectionHeader } from '../../components/patterns';
 import { MasterPageHeader } from '../shell';
+import { MasterErrorState, MasterLoadingState } from '../shell/MasterPageStates';
 import { Button } from '../../components/ui/button';
 import {
   Dialog,
@@ -28,32 +29,63 @@ import {
   isPhysicalDeviceModelCode,
   PHYSICAL_DEVICE_INVENTORY_STATUSES,
   PHYSICAL_DEVICE_MODEL_CODES,
+  PDI_IDENTITY_DRIFT_REASON_CODES,
+  type PdiIdentityDriftReasonCode,
+  type PdiIdentityMonitoringDeviceRowDto,
+  type PdiIdentityMonitoringSnapshotDto,
   type PhysicalDeviceListItemDto,
-  type PhysicalDeviceModelCode,
   type PhysicalDeviceStockSummaryDto,
 } from '../../lib/physical-device-inventory.types';
 import { PhysicalDeviceDetailDialog } from './PhysicalDeviceDetailDialog';
-import { PhysicalDeviceIdentityMonitoringPanel } from './PhysicalDeviceIdentityMonitoringPanel';
-import { MasterPageTabs } from '../shell/MasterPageTabs';
+import { cn } from '../../components/ui/utils';
 
-type PdiHubTab = 'stock' | 'monitoring';
+const PAGE_SIZE = 50;
+
+function driftStatusTone(status: PdiIdentityDriftReasonCode): string {
+  switch (status) {
+    case 'MATCH':
+      return 'text-emerald-700 dark:text-emerald-300';
+    case 'IDENTITY_UNCONFIRMED':
+      return 'text-amber-800 dark:text-amber-200';
+    case 'SWAP_SUSPECTED':
+    case 'UNKNOWN_DEVICE':
+    case 'ASSIGNMENT_MISMATCH':
+      return 'text-red-700 dark:text-red-300';
+    default:
+      return 'text-muted-foreground';
+  }
+}
 
 interface PhysicalDeviceInventoryHubProps {
   organizations: Organization[];
+  onNavigateView?: (view: string, params?: Record<string, string>) => void;
 }
 
-export function PhysicalDeviceInventoryHub({ organizations }: PhysicalDeviceInventoryHubProps) {
-  const { t } = useLanguage();
+export function PhysicalDeviceInventoryHub({
+  organizations,
+  onNavigateView,
+}: PhysicalDeviceInventoryHubProps) {
+  const { t, locale } = useLanguage();
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [summary, setSummary] = useState<PhysicalDeviceStockSummaryDto | null>(null);
+  const [identitySnapshot, setIdentitySnapshot] = useState<PdiIdentityMonitoringSnapshotDto | null>(
+    null,
+  );
   const [items, setItems] = useState<PhysicalDeviceListItemDto[]>([]);
+  const [listTotal, setListTotal] = useState(0);
+  const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [modelFilter, setModelFilter] = useState<string>('all');
   const [locationFilter, setLocationFilter] = useState('');
+  const [ownerFilter, setOwnerFilter] = useState<string>('all');
+  const [driftFilter, setDriftFilter] = useState<string>('all');
   const [intakeOpen, setIntakeOpen] = useState(false);
   const [intakeSubmitting, setIntakeSubmitting] = useState(false);
-  const [intakeModel, setIntakeModel] = useState<PhysicalDeviceModelCode>('RUPTELA_R1');
+  const [intakeModel, setIntakeModel] = useState<(typeof PHYSICAL_DEVICE_MODEL_CODES)[number]>(
+    'RUPTELA_R1',
+  );
   const [intakeSerial, setIntakeSerial] = useState('');
   const [intakeImei, setIntakeImei] = useState('');
   const [intakeLocation, setIntakeLocation] = useState('');
@@ -61,7 +93,6 @@ export function PhysicalDeviceInventoryHub({ organizations }: PhysicalDeviceInve
   const [intakeNotes, setIntakeNotes] = useState('');
   const [detailDeviceId, setDetailDeviceId] = useState<string | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<PdiHubTab>('stock');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -73,10 +104,22 @@ export function PhysicalDeviceInventoryHub({ organizations }: PhysicalDeviceInve
     }
   }, []);
 
+  const monitoringByDeviceId = useMemo(() => {
+    const map = new Map<string, PdiIdentityMonitoringDeviceRowDto>();
+    if (identitySnapshot) {
+      for (const row of identitySnapshot.devices) {
+        map.set(row.physicalDeviceId, row);
+      }
+    }
+    return map;
+  }, [identitySnapshot]);
+
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError(false);
+    const offset = (page - 1) * PAGE_SIZE;
     try {
-      const [summaryRes, listRes] = await Promise.all([
+      const [summaryRes, listRes, snapshotRes] = await Promise.all([
         api.admin.physicalDeviceInventory.summary(),
         api.admin.physicalDeviceInventory.listDevices({
           search: search.trim() || undefined,
@@ -85,24 +128,36 @@ export function PhysicalDeviceInventoryHub({ organizations }: PhysicalDeviceInve
               ? statusFilter
               : undefined,
           modelCode:
-            modelFilter !== 'all' && isPhysicalDeviceModelCode(modelFilter)
-              ? modelFilter
-              : undefined,
+            modelFilter !== 'all' && isPhysicalDeviceModelCode(modelFilter) ? modelFilter : undefined,
           warehouseLocation: locationFilter.trim() || undefined,
+          ownerOrganizationId:
+            ownerFilter !== 'all' && ownerFilter !== 'platform' ? ownerFilter : undefined,
+          limit: PAGE_SIZE,
+          offset,
+          sortBy: 'recordedAt',
+          sortOrder: 'desc',
         }),
+        api.admin.physicalDeviceInventory.identityMonitoringLiveSnapshot().catch(() => null),
       ]);
       setSummary(summaryRes);
       setItems(listRes.items);
+      setListTotal(listRes.total);
+      setIdentitySnapshot(snapshotRes);
     } catch {
-      toast.error(t('master.physicalDeviceInventory.intakeError'));
+      setLoadError(true);
+      toast.error(t('master.physicalDeviceInventory.load.listError'));
     } finally {
       setLoading(false);
     }
-  }, [search, statusFilter, modelFilter, locationFilter, t]);
+  }, [search, statusFilter, modelFilter, locationFilter, ownerFilter, page, t]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, statusFilter, modelFilter, locationFilter, ownerFilter, driftFilter]);
 
   const orgNameById = useMemo(() => {
     const map = new Map<string, string>();
@@ -111,6 +166,32 @@ export function PhysicalDeviceInventoryHub({ organizations }: PhysicalDeviceInve
     }
     return map;
   }, [organizations]);
+
+  const identityHeadline = summary?.identitySummary ?? identitySnapshot?.summary ?? null;
+
+  const staleDriftRows = useMemo(
+    () => identitySnapshot?.devices.some((d) => d.evidenceStale) ?? false,
+    [identitySnapshot],
+  );
+
+  const totalPages = Math.max(1, Math.ceil(listTotal / PAGE_SIZE));
+  const rangeStart = listTotal === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const rangeEnd = Math.min(page * PAGE_SIZE, listTotal);
+
+  const visibleItems = useMemo(() => {
+    let rows = items;
+    if (ownerFilter === 'platform') {
+      rows = rows.filter((row) => !row.ownerOrganizationId);
+    }
+    if (
+      driftFilter !== 'all' &&
+      PDI_IDENTITY_DRIFT_REASON_CODES.includes(driftFilter as PdiIdentityDriftReasonCode)
+    ) {
+      const code = driftFilter as PdiIdentityDriftReasonCode;
+      rows = rows.filter((row) => monitoringByDeviceId.get(row.id)?.identityStatus === code);
+    }
+    return rows;
+  }, [items, ownerFilter, driftFilter, monitoringByDeviceId]);
 
   const handleIntake = async () => {
     if (!intakeLocation.trim()) return;
@@ -137,6 +218,15 @@ export function PhysicalDeviceInventoryHub({ organizations }: PhysicalDeviceInve
     }
   };
 
+  const clearFilters = () => {
+    setSearch('');
+    setStatusFilter('all');
+    setModelFilter('all');
+    setLocationFilter('');
+    setOwnerFilter('all');
+    setDriftFilter('all');
+  };
+
   const columns = useMemo(
     () => [
       {
@@ -151,6 +241,104 @@ export function PhysicalDeviceInventoryHub({ organizations }: PhysicalDeviceInve
           t(`master.physicalDeviceInventory.model.${row.modelCode}`),
       },
       {
+        key: 'status',
+        header: t('master.physicalDeviceInventory.col.status'),
+        cell: (row: PhysicalDeviceListItemDto) =>
+          t(`master.physicalDeviceInventory.status.${row.status}`),
+      },
+      {
+        key: 'inventoryIdentity',
+        header: t('master.physicalDeviceInventory.col.identity'),
+        cell: (row: PhysicalDeviceListItemDto) =>
+          t(`master.physicalDeviceInventory.identity.${row.identityStatus}`),
+      },
+      {
+        key: 'driftAlignment',
+        header: t('master.physicalDeviceInventory.col.driftAlignment'),
+        cell: (row: PhysicalDeviceListItemDto) => {
+          const drift = monitoringByDeviceId.get(row.id)?.identityStatus;
+          if (!drift) return '—';
+          return (
+            <span className={cn('text-xs font-medium', driftStatusTone(drift))}>
+              {t(`master.physicalDeviceInventory.monitoring.status.${drift}`)}
+            </span>
+          );
+        },
+      },
+      {
+        key: 'vehicle',
+        header: t('master.physicalDeviceInventory.col.vehicle'),
+        cell: (row: PhysicalDeviceListItemDto) => {
+          const label =
+            row.currentVehicle?.displayLabel ??
+            (row.currentVehicleId ? row.currentVehicleId : null);
+          if (!label) return t('master.physicalDeviceInventory.noVehicle');
+          if (!row.currentVehicleId || !onNavigateView) return label;
+          return (
+            <button
+              type="button"
+              className="text-left text-sm text-primary hover:underline"
+              onClick={(e) => {
+                e.stopPropagation();
+                onNavigateView('vehicles', {
+                  vehicleId: row.currentVehicleId!,
+                  cvSection: 'overview',
+                });
+              }}
+            >
+              {label}
+            </button>
+          );
+        },
+      },
+      {
+        key: 'ownerOrganization',
+        header: t('master.physicalDeviceInventory.col.ownerOrg'),
+        cell: (row: PhysicalDeviceListItemDto) => {
+          const name =
+            row.ownerOrganization?.displayName ??
+            (row.ownerOrganizationId
+              ? orgNameById.get(row.ownerOrganizationId) ?? row.ownerOrganizationId
+              : null);
+          if (!name) return t('master.physicalDeviceInventory.ownerPlatform');
+          if (!row.ownerOrganizationId || !onNavigateView) return name;
+          return (
+            <button
+              type="button"
+              className="text-left text-sm text-primary hover:underline"
+              onClick={(e) => {
+                e.stopPropagation();
+                onNavigateView('organizations', { orgId: row.ownerOrganizationId! });
+              }}
+            >
+              {name}
+            </button>
+          );
+        },
+      },
+      {
+        key: 'assignedOrganization',
+        header: t('master.physicalDeviceInventory.col.assignedOrg'),
+        cell: (row: PhysicalDeviceListItemDto) => {
+          const assigned = row.assignedOrganization?.displayName;
+          if (!assigned) return '—';
+          const assignedId = row.assignedOrganization?.organizationId;
+          if (!assignedId || !onNavigateView) return assigned;
+          return (
+            <button
+              type="button"
+              className="text-left text-sm text-primary hover:underline"
+              onClick={(e) => {
+                e.stopPropagation();
+                onNavigateView('organizations', { orgId: assignedId });
+              }}
+            >
+              {assigned}
+            </button>
+          );
+        },
+      },
+      {
         key: 'serialNumberMasked',
         header: t('master.physicalDeviceInventory.col.serial'),
         cell: (row: PhysicalDeviceListItemDto) => row.serialNumberMasked ?? '—',
@@ -161,49 +349,111 @@ export function PhysicalDeviceInventoryHub({ organizations }: PhysicalDeviceInve
         cell: (row: PhysicalDeviceListItemDto) => row.imeiMasked ?? '—',
       },
       {
+        key: 'dimoToken',
+        header: t('master.physicalDeviceInventory.monitoring.col.token'),
+        cell: (row: PhysicalDeviceListItemDto) => {
+          const monitoring = monitoringByDeviceId.get(row.id);
+          return monitoring?.dimoTokenId ?? '—';
+        },
+      },
+      {
+        key: 'expectedSerial',
+        header: t('master.physicalDeviceInventory.monitoring.col.expected'),
+        cell: (row: PhysicalDeviceListItemDto) => {
+          const monitoring = monitoringByDeviceId.get(row.id);
+          return monitoring?.expectedSerialMasked ?? '—';
+        },
+      },
+      {
+        key: 'observedSerial',
+        header: t('master.physicalDeviceInventory.monitoring.col.observed'),
+        cell: (row: PhysicalDeviceListItemDto) => {
+          const monitoring = monitoringByDeviceId.get(row.id);
+          return monitoring?.observedSerialMasked ?? '—';
+        },
+      },
+      {
         key: 'warehouseLocation',
         header: t('master.physicalDeviceInventory.col.location'),
         cell: (row: PhysicalDeviceListItemDto) => row.warehouseLocation,
       },
-      {
-        key: 'status',
-        header: t('master.physicalDeviceInventory.col.status'),
-        cell: (row: PhysicalDeviceListItemDto) =>
-          t(`master.physicalDeviceInventory.status.${row.status}`),
-      },
-      {
-        key: 'identityStatus',
-        header: t('master.physicalDeviceInventory.col.identity'),
-        cell: (row: PhysicalDeviceListItemDto) =>
-          t(`master.physicalDeviceInventory.identity.${row.identityStatus}`),
-      },
-      {
-        key: 'ownerOrganizationId',
-        header: t('master.physicalDeviceInventory.ownerOrg'),
-        cell: (row: PhysicalDeviceListItemDto) =>
-          row.ownerOrganizationId
-            ? orgNameById.get(row.ownerOrganizationId) ?? row.ownerOrganizationId
-            : t('master.physicalDeviceInventory.ownerPlatform'),
-      },
     ],
-    [t, orgNameById],
+    [t, orgNameById, monitoringByDeviceId, onNavigateView],
   );
 
-  const stockContent = (
-    <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  const kpiLoading = loading && !summary;
+
+  return (
+    <div className="space-y-6" data-testid="physical-device-inventory-hub">
+      <MasterPageHeader
+        title={t('master.physicalDeviceInventory.title')}
+        description={t('master.physicalDeviceInventory.description')}
+        icon={<Package className="h-6 w-6" />}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
+              <RefreshCw className="h-4 w-4 mr-2" />
+              {t('master.physicalDeviceInventory.refresh')}
+            </Button>
+            <Button size="sm" onClick={() => setIntakeOpen(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              {t('master.physicalDeviceInventory.intakeButton')}
+            </Button>
+          </div>
+        }
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
         <MetricCard
-          label={t('master.physicalDeviceInventory.stockTotal')}
-          value={summary?.total ?? (loading ? '…' : 0)}
+          label={t('master.physicalDeviceInventory.kpi.total')}
+          value={summary?.total ?? (kpiLoading ? '…' : 0)}
         />
         <MetricCard
-          label={t('master.physicalDeviceInventory.available')}
-          value={summary?.byStatus?.AVAILABLE ?? (loading ? '…' : 0)}
+          label={t('master.physicalDeviceInventory.kpi.available')}
+          value={summary?.byStatus?.AVAILABLE ?? (kpiLoading ? '…' : 0)}
+        />
+        <MetricCard
+          label={t('master.physicalDeviceInventory.kpi.installed')}
+          value={summary?.byStatus?.INSTALLED ?? (kpiLoading ? '…' : 0)}
+        />
+        <MetricCard
+          label={t('master.physicalDeviceInventory.kpi.pendingReturn')}
+          value={summary?.byStatus?.PENDING_RETURN ?? (kpiLoading ? '…' : 0)}
+        />
+        <MetricCard
+          label={t('master.physicalDeviceInventory.kpi.defective')}
+          value={summary?.byStatus?.DEFECTIVE ?? (kpiLoading ? '…' : 0)}
+        />
+        <MetricCard
+          label={t('master.physicalDeviceInventory.kpi.identityMatch')}
+          value={identityHeadline?.matchCount ?? (kpiLoading ? '…' : '—')}
+        />
+        <MetricCard
+          label={t('master.physicalDeviceInventory.kpi.identityDrift')}
+          value={identityHeadline?.driftCount ?? (kpiLoading ? '…' : '—')}
+        />
+        <MetricCard
+          label={t('master.physicalDeviceInventory.kpi.identityUnconfirmed')}
+          value={identityHeadline?.unconfirmedCount ?? (kpiLoading ? '…' : '—')}
         />
       </div>
 
-      <SectionHeader title={t('master.physicalDeviceInventory.title')} />
-      <div className="flex flex-wrap gap-3 mb-4">
+      {staleDriftRows && !loading ? (
+        <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-100">
+          <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
+          <span>{t('master.physicalDeviceInventory.monitoring.staleWarning')}</span>
+        </div>
+      ) : null}
+
+      {identitySnapshot?.lastSuccessfulDimoVehicleSyncAt ? (
+        <p className="text-xs text-muted-foreground">
+          {t('master.physicalDeviceInventory.monitoring.lastDimoSync')}:{' '}
+          {new Date(identitySnapshot.lastSuccessfulDimoVehicleSyncAt).toLocaleString(locale)}
+        </p>
+      ) : null}
+
+      <SectionHeader title={t('master.physicalDeviceInventory.tableTitle')} />
+      <div className="flex flex-wrap items-end gap-3 mb-4">
         <Input
           className="max-w-xs"
           placeholder={t('master.physicalDeviceInventory.searchPlaceholder')}
@@ -242,24 +492,98 @@ export function PhysicalDeviceInventoryHub({ organizations }: PhysicalDeviceInve
           value={locationFilter}
           onChange={(e) => setLocationFilter(e.target.value)}
         />
+        <Select value={ownerFilter} onValueChange={setOwnerFilter}>
+          <SelectTrigger className="w-[200px]">
+            <SelectValue placeholder={t('master.physicalDeviceInventory.filter.owner')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t('master.physicalDeviceInventory.filter.all')}</SelectItem>
+            <SelectItem value="platform">
+              {t('master.physicalDeviceInventory.ownerPlatform')}
+            </SelectItem>
+            {organizations.map((org) => (
+              <SelectItem key={org.id} value={org.id}>
+                {org.company_name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={driftFilter} onValueChange={setDriftFilter}>
+          <SelectTrigger className="w-[200px]">
+            <SelectValue placeholder={t('master.physicalDeviceInventory.filter.drift')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t('master.physicalDeviceInventory.filter.all')}</SelectItem>
+            {PDI_IDENTITY_DRIFT_REASON_CODES.map((code) => (
+              <SelectItem key={code} value={code}>
+                {t(`master.physicalDeviceInventory.monitoring.status.${code}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>
+          {t('master.physicalDeviceInventory.filter.clear')}
+        </Button>
       </div>
 
-      {loading ? (
-        <div className="flex justify-center py-16 text-muted-foreground">
-          <Loader2 className="h-8 w-8 animate-spin" />
-        </div>
-      ) : items.length === 0 ? (
+      {loadError ? (
+        <MasterErrorState
+          title={t('master.physicalDeviceInventory.load.listError')}
+          onRetry={() => void load()}
+        />
+      ) : loading && items.length === 0 ? (
+        <MasterLoadingState variant="rows" count={6} />
+      ) : visibleItems.length === 0 ? (
         <EmptyState title={t('master.physicalDeviceInventory.empty')} />
       ) : (
-        <DataTable
-          columns={columns}
-          rows={items}
-          getRowKey={(row) => row.id}
-          onRowClick={(row) => {
-            setDetailDeviceId(row.id);
-            setDetailOpen(true);
-          }}
-        />
+        <>
+          <DataTable
+            columns={columns}
+            rows={visibleItems}
+            getRowKey={(row) => row.id}
+            onRowClick={(row) => {
+              setDetailDeviceId(row.id);
+              setDetailOpen(true);
+            }}
+          />
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <p className="text-xs text-muted-foreground">
+              {t('master.physicalDeviceInventory.pagination.range', {
+                start: String(rangeStart),
+                end: String(rangeEnd),
+                total: String(listTotal),
+              })}
+            </p>
+            {totalPages > 1 ? (
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={page <= 1 || loading}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  {t('master.physicalDeviceInventory.pagination.back')}
+                </Button>
+                <span className="text-xs text-muted-foreground">
+                  {t('master.physicalDeviceInventory.pagination.pageOf', {
+                    page: String(page),
+                    total: String(totalPages),
+                  })}
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={page >= totalPages || loading}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  {t('master.physicalDeviceInventory.pagination.forward')}
+                </Button>
+              </div>
+            ) : null}
+          </div>
+        </>
       )}
 
       <PhysicalDeviceDetailDialog
@@ -268,50 +592,6 @@ export function PhysicalDeviceInventoryHub({ organizations }: PhysicalDeviceInve
         onOpenChange={setDetailOpen}
         onUpdated={() => void load()}
       />
-    </>
-  );
-
-  return (
-    <div className="space-y-6">
-      <MasterPageHeader
-        title={t('master.physicalDeviceInventory.title')}
-        description={t('master.physicalDeviceInventory.description')}
-        icon={<Package className="h-6 w-6" />}
-        actions={
-          activeTab === 'stock' ? (
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
-                <RefreshCw className="h-4 w-4 mr-2" />
-                {t('master.physicalDeviceInventory.refresh')}
-              </Button>
-              <Button size="sm" onClick={() => setIntakeOpen(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                {t('master.physicalDeviceInventory.intakeButton')}
-              </Button>
-            </div>
-          ) : null
-        }
-      />
-
-      <MasterPageTabs<PdiHubTab>
-        ariaLabel={t('master.physicalDeviceInventory.tabs.aria')}
-        activeId={activeTab}
-        onChange={setActiveTab}
-        tabs={[
-          {
-            id: 'stock',
-            label: t('master.physicalDeviceInventory.tabs.stock'),
-            icon: <Package className="h-4 w-4" />,
-          },
-          {
-            id: 'monitoring',
-            label: t('master.physicalDeviceInventory.tabs.monitoring'),
-            icon: <Radar className="h-4 w-4" />,
-          },
-        ]}
-      />
-
-      {activeTab === 'stock' ? stockContent : <PhysicalDeviceIdentityMonitoringPanel />}
 
       <Dialog open={intakeOpen} onOpenChange={setIntakeOpen}>
         <DialogContent className="max-w-lg">
@@ -378,7 +658,10 @@ export function PhysicalDeviceInventoryHub({ organizations }: PhysicalDeviceInve
             <Button variant="outline" onClick={() => setIntakeOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button onClick={() => void handleIntake()} disabled={intakeSubmitting || !intakeLocation.trim()}>
+            <Button
+              onClick={() => void handleIntake()}
+              disabled={intakeSubmitting || !intakeLocation.trim()}
+            >
               {intakeSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {t('master.physicalDeviceInventory.intakeSubmit')}
             </Button>

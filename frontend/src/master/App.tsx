@@ -273,8 +273,16 @@ function MasterAppInner() {
   }, []);
 
   const handleMasterNavigate = useCallback(
-    (view: MasterView, opts?: { settingsTab?: string; replace?: boolean }) => {
-      navigateMaster(view, { settingsTab: opts?.settingsTab, replace: opts?.replace, keepOrg: false });
+    (
+      view: MasterView,
+      opts?: { settingsTab?: string; replace?: boolean; orgId?: string | null },
+    ) => {
+      navigateMaster(view, {
+        settingsTab: opts?.settingsTab,
+        replace: opts?.replace,
+        keepOrg: false,
+        orgId: opts?.orgId,
+      });
     },
     [navigateMaster],
   );
@@ -545,7 +553,17 @@ function MasterAppInner() {
 
         {currentView === 'device-inventory' && (
           <PageContainer variant="wide">
-            <PhysicalDeviceInventoryHub organizations={organizations} />
+            <PhysicalDeviceInventoryHub
+              organizations={organizations}
+              onNavigateView={(view, params) => {
+                const resolved = applyMasterDrilldownUrl(view, params);
+                if (resolved === 'organizations' && params?.orgId) {
+                  handleMasterNavigate(resolved, { orgId: params.orgId });
+                } else {
+                  handleMasterNavigate(resolved);
+                }
+              }}
+            />
           </PageContainer>
         )}
 

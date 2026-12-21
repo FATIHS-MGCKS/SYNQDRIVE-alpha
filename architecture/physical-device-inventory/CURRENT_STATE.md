@@ -1,12 +1,12 @@
 # PDI — Current state (repository baseline)
 
-**Baseline SHA:** `da21eeaf20bc30da928f9b2bd1d8c6ce9c688984` (+ PDI-PR-003B branch) · **Epistemic:** repository-inspected `CONFIRMED` · Production runtime `UNKNOWN`
+**Baseline SHA:** `d2b464f6c99438a03cd34f06fa841b2db772acf4` (+ PDI-PR-005-HUB-UI branch) · **Epistemic:** repository-inspected `CONFIRMED` · Production runtime `UNKNOWN`
 
 ## Product surface
 
 - **Route:** Master Admin URL `?view=device-inventory` ([`master-nav.config.ts`](../../frontend/src/master/navigation/master-nav.config.ts))
 - **Shell:** [`PhysicalDeviceInventoryHub.tsx`](../../frontend/src/master/physical-device-inventory/PhysicalDeviceInventoryHub.tsx) inside `PageContainer variant="wide"`
-- **Tabs:** `stock` (warehouse list + intake + detail dialog) · `monitoring` (R1 DIMO identity drift live snapshot)
+- **Hub (OD-001):** Single unified page — KPI row, shared filters, server-paginated inventory table with P3 vehicle/org projections and DIMO drift column (live snapshot merge); intake + detail dialog; monitoring tab removed
 
 ## Backend module
 
