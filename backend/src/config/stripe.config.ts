@@ -10,6 +10,7 @@ import {
 } from '@shared/stripe/stripe-startup-policy.util';
 import {
   DEFAULT_STRIPE_WEBHOOK_TOLERANCE_SECONDS,
+  resolveStripeWebhookLifecycleAdapterEnabled,
   resolveStripeWebhookMappingRetryEnabled,
   resolveStripeWebhookReplayEnabled,
 } from '@shared/stripe/stripe-webhook-security.util';
@@ -74,6 +75,9 @@ export default registerAs('stripe', () => {
     ),
     webhookMappingRetryEnabled: resolveStripeWebhookMappingRetryEnabled(
       process.env.STRIPE_WEBHOOK_MAPPING_RETRY_ENABLED,
+    ),
+    webhookLifecycleAdapterEnabled: resolveStripeWebhookLifecycleAdapterEnabled(
+      process.env.STRIPE_WEBHOOK_LIFECYCLE_ADAPTER_ENABLED,
     ),
     connectWebhookConfigured: Boolean(connectWebhookSecret),
     environment: environment.explicitEnvironment ?? environment.runtimeEnvironment,

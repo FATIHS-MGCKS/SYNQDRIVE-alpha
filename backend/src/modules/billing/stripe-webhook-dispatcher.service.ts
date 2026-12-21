@@ -16,6 +16,9 @@ import {
   StripeWebhookDispatchResult,
 } from './domain/stripe-webhook-matrix';
 import { buildSafeStripeWebhookPayload } from './stripe-webhook.util';
+import { StripeWebhookLifecycleAdapterService } from './stripe-webhook-lifecycle-adapter.service';
+import { buildStripeSubscriptionDisplayContract } from './domain/mappers/stripe-subscription-status.mapper';
+import { resolveSubscriptionChangedOutboxAggregateId } from './domain/billing-outbox';
 
 export interface StripeWebhookDispatchContext {
   event: Stripe.Event;
@@ -35,6 +38,7 @@ export class StripeWebhookDispatcherService {
     private readonly paymentMethods: StripePaymentMethodService,
     private readonly paymentLedger: StripePaymentLedgerService,
     private readonly outbox: BillingDomainEventOutboxService,
+    private readonly webhookLifecycleAdapter: StripeWebhookLifecycleAdapterService,
   ) {}
 
   async dispatch(context: StripeWebhookDispatchContext): Promise<StripeWebhookDispatchResult> {
@@ -187,8 +191,31 @@ export class StripeWebhookDispatcherService {
     organizationId: string,
     event: Stripe.Event,
   ): Promise<StripeWebhookDispatchResult> {
-    await this.stripeAdapter.applyStripeSubscription(organizationId, subscription);
+    const applyOutcome = await this.webhookLifecycleAdapter.applyStripeSubscriptionFromWebhook({
+      organizationId,
+      subscription,
+      event,
+    });
+
+    if (applyOutcome.path === 'unresolved') {
+      this.logger.warn(applyOutcome.message);
+      return {
+        outcome: 'unresolved_mapping',
+        organizationId,
+        message: applyOutcome.message,
+      };
+    }
+
+    if (applyOutcome.path === 'legacy') {
+      await this.stripeAdapter.applyStripeSubscription(organizationId, subscription);
+    }
+
     await this.stripeAdapter.syncPaymentMethods(organizationId);
+
+    const billingSubscriptionId = await this.resolveBillingSubscriptionIdForOutbox(
+      organizationId,
+      subscription,
+    );
 
     const subscriptionEventType =
       event.type === 'customer.subscription.created'
@@ -199,11 +226,22 @@ export class StripeWebhookDispatcherService {
             ? BillingDomainEventType.SUBSCRIPTION_CANCEL_SCHEDULED
             : BillingDomainEventType.SUBSCRIPTION_CHANGED;
 
+    const display = buildStripeSubscriptionDisplayContract(subscription.status, {
+      cancelAtPeriodEnd: subscription.cancel_at_period_end ?? false,
+    });
+
+    const aggregateId = billingSubscriptionId
+      ? resolveSubscriptionChangedOutboxAggregateId({
+          billingSubscriptionId,
+          legacyStripeSubscriptionId: subscription.id,
+        })
+      : subscription.id;
+
     await this.prisma.$transaction(async (tx) => {
       await this.outbox.enqueue(tx, {
         eventType: subscriptionEventType,
         aggregateType: 'BillingSubscription',
-        aggregateId: subscription.id,
+        aggregateId,
         organizationId,
         idempotencyKey: buildBillingOutboxIdempotencyKey([
           'stripe-webhook',
@@ -213,14 +251,46 @@ export class StripeWebhookDispatcherService {
         ]),
         payload: {
           organizationId,
+          billingSubscriptionId: billingSubscriptionId ?? undefined,
+          subscriptionId: billingSubscriptionId ?? undefined,
           stripeSubscriptionId: subscription.id,
           stripeStatus: subscription.status,
+          domainStatus: display.domainStatus,
+          displayState: display.displayState,
           source: event.type,
+          eventOrigin: 'WEBHOOK',
+          skipOutboundSync: true,
         },
       });
     });
 
     return { outcome: 'processed', organizationId };
+  }
+
+  private async resolveBillingSubscriptionIdForOutbox(
+    organizationId: string,
+    subscription: Stripe.Subscription,
+  ): Promise<string | null> {
+    const mapped = await this.stripeBilling.findBillingSubscriptionByStripeSubscriptionId(
+      subscription.id,
+      organizationId,
+    );
+    return mapped?.id ?? null;
+  }
+
+  private async applySubscriptionPayloadFromWebhook(
+    organizationId: string,
+    subscription: Stripe.Subscription,
+    event: Stripe.Event,
+  ): Promise<void> {
+    const outcome = await this.webhookLifecycleAdapter.applyStripeSubscriptionFromWebhook({
+      organizationId,
+      subscription,
+      event,
+    });
+    if (outcome.path === 'legacy') {
+      await this.stripeAdapter.applyStripeSubscription(organizationId, subscription);
+    }
   }
 
   private async handleTrialWillEndEvent(
@@ -267,7 +337,7 @@ export class StripeWebhookDispatcherService {
       const stripe = getStripeClient(this.configService.get<string>('stripe.secretKey'));
       if (stripe) {
         const sub = await stripe.subscriptions.retrieve(subscriptionId);
-        await this.stripeAdapter.applyStripeSubscription(organizationId, sub);
+        await this.applySubscriptionPayloadFromWebhook(organizationId, sub, event);
       }
     }
 

@@ -3,6 +3,10 @@ import { ConfigService } from '@nestjs/config';
 import { BillingDomainEvent, BillingDomainEventType } from '../domain/billing-domain.events';
 import { BillingEventPublisher } from './billing-event.publisher';
 import { StripeSubscriptionOrchestratorService } from '../stripe-subscription-orchestrator.service';
+import {
+  resolveOutboundSyncBillingSubscriptionId,
+  shouldSkipOutboundStripeSyncForLifecyclePayload,
+} from '../domain/stripe-subscription-orchestrator';
 
 const STRIPE_SYNC_LIFECYCLE_EVENT_TYPES = new Set<string>([
   BillingDomainEventType.SUBSCRIPTION_ACTIVATED,
@@ -36,10 +40,17 @@ export class BillingStripeSyncListenerService implements OnModuleInit {
       return;
     }
 
-    const subscriptionId =
-      typeof event.payload.subscriptionId === 'string'
-        ? event.payload.subscriptionId
-        : event.correlationId;
+    if (shouldSkipOutboundStripeSyncForLifecyclePayload(event.payload)) {
+      this.logger.debug(
+        `Skipping Stripe sync for ${event.type}: origin guard (org=${event.organizationId})`,
+      );
+      return;
+    }
+
+    const subscriptionId = resolveOutboundSyncBillingSubscriptionId({
+      payload: event.payload,
+      correlationId: event.correlationId,
+    });
     if (!subscriptionId) {
       this.logger.warn(
         `Skipping Stripe sync for ${event.type}: missing subscriptionId (org=${event.organizationId})`,

@@ -51,6 +51,14 @@ export function mapStripeSubscriptionToDomainStatus(
   return base;
 }
 
+/** SUB display contract payload for CBE lifecycle / outbox consumers (STI-F021). */
+export function buildStripeSubscriptionDisplayContract(
+  stripeStatus: string | null | undefined,
+  opts?: { cancelAtPeriodEnd?: boolean },
+): MappedStripeSubscriptionStatus {
+  return mapStripeSubscriptionStatus(stripeStatus, opts);
+}
+
 export function mapStripeSubscriptionStatus(
   stripeStatus: string | null | undefined,
   opts?: { cancelAtPeriodEnd?: boolean },

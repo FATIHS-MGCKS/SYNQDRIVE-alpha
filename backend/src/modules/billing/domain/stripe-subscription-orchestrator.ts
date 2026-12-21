@@ -214,3 +214,45 @@ export function mapStripeMappingStatusToSyncStatus(status: string): SyncStatus {
       return SyncStatus.PENDING;
   }
 }
+
+const STRIPE_SUBSCRIPTION_AGGREGATE_PREFIX = /^sub_/;
+const LOCAL_BILLING_SUBSCRIPTION_UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** Resolves local billing subscription UUID for outbound Stripe sync (STI-F003). */
+export function resolveOutboundSyncBillingSubscriptionId(input: {
+  payload: Record<string, unknown>;
+  correlationId?: string;
+}): string | null {
+  const candidates = [
+    input.payload.billingSubscriptionId,
+    input.payload.subscriptionId,
+    input.correlationId,
+  ];
+  for (const value of candidates) {
+    if (typeof value !== 'string' || !value) continue;
+    if (STRIPE_SUBSCRIPTION_AGGREGATE_PREFIX.test(value)) continue;
+    if (LOCAL_BILLING_SUBSCRIPTION_UUID.test(value)) return value;
+  }
+  return null;
+}
+
+/** Origin-aware suppression for webhook → outbox → Stripe feedback loops (STI-F002). */
+export function shouldSkipOutboundStripeSyncForLifecyclePayload(
+  payload: Record<string, unknown>,
+): boolean {
+  if (payload.skipOutboundSync === true) {
+    return true;
+  }
+  if (payload.providerResyncRequired === true) {
+    return false;
+  }
+  if (payload.eventOrigin === 'WEBHOOK') {
+    return true;
+  }
+  const source = payload.source;
+  if (typeof source === 'string' && source.startsWith('customer.subscription.')) {
+    return true;
+  }
+  return false;
+}

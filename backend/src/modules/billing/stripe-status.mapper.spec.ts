@@ -5,6 +5,13 @@ import {
 } from './stripe-status.mapper';
 
 describe('stripe-status.mapper', () => {
+  it('maps cancel_at_period_end to cancel_scheduled display (ACC-F021-DISPLAY-CONTRACT)', () => {
+    const mapped = mapStripeSubscriptionStatus('active', { cancelAtPeriodEnd: true });
+    expect(mapped.domainStatus).toBe('CANCEL_SCHEDULED');
+    expect(mapped.displayState).toBe('cancel_scheduled');
+    expect(mapped.billingStatus).toBe(BillingStatus.ACTIVE);
+  });
+
   it('maps active subscription', () => {
     expect(mapStripeSubscriptionStatus('active')).toEqual({
       domainStatus: 'ACTIVE',
