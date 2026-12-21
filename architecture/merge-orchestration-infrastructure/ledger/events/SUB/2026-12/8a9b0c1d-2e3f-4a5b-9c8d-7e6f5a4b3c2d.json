@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "8a9b0c1d-2e3f-4a5b-9c8d-7e6f5a4b3c2d",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-21T08:50:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P2-OWNER-PLAN-ADMISSION-EFFECTIVE",
+      "2026-12-21",
+      "Billing (SynqDrive SaaS)",
+      "(governance PR)",
+      "`SYNQDRIVE_SUB_P2_STARTUP_GOVERNANCE_REPAIR`; **SUB-OD-PLAN-ADMIT** **EFFECTIVE**; **IMPLEMENTATION_AUTHORIZED=YES**; **AUTONOMOUS_EXECUTION_ACTIVE=YES**; gates #2731/#2730/#2734/#2736/#2739 attested",
+      "**EFFECTIVE**",
+      "**YES**",
+      "**NOT_STARTED**",
+      "Repository implementation + autonomous merge per `SUB_P2_AUTONOMOUS_EXECUTION_CONTRACT.md`; Stripe TEST/LIVE/prod/deploy still fail-closed",
+      "[`SUB_P2_OWNER_PLAN_ADMISSION_RECORD.md`](../../billing-saas/plans/subscription-management/SUB_P2_OWNER_PLAN_ADMISSION_RECORD.md) · [`STI_P2_STARTUP_GOVERNANCE_REPAIR_2026-12-21.md`](../../billing-saas/audits/stripe-integration/evidence/STI_P2_STARTUP_GOVERNANCE_REPAIR_2026-12-21.md)",
+      "moi-ledger-validate + certification + security **PASS**",
+      "**SUB-P2-PR-001** (parallel STI **STI-P2-PR-001**)"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/plans/subscription-management/SUB_P2_OWNER_PLAN_ADMISSION_RECORD.md",
+    "architecture/billing-saas/audits/stripe-integration/evidence/STI_P2_STARTUP_GOVERNANCE_REPAIR_2026-12-21.md"
+  ],
+  "predecessor_event_id": "7f8e9d0c-1b2a-4c3d-8e9f-0a1b2c3d4e5f"
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "9b0c1d2e-3f4a-4b6c-8d9e-0f1a2b3c4d5e",
+  "workstream_id": "STI",
+  "occurred_at": "2026-12-21T08:50:30Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "STI-P2-OWNER-PLAN-ADMISSION-EFFECTIVE",
+      "2026-12-21",
+      "Stripe Integration (billing-saas)",
+      "(governance PR)",
+      "STI-OD-PLAN-ADMIT **EFFECTIVE**; #2737 @ `5a5ca6df…`; **IMPLEMENTATION_AUTHORIZED=YES**; **AUTONOMOUS_EXECUTION_ACTIVE=YES**; coordinated SUB admission **EFFECTIVE**; MOI ledger reconcile on `main`",
+      "**EFFECTIVE**",
+      "**YES**",
+      "**NOT_STARTED**",
+      "11 impl PRs + PR-099 per register; PR-024 repo-only; Stripe Test Mode execution separate Owner gate",
+      "[`STI_P2_OWNER_PLAN_ADMISSION_RECORD.md`](../../billing-saas/audits/stripe-integration/evidence/STI_P2_OWNER_PLAN_ADMISSION_RECORD.md) · [`STI_P2_STARTUP_GOVERNANCE_REPAIR_2026-12-21.md`](../../billing-saas/audits/stripe-integration/evidence/STI_P2_STARTUP_GOVERNANCE_REPAIR_2026-12-21.md)",
+      "moi-ledger-validate **PASS**; immutable digest `a9b2aac87…` unchanged",
+      "**STI-P2-PR-001**"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/audits/stripe-integration/evidence/STI_P2_OWNER_PLAN_ADMISSION_RECORD.md",
+    "architecture/billing-saas/audits/stripe-integration/evidence/STI_P2_STARTUP_GOVERNANCE_REPAIR_2026-12-21.md"
+  ],
+  "predecessor_event_id": "f9a0b1c2-d3e4-4f5a-9b8c-7d6e5f4a3b2c"
+}

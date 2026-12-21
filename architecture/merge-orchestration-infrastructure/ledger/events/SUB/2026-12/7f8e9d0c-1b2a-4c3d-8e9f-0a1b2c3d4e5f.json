@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "7f8e9d0c-1b2a-4c3d-8e9f-0a1b2c3d4e5f",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-15T12:45:13Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P2-OWNER-PLAN-ADMISSION-MERGED",
+      "2026-12-15",
+      "Billing (SynqDrive SaaS)",
+      "[#2736](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2736)",
+      "SUB-OD-PLAN-ADMIT Owner merge @ `a742376e43a512b0ea2399efc0771e9b18213a5e`; digest `44a9b4bf…`; record remained **PENDING_EFFECTIVE** until startup governance repair",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "31 impl PRs + PR-099 admitted on record merge; #2734 P2B.5 `49523528317` **success**",
+      "[`SUB_P2_OWNER_PLAN_ADMISSION_RECORD.md`](../../billing-saas/plans/subscription-management/SUB_P2_OWNER_PLAN_ADMISSION_RECORD.md)",
+      "MOI ledger render reconcile; admission EFFECTIVE attestation",
+      "STI coordinated admission EFFECTIVE"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/plans/subscription-management/SUB_P2_OWNER_PLAN_ADMISSION_RECORD.md"
+  ],
+  "predecessor_event_id": "e6f7a8b9-c0d1-4e2f-a345-6789abcdef01"
+}

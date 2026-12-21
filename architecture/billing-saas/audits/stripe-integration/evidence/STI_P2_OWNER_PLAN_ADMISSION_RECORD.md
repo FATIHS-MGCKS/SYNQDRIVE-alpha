@@ -3,9 +3,10 @@
 **Operation:** `SYNQDRIVE_STI_P2_FINAL_OWNER_PLAN_ADMISSION`  
 **Owner decision ID:** `STI-OD-PLAN-ADMIT`  
 **Owner approval status:** `GRANTED_CONDITIONAL_ON_ALL_ADMISSION_GATES`  
-**Admission status:** `PENDING_EFFECTIVE`  
-**Implementation authorized:** `NO` (until effective)  
-**Autonomous execution active:** `NO`
+**Admission status:** `EFFECTIVE`  
+**Implementation authorized:** `YES`  
+**Autonomous execution active:** `YES`  
+**Effective attestation:** Startup governance repair 2026-12-21 — [`STI_P2_STARTUP_GOVERNANCE_REPAIR_2026-12-21.md`](STI_P2_STARTUP_GOVERNANCE_REPAIR_2026-12-21.md)
 
 ## Effective admission rule
 
@@ -49,7 +50,7 @@ Excluded from digest: `STI_P2_FINAL_PLAN_CERTIFICATION.md` only.
 | SUB certified HEAD | `a15053c18a3a206f6e70a0eeb6daa228b1ed0d3f` |
 | SUB merge SHA | `f791680142c14406968b0ca59eb979e69d7e20bf` |
 | SUB canonical digest | `44a9b4bf4ea823bbba1be3098f4647b47e8c829446cbdfbede8e773ea5f675ef` |
-| SUB Owner admission PR | [#2736](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2736) **OPEN** (SUB Coordinator) |
+| SUB Owner admission PR | [#2736](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2736) **MERGED** @ `a742376e43a512b0ea2399efc0771e9b18213a5e` |
 
 ## Bilateral alignment (PA-01)
 
@@ -86,27 +87,32 @@ Excluded from digest: `STI_P2_FINAL_PLAN_CERTIFICATION.md` only.
 
 | Workflow | Run ID | Result (verified) |
 |----------|--------|-------------------|
-| P2B.5 integrated certification | `49523528317` | **queued** (not terminal at admission preparation) |
-| Other PA-01 PR workflows | `49523528310`–`49523528790` | **success** (7/8 per SUB 8/8 claim; P2B.5 pending) |
+| P2B.5 integrated certification | `49523528317` | **success** |
+| Other PA-01 PR workflows | `49523528310`–`49523528790` | **success** |
 
 **Do not substitute** #2730 P2B.5 success for #2734 final-head P2B.5.
 
-### This admission PR
+### STI admission PR #2737 (merged)
 
-Exact-head CI on admission branch HEAD required before merge recommendation (incl. P2B.5 when triggered).
+| Field | Value |
+|-------|-------|
+| Admission PR | [#2737](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2737) **MERGED** |
+| Merge SHA | `5a5ca6df51fa069efd5eb0fcc12b300d2efb3ae8` |
+| Certified PR HEAD | `5ca2b23280317161f67b25ecfba80710433de292` |
 
 ## Governance
 
 - Coordinator Governance **V1.2** ACTIVE ([#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2691))  
 - Register: [`STI_P2_OWNER_DECISION_REGISTER.json`](STI_P2_OWNER_DECISION_REGISTER.json)
 
-## Remaining blockers (`PENDING_EFFECTIVE`)
+## Admission gate resolution (effective)
 
-| ID | Blocker |
-|----|---------|
-| BLK-ADMISSION-PR-MERGE | Owner has not merged this admission PR |
-| BLK-ALIGN-P2B5-FINAL | #2734 head P2B.5 run `49523528317` not **success** at certification time |
-| BLK-SUB-ADMISSION | SUB #2736 not merged / not effective |
+| ID | Resolution |
+|----|------------|
+| BLK-ADMISSION-PR-MERGE | **CLOSED** — #2737 merged @ `5a5ca6df51fa069efd5eb0fcc12b300d2efb3ae8` |
+| BLK-ALIGN-P2B5-FINAL | **CLOSED** — #2734 head P2B.5 run `49523528317` **success** |
+| BLK-SUB-ADMISSION | **CLOSED** — SUB #2736 merged; SUB admission **EFFECTIVE** (governance repair 2026-12-21) |
+| BLK-MOI-LEDGER | **CLOSED** — `moi-ledger-render.mjs --write` + validate on governance repair PR |
 
 ## Cross-reference artifacts (read-only verification)
 

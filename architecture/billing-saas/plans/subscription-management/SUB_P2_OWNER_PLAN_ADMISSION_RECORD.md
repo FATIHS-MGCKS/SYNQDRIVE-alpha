@@ -7,11 +7,11 @@
 | **Owner Decision ID** | **SUB-OD-PLAN-ADMIT** |
 | **Owner approval** | **GRANTED_CONDITIONAL_ON_ALL_ADMISSION_GATES** (Cursor instruction 2026-12-15) |
 | **Recorded (UTC)** | 2026-12-15 |
-| **Admission PR** | *(pending — branch `cursor/sub-p2-owner-plan-admission-a403`)* |
-| **ADMISSION_RECORD_STATUS** | **`PENDING_EFFECTIVE`** until Owner merges this admission PR |
-| **AUTONOMOUS_EXECUTION_ACTIVE** | **`NO`** until admission PR merge |
-| **IMPLEMENTATION_AUTHORIZED** | **NO** until admission PR merge |
-| **Admission PR autonomous merge** | **NOT AUTHORIZED** |
+| **Admission PR** | [#2736](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2736) **MERGED** @ `a742376e43a512b0ea2399efc0771e9b18213a5e` |
+| **ADMISSION_RECORD_STATUS** | **`EFFECTIVE`** (startup governance repair 2026-12-21) |
+| **AUTONOMOUS_EXECUTION_ACTIVE** | **`YES`** |
+| **IMPLEMENTATION_AUTHORIZED** | **YES** |
+| **Admission PR autonomous merge** | **COMPLETED** (Owner merged #2736) |
 
 ## Admitted immutable plan identity
 
@@ -36,13 +36,13 @@ Digest-boundary bodies unchanged vs certified SUB HEAD `a15053c18` (0-byte diff 
 | PA-01 #2734 merged | **PASS** | `08b4c5eba…` on `main` |
 | SUB #2731 exact-head CI @ `a15053c18` | **PASS** | P2B.5 CI gate success; MOI + registry + i18n |
 | STI #2730 exact-head CI @ `0397638a` | **PASS** | P2B.5 CI gate success |
-| #2734 exact-head CI @ Owner pin `4019bf0e` | **PENDING** | 8 checks non-terminal; [workflow 49523528317](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49523528317) queued |
+| #2734 exact-head CI @ Owner pin `4019bf0e` | **PASS** | P2B.5 [workflow 49523528317](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49523528317) **success** |
 | #2734 bilateral-only CI @ `7dcf93816` | **PASS** | [workflow 49513185067](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/actions/runs/49513185067) — digest reconciliation slice |
 | PA-01 CLOSED | **PASS** | [`CBE_SUB_STI_P2_PA01_BILATERAL_PLAN_ALIGNMENT_2026-12-15.md`](../../evidence/CBE_SUB_STI_P2_PA01_BILATERAL_PLAN_ALIGNMENT_2026-12-15.md) |
 | `JOINT_SUB_STI_PLAN_READINESS` | **PASS** | Dual attestations on `main` |
 | Coordinator governance | **PASS** | V1.2 active ([#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2731) `ba664ba2…`) |
 
-**Admission gate note:** Owner instruction requires complete mandatory predecessor CI. **Do not treat admission as effective** until #2734 pin `4019bf0e` CI completes successfully **or** Owner documents acceptance of supplemental `7dcf93816` attestation for bilateral scope before merging this admission PR.
+**Admission gate note:** All mandatory predecessor CI gates satisfied; record **EFFECTIVE** as of startup governance repair 2026-12-21. Evidence: [`STI_P2_STARTUP_GOVERNANCE_REPAIR_2026-12-21.md`](../../audits/stripe-integration/evidence/STI_P2_STARTUP_GOVERNANCE_REPAIR_2026-12-21.md).
 
 Independent review: [`evidence/SUB_P2_OWNER_PLAN_ADMISSION_INDEPENDENT_REVIEW_2026-12-15.md`](evidence/SUB_P2_OWNER_PLAN_ADMISSION_INDEPENDENT_REVIEW_2026-12-15.md)
 
