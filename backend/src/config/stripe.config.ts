@@ -1,13 +1,23 @@
 import { registerAs } from '@nestjs/config';
+import { PINNED_STRIPE_API_VERSION } from '@shared/stripe/stripe-api-version';
 import {
   resolveStripeEnvironment,
   validateStripeEnvironmentOrThrow,
 } from '@shared/stripe/stripe-environment.util';
+import {
+  resolveStripeRequiredInProduction,
+  validateStripeStartupPolicyOrThrow,
+} from '@shared/stripe/stripe-startup-policy.util';
 import { DEFAULT_STRIPE_WEBHOOK_TOLERANCE_SECONDS } from '@shared/stripe/stripe-webhook-security.util';
 
 export default registerAs('stripe', () => {
   const nodeEnv = process.env.NODE_ENV || 'development';
   const secretKey = process.env.STRIPE_SECRET_KEY?.trim() || '';
+  const requireStripeInProduction = resolveStripeRequiredInProduction(
+    process.env.STRIPE_REQUIRED_IN_PRODUCTION,
+  );
+  const accountId = process.env.STRIPE_ACCOUNT_ID?.trim() || '';
+  const accountIdVerified = process.env.STRIPE_ACCOUNT_ID_VERIFIED?.trim().toLowerCase() === 'true';
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim() || '';
   const connectWebhookSecret = process.env.STRIPE_CONNECT_WEBHOOK_SECRET?.trim() || '';
   const currency = (process.env.STRIPE_CURRENCY || 'eur').toLowerCase();
@@ -29,12 +39,22 @@ export default registerAs('stripe', () => {
       process.env.STRIPE_ALLOW_TEST_IN_PRODUCTION?.trim().toLowerCase() === 'true',
   });
 
+  validateStripeStartupPolicyOrThrow({
+    nodeEnv,
+    secretKey,
+    requireStripeInProduction,
+  });
+
   if (secretKey) {
     validateStripeEnvironmentOrThrow(environment);
   }
 
   return {
+    apiVersion: PINNED_STRIPE_API_VERSION,
     secretKey,
+    accountId,
+    accountIdVerified,
+    requireStripeInProduction,
     webhookSecret,
     connectWebhookSecret,
     currency,

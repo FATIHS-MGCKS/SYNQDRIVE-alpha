@@ -7,6 +7,7 @@ import { BillableVehiclesService } from './billable-vehicles.service';
 import { StripeCatalogMappingService } from './stripe-catalog-mapping.service';
 import { StripeSubscriptionOrchestratorService } from './stripe-subscription-orchestrator.service';
 import { StripePaymentMethodService } from './stripe-payment-method.service';
+import { buildStripeCustomerIdempotencyKey } from '@shared/stripe/stripe-customer-idempotency.util';
 import { getStripeClient } from './stripe-client.util';
 import { mapStripeSubscriptionStatus } from './stripe-status.mapper';
 
@@ -107,34 +108,78 @@ export class StripeBillingService {
 
     const stripe = this.requireStripe();
     const org = await this.loadOrganization(organizationId);
-    const email = org.invoiceEmail || org.email || org.managerEmail || undefined;
+    const stripeMode = this.catalogMappings.getRuntimeStripeMode();
+    const idempotencyKey = buildStripeCustomerIdempotencyKey(organizationId);
 
-    const customer = await stripe.customers.create({
-      email,
-      name: org.legalCompanyName || org.companyName,
-      phone: org.phone || undefined,
-      metadata: {
-        organizationId: org.id,
-        synqdrive: 'true',
+    const customer = await stripe.customers.create(
+      {
+        email: org.invoiceEmail || org.email || org.managerEmail || undefined,
+        name: org.legalCompanyName || org.companyName,
+        phone: org.phone || undefined,
+        metadata: {
+          organizationId: org.id,
+          synqdrive: 'true',
+        },
+        address: org.address
+          ? {
+              line1: org.address,
+              city: org.city || undefined,
+              state: org.state || undefined,
+              postal_code: org.zip || undefined,
+              country: org.country || undefined,
+            }
+          : undefined,
       },
-      address: org.address
-        ? {
-            line1: org.address,
-            city: org.city || undefined,
-            state: org.state || undefined,
-            postal_code: org.zip || undefined,
-            country: org.country || undefined,
-          }
-        : undefined,
+      { idempotencyKey },
+    );
+
+    const persistedCustomerId = await this.prisma.$transaction(async (tx) => {
+      const winner = await tx.billingSubscription.findFirst({
+        where: { organizationId, stripeCustomerId: { not: null } },
+        orderBy: { updatedAt: 'desc' },
+        select: { stripeCustomerId: true },
+      });
+      if (winner?.stripeCustomerId) {
+        return winner.stripeCustomerId;
+      }
+
+      const primary =
+        (await tx.billingSubscription.findFirst({
+          where: { organizationId },
+          orderBy: { createdAt: 'desc' },
+        })) ??
+        (await tx.billingSubscription.create({
+          data: {
+            organizationId,
+            status: BillingStatus.TRIALING,
+            stripeMode: stripeMode ?? undefined,
+          },
+        }));
+
+      const claim = await tx.billingSubscription.updateMany({
+        where: { id: primary.id, stripeCustomerId: null },
+        data: {
+          stripeCustomerId: customer.id,
+          ...(stripeMode ? { stripeMode } : {}),
+        },
+      });
+
+      if (claim.count === 0) {
+        const afterRace = await tx.billingSubscription.findFirst({
+          where: { organizationId, stripeCustomerId: { not: null } },
+          orderBy: { updatedAt: 'desc' },
+          select: { stripeCustomerId: true },
+        });
+        if (!afterRace?.stripeCustomerId) {
+          throw new Error('Stripe customer mapping race did not resolve to a stored customer id');
+        }
+        return afterRace.stripeCustomerId;
+      }
+
+      return customer.id;
     });
 
-    const sub = await this.ensurePrimarySubscriptionRecord(organizationId);
-    await this.prisma.billingSubscription.update({
-      where: { id: sub.id },
-      data: { stripeCustomerId: customer.id },
-    });
-
-    return customer.id;
+    return persistedCustomerId;
   }
 
   resolvePortalReturnUrl(requested?: string): string {
