@@ -22,6 +22,7 @@ import { StripeCatalogMappingService } from './stripe-catalog-mapping.service';
 import { StripePaymentMethodService } from './stripe-payment-method.service';
 import { BillingAuditService } from './billing-audit.service';
 import { BillingMonitoringService } from './billing-monitoring.service';
+import { BillingStripeMetricsService } from './observability/billing-stripe-metrics.service';
 import { StripeWebhookProcessorService } from './stripe-webhook.processor';
 import { resolveStripeModeFromSecretKey } from './migration/billing-legacy-backfill.util';
 import {
@@ -82,6 +83,7 @@ export class BillingReconciliationService {
     private readonly audit: BillingAuditService,
     private readonly monitoring: BillingMonitoringService,
     private readonly webhookProcessor: StripeWebhookProcessorService,
+    private readonly billingMetrics: BillingStripeMetricsService,
   ) {}
 
   async runBatch(
@@ -157,6 +159,7 @@ export class BillingReconciliationService {
 
     const stuckWebhooks = await this.loadStuckWebhooks(input.organizationId);
     const stripe = this.tryStripe();
+    const batchStartedAt = Date.now();
     let scanned = 0;
     let driftCount = 0;
     let errorCount = 0;
@@ -165,6 +168,7 @@ export class BillingReconciliationService {
 
     for (const subscription of subscriptions) {
       lastCursor = subscription.id;
+      const subscriptionScanStarted = Date.now();
       try {
         const findings = await this.detectForSubscription({
           subscription,
@@ -175,6 +179,12 @@ export class BillingReconciliationService {
               !row.organizationId || row.organizationId === subscription.organizationId,
           ),
         });
+        this.billingMetrics.recordReconciliationSubscriptionScan(
+          (Date.now() - subscriptionScanStarted) / 1000,
+        );
+        for (const finding of findings) {
+          this.billingMetrics.recordReconciliationDrift(finding.driftType);
+        }
         const rows = dryRun
           ? this.mapFindingsForResponse(findings)
           : await this.persistFindings(run!.id, findings);
@@ -182,6 +192,9 @@ export class BillingReconciliationService {
         driftCount += rows.length;
         persistedDrifts.push(...rows);
       } catch (error) {
+        this.billingMetrics.recordReconciliationSubscriptionScan(
+          (Date.now() - subscriptionScanStarted) / 1000,
+        );
         errorCount += 1;
         this.logger.warn(
           `Reconciliation failed for subscription ${subscription.id}: ${(error as Error).message}`,
@@ -200,6 +213,13 @@ export class BillingReconciliationService {
           : BillingReconciliationRunStatus.COMPLETED;
 
     if (dryRun) {
+      this.billingMetrics.recordReconciliationBatch({
+        dryRun: true,
+        durationSeconds: (Date.now() - batchStartedAt) / 1000,
+        scanned,
+        driftCount,
+        errorCount,
+      });
       if (input.actorUserId) {
         await this.audit.log({
           organizationId: input.organizationId ?? null,
@@ -259,6 +279,14 @@ export class BillingReconciliationService {
         },
       });
     }
+
+    this.billingMetrics.recordReconciliationBatch({
+      dryRun: false,
+      durationSeconds: (Date.now() - batchStartedAt) / 1000,
+      scanned,
+      driftCount,
+      errorCount,
+    });
 
     return {
       runId: run!.id,

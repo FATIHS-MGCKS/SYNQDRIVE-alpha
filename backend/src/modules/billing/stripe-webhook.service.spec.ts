@@ -49,6 +49,12 @@ describe('StripeWebhookService ingest', () => {
     }),
   } as unknown as StripeEnvironmentService;
 
+  const billingMetrics = {
+    recordWebhookIngest: jest.fn(),
+    recordWebhookLagSeconds: jest.fn(),
+    recordWebhookProcessingSeconds: jest.fn(),
+  };
+
   let service: StripeWebhookService;
 
   beforeEach(() => {
@@ -58,6 +64,7 @@ describe('StripeWebhookService ingest', () => {
       configService,
       dispatcher as never,
       stripeEnvironment,
+      billingMetrics as never,
     );
     jest.spyOn(stripeClientUtil, 'getStripeClient').mockReturnValue(stripeMock as never);
     dispatcher.resolveOrganizationId.mockResolvedValue('org-1');

@@ -34,6 +34,22 @@ export const BILLING_RECONCILIATION_DEFAULT_BATCH_SIZE = 25;
 export const BILLING_RECONCILIATION_STUCK_WEBHOOK_MIN_AGE_MS = 15 * 60 * 1000;
 export const BILLING_RECONCILIATION_MAX_RETRIES = 3;
 
+/**
+ * STI-F027 scaffold — reconciliation batch p95 SLO (milliseconds).
+ * Measurable closure (batch tuning + ACC-F027-PERF-P95) completes with STI-P2-PR-018.
+ */
+export const BILLING_RECONCILIATION_BATCH_P95_TARGET_MS = 30_000;
+
+/** Minimum wall time from per-subscription Stripe rate-limit pauses alone. */
+export function estimateBillingReconciliationRateLimitFloorMs(
+  subscriptionCount: number,
+): number {
+  if (subscriptionCount <= 0) {
+    return 0;
+  }
+  return subscriptionCount * BILLING_RECONCILIATION_RATE_LIMIT_DELAY_MS;
+}
+
 export interface BillingReconciliationLocalSubscription {
   id: string;
   organizationId: string;

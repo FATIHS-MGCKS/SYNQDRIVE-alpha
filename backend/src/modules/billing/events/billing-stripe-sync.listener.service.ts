@@ -7,6 +7,7 @@ import {
   resolveOutboundSyncBillingSubscriptionId,
   shouldSkipOutboundStripeSyncForLifecyclePayload,
 } from '../domain/stripe-subscription-orchestrator';
+import { BillingStripeMetricsService } from '../observability/billing-stripe-metrics.service';
 
 const STRIPE_SYNC_LIFECYCLE_EVENT_TYPES = new Set<string>([
   BillingDomainEventType.SUBSCRIPTION_ACTIVATED,
@@ -23,6 +24,7 @@ export class BillingStripeSyncListenerService implements OnModuleInit {
     private readonly publisher: BillingEventPublisher,
     private readonly orchestrator: StripeSubscriptionOrchestratorService,
     private readonly configService: ConfigService,
+    private readonly billingMetrics: BillingStripeMetricsService,
   ) {}
 
   onModuleInit(): void {
@@ -41,6 +43,7 @@ export class BillingStripeSyncListenerService implements OnModuleInit {
     }
 
     if (shouldSkipOutboundStripeSyncForLifecyclePayload(event.payload)) {
+      this.billingMetrics.recordOutboundSyncPrevented('origin_guard');
       this.logger.debug(
         `Skipping Stripe sync for ${event.type}: origin guard (org=${event.organizationId})`,
       );
@@ -52,6 +55,7 @@ export class BillingStripeSyncListenerService implements OnModuleInit {
       correlationId: event.correlationId,
     });
     if (!subscriptionId) {
+      this.billingMetrics.recordOutboundSyncPrevented('missing_subscription_id');
       this.logger.warn(
         `Skipping Stripe sync for ${event.type}: missing subscriptionId (org=${event.organizationId})`,
       );
