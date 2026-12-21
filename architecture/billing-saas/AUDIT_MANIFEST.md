@@ -36,7 +36,7 @@
 | Stripe catalog & subscriptions | `BillingCatalogProduct`, `BillingSubscription`, migrations `20260715190000_*` |
 | Vehicle registry → billing bridge | `vo5b-registry-billing-bridge.postgres.integration.spec.ts` |
 | Master Admin billing UI | `frontend/src/master/` (billing navigation) |
-| Entitlement migration registry | `entitlement-migration.registry.ts` (forward-looking; not runtime gate) |
+| Entitlement migration registry | `entitlement-migration.registry.ts` + `entitlement-bridge.service.ts` (PH-B-BRIDGE; cohort flag default off) |
 | P2 pinned mutation authority | `PricebookMutationAuthorityService` (`pg.PoolClient`, raw lock namespace) |
 | P2 schema guard | migration `20261208110000_billing_pricebook_p2_integrity_atomicity` |
 | P2 evidence | [`evidence/P2_INTEGRITY_ATOMICITY_IMPLEMENTATION_2026-12-08.md`](evidence/P2_INTEGRITY_ATOMICITY_IMPLEMENTATION_2026-12-08.md) |
