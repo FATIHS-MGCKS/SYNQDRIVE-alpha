@@ -273,8 +273,16 @@ function MasterAppInner() {
   }, []);
 
   const handleMasterNavigate = useCallback(
-    (view: MasterView, opts?: { settingsTab?: string; replace?: boolean }) => {
-      navigateMaster(view, { settingsTab: opts?.settingsTab, replace: opts?.replace, keepOrg: false });
+    (
+      view: MasterView,
+      opts?: { settingsTab?: string; replace?: boolean; orgId?: string | null },
+    ) => {
+      navigateMaster(view, {
+        settingsTab: opts?.settingsTab,
+        replace: opts?.replace,
+        keepOrg: false,
+        orgId: opts?.orgId,
+      });
     },
     [navigateMaster],
   );
