@@ -24,13 +24,24 @@ import { BillingQuantityService } from './billing-quantity.service';
 import { SubscriptionStatus } from './domain/billing-domain.types';
 import { BillingDomainEventType } from './domain/billing-domain.events';
 import {
+  assertLifecycleCommandTenantScope,
   assertTransitionAllowed,
+  buildLifecycleCommandResult,
+  CBE_LIFECYCLE_INGEST_BILLING_COMMAND_TYPE,
+  extractLifecycleCommandLockVersion,
+  isStaleLifecycleCommand,
+  LifecycleCommandRejectCode,
+  LifecycleCommandScopeError,
   mapDomainStatusToItemStatus,
+  resolveBillingLifecycleIngressMode,
   resolveSubscriptionDomainStatus,
   SubscriptionLifecycleContext,
   SubscriptionLifecycleErrorCode,
   SubscriptionLifecycleTransitionError,
 } from './domain/subscription-lifecycle';
+import type { CbeLifecycleCommandResultV1, CbeLifecycleCommandV1 } from './contracts/cbe';
+import { validateCbePayload } from './contracts/cbe';
+import { mapStripeSubscriptionToDomainStatus } from './domain/mappers/stripe-subscription-status.mapper';
 import { mapSubscriptionDomainToPrismaBillingStatus } from './domain/mappers/stripe-subscription-status.mapper';
 import {
   buildBillingOutboxIdempotencyKey,
@@ -43,6 +54,7 @@ import { SubscriptionScheduledPriceAssignmentExecutorService } from './subscript
 import {
   BillingCommandType,
   hashBillingCommandRequest,
+  sanitizeBillingAuditPayload,
 } from './domain/billing-command';
 import { buildScheduledPriceVersionExecutionCommandKey } from './domain/subscription-price-assignment';
 
@@ -975,6 +987,555 @@ export class SubscriptionLifecycleService {
     subscriptionId: string,
   ) {
     return this.loadContract(subscriptionId, tx);
+  }
+
+  /**
+   * Canonical CBE lifecycle command ingress (cbe.lifecycle-command.v1).
+   * STI webhook adapter and internal jobs call this path — no direct Stripe subscription writes here.
+   */
+  async ingestLifecycleCommand(
+    raw: unknown,
+    actor?: { actorUserId?: string | null },
+  ): Promise<CbeLifecycleCommandResultV1> {
+    const correlationId =
+      raw &&
+      typeof raw === 'object' &&
+      typeof (raw as { correlationId?: unknown }).correlationId === 'string'
+        ? (raw as { correlationId: string }).correlationId
+        : 'unknown-correlation';
+
+    if (!validateCbePayload('lifecycleCommand', raw)) {
+      return buildLifecycleCommandResult({
+        correlationId,
+        status: 'REJECTED',
+        rejectCode: LifecycleCommandRejectCode.SCHEMA_VALIDATION_FAILED,
+      });
+    }
+
+    const command = raw as CbeLifecycleCommandV1;
+    const ingressMode = resolveBillingLifecycleIngressMode();
+
+    const duplicate = await this.findLifecycleIngressDuplicate(command);
+    if (duplicate) {
+      return duplicate;
+    }
+
+    if (ingressMode === 'disabled') {
+      return buildLifecycleCommandResult({
+        correlationId: command.correlationId,
+        status: 'REJECTED',
+        rejectCode: LifecycleCommandRejectCode.INGRESS_DISABLED,
+      });
+    }
+
+    const subscription = await this.prisma.billingSubscription.findUnique({
+      where: { id: command.billingSubscriptionId },
+    });
+
+    if (!subscription) {
+      return buildLifecycleCommandResult({
+        correlationId: command.correlationId,
+        status: 'REJECTED',
+        rejectCode: LifecycleCommandRejectCode.SUBSCRIPTION_NOT_FOUND,
+      });
+    }
+
+    try {
+      assertLifecycleCommandTenantScope({
+        commandOrganizationId: command.organizationId,
+        subscriptionOrganizationId: subscription.organizationId,
+        billingSubscriptionId: subscription.id,
+        commandBillingSubscriptionId: command.billingSubscriptionId,
+      });
+    } catch (error) {
+      if (error instanceof LifecycleCommandScopeError) {
+        return buildLifecycleCommandResult({
+          correlationId: command.correlationId,
+          status: 'REJECTED',
+          rejectCode: error.rejectCode,
+        });
+      }
+      throw error;
+    }
+
+    const commandLockVersion = extractLifecycleCommandLockVersion(command);
+    if (
+      isStaleLifecycleCommand({
+        commandLockVersion,
+        subscriptionLockVersion: subscription.lockVersion,
+      })
+    ) {
+      return buildLifecycleCommandResult({
+        correlationId: command.correlationId,
+        status: 'REJECTED',
+        rejectCode: LifecycleCommandRejectCode.STALE_COMMAND,
+        lockVersion: subscription.lockVersion,
+      });
+    }
+
+    let ingressClaim: Awaited<ReturnType<SubscriptionLifecycleService['claimLifecycleIngressCommand']>>;
+    try {
+      ingressClaim = await this.claimLifecycleIngressCommand(command, actor?.actorUserId);
+    } catch (error) {
+      const rejectCode = this.mapLifecycleIngressError(error);
+      return buildLifecycleCommandResult({
+        correlationId: command.correlationId,
+        status: 'REJECTED',
+        rejectCode,
+        lockVersion: subscription.lockVersion,
+      });
+    }
+
+    if (ingressClaim.replayed && ingressClaim.storedResult) {
+      return this.toDuplicateLifecycleResult(command, ingressClaim.storedResult);
+    }
+
+    if (ingressMode === 'shadow') {
+      const deferred = buildLifecycleCommandResult({
+        correlationId: command.correlationId,
+        status: 'DEFERRED',
+        rejectCode: 'SHADOW_MODE_NO_WRITE',
+        lockVersion: subscription.lockVersion,
+      });
+      await this.finalizeLifecycleIngressCommand(ingressClaim.commandId, deferred);
+      return deferred;
+    }
+
+    try {
+      const outcome = await this.dispatchLifecycleCommand(command, actor);
+      const accepted = buildLifecycleCommandResult({
+        correlationId: command.correlationId,
+        status: 'ACCEPTED',
+        lockVersion: outcome.lockVersion,
+        outboxEventIds: outcome.outboxEventIds,
+      });
+      await this.finalizeLifecycleIngressCommand(ingressClaim.commandId, accepted);
+      return accepted;
+    } catch (error) {
+      const rejectCode = this.mapLifecycleIngressError(error);
+      const rejected = buildLifecycleCommandResult({
+        correlationId: command.correlationId,
+        status: 'REJECTED',
+        rejectCode,
+        lockVersion: subscription.lockVersion,
+      });
+      await this.finalizeLifecycleIngressCommand(ingressClaim.commandId, rejected, {
+        markFailed: true,
+        errorCode: rejectCode,
+      });
+      return rejected;
+    }
+  }
+
+  private toDuplicateLifecycleResult(
+    command: CbeLifecycleCommandV1,
+    prior: CbeLifecycleCommandResultV1,
+  ): CbeLifecycleCommandResultV1 {
+    return buildLifecycleCommandResult({
+      correlationId: command.correlationId,
+      status: 'DUPLICATE',
+      lockVersion: prior.lockVersion,
+      outboxEventIds: prior.outboxEventIds,
+    });
+  }
+
+  private async findLifecycleIngressDuplicate(
+    command: CbeLifecycleCommandV1,
+  ): Promise<CbeLifecycleCommandResultV1 | null> {
+    const existing = await this.prisma.billingCommand.findUnique({
+      where: {
+        organizationId_idempotencyKey: {
+          organizationId: command.organizationId,
+          idempotencyKey: command.idempotencyKey,
+        },
+      },
+    });
+
+    if (!existing || existing.commandType !== CBE_LIFECYCLE_INGEST_BILLING_COMMAND_TYPE) {
+      return null;
+    }
+
+    if (existing.status !== BillingCommandStatus.COMPLETED || existing.resultJson == null) {
+      return null;
+    }
+
+    return this.toDuplicateLifecycleResult(
+      command,
+      existing.resultJson as unknown as CbeLifecycleCommandResultV1,
+    );
+  }
+
+  private async claimLifecycleIngressCommand(
+    command: CbeLifecycleCommandV1,
+    actorUserId?: string | null,
+  ): Promise<{
+    commandId: string;
+    replayed: boolean;
+    storedResult?: CbeLifecycleCommandResultV1;
+  }> {
+    const requestHash = hashBillingCommandRequest(command);
+    const requestPayload = sanitizeBillingAuditPayload(
+      command as unknown,
+    ) as Record<string, unknown>;
+
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.billingCommand.findUnique({
+        where: {
+          organizationId_idempotencyKey: {
+            organizationId: command.organizationId,
+            idempotencyKey: command.idempotencyKey,
+          },
+        },
+      });
+
+      if (existing) {
+        if (existing.requestHash !== requestHash) {
+          throw new ConflictException({
+            code: LifecycleCommandRejectCode.IDEMPOTENCY_PAYLOAD_MISMATCH,
+            message: LifecycleCommandRejectCode.IDEMPOTENCY_PAYLOAD_MISMATCH,
+          });
+        }
+
+        if (
+          existing.status === BillingCommandStatus.COMPLETED &&
+          existing.resultJson != null
+        ) {
+          return {
+            commandId: existing.id,
+            replayed: true,
+            storedResult: existing.resultJson as unknown as CbeLifecycleCommandResultV1,
+          };
+        }
+
+        if (existing.status === BillingCommandStatus.PROCESSING) {
+          throw new ConflictException({
+            code: LifecycleCommandRejectCode.CONCURRENT_COMMAND_IN_PROGRESS,
+            message: LifecycleCommandRejectCode.CONCURRENT_COMMAND_IN_PROGRESS,
+          });
+        }
+
+        const resumed = await tx.billingCommand.update({
+          where: { id: existing.id },
+          data: {
+            status: BillingCommandStatus.PROCESSING,
+            failedAt: null,
+            errorCode: null,
+            errorMessage: null,
+            actorUserId: actorUserId ?? existing.actorUserId,
+            lockVersion: extractLifecycleCommandLockVersion(command) ?? existing.lockVersion,
+          },
+        });
+        return { commandId: resumed.id, replayed: false };
+      }
+
+      const created = await tx.billingCommand.create({
+        data: {
+          organizationId: command.organizationId,
+          commandType: CBE_LIFECYCLE_INGEST_BILLING_COMMAND_TYPE,
+          idempotencyKey: command.idempotencyKey,
+          requestHash,
+          requestPayload: requestPayload as Prisma.InputJsonValue,
+          actorUserId: actorUserId ?? null,
+          status: BillingCommandStatus.PROCESSING,
+          aggregateId: command.billingSubscriptionId,
+          lockVersion: extractLifecycleCommandLockVersion(command),
+        },
+      });
+
+      return { commandId: created.id, replayed: false };
+    });
+  }
+
+  private async finalizeLifecycleIngressCommand(
+    commandId: string,
+    result: CbeLifecycleCommandResultV1,
+    opts?: { markFailed?: boolean; errorCode?: string },
+  ): Promise<void> {
+    await this.prisma.billingCommand.update({
+      where: { id: commandId },
+      data: {
+        status: opts?.markFailed
+          ? BillingCommandStatus.FAILED
+          : BillingCommandStatus.COMPLETED,
+        resultJson: sanitizeBillingAuditPayload(result as unknown) as Prisma.InputJsonValue,
+        completedAt: opts?.markFailed ? null : new Date(),
+        failedAt: opts?.markFailed ? new Date() : null,
+        errorCode: opts?.errorCode ?? null,
+        errorMessage: opts?.markFailed ? result.rejectCode ?? result.status : null,
+      },
+    });
+  }
+
+  private mapLifecycleIngressError(error: unknown): LifecycleCommandRejectCode {
+    if (error instanceof ConflictException) {
+      const response = error.getResponse();
+      if (response && typeof response === 'object' && 'code' in response) {
+        const code = String((response as { code: string }).code);
+        if (code === SubscriptionLifecycleErrorCode.INVALID_TRANSITION) {
+          return LifecycleCommandRejectCode.INVALID_TRANSITION;
+        }
+        if (code === SubscriptionLifecycleErrorCode.OPTIMISTIC_LOCK_FAILED) {
+          return LifecycleCommandRejectCode.OPTIMISTIC_LOCK_FAILED;
+        }
+        if (code === LifecycleCommandRejectCode.IDEMPOTENCY_PAYLOAD_MISMATCH) {
+          return LifecycleCommandRejectCode.IDEMPOTENCY_PAYLOAD_MISMATCH;
+        }
+        if (code === LifecycleCommandRejectCode.CONCURRENT_COMMAND_IN_PROGRESS) {
+          return LifecycleCommandRejectCode.CONCURRENT_COMMAND_IN_PROGRESS;
+        }
+      }
+    }
+    if (error instanceof NotFoundException) {
+      return LifecycleCommandRejectCode.SUBSCRIPTION_NOT_FOUND;
+    }
+    this.logger.error('Unhandled lifecycle ingress error', error as Error);
+    return LifecycleCommandRejectCode.UNKNOWN_COMMAND;
+  }
+
+  private async dispatchLifecycleCommand(
+    command: CbeLifecycleCommandV1,
+    actor?: { actorUserId?: string | null },
+  ): Promise<{ lockVersion: number; outboxEventIds?: string[] }> {
+    const lockVersion = extractLifecycleCommandLockVersion(command) ?? undefined;
+    const actorUserId = actor?.actorUserId ?? null;
+    const subscriptionId = command.billingSubscriptionId;
+
+    switch (command.commandName) {
+      case 'MarkPastDue': {
+        const contract = await this.markPastDue({
+          subscriptionId,
+          actorUserId,
+          lockVersion,
+        });
+        return { lockVersion: contract.lockVersion };
+      }
+      case 'ClearPastDue': {
+        const contract = await this.reactivate({
+          subscriptionId,
+          actorUserId,
+          lockVersion,
+        });
+        return { lockVersion: contract.lockVersion };
+      }
+      case 'AcknowledgeScheduledCancel': {
+        const contract = await this.scheduleCancelAtPeriodEnd({
+          subscriptionId,
+          actorUserId,
+          lockVersion,
+          cancelAt: this.parseOptionalIsoDate(command.payload?.cancelAt),
+        });
+        return { lockVersion: contract.lockVersion };
+      }
+      case 'AcknowledgeTerminalCancel': {
+        const contract = await this.cancelImmediately({
+          subscriptionId,
+          actorUserId,
+          lockVersion,
+          allowImmediateCancel: true,
+        });
+        return { lockVersion: contract.lockVersion };
+      }
+      case 'SyncProviderIdentifiers': {
+        return this.syncProviderIdentifiersFromCommand(command, actorUserId);
+      }
+      case 'ApplyStripeSubscriptionProjection': {
+        return this.applyStripeSubscriptionProjectionFromCommand(command, actorUserId);
+      }
+      default:
+        throw new ConflictException({
+          code: LifecycleCommandRejectCode.UNKNOWN_COMMAND,
+          message: LifecycleCommandRejectCode.UNKNOWN_COMMAND,
+        });
+    }
+  }
+
+  private parseOptionalIsoDate(value: unknown): Date | null | undefined {
+    if (value === undefined) return undefined;
+    if (value === null) return null;
+    if (typeof value !== 'string') return undefined;
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+  }
+
+  private async syncProviderIdentifiersFromCommand(
+    command: CbeLifecycleCommandV1,
+    actorUserId: string | null,
+  ): Promise<{ lockVersion: number }> {
+    const subscription = await this.requireSubscription(command.billingSubscriptionId);
+    const before = { ...subscription };
+
+    const data: Prisma.BillingSubscriptionUpdateInput = {};
+    if (command.stripeSubscriptionId) {
+      data.stripeSubscriptionId = command.stripeSubscriptionId;
+    }
+    const stripeCustomerId = this.readStripeCustomerId(command);
+    if (stripeCustomerId) {
+      data.stripeCustomerId = stripeCustomerId;
+    }
+
+    if (Object.keys(data).length === 0) {
+      return { lockVersion: subscription.lockVersion };
+    }
+
+    const updated = await this.updateWithLock(
+      subscription.id,
+      subscription.lockVersion,
+      data,
+      extractLifecycleCommandLockVersion(command) ?? subscription.lockVersion,
+    );
+
+    await this.audit.log({
+      organizationId: subscription.organizationId,
+      actorUserId,
+      action: 'SUBSCRIPTION_PROVIDER_IDENTIFIERS_SYNCED',
+      entityType: 'BillingSubscription',
+      entityId: subscription.id,
+      before,
+      after: updated,
+    });
+
+    return { lockVersion: updated.lockVersion };
+  }
+
+  private readStripeCustomerId(command: CbeLifecycleCommandV1): string | null {
+    const payload = command.payload;
+    if (payload && typeof payload === 'object') {
+      const customer = (payload as { stripeCustomerId?: unknown }).stripeCustomerId;
+      if (typeof customer === 'string' && customer.length > 0) {
+        return customer;
+      }
+    }
+    const facts = command.providerFinancialFacts;
+    if (facts && typeof facts === 'object') {
+      const customer = (facts as { stripeCustomerId?: unknown }).stripeCustomerId;
+      if (typeof customer === 'string' && customer.length > 0) {
+        return customer;
+      }
+    }
+    return null;
+  }
+
+  private async applyStripeSubscriptionProjectionFromCommand(
+    command: CbeLifecycleCommandV1,
+    actorUserId: string | null,
+  ): Promise<{ lockVersion: number }> {
+    const projection = this.extractStripeProjectionFacts(command);
+    if (!projection.stripeStatus) {
+      throw new ConflictException({
+        code: LifecycleCommandRejectCode.PROJECTION_PAYLOAD_INVALID,
+        message: LifecycleCommandRejectCode.PROJECTION_PAYLOAD_INVALID,
+      });
+    }
+
+    await this.syncProviderIdentifiersFromCommand(command, actorUserId);
+
+    const targetStatus = mapStripeSubscriptionToDomainStatus(projection.stripeStatus, {
+      cancelAtPeriodEnd: projection.cancelAtPeriodEnd,
+    });
+
+    const lockVersion = extractLifecycleCommandLockVersion(command) ?? undefined;
+    const subscriptionId = command.billingSubscriptionId;
+
+    switch (targetStatus) {
+      case SubscriptionStatus.PAST_DUE:
+        return { lockVersion: (await this.markPastDue({ subscriptionId, actorUserId, lockVersion })).lockVersion };
+      case SubscriptionStatus.ACTIVE:
+        return { lockVersion: (await this.reactivate({ subscriptionId, actorUserId, lockVersion })).lockVersion };
+      case SubscriptionStatus.CANCEL_SCHEDULED:
+        return {
+          lockVersion: (
+            await this.scheduleCancelAtPeriodEnd({
+              subscriptionId,
+              actorUserId,
+              lockVersion,
+              cancelAt: projection.cancelAt,
+            })
+          ).lockVersion,
+        };
+      case SubscriptionStatus.CANCELLED:
+        return {
+          lockVersion: (
+            await this.cancelImmediately({
+              subscriptionId,
+              actorUserId,
+              lockVersion,
+              allowImmediateCancel: true,
+            })
+          ).lockVersion,
+        };
+      case SubscriptionStatus.PAUSED:
+        return { lockVersion: (await this.pause({ subscriptionId, actorUserId, lockVersion })).lockVersion };
+      case SubscriptionStatus.TRIALING: {
+        const trialEndRaw = projection.trialEndAt;
+        if (!trialEndRaw) {
+          throw new ConflictException({
+            code: LifecycleCommandRejectCode.PROJECTION_PAYLOAD_INVALID,
+            message: LifecycleCommandRejectCode.PROJECTION_PAYLOAD_INVALID,
+          });
+        }
+        const priceVersionId =
+          (command.payload?.priceVersionId as string | undefined) ?? undefined;
+        if (!priceVersionId) {
+          throw new ConflictException({
+            code: LifecycleCommandRejectCode.PROJECTION_PAYLOAD_INVALID,
+            message: LifecycleCommandRejectCode.PROJECTION_PAYLOAD_INVALID,
+          });
+        }
+        return {
+          lockVersion: (
+            await this.startTrial({
+              subscriptionId,
+              actorUserId,
+              lockVersion,
+              priceVersionId,
+              trialEndAt: trialEndRaw,
+            })
+          ).lockVersion,
+        };
+      }
+      default:
+        throw new ConflictException({
+          code: LifecycleCommandRejectCode.INVALID_TRANSITION,
+          message: LifecycleCommandRejectCode.INVALID_TRANSITION,
+        });
+    }
+  }
+
+  private extractStripeProjectionFacts(command: CbeLifecycleCommandV1): {
+    stripeStatus: string | null;
+    cancelAtPeriodEnd: boolean;
+    cancelAt?: Date | null;
+    trialEndAt?: Date | null;
+  } {
+    const facts = command.providerFinancialFacts ?? command.payload ?? {};
+    const record =
+      facts && typeof facts === 'object' ? (facts as Record<string, unknown>) : {};
+    const stripeStatus =
+      (typeof record.stripeSubscriptionStatus === 'string' && record.stripeSubscriptionStatus) ||
+      (typeof record.stripeStatus === 'string' && record.stripeStatus) ||
+      (typeof record.status === 'string' && record.status) ||
+      null;
+    const cancelAtPeriodEnd =
+      record.cancelAtPeriodEnd === true || record.cancel_at_period_end === true;
+    const cancelAt =
+      typeof record.cancelAt === 'string'
+        ? new Date(record.cancelAt)
+        : typeof record.cancel_at === 'string'
+          ? new Date(record.cancel_at)
+          : null;
+    const trialEndAt =
+      typeof record.trialEndAt === 'string'
+        ? new Date(record.trialEndAt)
+        : typeof record.trial_end === 'string'
+          ? new Date(record.trial_end)
+          : null;
+
+    return {
+      stripeStatus,
+      cancelAtPeriodEnd,
+      cancelAt: cancelAt && !Number.isNaN(cancelAt.getTime()) ? cancelAt : null,
+      trialEndAt: trialEndAt && !Number.isNaN(trialEndAt.getTime()) ? trialEndAt : null,
+    };
   }
 
   private async loadContract(

@@ -64,6 +64,7 @@ import { BillingManualPaymentService } from './billing-manual-payment.service';
 import { BillingReconciliationService } from './billing-reconciliation.service';
 import { BillingSubscriptionsOperationalService } from './billing-subscriptions-operational.service';
 import { BillingSubscriptionsOperationalQueryDto } from './dto/billing-subscriptions-operational.dto';
+import { SubscriptionLifecycleService } from './subscription-lifecycle.service';
 
 import { PrismaService } from '@shared/database/prisma.service';
 
@@ -204,6 +205,8 @@ export class BillingController {
     private readonly prisma: PrismaService,
 
     private readonly safeDeleteAttestation: PricebookSafeDeleteRuntimeAttestationService,
+
+    private readonly subscriptionLifecycle: SubscriptionLifecycleService,
 
   ) {}
 
@@ -653,6 +656,21 @@ export class BillingController {
 
     );
 
+  }
+
+
+
+  /**
+   * Canonical CBE lifecycle command ingress (`cbe.lifecycle-command.v1` → `cbe.lifecycle-command-result.v1`).
+   * Structured `rejectCode` values are defined in `LifecycleCommandRejectCode` (billing domain).
+   * Gated by `BILLING_LIFECYCLE_INGRESS_ENABLED` / `BILLING_LIFECYCLE_INGRESS_SHADOW` (default off).
+   */
+  @Post('billing/lifecycle/commands')
+  @Roles('MASTER_ADMIN')
+  async ingestLifecycleCommand(@Body() body: unknown, @Req() req: any) {
+    return this.subscriptionLifecycle.ingestLifecycleCommand(body, {
+      actorUserId: req?.user?.id,
+    });
   }
 
 

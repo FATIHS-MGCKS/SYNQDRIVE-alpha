@@ -23,6 +23,7 @@
 | SUB_STI_P2_PA01_BILATERAL | 2026-12-15 — PA-01 bilateral plan alignment evidence (docs-only); [`evidence/CBE_SUB_STI_P2_PA01_BILATERAL_PLAN_ALIGNMENT_2026-12-15.md`](evidence/CBE_SUB_STI_P2_PA01_BILATERAL_PLAN_ALIGNMENT_2026-12-15.md) @ `main` `08b4c5ebad493db199d77de481ad3426e86be392` |
 | STI_P2_OWNER_PLAN_ADMISSION | 2026-12-15 — STI-OD-PLAN-ADMIT **PENDING_EFFECTIVE**; [`audits/stripe-integration/evidence/STI_P2_OWNER_PLAN_ADMISSION_RECORD.md`](audits/stripe-integration/evidence/STI_P2_OWNER_PLAN_ADMISSION_RECORD.md) (PR #2737) |
 | SUB_P2_OWNER_PLAN_ADMISSION | 2026-12-15 — Owner Plan Admission record **SUB-OD-PLAN-ADMIT** (pending PR #2736); [`plans/subscription-management/SUB_P2_OWNER_PLAN_ADMISSION_RECORD.md`](plans/subscription-management/SUB_P2_OWNER_PLAN_ADMISSION_RECORD.md) |
+| SUB_P2_PR_002_LIFECYCLE_INGRESS | 2026-12-21 — CBE lifecycle command ingress (flag-off default); [`CHANGE_RECORD_SUB_P2_PR_002_LIFECYCLE_INGRESS_2026-12-21.md`](CHANGE_RECORD_SUB_P2_PR_002_LIFECYCLE_INGRESS_2026-12-21.md) |
 
 ## Scope (repository, confirmed)
 
