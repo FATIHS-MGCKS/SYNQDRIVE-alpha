@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@shared/database/prisma.service';
 import {
+  EntitlementBridgeService,
+  ResolveEntitlementBridgeOptions,
+  EntitlementBridgeEffectiveDecision,
+} from './entitlement-bridge.service';
+import {
   BillingEntitlementContractInput,
   BillingEntitlementSnapshot,
   resolveBillingEntitlements,
@@ -12,8 +17,13 @@ export interface ResolveBillingEntitlementsOptions {
 
 @Injectable()
 export class BillingEntitlementResolver {
+  private entitlementBridge: EntitlementBridgeService | null = null;
+
   constructor(private readonly prisma: PrismaService) {}
 
+  /**
+   * Billing-contract entitlement snapshot (commercial SSOT). Does not read organization products.
+   */
   async resolve(
     organizationId: string,
     opts: ResolveBillingEntitlementsOptions = {},
@@ -21,6 +31,25 @@ export class BillingEntitlementResolver {
     const asOf = opts.asOf ?? new Date();
     const contract = await this.loadBillingContract(organizationId);
     return resolveBillingEntitlements(organizationId, contract, asOf);
+  }
+
+  /**
+   * Canonical productive-access decision (Entitlement Bridge). Shadow vs legacy controlled by
+   * `ENTITLEMENT_BRIDGE_READ_PERCENT`; fail-closed on bridge/legacy mismatch outside cohort.
+   */
+  async resolveBridgeEffectiveDecision(
+    organizationId: string,
+    opts: ResolveEntitlementBridgeOptions = {},
+  ): Promise<EntitlementBridgeEffectiveDecision> {
+    return this.getEntitlementBridge().resolveEffectiveDecision(organizationId, opts);
+  }
+
+  /** Lazily composed to avoid Nest module churn in PH-B-BRIDGE (PR-012 wires DI). */
+  getEntitlementBridge(): EntitlementBridgeService {
+    if (!this.entitlementBridge) {
+      this.entitlementBridge = new EntitlementBridgeService(this.prisma, this);
+    }
+    return this.entitlementBridge;
   }
 
   private async loadBillingContract(
