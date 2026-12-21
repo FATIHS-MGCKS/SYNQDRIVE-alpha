@@ -9,7 +9,7 @@ import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { Textarea } from '../../components/ui/textarea';
-import { useLanguage } from '../../i18n/LanguageContext';
+import { useLanguage, type TranslationKey } from '../../i18n/LanguageContext';
 import { api } from '../../lib/api';
 import { getStoredUser } from '../../lib/auth';
 import type {
@@ -20,14 +20,20 @@ import { cn } from '../../components/ui/utils';
 import { PhysicalDeviceIntelligencePanel } from './PhysicalDeviceIntelligencePanel';
 import { PdiVehicleInstallTypeahead } from './PdiVehicleInstallTypeahead';
 
-function pdiAuditEventLabel(t: (key: string) => string, eventKind: string): string {
-  const key = `master.physicalDeviceInventory.audit.${eventKind}`;
+function pdiAuditEventLabel(
+  t: (key: TranslationKey) => string,
+  eventKind: string,
+): string {
+  const key = `master.physicalDeviceInventory.audit.${eventKind}` as TranslationKey;
   const label = t(key);
   return label === key ? eventKind : label;
 }
 
-function pdiAssignmentKindLabel(t: (key: string) => string, kind: string): string {
-  const key = `master.physicalDeviceInventory.assignment.${kind}`;
+function pdiAssignmentKindLabel(
+  t: (key: TranslationKey) => string,
+  kind: string,
+): string {
+  const key = `master.physicalDeviceInventory.assignment.${kind}` as TranslationKey;
   const label = t(key);
   return label === key ? kind : label;
 }
