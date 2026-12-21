@@ -12,11 +12,13 @@ import {
   PDI_IDENTITY_MONITORING_CLOCK,
   type PdiIdentityMonitoringClock,
 } from './pdi-identity-monitoring.clock';
+import { buildPdiVehicleDisplayLabel } from './pdi-read-projection.mapper';
+import { serializePdiIdentityMonitoringLiveSnapshotForRead } from './pdi-read-response.serializer';
+
 export type PdiIdentityMonitoringDeviceRowDto = {
   physicalDeviceId: string;
   vehicleId: string;
   vehicleLabel: string;
-  licensePlate: string | null;
   dimoTokenId: number | null;
   expectedSerialMasked: string;
   observedSerialMasked: string | null;
@@ -96,7 +98,6 @@ export class PdiIdentityMonitoringService {
               make: true,
               model: true,
               vehicleName: true,
-              licensePlate: true,
             },
           });
     const vehicleById = new Map(vehicles.map((v) => [v.id, v]));
@@ -115,10 +116,9 @@ export class PdiIdentityMonitoringService {
       }
 
       const vehicle = vehicleById.get(row.vehicleId);
-      const vehicleLabel =
-        vehicle?.vehicleName?.trim() ||
-        [vehicle?.make, vehicle?.model].filter(Boolean).join(' ').trim() ||
-        row.vehicleId;
+      const vehicleLabel = vehicle
+        ? buildPdiVehicleDisplayLabel(vehicle)
+        : row.vehicleId;
 
       const evidenceStale = row.detailCodes.includes('PROVIDER_MIRROR_STALE_OR_MISSING');
 
@@ -126,7 +126,6 @@ export class PdiIdentityMonitoringService {
         physicalDeviceId: row.physicalDeviceId,
         vehicleId: row.vehicleId,
         vehicleLabel,
-        licensePlate: vehicle?.licensePlate ?? null,
         dimoTokenId: row.dimoTokenId,
         expectedSerialMasked: row.expectedSerialMasked,
         observedSerialMasked: row.observedSerialMasked,
@@ -138,7 +137,7 @@ export class PdiIdentityMonitoringService {
       };
     });
 
-    return {
+    return serializePdiIdentityMonitoringLiveSnapshotForRead({
       evaluatedAt: now.toISOString(),
       evaluationScope: 'RUPTELA_R1_ACTIVE_INSTALL',
       lastSuccessfulDimoVehicleSyncAt: lastSync?.finishedAt?.toISOString() ?? null,
@@ -152,6 +151,6 @@ export class PdiIdentityMonitoringService {
       devices: deviceRows,
       note:
         'Live identity status computed read-only from PDI INSTALL assignments and DIMO mirror serials. No persisted drift event history in V1.',
-    };
+    });
   }
 }

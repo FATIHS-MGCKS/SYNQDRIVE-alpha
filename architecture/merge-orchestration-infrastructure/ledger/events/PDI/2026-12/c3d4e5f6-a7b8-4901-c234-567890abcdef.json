@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c3d4e5f6-a7b8-4901-c234-567890abcdef",
+  "workstream_id": "PDI",
+  "occurred_at": "2026-12-21T07:40:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PDI-P4-PR-004A-SERIALIZER-OPEN",
+      "2026-12-21",
+      "Physical Device Inventory (`AUDIT_IN_PROGRESS`)",
+      "PR pending",
+      "`PDI-PR-004A-SERIALIZER`; branch `cursor/pdi-pr-004a-serializer-5d61`; task PDI-T-401 monitoring serializer",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Identity-monitoring live-snapshot plate omission; T-401 leakage tests",
+      "[`physical-device-inventory/evidence/PDI_P4_PR004A_SERIALIZER_IMPLEMENTATION_EVIDENCE.md`](../../physical-device-inventory/evidence/PDI_P4_PR004A_SERIALIZER_IMPLEMENTATION_EVIDENCE.md)",
+      "`npm test -- pdi-identity-monitoring pdi-read-response.serializer`",
+      "Independent security review in Project store; Coordinator merge"
+    ]
+  },
+  "refs": [
+    "architecture/physical-device-inventory/evidence/PDI_P4_PR004A_SERIALIZER_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/physical-device-inventory/pdi-read-response.serializer.ts"
+  ]
+}
