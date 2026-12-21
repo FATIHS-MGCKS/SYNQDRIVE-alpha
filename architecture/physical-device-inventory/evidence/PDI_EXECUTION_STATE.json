@@ -6,10 +6,10 @@
     {
       "id": "PDI-PR-004B-INTEL-MFA",
       "tasks": ["PDI-T-402"],
-      "url": "pending",
+      "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2865",
       "branch": "cursor/pdi-pr-004b-intel-mfa-9b9c",
-      "head_sha": "pending",
-      "ci_status": "pending"
+      "head_sha": "300eb78b6ec9b762a708739c761a7812d73ac68f",
+      "ci_status": "success_all_63_checks"
     }
   ],
   "completed_prs": [

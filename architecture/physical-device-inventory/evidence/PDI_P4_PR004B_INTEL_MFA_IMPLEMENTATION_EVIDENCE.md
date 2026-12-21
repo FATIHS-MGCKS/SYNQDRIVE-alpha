@@ -1,8 +1,8 @@
 # PDI-P4 — PDI-PR-004B-INTEL-MFA implementation evidence
 
 **Task:** PDI-T-402 · **Finding:** PDI-P0-F-013 / PDI-SEC-GAP-002  
-**Branch:** `cursor/pdi-pr-004b-intel-mfa-9b9c`  
-**Baseline main:** `821298481e30f35b3ca9cd738fa6b746c5e8f364`
+**PR:** [#2865](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2865) · **Branch:** `cursor/pdi-pr-004b-intel-mfa-9b9c` · **HEAD:** `300eb78b6`  
+**Baseline main:** `821298481e30f35b3ca9cd738fa6b746c5e8f364` · **CI:** 63/63 success @ `300eb78b6ec9b762a708739c761a7812d73ac68f` (2026-12-21)
 
 ## Technical mapping (PDI-TD-IAM-MFA-001)
 
