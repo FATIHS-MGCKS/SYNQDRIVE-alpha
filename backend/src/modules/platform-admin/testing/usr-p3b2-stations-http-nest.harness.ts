@@ -14,6 +14,7 @@ import { PermissionsGuard } from '@shared/auth/permissions.guard';
 import { RolesGuard } from '@shared/auth/roles.guard';
 import { PrismaService } from '@shared/database/prisma.service';
 import { ProductLicenseGuard } from '@shared/guards/product-license.guard';
+import { billingEntitlementResolverProductLicenseGuardStubProvider } from '@modules/products/testing/product-license-guard-nest.providers';
 import { StationScopeGuard } from '@shared/guards/station-scope.guard';
 import { StationAccessService } from '@shared/stations/station-access.service';
 
@@ -39,6 +40,7 @@ export async function createUsrP3b2StationsHttpApp(
       RolesGuard,
       OrgScopingGuard,
       ProductLicenseGuard,
+      billingEntitlementResolverProductLicenseGuardStubProvider(),
       PermissionsGuard,
       StationScopeGuard,
       StationsV2FeatureGuard,

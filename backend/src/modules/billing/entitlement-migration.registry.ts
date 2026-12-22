@@ -26,6 +26,7 @@ export type BillingEntitlementMigrationModule =
 export const BILLING_ENTITLEMENT_BRIDGE_FEATURE_FLAGS = [
   'ENTITLEMENT_BRIDGE_READ_PERCENT',
   'BILLING_COMMERCIAL_BLOCK',
+  'PRODUCT_GUARD_STRICT_MODE',
 ] as const;
 
 /**

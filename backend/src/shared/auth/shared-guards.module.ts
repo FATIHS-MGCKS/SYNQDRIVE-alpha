@@ -1,4 +1,6 @@
 import { Global, Module } from '@nestjs/common';
+import { BillingEntitlementResolverModule } from '@modules/billing/billing-entitlement-resolver.module';
+import { ProductLicenseGuard } from '@modules/products/product-license.guard';
 import { PrismaModule } from '@shared/database/prisma.module';
 import { OrgScopingGuard } from './org-scoping.guard';
 import { VehicleOwnershipGuard } from './vehicle-ownership.guard';
@@ -7,11 +9,9 @@ import { PermissionsGuard } from './permissions.guard';
 import { MasterBillingGuard } from './master-billing.guard';
 import { StationAccessService } from '@shared/stations/station-access.service';
 import { StationScopeGuard } from '@shared/guards/station-scope.guard';
-import { ProductLicenseGuard } from '@shared/guards/product-license.guard';
-
 @Global()
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, BillingEntitlementResolverModule],
   providers: [
     EffectiveAccessLoaderService,
     OrgScopingGuard,
@@ -31,6 +31,7 @@ import { ProductLicenseGuard } from '@shared/guards/product-license.guard';
     StationAccessService,
     StationScopeGuard,
     ProductLicenseGuard,
+    BillingEntitlementResolverModule,
   ],
 })
 export class SharedGuardsModule {}
