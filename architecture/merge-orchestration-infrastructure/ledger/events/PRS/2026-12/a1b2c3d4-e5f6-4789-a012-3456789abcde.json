@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a1b2c3d4-e5f6-4789-a012-3456789abcde",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-22T17:40:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P3-U002",
+      "2026-12-22",
+      "Prospects / Acquisition Center (`AUDIT_IN_PROGRESS`)",
+      "TBD_PR",
+      "unit **PRS-U-P3-002**; base `main` @ `b12122d6b`; legacy row mapping + backfill dry-run (M2)",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Additive `legacy_canonical_backfilled_at`; idempotent `ProspectsService.backfillLegacyCanonicalProjections` with dry-run",
+      "[`P3_U002_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P3_U002_IMPLEMENTATION_EVIDENCE.md) · [`P3_U002_INDEPENDENT_ARCHITECTURE_REVIEW.md`](../../prospects/evidence/P3_U002_INDEPENDENT_ARCHITECTURE_REVIEW.md)",
+      "exact-head CI on PR HEAD",
+      "PRS-U-P3-003 DTOs"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P3_U002_IMPLEMENTATION_EVIDENCE.md",
+    "backend/prisma/migrations/20261222180000_prs_p3_u002_legacy_backfill_marker/migration.sql",
+    "backend/src/modules/prospects/prospect-legacy-row-mapper.ts",
+    "backend/src/modules/prospects/prospects.service.ts"
+  ]
+}

@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'prs-p3-u002-legacy-canonical-backfill-dry-run-2026-12-22',
+    version: '4.9.5071',
+    title: 'PRS-U-P3-002 — Legacy prospect row mapping + backfill (dry-run)',
+    summary: [
+      'Maps legacy flat prospect rows to CSV v1 row_payload plus typed research projections (identity, location, contact, digital, fleet).',
+      'ProspectsService.backfillLegacyCanonicalProjections supports dry-run and idempotent apply with LEGACY_BACKFILL admitted snapshot.',
+      'Additive legacy_canonical_backfilled_at marker; legacy columns unchanged.',
+    ],
+    reason: 'PRS-P3 M2 migration per Migration and Recovery Plan.',
+    previousBehavior: 'Canonical research tables empty for existing legacy prospects until manual import.',
+    details: 'architecture/prospects/evidence/P3_U002_IMPLEMENTATION_EVIDENCE.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-22T17:45:00.000Z',
+  },
+  {
     id: 'prs-p3-u001-canonical-prospect-research-schema-2026-12-22',
     version: '4.9.5070',
     title: 'PRS-U-P3-001 — Canonical prospect + research snapshot schema (M1)',
