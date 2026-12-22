@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f5a6b7c8-d9e0-4412-b534-278400000058",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-22T14:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-P8-OPERATIONAL-CLOSEOUT",
+      "2026-12-22",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "PR `chore/hm-p8-operational-closeout-2026-12-22` (pending #)",
+      "`origin/main` + governance evidence PR",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_CLAIMED**",
+      "P8-B read-only audit + P8-C deploy attestation + P8-D plan (HOLD) on `main`",
+      "[`evidence/HM_P8B_PRODUCTION_READ_ONLY_AUDIT_2026-12-22.md`](../high-mobility/evidence/HM_P8B_PRODUCTION_READ_ONLY_AUDIT_2026-12-22.md)",
+      "exact-head CI pending on closeout PR HEAD",
+      "Merge closeout PR; then P8-D Owner decisions"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P8B_PRODUCTION_READ_ONLY_AUDIT_2026-12-22.md",
+    "architecture/high-mobility/evidence/HM_P8C_DEPLOY_ATTESTATION_2026-12-21.md",
+    "architecture/high-mobility/plans/HM_P8D_SIMULATOR_EXECUTION_PLAN_2026-12-22.md"
+  ]
+}

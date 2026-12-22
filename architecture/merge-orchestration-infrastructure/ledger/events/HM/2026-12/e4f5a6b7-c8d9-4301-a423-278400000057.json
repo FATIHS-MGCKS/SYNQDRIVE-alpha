@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "e4f5a6b7-c8d9-4301-a423-278400000057",
+  "workstream_id": "HM",
+  "occurred_at": "2026-12-21T02:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "HM-PRODUCTION-DEPLOY-93B68C41",
+      "2026-12-21",
+      "High Mobility Integration (`AUDIT_IN_PROGRESS`)",
+      "Owner-authorized VPS release (`APPROVED_COUPLED`)",
+      "deploy SHA `93b68c410fb1d845ca393e8881fcc7a6b8a624fc`; release `20261221012452_v4994`",
+      "**DEPLOYED**",
+      "**YES**",
+      "**NOT_CLAIMED**",
+      "Consolidated Alpha production release; HM code live; simulator certification deferred (P8-D)",
+      "[`evidence/HM_P8C_DEPLOY_ATTESTATION_2026-12-21.md`](../high-mobility/evidence/HM_P8C_DEPLOY_ATTESTATION_2026-12-21.md)",
+      "exact-head CI 64/64 @ deploy SHA (attested in P8-C)",
+      "HM-P8-B/C governance closeout; P8-D HOLD"
+    ]
+  },
+  "refs": [
+    "architecture/high-mobility/evidence/HM_P8C_DEPLOY_ATTESTATION_2026-12-21.md",
+    "architecture/high-mobility/evidence/HM_P8B_PRODUCTION_READ_ONLY_AUDIT_2026-12-22.md"
+  ]
+}
