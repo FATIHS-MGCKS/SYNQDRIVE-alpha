@@ -351,6 +351,7 @@ export function PhysicalDeviceDetailDrawer({
 
   return (
     <DetailDrawer
+      sheetTestId="physical-device-inventory-detail-drawer"
       open={open && !!deviceId}
       onOpenChange={onOpenChange}
       eyebrow={t('master.physicalDeviceInventory.drawer.eyebrow')}
@@ -394,10 +395,11 @@ export function PhysicalDeviceDetailDrawer({
         </div>
       }
     >
+      <div className="space-y-6 text-sm">
       {loading || !detail ? (
         <SkeletonCard className="h-56" />
       ) : (
-        <div className="space-y-6 text-sm">
+        <>
           <section aria-labelledby="pdi-section-identity">
             <h3 id="pdi-section-identity" className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
               {t('master.physicalDeviceInventory.drawer.section.identity')}
@@ -1002,8 +1004,9 @@ export function PhysicalDeviceDetailDrawer({
               </div>
             )}
           </section>
-        </div>
+        </>
       )}
+      </div>
     </DetailDrawer>
   );
 }

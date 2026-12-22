@@ -1,12 +1,13 @@
 # PDI — Current state (repository baseline)
 
-**Baseline SHA:** `d2b464f6c99438a03cd34f06fa841b2db772acf4` (+ PDI-PR-005-HUB-UI branch) · **Epistemic:** repository-inspected `CONFIRMED` · Production runtime `UNKNOWN`
+**Baseline SHA:** `2b84a8f8adfb5c78399937ba52fd1f4f0575c10f` (post PDI-PR-006) · **Epistemic:** repository-inspected `CONFIRMED` · Production runtime `UNKNOWN`
 
 ## Product surface
 
 - **Route:** Master Admin URL `?view=device-inventory` ([`master-nav.config.ts`](../../frontend/src/master/navigation/master-nav.config.ts))
 - **Shell:** [`PhysicalDeviceInventoryHub.tsx`](../../frontend/src/master/physical-device-inventory/PhysicalDeviceInventoryHub.tsx) inside `PageContainer variant="wide"`
 - **Hub (OD-001):** Single unified page — KPI row, shared filters, server-paginated inventory table with P3 vehicle/org projections and DIMO drift column (live snapshot merge); intake + **DetailDrawer** device detail (`?pdiDeviceId=` deep link, focus return); monitoring tab removed
+- **Certification (P7 / PDI-T-701):** Playwright scenarios `P7-PDI-E2E-01`–`06` in `frontend/e2e/master-physical-device-inventory-p7-cert.spec.ts` (hub load, filter, pagination, drawer + deep link, mobile-375); hooks `physical-device-inventory-hub`, `physical-device-inventory-detail-drawer`
 
 ## Backend module
 

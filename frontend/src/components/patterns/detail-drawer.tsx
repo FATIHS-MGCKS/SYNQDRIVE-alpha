@@ -48,6 +48,8 @@ export interface DetailDrawerProps {
   surface?: DialogSurface;
   /** Sticky footer chrome — frosted (L2) or solid (L0). */
   footerSurface?: FooterSurface;
+  /** Optional Playwright / a11y hook on the sheet surface. */
+  sheetTestId?: string;
 }
 
 export function DetailDrawer({
@@ -70,6 +72,7 @@ export function DetailDrawer({
   className,
   surface = 'solid',
   footerSurface = 'frosted',
+  sheetTestId,
 }: DetailDrawerProps) {
   const handleOpenAutoFocus = useCallback(
     (event: Event) => {
@@ -108,6 +111,7 @@ export function DetailDrawer({
   return (
     <Sheet open={open} onOpenChange={handleOpenChange} modal={modal}>
       <SheetContent
+        data-testid={sheetTestId}
         side={side}
         showCloseButton={false}
         onOpenAutoFocus={handleOpenAutoFocus}

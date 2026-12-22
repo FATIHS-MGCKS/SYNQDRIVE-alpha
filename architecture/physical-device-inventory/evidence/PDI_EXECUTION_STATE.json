@@ -1,15 +1,15 @@
 {
   "schema": "pdi.execution_state.v1",
   "admitted_plan_sha": "eda00ed23694c6240b9de27973a5c78bdbd6cf03",
-  "current_phase": "PDI-P6",
+  "current_phase": "PDI-P7",
   "open_prs": [
     {
-      "id": "PDI-PR-006-DRAWER-TYPEAHEAD",
-      "tasks": ["PDI-T-601", "PDI-T-602"],
-      "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2875",
-      "branch": "cursor/pdi-pr-006-drawer-typeahead-f9ad",
-      "head_sha": "51f31ab9998a575e813bf9cd0da7513e830e97a5",
-      "ci_status": "green"
+      "id": "PDI-PR-007-CERT",
+      "tasks": ["PDI-T-701"],
+      "url": null,
+      "branch": "cursor/pdi-pr-007-cert-a1b2",
+      "head_sha": "e34e36d9f673eb8448af6afc0dcc773459f6c43a",
+      "ci_status": "pending"
     }
   ],
   "completed_prs": [
@@ -48,6 +48,12 @@
       "tasks": ["PDI-T-501"],
       "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2872",
       "merge_sha": "66134108d"
+    },
+    {
+      "id": "PDI-PR-006-DRAWER-TYPEAHEAD",
+      "tasks": ["PDI-T-601", "PDI-T-602"],
+      "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2875",
+      "merge_sha": "2b84a8f8adfb5c78399937ba52fd1f4f0575c10f"
     }
   ],
   "blocking_findings": [],
@@ -56,14 +62,15 @@
     "PDI-TD-IAM-MFA-001": "INTEL_READ_STEP_UP_WIRED_MASTER_AUDIT_EXPORT; GA_CERT_REQUIRES_IAM_FORMAL_ATTESTATION",
     "PDI-TD-VO-SEARCH-001": "PDI_VEHICLE_INSTALL_SEARCH_ENDPOINT_SHIPPED_VO_DELEGATE"
   },
-  "last_main_verified_sha": "66134108d",
+  "last_main_verified_sha": "922043fde",
   "coordinator_agent_id": "bc-01a2965e-ad5f-72e2-b9ba-6a6d8d37705d",
   "normative_bundle_sha256": "9171603406d4e609f24353696ca41f241bd86e3ee87f852b95c8804803d4fcf1",
   "normative_bundle_verified": "unchanged; zero diffs in 14-file manifest on branch base",
   "limitation_notes": [
     "Intelligence panel GA certification still requires IAM formal attestation per lifecycle definitions.",
     "Coordinator merges when gates pass; worker does not merge.",
-    "Hub drift/owner-platform filters are page-local until list API query support."
+    "Hub drift/owner-platform filters are page-local until list API query support.",
+    "Drawer axe/focus-return keyboard journey deferred beyond P7 Playwright scope (P6 note)."
   ],
-  "updated_at": "2026-12-21T20:03:00Z"
+  "updated_at": "2026-12-22T07:35:00Z"
 }

@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "46499dce-0bd3-46db-a34a-8508f0bd8f6c",
+  "workstream_id": "PDI",
+  "occurred_at": "2026-12-22T07:35:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PDI-P7-PR-007-CERT-OPEN",
+      "2026-12-22",
+      "Physical Device Inventory (`AUDIT_IN_PROGRESS`)",
+      "PR pending",
+      "`PDI-PR-007-CERT`; branch `cursor/pdi-pr-007-cert-a1b2`; task PDI-T-701",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Playwright hub/drawer certification (filter, pagination, deep link, mobile)",
+      "[`physical-device-inventory/evidence/PDI_P7_PR007_CERT_IMPLEMENTATION_EVIDENCE.md`](../../physical-device-inventory/evidence/PDI_P7_PR007_CERT_IMPLEMENTATION_EVIDENCE.md)",
+      "`cd frontend && npm test -- physical-device-inventory` + Playwright P7 spec",
+      "Worker does not merge; closes PDI-P0-F-015 Playwright partial"
+    ]
+  },
+  "refs": [
+    "architecture/physical-device-inventory/evidence/PDI_P7_PR007_CERT_IMPLEMENTATION_EVIDENCE.md",
+    "frontend/e2e/master-physical-device-inventory-p7-cert.spec.ts"
+  ]
+}
