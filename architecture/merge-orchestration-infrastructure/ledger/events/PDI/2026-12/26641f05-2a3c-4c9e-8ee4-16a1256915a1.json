@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "26641f05-2a3c-4c9e-8ee4-16a1256915a1",
+  "workstream_id": "PDI",
+  "occurred_at": "2026-12-22T11:00:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PDI-P8-PR-008-CLOSEOUT-OPEN",
+      "2026-12-22",
+      "Physical Device Inventory (`AUDIT_IN_PROGRESS`)",
+      "PR pending",
+      "`PDI-PR-008-CLOSEOUT`; branch `cursor/pdi-pr-008-closeout-a1b2`; task PDI-T-801",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Repository certification closeout; evidence index; production handoff (F-016); DEFERRED_CI_WIRE documented",
+      "[`physical-device-inventory/evidence/PDI_P8_PR008_CLOSEOUT_IMPLEMENTATION_EVIDENCE.md`](../../physical-device-inventory/evidence/PDI_P8_PR008_CLOSEOUT_IMPLEMENTATION_EVIDENCE.md)",
+      "`bash architecture/scripts/validate-module-registry.sh` + moi-ledger-validate layer-a",
+      "Independent final review PENDING; Coordinator merge denied for worker"
+    ]
+  },
+  "refs": [
+    "architecture/physical-device-inventory/evidence/PDI_P8_PR008_CLOSEOUT_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/physical-device-inventory/evidence/PDI_P8_REPOSITORY_CERTIFICATION_CLOSEOUT.md",
+    "architecture/physical-device-inventory/evidence/PDI_P8_PRODUCTION_HANDOFF.md",
+    "architecture/physical-device-inventory/evidence/PDI_EXECUTION_STATE.json"
+  ]
+}
