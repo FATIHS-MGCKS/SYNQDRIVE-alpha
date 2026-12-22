@@ -9,6 +9,12 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { PrismaService } from '@shared/database/prisma.service';
+import {
+  isCpaAssignPathUnifiedEnabled,
+  ProductsService,
+} from '@modules/products/products.service';
 import { MasterBillingGuard } from '@shared/auth/master-billing.guard';
 import { PermissionsGuard } from '@shared/auth/permissions.guard';
 import { RolesGuard } from '@shared/auth/roles.guard';
@@ -49,6 +55,7 @@ export class MasterSubscriptionController {
   constructor(
     private readonly subscriptionAdmin: BillingSubscriptionAdminService,
     private readonly subscriptionOverview: TenantSubscriptionOverviewService,
+    private readonly prisma: PrismaService,
   ) {}
 
   @Get()
@@ -91,13 +98,15 @@ export class MasterSubscriptionController {
     @Param('orgId') orgId: string,
     @Body() body: MasterSubscriptionAssignPlanDto,
     @Headers('idempotency-key') idempotencyKey: string | undefined,
-    @Req() req: { user?: { id?: string } },
+    @Req() req: { user?: { id?: string }; ip?: string; route?: { path?: string }; headers?: Record<string, string | string[] | undefined> },
   ) {
-    return this.subscriptionAdmin.assignRental(
+    const result = await this.subscriptionAdmin.assignRental(
       orgId,
       this.actor(req, idempotencyKey, body.lockVersion),
       body.priceBookId,
     );
+    await this.convergeCatalogAssignFromBillingPlan(orgId, 'RENTAL', req);
+    return result;
   }
 
   @Post('assign-fleet')
@@ -105,13 +114,15 @@ export class MasterSubscriptionController {
     @Param('orgId') orgId: string,
     @Body() body: MasterSubscriptionAssignPlanDto,
     @Headers('idempotency-key') idempotencyKey: string | undefined,
-    @Req() req: { user?: { id?: string } },
+    @Req() req: { user?: { id?: string }; ip?: string; route?: { path?: string }; headers?: Record<string, string | string[] | undefined> },
   ) {
-    return this.subscriptionAdmin.assignFleet(
+    const result = await this.subscriptionAdmin.assignFleet(
       orgId,
       this.actor(req, idempotencyKey, body.lockVersion),
       body.priceBookId,
     );
+    await this.convergeCatalogAssignFromBillingPlan(orgId, 'FLEET', req);
+    return result;
   }
 
   @Patch('price-version')
@@ -303,6 +314,39 @@ export class MasterSubscriptionController {
       {
         validTo: body.validTo ? new Date(body.validTo) : undefined,
         reason: body.reason,
+      },
+    );
+  }
+
+  private async convergeCatalogAssignFromBillingPlan(
+    orgId: string,
+    billingProductKey: 'RENTAL' | 'FLEET',
+    req: {
+      user?: { id?: string };
+      ip?: string;
+      route?: { path?: string };
+      headers?: Record<string, string | string[] | undefined>;
+    },
+  ): Promise<void> {
+    if (!isCpaAssignPathUnifiedEnabled()) {
+      return;
+    }
+    const actorUserId = req.user?.id;
+    if (!actorUserId) {
+      return;
+    }
+    const userAgent = req.headers?.['user-agent'];
+    await ProductsService.createForMasterAssignConvergence(this.prisma).synchronizeOrganizationProductFromMasterBillingPlan(
+      {
+        orgId,
+        billingProductKey,
+        actorUserId,
+        audit: {
+          correlationId: randomUUID(),
+          route: req.route?.path,
+          ipAddress: req.ip,
+          userAgent: typeof userAgent === 'string' ? userAgent : undefined,
+        },
       },
     );
   }

@@ -23,11 +23,14 @@ describe('MasterSubscriptionController security characterization', () => {
 
   let controller: MasterSubscriptionController;
 
+  const prisma = {};
+
   beforeEach(() => {
     jest.clearAllMocks();
     controller = new MasterSubscriptionController(
       subscriptionAdmin as never,
       subscriptionOverview as never,
+      prisma as never,
     );
   });
 

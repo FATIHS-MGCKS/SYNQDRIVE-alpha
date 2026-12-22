@@ -45,6 +45,38 @@ import {
   persistProductMetadataMandatoryAuditTx,
 } from './product-metadata-mandatory-audit.util';
 import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
+import { BillingEntitlementResolver } from '@modules/billing/billing-entitlement-resolver.service';
+import { mapProductSlugToBillingProductKind } from '@modules/billing/domain/mappers/billing-legacy.mappers';
+
+/** PH-B-CPA (SUB-P2-PR-011): converge billing assign-rental/fleet with catalog assign; default off. */
+export const CPA_ASSIGN_PATH_UNIFIED_ENV = 'CPA_ASSIGN_PATH_UNIFIED' as const;
+
+export function isCpaAssignPathUnifiedEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env[CPA_ASSIGN_PATH_UNIFIED_ENV] === 'true';
+}
+
+/**
+ * OD-CBE-P2-002 — prepared assignment (TRIAL) vs operational ACTIVE when commercial contract ready.
+ * When unified path is off, preserves legacy unconditional ACTIVE on master assign.
+ */
+export async function resolveCommercialAssignTargetStatus(input: {
+  organizationId: string;
+  productSlug: ProductSlug;
+  billingResolver: BillingEntitlementResolver;
+  unifiedEnabled: boolean;
+}): Promise<OrgProductStatus> {
+  if (!input.unifiedEnabled) {
+    return OrgProductStatus.ACTIVE;
+  }
+
+  const snapshot = await input.billingResolver.resolve(input.organizationId);
+  const requiredKind = mapProductSlugToBillingProductKind(input.productSlug);
+  const billingSupportsProduct =
+    snapshot.active &&
+    (snapshot.baseProduct == null || snapshot.baseProduct === requiredKind);
+
+  return billingSupportsProduct ? OrgProductStatus.ACTIVE : OrgProductStatus.TRIAL;
+}
 
 const STATUS_LABELS: Record<string, string> = {
   ACTIVE: 'Active',
@@ -70,10 +102,46 @@ type MasterAdminAuditContext = {
 
 @Injectable()
 export class ProductsService {
+  private billingEntitlementResolver: BillingEntitlementResolver | null = null;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly masterAdminAudit: MasterAdminAuditService,
   ) {}
+
+  /**
+   * Lazy composition for Master Billing → catalog assign convergence without Nest module churn (PR-012).
+   */
+  static createForMasterAssignConvergence(prisma: PrismaService): ProductsService {
+    const noopAudit = { record: async () => undefined } as unknown as MasterAdminAuditService;
+    return new ProductsService(prisma, noopAudit);
+  }
+
+  private getBillingEntitlementResolver(): BillingEntitlementResolver {
+    if (!this.billingEntitlementResolver) {
+      this.billingEntitlementResolver = new BillingEntitlementResolver(this.prisma);
+    }
+    return this.billingEntitlementResolver;
+  }
+
+  /**
+   * Single catalog assign entry for Master Admin and billing plan assign convergence (SUB-F-004).
+   */
+  async synchronizeOrganizationProductFromMasterBillingPlan(input: {
+    orgId: string;
+    billingProductKey: 'RENTAL' | 'FLEET';
+    actorUserId: string;
+    audit?: MasterAdminAuditContext;
+  }): Promise<OrganizationProduct> {
+    const productSlug =
+      input.billingProductKey === 'RENTAL' ? ProductSlug.RENTAL : ProductSlug.FLEET;
+    return this.assignProductForMasterAdmin({
+      orgId: input.orgId,
+      productSlug,
+      actorUserId: input.actorUserId,
+      audit: input.audit,
+    });
+  }
 
   async findAll() {
     const products = await this.prisma.product.findMany({
@@ -470,6 +538,13 @@ export class ProductsService {
   }): Promise<OrganizationProduct> {
     assertPlatformProductAssignable(input.productSlug);
     const planValue = (input.plan as OrgProductPlan) || OrgProductPlan.STARTER;
+    const cpaUnified = isCpaAssignPathUnifiedEnabled();
+    const targetStatus = await resolveCommercialAssignTargetStatus({
+      organizationId: input.orgId,
+      productSlug: input.productSlug,
+      billingResolver: this.getBillingEntitlementResolver(),
+      unifiedEnabled: cpaUnified,
+    });
 
     type AssignTxOutcome =
       | { kind: 'noop'; row: OrganizationProduct }
@@ -505,14 +580,11 @@ export class ProductsService {
             'vehicleAccessMode cannot be changed via assign; use PATCH vehicle-access-mode',
           );
         }
-        const willMutate =
-          existing.plan !== planValue || existing.status !== OrgProductStatus.ACTIVE;
+        const willMutate = existing.plan !== planValue || existing.status !== targetStatus;
         if (!willMutate) {
           return { kind: 'noop', row: existing };
         }
-        if (
-          isOrganizationProductAdmissionReactivation(existing.status, OrgProductStatus.ACTIVE)
-        ) {
+        if (isOrganizationProductAdmissionReactivation(existing.status, targetStatus)) {
           assertProductCatalogAdmissionAllowed(
             catalog.catalogStatus,
             PRODUCT_CATALOG_ADMISSION_OPERATION.ORGANIZATION_PRODUCT_REACTIVATION,
@@ -523,7 +595,7 @@ export class ProductsService {
           where: { id: existing.id },
           data: {
             plan: planValue,
-            status: OrgProductStatus.ACTIVE,
+            status: targetStatus,
           },
         });
         return {
@@ -547,7 +619,7 @@ export class ProductsService {
           organizationId: input.orgId,
           productId: catalog.id,
           plan: planValue,
-          status: OrgProductStatus.ACTIVE,
+          status: targetStatus,
           vehicleAccessMode: vehicleAccessModeForCreate,
           activatedAt: new Date(),
         },
