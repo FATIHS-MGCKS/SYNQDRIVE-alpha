@@ -1,8 +1,13 @@
 import { BillingPaymentMethodStatus, BillingPaymentMethodType, BillingStripeMode } from '@prisma/client';
 import {
+  assertSetupIntentOrganization,
+  buildSetupIntentIdempotencyKey,
+  buildSetupIntentMetadata,
   mapCardExpiryStatus,
   mapSepaMandateStatusToLocalStatus,
+  normalizeSupportedSetupPaymentMethodType,
   resolveBillingPaymentState,
+  StripePaymentMethodErrorCode,
   toSafePaymentMethodView,
 } from './stripe-payment-methods';
 
@@ -26,6 +31,33 @@ describe('stripe-payment-methods domain', () => {
     expect(
       resolveBillingPaymentState({ exists: true, status: BillingPaymentMethodStatus.ACTIVE }),
     ).toBe('READY');
+  });
+
+  it('builds stable setup intent idempotency keys per org and PM type (ACC-F010-SETUP-INTENT)', () => {
+    const cardKey = buildSetupIntentIdempotencyKey('org-a', 'card');
+    const sepaKey = buildSetupIntentIdempotencyKey('org-a', 'sepa_debit');
+    expect(cardKey).not.toEqual(sepaKey);
+    expect(cardKey).toContain('org-a');
+  });
+
+  it('builds setup intent metadata with organization binding', () => {
+    const metadata = buildSetupIntentMetadata({ organizationId: ' org-x ', stripeMode: 'TEST' });
+    expect(metadata).toEqual({
+      organizationId: 'org-x',
+      synqdrive: 'true',
+      stripeMode: 'TEST',
+    });
+  });
+
+  it('normalizes supported setup payment method types with card fallback', () => {
+    expect(normalizeSupportedSetupPaymentMethodType('sepa_debit')).toBe('sepa_debit');
+    expect(normalizeSupportedSetupPaymentMethodType('unknown')).toBe('card');
+  });
+
+  it('rejects setup intent metadata organization mismatch (JA-STI-03 fail-closed)', () => {
+    expect(() =>
+      assertSetupIntentOrganization({ organizationId: 'other-org' }, 'org-1'),
+    ).toThrow(StripePaymentMethodErrorCode.SETUP_INTENT_ORGANIZATION_MISMATCH);
   });
 
   it('builds safe payment method views without sensitive fields', () => {
