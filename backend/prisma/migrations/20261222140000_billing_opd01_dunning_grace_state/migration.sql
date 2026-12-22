@@ -1,11 +1,12 @@
 -- OPD-01 grace anchor + dunning state (SUB-P2-PR-020)
+-- IDs as TEXT to match organizations.id and billing_subscriptions.id (synqdrive convention).
 
 CREATE TYPE "BillingDunningPhase" AS ENUM ('NONE', 'IN_GRACE', 'SUSPENDED', 'CLEARED');
 
 CREATE TABLE "billing_subscription_dunning_states" (
-    "id" UUID NOT NULL,
-    "organization_id" UUID NOT NULL,
-    "billing_subscription_id" UUID NOT NULL,
+    "id" TEXT NOT NULL,
+    "organization_id" TEXT NOT NULL,
+    "billing_subscription_id" TEXT NOT NULL,
     "phase" "BillingDunningPhase" NOT NULL DEFAULT 'NONE',
     "grace_anchor_at" TIMESTAMPTZ(6),
     "productive_suspended_at" TIMESTAMPTZ(6),
@@ -18,9 +19,9 @@ CREATE TABLE "billing_subscription_dunning_states" (
 );
 
 CREATE TABLE "billing_dunning_reminder_milestones" (
-    "id" UUID NOT NULL,
-    "organization_id" UUID NOT NULL,
-    "billing_subscription_id" UUID NOT NULL,
+    "id" TEXT NOT NULL,
+    "organization_id" TEXT NOT NULL,
+    "billing_subscription_id" TEXT NOT NULL,
     "milestone_day" INTEGER NOT NULL,
     "idempotency_key" TEXT NOT NULL,
     "claimed_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
