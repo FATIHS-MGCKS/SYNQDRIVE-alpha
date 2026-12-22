@@ -2,5 +2,5 @@
 
 | When (UTC) | Unit | Change | Expected effect | Validation |
 |------------|------|--------|-----------------|------------|
-| 2026-12-22 | PRS-U-P3-001 | MOI fragment `ledger/events/PRS/2026-12/8f3e2a1b-…` + `moi-ledger-render --write` reconciles platform `PROGRESS_LEDGER` generated tail (fixes pre-existing fragment/hash drift on `main`). | CI `moi-ledger-validate` + `governance-core` pass. | `node architecture/scripts/moi/moi-ledger-validate.mjs` |
+| 2026-12-22 | PRS-U-P3-001 | MOI **fragments-only** milestone `ledger/events/PRS/2026-12/8f3e2a1b-…` (no `architecture/platform-reorientation/PROGRESS_LEDGER.md` on feature PR per MCE hotfix). Platform ledger tail reconcile deferred to dedicated admission PR. | `governance-core` fragments-only policy passes. | `moi-governance-ci-bundle.mjs` with PR env |
 | 2026-12-22 | PRS-U-P3-001 | Additive Prisma models: canonical research relations + `ProspectResearchSnapshot` (immutable `row_payload` + typed projections); extend `Prospect` CRM fields (`lock_version`, durable identity, assignment, admitted snapshot pointer). Migration `20261222153000_prs_p3_u001_canonical_prospect_research_models`. | M1 baseline per [`MIGRATION_AND_RECOVERY_PLAN.md`](MIGRATION_AND_RECOVERY_PLAN.md); legacy API unchanged; no backfill yet. | `npm run prisma:validate`; migration applies on disposable PG in CI. |
