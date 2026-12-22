@@ -19,7 +19,7 @@
 | HM-F-009 | **TRACKED → P1/P2** | NC-01 consolidation plan | HM-P2 implementation |
 | HM-F-010 | **CLOSED** | NC-08; P5 implementation [#2814](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2814) `3170b4e5` | Repository repair on `main`; P8 credentialed proof separate |
 | HM-F-011 | **DEFERRED_BY_OWNER_SCOPE** | NC-06.4 | HM-P5 |
-| HM-F-012 | **TRACKED → P8** | NC-11, activation doc | HM-P8-B |
+| HM-F-012 | **CLOSED (P8-B read-only scope)** | [`HM_P8B_PRODUCTION_READ_ONLY_AUDIT_2026-12-22.md`](HM_P8B_PRODUCTION_READ_ONLY_AUDIT_2026-12-22.md) | P8-D credentialed proof separate |
 | HM-F-013 | **TRACKED → P7** | [`P1_CI_HARNESS_INVENTORY_2026-12-10.md`](P1_CI_HARNESS_INVENTORY_2026-12-10.md) | HM-P7 |
 | HM-F-014 | **TRACKED → P2** | NC-05.3 | HM-P2 guard |
 | HM-F-015 | **DOCUMENTED_LANDMINE** | NC-10.3 | No arm in any phase without Owner |
@@ -30,7 +30,7 @@
 | HM-F-020 | **TRACKED → P7** | harness inventory | HM-P7 |
 | HM-F-021 | **CLOSED** | registry `AUDIT_IN_PROGRESS` | — |
 | HM-F-022 | **PARTIAL_PIN** | P1 provider refresh | P2/P4 schema tests |
-| HM-F-023 | **TRACKED → P8** | VO evidence | HM-P8 |
+| HM-F-023 | **OPEN (gate 10)** | [`HM_P8C_DEPLOY_ATTESTATION_2026-12-21.md`](HM_P8C_DEPLOY_ATTESTATION_2026-12-21.md); gates 1–9 partial/met | HM-P8-D simulator smoke |
 | HM-F-024 | **MITIGATED** | ACTIVE_RUNTIME_INVENTORY | — |
 | HM-F-025 | **TRACKED → P2** | NC-03 | HM-P2 |
 | HM-F-026 | **TRACKED → P2** | NC-03.2 | HM-P2 |
