@@ -57,6 +57,7 @@ import {
   sanitizeBillingAuditPayload,
 } from './domain/billing-command';
 import { buildScheduledPriceVersionExecutionCommandKey } from './domain/subscription-price-assignment';
+import { GraceStateService } from './dunning/grace-state.service';
 
 type BaseProductKey = 'RENTAL' | 'FLEET';
 
@@ -111,6 +112,7 @@ export class SubscriptionLifecycleService {
     private readonly quantityLedger: BillingQuantityService,
     private readonly priceVersionAssignability: PriceVersionAssignabilityService,
     private readonly priceAssignment: SubscriptionPriceAssignmentService,
+    private readonly graceState: GraceStateService,
   ) {}
 
   async createDraft(input: CreateDraftSubscriptionInput) {
@@ -342,18 +344,38 @@ export class SubscriptionLifecycleService {
     return result;
   }
 
-  async markPastDue(input: LifecycleActorContext & { subscriptionId: string }) {
-    return this.transitionSubscription({
+  async markPastDue(
+    input: LifecycleActorContext & {
+      subscriptionId: string;
+      dunningIngressIdempotencyKey?: string | null;
+      paymentFailureObservedAt?: Date;
+    },
+  ) {
+    const contract = await this.transitionSubscription({
       subscriptionId: input.subscriptionId,
       toStatus: SubscriptionStatus.PAST_DUE,
       actorUserId: input.actorUserId,
       lockVersion: input.lockVersion,
       mutate: async () => ({ status: BillingStatus.PAST_DUE }),
     });
+
+    await this.graceState.onPaymentFailureObserved({
+      organizationId: contract.subscription.organizationId,
+      billingSubscriptionId: contract.subscription.id,
+      observedAt: input.paymentFailureObservedAt,
+      ingressIdempotencyKey: input.dunningIngressIdempotencyKey ?? null,
+    });
+
+    return contract;
   }
 
-  async reactivate(input: LifecycleActorContext & { subscriptionId: string }) {
-    return this.transitionSubscription({
+  async reactivate(
+    input: LifecycleActorContext & {
+      subscriptionId: string;
+      settlementObservedAt?: Date;
+    },
+  ) {
+    const contract = await this.transitionSubscription({
       subscriptionId: input.subscriptionId,
       toStatus: SubscriptionStatus.ACTIVE,
       actorUserId: input.actorUserId,
@@ -378,6 +400,14 @@ export class SubscriptionLifecycleService {
         };
       },
     });
+
+    await this.graceState.onSettlementObserved({
+      organizationId: contract.subscription.organizationId,
+      billingSubscriptionId: contract.subscription.id,
+      observedAt: input.settlementObservedAt,
+    });
+
+    return contract;
   }
 
   async scheduleCancelAtPeriodEnd(
@@ -1306,6 +1336,8 @@ export class SubscriptionLifecycleService {
           subscriptionId,
           actorUserId,
           lockVersion,
+          dunningIngressIdempotencyKey: command.idempotencyKey,
+          paymentFailureObservedAt: this.parseCommandObservedAt(command),
         });
         return { lockVersion: contract.lockVersion };
       }
@@ -1314,6 +1346,7 @@ export class SubscriptionLifecycleService {
           subscriptionId,
           actorUserId,
           lockVersion,
+          settlementObservedAt: this.parseCommandObservedAt(command),
         });
         return { lockVersion: contract.lockVersion };
       }
@@ -1347,6 +1380,11 @@ export class SubscriptionLifecycleService {
           message: LifecycleCommandRejectCode.UNKNOWN_COMMAND,
         });
     }
+  }
+
+  private parseCommandObservedAt(command: CbeLifecycleCommandV1): Date {
+    const parsed = new Date(command.requestedAt);
+    return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
   }
 
   private parseOptionalIsoDate(value: unknown): Date | null | undefined {

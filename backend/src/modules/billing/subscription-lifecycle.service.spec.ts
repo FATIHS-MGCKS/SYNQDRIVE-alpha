@@ -213,6 +213,15 @@ describe('SubscriptionLifecycleService', () => {
       enqueuePriceVersionScheduledAuditOnly: jest.fn(),
     };
 
+    const graceState = {
+      onPaymentFailureObserved: jest.fn(async () => ({
+        applied: false,
+        anchorSet: false,
+        snapshot: null,
+      })),
+      onSettlementObserved: jest.fn(async () => ({ applied: false })),
+    };
+
     service = new SubscriptionLifecycleService(
       prisma as never,
       audit as never,
@@ -220,6 +229,7 @@ describe('SubscriptionLifecycleService', () => {
       quantityLedger as never,
       priceVersionAssignability,
       priceAssignment as never,
+      graceState as never,
     );
   });
 
