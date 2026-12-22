@@ -82,7 +82,7 @@ export class TenantBillingInvoicesService {
     if (!url || !isAllowedBillingPdfUrl(url)) {
       throw new NotFoundException(
         tenantBillingError(
-          TenantBillingErrorCode.INVOICE_NOT_FOUND,
+          TenantBillingErrorCode.HOSTED_INVOICE_UNAVAILABLE,
           'Hosted-Rechnung ist für diese Rechnung nicht verfügbar.',
         ),
       );

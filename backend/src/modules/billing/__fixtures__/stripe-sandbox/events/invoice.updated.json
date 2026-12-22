@@ -1,0 +1,24 @@
+{
+  "id": "evt_sandbox_invoice_updated_001",
+  "object": "event",
+  "type": "invoice.updated",
+  "created": 1752614400,
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "in_sandbox_open_001",
+      "object": "invoice",
+      "customer": "cus_sandbox_001",
+      "subscription": "sub_sandbox_001",
+      "status": "open",
+      "amount_due": 3000,
+      "amount_paid": 0,
+      "currency": "eur",
+      "hosted_invoice_url": "https://invoice.stripe.com/i/acct_test/inv_updated",
+      "invoice_pdf": "https://pay.stripe.com/invoice/acct_test/inv_updated/pdf",
+      "metadata": {
+        "synqdriveOrganizationId": "org-sandbox-billing-e2e"
+      }
+    }
+  }
+}

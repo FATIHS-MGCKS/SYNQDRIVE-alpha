@@ -131,6 +131,17 @@ describe('TenantBillingInvoicesService', () => {
     });
   });
 
+  it('throws BILLING_HOSTED_INVOICE_UNAVAILABLE when hosted url is missing (ACC-F015)', async () => {
+    prisma.billingInvoice.findUnique.mockResolvedValue({
+      ...baseInvoice,
+      hostedInvoiceUrl: null,
+    });
+
+    await expect(service.getHostedInvoiceUrl('org-a', 'inv-1')).rejects.toMatchObject({
+      response: { code: TenantBillingErrorCode.HOSTED_INVOICE_UNAVAILABLE },
+    });
+  });
+
   it('throws BILLING_INVOICE_PDF_UNAVAILABLE when pdf is missing', async () => {
     prisma.billingInvoice.findUnique.mockResolvedValue({
       ...baseInvoice,

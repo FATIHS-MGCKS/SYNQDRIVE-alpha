@@ -87,7 +87,7 @@ describe('StripeInvoiceMirrorService', () => {
     };
 
     prisma = {
-      billingSubscription: { findFirst: jest.fn() },
+      billingSubscription: { findFirst: jest.fn(), findUnique: jest.fn() },
       organization: { findUnique: jest.fn() },
       billingInvoice: { findUnique: jest.fn() },
       $transaction: jest.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx)),
@@ -217,10 +217,46 @@ describe('StripeInvoiceMirrorService', () => {
 
   it('returns null when no local subscription mapping exists', async () => {
     prisma.billingSubscription.findFirst.mockResolvedValue(null);
+    prisma.billingInvoice.findUnique.mockResolvedValue(null);
 
     const id = await service.mirrorStripeInvoice(baseInvoice);
 
     expect(id).toBeNull();
-    expect(prisma.billingInvoice.findUnique).not.toHaveBeenCalled();
+  });
+
+  it('mirrors invoice.updated payload via existing local row when subscription lookup fails (ACC-F012)', async () => {
+    prisma.billingSubscription.findFirst.mockResolvedValue(null);
+    prisma.billingInvoice.findUnique.mockResolvedValue({
+      id: 'local-inv-existing',
+      subscriptionId: 'local-sub-orphan',
+      customerSnapshotJson: null,
+      companySnapshotJson: null,
+      billingAddressJson: null,
+      taxIdSnapshot: null,
+    });
+    prisma.billingSubscription.findUnique.mockResolvedValue({
+      id: 'local-sub-orphan',
+      organizationId: 'org-a',
+      stripeSubscriptionId: 'sub_stripe_1',
+      stripeMode: 'TEST' as const,
+    });
+    tx.billingInvoiceLine.findUnique.mockResolvedValue(null);
+
+    const id = await service.mirrorStripeInvoice({
+      ...baseInvoice,
+      subscription: null,
+      hosted_invoice_url: 'https://invoice.stripe.com/i/refreshed',
+      invoice_pdf: 'https://pay.stripe.com/invoice/pdf/refreshed',
+    } as Stripe.Invoice);
+
+    expect(id).toBe('local-inv-existing');
+    expect(tx.billingInvoice.update).toHaveBeenCalledWith({
+      where: { id: 'local-inv-existing' },
+      data: expect.objectContaining({
+        hostedInvoiceUrl: 'https://invoice.stripe.com/i/refreshed',
+        invoicePdfUrl: 'https://pay.stripe.com/invoice/pdf/refreshed',
+      }),
+    });
   });
 });
+
