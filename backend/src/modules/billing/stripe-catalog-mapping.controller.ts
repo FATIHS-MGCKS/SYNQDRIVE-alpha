@@ -16,6 +16,7 @@ import { StripeCatalogMappingService } from './stripe-catalog-mapping.service';
 import { ConnectStripeCatalogMappingDto } from './dto/stripe-catalog-mapping.dto';
 import { StripeCatalogSyncService } from './stripe-catalog-sync.service';
 import { SyncStripeCatalogDto } from './dto/stripe-catalog-sync.dto';
+import { VerifyStripeCatalogAccountDto } from './dto/stripe-catalog-account-verify.dto';
 import { MasterAdminMfaGuard } from '@shared/auth/master-admin-mfa.guard';
 import { MasterBillingDelegateMfaGuard } from '@shared/auth/master-billing-delegate-mfa.guard';
 import { RequireMasterAdminMfa } from '@shared/decorators/require-master-admin-mfa.decorator';
@@ -106,6 +107,24 @@ export class StripeCatalogMappingController {
     return this.catalogSync.syncPriceVersion({
       priceVersionId: versionId,
       stripeMode: body.stripeMode,
+    });
+  }
+
+  @Post('price-versions/:versionId/stripe-sync/dry-run')
+  async dryRunSyncPriceVersion(
+    @Param('versionId') versionId: string,
+    @Body() body: SyncStripeCatalogDto,
+  ) {
+    return this.catalogSync.dryRunSyncPriceVersion({
+      priceVersionId: versionId,
+      stripeMode: body.stripeMode,
+    });
+  }
+
+  @Post('stripe-catalog/account-verify')
+  async verifyStripeCatalogAccount(@Body() body: VerifyStripeCatalogAccountDto) {
+    return this.catalogMappings.verifyConfiguredStripeAccount({
+      expectedAccountId: body.expectedAccountId,
     });
   }
 

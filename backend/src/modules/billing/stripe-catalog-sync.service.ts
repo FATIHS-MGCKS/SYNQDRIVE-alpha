@@ -45,6 +45,16 @@ import {
   StripeCatalogSyncChargeFlags,
   StripePriceParityErrorCode,
 } from './domain/stripe-price-parity';
+import {
+  assertManifestMatchesPublishPayload,
+  buildCatalogPublishSyncManifest,
+  CatalogPublishSyncManifest,
+  validateCatalogPublishSyncManifest,
+} from './domain/stripe-catalog-publish-manifest';
+import {
+  PriceVersionPublishedV2Payload,
+  resolveStripeCatalogExternalTarget,
+} from './domain/billing-stripe-catalog-v2-consumer';
 
 export interface SyncStripeCatalogInput {
   priceVersionId: string;
@@ -61,6 +71,19 @@ export interface ScanStaleStripeCatalogMappingsResult {
   mappingIds: string[];
 }
 
+export interface StripeCatalogSyncDryRunResult {
+  dryRun: true;
+  manifest: CatalogPublishSyncManifest;
+  manifestValid: true;
+  priceVersionId: string;
+  stripeMode: BillingStripeMode;
+  externalTarget: ReturnType<typeof resolveStripeCatalogExternalTarget>;
+  wouldCreateProduct: boolean;
+  wouldCreatePrice: boolean;
+  existingMappingId: string | null;
+  parityReady: boolean;
+}
+
 @Injectable()
 export class StripeCatalogSyncService {
   constructor(
@@ -68,6 +91,120 @@ export class StripeCatalogSyncService {
     private readonly configService: ConfigService,
     private readonly catalogMappings: StripeCatalogMappingService,
   ) {}
+
+  async validateOutboxPublishManifest(parsed: PriceVersionPublishedV2Payload): Promise<void> {
+    const context = await this.loadSyncContext(parsed.priceVersionId);
+    const tierSchedule = context.version.tiers;
+    const manifest = buildCatalogPublishSyncManifest({
+      publishPayload: parsed,
+      context: {
+        priceVersionId: context.version.id,
+        priceBookId: context.version.priceBookId,
+        publishedAt: parsed.publishedAt,
+        currency: context.priceBook.currency,
+        billingInterval: context.priceBook.interval,
+        tierMode: context.version.tierMode ?? BillingTierMode.VOLUME,
+        tierCount: tierSchedule.length,
+      },
+    });
+    const validated = validateCatalogPublishSyncManifest(manifest);
+    if (!validated.ok) {
+      throw new ConflictException({
+        code: validated.code,
+        message: validated.issues.join('; '),
+      });
+    }
+    assertManifestMatchesPublishPayload({ manifest: validated.manifest, publishPayload: parsed });
+  }
+
+  async dryRunSyncPriceVersion(input: SyncStripeCatalogInput): Promise<StripeCatalogSyncDryRunResult> {
+    const stripeMode = input.stripeMode ?? this.requireRuntimeStripeMode();
+    const context = await this.loadSyncContext(input.priceVersionId);
+    this.assertPublishedVersion(context.version.status);
+    this.guardConflict(() => assertRuntimeStripeMode(stripeMode, this.catalogMappings.getRuntimeStripeMode()));
+
+    const tierSchedule = context.version.tiers.map((tier) => ({
+      id: tier.id,
+      minVehicles: tier.minVehicles,
+      maxVehicles: tier.maxVehicles,
+      unitPriceCents: tier.unitPriceCents,
+      sortOrder: tier.sortOrder,
+    }));
+    assertTiersReadyForStripeParity(tierSchedule);
+    assertSingleBookCurrency(context.priceBook.currency, tierSchedule);
+    assertExternalCatalogSyncChargeSupported(input.chargeFlags ?? {});
+
+    const externalTarget = resolveStripeCatalogExternalTarget(process.env);
+    const publishedAt = context.version.publishedAt ?? context.version.updatedAt ?? new Date();
+    const publishPayload: PriceVersionPublishedV2Payload = {
+      payloadVersion: 2,
+      priceVersionId: context.version.id,
+      priceBookId: context.version.priceBookId,
+      transitionAt: publishedAt.toISOString(),
+      publishedAt: publishedAt.toISOString(),
+      idempotencyKey: `price-version-publish:${context.version.id}:${publishedAt.toISOString()}`,
+      externalTarget:
+        externalTarget.kind === 'STRIPE' && externalTarget.stripeMode === stripeMode
+          ? externalTarget
+          : { kind: 'STRIPE', stripeMode, stripeAccountId: this.catalogMappings.resolvePersistedStripeAccountId() },
+    };
+
+    const manifest = buildCatalogPublishSyncManifest({
+      publishPayload,
+      context: {
+        priceVersionId: context.version.id,
+        priceBookId: context.version.priceBookId,
+        publishedAt,
+        currency: context.priceBook.currency,
+        billingInterval: context.priceBook.interval,
+        tierMode: context.version.tierMode ?? BillingTierMode.VOLUME,
+        tierCount: tierSchedule.length,
+      },
+    });
+
+    const validated = validateCatalogPublishSyncManifest(manifest);
+    if (!validated.ok) {
+      throw new ConflictException({
+        code: validated.code,
+        message: validated.issues.join('; '),
+      });
+    }
+
+    const billingProduct = context.priceBook.billingProduct;
+    const existingMapping = await this.catalogMappings.getMappingForVersion(
+      input.priceVersionId,
+      stripeMode,
+    );
+
+    let wouldCreateProduct = !existingMapping?.stripeProductId;
+    if (!wouldCreateProduct && billingProduct) {
+      const sibling = await this.prisma.billingStripeCatalogMapping.findFirst({
+        where: {
+          billingProductId: billingProduct.id,
+          stripeMode,
+          disabledAt: null,
+        },
+        orderBy: { updatedAt: 'desc' },
+        select: { stripeProductId: true },
+      });
+      wouldCreateProduct = !sibling?.stripeProductId;
+    }
+
+    const wouldCreatePrice = !existingMapping?.stripePriceId;
+
+    return {
+      dryRun: true,
+      manifest: validated.manifest,
+      manifestValid: true,
+      priceVersionId: input.priceVersionId,
+      stripeMode,
+      externalTarget,
+      wouldCreateProduct,
+      wouldCreatePrice,
+      existingMappingId: existingMapping?.id ?? null,
+      parityReady: true,
+    };
+  }
 
   async syncPriceVersion(input: SyncStripeCatalogInput): Promise<StripeCatalogSyncResult> {
     const stripeMode = input.stripeMode ?? this.requireRuntimeStripeMode();

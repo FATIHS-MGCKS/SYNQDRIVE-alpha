@@ -7,14 +7,19 @@ import {
 } from '@prisma/client';
 import {
   ConflictException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '@shared/database/prisma.service';
+import { getStripeClient } from './stripe-client.util';
 import { resolveStripeModeFromSecretKey } from './migration/billing-legacy-backfill.util';
 import {
   ResolvedStripeCatalogPrice,
+  StripeCatalogAccountVerifyErrorCode,
+  StripeCatalogAccountVerifyResult,
   StripeCatalogMappingErrorCode,
   StripeCatalogMappingView,
   assertCurrencyMatches,
@@ -64,6 +69,77 @@ export class StripeCatalogMappingService {
       configuredAccountId: this.configService.get<string>('STRIPE_ACCOUNT_ID'),
       accountIdVerified: this.configService.get<string>('STRIPE_ACCOUNT_ID_VERIFIED') === 'true',
     });
+  }
+
+  /**
+   * Read-only Stripe Account identity check for operator attestation (STI-F023).
+   * Does not mutate env; operators set STRIPE_ACCOUNT_ID_VERIFIED after confirmation.
+   */
+  async verifyConfiguredStripeAccount(input?: {
+    expectedAccountId?: string | null;
+  }): Promise<StripeCatalogAccountVerifyResult> {
+    const configuredAccountId = this.configService.get<string>('STRIPE_ACCOUNT_ID')?.trim() || null;
+    const expectedAccountId = input?.expectedAccountId?.trim() || configuredAccountId;
+    const accountIdVerifiedEnv =
+      this.configService.get<string>('STRIPE_ACCOUNT_ID_VERIFIED') === 'true';
+
+    if (!expectedAccountId) {
+      throw new ConflictException({
+        code: StripeCatalogAccountVerifyErrorCode.ACCOUNT_ID_MISSING,
+        message: StripeCatalogAccountVerifyErrorCode.ACCOUNT_ID_MISSING,
+      });
+    }
+
+    const stripe = getStripeClient(this.configService.get<string>('stripe.secretKey'));
+    if (!stripe) {
+      throw new HttpException(
+        {
+          code: StripeCatalogAccountVerifyErrorCode.NOT_CONFIGURED,
+          message: StripeCatalogAccountVerifyErrorCode.NOT_CONFIGURED,
+        },
+        HttpStatus.NOT_IMPLEMENTED,
+      );
+    }
+
+    let authenticatedAccountId: string | null = null;
+    const secretKey = this.configService.get<string>('stripe.secretKey')?.trim() ?? '';
+    const livemode = secretKey ? secretKey.startsWith('sk_live_') : null;
+    try {
+      const account = await stripe.accounts.retrieve();
+      authenticatedAccountId = account.id ?? null;
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : StripeCatalogAccountVerifyErrorCode.PROVIDER_ERROR;
+      throw new ConflictException({
+        code: StripeCatalogAccountVerifyErrorCode.PROVIDER_ERROR,
+        message,
+      });
+    }
+
+    const matches = authenticatedAccountId === expectedAccountId;
+    const attestationReady = matches;
+    const message = matches
+      ? 'Stripe account id matches the authenticated API key. Set STRIPE_ACCOUNT_ID_VERIFIED=true after operational sign-off.'
+      : StripeCatalogAccountVerifyErrorCode.PROVIDER_MISMATCH;
+
+    if (!matches) {
+      throw new ConflictException({
+        code: StripeCatalogAccountVerifyErrorCode.PROVIDER_MISMATCH,
+        message,
+        configuredAccountId: expectedAccountId,
+        authenticatedAccountId,
+      });
+    }
+
+    return {
+      configuredAccountId: expectedAccountId,
+      authenticatedAccountId,
+      matches,
+      accountIdVerifiedEnv,
+      attestationReady,
+      livemode,
+      message,
+    };
   }
 
   private versionStripeAccountWhere(priceVersionId: string, stripeMode: BillingStripeMode) {
