@@ -1,5 +1,5 @@
-import { Global, Module, forwardRef } from '@nestjs/common';
-import { BillingModule } from '@modules/billing/billing.module';
+import { Global, Module } from '@nestjs/common';
+import { BillingEntitlementResolverModule } from '@modules/billing/billing-entitlement-resolver.module';
 import { ProductLicenseGuard } from '@modules/products/product-license.guard';
 import { PrismaModule } from '@shared/database/prisma.module';
 import { OrgScopingGuard } from './org-scoping.guard';
@@ -11,7 +11,7 @@ import { StationAccessService } from '@shared/stations/station-access.service';
 import { StationScopeGuard } from '@shared/guards/station-scope.guard';
 @Global()
 @Module({
-  imports: [PrismaModule, forwardRef(() => BillingModule)],
+  imports: [PrismaModule, BillingEntitlementResolverModule],
   providers: [
     EffectiveAccessLoaderService,
     OrgScopingGuard,

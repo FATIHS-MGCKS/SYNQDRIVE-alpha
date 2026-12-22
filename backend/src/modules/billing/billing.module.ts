@@ -71,7 +71,7 @@ import { BillingEmailSuppressionService } from './email/billing-email-suppressio
 import { BillingEmailDeliveryAuditService } from './email/billing-email-delivery-audit.service';
 import { BillingEmailResendService } from './email/billing-email-resend.service';
 import { BillingEmailDeliveryController } from './email/billing-email-delivery.controller';
-import { BillingEntitlementResolver } from './billing-entitlement-resolver.service';
+import { BillingEntitlementResolverModule } from './billing-entitlement-resolver.module';
 import { StripeCatalogMappingService } from './stripe-catalog-mapping.service';
 import { StripeCatalogMappingController } from './stripe-catalog-mapping.controller';
 import { StripeCatalogSyncService } from './stripe-catalog-sync.service';
@@ -93,7 +93,7 @@ import { BillingStripeMetricsService } from './observability/billing-stripe-metr
 import { BillingStripeMetricsRefreshService } from './observability/billing-stripe-metrics-refresh.service';
 
 @Module({
-  imports: [OutboundEmailModule],
+  imports: [OutboundEmailModule, BillingEntitlementResolverModule],
   controllers: [
     BillingController,
     StripeWebhookController,
@@ -168,7 +168,6 @@ import { BillingStripeMetricsRefreshService } from './observability/billing-stri
     BillingEmailResendService,
     BillingDomainEventEmailProcessorService,
     BillingDomainEventEmailWorkerService,
-    BillingEntitlementResolver,
     StripeCatalogMappingService,
     StripeCatalogSyncService,
     StripeSubscriptionOrchestratorService,
@@ -248,7 +247,6 @@ import { BillingStripeMetricsRefreshService } from './observability/billing-stri
     BillingEmailResendService,
     BillingDomainEventEmailProcessorService,
     BillingDomainEventEmailWorkerService,
-    BillingEntitlementResolver,
     StripeCatalogMappingService,
     StripeCatalogSyncService,
     StripeSubscriptionOrchestratorService,
@@ -264,6 +262,7 @@ import { BillingStripeMetricsRefreshService } from './observability/billing-stri
     StripeWebhookProcessorService,
     BillingDashboardKpiProducerService,
     BillingStripeMetricsService,
+    BillingEntitlementResolverModule,
   ],
 })
 export class BillingModule {}

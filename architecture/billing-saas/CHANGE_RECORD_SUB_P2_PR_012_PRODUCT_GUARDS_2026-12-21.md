@@ -15,7 +15,7 @@
 - Canonical `ProductLicenseGuard` at `backend/src/modules/products/product-license.guard.ts`; shared path re-exports for existing imports.
 - **Legacy path (default):** operational `OrganizationProduct` status + `expiresAt` denial (SUB-F-014).
 - **Strict path (`PRODUCT_GUARD_STRICT_MODE=true`):** `BillingEntitlementResolver.resolveBridgeEffectiveDecision()` productive gate (commercial + ops overlay).
-- Nest DI: `SharedGuardsModule` imports `BillingModule` for resolver injection (PR-010 lazy bridge composition reused).
+- Nest DI: `BillingEntitlementResolverModule` (Prisma-only) wired into `SharedGuardsModule` and `BillingModule` — avoids full billing graph on global guards (AppModule boot).
 - Fleet authority boundary inventory under `backend/src/modules/fleet/guards/` (SUB-F-015; zero HTTP controllers until Fleet module ships).
 - Feature flag `PRODUCT_GUARD_STRICT_MODE` registered alongside bridge rollout flags.
 
