@@ -43,6 +43,11 @@ function goldenBillingSnapshot(
     addons: [],
     gracePeriodEndsAt: null,
     inGracePeriod: false,
+    trialEndsAt: null,
+    inCommercialTrial: false,
+    grantsProductiveCommercialAccess:
+      partial.grantsProductiveCommercialAccess ??
+      (partial.status !== BillingEntitlementAccessStatus.TRIALING && partial.active !== false),
     ...partial,
   };
 }
@@ -139,6 +144,27 @@ describe('entitlement-bridge (PH-B-BRIDGE)', () => {
         expect(effective.productiveEntitlement).toBe(expectProductive);
       },
     );
+  });
+
+  describe('commercial trial semantics (SUB-F-013)', () => {
+    it('denies bridge productive access during billing TRIALING even when ops ACTIVE', () => {
+      const billingSnapshot = goldenBillingSnapshot({
+        status: BillingEntitlementAccessStatus.TRIALING,
+        subscriptionStatus: SubscriptionStatus.TRIALING,
+        grantsProductiveCommercialAccess: false,
+        inCommercialTrial: true,
+        trialEndsAt: '2026-08-01T00:00:00.000Z',
+      });
+      const opsAssignOverlay = goldenOps();
+      const bridge = computeBridgeProductiveEntitlement({
+        billingSnapshot,
+        opsAssignOverlay,
+        productSlug: 'RENTAL',
+        commercialBlockEnabled: false,
+      });
+      expect(bridge.productive).toBe(false);
+      expect(computeLegacyGuardProductiveEntitlement(opsAssignOverlay)).toBe(true);
+    });
   });
 
   describe('dual-plane findings SUB-F-001 / SUB-F-003', () => {

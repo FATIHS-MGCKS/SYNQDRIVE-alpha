@@ -4,6 +4,8 @@
     "noEmit": true
   },
   "include": [
+    "../../../src/modules/rental-rules/**/*.ts",
+    "../../../src/modules/rental-rules/**/*.tsx",
     "../../../src/modules/service-cases/**/*.ts",
     "../../../src/modules/service-cases/**/*.tsx",
     "../../../src/modules/sms/**/*.ts",
@@ -27,9 +29,7 @@
     "../../../src/modules/vehicle-warning-gdpr/**/*.ts",
     "../../../src/modules/vehicle-warning-gdpr/**/*.tsx",
     "../../../src/modules/vehicles/**/*.ts",
-    "../../../src/modules/vehicles/**/*.tsx",
-    "../../../src/modules/vendors/**/*.ts",
-    "../../../src/modules/vendors/**/*.tsx"
+    "../../../src/modules/vehicles/**/*.tsx"
   ],
   "files": []
 }

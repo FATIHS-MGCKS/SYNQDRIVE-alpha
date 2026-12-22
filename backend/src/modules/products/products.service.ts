@@ -46,7 +46,7 @@ import {
 } from './product-metadata-mandatory-audit.util';
 import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
 import { BillingEntitlementResolver } from '@modules/billing/billing-entitlement-resolver.service';
-import { mapProductSlugToBillingProductKind } from '@modules/billing/domain/mappers/billing-legacy.mappers';
+import { resolveOrganizationProductStatusFromBillingSnapshot } from '../../core/entitlements/commercial-trial-policy';
 
 /** PH-B-CPA (SUB-P2-PR-011): converge billing assign-rental/fleet with catalog assign; default off. */
 export const CPA_ASSIGN_PATH_UNIFIED_ENV = 'CPA_ASSIGN_PATH_UNIFIED' as const;
@@ -70,12 +70,10 @@ export async function resolveCommercialAssignTargetStatus(input: {
   }
 
   const snapshot = await input.billingResolver.resolve(input.organizationId);
-  const requiredKind = mapProductSlugToBillingProductKind(input.productSlug);
-  const billingSupportsProduct =
-    snapshot.active &&
-    (snapshot.baseProduct == null || snapshot.baseProduct === requiredKind);
-
-  return billingSupportsProduct ? OrgProductStatus.ACTIVE : OrgProductStatus.TRIAL;
+  return resolveOrganizationProductStatusFromBillingSnapshot({
+    snapshot,
+    productSlug: input.productSlug,
+  });
 }
 
 const STATUS_LABELS: Record<string, string> = {

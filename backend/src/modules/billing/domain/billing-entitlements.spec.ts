@@ -112,6 +112,35 @@ describe('billing-entitlements domain', () => {
     expect(snapshot.active).toBe(true);
     expect(snapshot.status).toBe(BillingEntitlementAccessStatus.TRIALING);
     expect(snapshot.subscriptionStatus).toBe(SubscriptionStatus.TRIALING);
+    expect(snapshot.inCommercialTrial).toBe(true);
+    expect(snapshot.grantsProductiveCommercialAccess).toBe(false);
+    expect(snapshot.trialEndsAt).toBe(new Date('2026-08-01T00:00:00.000Z').toISOString());
+  });
+
+  it('revokes trial entitlements after trial end without implying paid activation', () => {
+    const snapshot = resolveBillingEntitlements(
+      'org-1',
+      contract({
+        subscription: {
+          ...contract().subscription!,
+          status: BillingStatus.TRIALING,
+          trialStartAt: new Date('2026-06-01T00:00:00.000Z'),
+          trialEndAt: new Date('2026-07-01T00:00:00.000Z'),
+          startedAt: null,
+        },
+        items: [
+          {
+            ...contract().items[0],
+            status: BillingSubscriptionItemStatus.TRIALING,
+          },
+        ],
+      }),
+      asOf,
+    );
+    expect(snapshot.active).toBe(false);
+    expect(snapshot.status).toBe(BillingEntitlementAccessStatus.INACTIVE);
+    expect(snapshot.inCommercialTrial).toBe(false);
+    expect(snapshot.grantsProductiveCommercialAccess).toBe(false);
   });
 
   it('keeps past due entitlements during grace period', () => {
