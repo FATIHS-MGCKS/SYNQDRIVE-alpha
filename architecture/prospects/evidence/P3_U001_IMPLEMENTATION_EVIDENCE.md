@@ -28,6 +28,10 @@
 - REST/DTO changes (PRS-U-P3-003+)
 - CSV/Mistral/conversion APIs
 
+## CI (schema-path FSD workflow)
+
+`backend/prisma/schema.prisma` changes trigger **FSD P5A** integration. Fix `ad0684ca5` failure: concurrent one-shot postgres spec — retry `LEASE_LOST` as transient in `fsd3-one-shot-execution.service.ts` (not prospect schema).
+
 ## MOI / platform ledger (MCE fragments-only)
 
 Feature PR adds `ledger/events/PRS/2026-12/8f3e2a1b-4c5d-4e6f-9a8b-7c6d5e4f3a2b.json` only — **does not** modify `architecture/platform-reorientation/PROGRESS_LEDGER.md` (reconcile requires dedicated admission PR). Local module row: `architecture/prospects/PROGRESS_LEDGER.md`.
