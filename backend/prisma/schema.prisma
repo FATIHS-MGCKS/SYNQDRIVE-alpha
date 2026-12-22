@@ -759,6 +759,14 @@ enum BillingStatus {
   TRIALING
 }
 
+/// OPD-01 dunning lifecycle phase (SUB-P2-PR-020); independent of Stripe Smart Retry.
+enum BillingDunningPhase {
+  NONE
+  IN_GRACE
+  SUSPENDED
+  CLEARED
+}
+
 enum InvoiceStatus {
   DRAFT
   OPEN
@@ -1805,6 +1813,8 @@ model Organization {
   vehicleDrivingAssessmentQualities                         VehicleDrivingAssessmentQuality[]
   orgIntegrations                                           OrganizationIntegration[]
   subscriptions                                             BillingSubscription[]
+  billingSubscriptionDunningStates                          BillingSubscriptionDunningState[]
+  billingDunningReminderMilestones                          BillingDunningReminderMilestone[]
   billingSubscriptionItems                                  BillingSubscriptionItem[]
   billingUsageSnapshots                                     BillingUsageSnapshot[]
   billingBillableVehicleAssignments                         BillingBillableVehicleAssignment[]
@@ -5896,6 +5906,8 @@ model BillingSubscription {
 
   reconciliationDrifts BillingReconciliationDrift[]
 
+  dunningState BillingSubscriptionDunningState?
+
   @@unique([stripeSubscriptionId, stripeMode])
   @@unique([stripeCustomerId, stripeMode])
   @@index([organizationId])
@@ -5903,6 +5915,45 @@ model BillingSubscription {
   @@index([priceBookId])
   @@index([stripeSyncStatus])
   @@map("billing_subscriptions")
+}
+
+/// Persisted OPD-01 grace anchor and dunning phase per subscription (calendar-day semantics).
+model BillingSubscriptionDunningState {
+  id                    String              @id @default(uuid())
+  organizationId        String              @map("organization_id")
+  billingSubscriptionId String              @unique @map("billing_subscription_id")
+  phase                 BillingDunningPhase @default(NONE)
+  graceAnchorAt         DateTime?           @map("grace_anchor_at") @db.Timestamptz(6)
+  productiveSuspendedAt DateTime?           @map("productive_suspended_at") @db.Timestamptz(6)
+  clearedAt             DateTime?           @map("cleared_at") @db.Timestamptz(6)
+  lastFailureObservedAt DateTime?           @map("last_failure_observed_at") @db.Timestamptz(6)
+  createdAt             DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  subscription   BillingSubscription @relation(fields: [billingSubscriptionId], references: [id], onDelete: Cascade)
+  reminderClaims BillingDunningReminderMilestone[]
+
+  @@index([organizationId])
+  @@index([organizationId, phase])
+  @@map("billing_subscription_dunning_states")
+}
+
+/// Idempotent OPD-01 reminder milestone claims (days 0/3/7/12/14); notifications in PR-021.
+model BillingDunningReminderMilestone {
+  id                    String   @id @default(uuid())
+  organizationId        String   @map("organization_id")
+  billingSubscriptionId String   @map("billing_subscription_id")
+  milestoneDay          Int      @map("milestone_day")
+  idempotencyKey        String   @unique @map("idempotency_key")
+  claimedAt             DateTime @default(now()) @map("claimed_at") @db.Timestamptz(6)
+
+  dunningState BillingSubscriptionDunningState @relation(fields: [billingSubscriptionId], references: [billingSubscriptionId], onDelete: Cascade)
+  organization Organization                    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([billingSubscriptionId, milestoneDay])
+  @@index([organizationId])
+  @@map("billing_dunning_reminder_milestones")
 }
 
 /// Contract line item — base plan (Rental/Fleet) or add-on. Historical ENDED items do not block new tariffs.

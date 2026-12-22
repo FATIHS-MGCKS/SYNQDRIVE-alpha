@@ -1,0 +1,30 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "36f30a1f-8044-466f-999e-59ac04f39ce4",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-22T14:10:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P2-PR-020-DUNNING-GRACE-OPEN",
+      "2026-12-22",
+      "Billing (SynqDrive SaaS)",
+      "(PR pending)",
+      "SUB-P2-PR-020 OPD-01 grace anchor + dunning state persistence; idempotent reminder milestones 0/3/7/12/14; flag `OPD01_DUNNING_ACTIVE` default off; base main @ `d03bbcf7`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "PH-B-DUN; OPD-01; depends PR-010/002; STI Smart Retry unchanged",
+      "[`CHANGE_RECORD_SUB_P2_PR_020_DUNNING_GRACE_2026-12-22.md`](../../billing-saas/CHANGE_RECORD_SUB_P2_PR_020_DUNNING_GRACE_2026-12-22.md)",
+      "exact-head CI on PR HEAD",
+      "Autonomous merge when exact-head CI green (V1.2)"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/CHANGE_RECORD_SUB_P2_PR_020_DUNNING_GRACE_2026-12-22.md",
+    "backend/src/modules/billing/dunning/grace-state.service.ts",
+    "backend/src/modules/billing/subscription-lifecycle.service.ts",
+    "backend/prisma/migrations/20261222140000_billing_opd01_dunning_grace_state/migration.sql"
+  ],
+  "predecessor_event_id": "a7b8c9d0-e1f2-4a3b-8c7d-9e0f1a2b3c4d"
+}

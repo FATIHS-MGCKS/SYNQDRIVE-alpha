@@ -103,6 +103,14 @@ async function seedDraft(prisma: PrismaClient, bookId: string, versionNumber = 1
       recordBasePlanChanged: jest.fn(),
       recordSubscriptionActivated: jest.fn(),
     };
+    const graceState = {
+      onPaymentFailureObserved: jest.fn(async () => ({
+        applied: false,
+        anchorSet: false,
+        snapshot: null,
+      })),
+      onSettlementObserved: jest.fn(async () => ({ applied: false })),
+    };
     lifecycle = new SubscriptionLifecycleService(
       prisma as never,
       audit,
@@ -110,6 +118,7 @@ async function seedDraft(prisma: PrismaClient, bookId: string, versionNumber = 1
       quantityLedger as never,
       assignability,
       priceAssignment,
+      graceState as never,
     );
     executor = new SubscriptionScheduledPriceAssignmentExecutorService(
       prisma as never,
