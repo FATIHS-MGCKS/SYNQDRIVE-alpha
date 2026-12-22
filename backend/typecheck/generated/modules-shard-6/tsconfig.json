@@ -4,6 +4,8 @@
     "noEmit": true
   },
   "include": [
+    "../../../src/modules/vendors/**/*.ts",
+    "../../../src/modules/vendors/**/*.tsx",
     "../../../src/modules/voice-assistant/**/*.ts",
     "../../../src/modules/voice-assistant/**/*.tsx",
     "../../../src/modules/voice-billing/**/*.ts",

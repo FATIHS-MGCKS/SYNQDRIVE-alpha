@@ -4,6 +4,8 @@
     "noEmit": true
   },
   "include": [
+    "../../../src/modules/fleet/**/*.ts",
+    "../../../src/modules/fleet/**/*.tsx",
     "../../../src/modules/fleet-health-observability/**/*.ts",
     "../../../src/modules/fleet-health-observability/**/*.tsx",
     "../../../src/modules/health/**/*.ts",
@@ -27,9 +29,7 @@
     "../../../src/modules/notifications/**/*.ts",
     "../../../src/modules/notifications/**/*.tsx",
     "../../../src/modules/observability/**/*.ts",
-    "../../../src/modules/observability/**/*.tsx",
-    "../../../src/modules/oneauto-provider/**/*.ts",
-    "../../../src/modules/oneauto-provider/**/*.tsx"
+    "../../../src/modules/observability/**/*.tsx"
   ],
   "files": []
 }

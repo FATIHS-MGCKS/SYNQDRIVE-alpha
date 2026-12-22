@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "mode": "sequential-noEmit-partitions",
-  "generatedAt": "2026-12-16T02:29:57.656Z",
+  "generatedAt": "2026-12-22T12:32:20.323Z",
   "moduleShardCount": 6,
   "moduleInventory": [
     "account",
@@ -30,6 +30,7 @@
     "evaluations-metrics",
     "evaluations-observability",
     "fines",
+    "fleet",
     "fleet-health-observability",
     "health",
     "high-mobility",
@@ -120,6 +121,7 @@
     {
       "shardIndex": 2,
       "modules": [
+        "fleet",
         "fleet-health-observability",
         "health",
         "high-mobility",
@@ -131,14 +133,14 @@
         "invoices",
         "master-admin-smoke-lifecycle",
         "notifications",
-        "observability",
-        "oneauto-provider"
+        "observability"
       ],
       "unitId": "modules-shard-3"
     },
     {
       "shardIndex": 3,
       "modules": [
+        "oneauto-provider",
         "organizations",
         "outbound-email",
         "parts-accessories",
@@ -150,14 +152,14 @@
         "products",
         "prospects",
         "rental-driving-analysis",
-        "rental-health",
-        "rental-rules"
+        "rental-health"
       ],
       "unitId": "modules-shard-4"
     },
     {
       "shardIndex": 4,
       "modules": [
+        "rental-rules",
         "service-cases",
         "sms",
         "stations",
@@ -169,14 +171,14 @@
         "vehicle-intelligence",
         "vehicle-onboarding",
         "vehicle-warning-gdpr",
-        "vehicles",
-        "vendors"
+        "vehicles"
       ],
       "unitId": "modules-shard-5"
     },
     {
       "shardIndex": 5,
       "modules": [
+        "vendors",
         "voice-assistant",
         "voice-billing",
         "voice-call-orchestration",
@@ -194,6 +196,7 @@
       "id": "platform",
       "configPath": "typecheck/generated/platform/tsconfig.json",
       "includeGlobs": [
+        "src/core/**/*.ts",
         "src/shared/**/*.ts",
         "src/shared/**/*.tsx",
         "src/config/**/*.ts",
@@ -282,6 +285,8 @@
       "id": "modules-shard-3",
       "configPath": "typecheck/generated/modules-shard-3/tsconfig.json",
       "includeGlobs": [
+        "src/modules/fleet/**/*.ts",
+        "src/modules/fleet/**/*.tsx",
         "src/modules/fleet-health-observability/**/*.ts",
         "src/modules/fleet-health-observability/**/*.tsx",
         "src/modules/health/**/*.ts",
@@ -305,9 +310,7 @@
         "src/modules/notifications/**/*.ts",
         "src/modules/notifications/**/*.tsx",
         "src/modules/observability/**/*.ts",
-        "src/modules/observability/**/*.tsx",
-        "src/modules/oneauto-provider/**/*.ts",
-        "src/modules/oneauto-provider/**/*.tsx"
+        "src/modules/observability/**/*.tsx"
       ],
       "references": []
     },
@@ -315,6 +318,8 @@
       "id": "modules-shard-4",
       "configPath": "typecheck/generated/modules-shard-4/tsconfig.json",
       "includeGlobs": [
+        "src/modules/oneauto-provider/**/*.ts",
+        "src/modules/oneauto-provider/**/*.tsx",
         "src/modules/organizations/**/*.ts",
         "src/modules/organizations/**/*.tsx",
         "src/modules/outbound-email/**/*.ts",
@@ -338,9 +343,7 @@
         "src/modules/rental-driving-analysis/**/*.ts",
         "src/modules/rental-driving-analysis/**/*.tsx",
         "src/modules/rental-health/**/*.ts",
-        "src/modules/rental-health/**/*.tsx",
-        "src/modules/rental-rules/**/*.ts",
-        "src/modules/rental-rules/**/*.tsx"
+        "src/modules/rental-health/**/*.tsx"
       ],
       "references": []
     },
@@ -348,6 +351,8 @@
       "id": "modules-shard-5",
       "configPath": "typecheck/generated/modules-shard-5/tsconfig.json",
       "includeGlobs": [
+        "src/modules/rental-rules/**/*.ts",
+        "src/modules/rental-rules/**/*.tsx",
         "src/modules/service-cases/**/*.ts",
         "src/modules/service-cases/**/*.tsx",
         "src/modules/sms/**/*.ts",
@@ -371,9 +376,7 @@
         "src/modules/vehicle-warning-gdpr/**/*.ts",
         "src/modules/vehicle-warning-gdpr/**/*.tsx",
         "src/modules/vehicles/**/*.ts",
-        "src/modules/vehicles/**/*.tsx",
-        "src/modules/vendors/**/*.ts",
-        "src/modules/vendors/**/*.tsx"
+        "src/modules/vehicles/**/*.tsx"
       ],
       "references": []
     },
@@ -381,6 +384,8 @@
       "id": "modules-shard-6",
       "configPath": "typecheck/generated/modules-shard-6/tsconfig.json",
       "includeGlobs": [
+        "src/modules/vendors/**/*.ts",
+        "src/modules/vendors/**/*.tsx",
         "src/modules/voice-assistant/**/*.ts",
         "src/modules/voice-assistant/**/*.tsx",
         "src/modules/voice-billing/**/*.ts",

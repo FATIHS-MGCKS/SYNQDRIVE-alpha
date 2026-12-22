@@ -6,6 +6,7 @@
   "foundation": {
     "id": "platform",
     "includeGlobs": [
+      "src/core/**/*.ts",
       "src/shared/**/*.ts",
       "src/shared/**/*.tsx",
       "src/config/**/*.ts",

@@ -4,6 +4,8 @@
     "noEmit": true
   },
   "include": [
+    "../../../src/modules/oneauto-provider/**/*.ts",
+    "../../../src/modules/oneauto-provider/**/*.tsx",
     "../../../src/modules/organizations/**/*.ts",
     "../../../src/modules/organizations/**/*.tsx",
     "../../../src/modules/outbound-email/**/*.ts",
@@ -27,9 +29,7 @@
     "../../../src/modules/rental-driving-analysis/**/*.ts",
     "../../../src/modules/rental-driving-analysis/**/*.tsx",
     "../../../src/modules/rental-health/**/*.ts",
-    "../../../src/modules/rental-health/**/*.tsx",
-    "../../../src/modules/rental-rules/**/*.ts",
-    "../../../src/modules/rental-rules/**/*.tsx"
+    "../../../src/modules/rental-health/**/*.tsx"
   ],
   "files": []
 }
