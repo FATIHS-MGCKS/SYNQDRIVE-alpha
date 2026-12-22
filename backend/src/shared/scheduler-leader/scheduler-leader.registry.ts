@@ -58,6 +58,7 @@ export const SINGLETON_GLOBAL_SCHEDULER_NAMES = [
   'billing_domain_event_email',
   'billing_stripe_catalog_v2_outbox',
   'billing_scheduled_price_assignment',
+  'billing_entitlement_shadow_compare',
   'vehicle_registry_lifecycle_outbox',
   'vsi_profile_lifecycle_outbox',
   'reference_capture_retention',

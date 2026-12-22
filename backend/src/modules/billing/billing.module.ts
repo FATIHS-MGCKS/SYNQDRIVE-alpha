@@ -92,6 +92,7 @@ import { BillingDashboardKpiProducerService } from './dashboard-kpi/billing-dash
 import { BillingDashboardKpiReadController } from './dashboard-kpi/billing-dashboard-kpi-read.controller';
 import { BillingStripeMetricsService } from './observability/billing-stripe-metrics.service';
 import { BillingStripeMetricsRefreshService } from './observability/billing-stripe-metrics-refresh.service';
+import { EntitlementShadowCompareWorkerService } from './entitlement-shadow-compare.worker';
 
 @Module({
   imports: [OutboundEmailModule, BillingEntitlementResolverModule],
@@ -187,6 +188,7 @@ import { BillingStripeMetricsRefreshService } from './observability/billing-stri
     BillingDashboardKpiProducerService,
     BillingStripeMetricsService,
     BillingStripeMetricsRefreshService,
+    EntitlementShadowCompareWorkerService,
   ],
   exports: [
     BillingService,
