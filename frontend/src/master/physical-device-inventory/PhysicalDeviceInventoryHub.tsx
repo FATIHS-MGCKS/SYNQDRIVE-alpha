@@ -570,7 +570,8 @@ export function PhysicalDeviceInventoryHub({
               if (document.activeElement instanceof HTMLElement) {
                 drawerReturnFocusRef.current = document.activeElement;
               }
-              openDeviceDetail(row.id);
+              // Defer open so the opening click cannot hit the Radix sheet overlay as an outside dismiss.
+              window.setTimeout(() => openDeviceDetail(row.id), 0);
             }}
           />
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
