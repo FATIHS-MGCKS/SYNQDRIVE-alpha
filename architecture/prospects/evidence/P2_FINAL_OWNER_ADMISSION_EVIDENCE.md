@@ -44,4 +44,4 @@ Admission PR independent review: recorded in [`P2_OWNER_ADMISSION_INDEPENDENT_RE
 
 ## Activation
 
-**Effective:** admission documentation PR merged to `main` → see [`plans/PRS_PLAN_ADMISSION_RECORD.md`](../plans/PRS_PLAN_ADMISSION_RECORD.md) post-merge activation table.
+**Effective:** admission PR #2646 merged @ `d47cd2314`; post-merge autonomous execution attestation — [`P2_POST_MERGE_AUTONOMOUS_ACTIVATION_EVIDENCE.md`](P2_POST_MERGE_AUTONOMOUS_ACTIVATION_EVIDENCE.md) · [`plans/PRS_PLAN_ADMISSION_RECORD.md`](../plans/PRS_PLAN_ADMISSION_RECORD.md).
