@@ -6,9 +6,9 @@
     {
       "id": "PDI-PR-008-CLOSEOUT",
       "tasks": ["PDI-T-801"],
-      "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/TBD",
+      "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2885",
       "branch": "cursor/pdi-pr-008-closeout-a1b2",
-      "head_sha": "bce97d2c7750a0764798a09d963438cfcfc780cd",
+      "head_sha": "c9f94e9e2c85281bcf97cd2c728b615c1f8c2324",
       "ci_status": "pending"
     }
   ],
