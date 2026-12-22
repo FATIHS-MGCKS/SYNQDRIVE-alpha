@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "8f3e2a1b-4c5d-4e6f-9a8b-7c6d5e4f3a2b",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-22T14:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P3-U001",
+      "2026-12-22",
+      "Prospects / Acquisition Center (`AUDIT_IN_PROGRESS`)",
+      "[#2890](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2890)",
+      "unit **PRS-U-P3-001**; base `main` @ `c2c4c0440`; canonical prospect + research snapshot Prisma M1",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "First P3 implementation: additive research relations + `ProspectResearchSnapshot` (legacy flat columns retained)",
+      "[`P3_U001_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P3_U001_IMPLEMENTATION_EVIDENCE.md) · [`P3_U001_INDEPENDENT_ARCHITECTURE_REVIEW.md`](../../prospects/evidence/P3_U001_INDEPENDENT_ARCHITECTURE_REVIEW.md)",
+      "exact-head CI on PR HEAD; moi-ledger-validate layer-a+c",
+      "PRS-U-P3-002 legacy backfill"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P3_U001_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/evidence/P3_U001_INDEPENDENT_ARCHITECTURE_REVIEW.md",
+    "backend/prisma/migrations/20261222153000_prs_p3_u001_canonical_prospect_research_models/migration.sql",
+    "backend/prisma/schema.prisma"
+  ]
+}
