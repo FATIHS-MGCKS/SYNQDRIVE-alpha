@@ -43,7 +43,7 @@ describe('stripe-opd01-provider-evidence (ACC-F016-SMART-RETRY-EVIDENCE)', () =>
       evidence,
     });
 
-    expect(command.commandName).toBe('SyncProviderIdentifiers');
+    expect(command.commandName).toBe('MarkPastDue');
     expect(command.eventOrigin).toBe('WEBHOOK');
     expect(command.stripeEventId).toBe('evt_fail');
     expect(command.payload?.opd01ProviderSettlementEvidence).toMatchObject({
@@ -76,5 +76,14 @@ describe('stripe-opd01-provider-evidence (ACC-F016-SMART-RETRY-EVIDENCE)', () =>
     expect(evidence.evidenceType).toBe('PAYMENT_SETTLED');
     expect(evidence.providerRetryScheduled).toBe(false);
     expect(evidence.stripeSubscriptionId).toBe('sub_paid');
+
+    const paidCommand = buildOpd01ProviderSettlementEvidenceCommand({
+      organizationId,
+      billingSubscriptionId,
+      stripeSubscriptionId: 'sub_paid',
+      stripeEvent: event,
+      evidence,
+    });
+    expect(paidCommand.commandName).toBe('ClearPastDue');
   });
 });

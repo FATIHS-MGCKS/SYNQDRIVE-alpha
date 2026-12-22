@@ -10,7 +10,7 @@
 | Finding | Implementation |
 |---------|----------------|
 | STI-F016 | Documented Stripe Smart Retry as sole automatic retry authority; no STI dunning scheduler |
-| OPD-01 ingress | `stripe-opd01-provider-evidence.ts` + lifecycle adapter fanout on payment_failed / invoice.paid |
+| OPD-01 ingress | `stripe-opd01-provider-evidence.ts` + lifecycle adapter → `MarkPastDue` / `ClearPastDue` (SUB grace engine on main) |
 | Runtime flags | `STRIPE_OPD01_PROVIDER_EVIDENCE_ENABLED` (default on; set `false` to disable evidence fanout only) |
 
 ## Acceptance

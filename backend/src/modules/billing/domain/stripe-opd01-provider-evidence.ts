@@ -147,9 +147,15 @@ export function buildPaymentSettlementEvidenceFromInvoice(
   };
 }
 
+function resolveOpd01LifecycleCommandName(
+  evidenceType: Opd01ProviderSettlementEvidenceType,
+): 'MarkPastDue' | 'ClearPastDue' {
+  return evidenceType === 'PAYMENT_SETTLED' ? 'ClearPastDue' : 'MarkPastDue';
+}
+
 /**
- * OPD-01 ingress: provider-readonly facts + evidence payload via SUB lifecycle command ingress.
- * Command name `SyncProviderIdentifiers` avoids STI-local dunning/suspension; SUB grace consumes stored command payload.
+ * OPD-01 ingress: provider facts + evidence via SUB lifecycle commands (SUB-P2-PR-020 on main).
+ * `MarkPastDue` / `ClearPastDue` drive GraceStateService; STI does not suspend product access locally.
  */
 export function buildOpd01ProviderSettlementEvidenceCommand(input: {
   organizationId: string;
@@ -160,7 +166,7 @@ export function buildOpd01ProviderSettlementEvidenceCommand(input: {
 }): CbeLifecycleCommandV1 {
   const command: CbeLifecycleCommandV1 = {
     schemaVersion: 'cbe.lifecycle-command.v1',
-    commandName: 'SyncProviderIdentifiers',
+    commandName: resolveOpd01LifecycleCommandName(input.evidence.evidenceType),
     idempotencyKey: buildBillingOutboxIdempotencyKey([
       'stripe-opd01-provider-evidence',
       input.stripeEvent.id,

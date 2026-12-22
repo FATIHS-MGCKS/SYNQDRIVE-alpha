@@ -59,7 +59,7 @@ describe('JA-STI-06 OPD-01 provider evidence (ACC-JA-STI-06)', () => {
     expect(outcome.path).toBe('lifecycle');
     expect(lifecycle.ingestLifecycleCommand).toHaveBeenCalledWith(
       expect.objectContaining({
-        commandName: 'SyncProviderIdentifiers',
+        commandName: 'MarkPastDue',
         organizationId,
         billingSubscriptionId: 'a1b2c3d4-e5f6-4789-a012-3456789abcde',
       }),

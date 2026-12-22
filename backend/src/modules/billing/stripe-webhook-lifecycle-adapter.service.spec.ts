@@ -63,7 +63,7 @@ describe('StripeWebhookLifecycleAdapterService', () => {
     );
   });
 
-  it('ingests SyncProviderIdentifiers command for OPD-01 payment failure evidence', async () => {
+  it('ingests MarkPastDue command for OPD-01 payment failure evidence', async () => {
     (configService.get as jest.Mock).mockImplementation((key: string) => {
       if (key === 'stripe.webhookLifecycleAdapterEnabled') return true;
       if (key === 'stripe.opd01ProviderEvidenceEnabled') return true;
@@ -105,7 +105,7 @@ describe('StripeWebhookLifecycleAdapterService', () => {
     expect(outcome.path).toBe('lifecycle');
     expect(lifecycle.ingestLifecycleCommand).toHaveBeenCalledWith(
       expect.objectContaining({
-        commandName: 'SyncProviderIdentifiers',
+        commandName: 'MarkPastDue',
         payload: expect.objectContaining({
           opd01ProviderSettlementEvidence: expect.objectContaining({
             evidenceType: 'PAYMENT_FAILURE',
