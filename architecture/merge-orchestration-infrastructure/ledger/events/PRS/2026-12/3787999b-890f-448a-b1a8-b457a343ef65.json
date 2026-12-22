@@ -1,6 +1,6 @@
 {
   "schema": "moi.ledger.event.v1",
-  "event_id": "a1b2c3d4-e5f6-4789-a012-3456789abcde",
+  "event_id": "3787999b-890f-448a-b1a8-b457a343ef65",
   "workstream_id": "PRS",
   "occurred_at": "2026-12-22T17:40:00Z",
   "type": "MILESTONE",
