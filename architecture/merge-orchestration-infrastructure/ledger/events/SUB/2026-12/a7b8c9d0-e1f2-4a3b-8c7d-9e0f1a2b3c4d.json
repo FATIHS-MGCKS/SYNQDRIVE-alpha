@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a7b8c9d0-e1f2-4a3b-8c7d-9e0f1a2b3c4d",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-22T12:15:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P2-PR-014-TRIAL-SEMANTICS-OPEN",
+      "2026-12-22",
+      "Billing (SynqDrive SaaS)",
+      "(PR pending)",
+      "SUB-P2-PR-014 canonical commercial trial policy in backend/src/core/entitlements; billing snapshot trial fields + bridge productive gate; SUB-F-013; base main @ `0957acae`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "PH-B-BRIDGE; OD-CBE-P2-001; depends PR-010",
+      "[`CHANGE_RECORD_SUB_P2_PR_014_TRIAL_SEMANTICS_2026-12-22.md`](../../billing-saas/CHANGE_RECORD_SUB_P2_PR_014_TRIAL_SEMANTICS_2026-12-22.md)",
+      "exact-head CI on PR HEAD",
+      "Autonomous merge when exact-head CI green (V1.2)"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/CHANGE_RECORD_SUB_P2_PR_014_TRIAL_SEMANTICS_2026-12-22.md",
+    "backend/src/core/entitlements/commercial-trial-policy.ts",
+    "backend/src/modules/billing/domain/billing-entitlements.ts"
+  ],
+  "predecessor_event_id": "c9d8e7f6-a5b4-4c3d-9e8f-7a6b5c4d3e2f"
+}

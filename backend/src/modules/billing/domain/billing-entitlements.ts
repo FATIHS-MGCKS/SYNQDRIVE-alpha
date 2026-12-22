@@ -10,6 +10,11 @@ import {
   BillingSubscriptionItemStatus,
 } from '@prisma/client';
 import { isBillingAddonKey, mapProductSlugToBillingProductKind } from './mappers/billing-legacy.mappers';
+import {
+  billingAccessGrantsProductiveCommercialEntitlement,
+  isBillingCommercialTrialExpired,
+  isBillingCommercialTrialPeriod,
+} from '../../../core/entitlements/commercial-trial-policy';
 
 /** Central past-due grace period before entitlements are revoked. */
 export const BILLING_PAST_DUE_GRACE_PERIOD_DAYS = 7;
@@ -69,6 +74,14 @@ export interface BillingEntitlementSnapshot {
   addons: BillingAddonEntitlement[];
   gracePeriodEndsAt: string | null;
   inGracePeriod: boolean;
+  /** ISO end of commercial trial window when subscription is TRIALING. */
+  trialEndsAt: string | null;
+  /** Clock-valid commercial trial (billing TRIALING, trial end not reached). */
+  inCommercialTrial: boolean;
+  /**
+   * Paid/productive commercial entitlement — false during active trial; aligns Bridge with ACTIVE-only guards.
+   */
+  grantsProductiveCommercialAccess: boolean;
 }
 
 export interface BillingEntitlementContractItem {
@@ -176,6 +189,9 @@ export interface ResolvedEntitlementAccess {
   validTo: Date | null;
   gracePeriodEndsAt: Date | null;
   inGracePeriod: boolean;
+  trialEndsAt: Date | null;
+  inCommercialTrial: boolean;
+  grantsProductiveCommercialAccess: boolean;
 }
 
 export function resolveEntitlementAccess(
@@ -190,8 +206,13 @@ export function resolveEntitlementAccess(
       validTo: null,
       gracePeriodEndsAt: null,
       inGracePeriod: false,
+      trialEndsAt: null,
+      inCommercialTrial: false,
+      grantsProductiveCommercialAccess: false,
     };
   }
+
+  const subscriptionTrialEndAt = input.subscription.trialEndAt;
 
   const baseItem = input.items.find(
     (item) => item.itemRole === BillingSubscriptionItemRole.BASE_PLAN,
@@ -218,43 +239,85 @@ export function resolveEntitlementAccess(
       validTo: null,
       gracePeriodEndsAt: null,
       inGracePeriod: false,
+      trialEndsAt: subscriptionTrialEndAt,
+      inCommercialTrial: false,
+      grantsProductiveCommercialAccess: false,
     };
   }
 
-  if (subscriptionStatus === SubscriptionStatus.CANCELLED) {
+  const trialExpired =
+    subscriptionStatus === SubscriptionStatus.TRIALING &&
+    isBillingCommercialTrialExpired(subscriptionTrialEndAt, asOf);
+
+  const withTrialFields = (
+    core: Omit<
+      ResolvedEntitlementAccess,
+      'trialEndsAt' | 'inCommercialTrial' | 'grantsProductiveCommercialAccess'
+    >,
+  ): ResolvedEntitlementAccess => {
+    const inCommercialTrial = isBillingCommercialTrialPeriod({
+      accessStatus: core.status,
+      trialEndAt: subscriptionTrialEndAt,
+      asOf,
+    });
     return {
+      ...core,
+      trialEndsAt: subscriptionTrialEndAt,
+      inCommercialTrial,
+      grantsProductiveCommercialAccess:
+        core.active &&
+        billingAccessGrantsProductiveCommercialEntitlement(core.status, {
+          trialEndAt: subscriptionTrialEndAt,
+          asOf,
+        }),
+    };
+  };
+
+  if (trialExpired) {
+    return withTrialFields({
+      status: BillingEntitlementAccessStatus.INACTIVE,
+      active: false,
+      subscriptionStatus,
+      validTo: subscriptionTrialEndAt,
+      gracePeriodEndsAt: null,
+      inGracePeriod: false,
+    });
+  }
+
+  if (subscriptionStatus === SubscriptionStatus.CANCELLED) {
+    return withTrialFields({
       status: BillingEntitlementAccessStatus.INACTIVE,
       active: false,
       subscriptionStatus,
       validTo: input.subscription.endedAt ?? input.subscription.cancelAt,
       gracePeriodEndsAt: null,
       inGracePeriod: false,
-    };
+    });
   }
 
   if (subscriptionStatus === SubscriptionStatus.PAUSED) {
-    return {
+    return withTrialFields({
       status: BillingEntitlementAccessStatus.PAUSED,
       active: false,
       subscriptionStatus,
       validTo: null,
       gracePeriodEndsAt: null,
       inGracePeriod: false,
-    };
+    });
   }
 
   if (
     subscriptionStatus === SubscriptionStatus.DRAFT ||
     subscriptionStatus === SubscriptionStatus.INCOMPLETE
   ) {
-    return {
+    return withTrialFields({
       status: BillingEntitlementAccessStatus.INACTIVE,
       active: false,
       subscriptionStatus,
       validTo: null,
       gracePeriodEndsAt: null,
       inGracePeriod: false,
-    };
+    });
   }
 
   if (subscriptionStatus === SubscriptionStatus.CANCEL_SCHEDULED) {
@@ -263,14 +326,14 @@ export function resolveEntitlementAccess(
       input.subscription.currentPeriodEnd ??
       baseItem?.validTo ??
       null;
-    return {
+    return withTrialFields({
       status: BillingEntitlementAccessStatus.SCHEDULED_CANCEL,
       active: true,
       subscriptionStatus,
       validTo,
       gracePeriodEndsAt: null,
       inGracePeriod: false,
-    };
+    });
   }
 
   if (subscriptionStatus === SubscriptionStatus.PAST_DUE) {
@@ -278,55 +341,55 @@ export function resolveEntitlementAccess(
       input.subscription.currentPeriodEnd ?? input.subscription.updatedAt;
     const gracePeriodEndsAt = addUtcDays(graceStart, BILLING_PAST_DUE_GRACE_PERIOD_DAYS);
     if (asOf.getTime() <= gracePeriodEndsAt.getTime()) {
-      return {
+      return withTrialFields({
         status: BillingEntitlementAccessStatus.GRACE_PERIOD,
         active: true,
         subscriptionStatus,
         validTo: gracePeriodEndsAt,
         gracePeriodEndsAt,
         inGracePeriod: true,
-      };
+      });
     }
-    return {
+    return withTrialFields({
       status: BillingEntitlementAccessStatus.INACTIVE,
       active: false,
       subscriptionStatus,
       validTo: gracePeriodEndsAt,
       gracePeriodEndsAt,
       inGracePeriod: false,
-    };
+    });
   }
 
   if (subscriptionStatus === SubscriptionStatus.TRIALING) {
-    return {
+    return withTrialFields({
       status: BillingEntitlementAccessStatus.TRIALING,
       active: true,
       subscriptionStatus,
-      validTo: input.subscription.trialEndAt ?? baseItem?.validTo ?? null,
+      validTo: subscriptionTrialEndAt ?? baseItem?.validTo ?? null,
       gracePeriodEndsAt: null,
       inGracePeriod: false,
-    };
+    });
   }
 
   if (subscriptionStatus === SubscriptionStatus.ACTIVE) {
-    return {
+    return withTrialFields({
       status: BillingEntitlementAccessStatus.ACTIVE,
       active: true,
       subscriptionStatus,
       validTo: baseItem?.validTo ?? input.subscription.currentPeriodEnd,
       gracePeriodEndsAt: null,
       inGracePeriod: false,
-    };
+    });
   }
 
-  return {
+  return withTrialFields({
     status: BillingEntitlementAccessStatus.INACTIVE,
     active: false,
     subscriptionStatus,
     validTo: null,
     gracePeriodEndsAt: null,
     inGracePeriod: false,
-  };
+  });
 }
 
 export function resolveBillingEntitlements(
@@ -390,5 +453,8 @@ export function resolveBillingEntitlements(
     addons,
     gracePeriodEndsAt: access.gracePeriodEndsAt?.toISOString() ?? null,
     inGracePeriod: access.inGracePeriod,
+    trialEndsAt: access.trialEndsAt?.toISOString() ?? null,
+    inCommercialTrial: access.inCommercialTrial,
+    grantsProductiveCommercialAccess: access.grantsProductiveCommercialAccess,
   };
 }

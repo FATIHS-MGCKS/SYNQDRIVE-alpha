@@ -74,6 +74,27 @@ describe('ProductsService — CPA assign (SUB-P2-PR-011)', () => {
       expect(status).toBe(OrgProductStatus.TRIAL);
     });
 
+    it('uses TRIAL when billing contract is in commercial trial (SUB-F-013)', async () => {
+      resolver.resolve = jest.fn().mockResolvedValue({
+        organizationId: ORG,
+        source: BillingEntitlementSource.BILLING_CONTRACT,
+        active: true,
+        status: BillingEntitlementAccessStatus.TRIALING,
+        baseProduct: BillingProductKind.RENTAL,
+        trialEndsAt: '2026-08-01T00:00:00.000Z',
+        inCommercialTrial: true,
+        grantsProductiveCommercialAccess: false,
+        addons: [],
+      });
+      const status = await resolveCommercialAssignTargetStatus({
+        organizationId: ORG,
+        productSlug: ProductSlug.RENTAL,
+        billingResolver: resolver,
+        unifiedEnabled: true,
+      });
+      expect(status).toBe(OrgProductStatus.TRIAL);
+    });
+
     it('uses ACTIVE when billing contract active and product kind matches', async () => {
       resolver.resolve = jest.fn().mockResolvedValue({
         organizationId: ORG,
@@ -81,6 +102,7 @@ describe('ProductsService — CPA assign (SUB-P2-PR-011)', () => {
         active: true,
         status: BillingEntitlementAccessStatus.ACTIVE,
         baseProduct: BillingProductKind.RENTAL,
+        grantsProductiveCommercialAccess: true,
         addons: [],
       });
       const status = await resolveCommercialAssignTargetStatus({

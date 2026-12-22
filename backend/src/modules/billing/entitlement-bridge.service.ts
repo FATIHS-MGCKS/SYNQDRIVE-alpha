@@ -243,7 +243,7 @@ export function computeBridgeProductiveEntitlement(input: {
     };
   }
 
-  if (!billingSnapshot.active) {
+  if (!billingSnapshot.active || !billingSnapshot.grantsProductiveCommercialAccess) {
     reasonCodes.push(
       billingSnapshot.source === 'NONE'
         ? EntitlementBridgeReasonCode.NO_BILLING_CONTRACT
