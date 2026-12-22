@@ -20,6 +20,7 @@ import { CustomerDocumentsService } from '@modules/customers/customer-documents.
 import { CustomerTimelineService } from '@modules/customers/customer-timeline.service';
 import { StorageService } from '@shared/storage/storage.service';
 import { ORGANIZATION_PRODUCT_OPERATIONAL_ENTITLEMENT_STATUSES } from '@modules/products/entitlements/entitlements-policy';
+import { billingEntitlementResolverProductLicenseGuardStubProvider } from '@modules/products/testing/product-license-guard-nest.providers';
 
 const ORG_A = 'org-a';
 const ORG_B = 'org-b';
@@ -138,6 +139,7 @@ describe('Rental product license — HTTP enforcement (CustomersController sampl
         OrgScopingGuard,
         RolesGuard,
         ProductLicenseGuard,
+        billingEntitlementResolverProductLicenseGuardStubProvider(),
         { provide: PrismaService, useValue: prisma },
         { provide: CustomersService, useValue: { findAll: jest.fn().mockResolvedValue([]) } },
         { provide: CustomerDocumentsService, useValue: {} },

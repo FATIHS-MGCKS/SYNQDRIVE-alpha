@@ -23,6 +23,7 @@ import { BookingDocumentGenerationDispatcherService } from '@modules/documents/b
 import { LegalDocumentDeliveryEvidenceController } from '@modules/documents/legal-document-delivery-evidence.controller';
 import { LegalDocumentDeliveryEvidenceService } from '@modules/documents/legal-document-delivery-evidence.service';
 import { ORGANIZATION_PRODUCT_OPERATIONAL_ENTITLEMENT_STATUSES } from '@modules/products/entitlements/entitlements-policy';
+import { billingEntitlementResolverProductLicenseGuardStubProvider } from '@modules/products/testing/product-license-guard-nest.providers';
 
 const ORG_A = 'org-a';
 const ORG_B = 'org-b';
@@ -173,6 +174,7 @@ describe('Booking document routes — RENTAL product license HTTP enforcement', 
         PermissionsGuard,
         RolesGuard,
         ProductLicenseGuard,
+        billingEntitlementResolverProductLicenseGuardStubProvider(),
         { provide: PrismaService, useValue: prisma },
         { provide: BookingDocumentBundleService, useValue: { getBundleView: bundleGetBundleView } },
         {
@@ -201,6 +203,7 @@ describe('Booking document routes — RENTAL product license HTTP enforcement', 
         PermissionsGuard,
         RolesGuard,
         ProductLicenseGuard,
+        billingEntitlementResolverProductLicenseGuardStubProvider(),
         { provide: PrismaService, useValue: prisma },
         {
           provide: LegalDocumentDeliveryEvidenceService,

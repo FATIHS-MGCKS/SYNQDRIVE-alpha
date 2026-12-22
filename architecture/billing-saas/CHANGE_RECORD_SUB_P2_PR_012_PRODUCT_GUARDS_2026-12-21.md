@@ -27,7 +27,7 @@ Close guard plane gap: productive Rental APIs must respect license term expiry a
 
 - `npx jest product-license.guard.spec fleet-product-license.inventory.spec`
 - `bash architecture/scripts/validate-module-registry.sh`
-- `bash architecture/merge-orchestration-infrastructure/scripts/moi-ledger-validate.sh` (layer-a)
+- `node architecture/scripts/moi/moi-ledger-validate.mjs` (layer-a)
 
 ## Non-effects
 

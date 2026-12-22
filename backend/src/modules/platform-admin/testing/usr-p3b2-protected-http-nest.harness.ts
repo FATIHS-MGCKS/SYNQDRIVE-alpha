@@ -34,6 +34,7 @@ import { RolesGuard } from '@shared/auth/roles.guard';
 import { UserAccessAuthorityService } from '@shared/auth/user-access-authority.service';
 import { PrismaService } from '@shared/database/prisma.service';
 import { ProductLicenseGuard } from '@shared/guards/product-license.guard';
+import { billingEntitlementResolverProductLicenseGuardStubProvider } from '@modules/products/testing/product-license-guard-nest.providers';
 import { StationScopeGuard } from '@shared/guards/station-scope.guard';
 import { StationAccessService } from '@shared/stations/station-access.service';
 
@@ -84,6 +85,7 @@ export async function createUsrP3b2ProtectedBookingsHttpApp(
       RolesGuard,
       OrgScopingGuard,
       ProductLicenseGuard,
+      billingEntitlementResolverProductLicenseGuardStubProvider(),
       PermissionsGuard,
       StationAccessService,
       BookingPickupGateAuditService,
@@ -175,6 +177,7 @@ export async function createUsrP3b2ProtectedStationsHttpApp(
       RolesGuard,
       OrgScopingGuard,
       ProductLicenseGuard,
+      billingEntitlementResolverProductLicenseGuardStubProvider(),
       PermissionsGuard,
       StationScopeGuard,
       StationsV2FeatureGuard,
