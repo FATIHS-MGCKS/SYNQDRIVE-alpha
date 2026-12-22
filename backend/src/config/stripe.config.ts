@@ -11,6 +11,7 @@ import {
 import {
   DEFAULT_STRIPE_WEBHOOK_TOLERANCE_SECONDS,
   resolveStripeWebhookLifecycleAdapterEnabled,
+  resolveStripeOpd01ProviderEvidenceEnabled,
   resolveStripeWebhookMappingRetryEnabled,
   resolveStripeWebhookReplayEnabled,
 } from '@shared/stripe/stripe-webhook-security.util';
@@ -78,6 +79,9 @@ export default registerAs('stripe', () => {
     ),
     webhookLifecycleAdapterEnabled: resolveStripeWebhookLifecycleAdapterEnabled(
       process.env.STRIPE_WEBHOOK_LIFECYCLE_ADAPTER_ENABLED,
+    ),
+    opd01ProviderEvidenceEnabled: resolveStripeOpd01ProviderEvidenceEnabled(
+      process.env.STRIPE_OPD01_PROVIDER_EVIDENCE_ENABLED,
     ),
     connectWebhookConfigured: Boolean(connectWebhookSecret),
     environment: environment.explicitEnvironment ?? environment.runtimeEnvironment,

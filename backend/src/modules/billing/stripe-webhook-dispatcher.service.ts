@@ -20,6 +20,11 @@ import { StripeWebhookLifecycleAdapterService } from './stripe-webhook-lifecycle
 import { buildStripeSubscriptionDisplayContract } from './domain/mappers/stripe-subscription-status.mapper';
 import { resolveSubscriptionChangedOutboxAggregateId } from './domain/billing-outbox';
 import { resolveStripeInvoiceSubscriptionId } from './domain/stripe-invoice-mirror';
+import {
+  buildPaymentFailureEvidenceFromInvoice,
+  buildPaymentFailureEvidenceFromPaymentIntent,
+  buildPaymentSettlementEvidenceFromInvoice,
+} from './domain/stripe-opd01-provider-evidence';
 
 export interface StripeWebhookDispatchContext {
   event: Stripe.Event;
@@ -396,6 +401,12 @@ export class StripeWebhookDispatcherService {
       });
     }
 
+    if (event.type === 'invoice.payment_failed') {
+      await this.emitOpd01EvidenceFromInvoice(invoice, organizationId, event, 'failure');
+    } else if (event.type === 'invoice.paid') {
+      await this.emitOpd01EvidenceFromInvoice(invoice, organizationId, event, 'settlement');
+    }
+
     return { outcome: 'processed', organizationId };
   }
 
@@ -406,7 +417,58 @@ export class StripeWebhookDispatcherService {
   ): Promise<StripeWebhookDispatchResult> {
     await this.paymentLedger.mirrorPaymentIntent(paymentIntent, organizationId, event.id);
     await this.stripeAdapter.syncPaymentMethods(organizationId);
+
+    if (event.type === 'payment_intent.payment_failed') {
+      let evidence = buildPaymentFailureEvidenceFromPaymentIntent(paymentIntent, event);
+      let stripeSubscriptionId = evidence.stripeSubscriptionId;
+      const stripeInvoiceId = evidence.stripeInvoiceId;
+      if (!stripeSubscriptionId && stripeInvoiceId) {
+        const stripe = getStripeClient(this.configService.get<string>('stripe.secretKey'));
+        if (stripe) {
+          try {
+            const invoice = await stripe.invoices.retrieve(stripeInvoiceId);
+            evidence = buildPaymentFailureEvidenceFromInvoice(invoice, event);
+            stripeSubscriptionId = evidence.stripeSubscriptionId;
+          } catch (error) {
+            this.logger.warn(
+              `OPD-01 evidence could not load invoice ${stripeInvoiceId} for ${event.id}: ${String(error)}`,
+            );
+          }
+        }
+      }
+      await this.webhookLifecycleAdapter.emitOpd01ProviderSettlementEvidence({
+        organizationId,
+        stripeSubscriptionId,
+        stripeEvent: event,
+        evidence,
+      });
+    }
+
     return { outcome: 'processed', organizationId };
+  }
+
+  private async emitOpd01EvidenceFromInvoice(
+    invoice: Stripe.Invoice,
+    organizationId: string,
+    event: Stripe.Event,
+    kind: 'failure' | 'settlement',
+  ): Promise<void> {
+    const stripeSubscriptionId = resolveStripeInvoiceSubscriptionId(invoice);
+    const evidence =
+      kind === 'failure'
+        ? buildPaymentFailureEvidenceFromInvoice(invoice, event)
+        : buildPaymentSettlementEvidenceFromInvoice(invoice, event);
+
+    const outcome = await this.webhookLifecycleAdapter.emitOpd01ProviderSettlementEvidence({
+      organizationId,
+      stripeSubscriptionId,
+      stripeEvent: event,
+      evidence,
+    });
+
+    if (outcome.path === 'unresolved') {
+      this.logger.warn(`OPD-01 evidence unresolved for ${event.id}: ${outcome.message}`);
+    }
   }
 
   private async handleChargeRefunded(
