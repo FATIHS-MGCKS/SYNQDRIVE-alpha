@@ -2,16 +2,7 @@
   "schema": "pdi.execution_state.v1",
   "admitted_plan_sha": "eda00ed23694c6240b9de27973a5c78bdbd6cf03",
   "current_phase": "PDI-P8",
-  "open_prs": [
-    {
-      "id": "PDI-PR-008-CLOSEOUT",
-      "tasks": ["PDI-T-801"],
-      "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2885",
-      "branch": "cursor/pdi-pr-008-closeout-a1b2",
-      "head_sha": "bdda3e203b6ad4c826a3aac37315511cfd7f8762",
-      "ci_status": "green"
-    }
-  ],
+  "open_prs": [],
   "completed_prs": [
     {
       "id": "PDI-PR-003A-F008",
@@ -60,6 +51,12 @@
       "tasks": ["PDI-T-701"],
       "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2882",
       "merge_sha": "e85b38d9fe53a39b92290c3994d098a3b701bbf2"
+    },
+    {
+      "id": "PDI-PR-008-CLOSEOUT",
+      "tasks": ["PDI-T-801"],
+      "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2885",
+      "merge_sha": "548070c333ad527fc089a2ef20b9fabd7b08ba1a"
     }
   ],
   "blocking_findings": [],
@@ -68,17 +65,19 @@
     "PDI-TD-IAM-MFA-001": "INTEL_READ_STEP_UP_WIRED_MASTER_AUDIT_EXPORT; GA_CERT_REQUIRES_IAM_FORMAL_ATTESTATION",
     "PDI-TD-VO-SEARCH-001": "PDI_VEHICLE_INSTALL_SEARCH_ENDPOINT_SHIPPED_VO_DELEGATE"
   },
-  "last_main_verified_sha": "e85b38d9fe53a39b92290c3994d098a3b701bbf2",
+  "last_main_verified_sha": "548070c333ad527fc089a2ef20b9fabd7b08ba1a",
   "coordinator_agent_id": "bc-01a2965e-ad5f-72e2-b9ba-6a6d8d37705d",
   "normative_bundle_sha256": "9171603406d4e609f24353696ca41f241bd86e3ee87f852b95c8804803d4fcf1",
-  "normative_bundle_verified": "unchanged; zero diffs in 14-file manifest on branch base",
+  "normative_bundle_verified": "unchanged @ main 548070c33; zero diffs in 14-file manifest",
   "limitation_notes": [
+    "CERTIFIED_REPOSITORY_SCOPE satisfied on main @ merge 548070c33 (#2885); independent final review PASS recorded; does not imply deploy or production activation.",
+    "PRODUCTION_VERIFIED remains NOT_STARTED (F-016 handoff; no production VPS audit performed).",
+    "Registry coverage remains AUDIT_IN_PROGRESS per OD-PDI-005 until F-016 read-only production evidence.",
     "Intelligence panel GA certification still requires IAM formal attestation per lifecycle definitions.",
     "P7 Playwright uses API mocks; production path validation remains separate.",
-    "DEFERRED_CI_WIRE: P7 spec not in GitHub Actions workflows; Owner attestation 2026-12-22; P8 documents deferral without workflow edits.",
-    "CERTIFIED_REPOSITORY_SCOPE pending P8 independent review PASS and exact-HEAD CI on PDI-PR-008.",
+    "DEFERRED_CI_WIRE: P7 spec not in GitHub Actions workflows; Owner attestation 2026-12-22; no workflow edits on P8 closeout.",
     "Coordinator merges when gates pass; worker does not merge.",
     "Hub drift/owner-platform filters are page-local until list API query support."
   ],
-  "updated_at": "2026-12-22T12:20:00Z"
+  "updated_at": "2026-12-22T13:20:00Z"
 }

@@ -1,16 +1,16 @@
 # PDI-P8 — Repository certification closeout record
 
-**Task:** PDI-T-801 · **PR:** PDI-PR-008-CLOSEOUT · **Branch:** `cursor/pdi-pr-008-closeout-a1b2`  
-**Base `origin/main`:** `e85b38d9fe53a39b92290c3994d098a3b701bbf2` (merge #2882)  
+**Task:** PDI-T-801 · **PR:** PDI-PR-008-CLOSEOUT · **Merge:** [#2885](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2885)  
+**`main` merge SHA:** `548070c333ad527fc089a2ef20b9fabd7b08ba1a`  
 **Admitted plan pin:** `eda00ed23694c6240b9de27973a5c78bdbd6cf03`  
-**Normative bundle:** `PLAN_BUNDLE_SHA256=9171603406d4e609f24353696ca41f241bd86e3ee87f852b95c8804803d4fcf1` (verified unchanged @ branch base)
+**Normative bundle:** `PLAN_BUNDLE_SHA256=9171603406d4e609f24353696ca41f241bd86e3ee87f852b95c8804803d4fcf1` (verified unchanged @ main post-merge)
 
 ## Lifecycle verdict (honest)
 
-| Term | Status @ PR open |
-|------|------------------|
-| **IMPLEMENTATION_COMPLETE** | **YES** — all **13** tasks in [`PDI_IMPLEMENTATION_TASK_INVENTORY.md`](../plans/PDI_IMPLEMENTATION_TASK_INVENTORY.md) delivered through merged PDI-PR-003A…007; PDI-T-801 completes on this PR |
-| **CERTIFIED_REPOSITORY_SCOPE** | **PENDING** — requires [`PDI_P8_INDEPENDENT_FINAL_CLOSEOUT_REVIEW.md`](PDI_P8_INDEPENDENT_FINAL_CLOSEOUT_REVIEW.md) **PASS** + mandatory exact-HEAD CI on this PR HEAD |
+| Term | Status @ main `548070c33` |
+|------|---------------------------|
+| **IMPLEMENTATION_COMPLETE** | **YES** — all **13** tasks in [`PDI_IMPLEMENTATION_TASK_INVENTORY.md`](../plans/PDI_IMPLEMENTATION_TASK_INVENTORY.md) delivered; PDI-T-801 merged #2885 |
+| **CERTIFIED_REPOSITORY_SCOPE** | **YES** — independent final review **PASS** on PR HEAD `3ad8d449…` + exact-HEAD CI 27/27 terminal green; recorded in [`PDI_P8_INDEPENDENT_FINAL_CLOSEOUT_REVIEW.md`](PDI_P8_INDEPENDENT_FINAL_CLOSEOUT_REVIEW.md). **Limits:** registry coverage remains **`AUDIT_IN_PROGRESS`** (OD-PDI-005); **`PRODUCTION_VERIFIED`** **NOT_STARTED**; not deploy/production activation |
 | **PRODUCTION_VERIFIED** | **NOT_STARTED** — see [`PDI_P8_PRODUCTION_HANDOFF.md`](PDI_P8_PRODUCTION_HANDOFF.md) |
 
 ## Mandatory dependency holds (not waived)
@@ -33,8 +33,8 @@ Forbidden: equating repository merge with production activation or `AUTHORITY_AC
 | MOI fragments-only | Layer (a) validate + `moi-ledger-pr-policy` on PR diff |
 | Normative bundle immutable | Zero plan-file diffs; digest match above |
 | P7 Playwright (T-701) | Merged #2882; local/evidence + Owner attestation; **DEFERRED_CI_WIRE** documented |
-| Independent final review | Distinct agent — see review artifact |
-| Exact-HEAD CI | Mandatory on PDI-PR-008 HEAD before merge |
+| Independent final review | **PASS** — reviewer `bc-8f056aba-6770-5000-a9a1-6bb80539d4f7` @ `3ad8d449…` |
+| Exact-HEAD CI | **PASS** — 27 checks terminal green on PR HEAD before merge |
 
 ## Blocking findings
 

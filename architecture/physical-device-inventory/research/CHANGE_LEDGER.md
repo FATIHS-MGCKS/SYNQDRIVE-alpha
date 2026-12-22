@@ -21,3 +21,4 @@
 | 2026-12-22 | **PDI-P7 / PDI-PR-007-CERT** — PDI-T-701 Playwright hub/drawer certification; execution state P7; drawer `data-testid`; closes F-015 Playwright partial | `frontend/e2e/master-physical-device-inventory-p7-cert.spec.ts`, `master-pdi-p7-fixtures.ts`, evidence + MOI fragment |
 | 2026-12-22 | **PDI-P7 merged** — PR #2882 → main `e85b38d9fe53a39b92290c3994d098a3b701bbf2` | Merged implementation |
 | 2026-12-22 | **PDI-P8 / PDI-PR-008-CLOSEOUT** — PDI-T-801 repository certification closeout; evidence index; production handoff (F-016); DEFERRED_CI_WIRE; MOI fragment | `architecture/physical-device-inventory/evidence/PDI_P8_*`, `PDI_EXECUTION_STATE.json`, ledger fragment |
+| 2026-12-22 | **PDI-P8 merged** — PR #2885 → main `548070c333ad527fc089a2ef20b9fabd7b08ba1a`; `CERTIFIED_REPOSITORY_SCOPE` on main; independent review PASS in-repo | Governance reconciliation |
