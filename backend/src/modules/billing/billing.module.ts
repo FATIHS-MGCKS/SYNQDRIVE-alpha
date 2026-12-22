@@ -59,6 +59,7 @@ import { BillingCommandOrchestratorService } from './billing-command-orchestrato
 import { BillingDomainEventOutboxService } from './billing-domain-event-outbox.service';
 import { BillingDomainEventOutboxRepository } from './billing-domain-event-outbox.repository';
 import { BillingDomainEventOutboxProcessorService } from './billing-domain-event-outbox.processor.service';
+import { BillingDomainEventOutboxReplayService } from './billing-domain-event-outbox-replay.service';
 import { BillingDomainEventOutboxWorkerService } from './billing-domain-event-outbox.worker.service';
 import { BillingStripeCatalogV2OutboxProcessorService } from './billing-stripe-catalog-v2-outbox.processor.service';
 import { BillingStripeCatalogV2OutboxWorkerService } from './billing-stripe-catalog-v2-outbox.worker.service';
@@ -157,6 +158,7 @@ import { BillingStripeMetricsRefreshService } from './observability/billing-stri
     BillingDomainEventOutboxService,
     BillingDomainEventOutboxRepository,
     BillingDomainEventOutboxProcessorService,
+    BillingDomainEventOutboxReplayService,
     BillingDomainEventOutboxWorkerService,
     BillingStripeCatalogV2OutboxProcessorService,
     BillingStripeCatalogV2OutboxWorkerService,
@@ -237,6 +239,7 @@ import { BillingStripeMetricsRefreshService } from './observability/billing-stri
     BillingDomainEventOutboxService,
     BillingDomainEventOutboxRepository,
     BillingDomainEventOutboxProcessorService,
+    BillingDomainEventOutboxReplayService,
     BillingDomainEventOutboxWorkerService,
     BillingStripeCatalogV2OutboxProcessorService,
     BillingStripeCatalogV2OutboxWorkerService,

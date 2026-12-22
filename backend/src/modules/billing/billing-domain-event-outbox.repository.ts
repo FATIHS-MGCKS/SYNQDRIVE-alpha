@@ -9,6 +9,7 @@ import {
   BILLING_OUTBOX_BATCH_SIZE,
   BILLING_OUTBOX_DEFAULT_CONSUMER_ID,
   BILLING_OUTBOX_EMAIL_CONSUMER_ID,
+  BILLING_OUTBOX_PRIMARY_CONSUMER_ID,
   BILLING_OUTBOX_MAX_RETRIES,
   computeBillingOutboxNextRetryAt,
   truncateBillingOutboxError,
@@ -348,11 +349,45 @@ export class BillingDomainEventOutboxRepository {
     return { rows: rows.map((row) => ({ ...row, outboundEmail: row.outboundEmails[0] ?? null })), total };
   }
 
-  async requeueDeadLetterDelivery(deliveryId: string) {
+  async findDeliveryById(deliveryId: string) {
+    return this.prisma.billingDomainEventOutboxDelivery.findUnique({
+      where: { id: deliveryId },
+      include: { outboxEvent: true },
+    });
+  }
+
+  async claimPrimaryDeadLetterDeliveryForReplay(deliveryId: string, lockOwner: string) {
+    const now = new Date();
     const result = await this.prisma.billingDomainEventOutboxDelivery.updateMany({
       where: {
         id: deliveryId,
-        consumerId: BILLING_OUTBOX_EMAIL_CONSUMER_ID,
+        consumerId: BILLING_OUTBOX_PRIMARY_CONSUMER_ID,
+        status: BillingDomainEventOutboxDeliveryStatus.DEAD_LETTER,
+      },
+      data: {
+        status: BillingDomainEventOutboxDeliveryStatus.PROCESSING,
+        lockOwner,
+        lockedAt: now,
+        retryCount: 0,
+        nextRetryAt: null,
+        lastError: null,
+        deliveredAt: null,
+      },
+    });
+    if (result.count === 0) {
+      return null;
+    }
+    return this.findDeliveryById(deliveryId);
+  }
+
+  async requeueDeadLetterDelivery(
+    deliveryId: string,
+    consumerId: string = BILLING_OUTBOX_EMAIL_CONSUMER_ID,
+  ) {
+    const result = await this.prisma.billingDomainEventOutboxDelivery.updateMany({
+      where: {
+        id: deliveryId,
+        consumerId,
         status: BillingDomainEventOutboxDeliveryStatus.DEAD_LETTER,
       },
       data: {

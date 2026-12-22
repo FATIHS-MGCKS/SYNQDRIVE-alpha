@@ -22,6 +22,7 @@ export type StripeCatalogMappingErrorCode =
 export const STRIPE_LEGACY_DEFAULT_PRICE_ENV = 'STRIPE_DEFAULT_PRICE_ID' as const;
 
 export const STRIPE_PRESENTATION_PER_UNIT = 'recurring_per_unit' as const;
+export const STRIPE_PRESENTATION_TIERED = 'recurring_tiered' as const;
 
 /** Historic rows and connects without verified authenticated account identity (F08; no guessing). */
 export const STRIPE_CATALOG_HISTORIC_ACCOUNT_ID = 'UNVERIFIED' as const;

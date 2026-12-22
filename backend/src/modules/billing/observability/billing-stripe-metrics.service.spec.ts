@@ -24,6 +24,7 @@ describe('BillingStripeMetricsService (STI-P2-PR-020 scaffold)', () => {
     metrics.recordReconciliationSubscriptionScan(0.08);
     metrics.recordReconciliationDrift('QUANTITY_MISMATCH');
     metrics.recordOutboundSyncPrevented('origin_guard');
+    metrics.recordOutboxReplay('delivered');
     metrics.recordWebhookIngest('foo/bar\x00baz', 'ok');
 
     const json = await tripMetrics.registry.getMetricsAsJSON();
@@ -44,6 +45,7 @@ describe('BillingStripeMetricsService (STI-P2-PR-020 scaffold)', () => {
         'synqdrive_billing_reconciliation_subscription_scan_seconds',
         'synqdrive_billing_reconciliation_drift_total',
         'synqdrive_billing_stripe_outbound_sync_prevented_total',
+        'synqdrive_billing_domain_event_outbox_replay_total',
       ]),
     );
   });

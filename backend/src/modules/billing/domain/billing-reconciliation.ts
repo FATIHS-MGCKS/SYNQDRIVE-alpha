@@ -35,8 +35,8 @@ export const BILLING_RECONCILIATION_STUCK_WEBHOOK_MIN_AGE_MS = 15 * 60 * 1000;
 export const BILLING_RECONCILIATION_MAX_RETRIES = 3;
 
 /**
- * STI-F027 scaffold — reconciliation batch p95 SLO (milliseconds).
- * Measurable closure (batch tuning + ACC-F027-PERF-P95) completes with STI-P2-PR-018.
+ * STI-F027 — reconciliation batch p95 SLO (milliseconds).
+ * Batch histogram + per-subscription scan hooks feed ACC-F027-PERF-P95 observability.
  */
 export const BILLING_RECONCILIATION_BATCH_P95_TARGET_MS = 30_000;
 
@@ -69,6 +69,8 @@ export interface BillingReconciliationLocalItem {
   stripeMode: BillingStripeMode | null;
   validTo: Date | null;
   expectedStripePriceId: string | null;
+  /** STI-F017: legacy flat price-book Stripe ids acceptable for multi-tier local schedules. */
+  acceptableStripePriceIds?: string[];
 }
 
 export interface BillingReconciliationLocalDiscount {
@@ -167,6 +169,38 @@ export interface BillingReconciliationDriftFinding {
   autoFixable: boolean;
   idempotencyKey: string;
   stripeMode: BillingStripeMode | null;
+}
+
+/**
+ * STI-F017 (ACC-F017-TIER-FLAT) — P1R tier schedules may legitimately use flat Stripe per_unit prices
+ * via legacy price-book mappings while catalog v2 mappings reference tiered prices.
+ */
+export function buildTierFlatReconciliationAcceptableStripePriceIds(input: {
+  localTierCount: number;
+  catalogStripePriceId: string | null;
+  legacyPriceBookStripePriceId: string | null;
+}): string[] {
+  if (input.localTierCount <= 1) {
+    return [];
+  }
+  const legacy = input.legacyPriceBookStripePriceId?.trim() || null;
+  const catalog = input.catalogStripePriceId?.trim() || null;
+  if (!legacy || legacy === catalog) {
+    return [];
+  }
+  return [legacy];
+}
+
+export function isBillingReconciliationStripePriceMatch(input: {
+  expectedStripePriceId: string;
+  actualStripePriceId: string;
+  acceptableStripePriceIds?: string[] | null;
+}): boolean {
+  if (input.expectedStripePriceId === input.actualStripePriceId) {
+    return true;
+  }
+  const alternates = input.acceptableStripePriceIds ?? [];
+  return alternates.includes(input.actualStripePriceId);
 }
 
 export function buildBillingReconciliationDriftIdempotencyKey(input: {
@@ -359,7 +393,11 @@ export function detectBillingReconciliationDrift(
 
     if (
       localItem.expectedStripePriceId &&
-      stripeItem.priceId !== localItem.expectedStripePriceId
+      !isBillingReconciliationStripePriceMatch({
+        expectedStripePriceId: localItem.expectedStripePriceId,
+        actualStripePriceId: stripeItem.priceId,
+        acceptableStripePriceIds: localItem.acceptableStripePriceIds,
+      })
     ) {
       findings.push(
         buildFinding({

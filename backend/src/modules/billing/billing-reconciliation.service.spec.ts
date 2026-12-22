@@ -93,6 +93,18 @@ describe('BillingReconciliationService', () => {
         paymentMethods.filter((row) => row.organizationId === where.organizationId),
       ),
     },
+    billingPriceVersion: {
+      findMany: jest.fn(async ({ where }: any) =>
+        (where.id?.in ?? []).map((id: string) => ({
+          id,
+          priceBookId: 'pb-1',
+          _count: { tiers: 1 },
+        })),
+      ),
+    },
+    billingStripePriceMapping: {
+      findMany: jest.fn(async () => []),
+    },
     stripeWebhookEvent: {
       findMany: jest.fn(async () => webhooks),
       updateMany: jest.fn(async () => ({ count: 1 })),

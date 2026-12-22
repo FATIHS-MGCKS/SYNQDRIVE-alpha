@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a3c7e1f2-8b4d-4a9e-9c1d-2e3f4a5b6c7d",
+  "workstream_id": "STI",
+  "occurred_at": "2026-12-22T00:20:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "STI-P2-PR-018-RECON-DLQ-PUSH-OPEN",
+      "2026-12-21",
+      "Stripe Integration (billing-saas)",
+      "(PR [#2879](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2879) pending)",
+      "STI-P2-PR-018 PH-6-RECON: F017 tier→flat recon parity; F018 primary outbox DLQ replay; F020 push-stripe; F027 closure; branch `cursor/sti-p2-pr-018-recon-dlq-push-3535`; baseline CBE-GATE-SF1 @ `1d962130`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "Tier→flat WRONG_PRICE_ID parity; authorized billing.primary DLQ replay; admin pull vs push stripe workflow",
+      "[`CHANGE_RECORD_STI_P2_PR_018_RECON_DLQ_PUSH_2026-12-21.md`](../../billing-saas/CHANGE_RECORD_STI_P2_PR_018_RECON_DLQ_PUSH_2026-12-21.md)",
+      "backend jest ACC-F017/F018/F020 + MOI fragment render",
+      "Coordinator merge when CI green (V1.2); no merge_pr from worker token"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/CHANGE_RECORD_STI_P2_PR_018_RECON_DLQ_PUSH_2026-12-21.md",
+    "architecture/billing-saas/audits/stripe-integration/STI_P2_EXECUTION_PHASE_REGISTER.json"
+  ]
+}

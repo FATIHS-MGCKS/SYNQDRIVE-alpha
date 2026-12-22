@@ -6,7 +6,7 @@
 
 ## Scope (scaffold only)
 
-Full **F027** p95 / batch-tuning closure remains **STI-P2-PR-018**.
+**F027** measurable acceptance (batch histogram + p95 target) closes with **STI-P2-PR-018** (this PR landed the metric scaffold).
 
 | Area | Change |
 |------|--------|
