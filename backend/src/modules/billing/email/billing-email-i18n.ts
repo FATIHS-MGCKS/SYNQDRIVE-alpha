@@ -1,6 +1,110 @@
 import { BillingDomainEventType } from '../domain/billing-domain.events';
+import { opd01DunningReminderEventType } from './opd01-dunning-notification.pure';
+import { OPD01_REMINDER_MILESTONE_DAYS } from '../dunning/opd01-dunning.registry';
 
 export type BillingEmailLocale = 'de' | 'en';
+
+function opd01DeSubjects(): Record<string, string> {
+  const subjects: Record<string, string> = {};
+  for (const day of OPD01_REMINDER_MILESTONE_DAYS) {
+    const key = opd01DunningReminderEventType(day);
+    if (day === 0) {
+      subjects[key] = 'Zahlung fehlgeschlagen – Kulanzfrist gestartet';
+    } else if (day === 14) {
+      subjects[key] = 'SynqDrive: produktiver Zugriff ausgesetzt';
+    } else if (day === 12) {
+      subjects[key] = 'Letzte Zahlungserinnerung vor Zugriffssperre';
+    } else {
+      subjects[key] = 'Erinnerung: offene SynqDrive-Abrechnung';
+    }
+  }
+  return subjects;
+}
+
+function opd01DeBodies(): Record<string, { intro: string; nextStep: string }> {
+  const bodies: Record<string, { intro: string; nextStep: string }> = {};
+  for (const day of OPD01_REMINDER_MILESTONE_DAYS) {
+    const key = opd01DunningReminderEventType(day);
+    if (day === 0) {
+      bodies[key] = {
+        intro:
+          'Die Zahlung für Ihr SynqDrive-Abonnement konnte nicht verarbeitet werden. Die 14-tägige Kulanzfrist hat begonnen.',
+        nextStep:
+          'Aktualisieren Sie bitte Ihre Zahlungsmethode oder begleichen Sie den offenen Betrag.',
+      };
+    } else if (day === 14) {
+      bodies[key] = {
+        intro:
+          'Die 14-tägige Kulanzfrist ist abgelaufen. Der produktive Zugriff wurde gemäß Richtlinie ausgesetzt.',
+        nextStep:
+          'Begleichen Sie den offenen Betrag oder kontaktieren Sie den Support, um den Zugriff wiederherzustellen.',
+      };
+    } else if (day === 12) {
+      bodies[key] = {
+        intro:
+          'Dies ist die letzte Erinnerung vor der standardmäßigen Zugriffssperre nach 14 Kalendertagen.',
+        nextStep:
+          'Bitte handeln Sie jetzt, um eine Unterbrechung zu vermeiden.',
+      };
+    } else {
+      bodies[key] = {
+        intro: 'Es gibt weiterhin einen offenen Saldo zu Ihrem SynqDrive-Abonnement.',
+        nextStep:
+          'Prüfen Sie Ihre Zahlungsmethode und begleichen Sie offene Beträge in den Abrechnungseinstellungen.',
+      };
+    }
+  }
+  return bodies;
+}
+
+function opd01EnSubjects(): Record<string, string> {
+  const subjects: Record<string, string> = {};
+  for (const day of OPD01_REMINDER_MILESTONE_DAYS) {
+    const key = opd01DunningReminderEventType(day);
+    if (day === 0) {
+      subjects[key] = 'Payment failed – grace period started';
+    } else if (day === 14) {
+      subjects[key] = 'SynqDrive: productive access suspended';
+    } else if (day === 12) {
+      subjects[key] = 'Final payment reminder before access suspension';
+    } else {
+      subjects[key] = 'Reminder: outstanding SynqDrive billing';
+    }
+  }
+  return subjects;
+}
+
+function opd01EnBodies(): Record<string, { intro: string; nextStep: string }> {
+  const bodies: Record<string, { intro: string; nextStep: string }> = {};
+  for (const day of OPD01_REMINDER_MILESTONE_DAYS) {
+    const key = opd01DunningReminderEventType(day);
+    if (day === 0) {
+      bodies[key] = {
+        intro:
+          'We could not process the payment for your SynqDrive subscription. The 14-calendar-day grace period has started.',
+        nextStep: 'Please update your payment method or settle the outstanding balance.',
+      };
+    } else if (day === 14) {
+      bodies[key] = {
+        intro:
+          'The 14-calendar-day grace period has ended. Productive access has been suspended per policy.',
+        nextStep: 'Settle the balance or contact support to restore access.',
+      };
+    } else if (day === 12) {
+      bodies[key] = {
+        intro:
+          'This is the final reminder before standard access suspension after 14 calendar days.',
+        nextStep: 'Please act now to avoid an interruption.',
+      };
+    } else {
+      bodies[key] = {
+        intro: 'There is still an outstanding balance on your SynqDrive subscription.',
+        nextStep: 'Review your payment method and settle balances in billing settings.',
+      };
+    }
+  }
+  return bodies;
+}
 
 export interface BillingEmailStrings {
   greeting: string;
@@ -53,6 +157,7 @@ const DE: BillingEmailStrings = {
     [BillingDomainEventType.INVOICE_OVERDUE]: 'Rechnung überfällig',
     [BillingDomainEventType.REFUND_CREATED]: 'Rückerstattung verarbeitet',
     [BillingDomainEventType.CREDIT_NOTE_CREATED]: 'Gutschrift erstellt',
+    ...opd01DeSubjects(),
   },
   bodies: {
     [BillingDomainEventType.SUBSCRIPTION_ACTIVATED]: {
@@ -108,6 +213,7 @@ const DE: BillingEmailStrings = {
       intro: 'Eine Gutschrift wurde für Ihr Konto erstellt.',
       nextStep: 'Details finden Sie in Ihren Abrechnungseinstellungen.',
     },
+    ...opd01DeBodies(),
   },
 };
 
@@ -140,6 +246,7 @@ const EN: BillingEmailStrings = {
     [BillingDomainEventType.INVOICE_OVERDUE]: 'Invoice overdue',
     [BillingDomainEventType.REFUND_CREATED]: 'Refund processed',
     [BillingDomainEventType.CREDIT_NOTE_CREATED]: 'Credit note issued',
+    ...opd01EnSubjects(),
   },
   bodies: {
     [BillingDomainEventType.SUBSCRIPTION_ACTIVATED]: {
@@ -190,6 +297,7 @@ const EN: BillingEmailStrings = {
       intro: 'A credit note has been issued for your account.',
       nextStep: 'Details are available in your billing settings.',
     },
+    ...opd01EnBodies(),
   },
 };
 

@@ -40,6 +40,7 @@ function resolveCtaLabel(eventType: string, strings: ReturnType<typeof getBillin
   if (
     eventType === BillingDomainEventType.PAYMENT_METHOD_MISSING
     || eventType === BillingDomainEventType.PAYMENT_FAILED
+    || eventType.startsWith('billing.opd01.dunning.reminder.day')
   ) {
     return strings.ctaPaymentMethod;
   }
