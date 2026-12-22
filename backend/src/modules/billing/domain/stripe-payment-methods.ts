@@ -17,6 +17,24 @@ export type StripePaymentMethodErrorCode =
 export const SUPPORTED_SETUP_PAYMENT_METHOD_TYPES = ['card', 'sepa_debit'] as const;
 export type SupportedSetupPaymentMethodType = (typeof SUPPORTED_SETUP_PAYMENT_METHOD_TYPES)[number];
 
+const SETUP_INTENT_IDEMPOTENCY_PREFIX = 'synqdrive-sti-setup-intent-v1';
+
+/** SUB / tenant UI — SetupIntent handoff (POST billing/stripe/setup-intent). */
+export interface StripeSubSetupIntentProviderResult {
+  clientSecret: string;
+  customerId: string;
+  setupIntentId: string;
+  paymentMethodType: SupportedSetupPaymentMethodType;
+  stripeMode: string;
+}
+
+/** SUB / tenant UI — Customer Portal session (POST billing/stripe/customer-portal). */
+export interface StripeSubCustomerPortalSessionResult {
+  url: string;
+  customerId: string;
+  returnUrl: string;
+}
+
 export const BILLING_PAYMENT_METHOD_MISSING_STATE = 'MISSING' as const;
 
 export interface SafePaymentMethodView {
@@ -120,6 +138,37 @@ export function toSafePaymentMethodView(row: {
     status: row.status,
     isActive,
     billingState: resolveBillingPaymentState({ exists: true, status: row.status }),
+  };
+}
+
+export function normalizeSupportedSetupPaymentMethodType(
+  value: string | null | undefined,
+  fallback: SupportedSetupPaymentMethodType = 'card',
+): SupportedSetupPaymentMethodType {
+  const normalized = (value ?? '').trim().toLowerCase();
+  if ((SUPPORTED_SETUP_PAYMENT_METHOD_TYPES as readonly string[]).includes(normalized)) {
+    return normalized as SupportedSetupPaymentMethodType;
+  }
+  return fallback;
+}
+
+/** Stable Stripe Idempotency-Key for org-scoped SetupIntent creation (STI-F010). */
+export function buildSetupIntentIdempotencyKey(
+  organizationId: string,
+  paymentMethodType: SupportedSetupPaymentMethodType,
+): string {
+  const orgId = organizationId.trim();
+  return `${SETUP_INTENT_IDEMPOTENCY_PREFIX}-${orgId}-${paymentMethodType}`;
+}
+
+export function buildSetupIntentMetadata(input: {
+  organizationId: string;
+  stripeMode: string;
+}): Record<string, string> {
+  return {
+    organizationId: input.organizationId.trim(),
+    synqdrive: 'true',
+    stripeMode: input.stripeMode,
   };
 }
 

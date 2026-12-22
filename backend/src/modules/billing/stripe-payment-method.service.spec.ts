@@ -243,24 +243,28 @@ describe('StripePaymentMethodService', () => {
     expect(outbox.enqueue).toHaveBeenCalled();
   });
 
-  it('creates setup intent for card and sepa with organization metadata', async () => {
+  it('creates setup intent for card and sepa with organization metadata (ACC-F010-SETUP-INTENT)', async () => {
     await service.createSetupIntent(orgId, 'card');
     await service.createSetupIntent(orgId, 'sepa_debit');
 
     expect(stripeMock.setupIntents.create).toHaveBeenCalledWith(
       expect.objectContaining({
         payment_method_types: ['card'],
-        metadata: expect.objectContaining({ organizationId: orgId }),
+        metadata: expect.objectContaining({ organizationId: orgId, synqdrive: 'true' }),
+      }),
+      expect.objectContaining({
+        idempotencyKey: expect.stringContaining(orgId),
       }),
     );
     expect(stripeMock.setupIntents.create).toHaveBeenCalledWith(
       expect.objectContaining({
         payment_method_types: ['sepa_debit'],
       }),
+      expect.any(Object),
     );
   });
 
-  it('creates customer portal session with allowlisted return url', async () => {
+  it('creates customer portal session with allowlisted return url (ACC-F010-SETUP-INTENT)', async () => {
     const session = await service.createCustomerPortalSession(
       orgId,
       'http://localhost:5173/rental/settings',
@@ -359,5 +363,60 @@ describe('StripePaymentMethodService', () => {
     await expect(service.setDefaultPaymentMethod(orgId, 'missing')).rejects.toBeInstanceOf(
       NotFoundException,
     );
+  });
+
+  describe('JA-STI-03 — payment method setup outcomes (mocked)', () => {
+    it('syncs mirrors after setup_intent.succeeded (success path)', async () => {
+      const syncSpy = jest.spyOn(service, 'syncPaymentMethods').mockResolvedValue({
+        organizationId: orgId,
+        synced: 1,
+        customerId: 'cus_test_1',
+        defaultPaymentMethodId: 'pm_card_1',
+        stripeMode: BillingStripeMode.TEST,
+      });
+
+      await service.handleSetupIntentSucceeded({
+        id: 'seti_ok',
+        metadata: { organizationId: orgId },
+      } as never);
+
+      expect(syncSpy).toHaveBeenCalledWith(orgId);
+    });
+
+    it('enqueues SETUP_FAILED outbox evidence on setup failure', async () => {
+      await service.handleSetupIntentFailed({
+        id: 'seti_fail',
+        metadata: { organizationId: orgId },
+        last_setup_error: { code: 'card_declined' },
+      } as never);
+
+      expect(outbox.enqueue).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          payload: expect.objectContaining({
+            action: 'SETUP_FAILED',
+            setupIntentId: 'seti_fail',
+            lastSetupError: 'card_declined',
+          }),
+        }),
+      );
+    });
+
+    it('enqueues SETUP_CANCELED outbox evidence when user abandons setup', async () => {
+      await service.handleSetupIntentCanceled({
+        id: 'seti_cancel',
+        metadata: { organizationId: orgId },
+      } as never);
+
+      expect(outbox.enqueue).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          payload: expect.objectContaining({
+            action: 'SETUP_CANCELED',
+            setupIntentId: 'seti_cancel',
+          }),
+        }),
+      );
+    });
   });
 });
