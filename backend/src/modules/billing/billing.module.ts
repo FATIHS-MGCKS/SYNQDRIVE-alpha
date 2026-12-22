@@ -67,6 +67,8 @@ import { BillingEmailContextService } from './email/billing-email-context.servic
 import { BillingEmailSenderService } from './email/billing-email-sender.service';
 import { BillingDomainEventEmailProcessorService } from './email/billing-domain-event-email.processor.service';
 import { BillingDomainEventEmailWorkerService } from './email/billing-domain-event-email.worker.service';
+import { BillingDunningNotificationProcessorService } from './email/billing-dunning-notification.processor.service';
+import { BillingDunningNotificationWorkerService } from './email/billing-dunning-notification.worker.service';
 import { BillingEmailRecipientService } from './email/billing-email-recipient.service';
 import { BillingEmailSuppressionService } from './email/billing-email-suppression.service';
 import { BillingEmailDeliveryAuditService } from './email/billing-email-delivery-audit.service';
@@ -191,6 +193,8 @@ import { GraceStateService } from './dunning/grace-state.service';
     BillingStripeMetricsRefreshService,
     EntitlementShadowCompareWorkerService,
     GraceStateService,
+    BillingDunningNotificationProcessorService,
+    BillingDunningNotificationWorkerService,
   ],
   exports: [
     BillingService,

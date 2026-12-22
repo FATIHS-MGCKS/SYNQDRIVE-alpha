@@ -1,0 +1,30 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c4d5e6f7-a8b9-4c0d-9e1f-2a3b4c5d6e7f",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-22T19:20:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P2-PR-021-DUNNING-NOTIFICATIONS-OPEN",
+      "2026-12-22",
+      "Billing (SynqDrive SaaS)",
+      "(PR pending)",
+      "SUB-P2-PR-021 OPD-01 idempotent dunning notification scheduler (email); flags `OPD01_NOTIFICATIONS` + `OPD01_DUNNING_ACTIVE`; base main @ `ebadce91`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "PH-B-DUN; depends PR-020; outbound send idempotency per milestone key",
+      "[`CHANGE_RECORD_SUB_P2_PR_021_DUNNING_NOTIFICATIONS_2026-12-22.md`](../../billing-saas/CHANGE_RECORD_SUB_P2_PR_021_DUNNING_NOTIFICATIONS_2026-12-22.md)",
+      "exact-head CI on PR HEAD",
+      "Autonomous merge when exact-head CI green (V1.2)"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/CHANGE_RECORD_SUB_P2_PR_021_DUNNING_NOTIFICATIONS_2026-12-22.md",
+    "backend/src/modules/billing/email/billing-dunning-notification.processor.service.ts",
+    "backend/src/modules/billing/email/billing-dunning-notification.worker.service.ts",
+    "backend/src/modules/billing/email/billing-email-sender.service.ts"
+  ],
+  "predecessor_event_id": "36f30a1f-8044-466f-999e-59ac04f39ce4"
+}
