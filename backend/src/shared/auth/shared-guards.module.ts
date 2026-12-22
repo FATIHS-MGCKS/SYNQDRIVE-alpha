@@ -31,6 +31,7 @@ import { StationScopeGuard } from '@shared/guards/station-scope.guard';
     StationAccessService,
     StationScopeGuard,
     ProductLicenseGuard,
+    BillingEntitlementResolverModule,
   ],
 })
 export class SharedGuardsModule {}
