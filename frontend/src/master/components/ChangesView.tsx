@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'prs-p3-u001-canonical-prospect-research-schema-2026-12-22',
+    version: '4.9.5070',
+    title: 'PRS-U-P3-001 — Canonical prospect + research snapshot schema (M1)',
+    summary: [
+      'Additive Prisma models for Acquisition Center research domain: company identity, locations, contacts, digital presence, fleet profile.',
+      'Versioned immutable ProspectResearchSnapshot (row_payload JSON + typed projections) with research sources and CRM lock_version / durable identity fields.',
+      'Legacy flat prospects columns retained; backfill deferred to PRS-U-P3-002.',
+    ],
+    reason: 'PRS-P3 first admitted implementation unit per Master Implementation Plan.',
+    previousBehavior: 'Single flat prospects table with no research snapshot or typed research relations.',
+    details: 'architecture/prospects/evidence/P3_U001_IMPLEMENTATION_EVIDENCE.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-22T14:30:00.000Z',
+  },
+  {
     id: 'ma-dash-p8-pr6-historical-charts-ui-2026-12-19',
     version: '4.9.5069',
     title: 'MA-DASH P8-PR6 — Historical charts (P7 trend APIs)',

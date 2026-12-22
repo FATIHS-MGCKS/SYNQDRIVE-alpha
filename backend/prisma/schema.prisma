@@ -1043,6 +1043,90 @@ enum ProspectPriority {
   URGENT
 }
 
+enum ProspectResearchAdmissionSource {
+  IMPORT
+  AI_PROPOSAL
+  MANUAL
+  LEGACY_BACKFILL
+}
+
+enum ProspectResearchSnapshotStatus {
+  PENDING
+  ADMITTED
+  SUPERSEDED
+  REJECTED
+}
+
+enum ProspectYesNoUnknown {
+  YES
+  NO
+  UNKNOWN
+}
+
+enum ProspectFleetEvidenceConfidence {
+  CONFIRMED
+  ESTIMATED
+  LOWER_BOUND_ONLY
+  RANGE
+  UNKNOWN
+  CONTRADICTORY_LISTING
+}
+
+enum ProspectWebsiteOperationalStatus {
+  ACCESSIBLE
+  INACCESSIBLE
+  UNDER_CONSTRUCTION
+  MAINTENANCE
+  UNKNOWN
+}
+
+enum ProspectBookingAccessibility {
+  PUBLIC
+  MEMBER_ONLY
+  EXTERNAL_REDIRECT
+  UNKNOWN
+}
+
+enum ProspectBookingVerificationStatus {
+  VERIFIED
+  NOT_VERIFIED
+  UNKNOWN
+}
+
+enum ProspectSynqdrivePotentialBand {
+  VERY_HIGH
+  HIGH
+  MEDIUM_HIGH
+  MEDIUM
+  MEDIUM_LOW
+  LOW
+  UNKNOWN
+  QUALIFICATION_REQUIRED
+  LEGAL_REVIEW_REQUIRED
+  LEGAL_AND_QUALIFICATION
+}
+
+enum ProspectQualificationRequirement {
+  NONE
+  QUALIFICATION_REQUIRED
+  LEGAL_REVIEW_REQUIRED
+  LEGAL_AND_QUALIFICATION
+}
+
+enum ProspectGeocodeSource {
+  MAPBOX
+  MANUAL_PIN
+  IMPORT
+  UNKNOWN
+}
+
+enum ProspectResearchSourceTrustTier {
+  PRIMARY
+  SECONDARY
+  TERTIARY
+  UNKNOWN
+}
+
 enum CustomerStatus {
   ACTIVE
   INACTIVE
@@ -2092,6 +2176,10 @@ model User {
   batteryGroundTruthRevocationsPerformed BatteryGroundTruthRevocation[]      @relation("BatteryGroundTruthRevokedBy")
   brakeRentalHealthReviewGrants        BrakeRentalHealthReviewOverride[]       @relation("BrakeRentalHealthReviewGrants")
   assignedCommunicationConversations   CommunicationConversation[]             @relation("CommunicationConversationAssignee")
+  prospectsAssigned                    Prospect[]                              @relation("ProspectAssignedTo")
+  prospectsCreated                     Prospect[]                              @relation("ProspectCreatedBy")
+  prospectsUpdated                     Prospect[]                              @relation("ProspectUpdatedBy")
+  prospectResearchSnapshotsCreated     ProspectResearchSnapshot[]              @relation("ProspectResearchSnapshotCreatedBy")
 
   @@map("users")
 }
@@ -6475,13 +6563,194 @@ model Prospect {
   notes             String?
   lastContactedAt   DateTime?        @map("last_contacted_at")
   convertedOrgId    String?          @map("converted_org_id")
+  /// Optimistic concurrency for import admission (PRS-OD-003).
+  lockVersion       Int              @default(0) @map("lock_version")
+  /// Server-issued round-trip key for research CSV export/import (PRS-OD-002).
+  exportRecordRef   String?          @unique @map("export_record_ref")
+  externalResearchNamespace String?  @map("external_research_namespace")
+  externalResearchId        String?  @map("external_research_id")
+  assignedToUserId          String?  @map("assigned_to_user_id")
+  currentAdmittedSnapshotId String?  @unique @map("current_admitted_snapshot_id")
+  internalAcquisitionNotes  String?  @map("internal_acquisition_notes") @db.Text
+  createdByUserId           String?  @map("created_by_user_id")
+  updatedByUserId           String?  @map("updated_by_user_id")
   createdAt         DateTime         @default(now()) @map("created_at")
   updatedAt         DateTime         @updatedAt @map("updated_at")
 
+  assignedToUser            User?                       @relation("ProspectAssignedTo", fields: [assignedToUserId], references: [id], onDelete: SetNull)
+  createdByUser             User?                       @relation("ProspectCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  updatedByUser             User?                       @relation("ProspectUpdatedBy", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+  currentAdmittedSnapshot   ProspectResearchSnapshot?   @relation("ProspectCurrentAdmittedSnapshot", fields: [currentAdmittedSnapshotId], references: [id], onDelete: SetNull)
+  companyIdentity           ProspectCompanyIdentity?
+  locations                 ProspectLocation[]
+  contacts                  ProspectContact[]
+  digitalPresence           ProspectDigitalPresence?
+  fleetProfile              ProspectFleetProfile?
+  researchSnapshots         ProspectResearchSnapshot[]  @relation("ProspectResearchSnapshots")
+
+  @@unique([externalResearchNamespace, externalResearchId], map: "prospects_external_research_namespace_id_key")
   @@index([status])
   @@index([priority])
   @@index([businessType])
+  @@index([assignedToUserId])
   @@map("prospects")
+}
+
+model ProspectCompanyIdentity {
+  id                    String   @id @default(uuid())
+  prospectId            String   @unique @map("prospect_id")
+  brandName             String?  @map("brand_name")
+  businessCategory      String?  @map("business_category")
+  legalNameNormalized   String?  @map("legal_name_normalized")
+  domainNormalized      String?  @map("domain_normalized")
+  phoneNormalized       String?  @map("phone_normalized")
+  emailNormalized       String?  @map("email_normalized")
+  vatIdNormalized       String?  @map("vat_id_normalized")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  prospect Prospect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  @@index([domainNormalized])
+  @@index([vatIdNormalized])
+  @@map("prospect_company_identities")
+}
+
+model ProspectLocation {
+  id               String               @id @default(uuid())
+  prospectId       String               @map("prospect_id")
+  isPrimary        Boolean              @default(false) @map("is_primary")
+  street           String?
+  postalCode       String?              @map("postal_code")
+  city             String?
+  stateRegion      String?              @map("state_region")
+  country          String?              @db.Char(2)
+  latitude         Float?
+  longitude        Float?
+  geocodeSource    ProspectGeocodeSource? @map("geocode_source")
+  geocodeAccuracy  String?              @map("geocode_accuracy")
+  verifiedAt       DateTime?            @map("verified_at")
+  unlocatedReason  String?              @map("unlocated_reason")
+  createdAt        DateTime             @default(now()) @map("created_at")
+  updatedAt        DateTime             @updatedAt @map("updated_at")
+
+  prospect Prospect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  @@index([prospectId])
+  @@index([prospectId, isPrimary])
+  @@map("prospect_locations")
+}
+
+model ProspectContact {
+  id                String   @id @default(uuid())
+  prospectId        String   @map("prospect_id")
+  isPrimary         Boolean  @default(false) @map("is_primary")
+  contactName       String?  @map("contact_name")
+  email             String?
+  phone             String?
+  roleLabel         String?  @map("role_label")
+  emailNormalized   String?  @map("email_normalized")
+  phoneNormalized   String?  @map("phone_normalized")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  prospect Prospect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  @@index([prospectId])
+  @@index([prospectId, isPrimary])
+  @@map("prospect_contacts")
+}
+
+model ProspectDigitalPresence {
+  id                           String                           @id @default(uuid())
+  prospectId                   String                           @unique @map("prospect_id")
+  websiteUrl                   String?                          @map("website_url")
+  instagramUrl                 String?                          @map("instagram_url")
+  facebookUrl                  String?                          @map("facebook_url")
+  websiteExists                ProspectYesNoUnknown?            @map("website_exists")
+  websiteOperationalStatus     ProspectWebsiteOperationalStatus? @map("website_operational_status")
+  websiteObservationVerbatim   String?                          @map("website_observation_verbatim") @db.Text
+  bookingCapabilityObserved    ProspectYesNoUnknown?            @map("booking_capability_observed")
+  bookingAccessibility         ProspectBookingAccessibility?    @map("booking_accessibility")
+  bookingVerificationStatus    ProspectBookingVerificationStatus? @map("booking_verification_status")
+  bookingObservationVerbatim     String?                          @map("booking_observation_verbatim") @db.Text
+  externalBookingPlatform      String?                          @map("external_booking_platform")
+  bookingSystem                String?                          @map("booking_system")
+  createdAt                    DateTime                         @default(now()) @map("created_at")
+  updatedAt                    DateTime                         @updatedAt @map("updated_at")
+
+  prospect Prospect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  @@map("prospect_digital_presences")
+}
+
+model ProspectFleetProfile {
+  id                       String                         @id @default(uuid())
+  prospectId               String                         @unique @map("prospect_id")
+  fleetCountExact          Int?                           @map("fleet_count_exact")
+  fleetCountEstimate       Int?                           @map("fleet_count_estimate")
+  fleetCountLowerBound     Int?                           @map("fleet_count_lower_bound")
+  fleetCountUpperBound     Int?                           @map("fleet_count_upper_bound")
+  fleetCountRangeVerbatim  String?                        @map("fleet_count_range_verbatim")
+  vehicleClassesCount      Int?                           @map("vehicle_classes_count")
+  classifiedAdsCount       Int?                           @map("classified_ads_count")
+  advertisedVehiclesCount  Int?                           @map("advertised_vehicles_count")
+  fleetEvidenceConfidence  ProspectFleetEvidenceConfidence? @map("fleet_evidence_confidence")
+  fleetObservationVerbatim String?                        @map("fleet_observation_verbatim") @db.Text
+  fleetStatusText          String?                        @map("fleet_status_text")
+  synqdrivePotentialBand   ProspectSynqdrivePotentialBand?  @map("synqdrive_potential_band")
+  synqdrivePotentialVerbatim String?                      @map("synqdrive_potential_verbatim") @db.Text
+  qualificationRequirement ProspectQualificationRequirement? @map("qualification_requirement")
+  complianceRestrictionNotes String?                      @map("compliance_restriction_notes") @db.Text
+  researchNotes            String?                        @map("research_notes") @db.Text
+  createdAt                DateTime                       @default(now()) @map("created_at")
+  updatedAt                DateTime                       @updatedAt @map("updated_at")
+
+  prospect Prospect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  @@map("prospect_fleet_profiles")
+}
+
+model ProspectResearchSnapshot {
+  id               String                          @id @default(uuid())
+  prospectId       String                          @map("prospect_id")
+  sequenceNumber   Int                             @map("sequence_number")
+  contractVersion  String                          @map("contract_version")
+  admissionSource  ProspectResearchAdmissionSource @map("admission_source")
+  status           ProspectResearchSnapshotStatus  @default(PENDING)
+  researchedAt     DateTime?                       @map("researched_at") @db.Date
+  /// Immutable admitted row payload (CSV v1 contract); typed projections remain authoritative for queries.
+  rowPayload       Json                            @map("row_payload")
+  contentSha256    String?                         @map("content_sha256")
+  admittedAt       DateTime?                       @map("admitted_at")
+  supersededAt     DateTime?                       @map("superseded_at")
+  createdByUserId  String?                         @map("created_by_user_id")
+  createdAt        DateTime                        @default(now()) @map("created_at")
+
+  prospect          Prospect                    @relation("ProspectResearchSnapshots", fields: [prospectId], references: [id], onDelete: Cascade)
+  currentForProspect  Prospect?                   @relation("ProspectCurrentAdmittedSnapshot")
+  createdByUser     User?                       @relation("ProspectResearchSnapshotCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  sources           ProspectResearchSource[]
+
+  @@unique([prospectId, sequenceNumber], map: "prospect_research_snapshots_prospect_sequence_key")
+  @@index([prospectId, status])
+  @@index([prospectId, admittedAt])
+  @@map("prospect_research_snapshots")
+}
+
+model ProspectResearchSource {
+  id          String                          @id @default(uuid())
+  snapshotId  String                          @map("snapshot_id")
+  sortOrder   Int                             @map("sort_order")
+  url         String
+  retrievedAt DateTime?                       @map("retrieved_at")
+  trustTier   ProspectResearchSourceTrustTier @default(UNKNOWN) @map("trust_tier")
+  createdAt   DateTime                        @default(now()) @map("created_at")
+
+  snapshot ProspectResearchSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+
+  @@unique([snapshotId, sortOrder], map: "prospect_research_sources_snapshot_sort_key")
+  @@map("prospect_research_sources")
 }
 
 // ------------------------------------------------

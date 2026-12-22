@@ -1,6 +1,6 @@
 # PRS — canonical data model (target)
 
-**Status:** Normative target — **not** implemented in P1 (no Prisma changes).
+**Status:** Normative target — **Prisma M1 (additive tables + CRM extensions)** implemented in **PRS-U-P3-001** (`20261222153000_prs_p3_u001_canonical_prospect_research_models`). Legacy flat `prospects` columns retained until P3-002 backfill + later cutover (M5).
 
 ## Entity inventory (proposed)
 
