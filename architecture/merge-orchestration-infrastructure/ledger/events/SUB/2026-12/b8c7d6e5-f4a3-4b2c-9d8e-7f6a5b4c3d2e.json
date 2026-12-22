@@ -1,0 +1,30 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b8c7d6e5-f4a3-4b2c-9d8e-7f6a5b4c3d2e",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-21T23:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P2-PR-012-PRODUCT-GUARDS-OPEN",
+      "2026-12-21",
+      "Billing (SynqDrive SaaS)",
+      "(PR pending)",
+      "SUB-P2-PR-012 ProductLicenseGuard Entitlement Bridge wiring + expiresAt; flag `PRODUCT_GUARD_STRICT_MODE` default off; base main @ `9bd6fa904`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "PH-B-GUARD; SUB-F-013/014/015; JA-SC-03",
+      "[`CHANGE_RECORD_SUB_P2_PR_012_PRODUCT_GUARDS_2026-12-21.md`](../../billing-saas/CHANGE_RECORD_SUB_P2_PR_012_PRODUCT_GUARDS_2026-12-21.md)",
+      "exact-head CI on PR HEAD",
+      "Autonomous merge when exact-head CI green (V1.2)"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/CHANGE_RECORD_SUB_P2_PR_012_PRODUCT_GUARDS_2026-12-21.md",
+    "architecture/billing-saas/AUDIT_MANIFEST.md",
+    "backend/src/modules/products/product-license.guard.ts",
+    "backend/src/modules/fleet/guards/fleet-product-license.inventory.ts"
+  ],
+  "predecessor_event_id": "63f3b2b8-3da6-4480-8c74-58927fdc632f"
+}

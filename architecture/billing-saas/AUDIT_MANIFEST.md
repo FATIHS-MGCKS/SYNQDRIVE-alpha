@@ -28,6 +28,7 @@
 | SUB_P2_PR_004_OUTBOX_UUID | 2026-12-21 — CBE subscription-changed outbox producer (UUID aggregateId; flag-off default); [`CHANGE_RECORD_SUB_P2_PR_004_OUTBOX_UUID_2026-12-21.md`](CHANGE_RECORD_SUB_P2_PR_004_OUTBOX_UUID_2026-12-21.md) |
 | SUB_P2_PR_010_ENTITLEMENT_BRIDGE | 2026-12-21 — EntitlementBridgeService effective decision path (shadow-first; flag-off default); [`CHANGE_RECORD_SUB_P2_PR_010_ENTITLEMENT_BRIDGE_2026-12-21.md`](CHANGE_RECORD_SUB_P2_PR_010_ENTITLEMENT_BRIDGE_2026-12-21.md) |
 | SUB_P2_PR_011_CPA_ASSIGN | 2026-12-21 — Conditional master catalog assign + billing/catalog assign convergence (`CPA_ASSIGN_PATH_UNIFIED` default off); [`CHANGE_RECORD_SUB_P2_PR_011_CPA_ASSIGN_2026-12-21.md`](CHANGE_RECORD_SUB_P2_PR_011_CPA_ASSIGN_2026-12-21.md) |
+| SUB_P2_PR_012_PRODUCT_GUARDS | 2026-12-21 — ProductLicenseGuard bridge wiring + expiresAt enforcement (`PRODUCT_GUARD_STRICT_MODE` default off); [`CHANGE_RECORD_SUB_P2_PR_012_PRODUCT_GUARDS_2026-12-21.md`](CHANGE_RECORD_SUB_P2_PR_012_PRODUCT_GUARDS_2026-12-21.md) |
 
 ## Scope (repository, confirmed)
 
