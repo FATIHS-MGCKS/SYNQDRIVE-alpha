@@ -6,9 +6,9 @@
     {
       "id": "PDI-PR-007-CERT",
       "tasks": ["PDI-T-701"],
-      "url": null,
+      "url": "https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2882",
       "branch": "cursor/pdi-pr-007-cert-a1b2",
-      "head_sha": "e34e36d9f673eb8448af6afc0dcc773459f6c43a",
+      "head_sha": "b8041e0332d733907e13d521857cbee4b373e898",
       "ci_status": "pending"
     }
   ],

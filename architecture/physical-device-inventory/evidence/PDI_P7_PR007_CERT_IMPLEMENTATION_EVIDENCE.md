@@ -32,7 +32,15 @@ node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only
 node architecture/scripts/moi/moi-ledger-pr-policy.mjs
 ```
 
-Record command output SHA and pass/fail in PR description / Coordinator attestation.
+**Local results @ branch (CET):**
+
+| Command | Result |
+|---------|--------|
+| `npm test -- physical-device-inventory` | 27/27 pass |
+| Playwright `master-physical-device-inventory-p7-cert.spec.ts` (`desktop-1440` + `mobile-375`) | 7 executed / 7 pass (5 skipped per project); flaky parallel worker race on E2E-04 mitigated by `setTimeout(0)` row open + Playwright `retries: 1` in CI |
+| `validate-module-registry.sh` | pass |
+| `moi-ledger-validate.mjs --layer-a-only` | pass |
+| `moi-ledger-pr-policy.mjs` | pass |
 
 ## Closes partial finding
 
