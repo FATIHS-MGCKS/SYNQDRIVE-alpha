@@ -7,8 +7,8 @@
 | **Registry coverage status** | `AUDIT_IN_PROGRESS` |
 | **Authority-native status** | P0 repository audit **COMPLETE** · P1 target contracts **COMPLETE** (docs) · Production **NOT_STARTED** |
 | **Predecessor** | PR #2606 @ merge `f7eaa7d636dd9b3316d5eff29206a9b704d50f28` |
-| **P2 master plan** | **IN PROGRESS** — [`MASTER_IMPLEMENTATION_PLAN.md`](MASTER_IMPLEMENTATION_PLAN.md) |
-| **Product implementation** | **NOT GRANTED** until **Owner plan admission** after P2 merge |
+| **P2 master plan** | **MERGED** — [`MASTER_IMPLEMENTATION_PLAN.md`](MASTER_IMPLEMENTATION_PLAN.md) |
+| **Product implementation** | **AUTHORIZED** post plan admission — **PRS-P3** in execution (first unit: **PRS-U-P3-001** schema M1) |
 
 ## Normative target (P1)
 

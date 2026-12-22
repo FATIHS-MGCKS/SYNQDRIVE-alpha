@@ -17,6 +17,8 @@ const CONCURRENT_ORCHESTRATION_TRANSIENT_FAILURES = new Set([
   'ACTIVE_RUN_CONFLICT',
   'LEASE_NOT_AVAILABLE_FOR_RESUME',
   'LEASE_CLAIM_FAILED',
+  /** Concurrent one-shot losers may observe lease loss while the leader completes the same run. */
+  'LEASE_LOST',
 ]);
 
 const CONCURRENT_ORCHESTRATION_POLL_MS = 50;
