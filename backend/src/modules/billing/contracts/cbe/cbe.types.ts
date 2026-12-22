@@ -72,6 +72,7 @@ export interface CbeDiscountProjectionCommandV1 {
   schemaVersion: typeof CBE_DISCOUNT_PROJECTION_V1;
   operation: CbeDiscountProjectionOperation;
   idempotencyKey: string;
+  revision: number;
   correlationId?: string;
   billingDiscountId: string;
   billingSubscriptionId: string;

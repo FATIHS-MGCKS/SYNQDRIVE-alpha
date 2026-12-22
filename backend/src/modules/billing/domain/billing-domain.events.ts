@@ -32,6 +32,7 @@ export const BillingDomainEventType = {
   PRICE_VERSION_PUBLISHED: 'billing.price_version.published',
   USAGE_SNAPSHOT_CREATED: 'billing.usage_snapshot.created',
   CONTRACT_RESOLVED: 'billing.contract.resolved',
+  DISCOUNT_PROJECTION_COMMAND: 'billing.discount.projection_command',
 } as const;
 
 export type BillingDomainEventType =

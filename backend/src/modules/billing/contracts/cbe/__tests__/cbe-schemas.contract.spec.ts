@@ -70,4 +70,10 @@ describe('SUB-P2-PR-001 CBE sealed contracts (AJV)', () => {
     const invalid = { ...fixture, operation: 'NOT_A_REAL_OP' };
     expect(validateCbePayload('discountProjection', invalid)).toBe(false);
   });
+
+  it('rejects discount projection missing revision', () => {
+    const fixture = readJson(cbeFixtureRelativePath('discountProjection')) as Record<string, unknown>;
+    const { revision: _removed, ...invalid } = fixture;
+    expect(validateCbePayload('discountProjection', invalid)).toBe(false);
+  });
 });

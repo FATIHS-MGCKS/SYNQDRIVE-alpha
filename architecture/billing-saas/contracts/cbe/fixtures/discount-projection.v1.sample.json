@@ -2,6 +2,7 @@
   "schemaVersion": "cbe.discount-projection.v1",
   "operation": "ATTACH",
   "idempotencyKey": "idem-discount-attach-0001",
+  "revision": 1,
   "billingDiscountId": "c3d4e5f6-a7b8-4901-c234-567890abcdef",
   "billingSubscriptionId": "a1b2c3d4-e5f6-4789-a012-3456789abcde",
   "organizationId": "faa710c9-6d91-4079-a7d5-91fdccdec14a",

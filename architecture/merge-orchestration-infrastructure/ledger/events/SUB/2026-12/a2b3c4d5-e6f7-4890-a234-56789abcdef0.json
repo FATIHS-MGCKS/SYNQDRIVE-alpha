@@ -1,0 +1,30 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a2b3c4d5-e6f7-4890-a234-56789abcdef0",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-22T22:15:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P2-PR-029-DISCOUNT-COMMAND-OPEN",
+      "2026-12-22",
+      "Billing (SynqDrive SaaS)",
+      "(PR pending)",
+      "SUB-P2-PR-029 discount projection command foundation (`cbe.discount-projection.v1` + revision semantics + outbox emit); flag `DISCOUNT_PROJECTION_COMMAND_EMIT` default off; produces **MILESTONE-SUB-DISCOUNT-COMMAND**; base main @ `6e8266d06`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "PH-C-DISC; STI-P2-PR-010 admission; no Stripe API / no PR-030 admin UI",
+      "`backend/src/modules/billing/domain/discount-projection-command.ts` · `architecture/billing-saas/contracts/cbe/cbe.discount-projection.v1.json`",
+      "exact-head CI on PR HEAD",
+      "Autonomous merge when exact-head CI green (V1.2)"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/contracts/cbe/cbe.discount-projection.v1.json",
+    "backend/src/modules/billing/domain/discount-projection-command.ts",
+    "backend/src/modules/billing/events/billing-event.publisher.ts",
+    "architecture/billing-saas/plans/subscription-management/SUB_P2_PULL_REQUEST_SPECIFICATIONS.json"
+  ],
+  "predecessor_event_id": "36f30a1f-8044-466f-999e-59ac04f39ce4"
+}
