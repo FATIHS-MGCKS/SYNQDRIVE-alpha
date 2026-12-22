@@ -1,18 +1,23 @@
 # PRS — Master Implementation Plan admission record
 
-**Status:** `ADMITTED_PENDING_OWNER_MERGE`  
+**Status:** `ADMITTED`  
+**ADMISSION_RECORD_STATUS:** `ADMITTED`  
+**AUTONOMOUS_EXECUTION_ACTIVE:** **YES** (PRS-P3–P8 per autonomous merge matrix)  
+**PRODUCT_IMPLEMENTATION:** **AUTHORIZED** within admitted implementation units  
 **Owner admission decision:** **PRS-OD-PLAN-ADMIT** (2026-12-12, Europe/Berlin)  
+**Post-merge activation:** 2026-12-22 (Europe/Berlin) — docs PR pending; admission merge [#2646](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2646) @ `d47cd2314c851ca28ce8aacd773883ddb074fe90`  
+**Activation branch base (`LATEST_MAIN_SHA`):** `548070c333ad527fc089a2ef20b9fabd7b08ba1a`  
 **Workstream:** PRS (Prospects & Acquisition Center)  
 **Coordinator:** [`CURSOR_PROJECTS_COORDINATOR.md`](../../CURSOR_PROJECTS_COORDINATOR.md) **V1 + V1.1 ACTIVE** (§17–§23)
 
-> **Effective authorization:** Governed autonomous implementation (PRS-P3–P8) activates **only after** this admission record merges to `main` and `AUTONOMOUS_EXECUTION_ACTIVE=YES` below. Until then: **NO** PRS-P3+ implementation.
+> **Effective authorization:** Governed autonomous implementation (PRS-P3–P8) is **ACTIVE** on `main` with `AUTONOMOUS_EXECUTION_ACTIVE=YES` above. **Production release**, **P9 execution**, and **`AUTHORITY_ACTIVE` promotion** remain **NOT_GRANTED**.
 
 ## §2.1 admission fields (Coordinator)
 
 | Field | Value |
 |-------|-------|
 | Repository | `FATIHS-MGCKS/SYNQDRIVE-alpha` |
-| Admission branch / PR | `cursor/prs-final-owner-plan-admission-4eb7` (pending) |
+| Admission branch / PR | [#2646](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2646) merged — merge SHA `d47cd2314c851ca28ce8aacd773883ddb074fe90`; PR head `60fcceab6004fc643f9f8ca34094e32891586732` |
 | Canonical plan path | [`architecture/prospects/MASTER_IMPLEMENTATION_PLAN.md`](../MASTER_IMPLEMENTATION_PLAN.md) |
 | **Certified normative candidate SHA** (independent review provenance) | `9922e0e080ebda006c666ab2e1dc199c8eff22b8` |
 | **P2 merge on `main`** | `a0c1a3c87d6ab2589b7be538f0f20c318720d64b` ([#2641](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2641)) |
@@ -63,19 +68,18 @@ Detail: [`PROPOSED_AUTONOMOUS_MERGE_MATRIX.md`](../PROPOSED_AUTONOMOUS_MERGE_MAT
 
 ## Post-merge activation (binding)
 
-When the **final Owner admission documentation PR** merges to `main`:
+Admission documentation PR [#2646](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2646) merged to `main` @ `d47cd2314`. Post-merge activation attestation (this record + evidence) reconciles Coordinator execution fields on `main`.
 
-1. Set **`Status`** → `ADMITTED`
-2. Set **`AUTONOMOUS_EXECUTION_ACTIVE`** → `YES` for PRS-P3–P8 per matrix above
-3. Coordinator **may** start PRS-P3+ in Cursor Projects — **not** before merge
-4. **`Production release`**, **`AUTHORITY_ACTIVE` promotion**, and **`P9` execution** remain **NOT_GRANTED**
+| Field | Value on `main` (active) |
+|-------|--------------------------|
+| `ADMISSION_RECORD_STATUS` | `ADMITTED` |
+| `AUTONOMOUS_EXECUTION_ACTIVE` | **YES** (PRS-P3–P8 only) |
+| `PRODUCT_IMPLEMENTATION` | **AUTHORIZED** within admitted units |
+| `PRODUCTION_RELEASE` | **NOT_GRANTED** |
+| `P9_EXECUTION` | **NOT_GRANTED** |
+| `AUTHORITY_ACTIVE` promotion | **NOT_GRANTED** (`AUDIT_IN_PROGRESS` preserved) |
 
-| Field | Pre-merge (this branch) | Post-merge (`main`) |
-|-------|-------------------------|---------------------|
-| `ADMISSION_RECORD_STATUS` | `ADMITTED_PENDING_OWNER_MERGE` | `ADMITTED` |
-| `AUTONOMOUS_EXECUTION_ACTIVE` | **NO** | **YES** (P3–P8 only) |
-| `PRODUCT_IMPLEMENTATION` | **NOT_GRANTED** until row above | **AUTHORIZED** within admitted units |
-| `PRODUCTION_RELEASE` | **NOT_GRANTED** | **NOT_GRANTED** |
+Coordinator **may** execute PRS-P3+ in Cursor Projects per matrix above. **Do not** start product implementation before activation docs merge when reconciling from a stale branch copy of this record.
 
 ## Explicit denials (remain)
 
@@ -84,7 +88,7 @@ When the **final Owner admission documentation PR** merges to `main`:
 | P9 production strategy / deploy | **NOT_GRANTED** |
 | P8 final Owner attestation | **SEPARATE_OWNER_GATE** |
 | Legal live processing | **NOT_GRANTED** |
-| Autonomous admission PR merge | **PROHIBITED** — Owner merge only |
+| Final Owner admission PR (#2646) merge | **Owner merge only** (historical — merged) |
 | Central registry promotion | **AUDIT_IN_PROGRESS** — no `AUTHORITY_ACTIVE` |
 
 ## Normative bundle index
@@ -93,4 +97,4 @@ When the **final Owner admission documentation PR** merges to `main`:
 
 ## Evidence
 
-[`evidence/P2_FINAL_OWNER_ADMISSION_EVIDENCE.md`](../evidence/P2_FINAL_OWNER_ADMISSION_EVIDENCE.md)
+[`evidence/P2_FINAL_OWNER_ADMISSION_EVIDENCE.md`](../evidence/P2_FINAL_OWNER_ADMISSION_EVIDENCE.md) · [`evidence/P2_POST_MERGE_AUTONOMOUS_ACTIVATION_EVIDENCE.md`](../evidence/P2_POST_MERGE_AUTONOMOUS_ACTIVATION_EVIDENCE.md)
