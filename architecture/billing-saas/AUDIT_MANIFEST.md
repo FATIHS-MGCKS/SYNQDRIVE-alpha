@@ -29,6 +29,7 @@
 | SUB_P2_PR_010_ENTITLEMENT_BRIDGE | 2026-12-21 — EntitlementBridgeService effective decision path (shadow-first; flag-off default); [`CHANGE_RECORD_SUB_P2_PR_010_ENTITLEMENT_BRIDGE_2026-12-21.md`](CHANGE_RECORD_SUB_P2_PR_010_ENTITLEMENT_BRIDGE_2026-12-21.md) |
 | SUB_P2_PR_011_CPA_ASSIGN | 2026-12-21 — Conditional master catalog assign + billing/catalog assign convergence (`CPA_ASSIGN_PATH_UNIFIED` default off); [`CHANGE_RECORD_SUB_P2_PR_011_CPA_ASSIGN_2026-12-21.md`](CHANGE_RECORD_SUB_P2_PR_011_CPA_ASSIGN_2026-12-21.md) |
 | SUB_P2_PR_012_PRODUCT_GUARDS | 2026-12-21 — ProductLicenseGuard bridge wiring + expiresAt enforcement (`PRODUCT_GUARD_STRICT_MODE` default off); [`CHANGE_RECORD_SUB_P2_PR_012_PRODUCT_GUARDS_2026-12-21.md`](CHANGE_RECORD_SUB_P2_PR_012_PRODUCT_GUARDS_2026-12-21.md) |
+| SUB_P2_PR_013_ENTITLEMENT_SHADOW_MIG | 2026-12-22 — Entitlement shadow compare worker + legacy productive-path retirement registry (`ENTITLEMENT_SHADOW_COMPARE` default off); [`CHANGE_RECORD_SUB_P2_PR_013_ENTITLEMENT_SHADOW_MIG_2026-12-22.md`](CHANGE_RECORD_SUB_P2_PR_013_ENTITLEMENT_SHADOW_MIG_2026-12-22.md) |
 | STI_P2_PR_012_HYBRID_PM | 2026-12-21 — SetupIntent + Customer Portal provider APIs for SUB (STI-F010); [`CHANGE_RECORD_STI_P2_PR_012_HYBRID_PM_APIS_2026-12-21.md`](CHANGE_RECORD_STI_P2_PR_012_HYBRID_PM_APIS_2026-12-21.md) |
 | STI_P2_PR_018_RECON_DLQ_PUSH | 2026-12-21 — F017 tier→flat recon parity, F018 primary outbox DLQ replay API, F020 admin push workflow; [`CHANGE_RECORD_STI_P2_PR_018_RECON_DLQ_PUSH_2026-12-21.md`](CHANGE_RECORD_STI_P2_PR_018_RECON_DLQ_PUSH_2026-12-21.md) |
 | STI_P2_PR_022_CATALOG_VERIFY | 2026-12-22 — F005 manifest contract + dry-run; F023 account verify API; worker runtime alignment (non-prod); [`CHANGE_RECORD_STI_P2_PR_022_CATALOG_VERIFY_2026-12-22.md`](CHANGE_RECORD_STI_P2_PR_022_CATALOG_VERIFY_2026-12-22.md) |
@@ -41,7 +42,7 @@
 | Stripe catalog & subscriptions | `BillingCatalogProduct`, `BillingSubscription`, migrations `20260715190000_*` |
 | Vehicle registry → billing bridge | `vo5b-registry-billing-bridge.postgres.integration.spec.ts` |
 | Master Admin billing UI | `frontend/src/master/` (billing navigation) |
-| Entitlement migration registry | `entitlement-migration.registry.ts` + `entitlement-bridge.service.ts` (PH-B-BRIDGE; cohort flag default off) |
+| Entitlement migration registry | `entitlement-migration.registry.ts` + `entitlement-bridge.service.ts` + `entitlement-shadow-compare.worker.ts` (PH-B-BRIDGE/MIG; cohort + shadow flags default off) |
 | P2 pinned mutation authority | `PricebookMutationAuthorityService` (`pg.PoolClient`, raw lock namespace) |
 | P2 schema guard | migration `20261208110000_billing_pricebook_p2_integrity_atomicity` |
 | P2 evidence | [`evidence/P2_INTEGRITY_ATOMICITY_IMPLEMENTATION_2026-12-08.md`](evidence/P2_INTEGRITY_ATOMICITY_IMPLEMENTATION_2026-12-08.md) |

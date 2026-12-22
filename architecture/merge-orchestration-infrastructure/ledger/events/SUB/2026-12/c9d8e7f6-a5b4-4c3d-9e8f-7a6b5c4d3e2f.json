@@ -1,0 +1,30 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c9d8e7f6-a5b4-4c3d-9e8f-7a6b5c4d3e2f",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-22T10:45:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P2-PR-013-ENTITLEMENT-SHADOW-MIG-OPEN",
+      "2026-12-22",
+      "Billing (SynqDrive SaaS)",
+      "(PR pending)",
+      "SUB-P2-PR-013 entitlement shadow compare worker + legacy productive-path retirement registry; flag `ENTITLEMENT_SHADOW_COMPARE` default off; base main @ `922043fde`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "PH-B-MIG; SUB-F-029; depends PR-010/012",
+      "[`CHANGE_RECORD_SUB_P2_PR_013_ENTITLEMENT_SHADOW_MIG_2026-12-22.md`](../../billing-saas/CHANGE_RECORD_SUB_P2_PR_013_ENTITLEMENT_SHADOW_MIG_2026-12-22.md)",
+      "exact-head CI on PR HEAD",
+      "Autonomous merge when exact-head CI green (V1.2)"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/CHANGE_RECORD_SUB_P2_PR_013_ENTITLEMENT_SHADOW_MIG_2026-12-22.md",
+    "architecture/billing-saas/AUDIT_MANIFEST.md",
+    "backend/src/modules/billing/entitlement-migration.registry.ts",
+    "backend/src/modules/billing/entitlement-shadow-compare.worker.ts"
+  ],
+  "predecessor_event_id": "b8c7d6e5-f4a3-4b2c-9d8e-7f6a5b4c3d2e"
+}
