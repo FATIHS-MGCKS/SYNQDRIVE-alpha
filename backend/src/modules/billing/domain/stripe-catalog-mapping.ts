@@ -27,6 +27,26 @@ export const STRIPE_PRESENTATION_TIERED = 'recurring_tiered' as const;
 /** Historic rows and connects without verified authenticated account identity (F08; no guessing). */
 export const STRIPE_CATALOG_HISTORIC_ACCOUNT_ID = 'UNVERIFIED' as const;
 
+export const StripeCatalogAccountVerifyErrorCode = {
+  NOT_CONFIGURED: 'STRIPE_CATALOG_ACCOUNT_VERIFY_NOT_CONFIGURED',
+  ACCOUNT_ID_MISSING: 'STRIPE_CATALOG_ACCOUNT_ID_MISSING',
+  PROVIDER_MISMATCH: 'STRIPE_CATALOG_ACCOUNT_PROVIDER_MISMATCH',
+  PROVIDER_ERROR: 'STRIPE_CATALOG_ACCOUNT_VERIFY_PROVIDER_ERROR',
+} as const;
+
+export type StripeCatalogAccountVerifyErrorCode =
+  (typeof StripeCatalogAccountVerifyErrorCode)[keyof typeof StripeCatalogAccountVerifyErrorCode];
+
+export interface StripeCatalogAccountVerifyResult {
+  configuredAccountId: string | null;
+  authenticatedAccountId: string | null;
+  matches: boolean;
+  accountIdVerifiedEnv: boolean;
+  attestationReady: boolean;
+  livemode: boolean | null;
+  message: string;
+}
+
 export function resolvePersistedStripeCatalogAccountId(input: {
   configuredAccountId?: string | null;
   accountIdVerified?: boolean | null;

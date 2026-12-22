@@ -31,6 +31,7 @@
 | SUB_P2_PR_012_PRODUCT_GUARDS | 2026-12-21 — ProductLicenseGuard bridge wiring + expiresAt enforcement (`PRODUCT_GUARD_STRICT_MODE` default off); [`CHANGE_RECORD_SUB_P2_PR_012_PRODUCT_GUARDS_2026-12-21.md`](CHANGE_RECORD_SUB_P2_PR_012_PRODUCT_GUARDS_2026-12-21.md) |
 | STI_P2_PR_012_HYBRID_PM | 2026-12-21 — SetupIntent + Customer Portal provider APIs for SUB (STI-F010); [`CHANGE_RECORD_STI_P2_PR_012_HYBRID_PM_APIS_2026-12-21.md`](CHANGE_RECORD_STI_P2_PR_012_HYBRID_PM_APIS_2026-12-21.md) |
 | STI_P2_PR_018_RECON_DLQ_PUSH | 2026-12-21 — F017 tier→flat recon parity, F018 primary outbox DLQ replay API, F020 admin push workflow; [`CHANGE_RECORD_STI_P2_PR_018_RECON_DLQ_PUSH_2026-12-21.md`](CHANGE_RECORD_STI_P2_PR_018_RECON_DLQ_PUSH_2026-12-21.md) |
+| STI_P2_PR_022_CATALOG_VERIFY | 2026-12-22 — F005 manifest contract + dry-run; F023 account verify API; worker runtime alignment (non-prod); [`CHANGE_RECORD_STI_P2_PR_022_CATALOG_VERIFY_2026-12-22.md`](CHANGE_RECORD_STI_P2_PR_022_CATALOG_VERIFY_2026-12-22.md) |
 
 ## Scope (repository, confirmed)
 

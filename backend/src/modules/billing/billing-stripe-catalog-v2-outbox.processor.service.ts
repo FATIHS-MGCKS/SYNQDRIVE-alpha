@@ -4,8 +4,13 @@ import { StripeCatalogSyncService } from './stripe-catalog-sync.service';
 import {
   isStripeCatalogV2ConsumerEnabled,
   parsePriceVersionPublishedV2Payload,
+  resolveStripeCatalogExternalTarget,
   shouldDispatchStripeCatalogSync,
 } from './domain/billing-stripe-catalog-v2-consumer';
+import {
+  assertWorkerRuntimeMatchesPayloadTarget,
+  StripeCatalogPublishManifestErrorCode,
+} from './domain/stripe-catalog-publish-manifest';
 
 export type StripeCatalogV2OutboxOutcome =
   | 'synced'
@@ -63,6 +68,21 @@ export class BillingStripeCatalogV2OutboxProcessorService {
     }
 
     try {
+      assertWorkerRuntimeMatchesPayloadTarget({
+        payloadTarget: parsed.externalTarget,
+        runtimeTarget: resolveStripeCatalogExternalTarget(process.env),
+      });
+      await this.catalogSync.validateOutboxPublishManifest(parsed);
+    } catch (error) {
+      const extracted = this.extractManifestError(error);
+      await this.repository.markStripeCatalogV2OutboxRetry(
+        event.id,
+        `${extracted.code}:${extracted.message}`,
+      );
+      return extracted.code.includes('POISON') ? 'skipped' : 'retry';
+    }
+
+    try {
       await this.catalogSync.syncPriceVersion({
         priceVersionId: parsed.priceVersionId,
         stripeMode: parsed.externalTarget.stripeMode,
@@ -75,5 +95,30 @@ export class BillingStripeCatalogV2OutboxProcessorService {
       const result = await this.repository.markStripeCatalogV2OutboxRetry(event.id, message);
       return result.outcome === 'dead_letter' ? 'dead_letter' : 'retry';
     }
+  }
+
+  private extractManifestError(error: unknown): { code: string; message: string } {
+    if (error && typeof error === 'object' && 'getResponse' in error) {
+      const response = (error as { getResponse: () => unknown }).getResponse();
+      if (response && typeof response === 'object') {
+        const row = response as { code?: string; message?: string };
+        if (row.code) {
+          return {
+            code: String(row.code),
+            message: String(row.message ?? row.code),
+          };
+        }
+      }
+    }
+    if (error && typeof error === 'object' && 'code' in error) {
+      return {
+        code: String((error as { code: string }).code),
+        message: error instanceof Error ? error.message : String((error as { code: string }).code),
+      };
+    }
+    return {
+      code: StripeCatalogPublishManifestErrorCode.INVALID_SHAPE,
+      message: error instanceof Error ? error.message : StripeCatalogPublishManifestErrorCode.INVALID_SHAPE,
+    };
   }
 }
