@@ -1,13 +1,13 @@
 # PDI — Current state (repository baseline)
 
-**Baseline SHA:** `e85b38d9fe53a39b92290c3994d098a3b701bbf2` (post PDI-PR-007-CERT merge #2882) · **Epistemic:** repository-inspected `CONFIRMED` · Production runtime `UNKNOWN`
+**Baseline SHA:** `548070c333ad527fc089a2ef20b9fabd7b08ba1a` (post PDI-PR-008-CLOSEOUT merge #2885) · **Epistemic:** repository-inspected `CONFIRMED` · Production runtime `UNKNOWN`
 
 ## Repository certification (P8)
 
 | Term | State |
 |------|-------|
-| **IMPLEMENTATION_COMPLETE** | **YES** — 13/13 admitted tasks merged through PDI-PR-007; PDI-T-801 on PDI-PR-008 |
-| **CERTIFIED_REPOSITORY_SCOPE** | **PENDING** — independent final review + exact-HEAD CI on closeout PR |
+| **IMPLEMENTATION_COMPLETE** | **YES** — 13/13 admitted tasks merged including PDI-T-801 (#2885) |
+| **CERTIFIED_REPOSITORY_SCOPE** | **YES** @ `main` — independent review **PASS** + exact-HEAD CI on closeout PR; **not** production verified or `AUTHORITY_ACTIVE` |
 | **PRODUCTION_VERIFIED** | **NOT_STARTED** — handoff [`evidence/PDI_P8_PRODUCTION_HANDOFF.md`](evidence/PDI_P8_PRODUCTION_HANDOFF.md) |
 | **Registry coverage** | **`AUDIT_IN_PROGRESS`** (OD-PDI-005 until F-016 read-only audit) |
 

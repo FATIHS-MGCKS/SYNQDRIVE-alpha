@@ -1,0 +1,30 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "79ac1dd5-596d-4376-80dd-f010bcfe9d75",
+  "workstream_id": "PDI",
+  "occurred_at": "2026-12-22T13:15:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PDI-P8-PR-008-CLOSEOUT-MERGED",
+      "2026-12-22",
+      "Physical Device Inventory (`AUDIT_IN_PROGRESS`)",
+      "[#2885](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2885)",
+      "merge `548070c333ad527fc089a2ef20b9fabd7b08ba1a` on `main`; independent review **PASS** @ PR HEAD `3ad8d449f52950b9ed5fb61dcf34b58f3d217d51`; post-merge drift reconciliation",
+      "**MERGED**",
+      "**YES**",
+      "**NOT_STARTED**",
+      "`CERTIFIED_REPOSITORY_SCOPE` on main; execution state closed; `PRODUCTION_VERIFIED` not claimed; DEFERRED_CI_WIRE unchanged",
+      "[`physical-device-inventory/evidence/PDI_P8_REPOSITORY_CERTIFICATION_CLOSEOUT.md`](../../physical-device-inventory/evidence/PDI_P8_REPOSITORY_CERTIFICATION_CLOSEOUT.md)",
+      "`bash architecture/scripts/validate-module-registry.sh` + moi-ledger-validate layer-a",
+      "Governance reconcile PR; no deploy"
+    ]
+  },
+  "refs": [
+    "architecture/physical-device-inventory/evidence/PDI_P8_REPOSITORY_CERTIFICATION_CLOSEOUT.md",
+    "architecture/physical-device-inventory/evidence/PDI_P8_INDEPENDENT_FINAL_CLOSEOUT_REVIEW.md",
+    "architecture/physical-device-inventory/evidence/PDI_EXECUTION_STATE.json",
+    "architecture/physical-device-inventory/CURRENT_STATE.md"
+  ],
+  "predecessor_event_id": "26641f05-2a3c-4c9e-8ee4-16a1256915a1"
+}
