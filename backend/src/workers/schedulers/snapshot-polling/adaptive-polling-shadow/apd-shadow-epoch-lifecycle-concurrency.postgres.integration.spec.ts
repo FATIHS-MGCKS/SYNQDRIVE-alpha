@@ -19,6 +19,15 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/** Signals once a transaction has acquired the epoch lifecycle lock (avoids writer racing ahead on slow CI). */
+function lifecycleLockBarrier(): { ready: Promise<void>; signalLockHeld: () => void } {
+  let signalLockHeld!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    signalLockHeld = resolve;
+  });
+  return { ready, signalLockHeld };
+}
+
 describePg('APD shadow epoch lifecycle true concurrency (APDS-9.3C)', () => {
   const prismaA = new PrismaClient();
   const prismaB = new PrismaClient();
@@ -111,15 +120,17 @@ describePg('APD shadow epoch lifecycle true concurrency (APDS-9.3C)', () => {
     const repoA = new AdaptivePollingShadowRepository(prismaA as never);
     const serviceB = new ApdShadowActivationEpochService(prismaB as never);
     const opp = `conc-b-${Date.now()}`;
+    const { ready: pauseLockReady, signalLockHeld } = lifecycleLockBarrier();
     const pauseHeld = prismaB.$transaction(async (tx) => {
       await acquireApdShadowEpochLifecycleXactLock(tx, epochId);
+      signalLockHeld();
       await tx.apdShadowActivationEpoch.updateMany({
         where: { id: epochId, lifecycleState: 'ACTIVE' },
         data: { lifecycleState: 'PAUSED', pausedAt: new Date() },
       });
       await tx.$executeRaw`SELECT pg_sleep(0.4)`;
     });
-    await sleep(30);
+    await pauseLockReady;
     const writeAttempt = repoA.upsertPrePollDecision(row(opp)).catch((e) => e);
     await pauseHeld;
     const writeResult = await writeAttempt;
@@ -176,15 +187,17 @@ describePg('APD shadow epoch lifecycle true concurrency (APDS-9.3C)', () => {
     epochIds.push(active.id);
     const repoA = new AdaptivePollingShadowRepository(prismaA as never);
     const opp = `close-b-${Date.now()}`;
+    const { ready: closeLockReady, signalLockHeld: signalCloseLockHeld } = lifecycleLockBarrier();
     const closeHeld = prismaB.$transaction(async (tx) => {
       await acquireApdShadowEpochLifecycleXactLock(tx, active.id);
+      signalCloseLockHeld();
       await tx.apdShadowActivationEpoch.updateMany({
         where: { id: active.id },
         data: { lifecycleState: 'CLOSED', closedAt: new Date() },
       });
       await tx.$executeRaw`SELECT pg_sleep(0.4)`;
     });
-    await sleep(30);
+    await closeLockReady;
     const writeAttempt = repoA.upsertPrePollDecision(row(opp, active.id)).catch((e) => e);
     await closeHeld;
     const writeResult = await writeAttempt;

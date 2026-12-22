@@ -29,7 +29,7 @@ Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FIN
 | Module | [`prospects.module.ts`](../../backend/src/modules/prospects/prospects.module.ts) registered in [`app.module.ts`](../../backend/src/app.module.ts) |
 | Controller | `GET/POST/PATCH/DELETE /api/v1/admin/prospects`, `POST .../import`, `POST .../:id/convert`, `GET .../:id/activity`, `GET .../:id/contacts` |
 | Guards | `@Roles('MASTER_ADMIN')`, `MasterAdminMfaGuard`, `@RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_PLATFORM_SETTINGS)` on **entire** controller |
-| Persistence | [`Prospect` model](../../backend/prisma/schema.prisma) — legacy flat CRM columns **retained**; **additive** M1 (PRS-U-P3-001): `lock_version`, durable research identity (`export_record_ref`, external namespace/id), assignment + audit user refs, `ProspectCompanyIdentity`, `ProspectLocation`, `ProspectContact`, `ProspectDigitalPresence`, `ProspectFleetProfile`, versioned `ProspectResearchSnapshot` + `ProspectResearchSource`. Backfill from legacy row → **PRS-U-P3-002**. |
+| Persistence | [`Prospect` model](../../backend/prisma/schema.prisma) — legacy flat CRM columns **retained**; M1 (P3-001) + **M2 backfill job (P3-002)**: `legacy_canonical_backfilled_at`, `mapLegacyProspectRowToCanonicalV1`, `ProspectsService.backfillLegacyCanonicalProjections({ dryRun })` admits `LEGACY_BACKFILL` snapshots. REST/DTO wiring **P3-003+**. |
 | Seed | [`seed.ts`](../../backend/prisma/seed.ts) — master admin data **empty** for prospects |
 | Tests | [`prospects-catalog-admin-audit.http-security.spec.ts`](../../backend/src/modules/prospects/prospects-catalog-admin-audit.http-security.spec.ts) — audit on CREATE/IMPORT/CONVERT only (4/4 PASS local) |
 
