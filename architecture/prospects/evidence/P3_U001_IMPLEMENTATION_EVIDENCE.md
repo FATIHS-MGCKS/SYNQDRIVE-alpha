@@ -28,9 +28,14 @@
 - REST/DTO changes (PRS-U-P3-003+)
 - CSV/Mistral/conversion APIs
 
+## MOI / platform ledger (MCE fragments-only)
+
+Feature PR adds `ledger/events/PRS/2026-12/8f3e2a1b-4c5d-4e6f-9a8b-7c6d5e4f3a2b.json` only — **does not** modify `architecture/platform-reorientation/PROGRESS_LEDGER.md` (reconcile requires dedicated admission PR). Local module row: `architecture/prospects/PROGRESS_LEDGER.md`.
+
 ## Validation (local)
 
 ```bash
 cd backend && npm run prisma:validate && npx prisma generate
 bash architecture/scripts/validate-module-registry.sh
+GITHUB_EVENT_NAME=pull_request GITHUB_BASE_SHA=<base> GITHUB_SHA=<head> GITHUB_PULL_REQUEST_NUMBER=2890 GITHUB_HEAD_SHA=<head> node architecture/scripts/moi/moi-governance-ci-bundle.mjs
 ```
