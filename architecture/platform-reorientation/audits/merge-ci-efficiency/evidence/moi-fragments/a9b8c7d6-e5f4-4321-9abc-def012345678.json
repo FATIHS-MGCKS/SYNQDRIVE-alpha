@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a9b8c7d6-e5f4-4321-9abc-def012345678",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-23T17:25:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P2-PR-031-DISCOUNT-STACKING-OPEN",
+      "2026-12-23",
+      "Billing (SynqDrive SaaS)",
+      "(PR pending)",
+      "SUB-P2-PR-031 fail-closed discount stacking/replacement; flag `DISCOUNT_STACKING_POLICY_ENFORCED` default off; base main @ `7322928d3`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "PH-C-DISC; SUB-F-019; command-layer deny + replacement policy record; no Stripe API",
+      "[`CHANGE_RECORD_SUB_P2_PR_031_DISCOUNT_STACKING_POLICY_2026-12-23.md`](../../../../billing-saas/CHANGE_RECORD_SUB_P2_PR_031_DISCOUNT_STACKING_POLICY_2026-12-23.md)",
+      "jest discount-calculator + discount-lifecycle",
+      "Autonomous merge when exact-head CI green (V1.2); no PROGRESS_LEDGER on feature PR"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/CHANGE_RECORD_SUB_P2_PR_031_DISCOUNT_STACKING_POLICY_2026-12-23.md",
+    "architecture/merge-orchestration-infrastructure/ledger/events/SUB/2026-12/a9b8c7d6-e5f4-4321-9abc-def012345678.json"
+  ]
+}

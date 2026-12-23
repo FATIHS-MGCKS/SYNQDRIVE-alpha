@@ -1,3 +1,4 @@
+import { resolveDiscountsForStackingPolicy } from '../discount-calculator';
 import { DiscountKind } from './billing-domain.types';
 import { ResolvedDiscount } from './billing-resolver.types';
 
@@ -135,12 +136,12 @@ export function applyDiscounts(input: ApplyDiscountsInput): ApplyDiscountsResult
 
   let remainingCents = Math.max(0, input.baseAmountCents);
 
-  const subtotalDiscounts = [...input.discounts]
-    .filter((discount) => discount.applicationPhase === 'SUBTOTAL')
-    .sort((a, b) => {
-      if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
-      return a.validFrom.getTime() - b.validFrom.getTime();
-    });
+  const subtotalDiscounts = resolveDiscountsForStackingPolicy(
+    [...input.discounts].filter((discount) => discount.applicationPhase === 'SUBTOTAL'),
+  ).sort((a, b) => {
+    if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+    return a.validFrom.getTime() - b.validFrom.getTime();
+  });
 
   const scheduleErrors = validateDiscountSchedule(subtotalDiscounts);
   if (scheduleErrors.length > 0) {
