@@ -5,7 +5,9 @@ import {
   BillingSubscriptionItemStatus,
   BillingUsageCalculationStatus,
 } from '@prisma/client';
+import { DiscountKind } from '../domain/billing-domain.types';
 import { BillingPricingErrorCode } from '../domain/billing-pricing.errors';
+import { ResolvedDiscount } from '../domain/billing-resolver.types';
 import { PricingResolverService } from './pricing-resolver.service';
 
 describe('PricingResolverService (Prompt 10)', () => {
@@ -271,6 +273,143 @@ describe('PricingResolverService (Prompt 10)', () => {
     );
     expect(pricing.priceVersionId).toBe('ver-rental');
     expect(pricing.legacyFallbackUsed).toBe(false);
+  });
+
+  describe('previewFinancialChange (SUB-P2-PR-032)', () => {
+    const subtotalDiscount = (percentBps: number): ResolvedDiscount => ({
+      id: `disc-${percentBps}`,
+      source: 'BILLING_DISCOUNT',
+      applicationPhase: 'SUBTOTAL',
+      kind: DiscountKind.PERCENTAGE,
+      percentBps,
+      fixedAmountCents: null,
+      currency: 'EUR',
+      customUnitPriceCents: null,
+      customMonthlyMinimumCents: null,
+      subscriptionItemId: null,
+      priceBookId: null,
+      priceVersionId: null,
+      reason: 'test',
+      validFrom: new Date('2020-01-01'),
+      validTo: null,
+      sortOrder: 0,
+    });
+
+    beforeEach(() => {
+      prisma.billingSubscriptionItem.findFirst.mockResolvedValue({
+        id: 'item-rental',
+        priceBookId: 'book-rental',
+        priceVersionId: 'ver-rental',
+      });
+    });
+
+    it('returns read-only preview with discount and price deltas (no provider writes)', async () => {
+      priceResolution.calculateVolumePriceForVersion
+        .mockResolvedValueOnce({
+          calculationStatus: BillingUsageCalculationStatus.OK,
+          priceBookId: 'book-rental',
+          priceVersionId: 'ver-rental',
+          currency: 'EUR',
+          unitPriceCents: 1000,
+          subtotalCents: 2000,
+          totalCents: 2000,
+        })
+        .mockResolvedValueOnce({
+          calculationStatus: BillingUsageCalculationStatus.OK,
+          priceBookId: 'book-rental',
+          priceVersionId: 'ver-rental',
+          currency: 'EUR',
+          unitPriceCents: 1000,
+          subtotalCents: 2000,
+          totalCents: 2000,
+        });
+
+      const preview = await service.previewFinancialChange({
+        organizationId: 'org-rental',
+        billableQuantity: 2,
+        currentDiscounts: [],
+        proposedDiscounts: [subtotalDiscount(1000)],
+        asOf,
+      });
+
+      expect(preview.mutating).toBe(false);
+      expect(preview.providerWrites).toBe('NONE');
+      expect(preview.financialActivation).toBe('NONE');
+      expect(preview.available).toBe(true);
+      expect(preview.current.amountAfterDiscountCents).toBe(2000);
+      expect(preview.proposed.amountAfterDiscountCents).toBe(1800);
+      expect(preview.delta.amountAfterDiscountCents).toBe(-200);
+      expect(preview.proposed.totalDiscountCents).toBe(200);
+    });
+
+    it('reflects proposed contract price version in deltas', async () => {
+      prisma.billingPriceVersion.findUnique.mockImplementation(
+        ({ where }: { where: { id: string } }) => {
+          if (where.id === 'ver-proposed') {
+            return Promise.resolve({
+              id: 'ver-proposed',
+              priceBookId: 'book-rental',
+              status: BillingPriceVersionStatus.ACTIVE,
+              effectiveFrom: null,
+              effectiveTo: null,
+            });
+          }
+          return Promise.resolve({
+            id: 'ver-rental',
+            priceBookId: 'book-rental',
+            status: BillingPriceVersionStatus.ACTIVE,
+            effectiveFrom: null,
+            effectiveTo: null,
+          });
+        },
+      );
+
+      priceResolution.calculateVolumePriceForVersion
+        .mockResolvedValueOnce({
+          calculationStatus: BillingUsageCalculationStatus.OK,
+          priceBookId: 'book-rental',
+          priceVersionId: 'ver-rental',
+          currency: 'EUR',
+          unitPriceCents: 1000,
+          subtotalCents: 2000,
+          totalCents: 2000,
+        })
+        .mockResolvedValueOnce({
+          calculationStatus: BillingUsageCalculationStatus.OK,
+          priceBookId: 'book-rental',
+          priceVersionId: 'ver-proposed',
+          currency: 'EUR',
+          unitPriceCents: 1500,
+          subtotalCents: 3000,
+          totalCents: 3000,
+        });
+
+      const preview = await service.previewFinancialChange({
+        organizationId: 'org-rental',
+        billableQuantity: 2,
+        proposedContract: { priceVersionId: 'ver-proposed' },
+        asOf,
+      });
+
+      expect(preview.proposed.priceVersionId).toBe('ver-proposed');
+      expect(preview.delta.baseAmountCents).toBe(1000);
+      expect(preview.delta.unitPriceCents).toBe(500);
+    });
+
+    it('degrades gracefully when pricing is unavailable', async () => {
+      prisma.billingSubscriptionItem.findFirst.mockResolvedValue(null);
+
+      const preview = await service.previewFinancialChange({
+        organizationId: 'org-rental',
+        billableQuantity: 2,
+        asOf,
+      });
+
+      expect(preview.available).toBe(false);
+      expect(preview.warnings).toContain('FINANCIAL_PREVIEW_UNAVAILABLE');
+      expect(preview.mutating).toBe(false);
+      expect(preview.current.amountAfterDiscountCents).toBeNull();
+    });
   });
 
   it('second resolution for same org remains idempotent', async () => {
