@@ -44,3 +44,8 @@ Remove cert scripts usage; harness is additive. No runtime production behavior c
 ## Prohibitions respected
 
 No live Stripe Test Mode execution in CI; no production deploy; no governance label edits; no gate waivers.
+
+## P4 recovery (Production DB guard manifest)
+
+**Token:** `68e786a96f5a4beda505c4d36eaa6aa7`  
+**Fix:** Regenerated `backend/scripts/ops/contracts/production-database-guard-bundle.manifest.sha256` for `backend/package.json` (cert npm scripts). Verified `bash backend/scripts/test/production-database-guard-bootstrap-dry-run.sh` PASS.
