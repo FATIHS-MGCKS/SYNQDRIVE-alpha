@@ -25,7 +25,7 @@ Remaining conceptual slugs in PRS security contract (export, AI, lifecycle, assi
 - **Runtime guard:** `MasterProspectsPermissionGuard` on `ProspectsController`.
 - **`MASTER_ADMIN`:** full bypass (no DB grant).
 - **Delegates:** active `user_platform_permission_grants` row **and** matching JWT claim (re-resolved from DB on token refresh per USR-P2).
-- **MFA:** `MasterAdminMfaGuard` still applies to `MASTER_ADMIN` only; delegate MFA alignment is **PRS-U-P3-006** (documented residual).
+- **MFA (P3-006):** `MasterAdminMfaGuard` on mutations for `MASTER_ADMIN`; `MasterProspectsDelegateMfaGuard` when `IAM_MFA_MASTER_PROSPECTS_DELEGATE_ENABLED=true` (default **false**, owner-gated arm). Step-up actions: catalog mutations → `MASTER_PLATFORM_SETTINGS`; convert → `MASTER_ORGANIZATION`.
 
 ## Grant / revoke APIs
 

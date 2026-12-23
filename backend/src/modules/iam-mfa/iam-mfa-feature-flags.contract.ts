@@ -18,6 +18,7 @@ export const IAM_MFA_FEATURE_FLAG_ENV_KEYS = {
   orgAllowlist: 'IAM_MFA_ORG_ALLOWLIST',
   masterAdminEnabled: 'IAM_MFA_MASTER_ADMIN_ENABLED',
   masterBillingDelegateEnabled: 'IAM_MFA_MASTER_BILLING_DELEGATE_ENABLED',
+  masterProspectsDelegateEnabled: 'IAM_MFA_MASTER_PROSPECTS_DELEGATE_ENABLED',
 } as const;
 
 export type IamMfaPrincipalFeatureFlags = IamMfaEffectiveFeatureFlags & {

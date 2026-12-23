@@ -2,6 +2,7 @@
 
 | When (UTC) | Unit | Change | Expected effect | Validation |
 |------------|------|--------|-----------------|------------|
+| 2026-12-23 | PRS-U-P3-006 | Per-route MA MFA metadata + `MasterProspectsDelegateMfaGuard` (default-off flag). | P5-B2 catalog alignment; delegate prospects operators can require step-up when armed. | Metadata + delegate HTTP specs |
 | 2026-12-23 | PRS-U-P3-005 | Five `PlatformPermissionKey` prospects values + `MasterProspectsPermissionGuard` route map; USR consumer evidence. | Delegated MA operators can access `/admin/prospects` with least privilege; `MASTER_ADMIN` bypass preserved. | Jest guard + HTTP specs; migration additive |
 | 2026-12-23 | PRS-U-P3-004 | Admin CRUD controller/service wired to P3-003 DTOs + pipes; CAS `lockVersion` on PATCH. | MA `/admin/prospects` list/detail/create/update/delete/import use validated contracts. | Jest `prospects/*`; independent review PASS |
 | 2026-12-22 | PRS-U-P3-001 | MOI **fragments-only** milestone `ledger/events/PRS/2026-12/8f3e2a1b-…` (no `architecture/platform-reorientation/PROGRESS_LEDGER.md` on feature PR per MCE hotfix). Platform ledger tail reconcile deferred to dedicated admission PR. | `governance-core` fragments-only policy passes. | `moi-governance-ci-bundle.mjs` with PR env |

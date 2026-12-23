@@ -4,6 +4,7 @@ import { UserPlatformRole } from '@prisma/client';
 import * as request from 'supertest';
 import { MasterAdminMfaGuard } from '@shared/auth/master-admin-mfa.guard';
 import { MasterProspectsPermissionGuard } from '@shared/auth/master-prospects-permission.guard';
+import { MasterProspectsDelegateMfaGuard } from '@shared/auth/master-prospects-delegate-mfa.guard';
 import { StepUpGuard } from '@shared/auth/step-up.guard';
 import { MasterAdminAuditService } from '@modules/activity-log/master-admin-audit.service';
 import { MasterAdminAuditAction } from '@modules/activity-log/master-admin-audit.contract';
@@ -73,6 +74,8 @@ describe('ProspectsController — catalog semantic admin audit HTTP', () => {
           switchToHttp: () => { getRequest: () => { user?: { platformRole?: string } } };
         }) => ctx.switchToHttp().getRequest().user?.platformRole === UserPlatformRole.MASTER_ADMIN,
       })
+      .overrideGuard(MasterProspectsDelegateMfaGuard)
+      .useValue({ canActivate: () => true })
       .overrideGuard(StepUpGuard)
       .useValue({ canActivate: () => true })
       .overrideGuard(MasterAdminMfaGuard)

@@ -1,0 +1,24 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "4ca5db7e-3309-49ef-baf2-3c35e6b801c6",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-23T20:40:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P3-U006",
+      "2026-12-23",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "TBD PR",
+      "unit **PRS-U-P3-006**; base `main` @ `b4b5df49a`; MA catalog MFA + delegate guard",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Per-route RequireMasterAdminMfa · MasterProspectsDelegateMfaGuard",
+      "[`P3_U006_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P3_U006_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P3-007 audit / activity log"
+    ]
+  },
+  "refs": ["architecture/prospects/evidence/P3_U006_IMPLEMENTATION_EVIDENCE.md"]
+}
