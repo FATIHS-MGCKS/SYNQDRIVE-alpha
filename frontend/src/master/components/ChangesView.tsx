@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'prs-p3-u003-dtos-validation-pipes-2026-12-22',
+    version: '4.9.5072',
+    title: 'PRS-U-P3-003 — Prospect admin DTOs + validation pipes',
+    summary: [
+      'List, create, update, and import DTOs with class-validator and forbidNonWhitelisted.',
+      'CRM_FIELD_PROTECTED guard pipes for import and PATCH bodies.',
+      'ProspectDetailDto read aggregate for canonical projections (wired in P3-004).',
+    ],
+    reason: 'PRS-P3 API foundation per API_CONTRACT and CANONICAL_DATA_MODEL.',
+    previousBehavior: 'Controller accepted raw Prisma input shapes without DTO validation.',
+    details: 'architecture/prospects/evidence/P3_U003_IMPLEMENTATION_EVIDENCE.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-22T20:45:00.000Z',
+  },
+  {
     id: 'prs-p3-u002-legacy-canonical-backfill-dry-run-2026-12-22',
     version: '4.9.5071',
     title: 'PRS-U-P3-002 — Legacy prospect row mapping + backfill (dry-run)',
