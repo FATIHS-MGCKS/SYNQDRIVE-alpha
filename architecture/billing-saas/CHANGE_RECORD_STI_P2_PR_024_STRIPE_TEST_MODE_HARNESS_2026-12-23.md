@@ -49,3 +49,10 @@ No live Stripe Test Mode execution in CI; no production deploy; no governance la
 
 **Token:** `68e786a96f5a4beda505c4d36eaa6aa7`  
 **Fix:** Regenerated `backend/scripts/ops/contracts/production-database-guard-bundle.manifest.sha256` for `backend/package.json` (cert npm scripts). Verified `bash backend/scripts/test/production-database-guard-bootstrap-dry-run.sh` PASS.
+
+## P4 recovery (rebase onto main post SUB #2898)
+
+**Token:** `e6b4ae07852f4e3c9d7bbcafda12dac2`  
+**Base:** `origin/main` @ `7322928d319d7824b3fce50f22efcc150518d536`  
+**Conflict:** `AUDIT_MANIFEST.md` — retained SUB-P2-PR-029, SUB-P2-PR-030, and STI-P2-PR-024 rows.  
+**Guard manifest:** `backend/package.json` hash `85785aef68a6e41034b5b3ac851e8fdad6fcea129e9b50005be061f267f04dfa` (unchanged after rebase; dry-run PASS).
