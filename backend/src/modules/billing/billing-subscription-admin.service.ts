@@ -20,6 +20,7 @@ import { SubscriptionLifecycleErrorCode } from './domain/subscription-lifecycle'
 import { calculateProration } from './domain/proration-calculator';
 import { PriceVersionAssignabilityService } from './price-version-assignability.service';
 import { SubscriptionPriceAssignmentService } from './subscription-price-assignment.service';
+import { DiscountLifecycleService } from './discount-lifecycle.service';
 
 export const MasterSubscriptionAdminErrorCode = {
   ORGANIZATION_NOT_FOUND: 'ORGANIZATION_NOT_FOUND',
@@ -46,6 +47,7 @@ export class BillingSubscriptionAdminService {
     private readonly periodResolver: BillingPeriodResolverService,
     private readonly priceVersionAssignability: PriceVersionAssignabilityService,
     private readonly priceAssignment: SubscriptionPriceAssignmentService,
+    private readonly discountLifecycle: DiscountLifecycleService,
   ) {}
 
   async getContract(organizationId: string) {
@@ -584,35 +586,58 @@ export class BillingSubscriptionAdminService {
         reason: input.reason,
         changedFields: ['discountType', 'percentBps', 'fixedAmountCents', 'validFrom', 'validTo'],
       },
-      handler: async () => {
-        const subscription = await this.requireSubscriptionForOrg(organizationId);
-        const discount = await this.prisma.billingDiscount.create({
-          data: {
-            subscriptionId: subscription.id,
-            subscriptionItemId: input.subscriptionItemId ?? null,
-            discountType: input.discountType,
-            percentBps: input.discountType === BillingDiscountType.PERCENTAGE ? input.percentBps : null,
-            fixedAmountCents:
-              input.discountType === BillingDiscountType.FIXED_AMOUNT
-                ? input.fixedAmountCents
-                : null,
-            currency:
-              input.discountType === BillingDiscountType.FIXED_AMOUNT ? input.currency ?? 'EUR' : null,
-            validFrom: input.validFrom,
-            validTo: input.validTo ?? null,
-            reason: input.reason ?? null,
-            status: BillingDiscountStatus.ACTIVE,
-            createdByUserId: actor.actorUserId ?? null,
+      handlerInTransaction: this.discountLifecycle.isPersistedLifecycleEnabled()
+        ? async (tx) => {
+            const subscription = await this.requireSubscriptionForOrgInTransaction(tx, organizationId);
+            const { discount } = await this.discountLifecycle.createDiscountInTransaction(tx, {
+              organizationId,
+              subscription,
+              actor,
+              ...input,
+            });
+            const result = { organizationId, discount };
+            return {
+              result,
+              after: discount,
+              aggregateId: subscription.id,
+              resultReference: discount.id,
+            };
+          }
+        : undefined,
+      handler: this.discountLifecycle.isPersistedLifecycleEnabled()
+        ? undefined
+        : async () => {
+            const subscription = await this.requireSubscriptionForOrg(organizationId);
+            const discount = await this.prisma.billingDiscount.create({
+              data: {
+                subscriptionId: subscription.id,
+                subscriptionItemId: input.subscriptionItemId ?? null,
+                discountType: input.discountType,
+                percentBps:
+                  input.discountType === BillingDiscountType.PERCENTAGE ? input.percentBps : null,
+                fixedAmountCents:
+                  input.discountType === BillingDiscountType.FIXED_AMOUNT
+                    ? input.fixedAmountCents
+                    : null,
+                currency:
+                  input.discountType === BillingDiscountType.FIXED_AMOUNT
+                    ? input.currency ?? 'EUR'
+                    : null,
+                validFrom: input.validFrom,
+                validTo: input.validTo ?? null,
+                reason: input.reason ?? null,
+                status: BillingDiscountStatus.ACTIVE,
+                createdByUserId: actor.actorUserId ?? null,
+              },
+            });
+            const result = { organizationId, discount };
+            return {
+              result,
+              after: discount,
+              aggregateId: subscription.id,
+              resultReference: discount.id,
+            };
           },
-        });
-        const result = { organizationId, discount };
-        return {
-          result,
-          after: discount,
-          aggregateId: subscription.id,
-          resultReference: discount.id,
-        };
-      },
     });
   }
 
@@ -642,33 +667,64 @@ export class BillingSubscriptionAdminService {
         reason: input.reason,
         changedFields: ['percentBps', 'fixedAmountCents', 'validTo', 'reason'],
       },
-      handler: async () => {
-        const subscription = await this.requireSubscriptionForOrg(organizationId);
-        const existing = await this.prisma.billingDiscount.findFirst({
-          where: { id: discountId, subscriptionId: subscription.id },
-        });
-        if (!existing) {
-          throw new NotFoundException('Discount not found');
-        }
+      handlerInTransaction: this.discountLifecycle.isPersistedLifecycleEnabled()
+        ? async (tx) => {
+            const subscription = await this.requireSubscriptionForOrgInTransaction(tx, organizationId);
+            const existing = await tx.billingDiscount.findFirst({
+              where: { id: discountId, subscriptionId: subscription.id },
+            });
+            if (!existing) {
+              throw new NotFoundException('Discount not found');
+            }
+            const { discount: updated } = await this.discountLifecycle.updateDiscountInTransaction(
+              tx,
+              {
+                organizationId,
+                subscription,
+                actor,
+                existing,
+                patch: input,
+              },
+            );
+            const result = { organizationId, discount: updated };
+            return {
+              result,
+              before: existing,
+              after: updated,
+              aggregateId: subscription.id,
+              resultReference: discountId,
+            };
+          }
+        : undefined,
+      handler: this.discountLifecycle.isPersistedLifecycleEnabled()
+        ? undefined
+        : async () => {
+            const subscription = await this.requireSubscriptionForOrg(organizationId);
+            const existing = await this.prisma.billingDiscount.findFirst({
+              where: { id: discountId, subscriptionId: subscription.id },
+            });
+            if (!existing) {
+              throw new NotFoundException('Discount not found');
+            }
 
-        const updated = await this.prisma.billingDiscount.update({
-          where: { id: discountId },
-          data: {
-            percentBps: input.percentBps ?? undefined,
-            fixedAmountCents: input.fixedAmountCents ?? undefined,
-            validTo: input.validTo ?? undefined,
-            reason: input.reason ?? undefined,
+            const updated = await this.prisma.billingDiscount.update({
+              where: { id: discountId },
+              data: {
+                percentBps: input.percentBps ?? undefined,
+                fixedAmountCents: input.fixedAmountCents ?? undefined,
+                validTo: input.validTo ?? undefined,
+                reason: input.reason ?? undefined,
+              },
+            });
+            const result = { organizationId, discount: updated };
+            return {
+              result,
+              before: existing,
+              after: updated,
+              aggregateId: subscription.id,
+              resultReference: discountId,
+            };
           },
-        });
-        const result = { organizationId, discount: updated };
-        return {
-          result,
-          before: existing,
-          after: updated,
-          aggregateId: subscription.id,
-          resultReference: discountId,
-        };
-      },
     });
   }
 
@@ -696,33 +752,85 @@ export class BillingSubscriptionAdminService {
         reason: input?.reason,
         changedFields: ['validTo', 'status'],
       },
-      handler: async () => {
-        const subscription = await this.requireSubscriptionForOrg(organizationId);
-        const existing = await this.prisma.billingDiscount.findFirst({
-          where: { id: discountId, subscriptionId: subscription.id },
-        });
-        if (!existing) {
-          throw new NotFoundException('Discount not found');
-        }
+      handlerInTransaction: this.discountLifecycle.isPersistedLifecycleEnabled()
+        ? async (tx) => {
+            const subscription = await this.requireSubscriptionForOrgInTransaction(tx, organizationId);
+            const existing = await tx.billingDiscount.findFirst({
+              where: { id: discountId, subscriptionId: subscription.id },
+            });
+            if (!existing) {
+              throw new NotFoundException('Discount not found');
+            }
+            const { discount: updated } = await this.discountLifecycle.expireDiscountInTransaction(
+              tx,
+              {
+                organizationId,
+                subscription,
+                actor,
+                existing,
+                validTo: input?.validTo,
+                reason: input?.reason,
+              },
+            );
+            const result = { organizationId, discount: updated };
+            return {
+              result,
+              before: existing,
+              after: updated,
+              aggregateId: subscription.id,
+              resultReference: discountId,
+            };
+          }
+        : undefined,
+      handler: this.discountLifecycle.isPersistedLifecycleEnabled()
+        ? undefined
+        : async () => {
+            const subscription = await this.requireSubscriptionForOrg(organizationId);
+            const existing = await this.prisma.billingDiscount.findFirst({
+              where: { id: discountId, subscriptionId: subscription.id },
+            });
+            if (!existing) {
+              throw new NotFoundException('Discount not found');
+            }
 
-        const updated = await this.prisma.billingDiscount.update({
-          where: { id: discountId },
-          data: {
-            validTo: input?.validTo ?? new Date(),
-            status: BillingDiscountStatus.CANCELLED,
-            reason: input?.reason ?? existing.reason,
+            const updated = await this.prisma.billingDiscount.update({
+              where: { id: discountId },
+              data: {
+                validTo: input?.validTo ?? new Date(),
+                status: BillingDiscountStatus.CANCELLED,
+                reason: input?.reason ?? existing.reason,
+              },
+            });
+            const result = { organizationId, discount: updated };
+            return {
+              result,
+              before: existing,
+              after: updated,
+              aggregateId: subscription.id,
+              resultReference: discountId,
+            };
           },
-        });
-        const result = { organizationId, discount: updated };
-        return {
-          result,
-          before: existing,
-          after: updated,
-          aggregateId: subscription.id,
-          resultReference: discountId,
-        };
-      },
     });
+  }
+
+  async getDiscountCommercialConditionHistory(
+    organizationId: string,
+    discountId?: string,
+  ) {
+    await this.ensureOrganization(organizationId);
+    return this.discountLifecycle.listCommercialConditionHistory(organizationId, discountId);
+  }
+
+  async getDiscountLifecycle(organizationId: string, discountId: string) {
+    await this.ensureOrganization(organizationId);
+    const discount = await this.discountLifecycle.getDiscountLifecycleState(
+      organizationId,
+      discountId,
+    );
+    if (!discount) {
+      throw new NotFoundException('Discount not found');
+    }
+    return { organizationId, discount };
   }
 
   async getChangeHistory(organizationId: string) {
@@ -830,6 +938,38 @@ export class BillingSubscriptionAdminService {
       },
       orderBy: { createdAt: 'desc' },
     });
+  }
+
+  private async requireSubscriptionForOrgInTransaction(
+    tx: import('@prisma/client').Prisma.TransactionClient,
+    organizationId: string,
+    opts?: { createIfMissing?: boolean },
+  ) {
+    let subscription = await tx.billingSubscription.findFirst({
+      where: {
+        organizationId,
+        endedAt: null,
+        status: { not: 'CANCELLED' },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!subscription && opts?.createIfMissing) {
+      const draft = await this.lifecycle.createDraft({ organizationId });
+      subscription = draft.subscription;
+    }
+    if (!subscription) {
+      throw new NotFoundException({
+        code: MasterSubscriptionAdminErrorCode.SUBSCRIPTION_NOT_FOUND,
+        message: MasterSubscriptionAdminErrorCode.SUBSCRIPTION_NOT_FOUND,
+      });
+    }
+    if (subscription.organizationId !== organizationId) {
+      throw new NotFoundException({
+        code: MasterSubscriptionAdminErrorCode.SUBSCRIPTION_NOT_FOUND,
+        message: MasterSubscriptionAdminErrorCode.SUBSCRIPTION_NOT_FOUND,
+      });
+    }
+    return subscription;
   }
 
   private async requireSubscriptionForOrg(

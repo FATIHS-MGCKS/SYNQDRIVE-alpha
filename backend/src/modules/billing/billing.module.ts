@@ -99,6 +99,7 @@ import { BillingStripeMetricsService } from './observability/billing-stripe-metr
 import { BillingStripeMetricsRefreshService } from './observability/billing-stripe-metrics-refresh.service';
 import { EntitlementShadowCompareWorkerService } from './entitlement-shadow-compare.worker';
 import { GraceStateService } from './dunning/grace-state.service';
+import { DiscountLifecycleService } from './discount-lifecycle.service';
 
 @Module({
   imports: [OutboundEmailModule, BillingEntitlementResolverModule],
@@ -159,6 +160,7 @@ import { GraceStateService } from './dunning/grace-state.service';
     BillingPeriodResolverService,
     UsageSnapshotService,
     SubscriptionLifecycleService,
+    DiscountLifecycleService,
     BillingSubscriptionAdminService,
     BillingCommandService,
     BillingCommandOrchestratorService,
@@ -246,6 +248,7 @@ import { GraceStateService } from './dunning/grace-state.service';
     BillingPeriodResolverService,
     UsageSnapshotService,
     SubscriptionLifecycleService,
+    DiscountLifecycleService,
     BillingSubscriptionAdminService,
     BillingCommandService,
     BillingCommandOrchestratorService,

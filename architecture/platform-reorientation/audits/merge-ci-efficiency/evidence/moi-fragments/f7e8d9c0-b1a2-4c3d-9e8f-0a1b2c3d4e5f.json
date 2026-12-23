@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f7e8d9c0-b1a2-4c3d-9e8f-0a1b2c3d4e5f",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-23T09:45:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P2-PR-030-DISCOUNT-LIFECYCLE-OPEN",
+      "2026-12-23",
+      "Billing (SynqDrive SaaS)",
+      "(PR pending)",
+      "SUB-P2-PR-030 persisted discount lifecycle + commercial_condition_history; flag `DISCOUNT_LIFECYCLE_PERSISTED` default off; wires PR-029 projection emit; base main @ `e7a321698`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "PH-C-DISC; CAT-03 contract implemented; financial activation blocked; no Stripe coupon API",
+      "[`CHANGE_RECORD_SUB_P2_PR_030_DISCOUNT_LIFECYCLE_2026-12-23.md`](../../../../billing-saas/CHANGE_RECORD_SUB_P2_PR_030_DISCOUNT_LIFECYCLE_2026-12-23.md)",
+      "jest discount-lifecycle + discount-projection-command",
+      "Autonomous merge when exact-head CI green (V1.2); no PROGRESS_LEDGER on feature PR"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/CHANGE_RECORD_SUB_P2_PR_030_DISCOUNT_LIFECYCLE_2026-12-23.md",
+    "architecture/merge-orchestration-infrastructure/ledger/events/SUB/2026-12/f7e8d9c0-b1a2-4c3d-9e8f-0a1b2c3d4e5f.json"
+  ]
+}
