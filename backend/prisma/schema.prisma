@@ -844,6 +844,16 @@ enum BillingDiscountStatus {
   CANCELLED
 }
 
+enum BillingCommercialConditionEventType {
+  DISCOUNT_CREATED
+  DISCOUNT_UPDATED
+  DISCOUNT_EXPIRED
+  PROJECTION_EMITTED
+  PROJECTION_REJECTED
+  COMMERCIAL_BLOCK_ARMED
+  COMMERCIAL_BLOCK_CLEARED
+}
+
 enum BillingBillableVehicleAssignmentStatus {
   ACTIVE
   EXCLUDED
@@ -1814,6 +1824,7 @@ model Organization {
   orgIntegrations                                           OrganizationIntegration[]
   subscriptions                                             BillingSubscription[]
   billingSubscriptionDunningStates                          BillingSubscriptionDunningState[]
+  billingCommercialConditionHistories                       BillingCommercialConditionHistory[]
   billingDunningReminderMilestones                          BillingDunningReminderMilestone[]
   billingSubscriptionItems                                  BillingSubscriptionItem[]
   billingUsageSnapshots                                     BillingUsageSnapshot[]
@@ -5900,7 +5911,8 @@ model BillingSubscription {
   updatedByUser  User?                     @relation("BillingSubscriptionsUpdated", fields: [updatedByUserId], references: [id], onDelete: SetNull)
   invoices       BillingInvoice[]
   items          BillingSubscriptionItem[]
-  discounts      BillingDiscount[]
+  discounts                  BillingDiscount[]
+  commercialConditionHistory BillingCommercialConditionHistory[]
   quantityEvents BillingQuantityEvent[]
   outboundEmails OutboundEmail[]
 
@@ -6010,6 +6022,11 @@ model BillingDiscount {
   validTo               DateTime?             @map("valid_to")
   reason                String?
   status                BillingDiscountStatus @default(ACTIVE)
+  expiredAt             DateTime?             @map("expired_at") @db.Timestamptz(6)
+  lastProjectionRevision Int                  @default(0) @map("last_projection_revision")
+  commercialBlockActive Boolean               @default(false) @map("commercial_block_active")
+  commercialBlockReason String?               @map("commercial_block_reason")
+  failSafeBlockCharges  Boolean               @default(true) @map("fail_safe_block_charges")
   stripeMode            BillingStripeMode?    @map("stripe_mode")
   stripeCouponId        String?               @map("stripe_coupon_id")
   stripePromotionCodeId String?               @map("stripe_promotion_code_id")
@@ -6017,15 +6034,39 @@ model BillingDiscount {
   createdAt             DateTime              @default(now()) @map("created_at")
   updatedAt             DateTime              @updatedAt @map("updated_at")
 
-  subscription     BillingSubscription      @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
-  subscriptionItem BillingSubscriptionItem? @relation(fields: [subscriptionItemId], references: [id], onDelete: SetNull)
-  createdByUser    User?                    @relation("BillingDiscountsCreated", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  subscription               BillingSubscription                 @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  subscriptionItem           BillingSubscriptionItem?            @relation(fields: [subscriptionItemId], references: [id], onDelete: SetNull)
+  createdByUser              User?                               @relation("BillingDiscountsCreated", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  commercialConditionHistory BillingCommercialConditionHistory[]
 
   @@unique([stripeCouponId, stripeMode])
   @@unique([stripePromotionCodeId, stripeMode])
   @@index([subscriptionId, status])
+  @@index([subscriptionId, commercialBlockActive])
   @@index([subscriptionItemId])
   @@map("billing_discounts")
+}
+
+/// Append-only commercial condition / discount lifecycle audit (SUB-P2-PR-030).
+model BillingCommercialConditionHistory {
+  id                    String                              @id @default(uuid())
+  organizationId        String                              @map("organization_id")
+  billingSubscriptionId String                              @map("billing_subscription_id")
+  billingDiscountId     String?                             @map("billing_discount_id")
+  eventType             BillingCommercialConditionEventType @map("event_type")
+  payload               Json                                @default("{}")
+  actorUserId           String?                             @map("actor_user_id")
+  occurredAt            DateTime                            @map("occurred_at") @db.Timestamptz(6)
+  createdAt             DateTime                            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  subscription   BillingSubscription @relation(fields: [billingSubscriptionId], references: [id], onDelete: Cascade)
+  discount       BillingDiscount?    @relation(fields: [billingDiscountId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, occurredAt])
+  @@index([billingDiscountId, occurredAt])
+  @@index([billingSubscriptionId, occurredAt])
+  @@map("billing_commercial_condition_history")
 }
 
 model BillingInvoice {
