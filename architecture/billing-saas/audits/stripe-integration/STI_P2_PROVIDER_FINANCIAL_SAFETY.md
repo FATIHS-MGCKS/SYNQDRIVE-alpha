@@ -5,6 +5,8 @@
 **Finding:** STI-F004  
 **Implementation PR:** STI-P2-PR-010 (with SUB peer controls)
 
+**Runtime (merged when STI-P2-PR-010 lands):** `STRIPE_DISCOUNT_PROJECTION_CONSUMER_ENABLED` default **off**; consumer id `billing.sti.discount_projection`; enforceable controls implemented in `backend/src/modules/billing/stripe/discount-projection/` (`pause_collection` with `keep_as_draft`, explicit `DiscountProjectionStatus`, at-risk window policy).
+
 ## Problem statement
 
 SUB hold plus Stripe **invoice preview** does **not** prevent Stripe from independently finalizing or attempting collection on a renewal invoice. STI must define **enforceable provider-side** controls verified against Stripe API capabilities.

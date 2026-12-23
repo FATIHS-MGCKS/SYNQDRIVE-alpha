@@ -14,6 +14,13 @@ export const StripeSubscriptionOrchestratorMetadataKeys = {
   schemaVersion: 'schemaVersion',
 } as const;
 
+/** Stripe subscription metadata keys written by STI discount projection (STI-P2-PR-010). */
+export const StripeDiscountProjectionMetadataKeys = {
+  projectionStatus: 'synqdriveDiscountProjectionStatus',
+  projectionHash: 'synqdriveDiscountProjectionHash',
+  projectedRevision: 'synqdriveDiscountProjectedRevision',
+} as const;
+
 export const StripeSubscriptionOrchestratorErrorCode = {
   NOT_CONFIGURED: 'STRIPE_SUBSCRIPTION_SYNC_NOT_CONFIGURED',
   SUBSCRIPTION_NOT_FOUND: 'STRIPE_SUBSCRIPTION_SYNC_NOT_FOUND',

@@ -63,6 +63,9 @@ import { BillingDomainEventOutboxReplayService } from './billing-domain-event-ou
 import { BillingDomainEventOutboxWorkerService } from './billing-domain-event-outbox.worker.service';
 import { BillingStripeCatalogV2OutboxProcessorService } from './billing-stripe-catalog-v2-outbox.processor.service';
 import { BillingStripeCatalogV2OutboxWorkerService } from './billing-stripe-catalog-v2-outbox.worker.service';
+import { BillingStripeDiscountProjectionOutboxProcessorService } from './billing-stripe-discount-projection-outbox.processor.service';
+import { BillingStripeDiscountProjectionOutboxWorkerService } from './billing-stripe-discount-projection-outbox.worker.service';
+import { StripeDiscountProjectionService } from './stripe/discount-projection/stripe-discount-projection.service';
 import { BillingEmailContextService } from './email/billing-email-context.service';
 import { BillingEmailSenderService } from './email/billing-email-sender.service';
 import { BillingDomainEventEmailProcessorService } from './email/billing-domain-event-email.processor.service';
@@ -166,6 +169,9 @@ import { GraceStateService } from './dunning/grace-state.service';
     BillingDomainEventOutboxWorkerService,
     BillingStripeCatalogV2OutboxProcessorService,
     BillingStripeCatalogV2OutboxWorkerService,
+    StripeDiscountProjectionService,
+    BillingStripeDiscountProjectionOutboxProcessorService,
+    BillingStripeDiscountProjectionOutboxWorkerService,
     BillingEmailContextService,
     BillingEmailSenderService,
     BillingEmailRecipientService,
@@ -250,6 +256,9 @@ import { GraceStateService } from './dunning/grace-state.service';
     BillingDomainEventOutboxWorkerService,
     BillingStripeCatalogV2OutboxProcessorService,
     BillingStripeCatalogV2OutboxWorkerService,
+    StripeDiscountProjectionService,
+    BillingStripeDiscountProjectionOutboxProcessorService,
+    BillingStripeDiscountProjectionOutboxWorkerService,
     BillingEmailContextService,
     BillingEmailSenderService,
     BillingEmailRecipientService,
