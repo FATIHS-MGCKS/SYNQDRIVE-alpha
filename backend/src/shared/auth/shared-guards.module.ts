@@ -7,6 +7,7 @@ import { VehicleOwnershipGuard } from './vehicle-ownership.guard';
 import { EffectiveAccessLoaderService } from './effective-access-loader.service';
 import { PermissionsGuard } from './permissions.guard';
 import { MasterBillingGuard } from './master-billing.guard';
+import { MasterProspectsPermissionGuard } from './master-prospects-permission.guard';
 import { StationAccessService } from '@shared/stations/station-access.service';
 import { StationScopeGuard } from '@shared/guards/station-scope.guard';
 @Global()
@@ -18,6 +19,7 @@ import { StationScopeGuard } from '@shared/guards/station-scope.guard';
     VehicleOwnershipGuard,
     PermissionsGuard,
     MasterBillingGuard,
+    MasterProspectsPermissionGuard,
     StationAccessService,
     StationScopeGuard,
     ProductLicenseGuard,
@@ -28,6 +30,7 @@ import { StationScopeGuard } from '@shared/guards/station-scope.guard';
     VehicleOwnershipGuard,
     PermissionsGuard,
     MasterBillingGuard,
+    MasterProspectsPermissionGuard,
     StationAccessService,
     StationScopeGuard,
     ProductLicenseGuard,

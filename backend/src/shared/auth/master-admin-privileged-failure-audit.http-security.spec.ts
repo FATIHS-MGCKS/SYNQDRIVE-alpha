@@ -13,6 +13,7 @@ import { Test } from '@nestjs/testing';
 import { UserPlatformRole } from '@prisma/client';
 import * as request from 'supertest';
 import { RolesGuard } from '@shared/auth/roles.guard';
+import { MasterProspectsPermissionGuard } from '@shared/auth/master-prospects-permission.guard';
 import { MasterAdminPrivilegedAuditInterceptor } from '@shared/interceptors/master-admin-privileged-audit.interceptor';
 import { GlobalExceptionFilter } from '@shared/filters/global-exception.filter';
 import { MasterAdminAuditService } from '@modules/activity-log/master-admin-audit.service';
@@ -228,7 +229,7 @@ describe('Master admin privileged failure audit — HTTP security', () => {
     installMfaEnforcedEnvForSuite();
 
     it('records MFA denial only via recordMfaStepUp', async () => {
-      const prospects = { create: jest.fn() };
+      const prospects = { createFromDto: jest.fn() };
       const moduleRef = await Test.createTestingModule({
         controllers: [ProspectsController],
         providers: [
@@ -246,7 +247,7 @@ describe('Master admin privileged failure audit — HTTP security', () => {
           { provide: MasterCatalogAdminAuditService, useValue: noopCatalogAudit },
         ],
       })
-        .overrideGuard(RolesGuard)
+        .overrideGuard(MasterProspectsPermissionGuard)
         .useValue({
           canActivate: (ctx: {
             switchToHttp: () => { getRequest: () => { user?: { platformRole?: string } } };
@@ -261,7 +262,7 @@ describe('Master admin privileged failure audit — HTTP security', () => {
         const res = await request(app.getHttpServer())
           .post('/api/v1/admin/prospects')
           .set('Authorization', 'Bearer master-token')
-          .send({ name: 'Acme' })
+          .send({ companyName: 'Acme', businessType: 'RENTAL' })
           .expect(403);
         expect(res.body.code).toBe(MFA_ERROR.STEP_UP_REQUIRED);
         expect(masterAdminAudit.recordMfaStepUp).toHaveBeenCalled();
@@ -269,14 +270,14 @@ describe('Master admin privileged failure audit — HTTP security', () => {
           (c) => c[0].auditAction === MasterAdminAuditAction.PRIVILEGED_MUTATION_DENIED,
         );
         expect(denied).toHaveLength(0);
-        expect(prospects.create).not.toHaveBeenCalled();
+        expect(prospects.createFromDto).not.toHaveBeenCalled();
       } finally {
         await app.close();
       }
     });
 
     it('records exactly one privileged failure audit when MFA enrollment is missing', async () => {
-      const prospects = { create: jest.fn() };
+      const prospects = { createFromDto: jest.fn() };
       const moduleRef = await Test.createTestingModule({
         controllers: [ProspectsController],
         providers: [
@@ -294,7 +295,7 @@ describe('Master admin privileged failure audit — HTTP security', () => {
           { provide: MasterCatalogAdminAuditService, useValue: noopCatalogAudit },
         ],
       })
-        .overrideGuard(RolesGuard)
+        .overrideGuard(MasterProspectsPermissionGuard)
         .useValue({
           canActivate: (ctx: {
             switchToHttp: () => { getRequest: () => { user?: { platformRole?: string } } };
@@ -309,7 +310,7 @@ describe('Master admin privileged failure audit — HTTP security', () => {
         const res = await request(app.getHttpServer())
           .post('/api/v1/admin/prospects')
           .set('Authorization', 'Bearer master-token')
-          .send({ name: 'Acme' })
+          .send({ companyName: 'Acme', businessType: 'RENTAL' })
           .expect(403);
         expect(res.body.code).toBe(MFA_ERROR.ENROLLMENT_REQUIRED);
         expect(masterAdminAudit.recordMfaStepUp).not.toHaveBeenCalled();
@@ -323,7 +324,7 @@ describe('Master admin privileged failure audit — HTTP security', () => {
             }),
           }),
         );
-        expect(prospects.create).not.toHaveBeenCalled();
+        expect(prospects.createFromDto).not.toHaveBeenCalled();
       } finally {
         await app.close();
       }

@@ -14,10 +14,11 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import { ProspectsService } from './prospects.service';
-import { Roles } from '@shared/decorators/roles.decorator';
-import { RolesGuard } from '@shared/auth/roles.guard';
 import { MasterAdminMfaGuard } from '@shared/auth/master-admin-mfa.guard';
+import { MasterProspectsPermissionGuard } from '@shared/auth/master-prospects-permission.guard';
 import { RequireMasterAdminMfa } from '@shared/decorators/require-master-admin-mfa.decorator';
+import { RequireMasterProspectsPermission } from '@shared/decorators/require-master-prospects-permission.decorator';
+import { MASTER_PROSPECTS_WIRED_PLATFORM_KEYS } from '@modules/users/platform-permissions/master-prospects-platform-permission.catalog';
 import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
 import {
   catalogMutationFieldNames,
@@ -37,10 +38,11 @@ import { ImportProspectsValidationPipe } from './dto/import-prospects-validation
 
 type AuthedRequest = CatalogAdminAuditRequest;
 
+const P = MASTER_PROSPECTS_WIRED_PLATFORM_KEYS;
+
 @Controller('admin/prospects')
-@UseGuards(RolesGuard, MasterAdminMfaGuard)
+@UseGuards(MasterProspectsPermissionGuard, MasterAdminMfaGuard)
 @RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_PLATFORM_SETTINGS)
-@Roles('MASTER_ADMIN')
 export class ProspectsController {
   constructor(
     private readonly prospectsService: ProspectsService,
@@ -48,12 +50,14 @@ export class ProspectsController {
   ) {}
 
   @Get()
+  @RequireMasterProspectsPermission(P.READ)
   @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
   async findAll(@Query() query: ListProspectsQueryDto) {
     return this.prospectsService.listAdmin(query);
   }
 
   @Post('import')
+  @RequireMasterProspectsPermission(P.IMPORT)
   @UsePipes(ImportProspectsValidationPipe, ProspectImportCrmGuardPipe)
   async import(@Body() body: ImportProspectRowDto[], @Req() req: AuthedRequest) {
     const result = await this.prospectsService.importRows(body);
@@ -69,6 +73,7 @@ export class ProspectsController {
   }
 
   @Get(':id')
+  @RequireMasterProspectsPermission(P.READ)
   async findOne(@Param('id') id: string) {
     const detail = await this.prospectsService.findDetailById(id);
     if (!detail) throw new NotFoundException('Prospect not found');
@@ -76,6 +81,7 @@ export class ProspectsController {
   }
 
   @Post()
+  @RequireMasterProspectsPermission(P.WRITE)
   @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
   async create(@Body() body: CreateProspectDto, @Req() req: AuthedRequest) {
     const created = await this.prospectsService.createFromDto(body, req.user?.id);
@@ -90,6 +96,7 @@ export class ProspectsController {
   }
 
   @Patch(':id')
+  @RequireMasterProspectsPermission(P.WRITE)
   @UsePipes(
     new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS),
     ProspectUpdateCrmGuardPipe,
@@ -112,6 +119,7 @@ export class ProspectsController {
   }
 
   @Delete(':id')
+  @RequireMasterProspectsPermission(P.RETENTION_ADMIN)
   async delete(@Param('id') id: string, @Req() req: AuthedRequest) {
     const deleted = await this.prospectsService.deleteAdmin(id);
     this.catalogAudit.recordMutation({
@@ -125,6 +133,7 @@ export class ProspectsController {
   }
 
   @Post(':id/convert')
+  @RequireMasterProspectsPermission(P.CONVERT)
   async convertToOrganization(@Param('id') id: string, @Req() req: AuthedRequest) {
     const result = await this.prospectsService.convertToOrganization(id);
     this.catalogAudit.recordMutation({
@@ -140,6 +149,7 @@ export class ProspectsController {
   }
 
   @Get(':id/activity')
+  @RequireMasterProspectsPermission(P.READ)
   async getActivityLog(@Param('id') id: string) {
     const prospect = await this.prospectsService.findById(id);
     if (!prospect) return null;
@@ -147,6 +157,7 @@ export class ProspectsController {
   }
 
   @Get(':id/contacts')
+  @RequireMasterProspectsPermission(P.READ)
   async getContacts(@Param('id') id: string) {
     const prospect = await this.prospectsService.findById(id);
     if (!prospect) return null;

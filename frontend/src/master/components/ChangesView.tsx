@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'prs-p3-u005-iam-slugs-guards-2026-12-23',
+    version: '4.9.5074',
+    title: 'PRS-U-P3-005 — Prospect IAM platform permissions + guards',
+    summary: [
+      'Five master-prospects-* PlatformPermissionKey values for read/write/import/convert/retention-admin.',
+      'MasterProspectsPermissionGuard on /admin/prospects with MASTER_ADMIN bypass and delegate DB+JWT checks.',
+      'Users & Invites consumer evidence; grant/revoke APIs deferred.',
+    ],
+    reason: 'PRS-P3 fine-grained acquisition access per SECURITY_COMPLIANCE_CONTRACT.',
+    previousBehavior: 'Prospects API required MASTER_ADMIN role only.',
+    details: 'architecture/prospects/evidence/P3_U005_IMPLEMENTATION_EVIDENCE.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-23T17:30:00.000Z',
+  },
+  {
     id: 'prs-p3-u004-admin-crud-wiring-2026-12-23',
     version: '4.9.5073',
     title: 'PRS-U-P3-004 — Prospect admin CRUD controller + service wiring',

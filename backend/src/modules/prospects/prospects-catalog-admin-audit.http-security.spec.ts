@@ -2,8 +2,8 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { UserPlatformRole } from '@prisma/client';
 import * as request from 'supertest';
-import { RolesGuard } from '@shared/auth/roles.guard';
 import { MasterAdminMfaGuard } from '@shared/auth/master-admin-mfa.guard';
+import { MasterProspectsPermissionGuard } from '@shared/auth/master-prospects-permission.guard';
 import { StepUpGuard } from '@shared/auth/step-up.guard';
 import { MasterAdminAuditService } from '@modules/activity-log/master-admin-audit.service';
 import { MasterAdminAuditAction } from '@modules/activity-log/master-admin-audit.contract';
@@ -67,7 +67,7 @@ describe('ProspectsController — catalog semantic admin audit HTTP', () => {
         { provide: APP_GUARD, useValue: createMasterAdminAuthGuard() },
       ],
     })
-      .overrideGuard(RolesGuard)
+      .overrideGuard(MasterProspectsPermissionGuard)
       .useValue({
         canActivate: (ctx: {
           switchToHttp: () => { getRequest: () => { user?: { platformRole?: string } } };

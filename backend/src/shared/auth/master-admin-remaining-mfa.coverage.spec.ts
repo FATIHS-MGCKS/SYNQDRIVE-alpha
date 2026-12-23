@@ -3,6 +3,8 @@ import { UserPlatformRole } from '@prisma/client';
 import * as request from 'supertest';
 import { RolesGuard } from '@shared/auth/roles.guard';
 import { MasterAdminMfaGuard } from '@shared/auth/master-admin-mfa.guard';
+import { MasterProspectsPermissionGuard } from '@shared/auth/master-prospects-permission.guard';
+import { PlatformPermissionService } from '@modules/users/platform-permissions/platform-permission.service';
 import { MASTER_ADMIN_MFA_ACTION_KEY } from '@shared/decorators/require-master-admin-mfa.decorator';
 import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
 import { HighMobilityCompatibilityController } from '@modules/high-mobility/compatibility/hm-compatibility.controller';
@@ -40,6 +42,13 @@ function expectMfaGuardsOnController(controller: object): void {
   expect(guards).toEqual(expect.arrayContaining([RolesGuard, MasterAdminMfaGuard]));
 }
 
+function expectProspectsMfaGuardsOnController(controller: object): void {
+  const guards = Reflect.getMetadata(GUARDS_METADATA, controller) ?? [];
+  expect(guards).toEqual(
+    expect.arrayContaining([MasterProspectsPermissionGuard, MasterAdminMfaGuard]),
+  );
+}
+
 describe('P5-B2 remaining admin MFA coverage — metadata', () => {
   it('HmCompatibility — guard only (read-only surface)', () => {
     expectMfaGuardsOnController(HighMobilityCompatibilityController);
@@ -68,7 +77,7 @@ describe('P5-B2 remaining admin MFA coverage — metadata', () => {
   });
 
   it('Prospects — MASTER_PLATFORM_SETTINGS', () => {
-    expectMfaGuardsOnController(ProspectsController);
+    expectProspectsMfaGuardsOnController(ProspectsController);
     expect(Reflect.getMetadata(MASTER_ADMIN_MFA_ACTION_KEY, ProspectsController)).toBe(
       STEP_UP_ACTION.MASTER_PLATFORM_SETTINGS,
     );
@@ -103,10 +112,15 @@ describe('P5-B2 remaining admin MFA coverage — HTTP (real guard)', () => {
   installMfaEnforcedEnvForSuite();
 
   it('Prospects POST — STEP_UP_REQUIRED without token', async () => {
-    const prospects = { create: jest.fn() };
+    const prospects = { createFromDto: jest.fn() };
     const harness = await createMasterAdminMfaHttpHarness({
       controller: ProspectsController,
       providers: [
+        MasterProspectsPermissionGuard,
+        {
+          provide: PlatformPermissionService,
+          useValue: { hasActiveGrant: jest.fn().mockResolvedValue(false) },
+        },
         { provide: ProspectsService, useValue: prospects },
         { provide: MasterCatalogAdminAuditService, useValue: noopCatalogAudit },
       ],
@@ -115,7 +129,7 @@ describe('P5-B2 remaining admin MFA coverage — HTTP (real guard)', () => {
       const res = await request(harness.app.getHttpServer())
         .post('/admin/prospects')
         .set('Authorization', 'Bearer master-token')
-        .send({ name: 'Acme' })
+        .send({ companyName: 'Acme', businessType: 'RENTAL' })
         .expect(403);
       expect(res.body).toMatchObject({
         code: 'STEP_UP_REQUIRED',

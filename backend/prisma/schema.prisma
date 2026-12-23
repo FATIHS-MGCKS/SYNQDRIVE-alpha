@@ -297,6 +297,12 @@ enum PlatformPermissionKey {
   UI_AUDIT_MASTER  @map("ui-audit-master")
   UI_AUDIT_RENTAL  @map("ui-audit-rental")
   UI_AUDIT_OPERATOR @map("ui-audit-operator")
+  // PRS-U-P3-005 — Acquisition Center delegated operators (grant/revoke APIs deferred)
+  MASTER_PROSPECTS_READ @map("master-prospects-read")
+  MASTER_PROSPECTS_WRITE @map("master-prospects-write")
+  MASTER_PROSPECTS_IMPORT @map("master-prospects-import")
+  MASTER_PROSPECTS_CONVERT @map("master-prospects-convert")
+  MASTER_PROSPECTS_RETENTION_ADMIN @map("master-prospects-retention-admin")
 }
 
 enum StationStatus {
