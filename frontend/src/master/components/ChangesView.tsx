@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'prs-p3-u004-admin-crud-wiring-2026-12-23',
+    version: '4.9.5073',
+    title: 'PRS-U-P3-004 — Prospect admin CRUD controller + service wiring',
+    summary: [
+      'Master Admin /admin/prospects list, detail, create, PATCH, DELETE, and import routes use P3-003 DTOs and validation pipes.',
+      'Service exposes listAdmin, findDetailById, createFromDto, updateFromDto with lockVersion CAS, deleteAdmin, importRows.',
+      'Catalog semantic audit hooks preserved; convert/activity/contacts unchanged.',
+    ],
+    reason: 'PRS-P3 wire validated API surface before IAM slug split (P3-005) and UI (P5).',
+    previousBehavior: 'Controller called Prisma shapes directly without DTO validation or detail aggregates.',
+    details: 'architecture/prospects/evidence/P3_U004_IMPLEMENTATION_EVIDENCE.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-23T09:15:00.000Z',
+  },
+  {
     id: 'prs-p3-u003-dtos-validation-pipes-2026-12-22',
     version: '4.9.5072',
     title: 'PRS-U-P3-003 — Prospect admin DTOs + validation pipes',

@@ -11,6 +11,11 @@ import { MasterCatalogAdminAuditService } from '@modules/activity-log/master-cat
 import { MasterAdminPrivilegedAuditInterceptor } from '@shared/interceptors/master-admin-privileged-audit.interceptor';
 import { GlobalExceptionFilter } from '@shared/filters/global-exception.filter';
 import { createMasterAdminAuthGuard } from '@shared/auth/testing/master-admin-mfa-http.integration.harness';
+import {
+  ImportProspectsValidationPipe,
+  ProspectImportCrmGuardPipe,
+  ProspectUpdateCrmGuardPipe,
+} from './dto';
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
 
@@ -24,19 +29,24 @@ describe('ProspectsController — catalog semantic admin audit HTTP', () => {
   };
 
   const prospects = {
-    create: jest.fn(),
-    update: jest.fn(),
-    delete: jest.fn(),
-    import: jest.fn(),
+    createFromDto: jest.fn(),
+    updateFromDto: jest.fn(),
+    deleteAdmin: jest.fn(),
+    importRows: jest.fn(),
     convertToOrganization: jest.fn(),
+  };
+
+  const validCreateBody = {
+    companyName: 'Acme GmbH',
+    businessType: 'RENTAL',
   };
 
   beforeEach(() => {
     jest.clearAllMocks();
-    prospects.create.mockResolvedValue({ id: prospectId });
-    prospects.update.mockResolvedValue({ id: prospectId });
-    prospects.delete.mockResolvedValue({ id: prospectId });
-    prospects.import.mockResolvedValue({ count: 2 });
+    prospects.createFromDto.mockResolvedValue({ id: prospectId });
+    prospects.updateFromDto.mockResolvedValue({ id: prospectId });
+    prospects.deleteAdmin.mockResolvedValue({ id: prospectId });
+    prospects.importRows.mockResolvedValue({ count: 2 });
     prospects.convertToOrganization.mockResolvedValue({ organizationId: orgId });
   });
 
@@ -47,6 +57,9 @@ describe('ProspectsController — catalog semantic admin audit HTTP', () => {
         MasterCatalogAdminAuditService,
         { provide: MasterAdminAuditService, useValue: masterAdminAudit },
         { provide: ProspectsService, useValue: prospects },
+        ImportProspectsValidationPipe,
+        ProspectImportCrmGuardPipe,
+        ProspectUpdateCrmGuardPipe,
         MasterAdminPrivilegedAuditInterceptor,
         GlobalExceptionFilter,
         { provide: APP_FILTER, useClass: GlobalExceptionFilter },
@@ -78,7 +91,7 @@ describe('ProspectsController — catalog semantic admin audit HTTP', () => {
       const res = await request(app.getHttpServer())
         .post('/api/v1/admin/prospects')
         .set('Authorization', 'Bearer master-token')
-        .send({ companyName: 'Acme GmbH' })
+        .send(validCreateBody)
         .expect(201);
       expect(res.body.id).toBe(prospectId);
       expect(masterAdminAudit.record).toHaveBeenCalledTimes(1);
@@ -121,7 +134,7 @@ describe('ProspectsController — catalog semantic admin audit HTTP', () => {
         .set('Authorization', 'Bearer member-token')
         .send({ companyName: 'Acme' })
         .expect(403);
-      expect(prospects.create).not.toHaveBeenCalled();
+      expect(prospects.createFromDto).not.toHaveBeenCalled();
       expect(masterAdminAudit.record).toHaveBeenCalledTimes(1);
       expect(masterAdminAudit.record).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -134,13 +147,13 @@ describe('ProspectsController — catalog semantic admin audit HTTP', () => {
   });
 
   it('does not record catalog success audit when create throws', async () => {
-    prospects.create.mockRejectedValue(new Error('db_error'));
+    prospects.createFromDto.mockRejectedValue(new Error('db_error'));
     const app = await createApp();
     try {
       await request(app.getHttpServer())
         .post('/api/v1/admin/prospects')
         .set('Authorization', 'Bearer master-token')
-        .send({ companyName: 'Acme' })
+        .send(validCreateBody)
         .expect(500);
       expect(
         masterAdminAudit.record.mock.calls.some(
