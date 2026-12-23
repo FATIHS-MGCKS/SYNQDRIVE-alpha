@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c2d3e4f5-a6b7-4c8d-9e0f-1a2b3c4d5e6f",
+  "workstream_id": "STI",
+  "occurred_at": "2026-12-22T16:55:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "STI-P2-PR-016-SMART-RETRY-EVIDENCE-OPEN",
+      "2026-12-22",
+      "Stripe Integration (billing-saas)",
+      "(PR pending)",
+      "PH-5-DUN Smart Retry observation + OPD-01 provider evidence; base `6d81025b`; STI-F016",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "OPD-01 lifecycle ingress evidence; ACC-F016 + JA-STI-06; **HOLD SUB sign-off before merge**",
+      "[`CHANGE_RECORD_STI_P2_PR_016_SMART_RETRY_EVIDENCE_2026-12-22.md`](../../../../billing-saas/CHANGE_RECORD_STI_P2_PR_016_SMART_RETRY_EVIDENCE_2026-12-22.md)",
+      "backend jest stripe-opd01-provider-evidence specs",
+      "SUB sign-off required before merge"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/CHANGE_RECORD_STI_P2_PR_016_SMART_RETRY_EVIDENCE_2026-12-22.md",
+    "architecture/merge-orchestration-infrastructure/ledger/events/STI/2026-12/c2d3e4f5-a6b7-4c8d-9e0f-1a2b3c4d5e6f.json"
+  ]
+}

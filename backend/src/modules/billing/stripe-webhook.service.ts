@@ -42,6 +42,7 @@ export interface StripeWebhookIngestResult {
   organizationId?: string | null;
 }
 
+/** Verified ingest entry; payment_failed OPD-01 evidence fanout is implemented in {@link StripeWebhookDispatcherService}. */
 @Injectable()
 export class StripeWebhookService {
   private readonly logger = new Logger(StripeWebhookService.name);

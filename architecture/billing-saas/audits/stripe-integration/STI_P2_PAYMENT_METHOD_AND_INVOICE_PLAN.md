@@ -33,10 +33,10 @@ Tenant isolation and IAM financial permissions enforced on every STI route (OD-0
 
 ## Dunning integration (STI-F016, OPD-01)
 
-- Integrate **Stripe Smart Retry** configuration read/sync where applicable
-- Emit **payment failure** and **settlement** evidence events to SUB grace engine
-- STI **must not** suspend or reactivate product access
-- No duplicate charge attempts: single retry authority — Stripe Smart Retry + SUB policy; no second STI scheduler conflicting with SUB dunning
+- **Retry authority:** SYNQDRIVE does **not** implement a first-party dunning scheduler (STI-F016). Eligible automatic invoice retries are **Stripe Smart Retry** (`STRIPE_DUNNING_RETRY_AUTHORITY` in `stripe-opd01-provider-evidence.ts`).
+- **Evidence ingress (STI-P2-PR-016):** On `invoice.payment_failed`, `payment_intent.payment_failed`, and `invoice.paid`, the webhook stack emits `cbe.sti.opd01-provider-settlement-evidence.v1` through `SubscriptionLifecycleService.ingestLifecycleCommand` as **`MarkPastDue`** (failure) or **`ClearPastDue`** (settlement), with evidence in `payload` / `providerFinancialFacts`, when `STRIPE_WEBHOOK_LIFECYCLE_ADAPTER_ENABLED=true` and `STRIPE_OPD01_PROVIDER_EVIDENCE_ENABLED` is not `false`.
+- **SUB ownership:** Grace anchor, reminders, and product degradation remain SUB (OPD-01); STI **must not** suspend or reactivate product access locally.
+- **No duplicate charge attempts:** Stripe Smart Retry is the provider retry path; SUB policy governs grace/comms; STI does not enqueue competing retry jobs.
 
 ## Dependencies
 

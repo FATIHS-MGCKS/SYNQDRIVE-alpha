@@ -170,6 +170,13 @@ export function resolveStripeWebhookLifecycleAdapterEnabled(
   return raw?.trim().toLowerCase() === 'true';
 }
 
+/** Default on — set STRIPE_OPD01_PROVIDER_EVIDENCE_ENABLED=false to disable OPD-01 fanout only (STI-P2-PR-016). */
+export function resolveStripeOpd01ProviderEvidenceEnabled(
+  raw: string | undefined | null,
+): boolean {
+  return raw?.trim().toLowerCase() !== 'false';
+}
+
 export function formatStripeWebhookLog(
   code: string,
   fields: Record<string, string | number | boolean | null | undefined>,
