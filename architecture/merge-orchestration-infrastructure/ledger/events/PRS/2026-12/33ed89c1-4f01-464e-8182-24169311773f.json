@@ -9,7 +9,7 @@
       "PRS-P3-U004",
       "2026-12-23",
       "Prospects / Acquisition Center (`AUDIT_IN_PROGRESS`)",
-      "TBD PR",
+      "[#2897](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2897)",
       "unit **PRS-U-P3-004**; base `main` @ `e7a321698`; controller + service DTO wiring",
       "**OPEN**",
       "**NO**",
