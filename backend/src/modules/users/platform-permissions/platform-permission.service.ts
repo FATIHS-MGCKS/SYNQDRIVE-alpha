@@ -13,6 +13,7 @@ import {
 import { PrismaService } from '@shared/database/prisma.service';
 import type { MasterAdminAuditRecordInput } from '@modules/activity-log/master-admin-audit.contract';
 import {
+  isKnownPlatformPermissionJwtValue,
   PLATFORM_PERMISSION_JWT_VALUES,
   PLATFORM_PERMISSION_KEY_TO_JWT,
 } from './platform-permission.constants';
@@ -207,6 +208,15 @@ export class PlatformPermissionService {
   assertMasterBillingJwtAllowlist(permissions: string[]): void {
     for (const p of permissions) {
       if (p !== PLATFORM_PERMISSION_JWT_VALUES.MASTER_BILLING) {
+        throw new ConflictException(`Unsupported platform permission: ${p}`);
+      }
+    }
+  }
+
+  /** Fail closed if JWT issuer emits unknown platform permission strings. */
+  assertKnownPlatformPermissionJwtValues(permissions: string[]): void {
+    for (const p of permissions) {
+      if (!isKnownPlatformPermissionJwtValue(p)) {
         throw new ConflictException(`Unsupported platform permission: ${p}`);
       }
     }

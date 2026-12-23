@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "9d8d7544-f68c-404f-9e63-367edc0b480b",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-23T17:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P3-U005",
+      "2026-12-23",
+      "Prospects + Users & Invites consumer (`AUDIT_IN_PROGRESS`)",
+      "[#2902](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2902)",
+      "unit **PRS-U-P3-005**; base `main` @ `7322928d3`; platform permission slugs + guards",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "PlatformPermissionKey prospects values · MasterProspectsPermissionGuard",
+      "[`P3_U005_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P3_U005_IMPLEMENTATION_EVIDENCE.md) · [`USR_PR_PRS_P3_U005_MASTER_PROSPECTS_PLATFORM_PERMISSIONS.md`](../../users-and-invites/evidence/USR_PR_PRS_P3_U005_MASTER_PROSPECTS_PLATFORM_PERMISSIONS.md)",
+      "exact-head CI",
+      "PRS-U-P3-006 MFA catalog alignment"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P3_U005_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/users-and-invites/evidence/USR_PR_PRS_P3_U005_MASTER_PROSPECTS_PLATFORM_PERMISSIONS.md"
+  ]
+}
