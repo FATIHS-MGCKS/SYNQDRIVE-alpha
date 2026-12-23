@@ -70,11 +70,12 @@
     },
     "DiscountProjectionCommand": {
       "type": "object",
-      "required": ["schemaVersion", "operation", "idempotencyKey", "billingDiscountId", "billingSubscriptionId", "organizationId"],
+      "required": ["schemaVersion", "operation", "idempotencyKey", "revision", "billingDiscountId", "billingSubscriptionId", "organizationId"],
       "properties": {
         "schemaVersion": { "const": "cbe.discount-projection.v1" },
         "operation": { "enum": ["CREATE_COUPON", "ATTACH", "UPDATE", "DETACH", "EXPIRE", "RECONCILE_DRIFT"] },
         "idempotencyKey": { "$ref": "#/definitions/IdempotencyKey" },
+        "revision": { "type": "integer", "minimum": 1 },
         "correlationId": { "$ref": "#/definitions/CorrelationId" },
         "billingDiscountId": { "$ref": "#/definitions/UuidLocal" },
         "billingSubscriptionId": { "$ref": "#/definitions/UuidLocal" },

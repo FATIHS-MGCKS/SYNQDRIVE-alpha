@@ -37,4 +37,24 @@ describe('BillingEventPublisher', () => {
     const outboxProducer = publisher.subscriptionChangedOutbox();
     expect(outboxProducer.isEnabled()).toBe(false);
   });
+
+  it('exposes a discount-projection command outbox producer factory', () => {
+    const discountProducer = publisher.discountProjectionCommand();
+    expect(discountProducer.isEnabled()).toBe(false);
+  });
+
+  it('persists discount projection command audit events', async () => {
+    await publisher.publishDiscountProjectionCommandEmitted('org-1', {
+      billingDiscountId: 'disc-1',
+      revision: 1,
+      operation: 'ATTACH',
+    });
+
+    expect(audit.log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        organizationId: 'org-1',
+        action: BillingDomainEventType.DISCOUNT_PROJECTION_COMMAND,
+      }),
+    );
+  });
 });

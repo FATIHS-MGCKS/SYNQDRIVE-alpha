@@ -1,10 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { BillingDomainEvent, BillingDomainEventType } from '../domain/billing-domain.events';
 import { BillingAuditService } from '../billing-audit.service';
+import { DiscountProjectionCommandPublisher } from '../domain/discount-projection-command';
 import { SubscriptionChangedOutboxPublisher } from './subscription-changed.publisher';
 
 export type BillingDomainEventListener = (event: BillingDomainEvent) => void | Promise<void>;
 
+export { DiscountProjectionCommandPublisher } from '../domain/discount-projection-command';
 export { SubscriptionChangedOutboxPublisher } from './subscription-changed.publisher';
 
 /**
@@ -24,6 +26,30 @@ export class BillingEventPublisher {
    */
   subscriptionChangedOutbox(): SubscriptionChangedOutboxPublisher {
     return new SubscriptionChangedOutboxPublisher();
+  }
+
+  /**
+   * Factory for the CBE discount-projection command outbox producer (feature-flagged).
+   * Callers participate in the same Prisma transaction as commercial discount intent.
+   */
+  discountProjectionCommand(): DiscountProjectionCommandPublisher {
+    return new DiscountProjectionCommandPublisher();
+  }
+
+  async publishDiscountProjectionCommandEmitted(
+    organizationId: string,
+    payload: Record<string, unknown>,
+    correlationId?: string,
+    actorUserId?: string | null,
+  ): Promise<void> {
+    await this.publish({
+      type: BillingDomainEventType.DISCOUNT_PROJECTION_COMMAND,
+      organizationId,
+      occurredAt: new Date(),
+      payload,
+      correlationId,
+      actorUserId,
+    });
   }
 
   registerListener(listener: BillingDomainEventListener): () => void {

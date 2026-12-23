@@ -7,6 +7,7 @@
     "schemaVersion",
     "operation",
     "idempotencyKey",
+    "revision",
     "billingDiscountId",
     "billingSubscriptionId",
     "organizationId"
@@ -17,6 +18,7 @@
       "enum": ["CREATE_COUPON", "ATTACH", "UPDATE", "DETACH", "EXPIRE", "RECONCILE_DRIFT"]
     },
     "idempotencyKey": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/IdempotencyKey" },
+    "revision": { "type": "integer", "minimum": 1 },
     "correlationId": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/CorrelationId" },
     "billingDiscountId": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/UuidLocal" },
     "billingSubscriptionId": { "$ref": "https://synqdrive.local/architecture/billing-saas/contracts/cbe/cbe.common.definitions.v1.json#/$defs/UuidLocal" },
