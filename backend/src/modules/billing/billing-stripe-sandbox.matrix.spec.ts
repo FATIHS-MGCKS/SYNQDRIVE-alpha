@@ -10,6 +10,9 @@ import {
 import {
   assertTestModeStripeKey,
   loadStripeSandboxFixture,
+  redactStripeObjectId,
+  resolveStripeTestModeWriteAuthorization,
+  STRIPE_TEST_MODE_WRITE_ENV,
   withSandboxOrgMetadata,
 } from './stripe-sandbox.fixture.util';
 
@@ -73,7 +76,7 @@ describe('Billing Stripe sandbox scenario matrix', () => {
       ciMock: scenariosByTier('ci-mock').length,
       e2eManual: scenariosByTier('e2e-manual').length,
     };
-    expect(tiers.unit + tiers.integrationMock + tiers.ciMock + tiers.e2eManual).toBe(32);
+    expect(tiers.unit + tiers.integrationMock + tiers.ciMock + tiers.e2eManual).toBe(33);
   });
 });
 
@@ -95,5 +98,22 @@ describe('Stripe sandbox fixtures', () => {
     expect(() => assertTestModeStripeKey('sk_test_abc')).not.toThrow();
     expect(() => assertTestModeStripeKey('sk_live_abc')).toThrow(/not allowed/i);
     expect(() => assertTestModeStripeKey(undefined)).toThrow(/sk_test/i);
+  });
+
+  it('redacts Stripe object ids for certification evidence', () => {
+    expect(redactStripeObjectId('cus_Ab12Cd34Ef56')).toBe('cus_***REDACTED***');
+  });
+
+  it('requires STRIPE_TEST_MODE_WRITE for authorized Test Mode writes', () => {
+    const denied = resolveStripeTestModeWriteAuthorization({
+      STRIPE_SECRET_KEY: 'sk_test_abc',
+    } as NodeJS.ProcessEnv);
+    expect(denied.authorized).toBe(false);
+
+    const allowed = resolveStripeTestModeWriteAuthorization({
+      STRIPE_SECRET_KEY: 'sk_test_abc',
+      [STRIPE_TEST_MODE_WRITE_ENV]: 'yes',
+    } as NodeJS.ProcessEnv);
+    expect(allowed.authorized).toBe(true);
   });
 });

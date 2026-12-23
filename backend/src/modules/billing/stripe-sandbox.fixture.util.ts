@@ -62,3 +62,48 @@ export function assertTestModeStripeKey(secretKey: string | undefined): void {
     throw new Error('Stripe sandbox requires sk_test_* keys only — live keys are rejected');
   }
 }
+
+/** Separate Owner authorization for genuine Stripe Test Mode **writes** (STI-P2-PR-024 harness). */
+export const STRIPE_TEST_MODE_WRITE_ENV = 'STRIPE_TEST_MODE_WRITE';
+
+export interface StripeTestModeWriteAuthorization {
+  authorized: boolean;
+  denialReason?: string;
+}
+
+export function resolveStripeTestModeWriteAuthorization(
+  env: NodeJS.ProcessEnv = process.env,
+): StripeTestModeWriteAuthorization {
+  const flag = env[STRIPE_TEST_MODE_WRITE_ENV]?.trim();
+  if (!flag || flag === '0' || flag.toLowerCase() === 'false') {
+    return {
+      authorized: false,
+      denialReason: `${STRIPE_TEST_MODE_WRITE_ENV} must be set to an affirmative value before Stripe Test Mode writes`,
+    };
+  }
+  try {
+    assertTestModeStripeKey(env.STRIPE_SECRET_KEY);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { authorized: false, denialReason: message };
+  }
+  return { authorized: true };
+}
+
+export function requireStripeTestModeWriteAuthorization(env: NodeJS.ProcessEnv = process.env): void {
+  const auth = resolveStripeTestModeWriteAuthorization(env);
+  if (!auth.authorized) {
+    throw new Error(`Stripe Test Mode write authorization denied: ${auth.denialReason}`);
+  }
+}
+
+/** Redact Stripe object ids for shareable certification evidence (prefix retained). */
+export function redactStripeObjectId(id: string | null | undefined): string {
+  if (!id?.trim()) {
+    return 'unset';
+  }
+  const trimmed = id.trim();
+  const underscore = trimmed.indexOf('_');
+  const prefix = underscore > 0 ? trimmed.slice(0, underscore) : 'obj';
+  return `${prefix}_***REDACTED***`;
+}

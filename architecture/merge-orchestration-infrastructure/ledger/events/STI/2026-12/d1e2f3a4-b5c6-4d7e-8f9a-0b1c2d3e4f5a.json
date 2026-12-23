@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "d1e2f3a4-b5c6-4d7e-8f9a-0b1c2d3e4f5a",
+  "workstream_id": "STI",
+  "occurred_at": "2026-12-23T15:10:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "STI-P2-PR-024-STRIPE-TEST-MODE-HARNESS-OPEN",
+      "2026-12-23",
+      "Stripe Integration (billing-saas)",
+      "(PR pending)",
+      "PH-7-TM STI-F024 certification harness code-only; JA-STI-01..10 registry + evidence bundle; baseline `0d4379f1`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "ACC-F024-TM-BUNDLE plan/validate-config only; Stripe execute gated by STRIPE_TEST_MODE_WRITE",
+      "[`CHANGE_RECORD_STI_P2_PR_024_STRIPE_TEST_MODE_HARNESS_2026-12-23.md`](../../billing-saas/CHANGE_RECORD_STI_P2_PR_024_STRIPE_TEST_MODE_HARNESS_2026-12-23.md)",
+      "backend jest test:billing:stripe-test-mode-cert",
+      "Coordinator merge when CI green (V1.2); no merge from worker"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/CHANGE_RECORD_STI_P2_PR_024_STRIPE_TEST_MODE_HARNESS_2026-12-23.md",
+    "architecture/billing-saas/audits/stripe-integration/STI_P2_EXECUTION_PHASE_REGISTER.json",
+    "architecture/billing-saas/audits/stripe-integration/STI_P2_STRIPE_TEST_MODE_EVIDENCE_BUNDLE_SCHEMA.md"
+  ]
+}

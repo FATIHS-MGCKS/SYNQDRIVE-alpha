@@ -1,0 +1,46 @@
+# STI-P2-PR-024 — Stripe Test Mode certification harness (code-only)
+
+**Date:** 2026-12-23  
+**Phase:** PH-7-TM  
+**Baseline:** `main` @ `0d4379f1cf366814014ba82e889a0b1c390064af`  
+**Owner reservation token (record only, no gate waivers):** `bba465f129fc43ae9a08dd2538373675`  
+**Predicates:** Owner Plan Admission EFFECTIVE; STI-P2-PR-010, PR-012, PR-014 merged
+
+## Finding
+
+| ID | Change |
+|----|--------|
+| STI-F024 | Repeatable certification harness + evidence bundle schema for genuine Stripe Test Mode (execution separately Owner-authorized) |
+
+## Scope (files)
+
+| File | Role |
+|------|------|
+| `backend/src/modules/billing/stripe-sandbox.fixture.util.ts` | `STRIPE_TEST_MODE_WRITE` gate, redaction helpers |
+| `backend/scripts/cert/stripe-test-mode/**` | Scenario registry JA-STI-01..10, runner, CLI, evidence serializer |
+| `backend/src/modules/billing/sti-acc-f024-tm-bundle.acceptance.spec.ts` | **ACC-F024-TM-BUNDLE** |
+| `architecture/billing-saas/audits/stripe-integration/STI_P2_STRIPE_TEST_MODE_EVIDENCE_BUNDLE_SCHEMA.md` | Operator evidence contract |
+
+**Excluded:** production activation, live Stripe execution in CI, financial flag arming
+
+## Authorization
+
+| Env | Default | Role |
+|-----|---------|------|
+| `STRIPE_TEST_MODE_WRITE` | unset | Affirmative value required for `--execute` (no Stripe writes without it) |
+| `STRIPE_TEST_MODE_OWNER_RESERVATION_TOKEN` | unset | Optional hash prefix recorded in evidence |
+| `STRIPE_DISCOUNT_PROJECTION_CONSUMER_ENABLED` | **off** | Unchanged |
+
+Genuine Stripe Test Mode API mutations: **SEPARATE_OWNER_AUTHORIZATION** per `STI_P2_AUTONOMOUS_EXECUTION_CONTRACT.md`.
+
+## Acceptance (code-only)
+
+- **ACC-F024-TM-BUNDLE** — registry completeness, authorization gates, evidence serializer, zero network without write auth (`npm run test:billing:stripe-test-mode-cert`)
+
+## Rollback
+
+Remove cert scripts usage; harness is additive. No runtime production behavior change.
+
+## Prohibitions respected
+
+No live Stripe Test Mode execution in CI; no production deploy; no governance label edits; no gate waivers.
