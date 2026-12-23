@@ -240,6 +240,10 @@ export class StripeSubscriptionOrchestratorService {
     return plans;
   }
 
+  /**
+   * Reads persisted Stripe coupon ids mirrored by `StripeDiscountProjectionService` (STI-P2-PR-010).
+   * Commercial intent SSOT remains SUB; orchestrator does not create coupons directly.
+   */
   private async resolveStripeDiscounts(subscriptionId: string, stripeMode: BillingStripeMode) {
     const now = new Date();
     const rows = await this.prisma.billingDiscount.findMany({

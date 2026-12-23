@@ -1,0 +1,30 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "7c9336fb-f3f1-4e39-a2fe-e8f767e517a4",
+  "workstream_id": "STI",
+  "occurred_at": "2026-12-23T09:50:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "STI-P2-PR-010-DISCOUNT-PROJECTION-OPEN",
+      "2026-12-23",
+      "Stripe Integration (billing-saas)",
+      "(PR pending)",
+      "PH-3-DISC discount projection + provider financial safety (STI-F004); consumes `cbe.discount-projection.v1` / `billing.sti.discount_projection`; flag `STRIPE_DISCOUNT_PROJECTION_CONSUMER_ENABLED` default off; base main @ `e7a321698`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "CAT-03 evidence; SUB peer sign-off; no prod financial activation",
+      "[`CHANGE_RECORD_STI_P2_PR_010_DISCOUNT_PROJECTION_2026-12-23.md`](../../billing-saas/CHANGE_RECORD_STI_P2_PR_010_DISCOUNT_PROJECTION_2026-12-23.md)",
+      "backend jest `sti-acc-cat-03-discount-projection` + discount-projection specs",
+      "Autonomous merge when exact-head CI green + independent review"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/CHANGE_RECORD_STI_P2_PR_010_DISCOUNT_PROJECTION_2026-12-23.md",
+    "architecture/billing-saas/audits/stripe-integration/STI_P2_PROVIDER_FINANCIAL_SAFETY.md",
+    "backend/src/modules/billing/stripe/discount-projection/stripe-discount-projection.service.ts",
+    "backend/src/modules/billing/domain/discount-projection-command.ts"
+  ],
+  "predecessor_event_id": "c2d3e4f5-a6b7-4c8d-9e0f-1a2b3c4d5e6f"
+}
