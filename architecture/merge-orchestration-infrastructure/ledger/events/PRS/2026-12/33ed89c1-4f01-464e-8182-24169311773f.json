@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "33ed89c1-4f01-464e-8182-24169311773f",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-23T09:15:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P3-U004",
+      "2026-12-23",
+      "Prospects / Acquisition Center (`AUDIT_IN_PROGRESS`)",
+      "[#2897](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2897)",
+      "unit **PRS-U-P3-004**; base `main` @ `e7a321698`; controller + service DTO wiring",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "backend/src/modules/prospects/prospects.controller.ts · prospects.service.ts",
+      "[`P3_U004_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P3_U004_IMPLEMENTATION_EVIDENCE.md) · [`P3_U004_INDEPENDENT_ARCHITECTURE_REVIEW.md`](../../prospects/evidence/P3_U004_INDEPENDENT_ARCHITECTURE_REVIEW.md)",
+      "exact-head CI",
+      "PRS-U-P3-005 IAM slugs / MFA catalog"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P3_U004_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/prospects/prospects.controller.ts"
+  ]
+}

@@ -1,14 +1,17 @@
 import {
-  Controller,
-  Get,
-  Post,
-  Patch,
-  Delete,
   Body,
+  Controller,
+  Delete,
+  Get,
+  NotFoundException,
   Param,
+  Patch,
+  Post,
   Query,
-  UseGuards,
   Req,
+  UseGuards,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
 import { ProspectsService } from './prospects.service';
 import { Roles } from '@shared/decorators/roles.decorator';
@@ -16,14 +19,21 @@ import { RolesGuard } from '@shared/auth/roles.guard';
 import { MasterAdminMfaGuard } from '@shared/auth/master-admin-mfa.guard';
 import { RequireMasterAdminMfa } from '@shared/decorators/require-master-admin-mfa.decorator';
 import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
-import { PaginationParams } from '@shared/utils/pagination';
-import { ProspectStatus, ProspectPriority, BusinessType } from '@prisma/client';
-import { Prisma } from '@prisma/client';
 import {
   catalogMutationFieldNames,
   MasterCatalogAdminAuditService,
   type CatalogAdminAuditRequest,
 } from '@modules/activity-log/master-catalog-admin-audit.service';
+import {
+  CreateProspectDto,
+  ImportProspectRowDto,
+  ListProspectsQueryDto,
+  PROSPECTS_VALIDATION_PIPE_OPTIONS,
+  ProspectImportCrmGuardPipe,
+  ProspectUpdateCrmGuardPipe,
+  UpdateProspectDto,
+} from './dto';
+import { ImportProspectsValidationPipe } from './dto/import-prospects-validation.pipe';
 
 type AuthedRequest = CatalogAdminAuditRequest;
 
@@ -38,20 +48,37 @@ export class ProspectsController {
   ) {}
 
   @Get()
-  async findAll(
-    @Query() query: PaginationParams & { status?: ProspectStatus; priority?: ProspectPriority; businessType?: BusinessType },
-  ) {
-    return this.prospectsService.findAll(query);
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  async findAll(@Query() query: ListProspectsQueryDto) {
+    return this.prospectsService.listAdmin(query);
+  }
+
+  @Post('import')
+  @UsePipes(ImportProspectsValidationPipe, ProspectImportCrmGuardPipe)
+  async import(@Body() body: ImportProspectRowDto[], @Req() req: AuthedRequest) {
+    const result = await this.prospectsService.importRows(body);
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'IMPORT',
+      resource: 'prospect_batch',
+      entityId: 'prospect_import',
+      extraMetadata: { importCount: result.count },
+    });
+    return result;
   }
 
   @Get(':id')
   async findOne(@Param('id') id: string) {
-    return this.prospectsService.findById(id);
+    const detail = await this.prospectsService.findDetailById(id);
+    if (!detail) throw new NotFoundException('Prospect not found');
+    return detail;
   }
 
   @Post()
-  async create(@Body() body: Prisma.ProspectCreateInput, @Req() req: AuthedRequest) {
-    const created = await this.prospectsService.create(body);
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  async create(@Body() body: CreateProspectDto, @Req() req: AuthedRequest) {
+    const created = await this.prospectsService.createFromDto(body, req.user?.id);
     this.catalogAudit.recordMutation({
       req,
       domain: 'PROSPECT',
@@ -63,12 +90,16 @@ export class ProspectsController {
   }
 
   @Patch(':id')
+  @UsePipes(
+    new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS),
+    ProspectUpdateCrmGuardPipe,
+  )
   async update(
     @Param('id') id: string,
-    @Body() body: Prisma.ProspectUpdateInput,
+    @Body() body: UpdateProspectDto,
     @Req() req: AuthedRequest,
   ) {
-    const updated = await this.prospectsService.update(id, body);
+    const updated = await this.prospectsService.updateFromDto(id, body, req.user?.id);
     this.catalogAudit.recordMutation({
       req,
       domain: 'PROSPECT',
@@ -82,7 +113,7 @@ export class ProspectsController {
 
   @Delete(':id')
   async delete(@Param('id') id: string, @Req() req: AuthedRequest) {
-    const deleted = await this.prospectsService.delete(id);
+    const deleted = await this.prospectsService.deleteAdmin(id);
     this.catalogAudit.recordMutation({
       req,
       domain: 'PROSPECT',
@@ -91,20 +122,6 @@ export class ProspectsController {
       entityId: deleted.id,
     });
     return deleted;
-  }
-
-  @Post('import')
-  async import(@Body() body: Prisma.ProspectCreateInput[], @Req() req: AuthedRequest) {
-    const result = await this.prospectsService.import(body);
-    this.catalogAudit.recordMutation({
-      req,
-      domain: 'PROSPECT',
-      operation: 'IMPORT',
-      resource: 'prospect_batch',
-      entityId: 'prospect_import',
-      extraMetadata: { importCount: result.count },
-    });
-    return result;
   }
 
   @Post(':id/convert')

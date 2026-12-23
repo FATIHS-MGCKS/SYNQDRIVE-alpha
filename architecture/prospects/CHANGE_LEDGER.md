@@ -2,6 +2,7 @@
 
 | When (UTC) | Unit | Change | Expected effect | Validation |
 |------------|------|--------|-----------------|------------|
+| 2026-12-23 | PRS-U-P3-004 | Admin CRUD controller/service wired to P3-003 DTOs + pipes; CAS `lockVersion` on PATCH. | MA `/admin/prospects` list/detail/create/update/delete/import use validated contracts. | Jest `prospects/*`; independent review PASS |
 | 2026-12-22 | PRS-U-P3-001 | MOI **fragments-only** milestone `ledger/events/PRS/2026-12/8f3e2a1b-…` (no `architecture/platform-reorientation/PROGRESS_LEDGER.md` on feature PR per MCE hotfix). Platform ledger tail reconcile deferred to dedicated admission PR. | `governance-core` fragments-only policy passes. | `moi-governance-ci-bundle.mjs` with PR env |
 | 2026-12-22 | PRS-U-P3-003 | Admin list/create/update/import DTOs + CRM_FIELD_PROTECTED pipes (`dto/*` only). | Fail-closed validation before P3-004 controller wiring. | Jest `prospect.dto.validation.spec.ts` |
 | 2026-12-22 | PRS-U-P3-002 | MOI fragment UUID fix: `3787999b-890f-448a-b1a8-b457a343ef65` (removed placeholder `event_id` duplicate of `WBI/2025-12/a1b2c3d4-…`). | `moi-ledger-validate` global uniqueness passes. | `node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only` |

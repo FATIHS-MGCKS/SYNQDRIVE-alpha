@@ -1,19 +1,41 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { Prospect, Prisma, ProspectStatus, ProspectPriority, BusinessType } from '@prisma/client';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { Prospect, Prisma, ProspectStatus } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
 import { mapLegacyProspectRowToCanonicalV1 } from './prospect-legacy-row-mapper';
+import { parsePagination, buildPaginatedResult } from '@shared/utils/pagination';
+import type { CreateProspectDto } from './dto/create-prospect.dto';
+import type { ImportProspectRowDto } from './dto/import-prospect-row.dto';
+import type { ListProspectsQueryDto } from './dto/list-prospects-query.dto';
+import { PROSPECT_DTO_LIMITS } from './dto/prospect-dto.constants';
 import {
-  parsePagination,
-  buildPaginatedResult,
-  PaginationParams,
-  PaginatedResult,
-} from '@shared/utils/pagination';
+  ProspectDetailDto,
+  ProspectListItemDto,
+} from './dto/prospect-response.dto';
+import type { UpdateProspectDto } from './dto/update-prospect.dto';
 
-export interface ProspectFindAllParams extends PaginationParams {
-  status?: ProspectStatus;
-  priority?: ProspectPriority;
-  businessType?: BusinessType;
-}
+const PROSPECT_DETAIL_INCLUDE = {
+  companyIdentity: true,
+  locations: { orderBy: [{ isPrimary: 'desc' as const }, { createdAt: 'asc' as const }] },
+  contacts: { orderBy: [{ isPrimary: 'desc' as const }, { createdAt: 'asc' as const }] },
+  digitalPresence: true,
+  fleetProfile: true,
+  currentAdmittedSnapshot: true,
+} satisfies Prisma.ProspectInclude;
+
+export type ProspectAdminListResult = {
+  data: ProspectListItemDto[];
+  meta: {
+    total: number;
+    limit: number;
+    page?: number;
+    totalPages?: number;
+    nextCursor?: string | null;
+  };
+};
 
 export type ProspectLegacyBackfillOptions = {
   dryRun: boolean;
@@ -34,45 +56,231 @@ export type ProspectLegacyBackfillResult = {
 export class ProspectsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: Prisma.ProspectCreateInput): Promise<Prospect> {
-    return this.prisma.prospect.create({ data });
-  }
+  async listAdmin(query: ListProspectsQueryDto): Promise<ProspectAdminListResult> {
+    const limit = Math.min(
+      PROSPECT_DTO_LIMITS.listLimitMax,
+      Math.max(1, query.limit ?? PROSPECT_DTO_LIMITS.listLimitDefault),
+    );
+    const where = this.buildListWhere(query);
 
-  async findAll(params?: ProspectFindAllParams): Promise<PaginatedResult<Prospect>> {
-    const { status, priority, businessType, ...paginationParams } = params || {};
-    const where: Prisma.ProspectWhereInput = {};
-    if (status) where.status = status;
-    if (priority) where.priority = priority;
-    if (businessType) where.businessType = businessType;
+    if (query.cursor) {
+      const anchor = await this.prisma.prospect.findUnique({
+        where: { id: query.cursor },
+        select: { id: true, createdAt: true },
+      });
+      const cursorWhere: Prisma.ProspectWhereInput = anchor
+        ? {
+            ...where,
+            OR: [
+              { createdAt: { lt: anchor.createdAt } },
+              { createdAt: anchor.createdAt, id: { lt: anchor.id } },
+            ],
+          }
+        : where;
+      const rows = await this.prisma.prospect.findMany({
+        where: cursorWhere,
+        take: limit + 1,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      });
+      const hasMore = rows.length > limit;
+      const pageRows = hasMore ? rows.slice(0, limit) : rows;
+      const total = await this.prisma.prospect.count({ where });
+      return {
+        data: pageRows.map((row) => ProspectListItemDto.fromProspect(row)),
+        meta: {
+          total,
+          limit,
+          nextCursor: hasMore ? pageRows[pageRows.length - 1]?.id ?? null : null,
+        },
+      };
+    }
 
+    const paginationParams = { page: query.page, limit };
     const { skip, take } = parsePagination(paginationParams);
-    const [data, total] = await Promise.all([
+    const [rows, total] = await Promise.all([
       this.prisma.prospect.findMany({
         where,
         skip,
         take,
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       }),
       this.prisma.prospect.count({ where }),
     ]);
-    return buildPaginatedResult(data, total, paginationParams);
+    const built = buildPaginatedResult(rows, total, paginationParams);
+    return {
+      data: built.data.map((row) => ProspectListItemDto.fromProspect(row)),
+      meta: {
+        total: built.meta.total,
+        limit: built.meta.limit,
+        page: built.meta.page,
+        totalPages: built.meta.totalPages,
+        nextCursor: null,
+      },
+    };
   }
 
+  async findDetailById(id: string): Promise<ProspectDetailDto | null> {
+    const row = await this.prisma.prospect.findUnique({
+      where: { id },
+      include: PROSPECT_DETAIL_INCLUDE,
+    });
+    return row ? ProspectDetailDto.fromAggregate(row) : null;
+  }
+
+  /** Legacy flat row for convert/activity helpers. */
   async findById(id: string): Promise<Prospect | null> {
     return this.prisma.prospect.findUnique({ where: { id } });
   }
 
-  async update(id: string, data: Prisma.ProspectUpdateInput): Promise<Prospect> {
-    return this.prisma.prospect.update({ where: { id }, data });
+  async createFromDto(
+    dto: CreateProspectDto,
+    actorUserId?: string,
+  ): Promise<ProspectDetailDto> {
+    const created = await this.prisma.prospect.create({
+      data: this.createInputFromDto(dto, actorUserId),
+      include: PROSPECT_DETAIL_INCLUDE,
+    });
+    return ProspectDetailDto.fromAggregate(created);
   }
 
-  async delete(id: string): Promise<Prospect> {
-    return this.prisma.prospect.delete({ where: { id } });
+  async updateFromDto(
+    id: string,
+    dto: UpdateProspectDto,
+    actorUserId?: string,
+  ): Promise<ProspectDetailDto> {
+    if (dto.lockVersion !== undefined) {
+      const manyData = this.updateManyInputFromDto(dto, actorUserId);
+      const updated = await this.prisma.prospect.updateMany({
+        where: { id, lockVersion: dto.lockVersion },
+        data: { ...manyData, lockVersion: { increment: 1 } },
+      });
+      if (updated.count === 0) {
+        const exists = await this.prisma.prospect.findUnique({ where: { id } });
+        if (!exists) throw new NotFoundException('Prospect not found');
+        throw new ConflictException({
+          code: 'LOCK_VERSION_CONFLICT',
+          message: 'Prospect lockVersion does not match',
+        });
+      }
+      const row = await this.prisma.prospect.findUnique({
+        where: { id },
+        include: PROSPECT_DETAIL_INCLUDE,
+      });
+      if (!row) throw new NotFoundException('Prospect not found');
+      return ProspectDetailDto.fromAggregate(row);
+    }
+
+    const data = this.updateInputFromDto(dto, actorUserId);
+    try {
+      const row = await this.prisma.prospect.update({
+        where: { id },
+        data: { ...data, lockVersion: { increment: 1 } },
+        include: PROSPECT_DETAIL_INCLUDE,
+      });
+      return ProspectDetailDto.fromAggregate(row);
+    } catch (err) {
+      if (
+        err instanceof Prisma.PrismaClientKnownRequestError &&
+        err.code === 'P2025'
+      ) {
+        throw new NotFoundException('Prospect not found');
+      }
+      throw err;
+    }
   }
 
-  async import(data: Prisma.ProspectCreateInput[]): Promise<{ count: number }> {
-    const result = await this.prisma.prospect.createMany({ data });
+  async deleteAdmin(id: string): Promise<ProspectListItemDto> {
+    const deleted = await this.prisma.prospect.delete({ where: { id } });
+    return ProspectListItemDto.fromProspect(deleted);
+  }
+
+  async importRows(rows: ImportProspectRowDto[]): Promise<{ count: number }> {
+    const result = await this.prisma.prospect.createMany({
+      data: rows.map((row) => this.importRowInput(row)),
+    });
     return { count: result.count };
+  }
+
+  private buildListWhere(query: ListProspectsQueryDto): Prisma.ProspectWhereInput {
+    const where: Prisma.ProspectWhereInput = {};
+    if (query.status) where.status = query.status;
+    if (query.priority) where.priority = query.priority;
+    if (query.businessType) where.businessType = query.businessType;
+    if (query.search) {
+      where.companyName = { contains: query.search, mode: 'insensitive' };
+    }
+    return where;
+  }
+
+  private createInputFromDto(
+    dto: CreateProspectDto,
+    actorUserId?: string,
+  ): Prisma.ProspectCreateInput {
+    return {
+      companyName: dto.companyName,
+      businessType: dto.businessType,
+      website: dto.website,
+      phone: dto.phone,
+      email: dto.email,
+      contactName: dto.contactName,
+      city: dto.city,
+      country: dto.country,
+      fleetSizeEstimate: dto.fleetSizeEstimate,
+      status: dto.status,
+      priority: dto.priority,
+      notes: dto.notes,
+      assignedToUser: dto.assignedToUserId
+        ? { connect: { id: dto.assignedToUserId } }
+        : undefined,
+      internalAcquisitionNotes: dto.internalAcquisitionNotes,
+      externalResearchNamespace: dto.externalResearchNamespace,
+      externalResearchId: dto.externalResearchId,
+      createdByUser: actorUserId ? { connect: { id: actorUserId } } : undefined,
+      updatedByUser: actorUserId ? { connect: { id: actorUserId } } : undefined,
+    };
+  }
+
+  private importRowInput(row: ImportProspectRowDto): Prisma.ProspectCreateManyInput {
+    return {
+      companyName: row.companyName,
+      businessType: row.businessType,
+      website: row.website,
+      phone: row.phone,
+      email: row.email,
+      contactName: row.contactName,
+      city: row.city,
+      country: row.country,
+      fleetSizeEstimate: row.fleetSizeEstimate,
+      notes: row.notes,
+    };
+  }
+
+  private updateInputFromDto(
+    dto: UpdateProspectDto,
+    actorUserId?: string,
+  ): Prisma.ProspectUpdateInput {
+    const { lockVersion: _lv, lastContactedAt, assignedToUserId, ...scalar } = dto;
+    return {
+      ...scalar,
+      ...(lastContactedAt !== undefined ? { lastContactedAt: new Date(lastContactedAt) } : {}),
+      ...(assignedToUserId !== undefined
+        ? { assignedToUser: { connect: { id: assignedToUserId } } }
+        : {}),
+      ...(actorUserId ? { updatedByUser: { connect: { id: actorUserId } } } : {}),
+    };
+  }
+
+  private updateManyInputFromDto(
+    dto: UpdateProspectDto,
+    actorUserId?: string,
+  ): Prisma.ProspectUpdateManyMutationInput {
+    const { lockVersion: _lv, lastContactedAt, assignedToUserId, ...scalar } = dto;
+    return {
+      ...scalar,
+      ...(lastContactedAt !== undefined ? { lastContactedAt: new Date(lastContactedAt) } : {}),
+      ...(assignedToUserId !== undefined ? { assignedToUserId } : {}),
+      ...(actorUserId ? { updatedByUserId: actorUserId } : {}),
+    };
   }
 
   async convertToOrganization(prospectId: string): Promise<{ organizationId: string }> {
