@@ -110,6 +110,12 @@ describe('BillingSubscriptionAdminService', () => {
     enqueueSubscriptionChanged: jest.fn(),
   };
 
+  const discountLifecycle = {
+    isPersistedLifecycleEnabled: jest.fn(() => false),
+    listCommercialConditionHistory: jest.fn(),
+    getDiscountLifecycleState: jest.fn(),
+  };
+
   const lifecycleWithTx = {
     ...lifecycle,
     getContractStateInTransaction: jest.fn(),
@@ -135,6 +141,7 @@ describe('BillingSubscriptionAdminService', () => {
       periodResolver as never,
       priceVersionAssignability as never,
       priceAssignment as never,
+      discountLifecycle as never,
     );
   });
 
