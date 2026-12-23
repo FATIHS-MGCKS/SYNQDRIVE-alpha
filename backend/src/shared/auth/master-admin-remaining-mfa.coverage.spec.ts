@@ -4,7 +4,6 @@ import * as request from 'supertest';
 import { RolesGuard } from '@shared/auth/roles.guard';
 import { MasterAdminMfaGuard } from '@shared/auth/master-admin-mfa.guard';
 import { MasterProspectsPermissionGuard } from '@shared/auth/master-prospects-permission.guard';
-import { MasterProspectsDelegateMfaGuard } from '@shared/auth/master-prospects-delegate-mfa.guard';
 import { PlatformPermissionService } from '@modules/users/platform-permissions/platform-permission.service';
 import { MASTER_ADMIN_MFA_ACTION_KEY } from '@shared/decorators/require-master-admin-mfa.decorator';
 import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
@@ -46,11 +45,7 @@ function expectMfaGuardsOnController(controller: object): void {
 function expectProspectsMfaGuardsOnController(controller: object): void {
   const guards = Reflect.getMetadata(GUARDS_METADATA, controller) ?? [];
   expect(guards).toEqual(
-    expect.arrayContaining([
-      MasterProspectsPermissionGuard,
-      MasterAdminMfaGuard,
-      MasterProspectsDelegateMfaGuard,
-    ]),
+    expect.arrayContaining([MasterProspectsPermissionGuard, MasterAdminMfaGuard]),
   );
 }
 
@@ -81,8 +76,9 @@ describe('P5-B2 remaining admin MFA coverage — metadata', () => {
     );
   });
 
-  it('Prospects — catalog mutation step-up on create', () => {
+  it('Prospects — per-route MASTER_PLATFORM_SETTINGS on mutations', () => {
     expectProspectsMfaGuardsOnController(ProspectsController);
+    expect(Reflect.getMetadata(MASTER_ADMIN_MFA_ACTION_KEY, ProspectsController)).toBeUndefined();
     expect(
       Reflect.getMetadata(MASTER_ADMIN_MFA_ACTION_KEY, ProspectsController.prototype.create),
     ).toBe(STEP_UP_ACTION.MASTER_PLATFORM_SETTINGS);
@@ -91,7 +87,7 @@ describe('P5-B2 remaining admin MFA coverage — metadata', () => {
         MASTER_ADMIN_MFA_ACTION_KEY,
         ProspectsController.prototype.convertToOrganization,
       ),
-    ).toBe(STEP_UP_ACTION.MASTER_ORGANIZATION);
+    ).toBe(STEP_UP_ACTION.MASTER_PLATFORM_SETTINGS);
   });
 
   it('TwilioTenantProvisioning — MASTER_INTEGRATIONS', () => {
@@ -128,7 +124,6 @@ describe('P5-B2 remaining admin MFA coverage — HTTP (real guard)', () => {
       controller: ProspectsController,
       providers: [
         MasterProspectsPermissionGuard,
-        MasterProspectsDelegateMfaGuard,
         {
           provide: PlatformPermissionService,
           useValue: { hasActiveGrant: jest.fn().mockResolvedValue(false) },

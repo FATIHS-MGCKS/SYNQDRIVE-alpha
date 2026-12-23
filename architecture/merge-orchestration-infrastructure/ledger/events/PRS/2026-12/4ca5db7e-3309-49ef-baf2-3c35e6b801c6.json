@@ -10,15 +10,18 @@
       "2026-12-23",
       "Prospects (`AUDIT_IN_PROGRESS`)",
       "[#2903](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2903)",
-      "unit **PRS-U-P3-006**; base `main` @ `b4b5df49a`; MA catalog MFA + delegate guard",
+      "unit **PRS-U-P3-006**; Option B remediation — per-route MA MFA metadata; delegate MFA deferred",
       "**OPEN**",
       "**NO**",
       "**NOT_APPLICABLE**",
-      "Per-route RequireMasterAdminMfa · MasterProspectsDelegateMfaGuard",
-      "[`P3_U006_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P3_U006_IMPLEMENTATION_EVIDENCE.md)",
+      "Per-handler RequireMasterAdminMfa · MASTER_PLATFORM_SETTINGS",
+      "[`P3_U006_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P3_U006_IMPLEMENTATION_EVIDENCE.md) · [`P3_U006_REVIEW_INTEGRITY_RECORD.md`](../../prospects/evidence/P3_U006_REVIEW_INTEGRITY_RECORD.md)",
       "exact-head CI",
       "PRS-U-P3-007 audit / activity log"
     ]
   },
-  "refs": ["architecture/prospects/evidence/P3_U006_IMPLEMENTATION_EVIDENCE.md"]
+  "refs": [
+    "architecture/prospects/evidence/P3_U006_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/evidence/P3_U006_REVIEW_INTEGRITY_RECORD.md"
+  ]
 }

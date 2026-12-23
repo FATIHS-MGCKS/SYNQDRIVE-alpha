@@ -3,7 +3,6 @@ import { PlatformPermissionKey, UserPlatformRole } from '@prisma/client';
 import * as request from 'supertest';
 import { MasterAdminMfaGuard } from '@shared/auth/master-admin-mfa.guard';
 import { MasterProspectsPermissionGuard } from '@shared/auth/master-prospects-permission.guard';
-import { MasterProspectsDelegateMfaGuard } from '@shared/auth/master-prospects-delegate-mfa.guard';
 import { PlatformPermissionService } from '@modules/users/platform-permissions/platform-permission.service';
 import { PLATFORM_PERMISSION_JWT_VALUES } from '@modules/users/platform-permissions/platform-permission.constants';
 import { MasterCatalogAdminAuditService } from '@modules/activity-log/master-catalog-admin-audit.service';
@@ -39,8 +38,6 @@ describe('ProspectsController — platform permission HTTP', () => {
       ],
     })
       .overrideGuard(MasterAdminMfaGuard)
-      .useValue({ canActivate: () => true })
-      .overrideGuard(MasterProspectsDelegateMfaGuard)
       .useValue({ canActivate: () => true })
       .compile();
 

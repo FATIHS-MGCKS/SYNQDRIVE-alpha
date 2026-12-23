@@ -16,7 +16,6 @@ import {
 import { ProspectsService } from './prospects.service';
 import { MasterAdminMfaGuard } from '@shared/auth/master-admin-mfa.guard';
 import { MasterProspectsPermissionGuard } from '@shared/auth/master-prospects-permission.guard';
-import { MasterProspectsDelegateMfaGuard } from '@shared/auth/master-prospects-delegate-mfa.guard';
 import { RequireMasterAdminMfa } from '@shared/decorators/require-master-admin-mfa.decorator';
 import { RequireMasterProspectsPermission } from '@shared/decorators/require-master-prospects-permission.decorator';
 import { MASTER_PROSPECTS_WIRED_PLATFORM_KEYS } from '@modules/users/platform-permissions/master-prospects-platform-permission.catalog';
@@ -42,11 +41,7 @@ type AuthedRequest = CatalogAdminAuditRequest;
 const P = MASTER_PROSPECTS_WIRED_PLATFORM_KEYS;
 
 @Controller('admin/prospects')
-@UseGuards(
-  MasterProspectsPermissionGuard,
-  MasterAdminMfaGuard,
-  MasterProspectsDelegateMfaGuard,
-)
+@UseGuards(MasterProspectsPermissionGuard, MasterAdminMfaGuard)
 export class ProspectsController {
   constructor(
     private readonly prospectsService: ProspectsService,
@@ -142,7 +137,7 @@ export class ProspectsController {
 
   @Post(':id/convert')
   @RequireMasterProspectsPermission(P.CONVERT)
-  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.ORGANIZATION_LINK)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
   async convertToOrganization(@Param('id') id: string, @Req() req: AuthedRequest) {
     const result = await this.prospectsService.convertToOrganization(id);
     this.catalogAudit.recordMutation({

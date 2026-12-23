@@ -14,7 +14,6 @@ import { UserPlatformRole } from '@prisma/client';
 import * as request from 'supertest';
 import { RolesGuard } from '@shared/auth/roles.guard';
 import { MasterProspectsPermissionGuard } from '@shared/auth/master-prospects-permission.guard';
-import { MasterProspectsDelegateMfaGuard } from '@shared/auth/master-prospects-delegate-mfa.guard';
 import { MasterAdminPrivilegedAuditInterceptor } from '@shared/interceptors/master-admin-privileged-audit.interceptor';
 import { GlobalExceptionFilter } from '@shared/filters/global-exception.filter';
 import { MasterAdminAuditService } from '@modules/activity-log/master-admin-audit.service';
@@ -254,8 +253,6 @@ describe('Master admin privileged failure audit — HTTP security', () => {
             switchToHttp: () => { getRequest: () => { user?: { platformRole?: string } } };
           }) => ctx.switchToHttp().getRequest().user?.platformRole === UserPlatformRole.MASTER_ADMIN,
         })
-        .overrideGuard(MasterProspectsDelegateMfaGuard)
-        .useValue({ canActivate: () => true })
         .compile();
 
       const app = moduleRef.createNestApplication();
@@ -304,8 +301,6 @@ describe('Master admin privileged failure audit — HTTP security', () => {
             switchToHttp: () => { getRequest: () => { user?: { platformRole?: string } } };
           }) => ctx.switchToHttp().getRequest().user?.platformRole === UserPlatformRole.MASTER_ADMIN,
         })
-        .overrideGuard(MasterProspectsDelegateMfaGuard)
-        .useValue({ canActivate: () => true })
         .compile();
 
       const app = moduleRef.createNestApplication();

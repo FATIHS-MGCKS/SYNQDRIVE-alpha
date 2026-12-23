@@ -28,13 +28,6 @@ export function resolveIamMfaMasterBillingDelegateEnabled(): boolean {
   );
 }
 
-export function resolveIamMfaMasterProspectsDelegateEnabled(): boolean {
-  return parseBool(
-    process.env[IAM_MFA_FEATURE_FLAG_ENV_KEYS.masterProspectsDelegateEnabled],
-    false,
-  );
-}
-
 export function resolveIamMfaGlobalFeatureFlags(): IamMfaGlobalFeatureFlags {
   return {
     mfaEnrollmentEnabled: parseBool(

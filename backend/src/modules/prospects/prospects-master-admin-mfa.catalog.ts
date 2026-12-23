@@ -3,9 +3,8 @@ import { STEP_UP_ACTION, type StepUpActionCode } from '@modules/iam-mfa/iam-mfa.
 /**
  * P5-B2 MA catalog MFA policy for Acquisition Center admin routes.
  * Reads: no step-up metadata (MasterAdminMfaGuard no-op on GET).
- * Mutations: {@link STEP_UP_ACTION.MASTER_PLATFORM_SETTINGS} except org linkage.
+ * Mutations (including convert): {@link STEP_UP_ACTION.MASTER_PLATFORM_SETTINGS} per frozen P5-B2 Prospects row.
  */
 export const PROSPECTS_MASTER_ADMIN_MFA = {
   CATALOG_MUTATION: STEP_UP_ACTION.MASTER_PLATFORM_SETTINGS,
-  ORGANIZATION_LINK: STEP_UP_ACTION.MASTER_ORGANIZATION,
 } as const satisfies Record<string, StepUpActionCode>;

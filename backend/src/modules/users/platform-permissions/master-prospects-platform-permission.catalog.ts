@@ -1,21 +1,4 @@
 import { PlatformPermissionKey } from '@prisma/client';
-import { PLATFORM_PERMISSION_JWT_VALUES } from './platform-permission.constants';
-
-export const MASTER_PROSPECTS_PLATFORM_PERMISSION_JWT_VALUES = [
-  PLATFORM_PERMISSION_JWT_VALUES.MASTER_PROSPECTS_READ,
-  PLATFORM_PERMISSION_JWT_VALUES.MASTER_PROSPECTS_WRITE,
-  PLATFORM_PERMISSION_JWT_VALUES.MASTER_PROSPECTS_IMPORT,
-  PLATFORM_PERMISSION_JWT_VALUES.MASTER_PROSPECTS_CONVERT,
-  PLATFORM_PERMISSION_JWT_VALUES.MASTER_PROSPECTS_RETENTION_ADMIN,
-] as const;
-
-export function userHasMasterProspectsPlatformPermissionClaim(
-  platformPermissions: string[],
-): boolean {
-  return MASTER_PROSPECTS_PLATFORM_PERMISSION_JWT_VALUES.some((value) =>
-    platformPermissions.includes(value),
-  );
-}
 
 /**
  * Conceptual IAM slugs per `architecture/prospects/SECURITY_COMPLIANCE_CONTRACT.md`.

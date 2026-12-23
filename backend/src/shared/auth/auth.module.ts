@@ -8,7 +8,6 @@ import { OrgScopingGuard } from './org-scoping.guard';
 import { VehicleOwnershipGuard } from './vehicle-ownership.guard';
 import { MasterAdminMfaGuard } from './master-admin-mfa.guard';
 import { MasterBillingDelegateMfaGuard } from './master-billing-delegate-mfa.guard';
-import { MasterProspectsDelegateMfaGuard } from './master-prospects-delegate-mfa.guard';
 import { IamMfaModule } from '@modules/iam-mfa/iam-mfa.module';
 import { PlatformPermissionsModule } from '@modules/users/platform-permissions/platform-permissions.module';
 
@@ -22,7 +21,6 @@ import { PlatformPermissionsModule } from '@modules/users/platform-permissions/p
     VehicleOwnershipGuard,
     MasterAdminMfaGuard,
     MasterBillingDelegateMfaGuard,
-    MasterProspectsDelegateMfaGuard,
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
   exports: [
@@ -33,7 +31,6 @@ import { PlatformPermissionsModule } from '@modules/users/platform-permissions/p
     VehicleOwnershipGuard,
     MasterAdminMfaGuard,
     MasterBillingDelegateMfaGuard,
-    MasterProspectsDelegateMfaGuard,
   ],
 })
 export class AuthModule {}

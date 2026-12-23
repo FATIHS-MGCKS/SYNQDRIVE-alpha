@@ -36,22 +36,6 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
-    id: 'prs-p3-u006-mfa-catalog-alignment-2026-12-23',
-    version: '4.9.5075',
-    title: 'PRS-U-P3-006 — Prospects MA MFA catalog alignment',
-    summary: [
-      'Per-mutation step-up: catalog actions use MASTER_PLATFORM_SETTINGS; convert uses MASTER_ORGANIZATION.',
-      'Read routes omit step-up metadata (P5-B2 catalog policy).',
-      'MasterProspectsDelegateMfaGuard behind IAM_MFA_MASTER_PROSPECTS_DELEGATE_ENABLED (default off).',
-    ],
-    reason: 'Close P3-005 delegate MFA residual; align with P5-B2 MA route coverage.',
-    previousBehavior: 'Class-level MASTER_PLATFORM_SETTINGS on entire prospects controller.',
-    details: 'architecture/prospects/evidence/P3_U006_IMPLEMENTATION_EVIDENCE.md',
-    affectsArchitecture: true,
-    module: 'Master Admin',
-    createdAt: '2026-12-23T20:40:00.000Z',
-  },
-  {
     id: 'prs-p3-u005-iam-slugs-guards-2026-12-23',
     version: '4.9.5074',
     title: 'PRS-U-P3-005 — Prospect IAM platform permissions + guards',
