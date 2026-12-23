@@ -1,4 +1,5 @@
 import { BillingStripeMode } from '@prisma/client';
+import * as stripeClientUtil from './stripe-client.util';
 import { buildDiscountProjectionCommand } from './domain/discount-projection-command';
 import { isDiscountProjectionConsumerEnabled } from './stripe/discount-projection/discount-projection-consumer';
 import { resolveDiscountProjectionMapping } from './stripe/discount-projection/discount-projection-mapping';
@@ -174,6 +175,56 @@ describe('CAT-03 / JA-STI discount projection acceptance', () => {
       expect(result.pausedCollection).toBe(true);
     }
     expect(stripePort.createCoupon).not.toHaveBeenCalled();
+    expect(pauseSubscriptionCollection).toHaveBeenCalled();
+  });
+
+  it('ACC-JA-STI-09: unsupported mapping pauses via default Stripe port (no injected port)', async () => {
+    const prisma = {
+      billingSubscription: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: SUB_ID,
+          organizationId: ORG_ID,
+          stripeSubscriptionId: 'sub_stripe',
+          stripeCustomerId: 'cus_1',
+          stripeMode: BillingStripeMode.TEST,
+          currentPeriodEnd: new Date(Date.now() + 60 * 60 * 1000),
+        }),
+      },
+      billingDiscount: {
+        findUnique: jest.fn(),
+        update: jest.fn(),
+        updateMany: jest.fn(),
+      },
+    };
+    const config = { get: jest.fn(() => 'sk_test_mock') };
+    const service = new StripeDiscountProjectionService(prisma as never, config as never);
+
+    const pauseSubscriptionCollection = jest.fn(async () => undefined);
+    jest.spyOn(stripeClientUtil, 'getStripeClient').mockReturnValue({} as never);
+    jest.spyOn(service, 'createStripePort').mockReturnValue({
+      createCoupon: jest.fn(),
+      updateSubscription: jest.fn(),
+      pauseSubscriptionCollection,
+      resumeSubscriptionCollection: jest.fn(),
+    });
+
+    const command = buildDiscountProjectionCommand({
+      operation: 'ATTACH',
+      idempotencyKey: 'idem-discount-failscope-rev1',
+      revision: 1,
+      billingDiscountId: DISC_ID,
+      billingSubscriptionId: SUB_ID,
+      organizationId: ORG_ID,
+      percentOff: 10,
+      itemScopes: ['line-1'],
+      failSafeBlockCharges: true,
+    });
+
+    const result = await service.executeCommand(command);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.pausedCollection).toBe(true);
+    }
     expect(pauseSubscriptionCollection).toHaveBeenCalled();
   });
 

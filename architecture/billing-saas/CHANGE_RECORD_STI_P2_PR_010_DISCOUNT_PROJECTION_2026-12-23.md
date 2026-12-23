@@ -53,6 +53,11 @@ Genuine Stripe Test Mode certification: **SEPARATE_OWNER_AUTHORIZATION** (STI-P2
 
 Required before merge per `STI_P2_SUB_DEPENDENCY_AND_OWNERSHIP_CONTRACT.md`.
 
+## P4 remediation — independent security review (token `17a5c4ebbaba475e99ba76b26dae3bb7`, HEAD `1d93865e`)
+
+- **Finding 1:** `applyFinancialSafety` resolves default Stripe port when none is injected; mapping-failure path passes resolved port. Processor integration test asserts `pauseSubscriptionCollection` without injected port.
+- **Finding 2:** `failPermanent` no longer sets `pausedCollection` from fail-safe alone; tenant-scope failures with known `stripeSubscriptionId` use `applyFinancialSafety` with actual pause outcome.
+
 ## Rollback
 
 Unset `STRIPE_DISCOUNT_PROJECTION_CONSUMER_ENABLED`; outbox deliveries remain pending. SUB emit flag independent.

@@ -74,7 +74,7 @@ export class StripeDiscountProjectionService {
         context: context.context,
         status,
         failSafeBlockCharges: command.failSafeBlockCharges ?? true,
-        stripePort,
+        stripePort: stripePort ?? this.buildDefaultStripePort(),
         intentHash: 'unsupported',
       });
       return {
@@ -161,21 +161,9 @@ export class StripeDiscountProjectionService {
     if (!subscription) {
       return {
         ok: false,
-        result: this.failPermanent(
+        result: await this.failPermanentWithoutStripeContext(
           DiscountProjectionFailureCode.SUBSCRIPTION_NOT_FOUND,
           'SUBSCRIPTION_NOT_FOUND',
-          command.failSafeBlockCharges ?? true,
-        ),
-      };
-    }
-
-    if (subscription.organizationId !== command.organizationId) {
-      return {
-        ok: false,
-        result: this.failPermanent(
-          DiscountProjectionFailureCode.TENANT_SCOPE_VIOLATION,
-          'TENANT_SCOPE_VIOLATION',
-          command.failSafeBlockCharges ?? true,
         ),
       };
     }
@@ -183,13 +171,33 @@ export class StripeDiscountProjectionService {
     const stripeMode =
       subscription.stripeMode ?? this.resolveRuntimeStripeMode() ?? BillingStripeMode.TEST;
 
+    if (subscription.organizationId !== command.organizationId) {
+      return {
+        ok: false,
+        result: await this.failPermanentWithOptionalFinancialSafety({
+          command,
+          failureCode: DiscountProjectionFailureCode.TENANT_SCOPE_VIOLATION,
+          message: 'TENANT_SCOPE_VIOLATION',
+          context:
+            subscription.stripeSubscriptionId != null
+              ? {
+                  organizationId: subscription.organizationId,
+                  stripeMode,
+                  stripeSubscriptionId: subscription.stripeSubscriptionId,
+                  stripeCustomerId: subscription.stripeCustomerId,
+                  currentPeriodEnd: subscription.currentPeriodEnd,
+                }
+              : undefined,
+        }),
+      };
+    }
+
     if (!subscription.stripeSubscriptionId) {
       return {
         ok: false,
-        result: this.failPermanent(
+        result: await this.failPermanentWithoutStripeContext(
           DiscountProjectionFailureCode.STRIPE_SUBSCRIPTION_MISSING,
           'STRIPE_SUBSCRIPTION_MISSING',
-          command.failSafeBlockCharges ?? true,
         ),
       };
     }
@@ -446,10 +454,15 @@ export class StripeDiscountProjectionService {
       failSafeBlockCharges: input.failSafeBlockCharges,
       insideAtRiskWindow: insideAtRisk,
     });
-    if (!shouldApplyPauseCollection(posture) || !input.stripePort) {
+    const stripePort = input.stripePort ?? this.buildDefaultStripePort();
+    if (
+      !shouldApplyPauseCollection(posture) ||
+      !stripePort ||
+      !input.context.stripeSubscriptionId
+    ) {
       return false;
     }
-    await input.stripePort.pauseSubscriptionCollection({
+    await stripePort.pauseSubscriptionCollection({
       stripeSubscriptionId: input.context.stripeSubscriptionId,
       behavior: StripePauseCollectionBehavior.KEEP_AS_DRAFT,
       idempotencyKey: buildStripePauseCollectionIdempotencyKey({
@@ -524,18 +537,53 @@ export class StripeDiscountProjectionService {
     return false;
   }
 
-  private failPermanent(
+  private failPermanentWithoutStripeContext(
     failureCode: DiscountProjectionFailureCode,
     message: string,
-    failSafeBlockCharges: boolean,
   ): DiscountProjectionExecutionResult {
     return {
       ok: false,
       status: resolveFailureStatus(failureCode),
       failureCode,
       message,
-      pausedCollection: failSafeBlockCharges,
+      pausedCollection: false,
       retryable: false,
     };
+  }
+
+  private async failPermanentWithOptionalFinancialSafety(input: {
+    command: CbeDiscountProjectionCommandV1;
+    failureCode: DiscountProjectionFailureCode;
+    message: string;
+    context?: DiscountProjectionExecutionContext;
+  }): Promise<DiscountProjectionExecutionResult> {
+    const status = resolveFailureStatus(input.failureCode);
+    let pausedCollection = false;
+    if (input.context) {
+      pausedCollection = await this.applyFinancialSafety({
+        command: input.command,
+        context: input.context,
+        status,
+        failSafeBlockCharges: input.command.failSafeBlockCharges ?? true,
+        stripePort: this.buildDefaultStripePort(),
+        intentHash: 'failure',
+      });
+    }
+    return {
+      ok: false,
+      status,
+      failureCode: input.failureCode,
+      message: input.message,
+      pausedCollection,
+      retryable: false,
+    };
+  }
+
+  private failPermanent(
+    failureCode: DiscountProjectionFailureCode,
+    message: string,
+    _failSafeBlockCharges: boolean,
+  ): DiscountProjectionExecutionResult {
+    return this.failPermanentWithoutStripeContext(failureCode, message);
   }
 }
