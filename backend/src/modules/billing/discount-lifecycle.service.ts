@@ -1,5 +1,12 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import {
+  DISCOUNT_REPLACEMENT_POLICY_RECORD_ID,
+  DiscountStackingPolicyErrorCode,
+  buildDiscountMutationIntent,
+  validateDiscountStackingMutation,
+  type ActiveDiscountSnapshot,
+} from './discount-calculator';
+import {
   BillingCommercialConditionEventType,
   BillingDiscount,
   BillingDiscountStatus,
@@ -24,6 +31,7 @@ import {
 
 export const DiscountLifecycleErrorCode = {
   SUBSCRIPTION_ITEM_SCOPE_VIOLATION: 'SUBSCRIPTION_ITEM_SCOPE_VIOLATION',
+  ...DiscountStackingPolicyErrorCode,
 } as const;
 
 export type DiscountLifecycleOperation = 'CREATE_COUPON' | 'UPDATE' | 'EXPIRE';
@@ -102,6 +110,65 @@ export class DiscountLifecycleService {
     });
   }
 
+  async loadActiveDiscountSnapshots(
+    tx: Prisma.TransactionClient,
+    subscriptionId: string,
+  ): Promise<ActiveDiscountSnapshot[]> {
+    return tx.billingDiscount.findMany({
+      where: {
+        subscriptionId,
+        status: BillingDiscountStatus.ACTIVE,
+      },
+      select: { id: true, status: true, subscriptionItemId: true },
+    });
+  }
+
+  /**
+   * Shared command-layer stacking gate (SUB-P2-PR-031) for lifecycle and legacy Master add paths.
+   */
+  async enforceStackingPolicyBeforeDiscountCreate(
+    tx: Prisma.TransactionClient,
+    input: {
+      organizationId: string;
+      subscription: { id: string; organizationId: string };
+      actor: DiscountLifecycleActor;
+      subscriptionItemId?: string | null;
+      replacesDiscountId?: string | null;
+    },
+  ): Promise<void> {
+    const existingActive = await this.loadActiveDiscountSnapshots(tx, input.subscription.id);
+    const stacking = validateDiscountStackingMutation({
+      intent: buildDiscountMutationIntent(input.replacesDiscountId),
+      existingActive,
+      scope: { subscriptionItemId: input.subscriptionItemId ?? null },
+    });
+    if (!stacking.ok) {
+      throw new BadRequestException({
+        code: stacking.code,
+        message: stacking.code,
+      });
+    }
+
+    for (const priorId of stacking.invalidatedDiscountIds) {
+      const existingRow = await tx.billingDiscount.findFirst({
+        where: { id: priorId, subscriptionId: input.subscription.id },
+      });
+      if (!existingRow) {
+        throw new BadRequestException({
+          code: DiscountStackingPolicyErrorCode.REPLACEMENT_TARGET_INVALID,
+          message: DiscountStackingPolicyErrorCode.REPLACEMENT_TARGET_INVALID,
+        });
+      }
+      await this.expireDiscountInTransaction(tx, {
+        organizationId: input.organizationId,
+        subscription: input.subscription,
+        actor: input.actor,
+        existing: existingRow,
+        reason: `replaced:${DISCOUNT_REPLACEMENT_POLICY_RECORD_ID}`,
+      });
+    }
+  }
+
   async createDiscountInTransaction(
     tx: Prisma.TransactionClient,
     input: {
@@ -117,9 +184,18 @@ export class DiscountLifecycleService {
       reason?: string;
       subscriptionItemId?: string;
       failSafeBlockCharges?: boolean;
+      replacesDiscountId?: string;
     },
   ): Promise<{ discount: BillingDiscount }> {
     await this.assertSubscriptionItemInScope(tx, input.subscription.id, input.subscriptionItemId);
+    await this.enforceStackingPolicyBeforeDiscountCreate(tx, {
+      organizationId: input.organizationId,
+      subscription: input.subscription,
+      actor: input.actor,
+      subscriptionItemId: input.subscriptionItemId,
+      replacesDiscountId: input.replacesDiscountId,
+    });
+
     const discount = await tx.billingDiscount.create({
       data: {
         subscriptionId: input.subscription.id,

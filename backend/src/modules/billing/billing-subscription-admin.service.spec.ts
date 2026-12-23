@@ -3,7 +3,9 @@ import {
   ConflictException,
   NotFoundException,
 } from '@nestjs/common';
-import { BillingStatus } from '@prisma/client';
+import { BillingDiscountStatus, BillingDiscountType, BillingStatus } from '@prisma/client';
+import { DiscountStackingPolicyErrorCode } from './discount-calculator';
+import { DiscountLifecycleService } from './discount-lifecycle.service';
 import {
   BillingSubscriptionAdminService,
   MasterSubscriptionAdminErrorCode,
@@ -41,8 +43,10 @@ describe('BillingSubscriptionAdminService', () => {
     billingDiscount: {
       create: jest.fn(),
       findFirst: jest.fn(),
+      findMany: jest.fn(async () => []),
       update: jest.fn(),
     },
+    $transaction: jest.fn(async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma)),
   };
 
   const lifecycle = {
@@ -114,6 +118,9 @@ describe('BillingSubscriptionAdminService', () => {
     isPersistedLifecycleEnabled: jest.fn(() => false),
     listCommercialConditionHistory: jest.fn(),
     getDiscountLifecycleState: jest.fn(),
+    assertSubscriptionItemInScope: jest.fn(),
+    enforceStackingPolicyBeforeDiscountCreate: jest.fn(),
+    createDiscountInTransaction: jest.fn(),
   };
 
   const lifecycleWithTx = {
@@ -250,5 +257,37 @@ describe('BillingSubscriptionAdminService', () => {
     lifecycle.getContractHistory.mockResolvedValue({ items: [], auditEntries: [] });
     await service.getChangeHistory(orgId);
     expect(lifecycle.getContractHistory).toHaveBeenCalledWith(orgId);
+  });
+
+  it('rejects second overlapping discount on Master addDiscount when lifecycle flag is off (SUB-P2-PR-031)', async () => {
+    const realLifecycle = new DiscountLifecycleService({} as never);
+    discountLifecycle.isPersistedLifecycleEnabled.mockReturnValue(false);
+    discountLifecycle.assertSubscriptionItemInScope = jest
+      .fn()
+      .mockImplementation((tx, subscriptionId, subscriptionItemId) =>
+        realLifecycle.assertSubscriptionItemInScope(tx as never, subscriptionId, subscriptionItemId),
+      );
+    discountLifecycle.enforceStackingPolicyBeforeDiscountCreate = jest
+      .fn()
+      .mockImplementation((tx, input) =>
+        realLifecycle.enforceStackingPolicyBeforeDiscountCreate(tx as never, input),
+      );
+    prisma.billingDiscount.findMany.mockResolvedValue([
+      { id: 'prior', status: BillingDiscountStatus.ACTIVE, subscriptionItemId: null },
+    ]);
+    commands.execute.mockImplementation(async (input: { handlerInTransaction: (tx: unknown) => unknown }) =>
+      input.handlerInTransaction(prisma),
+    );
+
+    await expect(
+      service.addDiscount(orgId, actor(), {
+        discountType: BillingDiscountType.PERCENTAGE,
+        percentBps: 5000,
+        validFrom: new Date('2026-01-01'),
+      }),
+    ).rejects.toMatchObject({
+      response: { code: DiscountStackingPolicyErrorCode.STACKING_MUTATION_DENIED },
+    });
+    expect(prisma.billingDiscount.create).not.toHaveBeenCalled();
   });
 });

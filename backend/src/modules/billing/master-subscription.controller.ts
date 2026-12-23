@@ -275,6 +275,7 @@ export class MasterSubscriptionController {
       validTo: body.validTo ? new Date(body.validTo) : undefined,
       reason: body.reason,
       subscriptionItemId: body.subscriptionItemId,
+      replacesDiscountId: body.replacesDiscountId,
     });
   }
 

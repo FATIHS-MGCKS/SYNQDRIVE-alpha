@@ -5,6 +5,7 @@ import {
   BillingDiscountType,
 } from '@prisma/client';
 import { DiscountProjectionCommandRejectCode } from './domain/discount-projection-command';
+import { DiscountStackingPolicyErrorCode } from './discount-calculator';
 import { DiscountLifecycleService } from './discount-lifecycle.service';
 import { buildDiscountProjectionCommand } from './domain/discount-projection-command';
 
@@ -201,6 +202,7 @@ describe('DiscountLifecycleService (SUB-P2-PR-030)', () => {
     const discount = baseDiscount();
     const tx = {
       billingDiscount: {
+        findMany: jest.fn().mockResolvedValue([]),
         create: jest.fn().mockResolvedValue({ ...discount, id: DISCOUNT_ID }),
         update: jest.fn().mockResolvedValue({
           ...discount,
@@ -236,6 +238,71 @@ describe('DiscountLifecycleService (SUB-P2-PR-030)', () => {
 
     expect(tx.billingDiscount.update).toHaveBeenCalled();
     expect(updated.commercialBlockActive).toBe(true);
+  });
+
+  it('rejects unapproved stack when another ACTIVE discount exists (SUB-P2-PR-031)', async () => {
+    const tx = {
+      billingSubscriptionItem: { findFirst: jest.fn() },
+      billingDiscount: {
+        findMany: jest.fn().mockResolvedValue([
+          { id: 'prior-disc', status: BillingDiscountStatus.ACTIVE, subscriptionItemId: null },
+        ]),
+      },
+    };
+    await expect(
+      service.createDiscountInTransaction(tx as never, {
+        organizationId: ORG_ID,
+        subscription: { id: SUB_ID, organizationId: ORG_ID },
+        actor: {},
+        discountType: BillingDiscountType.PERCENTAGE,
+        percentBps: 5000,
+        validFrom: new Date('2026-01-01T00:00:00.000Z'),
+      }),
+    ).rejects.toMatchObject({
+      response: { code: DiscountStackingPolicyErrorCode.STACKING_MUTATION_DENIED },
+    });
+  });
+
+  it('expires prior discount on approved replacement (SUB-P2-PR-031)', async () => {
+    const prior = baseDiscount({ id: 'prior-disc' });
+    const expireSpy = jest
+      .spyOn(service, 'expireDiscountInTransaction')
+      .mockResolvedValue({ discount: { ...prior, status: BillingDiscountStatus.EXPIRED } as never });
+    const tx = {
+      billingSubscriptionItem: { findFirst: jest.fn() },
+      billingDiscount: {
+        findMany: jest.fn().mockResolvedValue([
+          { id: 'prior-disc', status: BillingDiscountStatus.ACTIVE, subscriptionItemId: null },
+        ]),
+        findFirst: jest.fn().mockResolvedValue(prior),
+        findUniqueOrThrow: jest.fn().mockResolvedValue({ ...baseDiscount(), id: 'new-disc' }),
+        create: jest.fn().mockResolvedValue({ ...baseDiscount(), id: 'new-disc' }),
+      },
+      billingCommercialConditionHistory: { create: jest.fn().mockResolvedValue({}) },
+      billingDomainEventOutbox: { findUnique: jest.fn().mockResolvedValue(null) },
+    };
+    jest.spyOn(service, 'emitProjectionWithTenantBinding').mockResolvedValue({
+      emitted: false,
+      reason: 'feature_disabled',
+    });
+
+    await service.createDiscountInTransaction(tx as never, {
+      organizationId: ORG_ID,
+      subscription: { id: SUB_ID, organizationId: ORG_ID },
+      actor: {},
+      discountType: BillingDiscountType.PERCENTAGE,
+      percentBps: 2500,
+      validFrom: new Date('2026-02-01T00:00:00.000Z'),
+      replacesDiscountId: 'prior-disc',
+    });
+
+    expect(expireSpy).toHaveBeenCalledWith(
+      tx,
+      expect.objectContaining({
+        existing: expect.objectContaining({ id: 'prior-disc' }),
+      }),
+    );
+    expireSpy.mockRestore();
   });
 
   it('does not clear commercial block from price preview alone', async () => {
