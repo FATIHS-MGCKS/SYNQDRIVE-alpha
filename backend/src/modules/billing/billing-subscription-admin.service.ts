@@ -562,6 +562,7 @@ export class BillingSubscriptionAdminService {
       validTo?: Date;
       reason?: string;
       subscriptionItemId?: string;
+      replacesDiscountId?: string;
     },
   ) {
     const payload = {
@@ -573,6 +574,7 @@ export class BillingSubscriptionAdminService {
       validTo: input.validTo?.toISOString() ?? null,
       reason: input.reason ?? null,
       subscriptionItemId: input.subscriptionItemId ?? null,
+      replacesDiscountId: input.replacesDiscountId ?? null,
       lockVersion: actor.lockVersion ?? null,
     };
     return this.commands.execute({
@@ -586,58 +588,65 @@ export class BillingSubscriptionAdminService {
         reason: input.reason,
         changedFields: ['discountType', 'percentBps', 'fixedAmountCents', 'validFrom', 'validTo'],
       },
-      handlerInTransaction: this.discountLifecycle.isPersistedLifecycleEnabled()
-        ? async (tx) => {
-            const subscription = await this.requireSubscriptionForOrgInTransaction(tx, organizationId);
-            const { discount } = await this.discountLifecycle.createDiscountInTransaction(tx, {
-              organizationId,
-              subscription,
-              actor,
-              ...input,
-            });
-            const result = { organizationId, discount };
-            return {
-              result,
-              after: discount,
-              aggregateId: subscription.id,
-              resultReference: discount.id,
-            };
-          }
-        : undefined,
-      handler: this.discountLifecycle.isPersistedLifecycleEnabled()
-        ? undefined
-        : async () => {
-            const subscription = await this.requireSubscriptionForOrg(organizationId);
-            const discount = await this.prisma.billingDiscount.create({
-              data: {
-                subscriptionId: subscription.id,
-                subscriptionItemId: input.subscriptionItemId ?? null,
-                discountType: input.discountType,
-                percentBps:
-                  input.discountType === BillingDiscountType.PERCENTAGE ? input.percentBps : null,
-                fixedAmountCents:
-                  input.discountType === BillingDiscountType.FIXED_AMOUNT
-                    ? input.fixedAmountCents
-                    : null,
-                currency:
-                  input.discountType === BillingDiscountType.FIXED_AMOUNT
-                    ? input.currency ?? 'EUR'
-                    : null,
-                validFrom: input.validFrom,
-                validTo: input.validTo ?? null,
-                reason: input.reason ?? null,
-                status: BillingDiscountStatus.ACTIVE,
-                createdByUserId: actor.actorUserId ?? null,
-              },
-            });
-            const result = { organizationId, discount };
-            return {
-              result,
-              after: discount,
-              aggregateId: subscription.id,
-              resultReference: discount.id,
-            };
+      handlerInTransaction: async (tx) => {
+        const subscription = await this.requireSubscriptionForOrgInTransaction(tx, organizationId);
+        if (this.discountLifecycle.isPersistedLifecycleEnabled()) {
+          const { discount } = await this.discountLifecycle.createDiscountInTransaction(tx, {
+            organizationId,
+            subscription,
+            actor,
+            ...input,
+          });
+          const result = { organizationId, discount };
+          return {
+            result,
+            after: discount,
+            aggregateId: subscription.id,
+            resultReference: discount.id,
+          };
+        }
+
+        await this.discountLifecycle.assertSubscriptionItemInScope(
+          tx,
+          subscription.id,
+          input.subscriptionItemId,
+        );
+        await this.discountLifecycle.enforceStackingPolicyBeforeDiscountCreate(tx, {
+          organizationId,
+          subscription,
+          actor,
+          subscriptionItemId: input.subscriptionItemId,
+          replacesDiscountId: input.replacesDiscountId,
+        });
+
+        const discount = await tx.billingDiscount.create({
+          data: {
+            subscriptionId: subscription.id,
+            subscriptionItemId: input.subscriptionItemId ?? null,
+            discountType: input.discountType,
+            percentBps:
+              input.discountType === BillingDiscountType.PERCENTAGE ? input.percentBps : null,
+            fixedAmountCents:
+              input.discountType === BillingDiscountType.FIXED_AMOUNT ? input.fixedAmountCents : null,
+            currency:
+              input.discountType === BillingDiscountType.FIXED_AMOUNT
+                ? input.currency ?? 'EUR'
+                : null,
+            validFrom: input.validFrom,
+            validTo: input.validTo ?? null,
+            reason: input.reason ?? null,
+            status: BillingDiscountStatus.ACTIVE,
+            createdByUserId: actor.actorUserId ?? null,
           },
+        });
+        const result = { organizationId, discount };
+        return {
+          result,
+          after: discount,
+          aggregateId: subscription.id,
+          resultReference: discount.id,
+        };
+      },
     });
   }
 

@@ -274,10 +274,8 @@ describe('DiscountLifecycleService (SUB-P2-PR-030)', () => {
         findMany: jest.fn().mockResolvedValue([
           { id: 'prior-disc', status: BillingDiscountStatus.ACTIVE, subscriptionItemId: null },
         ]),
-        findUniqueOrThrow: jest
-          .fn()
-          .mockResolvedValueOnce(prior)
-          .mockResolvedValue({ ...baseDiscount(), id: 'new-disc' }),
+        findFirst: jest.fn().mockResolvedValue(prior),
+        findUniqueOrThrow: jest.fn().mockResolvedValue({ ...baseDiscount(), id: 'new-disc' }),
         create: jest.fn().mockResolvedValue({ ...baseDiscount(), id: 'new-disc' }),
       },
       billingCommercialConditionHistory: { create: jest.fn().mockResolvedValue({}) },

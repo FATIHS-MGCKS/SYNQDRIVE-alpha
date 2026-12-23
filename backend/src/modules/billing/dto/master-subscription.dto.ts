@@ -136,6 +136,10 @@ export class MasterSubscriptionAddDiscountDto extends MasterSubscriptionLockVers
   @IsOptional()
   @IsString()
   subscriptionItemId?: string;
+
+  @IsOptional()
+  @IsString()
+  replacesDiscountId?: string;
 }
 
 export class MasterSubscriptionUpdateDiscountDto extends MasterSubscriptionLockVersionDto {

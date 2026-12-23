@@ -10,7 +10,7 @@
       "2026-12-23",
       "Billing (SynqDrive SaaS)",
       "(PR pending)",
-      "SUB-P2-PR-031 fail-closed discount stacking/replacement; flag `DISCOUNT_STACKING_POLICY_ENFORCED` default off; base main @ `7322928d3`",
+      "SUB-P2-PR-031 fail-closed stacking mutations (all Master paths) + optional pricing collapse flag; base main @ `7322928d3`",
       "**OPEN**",
       "**NO**",
       "**NOT_STARTED**",

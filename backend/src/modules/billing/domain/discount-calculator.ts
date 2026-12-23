@@ -1,4 +1,7 @@
-import { resolveDiscountsForStackingPolicy } from '../discount-calculator';
+import {
+  isDiscountStackingPolicyEnforced,
+  resolveDiscountsForStackingPolicy,
+} from '../discount-calculator';
 import { DiscountKind } from './billing-domain.types';
 import { ResolvedDiscount } from './billing-resolver.types';
 
@@ -11,6 +14,7 @@ export const DiscountApplicationErrorCode = {
   DISCOUNT_ALREADY_APPLIED: 'DISCOUNT_ALREADY_APPLIED',
   DISCOUNT_SCOPE_MISMATCH: 'DISCOUNT_SCOPE_MISMATCH',
   DISCOUNT_DUPLICATE_SORT_ORDER: 'DISCOUNT_DUPLICATE_SORT_ORDER',
+  DISCOUNT_STACKING_POLICY_SUPPRESSED: 'DISCOUNT_STACKING_POLICY_SUPPRESSED',
 } as const;
 
 export type DiscountApplicationErrorCode =
@@ -136,12 +140,12 @@ export function applyDiscounts(input: ApplyDiscountsInput): ApplyDiscountsResult
 
   let remainingCents = Math.max(0, input.baseAmountCents);
 
-  const subtotalDiscounts = resolveDiscountsForStackingPolicy(
-    [...input.discounts].filter((discount) => discount.applicationPhase === 'SUBTOTAL'),
-  ).sort((a, b) => {
-    if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
-    return a.validFrom.getTime() - b.validFrom.getTime();
-  });
+  const subtotalDiscounts = [...input.discounts]
+    .filter((discount) => discount.applicationPhase === 'SUBTOTAL')
+    .sort((a, b) => {
+      if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+      return a.validFrom.getTime() - b.validFrom.getTime();
+    });
 
   const scheduleErrors = validateDiscountSchedule(subtotalDiscounts);
   if (scheduleErrors.length > 0) {
@@ -159,6 +163,18 @@ export function applyDiscounts(input: ApplyDiscountsInput): ApplyDiscountsResult
       warnings: scheduleErrors.map((error) => error.code),
     };
   }
+
+  const stackingAllowedIds: Set<string> | null = isDiscountStackingPolicyEnforced()
+    ? new Set(
+        resolveDiscountsForStackingPolicy(
+          subtotalDiscounts.filter(
+            (discount) =>
+              isTemporallyValid(discount, asOf) &&
+              matchesScope(discount, input.subscriptionItemId),
+          ),
+        ).map((discount) => discount.id),
+      )
+    : null;
 
   for (const discount of subtotalDiscounts) {
     if (appliedIds.has(discount.id)) {
@@ -184,6 +200,14 @@ export function applyDiscounts(input: ApplyDiscountsInput): ApplyDiscountsResult
       skippedDiscounts.push({
         discountId: discount.id,
         code: DiscountApplicationErrorCode.DISCOUNT_SCOPE_MISMATCH,
+      });
+      continue;
+    }
+
+    if (stackingAllowedIds && !stackingAllowedIds.has(discount.id)) {
+      skippedDiscounts.push({
+        discountId: discount.id,
+        code: DiscountApplicationErrorCode.DISCOUNT_STACKING_POLICY_SUPPRESSED,
       });
       continue;
     }

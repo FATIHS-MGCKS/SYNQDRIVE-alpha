@@ -89,8 +89,24 @@ export type ValidateDiscountStackingMutationResult =
   | { ok: true; invalidatedDiscountIds: string[] }
   | { ok: false; code: DiscountStackingPolicyErrorCode };
 
+export function buildDiscountMutationIntent(
+  replacesDiscountId?: string | null,
+): DiscountMutationIntent {
+  if (replacesDiscountId) {
+    return {
+      kind: 'REPLACE',
+      replacesDiscountId,
+      policyRecordId: DISCOUNT_REPLACEMENT_POLICY_RECORD_ID,
+    };
+  }
+  return { kind: 'ADD' };
+}
+
 /**
  * Command-layer gate for add/replace discount mutations.
+ *
+ * Independent of `DISCOUNT_STACKING_POLICY_ENFORCED`: mutation deny is always on when the gate
+ * is active (default). The policy flag only controls pricing-time collapse in `applyDiscounts`.
  */
 export function validateDiscountStackingMutation(params: {
   intent: DiscountMutationIntent;
