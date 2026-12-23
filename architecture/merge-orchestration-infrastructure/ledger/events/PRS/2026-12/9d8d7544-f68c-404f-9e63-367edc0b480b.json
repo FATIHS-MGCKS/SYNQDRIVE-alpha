@@ -9,7 +9,7 @@
       "PRS-P3-U005",
       "2026-12-23",
       "Prospects + Users & Invites consumer (`AUDIT_IN_PROGRESS`)",
-      "TBD PR",
+      "[#2902](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2902)",
       "unit **PRS-U-P3-005**; base `main` @ `7322928d3`; platform permission slugs + guards",
       "**OPEN**",
       "**NO**",
