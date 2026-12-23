@@ -2206,6 +2206,7 @@ model User {
   prospectsAssigned                    Prospect[]                              @relation("ProspectAssignedTo")
   prospectsCreated                     Prospect[]                              @relation("ProspectCreatedBy")
   prospectsUpdated                     Prospect[]                              @relation("ProspectUpdatedBy")
+  prospectsArchived                    Prospect[]                              @relation("ProspectArchivedBy")
   prospectResearchSnapshotsCreated     ProspectResearchSnapshot[]              @relation("ProspectResearchSnapshotCreatedBy")
 
   @@map("users")
@@ -6674,12 +6675,15 @@ model Prospect {
   updatedByUserId           String?  @map("updated_by_user_id")
   /// Set when M2 legacy → canonical projection backfill commits (PRS-U-P3-002); null = pending.
   legacyCanonicalBackfilledAt DateTime? @map("legacy_canonical_backfilled_at")
+  archivedAt                DateTime?        @map("archived_at")
+  archivedByUserId          String?          @map("archived_by_user_id")
   createdAt         DateTime         @default(now()) @map("created_at")
   updatedAt         DateTime         @updatedAt @map("updated_at")
 
   assignedToUser            User?                       @relation("ProspectAssignedTo", fields: [assignedToUserId], references: [id], onDelete: SetNull)
   createdByUser             User?                       @relation("ProspectCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
   updatedByUser             User?                       @relation("ProspectUpdatedBy", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+  archivedByUser            User?                       @relation("ProspectArchivedBy", fields: [archivedByUserId], references: [id], onDelete: SetNull)
   currentAdmittedSnapshot   ProspectResearchSnapshot?   @relation("ProspectCurrentAdmittedSnapshot", fields: [currentAdmittedSnapshotId], references: [id], onDelete: SetNull)
   companyIdentity           ProspectCompanyIdentity?
   locations                 ProspectLocation[]
@@ -6694,6 +6698,7 @@ model Prospect {
   @@index([businessType])
   @@index([assignedToUserId])
   @@index([legacyCanonicalBackfilledAt])
+  @@index([archivedAt])
   @@map("prospects")
 }
 

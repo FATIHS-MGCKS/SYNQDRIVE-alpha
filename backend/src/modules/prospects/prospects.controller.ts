@@ -124,7 +124,7 @@ export class ProspectsController {
   @RequireMasterProspectsPermission(P.RETENTION_ADMIN)
   @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
   async delete(@Param('id') id: string, @Req() req: AuthedRequest) {
-    const deleted = await this.prospectsService.deleteAdmin(id);
+    const deleted = await this.prospectsService.deleteAdmin(id, req.user?.id);
     this.catalogAudit.recordMutation({
       req,
       domain: 'PROSPECT',
