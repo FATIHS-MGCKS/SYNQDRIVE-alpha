@@ -30,13 +30,13 @@
 | POST | `/admin/prospects/:id/research-snapshots/:snapshotId/reject` | Reject `PENDING` snapshot | write + MFA |
 | GET/POST | `/admin/prospects/:id/activities` | Activities | activity perm |
 | GET/POST/PATCH | `/admin/prospects/:id/tasks` | Tasks | task perm |
-| POST | `/admin/prospects/:id/conversion` | Start conversion saga | convert perm |
+| POST | `/admin/prospects/:id/convert` _(implemented route; target rename deferred)_ | Conversion saga — **P7-deferred** (`501` `PRS_CONVERSION_DEFERRED_P7` until PRS-U-P7-001) | convert perm + MFA |
 | GET | `/admin/prospects/map` | Geo bbox query | read |
 | GET | `/admin/prospects/analytics/overview` | KPIs | read |
 
 ## Error contract
 
-Reuse platform problem+json patterns; codes include `CRM_FIELD_PROTECTED`, `INVALID_LIFECYCLE_TRANSITION`, `IMPORT_STALE_PREVIEW`, `ENTITY_AMBIGUOUS`, `CONTACT_BLOCKED`, `PRS_BUDGET_EXHAUSTED`, `PRS_BUDGET_DISABLED`, `PROSPECT_REQUIRED_FOR_AI_JOB`.
+Reuse platform problem+json patterns; codes include `CRM_FIELD_PROTECTED`, `INVALID_LIFECYCLE_TRANSITION`, `IMPORT_STALE_PREVIEW`, `ENTITY_AMBIGUOUS`, `CONTACT_BLOCKED`, `PRS_BUDGET_EXHAUSTED`, `PRS_BUDGET_DISABLED`, `PROSPECT_REQUIRED_FOR_AI_JOB`, `PRS_CONVERSION_DEFERRED_P7` (HTTP 501 — saga not implemented; see [`CUSTOMER_CONVERSION_CONTRACT.md`](CUSTOMER_CONVERSION_CONTRACT.md)).
 
 ## Pagination
 

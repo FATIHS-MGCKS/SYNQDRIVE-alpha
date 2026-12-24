@@ -8,7 +8,7 @@
 
 The product presents a **fully featured Master Admin “Prospects / Acquisition center” UI** (`ProspectsView.tsx`), but that surface is a **client-only prototype**: it does not call `api.prospects`, does not parse uploaded files, and seeds demo rows only after mock import/enrich actions.
 
-In parallel, the backend exposes a **real Master Admin REST API** and **`prospects` Postgres table** with CRUD, JSON batch `import`, `convert` → `organization` creation, MFA step-up, and catalog semantic audit — **not wired to the frontend**.
+In parallel, the backend exposes a **real Master Admin REST API** and **`prospects` Postgres table** with CRUD, JSON batch `import`, MFA step-up, and catalog semantic audit — **not wired to the frontend**. `POST …/:id/convert` is **P7-deferred** (`501 PRS_CONVERSION_DEFERRED_P7`; unsafe direct `organization.create` removed P3-011).
 
 Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md) — see **Owner observation traceability** table (OBS-01→F-002; OBS-02→F-003; OBS-03→F-004; OBS-04→F-005 with F-001 root cause).
 
@@ -43,7 +43,7 @@ Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FIN
 | Business type | Free-text select (“Taxi Company”, …) | Enum `RENTAL`, `FLEET`, `TAXI`, `LOGISTICS`, `OTHER` |
 | Import | Mock filename + demo rows | JSON array `ProspectCreateInput[]` — **no CSV** |
 | AI enrichment | `setTimeout` + toast | **Not implemented** |
-| Conversion | Toast + local status | Creates `Organization` via Prisma; sets `convertedOrgId` |
+| Conversion | Toast + local status | `501` deferral stub (P7 saga); no org mutation |
 | Pagination | N/A (in-memory) | `PaginatedResult` from `findAll` |
 | API client | **Unused** | [`api.prospects`](../../frontend/src/lib/api.ts) — missing `import` method |
 
@@ -58,7 +58,7 @@ Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FIN
 | Assignment | `assignedTo` (UI only) | None |
 | Suppression / lost reasons | UI “Not Interested” | `LOST` status only |
 | Duplicate prevention | Import preview fiction | None on import |
-| Conversion | UI toast points to Organizations | Direct `organization.create` |
+| Conversion | UI toast points to Organizations | P7-deferred stub (PRS-OD-007 / PRS-U-P7-001) |
 
 ## P0 verdict
 

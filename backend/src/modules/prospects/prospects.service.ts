@@ -2,6 +2,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  NotImplementedException,
 } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import {
@@ -707,6 +708,10 @@ export class ProspectsService {
     return ProspectResearchSnapshotDetailDto.fromAggregate(row);
   }
 
+  /**
+   * P7-deferred: real conversion saga (Organizations authority APIs, idempotency, catalog/billing)
+   * is PRS-U-P7-001 — see CUSTOMER_CONVERSION_CONTRACT.md. Unsafe direct `organization.create` removed in P3-011.
+   */
   async convertToOrganization(prospectId: string): Promise<{ organizationId: string }> {
     const prospect = await this.prisma.prospect.findFirst({
       where: { id: prospectId, ...ACTIVE_PROSPECT_WHERE },
@@ -716,26 +721,13 @@ export class ProspectsService {
       throw new NotFoundException('Prospect already converted');
     }
 
-    const organization = await this.prisma.organization.create({
-      data: {
-        companyName: prospect.companyName,
-        businessType: prospect.businessType,
-        email: prospect.email ?? undefined,
-        phone: prospect.phone ?? undefined,
-        city: prospect.city ?? undefined,
-        country: prospect.country ?? undefined,
-      },
+    throw new NotImplementedException({
+      code: 'PRS_CONVERSION_DEFERRED_P7',
+      message:
+        'Prospect-to-organization conversion is not available yet. Implementation deferred to PRS-U-P7-001 (Organizations saga; no Prisma bypass).',
+      deferredUnit: 'PRS-U-P7-001',
+      ownerDecision: 'PRS-OD-007',
     });
-
-    await this.prisma.prospect.update({
-      where: { id: prospectId },
-      data: {
-        status: 'CONVERTED' as ProspectStatus,
-        convertedOrgId: organization.id,
-      },
-    });
-
-    return { organizationId: organization.id };
   }
 
   /**
