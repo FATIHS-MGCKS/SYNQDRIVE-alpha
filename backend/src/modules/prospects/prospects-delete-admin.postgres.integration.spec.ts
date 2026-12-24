@@ -8,11 +8,13 @@ import {
   ProspectStatus,
 } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
+import {
+  assertProspectsDisposablePg,
+  isProspectsP3PostgresIntegrationEnabled,
+} from './testing/prospects-disposable-pg.helper';
 import { ProspectsService } from './prospects.service';
 
-const integrationEnabled =
-  process.env.PROSPECTS_DELETE_ARCHIVE_POSTGRES_INTEGRATION === '1' && !!process.env.DATABASE_URL;
-const describePg = integrationEnabled ? describe : describe.skip;
+const describePg = isProspectsP3PostgresIntegrationEnabled() ? describe : describe.skip;
 
 describePg('ProspectsService — deleteAdmin archive (disposable PostgreSQL)', () => {
   let prisma: PrismaClient;
@@ -21,6 +23,7 @@ describePg('ProspectsService — deleteAdmin archive (disposable PostgreSQL)', (
   let actorUserId: string;
 
   beforeAll(async () => {
+    assertProspectsDisposablePg();
     prisma = new PrismaClient();
     await prisma.$connect();
     const moduleRef = await Test.createTestingModule({

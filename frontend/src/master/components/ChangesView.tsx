@@ -36,6 +36,21 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'prs-p3-u010-disposable-pg-crud-2026-12-24',
+    version: '4.9.5080',
+    title: 'PRS-U-P3-010 — Prospects disposable PostgreSQL CRUD proofs',
+    summary: [
+      'Opt-in integration specs for admin list/create/update/detail, contacts/locations, research snapshot lifecycle, and F2 soft-archive against real Postgres.',
+      'Shared loopback-only prs_p3_* DATABASE_URL guard; suites skip unless PRS_P3_ADMIN_POSTGRES_INTEGRATION=1.',
+    ],
+    reason: 'PRS-OD-019 evidence path for P3 service-layer persistence before P4 import round-trip.',
+    previousBehavior: 'P3-004–009 covered primarily by mocked unit/HTTP specs; only delete-archive had optional PG proof without strict disposable DB naming.',
+    details: null,
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-24T15:00:00+01:00',
+  },
+  {
     id: 'prs-p3-u005-iam-slugs-guards-2026-12-23',
     version: '4.9.5074',
     title: 'PRS-U-P3-005 — Prospect IAM platform permissions + guards',
