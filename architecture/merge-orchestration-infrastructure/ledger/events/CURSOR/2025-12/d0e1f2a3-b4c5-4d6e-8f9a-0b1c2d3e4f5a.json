@@ -16,7 +16,7 @@
       "**NOT_APPLICABLE**",
       "Coordinator V1.4 §30 + V1.5 §31/§34–§36 **ACTIVE** on `main` (additive to V1.3); MOI runtime remains retired",
       "[`CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_ACTIVATION_CLOSEOUT_2026-12-24.md`](evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_ACTIVATION_CLOSEOUT_2026-12-24.md)",
-      "validate-coordinator-governance 24/25 SC; closeout exact-head CI",
+      "validate-coordinator-governance RI 24/24 SC 25/25; closeout exact-head CI",
       "Lifecycle closeout PR for §15.5–§15.6 header reconciliation"
     ]
   },
