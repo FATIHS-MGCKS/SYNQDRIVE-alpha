@@ -104,16 +104,16 @@ describePg('ProspectsService — deleteAdmin archive (disposable PostgreSQL)', (
   });
 
   it('soft-archives without removing child tables or research sources', async () => {
-    const firstArchivedAt = new Date('2026-06-01T10:00:00.000Z');
-    jest.useFakeTimers({ now: firstArchivedAt });
-
+    const beforeDelete = Date.now();
     await service.deleteAdmin(prospectId, actorUserId);
-
-    jest.useRealTimers();
+    const afterDelete = Date.now();
 
     const row = await prisma.prospect.findUniqueOrThrow({ where: { id: prospectId } });
-    expect(row.archivedAt?.toISOString()).toBe(firstArchivedAt.toISOString());
+    expect(row.archivedAt).not.toBeNull();
+    expect(row.archivedAt!.getTime()).toBeGreaterThanOrEqual(beforeDelete);
+    expect(row.archivedAt!.getTime()).toBeLessThanOrEqual(afterDelete);
     expect(row.archivedByUserId).toBe(actorUserId);
+    const archivedAtIso = row.archivedAt!.toISOString();
 
     expect(await prisma.prospectCompanyIdentity.count({ where: { prospectId } })).toBe(1);
     expect(await prisma.prospectLocation.count({ where: { prospectId } })).toBe(1);
@@ -130,7 +130,7 @@ describePg('ProspectsService — deleteAdmin archive (disposable PostgreSQL)', (
     const idempotent = await service.deleteAdmin(prospectId, actorUserId);
     expect(idempotent.id).toBe(prospectId);
     const afterRepeat = await prisma.prospect.findUniqueOrThrow({ where: { id: prospectId } });
-    expect(afterRepeat.archivedAt?.toISOString()).toBe(firstArchivedAt.toISOString());
+    expect(afterRepeat.archivedAt?.toISOString()).toBe(archivedAtIso);
     expect(afterRepeat.archivedByUserId).toBe(actorUserId);
   });
 });
