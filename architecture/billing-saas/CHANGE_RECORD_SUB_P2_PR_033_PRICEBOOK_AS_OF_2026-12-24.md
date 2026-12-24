@@ -35,3 +35,15 @@ SUB-F-020: pricing resolver base-item selection (status + latest `validFrom`) di
 ## Rollback
 
 Unset `PRICEBOOK_RESOLVER_V2` → legacy subscription-item `findFirst` path.
+
+## Merge attestation (post-merge)
+
+| Field | Value |
+|-------|-------|
+| PR | [#2908](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2908) |
+| Merge commit | `e8d2c44c6c1a9d295ad61d2bc3a50e647cbbc2d3` |
+| Certified PR HEAD | `d5a5f6ef3600116a19d0a16459ca3c892e59d5a5` |
+| Merged at (UTC) | `2026-12-24T11:27:57Z` |
+| §7.2 independent review | **PASS** (Project store `SUB_P2_PR_033_INDEPENDENT_REVIEW_d5a5f6ef_2026-12-24.md`; reviewer `bc-d0e32aa2-0aae-525c-945b-355fb4b57f1d`, grok-4.7; implementer `bc-cafb693d-fed0-5634-b4c3-04a35b0f92f6`; §30.12 grandfathered — #2908 certified HEAD unchanged) |
+| MOI OPEN fragment (frozen) | `b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e` |
+| MOI MERGED fragment | `d5e6f7a8-b9c0-4d1e-8f2a-3b4c5d6e7f89` |
