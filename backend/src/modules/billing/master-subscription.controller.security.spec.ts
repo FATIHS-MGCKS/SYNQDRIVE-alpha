@@ -20,6 +20,7 @@ describe('MasterSubscriptionController security characterization', () => {
     pause: jest.fn(),
   };
   const subscriptionOverview = { getOverview: jest.fn() };
+  const billingService = { getCommercialReadState: jest.fn() };
 
   let controller: MasterSubscriptionController;
 
@@ -30,6 +31,7 @@ describe('MasterSubscriptionController security characterization', () => {
     controller = new MasterSubscriptionController(
       subscriptionAdmin as never,
       subscriptionOverview as never,
+      billingService as never,
       prisma as never,
     );
   });

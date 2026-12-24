@@ -20,6 +20,7 @@ import { PermissionsGuard } from '@shared/auth/permissions.guard';
 import { RolesGuard } from '@shared/auth/roles.guard';
 import { RequireMasterBilling } from '@shared/decorators/require-master-billing.decorator';
 import { BillingSubscriptionAdminService } from './billing-subscription-admin.service';
+import { BillingService } from './billing.service';
 import { TenantSubscriptionOverviewService } from './tenant-subscription-overview.service';
 import {
   MasterSubscriptionActivateDto,
@@ -55,6 +56,7 @@ export class MasterSubscriptionController {
   constructor(
     private readonly subscriptionAdmin: BillingSubscriptionAdminService,
     private readonly subscriptionOverview: TenantSubscriptionOverviewService,
+    private readonly billingService: BillingService,
     private readonly prisma: PrismaService,
   ) {}
 
@@ -66,6 +68,11 @@ export class MasterSubscriptionController {
   @Get('overview')
   async getSubscriptionOverview(@Param('orgId') orgId: string) {
     return this.subscriptionOverview.getOverview(orgId);
+  }
+
+  @Get('commercial-read-state')
+  async getCommercialReadState(@Param('orgId') orgId: string) {
+    return this.billingService.getCommercialReadState(orgId);
   }
 
   @Get('history')

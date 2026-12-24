@@ -16,7 +16,13 @@ describe('BillingService multi-tenant access characterization', () => {
         findMany: jest.fn(),
       },
     };
-    const svc = new BillingService(prisma as never, {} as never, {} as never, {} as never);
+    const svc = new BillingService(
+      prisma as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    );
     return { svc, prisma };
   };
 
