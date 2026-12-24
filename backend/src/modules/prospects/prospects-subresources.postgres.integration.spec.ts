@@ -65,8 +65,10 @@ describePg('ProspectsService — contacts/locations (disposable PostgreSQL)', ()
       phone: '+49 30 111',
       isPrimary: true,
     });
-    expect(contact.emailNormalized).toBe('ada@example.com');
     expect(contact.isPrimary).toBe(true);
+    const contactRow = await prisma.prospectContact.findUniqueOrThrow({ where: { id: contact.id } });
+    expect(contactRow.emailNormalized).toBe('ada@example.com');
+    expect(contactRow.phoneNormalized).toBe('+49 30 111');
 
     const second = await service.createContactAdmin(prospectId, {
       contactName: 'Backup',
