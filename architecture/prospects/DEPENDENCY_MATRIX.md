@@ -13,7 +13,7 @@ Ownership per [MONOREPO_AGENT_GUARDRAILS.md](../platform-reorientation/MONOREPO_
 | **Platform product catalog** | Post-conversion entitlements | None on convert | Orgs without product assignment |
 | **Billing / Pricebook** | Commercial onboarding | None on convert | Parallel billing state |
 | **Activity log** | Catalog semantic audit | PR4 hooks on API mutations | UI silent |
-| **IAM / MFA** | `MASTER_PLATFORM_SETTINGS` step-up | Enforced on API | OK |
+| **IAM / MFA** | `MASTER_PLATFORM_SETTINGS` on all MA prospect mutations including convert (P3-006; per frozen P5-B2 Prospects row). Delegate operator step-up **deferred** (P3-005 F5 residual). | Enforced on `MASTER_ADMIN` API | OK |
 | **Internationalization** | Nav strings | Partial | View hardcoded |
 | **Communication / marketing** | Outreach | **None** — must not auto-send | Compliance PRS-OD-010 |
 | **AI platform** | Enrichment | **No** coupling | Stub UI only |

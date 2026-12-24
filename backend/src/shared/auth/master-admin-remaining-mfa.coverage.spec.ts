@@ -76,11 +76,18 @@ describe('P5-B2 remaining admin MFA coverage — metadata', () => {
     );
   });
 
-  it('Prospects — MASTER_PLATFORM_SETTINGS', () => {
+  it('Prospects — per-route MASTER_PLATFORM_SETTINGS on mutations', () => {
     expectProspectsMfaGuardsOnController(ProspectsController);
-    expect(Reflect.getMetadata(MASTER_ADMIN_MFA_ACTION_KEY, ProspectsController)).toBe(
-      STEP_UP_ACTION.MASTER_PLATFORM_SETTINGS,
-    );
+    expect(Reflect.getMetadata(MASTER_ADMIN_MFA_ACTION_KEY, ProspectsController)).toBeUndefined();
+    expect(
+      Reflect.getMetadata(MASTER_ADMIN_MFA_ACTION_KEY, ProspectsController.prototype.create),
+    ).toBe(STEP_UP_ACTION.MASTER_PLATFORM_SETTINGS);
+    expect(
+      Reflect.getMetadata(
+        MASTER_ADMIN_MFA_ACTION_KEY,
+        ProspectsController.prototype.convertToOrganization,
+      ),
+    ).toBe(STEP_UP_ACTION.MASTER_PLATFORM_SETTINGS);
   });
 
   it('TwilioTenantProvisioning — MASTER_INTEGRATIONS', () => {

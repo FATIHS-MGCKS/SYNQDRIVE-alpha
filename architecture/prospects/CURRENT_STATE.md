@@ -28,7 +28,7 @@ Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FIN
 |------|----------|
 | Module | [`prospects.module.ts`](../../backend/src/modules/prospects/prospects.module.ts) registered in [`app.module.ts`](../../backend/src/app.module.ts) |
 | Controller | `GET/POST/PATCH/DELETE /api/v1/admin/prospects`, `POST .../import`, `POST .../:id/convert`, `GET .../:id/activity`, `GET .../:id/contacts` |
-| Guards | `MasterProspectsPermissionGuard` (per-route platform permission; `MASTER_ADMIN` bypass) + `MasterAdminMfaGuard` / `MASTER_PLATFORM_SETTINGS` (MA only; delegate MFA → **P3-006**) |
+| Guards | `MasterProspectsPermissionGuard` + `MasterAdminMfaGuard` (per-mutation step-up `MASTER_PLATFORM_SETTINGS` on POST/PATCH/DELETE/import/convert; reads no step-up metadata). Delegate MFA **not** wired (deferred — see P3-006 evidence). |
 | Persistence | [`Prospect` model](../../backend/prisma/schema.prisma) — legacy flat CRM columns **retained**; M1 (P3-001) + **M2 backfill (P3-002)** + **DTO layer (P3-003)** under `backend/src/modules/prospects/dto/*` (list/detail/write validation + CRM guards). **P3-004** wires controller/service to DTOs (`listAdmin`, detail aggregate, CRUD + import); DELETE remains hard-delete vs API_CONTRACT archive (schema follow-up). |
 | Seed | [`seed.ts`](../../backend/prisma/seed.ts) — master admin data **empty** for prospects |
 | Tests | [`prospects-catalog-admin-audit.http-security.spec.ts`](../../backend/src/modules/prospects/prospects-catalog-admin-audit.http-security.spec.ts) — audit on CREATE/IMPORT/CONVERT only (4/4 PASS local) |

@@ -19,7 +19,7 @@ import { MasterProspectsPermissionGuard } from '@shared/auth/master-prospects-pe
 import { RequireMasterAdminMfa } from '@shared/decorators/require-master-admin-mfa.decorator';
 import { RequireMasterProspectsPermission } from '@shared/decorators/require-master-prospects-permission.decorator';
 import { MASTER_PROSPECTS_WIRED_PLATFORM_KEYS } from '@modules/users/platform-permissions/master-prospects-platform-permission.catalog';
-import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
+import { PROSPECTS_MASTER_ADMIN_MFA } from './prospects-master-admin-mfa.catalog';
 import {
   catalogMutationFieldNames,
   MasterCatalogAdminAuditService,
@@ -42,7 +42,6 @@ const P = MASTER_PROSPECTS_WIRED_PLATFORM_KEYS;
 
 @Controller('admin/prospects')
 @UseGuards(MasterProspectsPermissionGuard, MasterAdminMfaGuard)
-@RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_PLATFORM_SETTINGS)
 export class ProspectsController {
   constructor(
     private readonly prospectsService: ProspectsService,
@@ -58,6 +57,7 @@ export class ProspectsController {
 
   @Post('import')
   @RequireMasterProspectsPermission(P.IMPORT)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
   @UsePipes(ImportProspectsValidationPipe, ProspectImportCrmGuardPipe)
   async import(@Body() body: ImportProspectRowDto[], @Req() req: AuthedRequest) {
     const result = await this.prospectsService.importRows(body);
@@ -82,6 +82,7 @@ export class ProspectsController {
 
   @Post()
   @RequireMasterProspectsPermission(P.WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
   @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
   async create(@Body() body: CreateProspectDto, @Req() req: AuthedRequest) {
     const created = await this.prospectsService.createFromDto(body, req.user?.id);
@@ -97,6 +98,7 @@ export class ProspectsController {
 
   @Patch(':id')
   @RequireMasterProspectsPermission(P.WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
   @UsePipes(
     new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS),
     ProspectUpdateCrmGuardPipe,
@@ -120,6 +122,7 @@ export class ProspectsController {
 
   @Delete(':id')
   @RequireMasterProspectsPermission(P.RETENTION_ADMIN)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
   async delete(@Param('id') id: string, @Req() req: AuthedRequest) {
     const deleted = await this.prospectsService.deleteAdmin(id);
     this.catalogAudit.recordMutation({
@@ -134,6 +137,7 @@ export class ProspectsController {
 
   @Post(':id/convert')
   @RequireMasterProspectsPermission(P.CONVERT)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
   async convertToOrganization(@Param('id') id: string, @Req() req: AuthedRequest) {
     const result = await this.prospectsService.convertToOrganization(id);
     this.catalogAudit.recordMutation({
