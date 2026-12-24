@@ -1,0 +1,342 @@
+{
+  "description": "Non-mutating regression fixtures for CG-V1.4 review integrity + incident #2900–#2909 replay patterns.",
+  "limitations": [
+    "Fixtures validate attestation object shape only — not git diff scope (T1/T2).",
+    "Does not call GitHub APIs for live PR head."
+  ],
+  "scenarios": [
+    {
+      "id": "RI-01-false-pass-blocking",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-000000000010",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000011",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [{ "id": "F1", "severity": "BLOCKING", "status": "OPEN" }],
+        "independence_attestation": true
+      },
+      "expect_state": "INVALID",
+      "reason": "#2900-style false PASS with open BLOCKING (all other mandatory fields present)"
+    },
+    {
+      "id": "RI-02-complete-pass",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-000000000020",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000021",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "expect_state": "VALID",
+      "reason": "Minimal complete PASS attestation"
+    },
+    {
+      "id": "RI-03-missing-head-sha",
+      "artifact": {
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-000000000030",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000031",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "expect_state": "REVIEW_REQUIRED",
+      "reason": "Missing reviewed_head_sha → INCOMPLETE"
+    },
+    {
+      "id": "RI-04-invalid-head-sha",
+      "artifact": {
+        "reviewed_head_sha": "short",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-000000000040",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000041",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "expect_state": "INVALID",
+      "reason": "reviewed_head_sha must be 40 hex chars"
+    },
+    {
+      "id": "RI-05-stale-head-2905",
+      "artifact": {
+        "reviewed_head_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-000000000050",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000051",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "current_pr_head_sha": "cccccccccccccccccccccccccccccccccccccccc",
+      "expect_state": "INVALID",
+      "expect_stale": true,
+      "reason": "#2905-style stale reviewed_head_sha vs current PR HEAD"
+    },
+    {
+      "id": "RI-06-blocking-not-array",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-000000000060",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000061",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": "none",
+        "independence_attestation": true
+      },
+      "expect_state": "INVALID",
+      "reason": "blocking_findings must be an array"
+    },
+    {
+      "id": "RI-07-blocking-missing-severity",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-000000000070",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000071",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [{ "id": "F1", "status": "OPEN" }],
+        "independence_attestation": true
+      },
+      "expect_state": "REVIEW_REQUIRED",
+      "reason": "Malformed blocking_findings entry"
+    },
+    {
+      "id": "RI-08-independence-false",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-000000000080",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000081",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": false
+      },
+      "expect_state": "INVALID",
+      "reason": "independence_attestation must be true"
+    },
+    {
+      "id": "RI-09-self-review-implementer",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-000000000090",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000090",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "expect_state": "INVALID",
+      "reason": "Reviewer equals implementer"
+    },
+    {
+      "id": "RI-10-remediation-equals-reviewer",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-0000000000a0",
+        "remediation_agent_id": "bc-00000000-0000-5000-8000-0000000000a1",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-0000000000a1",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "expect_state": "INVALID",
+      "reason": "Reviewer equals remediation agent"
+    },
+    {
+      "id": "RI-11-fail-verdict-complete",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-0000000000b0",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-0000000000b1",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "FAIL",
+        "blocking_findings": [{ "id": "IR-01", "severity": "BLOCKING", "status": "OPEN" }],
+        "independence_attestation": true
+      },
+      "expect_state": "VALID",
+      "reason": "FAIL with open BLOCKING is valid (not a false PASS)"
+    },
+    {
+      "id": "RI-12-hold-verdict",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-0000000000c0",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-0000000000c1",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "HOLD",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "expect_state": "VALID",
+      "reason": "HOLD with complete fields"
+    },
+    {
+      "id": "RI-13-pass-closed-blocking",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-0000000000d0",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-0000000000d1",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [{ "id": "F1", "severity": "BLOCKING", "status": "CLOSED" }],
+        "independence_attestation": true
+      },
+      "expect_state": "VALID",
+      "reason": "PASS allowed when BLOCKING findings CLOSED"
+    },
+    {
+      "id": "RI-14-missing-reviewer-id",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-0000000000e0",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "expect_state": "REVIEW_REQUIRED",
+      "reason": "Missing reviewer_agent_id"
+    },
+    {
+      "id": "RI-15-reviewer-na",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-0000000000f0",
+        "reviewer_agent_id": "N/A",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "expect_state": "REVIEW_REQUIRED",
+      "reason": "REVIEWER_AGENT_ID=N/A invalid for merge gate"
+    },
+    {
+      "id": "RI-16-missing-model",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-000000000100",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000101",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "expect_state": "REVIEW_REQUIRED",
+      "reason": "Missing reviewer_model"
+    },
+    {
+      "id": "RI-17-model-unknown",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-000000000110",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000111",
+        "reviewer_model": "UNKNOWN",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "expect_state": "REVIEW_REQUIRED",
+      "reason": "§30.5 model provenance not mechanical"
+    },
+    {
+      "id": "RI-18-invalid-verdict",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-000000000120",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000121",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "APPROVED",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "expect_state": "INVALID",
+      "reason": "verdict must be PASS|HOLD|FAIL"
+    },
+    {
+      "id": "RI-19-missing-independence-field",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-000000000130",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000131",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": []
+      },
+      "expect_state": "INVALID",
+      "reason": "independence_attestation missing → treat as not true"
+    },
+    {
+      "id": "RI-20-missing-implementer-on-pass",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000141",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "expect_state": "REVIEW_REQUIRED",
+      "reason": "implementer_agent_id missing on PASS"
+    },
+    {
+      "id": "RI-21-waived-blocking-still-open",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-000000000150",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000151",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [{ "id": "F1", "severity": "BLOCKING", "status": "WAIVED" }],
+        "independence_attestation": true
+      },
+      "expect_state": "VALID",
+      "reason": "Owner WAIVED blocking does not block PASS mechanically"
+    },
+    {
+      "id": "RI-22-human-owner-reviewer",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-000000000160",
+        "reviewer_agent_id": "HUMAN_OWNER",
+        "reviewer_model": "HUMAN_OWNER",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "expect_state": "VALID",
+      "reason": "HUMAN_OWNER reviewer slug allowed"
+    },
+    {
+      "id": "RI-23-missing-blocking-array",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-000000000170",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000171",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "independence_attestation": true
+      },
+      "expect_state": "REVIEW_REQUIRED",
+      "reason": "#2909-style missing blocking_findings array on PASS"
+    },
+    {
+      "id": "RI-24-unlisted-model-slug",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "implementer_agent_id": "bc-00000000-0000-5000-8000-000000000180",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000181",
+        "reviewer_model": "custom-llm-9.9",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "expect_state": "REVIEW_REQUIRED",
+      "reason": "Unlisted reviewer_model → REVIEW_REQUIRED"
+    }
+  ]
+}

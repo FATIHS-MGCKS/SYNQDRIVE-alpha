@@ -4,7 +4,11 @@
 
 **Amendment V1.1:** `ACTIVE` — sections **§17–§23** (§5.15–§5.21) are **binding** on `main` since Owner-approved merge of [#2617](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2617) @ `dbe573fb31bca03c701ed3fd53205ac3270a551f` (2026-12-11 UTC). Prior `PROPOSED` text on feature branches and frozen ledger rows are historical only.
 
-**Amendment V1.3 (model policy):** `PROPOSED` on feature branch until Owner merge — **§6**, **§7.2**, and **§22.3** model selection policy (Owner decision **APPROVED_FOR_PR_PREPARATION**; merge **not** autonomous; distinct from V1.2 §24–§29). Evidence: [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md).
+**Amendment V1.3 (model policy):** `ACTIVE` — **§6**, **§7.2**, and **§22.3** model selection policy are **binding** on `main` since Owner-approved merge of [#2802](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2802) @ `d5d41be8e0dd286a4b660c3eae0b92d3449f1434` (2026-12-18 UTC). Distinct from V1.2 §24–§29. Evidence: [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md).
+
+**Amendment V1.4 (review integrity):** `PROPOSED` until Owner merge — **§30** (§5.28) closes false-PASS / stale-HEAD / implementer-laundered review evidence (incident driver PRS [#2890](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2890)–[#2909](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2909), exemplar [#2903](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2903)). Evidence: [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_AMENDMENT_2026-12-24.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_AMENDMENT_2026-12-24.md).
+
+**Amendment V1.5 (scope companion handling):** `PROPOSED` until Owner merge — **§31** (§5.29) distinguishes **unit implementation scope** from **mandatory same-PR companions** (authorities, registry, ledger append, evidence). Same evidence file as V1.4.
 
 **Amendment V1.2:** `ACTIVE` — sections **§24–§29** (§5.22–§5.27) are **binding** on `main` since Owner-approved merge of [#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2691) @ `ba664ba2a16c425e5449fdf3113763b40d57ec4b` (2026-12-14T04:08:31Z). Lifecycle reconciliation: **§15.3** + [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_2_ACTIVATION_CLOSEOUT_2026-12-14.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_2_ACTIVATION_CLOSEOUT_2026-12-14.md). Source integration (historical): [`platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md`](platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md).
 
@@ -284,6 +288,8 @@ After **material corrections**, re-review affected changes with a **still-indepe
 
 Classification: record review verdict as **PASS**, **HOLD**, or **FAIL** with evidence links.
 
+When **Amendment V1.4 is ACTIVE**, apply **§30** for review evidence integrity on every substantive PR (including governance amendments).
+
 ---
 
 ## 8. Exact-HEAD verification (§5.8)
@@ -450,7 +456,14 @@ PLAN_SHA=<admitted plan commit>
 PR=<url> HEAD=<verified pr head sha>
 MERGE_SHA=<if merged>
 INDEPENDENT_REVIEW=PASS|HOLD|FAIL
+REVIEWED_HEAD_SHA=<40-char pr head covered by review>
+REVIEWER_AGENT_ID=<distinct id or HUMAN_OWNER — never N/A when review is merge gate>
+EXACT_HEAD_ATTESTATION_URI=<repo evidence path | GitHub review/comment URL | Project store path — not PR body alone per §30.7>
+IMPLEMENTER_AGENT_ID=<authoring execution id>
+REMEDIATION_AGENT_ID=<if distinct remedial execution>
+SUPERVISOR_ACK=<Coordinator attestation id + timestamp per §33.M>
 REVIEWER_MODEL=<slug or HUMAN_OWNER|N/A>
+REVIEW_INTEGRITY=<PASS|HOLD|FAIL per §30 when V1.4 ACTIVE>
 DEFAULT_MODEL=<composer-2.5|escalated-grok-4.7|HOLD>
 CI=<run id + conclusion on HEAD>
 ARCHITECTURE_GOVERNANCE=<per AGENTS.md / Architectur-Updates.mdc>
@@ -506,24 +519,44 @@ BLOCKERS=<none|list>
 | Activation PR merge policy | Autonomous Coordinator merge **DENIED** for #2691 (§13.1); Owner merged 2026-12-14 |
 | Non-goals (inherited) | No MOI merge controller, App executor, admission queue, exclusive ruleset, or replacement for GitHub merge |
 
-### 15.4 Amendment V1.3 (model policy) record (pending Owner merge)
+### 15.4 Amendment V1.3 (model policy) record (immutable upon merge)
+
+| Field | Value |
+|-------|-------|
+| Amendment PR | [#2802](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2802) |
+| Verified merge SHA | `d5d41be8e0dd286a4b660c3eae0b92d3449f1434` |
+| Owner approval | Recorded via merge attestation (2026-12-18 UTC) |
+| Lifecycle | **ACTIVE** — §6 + §7.2 + §22.3 binding on `main` |
+| Distinct from | **V1.2** §24–§29 |
+| Autonomous merge | **Denied** (§13.1) |
+| Evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md) |
+| Hard boundaries | **ZERO_ADDITIONAL_COST**; included Build subscription only; **no** MOI reactivation; **MCE V1.0–V1.3** preserved |
+| Activation closeout | Header **ACTIVE** + §15.4 filled — reconciled on Owner merge of the V1.4/V1.5 governance PR (post-#2802 closeout gap TR-11 / TR-12) |
+
+### 15.5 Amendment V1.4 (review integrity) record (pending Owner merge)
 
 | Field | Value |
 |-------|-------|
 | Owner decision | `APPROVED_FOR_PR_PREPARATION` (not autonomous merge authorization) |
-| Amendment scope | §6 Composer 2.5 default + bounded Grok 4.7 escalation; §7.2 AI independent reviews; §22.3 adoption; §29.1 pillar A |
-| Distinct from | **V1.2** §24–§29 (already ACTIVE on `main`) |
-| Reverses prior §6 | **Yes** — Owner-approved explicit model names (§15.4; see evidence) |
+| Amendment scope | §30 review attestation fields, verdict consistency, `REVIEW_INTEGRITY_RECORD` pattern, §14.1 extensions |
+| Incident driver | PRS Acquisition Center merges [#2890](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2890)–[#2909](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2909); exemplar integrity record [#2903](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2903) / [`P3_U006_REVIEW_INTEGRITY_RECORD.md`](../prospects/evidence/P3_U006_REVIEW_INTEGRITY_RECORD.md) |
 | Autonomous merge | **Denied** (§13.1) |
-| Evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md) |
-| Hard boundaries | **ZERO_ADDITIONAL_COST**; included Build subscription only; **no** MOI reactivation; **MCE V1.0–V1.3** preserved |
+| Hard boundaries | **No** CI workflow changes; **no** MOI reactivation; **MCE V1.0–V1.3** preserved |
+| Evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_AMENDMENT_2026-12-24.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_AMENDMENT_2026-12-24.md) |
 
-Upon Owner merge:
+Upon Owner merge: set header **Amendment V1.4** to `ACTIVE`; fill PR number and merge SHA; append platform ledger row; update [`AGENTS.md`](../AGENTS.md) § Coordinator.
 
-1. Set header **Amendment V1.3 (model policy)** to `ACTIVE` and remove `PROPOSED` qualifier.
-2. Fill PR number and merge SHA in this table; append ledger row per §15.
-3. Update §29.1 pillar A and [`AGENTS.md`](../AGENTS.md) Coordinator section if not already merged in the same PR.
-4. Confirm §6/§7.2 text on `main` reads as **binding** (no stale “PROPOSED” in-section banners).
+### 15.6 Amendment V1.5 (scope companion handling) record (pending Owner merge)
+
+| Field | Value |
+|-------|-------|
+| Owner decision | `APPROVED_FOR_PR_PREPARATION` (not autonomous merge authorization) |
+| Amendment scope | §31 unit vs companion scope; extends §25 write-scope manifest with `companion_scope_globs` |
+| Autonomous merge | **Denied** (§13.1) |
+| Hard boundaries | Same as §15.5 |
+| Evidence | Same as §15.5 |
+
+Upon Owner merge: set header **Amendment V1.5** to `ACTIVE`; fill PR number and merge SHA in this table; update [`AGENTS.md`](../AGENTS.md) § Coordinator.
 
 ---
 
@@ -533,7 +566,10 @@ When Coordinator governance or related platform docs change substantively:
 
 ```bash
 bash architecture/scripts/validate-module-registry.sh
+bash architecture/scripts/coordinator/validate-coordinator-governance.sh --regression --report
 ```
+
+Default `validate-coordinator-governance.sh` runs document checks **and** full regression with human + JSON report (§30.11).
 
 FEUX-touching coordinator instructions do not apply to this meta-governance doc; product UI changes continue to use FEUX validators per [`frontend-ui-ux/AGENT_CONTRACT.md`](frontend-ui-ux/AGENT_CONTRACT.md).
 
@@ -816,6 +852,8 @@ coordinator:
 | Foreign-path edits | Fail review gate / independent review **REJECT** unless admission amended |
 | Absent manifest | Legacy plans: infer scope from admission text only (no automatic expansion) |
 
+When **Amendment V1.5 is ACTIVE**, also apply **§31** for mandatory same-PR companions (authorities, registry, ledger append, module evidence) — companions are **not** automatic unit-scope expansion when classified per §31.
+
 ## 26. Decentralized ledger milestone events (§5.24) — V1.2
 
 **Binding when V1.2 is ACTIVE.**
@@ -871,8 +909,251 @@ Existing admitted plan SHAs and Owner decisions remain immutable.
 
 | Pillar | V1.2 role |
 |--------|-----------|
-| **A — Coordinator** | This document; V1.1 + V1.2; **+ V1.3 (model policy)** when ACTIVE per §15.4 |
+| **A — Coordinator** | This document; V1.1 + V1.2 + **V1.3 (model policy)** ACTIVE per §15.4; **+ V1.4 (review integrity)** and **+ V1.5 (scope companions)** when ACTIVE per §15.5–§15.6 |
 | **B — CI efficiency** | Path-filter discipline, supersede policy — see MOI retirement measured baseline evidence |
 | **C — Ledger fragments** | Optional milestones per §26 |
 
 **MOI custom merge runtime** remains **retired** per [`merge-orchestration-infrastructure/decisions/DECISION_MOI_RETIREMENT_2026-12-13.md`](merge-orchestration-infrastructure/decisions/DECISION_MOI_RETIREMENT_2026-12-13.md).
+
+---
+
+## 30. Independent review evidence integrity (§5.28) — V1.4
+
+**Binding when Amendment V1.4 is ACTIVE** (see header §15.5). Strengthens §7 and §8; **does not** waive mandatory CI, branch protection, or §7.2 reviewer model rules.
+
+### 30.1 Mandatory review attestation fields
+
+Every **independent review artifact** cited as a merge gate (repository `evidence/*`, structured attestation records per §30.7, or Project store internal review) **must** record:
+
+| Field | Requirement |
+|-------|-------------|
+| `reviewed_head_sha` | **40-character** GitHub PR `head.sha` the reviewer examined |
+| `implementer_agent_id` | Agent execution id(s) that authored the reviewed diff (or `HUMAN_OWNER`) |
+| `remediation_agent_id` | When remediation is a **distinct** execution from the original implementer; else `SAME_AS_IMPLEMENTER` or omit only when no remediation occurred |
+| `reviewer_agent_id` | **Distinct** from `implementer_agent_id` and `remediation_agent_id` when those performed implementation/remediation; or `HUMAN_OWNER` |
+| `reviewer_model` | Verifiable platform slug per §7.2 / §30.5, or `HUMAN_OWNER` |
+| `verdict` | `PASS`, `HOLD`, or `FAIL` only |
+| `blocking_findings` | **Array** of `{ "id", "severity", "status" }`; empty array when none; **`PASS` invalid** if any `severity=BLOCKING` and `status≠CLOSED` |
+| `independence_attestation` | Boolean `true` only when reviewer did not author reviewed diff (§7.1); **self-declared `true` without distinct execution is INVALID** |
+
+Missing or malformed mandatory fields → **INCOMPLETE** → merge gate **HOLD** (validator → `REVIEW_REQUIRED`).
+
+### 30.2 Verdict consistency and false PASS prohibition
+
+| Pattern | Treatment |
+|---------|-----------|
+| Verdict **PASS** with open **BLOCKING** finding | **INVALID** — treat as **FAIL**; never merge |
+| `blocking_findings` omitted or not an array | **INCOMPLETE** — **HOLD** |
+| Implementer-authored `*_INDEPENDENT_*_REVIEW.md` without distinct §30.1 attestation | **Not** merge evidence |
+| `reviewed_head_sha` older than verified PR HEAD after **material** commits | **Stale** — renew review (§8); prior PASS is historical only |
+| Contradictory review left in tree | Supersede or remove; add `*_REVIEW_INTEGRITY_RECORD.md` (no false PASS) — exemplar [`P3_U006_REVIEW_INTEGRITY_RECORD.md`](../prospects/evidence/P3_U006_REVIEW_INTEGRITY_RECORD.md) |
+
+Coordinator **must not** record `INDEPENDENT_REVIEW=PASS` in §14.1 unless a **complete** §30.1 attestation exists on the **verified PR HEAD**.
+
+### 30.3 Identity separation (implementer, remediation, reviewer)
+
+| Role | Rule |
+|------|------|
+| **Implementer** | Authored implementation commits in reviewed scope |
+| **Remediation** | Distinct execution that fixes defects; may be same Coordinator turn but **different** subagent id required for independence claims |
+| **Reviewer** | **Distinct** agent execution; did not implement or remediate reviewed diff |
+
+Changing model inside one agent session **does not** create a reviewer. Coordinator-spawned reviewer subagents **briefed with implementer verdict language** are **invalid**.
+
+### 30.4 Immutable FAIL history and append-only re-review
+
+- **FAIL** and **HOLD** records with `blocking_findings` are **append-only history** — never silently deleted from evidence trees.
+- Re-review **appends** a new artifact or new dated section; it **does not** overwrite prior FAIL text in place.
+- Closing a finding requires explicit `status: CLOSED` on that finding id in the **renewed** review on current HEAD.
+
+### 30.5 Model provenance
+
+- Record **verified** `reviewer_model` slug from platform evidence (agent run metadata, assigned pin).
+- `reviewer_model=UNKNOWN` → attestation authenticity **not mechanical** → `REVIEW_REQUIRED` until verified.
+- Never claim Grok 4.7 / Composer ran without verifiable slug.
+
+### 30.6 Finding resolution lifecycle
+
+| State | Meaning |
+|-------|---------|
+| `OPEN` | Blocks PASS when severity is BLOCKING |
+| `CLOSED` | Resolved on current HEAD; cite fix commit or Owner waiver id |
+| `WAIVED` | **Owner-only**; record OD-* / PAD-DEC-*; does not waive mandatory CI |
+
+Independent review must list **BLOCKING** ids explicitly before PASS.
+
+### 30.7 Durable exact-HEAD attestations (not PR-body alone)
+
+Merge-gate attestations **must** live in at least one **durable** channel:
+
+1. Committed file under `architecture/**/evidence/` or [`coordinator-exact-head-attestations/`](platform-reorientation/evidence/coordinator-exact-head-attestations/) (schema §30.8), **or**
+2. GitHub **PR review** or **issue comment** URL pinned to `reviewed_head_sha`, **or**
+3. Project Agent Store path cited in §14.1 `EXACT_HEAD_ATTESTATION_URI`
+
+PR description-only attestations are **supplementary** — **never** sufficient alone.
+
+### 30.8 Attestation tampering, contradiction, and missing data
+
+| Condition | Coordinator action |
+|-----------|---------------------|
+| SHA mismatch vs GitHub PR head | **INVALID** / stale |
+| Same `reviewer_agent_id` as implementer | **INVALID** — self-review |
+| Contradictory verdict history without integrity record | **HOLD** until reconciled |
+| Missing `blocking_findings` array on PASS | **INCOMPLETE** |
+
+Mechanical validator checks field shapes only (§30.11); semantic authenticity may still be `REVIEW_REQUIRED`.
+
+### 30.9 No recursive review-only SHA churn
+
+Commits that **only** add or edit independent-review markdown **without** substantive governance/product change **must not** be used to refresh merge gates while avoiding re-review of binding diffs.
+
+Preferred pattern: substantive remediation commit(s) → **then** independent review on final HEAD → attestation in durable channel (§30.7). Historical reviews (e.g. pre-remediation PASS) remain **historical** — not merge gates after material HEAD movement.
+
+### 30.10 Coordinator supervisor duties (see also §33.M)
+
+Supervisor (Coordinator) **must**: register contradictions (§33.B), enforce identity separation (§30.3), refuse self-certification, and escalate Owner HOLD when attestations are `UNKNOWN` / `REVIEW_REQUIRED`.
+
+### 30.11 Mechanical validation (`validate-coordinator-governance`)
+
+Runs document invariants + **RI** review-integrity scenarios (≥22) + **SC** scope-tier scenarios (18). Outputs JSON + human report (suites reported separately). States: `VALID` | `INVALID` | `UNKNOWN` | `REVIEW_REQUIRED`.
+
+**Limitations (honest):** does not parse all markdown review prose; does not verify platform run metadata offline; scope classifier is deterministic policy only — not live GitHub diff or Owner intent; does not replace human/Owner review for governance amendments.
+
+### 30.12 Grandfathering
+
+§7.2 grandfathering applies only to reviews **completed before** applicable amendment merge SHA on **unchanged** certified HEADs. No grandfathering for false PASS, stale SHA, or invalid identity on candidate merge HEAD.
+
+---
+
+## 31. Scope classification T0 / T1 / T2 (§5.29) — V1.5
+
+**Binding when Amendment V1.5 is ACTIVE** (see header §15.6). Classifies **PR diff paths** — pre-dispatch admission is **§33.A** (not a §31 tier). Supersedes glob-only authorization; **fail closed** on protected or uncertain diffs.
+
+### 31.1 Tier definitions (exact semantics)
+
+| Tier | Name | Meaning |
+|------|------|---------|
+| **T0** | **`IN_SCOPE_PRIMARY`** | Paths explicitly named in admitted unit write scope **or** **proven equivalent** paths with the **same registered module owner** (admission or §33.B register). Primary deliverable (implementation / binding governance text when admitted). |
+| **T1** | **`SAFE_TECHNICAL_COMPANION`** | Same-PR companions that do **not** expand functional behavior beyond T0 — **T1.1–T1.4** (§31.2). |
+| **T2** | **`PROTECTED_OR_FUNCTIONAL_EXPANSION`** | Protected surfaces, foreign modules, product runtime outside T0, CI/MOI reactivation, uncertain ownership — **REJECT** / **HOLD** unless Owner decision / `owner_ack_globs`. |
+
+**T1 is not a loophole for T0:** companions **must not** introduce runtime behavior outside admitted T0.
+
+### 31.2 T1 subdivisions and T2 classes
+
+| Sub-tier / class | Included (non-exhaustive) |
+|------------------|---------------------------|
+| **T1.1** | Owning module `architecture/**` authority artifacts for modules in T0 |
+| **T1.2** | Registry / master plan append-only; MOI fragments + reconcile admission; rendered `PROGRESS_LEDGER.md` (**never** hand-edit `MOI_LEDGER_GENERATED_*`) |
+| **T1.3** | `architecture/scripts/coordinator/**`, CG145 / coordinator amendment and review evidence |
+| **T1.4** | `AGENTS.md` Coordinator section (i18n governance label — Owner-applied) |
+| **T2 — protected runtime** | `backend/src/modules/auth/**`, shared guards, IAM flags without admission |
+| **T2 — protected CI / merge** | `.github/workflows/**`, MOI custom merge runtime reactivation |
+| **T2 — functional expansion** | `backend/` / `frontend/` not in T0 |
+| **T2 — uncertain** | Ambiguous ownership → **HOLD** (§33.B) |
+
+Mechanical helper: `architecture/scripts/coordinator/scope-classification.mjs` (`REVIEW_REQUIRED` / `UNKNOWN` when not mechanical).
+
+### 31.3 Default T1 companions (Architectur-Updates)
+
+Substantive workstreams: **T1.1–T1.2** for affected modules; **T1.3–T1.4** for coordinator governance PRs.
+
+### 31.4 Manifest extension (with §25)
+
+```yaml
+coordinator:
+  unit_id: PRS-U-P3-006
+  governance_amendment_authorized: false  # set true only on Owner-merge coordinator governance PR admission
+  owner_merge_note: ''                   # e.g. PR #2910 CG145
+  t0_paths: []
+  write_scope_globs:                   # T0 globs (legacy alias) — must match admission
+    - 'backend/src/modules/prospects/**'
+  t1_authority_module_globs:           # T1.1
+    - 'architecture/prospects/**'
+  companion_scope_globs:               # T1 hints (legacy alias; not authorization alone)
+    - 'architecture/prospects/**'
+  owner_ack_globs: []
+  equivalent_t0: []                    # { from, to, module }
+  diff_evidence: {}                    # optional structured per-path evidence (same-module test, DI mock, …)
+```
+
+**Protected governance binding** (`architecture/CURSOR_PROJECTS_COORDINATOR.md`, `AGENTS.md`): **never** mechanical **VALID** without explicit `governance_amendment_authorized` (and T0 path listing for the coordinator doc). Empty admission `{}` → **REVIEW_REQUIRED** / protected — **no** CG145-hardcoded auto-approve.
+
+Paths outside **T0 + T1.\*** + Owner ack → **foreign** → **REJECT**. **No** filename-only safe classification.
+
+### 31.5 Independent review scope verdict
+
+Review **must** record `PASS`, `HOLD`, or `FAIL` for:
+
+1. **T0** (`IN_SCOPE_PRIMARY`)
+2. **T1** (`SAFE_TECHNICAL_COMPANION`, T1.1–T1.4)
+3. **T2** (`PROTECTED_OR_FUNCTIONAL_EXPANSION`, fail closed)
+
+---
+
+## 32. Governance refresh for V1.4 / V1.5 adoption (§5.30) — V1.4 + V1.5
+
+**Binding when Amendments V1.4 and V1.5 are ACTIVE.**
+
+When §15.5–§15.6 activation merges, each **active** admitted Cursor Project **must** before the next merge or phase closeout:
+
+1. Refresh per §22.1 (include §30–§35).
+2. Record `GOVERNANCE_REFRESH=V1.4_REVIEW_INTEGRITY` and `GOVERNANCE_REFRESH=V1.5_SCOPE_COMPANIONS` + timestamp.
+3. Apply §30 to **new** reviews immediately; apply §31 T0/T1/T2 to **new** PRs.
+
+Existing admitted plan SHAs remain immutable.
+
+---
+
+## 33. Coordinator operational requirements A–M (§5.31) — V1.4 + V1.5
+
+**Binding when V1.4/V1.5 ACTIVE.** **ADDITIONAL_COST=0**; included Build subscription only.
+
+| ID | Requirement |
+|----|-------------|
+| **A** | **Pre-dispatch validation** — verify plan SHA, merge authorization, admitted **T0** paths, non-goals, mandatory gates **before** worker dispatch (**not** a §31 tier label) |
+| **B** | **Contradiction register** — record plan vs code vs authority conflicts; fail closed until resolved or Owner decision |
+| **C** | **Equivalent-path ambiguity** — when two admission paths could apply, **HOLD**; document chosen path + rejected alternative |
+| **D** | **Three-unit lookahead** — maintain a rolling window of the **next three** bounded units with explicit dependencies and admission SHAs; unit **N+2** may be prepared read-only; **do not dispatch** unit **N+3** until units **N** and **N+1** have complete admission metadata (plan SHA, T0 scope, merge auth, gates); record window in phase evidence |
+| **E** | **Bundled Owner decisions** — reference OD-* / PAD-DEC-* ids in admission; no implied Owner consent |
+| **F** | **Ledger consolidation** — MOI: one **fragment** event per milestone + **reconcile admission** when required + `node architecture/scripts/moi/moi-ledger-render.mjs --write`; run `moi-ledger-validate.mjs` before push; **never** hand-edit inside `MOI_LEDGER_GENERATED_*`; after `main` sync re-render — do not commit stale generated hash |
+| **G** | **Duplicate milestones** — refuse duplicate open milestone rows/fragments for same unit/PR; append status transitions instead |
+| **H** | **§10 phase alignment** — continuous phase execution respects review integrity: no “phase complete” while `INDEPENDENT_REVIEW` incomplete or stale on HEAD |
+| **I** | **Billing/subscription recovery** — prefer `cursor-subscriptions` (PR/CI/timer/until-green) over polling; bounded backoff; end turns while CI settles; **no** external paid APIs; **no** GrokBot config changes; on `until-green` wake merge `main` per §18 before re-verifying exact-HEAD gates |
+| **J** | **Stale lock / duplicate worker** — one active worker per branch/write scope; detect duplicate dispatch; recover via §21 without duplicate merges |
+| **K** | **P4 / P5 / P5.1 Supervisor playbooks** — see §34 (stall/recovery, pre-merge verify+merge, post-merge continuation); compatibility with §31 scope tiers documented only — no new automation |
+| **L** | **Repository vs platform separation** — see §35; binding product truth in repo; Project store for coordination scratch/evidence cited by URI |
+| **M** | **Supervisor duties** — Coordinator accountable; no self-certification; message Owner on HOLD; preserve historical reviews without laundering |
+
+---
+
+## 34. Supervisor playbooks P4 / P5 / P5.1 (§5.32)
+
+Established **Coordinator Supervisor** phases (distinct from §31 scope tiers **T0/T1/T2**):
+
+| Playbook | Supervisor meaning | Binding anchors |
+|----------|-------------------|-----------------|
+| **P4 — stall / recovery** | Detect §17.3 stall class; restore mergeability (§18); resume §21 checkpoints; bounded Grok escalation per §6.2; **no** merge while `RECOVERABLE_BLOCKER` unresolved | §17–§18, §21 |
+| **P5 — pre-merge verify + merge** | §8 exact-HEAD CI + independent review on current SHA; §20 concurrent merge safety; merge only when §9 authorization explicit | §8–§9, §20 |
+| **P5.1 — post-merge continuation** | Record merge SHA; append ledger fragment; refresh §17.1 inventory; advance §33.D lookahead; **do not** conflate merge with deploy, certification, or phase complete without §10 evidence | §10, §33.D–F |
+
+**Compatibility only:** scope tier validation for PR diffs remains **§31** + `scope-classification.mjs`. Pre-dispatch admission checks remain **§33.A**. This section **does not** grant new permissions, automation, or CI workflow changes.
+
+Evidence pointer: [`CG145_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-24.md`](platform-reorientation/evidence/CG145_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-24.md).
+
+---
+
+## 35. Repository vs platform store (§5.33)
+
+| Surface | Role |
+|---------|------|
+| **Repository** (`SYNQDRIVE-alpha`) | Binding governance text, validators, module authorities, merge-gate evidence paths |
+| **Project Agent Store** | Coordination reports, contradiction registers, optional attestation copies cited by `EXACT_HEAD_ATTESTATION_URI` |
+
+Project store content **does not** override repo bindings. Cite absolute store paths in §14.1 when used.
+
+---
+
+## 36. Incident replay index #2900–#2909 (§5.34)
+
+Prospective controls in §30–§31 address patterns from merges [#2900](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2900)–[#2909](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2909) (false PASS, stale HEAD, foreign IAM/auth, companion confusion). **RI** fixtures in `governance-regression-scenarios.json`; **SC** fixtures in `governance-scope-regression-scenarios.json` (SC-01–SC-18).
