@@ -48,7 +48,7 @@ Legend: **COMPLETE** | **PARTIAL** | **MISSING**
 | CG145-35 | Validator JSON + human `--report` | `validate-coordinator-governance.mjs` | §30.11 | `--regression --report --json` | COMPLETE | |
 | CG145-36 | states VALID/INVALID/UNKNOWN/REVIEW_REQUIRED | `classifyReviewArtifact` | §30.11 | All 24 scenarios | COMPLETE | UNKNOWN reserved |
 | CG145-37 | Independent review Grok 4.7 @ 1372dbf (historical) | `…INDEPENDENT_TECHNICAL_REVIEW_2026-12-24.md` | §7.2 | Header HISTORICAL | COMPLETE | Not merge gate post-remediation |
-| CG145-38 | Independent review on final remediation HEAD | `…_REMEDIATION_INDEPENDENT_REVIEW_2026-12-24.md` (+ renew after RR-B01 fix) | §30 | Grok 4.7 `bc-ee57fd63…` | PARTIAL | Initial HOLD @ `b2f06af30`; renew after ledger fragment |
+| CG145-38 | Independent review on final remediation HEAD | `…_REMEDIATION_INDEPENDENT_REVIEW_2026-12-24.md` (append @ `41f54e9be`) | §30 | `CG145_41f54e9be.json`; reviewer `bc-d66cf236…` | COMPLETE | PASS on `41f54e9be`; PR HEAD may advance with review commit |
 | CG145-39 | Requirement traceability matrix (this file) | this path | §34 | Owner review | COMPLETE | |
 | CG145-40 | No product runtime / CI weaken / workflows | PR diff scope | Boundaries | Diff audit | COMPLETE | |
 | CG145-41 | i18n label `i18n-governance-authority-change` | N/A (GitHub label) | i18n policy | CI `AGENTS.md` gate | PARTIAL | Owner must apply label; reported in final report |
