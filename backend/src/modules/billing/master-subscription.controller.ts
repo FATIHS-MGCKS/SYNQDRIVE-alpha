@@ -80,6 +80,7 @@ export class MasterSubscriptionController {
       priceVersionId: body.priceVersionId,
       effectiveAt: body.effectiveAt ? new Date(body.effectiveAt) : undefined,
       anchorDay: body.anchorDay,
+      proposedDiscount: body.proposedDiscount,
     });
   }
 

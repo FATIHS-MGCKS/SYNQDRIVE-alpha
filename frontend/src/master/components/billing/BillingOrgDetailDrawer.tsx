@@ -26,7 +26,9 @@ import {
   syncStatusTone,
   tariffLabelFromRow,
 } from './master-contract.utils';
+import { CommercialPreviewPanel } from './CommercialPreviewPanel';
 import { MasterContractPreviewPanel } from './MasterContractPreviewPanel';
+import type { MasterFinancialChangePreviewDto } from '../../types/master-contract.types';
 import { useMasterOrgContract } from './useMasterOrgContract';
 import { DiscountKind } from '../../../lib/billing-domain';
 import { useLanguage } from '../../../i18n/LanguageContext';
@@ -68,7 +70,8 @@ export function BillingOrgDetailDrawer({
   const [discountValidFrom, setDiscountValidFrom] = useState('');
   const [discountValidTo, setDiscountValidTo] = useState('');
   const [discountReason, setDiscountReason] = useState('');
-  const [discountPreviewSummary, setDiscountPreviewSummary] = useState<string | null>(null);
+  const [discountFinancialPreview, setDiscountFinancialPreview] =
+    useState<MasterFinancialChangePreviewDto | null>(null);
   const [discountInputError, setDiscountInputError] = useState<string | null>(null);
   const [pendingDiscountPayload, setPendingDiscountPayload] = useState<MasterAddDiscountPayload | null>(null);
   const [endDiscountId, setEndDiscountId] = useState('');
@@ -77,7 +80,7 @@ export function BillingOrgDetailDrawer({
   const contract = useMasterOrgContract(row, open, onContractUpdated);
 
   useEffect(() => {
-    setDiscountPreviewSummary(null);
+    setDiscountFinancialPreview(null);
     setPendingDiscountPayload(null);
     setDiscountInputError(null);
   }, [
@@ -222,17 +225,28 @@ export function BillingOrgDetailDrawer({
     return translated !== key ? translated : t('master.productCommercial.discount.validationError');
   };
 
-  const handlePreviewDiscount = () => {
+  const handlePreviewDiscount = async () => {
     const validated = validateMasterAddDiscountForm(buildDiscountForm());
     if (!validated.ok) {
       setDiscountInputError(mapDiscountError(validated.error));
-      setDiscountPreviewSummary(null);
+      setDiscountFinancialPreview(null);
       setPendingDiscountPayload(null);
       return;
     }
     setDiscountInputError(null);
-    setDiscountPreviewSummary(summarizeMasterDiscountPayload(validated.payload));
     setPendingDiscountPayload(null);
+    const result = await contract.runPreview({
+      proposedDiscount: {
+        discountType: validated.payload.discountType,
+        percentBps: validated.payload.percentBps,
+        fixedAmountCents: validated.payload.fixedAmountCents,
+        currency: validated.payload.currency,
+        validFrom: validated.payload.validFrom,
+        validTo: validated.payload.validTo,
+        reason: validated.payload.reason,
+      },
+    });
+    setDiscountFinancialPreview(result?.financial ?? null);
   };
 
   const handleRequestApplyDiscount = () => {
@@ -242,7 +256,6 @@ export function BillingOrgDetailDrawer({
       return;
     }
     setDiscountInputError(null);
-    setDiscountPreviewSummary(summarizeMasterDiscountPayload(validated.payload));
     setPendingDiscountPayload(validated.payload);
   };
 
@@ -251,7 +264,7 @@ export function BillingOrgDetailDrawer({
     const ok = await contract.runMutation('add-discount', { ...pendingDiscountPayload });
     if (ok) {
       setPendingDiscountPayload(null);
-      setDiscountPreviewSummary(null);
+      setDiscountFinancialPreview(null);
     }
   };
 
@@ -374,6 +387,7 @@ export function BillingOrgDetailDrawer({
           {!contract.loading && tab === 'actions' ? (
             <div className="space-y-4" data-testid="master-contract-actions">
               <MasterContractPreviewPanel preview={contract.preview} />
+              <CommercialPreviewPanel financial={contract.preview?.financial} />
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <Button type="button" variant="outline" disabled={contract.actionLoading} onClick={() => void handleCreateDraft()}>
@@ -544,16 +558,15 @@ export function BillingOrgDetailDrawer({
                 {discountInputError ? (
                   <p className="text-[11px] text-destructive">{discountInputError}</p>
                 ) : null}
-                {discountPreviewSummary ? (
-                  <p className="text-[11px] rounded-lg bg-muted/30 px-3 py-2 text-muted-foreground">
-                    {t('master.productCommercial.discount.descriptiveOnly')}: {discountPreviewSummary}
-                  </p>
-                ) : null}
-                <p className="text-[10px] text-muted-foreground">
-                  {t('master.productCommercial.discount.previewServerGap')}
-                </p>
+                <CommercialPreviewPanel financial={discountFinancialPreview} />
                 <div className="flex flex-wrap gap-2">
-                  <Button type="button" size="sm" variant="outline" onClick={handlePreviewDiscount}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={contract.actionLoading}
+                    onClick={() => void handlePreviewDiscount()}
+                  >
                     {t('master.productCommercial.discount.preview')}
                   </Button>
                   <Button
@@ -623,6 +636,13 @@ export function BillingOrgDetailDrawer({
               {pendingDiscountPayload
                 ? summarizeMasterDiscountPayload(pendingDiscountPayload)
                 : ''}
+              {discountFinancialPreview?.proposed.amountAfterDiscountCents != null ? (
+                <>
+                  {' '}
+                  ({t('master.productCommercial.commercialPreview.afterDiscount')}:{' '}
+                  {formatMoneyCents(discountFinancialPreview.proposed.amountAfterDiscountCents)})
+                </>
+              ) : null}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

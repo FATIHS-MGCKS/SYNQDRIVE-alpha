@@ -27,7 +27,7 @@ export const masterProductCommercialEn = {
     'Contract-level percentage or fixed discounts via MFA-backed subscription APIs (not catalog metadata).',
   'master.productCommercial.discount.typePercent': 'Percentage',
   'master.productCommercial.discount.typeFixed': 'Fixed amount',
-  'master.productCommercial.discount.preview': 'Validate inputs',
+  'master.productCommercial.discount.preview': 'Calculate billing preview',
   'master.productCommercial.discount.apply': 'Apply discount…',
   'master.productCommercial.discount.validFrom': 'Valid from',
   'master.productCommercial.discount.validTo': 'Valid until (optional)',
@@ -51,4 +51,16 @@ export const masterProductCommercialEn = {
   'master.productCommercial.discount.endTitle': 'End active discount',
   'master.productCommercial.discount.endIdPlaceholder': 'BillingDiscount ID (from audit/history)',
   'master.productCommercial.discount.endAction': 'End discount',
+  'master.productCommercial.commercialPreview.title': 'Financial preview',
+  'master.productCommercial.commercialPreview.subtitle':
+    'Current vs planned amounts (read-only — no charge until you confirm).',
+  'master.productCommercial.commercialPreview.current': 'Current',
+  'master.productCommercial.commercialPreview.proposed': 'Planned',
+  'master.productCommercial.commercialPreview.delta': 'Change',
+  'master.productCommercial.commercialPreview.unavailable':
+    'Billing preview is not available for this organization right now. Check warnings or try again later.',
+  'master.productCommercial.commercialPreview.baseAmount': 'Base (subtotal)',
+  'master.productCommercial.commercialPreview.discountTotal': 'Discount total',
+  'master.productCommercial.commercialPreview.afterDiscount': 'After discount',
+  'master.productCommercial.commercialPreview.unitPrice': 'Unit price',
 };

@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "384e2f62-067a-45b9-8963-996f23e11411",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-23T23:55:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P2-PR-032-FINANCIAL-PREVIEWS-OPEN",
+      "2026-12-24",
+      "Billing (SynqDrive SaaS)",
+      "(PR pending)",
+      "SUB-P2-PR-032 read-only financial preview on PricingResolverService; contract + discount deltas; base main @ `d8bec9330`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "PH-C-DISC; SUB-F-016; JA-OBS-005 / JA-SC-04 / CAT-03; no Stripe writes",
+      "[`CHANGE_RECORD_SUB_P2_PR_032_FINANCIAL_PREVIEWS_2026-12-24.md`](../../../../billing-saas/CHANGE_RECORD_SUB_P2_PR_032_FINANCIAL_PREVIEWS_2026-12-24.md)",
+      "jest pricing-resolver",
+      "Autonomous merge when exact-head CI green (V1.2); no PROGRESS_LEDGER on feature PR"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/CHANGE_RECORD_SUB_P2_PR_032_FINANCIAL_PREVIEWS_2026-12-24.md",
+    "architecture/merge-orchestration-infrastructure/ledger/events/SUB/2026-12/384e2f62-067a-45b9-8963-996f23e11411.json"
+  ]
+}

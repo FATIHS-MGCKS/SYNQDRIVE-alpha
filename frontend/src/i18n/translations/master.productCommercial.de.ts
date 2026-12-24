@@ -27,7 +27,7 @@ export const masterProductCommercialDe = {
     'Prozent- oder Festbetragsrabatte per MFA-Subscription-API (nicht Katalog-Metadaten).',
   'master.productCommercial.discount.typePercent': 'Prozentual',
   'master.productCommercial.discount.typeFixed': 'Fester Betrag',
-  'master.productCommercial.discount.preview': 'Eingaben prüfen',
+  'master.productCommercial.discount.preview': 'Abrechnungsvorschau berechnen',
   'master.productCommercial.discount.apply': 'Rabatt anwenden…',
   'master.productCommercial.discount.validFrom': 'Gültig ab',
   'master.productCommercial.discount.validTo': 'Gültig bis (optional)',
@@ -51,4 +51,16 @@ export const masterProductCommercialDe = {
   'master.productCommercial.discount.endTitle': 'Aktiven Rabatt beenden',
   'master.productCommercial.discount.endIdPlaceholder': 'BillingDiscount-ID (Audit/Historie)',
   'master.productCommercial.discount.endAction': 'Rabatt beenden',
+  'master.productCommercial.commercialPreview.title': 'Finanzvorschau',
+  'master.productCommercial.commercialPreview.subtitle':
+    'Aktuell vs. geplant (nur lesen — keine Belastung bis zur Bestätigung).',
+  'master.productCommercial.commercialPreview.current': 'Aktuell',
+  'master.productCommercial.commercialPreview.proposed': 'Geplant',
+  'master.productCommercial.commercialPreview.delta': 'Änderung',
+  'master.productCommercial.commercialPreview.unavailable':
+    'Abrechnungsvorschau für diese Organisation ist derzeit nicht verfügbar.',
+  'master.productCommercial.commercialPreview.baseAmount': 'Basis (Zwischensumme)',
+  'master.productCommercial.commercialPreview.discountTotal': 'Rabatt gesamt',
+  'master.productCommercial.commercialPreview.afterDiscount': 'Nach Rabatt',
+  'master.productCommercial.commercialPreview.unitPrice': 'Stückpreis',
 };

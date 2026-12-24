@@ -146,7 +146,7 @@ export function validateMasterAddDiscountForm(
   return { ok: false, error: 'UNKNOWN_DISCOUNT_TYPE' };
 }
 
-/** Descriptive summary only — not a calculated invoice preview (`previewChanges` has no discount shape). */
+/** Short audit label for confirm dialogs; billing amounts come from `CommercialPreviewPanel` / server preview. */
 export function summarizeMasterDiscountPayload(payload: MasterAddDiscountPayload): string {
   if (payload.discountType === DiscountKind.PERCENTAGE && payload.percentBps != null) {
     const pct = (payload.percentBps / 100).toFixed(2).replace(/\.00$/, '');

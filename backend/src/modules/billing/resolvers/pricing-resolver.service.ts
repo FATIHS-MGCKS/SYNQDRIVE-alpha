@@ -12,11 +12,71 @@ import {
   BillingPricingErrorCode,
 } from '../domain/billing-pricing.errors';
 import {
+  applyDiscounts,
+  AppliedDiscountLine,
+} from '../domain/discount-calculator';
+import {
   ResolvedDiscount,
   ResolvedItemPricing,
   ResolvedPriceAssignment,
 } from '../domain/billing-resolver.types';
 import { PricebookService } from '../pricebook.service';
+
+/** Proposed contract assignment for read-only financial preview (no persistence). */
+export interface ProposedContractPreviewInput {
+  priceVersionId?: string | null;
+  priceBookId?: string | null;
+}
+
+export interface PreviewFinancialChangeInput {
+  organizationId: string;
+  billableQuantity: number;
+  asOf?: Date;
+  /** Discounts currently in effect; resolved by caller (e.g. DiscountResolver). */
+  currentDiscounts?: ResolvedDiscount[];
+  /** Optional contract overrides (price version / book) for the proposed side. */
+  proposedContract?: ProposedContractPreviewInput;
+  /** Full discount set on the proposed side; defaults to `currentDiscounts`. */
+  proposedDiscounts?: ResolvedDiscount[];
+}
+
+export interface FinancialPreviewSide {
+  priceBookId: string | null;
+  priceVersionId: string | null;
+  currency: string | null;
+  unitPriceCents: number | null;
+  baseAmountCents: number | null;
+  totalDiscountCents: number | null;
+  amountAfterDiscountCents: number | null;
+  appliedDiscounts: AppliedDiscountLine[];
+  calculationStatus: ResolvedItemPricing['calculationStatus'] | 'UNAVAILABLE';
+  pricingErrorCode: BillingPricingErrorCode | null;
+  priceResolutionSource: BillingPriceResolutionSource | null;
+}
+
+export interface FinancialChangePreviewDelta {
+  baseAmountCents: number | null;
+  totalDiscountCents: number | null;
+  amountAfterDiscountCents: number | null;
+  unitPriceCents: number | null;
+}
+
+/**
+ * Read-only financial preview for contract and discount changes (SUB-P2-PR-032 / SUB-F-016).
+ * CAT-03: never mutates provider state; no Stripe execution.
+ */
+export interface FinancialChangePreview {
+  organizationId: string;
+  mutating: false;
+  financialActivation: 'NONE';
+  providerWrites: 'NONE';
+  available: boolean;
+  resolvedAt: string;
+  warnings: string[];
+  current: FinancialPreviewSide;
+  proposed: FinancialPreviewSide;
+  delta: FinancialChangePreviewDelta;
+}
 
 export interface ResolvePriceAssignmentOptions {
   asOf?: Date;
@@ -244,11 +304,35 @@ export class PricingResolverService {
       allowArchivedVersion: input.allowArchivedVersion,
     });
 
-    if (!assignment.priceVersionId) {
-      return this.emptyPricing(input.billableQuantity, asOf, assignment);
+    return this.resolveItemPricingFromAssignment(
+      input.organizationId,
+      assignment,
+      input.billableQuantity,
+      asOf,
+      input.discounts,
+    );
+  }
+
+  private async resolveItemPricingFromAssignment(
+    organizationId: string,
+    assignment: ResolvedPriceAssignment,
+    billableQuantity: number,
+    asOf: Date,
+    discounts?: ResolvedDiscount[],
+  ): Promise<ResolvedItemPricing> {
+    if (assignment.organizationId !== organizationId) {
+      return this.emptyPricing(billableQuantity, asOf, {
+        ...assignment,
+        pricingErrorCode: BillingPricingErrorCode.BILLING_PRICE_NOT_ASSIGNED,
+        source: 'UNRESOLVED',
+      });
     }
 
-    const baseAdjustments = (input.discounts ?? []).filter(
+    if (!assignment.priceVersionId) {
+      return this.emptyPricing(billableQuantity, asOf, assignment);
+    }
+
+    const baseAdjustments = (discounts ?? []).filter(
       (discount) =>
         discount.applicationPhase === 'UNIT_PRICE' || discount.applicationPhase === 'MINIMUM',
     );
@@ -261,7 +345,7 @@ export class PricingResolverService {
 
     const priceResult = await this.priceResolution.calculateVolumePriceForVersion(
       assignment.priceVersionId,
-      input.billableQuantity,
+      billableQuantity,
       {
         asOf,
         priceBookId: assignment.priceBookId,
@@ -279,7 +363,7 @@ export class PricingResolverService {
       subtotalCents: priceResult.subtotalCents,
       totalCents: priceResult.totalCents,
       calculationStatus: priceResult.calculationStatus,
-      quantity: input.billableQuantity,
+      quantity: billableQuantity,
       resolvedAt: asOf,
       priceResolutionSource: assignment.source,
       pricingErrorCode: assignment.pricingErrorCode,
@@ -413,6 +497,225 @@ export class PricingResolverService {
       pricingErrorCode: partial.pricingErrorCode,
       resolvedAt: asOf,
     };
+  }
+
+  /**
+   * Compares current vs proposed contract/discount pricing without writes (preview read API body).
+   */
+  async previewFinancialChange(input: PreviewFinancialChangeInput): Promise<FinancialChangePreview> {
+    const asOf = input.asOf ?? new Date();
+    const warnings: string[] = [];
+    const currentDiscounts = input.currentDiscounts ?? [];
+    const proposedDiscounts = input.proposedDiscounts ?? currentDiscounts;
+
+    const currentAssignment = await this.resolvePriceAssignment(input.organizationId, { asOf });
+    if (currentAssignment.organizationId !== input.organizationId) {
+      warnings.push('ORGANIZATION_SCOPE_MISMATCH');
+    }
+
+    const proposedAssignment = await this.resolveProposedPriceAssignment(
+      input.organizationId,
+      currentAssignment,
+      input.proposedContract,
+      asOf,
+    );
+
+    const [current, proposed] = await Promise.all([
+      this.buildFinancialPreviewSide(
+        input.organizationId,
+        currentAssignment,
+        input.billableQuantity,
+        currentDiscounts,
+        asOf,
+        warnings,
+      ),
+      this.buildFinancialPreviewSide(
+        input.organizationId,
+        proposedAssignment,
+        input.billableQuantity,
+        proposedDiscounts,
+        asOf,
+        warnings,
+      ),
+    ]);
+
+    const delta = this.computeFinancialDelta(current, proposed);
+    const available =
+      current.amountAfterDiscountCents != null || proposed.amountAfterDiscountCents != null;
+
+    if (!available) {
+      warnings.push('FINANCIAL_PREVIEW_UNAVAILABLE');
+    }
+
+    return {
+      organizationId: input.organizationId,
+      mutating: false,
+      financialActivation: 'NONE',
+      providerWrites: 'NONE',
+      available,
+      resolvedAt: asOf.toISOString(),
+      warnings,
+      current,
+      proposed,
+      delta,
+    };
+  }
+
+  private async resolveProposedPriceAssignment(
+    organizationId: string,
+    current: ResolvedPriceAssignment,
+    proposed: ProposedContractPreviewInput | undefined,
+    asOf: Date,
+  ): Promise<ResolvedPriceAssignment> {
+    if (!proposed?.priceVersionId && !proposed?.priceBookId) {
+      return current;
+    }
+
+    const base: ResolvedPriceAssignment = {
+      ...current,
+      organizationId,
+      resolvedAt: asOf,
+    };
+
+    if (proposed.priceVersionId) {
+      const versionOk = await this.validateVersionForSelection(
+        proposed.priceVersionId,
+        asOf,
+        false,
+      );
+      if (!versionOk.valid) {
+        return {
+          ...base,
+          priceVersionId: null,
+          priceBookId: proposed.priceBookId ?? versionOk.priceBookId ?? base.priceBookId,
+          source: 'UNRESOLVED',
+          pricingErrorCode: BillingPricingErrorCode.BILLING_PRICE_VERSION_INVALID,
+        };
+      }
+      return {
+        ...base,
+        priceBookId: proposed.priceBookId ?? versionOk.priceBookId ?? base.priceBookId,
+        priceVersionId: proposed.priceVersionId,
+        source: 'SUBSCRIPTION_ITEM_VERSION',
+        legacyFallbackUsed: false,
+        pricingErrorCode: null,
+      };
+    }
+
+    const priceBookId = proposed.priceBookId!;
+    const activeVersion = await this.pricebook.findActiveVersion(priceBookId, asOf);
+    if (!activeVersion) {
+      return {
+        ...base,
+        priceBookId,
+        priceVersionId: null,
+        source: 'SUBSCRIPTION_ITEM_PRICE_BOOK',
+        pricingErrorCode: BillingPricingErrorCode.BILLING_PRICE_VERSION_INVALID,
+      };
+    }
+
+    return {
+      ...base,
+      priceBookId,
+      priceVersionId: activeVersion.id,
+      source: 'SUBSCRIPTION_ITEM_PRICE_BOOK',
+      legacyFallbackUsed: false,
+      pricingErrorCode: null,
+    };
+  }
+
+  private async buildFinancialPreviewSide(
+    organizationId: string,
+    assignment: ResolvedPriceAssignment,
+    billableQuantity: number,
+    discounts: ResolvedDiscount[],
+    asOf: Date,
+    warnings: string[],
+  ): Promise<FinancialPreviewSide> {
+    if (assignment.pricingErrorCode) {
+      warnings.push(assignment.pricingErrorCode);
+    }
+    if (assignment.legacyFallbackUsed) {
+      warnings.push('BILLING_LEGACY_FALLBACK_USED');
+    }
+
+    const pricing = await this.resolveItemPricingFromAssignment(
+      organizationId,
+      assignment,
+      billableQuantity,
+      asOf,
+      discounts,
+    );
+
+    if (!assignment.priceVersionId || pricing.subtotalCents == null) {
+      return {
+        priceBookId: assignment.priceBookId,
+        priceVersionId: assignment.priceVersionId,
+        currency: pricing.currency,
+        unitPriceCents: pricing.unitPriceCents,
+        baseAmountCents: pricing.subtotalCents,
+        totalDiscountCents: null,
+        amountAfterDiscountCents: null,
+        appliedDiscounts: [],
+        calculationStatus:
+          pricing.calculationStatus === 'NO_ACTIVE_PRICE_VERSION'
+            ? 'UNAVAILABLE'
+            : pricing.calculationStatus,
+        pricingErrorCode: assignment.pricingErrorCode,
+        priceResolutionSource: assignment.source,
+      };
+    }
+
+    const currency = pricing.currency ?? 'EUR';
+    const baseAmountCents = pricing.subtotalCents;
+    const discountResult = applyDiscounts({
+      baseAmountCents,
+      currency,
+      discounts,
+      asOf,
+      subscriptionItemId: assignment.subscriptionItemId,
+    });
+    warnings.push(...discountResult.warnings);
+    for (const skipped of discountResult.skippedDiscounts) {
+      warnings.push(skipped.code);
+    }
+
+    return {
+      priceBookId: pricing.priceBookId,
+      priceVersionId: pricing.priceVersionId,
+      currency,
+      unitPriceCents: pricing.unitPriceCents,
+      baseAmountCents,
+      totalDiscountCents: discountResult.totalDiscountCents,
+      amountAfterDiscountCents: discountResult.amountAfterDiscountCents,
+      appliedDiscounts: discountResult.appliedDiscounts,
+      calculationStatus: pricing.calculationStatus,
+      pricingErrorCode: assignment.pricingErrorCode,
+      priceResolutionSource: assignment.source,
+    };
+  }
+
+  private computeFinancialDelta(
+    current: FinancialPreviewSide,
+    proposed: FinancialPreviewSide,
+  ): FinancialChangePreviewDelta {
+    return {
+      baseAmountCents: this.diffCents(current.baseAmountCents, proposed.baseAmountCents),
+      totalDiscountCents: this.diffCents(
+        current.totalDiscountCents,
+        proposed.totalDiscountCents,
+      ),
+      amountAfterDiscountCents: this.diffCents(
+        current.amountAfterDiscountCents,
+        proposed.amountAfterDiscountCents,
+      ),
+      unitPriceCents: this.diffCents(current.unitPriceCents, proposed.unitPriceCents),
+    };
+  }
+
+  private diffCents(before: number | null, after: number | null): number | null {
+    if (before == null || after == null) return null;
+    return after - before;
   }
 
   private emptyPricing(

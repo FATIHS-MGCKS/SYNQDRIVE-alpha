@@ -8,6 +8,7 @@ import {
   Min,
   MinLength,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -67,6 +68,43 @@ export class MasterSubscriptionEffectiveAtDto extends MasterSubscriptionLockVers
   productKey?: 'RENTAL' | 'FLEET';
 }
 
+export class MasterSubscriptionPreviewProposedDiscountDto {
+  @IsIn(['PERCENTAGE', 'FIXED_AMOUNT'])
+  discountType!: 'PERCENTAGE' | 'FIXED_AMOUNT';
+
+  @ValidateIf((dto: MasterSubscriptionPreviewProposedDiscountDto) => dto.discountType === 'PERCENTAGE')
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(10000)
+  percentBps?: number;
+
+  @ValidateIf((dto: MasterSubscriptionPreviewProposedDiscountDto) => dto.discountType === 'FIXED_AMOUNT')
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  fixedAmountCents?: number;
+
+  @ValidateIf((dto: MasterSubscriptionPreviewProposedDiscountDto) => dto.discountType === 'FIXED_AMOUNT')
+  @IsIn(['EUR'])
+  currency?: string;
+
+  @IsISO8601()
+  validFrom!: string;
+
+  @IsOptional()
+  @IsISO8601()
+  validTo?: string;
+
+  @IsOptional()
+  @IsString()
+  reason?: string;
+
+  @IsOptional()
+  @IsString()
+  subscriptionItemId?: string;
+}
+
 export class MasterSubscriptionPreviewDto {
   @IsOptional()
   @IsIn(['RENTAL', 'FLEET'])
@@ -86,6 +124,11 @@ export class MasterSubscriptionPreviewDto {
   @Min(1)
   @Max(28)
   anchorDay?: number;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => MasterSubscriptionPreviewProposedDiscountDto)
+  proposedDiscount?: MasterSubscriptionPreviewProposedDiscountDto;
 }
 
 export class MasterSubscriptionActivateDto extends MasterSubscriptionPriceVersionDto {}

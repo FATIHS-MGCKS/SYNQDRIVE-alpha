@@ -21,6 +21,16 @@ import { calculateProration } from './domain/proration-calculator';
 import { PriceVersionAssignabilityService } from './price-version-assignability.service';
 import { SubscriptionPriceAssignmentService } from './subscription-price-assignment.service';
 import { DiscountLifecycleService } from './discount-lifecycle.service';
+import { DiscountKind } from './domain/billing-domain.types';
+import { AppliedDiscountLine } from './domain/discount-calculator';
+import { ResolvedDiscount } from './domain/billing-resolver.types';
+import {
+  DiscountResolverService,
+  PricingResolverService,
+  QuantityResolverService,
+} from './resolvers';
+import { FinancialChangePreview } from './resolvers/pricing-resolver.service';
+import { MasterSubscriptionPreviewProposedDiscountDto } from './dto/master-subscription.dto';
 
 export const MasterSubscriptionAdminErrorCode = {
   ORGANIZATION_NOT_FOUND: 'ORGANIZATION_NOT_FOUND',
@@ -48,6 +58,9 @@ export class BillingSubscriptionAdminService {
     private readonly priceVersionAssignability: PriceVersionAssignabilityService,
     private readonly priceAssignment: SubscriptionPriceAssignmentService,
     private readonly discountLifecycle: DiscountLifecycleService,
+    private readonly pricingResolver: PricingResolverService,
+    private readonly discountResolver: DiscountResolverService,
+    private readonly quantityResolver: QuantityResolverService,
   ) {}
 
   async getContract(organizationId: string) {
@@ -253,18 +266,27 @@ export class BillingSubscriptionAdminService {
       priceVersionId?: string;
       effectiveAt?: Date;
       anchorDay?: number;
+      proposedDiscount?: MasterSubscriptionPreviewProposedDiscountDto;
     },
   ) {
     await this.ensureOrganization(organizationId);
-    const currentPreview = await this.pricePreview.preview(organizationId);
+    const effectiveAt = input.effectiveAt ?? new Date();
     const warnings: string[] = [];
 
-    const [currentTariff, currentVersion] = await Promise.all([
-      currentPreview.tariff,
-      currentPreview.priceVersion,
+    const [currentPreview, quantity, currentDiscounts] = await Promise.all([
+      this.pricePreview.preview(organizationId, { asOf: effectiveAt }),
+      this.quantityResolver.resolveQuantity(organizationId),
+      this.discountResolver.resolveDiscounts(organizationId, { asOf: effectiveAt }),
     ]);
 
-    let proposedPreview = currentPreview;
+    const currentTariff = currentPreview.tariff;
+    const currentVersion = currentPreview.priceVersion;
+
+    let proposedPriceBookId: string | null = currentTariff.priceBookId;
+    let proposedContract:
+      | { priceVersionId: string; priceBookId?: string | null }
+      | undefined;
+
     if (input.priceVersionId) {
       const version = await this.prisma.billingPriceVersion.findUnique({
         where: { id: input.priceVersionId },
@@ -275,11 +297,29 @@ export class BillingSubscriptionAdminService {
       } else if (version.status === 'ARCHIVED') {
         warnings.push('PROPOSED_PRICE_VERSION_ARCHIVED');
       } else {
-        proposedPreview = await this.pricePreview.preview(organizationId);
+        proposedPriceBookId = version.priceBookId;
+        proposedContract = {
+          priceVersionId: input.priceVersionId,
+          priceBookId: version.priceBookId,
+        };
       }
     }
 
-    const effectiveAt = input.effectiveAt ?? new Date();
+    const proposedDiscounts = [...currentDiscounts];
+    if (input.proposedDiscount) {
+      proposedDiscounts.push(this.mapPreviewProposedDiscount(input.proposedDiscount, proposedDiscounts));
+    }
+
+    const financial = await this.pricingResolver.previewFinancialChange({
+      organizationId,
+      billableQuantity: quantity.billableVehicleCount,
+      asOf: effectiveAt,
+      currentDiscounts,
+      proposedContract,
+      proposedDiscounts,
+    });
+    warnings.push(...financial.warnings);
+
     const period = input.effectiveAt
       ? {
           periodStart: effectiveAt,
@@ -299,6 +339,11 @@ export class BillingSubscriptionAdminService {
       },
     });
 
+    const proposedUnitPriceCents =
+      financial.proposed.unitPriceCents ??
+      financial.current.unitPriceCents ??
+      currentPreview.unitPriceCents;
+
     const proration = calculateProration({
       period: {
         periodStart: period.periodStart,
@@ -312,7 +357,7 @@ export class BillingSubscriptionAdminService {
         status: row.status,
         reasonCode: row.reasonCode,
       })),
-      unitPriceCents: proposedPreview.unitPriceCents,
+      unitPriceCents: proposedUnitPriceCents,
     });
 
     const usagePreview = await this.usageSnapshots.preview({
@@ -321,29 +366,47 @@ export class BillingSubscriptionAdminService {
       periodEnd: period.periodEnd,
     });
 
+    const currentDiscountLines = this.mapAppliedDiscountsToPreviewLines(
+      financial.current.appliedDiscounts,
+    );
+    const proposedDiscountLines = this.mapAppliedDiscountsToPreviewLines(
+      financial.proposed.appliedDiscounts,
+    );
+
     return {
       organizationId,
-      mutating: false,
+      mutating: false as const,
+      providerWrites: 'NONE' as const,
+      financialActivation: 'NONE' as const,
       effectiveAt: effectiveAt.toISOString(),
+      financial: this.serializeFinancialChangePreview(financial),
       current: {
         productKey: currentTariff.productKey,
         priceBookId: currentTariff.priceBookId,
         priceVersionId: currentVersion.id,
         priceVersionLabel: currentVersion.versionLabel,
-        quantity: currentPreview.vehicleCount,
-        baseAmountCents: currentPreview.baseAmountCents,
-        amountAfterDiscountCents: currentPreview.amountAfterDiscountCents,
-        discounts: currentPreview.discounts,
+        quantity: quantity.billableVehicleCount,
+        baseAmountCents: financial.current.baseAmountCents ?? currentPreview.baseAmountCents,
+        amountAfterDiscountCents:
+          financial.current.amountAfterDiscountCents ?? currentPreview.amountAfterDiscountCents,
+        totalDiscountCents: financial.current.totalDiscountCents,
+        unitPriceCents: financial.current.unitPriceCents ?? currentPreview.unitPriceCents,
+        discounts: currentDiscountLines.length > 0 ? currentDiscountLines : currentPreview.discounts,
       },
       proposed: {
         productKey: input.productKey ?? currentTariff.productKey,
-        priceVersionId: input.priceVersionId ?? currentVersion.id,
+        priceVersionId: input.priceVersionId ?? financial.proposed.priceVersionId ?? currentVersion.id,
+        priceBookId: proposedPriceBookId,
         anchorDay: input.anchorDay ?? null,
-        quantity: usagePreview.calculatedQuantity,
-        baseAmountCents: usagePreview.subtotalCents,
-        amountAfterDiscountCents: usagePreview.amountAfterDiscountCents,
-        discounts: usagePreview.discounts,
+        quantity: quantity.billableVehicleCount,
+        baseAmountCents: financial.proposed.baseAmountCents ?? usagePreview.subtotalCents,
+        amountAfterDiscountCents:
+          financial.proposed.amountAfterDiscountCents ?? usagePreview.amountAfterDiscountCents,
+        totalDiscountCents: financial.proposed.totalDiscountCents,
+        unitPriceCents: financial.proposed.unitPriceCents ?? proposedUnitPriceCents,
+        discounts: proposedDiscountLines,
       },
+      delta: financial.delta,
       proration: {
         lines: proration.lines,
         proratedBillableQuantity: proration.proratedBillableQuantity,
@@ -351,6 +414,68 @@ export class BillingSubscriptionAdminService {
         snapshotProration: usagePreview.proration,
       },
       warnings: [...warnings, ...currentPreview.warnings, ...usagePreview.warnings],
+    };
+  }
+
+  private mapPreviewProposedDiscount(
+    input: MasterSubscriptionPreviewProposedDiscountDto,
+    existing: ResolvedDiscount[],
+  ): ResolvedDiscount {
+    const maxSort = existing.reduce((max, row) => Math.max(max, row.sortOrder), 0);
+    const kind =
+      input.discountType === 'FIXED_AMOUNT' ? DiscountKind.FIXED_AMOUNT : DiscountKind.PERCENTAGE;
+
+    return {
+      id: 'preview:proposed-discount',
+      source: 'BILLING_DISCOUNT',
+      applicationPhase: 'SUBTOTAL',
+      kind,
+      percentBps: input.percentBps ?? null,
+      fixedAmountCents: input.fixedAmountCents ?? null,
+      currency: input.currency ?? 'EUR',
+      customUnitPriceCents: null,
+      customMonthlyMinimumCents: null,
+      subscriptionItemId: input.subscriptionItemId ?? null,
+      priceBookId: null,
+      priceVersionId: null,
+      reason: input.reason ?? null,
+      validFrom: new Date(input.validFrom),
+      validTo: input.validTo ? new Date(input.validTo) : null,
+      sortOrder: maxSort + 1,
+    };
+  }
+
+  private mapAppliedDiscountsToPreviewLines(
+    lines: AppliedDiscountLine[],
+  ): Array<{ label?: string; amountCents?: number; discountId?: string }> {
+    return lines.map((line) => ({
+      discountId: line.discountId,
+      label: line.reason ?? line.discountId,
+      amountCents: line.appliedAmountCents,
+    }));
+  }
+
+  private serializeFinancialChangePreview(preview: FinancialChangePreview) {
+    const mapSide = (side: FinancialChangePreview['current']) => ({
+      ...side,
+      appliedDiscounts: side.appliedDiscounts.map((line) => ({
+        ...line,
+        validFrom: line.validFrom.toISOString(),
+        validTo: line.validTo ? line.validTo.toISOString() : null,
+      })),
+    });
+
+    return {
+      organizationId: preview.organizationId,
+      mutating: preview.mutating,
+      providerWrites: preview.providerWrites,
+      financialActivation: preview.financialActivation,
+      available: preview.available,
+      resolvedAt: preview.resolvedAt,
+      warnings: preview.warnings,
+      current: mapSide(preview.current),
+      proposed: mapSide(preview.proposed),
+      delta: preview.delta,
     };
   }
 
