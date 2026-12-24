@@ -18,6 +18,8 @@ describe('resolveBaseSubscriptionItemAsOf', () => {
       id: 'item-pre',
       subscriptionId: 'sub-pre',
       organizationId: orgId,
+      priceBookId: null,
+      priceVersionId: null,
       createdAt: new Date('2026-06-01T00:00:00.000Z'),
       validFrom: new Date('2020-01-01'),
       validTo: null,
@@ -31,6 +33,8 @@ describe('resolveBaseSubscriptionItemAsOf', () => {
       id: 'item-post',
       subscriptionId: 'sub-pre',
       organizationId: orgId,
+      priceBookId: null,
+      priceVersionId: null,
       createdAt: new Date('2026-07-02T00:00:00.000Z'),
       validFrom: new Date('2020-01-01'),
       validTo: null,
@@ -50,6 +54,8 @@ describe('resolveBaseSubscriptionItemAsOf', () => {
       id: 'item-1',
       subscriptionId: 'sub-post',
       organizationId: orgId,
+      priceBookId: null,
+      priceVersionId: null,
       createdAt: new Date('2026-06-01T00:00:00.000Z'),
       validFrom: new Date('2020-01-01'),
       validTo: null,
@@ -69,6 +75,8 @@ describe('resolveBaseSubscriptionItemAsOf', () => {
       id: 'item-pre',
       subscriptionId: 'sub-1',
       organizationId: orgId,
+      priceBookId: null,
+      priceVersionId: null,
       createdAt: new Date('2026-06-01T00:00:00.000Z'),
       validFrom: new Date('2020-01-01'),
       validTo: null,
@@ -82,6 +90,8 @@ describe('resolveBaseSubscriptionItemAsOf', () => {
       id: 'item-post',
       subscriptionId: 'sub-1',
       organizationId: orgId,
+      priceBookId: null,
+      priceVersionId: null,
       createdAt: new Date('2026-07-02T00:00:00.000Z'),
       validFrom: new Date('2020-01-01'),
       validTo: null,
@@ -101,6 +111,8 @@ describe('resolveBaseSubscriptionItemAsOf', () => {
       id: 'a',
       subscriptionId: 'sub',
       organizationId: orgId,
+      priceBookId: null,
+      priceVersionId: null,
       createdAt: new Date('2026-05-01T00:00:00.000Z'),
       validFrom: new Date('2020-01-01'),
       validTo: null,
@@ -114,6 +126,8 @@ describe('resolveBaseSubscriptionItemAsOf', () => {
       id: 'b',
       subscriptionId: 'sub',
       organizationId: orgId,
+      priceBookId: null,
+      priceVersionId: null,
       createdAt: new Date('2026-05-15T00:00:00.000Z'),
       validFrom: new Date('2020-01-01'),
       validTo: null,
@@ -134,6 +148,8 @@ describe('resolveBaseSubscriptionItemAsOf', () => {
       id: 'ended-later',
       subscriptionId: 'sub',
       organizationId: orgId,
+      priceBookId: 'book-hist',
+      priceVersionId: 'ver-hist',
       createdAt: new Date('2026-06-01T00:00:00.000Z'),
       validFrom: new Date('2020-01-01'),
       validTo: new Date('2026-07-01T12:00:00.000Z'),
@@ -146,5 +162,7 @@ describe('resolveBaseSubscriptionItemAsOf', () => {
     const db = mockDb([item]);
     const resolved = await resolveBaseSubscriptionItemAsOf(db as any, orgId, asOf);
     expect(resolved?.id).toBe('ended-later');
+    expect(resolved?.priceVersionId).toBe('ver-hist');
+    expect(resolved?.priceBookId).toBe('book-hist');
   });
 });

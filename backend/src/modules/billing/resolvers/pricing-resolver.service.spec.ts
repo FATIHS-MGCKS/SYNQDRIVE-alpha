@@ -13,7 +13,7 @@ import { PricingResolverService } from './pricing-resolver.service';
 describe('PricingResolverService (Prompt 10)', () => {
   const prisma = {
     billingSubscription: { findFirst: jest.fn() },
-    billingSubscriptionItem: { findFirst: jest.fn() },
+    billingSubscriptionItem: { findFirst: jest.fn(), findMany: jest.fn() },
     billingPriceVersion: { findUnique: jest.fn() },
     billingOrganizationPriceOverride: { findFirst: jest.fn() },
     billingQuantityEvent: { findFirst: jest.fn() },
@@ -409,6 +409,113 @@ describe('PricingResolverService (Prompt 10)', () => {
       expect(preview.warnings).toContain('FINANCIAL_PREVIEW_UNAVAILABLE');
       expect(preview.mutating).toBe(false);
       expect(preview.current.amountAfterDiscountCents).toBeNull();
+    });
+  });
+
+  describe('PRICEBOOK_RESOLVER_V2 (SUB-P2-PR-033)', () => {
+    const historicalAsOf = new Date('2026-07-01T10:00:00.000Z');
+
+    const historicalBaseItem = {
+      id: 'ended-later',
+      subscriptionId: 'sub-org-rental',
+      organizationId: 'org-rental',
+      priceBookId: 'book-hist',
+      priceVersionId: 'ver-hist',
+      createdAt: new Date('2026-06-01T00:00:00.000Z'),
+      validFrom: new Date('2020-01-01'),
+      validTo: new Date('2026-07-01T12:00:00.000Z'),
+      subscription: {
+        createdAt: new Date('2026-06-01T00:00:00.000Z'),
+        startedAt: null,
+        endedAt: new Date('2026-07-01T12:00:00.000Z'),
+      },
+    };
+
+    beforeEach(() => {
+      process.env.PRICEBOOK_RESOLVER_V2 = 'true';
+      prisma.billingSubscriptionItem.findMany.mockResolvedValue([historicalBaseItem]);
+      prisma.billingSubscription.findFirst.mockImplementation(
+        ({ where }: { where: { organizationId?: string; id?: string } }) => {
+          const organizationId = where.organizationId ?? 'org-rental';
+          const id = where.id ?? `sub-${organizationId}`;
+          return Promise.resolve({
+            id,
+            organizationId,
+            priceBookId: null,
+            priceVersionId: null,
+          });
+        },
+      );
+      prisma.billingPriceVersion.findUnique.mockImplementation(
+        ({ where }: { where: { id: string } }) => {
+          if (where.id === 'ver-hist') {
+            return Promise.resolve({
+              id: 'ver-hist',
+              priceBookId: 'book-hist',
+              status: BillingPriceVersionStatus.ACTIVE,
+              effectiveFrom: new Date('2026-01-01'),
+              effectiveTo: null,
+            });
+          }
+          return Promise.resolve(null);
+        },
+      );
+    });
+
+    afterEach(() => {
+      delete process.env.PRICEBOOK_RESOLVER_V2;
+    });
+
+    it('matches billable-vehicle as-of base item (historical item, not current ACTIVE row)', async () => {
+      prisma.billingSubscriptionItem.findFirst.mockResolvedValue({
+        id: 'item-current-active',
+        priceBookId: 'book-current',
+        priceVersionId: 'ver-current',
+      });
+
+      const assignment = await service.resolvePriceAssignment('org-rental', {
+        asOf: historicalAsOf,
+      });
+
+      expect(prisma.billingSubscriptionItem.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ organizationId: 'org-rental' }),
+        }),
+      );
+      expect(prisma.billingSubscriptionItem.findFirst).not.toHaveBeenCalled();
+      expect(assignment.source).toBe('SUBSCRIPTION_ITEM_VERSION');
+      expect(assignment.priceVersionId).toBe('ver-hist');
+      expect(assignment.subscriptionItemId).toBe('ended-later');
+    });
+
+    it('scopes as-of resolution to organizationId (org override cannot bypass tenant)', async () => {
+      prisma.billingOrganizationPriceOverride.findFirst.mockImplementation(
+        ({ where }: { where: { organizationId: string } }) => {
+          if (where.organizationId === 'org-other') {
+            return Promise.resolve({
+              id: 'override-other',
+              reason: 'VIP [legacy-backfill:documented]',
+              status: BillingOrgPriceOverrideStatus.ACTIVE,
+            });
+          }
+          return Promise.resolve(null);
+        },
+      );
+      pricebook.getPricingConfiguration.mockResolvedValue({
+        configured: true,
+        priceBook: { id: 'book-default', currency: 'EUR' },
+        activeVersion: { id: 'ver-default', tiers: [] },
+      });
+
+      const assignment = await service.resolvePriceAssignment('org-rental', {
+        asOf: historicalAsOf,
+      });
+
+      expect(assignment.priceVersionId).toBe('ver-hist');
+      expect(assignment.source).not.toBe('LEGACY_MARKED_FALLBACK_DEFAULT');
+      expect(prisma.billingOrganizationPriceOverride.findFirst).not.toHaveBeenCalledWith(
+        expect.objectContaining({ where: { organizationId: 'org-other' } }),
+      );
     });
   });
 

@@ -8,7 +8,15 @@ export type BaseSubscriptionItemAt = {
   id: string;
   subscriptionId: string;
   organizationId: string;
+  priceBookId: string | null;
+  priceVersionId: string | null;
 };
+
+/** SUB-P2-PR-033 — shared temporal base-item authority with billable-vehicle policy (default off). */
+export function isPricebookResolverV2Enabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  const raw = env.PRICEBOOK_RESOLVER_V2;
+  return raw === 'true' || raw === '1';
+}
 
 function isEntityOrdinaryAuthorityAt(entity: { createdAt: Date }, asOf: Date): boolean {
   return entity.createdAt.getTime() <= asOf.getTime();
@@ -52,6 +60,8 @@ export async function resolveBaseSubscriptionItemAsOf(
       id: true,
       subscriptionId: true,
       organizationId: true,
+      priceBookId: true,
+      priceVersionId: true,
       createdAt: true,
       validFrom: true,
       validTo: true,
@@ -87,5 +97,7 @@ export async function resolveBaseSubscriptionItemAsOf(
     id: item.id,
     subscriptionId: item.subscriptionId,
     organizationId: item.organizationId,
+    priceBookId: item.priceBookId,
+    priceVersionId: item.priceVersionId,
   };
 }
