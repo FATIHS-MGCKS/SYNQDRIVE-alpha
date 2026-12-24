@@ -32,9 +32,11 @@ import { VoiceBudgetEnforcementService } from '@modules/voice-protection/voice-b
 import { VoiceBudgetWarningService } from '@modules/voice-protection/voice-budget-warning.service';
 import { VoiceProtectionAuditService } from '@modules/voice-protection/voice-protection-audit.service';
 import { MasterCatalogAdminAuditService } from '@modules/activity-log/master-catalog-admin-audit.service';
+import { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import { MasterVoiceProvisioningAdminAuditService } from '@modules/activity-log/master-voice-provisioning-admin-audit.service';
 
 const noopCatalogAudit = { recordMutation: jest.fn() };
+const noopActivityLog = { findMasterCatalogEntityAuditTimeline: jest.fn() };
 const noopVoiceAudit = { recordProvisioningMutation: jest.fn() };
 
 function expectMfaGuardsOnController(controller: object): void {
@@ -130,6 +132,7 @@ describe('P5-B2 remaining admin MFA coverage — HTTP (real guard)', () => {
         },
         { provide: ProspectsService, useValue: prospects },
         { provide: MasterCatalogAdminAuditService, useValue: noopCatalogAudit },
+        { provide: ActivityLogService, useValue: noopActivityLog },
       ],
     });
     try {

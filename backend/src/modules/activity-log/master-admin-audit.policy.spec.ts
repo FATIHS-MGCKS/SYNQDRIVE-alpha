@@ -49,6 +49,18 @@ describe('master-admin-audit.policy', () => {
       shouldSkipGenericPrivilegedSuccessAudit('POST', '/api/v1/admin/prospects/import'),
     ).toBe(true);
     expect(
+      shouldSkipGenericPrivilegedSuccessAudit('PATCH', '/api/v1/admin/prospects/p1'),
+    ).toBe(true);
+    expect(
+      shouldSkipGenericPrivilegedSuccessAudit('DELETE', '/api/v1/admin/prospects/p1'),
+    ).toBe(true);
+    expect(
+      shouldSkipGenericPrivilegedSuccessAudit(
+        'POST',
+        '/api/v1/admin/prospects/p1/convert',
+      ),
+    ).toBe(true);
+    expect(
       shouldSkipGenericPrivilegedSuccessAudit('PATCH', '/api/v1/admin/insurances/partners/p1'),
     ).toBe(true);
     expect(

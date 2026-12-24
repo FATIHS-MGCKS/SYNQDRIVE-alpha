@@ -35,6 +35,9 @@ import {
   UpdateProspectDto,
 } from './dto';
 import { ImportProspectsValidationPipe } from './dto/import-prospects-validation.pipe';
+import { ActivityLogService } from '@modules/activity-log/activity-log.service';
+import { MasterAdminAuditAction } from '@modules/activity-log/master-admin-audit.contract';
+import { PaginationParams } from '@shared/utils/pagination';
 
 type AuthedRequest = CatalogAdminAuditRequest;
 
@@ -46,6 +49,7 @@ export class ProspectsController {
   constructor(
     private readonly prospectsService: ProspectsService,
     private readonly catalogAudit: MasterCatalogAdminAuditService,
+    private readonly activityLogService: ActivityLogService,
   ) {}
 
   @Get()
@@ -154,10 +158,17 @@ export class ProspectsController {
 
   @Get(':id/activity')
   @RequireMasterProspectsPermission(P.READ)
-  async getActivityLog(@Param('id') id: string) {
+  async getActivityLog(
+    @Param('id') id: string,
+    @Query() query: PaginationParams,
+  ) {
     const prospect = await this.prospectsService.findById(id);
-    if (!prospect) return null;
-    return { lastContactedAt: prospect.lastContactedAt, notes: prospect.notes };
+    if (!prospect) throw new NotFoundException('Prospect not found');
+    return this.activityLogService.findMasterCatalogEntityAuditTimeline({
+      ...query,
+      entityId: id,
+      catalogAuditAction: MasterAdminAuditAction.MASTER_PROSPECT_CATALOG_MUTATION,
+    });
   }
 
   @Get(':id/contacts')

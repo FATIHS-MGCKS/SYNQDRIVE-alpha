@@ -7,7 +7,10 @@ import {
   PaginationParams,
 } from '@shared/utils/pagination';
 import { normalizeActivityLogForExport } from './audit-envelope.util';
-import { MASTER_ADMIN_AUDIT_DOMAIN } from './master-admin-audit.contract';
+import {
+  MASTER_ADMIN_AUDIT_DOMAIN,
+  type MasterAdminAuditActionCode,
+} from './master-admin-audit.contract';
 import { activityLogTenantScopeExcludesMasterAdmin } from './activity-log-tenant-scope.util';
 
 const ACTION_DISPLAY: Record<string, string> = {
@@ -306,6 +309,47 @@ export class ActivityLogService {
     const actor = row.actor.name || row.actor.email || 'System';
     const target = row.target.entityType + (row.target.entityId ? ` ${row.target.entityId.slice(0, 8)}` : '');
     return `${actor} — ${row.action} — ${target}`;
+  }
+
+  /**
+   * Timeline for a single catalog entity (e.g. prospect id) from semantic
+   * `MASTER_*_CATALOG_MUTATION` rows persisted to activity_log.
+   */
+  async findMasterCatalogEntityAuditTimeline(
+    params: PaginationParams & {
+      entityId: string;
+      catalogAuditAction: MasterAdminAuditActionCode;
+    },
+  ) {
+    const { skip, take } = parsePagination(params);
+    const where: Prisma.ActivityLogWhereInput = {
+      entityId: params.entityId,
+      AND: [
+        {
+          metaJson: {
+            path: ['auditAction'],
+            equals: params.catalogAuditAction,
+          },
+        },
+      ],
+    };
+
+    const [data, total] = await Promise.all([
+      this.prisma.activityLog.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          user: { select: { id: true, name: true, email: true } },
+          organization: { select: { id: true, companyName: true } },
+        },
+      }),
+      this.prisma.activityLog.count({ where }),
+    ]);
+
+    const mapped = data.map((entry) => this.mapAuditListRow(entry));
+    return buildPaginatedResult(mapped, total, params);
   }
 
   async getRecentActivity(limit: number = 20) {

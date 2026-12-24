@@ -6,6 +6,7 @@ import { MasterProspectsPermissionGuard } from '@shared/auth/master-prospects-pe
 import { PlatformPermissionService } from '@modules/users/platform-permissions/platform-permission.service';
 import { PLATFORM_PERMISSION_JWT_VALUES } from '@modules/users/platform-permissions/platform-permission.constants';
 import { MasterCatalogAdminAuditService } from '@modules/activity-log/master-catalog-admin-audit.service';
+import { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
 
@@ -34,6 +35,10 @@ describe('ProspectsController — platform permission HTTP', () => {
         {
           provide: MasterCatalogAdminAuditService,
           useValue: { recordMutation: jest.fn() },
+        },
+        {
+          provide: ActivityLogService,
+          useValue: { findMasterCatalogEntityAuditTimeline: jest.fn() },
         },
       ],
     })
