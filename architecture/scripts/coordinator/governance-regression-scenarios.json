@@ -1,0 +1,67 @@
+{
+  "description": "Non-mutating regression fixtures for coordinator governance review-integrity rules (CG-V1.4).",
+  "scenarios": [
+    {
+      "id": "RI-01-false-pass-blocking",
+      "artifact": {
+        "verdict": "PASS",
+        "blocking_findings": [{ "id": "F1", "severity": "BLOCKING", "status": "OPEN" }]
+      },
+      "expect_valid": false,
+      "reason": "PASS with open BLOCKING finding"
+    },
+    {
+      "id": "RI-02-complete-pass",
+      "artifact": {
+        "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000001",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "expect_valid": true,
+      "reason": "Minimal complete attestation"
+    },
+    {
+      "id": "RI-03-missing-head-sha",
+      "artifact": {
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000002",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "expect_valid": false,
+      "reason": "Missing reviewed_head_sha"
+    },
+    {
+      "id": "RI-04-invalid-head-sha",
+      "artifact": {
+        "reviewed_head_sha": "short",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000003",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "expect_valid": false,
+      "reason": "reviewed_head_sha must be 40 hex chars"
+    },
+    {
+      "id": "RI-05-stale-head",
+      "artifact": {
+        "reviewed_head_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "reviewer_agent_id": "bc-00000000-0000-5000-8000-000000000004",
+        "reviewer_model": "cursor-grok-4.7-high",
+        "verdict": "PASS",
+        "blocking_findings": [],
+        "independence_attestation": true
+      },
+      "current_pr_head_sha": "cccccccccccccccccccccccccccccccccccccccc",
+      "expect_valid": false,
+      "expect_stale": true,
+      "reason": "Reviewed HEAD older than current PR HEAD"
+    }
+  ]
+}
