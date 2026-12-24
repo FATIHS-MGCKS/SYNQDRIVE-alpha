@@ -31,6 +31,8 @@ describe('ProspectsService — admin CRUD wiring', () => {
     createdByUserId: null,
     updatedByUserId: null,
     legacyCanonicalBackfilledAt: null,
+    archivedAt: null,
+    archivedByUserId: null,
     createdAt: new Date('2026-01-01'),
     updatedAt: new Date('2026-01-02'),
   };
@@ -41,8 +43,10 @@ describe('ProspectsService — admin CRUD wiring', () => {
       findMany: jest.Mock;
       count: jest.Mock;
       findUnique: jest.Mock;
+      findFirst: jest.Mock;
       updateMany: jest.Mock;
       update: jest.Mock;
+      delete: jest.Mock;
     };
   };
 
@@ -52,8 +56,10 @@ describe('ProspectsService — admin CRUD wiring', () => {
         findMany: jest.fn(),
         count: jest.fn(),
         findUnique: jest.fn(),
+        findFirst: jest.fn(),
         updateMany: jest.fn(),
         update: jest.fn(),
+        delete: jest.fn(),
       },
     };
 
@@ -69,7 +75,7 @@ describe('ProspectsService — admin CRUD wiring', () => {
       { ...baseRow, id: 'p-2' },
       { ...baseRow, id: 'p-1' },
     ];
-    prisma.prospect.findUnique.mockResolvedValueOnce({
+    prisma.prospect.findFirst.mockResolvedValueOnce({
       id: 'p-9',
       createdAt: new Date('2026-02-01'),
     });
@@ -90,23 +96,63 @@ describe('ProspectsService — admin CRUD wiring', () => {
 
   it('updateFromDto throws LOCK_VERSION_CONFLICT when version mismatches', async () => {
     prisma.prospect.updateMany.mockResolvedValueOnce({ count: 0 });
-    prisma.prospect.findUnique.mockResolvedValueOnce(baseRow);
+    prisma.prospect.findFirst.mockResolvedValueOnce(baseRow);
 
     await expect(
       service.updateFromDto('p-1', { lockVersion: 1, notes: 'x' }),
     ).rejects.toBeInstanceOf(ConflictException);
     expect(prisma.prospect.updateMany).toHaveBeenCalledWith({
-      where: { id: 'p-1', lockVersion: 1 },
+      where: { id: 'p-1', lockVersion: 1, archivedAt: null },
       data: expect.objectContaining({ notes: 'x', lockVersion: { increment: 1 } }),
     });
   });
 
   it('updateFromDto throws NotFoundException when prospect missing', async () => {
     prisma.prospect.updateMany.mockResolvedValueOnce({ count: 0 });
-    prisma.prospect.findUnique.mockResolvedValueOnce(null);
+    prisma.prospect.findFirst.mockResolvedValueOnce(null);
 
     await expect(
       service.updateFromDto('missing', { lockVersion: 0, notes: 'x' }),
     ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('deleteAdmin archives active prospect and sets archivedByUserId', async () => {
+    const archivedAt = new Date('2026-06-02T12:00:00.000Z');
+    jest.useFakeTimers({ now: archivedAt });
+    prisma.prospect.findUnique.mockResolvedValueOnce({ ...baseRow, archivedAt: null });
+    prisma.prospect.update.mockResolvedValueOnce({
+      ...baseRow,
+      archivedAt,
+      archivedByUserId: 'user-a',
+    });
+
+    const result = await service.deleteAdmin('p-1', 'user-a');
+
+    expect(result.id).toBe('p-1');
+    expect(prisma.prospect.update).toHaveBeenCalledWith({
+      where: { id: 'p-1' },
+      data: { archivedAt, archivedByUserId: 'user-a' },
+    });
+    expect(prisma.prospect.delete).not.toHaveBeenCalled();
+    jest.useRealTimers();
+  });
+
+  it('deleteAdmin is idempotent and preserves original archivedAt', async () => {
+    const originalArchived = new Date('2026-01-15T00:00:00.000Z');
+    prisma.prospect.findUnique.mockResolvedValueOnce({
+      ...baseRow,
+      archivedAt: originalArchived,
+      archivedByUserId: 'first-user',
+    });
+
+    const result = await service.deleteAdmin('p-1', 'second-user');
+
+    expect(result.id).toBe('p-1');
+    expect(prisma.prospect.update).not.toHaveBeenCalled();
+  });
+
+  it('deleteAdmin throws NotFoundException when id missing', async () => {
+    prisma.prospect.findUnique.mockResolvedValueOnce(null);
+    await expect(service.deleteAdmin('missing')).rejects.toBeInstanceOf(NotFoundException);
   });
 });

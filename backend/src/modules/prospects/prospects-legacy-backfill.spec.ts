@@ -30,6 +30,8 @@ describe('ProspectsService.backfillLegacyCanonicalProjections', () => {
     createdByUserId: null,
     updatedByUserId: null,
     legacyCanonicalBackfilledAt: null,
+    archivedAt: null,
+    archivedByUserId: null,
     createdAt: new Date(),
     updatedAt: new Date(),
     companyIdentity: null,

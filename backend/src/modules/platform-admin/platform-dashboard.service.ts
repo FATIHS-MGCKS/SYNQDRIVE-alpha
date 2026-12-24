@@ -615,7 +615,7 @@ export class PlatformDashboardService implements OnModuleInit {
     const [activeOrganizations, totalUsers, totalProspects, billing] = await Promise.all([
       this.prisma.organization.count({ where: { status: OrganizationStatus.ACTIVE } }),
       this.prisma.user.count(),
-      this.prisma.prospect.count(),
+      this.prisma.prospect.count({ where: { archivedAt: null } }),
       this.billingAdmin.getOverview(),
     ]);
     return {

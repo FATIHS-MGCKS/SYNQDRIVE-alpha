@@ -17,6 +17,8 @@ import {
 } from './dto/prospect-response.dto';
 import type { UpdateProspectDto } from './dto/update-prospect.dto';
 
+const ACTIVE_PROSPECT_WHERE = { archivedAt: null } satisfies Prisma.ProspectWhereInput;
+
 const PROSPECT_DETAIL_INCLUDE = {
   companyIdentity: true,
   locations: { orderBy: [{ isPrimary: 'desc' as const }, { createdAt: 'asc' as const }] },
@@ -64,8 +66,8 @@ export class ProspectsService {
     const where = this.buildListWhere(query);
 
     if (query.cursor) {
-      const anchor = await this.prisma.prospect.findUnique({
-        where: { id: query.cursor },
+      const anchor = await this.prisma.prospect.findFirst({
+        where: { id: query.cursor, ...ACTIVE_PROSPECT_WHERE },
         select: { id: true, createdAt: true },
       });
       const cursorWhere: Prisma.ProspectWhereInput = anchor
@@ -120,8 +122,8 @@ export class ProspectsService {
   }
 
   async findDetailById(id: string): Promise<ProspectDetailDto | null> {
-    const row = await this.prisma.prospect.findUnique({
-      where: { id },
+    const row = await this.prisma.prospect.findFirst({
+      where: { id, ...ACTIVE_PROSPECT_WHERE },
       include: PROSPECT_DETAIL_INCLUDE,
     });
     return row ? ProspectDetailDto.fromAggregate(row) : null;
@@ -129,7 +131,7 @@ export class ProspectsService {
 
   /** Legacy flat row for convert/activity helpers. */
   async findById(id: string): Promise<Prospect | null> {
-    return this.prisma.prospect.findUnique({ where: { id } });
+    return this.prisma.prospect.findFirst({ where: { id, ...ACTIVE_PROSPECT_WHERE } });
   }
 
   async createFromDto(
@@ -151,24 +153,31 @@ export class ProspectsService {
     if (dto.lockVersion !== undefined) {
       const manyData = this.updateManyInputFromDto(dto, actorUserId);
       const updated = await this.prisma.prospect.updateMany({
-        where: { id, lockVersion: dto.lockVersion },
+        where: { id, lockVersion: dto.lockVersion, ...ACTIVE_PROSPECT_WHERE },
         data: { ...manyData, lockVersion: { increment: 1 } },
       });
       if (updated.count === 0) {
-        const exists = await this.prisma.prospect.findUnique({ where: { id } });
+        const exists = await this.prisma.prospect.findFirst({
+          where: { id, ...ACTIVE_PROSPECT_WHERE },
+        });
         if (!exists) throw new NotFoundException('Prospect not found');
         throw new ConflictException({
           code: 'LOCK_VERSION_CONFLICT',
           message: 'Prospect lockVersion does not match',
         });
       }
-      const row = await this.prisma.prospect.findUnique({
-        where: { id },
+      const row = await this.prisma.prospect.findFirst({
+        where: { id, ...ACTIVE_PROSPECT_WHERE },
         include: PROSPECT_DETAIL_INCLUDE,
       });
       if (!row) throw new NotFoundException('Prospect not found');
       return ProspectDetailDto.fromAggregate(row);
     }
+
+    const active = await this.prisma.prospect.findFirst({
+      where: { id, ...ACTIVE_PROSPECT_WHERE },
+    });
+    if (!active) throw new NotFoundException('Prospect not found');
 
     const data = this.updateInputFromDto(dto, actorUserId);
     try {
@@ -189,9 +198,20 @@ export class ProspectsService {
     }
   }
 
-  async deleteAdmin(id: string): Promise<ProspectListItemDto> {
-    const deleted = await this.prisma.prospect.delete({ where: { id } });
-    return ProspectListItemDto.fromProspect(deleted);
+  async deleteAdmin(id: string, actorUserId?: string): Promise<ProspectListItemDto> {
+    const existing = await this.prisma.prospect.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Prospect not found');
+    if (existing.archivedAt) {
+      return ProspectListItemDto.fromProspect(existing);
+    }
+    const archived = await this.prisma.prospect.update({
+      where: { id },
+      data: {
+        archivedAt: new Date(),
+        archivedByUserId: actorUserId ?? null,
+      },
+    });
+    return ProspectListItemDto.fromProspect(archived);
   }
 
   async importRows(rows: ImportProspectRowDto[]): Promise<{ count: number }> {
@@ -202,7 +222,7 @@ export class ProspectsService {
   }
 
   private buildListWhere(query: ListProspectsQueryDto): Prisma.ProspectWhereInput {
-    const where: Prisma.ProspectWhereInput = {};
+    const where: Prisma.ProspectWhereInput = { ...ACTIVE_PROSPECT_WHERE };
     if (query.status) where.status = query.status;
     if (query.priority) where.priority = query.priority;
     if (query.businessType) where.businessType = query.businessType;
@@ -284,9 +304,10 @@ export class ProspectsService {
   }
 
   async convertToOrganization(prospectId: string): Promise<{ organizationId: string }> {
-    const prospect = await this.prisma.prospect.findUniqueOrThrow({
-      where: { id: prospectId },
+    const prospect = await this.prisma.prospect.findFirst({
+      where: { id: prospectId, ...ACTIVE_PROSPECT_WHERE },
     });
+    if (!prospect) throw new NotFoundException('Prospect not found');
     if (prospect.status === 'CONVERTED') {
       throw new NotFoundException('Prospect already converted');
     }
