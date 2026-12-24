@@ -5,7 +5,13 @@
 | Unit | PRS-U-P3-008 |
 | Branch | `cursor/prs-p3-u008-contacts-locations-subresources-539b` |
 | Base | `5de54891f3260ff58be4dead0759cda49256eb25` |
+| Status | **MERGED** on `main` @ `fcf825970b45dd4cd51bf41bd7ac5866f52786d4` (2026-12-24 Europe/Berlin); certified PR HEAD `4a560b3f6d41839bb49fabba313f9af2a05d89d0` |
+| PR | [#2909](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2909) |
 | Owner OD | PRS-OD-006 (hybrid detail consumes shared API), PRS-OD-008 (platform-global) |
+
+## Merge attestation (independent review)
+
+Final independent architecture/security review **PASS** (Grok 4.7, reviewer `bc-1e32e256`, exact HEAD `4a560b3f6`) — Project Prospects Center Agent Store: [`docs/prs-u008-final-independent-review-grok47.md`](/cursor/stores/bc-01a29df8-8b32-777a-a998-fee2744b6add/docs/prs-u008-final-independent-review-grok47.md). Not copied into repo; coordinator-owned attestation artifact.
 
 ## Scope delivered
 
@@ -44,9 +50,9 @@ cd backend && npx jest src/modules/prospects/prospects-subresources.service.spec
   --runInBand --no-coverage
 ```
 
-## Independent review
+## Independent review (implementation PR)
 
-**Not attested in this PR** — distinct Grok 4.7 review required per coordinator gate.
+**Not self-attested in implementation PR** — distinct Grok 4.7 review recorded in Project store (see § Merge attestation).
 
 ## i18n
 
