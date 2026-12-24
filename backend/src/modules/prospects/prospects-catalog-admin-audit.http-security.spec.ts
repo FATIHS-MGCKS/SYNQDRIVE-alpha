@@ -8,6 +8,7 @@ import { StepUpGuard } from '@shared/auth/step-up.guard';
 import { MasterAdminAuditService } from '@modules/activity-log/master-admin-audit.service';
 import { MasterAdminAuditAction } from '@modules/activity-log/master-admin-audit.contract';
 import { MasterCatalogAdminAuditService } from '@modules/activity-log/master-catalog-admin-audit.service';
+import { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import { MasterAdminPrivilegedAuditInterceptor } from '@shared/interceptors/master-admin-privileged-audit.interceptor';
 import { GlobalExceptionFilter } from '@shared/filters/global-exception.filter';
 import { createMasterAdminAuthGuard } from '@shared/auth/testing/master-admin-mfa-http.integration.harness';
@@ -57,6 +58,10 @@ describe('ProspectsController — catalog semantic admin audit HTTP', () => {
         MasterCatalogAdminAuditService,
         { provide: MasterAdminAuditService, useValue: masterAdminAudit },
         { provide: ProspectsService, useValue: prospects },
+        {
+          provide: ActivityLogService,
+          useValue: { findMasterCatalogEntityAuditTimeline: jest.fn() },
+        },
         ImportProspectsValidationPipe,
         ProspectImportCrmGuardPipe,
         ProspectUpdateCrmGuardPipe,
@@ -101,6 +106,63 @@ describe('ProspectsController — catalog semantic admin audit HTTP', () => {
           entityId: prospectId,
           httpStatus: 201,
           metadata: expect.objectContaining({ operation: 'CREATE', resource: 'prospect' }),
+        }),
+      );
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('records UPDATE semantic audit with updated field names', async () => {
+    const app = await createApp();
+    try {
+      await request(app.getHttpServer())
+        .patch(`/api/v1/admin/prospects/${prospectId}`)
+        .set('Authorization', 'Bearer master-token')
+        .send({ companyName: 'Acme Updated', status: 'CONTACTED' })
+        .expect(200);
+      expect(masterAdminAudit.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          auditAction: MasterAdminAuditAction.MASTER_PROSPECT_CATALOG_MUTATION,
+          metadata: expect.objectContaining({ operation: 'UPDATE' }),
+          changeSummary: expect.stringContaining('companyName'),
+        }),
+      );
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('records DELETE semantic audit', async () => {
+    const app = await createApp();
+    try {
+      await request(app.getHttpServer())
+        .delete(`/api/v1/admin/prospects/${prospectId}`)
+        .set('Authorization', 'Bearer master-token')
+        .expect(200);
+      expect(masterAdminAudit.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          auditAction: MasterAdminAuditAction.MASTER_PROSPECT_CATALOG_MUTATION,
+          metadata: expect.objectContaining({ operation: 'DELETE' }),
+        }),
+      );
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('records IMPORT semantic audit with import count', async () => {
+    const app = await createApp();
+    try {
+      await request(app.getHttpServer())
+        .post('/api/v1/admin/prospects/import')
+        .set('Authorization', 'Bearer master-token')
+        .send([validCreateBody, validCreateBody])
+        .expect(201);
+      expect(masterAdminAudit.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          entityId: 'prospect_import',
+          metadata: expect.objectContaining({ operation: 'IMPORT', importCount: 2 }),
         }),
       );
     } finally {

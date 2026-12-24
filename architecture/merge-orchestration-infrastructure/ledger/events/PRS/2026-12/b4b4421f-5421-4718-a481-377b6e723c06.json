@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b4b4421f-5421-4718-a481-377b6e723c06",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-24T00:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P3-U007",
+      "2026-12-24",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "branch `cursor/prs-p3-u007-audit-activity-log-parity-539b`",
+      "unit **PRS-U-P3-007**; `GET /admin/prospects/:id/activity` → `MASTER_PROSPECT_CATALOG_MUTATION` activity_log timeline",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "activity-log.service.ts · prospects.controller.ts",
+      "[`P3_U007_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P3_U007_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P3-008 contacts/locations sub-resources"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P3_U007_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/prospects/prospects.controller.ts",
+    "backend/src/modules/activity-log/activity-log.service.ts"
+  ]
+}

@@ -2,6 +2,7 @@
 
 | When (UTC) | Unit | Change | Expected effect | Validation |
 |------------|------|--------|-----------------|------------|
+| 2026-12-24 | PRS-U-P3-007 | `GET …/:id/activity` returns paginated `MASTER_PROSPECT_CATALOG_MUTATION` activity_log timeline; activity-log query helper; catalog audit HTTP coverage extended. | Closes PRS-F-018 stub; parity with MA catalog semantic audit rows. | Jest activity + catalog audit specs |
 | 2026-12-23 | PRS-U-P3-006 | Option B: per-route MA MFA metadata only (`MASTER_PLATFORM_SETTINGS` on all mutations); delegate MFA deferred. | P5-B2 Prospects row alignment; no IAM delegate flag in this unit. | `prospects-mfa-catalog.metadata.spec.ts`; remaining-MFA Prospects cases |
 | 2026-12-23 | PRS-U-P3-004-F2 | Additive archive columns + `deleteAdmin` soft-archive; active-read filters; dashboard non-archived count. | DELETE matches API_CONTRACT soft-delete; research child rows retained. | Jest unit/HTTP/static/migration; optional disposable PG |
 | 2026-12-23 | PRS-U-P3-005 | Five `PlatformPermissionKey` prospects values + `MasterProspectsPermissionGuard` route map; USR consumer evidence. | Delegated MA operators can access `/admin/prospects` with least privilege; `MASTER_ADMIN` bypass preserved. | Jest guard + HTTP specs; migration additive |
