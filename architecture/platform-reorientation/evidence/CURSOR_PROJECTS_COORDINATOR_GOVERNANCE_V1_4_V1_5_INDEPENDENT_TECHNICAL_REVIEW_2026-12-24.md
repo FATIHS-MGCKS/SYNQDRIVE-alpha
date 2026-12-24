@@ -1,5 +1,7 @@
 # Independent technical review — Coordinator Amendment V1.4 (review integrity) + V1.5 (scope companions)
 
+> **HISTORICAL — not a merge gate after post-remediation HEAD movement.** Preserved per CG145 Owner instruction @ `1372dbf75b6b24cd972597540b529570798d7850`. Renewed attestation required on final remediation HEAD (§30.9).
+
 | Field | Value |
 |-------|-------|
 | **Date (UTC)** | 2026-12-24 |

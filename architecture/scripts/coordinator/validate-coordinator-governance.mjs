@@ -1,12 +1,7 @@
 #!/usr/bin/env node
 /**
- * Coordinator governance document validator + review-integrity regression scenarios.
+ * Coordinator governance document validator + CG-V1.4 review-integrity regression.
  * Dependency-free: Node.js standard library only.
- *
- * Usage:
- *   node architecture/scripts/coordinator/validate-coordinator-governance.mjs [--repo-root PATH]
- *   node architecture/scripts/coordinator/validate-coordinator-governance.mjs --regression
- *   node architecture/scripts/coordinator/validate-coordinator-governance.mjs --self-test
  */
 
 import fs from 'node:fs';
@@ -17,6 +12,18 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const SHA40 = /^[0-9a-f]{40}$/i;
+const AGENT_ID =
+  /^(bc-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|HUMAN_OWNER|SAME_AS_IMPLEMENTER)$/i;
+const VERDICTS = new Set(['PASS', 'HOLD', 'FAIL']);
+const KNOWN_MODEL_PREFIXES = [
+  'cursor-grok-4.7',
+  'cursor-grok-4.6',
+  'composer-2.5',
+  'claude-',
+  'gpt-',
+  'gemini-',
+  'HUMAN_OWNER',
+];
 
 function findRepoRoot(startDir) {
   let dir = path.resolve(startDir);
@@ -44,41 +51,151 @@ function fail(errors) {
   process.exit(1);
 }
 
-function assertReviewAttestation(artifact, currentPrHeadSha) {
+function normalizeId(id) {
+  if (id == null || id === '') return null;
+  const s = String(id).trim();
+  if (s.toUpperCase() === 'N/A') return null;
+  return s;
+}
+
+function isKnownModel(model) {
+  if (!model) return false;
+  const m = String(model).trim();
+  if (m === 'HUMAN_OWNER') return true;
+  if (m === 'UNKNOWN') return false;
+  return KNOWN_MODEL_PREFIXES.some((p) => m.startsWith(p));
+}
+
+function validateBlockingFindingsShape(blockingFindings) {
   const errors = [];
-  const head = artifact.reviewed_head_sha;
-  if (!head || !SHA40.test(head)) {
-    errors.push('reviewed_head_sha missing or not 40-char hex');
+  if (blockingFindings === undefined || blockingFindings === null) {
+    errors.push('blocking_findings missing');
+    return { ok: false, errors, openBlocking: false };
   }
-  if (!artifact.reviewer_agent_id) {
-    errors.push('reviewer_agent_id missing');
+  if (!Array.isArray(blockingFindings)) {
+    errors.push('blocking_findings must be an array');
+    return { ok: false, errors, openBlocking: false };
   }
-  if (!artifact.reviewer_model) {
-    errors.push('reviewer_model missing');
+  for (let i = 0; i < blockingFindings.length; i++) {
+    const f = blockingFindings[i];
+    if (!f || typeof f !== 'object') {
+      errors.push(`blocking_findings[${i}] must be an object`);
+      continue;
+    }
+    if (!f.id) errors.push(`blocking_findings[${i}].id missing`);
+    if (!f.severity) errors.push(`blocking_findings[${i}].severity missing`);
+    if (!f.status) errors.push(`blocking_findings[${i}].status missing`);
   }
-  if (!['PASS', 'HOLD', 'FAIL'].includes(artifact.verdict)) {
-    errors.push('verdict must be PASS|HOLD|FAIL');
-  }
-  const blockingOpen =
-    Array.isArray(artifact.blocking_findings) &&
-    artifact.blocking_findings.some(
-      (f) =>
-        f &&
-        String(f.severity || '').toUpperCase() === 'BLOCKING' &&
-        String(f.status || 'OPEN').toUpperCase() !== 'CLOSED',
-    );
-  if (artifact.verdict === 'PASS' && blockingOpen) {
-    errors.push('PASS invalid with open BLOCKING findings');
-  }
-  if (artifact.independence_attestation !== true) {
-    errors.push('independence_attestation must be true');
-  }
+  const openBlocking = blockingFindings.some(
+    (f) =>
+      f &&
+      String(f.severity || '').toUpperCase() === 'BLOCKING' &&
+      !['CLOSED', 'WAIVED'].includes(String(f.status || '').toUpperCase()),
+  );
+  return { ok: errors.length === 0, errors, openBlocking };
+}
+
+/**
+ * @returns {{ state: 'VALID'|'INVALID'|'UNKNOWN'|'REVIEW_REQUIRED', reasons: string[], stale: boolean }}
+ */
+function classifyReviewArtifact(artifact, currentPrHeadSha) {
+  const reasons = [];
   let stale = false;
+
+  if (!artifact || typeof artifact !== 'object') {
+    return { state: 'INVALID', reasons: ['artifact not an object'], stale };
+  }
+
+  const head = artifact.reviewed_head_sha;
+  const implementer = normalizeId(artifact.implementer_agent_id);
+  const remediation = normalizeId(artifact.remediation_agent_id);
+  const reviewer = normalizeId(artifact.reviewer_agent_id);
+  const model = artifact.reviewer_model ? String(artifact.reviewer_model).trim() : null;
+  const verdict = artifact.verdict ? String(artifact.verdict).toUpperCase() : null;
+
+  if (!head) reasons.push('reviewed_head_sha missing');
+  else if (!SHA40.test(head)) reasons.push('reviewed_head_sha not 40-char hex');
+  if (!reviewer) reasons.push('reviewer_agent_id missing or N/A');
+  if (!model) reasons.push('reviewer_model missing');
+  if (!verdict || !VERDICTS.has(verdict)) reasons.push('verdict must be PASS|HOLD|FAIL');
+
+  const bf = validateBlockingFindingsShape(artifact.blocking_findings);
+  reasons.push(...bf.errors);
+
+  if (artifact.independence_attestation !== true) {
+    reasons.push('independence_attestation must be true');
+  }
+
+  if (verdict === 'PASS' && bf.openBlocking) {
+    reasons.push('PASS invalid with open BLOCKING findings');
+  }
+
+  if (implementer && reviewer && implementer.toLowerCase() === reviewer.toLowerCase()) {
+    reasons.push('reviewer_agent_id must differ from implementer_agent_id (self-review)');
+  }
+  if (
+    remediation &&
+    remediation.toUpperCase() !== 'SAME_AS_IMPLEMENTER' &&
+    reviewer &&
+    remediation.toLowerCase() === reviewer.toLowerCase()
+  ) {
+    reasons.push('reviewer_agent_id must differ from remediation_agent_id');
+  }
+
+  if (
+    artifact.independence_attestation === true &&
+    implementer &&
+    reviewer &&
+    implementer.toLowerCase() === reviewer.toLowerCase()
+  ) {
+    reasons.push('self-declared independence without distinct reviewer execution');
+  }
+
   if (currentPrHeadSha && head && SHA40.test(head) && head.toLowerCase() !== currentPrHeadSha.toLowerCase()) {
     stale = true;
-    errors.push('reviewed_head_sha does not match current PR HEAD (stale review)');
+    reasons.push('reviewed_head_sha does not match current PR HEAD (stale)');
   }
-  return { valid: errors.length === 0, errors, stale };
+
+  const missingImplementer = !implementer && verdict === 'PASS';
+  if (missingImplementer) reasons.push('implementer_agent_id missing on PASS attestation');
+
+  const modelUnknown = model === 'UNKNOWN' || (model && !isKnownModel(model));
+
+  const invalidNeedles = [
+    'PASS invalid',
+    'must differ from implementer',
+    'must differ from remediation',
+    'verdict must',
+    'blocking_findings must be an array',
+    'not 40-char hex',
+    'stale',
+    'self-declared independence',
+    'independence_attestation must',
+  ];
+  const reviewNeedles = [
+    'missing',
+    'N/A',
+    'blocking_findings[',
+    'authenticity not mechanical',
+  ];
+
+  if (modelUnknown) {
+    reasons.push('reviewer_model authenticity not mechanical (UNKNOWN or unlisted slug)');
+  }
+
+  if (reasons.some((r) => invalidNeedles.some((n) => r.includes(n)))) {
+    return { state: 'INVALID', reasons, stale };
+  }
+
+  if (reasons.some((r) => reviewNeedles.some((n) => r.includes(n))) || modelUnknown) {
+    return { state: 'REVIEW_REQUIRED', reasons, stale };
+  }
+
+  if (reasons.length > 0) {
+    return { state: 'REVIEW_REQUIRED', reasons, stale };
+  }
+
+  return { state: 'VALID', reasons: [], stale };
 }
 
 function validateCoordinatorDoc(repoRoot) {
@@ -97,14 +214,25 @@ function validateCoordinatorDoc(repoRoot) {
   if (doc.includes('Amendment V1.3 (model policy):** `PROPOSED`')) {
     errors.push('Stale V1.3 PROPOSED header must be removed');
   }
-  if (!doc.includes('## 30. Independent review evidence integrity')) {
-    errors.push('Missing §30 (V1.4 review integrity)');
+  const requiredSections = [
+    '## 30. Independent review evidence integrity',
+    '## 31. Scope classification T0 / T1 / T2',
+    '## 33. Coordinator operational requirements A–M',
+    '## 34. P4 / P5 / P5.1',
+    '## 35. Repository vs platform store',
+    '## 36. Incident replay index #2900–#2909',
+  ];
+  for (const sec of requiredSections) {
+    if (!doc.includes(sec)) errors.push(`Missing section: ${sec}`);
   }
-  if (!doc.includes('## 31. Unit scope and mandatory same-PR companions')) {
-    errors.push('Missing §31 (V1.5 scope companions)');
+  if (!doc.includes('**T0**') || !doc.includes('**T1**') || !doc.includes('**T2**')) {
+    errors.push('§31 must define T0/T1/T2 tiers');
   }
   if (!doc.includes('companion_scope_globs')) {
     errors.push('§31 must document companion_scope_globs');
+  }
+  if (!doc.includes('≥22')) {
+    errors.push('§30.11 must require ≥22 regression scenarios');
   }
   if (!agents.includes('V1.4 (review integrity)')) {
     errors.push('AGENTS.md must reference V1.4 review integrity');
@@ -112,54 +240,129 @@ function validateCoordinatorDoc(repoRoot) {
   if (!agents.includes('V1.5 (scope companion handling)')) {
     errors.push('AGENTS.md must reference V1.5 scope companions');
   }
+  if (!agents.includes('T0/T1/T2')) {
+    errors.push('AGENTS.md must reference T0/T1/T2 scope tiers');
+  }
+
+  const scenariosPath = path.join(__dirname, 'governance-regression-scenarios.json');
+  if (fs.existsSync(scenariosPath)) {
+    const count = JSON.parse(fs.readFileSync(scenariosPath, 'utf8')).scenarios.length;
+    if (count < 22) errors.push(`governance-regression-scenarios.json must have ≥22 scenarios (found ${count})`);
+  }
 
   return errors;
 }
 
-function runRegression(repoRoot) {
+function loadScenarios() {
   const scenariosPath = path.join(__dirname, 'governance-regression-scenarios.json');
-  const data = JSON.parse(fs.readFileSync(scenariosPath, 'utf8'));
+  return JSON.parse(fs.readFileSync(scenariosPath, 'utf8'));
+}
+
+function runRegression() {
+  const data = loadScenarios();
+  const results = [];
   const failures = [];
+
   for (const scenario of data.scenarios) {
-    const result = assertReviewAttestation(scenario.artifact, scenario.current_pr_head_sha);
-  const expectValid = scenario.expect_valid === true;
-    const expectStale = scenario.expect_stale === true;
-    if (result.valid !== expectValid) {
+    const classified = classifyReviewArtifact(scenario.artifact, scenario.current_pr_head_sha);
+    const expected = scenario.expect_state || (scenario.expect_valid === true ? 'VALID' : 'INVALID');
+    const pass = classified.state === expected;
+    results.push({
+      id: scenario.id,
+      expected,
+      actual: classified.state,
+      pass,
+      reason: scenario.reason,
+      detail: classified.reasons,
+    });
+    if (!pass) {
       failures.push(
-        `${scenario.id}: expected valid=${expectValid} got valid=${result.valid} (${scenario.reason})`,
+        `${scenario.id}: expected state=${expected} got ${classified.state} (${scenario.reason}); detail=${classified.reasons.join('; ')}`,
       );
     }
-    if (expectStale && !result.stale) {
-      failures.push(`${scenario.id}: expected stale HEAD detection (${scenario.reason})`);
+    if (scenario.expect_stale === true && !classified.stale) {
+      failures.push(`${scenario.id}: expected stale HEAD flag (${scenario.reason})`);
     }
   }
-  return failures;
+  return { failures, results, count: data.scenarios.length };
 }
 
 function runSelfTest() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-gov-'));
   const coord = path.join(tmp, 'architecture', 'CURSOR_PROJECTS_COORDINATOR.md');
   const agents = path.join(tmp, 'AGENTS.md');
-  fs.mkdirSync(path.dirname(coord), { recursive: true });
+  const scriptDir = path.join(tmp, 'architecture', 'scripts', 'coordinator');
+  fs.mkdirSync(scriptDir, { recursive: true });
+  fs.copyFileSync(
+    path.join(__dirname, 'governance-regression-scenarios.json'),
+    path.join(scriptDir, 'governance-regression-scenarios.json'),
+  );
   fs.writeFileSync(
     coord,
     [
       '**Amendment V1.3 (model policy):** `ACTIVE` d5d41be8e0dd286a4b660c3eae0b92d3449f1434',
       '## 30. Independent review evidence integrity',
-      '## 31. Unit scope and mandatory same-PR companions',
+      '§30.11 Mechanical validation — ≥22 regression scenarios',
+      '## 31. Scope classification T0 / T1 / T2',
+      '**T0** **T1** **T2**',
       'companion_scope_globs',
+      '## 33. Coordinator operational requirements A–M',
+      '## 34. P4 / P5 / P5.1',
+      '## 35. Repository vs platform store',
+      '## 36. Incident replay index #2900–#2909',
     ].join('\n'),
   );
-  fs.writeFileSync(agents, 'V1.4 (review integrity)\nV1.5 (scope companion handling)\n');
+  fs.writeFileSync(
+    agents,
+  'V1.4 (review integrity)\nV1.5 (scope companion handling)\nT0/T1/T2\n',
+  );
+
+  const origDir = __dirname;
+  // validateCoordinatorDoc uses __dirname for scenarios count — self-test copies JSON beside fake repo
   const docErrors = validateCoordinatorDoc(tmp);
   if (docErrors.length > 0) {
     fail(docErrors.map((e) => `self-test doc: ${e}`));
   }
-  const regressionFailures = runRegression(tmp);
-  if (regressionFailures.length > 0) {
-    fail(regressionFailures);
+  const { failures } = runRegression();
+  if (failures.length > 0) {
+    fail(failures);
   }
   console.log('validate-coordinator-governance: self-test OK');
+}
+
+function printHumanReport(docOk, regression) {
+  console.log('=== Coordinator governance validation report ===');
+  console.log(`Document invariants: ${docOk ? 'OK' : 'FAIL'}`);
+  if (regression) {
+    const passed = regression.results.filter((r) => r.pass).length;
+    console.log(`Regression scenarios: ${passed}/${regression.count} passed`);
+    for (const r of regression.results) {
+      const mark = r.pass ? 'PASS' : 'FAIL';
+      console.log(`  [${mark}] ${r.id}: expect=${r.expected} actual=${r.actual} — ${r.reason}`);
+    }
+  }
+  console.log('Limitations: offline validator; does not fetch GitHub HEAD or platform run metadata.');
+}
+
+function printJsonReport(docOk, docErrors, regression) {
+  const payload = {
+    schema: 'moi.coordinator.governance_validation_report.v1',
+    document_ok: docOk,
+    document_errors: docErrors,
+    regression: regression
+      ? {
+          total: regression.count,
+          passed: regression.results.filter((r) => r.pass).length,
+          scenarios: regression.results,
+        }
+      : null,
+    limitations: [
+      'Does not parse full markdown review prose',
+      'Does not verify platform agent run metadata offline',
+      'Does not replace Owner merge authorization',
+    ],
+  };
+  console.log(JSON.stringify(payload, null, 2));
 }
 
 function main() {
@@ -170,22 +373,38 @@ function main() {
 
   const repoRoot = resolveRepoRoot();
   const docErrors = validateCoordinatorDoc(repoRoot);
-  if (docErrors.length > 0) {
+  const docOk = docErrors.length === 0;
+  const wantReport = process.argv.includes('--report');
+  const wantJson = process.argv.includes('--json');
+  const wantRegression = process.argv.includes('--regression');
+
+  let regression = null;
+  if (wantRegression) {
+    regression = runRegression();
+    if (regression.failures.length > 0) {
+      if (wantJson) printJsonReport(docOk, docErrors, regression);
+      else if (wantReport) printHumanReport(docOk, regression);
+      fail(regression.failures);
+    }
+  }
+
+  if (!docOk) {
+    if (wantJson) printJsonReport(false, docErrors, regression);
+    else if (wantReport) printHumanReport(false, regression);
     fail(docErrors);
   }
 
-  if (process.argv.includes('--regression')) {
-    const regressionFailures = runRegression(repoRoot);
-    if (regressionFailures.length > 0) {
-      fail(regressionFailures);
-    }
+  if (wantJson) {
+    printJsonReport(true, [], regression);
+  } else if (wantReport) {
+    printHumanReport(true, regression);
+  } else if (wantRegression) {
     console.log(
-      `validate-coordinator-governance: document OK; ${JSON.parse(fs.readFileSync(path.join(__dirname, 'governance-regression-scenarios.json'), 'utf8')).scenarios.length} regression scenarios OK`,
+      `validate-coordinator-governance: document OK; ${regression.count} regression scenarios OK`,
     );
-    return;
+  } else {
+    console.log('validate-coordinator-governance: document OK');
   }
-
-  console.log('validate-coordinator-governance: document OK');
 }
 
 main();
