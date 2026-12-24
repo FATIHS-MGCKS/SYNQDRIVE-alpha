@@ -20,7 +20,18 @@ import {
   ResolvedItemPricing,
   ResolvedPriceAssignment,
 } from '../domain/billing-resolver.types';
+import {
+  type BaseSubscriptionItemAt,
+  isPricebookResolverV2Enabled,
+  resolveBaseSubscriptionItemAsOf,
+} from '../domain/billing-base-subscription-item-as-of';
 import { PricebookService } from '../pricebook.service';
+
+type ResolvedBaseItemPointers = {
+  id: string;
+  priceBookId: string | null;
+  priceVersionId: string | null;
+} | null;
 
 /** Proposed contract assignment for read-only financial preview (no persistence). */
 export interface ProposedContractPreviewInput {
@@ -118,16 +129,15 @@ export class PricingResolverService {
     const asOf = opts.asOf ?? new Date();
     const allowArchived = opts.allowArchivedVersion ?? false;
 
-    const subscription = await this.prisma.billingSubscription.findFirst({
-      where: { organizationId },
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        organizationId: true,
-        priceBookId: true,
-        priceVersionId: true,
-      },
-    });
+    const baseAtV2 = isPricebookResolverV2Enabled()
+      ? await resolveBaseSubscriptionItemAsOf(this.prisma, organizationId, asOf)
+      : null;
+
+    const subscription = await this.loadSubscriptionForAssignment(
+      organizationId,
+      asOf,
+      baseAtV2,
+    );
 
     if (!subscription) {
       return this.unresolvedAssignment(organizationId, asOf, {
@@ -143,22 +153,11 @@ export class PricingResolverService {
       });
     }
 
-    const baseItem = await this.prisma.billingSubscriptionItem.findFirst({
-      where: {
-        organizationId,
-        subscriptionId: subscription.id,
-        itemRole: BillingSubscriptionItemRole.BASE_PLAN,
-        status: {
-          in: [BillingSubscriptionItemStatus.ACTIVE, BillingSubscriptionItemStatus.TRIALING],
-        },
-      },
-      orderBy: { validFrom: 'desc' },
-      select: {
-        id: true,
-        priceBookId: true,
-        priceVersionId: true,
-      },
-    });
+    const baseItem = await this.resolveBaseItemPointers(
+      organizationId,
+      subscription.id,
+      baseAtV2,
+    );
 
     if (baseItem?.priceVersionId) {
       const versionOk = await this.validateVersionForSelection(
@@ -414,6 +413,82 @@ export class PricingResolverService {
       pricingErrorCode: null,
       legacyFallbackUsed: false,
     };
+  }
+
+  private async loadSubscriptionForAssignment(
+    organizationId: string,
+    _asOf: Date,
+    baseAtV2: BaseSubscriptionItemAt | null,
+  ): Promise<{
+    id: string;
+    organizationId: string;
+    priceBookId: string | null;
+    priceVersionId: string | null;
+  } | null> {
+    const select = {
+      id: true,
+      organizationId: true,
+      priceBookId: true,
+      priceVersionId: true,
+    } as const;
+
+    if (baseAtV2) {
+      const anchored = await this.prisma.billingSubscription.findFirst({
+        where: { id: baseAtV2.subscriptionId, organizationId },
+        select,
+      });
+      if (anchored) {
+        return anchored;
+      }
+    }
+
+    return this.prisma.billingSubscription.findFirst({
+      where: { organizationId },
+      orderBy: { createdAt: 'desc' },
+      select,
+    });
+  }
+
+  private async resolveBaseItemPointers(
+    organizationId: string,
+    subscriptionId: string,
+    baseAtV2: BaseSubscriptionItemAt | null,
+  ): Promise<ResolvedBaseItemPointers> {
+    if (isPricebookResolverV2Enabled()) {
+      if (!baseAtV2) {
+        return null;
+      }
+      if (baseAtV2.subscriptionId !== subscriptionId) {
+        return null;
+      }
+      if (baseAtV2.organizationId !== organizationId) {
+        return null;
+      }
+      return {
+        id: baseAtV2.id,
+        priceBookId: baseAtV2.priceBookId,
+        priceVersionId: baseAtV2.priceVersionId,
+      };
+    }
+
+    const legacyItem = await this.prisma.billingSubscriptionItem.findFirst({
+      where: {
+        organizationId,
+        subscriptionId,
+        itemRole: BillingSubscriptionItemRole.BASE_PLAN,
+        status: {
+          in: [BillingSubscriptionItemStatus.ACTIVE, BillingSubscriptionItemStatus.TRIALING],
+        },
+      },
+      orderBy: { validFrom: 'desc' },
+      select: {
+        id: true,
+        priceBookId: true,
+        priceVersionId: true,
+      },
+    });
+
+    return legacyItem;
   }
 
   private async validateVersionForSelection(
