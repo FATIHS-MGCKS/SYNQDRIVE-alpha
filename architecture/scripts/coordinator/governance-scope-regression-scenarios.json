@@ -1,0 +1,170 @@
+{
+  "description": "Scope tier fixtures (§31 F01) — exercise scope-classification.mjs only.",
+  "limitations": [
+    "Does not read live admission SHA from git",
+    "Module ownership equivalence requires admission.equivalent_t0 records"
+  ],
+  "scenarios": [
+    {
+      "id": "SC-01-t0-explicit-path",
+      "admission": {
+        "t0_paths": ["architecture/CURSOR_PROJECTS_COORDINATOR.md"]
+      },
+      "changed_paths": ["architecture/CURSOR_PROJECTS_COORDINATOR.md"],
+      "expect_path": { "path": "architecture/CURSOR_PROJECTS_COORDINATOR.md", "tier": "T0", "state": "VALID" },
+      "reason": "IN_SCOPE_PRIMARY explicit path"
+    },
+    {
+      "id": "SC-02-t0-glob-coordinator-scripts",
+      "admission": { "t0_globs": ["architecture/scripts/coordinator/**"] },
+      "changed_paths": ["architecture/scripts/coordinator/scope-classification.mjs"],
+      "expect_path": {
+        "path": "architecture/scripts/coordinator/scope-classification.mjs",
+        "tier": "T0",
+        "state": "VALID"
+      },
+      "reason": "T0 glob for admitted validator work"
+    },
+    {
+      "id": "SC-03-equivalent-t0-module",
+      "admission": {
+        "t0_paths": ["architecture/prospects/foo.md"],
+        "equivalent_t0": [{ "from": "architecture/prospects/foo.md", "to": "backend/src/modules/prospects/foo.ts", "module": "prospects" }]
+      },
+      "changed_paths": ["backend/src/modules/prospects/foo.ts"],
+      "expect_path": { "path": "backend/src/modules/prospects/foo.ts", "tier": "T0", "state": "VALID" },
+      "reason": "Proven equivalent runtime path same module"
+    },
+    {
+      "id": "SC-04-t1-1-module-authority",
+      "admission": { "t1_authority_module_globs": ["architecture/prospects/**"] },
+      "changed_paths": ["architecture/prospects/CURRENT_STATE.md"],
+      "expect_path": { "path": "architecture/prospects/CURRENT_STATE.md", "tier": "T1.1", "state": "VALID" },
+      "reason": "SAFE_TECHNICAL_COMPANION T1.1 authority"
+    },
+    {
+      "id": "SC-05-t1-2-moi-fragment",
+      "admission": {},
+      "changed_paths": ["architecture/merge-orchestration-infrastructure/ledger/events/CURSOR/2025-12/c1d2e3f4.json"],
+      "expect_path": {
+        "path": "architecture/merge-orchestration-infrastructure/ledger/events/CURSOR/2025-12/c1d2e3f4.json",
+        "tier": "T1.2",
+        "state": "VALID"
+      },
+      "reason": "Ledger fragment companion"
+    },
+    {
+      "id": "SC-06-t1-3-coordinator-evidence",
+      "admission": {},
+      "changed_paths": ["architecture/platform-reorientation/evidence/CG145_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-24.md"],
+      "expect_path": {
+        "path": "architecture/platform-reorientation/evidence/CG145_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-24.md",
+        "tier": "T1.3",
+        "state": "VALID"
+      },
+      "reason": "CG145 traceability evidence"
+    },
+    {
+      "id": "SC-07-t1-4-agents-md",
+      "admission": {},
+      "changed_paths": ["AGENTS.md"],
+      "expect_path": { "path": "AGENTS.md", "tier": "T1.4", "state": "VALID" },
+      "reason": "AGENTS.md governance cross-link"
+    },
+    {
+      "id": "SC-08-t2-foreign-backend",
+      "admission": { "t0_globs": ["architecture/**"] },
+      "changed_paths": ["backend/src/modules/prospects/prospects.service.ts"],
+      "expect_path": {
+        "path": "backend/src/modules/prospects/prospects.service.ts",
+        "tier": "T2",
+        "state": "INVALID"
+      },
+      "reason": "#2903-class foreign runtime"
+    },
+    {
+      "id": "SC-09-t2-workflow-protected",
+      "admission": {},
+      "changed_paths": [".github/workflows/moi-governance-validate.yml"],
+      "expect_path": { "path": ".github/workflows/moi-governance-validate.yml", "tier": "T2", "state": "INVALID" },
+      "reason": "Protected CI workflow"
+    },
+    {
+      "id": "SC-10-t2-auth-protected",
+      "admission": {},
+      "changed_paths": ["backend/src/modules/auth/auth.controller.ts"],
+      "expect_path": { "path": "backend/src/modules/auth/auth.controller.ts", "tier": "T2", "state": "INVALID" },
+      "reason": "Protected auth path"
+    },
+    {
+      "id": "SC-11-uncertain-architecture-module",
+      "admission": {},
+      "changed_paths": ["architecture/widgets/UNKNOWN_MODULE/foo.md"],
+      "expect_path": { "path": "architecture/widgets/UNKNOWN_MODULE/foo.md", "tier": "T2", "state": "REVIEW_REQUIRED" },
+      "reason": "Uncertain module mapping"
+    },
+    {
+      "id": "SC-12-owner-ack-protected-expansion",
+      "admission": { "owner_ack_globs": ["backend/src/modules/auth/**"] },
+      "changed_paths": ["backend/src/modules/auth/auth.controller.ts"],
+      "expect_path": { "path": "backend/src/modules/auth/auth.controller.ts", "tier": "T2", "state": "VALID" },
+      "reason": "Owner-acknowledged T2 expansion"
+    },
+    {
+      "id": "SC-13-coordinator-doc-default-t0",
+      "admission": {},
+      "changed_paths": ["architecture/CURSOR_PROJECTS_COORDINATOR.md"],
+      "expect_path": { "path": "architecture/CURSOR_PROJECTS_COORDINATOR.md", "tier": "T0", "state": "VALID" },
+      "reason": "CG145 binding governance doc"
+    },
+    {
+      "id": "SC-14-progress-ledger-rendered",
+      "admission": {},
+      "changed_paths": ["architecture/platform-reorientation/PROGRESS_LEDGER.md"],
+      "expect_path": {
+        "path": "architecture/platform-reorientation/PROGRESS_LEDGER.md",
+        "tier": "T1.2",
+        "state": "VALID"
+      },
+      "reason": "Rendered ledger tail companion"
+    },
+    {
+      "id": "SC-15-reconcile-admission",
+      "admission": {},
+      "changed_paths": [
+        "architecture/platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/b7c8d9e0.json"
+      ],
+      "expect_path": {
+        "path": "architecture/platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/b7c8d9e0.json",
+        "tier": "T1.2",
+        "state": "VALID"
+      },
+      "reason": "MOI reconcile admission"
+    },
+    {
+      "id": "SC-16-hand-edit-generated-ledger",
+      "admission": { "hand_edit_generated": true },
+      "changed_paths": ["architecture/platform-reorientation/PROGRESS_LEDGER.md"],
+      "expect_path": {
+        "path": "architecture/platform-reorientation/PROGRESS_LEDGER.md",
+        "tier": "T2",
+        "state": "INVALID"
+      },
+      "reason": "§33.F forbidden generated-block edit"
+    },
+    {
+      "id": "SC-17-empty-change-set",
+      "admission": {},
+      "changed_paths": [],
+      "expect_set_state": "VALID",
+      "reason": "No paths → aggregate VALID"
+    },
+    {
+      "id": "SC-18-frontend-product-t2",
+      "admission": {},
+      "changed_paths": ["frontend/src/pages/Dashboard.tsx"],
+      "expect_path": { "path": "frontend/src/pages/Dashboard.tsx", "tier": "T2", "state": "INVALID" },
+      "reason": "Frontend runtime outside admission"
+    }
+  ]
+}

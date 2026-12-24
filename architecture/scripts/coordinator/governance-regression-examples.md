@@ -24,7 +24,34 @@ Same as above but `"blocking_findings": [{ "id": "F1", "severity": "BLOCKING", "
 
 `"status": "WAIVED"` on BLOCKING → mechanical **VALID** for PASS; Owner OD-* must exist in review prose.
 
+## Scope tier fixtures (SC suite)
+
+Machine fixtures: `governance-scope-regression-scenarios.json` (SC-01–SC-18). Classification logic: `scope-classification.mjs` (`classifyPath` / `classifyChangeSet`).
+
+### T0 IN_SCOPE_PRIMARY (SC-01)
+
+```json
+{
+  "changed_paths": ["architecture/scripts/coordinator/validate-coordinator-governance.mjs"],
+  "admission": {
+    "in_scope_primary_globs": ["architecture/scripts/coordinator/**"]
+  }
+}
+```
+
+→ aggregate `VALID`, tier `T0_IN_SCOPE_PRIMARY`.
+
+### T2 foreign runtime (SC-08)
+
+Path `backend/src/rental/foo.service.ts` without admission mapping → `INVALID` / `T2_PROTECTED_OR_FUNCTIONAL_EXPANSION`.
+
+### REVIEW_REQUIRED (SC-11)
+
+Uncertain architecture ownership → mechanical **REVIEW_REQUIRED** (not filename-only safe classification).
+
+Run both suites: `node architecture/scripts/coordinator/validate-coordinator-governance.mjs --regression --report`
+
 ## Limitations
 
-- Validator does not diff `backend/` for foreign T1 paths.
+- Validator does not fetch live GitHub PR diffs; SC uses JSON admission fixtures only.
 - `reviewer_model` allowlist is conservative; unknown slugs → **REVIEW_REQUIRED**, not auto-fail.

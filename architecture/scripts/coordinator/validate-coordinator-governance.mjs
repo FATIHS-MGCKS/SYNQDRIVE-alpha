@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { classifyChangeSet, classifyPath } from './scope-classification.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -218,15 +219,18 @@ function validateCoordinatorDoc(repoRoot) {
     '## 30. Independent review evidence integrity',
     '## 31. Scope classification T0 / T1 / T2',
     '## 33. Coordinator operational requirements A–M',
-    '## 34. P4 / P5 / P5.1',
+    '## 34. Supervisor playbooks P4 / P5 / P5.1',
     '## 35. Repository vs platform store',
     '## 36. Incident replay index #2900–#2909',
   ];
   for (const sec of requiredSections) {
     if (!doc.includes(sec)) errors.push(`Missing section: ${sec}`);
   }
-  if (!doc.includes('**T0**') || !doc.includes('**T1**') || !doc.includes('**T2**')) {
-    errors.push('§31 must define T0/T1/T2 tiers');
+  if (!doc.includes('IN_SCOPE_PRIMARY') || !doc.includes('SAFE_TECHNICAL_COMPANION')) {
+    errors.push('§31 must define T0/T1/T2 exact semantics (IN_SCOPE_PRIMARY / SAFE_TECHNICAL_COMPANION / PROTECTED_OR_FUNCTIONAL_EXPANSION)');
+  }
+  if (!doc.includes('P4 — stall / recovery')) {
+    errors.push('§34 must restore Supervisor P4 stall/recovery meaning');
   }
   if (!doc.includes('companion_scope_globs')) {
     errors.push('§31 must document companion_scope_globs');
@@ -240,8 +244,8 @@ function validateCoordinatorDoc(repoRoot) {
   if (!agents.includes('V1.5 (scope companion handling)')) {
     errors.push('AGENTS.md must reference V1.5 scope companions');
   }
-  if (!agents.includes('T0/T1/T2')) {
-    errors.push('AGENTS.md must reference T0/T1/T2 scope tiers');
+  if (!agents.includes('IN_SCOPE_PRIMARY') || !agents.includes('SAFE_TECHNICAL_COMPANION')) {
+    errors.push('AGENTS.md must reference §31 scope tiers (IN_SCOPE_PRIMARY / SAFE_TECHNICAL_COMPANION / PROTECTED_OR_FUNCTIONAL_EXPANSION)');
   }
 
   const scenariosPath = path.join(__dirname, 'governance-regression-scenarios.json');
@@ -249,8 +253,51 @@ function validateCoordinatorDoc(repoRoot) {
     const count = JSON.parse(fs.readFileSync(scenariosPath, 'utf8')).scenarios.length;
     if (count < 22) errors.push(`governance-regression-scenarios.json must have ≥22 scenarios (found ${count})`);
   }
+  const scopePath = path.join(__dirname, 'governance-scope-regression-scenarios.json');
+  if (fs.existsSync(scopePath)) {
+    const sc = JSON.parse(fs.readFileSync(scopePath, 'utf8')).scenarios.length;
+    if (sc < 18) errors.push(`governance-scope-regression-scenarios.json must have SC-01.. (≥18) (found ${sc})`);
+  }
 
   return errors;
+}
+
+function loadScopeScenarios() {
+  const scopePath = path.join(__dirname, 'governance-scope-regression-scenarios.json');
+  return JSON.parse(fs.readFileSync(scopePath, 'utf8'));
+}
+
+function runScopeRegression() {
+  const data = loadScopeScenarios();
+  const results = [];
+  const failures = [];
+
+  for (const scenario of data.scenarios) {
+    const { perPath, state } = classifyChangeSet(scenario.changed_paths || [], scenario.admission || {});
+    let pass = false;
+
+    if (scenario.expect_set_state) {
+      pass = state === scenario.expect_set_state;
+    } else if (scenario.expect_path) {
+      const row = perPath.find((p) => p.path === scenario.expect_path.path) || classifyPath(scenario.expect_path.path, scenario.admission || {});
+      pass =
+        row.tier === scenario.expect_path.tier && row.state === scenario.expect_path.state;
+    }
+
+    results.push({
+      id: scenario.id,
+      suite: 'SC',
+      expected: scenario.expect_set_state || scenario.expect_path,
+      actual: scenario.expect_set_state ? state : perPath,
+      pass,
+      reason: scenario.reason,
+    });
+
+    if (!pass) {
+      failures.push(`${scenario.id}: scope mismatch (${scenario.reason}) actual=${JSON.stringify(perPath)}`);
+    }
+  }
+  return { failures, results, count: data.scenarios.length };
 }
 
 function loadScenarios() {
@@ -269,6 +316,7 @@ function runRegression() {
     const pass = classified.state === expected;
     results.push({
       id: scenario.id,
+      suite: 'RI',
       expected,
       actual: classified.state,
       pass,
@@ -284,7 +332,7 @@ function runRegression() {
       failures.push(`${scenario.id}: expected stale HEAD flag (${scenario.reason})`);
     }
   }
-  return { failures, results, count: data.scenarios.length };
+  return { failures, results, count: data.scenarios.length, suite: 'RI' };
 }
 
 function runSelfTest() {
@@ -297,6 +345,10 @@ function runSelfTest() {
     path.join(__dirname, 'governance-regression-scenarios.json'),
     path.join(scriptDir, 'governance-regression-scenarios.json'),
   );
+  fs.copyFileSync(
+    path.join(__dirname, 'governance-scope-regression-scenarios.json'),
+    path.join(scriptDir, 'governance-scope-regression-scenarios.json'),
+  );
   fs.writeFileSync(
     coord,
     [
@@ -304,17 +356,18 @@ function runSelfTest() {
       '## 30. Independent review evidence integrity',
       '§30.11 Mechanical validation — ≥22 regression scenarios',
       '## 31. Scope classification T0 / T1 / T2',
-      '**T0** **T1** **T2**',
+      'IN_SCOPE_PRIMARY SAFE_TECHNICAL_COMPANION PROTECTED_OR_FUNCTIONAL_EXPANSION',
       'companion_scope_globs',
       '## 33. Coordinator operational requirements A–M',
-      '## 34. P4 / P5 / P5.1',
+      '## 34. Supervisor playbooks P4 / P5 / P5.1',
+      'P4 — stall / recovery',
       '## 35. Repository vs platform store',
       '## 36. Incident replay index #2900–#2909',
     ].join('\n'),
   );
   fs.writeFileSync(
     agents,
-  'V1.4 (review integrity)\nV1.5 (scope companion handling)\nT0/T1/T2\n',
+  'V1.4 (review integrity)\nV1.5 (scope companion handling)\nIN_SCOPE_PRIMARY SAFE_TECHNICAL_COMPANION PROTECTED_OR_FUNCTIONAL_EXPANSION\n',
   );
 
   const origDir = __dirname;
@@ -323,42 +376,59 @@ function runSelfTest() {
   if (docErrors.length > 0) {
     fail(docErrors.map((e) => `self-test doc: ${e}`));
   }
-  const { failures } = runRegression();
-  if (failures.length > 0) {
-    fail(failures);
+  const { failures: riFail } = runRegression();
+  const { failures: scFail } = runScopeRegression();
+  if (riFail.length > 0 || scFail.length > 0) {
+    fail([...riFail, ...scFail]);
   }
   console.log('validate-coordinator-governance: self-test OK');
 }
 
-function printHumanReport(docOk, regression) {
+function printHumanReport(docOk, ri, sc) {
   console.log('=== Coordinator governance validation report ===');
   console.log(`Document invariants: ${docOk ? 'OK' : 'FAIL'}`);
-  if (regression) {
-    const passed = regression.results.filter((r) => r.pass).length;
-    console.log(`Regression scenarios: ${passed}/${regression.count} passed`);
-    for (const r of regression.results) {
+  if (ri) {
+    const passed = ri.results.filter((r) => r.pass).length;
+    console.log(`RI review-integrity: ${passed}/${ri.count} passed`);
+    for (const r of ri.results) {
       const mark = r.pass ? 'PASS' : 'FAIL';
       console.log(`  [${mark}] ${r.id}: expect=${r.expected} actual=${r.actual} — ${r.reason}`);
     }
   }
-  console.log('Limitations: offline validator; does not fetch GitHub HEAD or platform run metadata.');
+  if (sc) {
+    const passed = sc.results.filter((r) => r.pass).length;
+    console.log(`SC scope-tier: ${passed}/${sc.count} passed`);
+    for (const r of sc.results) {
+      const mark = r.pass ? 'PASS' : 'FAIL';
+      console.log(`  [${mark}] ${r.id} — ${r.reason}`);
+    }
+  }
+  console.log('Limitations: offline policy validator; no GitHub HEAD; scope ownership may be REVIEW_REQUIRED.');
 }
 
-function printJsonReport(docOk, docErrors, regression) {
+function printJsonReport(docOk, docErrors, ri, sc) {
   const payload = {
     schema: 'moi.coordinator.governance_validation_report.v1',
     document_ok: docOk,
     document_errors: docErrors,
-    regression: regression
+    review_integrity: ri
       ? {
-          total: regression.count,
-          passed: regression.results.filter((r) => r.pass).length,
-          scenarios: regression.results,
+          total: ri.count,
+          passed: ri.results.filter((r) => r.pass).length,
+          scenarios: ri.results,
+        }
+      : null,
+    scope_classification: sc
+      ? {
+          total: sc.count,
+          passed: sc.results.filter((r) => r.pass).length,
+          scenarios: sc.results,
         }
       : null,
     limitations: [
       'Does not parse full markdown review prose',
       'Does not verify platform agent run metadata offline',
+      'Scope tiers: deterministic admission fixtures only',
       'Does not replace Owner merge authorization',
     ],
   };
@@ -378,29 +448,32 @@ function main() {
   const wantJson = process.argv.includes('--json');
   const wantRegression = process.argv.includes('--regression');
 
-  let regression = null;
+  let ri = null;
+  let sc = null;
   if (wantRegression) {
-    regression = runRegression();
-    if (regression.failures.length > 0) {
-      if (wantJson) printJsonReport(docOk, docErrors, regression);
-      else if (wantReport) printHumanReport(docOk, regression);
-      fail(regression.failures);
+    ri = runRegression();
+    sc = runScopeRegression();
+    const allFailures = [...ri.failures, ...sc.failures];
+    if (allFailures.length > 0) {
+      if (wantJson) printJsonReport(docOk, docErrors, ri, sc);
+      else if (wantReport) printHumanReport(docOk, ri, sc);
+      fail(allFailures);
     }
   }
 
   if (!docOk) {
-    if (wantJson) printJsonReport(false, docErrors, regression);
-    else if (wantReport) printHumanReport(false, regression);
+    if (wantJson) printJsonReport(false, docErrors, ri, sc);
+    else if (wantReport) printHumanReport(false, ri, sc);
     fail(docErrors);
   }
 
   if (wantJson) {
-    printJsonReport(true, [], regression);
+    printJsonReport(true, [], ri, sc);
   } else if (wantReport) {
-    printHumanReport(true, regression);
+    printHumanReport(true, ri, sc);
   } else if (wantRegression) {
     console.log(
-      `validate-coordinator-governance: document OK; ${regression.count} regression scenarios OK`,
+      `validate-coordinator-governance: document OK; RI ${ri.count}/24 OK; SC ${sc.count}/18 OK`,
     );
   } else {
     console.log('validate-coordinator-governance: document OK');

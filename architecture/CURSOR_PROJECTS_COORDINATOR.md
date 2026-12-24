@@ -1015,9 +1015,9 @@ Supervisor (Coordinator) **must**: register contradictions (§33.B), enforce ide
 
 ### 30.11 Mechanical validation (`validate-coordinator-governance`)
 
-Runs document invariants + regression scenarios (≥22). Outputs JSON + human report. States per artifact: `VALID` | `INVALID` | `UNKNOWN` | `REVIEW_REQUIRED`.
+Runs document invariants + **RI** review-integrity scenarios (≥22) + **SC** scope-tier scenarios (18). Outputs JSON + human report (suites reported separately). States: `VALID` | `INVALID` | `UNKNOWN` | `REVIEW_REQUIRED`.
 
-**Limitations (honest):** does not parse all markdown review prose; does not verify platform run metadata offline; does not replace human/Owner review for governance amendments.
+**Limitations (honest):** does not parse all markdown review prose; does not verify platform run metadata offline; scope classifier is deterministic policy only — not live GitHub diff or Owner intent; does not replace human/Owner review for governance amendments.
 
 ### 30.12 Grandfathering
 
@@ -1027,55 +1027,62 @@ Runs document invariants + regression scenarios (≥22). Outputs JSON + human re
 
 ## 31. Scope classification T0 / T1 / T2 (§5.29) — V1.5
 
-**Binding when Amendment V1.5 is ACTIVE** (see header §15.6). Supersedes glob-only authorization; **fail closed** on protected or uncertain diffs.
+**Binding when Amendment V1.5 is ACTIVE** (see header §15.6). Classifies **PR diff paths** — pre-dispatch admission is **§33.A** (not a §31 tier). Supersedes glob-only authorization; **fail closed** on protected or uncertain diffs.
 
-### 31.1 Tier definitions
+### 31.1 Tier definitions (exact semantics)
 
-| Tier | Name | Authorization source |
-|------|------|----------------------|
-| **T0** | **Pre-dispatch / admission mechanical** | Admitted plan SHA: operation id, plan path, explicit non-goals, merge auth, Owner decisions — validated **before** worker dispatch (§33.A) |
-| **T1** | **Unit implementation** | Paths/modules named in the **unit** or work package in the admission record — product/runtime deliverable |
-| **T2** | **Companions + governance** | Mandatory same-PR surfaces per §31.3 and repository rules (`ARCHITECTURE_GOVERNANCE`, registry, authorities, ledger fragments, evidence) |
+| Tier | Name | Meaning |
+|------|------|---------|
+| **T0** | **`IN_SCOPE_PRIMARY`** | Paths explicitly named in admitted unit write scope **or** **proven equivalent** paths with the **same registered module owner** (admission or §33.B register). Primary deliverable (implementation / binding governance text when admitted). |
+| **T1** | **`SAFE_TECHNICAL_COMPANION`** | Same-PR companions that do **not** expand functional behavior beyond T0 — **T1.1–T1.4** (§31.2). |
+| **T2** | **`PROTECTED_OR_FUNCTIONAL_EXPANSION`** | Protected surfaces, foreign modules, product runtime outside T0, CI/MOI reactivation, uncertain ownership — **REJECT** / **HOLD** unless Owner decision / `owner_ack_globs`. |
 
-**T2 is not a loophole for T1:** companions **must not** introduce runtime behavior outside the unit deliverable.
+**T1 is not a loophole for T0:** companions **must not** introduce runtime behavior outside admitted T0.
 
-### 31.2 Protected and uncertain paths (fail closed)
+### 31.2 T1 subdivisions and T2 classes
 
-Without explicit admission + Owner decision when required:
+| Sub-tier / class | Included (non-exhaustive) |
+|------------------|---------------------------|
+| **T1.1** | Owning module `architecture/**` authority artifacts for modules in T0 |
+| **T1.2** | Registry / master plan append-only; MOI fragments + reconcile admission; rendered `PROGRESS_LEDGER.md` (**never** hand-edit `MOI_LEDGER_GENERATED_*`) |
+| **T1.3** | `architecture/scripts/coordinator/**`, CG145 / coordinator amendment and review evidence |
+| **T1.4** | `AGENTS.md` Coordinator section (i18n governance label — Owner-applied) |
+| **T2 — protected runtime** | `backend/src/modules/auth/**`, shared guards, IAM flags without admission |
+| **T2 — protected CI / merge** | `.github/workflows/**`, MOI custom merge runtime reactivation |
+| **T2 — functional expansion** | `backend/` / `frontend/` not in T0 |
+| **T2 — uncertain** | Ambiguous ownership → **HOLD** (§33.B) |
 
-| Class | Examples | Default |
-|-------|----------|---------|
-| **Protected runtime** | `backend/src/modules/auth/**`, shared guards, IAM flags, `.env.example` security toggles | **REJECT** unless T1-named |
-| **Protected CI / merge** | `.github/workflows/**`, MOI runtime reactivation | **REJECT** (CG145 boundary) |
-| **Uncertain mapping** | Path serves multiple modules; ambiguous ownership | **HOLD** — register contradiction (§33.B); no glob-only “allow” |
+Mechanical helper: `architecture/scripts/coordinator/scope-classification.mjs` (`REVIEW_REQUIRED` / `UNKNOWN` when not mechanical).
 
-Optional `write_scope_globs` (§25) **narrow** T1; they **do not** authorize protected paths alone.
+### 31.3 Default T1 companions (Architectur-Updates)
 
-### 31.3 Default T2 companions (non-exhaustive)
-
-When substantive per Architectur-Updates: module authorities, registry rows, MOI **fragments** + reconcile admission (§33.F), master plan append-only updates, module `evidence/*`, SynqDrive Code Changes/Architektur.
+Substantive workstreams: **T1.1–T1.2** for affected modules; **T1.3–T1.4** for coordinator governance PRs.
 
 ### 31.4 Manifest extension (with §25)
 
 ```yaml
 coordinator:
   unit_id: PRS-U-P3-006
-  write_scope_globs:   # T1 hints — must match admission text
+  t0_paths: []
+  write_scope_globs:                   # T0 globs (legacy alias) — must match admission
     - 'backend/src/modules/prospects/**'
-  companion_scope_globs:  # T2 hints
+  t1_authority_module_globs:           # T1.1
     - 'architecture/prospects/**'
-  protected_ack_globs: []   # explicit Owner ack only — rare
+  companion_scope_globs:               # T1 hints (legacy alias; not authorization alone)
+    - 'architecture/prospects/**'
+  owner_ack_globs: []
+  equivalent_t0: []                    # { from, to, module }
 ```
 
-If `companion_scope_globs` omitted, §31.3 default T2 list applies. Paths outside T1 + T2 + explicit admission → **foreign** → **REJECT**.
+Paths outside **T0 + T1.\*** + Owner ack → **foreign** → **REJECT**. **No** filename-only safe classification.
 
 ### 31.5 Independent review scope verdict
 
 Review **must** record `PASS`, `HOLD`, or `FAIL` for:
 
-1. T1 alignment (no foreign runtime)
-2. T2 classification (companions only)
-3. Protected/uncertain paths (fail closed)
+1. **T0** (`IN_SCOPE_PRIMARY`)
+2. **T1** (`SAFE_TECHNICAL_COMPANION`, T1.1–T1.4)
+3. **T2** (`PROTECTED_OR_FUNCTIONAL_EXPANSION`, fail closed)
 
 ---
 
@@ -1099,29 +1106,33 @@ Existing admitted plan SHAs remain immutable.
 
 | ID | Requirement |
 |----|-------------|
-| **A** | **Pre-dispatch validation** — verify plan SHA, merge authorization, T1 paths, non-goals, mandatory gates **before** worker dispatch (T0) |
+| **A** | **Pre-dispatch validation** — verify plan SHA, merge authorization, admitted **T0** paths, non-goals, mandatory gates **before** worker dispatch (**not** a §31 tier label) |
 | **B** | **Contradiction register** — record plan vs code vs authority conflicts; fail closed until resolved or Owner decision |
 | **C** | **Equivalent-path ambiguity** — when two admission paths could apply, **HOLD**; document chosen path + rejected alternative |
-| **D** | **Three-unit lookahead** — maintain next three bounded units with dependencies; no dispatch of unit N+3 until N and N+1 admission metadata present |
+| **D** | **Three-unit lookahead** — maintain a rolling window of the **next three** bounded units with explicit dependencies and admission SHAs; unit **N+2** may be prepared read-only; **do not dispatch** unit **N+3** until units **N** and **N+1** have complete admission metadata (plan SHA, T0 scope, merge auth, gates); record window in phase evidence |
 | **E** | **Bundled Owner decisions** — reference OD-* / PAD-DEC-* ids in admission; no implied Owner consent |
-| **F** | **Ledger consolidation** — MOI: fragment event + reconcile admission + render; **never** hand-edit inside `MOI_LEDGER_GENERATED_*` block |
+| **F** | **Ledger consolidation** — MOI: one **fragment** event per milestone + **reconcile admission** when required + `node architecture/scripts/moi/moi-ledger-render.mjs --write`; run `moi-ledger-validate.mjs` before push; **never** hand-edit inside `MOI_LEDGER_GENERATED_*`; after `main` sync re-render — do not commit stale generated hash |
 | **G** | **Duplicate milestones** — refuse duplicate open milestone rows/fragments for same unit/PR; append status transitions instead |
 | **H** | **§10 phase alignment** — continuous phase execution respects review integrity: no “phase complete” while `INDEPENDENT_REVIEW` incomplete or stale on HEAD |
-| **I** | **Billing/subscription recovery** — use `cursor-subscriptions` where available; bounded backoff; **no** external paid APIs; **no** GrokBot config changes |
+| **I** | **Billing/subscription recovery** — prefer `cursor-subscriptions` (PR/CI/timer/until-green) over polling; bounded backoff; end turns while CI settles; **no** external paid APIs; **no** GrokBot config changes; on `until-green` wake merge `main` per §18 before re-verifying exact-HEAD gates |
 | **J** | **Stale lock / duplicate worker** — one active worker per branch/write scope; detect duplicate dispatch; recover via §21 without duplicate merges |
-| **K** | **P4 / P5 / P5.1 documentation** — see §34 (pre-dispatch, companions, protected paths) |
+| **K** | **P4 / P5 / P5.1 Supervisor playbooks** — see §34 (stall/recovery, pre-merge verify+merge, post-merge continuation); compatibility with §31 scope tiers documented only — no new automation |
 | **L** | **Repository vs platform separation** — see §35; binding product truth in repo; Project store for coordination scratch/evidence cited by URI |
 | **M** | **Supervisor duties** — Coordinator accountable; no self-certification; message Owner on HOLD; preserve historical reviews without laundering |
 
 ---
 
-## 34. P4 / P5 / P5.1 — dispatch and scope playbooks (§5.32)
+## 34. Supervisor playbooks P4 / P5 / P5.1 (§5.32)
 
-| Doc id | Topic |
-|--------|--------|
-| **P4** | Pre-dispatch checklist (T0): plan SHA, OPERATION id, write scope, merge auth, CI gates, model policy §6/§7.2 |
-| **P5** | Same-PR T2 companions and `ARCHITECTURE_GOVERNANCE` packaging |
-| **P5.1** | Protected-path and uncertainty fail-closed rules (§31.2) — mirrors incident [#2903](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2903) |
+Established **Coordinator Supervisor** phases (distinct from §31 scope tiers **T0/T1/T2**):
+
+| Playbook | Supervisor meaning | Binding anchors |
+|----------|-------------------|-----------------|
+| **P4 — stall / recovery** | Detect §17.3 stall class; restore mergeability (§18); resume §21 checkpoints; bounded Grok escalation per §6.2; **no** merge while `RECOVERABLE_BLOCKER` unresolved | §17–§18, §21 |
+| **P5 — pre-merge verify + merge** | §8 exact-HEAD CI + independent review on current SHA; §20 concurrent merge safety; merge only when §9 authorization explicit | §8–§9, §20 |
+| **P5.1 — post-merge continuation** | Record merge SHA; append ledger fragment; refresh §17.1 inventory; advance §33.D lookahead; **do not** conflate merge with deploy, certification, or phase complete without §10 evidence | §10, §33.D–F |
+
+**Compatibility only:** scope tier validation for PR diffs remains **§31** + `scope-classification.mjs`. Pre-dispatch admission checks remain **§33.A**. This section **does not** grant new permissions, automation, or CI workflow changes.
 
 Evidence pointer: [`CG145_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-24.md`](platform-reorientation/evidence/CG145_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-24.md).
 
@@ -1140,4 +1151,4 @@ Project store content **does not** override repo bindings. Cite absolute store p
 
 ## 36. Incident replay index #2900–#2909 (§5.34)
 
-Prospective controls in §30–§31 address patterns from merges [#2900](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2900)–[#2909](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2909) (false PASS, stale HEAD, foreign IAM/auth, companion confusion). Regression fixtures in `architecture/scripts/coordinator/governance-regression-scenarios.json` replay representative cases mechanically.
+Prospective controls in §30–§31 address patterns from merges [#2900](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2900)–[#2909](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2909) (false PASS, stale HEAD, foreign IAM/auth, companion confusion). **RI** fixtures in `governance-regression-scenarios.json`; **SC** fixtures in `governance-scope-regression-scenarios.json` (SC-01–SC-18).
