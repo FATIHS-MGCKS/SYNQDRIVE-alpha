@@ -1,0 +1,11 @@
+{
+  "schema": "mce.ledger.reconcile.admission.v2",
+  "operation": "MCE_LEDGER_RECONCILE",
+  "authorized": true,
+  "admission_id": "e4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8",
+  "target_pull_request": 2915,
+  "ledger_base_sha": "c772467220a2de1ebd4ef593a19ee8170c96d72f",
+  "issued_at": "2026-12-24T16:20:00Z",
+  "reason": "CG145 post-merge activation closeout PR #2915: MOI MERGED-ACTIVE fragment d0e1f2a3-… + rendered PROGRESS_LEDGER tail",
+  "coordinator_workstream": "CURSOR"
+}
