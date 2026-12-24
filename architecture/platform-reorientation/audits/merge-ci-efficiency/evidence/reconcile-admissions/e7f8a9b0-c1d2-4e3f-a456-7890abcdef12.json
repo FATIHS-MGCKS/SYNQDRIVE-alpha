@@ -1,0 +1,11 @@
+{
+  "schema": "mce.ledger.reconcile.admission.v2",
+  "operation": "MCE_LEDGER_RECONCILE",
+  "authorized": true,
+  "admission_id": "e7f8a9b0-c1d2-4e3f-a456-7890abcdef12",
+  "target_pull_request": 2911,
+  "ledger_base_sha": "e8d2c44c6c1a9d295ad61d2bc3a50e647cbbc2d3",
+  "issued_at": "2026-12-24T11:35:00Z",
+  "reason": "SUB-P2-PR-033 post-merge reconcile: MERGED MOI fragment d5e6f7a8-… + PROGRESS_LEDGER render after #2908 on main",
+  "coordinator_workstream": "SUB"
+}
