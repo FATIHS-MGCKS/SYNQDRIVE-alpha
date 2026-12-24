@@ -1,0 +1,19 @@
+{
+  "schema": "moi.coordinator.attestation.v1",
+  "reviewed_head_sha": "b2f06af3089c6f79ed792ef8134abc3f0cce9f0c",
+  "implementer_agent_id": "bc-d9505e7c-0b3e-5887-89fb-f5d733c92f82",
+  "remediation_agent_id": "SAME_AS_IMPLEMENTER",
+  "reviewer_agent_id": "bc-ee57fd63-107a-568f-a709-9e6b80a4bf99",
+  "reviewer_model": "cursor-grok-4.7-high",
+  "verdict": "HOLD",
+  "blocking_findings": [
+    {
+      "id": "RR-B01",
+      "severity": "BLOCKING",
+      "status": "OPEN"
+    }
+  ],
+  "independence_attestation": true,
+  "attestation_uri": "architecture/platform-reorientation/evidence/coordinator-exact-head-attestations/CG145_b2f06af30.json",
+  "issued_at": "2026-12-24T11:48:06Z"
+}
