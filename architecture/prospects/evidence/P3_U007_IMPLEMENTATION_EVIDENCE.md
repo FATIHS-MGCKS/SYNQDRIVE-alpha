@@ -1,7 +1,7 @@
 # PRS-U-P3-007 — implementation evidence
 
 **Unit:** Audit + activity log parity  
-**Base:** `main` @ `09fd4eb5b574cbfe7f000e4ce9136536398640f0`
+**Base:** `main` @ `c00143792c62c17e6af9af38a9e9db3290843b20` (#2904 F2 merge; rebased 2026-12-24)
 
 ## Delivered
 

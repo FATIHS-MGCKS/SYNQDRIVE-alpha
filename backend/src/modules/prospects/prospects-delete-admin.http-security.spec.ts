@@ -8,6 +8,7 @@ import { StepUpGuard } from '@shared/auth/step-up.guard';
 import { MasterAdminAuditService } from '@modules/activity-log/master-admin-audit.service';
 import { MasterAdminAuditAction } from '@modules/activity-log/master-admin-audit.contract';
 import { MasterCatalogAdminAuditService } from '@modules/activity-log/master-catalog-admin-audit.service';
+import { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import { PlatformPermissionService } from '@modules/users/platform-permissions/platform-permission.service';
 import { PLATFORM_PERMISSION_JWT_VALUES } from '@modules/users/platform-permissions/platform-permission.constants';
 import { MasterAdminPrivilegedAuditInterceptor } from '@shared/interceptors/master-admin-privileged-audit.interceptor';
@@ -53,6 +54,10 @@ describe('ProspectsController — DELETE admin archive HTTP security', () => {
         MasterCatalogAdminAuditService,
         { provide: MasterAdminAuditService, useValue: masterAdminAudit },
         { provide: ProspectsService, useValue: prospects },
+        {
+          provide: ActivityLogService,
+          useValue: { findMasterCatalogEntityAuditTimeline: jest.fn() },
+        },
         MasterAdminPrivilegedAuditInterceptor,
         GlobalExceptionFilter,
         { provide: APP_FILTER, useClass: GlobalExceptionFilter },
@@ -139,6 +144,10 @@ describe('ProspectsController — DELETE MFA step-up', () => {
         },
         { provide: ProspectsService, useValue: prospects },
         { provide: MasterCatalogAdminAuditService, useValue: { recordMutation: jest.fn() } },
+        {
+          provide: ActivityLogService,
+          useValue: { findMasterCatalogEntityAuditTimeline: jest.fn() },
+        },
       ],
     });
     try {
