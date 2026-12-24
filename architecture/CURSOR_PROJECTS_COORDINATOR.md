@@ -6,9 +6,9 @@
 
 **Amendment V1.3 (model policy):** `ACTIVE` — **§6**, **§7.2**, and **§22.3** model selection policy are **binding** on `main` since Owner-approved merge of [#2802](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2802) @ `d5d41be8e0dd286a4b660c3eae0b92d3449f1434` (2026-12-18 UTC). Distinct from V1.2 §24–§29. Evidence: [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md).
 
-**Amendment V1.4 (review integrity):** `PROPOSED` until Owner merge — **§30** (§5.28) closes false-PASS / stale-HEAD / implementer-laundered review evidence (incident driver PRS [#2890](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2890)–[#2909](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2909), exemplar [#2903](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2903)). Evidence: [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_AMENDMENT_2026-12-24.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_AMENDMENT_2026-12-24.md).
+**Amendment V1.4 (review integrity):** `ACTIVE` — **§30** (§5.28) is **binding** on `main` since Owner-approved merge of [#2910](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2910) @ `c772467220a2de1ebd4ef593a19ee8170c96d72f` (2026-12-24T16:08:44Z). Lifecycle reconciliation: **§15.5** + [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_ACTIVATION_CLOSEOUT_2026-12-24.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_ACTIVATION_CLOSEOUT_2026-12-24.md). Amendment evidence: [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_AMENDMENT_2026-12-24.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_AMENDMENT_2026-12-24.md).
 
-**Amendment V1.5 (scope companion handling):** `PROPOSED` until Owner merge — **§31** (§5.29) distinguishes **unit implementation scope** from **mandatory same-PR companions** (authorities, registry, ledger append, evidence). Same evidence file as V1.4.
+**Amendment V1.5 (scope companion handling):** `ACTIVE` — **§31** (§5.29) and scope companions **§34–§36** are **binding** on `main` since the same Owner merge ([#2910](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2910) @ `c772467220a2de1ebd4ef593a19ee8170c96d72f`). Lifecycle reconciliation: **§15.6** + the V1.4/V1.5 activation closeout evidence above.
 
 **Amendment V1.2:** `ACTIVE` — sections **§24–§29** (§5.22–§5.27) are **binding** on `main` since Owner-approved merge of [#2691](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2691) @ `ba664ba2a16c425e5449fdf3113763b40d57ec4b` (2026-12-14T04:08:31Z). Lifecycle reconciliation: **§15.3** + [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_2_ACTIVATION_CLOSEOUT_2026-12-14.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_2_ACTIVATION_CLOSEOUT_2026-12-14.md). Source integration (historical): [`platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md`](platform-reorientation/COORDINATOR_GOVERNANCE_V1_2_SIMPLIFIED_PROPOSAL.md).
 
@@ -531,32 +531,37 @@ BLOCKERS=<none|list>
 | Autonomous merge | **Denied** (§13.1) |
 | Evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_MODEL_POLICY_AMENDMENT_2026-12-18.md) |
 | Hard boundaries | **ZERO_ADDITIONAL_COST**; included Build subscription only; **no** MOI reactivation; **MCE V1.0–V1.3** preserved |
-| Activation closeout | Header **ACTIVE** + §15.4 filled — reconciled on Owner merge of the V1.4/V1.5 governance PR (post-#2802 closeout gap TR-11 / TR-12) |
+| Activation closeout evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_ACTIVATION_CLOSEOUT_2026-12-24.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_ACTIVATION_CLOSEOUT_2026-12-24.md) (V1.4/V1.5 lifecycle; substance #2910) |
 
-### 15.5 Amendment V1.4 (review integrity) record (pending Owner merge)
+### 15.5 Amendment V1.4 (review integrity) record (immutable upon merge)
 
 | Field | Value |
 |-------|-------|
-| Owner decision | `APPROVED_FOR_PR_PREPARATION` (not autonomous merge authorization) |
+| Amendment PR | [#2910](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2910) |
+| Verified merge SHA | `c772467220a2de1ebd4ef593a19ee8170c96d72f` |
+| Certified PR HEAD | `70954964174dbf627d0e149703cda6100cf8eae0` |
+| Owner approval | Recorded via merge attestation (2026-12-24T16:08:44Z UTC) |
+| Lifecycle | **ACTIVE** — §30 binding on `main` **in addition to** V1.1–V1.3 |
 | Amendment scope | §30 review attestation fields, verdict consistency, `REVIEW_INTEGRITY_RECORD` pattern, §14.1 extensions |
-| Incident driver | PRS Acquisition Center merges [#2890](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2890)–[#2909](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2909); exemplar integrity record [#2903](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2903) / [`P3_U006_REVIEW_INTEGRITY_RECORD.md`](../prospects/evidence/P3_U006_REVIEW_INTEGRITY_RECORD.md) |
-| Autonomous merge | **Denied** (§13.1) |
+| Incident driver | PRS Acquisition Center merges [#2890](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2890)–[#2909](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2909); exemplar [#2903](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2903) / [`P3_U006_REVIEW_INTEGRITY_RECORD.md`](../prospects/evidence/P3_U006_REVIEW_INTEGRITY_RECORD.md) |
+| Preparation evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_AMENDMENT_2026-12-24.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_AMENDMENT_2026-12-24.md) |
+| Activation closeout evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_ACTIVATION_CLOSEOUT_2026-12-24.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_ACTIVATION_CLOSEOUT_2026-12-24.md) |
+| Activation PR merge policy | Autonomous Coordinator merge **DENIED** for #2910 (§13.1); Owner merged 2026-12-24 |
 | Hard boundaries | **No** CI workflow changes; **no** MOI reactivation; **MCE V1.0–V1.3** preserved |
-| Evidence | [`platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_AMENDMENT_2026-12-24.md`](platform-reorientation/evidence/CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_AMENDMENT_2026-12-24.md) |
 
-Upon Owner merge: set header **Amendment V1.4** to `ACTIVE`; fill PR number and merge SHA; append platform ledger row; update [`AGENTS.md`](../AGENTS.md) § Coordinator.
-
-### 15.6 Amendment V1.5 (scope companion handling) record (pending Owner merge)
+### 15.6 Amendment V1.5 (scope companion handling) record (immutable upon merge)
 
 | Field | Value |
 |-------|-------|
-| Owner decision | `APPROVED_FOR_PR_PREPARATION` (not autonomous merge authorization) |
+| Amendment PR | [#2910](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2910) |
+| Verified merge SHA | `c772467220a2de1ebd4ef593a19ee8170c96d72f` |
+| Certified PR HEAD | `70954964174dbf627d0e149703cda6100cf8eae0` |
+| Owner approval | Recorded via merge attestation (2026-12-24T16:08:44Z UTC) |
+| Lifecycle | **ACTIVE** — §31 + §34–§36 binding on `main` **in addition to** V1.4 |
 | Amendment scope | §31 unit vs companion scope; extends §25 write-scope manifest with `companion_scope_globs` |
 | Autonomous merge | **Denied** (§13.1) |
 | Hard boundaries | Same as §15.5 |
-| Evidence | Same as §15.5 |
-
-Upon Owner merge: set header **Amendment V1.5** to `ACTIVE`; fill PR number and merge SHA in this table; update [`AGENTS.md`](../AGENTS.md) § Coordinator.
+| Evidence | Same amendment + activation closeout files as §15.5 |
 
 ---
 
@@ -909,7 +914,7 @@ Existing admitted plan SHAs and Owner decisions remain immutable.
 
 | Pillar | V1.2 role |
 |--------|-----------|
-| **A — Coordinator** | This document; V1.1 + V1.2 + **V1.3 (model policy)** ACTIVE per §15.4; **+ V1.4 (review integrity)** and **+ V1.5 (scope companions)** when ACTIVE per §15.5–§15.6 |
+| **A — Coordinator** | This document; V1.1 + V1.2 + **V1.3 (model policy)** ACTIVE per §15.4; **+ V1.4 (review integrity)** and **+ V1.5 (scope companions)** ACTIVE per §15.5–§15.6 |
 | **B — CI efficiency** | Path-filter discipline, supersede policy — see MOI retirement measured baseline evidence |
 | **C — Ledger fragments** | Optional milestones per §26 |
 

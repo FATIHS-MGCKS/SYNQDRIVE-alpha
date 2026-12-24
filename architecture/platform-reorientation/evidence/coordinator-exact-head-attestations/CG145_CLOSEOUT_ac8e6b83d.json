@@ -1,0 +1,13 @@
+{
+  "schema": "moi.coordinator.attestation.v1",
+  "reviewed_head_sha": "ac8e6b83d02e2aa88b7a1de57edd40c4620f5713",
+  "implementer_agent_id": "bc-55b0d63a-13c6-5f43-b157-55a5990357da",
+  "remediation_agent_id": "SAME_AS_IMPLEMENTER",
+  "reviewer_agent_id": "bc-afcf63f1-e05b-5dad-bb5d-561b217731eb",
+  "reviewer_model": "cursor-grok-4.7-high",
+  "verdict": "PASS",
+  "blocking_findings": [],
+  "independence_attestation": true,
+  "attestation_uri": "architecture/platform-reorientation/evidence/coordinator-exact-head-attestations/CG145_CLOSEOUT_ac8e6b83d.json",
+  "issued_at": "2026-12-24T16:13:15Z"
+}

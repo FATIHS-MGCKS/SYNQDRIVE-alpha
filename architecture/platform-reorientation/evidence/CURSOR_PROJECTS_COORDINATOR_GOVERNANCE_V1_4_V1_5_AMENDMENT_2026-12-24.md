@@ -34,3 +34,12 @@ Traceability: [`CG145_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-24.md`](CG145_REQU
 ## Independent review (Grok 4.7)
 
 Scheduled on final PR HEAD before Owner merge per §7.2 (separate agent execution).
+
+## Activation closeout (append-only — 2026-12-24 UTC)
+
+| Field | Value |
+|-------|-------|
+| Owner merge | [#2910](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2910) @ `c772467220a2de1ebd4ef593a19ee8170c96d72f` |
+| Certified PR HEAD | `70954964174dbf627d0e149703cda6100cf8eae0` |
+| Lifecycle closeout | [`CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_ACTIVATION_CLOSEOUT_2026-12-24.md`](CURSOR_PROJECTS_COORDINATOR_GOVERNANCE_V1_4_V1_5_ACTIVATION_CLOSEOUT_2026-12-24.md) |
+| V1.4 / V1.5 status on `main` | **ACTIVE** (§15.5–§15.6) after closeout PR merge |
