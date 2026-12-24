@@ -1,0 +1,26 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "e8f1c2d3-4a5b-6789-abcd-ef0123456789",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-24T09:50:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P3-U008",
+      "2026-12-24",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "PR OPEN",
+      "unit **PRS-U-P3-008**; contacts/locations sub-resource CRUD",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "ProspectContact/ProspectLocation · catalog audit entityId=prospect",
+      "[`P3_U008_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P3_U008_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI pending",
+      "PRS-U-P3-009 research snapshot API"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P3_U008_IMPLEMENTATION_EVIDENCE.md"
+  ]
+}

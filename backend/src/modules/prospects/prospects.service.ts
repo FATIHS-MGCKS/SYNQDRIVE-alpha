@@ -12,10 +12,21 @@ import type { ImportProspectRowDto } from './dto/import-prospect-row.dto';
 import type { ListProspectsQueryDto } from './dto/list-prospects-query.dto';
 import { PROSPECT_DTO_LIMITS } from './dto/prospect-dto.constants';
 import {
+  ProspectContactDto,
   ProspectDetailDto,
   ProspectListItemDto,
+  ProspectLocationDto,
 } from './dto/prospect-response.dto';
+import type { CreateProspectContactDto } from './dto/create-prospect-contact.dto';
+import type { CreateProspectLocationDto } from './dto/create-prospect-location.dto';
+import type { UpdateProspectContactDto } from './dto/update-prospect-contact.dto';
+import type { UpdateProspectLocationDto } from './dto/update-prospect-location.dto';
 import type { UpdateProspectDto } from './dto/update-prospect.dto';
+import {
+  normalizeProspectCountryIso2,
+  normalizeProspectEmail,
+  normalizeProspectPhone,
+} from './prospect-projection-normalize';
 
 const ACTIVE_PROSPECT_WHERE = { archivedAt: null } satisfies Prisma.ProspectWhereInput;
 
@@ -27,6 +38,16 @@ const PROSPECT_DETAIL_INCLUDE = {
   fleetProfile: true,
   currentAdmittedSnapshot: true,
 } satisfies Prisma.ProspectInclude;
+
+const CONTACT_LIST_ORDER = [
+  { isPrimary: 'desc' as const },
+  { createdAt: 'asc' as const },
+] satisfies Prisma.ProspectContactOrderByWithRelationInput[];
+
+const LOCATION_LIST_ORDER = [
+  { isPrimary: 'desc' as const },
+  { createdAt: 'asc' as const },
+] satisfies Prisma.ProspectLocationOrderByWithRelationInput[];
 
 export type ProspectAdminListResult = {
   data: ProspectListItemDto[];
@@ -301,6 +322,216 @@ export class ProspectsService {
       ...(assignedToUserId !== undefined ? { assignedToUserId } : {}),
       ...(actorUserId ? { updatedByUserId: actorUserId } : {}),
     };
+  }
+
+  async listContactsAdmin(prospectId: string): Promise<ProspectContactDto[]> {
+    await this.requireActiveProspect(prospectId);
+    const rows = await this.prisma.prospectContact.findMany({
+      where: { prospectId },
+      orderBy: CONTACT_LIST_ORDER,
+    });
+    return rows.map((row) => ProspectContactDto.fromEntity(row));
+  }
+
+  async createContactAdmin(
+    prospectId: string,
+    dto: CreateProspectContactDto,
+  ): Promise<ProspectContactDto> {
+    await this.requireActiveProspect(prospectId);
+    const email = dto.email ?? null;
+    const phone = dto.phone ?? null;
+    const isPrimary = dto.isPrimary ?? false;
+
+    const row = await this.prisma.$transaction(async (tx) => {
+      if (isPrimary) {
+        await tx.prospectContact.updateMany({
+          where: { prospectId, isPrimary: true },
+          data: { isPrimary: false },
+        });
+      }
+      return tx.prospectContact.create({
+        data: {
+          prospectId,
+          isPrimary,
+          contactName: dto.contactName ?? null,
+          email,
+          phone,
+          roleLabel: dto.roleLabel ?? null,
+          emailNormalized: normalizeProspectEmail(email),
+          phoneNormalized: normalizeProspectPhone(phone),
+        },
+      });
+    });
+
+    return ProspectContactDto.fromEntity(row);
+  }
+
+  async updateContactAdmin(
+    prospectId: string,
+    contactId: string,
+    dto: UpdateProspectContactDto,
+  ): Promise<ProspectContactDto> {
+    await this.requireActiveProspect(prospectId);
+    const existing = await this.prisma.prospectContact.findFirst({
+      where: { id: contactId, prospectId },
+    });
+    if (!existing) throw new NotFoundException('Prospect contact not found');
+
+    const nextEmail = dto.email !== undefined ? dto.email ?? null : existing.email;
+    const nextPhone = dto.phone !== undefined ? dto.phone ?? null : existing.phone;
+    const nextIsPrimary =
+      dto.isPrimary !== undefined ? dto.isPrimary : existing.isPrimary;
+
+    const row = await this.prisma.$transaction(async (tx) => {
+      if (nextIsPrimary && !existing.isPrimary) {
+        await tx.prospectContact.updateMany({
+          where: { prospectId, isPrimary: true, id: { not: contactId } },
+          data: { isPrimary: false },
+        });
+      }
+      return tx.prospectContact.update({
+        where: { id: contactId },
+        data: {
+          ...(dto.isPrimary !== undefined ? { isPrimary: dto.isPrimary } : {}),
+          ...(dto.contactName !== undefined ? { contactName: dto.contactName ?? null } : {}),
+          ...(dto.email !== undefined ? { email: dto.email ?? null } : {}),
+          ...(dto.phone !== undefined ? { phone: dto.phone ?? null } : {}),
+          ...(dto.roleLabel !== undefined ? { roleLabel: dto.roleLabel ?? null } : {}),
+          ...(dto.email !== undefined
+            ? { emailNormalized: normalizeProspectEmail(nextEmail) }
+            : {}),
+          ...(dto.phone !== undefined
+            ? { phoneNormalized: normalizeProspectPhone(nextPhone) }
+            : {}),
+        },
+      });
+    });
+
+    return ProspectContactDto.fromEntity(row);
+  }
+
+  async deleteContactAdmin(prospectId: string, contactId: string): Promise<ProspectContactDto> {
+    await this.requireActiveProspect(prospectId);
+    const existing = await this.prisma.prospectContact.findFirst({
+      where: { id: contactId, prospectId },
+    });
+    if (!existing) throw new NotFoundException('Prospect contact not found');
+    await this.prisma.prospectContact.delete({ where: { id: contactId } });
+    return ProspectContactDto.fromEntity(existing);
+  }
+
+  async listLocationsAdmin(prospectId: string): Promise<ProspectLocationDto[]> {
+    await this.requireActiveProspect(prospectId);
+    const rows = await this.prisma.prospectLocation.findMany({
+      where: { prospectId },
+      orderBy: LOCATION_LIST_ORDER,
+    });
+    return rows.map((row) => ProspectLocationDto.fromEntity(row));
+  }
+
+  async createLocationAdmin(
+    prospectId: string,
+    dto: CreateProspectLocationDto,
+  ): Promise<ProspectLocationDto> {
+    await this.requireActiveProspect(prospectId);
+    const isPrimary = dto.isPrimary ?? false;
+    const country = normalizeProspectCountryIso2(dto.country);
+
+    const row = await this.prisma.$transaction(async (tx) => {
+      if (isPrimary) {
+        await tx.prospectLocation.updateMany({
+          where: { prospectId, isPrimary: true },
+          data: { isPrimary: false },
+        });
+      }
+      return tx.prospectLocation.create({
+        data: {
+          prospectId,
+          isPrimary,
+          street: dto.street ?? null,
+          postalCode: dto.postalCode ?? null,
+          city: dto.city ?? null,
+          stateRegion: dto.stateRegion ?? null,
+          country,
+          latitude: dto.latitude ?? null,
+          longitude: dto.longitude ?? null,
+          geocodeSource: dto.geocodeSource ?? null,
+          geocodeAccuracy: dto.geocodeAccuracy ?? null,
+          unlocatedReason: dto.unlocatedReason ?? null,
+        },
+      });
+    });
+
+    return ProspectLocationDto.fromEntity(row);
+  }
+
+  async updateLocationAdmin(
+    prospectId: string,
+    locationId: string,
+    dto: UpdateProspectLocationDto,
+  ): Promise<ProspectLocationDto> {
+    await this.requireActiveProspect(prospectId);
+    const existing = await this.prisma.prospectLocation.findFirst({
+      where: { id: locationId, prospectId },
+    });
+    if (!existing) throw new NotFoundException('Prospect location not found');
+
+    const nextIsPrimary =
+      dto.isPrimary !== undefined ? dto.isPrimary : existing.isPrimary;
+
+    const row = await this.prisma.$transaction(async (tx) => {
+      if (nextIsPrimary && !existing.isPrimary) {
+        await tx.prospectLocation.updateMany({
+          where: { prospectId, isPrimary: true, id: { not: locationId } },
+          data: { isPrimary: false },
+        });
+      }
+      return tx.prospectLocation.update({
+        where: { id: locationId },
+        data: {
+          ...(dto.isPrimary !== undefined ? { isPrimary: dto.isPrimary } : {}),
+          ...(dto.street !== undefined ? { street: dto.street ?? null } : {}),
+          ...(dto.postalCode !== undefined ? { postalCode: dto.postalCode ?? null } : {}),
+          ...(dto.city !== undefined ? { city: dto.city ?? null } : {}),
+          ...(dto.stateRegion !== undefined ? { stateRegion: dto.stateRegion ?? null } : {}),
+          ...(dto.country !== undefined
+            ? { country: normalizeProspectCountryIso2(dto.country) }
+            : {}),
+          ...(dto.latitude !== undefined ? { latitude: dto.latitude ?? null } : {}),
+          ...(dto.longitude !== undefined ? { longitude: dto.longitude ?? null } : {}),
+          ...(dto.geocodeSource !== undefined ? { geocodeSource: dto.geocodeSource ?? null } : {}),
+          ...(dto.geocodeAccuracy !== undefined
+            ? { geocodeAccuracy: dto.geocodeAccuracy ?? null }
+            : {}),
+          ...(dto.unlocatedReason !== undefined
+            ? { unlocatedReason: dto.unlocatedReason ?? null }
+            : {}),
+        },
+      });
+    });
+
+    return ProspectLocationDto.fromEntity(row);
+  }
+
+  async deleteLocationAdmin(
+    prospectId: string,
+    locationId: string,
+  ): Promise<ProspectLocationDto> {
+    await this.requireActiveProspect(prospectId);
+    const existing = await this.prisma.prospectLocation.findFirst({
+      where: { id: locationId, prospectId },
+    });
+    if (!existing) throw new NotFoundException('Prospect location not found');
+    await this.prisma.prospectLocation.delete({ where: { id: locationId } });
+    return ProspectLocationDto.fromEntity(existing);
+  }
+
+  private async requireActiveProspect(prospectId: string): Promise<void> {
+    const prospect = await this.prisma.prospect.findFirst({
+      where: { id: prospectId, ...ACTIVE_PROSPECT_WHERE },
+      select: { id: true },
+    });
+    if (!prospect) throw new NotFoundException('Prospect not found');
   }
 
   async convertToOrganization(prospectId: string): Promise<{ organizationId: string }> {

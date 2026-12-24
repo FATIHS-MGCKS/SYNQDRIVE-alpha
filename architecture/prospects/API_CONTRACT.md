@@ -22,6 +22,8 @@
 | GET | `/admin/prospects/ai/budget` | Current month budget + consumption | ai admin perm |
 | PATCH | `/admin/prospects/ai/budget` | Configure monthly EUR cap (authorized MA) | ai admin perm |
 | POST | `/admin/prospects/:id/lifecycle/transition` | State machine | lifecycle perm |
+| GET/POST/PATCH/DELETE | `/admin/prospects/:id/contacts` (+ `/:contactId`) | Canonical contact projections | read / write + MFA on mutations |
+| GET/POST/PATCH/DELETE | `/admin/prospects/:id/locations` (+ `/:locationId`) | Canonical location projections | read / write + MFA on mutations |
 | GET/POST | `/admin/prospects/:id/activities` | Activities | activity perm |
 | GET/POST/PATCH | `/admin/prospects/:id/tasks` | Tasks | task perm |
 | POST | `/admin/prospects/:id/conversion` | Start conversion saga | convert perm |
