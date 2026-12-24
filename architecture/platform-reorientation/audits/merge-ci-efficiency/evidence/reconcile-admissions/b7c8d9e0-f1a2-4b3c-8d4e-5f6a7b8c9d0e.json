@@ -1,0 +1,11 @@
+{
+  "schema": "mce.ledger.reconcile.admission.v2",
+  "operation": "MCE_LEDGER_RECONCILE",
+  "authorized": true,
+  "admission_id": "b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d0e",
+  "target_pull_request": 2910,
+  "ledger_base_sha": "5de54891f3260ff58be4dead0759cda49256eb25",
+  "issued_at": "2026-12-24T11:45:00Z",
+  "reason": "Coordinator governance V1.4/V1.5 PR #2910: MOI fragment tail reconcile for CURSOR milestones",
+  "coordinator_workstream": "CURSOR"
+}
