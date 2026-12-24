@@ -1,6 +1,7 @@
 # PRS-U-P3-007 — implementation evidence
 
 **Unit:** Audit + activity log parity  
+**PR:** [#2906](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2906) · HEAD `ffcbe41d33722c7d6cdd598e976809212f7b6817`  
 **Base:** `main` @ `c00143792c62c17e6af9af38a9e9db3290843b20` (#2904 F2 merge; rebased 2026-12-24)
 
 ## Delivered
@@ -13,6 +14,7 @@
 | `prospects-activity-log.http-security.spec.ts` | HTTP parity + 404 |
 | `prospects-catalog-admin-audit.http-security.spec.ts` | Extended UPDATE/DELETE/IMPORT semantic audit coverage |
 | `master-admin-audit.policy.spec.ts` | Prospects PATCH/DELETE/convert skip-list assertions |
+| `master-admin-remaining-mfa.coverage.spec.ts` · `master-admin-privileged-failure-audit.http-security.spec.ts` · `prospects-delete-admin.http-security.spec.ts` | Noop `ActivityLogService` mock (controller DI after P3-007; includes F2 delete harness post-#2904 rebase) |
 
 ## Semantic audit alignment
 
