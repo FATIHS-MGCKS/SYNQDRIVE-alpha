@@ -12,3 +12,5 @@ export * from './create-prospect-location.dto';
 export * from './update-prospect-location.dto';
 export * from './prospect-crm-guard.pipe';
 export * from './import-prospects-validation.pipe';
+export * from './create-prospect-research-snapshot.dto';
+export * from './prospect-research-row-payload-guard.pipe';

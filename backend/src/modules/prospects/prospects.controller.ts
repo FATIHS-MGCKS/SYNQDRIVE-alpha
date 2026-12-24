@@ -37,6 +37,8 @@ import {
   UpdateProspectContactDto,
   UpdateProspectDto,
   UpdateProspectLocationDto,
+  CreateProspectResearchSnapshotDto,
+  ProspectResearchRowPayloadGuardPipe,
 } from './dto';
 import { ImportProspectsValidationPipe } from './dto/import-prospects-validation.pipe';
 import { ActivityLogService } from '@modules/activity-log/activity-log.service';
@@ -321,5 +323,103 @@ export class ProspectsController {
       extraMetadata: { prospectId, subResourceId: locationId },
     });
     return deleted;
+  }
+
+  @Get(':id/research-snapshots')
+  @RequireMasterProspectsPermission(P.READ)
+  async listResearchSnapshots(@Param('id') prospectId: string) {
+    return this.prospectsService.listResearchSnapshotsAdmin(prospectId);
+  }
+
+  @Get(':id/research-snapshots/:snapshotId')
+  @RequireMasterProspectsPermission(P.READ)
+  async getResearchSnapshot(
+    @Param('id') prospectId: string,
+    @Param('snapshotId') snapshotId: string,
+  ) {
+    return this.prospectsService.findResearchSnapshotAdmin(prospectId, snapshotId);
+  }
+
+  @Post(':id/research-snapshots')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  @UsePipes(
+    new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS),
+    ProspectResearchRowPayloadGuardPipe,
+  )
+  async createResearchSnapshot(
+    @Param('id') prospectId: string,
+    @Body() body: CreateProspectResearchSnapshotDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const created = await this.prospectsService.createResearchSnapshotAdmin(
+      prospectId,
+      body,
+      req.user?.id,
+    );
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'CREATE',
+      resource: 'prospect_research_snapshot',
+      entityId: prospectId,
+      extraMetadata: {
+        prospectId,
+        subResourceId: created.id,
+        sequenceNumber: created.sequenceNumber,
+        admissionSource: created.admissionSource,
+      },
+    });
+    return created;
+  }
+
+  @Post(':id/research-snapshots/:snapshotId/admit')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  async admitResearchSnapshot(
+    @Param('id') prospectId: string,
+    @Param('snapshotId') snapshotId: string,
+    @Req() req: AuthedRequest,
+  ) {
+    const admitted = await this.prospectsService.admitResearchSnapshotAdmin(prospectId, snapshotId);
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'UPDATE',
+      resource: 'prospect_research_snapshot',
+      entityId: prospectId,
+      extraMetadata: {
+        prospectId,
+        subResourceId: snapshotId,
+        snapshotAction: 'ADMIT',
+        sequenceNumber: admitted.sequenceNumber,
+      },
+    });
+    return admitted;
+  }
+
+  @Post(':id/research-snapshots/:snapshotId/reject')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  async rejectResearchSnapshot(
+    @Param('id') prospectId: string,
+    @Param('snapshotId') snapshotId: string,
+    @Req() req: AuthedRequest,
+  ) {
+    const rejected = await this.prospectsService.rejectResearchSnapshotAdmin(prospectId, snapshotId);
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'UPDATE',
+      resource: 'prospect_research_snapshot',
+      entityId: prospectId,
+      extraMetadata: {
+        prospectId,
+        subResourceId: snapshotId,
+        snapshotAction: 'REJECT',
+        sequenceNumber: rejected.sequenceNumber,
+      },
+    });
+    return rejected;
   }
 }

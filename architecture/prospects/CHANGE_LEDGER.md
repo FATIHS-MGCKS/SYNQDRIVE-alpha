@@ -2,6 +2,7 @@
 
 | When (UTC) | Unit | Change | Expected effect | Validation |
 |------------|------|--------|-----------------|------------|
+| 2026-12-24 | PRS-U-P3-009 | Research snapshot list/detail/create/admit/reject API; `ProspectResearchRowPayloadGuardPipe`; U008 post-merge ledger + MOI reconcile in same PR. | Append-only immutable `row_payload`; CRM keys rejected on research write; admit updates `currentAdmittedSnapshotId`. | Jest `prospects-research-snapshots.*` |
 | 2026-12-24 | PRS-U-P3-008 | Contacts/locations sub-resource CRUD (`ProspectContact` / `ProspectLocation`); legacy flat contacts stub removed. | MA manages canonical projections; catalog audit `entityId` = prospect for activity timeline. | Jest `prospects-subresources.*` |
 | 2026-12-24 | PRS-U-P3-007 | `GET …/:id/activity` returns paginated `MASTER_PROSPECT_CATALOG_MUTATION` activity_log timeline; activity-log query helper; catalog audit HTTP coverage extended. | Closes PRS-F-018 stub; parity with MA catalog semantic audit rows. | Jest activity + catalog audit specs |
 | 2026-12-23 | PRS-U-P3-006 | Option B: per-route MA MFA metadata only (`MASTER_PLATFORM_SETTINGS` on all mutations); delegate MFA deferred. | P5-B2 Prospects row alignment; no IAM delegate flag in this unit. | `prospects-mfa-catalog.metadata.spec.ts`; remaining-MFA Prospects cases |

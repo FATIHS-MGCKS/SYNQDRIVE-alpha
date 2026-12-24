@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a9c4e2f1-8b3d-4a7e-9f2c-1d5e6f7a8b9c",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-24T12:20:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P3-U008-MERGED",
+      "2026-12-24",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2909](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2909)",
+      "unit **PRS-U-P3-008**; contacts/locations sub-resource CRUD; merge `fcf825970b`; PR HEAD `4a560b3f6`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "ProspectContact/ProspectLocation · catalog audit entityId=prospect",
+      "[`P3_U008_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P3_U008_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 PASS (Project store attestation; see evidence § Merge attestation)",
+      "PRS-U-P3-009 research snapshot storage API"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P3_U008_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/PROGRESS_LEDGER.md",
+    "backend/src/modules/prospects/prospects.controller.ts",
+    "backend/src/modules/prospects/prospects.service.ts"
+  ]
+}
