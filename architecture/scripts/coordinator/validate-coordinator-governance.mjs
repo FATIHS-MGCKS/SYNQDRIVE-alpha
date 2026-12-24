@@ -273,7 +273,12 @@ function runScopeRegression() {
   const failures = [];
 
   for (const scenario of data.scenarios) {
-    const { perPath, state } = classifyChangeSet(scenario.changed_paths || [], scenario.admission || {});
+    const opts = scenario.diff_evidence ? { diff_evidence: scenario.diff_evidence } : {};
+    const { perPath, state } = classifyChangeSet(
+      scenario.changed_paths || [],
+      scenario.admission || {},
+      opts,
+    );
     let pass = false;
 
     if (scenario.expect_set_state) {

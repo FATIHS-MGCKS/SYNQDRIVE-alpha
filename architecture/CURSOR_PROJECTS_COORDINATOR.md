@@ -1063,6 +1063,8 @@ Substantive workstreams: **T1.1–T1.2** for affected modules; **T1.3–T1.4** f
 ```yaml
 coordinator:
   unit_id: PRS-U-P3-006
+  governance_amendment_authorized: false  # set true only on Owner-merge coordinator governance PR admission
+  owner_merge_note: ''                   # e.g. PR #2910 CG145
   t0_paths: []
   write_scope_globs:                   # T0 globs (legacy alias) — must match admission
     - 'backend/src/modules/prospects/**'
@@ -1072,7 +1074,10 @@ coordinator:
     - 'architecture/prospects/**'
   owner_ack_globs: []
   equivalent_t0: []                    # { from, to, module }
+  diff_evidence: {}                    # optional structured per-path evidence (same-module test, DI mock, …)
 ```
+
+**Protected governance binding** (`architecture/CURSOR_PROJECTS_COORDINATOR.md`, `AGENTS.md`): **never** mechanical **VALID** without explicit `governance_amendment_authorized` (and T0 path listing for the coordinator doc). Empty admission `{}` → **REVIEW_REQUIRED** / protected — **no** CG145-hardcoded auto-approve.
 
 Paths outside **T0 + T1.\*** + Owner ack → **foreign** → **REJECT**. **No** filename-only safe classification.
 

@@ -39,7 +39,27 @@ Machine fixtures: `governance-scope-regression-scenarios.json` (SC-01–SC-18). 
 }
 ```
 
-→ aggregate `VALID`, tier **T0** (`IN_SCOPE_PRIMARY`). Aliases accepted by the classifier: `in_scope_primary_globs`, `write_scope_globs` (§31.4 / §25).
+→ aggregate `VALID`, tier **T0** (`IN_SCOPE_PRIMARY`). Aliases: `in_scope_primary_globs`, `write_scope_globs` (§31.4 / §25).
+
+### Empty admission — Owner repro (SC-07 / SC-13 / SC-20)
+
+```bash
+node architecture/scripts/coordinator/scope-classification.mjs --path AGENTS.md --admission '{}'
+node architecture/scripts/coordinator/scope-classification.mjs --path architecture/CURSOR_PROJECTS_COORDINATOR.md --admission '{}'
+node architecture/scripts/coordinator/scope-classification.mjs --path backend/src/shared/auth/master-admin-remaining-mfa.coverage.spec.ts --admission '{}'
+```
+
+Expect `REVIEW_REQUIRED` (governance) or `INVALID` (product test) — never unconditional T1.4/T0 **VALID**.
+
+### Authorized governance amendment (SC-19)
+
+```json
+{
+  "governance_amendment_authorized": true,
+  "owner_merge_note": "CG145 Owner-merge PR #2910",
+  "t0_paths": ["architecture/CURSOR_PROJECTS_COORDINATOR.md"]
+}
+```
 
 ### T2 foreign runtime (SC-08)
 

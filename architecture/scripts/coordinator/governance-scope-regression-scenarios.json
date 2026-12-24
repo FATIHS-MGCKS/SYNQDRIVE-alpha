@@ -1,18 +1,20 @@
 {
-  "description": "Scope tier fixtures (§31 F01) — exercise scope-classification.mjs only.",
+  "description": "Scope tier fixtures (§31) — exercise scope-classification.mjs only.",
   "limitations": [
     "Does not read live admission SHA from git",
-    "Module ownership equivalence requires admission.equivalent_t0 records"
+    "Module ownership equivalence requires admission.equivalent_t0 records",
+    "Governance binding paths require governance_amendment_authorized — empty {} is fail-closed"
   ],
   "scenarios": [
     {
       "id": "SC-01-t0-explicit-path",
       "admission": {
+        "governance_amendment_authorized": true,
         "t0_paths": ["architecture/CURSOR_PROJECTS_COORDINATOR.md"]
       },
       "changed_paths": ["architecture/CURSOR_PROJECTS_COORDINATOR.md"],
       "expect_path": { "path": "architecture/CURSOR_PROJECTS_COORDINATOR.md", "tier": "T0", "state": "VALID" },
-      "reason": "IN_SCOPE_PRIMARY explicit path"
+      "reason": "IN_SCOPE_PRIMARY explicit path with governance admission"
     },
     {
       "id": "SC-02-t0-glob-coordinator-scripts",
@@ -37,39 +39,42 @@
     },
     {
       "id": "SC-04-t1-1-module-authority",
-      "admission": { "t1_authority_module_globs": ["architecture/prospects/**"] },
+      "admission": {
+        "t0_globs": ["backend/src/modules/prospects/**"],
+        "t1_authority_module_globs": ["architecture/prospects/**"]
+      },
       "changed_paths": ["architecture/prospects/CURRENT_STATE.md"],
       "expect_path": { "path": "architecture/prospects/CURRENT_STATE.md", "tier": "T1.1", "state": "VALID" },
-      "reason": "SAFE_TECHNICAL_COMPANION T1.1 authority"
+      "reason": "SAFE_TECHNICAL_COMPANION T1.1 authority with T0 admission"
     },
     {
       "id": "SC-05-t1-2-moi-fragment",
-      "admission": {},
+      "admission": { "governance_amendment_authorized": true },
       "changed_paths": ["architecture/merge-orchestration-infrastructure/ledger/events/CURSOR/2025-12/c1d2e3f4.json"],
       "expect_path": {
         "path": "architecture/merge-orchestration-infrastructure/ledger/events/CURSOR/2025-12/c1d2e3f4.json",
         "tier": "T1.2",
         "state": "VALID"
       },
-      "reason": "Ledger fragment companion"
+      "reason": "Ledger fragment companion with governance authorization"
     },
     {
       "id": "SC-06-t1-3-coordinator-evidence",
-      "admission": {},
+      "admission": { "governance_amendment_authorized": true },
       "changed_paths": ["architecture/platform-reorientation/evidence/CG145_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-24.md"],
       "expect_path": {
         "path": "architecture/platform-reorientation/evidence/CG145_REQUIREMENT_TRACEABILITY_MATRIX_2026-12-24.md",
         "tier": "T1.3",
         "state": "VALID"
       },
-      "reason": "CG145 traceability evidence"
+      "reason": "CG145 traceability evidence (T1.3)"
     },
     {
-      "id": "SC-07-t1-4-agents-md",
+      "id": "SC-07-t1-4-agents-empty-admission",
       "admission": {},
       "changed_paths": ["AGENTS.md"],
-      "expect_path": { "path": "AGENTS.md", "tier": "T1.4", "state": "VALID" },
-      "reason": "AGENTS.md governance cross-link"
+      "expect_path": { "path": "AGENTS.md", "tier": "T2", "state": "REVIEW_REQUIRED" },
+      "reason": "Owner repro: AGENTS.md not unconditional T1.4 VALID"
     },
     {
       "id": "SC-08-t2-foreign-backend",
@@ -80,7 +85,7 @@
         "tier": "T2",
         "state": "INVALID"
       },
-      "reason": "#2903-class foreign runtime"
+      "reason": "#2903-class foreign runtime (protected precedence over broad globs)"
     },
     {
       "id": "SC-09-t2-workflow-protected",
@@ -94,7 +99,7 @@
       "admission": {},
       "changed_paths": ["backend/src/modules/auth/auth.controller.ts"],
       "expect_path": { "path": "backend/src/modules/auth/auth.controller.ts", "tier": "T2", "state": "INVALID" },
-      "reason": "Protected auth path"
+      "reason": "Protected auth path (no owner_ack)"
     },
     {
       "id": "SC-11-uncertain-architecture-module",
@@ -104,33 +109,33 @@
       "reason": "Uncertain module mapping"
     },
     {
-      "id": "SC-12-owner-ack-protected-expansion",
+      "id": "SC-12-protected-auth-no-owner-ack-override",
       "admission": { "owner_ack_globs": ["backend/src/modules/auth/**"] },
       "changed_paths": ["backend/src/modules/auth/auth.controller.ts"],
-      "expect_path": { "path": "backend/src/modules/auth/auth.controller.ts", "tier": "T2", "state": "VALID" },
-      "reason": "Owner-acknowledged T2 expansion"
+      "expect_path": { "path": "backend/src/modules/auth/auth.controller.ts", "tier": "T2", "state": "INVALID" },
+      "reason": "Protected runtime/security: owner_ack_globs do not auto-approve auth paths"
     },
     {
-      "id": "SC-13-coordinator-doc-default-t0",
+      "id": "SC-13-coordinator-empty-admission",
       "admission": {},
       "changed_paths": ["architecture/CURSOR_PROJECTS_COORDINATOR.md"],
-      "expect_path": { "path": "architecture/CURSOR_PROJECTS_COORDINATOR.md", "tier": "T0", "state": "VALID" },
-      "reason": "CG145 binding governance doc"
+      "expect_path": { "path": "architecture/CURSOR_PROJECTS_COORDINATOR.md", "tier": "T2", "state": "REVIEW_REQUIRED" },
+      "reason": "Owner repro: coordinator doc not unconditional T0 VALID"
     },
     {
       "id": "SC-14-progress-ledger-rendered",
-      "admission": {},
+      "admission": { "governance_amendment_authorized": true },
       "changed_paths": ["architecture/platform-reorientation/PROGRESS_LEDGER.md"],
       "expect_path": {
         "path": "architecture/platform-reorientation/PROGRESS_LEDGER.md",
         "tier": "T1.2",
         "state": "VALID"
       },
-      "reason": "Rendered ledger tail companion"
+      "reason": "Rendered ledger tail companion with authorization"
     },
     {
       "id": "SC-15-reconcile-admission",
-      "admission": {},
+      "admission": { "governance_amendment_authorized": true },
       "changed_paths": [
         "architecture/platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/b7c8d9e0.json"
       ],
@@ -139,11 +144,11 @@
         "tier": "T1.2",
         "state": "VALID"
       },
-      "reason": "MOI reconcile admission"
+      "reason": "MOI reconcile admission (T1.2)"
     },
     {
       "id": "SC-16-hand-edit-generated-ledger",
-      "admission": { "hand_edit_generated": true },
+      "admission": { "governance_amendment_authorized": true, "hand_edit_generated": true },
       "changed_paths": ["architecture/platform-reorientation/PROGRESS_LEDGER.md"],
       "expect_path": {
         "path": "architecture/platform-reorientation/PROGRESS_LEDGER.md",
@@ -165,6 +170,92 @@
       "changed_paths": ["frontend/src/pages/Dashboard.tsx"],
       "expect_path": { "path": "frontend/src/pages/Dashboard.tsx", "tier": "T2", "state": "INVALID" },
       "reason": "Frontend runtime outside admission"
+    },
+    {
+      "id": "SC-19-governance-amendment-authorized-bundle",
+      "admission": {
+        "governance_amendment_authorized": true,
+        "owner_merge_note": "CG145 Owner-merge PR #2910",
+        "t0_paths": ["architecture/CURSOR_PROJECTS_COORDINATOR.md"]
+      },
+      "changed_paths": ["AGENTS.md", "architecture/platform-reorientation/evidence/CG145_FOO.md"],
+      "expect_path": { "path": "AGENTS.md", "tier": "T1.4", "state": "VALID" },
+      "reason": "Authorized governance amendment enables T1.4 AGENTS.md"
+    },
+    {
+      "id": "SC-20-owner-empty-mfa-coverage-spec",
+      "admission": {},
+      "changed_paths": ["backend/src/shared/auth/master-admin-remaining-mfa.coverage.spec.ts"],
+      "expect_path": {
+        "path": "backend/src/shared/auth/master-admin-remaining-mfa.coverage.spec.ts",
+        "tier": "T2",
+        "state": "INVALID"
+      },
+      "reason": "Owner repro: product test path without T0 admission stays INVALID"
+    },
+    {
+      "id": "SC-21-2906-prospects-primary",
+      "admission": {
+        "write_scope_globs": ["backend/src/modules/prospects/**"],
+        "t1_authority_module_globs": ["architecture/prospects/**"]
+      },
+      "changed_paths": ["backend/src/modules/prospects/prospects.controller.ts"],
+      "expect_path": {
+        "path": "backend/src/modules/prospects/prospects.controller.ts",
+        "tier": "T0",
+        "state": "VALID"
+      },
+      "reason": "#2906-class admitted prospects runtime (T0)"
+    },
+    {
+      "id": "SC-22-2906-cross-module-di-mock",
+      "admission": {
+        "write_scope_globs": ["backend/src/modules/prospects/**"]
+      },
+      "changed_paths": ["backend/src/shared/auth/master-admin-remaining-mfa.coverage.spec.ts"],
+      "diff_evidence": {
+        "backend/src/shared/auth/master-admin-remaining-mfa.coverage.spec.ts": {
+          "kind": "cross_module_di_mock",
+          "module": "prospects"
+        }
+      },
+      "expect_path": {
+        "path": "backend/src/shared/auth/master-admin-remaining-mfa.coverage.spec.ts",
+        "tier": "T2",
+        "state": "REVIEW_REQUIRED"
+      },
+      "reason": "#2906 replay: ActivityLogService noop mock — REVIEW_REQUIRED not auto-approve"
+    },
+    {
+      "id": "SC-23-2908-sub-fragment-companion",
+      "admission": {
+        "governance_amendment_authorized": true
+      },
+      "changed_paths": [
+        "architecture/merge-orchestration-infrastructure/ledger/events/SUB/2026-12/b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e.json"
+      ],
+      "expect_path": {
+        "path": "architecture/merge-orchestration-infrastructure/ledger/events/SUB/2026-12/b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e.json",
+        "tier": "T1.2",
+        "state": "VALID"
+      },
+      "reason": "#2908-class SUB ledger fragment with governance/main-sync authorization"
+    },
+    {
+      "id": "SC-24-equiv-path-ambiguity",
+      "admission": {
+        "t0_globs": ["architecture/prospects/**"]
+      },
+      "changed_paths": ["backend/src/modules/prospects/prospects.service.ts"],
+      "diff_evidence": {
+        "backend/src/modules/prospects/prospects.service.ts": { "kind": "equiv_path_ambiguity" }
+      },
+      "expect_path": {
+        "path": "backend/src/modules/prospects/prospects.service.ts",
+        "tier": "T2",
+        "state": "REVIEW_REQUIRED"
+      },
+      "reason": "§33.C equivalent-path ambiguity without proven equivalent_t0"
     }
   ]
 }
