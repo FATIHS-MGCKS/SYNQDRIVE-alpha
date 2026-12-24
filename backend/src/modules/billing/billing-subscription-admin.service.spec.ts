@@ -123,6 +123,55 @@ describe('BillingSubscriptionAdminService', () => {
     createDiscountInTransaction: jest.fn(),
   };
 
+  const financialSide = {
+    priceBookId: 'book-1',
+    priceVersionId: priceVersionId,
+    currency: 'EUR',
+    unitPriceCents: 1000,
+    baseAmountCents: 3000,
+    totalDiscountCents: 300,
+    amountAfterDiscountCents: 2700,
+    appliedDiscounts: [],
+    calculationStatus: 'OK',
+    pricingErrorCode: null,
+    priceResolutionSource: 'SUBSCRIPTION_ITEM_VERSION',
+  };
+
+  const pricingResolver = {
+    previewFinancialChange: jest.fn(async () => ({
+      organizationId: orgId,
+      mutating: false,
+      providerWrites: 'NONE',
+      financialActivation: 'NONE',
+      available: true,
+      resolvedAt: new Date().toISOString(),
+      warnings: [],
+      current: financialSide,
+      proposed: { ...financialSide, priceVersionId: 'ver-next', baseAmountCents: 3300, amountAfterDiscountCents: 3000 },
+      delta: {
+        baseAmountCents: 300,
+        totalDiscountCents: null,
+        amountAfterDiscountCents: 300,
+        unitPriceCents: null,
+      },
+    })),
+  };
+
+  const discountResolver = {
+    resolveDiscounts: jest.fn(async () => []),
+  };
+
+  const quantityResolver = {
+    resolveQuantity: jest.fn(async () => ({
+      organizationId: orgId,
+      asOf: new Date(),
+      connectedVehicleCount: 3,
+      billableVehicleCount: 3,
+      billableVehicleIds: [],
+      excludedVehicleIds: [],
+    })),
+  };
+
   const lifecycleWithTx = {
     ...lifecycle,
     getContractStateInTransaction: jest.fn(),
@@ -149,6 +198,9 @@ describe('BillingSubscriptionAdminService', () => {
       priceVersionAssignability as never,
       priceAssignment as never,
       discountLifecycle as never,
+      pricingResolver as never,
+      discountResolver as never,
+      quantityResolver as never,
     );
   });
 
@@ -232,15 +284,54 @@ describe('BillingSubscriptionAdminService', () => {
   });
 
   it('preview is non-mutating and does not invoke command service', async () => {
+    prisma.billingPriceVersion.findUnique.mockResolvedValue({
+      id: 'ver-next',
+      status: 'ACTIVE',
+      priceBookId: 'book-1',
+      priceBook: { id: 'book-1', productKey: 'FLEET' },
+    });
+
     const preview = await service.previewChanges(orgId, {
       productKey: 'FLEET',
       priceVersionId: 'ver-next',
     });
 
     expect(preview.mutating).toBe(false);
+    expect(preview.providerWrites).toBe('NONE');
+    expect(preview.financialActivation).toBe('NONE');
+    expect(preview.financial?.available).toBe(true);
+    expect(pricingResolver.previewFinancialChange).toHaveBeenCalledWith(
+      expect.objectContaining({
+        organizationId: orgId,
+        proposedContract: { priceVersionId: 'ver-next', priceBookId: 'book-1' },
+      }),
+    );
     expect(commands.execute).not.toHaveBeenCalled();
     expect(lifecycle.createDraft).not.toHaveBeenCalled();
     expect(lifecycle.activate).not.toHaveBeenCalled();
+  });
+
+  it('preview loads org-scoped discounts and maps proposed discount for financial preview', async () => {
+    await service.previewChanges(orgId, {
+      proposedDiscount: {
+        discountType: 'PERCENTAGE',
+        percentBps: 1000,
+        validFrom: '2026-01-01T00:00:00.000Z',
+        reason: 'Partner',
+      },
+    });
+
+    expect(discountResolver.resolveDiscounts).toHaveBeenCalledWith(
+      orgId,
+      expect.objectContaining({ asOf: expect.any(Date) }),
+    );
+    expect(pricingResolver.previewFinancialChange).toHaveBeenCalledWith(
+      expect.objectContaining({
+        proposedDiscounts: expect.arrayContaining([
+          expect.objectContaining({ id: 'preview:proposed-discount', percentBps: 1000 }),
+        ]),
+      }),
+    );
   });
 
   it('returns null contract when organization has no open subscription', async () => {

@@ -14,6 +14,8 @@
 ## Change
 
 - `backend/src/modules/billing/resolvers/pricing-resolver.service.ts` — `previewFinancialChange` structured JSON preview; `FinancialChangePreview` types; refactored `resolveItemPricingFromAssignment` for proposed contract overrides; CAT-03 attestation fields (`mutating: false`, `providerWrites: 'NONE'`, `financialActivation: 'NONE'`).
+- `billing-subscription-admin.service.ts` / `master-subscription.controller.ts` / `dto/master-subscription.dto.ts` — Master `POST .../subscription/preview` wires org-scoped `DiscountResolver` + `previewFinancialChange`; accepts `proposedDiscount`; fixes proposed `priceVersionId` pricing.
+- `frontend/src/master/components/billing/CommercialPreviewPanel.tsx` — operator financial delta table; integrated in contract + discount Master flows; 9-locale i18n keys `master.productCommercial.commercialPreview.*`.
 
 ## Why
 
@@ -28,7 +30,7 @@ SUB-F-016 / JA-OBS-005: Master commercial flows need amount-at-next-invoice prev
 ## Non-effects
 
 - No Stripe API; no coupon provisioning; no financial activation / LIVE claims (`GATE-FINANCIAL-ACTIVATION-CAT-03` unchanged).
-- No Master HTTP wiring in this PR (resolver read API surface for downstream admin/UI PRs).
+- No Stripe coupon provisioning or financial activation.
 - No `PROGRESS_LEDGER.md` on this feature PR (MOI layer-a fragment only).
 
 ## Rollback

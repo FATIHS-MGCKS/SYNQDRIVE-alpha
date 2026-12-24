@@ -1,9 +1,55 @@
 export type MasterContractSyncStatus = 'NONE' | 'MISSING' | 'PARTIAL' | 'SYNCED';
 
+export interface MasterFinancialPreviewSideDto {
+  priceBookId: string | null;
+  priceVersionId: string | null;
+  currency: string | null;
+  unitPriceCents: number | null;
+  baseAmountCents: number | null;
+  totalDiscountCents: number | null;
+  amountAfterDiscountCents: number | null;
+  calculationStatus: string;
+  pricingErrorCode: string | null;
+  priceResolutionSource: string | null;
+  appliedDiscounts: Array<{
+    discountId: string;
+    kind: string;
+    percentBps: number | null;
+    fixedAmountCents: number | null;
+    appliedAmountCents: number;
+    sortOrder: number;
+    reason: string | null;
+    subscriptionItemId: string | null;
+    validFrom: string;
+    validTo: string | null;
+  }>;
+}
+
+export interface MasterFinancialChangePreviewDto {
+  organizationId: string;
+  mutating: false;
+  providerWrites: 'NONE';
+  financialActivation: 'NONE';
+  available: boolean;
+  resolvedAt: string;
+  warnings: string[];
+  current: MasterFinancialPreviewSideDto;
+  proposed: MasterFinancialPreviewSideDto;
+  delta: {
+    baseAmountCents: number | null;
+    totalDiscountCents: number | null;
+    amountAfterDiscountCents: number | null;
+    unitPriceCents: number | null;
+  };
+}
+
 export interface MasterContractPreviewDto {
   organizationId: string;
   mutating: boolean;
+  providerWrites?: 'NONE';
+  financialActivation?: 'NONE';
   effectiveAt: string;
+  financial?: MasterFinancialChangePreviewDto;
   current: {
     productKey: string | null;
     priceBookId: string | null;
@@ -12,17 +58,23 @@ export interface MasterContractPreviewDto {
     quantity: number;
     baseAmountCents: number | null;
     amountAfterDiscountCents: number | null;
-    discounts: Array<{ label?: string; amountCents?: number }>;
+    totalDiscountCents?: number | null;
+    unitPriceCents?: number | null;
+    discounts: Array<{ label?: string; amountCents?: number; discountId?: string }>;
   };
   proposed: {
     productKey: string | null;
     priceVersionId: string | null;
+    priceBookId?: string | null;
     anchorDay: number | null;
     quantity: number;
     baseAmountCents: number | null;
     amountAfterDiscountCents: number | null;
-    discounts: Array<{ label?: string; amountCents?: number }>;
+    totalDiscountCents?: number | null;
+    unitPriceCents?: number | null;
+    discounts: Array<{ label?: string; amountCents?: number; discountId?: string }>;
   };
+  delta?: MasterFinancialChangePreviewDto['delta'];
   proration: {
     proratedBillableQuantity: number;
     proratedSubtotalCents: number;
