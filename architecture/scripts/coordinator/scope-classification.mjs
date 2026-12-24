@@ -118,6 +118,13 @@ function applyPathDiffEvidence(base, path, admission, evidenceByPath) {
         reasons: [...reasons, 'removed test assertions; human review required'],
       };
     case 'checksum_companion':
+      if (!isT1_2CompanionPath(path)) {
+        return {
+          ...base,
+          state: base.state === 'VALID' ? base.state : 'REVIEW_REQUIRED',
+          reasons: [...reasons, 'checksum_companion applies only to T1.2 companion paths (not governance/runtime)'],
+        };
+      }
       if (governanceAmendmentAuthorized(admission) || hasT0Admission(admission)) {
         return { tier: 'T1.2', state: 'VALID', reasons: ['checksum companion with structured diff evidence'] };
       }

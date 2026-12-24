@@ -256,6 +256,14 @@
         "state": "REVIEW_REQUIRED"
       },
       "reason": "§33.C equivalent-path ambiguity without proven equivalent_t0"
+    },
+    {
+      "id": "SC-25-checksum-companion-not-governance",
+      "admission": { "t0_globs": ["backend/src/modules/prospects/**"] },
+      "changed_paths": ["AGENTS.md"],
+      "diff_evidence": { "AGENTS.md": { "kind": "checksum_companion" } },
+      "expect_path": { "path": "AGENTS.md", "tier": "T2", "state": "REVIEW_REQUIRED" },
+      "reason": "checksum_companion cannot auto-VALID protected governance paths"
     }
   ]
 }
