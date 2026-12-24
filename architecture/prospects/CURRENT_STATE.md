@@ -27,7 +27,7 @@ Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FIN
 | Item | Evidence |
 |------|----------|
 | Module | [`prospects.module.ts`](../../backend/src/modules/prospects/prospects.module.ts) registered in [`app.module.ts`](../../backend/src/app.module.ts) |
-| Controller | `GET/POST/PATCH/DELETE /api/v1/admin/prospects`, `POST .../import`, `POST .../:id/convert`, `GET .../:id/activity`, `GET .../:id/contacts` |
+| Controller | `GET/POST/PATCH/DELETE /api/v1/admin/prospects`, `POST .../import`, `POST .../:id/convert`, `GET .../:id/activity`, `GET/POST/PATCH/DELETE .../:id/contacts` (+ `/:contactId`), `GET/POST/PATCH/DELETE .../:id/locations` (+ `/:locationId`) |
 | Guards | `MasterProspectsPermissionGuard` + `MasterAdminMfaGuard` (per-mutation step-up `PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION` → `MASTER_PLATFORM_SETTINGS` on POST/PATCH/DELETE/import/convert; reads no step-up metadata). Delegate MFA **not** wired (deferred — see P3-006 evidence). |
 | Persistence | [`Prospect` model](../../backend/prisma/schema.prisma) — legacy flat CRM columns **retained**; M1 (P3-001) + **M2 backfill (P3-002)** + **DTO layer (P3-003)** under `backend/src/modules/prospects/dto/*`. **P3-004** wires controller/service to DTOs; **P3-004-F2** adds soft-archive (`archivedAt`, `archivedByUserId`) — DELETE archives in place (child tables preserved). |
 | Seed | [`seed.ts`](../../backend/prisma/seed.ts) — master admin data **empty** for prospects |

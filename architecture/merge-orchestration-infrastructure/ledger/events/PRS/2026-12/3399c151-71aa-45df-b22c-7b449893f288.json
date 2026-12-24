@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "3399c151-71aa-45df-b22c-7b449893f288",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-24T09:50:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P3-U008",
+      "2026-12-24",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2909](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2909)",
+      "unit **PRS-U-P3-008**; contacts/locations sub-resource CRUD",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "ProspectContact/ProspectLocation · catalog audit entityId=prospect",
+      "[`P3_U008_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P3_U008_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P3-009 research snapshot API"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P3_U008_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/prospects/prospects.controller.ts",
+    "backend/src/modules/prospects/prospects.service.ts"
+  ]
+}
