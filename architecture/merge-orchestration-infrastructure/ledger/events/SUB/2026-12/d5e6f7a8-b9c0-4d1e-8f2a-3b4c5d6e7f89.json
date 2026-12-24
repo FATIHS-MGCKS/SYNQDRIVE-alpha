@@ -1,0 +1,30 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "d5e6f7a8-b9c0-4d1e-8f2a-3b4c5d6e7f89",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-24T11:27:57Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P2-PR-033-PRICEBOOK-ASOF-MERGED",
+      "2026-12-24",
+      "Billing (SynqDrive SaaS)",
+      "[#2908](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2908)",
+      "merge `e8d2c44c6c1a9d295ad61d2bc3a50e647cbbc2d3`; cert HEAD `d5a5f6ef3600116a19d0a16459ca3c892e59d5a5`; §7.2 PASS; `PRICEBOOK_RESOLVER_V2` default off",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "PH-C-PRICE; SUB-F-020 on `main`; JA-SC-19/20 + JA-OBS-004 T1; CAT-03 no financial activation",
+      "[`CHANGE_RECORD_SUB_P2_PR_033_PRICEBOOK_AS_OF_2026-12-24.md`](../../billing-saas/CHANGE_RECORD_SUB_P2_PR_033_PRICEBOOK_AS_OF_2026-12-24.md)",
+      "post-merge MOI MERGED fragment + ledger render; OPEN fragment `b2c3d4e5-…` unchanged",
+      "SUB-P2 register continues; traceability closure deferred"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/CHANGE_RECORD_SUB_P2_PR_033_PRICEBOOK_AS_OF_2026-12-24.md",
+    "architecture/merge-orchestration-infrastructure/ledger/events/SUB/2026-12/b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e.json",
+    "backend/src/modules/billing/resolvers/pricing-resolver.service.ts",
+    "backend/src/modules/billing/domain/billing-base-subscription-item-as-of.ts"
+  ],
+  "predecessor_event_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e"
+}
