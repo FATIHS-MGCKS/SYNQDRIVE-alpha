@@ -32,5 +32,5 @@ npm test -- --testPathPatterns='prospects-(admin-crud|no-hard-delete|archive-mig
 Disposable PostgreSQL (optional):
 
 ```bash
-PROSPECTS_DELETE_ARCHIVE_POSTGRES_INTEGRATION=1 DATABASE_URL=... npm test -- prospects-delete-admin.postgres.integration --runInBand
+PRS_P3_ADMIN_POSTGRES_INTEGRATION=1 DATABASE_URL=postgresql://synqdrive:synqdrive@127.0.0.1:5432/prs_p3_u010_local?schema=public npm test -- prospects-delete-admin.postgres.integration --runInBand
 ```

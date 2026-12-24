@@ -1,0 +1,30 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f9a8b7c6-5d4e-4f3a-8b2c-1d0e9f8a7b6c",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-24T14:35:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P3-U010",
+      "2026-12-24",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P3-010**; disposable PostgreSQL admin CRUD + sub-resources + research snapshots; branch `cursor/prs-p3-u010-disposable-pg-crud-539b`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "`*.postgres.integration.spec.ts` under prospects module · loopback `prs_p3_*` guard",
+      "[`P3_U010_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P3_U010_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P3-012 module authority reconciliation (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P3_U010_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/prospects/testing/prospects-disposable-pg.helper.ts",
+    "backend/src/modules/prospects/prospects-admin-crud.postgres.integration.spec.ts",
+    "backend/src/modules/prospects/prospects-subresources.postgres.integration.spec.ts",
+    "backend/src/modules/prospects/prospects-research-snapshots.postgres.integration.spec.ts"
+  ]
+}

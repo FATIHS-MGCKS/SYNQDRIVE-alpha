@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "e8f7a6b5-4c3d-4e2f-9a1b-0c9d8e7f6a5b",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-24T14:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P3-U009-MERGED",
+      "2026-12-24",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2913](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2913)",
+      "unit **PRS-U-P3-009**; research snapshot storage API + admit/supersede/reject; merge `7068e8c74`; PR HEAD `f041a0328`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "ProspectResearchSnapshot append-only · CRM_FIELD_PROTECTED on rowPayload",
+      "[`P3_U009_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P3_U009_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 PASS (Project store attestation; see evidence § Merge attestation)",
+      "PRS-U-P3-010 disposable PG integration tests"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P3_U009_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/PROGRESS_LEDGER.md",
+    "backend/src/modules/prospects/prospects.controller.ts",
+    "backend/src/modules/prospects/prospects.service.ts"
+  ]
+}
