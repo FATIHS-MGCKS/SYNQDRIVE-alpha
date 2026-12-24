@@ -8,6 +8,7 @@ import type {
   ProspectLocation,
   ProspectPriority,
   ProspectResearchSnapshot,
+  ProspectResearchSource,
   ProspectStatus,
 } from '@prisma/client';
 
@@ -190,6 +191,58 @@ export class ProspectDetailDto extends ProspectListItemDto {
       currentAdmittedSnapshot: row.currentAdmittedSnapshot
         ? ProspectAdmittedSnapshotSummaryDto.fromEntity(row.currentAdmittedSnapshot)
         : null,
+    };
+  }
+}
+
+export class ProspectResearchSourceDto {
+  id!: string;
+  sortOrder!: number;
+  url!: string;
+  retrievedAt?: Date | null;
+  trustTier!: ProspectResearchSource['trustTier'];
+
+  static fromEntity(row: ProspectResearchSource): ProspectResearchSourceDto {
+    return {
+      id: row.id,
+      sortOrder: row.sortOrder,
+      url: row.url,
+      retrievedAt: row.retrievedAt,
+      trustTier: row.trustTier,
+    };
+  }
+}
+
+/** List item — summary without immutable `rowPayload`. */
+export class ProspectResearchSnapshotListItemDto extends ProspectAdmittedSnapshotSummaryDto {
+  researchedAt?: Date | null;
+  supersededAt?: Date | null;
+  createdAt!: Date;
+  createdByUserId?: string | null;
+
+  static fromEntity(row: ProspectResearchSnapshot): ProspectResearchSnapshotListItemDto {
+    return {
+      ...ProspectAdmittedSnapshotSummaryDto.fromEntity(row),
+      researchedAt: row.researchedAt,
+      supersededAt: row.supersededAt,
+      createdAt: row.createdAt,
+      createdByUserId: row.createdByUserId,
+    };
+  }
+}
+
+/** Detail — includes immutable payload + sources (read-only after create). */
+export class ProspectResearchSnapshotDetailDto extends ProspectResearchSnapshotListItemDto {
+  rowPayload!: ProspectResearchSnapshot['rowPayload'];
+  sources!: ProspectResearchSourceDto[];
+
+  static fromAggregate(
+    row: ProspectResearchSnapshot & { sources?: ProspectResearchSource[] },
+  ): ProspectResearchSnapshotDetailDto {
+    return {
+      ...ProspectResearchSnapshotListItemDto.fromEntity(row),
+      rowPayload: row.rowPayload,
+      sources: (row.sources ?? []).map((s) => ProspectResearchSourceDto.fromEntity(s)),
     };
   }
 }

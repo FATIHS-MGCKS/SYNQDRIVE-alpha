@@ -26,13 +26,19 @@ import {
   type CatalogAdminAuditRequest,
 } from '@modules/activity-log/master-catalog-admin-audit.service';
 import {
+  CreateProspectContactDto,
   CreateProspectDto,
+  CreateProspectLocationDto,
   ImportProspectRowDto,
   ListProspectsQueryDto,
   PROSPECTS_VALIDATION_PIPE_OPTIONS,
   ProspectImportCrmGuardPipe,
   ProspectUpdateCrmGuardPipe,
+  UpdateProspectContactDto,
   UpdateProspectDto,
+  UpdateProspectLocationDto,
+  CreateProspectResearchSnapshotDto,
+  ProspectResearchRowPayloadGuardPipe,
 } from './dto';
 import { ImportProspectsValidationPipe } from './dto/import-prospects-validation.pipe';
 import { ActivityLogService } from '@modules/activity-log/activity-log.service';
@@ -173,13 +179,247 @@ export class ProspectsController {
 
   @Get(':id/contacts')
   @RequireMasterProspectsPermission(P.READ)
-  async getContacts(@Param('id') id: string) {
-    const prospect = await this.prospectsService.findById(id);
-    if (!prospect) return null;
-    return {
-      contactName: prospect.contactName,
-      email: prospect.email,
-      phone: prospect.phone,
-    };
+  async listContacts(@Param('id') prospectId: string) {
+    return this.prospectsService.listContactsAdmin(prospectId);
+  }
+
+  @Post(':id/contacts')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  async createContact(
+    @Param('id') prospectId: string,
+    @Body() body: CreateProspectContactDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const created = await this.prospectsService.createContactAdmin(prospectId, body);
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'CREATE',
+      resource: 'prospect_contact',
+      entityId: prospectId,
+      extraMetadata: { prospectId, subResourceId: created.id },
+    });
+    return created;
+  }
+
+  @Patch(':id/contacts/:contactId')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  async updateContact(
+    @Param('id') prospectId: string,
+    @Param('contactId') contactId: string,
+    @Body() body: UpdateProspectContactDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const updated = await this.prospectsService.updateContactAdmin(
+      prospectId,
+      contactId,
+      body,
+    );
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'UPDATE',
+      resource: 'prospect_contact',
+      entityId: prospectId,
+      updatedFieldNames: catalogMutationFieldNames(body),
+      extraMetadata: { prospectId, subResourceId: contactId },
+    });
+    return updated;
+  }
+
+  @Delete(':id/contacts/:contactId')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  async deleteContact(
+    @Param('id') prospectId: string,
+    @Param('contactId') contactId: string,
+    @Req() req: AuthedRequest,
+  ) {
+    const deleted = await this.prospectsService.deleteContactAdmin(prospectId, contactId);
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'DELETE',
+      resource: 'prospect_contact',
+      entityId: prospectId,
+      extraMetadata: { prospectId, subResourceId: contactId },
+    });
+    return deleted;
+  }
+
+  @Get(':id/locations')
+  @RequireMasterProspectsPermission(P.READ)
+  async listLocations(@Param('id') prospectId: string) {
+    return this.prospectsService.listLocationsAdmin(prospectId);
+  }
+
+  @Post(':id/locations')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  async createLocation(
+    @Param('id') prospectId: string,
+    @Body() body: CreateProspectLocationDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const created = await this.prospectsService.createLocationAdmin(prospectId, body);
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'CREATE',
+      resource: 'prospect_location',
+      entityId: prospectId,
+      extraMetadata: { prospectId, subResourceId: created.id },
+    });
+    return created;
+  }
+
+  @Patch(':id/locations/:locationId')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  async updateLocation(
+    @Param('id') prospectId: string,
+    @Param('locationId') locationId: string,
+    @Body() body: UpdateProspectLocationDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const updated = await this.prospectsService.updateLocationAdmin(
+      prospectId,
+      locationId,
+      body,
+    );
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'UPDATE',
+      resource: 'prospect_location',
+      entityId: prospectId,
+      updatedFieldNames: catalogMutationFieldNames(body),
+      extraMetadata: { prospectId, subResourceId: locationId },
+    });
+    return updated;
+  }
+
+  @Delete(':id/locations/:locationId')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  async deleteLocation(
+    @Param('id') prospectId: string,
+    @Param('locationId') locationId: string,
+    @Req() req: AuthedRequest,
+  ) {
+    const deleted = await this.prospectsService.deleteLocationAdmin(prospectId, locationId);
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'DELETE',
+      resource: 'prospect_location',
+      entityId: prospectId,
+      extraMetadata: { prospectId, subResourceId: locationId },
+    });
+    return deleted;
+  }
+
+  @Get(':id/research-snapshots')
+  @RequireMasterProspectsPermission(P.READ)
+  async listResearchSnapshots(@Param('id') prospectId: string) {
+    return this.prospectsService.listResearchSnapshotsAdmin(prospectId);
+  }
+
+  @Get(':id/research-snapshots/:snapshotId')
+  @RequireMasterProspectsPermission(P.READ)
+  async getResearchSnapshot(
+    @Param('id') prospectId: string,
+    @Param('snapshotId') snapshotId: string,
+  ) {
+    return this.prospectsService.findResearchSnapshotAdmin(prospectId, snapshotId);
+  }
+
+  @Post(':id/research-snapshots')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  @UsePipes(
+    new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS),
+    ProspectResearchRowPayloadGuardPipe,
+  )
+  async createResearchSnapshot(
+    @Param('id') prospectId: string,
+    @Body() body: CreateProspectResearchSnapshotDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const created = await this.prospectsService.createResearchSnapshotAdmin(
+      prospectId,
+      body,
+      req.user?.id,
+    );
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'CREATE',
+      resource: 'prospect_research_snapshot',
+      entityId: prospectId,
+      extraMetadata: {
+        prospectId,
+        subResourceId: created.id,
+        sequenceNumber: created.sequenceNumber,
+        admissionSource: created.admissionSource,
+      },
+    });
+    return created;
+  }
+
+  @Post(':id/research-snapshots/:snapshotId/admit')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  async admitResearchSnapshot(
+    @Param('id') prospectId: string,
+    @Param('snapshotId') snapshotId: string,
+    @Req() req: AuthedRequest,
+  ) {
+    const admitted = await this.prospectsService.admitResearchSnapshotAdmin(prospectId, snapshotId);
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'UPDATE',
+      resource: 'prospect_research_snapshot',
+      entityId: prospectId,
+      extraMetadata: {
+        prospectId,
+        subResourceId: snapshotId,
+        snapshotAction: 'ADMIT',
+        sequenceNumber: admitted.sequenceNumber,
+      },
+    });
+    return admitted;
+  }
+
+  @Post(':id/research-snapshots/:snapshotId/reject')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  async rejectResearchSnapshot(
+    @Param('id') prospectId: string,
+    @Param('snapshotId') snapshotId: string,
+    @Req() req: AuthedRequest,
+  ) {
+    const rejected = await this.prospectsService.rejectResearchSnapshotAdmin(prospectId, snapshotId);
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'UPDATE',
+      resource: 'prospect_research_snapshot',
+      entityId: prospectId,
+      extraMetadata: {
+        prospectId,
+        subResourceId: snapshotId,
+        snapshotAction: 'REJECT',
+        sequenceNumber: rejected.sequenceNumber,
+      },
+    });
+    return rejected;
   }
 }

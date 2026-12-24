@@ -1,0 +1,30 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-24T09:55:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P2-PR-033-PRICEBOOK-ASOF-OPEN",
+      "2026-12-24",
+      "Billing (SynqDrive SaaS)",
+      "(PR pending)",
+      "SUB-P2-PR-033 pricebook resolver ↔ billable-vehicle as-of alignment; flag `PRICEBOOK_RESOLVER_V2` default off; SUB-F-020; base main @ `5de54891f`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "PH-C-PRICE; JA-SC-19/20 + JA-OBS-004 T1; CAT-03 no financial activation",
+      "[`CHANGE_RECORD_SUB_P2_PR_033_PRICEBOOK_AS_OF_2026-12-24.md`](../../billing-saas/CHANGE_RECORD_SUB_P2_PR_033_PRICEBOOK_AS_OF_2026-12-24.md)",
+      "jest pricing-resolver + billing-base-subscription-item-as-of",
+      "Autonomous merge when exact-head CI green (V1.2); no PROGRESS_LEDGER on feature PR"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/CHANGE_RECORD_SUB_P2_PR_033_PRICEBOOK_AS_OF_2026-12-24.md",
+    "backend/src/modules/billing/resolvers/pricing-resolver.service.ts",
+    "backend/src/modules/billing/domain/billing-base-subscription-item-as-of.ts",
+    "architecture/billing-saas/plans/subscription-management/SUB_P2_PULL_REQUEST_SPECIFICATIONS.json"
+  ],
+  "predecessor_event_id": "a9b8c7d6-e5f4-4321-9abc-def012345678"
+}

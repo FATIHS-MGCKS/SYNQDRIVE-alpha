@@ -17,6 +17,12 @@ export const PROSPECT_DTO_LIMITS = {
   listLimitMax: 100,
   listLimitDefault: 20,
   importBatchMaxRows: 500,
+  streetMax: 300,
+  postalCodeMax: 32,
+  stateRegionMax: 120,
+  roleLabelMax: 120,
+  geocodeAccuracyMax: 64,
+  unlocatedReasonMax: 500,
 } as const;
 
 /**

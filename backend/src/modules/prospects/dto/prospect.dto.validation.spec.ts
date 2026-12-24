@@ -14,6 +14,7 @@ import {
   ProspectUpdateCrmGuardPipe,
 } from './prospect-crm-guard.pipe';
 import { ImportProspectsValidationPipe } from './import-prospects-validation.pipe';
+import { ProspectResearchRowPayloadGuardPipe } from './prospect-research-row-payload-guard.pipe';
 
 const validateOpts = {
   whitelist: PROSPECTS_VALIDATION_PIPE_OPTIONS.whitelist,
@@ -89,6 +90,20 @@ describe('Prospect DTO validation (PRS-U-P3-003)', () => {
     const pipe = new ProspectUpdateCrmGuardPipe();
     try {
       pipe.transform({ convertedOrgId: 'x' });
+      fail('expected guard to throw');
+    } catch (err: unknown) {
+      const response = (err as { getResponse?: () => { code?: string } }).getResponse?.();
+      expect(response?.code).toBe('CRM_FIELD_PROTECTED');
+    }
+  });
+
+  it('research row payload guard rejects CRM status in rowPayload', () => {
+    const pipe = new ProspectResearchRowPayloadGuardPipe();
+    try {
+      pipe.transform({
+        rowPayload: { company_name: 'Acme', status: 'NEW' },
+        admissionSource: 'MANUAL',
+      });
       fail('expected guard to throw');
     } catch (err: unknown) {
       const response = (err as { getResponse?: () => { code?: string } }).getResponse?.();

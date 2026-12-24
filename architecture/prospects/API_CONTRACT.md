@@ -22,6 +22,12 @@
 | GET | `/admin/prospects/ai/budget` | Current month budget + consumption | ai admin perm |
 | PATCH | `/admin/prospects/ai/budget` | Configure monthly EUR cap (authorized MA) | ai admin perm |
 | POST | `/admin/prospects/:id/lifecycle/transition` | State machine | lifecycle perm |
+| GET/POST/PATCH/DELETE | `/admin/prospects/:id/contacts` (+ `/:contactId`) | Canonical contact projections | read / write + MFA on mutations |
+| GET/POST/PATCH/DELETE | `/admin/prospects/:id/locations` (+ `/:locationId`) | Canonical location projections | read / write + MFA on mutations |
+| GET | `/admin/prospects/:id/research-snapshots` (+ `/:snapshotId`) | Versioned research snapshots (list + detail `rowPayload`) | read |
+| POST | `/admin/prospects/:id/research-snapshots` | Append immutable snapshot (`PENDING`) | write + MFA |
+| POST | `/admin/prospects/:id/research-snapshots/:snapshotId/admit` | Admit snapshot; supersede prior `ADMITTED` | write + MFA |
+| POST | `/admin/prospects/:id/research-snapshots/:snapshotId/reject` | Reject `PENDING` snapshot | write + MFA |
 | GET/POST | `/admin/prospects/:id/activities` | Activities | activity perm |
 | GET/POST/PATCH | `/admin/prospects/:id/tasks` | Tasks | task perm |
 | POST | `/admin/prospects/:id/conversion` | Start conversion saga | convert perm |
