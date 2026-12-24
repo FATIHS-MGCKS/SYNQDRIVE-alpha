@@ -34,12 +34,12 @@ Machine fixtures: `governance-scope-regression-scenarios.json` (SC-01–SC-18). 
 {
   "changed_paths": ["architecture/scripts/coordinator/validate-coordinator-governance.mjs"],
   "admission": {
-    "in_scope_primary_globs": ["architecture/scripts/coordinator/**"]
+    "t0_globs": ["architecture/scripts/coordinator/**"]
   }
 }
 ```
 
-→ aggregate `VALID`, tier `T0_IN_SCOPE_PRIMARY`.
+→ aggregate `VALID`, tier **T0** (`IN_SCOPE_PRIMARY`). Aliases accepted by the classifier: `in_scope_primary_globs`, `write_scope_globs` (§31.4 / §25).
 
 ### T2 foreign runtime (SC-08)
 

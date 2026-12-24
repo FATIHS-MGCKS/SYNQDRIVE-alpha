@@ -20,6 +20,24 @@ function matchesAnyGlob(path, globs) {
   return globs.some((g) => globMatch(g, path));
 }
 
+/** §31.4 / §25 — canonical `t0_globs` plus documented admission aliases. */
+function primaryT0Globs(admission) {
+  const a = admission || {};
+  return [
+    ...(a.t0_globs || []),
+    ...(a.in_scope_primary_globs || []),
+    ...(a.write_scope_globs || []),
+  ];
+}
+
+function primaryT0Paths(admission) {
+  const a = admission || {};
+  return [
+    ...(a.t0_paths || []),
+    ...(a.in_scope_primary_paths || []),
+  ];
+}
+
 function isT1_2Companion(path) {
   if (path === 'architecture/platform-reorientation/PROGRESS_LEDGER.md') return true;
   if (path === 'architecture/platform-reorientation/SYNQDRIVE_ALPHA_PLATFORM_MASTER_PLAN.md') return true;
@@ -62,7 +80,7 @@ export function classifyPath(path, admission = {}) {
     return { tier: 'T2', state: 'INVALID', reasons: ['protected CI workflow path'] };
   }
 
-  if (admission.t0_paths?.includes(norm) || matchesAnyGlob(norm, admission.t0_globs)) {
+  if (primaryT0Paths(admission).includes(norm) || matchesAnyGlob(norm, primaryT0Globs(admission))) {
     return { tier: 'T0', state: 'VALID', reasons: [] };
   }
 

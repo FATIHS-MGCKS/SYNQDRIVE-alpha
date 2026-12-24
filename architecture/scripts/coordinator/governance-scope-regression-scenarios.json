@@ -16,7 +16,7 @@
     },
     {
       "id": "SC-02-t0-glob-coordinator-scripts",
-      "admission": { "t0_globs": ["architecture/scripts/coordinator/**"] },
+      "admission": { "in_scope_primary_globs": ["architecture/scripts/coordinator/**"] },
       "changed_paths": ["architecture/scripts/coordinator/scope-classification.mjs"],
       "expect_path": {
         "path": "architecture/scripts/coordinator/scope-classification.mjs",
@@ -28,7 +28,7 @@
     {
       "id": "SC-03-equivalent-t0-module",
       "admission": {
-        "t0_paths": ["architecture/prospects/foo.md"],
+        "write_scope_globs": ["backend/src/modules/prospects/**"],
         "equivalent_t0": [{ "from": "architecture/prospects/foo.md", "to": "backend/src/modules/prospects/foo.ts", "module": "prospects" }]
       },
       "changed_paths": ["backend/src/modules/prospects/foo.ts"],
@@ -73,7 +73,7 @@
     },
     {
       "id": "SC-08-t2-foreign-backend",
-      "admission": { "t0_globs": ["architecture/**"] },
+      "admission": { "write_scope_globs": ["architecture/**"] },
       "changed_paths": ["backend/src/modules/prospects/prospects.service.ts"],
       "expect_path": {
         "path": "backend/src/modules/prospects/prospects.service.ts",
