@@ -29,6 +29,8 @@ function legacyProspect(overrides: Partial<Prospect> = {}): Prospect {
     createdByUserId: null,
     updatedByUserId: null,
     legacyCanonicalBackfilledAt: null,
+    archivedAt: null,
+    archivedByUserId: null,
     createdAt: now,
     updatedAt: now,
     ...overrides,
