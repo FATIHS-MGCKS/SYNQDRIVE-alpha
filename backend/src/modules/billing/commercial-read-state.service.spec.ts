@@ -5,6 +5,7 @@ import {
   assertCommercialReadStateOrganizationBinding,
   CommercialReadStateService,
   COMMERCIAL_READ_STATE_ORG_MISMATCH_CODE,
+  OPEN_COMMERCIAL_SUBSCRIPTION_STATUS,
 } from './commercial-read-state.service';
 
 describe('CommercialReadStateService (SUB-P2-PR-040)', () => {
@@ -34,13 +35,22 @@ describe('CommercialReadStateService (SUB-P2-PR-040)', () => {
     scheduledCancelAt: null,
   };
 
+  const openSubscriptionRow = {
+    id: subId,
+    organizationId: orgA,
+    status: 'ACTIVE',
+    cancelAtPeriodEnd: false,
+    trialEndAt: null,
+    startedAt: new Date('2026-01-01T00:00:00.000Z'),
+    cancelAt: null,
+    currentPeriodEnd: new Date('2026-02-01T00:00:00.000Z'),
+    currentPeriodStart: new Date('2026-01-01T00:00:00.000Z'),
+  };
+
   const build = () => {
     const prisma = {
       billingSubscription: {
-        findFirst: jest.fn().mockResolvedValue({
-          id: subId,
-          organizationId: orgA,
-        }),
+        findFirst: jest.fn().mockResolvedValue(openSubscriptionRow),
       },
     };
     const entitlementResolver = {
@@ -131,8 +141,64 @@ describe('CommercialReadStateService (SUB-P2-PR-040)', () => {
     await service.resolve(orgA);
     expect(prisma.billingSubscription.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { organizationId: orgA },
+        where: {
+          organizationId: orgA,
+          ...OPEN_COMMERCIAL_SUBSCRIPTION_STATUS,
+        },
       }),
+    );
+  });
+
+  it('aligns contract and dunning to open subscription when resolver picks a newer cancelled row (IR-040-R1)', async () => {
+    const cancelledSubId = 'sub-cancelled-newer';
+    const ctx = build();
+    ctx.subscriptionResolver.resolveContract.mockResolvedValue({
+      organizationId: orgA,
+      subscriptionId: cancelledSubId,
+      status: SubscriptionStatus.CANCELLED,
+      cancelAtPeriodEnd: false,
+      currentPeriod: {
+        start: new Date('2025-12-01T00:00:00.000Z'),
+        end: new Date('2025-12-31T00:00:00.000Z'),
+      },
+      priceBookId: null,
+      priceVersionId: null,
+      stripeSubscriptionId: null,
+      stripeCustomerId: null,
+      items: [],
+      resolvedAt: new Date('2026-01-01T00:00:00.000Z'),
+    });
+    ctx.lifecycle.getContractState.mockImplementation(async (id: string) => ({
+      lockVersion: id === subId ? 7 : 1,
+      subscription: { organizationId: orgA },
+    }));
+    ctx.graceState.resolveSnapshot.mockImplementation(async (id: string) => ({
+      organizationId: orgA,
+      billingSubscriptionId: id,
+      active: true,
+      phase: 'IN_GRACE',
+      graceAnchorAt: '2026-01-01T00:00:00.000Z',
+      gracePeriodEndsAt: '2026-01-08T00:00:00.000Z',
+      calendarDayOffset: 1,
+      productiveSuspensionDue: false,
+      inProductiveGrace: true,
+      standardGraceCalendarDays: 7,
+    }));
+
+    const result = await ctx.service.resolve(orgA);
+
+    expect(result.contract?.subscriptionId).toBe(subId);
+    expect(result.contract?.status).toBe(SubscriptionStatus.ACTIVE);
+    expect(result.contract?.lockVersion).toBe(7);
+    expect(result.dunning?.billingSubscriptionId).toBe(subId);
+    expect(ctx.graceState.resolveSnapshot).toHaveBeenCalledWith(subId, expect.any(Date));
+    expect(result.sectionErrors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          section: 'contract',
+          message: expect.stringContaining('open subscription'),
+        }),
+      ]),
     );
   });
 

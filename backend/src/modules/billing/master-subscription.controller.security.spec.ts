@@ -74,6 +74,23 @@ describe('MasterSubscriptionController security characterization', () => {
     );
   });
 
+  it('getCommercialReadState delegates read-only to BillingService (IR-040-R4)', async () => {
+    const snapshot = {
+      organizationId: 'org-target',
+      mutating: false,
+      financialActivation: 'NONE',
+      providerWrites: 'NONE',
+    };
+    billingService.getCommercialReadState.mockResolvedValue(snapshot as never);
+
+    const result = await controller.getCommercialReadState('org-target');
+
+    expect(result).toBe(snapshot);
+    expect(billingService.getCommercialReadState).toHaveBeenCalledTimes(1);
+    expect(billingService.getCommercialReadState).toHaveBeenCalledWith('org-target');
+    expect(subscriptionAdmin.createDraft).not.toHaveBeenCalled();
+  });
+
   it('preview delegates without idempotency key', async () => {
     subscriptionAdmin.previewChanges.mockResolvedValue({ mutating: false });
 

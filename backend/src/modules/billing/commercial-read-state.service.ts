@@ -1,4 +1,5 @@
 import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
+import { BillingStatus } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
 import { BillingEntitlementResolver } from './billing-entitlement-resolver.service';
 import { SubscriptionLifecycleService } from './subscription-lifecycle.service';
@@ -6,6 +7,7 @@ import { GraceStateService } from './dunning/grace-state.service';
 import { SubscriptionResolverService } from './resolvers/subscription-resolver.service';
 import { QuantityResolverService } from './resolvers/quantity-resolver.service';
 import { BillingEntitlementSnapshot } from './domain/billing-entitlements';
+import { mapPrismaBillingStatusToDomain } from './domain/mappers/stripe-subscription-status.mapper';
 import { ResolvedOrganizationContract } from './domain/billing-resolver.types';
 import type { Opd01DunningSnapshot } from './dunning/grace-state.service';
 import {
@@ -18,6 +20,24 @@ import {
 
 export const COMMERCIAL_READ_STATE_ORG_MISMATCH_CODE =
   'COMMERCIAL_READ_STATE_ORG_MISMATCH' as const;
+
+/** Matches Master `findOpenSubscription` / entitlement resolver row selection. */
+export const OPEN_COMMERCIAL_SUBSCRIPTION_STATUS = {
+  endedAt: null,
+  status: { not: 'CANCELLED' as const },
+} as const;
+
+export type OpenCommercialSubscriptionRow = {
+  id: string;
+  organizationId: string;
+  status: string;
+  cancelAtPeriodEnd: boolean;
+  trialEndAt: Date | null;
+  startedAt: Date | null;
+  cancelAt: Date | null;
+  currentPeriodEnd: Date | null;
+  currentPeriodStart: Date | null;
+};
 
 export function assertCommercialReadStateOrganizationBinding(
   requestedOrganizationId: string,
@@ -55,16 +75,12 @@ export class CommercialReadStateService {
     const asOf = opts.asOf ?? new Date();
     const sectionErrors: CommercialReadStateSectionErrorDto[] = [];
 
-    const subscription = await this.prisma.billingSubscription.findFirst({
-      where: { organizationId },
-      orderBy: { createdAt: 'desc' },
-      select: { id: true, organizationId: true },
-    });
+    const openSubscription = await this.findOpenCommercialSubscription(organizationId);
 
-    if (subscription) {
+    if (openSubscription) {
       assertCommercialReadStateOrganizationBinding(
         organizationId,
-        subscription.organizationId,
+        openSubscription.organizationId,
       );
     }
 
@@ -105,14 +121,30 @@ export class CommercialReadStateService {
       });
     }
 
+    if (
+      contract &&
+      openSubscription &&
+      contract.subscriptionId &&
+      contract.subscriptionId !== openSubscription.id
+    ) {
+      sectionErrors.push({
+        section: 'contract',
+        message:
+          'Contract resolver selected a non-open subscription row; contract section aligned to open subscription.',
+      });
+      contract = this.alignResolvedContractToOpenSubscription(contract, openSubscription);
+    }
+
     let contractDto: CommercialReadStateContractDto | null = null;
     if (contract) {
-      const dates = await this.loadSubscriptionDates(organizationId);
+      const dates = subscriptionDatesFromRow(openSubscription);
       let lockVersion: number | null = null;
-      if (contract.subscriptionId) {
+      const lifecycleSubscriptionId =
+        openSubscription?.id ?? contract.subscriptionId ?? null;
+      if (lifecycleSubscriptionId) {
         try {
           const lifecycleContract = await this.lifecycle.getContractState(
-            contract.subscriptionId,
+            lifecycleSubscriptionId,
           );
           assertCommercialReadStateOrganizationBinding(
             organizationId,
@@ -130,9 +162,9 @@ export class CommercialReadStateService {
     }
 
     let dunningDto: CommercialReadStateDunningDto | null = null;
-    if (subscription?.id) {
+    if (openSubscription?.id) {
       try {
-        const dunning = await this.graceState.resolveSnapshot(subscription.id, asOf);
+        const dunning = await this.graceState.resolveSnapshot(openSubscription.id, asOf);
         if (dunning) {
           assertCommercialReadStateOrganizationBinding(
             organizationId,
@@ -174,40 +206,54 @@ export class CommercialReadStateService {
     };
   }
 
-  private async loadSubscriptionDates(organizationId: string): Promise<{
-    trialEndsAt: Date | null;
-    startedAt: Date | null;
-    cancellationScheduledAt: Date | null;
-  }> {
-    const subscription = await this.prisma.billingSubscription.findFirst({
-      where: { organizationId },
+  private async findOpenCommercialSubscription(
+    organizationId: string,
+  ): Promise<OpenCommercialSubscriptionRow | null> {
+    return this.prisma.billingSubscription.findFirst({
+      where: {
+        organizationId,
+        ...OPEN_COMMERCIAL_SUBSCRIPTION_STATUS,
+      },
       orderBy: { createdAt: 'desc' },
       select: {
+        id: true,
+        organizationId: true,
+        status: true,
+        cancelAtPeriodEnd: true,
         trialEndAt: true,
         startedAt: true,
         cancelAt: true,
-        cancelAtPeriodEnd: true,
         currentPeriodEnd: true,
+        currentPeriodStart: true,
       },
     });
+  }
 
-    if (!subscription) {
-      return {
-        trialEndsAt: null,
-        startedAt: null,
-        cancellationScheduledAt: null,
-      };
-    }
-
-    const cancellationScheduledAt =
-      subscription.cancelAtPeriodEnd
-        ? subscription.cancelAt ?? subscription.currentPeriodEnd
-        : subscription.cancelAt;
+  private alignResolvedContractToOpenSubscription(
+    contract: ResolvedOrganizationContract,
+    openSubscription: OpenCommercialSubscriptionRow,
+  ): ResolvedOrganizationContract {
+    const status = mapPrismaBillingStatusToDomain(
+      openSubscription.status as BillingStatus,
+      {
+        cancelAtPeriodEnd: openSubscription.cancelAtPeriodEnd,
+      },
+    );
+    const currentPeriod =
+      openSubscription.currentPeriodStart && openSubscription.currentPeriodEnd
+        ? {
+            start: openSubscription.currentPeriodStart,
+            end: openSubscription.currentPeriodEnd,
+            source: 'SUBSCRIPTION' as const,
+          }
+        : contract.currentPeriod;
 
     return {
-      trialEndsAt: subscription.trialEndAt,
-      startedAt: subscription.startedAt,
-      cancellationScheduledAt,
+      ...contract,
+      subscriptionId: openSubscription.id,
+      status,
+      cancelAtPeriodEnd: openSubscription.cancelAtPeriodEnd,
+      currentPeriod,
     };
   }
 
@@ -227,6 +273,32 @@ export class CommercialReadStateService {
     }
     return fallback;
   }
+}
+
+function subscriptionDatesFromRow(
+  row: OpenCommercialSubscriptionRow | null,
+): {
+  trialEndsAt: Date | null;
+  startedAt: Date | null;
+  cancellationScheduledAt: Date | null;
+} {
+  if (!row) {
+    return {
+      trialEndsAt: null,
+      startedAt: null,
+      cancellationScheduledAt: null,
+    };
+  }
+
+  const cancellationScheduledAt = row.cancelAtPeriodEnd
+    ? row.cancelAt ?? row.currentPeriodEnd
+    : row.cancelAt;
+
+  return {
+    trialEndsAt: row.trialEndAt,
+    startedAt: row.startedAt,
+    cancellationScheduledAt,
+  };
 }
 
 function toIso(value: Date | null | undefined): string | null {

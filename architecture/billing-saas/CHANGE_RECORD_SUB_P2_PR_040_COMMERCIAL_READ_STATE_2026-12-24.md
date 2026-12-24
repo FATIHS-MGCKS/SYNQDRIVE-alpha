@@ -38,3 +38,15 @@ SUB-F-007 / JA-OBS-006: Master Admin surfaces currently reconcile contract, enti
 ## Rollback
 
 Revert service + route; UI continues per-tab fetches (`/subscription`, `/overview`).
+
+## Remediation — IR-040-R1 / R3 / R4 (2026-12-24, post-review `8bfe3668`)
+
+Independent review: `docs/SUB_P2_PR_040_INDEPENDENT_REVIEW_8bfe3668_2026-12-24.md` (preserved verbatim).
+
+| Finding | Remediation |
+|---------|-------------|
+| **IR-040-R1** (HIGH) | Commercial read-state now selects the **open** subscription row (`endedAt: null`, `status != CANCELLED`, latest `createdAt`) for dunning and contract alignment — same criteria as entitlement resolver and Master `findOpenSubscription`. When `SubscriptionResolverService` returns a different `subscriptionId`, contract section is realigned to the open row with a `sectionErrors` contract notice; regression test `aligns contract and dunning to open subscription when resolver picks a newer cancelled row`. |
+| **IR-040-R3** (MEDIUM) | HTTP test: tenant `ORG_ADMIN` JWT receives **403** on `GET .../commercial-read-state`; `getCommercialReadState` not invoked. |
+| **IR-040-R4** (MEDIUM) | Controller unit + HTTP tests: `GET commercial-read-state` delegates to `BillingService.getCommercialReadState(orgId)` only (read-only); Master billing guards enforced via existing harness. |
+
+Non-blocking findings **IR-040-R2, R5–R11** unchanged on this remediation slice.
