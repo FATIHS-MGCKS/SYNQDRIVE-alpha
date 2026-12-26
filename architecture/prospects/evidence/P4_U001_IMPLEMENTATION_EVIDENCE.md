@@ -22,6 +22,10 @@
 
 Same PR includes U012 platform + local ledger freeze/`PRS-P3-U012-MERGED`, U012 evidence merge attestation pointer, MOI `PRS-P3-U012-MERGED` + `PRS-P4-U001` IN_PROGRESS fragments.
 
+## T2 companion (shared-auth DI stubs)
+
+Grok finding `IR-P4001-T2-001` (HOLD): cross-module test stubs for `ProspectsResearchCsvTemplateService` in shared Master Admin HTTP specs. Coordinator-admitted companion — see [P4_U001_T2_DI_COMPANION_ADMISSION.md](P4_U001_T2_DI_COMPANION_ADMISSION.md) (§31 / SC-22 `#2906` class).
+
 ## Out of scope
 
 CSV upload/preview/confirm import (P4-002+), frontend, Prisma migrations, entity resolution, deploy.
