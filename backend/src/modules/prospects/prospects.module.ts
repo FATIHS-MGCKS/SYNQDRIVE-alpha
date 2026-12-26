@@ -6,6 +6,7 @@ import { ProspectsResearchCsvImportPreviewService } from './prospects-research-c
 import { ProspectsResearchCsvImportConfirmService } from './prospects-research-csv-import-confirm.service';
 import { ProspectsEntityResolutionService } from './prospects-entity-resolution.service';
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
+import { ProspectsResearchCsvExportService } from './prospects-research-csv-export.service';
 import {
   ImportProspectsValidationPipe,
   ProspectImportCrmGuardPipe,
@@ -20,6 +21,7 @@ import {
     ProspectsResearchCsvParseService,
     ProspectsResearchCsvImportPreviewService,
     ProspectsResearchCsvImportConfirmService,
+    ProspectsResearchCsvExportService,
     ProspectsEntityResolutionService,
     ImportProspectsValidationPipe,
     ProspectImportCrmGuardPipe,

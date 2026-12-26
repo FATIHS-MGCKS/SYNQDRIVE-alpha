@@ -110,4 +110,18 @@ Live behavior after PRS-U-P4-005 — per [`IMPORT_SYNCHRONIZATION_CONTRACT.md`](
 | Per-row report | `success` / `skip` / `error` with codes `ADMITTED_CREATE`, `ADMITTED_UPDATE`, `ENTITY_AMBIGUOUS`, `CONTACT_BLOCKED`, `CRM_FIELD_PROTECTED`, `ROW_VALIDATION_FAILED` |
 | Tests | `prospects-research-csv-import-confirm.service.spec.ts`; `prospects-import-confirm.http-security.spec.ts` |
 
-**P1 (remainder):** CSV spec HTTP, export, and AI routes — documentation only until implemented.
+## Implemented research CSV export (P4-006)
+
+Live behavior after PRS-U-P4-006 — per [`CSV_RESEARCH_CONTRACT_V1.md`](CSV_RESEARCH_CONTRACT_V1.md) export + [`DURABLE_RESEARCH_IDENTITY_CONTRACT.md`](DURABLE_RESEARCH_IDENTITY_CONTRACT.md).
+
+| Item | Value |
+|------|-------|
+| Route | `GET /api/v1/admin/prospects/export/research` |
+| AuthZ | `MASTER_PROSPECTS_EXPORT_RESEARCH` · guards consistent with template route (no mutation MFA step-up) |
+| Body | Header row + one row per active prospect from admitted snapshot `row_payload` or legacy canonical projection |
+| Response | `Content-Type: text/csv; charset=utf-8`; `X-SynqDrive-Contract-Version: 1.1.0-draft`; `Content-Disposition: attachment; filename="synqdrive_prospects_research_export_v1.1.csv"` |
+| Identity | Server-issued `export_record_ref` on every row (never client snapshot value) |
+| Safety | Formula-injection escape on export (`\t` prefix / RFC4180 quoting); E.164 phones preserved |
+| Tests | `prospects-research-csv-export.service.spec.ts`; `prospects-research-csv-serialize.util.spec.ts`; `prospects-export-research.http-security.spec.ts` |
+
+**P1 (remainder):** CSV spec HTTP, compliance export, and AI routes — documentation only until implemented.

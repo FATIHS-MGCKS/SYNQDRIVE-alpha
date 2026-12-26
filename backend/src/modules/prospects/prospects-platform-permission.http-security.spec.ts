@@ -10,6 +10,7 @@ import { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
 import {
+  prospectsResearchCsvExportServiceProvider,
   prospectsResearchCsvImportConfirmServiceProvider,
   prospectsResearchCsvImportPreviewServiceProvider,
   prospectsResearchCsvTemplateServiceProvider,
@@ -39,7 +40,8 @@ describe('ProspectsController — platform permission HTTP', () => {
         { provide: ProspectsService, useValue: prospects },
         prospectsResearchCsvTemplateServiceProvider,
         prospectsResearchCsvImportConfirmServiceProvider,
-  prospectsResearchCsvImportPreviewServiceProvider,
+        prospectsResearchCsvImportPreviewServiceProvider,
+        prospectsResearchCsvExportServiceProvider,
         {
           provide: MasterCatalogAdminAuditService,
           useValue: { recordMutation: jest.fn() },

@@ -57,6 +57,8 @@ import { PRS_RESEARCH_CSV_TEMPLATE_DOWNLOAD_FILENAME } from './prospects-researc
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
 import { ProspectsResearchCsvImportPreviewService } from './prospects-research-csv-import-preview.service';
 import { ProspectsResearchCsvImportConfirmService } from './prospects-research-csv-import-confirm.service';
+import { ProspectsResearchCsvExportService } from './prospects-research-csv-export.service';
+import { PRS_RESEARCH_CSV_EXPORT_DOWNLOAD_FILENAME } from './prospects-research-csv-export.constants';
 import { PRS_RESEARCH_CSV_PREVIEW_MAX_BYTES } from './prospects-research-csv-import-preview.constants';
 import { ConfirmResearchCsvImportDto } from './dto/confirm-research-csv-import.dto';
 
@@ -74,6 +76,7 @@ export class ProspectsController {
     private readonly researchCsvTemplate: ProspectsResearchCsvTemplateService,
     private readonly researchCsvImportPreview: ProspectsResearchCsvImportPreviewService,
     private readonly researchCsvImportConfirm: ProspectsResearchCsvImportConfirmService,
+    private readonly researchCsvExport: ProspectsResearchCsvExportService,
   ) {}
 
   @Get()
@@ -143,6 +146,19 @@ export class ProspectsController {
       extraMetadata: { importCount: result.count },
     });
     return result;
+  }
+
+  @Get('export/research')
+  @RequireMasterProspectsPermission(P.EXPORT_RESEARCH)
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @Header('X-SynqDrive-Contract-Version', PRS_RESEARCH_CSV_CONTRACT_VERSION)
+  @Header(
+    'Content-Disposition',
+    `attachment; filename="${PRS_RESEARCH_CSV_EXPORT_DOWNLOAD_FILENAME}"`,
+  )
+  async downloadResearchCsvExport(): Promise<StreamableFile> {
+    const bytes = await this.researchCsvExport.getResearchExportUtf8Bytes();
+    return new StreamableFile(bytes);
   }
 
   @Get('csv/template')

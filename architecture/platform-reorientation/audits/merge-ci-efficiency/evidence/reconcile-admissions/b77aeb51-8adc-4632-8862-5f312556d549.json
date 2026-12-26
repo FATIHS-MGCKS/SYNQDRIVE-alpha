@@ -1,0 +1,11 @@
+{
+  "schema": "mce.ledger.reconcile.admission.v2",
+  "operation": "MCE_LEDGER_RECONCILE",
+  "authorized": true,
+  "admission_id": "b77aeb51-8adc-4632-8862-5f312556d549",
+  "target_pull_request": 2930,
+  "ledger_base_sha": "ca7fffd950eb6516726e421ee6392bc4bb92e18d",
+  "issued_at": "2026-12-26T19:05:00Z",
+  "reason": "PRS-U-P4-006 P5 pre-reconcile: rebase onto origin/main@ca7fffd95 (#2932 merge); ledger_base_sha matches live PR base; four Prisma/IAM EXPORT_RESEARCH paths Owner-acknowledged on #2930",
+  "coordinator_workstream": "PRS"
+}

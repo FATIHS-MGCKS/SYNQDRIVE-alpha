@@ -4,9 +4,9 @@
 |-------|-------|
 | Unit | PRS-U-P4-005 |
 | Branch | `cursor/prs-u-p4-005-ce21` |
-| Base | `main` @ `c685a2ae5ad25068707335ea85effae6ab95ac6a` (live PR #2929 base; #2926 merge) |
+| Base | `main` @ `b7cc85905262a6bd4896683eff3b87434c0c1d1e` (#2929 merge) |
 | Owner OD | PRS-OD-014 (import synchronization) |
-| Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
+| Status | **MERGED** ([#2929](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2929) @ `b7cc85905262a6bd4896683eff3b87434c0c1d1e`; certified PR HEAD `91fcd1b205aa609839986d7686e4a07ced7bbbd3`) |
 | Scope tier | T0 — backend prospects import confirm HTTP + transactional admit |
 
 ## Scope delivered
@@ -46,7 +46,7 @@ Reconcile admission: [`c8e7d6f5-4b3a-4c2d-9e0f-1a2b3c4d5e6f.json`](../../platfor
 
 ## Independent review
 
-**Not attested in this PR** — distinct Grok 4.7 review required per coordinator gate (not self-attested).
+Grok 4.7 PASS — Library [`docs/prs-u04005-final-independent-review-grok47-rr2.md`](/cursor/stores/bc-01a29df8-8b32-777a-a998-fee2744b6add/docs/prs-u04005-final-independent-review-grok47-rr2.md) (`bc-3b800851`, PASS; rr1 HOLD historical); §30.7 https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2929#issuecomment-8096359277
 
 ## i18n
 

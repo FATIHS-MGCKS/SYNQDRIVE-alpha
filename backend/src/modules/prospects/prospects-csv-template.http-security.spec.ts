@@ -13,8 +13,11 @@ import {
   PRS_RESEARCH_CSV_TEMPLATE_COLUMN_COUNT,
 } from './prospects-research-csv-template.constants';
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
-import { prospectsResearchCsvImportConfirmServiceProvider,
-  prospectsResearchCsvImportPreviewServiceProvider } from './prospects-research-csv-template.testing.stub';
+import {
+  prospectsResearchCsvExportServiceProvider,
+  prospectsResearchCsvImportConfirmServiceProvider,
+  prospectsResearchCsvImportPreviewServiceProvider,
+} from './prospects-research-csv-template.testing.stub';
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
 
@@ -35,7 +38,8 @@ describe('ProspectsController — research CSV template HTTP security', () => {
         MasterProspectsPermissionGuard,
         ProspectsResearchCsvTemplateService,
         prospectsResearchCsvImportConfirmServiceProvider,
-  prospectsResearchCsvImportPreviewServiceProvider,
+        prospectsResearchCsvImportPreviewServiceProvider,
+        prospectsResearchCsvExportServiceProvider,
         { provide: PlatformPermissionService, useValue: platformPermissions },
         { provide: ProspectsService, useValue: {} },
         {

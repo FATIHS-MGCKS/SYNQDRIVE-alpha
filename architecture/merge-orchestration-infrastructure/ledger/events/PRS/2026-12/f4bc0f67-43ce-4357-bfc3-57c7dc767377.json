@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f4bc0f67-43ce-4357-bfc3-57c7dc767377",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-26T15:22:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P4-U005-MERGED",
+      "2026-12-26",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2929](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2929)",
+      "unit **PRS-U-P4-005**; `POST /admin/prospects/import/confirm` transactional admit + per-row report; merge `b7cc85905262a6bd4896683eff3b87434c0c1d1e`; PR HEAD `91fcd1b205aa609839986d7686e4a07ced7bbbd3`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "ProspectsResearchCsvImportConfirmService · Idempotency-Key · ENTITY_AMBIGUOUS / CONTACT_BLOCKED / CRM_FIELD_PROTECTED · U004-MERGED ledger fold in #2929",
+      "[`P4_U005_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P4_U005_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 PASS (Library; §30.7 https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2929#issuecomment-8096359277)",
+      "PRS-U-P4-006 export research CSV (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P4_U005_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/IMPORT_SYNCHRONIZATION_CONTRACT.md",
+    "backend/src/modules/prospects/prospects-research-csv-import-confirm.service.ts"
+  ]
+}
