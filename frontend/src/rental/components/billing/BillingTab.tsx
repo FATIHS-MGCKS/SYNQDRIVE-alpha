@@ -42,8 +42,11 @@ export function BillingTab() {
   const overviewQuery = useBillingSubscriptionOverview(orgId);
   const tariffVehicles = useBillingTariffVehicles(orgId);
   const invoices = useBillingInvoices(orgId);
-  const lastPaidInvoices = useBillingInvoices(orgId, { page: 1, pageSize: 1, status: 'PAID' });
   const paymentMethods = useBillingPaymentMethods(orgId);
+
+  const lastPaidInvoice = useMemo(() => {
+    return invoices.invoices.find((invoice) => invoice.status === 'PAID') ?? null;
+  }, [invoices.invoices]);
 
   const overview = overviewQuery.overview;
   const summary = overviewQuery.summary;
@@ -76,7 +79,6 @@ export function BillingTab() {
       overviewQuery.reload(),
       tariffVehicles.reloadAll(),
       invoices.reload(),
-      lastPaidInvoices.reload(),
       paymentMethods.reload(),
     ]);
 
@@ -94,8 +96,8 @@ export function BillingTab() {
       <div className="max-w-[1200px] mx-auto pb-[max(1rem,env(safe-area-inset-bottom))]">
         <EmptyState
           icon={<Icon name="lock" className="w-5 h-5" />}
-          title="Kein Zugriff auf Abrechnung"
-          description="Du benötigst Leseberechtigung für das Modul Abrechnung."
+          title={t('tenantBilling.shell.noAccess.title')}
+          description={t('tenantBilling.shell.noAccess.description')}
         />
       </div>
     );
@@ -104,8 +106,8 @@ export function BillingTab() {
   if (!orgId) {
     return (
       <div className="max-w-[1200px] mx-auto pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <PageHeader title="Abrechnung & Abo" />
-        <EmptyState title="Organisation konnte nicht bestimmt werden" />
+        <PageHeader title={t('tenantBilling.shell.title')} />
+        <EmptyState title={t('tenantBilling.shell.orgMissingTitle')} />
       </div>
     );
   }
@@ -113,7 +115,7 @@ export function BillingTab() {
   return (
     <div className="max-w-[1200px] mx-auto space-y-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
       <PageHeader
-        title="Abrechnung & Abo"
+        title={t('tenantBilling.shell.title')}
         status={
           headerBadge ? (
             <span
@@ -125,7 +127,7 @@ export function BillingTab() {
         }
         actions={
           <Button type="button" variant="outline" size="sm" onClick={() => void reloadAll()}>
-            Aktualisieren
+            {t('tenantBilling.shell.refresh')}
           </Button>
         }
       />
@@ -155,9 +157,9 @@ export function BillingTab() {
           loading={overviewQuery.loading}
           error={overviewQuery.error}
           onRetry={overviewQuery.reload}
-          lastPaidInvoice={lastPaidInvoices.invoices[0] ?? null}
-          lastPaidInvoiceLoading={lastPaidInvoices.loading}
-          lastPaidInvoiceError={lastPaidInvoices.error}
+          lastPaidInvoice={lastPaidInvoice}
+          lastPaidInvoiceLoading={invoices.loading}
+          lastPaidInvoiceError={invoices.error}
           canWrite={canWrite}
           onManagePaymentMethod={() => navigateSubTab('payment-method')}
           onViewInvoices={() => navigateSubTab('invoices')}

@@ -28,6 +28,7 @@ import { masterCvOemSpecsEs } from './master.cv.oemSpecs.es';
 import { masterSecurityAccessV1Es } from './master.security-access.v1.es';
 import { rentalMisuseStressStressGateEs } from './rental.misuseStress.stressGate.i18n';
 import { operatorTodayEs } from './operator.today.es';
+import { tenantBillingShellEs } from './tenant-billing.shell.es';
 
 export const es = {
   'dashboard.welcomeBack': 'Bienvenido de nuevo, {name}',
@@ -247,4 +248,5 @@ export const es = {
   'bookings.planner.loadError': 'No se pudieron cargar las reservas.',
   'bookings.planner.openBookingAria': 'Abrir reserva {{ref}}',
   ...operatorTodayEs,
+  ...tenantBillingShellEs,
 } satisfies PartialTranslationDictionary;

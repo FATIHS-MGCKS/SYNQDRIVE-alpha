@@ -28,6 +28,7 @@ import { masterCvOemSpecsPl } from './master.cv.oemSpecs.pl';
 import { masterSecurityAccessV1Pl } from './master.security-access.v1.pl';
 import { rentalMisuseStressStressGatePl } from './rental.misuseStress.stressGate.i18n';
 import { operatorTodayPl } from './operator.today.pl';
+import { tenantBillingShellPl } from './tenant-billing.shell.pl';
 
 export const pl = {
   'dashboard.welcomeBack': 'Witaj ponownie, {name}',
@@ -247,4 +248,5 @@ export const pl = {
   'bookings.planner.loadError': 'Nie udało się załadować rezerwacji.',
   'bookings.planner.openBookingAria': 'Otwórz rezerwację {{ref}}',
   ...operatorTodayPl,
+  ...tenantBillingShellPl,
 } satisfies PartialTranslationDictionary;

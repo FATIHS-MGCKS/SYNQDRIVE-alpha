@@ -28,6 +28,7 @@ import { masterCvOemSpecsFr } from './master.cv.oemSpecs.fr';
 import { masterSecurityAccessV1Fr } from './master.security-access.v1.fr';
 import { rentalMisuseStressStressGateFr } from './rental.misuseStress.stressGate.i18n';
 import { operatorTodayFr } from './operator.today.fr';
+import { tenantBillingShellFr } from './tenant-billing.shell.fr';
 
 export const fr = {
   'dashboard.welcomeBack': 'Bon retour, {name}',
@@ -998,4 +999,5 @@ export const fr = {
   'bookings.planner.loadError': 'Impossible de charger les réservations.',
   'bookings.planner.openBookingAria': 'Ouvrir la réservation {{ref}}',
   ...operatorTodayFr,
+  ...tenantBillingShellFr,
 } satisfies PartialTranslationDictionary;

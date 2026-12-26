@@ -28,6 +28,7 @@ import { masterCvOemSpecsIt } from './master.cv.oemSpecs.it';
 import { masterSecurityAccessV1It } from './master.security-access.v1.it';
 import { rentalMisuseStressStressGateIt } from './rental.misuseStress.stressGate.i18n';
 import { operatorTodayIt } from './operator.today.it';
+import { tenantBillingShellIt } from './tenant-billing.shell.it';
 
 export const it = {
   'dashboard.welcomeBack': 'Bentornato, {name}',
@@ -247,4 +248,5 @@ export const it = {
   'bookings.planner.loadError': 'Impossibile caricare le prenotazioni.',
   'bookings.planner.openBookingAria': 'Apri prenotazione {{ref}}',
   ...operatorTodayIt,
+  ...tenantBillingShellIt,
 } satisfies PartialTranslationDictionary;

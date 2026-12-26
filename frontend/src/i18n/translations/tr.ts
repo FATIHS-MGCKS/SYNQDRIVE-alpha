@@ -18,6 +18,7 @@ import { tireWearV3Tr } from './tire.wearV3.tr';
 import { serviceIntelligenceTr } from './service-intelligence.tr';
 import { rentalMisuseStressStressGateTr } from './rental.misuseStress.stressGate.i18n';
 import { operatorTodayTr } from './operator.today.tr';
+import { tenantBillingShellTr } from './tenant-billing.shell.tr';
 import { masterDashboardTr } from './master-dashboard.tr';
 import { masterPhysicalDeviceInventoryTr } from './master.physicalDeviceInventory.tr';
 
@@ -83,5 +84,6 @@ export const tr = {
   'bookings.planner.openBookingAria': 'Rezervasyonu aç {{ref}}',
   'common.back': 'Geri',
   ...operatorTodayTr,
+  ...tenantBillingShellTr,
   ...masterDashboardTr,
 } satisfies PartialTranslationDictionary;

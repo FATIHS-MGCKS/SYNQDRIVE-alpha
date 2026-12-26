@@ -744,8 +744,10 @@ export const en = {
   'tenantBilling.tab.paymentMethod': 'Payment method',
   'tenantBilling.shell.title': 'Billing & subscription',
   'tenantBilling.shell.refresh': 'Refresh',
-  'tenantBilling.shell.noAccessTitle':
-    'No access to billing. You need read permission for the billing module.',
+  'tenantBilling.shell.noAccess.title': 'No access to billing',
+  'tenantBilling.shell.noAccess.description':
+    'You need read permission for the billing module.',
+  'tenantBilling.shell.orgMissingTitle': 'Organization could not be determined',
   'tenantBilling.a11y.subTabs': 'SynqDrive subscription sections',
   'tenantBilling.overview.currentPlan': 'Current plan',
   'tenantBilling.overview.contractStatus': 'Contract status',

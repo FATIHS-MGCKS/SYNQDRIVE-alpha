@@ -843,8 +843,10 @@ export const de: Record<TranslationKey, string> = {
   'tenantBilling.tab.paymentMethod': 'Zahlungsmethode',
   'tenantBilling.shell.title': 'Abrechnung & Abo',
   'tenantBilling.shell.refresh': 'Aktualisieren',
-  'tenantBilling.shell.noAccessTitle':
-    'Kein Zugriff auf Abrechnung. Du benötigst Leseberechtigung für das Modul Abrechnung.',
+  'tenantBilling.shell.noAccess.title': 'Kein Zugriff auf Abrechnung',
+  'tenantBilling.shell.noAccess.description':
+    'Du benötigst Leseberechtigung für das Modul Abrechnung.',
+  'tenantBilling.shell.orgMissingTitle': 'Organisation konnte nicht bestimmt werden',
   'tenantBilling.a11y.subTabs': 'SynqDrive-Abonnement Bereiche',
   'tenantBilling.overview.currentPlan': 'Aktueller Tarif',
   'tenantBilling.overview.contractStatus': 'Vertragsstatus',
