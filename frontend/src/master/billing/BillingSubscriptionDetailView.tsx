@@ -226,12 +226,12 @@ export function BillingSubscriptionDetailView({
         </Button>
         {onOpenOrganization ? (
           <Button type="button" size="sm" variant="ghost" onClick={() => onOpenOrganization(organizationId)}>
-            {t('master.nav.organizations')}
+            Organisation anzeigen
           </Button>
         ) : null}
         {billingRow && onManageContract ? (
           <Button type="button" size="sm" onClick={() => onManageContract(billingRow)}>
-            {t('common.open')}
+            Vertragsaktionen
           </Button>
         ) : null}
       </div>
