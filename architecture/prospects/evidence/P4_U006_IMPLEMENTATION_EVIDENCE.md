@@ -1,0 +1,49 @@
+# PRS-U-P4-006 — implementation evidence
+
+| Field | Value |
+|-------|-------|
+| Unit | PRS-U-P4-006 |
+| Branch | `cursor/prs-u-p4-006-f529` |
+| Base | `main` @ `b7cc85905262a6bd4896683eff3b87434c0c1d1e` (#2929 merge) |
+| Owner OD | PRS-OD-002 (research CSV / durable identity) |
+| Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
+| Scope tier | T0 — backend research CSV export HTTP + formula-injection serialization |
+
+## Scope delivered
+
+| Item | Detail |
+|------|--------|
+| Route | `GET /api/v1/admin/prospects/export/research` |
+| AuthZ | `MASTER_PROSPECTS_EXPORT_RESEARCH` (`master.prospects.export.research`) · read route (no mutation MFA) |
+| Data | Active prospects → admitted snapshot `row_payload` or legacy canonical projection |
+| Identity | Server-owned `export_record_ref` on every row (mints `prs-exp-export:{uuid}` when missing) |
+| Safety | RFC 4180 serialize + tab-prefix formula escape; E.164 `+…` phones preserved |
+| Folded reconciliation (#2929 post-merge) | Local ledger `PRS-P4-U005-MERGED` + `PRS-P4-U006` IN_PROGRESS; U005 evidence merge attestation; MOI fragments + MCE reconcile admission |
+
+## Out of scope
+
+Import batch history (P4-007), frontend export UI, compliance export, deploy.
+
+## Validation (local)
+
+```bash
+cd backend && npx jest \
+  src/modules/prospects/prospects-research-csv-serialize.util.spec.ts \
+  src/modules/prospects/prospects-research-csv-export.service.spec.ts \
+  src/modules/prospects/prospects-export-research.http-security.spec.ts \
+  src/modules/prospects/prospects-mfa-catalog.metadata.spec.ts \
+  --runInBand --no-coverage
+bash architecture/scripts/validate-module-registry.sh
+node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only
+node architecture/scripts/moi/moi-ledger-render.mjs --write
+```
+
+Reconcile admission: [`b77aeb51-8adc-4632-8862-5f312556d549.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/b77aeb51-8adc-4632-8862-5f312556d549.json) (`ledger_base_sha` = PR base `b7cc85905262a6bd4896683eff3b87434c0c1d1e`, `target_pull_request` pending at open).
+
+## Independent review
+
+**Not attested in this PR** — distinct Grok 4.7 review required per coordinator gate (not self-attested).
+
+## i18n
+
+No user-facing product copy (Master Admin backend only). No translation keys added.

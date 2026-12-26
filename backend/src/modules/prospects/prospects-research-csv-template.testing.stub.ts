@@ -1,6 +1,7 @@
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
 import { ProspectsResearchCsvImportPreviewService } from './prospects-research-csv-import-preview.service';
 import { ProspectsResearchCsvImportConfirmService } from './prospects-research-csv-import-confirm.service';
+import { ProspectsResearchCsvExportService } from './prospects-research-csv-export.service';
 
 /** Minimal stub for ProspectsController HTTP security test modules. */
 export const prospectsResearchCsvTemplateServiceStub: Pick<
@@ -60,4 +61,17 @@ export const prospectsResearchCsvImportConfirmServiceStub: Pick<
 export const prospectsResearchCsvImportConfirmServiceProvider = {
   provide: ProspectsResearchCsvImportConfirmService,
   useValue: prospectsResearchCsvImportConfirmServiceStub,
+};
+
+export const prospectsResearchCsvExportServiceStub: Pick<
+  ProspectsResearchCsvExportService,
+  'getResearchExportUtf8Bytes'
+> = {
+  getResearchExportUtf8Bytes: async () =>
+    Buffer.from('external_research_namespace,export_record_ref\nns,prs-exp-stub\n', 'utf8'),
+};
+
+export const prospectsResearchCsvExportServiceProvider = {
+  provide: ProspectsResearchCsvExportService,
+  useValue: prospectsResearchCsvExportServiceStub,
 };

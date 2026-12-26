@@ -23,6 +23,7 @@ import {
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
 import {
+  prospectsResearchCsvExportServiceProvider,
   prospectsResearchCsvImportConfirmServiceProvider,
   prospectsResearchCsvImportPreviewServiceProvider,
   prospectsResearchCsvTemplateServiceProvider,
@@ -61,7 +62,8 @@ describe('ProspectsController — DELETE admin archive HTTP security', () => {
         { provide: ProspectsService, useValue: prospects },
         prospectsResearchCsvTemplateServiceProvider,
         prospectsResearchCsvImportConfirmServiceProvider,
-  prospectsResearchCsvImportPreviewServiceProvider,
+        prospectsResearchCsvImportPreviewServiceProvider,
+        prospectsResearchCsvExportServiceProvider,
         {
           provide: ActivityLogService,
           useValue: { findMasterCatalogEntityAuditTimeline: jest.fn() },
@@ -153,7 +155,8 @@ describe('ProspectsController — DELETE MFA step-up', () => {
         { provide: ProspectsService, useValue: prospects },
         prospectsResearchCsvTemplateServiceProvider,
         prospectsResearchCsvImportConfirmServiceProvider,
-  prospectsResearchCsvImportPreviewServiceProvider,
+        prospectsResearchCsvImportPreviewServiceProvider,
+        prospectsResearchCsvExportServiceProvider,
         { provide: MasterCatalogAdminAuditService, useValue: { recordMutation: jest.fn() } },
         {
           provide: ActivityLogService,

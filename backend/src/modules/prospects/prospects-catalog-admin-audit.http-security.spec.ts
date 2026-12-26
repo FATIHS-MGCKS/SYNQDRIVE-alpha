@@ -21,6 +21,7 @@ import {
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
 import {
+  prospectsResearchCsvExportServiceProvider,
   prospectsResearchCsvImportConfirmServiceProvider,
   prospectsResearchCsvImportPreviewServiceProvider,
   prospectsResearchCsvTemplateServiceProvider,
@@ -66,7 +67,8 @@ describe('ProspectsController — catalog semantic admin audit HTTP', () => {
         { provide: ProspectsService, useValue: prospects },
         prospectsResearchCsvTemplateServiceProvider,
         prospectsResearchCsvImportConfirmServiceProvider,
-  prospectsResearchCsvImportPreviewServiceProvider,
+        prospectsResearchCsvImportPreviewServiceProvider,
+        prospectsResearchCsvExportServiceProvider,
         {
           provide: ActivityLogService,
           useValue: { findMasterCatalogEntityAuditTimeline: jest.fn() },

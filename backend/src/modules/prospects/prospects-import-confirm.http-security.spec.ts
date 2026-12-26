@@ -11,6 +11,7 @@ import { PRS_RESEARCH_CSV_CONTRACT_VERSION } from './prospect-legacy-row-mapper'
 import { ProspectsResearchCsvImportConfirmService } from './prospects-research-csv-import-confirm.service';
 import { ProspectsResearchCsvImportPreviewService } from './prospects-research-csv-import-preview.service';
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
+import { ProspectsResearchCsvExportService } from './prospects-research-csv-export.service';
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
 
@@ -50,6 +51,7 @@ describe('ProspectsController — research CSV import confirm HTTP security', ()
           useValue: { findMasterCatalogEntityAuditTimeline: jest.fn() },
         },
         { provide: ProspectsResearchCsvTemplateService, useValue: {} },
+        { provide: ProspectsResearchCsvExportService, useValue: { getResearchExportUtf8Bytes: jest.fn() } },
       ],
     })
       .overrideGuard(MasterAdminMfaGuard)

@@ -301,6 +301,7 @@ enum PlatformPermissionKey {
   MASTER_PROSPECTS_READ @map("master-prospects-read")
   MASTER_PROSPECTS_WRITE @map("master-prospects-write")
   MASTER_PROSPECTS_IMPORT @map("master-prospects-import")
+  MASTER_PROSPECTS_EXPORT_RESEARCH @map("master-prospects-export-research")
   MASTER_PROSPECTS_CONVERT @map("master-prospects-convert")
   MASTER_PROSPECTS_RETENTION_ADMIN @map("master-prospects-retention-admin")
 }
