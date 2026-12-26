@@ -12,10 +12,10 @@ import { PRS_RESEARCH_CSV_CONTRACT_VERSION, type ProspectLegacyCsvRowPayloadV1 }
 import {
   normalizeProspectCountryIso2,
   normalizeProspectEmail,
-  normalizeProspectPhone,
 } from './prospect-projection-normalize';
 import {
   normalizeProspectEntitySignals,
+  normalizeProspectPhoneE164,
   prospectEntityResolutionRawFromResearchRow,
 } from './prospects-entity-resolution-normalize';
 
@@ -143,7 +143,7 @@ export function buildResearchCsvAdmissionPlan(
   const resolutionSignals = normalizeProspectEntitySignals(rawResolution);
 
   const emailNorm = normalizeProspectEmail(email);
-  const phoneNorm = normalizeProspectPhone(phone);
+  const phoneE164Norm = normalizeProspectPhoneE164(phone, country);
 
   const hasLocation = Boolean(city || country);
   const hasContact = Boolean(contactName || email || phone);
@@ -174,7 +174,7 @@ export function buildResearchCsvAdmissionPlan(
       businessCategory: strField(normalizedRow, 'business_category'),
       legalNameNormalized: resolutionSignals.legalNameNormalized,
       domainNormalized: resolutionSignals.domainNormalized,
-      phoneNormalized: phoneNorm,
+      phoneNormalized: phoneE164Norm,
       emailNormalized: emailNorm,
       vatIdNormalized: resolutionSignals.vatIdNormalized,
     },
@@ -195,7 +195,7 @@ export function buildResearchCsvAdmissionPlan(
           email,
           phone,
           emailNormalized: emailNorm,
-          phoneNormalized: phoneNorm,
+          phoneNormalized: phoneE164Norm,
         }
       : null,
     digitalPresence: hasWebsite

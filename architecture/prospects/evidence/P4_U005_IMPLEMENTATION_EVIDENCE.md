@@ -4,7 +4,7 @@
 |-------|-------|
 | Unit | PRS-U-P4-005 |
 | Branch | `cursor/prs-u-p4-005-ce21` |
-| Base | `main` @ `68ef6a4c2542502ad6e410c6f237c340eb9f3cf7` (#2927 merge) |
+| Base | `main` @ `c685a2ae5ad25068707335ea85effae6ab95ac6a` (live PR #2929 base; #2926 merge) |
 | Owner OD | PRS-OD-014 (import synchronization) |
 | Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
 | Scope tier | T0 — backend prospects import confirm HTTP + transactional admit |
@@ -20,6 +20,10 @@
 | Admit path | Durable keys then entity resolution; per-row Prisma transactions; canonical projections + admitted `IMPORT` snapshot |
 | Report | Per-row `success` / `skip` / `error` with contract codes including `ENTITY_AMBIGUOUS`, `CONTACT_BLOCKED`, `CRM_FIELD_PROTECTED` |
 | Folded reconciliation (#2927 post-merge) | Local + platform ledger `PRS-P4-U004-MERGED` + `PRS-P4-U005` IN_PROGRESS; U004 evidence merge attestation; MOI fragments + MCE reconcile admission |
+
+## T2 companion (shared-auth DI stubs)
+
+Grok finding `IR-P4005-T2-001` (HOLD): cross-module test stubs for `ProspectsResearchCsvImportConfirmService` in shared Master Admin HTTP specs. Coordinator-admitted companion — see [P4_U005_T2_DI_COMPANION_ADMISSION.md](P4_U005_T2_DI_COMPANION_ADMISSION.md) (§31 / SC-22 `#2906` class).
 
 ## Out of scope
 
@@ -38,7 +42,7 @@ node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only
 node architecture/scripts/moi/moi-ledger-render.mjs --write
 ```
 
-Reconcile admission: [`c8e7d6f5-4b3a-4c2d-9e0f-1a2b3c4d5e6f.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/c8e7d6f5-4b3a-4c2d-9e0f-1a2b3c4d5e6f.json) (`ledger_base_sha` = PR base `68ef6a4c2542502ad6e410c6f237c340eb9f3cf7`, `target_pull_request` = #2929).
+Reconcile admission: [`c8e7d6f5-4b3a-4c2d-9e0f-1a2b3c4d5e6f.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/c8e7d6f5-4b3a-4c2d-9e0f-1a2b3c4d5e6f.json) (`ledger_base_sha` = PR base `c685a2ae5ad25068707335ea85effae6ab95ac6a`, `target_pull_request` = #2929).
 
 ## Independent review
 

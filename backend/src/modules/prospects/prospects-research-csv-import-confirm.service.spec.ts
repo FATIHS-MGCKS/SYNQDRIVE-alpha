@@ -7,6 +7,7 @@ import { ProspectsResearchCsvImportPreviewService } from './prospects-research-c
 import { ProspectsResearchCsvParseService } from './prospects-research-csv-parse.service';
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
 import { ProspectsEntityResolutionService } from './prospects-entity-resolution.service';
+import { buildResearchCsvAdmissionPlan } from './prospects-research-csv-import-canonical';
 
 const REPO_ROOT = join(__dirname, '../../../..');
 
@@ -94,5 +95,41 @@ describe('ProspectsResearchCsvImportConfirmService', () => {
 
     expect(second).toEqual(first);
     expect(prisma.prospect.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('admits update when E.164 phone + legal name match stored company identity', async () => {
+    const preview = previewService.previewUtf8(fixtureExample('research-row-valid.v1.csv'));
+    const row = preview.rows[0]!;
+    const plan = buildResearchCsvAdmissionPlan(row.normalized);
+    expect(plan.companyIdentity.phoneNormalized).toBe('+4930123456789');
+
+    const existingId = 'existing-prospect-phone-match';
+
+    prisma.prospect.findFirst.mockImplementation(async (args: { where?: Record<string, unknown> }) => {
+      const where = args?.where ?? {};
+      if (where.exportRecordRef || where.externalResearchNamespace) return null;
+      if (where.id === existingId) return { id: existingId };
+      return null;
+    });
+
+    prisma.prospectCompanyIdentity.findMany.mockResolvedValue([
+      {
+        prospectId: existingId,
+        legalNameNormalized: plan.companyIdentity.legalNameNormalized,
+        domainNormalized: plan.companyIdentity.domainNormalized,
+        phoneNormalized: plan.companyIdentity.phoneNormalized,
+        vatIdNormalized: plan.companyIdentity.vatIdNormalized,
+      },
+    ]);
+
+    const result = await service.confirm(
+      { previewId: preview.previewId, revisionToken: preview.revisionToken },
+      'idem-phone-match',
+    );
+
+    expect(result.rows[0]?.code).toBe('ADMITTED_UPDATE');
+    expect(result.rows[0]?.prospectId).toBe(existingId);
+    expect(prisma.prospect.create).not.toHaveBeenCalled();
+    expect(prisma.prospect.update).toHaveBeenCalled();
   });
 });

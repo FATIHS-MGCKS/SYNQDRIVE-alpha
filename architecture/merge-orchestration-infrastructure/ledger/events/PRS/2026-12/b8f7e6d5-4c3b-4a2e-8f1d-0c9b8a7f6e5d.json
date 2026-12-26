@@ -10,7 +10,7 @@
       "2026-12-26",
       "Prospects (`AUDIT_IN_PROGRESS`)",
       "_PR pending_",
-      "unit **PRS-U-P4-005**; `POST /admin/prospects/import/confirm` transactional admit + per-row report; branch `cursor/prs-u-p4-005-ce21` base `68ef6a4c2542502ad6e410c6f237c340eb9f3cf7`",
+      "unit **PRS-U-P4-005**; `POST /admin/prospects/import/confirm` transactional admit + per-row report; branch `cursor/prs-u-p4-005-ce21` base `c685a2ae5ad25068707335ea85effae6ab95ac6a`",
       "**IN_PROGRESS**",
       "**NO**",
       "**NOT_APPLICABLE**",
