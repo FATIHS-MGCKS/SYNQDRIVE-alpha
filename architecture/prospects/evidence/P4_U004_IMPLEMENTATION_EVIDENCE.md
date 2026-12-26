@@ -6,7 +6,7 @@
 | Branch | `cursor/prs-u-p4-004-entity-resolution-3239` |
 | Base | `main` @ `1e9674e30b3c6aa84138d7f0efec87b2348123cf` (post-rebase PR base; unit forked from `6ebc1d557…` #2925) |
 | Owner OD | PRS-OD-013 (entity resolution) |
-| Status | **IN_PROGRESS** (awaiting independent Grok 4.7 review) |
+| Status | **MERGED** ([#2927](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2927) @ `68ef6a4c2542502ad6e410c6f237c340eb9f3cf7`; certified PR HEAD `f3cdd0761232015d763e2c87b59f44db3f8a5e09`) |
 | Scope tier | T0 — backend prospects entity resolution service + unit tests |
 
 ## Scope delivered
@@ -39,7 +39,7 @@ Reconcile admission: [`d7a9e4b2-1c3f-4d8a-9e6b-5f4a3c2d1e0b.json`](../../platfor
 
 ## Independent review
 
-**Not attested in this PR** — distinct Grok 4.7 review required per coordinator gate (not self-attested).
+Grok 4.7 PASS — Library [`docs/prs-u04004-final-independent-review-grok47.md`](/cursor/stores/bc-01a29df8-8b32-777a-a998-fee2744b6add/docs/prs-u04004-final-independent-review-grok47.md) (`bc-77d4634b`, PASS); §30.7 https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2927#issuecomment-8094460998
 
 ## i18n
 

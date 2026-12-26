@@ -1,0 +1,135 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ConflictException } from '@nestjs/common';
+import { PRS_RESEARCH_CSV_EXAMPLES_FIXTURE_RELATIVE } from './prospects-research-csv-template.constants';
+import { ProspectsResearchCsvImportConfirmService } from './prospects-research-csv-import-confirm.service';
+import { ProspectsResearchCsvImportPreviewService } from './prospects-research-csv-import-preview.service';
+import { ProspectsResearchCsvParseService } from './prospects-research-csv-parse.service';
+import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
+import { ProspectsEntityResolutionService } from './prospects-entity-resolution.service';
+import { buildResearchCsvAdmissionPlan } from './prospects-research-csv-import-canonical';
+
+const REPO_ROOT = join(__dirname, '../../../..');
+
+function fixtureExample(name: string): string {
+  return readFileSync(
+    join(REPO_ROOT, PRS_RESEARCH_CSV_EXAMPLES_FIXTURE_RELATIVE, name),
+    'utf8',
+  );
+}
+
+describe('ProspectsResearchCsvImportConfirmService', () => {
+  const previewService = new ProspectsResearchCsvImportPreviewService(
+    new ProspectsResearchCsvParseService(new ProspectsResearchCsvTemplateService()),
+  );
+  const entityResolution = new ProspectsEntityResolutionService();
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const prisma: any = {
+    prospect: {
+      findFirst: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+    },
+    prospectCompanyIdentity: {
+      findMany: jest.fn().mockResolvedValue([]),
+      upsert: jest.fn(),
+    },
+    prospectLocation: { findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
+    prospectContact: { findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
+    prospectDigitalPresence: { upsert: jest.fn() },
+    prospectFleetProfile: { upsert: jest.fn() },
+    prospectResearchSnapshot: {
+      aggregate: jest.fn().mockResolvedValue({ _max: { sequenceNumber: 0 } }),
+      create: jest.fn().mockResolvedValue({ id: 'snap-1' }),
+      updateMany: jest.fn(),
+    },
+    $transaction: jest.fn(async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma)),
+  };
+
+  let service: ProspectsResearchCsvImportConfirmService;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    service = new ProspectsResearchCsvImportConfirmService(
+      prisma as unknown as import('@shared/database/prisma.service').PrismaService,
+      previewService,
+      entityResolution,
+    );
+  });
+
+  it('rejects stale preview with IMPORT_STALE_PREVIEW', async () => {
+    await expect(
+      service.confirm(
+        { previewId: '00000000-0000-4000-8000-000000000099', revisionToken: 'a'.repeat(64) },
+        'idem-1',
+      ),
+    ).rejects.toMatchObject({
+      response: { code: 'IMPORT_STALE_PREVIEW' },
+    });
+  });
+
+  it('rejects revision token mismatch', async () => {
+    const preview = previewService.previewUtf8(
+      'external_research_namespace,external_research_id,export_record_ref,company_name,brand_name,business_type,business_category,contact_name,email,phone,street,postal_code,city,state_region,country,website_url,instagram_url,facebook_url,fleet_count_exact,fleet_count_estimate,fleet_count_lower_bound,fleet_count_upper_bound,fleet_count_range_verbatim,vehicle_classes_count,classified_ads_count,advertised_vehicles_count,fleet_evidence_confidence,fleet_observation_verbatim,website_exists,website_operational_status,website_observation_verbatim,booking_capability_observed,booking_accessibility,booking_verification_status,booking_observation_verbatim,external_booking_platform,booking_system,synqdrive_potential_band,synqdrive_potential_verbatim,qualification_requirement,compliance_restriction_notes,research_notes,source_url_1,source_url_2,source_url_3,researched_at\nsynqdrive.test,ROW-1,prs-exp-test-1,Acme GmbH,Acme,RENTAL,,,,,+4930123456789,,,Berlin,,DE,https://acme.example,,,,,10,,,,,ESTIMATED,,yes,ACCESSIBLE,,unknown,UNKNOWN,NOT_VERIFIED,,,,MEDIUM,,NONE,,,,,2026-12-01',
+    );
+
+    await expect(
+      service.confirm(
+        { previewId: preview.previewId, revisionToken: 'b'.repeat(64) },
+        'idem-2',
+      ),
+    ).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('replays identical response for same idempotency key', async () => {
+    const preview = previewService.previewUtf8(fixtureExample('research-row-valid.v1.csv'));
+    expect(preview.summary.validRows).toBe(1);
+
+    prisma.prospect.findFirst.mockResolvedValue(null);
+    prisma.prospect.create.mockResolvedValue({ id: 'prospect-new-1' });
+
+    const body = { previewId: preview.previewId, revisionToken: preview.revisionToken };
+    const first = await service.confirm(body, 'idem-replay');
+    const second = await service.confirm(body, 'idem-replay');
+
+    expect(second).toEqual(first);
+    expect(prisma.prospect.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('admits update when E.164 phone + legal name match stored company identity', async () => {
+    const preview = previewService.previewUtf8(fixtureExample('research-row-valid.v1.csv'));
+    const row = preview.rows[0]!;
+    const plan = buildResearchCsvAdmissionPlan(row.normalized);
+    expect(plan.companyIdentity.phoneNormalized).toBe('+4930123456789');
+
+    const existingId = 'existing-prospect-phone-match';
+
+    prisma.prospect.findFirst.mockImplementation(async (args: { where?: Record<string, unknown> }) => {
+      const where = args?.where ?? {};
+      if (where.exportRecordRef || where.externalResearchNamespace) return null;
+      if (where.id === existingId) return { id: existingId };
+      return null;
+    });
+
+    prisma.prospectCompanyIdentity.findMany.mockResolvedValue([
+      {
+        prospectId: existingId,
+        legalNameNormalized: plan.companyIdentity.legalNameNormalized,
+        domainNormalized: plan.companyIdentity.domainNormalized,
+        phoneNormalized: plan.companyIdentity.phoneNormalized,
+        vatIdNormalized: plan.companyIdentity.vatIdNormalized,
+      },
+    ]);
+
+    const result = await service.confirm(
+      { previewId: preview.previewId, revisionToken: preview.revisionToken },
+      'idem-phone-match',
+    );
+
+    expect(result.rows[0]?.code).toBe('ADMITTED_UPDATE');
+    expect(result.rows[0]?.prospectId).toBe(existingId);
+    expect(prisma.prospect.create).not.toHaveBeenCalled();
+    expect(prisma.prospect.update).toHaveBeenCalled();
+  });
+});

@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a9e8f7d6-5c4b-4a3e-9f2e-1d0c9b8a7f6e",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-26T13:50:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P4-U004-MERGED",
+      "2026-12-26",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2927](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2927)",
+      "unit **PRS-U-P4-004**; deterministic entity resolution service (no Prisma); merge `68ef6a4c2542502ad6e410c6f237c340eb9f3cf7`; PR HEAD `f3cdd0761232015d763e2c87b59f44db3f8a5e09`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "ProspectsEntityResolutionService · normalization helpers · MATCH_* / BLOCKED_SUPPRESSION · U003-MERGED ledger fold in #2927",
+      "[`P4_U004_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P4_U004_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 PASS (Library; §30.7 https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2927#issuecomment-8094460998)",
+      "PRS-U-P4-005 confirm import transaction (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P4_U004_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/ENTITY_RESOLUTION_CONTRACT.md",
+    "backend/src/modules/prospects/prospects-entity-resolution.service.ts"
+  ]
+}

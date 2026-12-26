@@ -57,7 +57,7 @@ Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FIN
 | Tasks / reminders | `nextAction` string (UI only) | None |
 | Assignment | `assignedTo` (UI only) | None |
 | Suppression / lost reasons | UI “Not Interested” | `LOST` status only |
-| Duplicate prevention | Import preview fiction (UI) | `POST …/import/preview` parse-only (P4-003); `ProspectsEntityResolutionService` deterministic classify (P4-004); no confirm/DB candidate index yet |
+| Duplicate prevention | Import preview fiction (UI) | `POST …/import/preview` (P4-003); `POST …/import/confirm` transactional admit + per-row report (P4-005); `ProspectsEntityResolutionService` + Prisma candidate slice queries |
 | Conversion | UI toast points to Organizations | P7-deferred stub (PRS-OD-007 / PRS-U-P7-001) |
 
 ## P0 verdict

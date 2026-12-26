@@ -1,5 +1,6 @@
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
 import { ProspectsResearchCsvImportPreviewService } from './prospects-research-csv-import-preview.service';
+import { ProspectsResearchCsvImportConfirmService } from './prospects-research-csv-import-confirm.service';
 
 /** Minimal stub for ProspectsController HTTP security test modules. */
 export const prospectsResearchCsvTemplateServiceStub: Pick<
@@ -40,4 +41,23 @@ export const prospectsResearchCsvImportPreviewServiceStub: Pick<
 export const prospectsResearchCsvImportPreviewServiceProvider = {
   provide: ProspectsResearchCsvImportPreviewService,
   useValue: prospectsResearchCsvImportPreviewServiceStub,
+};
+
+export const prospectsResearchCsvImportConfirmServiceStub: Pick<
+  ProspectsResearchCsvImportConfirmService,
+  'confirm'
+> = {
+  confirm: async () => ({
+    batchId: 'batch-stub',
+    previewId: 'preview-stub',
+    revisionToken: 'stub-revision',
+    idempotencyKey: 'stub-idem',
+    summary: { admitted: 0, skipped: 0, errors: 0, total: 0 },
+    rows: [],
+  }),
+};
+
+export const prospectsResearchCsvImportConfirmServiceProvider = {
+  provide: ProspectsResearchCsvImportConfirmService,
+  useValue: prospectsResearchCsvImportConfirmServiceStub,
 };

@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b8f7e6d5-4c3b-4a2e-8f1d-0c9b8a7f6e5d",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-26T13:55:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P4-U005",
+      "2026-12-26",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P4-005**; `POST /admin/prospects/import/confirm` transactional admit + per-row report; branch `cursor/prs-u-p4-005-ce21` base `c685a2ae5ad25068707335ea85effae6ab95ac6a`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "ProspectsResearchCsvImportConfirmService · Idempotency-Key · ENTITY_AMBIGUOUS / CONTACT_BLOCKED / CRM_FIELD_PROTECTED · U004-MERGED ledger fold in same PR",
+      "[`P4_U005_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P4_U005_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P4-006 export research CSV (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P4_U005_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/IMPORT_SYNCHRONIZATION_CONTRACT.md",
+    "backend/src/modules/prospects/prospects-research-csv-import-confirm.service.ts"
+  ]
+}

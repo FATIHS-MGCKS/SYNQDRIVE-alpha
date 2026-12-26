@@ -93,4 +93,21 @@ Live behavior after PRS-U-P4-003 — per [`IMPORT_SYNCHRONIZATION_CONTRACT.md`](
 | Limits | 10 MiB file · 500 data rows (contract defaults) |
 | Tests | `prospects-research-csv-import-preview.service.spec.ts`; `prospects-import-preview.http-security.spec.ts` |
 
-**P1 (remainder):** CSV spec HTTP, confirm, export, and AI routes — documentation only until implemented.
+## Implemented CSV import confirm (P4-005)
+
+Live behavior after PRS-U-P4-005 — per [`IMPORT_SYNCHRONIZATION_CONTRACT.md`](IMPORT_SYNCHRONIZATION_CONTRACT.md) confirmation stage.
+
+| Item | Value |
+|------|-------|
+| Route | `POST /api/v1/admin/prospects/import/confirm` |
+| AuthZ | `MASTER_PROSPECTS_IMPORT` · mutation MFA `MASTER_PLATFORM_SETTINGS` |
+| Body | JSON: `previewId`, `revisionToken`, optional `rowNumbers[]` (subset admit) |
+| Headers | `Idempotency-Key` (required); `X-SynqDrive-Contract-Version` on response |
+| Stale preview | HTTP **409** + `code: IMPORT_STALE_PREVIEW` when preview missing or `revisionToken` mismatch |
+| Idempotency | In-memory replay (24h TTL) — durable batch keys deferred to P4-007 |
+| Persistence | Per-row Prisma transactions: create or update prospect, canonical slices, admitted `IMPORT` research snapshot |
+| Entity resolution | `export_record_ref` → `(namespace, external_research_id)` → `ProspectsEntityResolutionService` candidate query |
+| Per-row report | `success` / `skip` / `error` with codes `ADMITTED_CREATE`, `ADMITTED_UPDATE`, `ENTITY_AMBIGUOUS`, `CONTACT_BLOCKED`, `CRM_FIELD_PROTECTED`, `ROW_VALIDATION_FAILED` |
+| Tests | `prospects-research-csv-import-confirm.service.spec.ts`; `prospects-import-confirm.http-security.spec.ts` |
+
+**P1 (remainder):** CSV spec HTTP, export, and AI routes — documentation only until implemented.
