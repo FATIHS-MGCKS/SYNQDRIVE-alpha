@@ -48,6 +48,11 @@ import {
   formatDashboardObservationDate,
   formatDashboardRelativeSince,
 } from '../dashboard/master-dashboard-format';
+import {
+  masterCommercialDomainStatusLabel,
+  resolveCommercialDomainStatus,
+  type MasterCommercialReadStateDto,
+} from '../billing/BillingSubscriptionDetailView';
 
 interface OrganizationDetailViewProps {
   orgId: string;
@@ -239,6 +244,7 @@ export function OrganizationDetailView({
   const [billing, setBilling] = useState<BillingOrganizationRow | null>(null);
   const [billingLoading, setBillingLoading] = useState(false);
   const [billingError, setBillingError] = useState<string | null>(null);
+  const [commercialState, setCommercialState] = useState<MasterCommercialReadStateDto | null>(null);
 
   const [activity, setActivity] = useState<OrgActivityRow[]>([]);
   const [activityLoading, setActivityLoading] = useState(false);
@@ -283,6 +289,21 @@ export function OrganizationDetailView({
   }, [activeTab, orgId]);
 
   useEffect(() => {
+    let cancelled = false;
+    void api.billing
+      .masterSubscriptionGet(orgId, '/commercial-read-state')
+      .then((res) => {
+        if (!cancelled) setCommercialState(res as MasterCommercialReadStateDto);
+      })
+      .catch(() => {
+        if (!cancelled) setCommercialState(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [orgId]);
+
+  useEffect(() => {
     if (activeTab !== 'billing') return;
     setBillingLoading(true);
     setBillingError(null);
@@ -292,9 +313,11 @@ export function OrganizationDetailView({
         const row = rows.find((r) => r.organization.id === orgId) ?? null;
         setBilling(row);
       })
-      .catch((e) => setBillingError(e?.message ?? 'Abrechnungsdaten konnten nicht geladen werden'))
+      .catch((e) =>
+        setBillingError(e?.message ?? t('tenantBilling.overview.loadError')),
+      )
       .finally(() => setBillingLoading(false));
-  }, [activeTab, orgId]);
+  }, [activeTab, orgId, t]);
 
   useEffect(() => {
     if (activeTab !== 'activity') return;
@@ -358,6 +381,12 @@ export function OrganizationDetailView({
   }
   if (!detail) return null;
 
+  const canonicalSubscriptionStatus = resolveCommercialDomainStatus(commercialState);
+  const canonicalSubscriptionLabel = masterCommercialDomainStatusLabel(t, canonicalSubscriptionStatus);
+  const headerSubscriptionLabel = commercialState
+    ? canonicalSubscriptionLabel
+    : detail.subscriptionStatusLabel;
+
   const tabs = ORG_DETAIL_TABS;
 
   return (
@@ -371,8 +400,8 @@ export function OrganizationDetailView({
         status={(
           <>
             <StatusChip tone={orgStatusTone(detail.orgStatus)}>{detail.orgStatusLabel}</StatusChip>
-            <StatusChip tone={subscriptionStatusTone(detail.subscriptionStatus)}>
-              {detail.subscriptionStatusLabel}
+            <StatusChip tone={subscriptionStatusTone(canonicalSubscriptionStatus)}>
+              {headerSubscriptionLabel}
             </StatusChip>
             {detail.attention.severity !== 'none' && (
               <StatusChip tone={attentionSeverityTone(detail.attention.severity)}>
@@ -447,7 +476,10 @@ export function OrganizationDetailView({
             <div className="space-y-4 surface-premium p-5">
               <div className="grid sm:grid-cols-2 gap-4 text-sm">
                 <div><span className="text-muted-foreground">Tarif</span><p className="font-semibold">{billing.tariffLabel ?? '—'}</p></div>
-                <div><span className="text-muted-foreground">Abo-Status</span><p className="font-semibold">{billing.subscription?.status ?? 'NONE'}</p></div>
+                <div>
+                  <span className="text-muted-foreground">{t('tenantBilling.overview.contractStatus')}</span>
+                  <p className="font-semibold">{canonicalSubscriptionLabel}</p>
+                </div>
                 <div><span className="text-muted-foreground">Zahlungsmethode</span><p className="font-semibold">{billing.paymentMethodStatus}</p></div>
                 <div><span className="text-muted-foreground">Stripe-Sync</span><p className="font-semibold">{billing.syncStatus}</p></div>
                 <div><span className="text-muted-foreground">Offener Betrag</span><p className="font-semibold">€{(billing.openAmountCents / 100).toFixed(2)}</p></div>

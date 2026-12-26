@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { SectionHeader, StatusChip } from '../../components/patterns';
@@ -7,18 +7,92 @@ import type { AdminOrgBillingRowDto } from '../types/admin-billing.types';
 import type { BillingSubscriptionOperationalDetailDto } from './types';
 import {
   attentionReasonLabel,
+  domainStatusTone,
   formatDateDe,
   formatMoneyCents,
   formatRelativeDe,
 } from './billing.utils';
 import {
   BillingAttentionChip,
-  BillingDomainStatusChip,
   BillingHealthChip,
   BillingReconciliationChip,
 } from './BillingStatusChips';
 import { useBillingSubscriptionDetail } from './useBillingOperational';
 import { paymentMethodStatusLabel } from '../components/billing/admin-billing.utils';
+import { api } from '../../lib/api';
+import { useLanguage } from '../../i18n/LanguageContext';
+import type { TranslationKey } from '../../i18n/translations/en';
+
+/** SUB-P2-PR-040/041 — read-only commercial snapshot (UX); not a financial mutation API. */
+export interface MasterCommercialReadStateDto {
+  organizationId: string;
+  entitlement: {
+    status: string;
+    subscriptionStatus: string | null;
+    active: boolean;
+    inGracePeriod: boolean;
+  } | null;
+  contract: {
+    subscriptionId: string | null;
+    status: string;
+    cancelAtPeriodEnd: boolean;
+  } | null;
+  dunning: {
+    active: boolean;
+    phase: string;
+    inProductiveGrace: boolean;
+  } | null;
+  sectionErrors: Array<{ section: string; message: string }>;
+}
+
+const COMMERCIAL_DOMAIN_STATUS_I18N: Record<string, TranslationKey> = {
+  DRAFT: 'status.draft',
+  TRIALING: 'tenantBilling.status.trialing',
+  ACTIVE: 'tenantBilling.status.active',
+  PAUSED: 'tenantBilling.addons.status.PAUSED',
+  PAST_DUE: 'tenantBilling.status.pastDue',
+  CANCEL_SCHEDULED: 'tenantBilling.addons.status.SCHEDULED_CANCEL',
+  CANCELLED: 'status.cancelled',
+  INCOMPLETE: 'status.pending',
+  NONE: 'common.none',
+};
+
+const COMMERCIAL_ENTITLEMENT_STATUS_I18N: Record<string, TranslationKey> = {
+  ACTIVE: 'tenantBilling.addons.status.ACTIVE',
+  TRIALING: 'tenantBilling.addons.status.TRIALING',
+  GRACE_PERIOD: 'tenantBilling.addons.status.GRACE_PERIOD',
+  SCHEDULED_CANCEL: 'tenantBilling.addons.status.SCHEDULED_CANCEL',
+  PAUSED: 'tenantBilling.addons.status.PAUSED',
+  INACTIVE: 'tenantBilling.addons.status.INACTIVE',
+};
+
+export function resolveCommercialDomainStatus(
+  state: MasterCommercialReadStateDto | null,
+): string {
+  if (!state) return 'NONE';
+  if (state.contract?.status) return state.contract.status;
+  if (state.entitlement?.subscriptionStatus) return state.entitlement.subscriptionStatus;
+  if (state.entitlement?.active) return 'ACTIVE';
+  return 'NONE';
+}
+
+export function masterCommercialDomainStatusLabel(
+  t: (key: TranslationKey, vars?: Record<string, string | number>) => string,
+  status: string | null | undefined,
+): string {
+  if (!status) return t('common.none');
+  const key = COMMERCIAL_DOMAIN_STATUS_I18N[status];
+  return key ? t(key) : status;
+}
+
+function masterCommercialEntitlementStatusLabel(
+  t: (key: TranslationKey, vars?: Record<string, string | number>) => string,
+  status: string | null | undefined,
+): string {
+  if (!status) return t('common.none');
+  const key = COMMERCIAL_ENTITLEMENT_STATUS_I18N[status];
+  return key ? t(key) : status;
+}
 
 export function operationalDetailToBillingRow(
   detail: BillingSubscriptionOperationalDetailDto,
@@ -89,7 +163,34 @@ export function BillingSubscriptionDetailView({
   onOpenOrganization,
   onManageContract,
 }: BillingSubscriptionDetailViewProps) {
+  const { t } = useLanguage();
   const { detail, loading, error, refresh } = useBillingSubscriptionDetail(organizationId);
+  const [commercialState, setCommercialState] = useState<MasterCommercialReadStateDto | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void api.billing
+      .masterSubscriptionGet(organizationId, '/commercial-read-state')
+      .then((res) => {
+        if (!cancelled) setCommercialState(res as MasterCommercialReadStateDto);
+      })
+      .catch(() => {
+        if (!cancelled) setCommercialState(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [organizationId]);
+
+  const canonicalDomainStatus = useMemo(
+    () => resolveCommercialDomainStatus(commercialState),
+    [commercialState],
+  );
+  const domainStatusLabelText = masterCommercialDomainStatusLabel(t, canonicalDomainStatus);
+  const entitlementMisaligned =
+    commercialState?.contract?.status &&
+    commercialState.entitlement?.subscriptionStatus &&
+    commercialState.contract.status !== commercialState.entitlement.subscriptionStatus;
 
   const billingRow = useMemo(
     () => (detail ? operationalDetailToBillingRow(detail) : null),
@@ -109,8 +210,8 @@ export function BillingSubscriptionDetailView({
   if (error || !detail) {
     return (
       <ErrorState
-        title="Vertrag nicht verfügbar"
-        description={error ?? 'Vertragsdetail konnte nicht geladen werden'}
+        title={t('tenantBilling.overview.loadError')}
+        description={error ?? t('tenantBilling.overview.loadError')}
         onRetry={() => void refresh()}
       />
     );
@@ -121,16 +222,16 @@ export function BillingSubscriptionDetailView({
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" size="sm" variant="outline" onClick={onBack}>
           <ArrowLeft className="w-4 h-4 mr-1" />
-          Zurück zur Liste
+          {t('common.back')}
         </Button>
         {onOpenOrganization ? (
           <Button type="button" size="sm" variant="ghost" onClick={() => onOpenOrganization(organizationId)}>
-            Organisation anzeigen
+            {t('master.nav.organizations')}
           </Button>
         ) : null}
         {billingRow && onManageContract ? (
           <Button type="button" size="sm" onClick={() => onManageContract(billingRow)}>
-            Vertragsaktionen
+            {t('common.open')}
           </Button>
         ) : null}
       </div>
@@ -140,12 +241,25 @@ export function BillingSubscriptionDetailView({
           <div>
             <h2 className="text-lg font-semibold text-foreground">{detail.companyName}</h2>
             <p className="text-sm text-muted-foreground mt-1">
-              {detail.tariffLabel ?? 'Kein Plan'} · Verlängerung {formatRelativeDe(detail.nextChargeAt)}
+              {detail.tariffLabel ?? t('common.none')} · {t('tenantBilling.overview.nextCharge')}{' '}
+              {formatRelativeDe(detail.nextChargeAt)}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <BillingAttentionChip attention={detail.attention} />
-            <BillingDomainStatusChip status={detail.domainStatus} />
+            <StatusChip
+              tone={domainStatusTone(canonicalDomainStatus)}
+              dot
+              className="!text-xs"
+              title={t('tenantBilling.overview.contractStatus')}
+            >
+              {domainStatusLabelText}
+            </StatusChip>
+            {commercialState?.dunning?.active ? (
+              <StatusChip tone="warning" className="!text-xs">
+                {t('tenantBilling.addons.status.GRACE_PERIOD')}
+              </StatusChip>
+            ) : null}
             <BillingHealthChip health={detail.billingHealth} />
             <BillingReconciliationChip health={detail.reconciliationHealth} />
           </div>
@@ -164,20 +278,35 @@ export function BillingSubscriptionDetailView({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <section className="surface-premium p-5 space-y-3">
-          <SectionHeader title="Lifecycle" />
+          <SectionHeader title={t('master.organizations.lifecycle.title')} />
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <dt className="text-muted-foreground">Status</dt>
-            <dd>{detail.domainStatusLabel}</dd>
-            <dt className="text-muted-foreground">Beginn</dt>
+            <dt className="text-muted-foreground">{t('tenantBilling.overview.contractStatus')}</dt>
+            <dd className="flex flex-wrap items-center gap-2">
+              <StatusChip tone={domainStatusTone(canonicalDomainStatus)} className="!text-xs">
+                {domainStatusLabelText}
+              </StatusChip>
+              {entitlementMisaligned ? (
+                <StatusChip tone="warning" className="!text-xs" title={t('dashboard.dataTrust.insightsUnavailable')}>
+                  {masterCommercialEntitlementStatusLabel(t, commercialState?.entitlement?.status)}
+                </StatusChip>
+              ) : null}
+            </dd>
+            {commercialState?.entitlement ? (
+              <>
+                <dt className="text-muted-foreground">{t('master.organizations.iam.col.status')}</dt>
+                <dd>{masterCommercialEntitlementStatusLabel(t, commercialState.entitlement.status)}</dd>
+              </>
+            ) : null}
+            <dt className="text-muted-foreground">{t('tenantBilling.tariff.summary.contractStart')}</dt>
             <dd>{formatDateDe(detail.startedAt)}</dd>
-            <dt className="text-muted-foreground">Testphase</dt>
+            <dt className="text-muted-foreground">{t('tenantBilling.status.trialing')}</dt>
             <dd>
               {detail.trial.active
-                ? `${detail.trial.source} · bis ${formatDateDe(detail.trial.endsAt)}`
-                : '—'}
+                ? `${detail.trial.source} · ${formatDateDe(detail.trial.endsAt)}`
+                : t('common.none')}
             </dd>
-            <dt className="text-muted-foreground">Kündigung</dt>
-            <dd>{detail.cancelAtPeriodEnd ? formatDateDe(detail.cancelAt) : '—'}</dd>
+            <dt className="text-muted-foreground">{t('tenantBilling.tariff.summary.cancellationStatus')}</dt>
+            <dd>{detail.cancelAtPeriodEnd ? formatDateDe(detail.cancelAt) : t('common.none')}</dd>
           </dl>
         </section>
 
