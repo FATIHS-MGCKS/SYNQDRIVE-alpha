@@ -21,16 +21,15 @@ import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
 import { PlatformPermissionService } from '@modules/users/platform-permissions/platform-permission.service';
 import { BillingController } from './billing.controller';
 import { BillingSummaryService } from './billing-summary.service';
+import { TenantSubscriptionOverviewService } from './tenant-subscription-overview.service';
 import { MasterSubscriptionController } from './master-subscription.controller';
 import { BillingSubscriptionAdminService } from './billing-subscription-admin.service';
-import { TenantSubscriptionOverviewService } from './tenant-subscription-overview.service';
 import { BillingService } from './billing.service';
 
 type ManifestEntry = {
   pr: string;
   relativePath: string;
   category: 'iam' | 'discount' | 'free-license' | 'tenant' | 'master';
-  optional?: boolean;
 };
 
 /** Canonical billing `*.http-security.spec.ts` anchors (do not duplicate harnesses). */
@@ -51,8 +50,13 @@ export const BILLING_HTTP_SECURITY_REGRESSION_MANIFEST: ManifestEntry[] = [
     category: 'iam',
   },
   {
+    pr: 'SUB-P2-PR-015',
+    relativePath: 'free-license/free-license.http-security.spec.ts',
+    category: 'iam',
+  },
+  {
     pr: 'SUB-P2-PR-030',
-    relativePath: 'master-billing-delegate.mfa.http-security.spec.ts',
+    relativePath: 'billing-http-security.regression.spec.ts',
     category: 'discount',
   },
   {
@@ -64,7 +68,6 @@ export const BILLING_HTTP_SECURITY_REGRESSION_MANIFEST: ManifestEntry[] = [
     pr: 'SUB-P2-PR-022',
     relativePath: 'free-license/free-license.http-security.spec.ts',
     category: 'free-license',
-    optional: true,
   },
   {
     pr: 'SUB-P2-PR-033',
@@ -155,26 +158,19 @@ function tenantUserHeader(organizationId: string): [string, string] {
 describe('SUB-P2-PR-051 — billing HTTP security regression manifest', () => {
   it.each(BILLING_HTTP_SECURITY_REGRESSION_MANIFEST)(
     'anchors $relativePath ($pr / $category)',
-    ({ relativePath, optional }) => {
+    ({ relativePath }) => {
       const abs = path.join(__dirname, relativePath);
-      if (optional && !fs.existsSync(abs)) {
-        expect(BILLING_HTTP_SECURITY_REGRESSION_MANIFEST).toEqual(
-          expect.arrayContaining([
-            expect.objectContaining({ relativePath, optional: true }),
-          ]),
-        );
-        return;
-      }
       expect(fs.existsSync(abs)).toBe(true);
       expect(require.resolve(`./${relativePath}`)).toBeTruthy();
     },
   );
 
-  it('covers IAM, discount, and free-license manifest categories', () => {
-    const categories = new Set(BILLING_HTTP_SECURITY_REGRESSION_MANIFEST.map((e) => e.category));
-    for (const required of ['iam', 'discount', 'free-license'] as const) {
-      expect(categories.has(required)).toBe(true);
-    }
+  it('requires production FreeLicenseController HTTP suite (OPD-02 / SUB-P2-PR-022)', () => {
+    const specPath = path.join(__dirname, 'free-license/free-license.http-security.spec.ts');
+    expect(fs.existsSync(specPath)).toBe(true);
+    const source = fs.readFileSync(specPath, 'utf8');
+    expect(source).toContain('FreeLicenseController');
+    expect(source).not.toMatch(/FreeLicenseHttpProbeController/);
   });
 });
 
@@ -327,6 +323,9 @@ describe('SUB-P2-PR-051 — commercial discount mutations (HTTP / SUB-P2-PR-030)
 describe('SUB-P2-PR-051 — cross-tenant tenant billing HTTP (negative)', () => {
   let app: INestApplication;
   const summaryService = { getSummary: jest.fn().mockResolvedValue({ organizationId: ORG_A }) };
+  const subscriptionOverviewService = {
+    getOverview: jest.fn().mockResolvedValue({ organizationId: ORG_A }),
+  };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -336,6 +335,7 @@ describe('SUB-P2-PR-051 — cross-tenant tenant billing HTTP (negative)', () => 
         { provide: APP_GUARD, useValue: createTenantAuthGuard() },
         Reflector,
         { provide: BillingSummaryService, useValue: summaryService },
+        { provide: TenantSubscriptionOverviewService, useValue: subscriptionOverviewService },
       ],
     })
       .overrideGuard(RolesGuard)
@@ -368,5 +368,14 @@ describe('SUB-P2-PR-051 — cross-tenant tenant billing HTTP (negative)', () => 
       .set(...tenantUserHeader(ORG_A))
       .expect(200);
     expect(summaryService.getSummary).toHaveBeenCalledWith(ORG_A);
+  });
+
+  it('denies tenant spoofing orgId on GET billing/subscription/overview', async () => {
+    await request(app.getHttpServer())
+      .get('/billing/subscription/overview')
+      .query({ orgId: ORG_B })
+      .set(...tenantUserHeader(ORG_A))
+      .expect(403);
+    expect(subscriptionOverviewService.getOverview).not.toHaveBeenCalled();
   });
 });
