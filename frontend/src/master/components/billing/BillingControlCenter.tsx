@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MasterPageHeader } from '../../shell';
 import { Button } from '../../../components/ui/button';
 import { EmptyState } from '../../../components/patterns/states';
@@ -28,6 +28,7 @@ import {
   type MasterBillingReconciliationTab,
   type MasterBillingSection,
 } from './master-billing-navigation';
+import { fetchMasterOrgBillingRow } from './useMasterOrgContract';
 
 export interface BillingControlCenterProps {
   /** @deprecated Theme is token-driven via CSS variables. */
@@ -85,8 +86,28 @@ export function BillingControlCenter({
   );
   const [contractDrawerRow, setContractDrawerRow] = useState<AdminOrgBillingRowDto | null>(null);
   const [contractDrawerOpen, setContractDrawerOpen] = useState(false);
+  const [contractMutationRefreshToken, setContractMutationRefreshToken] = useState(0);
 
   const overviewState = useBillingOverviewOperational();
+  const refreshOverview = overviewState.refresh;
+  const contractDrawerOpenRef = useRef(contractDrawerOpen);
+  contractDrawerOpenRef.current = contractDrawerOpen;
+
+  const invalidateContractMutationSurfaces = useCallback(
+    async (organizationId: string) => {
+      setContractMutationRefreshToken((value) => value + 1);
+      await refreshOverview();
+      if (contractDrawerOpenRef.current) {
+        try {
+          const freshRow = await fetchMasterOrgBillingRow(organizationId);
+          setContractDrawerRow(freshRow);
+        } catch {
+          // Drawer hook reload() still holds authoritative contract reads; row snapshot is best-effort.
+        }
+      }
+    },
+    [refreshOverview],
+  );
 
   const navigateSection = (section: MasterBillingSection, replace = false) => {
     const subTab = defaultSubTabForSection(section);
@@ -209,7 +230,7 @@ export function BillingControlCenter({
 
       {activeSection === 'subscriptions' && !subscriptionId ? (
         <BillingSubscriptionsView
-          key={JSON.stringify(subscriptionFilters)}
+          key={`${contractMutationRefreshToken}:${JSON.stringify(subscriptionFilters)}`}
           onOpenSubscription={openSubscription}
           initialFilters={subscriptionFilters}
         />
@@ -217,6 +238,7 @@ export function BillingControlCenter({
 
       {activeSection === 'subscriptions' && subscriptionId ? (
         <BillingSubscriptionDetailView
+          key={`${subscriptionId}:${contractMutationRefreshToken}`}
           organizationId={subscriptionId}
           onBack={closeSubscription}
           onOpenOrganization={onOpenOrganization}
@@ -267,7 +289,7 @@ export function BillingControlCenter({
           setContractDrawerOpen(open);
           if (!open) setContractDrawerRow(null);
         }}
-        onContractUpdated={() => void overviewState.refresh()}
+        onContractUpdated={(organizationId) => void invalidateContractMutationSurfaces(organizationId)}
       />
     </div>
   );
