@@ -69,4 +69,14 @@ Live behavior after PRS-U-P4-001 — per [`CSV_RESEARCH_CONTRACT_V1.md`](CSV_RES
 | Response | `Content-Type: text/csv; charset=utf-8`; `X-SynqDrive-Contract-Version: 1.1.0-draft`; `Content-Disposition: attachment; filename="synqdrive_prospects_research_template_v1.1.csv"` |
 | Tests | `prospects-research-csv-template.service.spec.ts`; `prospects-csv-template.http-security.spec.ts` |
 
-**P1 (remainder):** CSV spec, preview, confirm, export, and AI routes — documentation only until implemented.
+## Implemented CSV parse hook (P4-002)
+
+| Item | Value |
+|------|-------|
+| Service | `ProspectsResearchCsvParseService` (`prospects-research-csv-parse.service.ts`) |
+| Contract | [`CSV_RESEARCH_CONTRACT_V1.md`](CSV_RESEARCH_CONTRACT_V1.md) parser normalization + [`fixtures/research-schema.v1.json`](fixtures/research-schema.v1.json) |
+| Output | Structured header warnings/errors + per-row `normalized` payload and `PRS_CSV_*` validation issues |
+| Consumers | P4-003 `POST …/import/preview` (future); exported from `ProspectsModule` |
+| Tests | `prospects-research-csv-parse.service.spec.ts` (valid/invalid/header/column fixtures) |
+
+**P1 (remainder):** CSV spec HTTP, preview, confirm, export, and AI routes — documentation only until implemented.
