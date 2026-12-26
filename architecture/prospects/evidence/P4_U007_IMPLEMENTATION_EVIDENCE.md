@@ -6,7 +6,7 @@
 | Branch | `cursor/prs-u-p4-007-import-batches-53d8` |
 | Base | `main` @ `3e12d6343e8d39ae186fbf733e68ae15bf0d3e9e` (#2930 merge) |
 | Owner OD | PRS-OD-014 |
-| PR | _pending_ |
+| PR | [#2934](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2934) |
 | Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
 | Scope tier | T0 — `ProspectImportBatch` / `ProspectImportRow` Prisma + confirm durable idempotency + `GET …/import/batches` |
 
