@@ -20,6 +20,8 @@
 | History | `GET /api/v1/admin/prospects/import/batches` — cursor pagination, `MASTER_PROSPECTS_IMPORT` |
 | Folded reconciliation (#2930 post-merge) | Local ledger `PRS-P4-U006-MERGED` + `PRS-P4-U007` IN_PROGRESS; U006 evidence MERGED attestation; MOI fragments + MCE reconcile admission |
 | Redis HTTP replay | **Deferred** — no shared prospects Redis idempotency helper wired; durable PostgreSQL replay is authoritative across replicas (per kickoff) |
+| Idempotency (remediation) | Single `$transaction` wraps batch reservation + row admission + `COMMITTED` finalize — no `FAILED` batch after committed prospects; see `IR-P4007-IDEM-001` closure |
+| T2 companion | [`P4_U007_T2_DI_COMPANION_ADMISSION.md`](P4_U007_T2_DI_COMPANION_ADMISSION.md) — shared-auth DI stubs for `IR-P4007-T2-001` |
 
 ## Out of scope
 
@@ -32,6 +34,8 @@ cd backend && npx prisma generate && npx prisma validate
 cd backend && npx jest src/modules/prospects/prospects-research-csv-import-confirm.service.spec.ts \
   src/modules/prospects/prospects-import-batches.http-security.spec.ts \
   src/modules/prospects/prospects-import-batch.postgres.integration.spec.ts \
+  src/shared/auth/master-admin-privileged-failure-audit.http-security.spec.ts \
+  src/shared/auth/master-admin-remaining-mfa.coverage.spec.ts \
   --runInBand --no-coverage
 bash architecture/scripts/validate-module-registry.sh
 node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only

@@ -3,7 +3,6 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
-  ServiceUnavailableException,
 } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import {
@@ -30,6 +29,8 @@ const ACTIVE_PROSPECT_WHERE = { archivedAt: null } satisfies Prisma.ProspectWher
 
 const IDEMPOTENCY_WAIT_MS = 15_000;
 const IDEMPOTENCY_POLL_MS = 50;
+const CONFIRM_TRANSACTION_MAX_WAIT_MS = 10_000;
+const CONFIRM_TRANSACTION_TIMEOUT_MS = 120_000;
 
 class ImportIdempotencyReplaySignal {
   constructor(readonly response: ProspectsResearchCsvImportConfirmResponse) {}
@@ -101,41 +102,91 @@ export class ProspectsResearchCsvImportConfirmService {
       });
     }
 
-    let batchId: string;
-    try {
-      batchId = await this.reserveImportBatch({
-        idempotencyKey: trimmedKey,
-        previewId: body.previewId,
-        revisionToken: body.revisionToken,
-        contractVersion: preview.contractVersion,
-        contentSha256: stored.contentSha256,
-        externalResearchNamespace: inferExternalResearchNamespace(preview.rows),
-        actorUserId,
-      });
-    } catch (err) {
-      if (err instanceof ImportIdempotencyReplaySignal) return err.response;
-      throw err;
-    }
+    const batchMeta = {
+      idempotencyKey: trimmedKey,
+      previewId: body.previewId,
+      revisionToken: body.revisionToken,
+      contractVersion: preview.contractVersion,
+      contentSha256: stored.contentSha256,
+      externalResearchNamespace: inferExternalResearchNamespace(preview.rows),
+      actorUserId,
+    };
 
     try {
-      const response = await this.executeAdmission(
-        body,
-        preview,
-        trimmedKey,
-        batchId,
-        actorUserId,
+      return await this.prisma.$transaction(
+        async (tx) => this.runConfirmInTransaction(tx, body, preview, trimmedKey, batchMeta),
+        {
+          maxWait: CONFIRM_TRANSACTION_MAX_WAIT_MS,
+          timeout: CONFIRM_TRANSACTION_TIMEOUT_MS,
+        },
       );
-      await this.commitImportBatch(batchId, response);
-      return response;
     } catch (err) {
-      await this.prisma.prospectImportBatch
-        .update({
-          where: { id: batchId },
-          data: { status: ProspectImportBatchStatus.FAILED },
-        })
-        .catch(() => undefined);
+      if (err instanceof ImportIdempotencyReplaySignal) return err.response;
+      if (isUniqueViolation(err)) {
+        const replayAfterRace = await this.loadDurableReplay(trimmedKey);
+        if (replayAfterRace) return replayAfterRace;
+        throw new ConflictException({
+          code: 'IMPORT_BATCH_IN_PROGRESS',
+          message: 'Import with this idempotency key is already in progress; retry shortly',
+        });
+      }
       throw err;
     }
+  }
+
+  private async runConfirmInTransaction(
+    tx: Prisma.TransactionClient,
+    body: ConfirmResearchCsvImportDto,
+    preview: ProspectsResearchCsvImportPreviewResponse,
+    trimmedKey: string,
+    batchMeta: {
+      idempotencyKey: string;
+      previewId: string;
+      revisionToken: string;
+      contractVersion: string;
+      contentSha256: string;
+      externalResearchNamespace: string | null;
+      actorUserId?: string;
+    },
+  ): Promise<ProspectsResearchCsvImportConfirmResponse> {
+    const existing = await tx.prospectImportBatch.findUnique({
+      where: { idempotencyKey: trimmedKey },
+    });
+    if (existing?.status === ProspectImportBatchStatus.COMMITTED) {
+      const parsed = this.batchService.parseStoredConfirmResponse(existing.confirmResponse);
+      if (parsed) throw new ImportIdempotencyReplaySignal(parsed);
+    }
+    if (existing) {
+      throw new ConflictException({
+        code: 'IMPORT_BATCH_IN_PROGRESS',
+        message: 'Import with this idempotency key is already in progress; retry shortly',
+      });
+    }
+
+    const batch = await tx.prospectImportBatch.create({
+      data: {
+        idempotencyKey: batchMeta.idempotencyKey,
+        status: ProspectImportBatchStatus.PROCESSING,
+        previewId: batchMeta.previewId,
+        revisionToken: batchMeta.revisionToken,
+        contractVersion: batchMeta.contractVersion,
+        contentSha256: batchMeta.contentSha256,
+        externalResearchNamespace: batchMeta.externalResearchNamespace,
+        createdByUserId: batchMeta.actorUserId,
+      },
+      select: { id: true },
+    });
+
+    const response = await this.executeAdmission(
+      tx,
+      body,
+      preview,
+      trimmedKey,
+      batch.id,
+      batchMeta.actorUserId,
+    );
+    await this.finalizeImportBatch(tx, batch.id, response);
+    return response;
   }
 
   private async loadDurableReplay(
@@ -147,17 +198,23 @@ export class ProspectsResearchCsvImportConfirmService {
         where: { idempotencyKey },
       });
       if (!batch) return null;
+
       if (batch.status === ProspectImportBatchStatus.COMMITTED) {
         const parsed = this.batchService.parseStoredConfirmResponse(batch.confirmResponse);
         if (parsed) return parsed;
         return null;
       }
+
       if (batch.status === ProspectImportBatchStatus.FAILED) {
-        throw new ServiceUnavailableException({
-          code: 'IMPORT_BATCH_FAILED',
-          message: 'A prior import attempt with this idempotency key failed; use a new key',
+        const parsed = this.batchService.parseStoredConfirmResponse(batch.confirmResponse);
+        if (parsed) return parsed;
+        throw new ConflictException({
+          code: 'IMPORT_BATCH_INCOMPLETE',
+          message:
+            'A prior import attempt did not complete durably; retry with the same Idempotency-Key',
         });
       }
+
       if (Date.now() >= deadline) {
         throw new ConflictException({
           code: 'IMPORT_BATCH_IN_PROGRESS',
@@ -168,44 +225,8 @@ export class ProspectsResearchCsvImportConfirmService {
     }
   }
 
-  private async reserveImportBatch(input: {
-    idempotencyKey: string;
-    previewId: string;
-    revisionToken: string;
-    contractVersion: string;
-    contentSha256: string;
-    externalResearchNamespace: string | null;
-    actorUserId?: string;
-  }): Promise<string> {
-    try {
-      const batch = await this.prisma.prospectImportBatch.create({
-        data: {
-          idempotencyKey: input.idempotencyKey,
-          status: ProspectImportBatchStatus.PROCESSING,
-          previewId: input.previewId,
-          revisionToken: input.revisionToken,
-          contractVersion: input.contractVersion,
-          contentSha256: input.contentSha256,
-          externalResearchNamespace: input.externalResearchNamespace,
-          createdByUserId: input.actorUserId,
-        },
-        select: { id: true },
-      });
-      return batch.id;
-    } catch (err) {
-      if (isUniqueViolation(err)) {
-        const replay = await this.loadDurableReplay(input.idempotencyKey);
-        if (replay) throw new ImportIdempotencyReplaySignal(replay);
-        throw new ConflictException({
-          code: 'IMPORT_BATCH_IN_PROGRESS',
-          message: 'Import with this idempotency key is already in progress',
-        });
-      }
-      throw err;
-    }
-  }
-
   private async executeAdmission(
+    tx: Prisma.TransactionClient,
     body: ConfirmResearchCsvImportDto,
     preview: ProspectsResearchCsvImportPreviewResponse,
     trimmedKey: string,
@@ -246,6 +267,7 @@ export class ProspectsResearchCsvImportConfirmService {
 
       try {
         const admit = await this.admitValidRow(
+          tx,
           previewRow.rowNumber,
           previewRow.normalized,
           actorUserId,
@@ -278,47 +300,47 @@ export class ProspectsResearchCsvImportConfirmService {
     };
   }
 
-  private async commitImportBatch(
+  private async finalizeImportBatch(
+    tx: Prisma.TransactionClient,
     batchId: string,
     response: ProspectsResearchCsvImportConfirmResponse,
   ): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
-      await tx.prospectImportBatch.update({
-        where: { id: batchId },
-        data: {
-          status: ProspectImportBatchStatus.COMMITTED,
-          admittedCount: response.summary.admitted,
-          skippedCount: response.summary.skipped,
-          errorCount: response.summary.errors,
-          totalRowCount: response.summary.total,
-          confirmResponse: response as unknown as Prisma.InputJsonValue,
-          committedAt: new Date(),
-        },
-      });
-
-      if (response.rows.length > 0) {
-        await tx.prospectImportRow.createMany({
-          data: response.rows.map((row) => ({
-            batchId,
-            rowNumber: row.rowNumber,
-            status: row.status,
-            outcomeCode: row.code ?? null,
-            message: row.message ?? null,
-            prospectId: row.prospectId ?? null,
-          })),
-        });
-      }
+    await tx.prospectImportBatch.update({
+      where: { id: batchId },
+      data: {
+        status: ProspectImportBatchStatus.COMMITTED,
+        admittedCount: response.summary.admitted,
+        skippedCount: response.summary.skipped,
+        errorCount: response.summary.errors,
+        totalRowCount: response.summary.total,
+        confirmResponse: response as unknown as Prisma.InputJsonValue,
+        committedAt: new Date(),
+      },
     });
+
+    if (response.rows.length > 0) {
+      await tx.prospectImportRow.createMany({
+        data: response.rows.map((row) => ({
+          batchId,
+          rowNumber: row.rowNumber,
+          status: row.status,
+          outcomeCode: row.code ?? null,
+          message: row.message ?? null,
+          prospectId: row.prospectId ?? null,
+        })),
+      });
+    }
   }
 
   private async admitValidRow(
+    tx: Prisma.TransactionClient,
     rowNumber: number,
     normalized: Record<string, unknown>,
     actorUserId?: string,
   ): Promise<ProspectsResearchCsvImportConfirmRowReport> {
     const plan = buildResearchCsvAdmissionPlan(normalized);
 
-    const durableProspectId = await this.resolveDurableProspectId(normalized);
+    const durableProspectId = await this.resolveDurableProspectId(tx, normalized);
     if (durableProspectId.kind === 'blocked') {
       return {
         rowNumber,
@@ -337,7 +359,12 @@ export class ProspectsResearchCsvImportConfirmService {
     }
 
     if (durableProspectId.kind === 'unique') {
-      await this.applyAdmissionToExistingProspect(durableProspectId.prospectId, plan, actorUserId);
+      await this.applyAdmissionToExistingProspect(
+        tx,
+        durableProspectId.prospectId,
+        plan,
+        actorUserId,
+      );
       return {
         rowNumber,
         status: 'success',
@@ -346,7 +373,7 @@ export class ProspectsResearchCsvImportConfirmService {
       };
     }
 
-    const createdId = await this.createProspectWithAdmission(plan, actorUserId);
+    const createdId = await this.createProspectWithAdmission(tx, plan, actorUserId);
     return {
       rowNumber,
       status: 'success',
@@ -356,6 +383,7 @@ export class ProspectsResearchCsvImportConfirmService {
   }
 
   private async resolveDurableProspectId(
+    tx: Prisma.TransactionClient,
     normalized: Record<string, unknown>,
   ): Promise<
     | { kind: 'unique'; prospectId: string }
@@ -366,7 +394,7 @@ export class ProspectsResearchCsvImportConfirmService {
     const exportRef =
       typeof normalized.export_record_ref === 'string' ? normalized.export_record_ref.trim() : '';
     if (exportRef) {
-      const byRef = await this.prisma.prospect.findFirst({
+      const byRef = await tx.prospect.findFirst({
         where: { exportRecordRef: exportRef, ...ACTIVE_PROSPECT_WHERE },
         select: { id: true },
       });
@@ -382,7 +410,7 @@ export class ProspectsResearchCsvImportConfirmService {
         ? normalized.external_research_id.trim()
         : '';
     if (ns && eid) {
-      const byExternal = await this.prisma.prospect.findFirst({
+      const byExternal = await tx.prospect.findFirst({
         where: {
           externalResearchNamespace: ns,
           externalResearchId: eid,
@@ -394,7 +422,7 @@ export class ProspectsResearchCsvImportConfirmService {
     }
 
     const plan = buildResearchCsvAdmissionPlan(normalized);
-    const candidates = await this.loadEntityResolutionCandidates(plan);
+    const candidates = await this.loadEntityResolutionCandidates(tx, plan);
     const resolution = this.entityResolution.classify(
       prospectEntityResolutionRawFromResearchRow(normalized),
       candidates,
@@ -417,6 +445,7 @@ export class ProspectsResearchCsvImportConfirmService {
   }
 
   private async loadEntityResolutionCandidates(
+    tx: Prisma.TransactionClient,
     plan: ResearchCsvAdmissionPlan,
   ): Promise<ProspectEntityResolutionCandidate[]> {
     const incoming = plan.resolutionSignals;
@@ -431,7 +460,7 @@ export class ProspectsResearchCsvImportConfirmService {
     }
     if (or.length === 0) return [];
 
-    const rows = await this.prisma.prospectCompanyIdentity.findMany({
+    const rows = await tx.prospectCompanyIdentity.findMany({
       where: {
         OR: or,
         prospect: ACTIVE_PROSPECT_WHERE,
@@ -459,76 +488,74 @@ export class ProspectsResearchCsvImportConfirmService {
   }
 
   private async createProspectWithAdmission(
+    tx: Prisma.TransactionClient,
     plan: ResearchCsvAdmissionPlan,
     actorUserId?: string,
   ): Promise<string> {
-    return this.prisma.$transaction(async (tx) => {
-      const prospect = await tx.prospect.create({
-        data: {
-          ...plan.flatProspect,
-          createdByUser: actorUserId ? { connect: { id: actorUserId } } : undefined,
-          updatedByUser: actorUserId ? { connect: { id: actorUserId } } : undefined,
-        },
-      });
-
-      await this.persistCanonicalSlices(tx, prospect.id, plan);
-      const snapshotId = await this.appendAdmittedSnapshot(tx, prospect.id, plan);
-      await tx.prospect.update({
-        where: { id: prospect.id },
-        data: { currentAdmittedSnapshotId: snapshotId },
-      });
-      return prospect.id;
+    const prospect = await tx.prospect.create({
+      data: {
+        ...plan.flatProspect,
+        createdByUser: actorUserId ? { connect: { id: actorUserId } } : undefined,
+        updatedByUser: actorUserId ? { connect: { id: actorUserId } } : undefined,
+      },
     });
+
+    await this.persistCanonicalSlices(tx, prospect.id, plan);
+    const snapshotId = await this.appendAdmittedSnapshot(tx, prospect.id, plan);
+    await tx.prospect.update({
+      where: { id: prospect.id },
+      data: { currentAdmittedSnapshotId: snapshotId },
+    });
+    return prospect.id;
   }
 
   private async applyAdmissionToExistingProspect(
+    tx: Prisma.TransactionClient,
     prospectId: string,
     plan: ResearchCsvAdmissionPlan,
     actorUserId?: string,
   ): Promise<void> {
-    const exists = await this.prisma.prospect.findFirst({
+    const exists = await tx.prospect.findFirst({
       where: { id: prospectId, ...ACTIVE_PROSPECT_WHERE },
       select: { id: true },
     });
     if (!exists) throw new NotFoundException('Matched prospect not found');
 
-    await this.prisma.$transaction(async (tx) => {
-      await tx.prospect.update({
-        where: { id: prospectId },
-        data: {
-          companyName: plan.flatProspect.companyName,
-          businessType: plan.flatProspect.businessType,
-          website: plan.flatProspect.website,
-          phone: plan.flatProspect.phone,
-          email: plan.flatProspect.email,
-          contactName: plan.flatProspect.contactName,
-          city: plan.flatProspect.city,
-          country: plan.flatProspect.country,
-          fleetSizeEstimate: plan.flatProspect.fleetSizeEstimate,
-          notes: plan.flatProspect.notes,
-          ...(actorUserId ? { updatedByUserId: actorUserId } : {}),
-          lockVersion: { increment: 1 },
-        },
-      });
+    await tx.prospect.update({
+      where: { id: prospectId },
+      data: {
+        companyName: plan.flatProspect.companyName,
+        businessType: plan.flatProspect.businessType,
+        website: plan.flatProspect.website,
+        phone: plan.flatProspect.phone,
+        email: plan.flatProspect.email,
+        contactName: plan.flatProspect.contactName,
+        city: plan.flatProspect.city,
+        country: plan.flatProspect.country,
+        fleetSizeEstimate: plan.flatProspect.fleetSizeEstimate,
+        notes: plan.flatProspect.notes,
+        ...(actorUserId ? { updatedByUserId: actorUserId } : {}),
+        lockVersion: { increment: 1 },
+      },
+    });
 
-      await this.persistCanonicalSlices(tx, prospectId, plan);
+    await this.persistCanonicalSlices(tx, prospectId, plan);
 
-      await tx.prospectResearchSnapshot.updateMany({
-        where: {
-          prospectId,
-          status: ProspectResearchSnapshotStatus.ADMITTED,
-        },
-        data: {
-          status: ProspectResearchSnapshotStatus.SUPERSEDED,
-          supersededAt: new Date(),
-        },
-      });
+    await tx.prospectResearchSnapshot.updateMany({
+      where: {
+        prospectId,
+        status: ProspectResearchSnapshotStatus.ADMITTED,
+      },
+      data: {
+        status: ProspectResearchSnapshotStatus.SUPERSEDED,
+        supersededAt: new Date(),
+      },
+    });
 
-      const snapshotId = await this.appendAdmittedSnapshot(tx, prospectId, plan);
-      await tx.prospect.update({
-        where: { id: prospectId },
-        data: { currentAdmittedSnapshotId: snapshotId },
-      });
+    const snapshotId = await this.appendAdmittedSnapshot(tx, prospectId, plan);
+    await tx.prospect.update({
+      where: { id: prospectId },
+      data: { currentAdmittedSnapshotId: snapshotId },
     });
   }
 

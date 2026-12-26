@@ -13,7 +13,7 @@ import { PartsAccessoriesAdminController } from '@modules/parts-accessories/part
 import { ProspectsController } from '@modules/prospects/prospects.controller';
 import {
   prospectsResearchCsvExportServiceProvider,
-        prospectsResearchCsvImportBatchServiceProvider,
+  prospectsResearchCsvImportBatchServiceProvider,
   prospectsResearchCsvImportConfirmServiceProvider,
   prospectsResearchCsvImportPreviewServiceProvider,
   prospectsResearchCsvTemplateServiceProvider,

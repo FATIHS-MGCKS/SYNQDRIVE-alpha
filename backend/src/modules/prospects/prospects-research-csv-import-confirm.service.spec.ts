@@ -9,6 +9,7 @@ import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-te
 import { ProspectsEntityResolutionService } from './prospects-entity-resolution.service';
 import { buildResearchCsvAdmissionPlan } from './prospects-research-csv-import-canonical';
 import { ProspectsResearchCsvImportBatchService } from './prospects-research-csv-import-batch.service';
+import type { ProspectsResearchCsvImportConfirmResponse } from './prospects-research-csv-import-confirm.types';
 
 const REPO_ROOT = join(__dirname, '../../../..');
 
@@ -162,5 +163,59 @@ describe('ProspectsResearchCsvImportConfirmService', () => {
     expect(result.rows[0]?.prospectId).toBe(existingId);
     expect(prisma.prospect.create).not.toHaveBeenCalled();
     expect(prisma.prospect.update).toHaveBeenCalled();
+  });
+
+  it('does not double-admit when the confirm transaction aborts before commit', async () => {
+    const preview = previewService.previewUtf8(fixtureExample('research-row-valid.v1.csv'));
+    prisma.prospect.findFirst.mockResolvedValue(null);
+    prisma.prospect.create.mockResolvedValue({ id: 'prospect-new-1' });
+
+    const body = { previewId: preview.previewId, revisionToken: preview.revisionToken };
+    const runTx = async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma);
+    prisma.$transaction
+      .mockImplementationOnce(async () => {
+        throw new Error('commit-batch-failed');
+      })
+      .mockImplementation(runTx);
+
+    await expect(service.confirm(body, 'idem-tx-abort')).rejects.toThrow('commit-batch-failed');
+    expect(batchesByIdempotencyKey.size).toBe(0);
+
+    prisma.prospect.findFirst.mockResolvedValue(null);
+    prisma.prospect.create.mockResolvedValue({ id: 'prospect-new-1' });
+    const ok = await service.confirm(body, 'idem-tx-abort');
+    expect(ok.summary.admitted).toBe(1);
+    expect(prisma.prospect.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('replays stored response for COMMITTED batch without re-running admission', async () => {
+    const stored: ProspectsResearchCsvImportConfirmResponse = {
+      batchId: 'batch-committed-1',
+      previewId: 'preview-x',
+      revisionToken: 'rev-x',
+      idempotencyKey: 'idem-stored',
+      summary: { admitted: 1, skipped: 0, errors: 0, total: 1 },
+      rows: [
+        {
+          rowNumber: 1,
+          status: 'success',
+          code: 'ADMITTED_CREATE',
+          prospectId: 'prospect-stored',
+        },
+      ],
+    };
+    batchesByIdempotencyKey.set('idem-stored', {
+      id: stored.batchId,
+      idempotencyKey: 'idem-stored',
+      status: 'COMMITTED',
+      confirmResponse: stored,
+    });
+
+    const replay = await service.confirm(
+      { previewId: 'unused', revisionToken: 'unused' },
+      'idem-stored',
+    );
+    expect(replay).toEqual(stored);
+    expect(prisma.prospect.create).not.toHaveBeenCalled();
   });
 });
