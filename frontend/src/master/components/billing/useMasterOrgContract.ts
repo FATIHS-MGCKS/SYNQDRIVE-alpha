@@ -12,6 +12,54 @@ import {
   readLockVersion,
 } from './master-contract.utils';
 
+/** Window event: contract drawer / master subscription mutation succeeded (SUB-P2-PR-042). */
+export const MASTER_CONTRACT_MUTATION_INVALIDATED_EVENT =
+  'synqdrive:master-contract-mutation-invalidated';
+
+export type MasterContractMutationInvalidatedDetail = {
+  organizationId: string;
+};
+
+export function emitMasterContractMutationInvalidated(organizationId: string) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent<MasterContractMutationInvalidatedDetail>(
+      MASTER_CONTRACT_MUTATION_INVALIDATED_EVENT,
+      { detail: { organizationId } },
+    ),
+  );
+}
+
+/** Subscribes to post-mutation invalidation for a single organization (e.g. org detail billing tab). */
+export function useMasterContractMutationInvalidationListener(
+  organizationId: string | null | undefined,
+  onInvalidate: () => void,
+) {
+  const stableInvalidate = useCallback(() => {
+    onInvalidate();
+  }, [onInvalidate]);
+
+  useEffect(() => {
+    if (!organizationId) return undefined;
+    const handler = (event: Event) => {
+      const detail = (event as CustomEvent<MasterContractMutationInvalidatedDetail>).detail;
+      if (detail?.organizationId === organizationId) {
+        stableInvalidate();
+      }
+    };
+    window.addEventListener(MASTER_CONTRACT_MUTATION_INVALIDATED_EVENT, handler);
+    return () => window.removeEventListener(MASTER_CONTRACT_MUTATION_INVALIDATED_EVENT, handler);
+  }, [organizationId, stableInvalidate]);
+}
+
+export async function fetchMasterOrgBillingRow(
+  organizationId: string,
+): Promise<AdminOrgBillingRowDto> {
+  const { operationalDetailToBillingRow } = await import('../../billing/BillingSubscriptionDetailView');
+  const detail = await api.billing.subscriptionOperationalDetail(organizationId);
+  return operationalDetailToBillingRow(detail);
+}
+
 interface TenantOverviewShape {
   plan?: { kind: string; name: string } | null;
   contract?: {
@@ -199,6 +247,7 @@ export function useMasterOrgContract(
             const res = (await api.billing.adminSyncStripe(orgId)) as { message?: string };
             setActionMessage(res.message ?? 'Stripe-Synchronisation gestartet.');
             await reload();
+            emitMasterContractMutationInvalidated(orgId);
             onUpdated?.();
             return true;
           }
@@ -209,6 +258,7 @@ export function useMasterOrgContract(
         setPreview(null);
         setActionMessage('Vertragsänderung wurde übernommen.');
         await reload();
+        emitMasterContractMutationInvalidated(orgId);
         onUpdated?.();
         return true;
       } catch (err) {
