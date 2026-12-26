@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "038952c6-c36c-4662-b894-eae5de5ec2ac",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-26T07:35:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P4-U002",
+      "2026-12-26",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P4-002**; CSV parser + 46-col validator integration; `ProspectsResearchCsvParseService`; branch `cursor/prs-u-p4-002-csv-parser-validator-5cf7` base `a7c3c48fd4fd092b01a6c000ba51cd8354aadf27`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "prospects-research-csv-parse.service · JSON Schema validation · architecture fixtures · U001-MERGED ledger fold in same PR",
+      "[`P4_U002_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P4_U002_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P4-003 import preview HTTP (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P4_U002_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/CSV_RESEARCH_CONTRACT_V1.md",
+    "architecture/prospects/fixtures/research-schema.v1.json",
+    "backend/src/modules/prospects/prospects-research-csv-parse.service.ts"
+  ]
+}

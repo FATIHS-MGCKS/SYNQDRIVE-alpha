@@ -37,3 +37,4 @@ for name in ("research-row-valid.v1.csv", "research-row-update.v1.csv", "researc
         sys.exit(f"header mismatch in {name}")
 print(f"OK: {len(cols)} columns; schema parity; examples aligned")
 PY
+# Runtime parse/validate: backend/src/modules/prospects/prospects-research-csv-parse.service.spec.ts
