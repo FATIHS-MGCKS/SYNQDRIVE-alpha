@@ -41,6 +41,8 @@ node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only
 node architecture/scripts/moi/moi-ledger-render.mjs --write
 ```
 
+Reconcile admission: [`5925f87a-6b8a-47ba-99d8-74dceae85980.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/5925f87a-6b8a-47ba-99d8-74dceae85980.json) (`ledger_base_sha` = PR base `bd97cd412badb35cdc8de9a2223d09841e81f7c3`, `target_pull_request` = #2925).
+
 ## Independent review
 
 **Not attested in this PR** — distinct Grok 4.7 review required per coordinator gate (not self-attested).
