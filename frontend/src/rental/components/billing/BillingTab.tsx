@@ -9,8 +9,16 @@ import { useBillingStripeActions } from './useBillingStripeActions';
 import { Icon } from '../ui/Icon';
 import { useBillingSubscriptionOverview } from './useBillingSubscriptionOverview';
 import { useBillingTariffVehicles } from './useBillingTariffVehicles';
-import { useBillingInvoices } from './useBillingInvoices';
+import { api } from '../../../lib/api';
+import {
+  billingQueryKeys,
+  parseBillingPaginated,
+  serializeBillingQueryKey,
+} from './billing-query.utils';
+import type { BillingInvoicesQuery } from './useBillingInvoices';
+import { useBillingQuery } from './useBillingQuery';
 import { useBillingPaymentMethods } from './useBillingPaymentMethods';
+import type { TenantInvoiceListItemDto } from '../../types/billing.types';
 import { TenantSubscriptionTabBar } from './TenantSubscriptionTabBar';
 import {
   buildTenantBillingSubTabSearch,
@@ -25,6 +33,21 @@ import { TenantBillingInvoicesTab } from './TenantBillingInvoicesTab';
 import { TenantBillingPaymentMethodTab } from './TenantBillingPaymentMethodTab';
 import { TenantBillingProblemPanel } from './TenantBillingProblemPanel';
 
+const INVOICES_LIST_DEFAULT_QUERY: BillingInvoicesQuery = {
+  page: 1,
+  pageSize: 20,
+  sort: '-invoiceDate',
+};
+
+const LAST_PAID_INVOICE_QUERY: BillingInvoicesQuery = {
+  page: 1,
+  pageSize: 1,
+  status: 'PAID',
+  sort: '-invoiceDate',
+};
+
+const LAST_PAID_INVOICE_QUERY_KEY = serializeBillingQueryKey(LAST_PAID_INVOICE_QUERY);
+
 function syncBillingSubTabUrl(subTab: TenantSubscriptionSubTab) {
   const nextUrl = `${window.location.pathname}${buildTenantBillingSubTabSearch(subTab, window.location.search)}`;
   window.history.replaceState(null, '', nextUrl);
@@ -38,12 +61,41 @@ export function BillingTab() {
   const [subTab, setSubTab] = useState<TenantSubscriptionSubTab>(() =>
     readTenantBillingSubTab(window.location.search),
   );
+  const [invoicesTabActivated, setInvoicesTabActivated] = useState(
+    () => readTenantBillingSubTab(window.location.search) === 'invoices',
+  );
+  const [invoicesListQuery, setInvoicesListQuery] = useState<BillingInvoicesQuery>({
+    ...INVOICES_LIST_DEFAULT_QUERY,
+  });
 
   const overviewQuery = useBillingSubscriptionOverview(orgId);
   const tariffVehicles = useBillingTariffVehicles(orgId);
-  const invoices = useBillingInvoices(orgId);
-  const lastPaidInvoices = useBillingInvoices(orgId, { page: 1, pageSize: 1, status: 'PAID' });
   const paymentMethods = useBillingPaymentMethods(orgId);
+
+  const billingFetchEnabled = canRead && Boolean(orgId);
+
+  const invoicesListQueryKey = serializeBillingQueryKey(invoicesListQuery);
+  const invoicesListQueryResult = useBillingQuery({
+    orgId,
+    enabled: billingFetchEnabled && invoicesTabActivated,
+    deps: [billingQueryKeys.invoices(orgId ?? '', invoicesListQueryKey)],
+    fetcher: async (signal) => {
+      const payload = await api.billing.orgInvoices(orgId, invoicesListQuery, { signal });
+      return parseBillingPaginated<TenantInvoiceListItemDto>(payload);
+    },
+  });
+
+  const lastPaidInvoiceQueryResult = useBillingQuery({
+    orgId,
+    enabled: billingFetchEnabled && subTab === 'overview',
+    deps: [billingQueryKeys.invoices(orgId ?? '', `overview-last-paid:${LAST_PAID_INVOICE_QUERY_KEY}`)],
+    fetcher: async (signal) => {
+      const payload = await api.billing.orgInvoices(orgId, LAST_PAID_INVOICE_QUERY, { signal });
+      return parseBillingPaginated<TenantInvoiceListItemDto>(payload);
+    },
+  });
+
+  const lastPaidInvoice = lastPaidInvoiceQueryResult.data?.data[0] ?? null;
 
   const overview = overviewQuery.overview;
   const summary = overviewQuery.summary;
@@ -61,6 +113,9 @@ export function BillingTab() {
   const paymentMethodList = paymentMethods.data?.paymentMethods ?? [];
 
   const navigateSubTab = (tab: TenantSubscriptionSubTab) => {
+    if (tab === 'invoices') {
+      setInvoicesTabActivated(true);
+    }
     setSubTab(tab);
     syncBillingSubTabUrl(tab);
   };
@@ -69,14 +124,20 @@ export function BillingTab() {
     syncBillingSubTabUrl(subTab);
   }, [subTab]);
 
+  useEffect(() => {
+    if (subTab === 'invoices') {
+      setInvoicesTabActivated(true);
+    }
+  }, [subTab]);
+
   const headerBadge = overviewHeaderBadge(overview);
 
   const reloadAll = () =>
     Promise.allSettled([
       overviewQuery.reload(),
       tariffVehicles.reloadAll(),
-      invoices.reload(),
-      lastPaidInvoices.reload(),
+      lastPaidInvoiceQueryResult.reload(),
+      invoicesListQueryResult.reload(),
       paymentMethods.reload(),
     ]);
 
@@ -94,8 +155,8 @@ export function BillingTab() {
       <div className="max-w-[1200px] mx-auto pb-[max(1rem,env(safe-area-inset-bottom))]">
         <EmptyState
           icon={<Icon name="lock" className="w-5 h-5" />}
-          title="Kein Zugriff auf Abrechnung"
-          description="Du benötigst Leseberechtigung für das Modul Abrechnung."
+          title={t('tenantBilling.shell.noAccess.title')}
+          description={t('tenantBilling.shell.noAccess.description')}
         />
       </div>
     );
@@ -104,8 +165,8 @@ export function BillingTab() {
   if (!orgId) {
     return (
       <div className="max-w-[1200px] mx-auto pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <PageHeader title="Abrechnung & Abo" />
-        <EmptyState title="Organisation konnte nicht bestimmt werden" />
+        <PageHeader title={t('tenantBilling.shell.title')} />
+        <EmptyState title={t('tenantBilling.shell.orgMissingTitle')} />
       </div>
     );
   }
@@ -113,7 +174,7 @@ export function BillingTab() {
   return (
     <div className="max-w-[1200px] mx-auto space-y-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
       <PageHeader
-        title="Abrechnung & Abo"
+        title={t('tenantBilling.shell.title')}
         status={
           headerBadge ? (
             <span
@@ -125,7 +186,7 @@ export function BillingTab() {
         }
         actions={
           <Button type="button" variant="outline" size="sm" onClick={() => void reloadAll()}>
-            Aktualisieren
+            {t('tenantBilling.shell.refresh')}
           </Button>
         }
       />
@@ -155,9 +216,9 @@ export function BillingTab() {
           loading={overviewQuery.loading}
           error={overviewQuery.error}
           onRetry={overviewQuery.reload}
-          lastPaidInvoice={lastPaidInvoices.invoices[0] ?? null}
-          lastPaidInvoiceLoading={lastPaidInvoices.loading}
-          lastPaidInvoiceError={lastPaidInvoices.error}
+          lastPaidInvoice={lastPaidInvoice}
+          lastPaidInvoiceLoading={lastPaidInvoiceQueryResult.loading}
+          lastPaidInvoiceError={lastPaidInvoiceQueryResult.error}
           canWrite={canWrite}
           onManagePaymentMethod={() => navigateSubTab('payment-method')}
           onViewInvoices={() => navigateSubTab('invoices')}
@@ -181,13 +242,13 @@ export function BillingTab() {
       {subTab === 'invoices' ? (
         <TenantBillingInvoicesTab
           orgId={orgId}
-          invoices={invoices.invoices}
-          loading={invoices.loading}
-          error={invoices.error}
-          meta={invoices.meta}
-          query={invoices.query}
-          onQueryChange={invoices.setQuery}
-          onRetry={invoices.reload}
+          invoices={invoicesListQueryResult.data?.data ?? []}
+          loading={invoicesListQueryResult.loading}
+          error={invoicesListQueryResult.error}
+          meta={invoicesListQueryResult.data?.meta ?? null}
+          query={invoicesListQuery}
+          onQueryChange={setInvoicesListQuery}
+          onRetry={invoicesListQueryResult.reload}
           canWrite={canWrite}
           onManagePaymentMethod={() => navigateSubTab('payment-method')}
         />

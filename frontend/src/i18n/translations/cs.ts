@@ -28,6 +28,7 @@ import { masterCvOemSpecsCs } from './master.cv.oemSpecs.cs';
 import { masterSecurityAccessV1Cs } from './master.security-access.v1.cs';
 import { rentalMisuseStressStressGateCs } from './rental.misuseStress.stressGate.i18n';
 import { operatorTodayCs } from './operator.today.cs';
+import { tenantBillingShellCs } from './tenant-billing.shell.cs';
 
 export const cs = {
   'dashboard.welcomeBack': 'Vítejte zpět, {name}',
@@ -247,4 +248,5 @@ export const cs = {
   'bookings.planner.loadError': 'Rezervace se nepodařilo načíst.',
   'bookings.planner.openBookingAria': 'Otevřít rezervaci {{ref}}',
   ...operatorTodayCs,
+  ...tenantBillingShellCs,
 } satisfies PartialTranslationDictionary;

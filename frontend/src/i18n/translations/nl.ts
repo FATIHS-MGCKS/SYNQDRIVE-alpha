@@ -28,6 +28,7 @@ import { masterCvOemSpecsNl } from './master.cv.oemSpecs.nl';
 import { masterSecurityAccessV1Nl } from './master.security-access.v1.nl';
 import { rentalMisuseStressStressGateNl } from './rental.misuseStress.stressGate.i18n';
 import { operatorTodayNl } from './operator.today.nl';
+import { tenantBillingShellNl } from './tenant-billing.shell.nl';
 
 // Dutch translations - start with English as base, override with Dutch
 export const nl = {
@@ -248,4 +249,5 @@ export const nl = {
   'bookings.planner.loadError': 'Boekingen konden niet worden geladen.',
   'bookings.planner.openBookingAria': 'Boeking {{ref}} openen',
   ...operatorTodayNl,
+  ...tenantBillingShellNl,
 } satisfies PartialTranslationDictionary;
