@@ -7,7 +7,8 @@
 | Base | `main` @ `b7cc85905262a6bd4896683eff3b87434c0c1d1e` (#2929 merge) |
 | Owner OD | PRS-OD-002 (research CSV / durable identity) |
 | PR | [#2930](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2930) |
-| Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
+| Merge | `3e12d6343e8d39ae186fbf733e68ae15bf0d3e9e` · certified HEAD `cef2e0f438fde4ccc27c1823402a8faf5ffa588a` |
+| Status | **MERGED** (fold attestation into PRS-U-P4-007 #2930 post-merge reconcile) |
 | Scope tier | T0 — backend research CSV export HTTP + formula-injection serialization |
 
 ## Scope delivered
@@ -47,7 +48,7 @@ Reconcile admission: [`b77aeb51-8adc-4632-8862-5f312556d549.json`](../../platfor
 
 ## Independent review
 
-**Not attested in this PR** — distinct Grok 4.7 review required per coordinator gate (not self-attested).
+**MERGED attestation** — distinct Grok 4.7 PASS (Library [`docs/prs-u04006-final-independent-review-grok47-rr3.md`](/cursor/stores/bc-01a29df8-8b32-777a-a998-fee2744b6add/docs/prs-u04006-final-independent-review-grok47-rr3.md), `bc-4bc749c9`; rr1 HOLD / rr2 wrong HEAD historical). §30.7: https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2930#issuecomment-8103082098
 
 ## i18n
 

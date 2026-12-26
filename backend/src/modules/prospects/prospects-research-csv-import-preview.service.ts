@@ -12,6 +12,7 @@ import type { ProspectsResearchCsvImportPreviewResponse } from './prospects-rese
 
 type StoredPreview = {
   revisionToken: string;
+  contentSha256: string;
   response: ProspectsResearchCsvImportPreviewResponse;
   expiresAt: number;
 };
@@ -122,6 +123,7 @@ export class ProspectsResearchCsvImportPreviewService {
     const revisionToken = createHash('sha256')
       .update(stableRevisionPayload(previewBody))
       .digest('hex');
+    const contentSha256 = createHash('sha256').update(content, 'utf8').digest('hex');
     const previewId = randomUUID();
 
     const response: ProspectsResearchCsvImportPreviewResponse = {
@@ -132,6 +134,7 @@ export class ProspectsResearchCsvImportPreviewService {
 
     this.previews.set(previewId, {
       revisionToken,
+      contentSha256,
       response,
       expiresAt: Date.now() + PRS_RESEARCH_CSV_PREVIEW_TTL_MS,
     });

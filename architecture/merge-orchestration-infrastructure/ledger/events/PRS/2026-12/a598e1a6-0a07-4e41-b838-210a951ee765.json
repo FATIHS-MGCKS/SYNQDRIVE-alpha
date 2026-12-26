@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a598e1a6-0a07-4e41-b838-210a951ee765",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-26T21:05:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P4-U006-MERGED",
+      "2026-12-26",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2930](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2930)",
+      "unit **PRS-U-P4-006**; `GET /admin/prospects/export/research` formula-safe 46-col export; merge `3e12d6343e8d39ae186fbf733e68ae15bf0d3e9e`; PR HEAD `cef2e0f438fde4ccc27c1823402a8faf5ffa588a`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "ProspectsResearchCsvExportService · MASTER_PROSPECTS_EXPORT_RESEARCH · server `export_record_ref` · folded in PRS-U-P4-007 post-merge reconcile",
+      "[`P4_U006_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P4_U006_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 PASS (Library §30.7 #2930)",
+      "PRS-U-P4-007 durable import batch/history"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P4_U006_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/evidence/P4_U007_IMPLEMENTATION_EVIDENCE.md"
+  ]
+}

@@ -3,16 +3,21 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
-import { createHash, randomUUID } from 'node:crypto';
-import type { Prisma } from '@prisma/client';
-import { ProspectResearchSnapshotStatus } from '@prisma/client';
+import { createHash } from 'node:crypto';
+import {
+  ProspectImportBatchStatus,
+  ProspectResearchSnapshotStatus,
+  type Prisma,
+} from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
 import { findProspectCrmProtectedImportKeys } from './dto/prospect-crm-field-policy';
 import type { ConfirmResearchCsvImportDto } from './dto/confirm-research-csv-import.dto';
 import { buildResearchCsvAdmissionPlan, type ResearchCsvAdmissionPlan } from './prospects-research-csv-import-canonical';
-import { PRS_RESEARCH_CSV_PREVIEW_TTL_MS } from './prospects-research-csv-import-preview.constants';
 import { ProspectsResearchCsvImportPreviewService } from './prospects-research-csv-import-preview.service';
+import type { ProspectsResearchCsvImportPreviewResponse } from './prospects-research-csv-import-preview.types';
+import { ProspectsResearchCsvImportBatchService } from './prospects-research-csv-import-batch.service';
 import type {
   ProspectsResearchCsvImportConfirmResponse,
   ProspectsResearchCsvImportConfirmRowReport,
@@ -21,21 +26,41 @@ import { ProspectsEntityResolutionService } from './prospects-entity-resolution.
 import type { ProspectEntityResolutionCandidate } from './prospects-entity-resolution.types';
 import { prospectEntityResolutionRawFromResearchRow } from './prospects-entity-resolution-normalize';
 
-type StoredIdempotentConfirm = {
-  response: ProspectsResearchCsvImportConfirmResponse;
-  expiresAt: number;
-};
-
 const ACTIVE_PROSPECT_WHERE = { archivedAt: null } satisfies Prisma.ProspectWhereInput;
+
+const IDEMPOTENCY_WAIT_MS = 15_000;
+const IDEMPOTENCY_POLL_MS = 50;
+
+class ImportIdempotencyReplaySignal {
+  constructor(readonly response: ProspectsResearchCsvImportConfirmResponse) {}
+}
+
+function isUniqueViolation(err: unknown): boolean {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'code' in err &&
+    (err as { code: string }).code === 'P2002'
+  );
+}
+
+function inferExternalResearchNamespace(
+  previewRows: Array<{ normalized: Record<string, unknown> }>,
+): string | null {
+  for (const row of previewRows) {
+    const ns = row.normalized.external_research_namespace;
+    if (typeof ns === 'string' && ns.trim()) return ns.trim();
+  }
+  return null;
+}
 
 @Injectable()
 export class ProspectsResearchCsvImportConfirmService {
-  private readonly idempotentConfirms = new Map<string, StoredIdempotentConfirm>();
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly previewService: ProspectsResearchCsvImportPreviewService,
     private readonly entityResolution: ProspectsEntityResolutionService,
+    private readonly batchService: ProspectsResearchCsvImportBatchService,
   ) {}
 
   async confirm(
@@ -51,12 +76,8 @@ export class ProspectsResearchCsvImportConfirmService {
       });
     }
 
-    this.evictExpiredIdempotency();
-
-    const replay = this.idempotentConfirms.get(trimmedKey);
-    if (replay) {
-      return replay.response;
-    }
+    const replay = await this.loadDurableReplay(trimmedKey);
+    if (replay) return replay;
 
     const stored = this.previewService.getStoredPreview(body.previewId);
     if (!stored) {
@@ -80,10 +101,118 @@ export class ProspectsResearchCsvImportConfirmService {
       });
     }
 
-    const targetRowNumbers = body.rowNumbers?.length
-      ? new Set(body.rowNumbers)
-      : null;
+    let batchId: string;
+    try {
+      batchId = await this.reserveImportBatch({
+        idempotencyKey: trimmedKey,
+        previewId: body.previewId,
+        revisionToken: body.revisionToken,
+        contractVersion: preview.contractVersion,
+        contentSha256: stored.contentSha256,
+        externalResearchNamespace: inferExternalResearchNamespace(preview.rows),
+        actorUserId,
+      });
+    } catch (err) {
+      if (err instanceof ImportIdempotencyReplaySignal) return err.response;
+      throw err;
+    }
 
+    try {
+      const response = await this.executeAdmission(
+        body,
+        preview,
+        trimmedKey,
+        batchId,
+        actorUserId,
+      );
+      await this.commitImportBatch(batchId, response);
+      return response;
+    } catch (err) {
+      await this.prisma.prospectImportBatch
+        .update({
+          where: { id: batchId },
+          data: { status: ProspectImportBatchStatus.FAILED },
+        })
+        .catch(() => undefined);
+      throw err;
+    }
+  }
+
+  private async loadDurableReplay(
+    idempotencyKey: string,
+  ): Promise<ProspectsResearchCsvImportConfirmResponse | null> {
+    const deadline = Date.now() + IDEMPOTENCY_WAIT_MS;
+    while (true) {
+      const batch = await this.prisma.prospectImportBatch.findUnique({
+        where: { idempotencyKey },
+      });
+      if (!batch) return null;
+      if (batch.status === ProspectImportBatchStatus.COMMITTED) {
+        const parsed = this.batchService.parseStoredConfirmResponse(batch.confirmResponse);
+        if (parsed) return parsed;
+        return null;
+      }
+      if (batch.status === ProspectImportBatchStatus.FAILED) {
+        throw new ServiceUnavailableException({
+          code: 'IMPORT_BATCH_FAILED',
+          message: 'A prior import attempt with this idempotency key failed; use a new key',
+        });
+      }
+      if (Date.now() >= deadline) {
+        throw new ConflictException({
+          code: 'IMPORT_BATCH_IN_PROGRESS',
+          message: 'Import with this idempotency key is still processing; retry shortly',
+        });
+      }
+      await new Promise((resolve) => setTimeout(resolve, IDEMPOTENCY_POLL_MS));
+    }
+  }
+
+  private async reserveImportBatch(input: {
+    idempotencyKey: string;
+    previewId: string;
+    revisionToken: string;
+    contractVersion: string;
+    contentSha256: string;
+    externalResearchNamespace: string | null;
+    actorUserId?: string;
+  }): Promise<string> {
+    try {
+      const batch = await this.prisma.prospectImportBatch.create({
+        data: {
+          idempotencyKey: input.idempotencyKey,
+          status: ProspectImportBatchStatus.PROCESSING,
+          previewId: input.previewId,
+          revisionToken: input.revisionToken,
+          contractVersion: input.contractVersion,
+          contentSha256: input.contentSha256,
+          externalResearchNamespace: input.externalResearchNamespace,
+          createdByUserId: input.actorUserId,
+        },
+        select: { id: true },
+      });
+      return batch.id;
+    } catch (err) {
+      if (isUniqueViolation(err)) {
+        const replay = await this.loadDurableReplay(input.idempotencyKey);
+        if (replay) throw new ImportIdempotencyReplaySignal(replay);
+        throw new ConflictException({
+          code: 'IMPORT_BATCH_IN_PROGRESS',
+          message: 'Import with this idempotency key is already in progress',
+        });
+      }
+      throw err;
+    }
+  }
+
+  private async executeAdmission(
+    body: ConfirmResearchCsvImportDto,
+    preview: ProspectsResearchCsvImportPreviewResponse,
+    trimmedKey: string,
+    batchId: string,
+    actorUserId?: string,
+  ): Promise<ProspectsResearchCsvImportConfirmResponse> {
+    const targetRowNumbers = body.rowNumbers?.length ? new Set(body.rowNumbers) : null;
     const reports: ProspectsResearchCsvImportConfirmRowReport[] = [];
 
     for (const previewRow of preview.rows) {
@@ -139,21 +268,47 @@ export class ProspectsResearchCsvImportConfirmService {
       total: reports.length,
     };
 
-    const response: ProspectsResearchCsvImportConfirmResponse = {
-      batchId: randomUUID(),
+    return {
+      batchId,
       previewId: body.previewId,
       revisionToken: body.revisionToken,
       idempotencyKey: trimmedKey,
       summary,
       rows: reports,
     };
+  }
 
-    this.idempotentConfirms.set(trimmedKey, {
-      response,
-      expiresAt: Date.now() + PRS_RESEARCH_CSV_PREVIEW_TTL_MS,
+  private async commitImportBatch(
+    batchId: string,
+    response: ProspectsResearchCsvImportConfirmResponse,
+  ): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.prospectImportBatch.update({
+        where: { id: batchId },
+        data: {
+          status: ProspectImportBatchStatus.COMMITTED,
+          admittedCount: response.summary.admitted,
+          skippedCount: response.summary.skipped,
+          errorCount: response.summary.errors,
+          totalRowCount: response.summary.total,
+          confirmResponse: response as unknown as Prisma.InputJsonValue,
+          committedAt: new Date(),
+        },
+      });
+
+      if (response.rows.length > 0) {
+        await tx.prospectImportRow.createMany({
+          data: response.rows.map((row) => ({
+            batchId,
+            rowNumber: row.rowNumber,
+            status: row.status,
+            outcomeCode: row.code ?? null,
+            message: row.message ?? null,
+            prospectId: row.prospectId ?? null,
+          })),
+        });
+      }
     });
-
-    return response;
   }
 
   private async admitValidRow(
@@ -471,14 +626,5 @@ export class ProspectsResearchCsvImportConfirmService {
     return createHash('sha256')
       .update(JSON.stringify(body))
       .digest('hex');
-  }
-
-  private evictExpiredIdempotency(): void {
-    const now = Date.now();
-    for (const [key, entry] of this.idempotentConfirms) {
-      if (entry.expiresAt <= now) {
-        this.idempotentConfirms.delete(key);
-      }
-    }
   }
 }

@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "64b47479-a657-420f-8185-1d0fd9abebff",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-26T21:05:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P4-U007",
+      "2026-12-26",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P4-007**; durable `ProspectImportBatch` + `GET …/import/batches`; branch `cursor/prs-u-p4-007-import-batches-53d8` base `3e12d6343e8d39ae186fbf733e68ae15bf0d3e9e`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "ProspectsResearchCsvImportConfirmService durable idempotency · ProspectImportBatch/Row · U006-MERGED ledger fold in same PR",
+      "[`P4_U007_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P4_U007_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P4-008 PG round-trip integration (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P4_U007_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/DURABLE_RESEARCH_IDENTITY_CONTRACT.md",
+    "backend/src/modules/prospects/prospects-research-csv-import-confirm.service.ts"
+  ]
+}

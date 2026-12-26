@@ -104,7 +104,7 @@ Live behavior after PRS-U-P4-005 — per [`IMPORT_SYNCHRONIZATION_CONTRACT.md`](
 | Body | JSON: `previewId`, `revisionToken`, optional `rowNumbers[]` (subset admit) |
 | Headers | `Idempotency-Key` (required); `X-SynqDrive-Contract-Version` on response |
 | Stale preview | HTTP **409** + `code: IMPORT_STALE_PREVIEW` when preview missing or `revisionToken` mismatch |
-| Idempotency | In-memory replay (24h TTL) — durable batch keys deferred to P4-007 |
+| Idempotency | Durable PostgreSQL batch keyed by `Idempotency-Key` (see **P4-007**); Redis HTTP replay layer deferred |
 | Persistence | Per-row Prisma transactions: create or update prospect, canonical slices, admitted `IMPORT` research snapshot |
 | Entity resolution | `export_record_ref` → `(namespace, external_research_id)` → `ProspectsEntityResolutionService` candidate query |
 | Per-row report | `success` / `skip` / `error` with codes `ADMITTED_CREATE`, `ADMITTED_UPDATE`, `ENTITY_AMBIGUOUS`, `CONTACT_BLOCKED`, `CRM_FIELD_PROTECTED`, `ROW_VALIDATION_FAILED` |
@@ -123,5 +123,20 @@ Live behavior after PRS-U-P4-006 — per [`CSV_RESEARCH_CONTRACT_V1.md`](CSV_RES
 | Identity | Server-issued `export_record_ref` on every row (never client snapshot value) |
 | Safety | Formula-injection escape on export (`\t` prefix / RFC4180 quoting); E.164 phones preserved |
 | Tests | `prospects-research-csv-export.service.spec.ts`; `prospects-research-csv-serialize.util.spec.ts`; `prospects-export-research.http-security.spec.ts` |
+
+## Implemented import batch history (P4-007)
+
+Live behavior after PRS-U-P4-007 — per [`DURABLE_RESEARCH_IDENTITY_CONTRACT.md`](DURABLE_RESEARCH_IDENTITY_CONTRACT.md) + [`IMPORT_SYNCHRONIZATION_CONTRACT.md`](IMPORT_SYNCHRONIZATION_CONTRACT.md).
+
+| Item | Value |
+|------|-------|
+| Route | `GET /api/v1/admin/prospects/import/batches` |
+| AuthZ | `MASTER_PROSPECTS_IMPORT` · guards consistent with template route (no mutation MFA step-up) |
+| Pagination | Cursor `?cursor=&limit=` (max 100); committed batches only |
+| Confirm persistence | `POST …/import/confirm` writes `ProspectImportBatch` + `ProspectImportRow`; `batchId` in response is persisted UUID |
+| Idempotency | Re-submitting same `Idempotency-Key` returns stored confirm JSON (no double-admit); in-memory-only replay removed |
+| Content hash | Batch stores `contentSha256` from preview upload + optional `externalResearchNamespace` |
+| Redis | 24h HTTP replay layer **deferred** — DB durable keys authoritative |
+| Tests | `prospects-research-csv-import-confirm.service.spec.ts`; `prospects-import-batches.http-security.spec.ts`; `prospects-import-batch.postgres.integration.spec.ts` |
 
 **P1 (remainder):** CSV spec HTTP, compliance export, and AI routes — documentation only until implemented.

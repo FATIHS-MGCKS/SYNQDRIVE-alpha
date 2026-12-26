@@ -8,6 +8,7 @@ import { ProspectsResearchCsvParseService } from './prospects-research-csv-parse
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
 import { ProspectsEntityResolutionService } from './prospects-entity-resolution.service';
 import { buildResearchCsvAdmissionPlan } from './prospects-research-csv-import-canonical';
+import { ProspectsResearchCsvImportBatchService } from './prospects-research-csv-import-batch.service';
 
 const REPO_ROOT = join(__dirname, '../../../..');
 
@@ -23,6 +24,9 @@ describe('ProspectsResearchCsvImportConfirmService', () => {
     new ProspectsResearchCsvParseService(new ProspectsResearchCsvTemplateService()),
   );
   const entityResolution = new ProspectsEntityResolutionService();
+
+  const batchesByIdempotencyKey = new Map<string, Record<string, unknown>>();
+  let batchSeq = 0;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const prisma: any = {
@@ -44,6 +48,27 @@ describe('ProspectsResearchCsvImportConfirmService', () => {
       create: jest.fn().mockResolvedValue({ id: 'snap-1' }),
       updateMany: jest.fn(),
     },
+    prospectImportBatch: {
+      findUnique: jest.fn(async ({ where }: { where: { idempotencyKey: string } }) =>
+        batchesByIdempotencyKey.get(where.idempotencyKey) ?? null,
+      ),
+      create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+        const id = `batch-${++batchSeq}`;
+        const row = { id, ...data, confirmResponse: null, status: 'PROCESSING' };
+        batchesByIdempotencyKey.set(data.idempotencyKey as string, row);
+        return { id };
+      }),
+      update: jest.fn(async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
+        for (const row of batchesByIdempotencyKey.values()) {
+          if (row.id === where.id) {
+            Object.assign(row, data);
+            return row;
+          }
+        }
+        return null;
+      }),
+    },
+    prospectImportRow: { createMany: jest.fn().mockResolvedValue({ count: 0 }) },
     $transaction: jest.fn(async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma)),
   };
 
@@ -51,10 +76,16 @@ describe('ProspectsResearchCsvImportConfirmService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    batchesByIdempotencyKey.clear();
+    batchSeq = 0;
+    const batchService = new ProspectsResearchCsvImportBatchService(
+      prisma as unknown as import('@shared/database/prisma.service').PrismaService,
+    );
     service = new ProspectsResearchCsvImportConfirmService(
       prisma as unknown as import('@shared/database/prisma.service').PrismaService,
       previewService,
       entityResolution,
+      batchService,
     );
   });
 

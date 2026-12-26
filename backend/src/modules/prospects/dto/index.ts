@@ -2,6 +2,7 @@ export * from './prospect-dto.constants';
 export * from './prospect-crm-field-policy';
 export * from './prospect-dto.transforms';
 export * from './list-prospects-query.dto';
+export * from './list-import-batches-query.dto';
 export * from './create-prospect.dto';
 export * from './update-prospect.dto';
 export * from './import-prospect-row.dto';

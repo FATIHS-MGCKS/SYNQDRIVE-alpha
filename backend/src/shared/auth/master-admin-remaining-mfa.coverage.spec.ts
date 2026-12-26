@@ -13,6 +13,7 @@ import { PartsAccessoriesAdminController } from '@modules/parts-accessories/part
 import { ProspectsController } from '@modules/prospects/prospects.controller';
 import {
   prospectsResearchCsvExportServiceProvider,
+        prospectsResearchCsvImportBatchServiceProvider,
   prospectsResearchCsvImportConfirmServiceProvider,
   prospectsResearchCsvImportPreviewServiceProvider,
   prospectsResearchCsvTemplateServiceProvider,
@@ -141,6 +142,7 @@ describe('P5-B2 remaining admin MFA coverage — HTTP (real guard)', () => {
         prospectsResearchCsvImportConfirmServiceProvider,
         prospectsResearchCsvImportPreviewServiceProvider,
         prospectsResearchCsvExportServiceProvider,
+        prospectsResearchCsvImportBatchServiceProvider,
         { provide: MasterCatalogAdminAuditService, useValue: noopCatalogAudit },
         { provide: ActivityLogService, useValue: noopActivityLog },
       ],
