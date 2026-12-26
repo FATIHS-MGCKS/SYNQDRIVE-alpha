@@ -4,7 +4,7 @@
 |-------|-------|
 | Unit | PRS-U-P4-004 |
 | Branch | `cursor/prs-u-p4-004-entity-resolution-3239` |
-| Base | `main` @ `6ebc1d5574445ec8d6ce655c906d1c4ff05acad1` (#2925 merge) |
+| Base | `main` @ `1e9674e30b3c6aa84138d7f0efec87b2348123cf` (post-rebase PR base; unit forked from `6ebc1d557…` #2925) |
 | Owner OD | PRS-OD-013 (entity resolution) |
 | Status | **IN_PROGRESS** (awaiting independent Grok 4.7 review) |
 | Scope tier | T0 — backend prospects entity resolution service + unit tests |
@@ -20,7 +20,7 @@
 
 ## Folded reconciliation (#2925 post-merge)
 
-Same PR includes local + platform ledger freeze/`PRS-P4-U003-MERGED`, U003 evidence merge attestation pointer, MOI `PRS-P4-U003-MERGED` + `PRS-P4-U004` IN_PROGRESS fragments; MCE reconcile admission for platform tail; `ledger_base_sha` = PR base `origin/main` @ `6ebc1d5574445ec8d6ce655c906d1c4ff05acad1`.
+Same PR includes local + platform ledger freeze/`PRS-P4-U003-MERGED`, U003 evidence merge attestation pointer, MOI `PRS-P4-U003-MERGED` + `PRS-P4-U004` IN_PROGRESS fragments; MCE reconcile admission for platform tail; `ledger_base_sha` = PR base `origin/main` @ `1e9674e30b3c6aa84138d7f0efec87b2348123cf`.
 
 ## Out of scope
 
@@ -35,7 +35,7 @@ node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only
 node architecture/scripts/moi/moi-ledger-render.mjs --write
 ```
 
-Reconcile admission: [`d7a9e4b2-1c3f-4d8a-9e6b-5f4a3c2d1e0b.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/d7a9e4b2-1c3f-4d8a-9e6b-5f4a3c2d1e0b.json) (`ledger_base_sha` = PR base `6ebc1d5574445ec8d6ce655c906d1c4ff05acad1`, `target_pull_request` = #2927).
+Reconcile admission: [`d7a9e4b2-1c3f-4d8a-9e6b-5f4a3c2d1e0b.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/d7a9e4b2-1c3f-4d8a-9e6b-5f4a3c2d1e0b.json) (`ledger_base_sha` = PR base `1e9674e30b3c6aa84138d7f0efec87b2348123cf`, `target_pull_request` = #2927).
 
 ## Independent review
 
