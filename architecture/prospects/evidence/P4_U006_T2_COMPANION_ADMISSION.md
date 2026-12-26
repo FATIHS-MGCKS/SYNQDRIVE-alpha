@@ -7,6 +7,15 @@
 | Admission | Project store remediation kickoff `prs-u04006-remediation-kickoff` |
 | Unit | **PRS-U-P4-006** on [#2930](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2930) |
 
+## Owner T2 acknowledgment (CG-V1.5 §31 — #2930 only)
+
+| Field | Value |
+|-------|-------|
+| Owner | Serin Fatih |
+| Scope | **PR #2930** (`PRS-U-P4-006`) only |
+| Ack | **APPROVED** — additive `MASTER_PROSPECTS_EXPORT_RESEARCH` product-runtime paths listed below (Prisma enum + migration + Users permission catalog/constants). |
+| P5 rebase | Reconcile `ledger_base_sha` aligned to live `origin/main` @ `ca7fffd950eb6516726e421ee6392bc4bb92e18d` per P5 pre-merge directive. |
+
 ## Rationale — export permission (`IR-P4006-T2-001`)
 
 `GET /api/v1/admin/prospects/export/research` is guarded by `MASTER_PROSPECTS_EXPORT_RESEARCH` per [`SECURITY_COMPLIANCE_CONTRACT.md`](../SECURITY_COMPLIANCE_CONTRACT.md). Delegated Master Admin operators require a persisted `PlatformPermissionKey` row and JWT claim wiring — the same pattern as P3-005 (`MASTER_PROSPECTS_IMPORT`, etc.). T0 write scope (`backend/src/modules/prospects/**`) alone cannot declare a new platform permission enum value or extend the Users permission catalog without a §31 **T2** companion admission for this unit.

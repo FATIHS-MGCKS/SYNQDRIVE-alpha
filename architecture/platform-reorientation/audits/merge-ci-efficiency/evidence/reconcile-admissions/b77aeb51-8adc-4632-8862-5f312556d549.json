@@ -4,8 +4,8 @@
   "authorized": true,
   "admission_id": "b77aeb51-8adc-4632-8862-5f312556d549",
   "target_pull_request": 2930,
-  "ledger_base_sha": "d2c943a661fdd2f883d102d27911fc59de6a14b8",
-  "issued_at": "2026-12-26T15:24:00Z",
-  "reason": "PRS-U-P4-006: U005-MERGED + P4-U006 IN_PROGRESS MOI fragments (f4bc0f67, 50db93a3) + moi-ledger-render platform tail on PR open",
+  "ledger_base_sha": "ca7fffd950eb6516726e421ee6392bc4bb92e18d",
+  "issued_at": "2026-12-26T19:05:00Z",
+  "reason": "PRS-U-P4-006 P5 pre-reconcile: rebase onto origin/main@ca7fffd95 (#2932 merge); ledger_base_sha matches live PR base; four Prisma/IAM EXPORT_RESEARCH paths Owner-acknowledged on #2930",
   "coordinator_workstream": "PRS"
 }
