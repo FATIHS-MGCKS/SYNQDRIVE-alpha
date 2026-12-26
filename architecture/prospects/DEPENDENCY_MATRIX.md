@@ -8,7 +8,7 @@ Ownership per [MONOREPO_AGENT_GUARDRAILS.md](../platform-reorientation/MONOREPO_
 |--------|--------------|----------------|------|
 | **Master Admin UI/UX** | Hosts `ProspectsView` | View union `?view=prospects` | UI not wired |
 | **Platform Admin** | Dashboard `totalProspects` | `prisma.prospect.count()` | KPI/UI mismatch PRS-F-005 |
-| **Organizations & Tenancy** | Conversion target | Direct `organization.create` in `ProspectsService` | **Bypasses** org authority PRS-F-011 |
+| **Organizations & Tenancy** | Conversion target (P7 saga) | **P3-011 (2026-12-24):** `POST …/convert` fail-closed `501` `PRS_CONVERSION_DEFERRED_P7` — **no** direct `organization.create`. **Remainder:** PRS-U-P7-001 Organizations saga; duplicate detection PRS-AF-004. | **Partial** PRS-F-011 remediation — unsafe bypass removed; saga still **OPEN** |
 | **Users & Invites** | Assignment (UI only) | None | Future FK to platform user |
 | **Platform product catalog** | Post-conversion entitlements | None on convert | Orgs without product assignment |
 | **Billing / Pricebook** | Commercial onboarding | None on convert | Parallel billing state |

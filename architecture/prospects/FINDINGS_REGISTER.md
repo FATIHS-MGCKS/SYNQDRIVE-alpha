@@ -196,7 +196,7 @@
 | Remediation | **Partial:** P3-011 fail-closed deferral. **Remainder:** PRS-U-P7-001 saga; idempotency; billing/catalog gates. |
 | Dependencies | Organizations, Platform product catalog, Billing |
 | Owner decision | PRS-OD-007 conversion contract |
-| Regression | Integration test: convert does not duplicate org |
+| Regression | `prospects-convert-deferred.spec.ts` — convert does not call `organization.create`; P7 saga integration tests remain future work |
 
 ---
 
