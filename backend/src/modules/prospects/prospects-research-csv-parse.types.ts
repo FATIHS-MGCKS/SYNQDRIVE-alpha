@@ -6,7 +6,9 @@ export type ProspectsResearchCsvParseIssueCode =
   | 'PRS_CSV_ROW_COLUMN_COUNT'
   | 'PRS_CSV_ROW_SCHEMA'
   | 'PRS_CSV_PARSE_FAILED'
-  | 'PRS_CSV_EMPTY_INPUT';
+  | 'PRS_CSV_EMPTY_INPUT'
+  | 'CRM_FIELD_PROTECTED'
+  | 'PRS_CSV_BATCH_ROW_LIMIT';
 
 export type ProspectsResearchCsvParseIssue = {
   code: ProspectsResearchCsvParseIssueCode;

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
 import { ProspectsResearchCsvParseService } from './prospects-research-csv-parse.service';
+import { ProspectsResearchCsvImportPreviewService } from './prospects-research-csv-import-preview.service';
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
 import {
   ImportProspectsValidationPipe,
@@ -15,6 +16,7 @@ import {
     ProspectsService,
     ProspectsResearchCsvTemplateService,
     ProspectsResearchCsvParseService,
+    ProspectsResearchCsvImportPreviewService,
     ImportProspectsValidationPipe,
     ProspectImportCrmGuardPipe,
     ProspectUpdateCrmGuardPipe,

@@ -18,6 +18,9 @@ const VALID_MUTATION_ACTIONS = new Set<StepUpActionCode>([
 
 type ProspectHandler = keyof ProspectsController & string;
 
+/** POST handlers that do not mutate canonical CRM state (parse-only preview). */
+const POST_HANDLERS_WITHOUT_MFA = new Set<ProspectHandler>(['previewResearchCsvImport']);
+
 function controllerPrototype(): Record<string, object> {
   return ProspectsController.prototype as unknown as Record<string, object>;
 }
@@ -57,6 +60,10 @@ describe('ProspectsController — MA catalog MFA metadata (PRS-U-P3-006)', () =>
     for (const name of handlerMethodNames(ProspectsController)) {
       const method = httpMethod(name);
       if (method === undefined || !MUTATING_METHODS.has(method)) {
+        continue;
+      }
+      if (POST_HANDLERS_WITHOUT_MFA.has(name)) {
+        expect(mfaAction(name)).toBeUndefined();
         continue;
       }
       const action = mfaAction(name);

@@ -9,7 +9,10 @@ import { MasterCatalogAdminAuditService } from '@modules/activity-log/master-cat
 import { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
-import { prospectsResearchCsvTemplateServiceProvider } from './prospects-research-csv-template.testing.stub';
+import {
+  prospectsResearchCsvImportPreviewServiceProvider,
+  prospectsResearchCsvTemplateServiceProvider,
+} from './prospects-research-csv-template.testing.stub';
 
 describe('ProspectsController — platform permission HTTP', () => {
   const prospects = {
@@ -34,6 +37,7 @@ describe('ProspectsController — platform permission HTTP', () => {
         { provide: PlatformPermissionService, useValue: platformPermissions },
         { provide: ProspectsService, useValue: prospects },
         prospectsResearchCsvTemplateServiceProvider,
+        prospectsResearchCsvImportPreviewServiceProvider,
         {
           provide: MasterCatalogAdminAuditService,
           useValue: { recordMutation: jest.fn() },
