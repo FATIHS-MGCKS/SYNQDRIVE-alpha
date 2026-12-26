@@ -86,7 +86,7 @@ interface TenantOverviewShape {
 export function useMasterOrgContract(
   row: AdminOrgBillingRowDto | null,
   open: boolean,
-  onUpdated?: (organizationId: string) => void,
+  onUpdated?: () => void,
 ) {
   const orgId = row?.organization.id ?? null;
   const [contractState, setContractState] = useState<MasterContractStateDto | null>(null);
@@ -248,7 +248,7 @@ export function useMasterOrgContract(
             setActionMessage(res.message ?? 'Stripe-Synchronisation gestartet.');
             await reload();
             emitMasterContractMutationInvalidated(orgId);
-            onUpdated?.(orgId);
+            onUpdated?.();
             return true;
           }
           default:
@@ -259,7 +259,7 @@ export function useMasterOrgContract(
         setActionMessage('Vertragsänderung wurde übernommen.');
         await reload();
         emitMasterContractMutationInvalidated(orgId);
-        onUpdated?.(orgId);
+        onUpdated?.();
         return true;
       } catch (err) {
         setError(mapMasterContractError(err));

@@ -92,6 +92,8 @@ export function BillingControlCenter({
   const refreshOverview = overviewState.refresh;
   const contractDrawerOpenRef = useRef(contractDrawerOpen);
   contractDrawerOpenRef.current = contractDrawerOpen;
+  const contractDrawerOrgIdRef = useRef<string | null>(null);
+  contractDrawerOrgIdRef.current = contractDrawerRow?.organization.id ?? null;
 
   const invalidateContractMutationSurfaces = useCallback(
     async (organizationId: string) => {
@@ -289,7 +291,10 @@ export function BillingControlCenter({
           setContractDrawerOpen(open);
           if (!open) setContractDrawerRow(null);
         }}
-        onContractUpdated={(organizationId) => void invalidateContractMutationSurfaces(organizationId)}
+        onContractUpdated={() => {
+          const orgId = contractDrawerOrgIdRef.current;
+          if (orgId) void invalidateContractMutationSurfaces(orgId);
+        }}
       />
     </div>
   );
