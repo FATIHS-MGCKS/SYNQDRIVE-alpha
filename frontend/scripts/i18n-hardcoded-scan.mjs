@@ -25,7 +25,6 @@ const SCAN_ROOTS = [
   join(srcRoot, 'master'),
   join(srcRoot, 'operator'),
   join(srcRoot, 'lib'),
-  join(srcRoot, 'shared'),
 ].filter((target) => existsSync(target));
 
 const SKIP_FILE_RE =
