@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { SectionHeader, StatusChip } from '../../components/patterns';
@@ -66,14 +66,109 @@ const COMMERCIAL_ENTITLEMENT_STATUS_I18N: Record<string, TranslationKey> = {
   INACTIVE: 'tenantBilling.addons.status.INACTIVE',
 };
 
+export type CommercialFetchPhase = 'idle' | 'loading' | 'ready' | 'error';
+
+export function isUsableCommercialReadState(
+  state: unknown,
+): state is MasterCommercialReadStateDto {
+  if (!state || typeof state !== 'object') return false;
+  const candidate = state as MasterCommercialReadStateDto;
+  return typeof candidate.organizationId === 'string' && candidate.organizationId.length > 0;
+}
+
+/** Domain status from a validated commercial snapshot only; null when snapshot is absent or invalid. */
 export function resolveCommercialDomainStatus(
-  state: MasterCommercialReadStateDto | null,
-): string {
-  if (!state) return 'NONE';
+  state: MasterCommercialReadStateDto | null | undefined,
+): string | null {
+  if (!isUsableCommercialReadState(state)) return null;
   if (state.contract?.status) return state.contract.status;
   if (state.entitlement?.subscriptionStatus) return state.entitlement.subscriptionStatus;
   if (state.entitlement?.active) return 'ACTIVE';
   return 'NONE';
+}
+
+export interface LifecycleDomainDisplay {
+  statusCode: string;
+  label: string;
+  source: 'commercial' | 'operational';
+  commercialLoading: boolean;
+  commercialFetchError: string | null;
+}
+
+export function buildLifecycleDomainDisplay(args: {
+  t: (key: TranslationKey, vars?: Record<string, string | number>) => string;
+  commercialPhase: CommercialFetchPhase;
+  commercialError: string | null;
+  commercialState: MasterCommercialReadStateDto | null;
+  operationalStatus: string;
+  operationalLabel: string;
+}): LifecycleDomainDisplay {
+  const commercialStatus = resolveCommercialDomainStatus(args.commercialState);
+  const operational = {
+    statusCode: args.operationalStatus,
+    label: args.operationalLabel,
+    source: 'operational' as const,
+  };
+
+  if (args.commercialPhase === 'loading') {
+    return {
+      ...operational,
+      commercialLoading: true,
+      commercialFetchError: null,
+    };
+  }
+
+  if (args.commercialPhase === 'error' || commercialStatus === null) {
+    return {
+      ...operational,
+      commercialLoading: false,
+      commercialFetchError: args.commercialError,
+    };
+  }
+
+  return {
+    statusCode: commercialStatus,
+    label: masterCommercialDomainStatusLabel(args.t, commercialStatus),
+    source: 'commercial',
+    commercialLoading: false,
+    commercialFetchError: null,
+  };
+}
+
+export async function fetchMasterCommercialReadState(
+  organizationId: string,
+): Promise<MasterCommercialReadStateDto> {
+  const res = await api.billing.masterSubscriptionGet(organizationId, '/commercial-read-state');
+  if (!isUsableCommercialReadState(res)) {
+    throw new Error('Commercial read-state response was empty or invalid');
+  }
+  return res;
+}
+
+export function useMasterCommercialReadState(organizationId: string, loadErrorFallback: string) {
+  const [commercialPhase, setCommercialPhase] = useState<CommercialFetchPhase>('idle');
+  const [commercialState, setCommercialState] = useState<MasterCommercialReadStateDto | null>(null);
+  const [commercialError, setCommercialError] = useState<string | null>(null);
+
+  const loadCommercial = useCallback(async () => {
+    setCommercialPhase('loading');
+    setCommercialError(null);
+    try {
+      const snapshot = await fetchMasterCommercialReadState(organizationId);
+      setCommercialState(snapshot);
+      setCommercialPhase('ready');
+    } catch (error) {
+      setCommercialState(null);
+      setCommercialPhase('error');
+      setCommercialError(error instanceof Error ? error.message : loadErrorFallback);
+    }
+  }, [organizationId, loadErrorFallback]);
+
+  useEffect(() => {
+    void loadCommercial();
+  }, [loadCommercial]);
+
+  return { commercialState, commercialPhase, commercialError, loadCommercial };
 }
 
 export function masterCommercialDomainStatusLabel(
@@ -165,30 +260,32 @@ export function BillingSubscriptionDetailView({
 }: BillingSubscriptionDetailViewProps) {
   const { t } = useLanguage();
   const { detail, loading, error, refresh } = useBillingSubscriptionDetail(organizationId);
-  const [commercialState, setCommercialState] = useState<MasterCommercialReadStateDto | null>(null);
+  const commercialLoadErrorFallback = t('tenantBilling.overview.loadError');
+  const { commercialState, commercialPhase, commercialError, loadCommercial } =
+    useMasterCommercialReadState(organizationId, commercialLoadErrorFallback);
 
-  useEffect(() => {
-    let cancelled = false;
-    void api.billing
-      .masterSubscriptionGet(organizationId, '/commercial-read-state')
-      .then((res) => {
-        if (!cancelled) setCommercialState(res as MasterCommercialReadStateDto);
-      })
-      .catch(() => {
-        if (!cancelled) setCommercialState(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [organizationId]);
+  const lifecycleDomain = useMemo(() => {
+    if (!detail) {
+      return null;
+    }
+    return buildLifecycleDomainDisplay({
+      t,
+      commercialPhase,
+      commercialError,
+      commercialState,
+      operationalStatus: detail.domainStatus,
+      operationalLabel: detail.domainStatusLabel,
+    });
+  }, [t, commercialPhase, commercialError, commercialState, detail]);
 
-  const canonicalDomainStatus = useMemo(
-    () => resolveCommercialDomainStatus(commercialState),
-    [commercialState],
-  );
-  const domainStatusLabelText = masterCommercialDomainStatusLabel(t, canonicalDomainStatus);
+  const refreshAll = useCallback(async () => {
+    await Promise.all([refresh(), loadCommercial()]);
+  }, [refresh, loadCommercial]);
+
+  const commercialReady = isUsableCommercialReadState(commercialState);
   const entitlementMisaligned =
-    commercialState?.contract?.status &&
+    commercialReady &&
+    commercialState.contract?.status &&
     commercialState.entitlement?.subscriptionStatus &&
     commercialState.contract.status !== commercialState.entitlement.subscriptionStatus;
 
@@ -212,10 +309,13 @@ export function BillingSubscriptionDetailView({
       <ErrorState
         title={t('tenantBilling.overview.loadError')}
         description={error ?? t('tenantBilling.overview.loadError')}
-        onRetry={() => void refresh()}
+        onRetry={() => void refreshAll()}
       />
     );
   }
+
+  const domainStatusLabelText = lifecycleDomain?.label ?? detail.domainStatusLabel;
+  const domainToneStatus = lifecycleDomain?.statusCode ?? detail.domainStatus;
 
   return (
     <div className="space-y-5" data-testid="master-billing-subscription-detail">
@@ -248,14 +348,23 @@ export function BillingSubscriptionDetailView({
           <div className="flex flex-wrap gap-2">
             <BillingAttentionChip attention={detail.attention} />
             <StatusChip
-              tone={domainStatusTone(canonicalDomainStatus)}
+              tone={domainStatusTone(domainToneStatus)}
               dot
               className="!text-xs"
-              title={t('tenantBilling.overview.contractStatus')}
+              title={
+                lifecycleDomain?.commercialFetchError
+                  ? lifecycleDomain.commercialFetchError
+                  : t('tenantBilling.overview.contractStatus')
+              }
             >
               {domainStatusLabelText}
             </StatusChip>
-            {commercialState?.dunning?.active ? (
+            {lifecycleDomain?.commercialFetchError ? (
+              <StatusChip tone="warning" className="!text-xs" title={lifecycleDomain.commercialFetchError}>
+                {t('fleetHealthService.kpi.unavailable')}
+              </StatusChip>
+            ) : null}
+            {commercialReady && commercialState.dunning?.active ? (
               <StatusChip tone="warning" className="!text-xs">
                 {t('tenantBilling.addons.status.GRACE_PERIOD')}
               </StatusChip>
@@ -274,6 +383,9 @@ export function BillingSubscriptionDetailView({
             ))}
           </div>
         ) : null}
+        {lifecycleDomain?.commercialFetchError ? (
+          <p className="text-sm text-[color:var(--status-warning)]">{lifecycleDomain.commercialFetchError}</p>
+        ) : null}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -282,16 +394,16 @@ export function BillingSubscriptionDetailView({
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             <dt className="text-muted-foreground">{t('tenantBilling.overview.contractStatus')}</dt>
             <dd className="flex flex-wrap items-center gap-2">
-              <StatusChip tone={domainStatusTone(canonicalDomainStatus)} className="!text-xs">
+              <StatusChip tone={domainStatusTone(domainToneStatus)} className="!text-xs">
                 {domainStatusLabelText}
               </StatusChip>
               {entitlementMisaligned ? (
                 <StatusChip tone="warning" className="!text-xs" title={t('dashboard.dataTrust.insightsUnavailable')}>
-                  {masterCommercialEntitlementStatusLabel(t, commercialState?.entitlement?.status)}
+                  {masterCommercialEntitlementStatusLabel(t, commercialState.entitlement?.status)}
                 </StatusChip>
               ) : null}
             </dd>
-            {commercialState?.entitlement ? (
+            {commercialReady && commercialState.entitlement ? (
               <>
                 <dt className="text-muted-foreground">{t('master.organizations.iam.col.status')}</dt>
                 <dd>{masterCommercialEntitlementStatusLabel(t, commercialState.entitlement.status)}</dd>

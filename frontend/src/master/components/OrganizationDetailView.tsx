@@ -49,9 +49,9 @@ import {
   formatDashboardRelativeSince,
 } from '../dashboard/master-dashboard-format';
 import {
+  buildLifecycleDomainDisplay,
   masterCommercialDomainStatusLabel,
-  resolveCommercialDomainStatus,
-  type MasterCommercialReadStateDto,
+  useMasterCommercialReadState,
 } from '../billing/BillingSubscriptionDetailView';
 
 interface OrganizationDetailViewProps {
@@ -244,7 +244,11 @@ export function OrganizationDetailView({
   const [billing, setBilling] = useState<BillingOrganizationRow | null>(null);
   const [billingLoading, setBillingLoading] = useState(false);
   const [billingError, setBillingError] = useState<string | null>(null);
-  const [commercialState, setCommercialState] = useState<MasterCommercialReadStateDto | null>(null);
+  const commercialLoadErrorFallback = t('tenantBilling.overview.loadError');
+  const { commercialState, commercialPhase, commercialError, loadCommercial } = useMasterCommercialReadState(
+    orgId,
+    commercialLoadErrorFallback,
+  );
 
   const [activity, setActivity] = useState<OrgActivityRow[]>([]);
   const [activityLoading, setActivityLoading] = useState(false);
@@ -287,21 +291,6 @@ export function OrganizationDetailView({
       )
       .finally(() => setVehiclesLoading(false));
   }, [activeTab, orgId]);
-
-  useEffect(() => {
-    let cancelled = false;
-    void api.billing
-      .masterSubscriptionGet(orgId, '/commercial-read-state')
-      .then((res) => {
-        if (!cancelled) setCommercialState(res as MasterCommercialReadStateDto);
-      })
-      .catch(() => {
-        if (!cancelled) setCommercialState(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [orgId]);
 
   useEffect(() => {
     if (activeTab !== 'billing') return;
@@ -381,11 +370,29 @@ export function OrganizationDetailView({
   }
   if (!detail) return null;
 
-  const canonicalSubscriptionStatus = resolveCommercialDomainStatus(commercialState);
-  const canonicalSubscriptionLabel = masterCommercialDomainStatusLabel(t, canonicalSubscriptionStatus);
-  const headerSubscriptionLabel = commercialState
-    ? canonicalSubscriptionLabel
-    : detail.subscriptionStatusLabel;
+  const headerLifecycle = buildLifecycleDomainDisplay({
+    t,
+    commercialPhase,
+    commercialError,
+    commercialState,
+    operationalStatus: detail.subscriptionStatus,
+    operationalLabel: detail.subscriptionStatusLabel,
+  });
+
+  const billingOperationalStatus = billing?.subscription?.status ?? detail.subscriptionStatus;
+  const billingOperationalLabel =
+    billing?.subscription?.status != null
+      ? masterCommercialDomainStatusLabel(t, billing.subscription.status)
+      : detail.subscriptionStatusLabel;
+
+  const billingLifecycle = buildLifecycleDomainDisplay({
+    t,
+    commercialPhase,
+    commercialError,
+    commercialState,
+    operationalStatus: billingOperationalStatus,
+    operationalLabel: billingOperationalLabel,
+  });
 
   const tabs = ORG_DETAIL_TABS;
 
@@ -400,8 +407,11 @@ export function OrganizationDetailView({
         status={(
           <>
             <StatusChip tone={orgStatusTone(detail.orgStatus)}>{detail.orgStatusLabel}</StatusChip>
-            <StatusChip tone={subscriptionStatusTone(canonicalSubscriptionStatus)}>
-              {headerSubscriptionLabel}
+            <StatusChip
+              tone={subscriptionStatusTone(headerLifecycle.statusCode)}
+              title={headerLifecycle.commercialFetchError ?? undefined}
+            >
+              {headerLifecycle.label}
             </StatusChip>
             {detail.attention.severity !== 'none' && (
               <StatusChip tone={attentionSeverityTone(detail.attention.severity)}>
@@ -418,7 +428,13 @@ export function OrganizationDetailView({
                 Abrechnung öffnen
               </Button>
             )}
-            <Button type="button" variant="outline" size="sm" onClick={() => void refresh()} aria-label="Aktualisieren">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void Promise.all([refresh(), loadCommercial()])}
+              aria-label="Aktualisieren"
+            >
               <RefreshCw className="w-4 h-4" />
             </Button>
           </div>
@@ -474,11 +490,14 @@ export function OrganizationDetailView({
           {billingError && <MasterErrorState title="Abrechnung" error={billingError} />}
           {!billingLoading && !billingError && billing && (
             <div className="space-y-4 surface-premium p-5">
+              {billingLifecycle.commercialFetchError ? (
+                <p className="text-sm text-[color:var(--status-warning)]">{billingLifecycle.commercialFetchError}</p>
+              ) : null}
               <div className="grid sm:grid-cols-2 gap-4 text-sm">
                 <div><span className="text-muted-foreground">Tarif</span><p className="font-semibold">{billing.tariffLabel ?? '—'}</p></div>
                 <div>
                   <span className="text-muted-foreground">{t('tenantBilling.overview.contractStatus')}</span>
-                  <p className="font-semibold">{canonicalSubscriptionLabel}</p>
+                  <p className="font-semibold">{billingLifecycle.label}</p>
                 </div>
                 <div><span className="text-muted-foreground">Zahlungsmethode</span><p className="font-semibold">{billing.paymentMethodStatus}</p></div>
                 <div><span className="text-muted-foreground">Stripe-Sync</span><p className="font-semibold">{billing.syncStatus}</p></div>
