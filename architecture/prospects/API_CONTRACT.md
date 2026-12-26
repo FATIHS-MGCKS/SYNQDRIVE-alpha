@@ -87,7 +87,7 @@ Live behavior after PRS-U-P4-003 — per [`IMPORT_SYNCHRONIZATION_CONTRACT.md`](
 |------|-------|
 | Route | `POST /api/v1/admin/prospects/import/preview` |
 | AuthZ | `MASTER_PROSPECTS_IMPORT` · guards consistent with template route (no mutation MFA step-up) |
-| Upload | Multipart `file` or raw UTF-8 `text/csv` body |
+| Upload | Multipart `file` only (raw `text/csv` body deferred — no global text parser in P4-003) |
 | Response | JSON: `previewId`, `revisionToken`, `contractVersion`, `delimiter`, `summary`, `header` (errors/warnings), `rows` (normalized + per-row errors), `batchErrors`; `CRM_FIELD_PROTECTED` for CRM columns in file |
 | Storage | In-memory preview cache (24h TTL) for P4-005 confirm handoff — **no** Prisma writes in P4-003 |
 | Limits | 10 MiB file · 500 data rows (contract defaults) |

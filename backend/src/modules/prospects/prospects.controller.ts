@@ -88,11 +88,8 @@ export class ProspectsController {
       limits: { fileSize: PRS_RESEARCH_CSV_PREVIEW_MAX_BYTES },
     }),
   )
-  previewResearchCsvImport(
-    @UploadedFile() file: Express.Multer.File | undefined,
-    @Req() req: AuthedRequest & { body: unknown; rawBody?: Buffer },
-  ) {
-    const csvUtf8 = resolveResearchCsvUploadUtf8(file, req);
+  previewResearchCsvImport(@UploadedFile() file: Express.Multer.File | undefined) {
+    const csvUtf8 = resolveResearchCsvUploadUtf8(file);
     return this.researchCsvImportPreview.previewUtf8(csvUtf8);
   }
 
@@ -467,23 +464,9 @@ export class ProspectsController {
   }
 }
 
-function resolveResearchCsvUploadUtf8(
-  file: Express.Multer.File | undefined,
-  req: { body: unknown; rawBody?: Buffer },
-): string {
+function resolveResearchCsvUploadUtf8(file: Express.Multer.File | undefined): string {
   if (file?.buffer) {
     return file.buffer.toString('utf8');
   }
-  if (typeof req.body === 'string' && req.body.trim().length > 0) {
-    return req.body;
-  }
-  if (Buffer.isBuffer(req.body) && req.body.length > 0) {
-    return req.body.toString('utf8');
-  }
-  if (Buffer.isBuffer(req.rawBody) && req.rawBody.length > 0) {
-    return req.rawBody.toString('utf8');
-  }
-  throw new BadRequestException(
-    'Research CSV required: multipart field "file" or raw UTF-8 body (text/csv)',
-  );
+  throw new BadRequestException('Research CSV required: multipart field "file"');
 }

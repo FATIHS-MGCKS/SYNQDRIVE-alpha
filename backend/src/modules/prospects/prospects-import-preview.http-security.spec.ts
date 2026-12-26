@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { PlatformPermissionKey, UserPlatformRole } from '@prisma/client';
 import * as request from 'supertest';
@@ -58,8 +57,7 @@ describe('ProspectsController — research CSV import preview HTTP security', ()
       .useValue({ canActivate: () => true })
       .compile();
 
-    const app = moduleRef.createNestApplication<NestExpressApplication>();
-    app.useBodyParser('text', { type: ['text/csv', 'text/plain'], limit: '10mb' });
+    const app = moduleRef.createNestApplication();
     app.use((req: { user?: unknown }, _res: unknown, next: () => void) => {
       req.user = (req as { headers?: { 'x-test-user'?: string } }).headers?.['x-test-user']
         ? JSON.parse((req as { headers: { 'x-test-user': string } }).headers['x-test-user'])
@@ -102,21 +100,17 @@ describe('ProspectsController — research CSV import preview HTTP security', ()
     }
   });
 
-  it('accepts raw UTF-8 CSV body without multipart', async () => {
+  it('returns 400 when multipart file is omitted', async () => {
     platformPermissions.hasActiveGrant.mockImplementation(
       async (_userId: string, key: PlatformPermissionKey) =>
         key === PlatformPermissionKey.MASTER_PROSPECTS_IMPORT,
     );
     const app = await createApp();
     try {
-      const csv = fixtureExample('research-row-valid.v1.csv').toString('utf8');
-      const res = await request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/api/v1/admin/prospects/import/preview')
         .set('x-test-user', JSON.stringify(importUser))
-        .set('Content-Type', 'text/csv; charset=utf-8')
-        .send(csv)
-        .expect(201);
-      expect(res.body.summary.validRows).toBe(1);
+        .expect(400);
     } finally {
       await app.close();
     }

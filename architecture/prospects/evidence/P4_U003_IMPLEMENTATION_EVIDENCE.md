@@ -15,7 +15,7 @@
 |------|--------|
 | Route | `POST /api/v1/admin/prospects/import/preview` |
 | AuthZ | `MASTER_PROSPECTS_IMPORT` · `MasterProspectsPermissionGuard` + `MasterAdminMfaGuard` (parse-only — no mutation MFA) |
-| Upload | Multipart field `file` or raw UTF-8 `text/csv` body (`main.ts` text body parser) |
+| Upload | Multipart field `file` only (raw `text/csv` body deferred; no `main.ts` bootstrap change in this unit) |
 | Service | `ProspectsResearchCsvImportPreviewService` — wraps `ProspectsResearchCsvParseService`; in-memory `previewId` + `revisionToken` (24h TTL, no Prisma) |
 | Guards | CRM-protected header columns and row keys → `CRM_FIELD_PROTECTED`; batch row cap 500; file cap 10 MiB |
 | Response | `X-SynqDrive-Contract-Version`; structured header/row errors + summary |
@@ -24,9 +24,13 @@
 
 Same PR includes local + platform ledger freeze/`PRS-P4-U002-MERGED`, U002 evidence merge attestation pointer, MOI `PRS-P4-U002-MERGED` + `PRS-P4-U003` IN_PROGRESS fragments; MCE reconcile admission for platform tail on this PR; `ledger_base_sha` = PR base `origin/main` @ `bd97cd412badb35cdc8de9a2223d09841e81f7c3`.
 
+## T2 companion (shared-auth DI stubs)
+
+Grok finding `IR-P4003-T2-001` (HOLD): cross-module test stubs for `ProspectsResearchCsvImportPreviewService` in shared Master Admin HTTP specs. Coordinator-admitted companion — see [P4_U003_T2_DI_COMPANION_ADMISSION.md](P4_U003_T2_DI_COMPANION_ADMISSION.md) (§31 / SC-22 `#2906` class).
+
 ## Out of scope
 
-Confirm import (P4-005), entity resolution (P4-004+), export, frontend, deploy.
+Confirm import (P4-005), entity resolution (P4-004+), export, frontend, deploy, global `text/csv` body parser (`main.ts`).
 
 ## Validation (local)
 
