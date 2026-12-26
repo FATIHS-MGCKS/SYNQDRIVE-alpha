@@ -31,6 +31,7 @@ const noopCatalogAudit = {
 };
 const noopActivityLog = { findMasterCatalogEntityAuditTimeline: jest.fn() };
 import { ProspectsService } from '@modules/prospects/prospects.service';
+import { prospectsResearchCsvTemplateServiceProvider } from '@modules/prospects/prospects-research-csv-template.testing.stub';
 import { Roles } from '@shared/decorators/roles.decorator';
 import { MFA_ERROR } from '@modules/iam-mfa/iam-mfa.policy';
 import { installMfaEnforcedEnvForSuite } from '@shared/auth/testing/master-admin-mfa-http.integration.harness';
@@ -246,6 +247,7 @@ describe('Master admin privileged failure audit — HTTP security', () => {
           },
           { provide: IamMfaStepUpService, useValue: { validateGrant: jest.fn() } },
           { provide: ProspectsService, useValue: prospects },
+          prospectsResearchCsvTemplateServiceProvider,
           { provide: MasterCatalogAdminAuditService, useValue: noopCatalogAudit },
           { provide: ActivityLogService, useValue: noopActivityLog },
         ],
@@ -295,6 +297,7 @@ describe('Master admin privileged failure audit — HTTP security', () => {
           },
           { provide: IamMfaStepUpService, useValue: { validateGrant: jest.fn() } },
           { provide: ProspectsService, useValue: prospects },
+          prospectsResearchCsvTemplateServiceProvider,
           { provide: MasterCatalogAdminAuditService, useValue: noopCatalogAudit },
           { provide: ActivityLogService, useValue: noopActivityLog },
         ],
