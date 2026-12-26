@@ -62,3 +62,5 @@ export interface TenantInvoiceDetailDto extends TenantInvoiceListItemDto {
 export interface TenantInvoiceUrlDto {
   url: string;
 }
+
+/** CAT-04: tenant invoice mirror read DTOs exclude PAN/CVC and internal Stripe rows. */
