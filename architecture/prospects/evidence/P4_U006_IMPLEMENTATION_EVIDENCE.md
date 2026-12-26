@@ -39,7 +39,7 @@ node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only
 node architecture/scripts/moi/moi-ledger-render.mjs --write
 ```
 
-Reconcile admission: [`b77aeb51-8adc-4632-8862-5f312556d549.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/b77aeb51-8adc-4632-8862-5f312556d549.json) (`ledger_base_sha` = live PR base after rebase onto `origin/main`; `target_pull_request` = 2930).
+Reconcile admission: [`b77aeb51-8adc-4632-8862-5f312556d549.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/b77aeb51-8adc-4632-8862-5f312556d549.json) (`ledger_base_sha` = `ca7fffd950eb6516726e421ee6392bc4bb92e18d`; P5 rebase onto `origin/main`; `target_pull_request` = 2930).
 
 ## T2 companion (Grok HOLD remediation)
 
