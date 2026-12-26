@@ -127,6 +127,7 @@ import { PricebookMutationsDrainingGuard } from './pricebook-mutations-draining.
 import { PricebookMutationsDrainingExceptionFilter } from './pricebook-mutations-draining-exception.filter';
 import { PricebookMutationRoute } from './pricebook-mutations-draining.decorator';
 import { RequireBillingFinancialPermission } from './billing-permission.matrix';
+import { BillingFinancialPermissionGuard } from './billing-financial-permission.guard';
 import {
   getPricebookMutationsDrainingRetryAfterSeconds,
   isPricebookMutationsDrainingEnabled,
@@ -152,6 +153,7 @@ import { TenantBillableVehicleListQueryDto } from './dto/tenant-billing-tariff.d
 @UseGuards(
   RolesGuard,
   PermissionsGuard,
+  BillingFinancialPermissionGuard,
   MasterAdminMfaGuard,
   MasterBillingDelegateMfaGuard,
   PricebookMutationsDrainingGuard,

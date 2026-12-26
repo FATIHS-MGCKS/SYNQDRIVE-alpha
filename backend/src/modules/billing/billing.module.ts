@@ -11,6 +11,7 @@ import { SubscriptionScheduledPriceAssignmentExecutorService } from './subscript
 import { SubscriptionScheduledPriceAssignmentWorkerService } from './subscription-scheduled-price-assignment.worker.service';
 import { PricebookSafeDeleteRuntimeAttestationService } from './pricebook-safe-delete-runtime-attestation.service';
 import { PricebookMutationsDrainingGuard } from './pricebook-mutations-draining.guard';
+import { BillingFinancialPermissionGuard } from './billing-financial-permission.guard';
 import { BillingUsageService } from './billing-usage.service';
 import { BillingAuditService } from './billing-audit.service';
 import { BillableVehiclesService } from './billable-vehicles.service';
@@ -122,6 +123,7 @@ import { CommercialReadStateService } from './commercial-read-state.service';
     SubscriptionScheduledPriceAssignmentWorkerService,
     PricebookSafeDeleteRuntimeAttestationService,
     PricebookMutationsDrainingGuard,
+    BillingFinancialPermissionGuard,
     BillingUsageService,
     BillingAuditService,
     BillableVehiclesService,

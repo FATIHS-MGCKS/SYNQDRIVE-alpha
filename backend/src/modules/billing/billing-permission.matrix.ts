@@ -128,7 +128,7 @@ export const BILLING_FINANCIAL_PERMISSION_REQUIREMENTS: Readonly<
   },
 };
 
-/** Declares the billing IAM slug enforced on a handler (metadata for guards + matrix tests). */
+/** Declares the billing IAM slug enforced by `BillingFinancialPermissionGuard`. */
 export const RequireBillingFinancialPermission = (slug: BillingFinancialPermissionSlug) =>
   SetMetadata(BILLING_FINANCIAL_PERMISSION_KEY, slug);
 

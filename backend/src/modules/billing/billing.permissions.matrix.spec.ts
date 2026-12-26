@@ -28,6 +28,11 @@ import {
   resolveBillingFinancialPermissionRequirement,
   type BillingTenantCapability,
 } from './billing-permission.matrix';
+import {
+  assertBillingFinancialPermissionSlug,
+  BillingFinancialPermissionGuard,
+} from './billing-financial-permission.guard';
+import { MASTER_BILLING_PLATFORM_PERMISSION } from '@shared/decorators/require-master-billing.decorator';
 
 const CONTROLLER_PROTOTYPES = {
   BillingController: BillingController.prototype,
@@ -452,6 +457,128 @@ describe('Billing permissions matrix — canonical slug registry (SUB-P2-PR-015)
       }
     },
   );
+});
+
+describe('BillingFinancialPermissionGuard — request-path enforcement (IR-015-B1/B2)', () => {
+  const reflector = { getAllAndOverride: jest.fn() } as unknown as Reflector;
+  const prisma = { organizationMembership: { findFirst: jest.fn() } };
+  const platformPermissions = { hasActiveMasterBillingGrant: jest.fn() };
+  let guard: BillingFinancialPermissionGuard;
+
+  const buildCtx = (
+    handler: (...args: unknown[]) => unknown,
+    controllerClass: new (...args: unknown[]) => unknown,
+    user?: Record<string, unknown>,
+    orgId = 'org-a',
+  ) => ({
+    getHandler: () => handler,
+    getClass: () => controllerClass,
+    switchToHttp: () => ({
+      getRequest: () => ({
+        user,
+        params: { orgId },
+        query: {},
+      }),
+    }),
+  });
+
+  beforeEach(() => {
+    guard = new BillingFinancialPermissionGuard(
+      reflector,
+      prisma as never,
+      platformPermissions as never,
+    );
+    jest.clearAllMocks();
+  });
+
+  it('denies unknown financial permission slug on the request path', async () => {
+    (reflector.getAllAndOverride as jest.Mock).mockReturnValue('billing:not-a-real-slug');
+    await expect(
+      guard.canActivate(
+        buildCtx(
+          BillingController.prototype.createCustomerPortal,
+          BillingController,
+          { id: 'u1', platformRole: 'USER', organizationId: 'org-a' },
+        ) as never,
+      ),
+    ).rejects.toThrow(/Unknown billing financial permission/);
+  });
+
+  it('denies registered financial mutation when slug metadata is missing', async () => {
+    (reflector.getAllAndOverride as jest.Mock).mockReturnValue(undefined);
+    await expect(
+      guard.canActivate(
+        buildCtx(
+          BillingController.prototype.createCustomerPortal,
+          BillingController,
+          { id: 'u1', platformRole: 'USER', organizationId: 'org-a' },
+        ) as never,
+      ),
+    ).rejects.toThrow(/not configured for route/);
+  });
+
+  it('passes through non-mutation routes without slug metadata', async () => {
+    (reflector.getAllAndOverride as jest.Mock).mockReturnValue(undefined);
+    await expect(
+      guard.canActivate(
+        buildCtx(
+          BillingController.prototype.getBillingSummary,
+          BillingController,
+          { id: 'u1', platformRole: 'USER', organizationId: 'org-a' },
+        ) as never,
+      ),
+    ).resolves.toBe(true);
+  });
+
+  it('denies tenant worker for billing:write slug via guard', async () => {
+    (reflector.getAllAndOverride as jest.Mock).mockReturnValue('billing:write');
+    prisma.organizationMembership.findFirst.mockResolvedValue({
+      role: 'WORKER',
+      permissions: normalizeMembershipPermissions(templateByKey('employee').permissions),
+    });
+
+    await expect(
+      guard.canActivate(
+        buildCtx(
+          BillingController.prototype.createCustomerPortal,
+          BillingController,
+          { id: 'worker-1', platformRole: 'USER', organizationId: 'org-a' },
+        ) as never,
+      ),
+    ).rejects.toThrow(/Missing billing financial permission/);
+  });
+
+  it('denies master-billing delegate on billing:pricing:write (delegate not allowed)', async () => {
+    await expect(
+      assertBillingFinancialPermissionSlug(
+        'billing:pricing:write',
+        {
+          id: 'delegate-1',
+          platformRole: 'USER',
+          platformPermissions: [MASTER_BILLING_PLATFORM_PERMISSION],
+        },
+        {},
+        prisma as never,
+        { hasActiveMasterBillingGrant: jest.fn().mockResolvedValue(true) },
+      ),
+    ).rejects.toThrow(/Master administrator required/);
+  });
+
+  it('allows master-billing delegate on billing:contract:write when grant + JWT claim present', async () => {
+    await expect(
+      assertBillingFinancialPermissionSlug(
+        'billing:contract:write',
+        {
+          id: 'delegate-1',
+          platformRole: 'USER',
+          platformPermissions: [MASTER_BILLING_PLATFORM_PERMISSION],
+        },
+        {},
+        prisma as never,
+        { hasActiveMasterBillingGrant: jest.fn().mockResolvedValue(true) },
+      ),
+    ).resolves.toBeUndefined();
+  });
 });
 
 describe('Billing permissions matrix — payment action mapping', () => {

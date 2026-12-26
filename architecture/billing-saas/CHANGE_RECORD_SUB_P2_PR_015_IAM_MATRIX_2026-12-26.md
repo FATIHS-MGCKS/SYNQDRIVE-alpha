@@ -11,9 +11,10 @@
 
 ## Change
 
-- New `backend/src/modules/billing/billing-permission.matrix.ts` — slug registry, fail-closed resolver, route bindings, `@RequireBillingFinancialPermission` metadata decorator.
-- Wired billing IAM slugs on financial mutation handlers in `billing.controller.ts`, `master-subscription.controller.ts`, `stripe-catalog-mapping.controller.ts`.
-- Extended `billing.permissions.matrix.spec.ts` — per-route slug/guard regression for all financial mutations; unknown slug denial.
+- `backend/src/modules/billing/billing-permission.matrix.ts` — slug registry, fail-closed resolver, route bindings, `@RequireBillingFinancialPermission`.
+- `backend/src/modules/billing/billing-financial-permission.guard.ts` — `BillingFinancialPermissionGuard` reads slug metadata on the HTTP request path (unknown/missing slug deny; delegate pricebook deny).
+- Wired guard + slug metadata on `billing.controller.ts`, `master-subscription.controller.ts`, `stripe-catalog-mapping.controller.ts`; provider in `billing.module.ts`.
+- `billing.permissions.matrix.spec.ts` — metadata alignment plus guard request-path denial tests (IR-015-B1/B2).
 
 ## Why
 

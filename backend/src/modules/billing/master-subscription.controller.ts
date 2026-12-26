@@ -42,6 +42,7 @@ import { MasterBillingDelegateMfaGuard } from '@shared/auth/master-billing-deleg
 import { RequireMasterAdminMfa } from '@shared/decorators/require-master-admin-mfa.decorator';
 import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
 import { RequireBillingFinancialPermission } from './billing-permission.matrix';
+import { BillingFinancialPermissionGuard } from './billing-financial-permission.guard';
 
 @Controller('admin/billing/organizations/:orgId/subscription')
 @UseGuards(
@@ -50,6 +51,7 @@ import { RequireBillingFinancialPermission } from './billing-permission.matrix';
   MasterBillingGuard,
   MasterAdminMfaGuard,
   MasterBillingDelegateMfaGuard,
+  BillingFinancialPermissionGuard,
 )
 @RequireMasterBilling()
 @RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_SUBSCRIPTION)
