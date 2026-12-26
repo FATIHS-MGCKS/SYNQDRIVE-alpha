@@ -3,6 +3,7 @@ import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
 import { ProspectsResearchCsvParseService } from './prospects-research-csv-parse.service';
 import { ProspectsResearchCsvImportPreviewService } from './prospects-research-csv-import-preview.service';
+import { ProspectsEntityResolutionService } from './prospects-entity-resolution.service';
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
 import {
   ImportProspectsValidationPipe,
@@ -17,10 +18,15 @@ import {
     ProspectsResearchCsvTemplateService,
     ProspectsResearchCsvParseService,
     ProspectsResearchCsvImportPreviewService,
+    ProspectsEntityResolutionService,
     ImportProspectsValidationPipe,
     ProspectImportCrmGuardPipe,
     ProspectUpdateCrmGuardPipe,
   ],
-  exports: [ProspectsService, ProspectsResearchCsvParseService],
+  exports: [
+    ProspectsService,
+    ProspectsResearchCsvParseService,
+    ProspectsEntityResolutionService,
+  ],
 })
 export class ProspectsModule {}

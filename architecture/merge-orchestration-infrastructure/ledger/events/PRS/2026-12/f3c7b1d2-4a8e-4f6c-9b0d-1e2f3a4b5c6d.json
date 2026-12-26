@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f3c7b1d2-4a8e-4f6c-9b0d-1e2f3a4b5c6d",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-26T12:05:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P4-U004",
+      "2026-12-26",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P4-004**; deterministic entity resolution service (no Prisma); branch `cursor/prs-u-p4-004-entity-resolution-3239` base `6ebc1d5574445ec8d6ce655c906d1c4ff05acad1`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "ProspectsEntityResolutionService · normalization helpers · MATCH_* / BLOCKED_SUPPRESSION · U003-MERGED ledger fold in same PR",
+      "[`P4_U004_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P4_U004_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P4-005 confirm import transaction (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P4_U004_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/ENTITY_RESOLUTION_CONTRACT.md",
+    "backend/src/modules/prospects/prospects-entity-resolution.service.ts"
+  ]
+}
