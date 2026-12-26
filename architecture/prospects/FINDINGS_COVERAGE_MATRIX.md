@@ -15,7 +15,7 @@
 | F-008 | NEG | HIGH | OD-002,014 | Server CSV parser | P4 | Round-trip DV-002 |
 | F-009 | NEG | HIGH | OD-003,002 | Full field mapping | P3/P4 | Matrix conformance tests |
 | F-010 | NEG | HIGH | OD-006 | Routable detail | P5 | Playwright deep link |
-| F-011 | NEG | HIGH | OD-007 | Conversion saga | P7 | Integration w/ Organizations |
+| F-011 | NEG | HIGH | OD-007 | Conversion saga | P7 | **Partial (P3-011):** unsafe Prisma bypass removed · `501 PRS_CONVERSION_DEFERRED_P7` on live convert route · **Remainder:** PRS-U-P7-001 saga + Organizations integration tests |
 | F-012 | NEG | MED | OD-001 | KPI honesty | P5 | Dashboard test |
 | F-013 | NEG | MED | OD-011,014 | Retention on delete | P7 | Retention tests |
 | F-014 | NEG | MED | OD-001 | Error states | P5 | UI tests |

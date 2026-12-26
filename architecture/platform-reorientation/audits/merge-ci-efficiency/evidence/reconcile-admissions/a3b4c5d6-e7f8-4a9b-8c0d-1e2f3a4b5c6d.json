@@ -1,0 +1,11 @@
+{
+  "schema": "mce.ledger.reconcile.admission.v2",
+  "operation": "MCE_LEDGER_RECONCILE",
+  "authorized": true,
+  "admission_id": "a3b4c5d6-e7f8-4a9b-8c0d-1e2f3a4b5c6d",
+  "target_pull_request": 2917,
+  "ledger_base_sha": "1c735a083e4a493d84545dcbb338a14fa3b1becf",
+  "issued_at": "2026-12-26T00:35:00Z",
+  "reason": "PRS-U-P3-012: U011 post-merge MOI milestones (PRS-P3-U011-MERGED, PRS-P3-U012) + render deferred U010/U011 rows from #2916; base main @ 1c735a083 (#2912 merge atop #2916)",
+  "coordinator_workstream": "PRS"
+}
