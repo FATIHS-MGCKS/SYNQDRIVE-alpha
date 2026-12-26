@@ -76,7 +76,21 @@ Live behavior after PRS-U-P4-001 — per [`CSV_RESEARCH_CONTRACT_V1.md`](CSV_RES
 | Service | `ProspectsResearchCsvParseService` (`prospects-research-csv-parse.service.ts`) |
 | Contract | [`CSV_RESEARCH_CONTRACT_V1.md`](CSV_RESEARCH_CONTRACT_V1.md) parser normalization + [`fixtures/research-schema.v1.json`](fixtures/research-schema.v1.json) |
 | Output | Structured header warnings/errors + per-row `normalized` payload and `PRS_CSV_*` validation issues |
-| Consumers | P4-003 `POST …/import/preview` (future); exported from `ProspectsModule` |
+| Consumers | P4-003 `POST …/import/preview` (**implemented**); exported from `ProspectsModule` |
 | Tests | `prospects-research-csv-parse.service.spec.ts` (valid/invalid/header/column fixtures) |
 
-**P1 (remainder):** CSV spec HTTP, preview, confirm, export, and AI routes — documentation only until implemented.
+## Implemented CSV import preview (P4-003)
+
+Live behavior after PRS-U-P4-003 — per [`IMPORT_SYNCHRONIZATION_CONTRACT.md`](IMPORT_SYNCHRONIZATION_CONTRACT.md) preview stage (parse/validate only; **no** canonical mutation).
+
+| Item | Value |
+|------|-------|
+| Route | `POST /api/v1/admin/prospects/import/preview` |
+| AuthZ | `MASTER_PROSPECTS_IMPORT` · guards consistent with template route (no mutation MFA step-up) |
+| Upload | Multipart `file` or raw UTF-8 `text/csv` body |
+| Response | JSON: `previewId`, `revisionToken`, `contractVersion`, `delimiter`, `summary`, `header` (errors/warnings), `rows` (normalized + per-row errors), `batchErrors`; `CRM_FIELD_PROTECTED` for CRM columns in file |
+| Storage | In-memory preview cache (24h TTL) for P4-005 confirm handoff — **no** Prisma writes in P4-003 |
+| Limits | 10 MiB file · 500 data rows (contract defaults) |
+| Tests | `prospects-research-csv-import-preview.service.spec.ts`; `prospects-import-preview.http-security.spec.ts` |
+
+**P1 (remainder):** CSV spec HTTP, confirm, export, and AI routes — documentation only until implemented.

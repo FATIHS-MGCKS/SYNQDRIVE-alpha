@@ -15,7 +15,10 @@ import { GlobalExceptionFilter } from '@shared/filters/global-exception.filter';
 import { createMasterAdminAuthGuard } from '@shared/auth/testing/master-admin-mfa-http.integration.harness';
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
-import { prospectsResearchCsvTemplateServiceProvider } from './prospects-research-csv-template.testing.stub';
+import {
+  prospectsResearchCsvImportPreviewServiceProvider,
+  prospectsResearchCsvTemplateServiceProvider,
+} from './prospects-research-csv-template.testing.stub';
 
 describe('ProspectsController — research snapshot catalog audit HTTP', () => {
   const prospectId = '11111111-1111-1111-1111-111111111111';
@@ -77,6 +80,7 @@ describe('ProspectsController — research snapshot catalog audit HTTP', () => {
         { provide: MasterAdminAuditService, useValue: masterAdminAudit },
         { provide: ProspectsService, useValue: prospects },
         prospectsResearchCsvTemplateServiceProvider,
+        prospectsResearchCsvImportPreviewServiceProvider,
         { provide: ActivityLogService, useValue: activityLog },
         MasterAdminPrivilegedAuditInterceptor,
         GlobalExceptionFilter,

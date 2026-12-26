@@ -102,6 +102,11 @@ async function bootstrap() {
   };
   app.useBodyParser('json', { limit: bodyLimit, verify: captureRawBody });
   app.useBodyParser('urlencoded', { limit: bodyLimit, extended: true, verify: captureRawBody });
+  app.useBodyParser('text', {
+    limit: bodyLimit,
+    type: ['text/csv', 'text/plain'],
+    verify: captureRawBody,
+  });
 
   // CORS: explicit allowlist from config — no wildcard origin
   const allowedOrigins = configService.get<string[]>('app.corsOrigins', []);

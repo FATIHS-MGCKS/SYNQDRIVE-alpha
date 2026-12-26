@@ -57,7 +57,7 @@ Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FIN
 | Tasks / reminders | `nextAction` string (UI only) | None |
 | Assignment | `assignedTo` (UI only) | None |
 | Suppression / lost reasons | UI “Not Interested” | `LOST` status only |
-| Duplicate prevention | Import preview fiction | None on import |
+| Duplicate prevention | Import preview fiction (UI) | `POST …/import/preview` parse-only API on backend (P4-003); no confirm/entity resolution yet |
 | Conversion | UI toast points to Organizations | P7-deferred stub (PRS-OD-007 / PRS-U-P7-001) |
 
 ## P0 verdict

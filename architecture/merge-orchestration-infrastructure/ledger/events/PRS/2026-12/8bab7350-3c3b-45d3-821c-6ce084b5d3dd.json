@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "8bab7350-3c3b-45d3-821c-6ce084b5d3dd",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-26T08:45:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P4-U003",
+      "2026-12-26",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P4-003**; `POST /admin/prospects/import/preview` parse-only (no Prisma); branch `cursor/prs-u-p4-003-preview-8b9a` base `bd97cd412badb35cdc8de9a2223d09841e81f7c3`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "ProspectsResearchCsvImportPreviewService · CRM_FIELD_PROTECTED · in-memory previewId/revisionToken · U002-MERGED ledger fold in same PR",
+      "[`P4_U003_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P4_U003_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P4-004 entity resolution engine (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P4_U003_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/API_CONTRACT.md",
+    "architecture/prospects/IMPORT_SYNCHRONIZATION_CONTRACT.md",
+    "backend/src/modules/prospects/prospects-research-csv-import-preview.service.ts"
+  ]
+}

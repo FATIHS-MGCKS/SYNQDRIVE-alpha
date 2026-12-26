@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "7d5f685d-12cf-4645-b3c3-9c9dbff54280",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-26T08:40:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P4-U002-MERGED",
+      "2026-12-26",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2924](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2924)",
+      "unit **PRS-U-P4-002**; CSV parser + 46-col validator; merge `bd97cd412badb35cdc8de9a2223d09841e81f7c3`; PR HEAD `7d38e0d51ab7a4a8fceaf89dbc9932a706638031`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "ProspectsResearchCsvParseService · JSON Schema validation · U001-MERGED ledger fold in #2924",
+      "[`P4_U002_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P4_U002_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 PASS (Library; §30.7 https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2924#issuecomment-8088741243)",
+      "PRS-U-P4-003 import preview HTTP (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P4_U002_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/CSV_RESEARCH_CONTRACT_V1.md",
+    "backend/src/modules/prospects/prospects-research-csv-parse.service.ts"
+  ]
+}

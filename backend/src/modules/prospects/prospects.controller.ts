@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -9,12 +10,16 @@ import {
   Post,
   Query,
   Req,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
   UsePipes,
   ValidationPipe,
   Header,
   StreamableFile,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
 import { ProspectsService } from './prospects.service';
 import { MasterAdminMfaGuard } from '@shared/auth/master-admin-mfa.guard';
 import { MasterProspectsPermissionGuard } from '@shared/auth/master-prospects-permission.guard';
@@ -49,6 +54,8 @@ import { PaginationParams } from '@shared/utils/pagination';
 import { PRS_RESEARCH_CSV_CONTRACT_VERSION } from './prospect-legacy-row-mapper';
 import { PRS_RESEARCH_CSV_TEMPLATE_DOWNLOAD_FILENAME } from './prospects-research-csv-template.constants';
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
+import { ProspectsResearchCsvImportPreviewService } from './prospects-research-csv-import-preview.service';
+import { PRS_RESEARCH_CSV_PREVIEW_MAX_BYTES } from './prospects-research-csv-import-preview.constants';
 
 type AuthedRequest = CatalogAdminAuditRequest;
 
@@ -62,6 +69,7 @@ export class ProspectsController {
     private readonly catalogAudit: MasterCatalogAdminAuditService,
     private readonly activityLogService: ActivityLogService,
     private readonly researchCsvTemplate: ProspectsResearchCsvTemplateService,
+    private readonly researchCsvImportPreview: ProspectsResearchCsvImportPreviewService,
   ) {}
 
   @Get()
@@ -69,6 +77,23 @@ export class ProspectsController {
   @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
   async findAll(@Query() query: ListProspectsQueryDto) {
     return this.prospectsService.listAdmin(query);
+  }
+
+  @Post('import/preview')
+  @RequireMasterProspectsPermission(P.IMPORT)
+  @Header('X-SynqDrive-Contract-Version', PRS_RESEARCH_CSV_CONTRACT_VERSION)
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: memoryStorage(),
+      limits: { fileSize: PRS_RESEARCH_CSV_PREVIEW_MAX_BYTES },
+    }),
+  )
+  previewResearchCsvImport(
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Req() req: AuthedRequest & { body: unknown; rawBody?: Buffer },
+  ) {
+    const csvUtf8 = resolveResearchCsvUploadUtf8(file, req);
+    return this.researchCsvImportPreview.previewUtf8(csvUtf8);
   }
 
   @Post('import')
@@ -440,4 +465,25 @@ export class ProspectsController {
     });
     return rejected;
   }
+}
+
+function resolveResearchCsvUploadUtf8(
+  file: Express.Multer.File | undefined,
+  req: { body: unknown; rawBody?: Buffer },
+): string {
+  if (file?.buffer) {
+    return file.buffer.toString('utf8');
+  }
+  if (typeof req.body === 'string' && req.body.trim().length > 0) {
+    return req.body;
+  }
+  if (Buffer.isBuffer(req.body) && req.body.length > 0) {
+    return req.body.toString('utf8');
+  }
+  if (Buffer.isBuffer(req.rawBody) && req.rawBody.length > 0) {
+    return req.rawBody.toString('utf8');
+  }
+  throw new BadRequestException(
+    'Research CSV required: multipart field "file" or raw UTF-8 body (text/csv)',
+  );
 }

@@ -12,7 +12,10 @@ import { GlobalExceptionFilter } from '@shared/filters/global-exception.filter';
 import { createMasterAdminAuthGuard } from '@shared/auth/testing/master-admin-mfa-http.integration.harness';
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
-import { prospectsResearchCsvTemplateServiceProvider } from './prospects-research-csv-template.testing.stub';
+import {
+  prospectsResearchCsvImportPreviewServiceProvider,
+  prospectsResearchCsvTemplateServiceProvider,
+} from './prospects-research-csv-template.testing.stub';
 
 describe('ProspectsController — catalog activity timeline HTTP', () => {
   const prospectId = '11111111-1111-1111-1111-111111111111';
@@ -61,6 +64,7 @@ describe('ProspectsController — catalog activity timeline HTTP', () => {
         { provide: MasterAdminAuditService, useValue: { record: jest.fn() } },
         { provide: ProspectsService, useValue: prospects },
         prospectsResearchCsvTemplateServiceProvider,
+        prospectsResearchCsvImportPreviewServiceProvider,
         { provide: ActivityLogService, useValue: activityLogService },
         GlobalExceptionFilter,
         { provide: APP_FILTER, useClass: GlobalExceptionFilter },
