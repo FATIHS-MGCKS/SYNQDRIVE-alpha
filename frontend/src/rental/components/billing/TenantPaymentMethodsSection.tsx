@@ -1,4 +1,8 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '../../../components/ui/button';
+import { useLanguage } from '../../../i18n/LanguageContext';
+import { api, getErrorMessage } from '../../../lib/api';
+import { useRentalOrg } from '../../RentalContext';
 import type { TenantPaymentMethodDto } from '../../types/billing.types';
 import type { BillingStripeUiState } from './billing-stripe-ui';
 import {
@@ -13,6 +17,126 @@ import {
   stripeStateTone,
 } from './billing-stripe-ui';
 import { Icon } from '../ui/Icon';
+
+/** SUB-P2-PR-043: refresh bus for BillingTab listeners (SUB-P2-PR-045+). */
+export const TENANT_PAYMENT_METHODS_REFRESH_EVENT = 'synqdrive:tenant-payment-methods-refresh';
+
+export function requestTenantPaymentMethodsRefresh(detail?: {
+  orgId?: string;
+  reason?: 'portal_return' | 'mutation';
+}): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent(TENANT_PAYMENT_METHODS_REFRESH_EVENT, {
+      detail,
+    }),
+  );
+}
+
+const TENANT_BILLING_PORTAL_PENDING_KEY = 'synqdrive:tenant-billing-portal-pending';
+
+type TenantBillingPortalIntent = 'add_payment_method' | 'manage_in_portal';
+
+interface TenantBillingPortalPendingState {
+  orgId: string;
+  intent: TenantBillingPortalIntent;
+  startedAt: string;
+}
+
+function buildTenantPaymentMethodPortalReturnUrl(origin?: string, pathname?: string): string {
+  const safeOrigin =
+    origin ?? (typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
+  const safePath =
+    pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/rental/settings');
+  const params = new URLSearchParams();
+  params.set('settingsTab', 'billing');
+  params.set('billingSubTab', 'payment-method');
+  return `${safeOrigin}${safePath}?${params.toString()}`;
+}
+
+function markTenantBillingPortalPending(state: TenantBillingPortalPendingState): void {
+  if (typeof sessionStorage === 'undefined') return;
+  sessionStorage.setItem(TENANT_BILLING_PORTAL_PENDING_KEY, JSON.stringify(state));
+}
+
+export function consumeTenantBillingPortalReturn(
+  orgId: string | undefined,
+): TenantBillingPortalPendingState | null {
+  if (!orgId || typeof sessionStorage === 'undefined') return null;
+  const raw = sessionStorage.getItem(TENANT_BILLING_PORTAL_PENDING_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as TenantBillingPortalPendingState;
+    if (parsed.orgId !== orgId) return null;
+    sessionStorage.removeItem(TENANT_BILLING_PORTAL_PENDING_KEY);
+    return parsed;
+  } catch {
+    sessionStorage.removeItem(TENANT_BILLING_PORTAL_PENDING_KEY);
+    return null;
+  }
+}
+
+/** Customer Portal only — no SetupIntent (STI / CAT-03). */
+export function useTenantBillingPortal(orgId: string | undefined, enabled: boolean) {
+  const { t } = useLanguage();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const openPortal = useCallback(
+    async (intent: TenantBillingPortalIntent) => {
+      if (!orgId || !enabled) return;
+      setLoading(true);
+      setError(null);
+      try {
+        const returnUrl = buildTenantPaymentMethodPortalReturnUrl();
+        markTenantBillingPortalPending({
+          orgId,
+          intent,
+          startedAt: new Date().toISOString(),
+        });
+        const res = (await api.billing.orgStripeCustomerPortal(orgId, returnUrl)) as {
+          url?: string;
+        };
+        if (res?.url) {
+          window.location.assign(res.url);
+          return;
+        }
+        setError(t('tenantBilling.paymentMethod.error.portalOpenFailed'));
+      } catch (caught) {
+        const msg = getErrorMessage(caught, '');
+        const lower = msg.toLowerCase();
+        if (
+          lower.includes('not_configured') ||
+          lower.includes('not configured') ||
+          lower.includes('501')
+        ) {
+          setError(t('tenantBilling.paymentMethod.error.portalNotConfigured'));
+        } else {
+          setError(t('tenantBilling.paymentMethod.error.portalOpenFailed'));
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [enabled, orgId, t],
+  );
+
+  const openForAddPaymentMethod = useCallback(() => openPortal('add_payment_method'), [openPortal]);
+  const openCustomerPortal = useCallback(() => openPortal('manage_in_portal'), [openPortal]);
+
+  const notifyPortalReturn = useCallback(() => {
+    requestTenantPaymentMethodsRefresh({ orgId, reason: 'portal_return' });
+  }, [orgId]);
+
+  return {
+    loading,
+    error,
+    clearError: () => setError(null),
+    openForAddPaymentMethod,
+    openCustomerPortal,
+    notifyPortalReturn,
+  };
+}
 
 interface TenantPaymentMethodsSectionProps {
   paymentMethods: TenantPaymentMethodDto[];
@@ -41,7 +165,41 @@ export function TenantPaymentMethodsSection({
   onSetDefault,
   onDetach,
 }: TenantPaymentMethodsSectionProps) {
+  const { orgId } = useRentalOrg();
+  const {
+    loading: orchestratedPortalLoading,
+    error: orchestratedPortalError,
+    openForAddPaymentMethod,
+    openCustomerPortal,
+    notifyPortalReturn,
+  } = useTenantBillingPortal(orgId, canUseStripePayments && canWrite);
+
+  useEffect(() => {
+    const pending = consumeTenantBillingPortalReturn(orgId);
+    if (!pending) return;
+    notifyPortalReturn();
+  }, [notifyPortalReturn, orgId]);
+
   const defaultMethod = paymentMethods.find((method) => method.isDefault) ?? null;
+
+  const integratedManagementActive = paymentMethods.length > 0;
+
+  const portalBusy = portalLoading || orchestratedPortalLoading;
+  const portalFailure = portalError ?? orchestratedPortalError;
+
+  const handleAddPaymentMethod = useMemo(() => {
+    if (orgId && canUseStripePayments && canWrite) {
+      return () => void openForAddPaymentMethod();
+    }
+    return onOpenPortal;
+  }, [canUseStripePayments, canWrite, onOpenPortal, openForAddPaymentMethod, orgId]);
+
+  const handleManageInPortal = useMemo(() => {
+    if (orgId && canUseStripePayments && canWrite) {
+      return () => void openCustomerPortal();
+    }
+    return onOpenPortal;
+  }, [canUseStripePayments, canWrite, onOpenPortal, openCustomerPortal, orgId]);
 
   return (
     <div className="space-y-4" data-testid="tenant-payment-methods-section">
@@ -86,10 +244,10 @@ export function TenantPaymentMethodsSection({
                 variant="default"
                 size="sm"
                 className="mt-4"
-                disabled={portalLoading}
-                onClick={onOpenPortal}
+                disabled={portalBusy}
+                onClick={handleAddPaymentMethod}
               >
-                {portalLoading ? 'Wird geöffnet…' : 'Zahlungsmethode hinzufügen'}
+                {portalBusy ? 'Wird geöffnet…' : 'Zahlungsmethode hinzufügen'}
               </Button>
             ) : null}
           </div>
@@ -159,26 +317,28 @@ export function TenantPaymentMethodsSection({
           </div>
         )}
 
-        {canWrite && canUseStripePayments && paymentMethods.length > 0 ? (
-          <div className="flex flex-wrap gap-2 mt-4">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={portalLoading}
-              onClick={onOpenPortal}
-            >
-              {portalLoading ? 'Wird geöffnet…' : 'Zahlungsmethode hinzufügen'}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={portalLoading}
-              onClick={onOpenPortal}
-            >
-              {portalLoading ? 'Wird geöffnet…' : 'Kundenportal öffnen'}
-            </Button>
+        {canWrite && canUseStripePayments && integratedManagementActive ? (
+          <div className="mt-4">
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={portalBusy}
+                onClick={handleAddPaymentMethod}
+              >
+                {portalBusy ? 'Wird geöffnet…' : 'Zahlungsmethode hinzufügen'}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={portalBusy}
+                onClick={handleManageInPortal}
+              >
+                {portalBusy ? 'Wird geöffnet…' : 'Kundenportal öffnen'}
+              </Button>
+            </div>
           </div>
         ) : null}
 
@@ -187,9 +347,9 @@ export function TenantPaymentMethodsSection({
             {actionError}
           </p>
         ) : null}
-        {portalError ? (
+        {portalFailure ? (
           <p className="mt-3 text-[12px] text-destructive" role="alert">
-            {portalError}
+            {portalFailure}
           </p>
         ) : null}
       </div>
