@@ -20,6 +20,7 @@ import {
 } from './dto';
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
+import { prospectsResearchCsvTemplateServiceProvider } from './prospects-research-csv-template.testing.stub';
 
 describe('ProspectsController — catalog semantic admin audit HTTP', () => {
   const prospectId = '11111111-1111-1111-1111-111111111111';
@@ -59,6 +60,7 @@ describe('ProspectsController — catalog semantic admin audit HTTP', () => {
         MasterCatalogAdminAuditService,
         { provide: MasterAdminAuditService, useValue: masterAdminAudit },
         { provide: ProspectsService, useValue: prospects },
+        prospectsResearchCsvTemplateServiceProvider,
         {
           provide: ActivityLogService,
           useValue: { findMasterCatalogEntityAuditTimeline: jest.fn() },

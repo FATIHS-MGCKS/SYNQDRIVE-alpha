@@ -1,0 +1,11 @@
+{
+  "schema": "mce.ledger.reconcile.admission.v2",
+  "operation": "MCE_LEDGER_RECONCILE",
+  "authorized": true,
+  "admission_id": "22adcf4e-6a46-4397-8d23-a728b45323a7",
+  "target_pull_request": 2919,
+  "ledger_base_sha": "2bacbc661a72de55b840b15237a7022ade5c31ec",
+  "issued_at": "2026-12-26T04:55:00Z",
+  "reason": "PRS-U-P4-001: U012-MERGED + P4-U001 IN_PROGRESS MOI milestones (4f2faadb, b6ef83ed) + moi-ledger-render; PR rebased onto live main @ 2bacbc661 (#2921 atop #2918/#2917); supervisor P5 ledger_base_sha safeguard",
+  "coordinator_workstream": "PRS"
+}

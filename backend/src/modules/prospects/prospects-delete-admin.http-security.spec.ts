@@ -22,6 +22,7 @@ import {
 } from '@shared/auth/testing/master-admin-mfa-http.integration.harness';
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
+import { prospectsResearchCsvTemplateServiceProvider } from './prospects-research-csv-template.testing.stub';
 
 describe('ProspectsController — DELETE admin archive HTTP security', () => {
   const prospectId = '11111111-1111-1111-1111-111111111111';
@@ -54,6 +55,7 @@ describe('ProspectsController — DELETE admin archive HTTP security', () => {
         MasterCatalogAdminAuditService,
         { provide: MasterAdminAuditService, useValue: masterAdminAudit },
         { provide: ProspectsService, useValue: prospects },
+        prospectsResearchCsvTemplateServiceProvider,
         {
           provide: ActivityLogService,
           useValue: { findMasterCatalogEntityAuditTimeline: jest.fn() },
@@ -143,6 +145,7 @@ describe('ProspectsController — DELETE MFA step-up', () => {
           useValue: { hasActiveGrant: jest.fn().mockResolvedValue(false) },
         },
         { provide: ProspectsService, useValue: prospects },
+        prospectsResearchCsvTemplateServiceProvider,
         { provide: MasterCatalogAdminAuditService, useValue: { recordMutation: jest.fn() } },
         {
           provide: ActivityLogService,
