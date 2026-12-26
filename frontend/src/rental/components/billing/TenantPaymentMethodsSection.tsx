@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '../../../components/ui/button';
+import { useLanguage } from '../../../i18n/LanguageContext';
 import { api, getErrorMessage } from '../../../lib/api';
 import { useRentalOrg } from '../../RentalContext';
 import type { TenantPaymentMethodDto } from '../../types/billing.types';
@@ -75,20 +76,9 @@ export function consumeTenantBillingPortalReturn(
   }
 }
 
-function mapPortalOpenError(message: string): string {
-  const lower = message.toLowerCase();
-  if (
-    lower.includes('not_configured') ||
-    lower.includes('not configured') ||
-    lower.includes('501')
-  ) {
-    return 'Stripe-Zahlungen sind derzeit nicht verfügbar.';
-  }
-  return 'Das Zahlungsportal konnte nicht geöffnet werden.';
-}
-
 /** Customer Portal only — no SetupIntent (STI / CAT-03). */
 export function useTenantBillingPortal(orgId: string | undefined, enabled: boolean) {
+  const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -111,14 +101,24 @@ export function useTenantBillingPortal(orgId: string | undefined, enabled: boole
           window.location.assign(res.url);
           return;
         }
-        setError('Das Zahlungsportal konnte nicht geöffnet werden.');
+        setError(t('tenantBilling.paymentMethod.error.portalOpenFailed'));
       } catch (caught) {
-        setError(mapPortalOpenError(getErrorMessage(caught, '')));
+        const msg = getErrorMessage(caught, '');
+        const lower = msg.toLowerCase();
+        if (
+          lower.includes('not_configured') ||
+          lower.includes('not configured') ||
+          lower.includes('501')
+        ) {
+          setError(t('tenantBilling.paymentMethod.error.portalNotConfigured'));
+        } else {
+          setError(t('tenantBilling.paymentMethod.error.portalOpenFailed'));
+        }
       } finally {
         setLoading(false);
       }
     },
-    [enabled, orgId],
+    [enabled, orgId, t],
   );
 
   const openForAddPaymentMethod = useCallback(() => openPortal('add_payment_method'), [openPortal]);
@@ -173,21 +173,11 @@ export function TenantPaymentMethodsSection({
     openCustomerPortal,
     notifyPortalReturn,
   } = useTenantBillingPortal(orgId, canUseStripePayments && canWrite);
-  const [portalReturnNotice, setPortalReturnNotice] = useState<string | null>(null);
 
   useEffect(() => {
     const pending = consumeTenantBillingPortalReturn(orgId);
     if (!pending) return;
     notifyPortalReturn();
-    if (pending.intent === 'add_payment_method') {
-      setPortalReturnNotice(
-        'Sie sind aus dem Zahlungsportal zurückgekehrt. Nutzen Sie „Aktualisieren“, um neue Zahlungsmethoden zu laden.',
-      );
-      return;
-    }
-    setPortalReturnNotice(
-      'Sie sind aus dem Kundenportal zurückgekehrt. Nutzen Sie „Aktualisieren“, um Änderungen zu laden.',
-    );
   }, [notifyPortalReturn, orgId]);
 
   const defaultMethod = paymentMethods.find((method) => method.isDefault) ?? null;
@@ -229,16 +219,6 @@ export function TenantPaymentMethodsSection({
             </span>
           ) : null}
         </div>
-
-        {portalReturnNotice ? (
-          <div
-            className="rounded-xl border border-border/60 bg-muted/20 px-3.5 py-3 mb-4 text-[12px] text-foreground"
-            role="status"
-            data-testid="tenant-payment-methods-portal-return-notice"
-          >
-            {portalReturnNotice}
-          </div>
-        ) : null}
 
         {stripeState === 'not_configured' ? (
           <div
@@ -338,11 +318,7 @@ export function TenantPaymentMethodsSection({
         )}
 
         {canWrite && canUseStripePayments && integratedManagementActive ? (
-          <div className="mt-4 space-y-3">
-            <p className="text-[11px] text-muted-foreground">
-              Standard und Entfernen direkt hier. Neue Karte oder SEPA über das sichere Portal — oder
-              alle Abo-Zahlungsdetails im Kundenportal verwalten.
-            </p>
+          <div className="mt-4">
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
