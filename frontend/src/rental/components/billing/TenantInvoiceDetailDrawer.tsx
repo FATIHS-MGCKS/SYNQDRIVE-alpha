@@ -1,7 +1,7 @@
 import { DetailDrawer } from '../../../components/patterns/detail-drawer';
 import { Button } from '../../../components/ui/button';
 import { ErrorState } from '../../../components/patterns/states';
-import { useLanguage } from '../../../i18n/LanguageContext';
+import { useLanguage, type TranslationKey } from '../../../i18n/LanguageContext';
 import type { TenantInvoiceListItemDto } from '../../types/billing.types';
 import { formatDateDe } from './billing.utils';
 import {
@@ -25,7 +25,7 @@ interface TenantInvoiceDetailDrawerProps {
   onManagePaymentMethod?: () => void;
 }
 
-const PAYMENT_STATUS_I18N: Record<string, string> = {
+const PAYMENT_STATUS_I18N: Record<string, TranslationKey> = {
   PENDING: 'tenantBilling.invoices.paymentStatus.pending',
   SUCCEEDED: 'tenantBilling.invoices.paymentStatus.succeeded',
   FAILED: 'tenantBilling.invoices.paymentStatus.failed',
@@ -35,7 +35,7 @@ const PAYMENT_STATUS_I18N: Record<string, string> = {
 };
 
 function resolveLocalizedPaymentStatus(
-  t: (key: string) => string,
+  t: (key: TranslationKey, vars?: Record<string, string | number>) => string,
   status: string,
   statusLabel?: string | null,
 ): string {
