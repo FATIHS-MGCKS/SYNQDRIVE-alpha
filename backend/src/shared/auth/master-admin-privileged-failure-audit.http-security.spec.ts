@@ -32,6 +32,7 @@ const noopCatalogAudit = {
 const noopActivityLog = { findMasterCatalogEntityAuditTimeline: jest.fn() };
 import { ProspectsService } from '@modules/prospects/prospects.service';
 import {
+  prospectsResearchCsvExportServiceProvider,
   prospectsResearchCsvImportConfirmServiceProvider,
   prospectsResearchCsvImportPreviewServiceProvider,
   prospectsResearchCsvTemplateServiceProvider,
@@ -253,7 +254,8 @@ describe('Master admin privileged failure audit — HTTP security', () => {
           { provide: ProspectsService, useValue: prospects },
           prospectsResearchCsvTemplateServiceProvider,
           prospectsResearchCsvImportConfirmServiceProvider,
-  prospectsResearchCsvImportPreviewServiceProvider,
+          prospectsResearchCsvImportPreviewServiceProvider,
+          prospectsResearchCsvExportServiceProvider,
           { provide: MasterCatalogAdminAuditService, useValue: noopCatalogAudit },
           { provide: ActivityLogService, useValue: noopActivityLog },
         ],
@@ -305,7 +307,8 @@ describe('Master admin privileged failure audit — HTTP security', () => {
           { provide: ProspectsService, useValue: prospects },
           prospectsResearchCsvTemplateServiceProvider,
           prospectsResearchCsvImportConfirmServiceProvider,
-  prospectsResearchCsvImportPreviewServiceProvider,
+          prospectsResearchCsvImportPreviewServiceProvider,
+          prospectsResearchCsvExportServiceProvider,
           { provide: MasterCatalogAdminAuditService, useValue: noopCatalogAudit },
           { provide: ActivityLogService, useValue: noopActivityLog },
         ],

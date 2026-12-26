@@ -4,7 +4,7 @@
   "authorized": true,
   "admission_id": "b77aeb51-8adc-4632-8862-5f312556d549",
   "target_pull_request": 2930,
-  "ledger_base_sha": "b7cc85905262a6bd4896683eff3b87434c0c1d1e",
+  "ledger_base_sha": "d2c943a661fdd2f883d102d27911fc59de6a14b8",
   "issued_at": "2026-12-26T15:24:00Z",
   "reason": "PRS-U-P4-006: U005-MERGED + P4-U006 IN_PROGRESS MOI fragments (f4bc0f67, 50db93a3) + moi-ledger-render platform tail on PR open",
   "coordinator_workstream": "PRS"

@@ -39,7 +39,11 @@ node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only
 node architecture/scripts/moi/moi-ledger-render.mjs --write
 ```
 
-Reconcile admission: [`b77aeb51-8adc-4632-8862-5f312556d549.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/b77aeb51-8adc-4632-8862-5f312556d549.json) (`ledger_base_sha` = PR base `b7cc85905262a6bd4896683eff3b87434c0c1d1e`, `target_pull_request` pending at open).
+Reconcile admission: [`b77aeb51-8adc-4632-8862-5f312556d549.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/b77aeb51-8adc-4632-8862-5f312556d549.json) (`ledger_base_sha` = live PR base after rebase onto `origin/main`; `target_pull_request` = 2930).
+
+## T2 companion (Grok HOLD remediation)
+
+`IR-P4006-T2-001` + `IR-P4006-DI-001`: coordinator-admitted companion for Prisma/IAM export permission wiring and shared-auth Prospects export DI stubs — [P4_U006_T2_COMPANION_ADMISSION.md](P4_U006_T2_COMPANION_ADMISSION.md).
 
 ## Independent review
 
