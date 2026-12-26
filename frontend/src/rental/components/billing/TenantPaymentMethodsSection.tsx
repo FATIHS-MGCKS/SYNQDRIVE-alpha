@@ -1,9 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '../../../components/ui/button';
-import {
-  consumeTenantBillingPortalReturn,
-  useTenantBillingPortal,
-} from '../../../shared/api/billing';
+import { api, getErrorMessage } from '../../../lib/api';
 import { useRentalOrg } from '../../RentalContext';
 import type { TenantPaymentMethodDto } from '../../types/billing.types';
 import type { BillingStripeUiState } from './billing-stripe-ui';
@@ -19,6 +16,127 @@ import {
   stripeStateTone,
 } from './billing-stripe-ui';
 import { Icon } from '../ui/Icon';
+
+/** SUB-P2-PR-043: refresh bus for BillingTab listeners (SUB-P2-PR-045+). */
+export const TENANT_PAYMENT_METHODS_REFRESH_EVENT = 'synqdrive:tenant-payment-methods-refresh';
+
+export function requestTenantPaymentMethodsRefresh(detail?: {
+  orgId?: string;
+  reason?: 'portal_return' | 'mutation';
+}): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent(TENANT_PAYMENT_METHODS_REFRESH_EVENT, {
+      detail,
+    }),
+  );
+}
+
+const TENANT_BILLING_PORTAL_PENDING_KEY = 'synqdrive:tenant-billing-portal-pending';
+
+type TenantBillingPortalIntent = 'add_payment_method' | 'manage_in_portal';
+
+interface TenantBillingPortalPendingState {
+  orgId: string;
+  intent: TenantBillingPortalIntent;
+  startedAt: string;
+}
+
+function buildTenantPaymentMethodPortalReturnUrl(origin?: string, pathname?: string): string {
+  const safeOrigin =
+    origin ?? (typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
+  const safePath =
+    pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/rental/settings');
+  const params = new URLSearchParams();
+  params.set('settingsTab', 'billing');
+  params.set('billingSubTab', 'payment-method');
+  return `${safeOrigin}${safePath}?${params.toString()}`;
+}
+
+function markTenantBillingPortalPending(state: TenantBillingPortalPendingState): void {
+  if (typeof sessionStorage === 'undefined') return;
+  sessionStorage.setItem(TENANT_BILLING_PORTAL_PENDING_KEY, JSON.stringify(state));
+}
+
+export function consumeTenantBillingPortalReturn(
+  orgId: string | undefined,
+): TenantBillingPortalPendingState | null {
+  if (!orgId || typeof sessionStorage === 'undefined') return null;
+  const raw = sessionStorage.getItem(TENANT_BILLING_PORTAL_PENDING_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as TenantBillingPortalPendingState;
+    if (parsed.orgId !== orgId) return null;
+    sessionStorage.removeItem(TENANT_BILLING_PORTAL_PENDING_KEY);
+    return parsed;
+  } catch {
+    sessionStorage.removeItem(TENANT_BILLING_PORTAL_PENDING_KEY);
+    return null;
+  }
+}
+
+function mapPortalOpenError(message: string): string {
+  const lower = message.toLowerCase();
+  if (
+    lower.includes('not_configured') ||
+    lower.includes('not configured') ||
+    lower.includes('501')
+  ) {
+    return 'Stripe-Zahlungen sind derzeit nicht verfügbar.';
+  }
+  return 'Das Zahlungsportal konnte nicht geöffnet werden.';
+}
+
+/** Customer Portal only — no SetupIntent (STI / CAT-03). */
+export function useTenantBillingPortal(orgId: string | undefined, enabled: boolean) {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const openPortal = useCallback(
+    async (intent: TenantBillingPortalIntent) => {
+      if (!orgId || !enabled) return;
+      setLoading(true);
+      setError(null);
+      try {
+        const returnUrl = buildTenantPaymentMethodPortalReturnUrl();
+        markTenantBillingPortalPending({
+          orgId,
+          intent,
+          startedAt: new Date().toISOString(),
+        });
+        const res = (await api.billing.orgStripeCustomerPortal(orgId, returnUrl)) as {
+          url?: string;
+        };
+        if (res?.url) {
+          window.location.assign(res.url);
+          return;
+        }
+        setError('Das Zahlungsportal konnte nicht geöffnet werden.');
+      } catch (caught) {
+        setError(mapPortalOpenError(getErrorMessage(caught, '')));
+      } finally {
+        setLoading(false);
+      }
+    },
+    [enabled, orgId],
+  );
+
+  const openForAddPaymentMethod = useCallback(() => openPortal('add_payment_method'), [openPortal]);
+  const openCustomerPortal = useCallback(() => openPortal('manage_in_portal'), [openPortal]);
+
+  const notifyPortalReturn = useCallback(() => {
+    requestTenantPaymentMethodsRefresh({ orgId, reason: 'portal_return' });
+  }, [orgId]);
+
+  return {
+    loading,
+    error,
+    clearError: () => setError(null),
+    openForAddPaymentMethod,
+    openCustomerPortal,
+    notifyPortalReturn,
+  };
+}
 
 interface TenantPaymentMethodsSectionProps {
   paymentMethods: TenantPaymentMethodDto[];
