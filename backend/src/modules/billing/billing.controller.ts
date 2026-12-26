@@ -126,6 +126,7 @@ import { PricebookSafeDeleteRuntimeAttestationService } from './pricebook-safe-d
 import { PricebookMutationsDrainingGuard } from './pricebook-mutations-draining.guard';
 import { PricebookMutationsDrainingExceptionFilter } from './pricebook-mutations-draining-exception.filter';
 import { PricebookMutationRoute } from './pricebook-mutations-draining.decorator';
+import { RequireBillingFinancialPermission } from './billing-permission.matrix';
 import {
   getPricebookMutationsDrainingRetryAfterSeconds,
   isPricebookMutationsDrainingEnabled,
@@ -648,6 +649,8 @@ export class BillingController {
    */
   @Post('billing/subscriptions')
 
+  @RequireBillingFinancialPermission('billing:lifecycle:write')
+
   @Roles('MASTER_ADMIN')
 
   async createSubscription(
@@ -680,6 +683,7 @@ export class BillingController {
    * Gated by `BILLING_LIFECYCLE_INGRESS_ENABLED` / `BILLING_LIFECYCLE_INGRESS_SHADOW` (default off).
    */
   @Post('billing/lifecycle/commands')
+  @RequireBillingFinancialPermission('billing:lifecycle:write')
   @Roles('MASTER_ADMIN')
   async ingestLifecycleCommand(@Body() body: unknown, @Req() req: any) {
     return this.subscriptionLifecycle.ingestLifecycleCommand(body, {
@@ -771,6 +775,8 @@ export class BillingController {
 
   @Post('billing/stripe/customer-portal')
 
+  @RequireBillingFinancialPermission('billing:write')
+
   @RequirePermission('billing', 'write')
 
   async createCustomerPortal(
@@ -792,6 +798,8 @@ export class BillingController {
 
 
   @Post('billing/stripe/setup-intent')
+
+  @RequireBillingFinancialPermission('billing:write')
 
   @RequirePermission('billing', 'write')
 
@@ -815,6 +823,8 @@ export class BillingController {
 
   @Post('billing/stripe/sync-payment-methods')
 
+  @RequireBillingFinancialPermission('billing:write')
+
   @RequirePermission('billing', 'write')
 
   async syncPaymentMethods(
@@ -834,6 +844,8 @@ export class BillingController {
 
 
   @Post('billing/payment-methods/:paymentMethodId/set-default')
+
+  @RequireBillingFinancialPermission('billing:write')
 
   @RequirePermission('billing', 'write')
 
@@ -856,6 +868,8 @@ export class BillingController {
 
 
   @Delete('billing/payment-methods/:paymentMethodId')
+
+  @RequireBillingFinancialPermission('billing:write')
 
   @RequirePermission('billing', 'write')
 
@@ -987,6 +1001,8 @@ export class BillingController {
 
   @Post('admin/billing/organizations/:orgId/sync-stripe')
 
+  @RequireBillingFinancialPermission('billing:stripe_ops:write')
+
   @Roles('MASTER_ADMIN')
 
   @UseGuards(MasterBillingGuard)
@@ -1002,6 +1018,8 @@ export class BillingController {
 
 
   @Post('admin/billing/organizations/:orgId/push-stripe')
+
+  @RequireBillingFinancialPermission('billing:stripe_ops:write')
 
   @Roles('MASTER_ADMIN')
 
@@ -1067,6 +1085,8 @@ export class BillingController {
 
   @Post('admin/billing/domain-event-outbox/deliveries/:deliveryId/replay')
 
+  @RequireBillingFinancialPermission('billing:outbox:replay')
+
   @Roles('MASTER_ADMIN')
 
   @UseGuards(MasterBillingGuard)
@@ -1103,6 +1123,8 @@ export class BillingController {
 
   @Post('admin/billing/organizations/:orgId/sync-payment-methods')
 
+  @RequireBillingFinancialPermission('billing:payment_method:admin')
+
   @Roles('MASTER_ADMIN')
 
   @UseGuards(MasterBillingGuard)
@@ -1118,6 +1140,8 @@ export class BillingController {
 
 
   @Post('admin/billing/organizations/:orgId/payment-methods/:paymentMethodId/set-default')
+
+  @RequireBillingFinancialPermission('billing:payment_method:admin')
 
   @Roles('MASTER_ADMIN')
 
@@ -1140,6 +1164,8 @@ export class BillingController {
 
 
   @Delete('admin/billing/organizations/:orgId/payment-methods/:paymentMethodId')
+
+  @RequireBillingFinancialPermission('billing:payment_method:admin')
 
   @Roles('MASTER_ADMIN')
 
@@ -1273,6 +1299,8 @@ export class BillingController {
 
   @Post('admin/billing/invoices/:invoiceId/manual-payments')
 
+  @RequireBillingFinancialPermission('billing:manual_payment:write')
+
   @Roles('MASTER_ADMIN')
 
   @UseGuards(MasterBillingGuard)
@@ -1324,6 +1352,8 @@ export class BillingController {
 
 
   @Post('admin/billing/reconciliation/run')
+
+  @RequireBillingFinancialPermission('billing:reconciliation:write')
 
   @Roles('MASTER_ADMIN')
 
@@ -1385,6 +1415,8 @@ export class BillingController {
 
   @Post('admin/billing/reconciliation/drifts/:driftId/resolve')
 
+  @RequireBillingFinancialPermission('billing:reconciliation:write')
+
   @Roles('MASTER_ADMIN')
 
   @UseGuards(MasterBillingGuard)
@@ -1406,6 +1438,8 @@ export class BillingController {
 
 
   @Post('admin/billing/reconciliation/drifts/:driftId/auto-fix')
+
+  @RequireBillingFinancialPermission('billing:reconciliation:write')
 
   @Roles('MASTER_ADMIN')
 
@@ -1541,6 +1575,8 @@ export class BillingController {
 
   @Post('admin/billing/pricebooks')
 
+  @RequireBillingFinancialPermission('billing:pricing:write')
+
   @Roles('MASTER_ADMIN')
 
   @PricebookMutationRoute()
@@ -1554,6 +1590,8 @@ export class BillingController {
 
 
   @Post('admin/billing/pricebooks/:priceBookId/versions')
+
+  @RequireBillingFinancialPermission('billing:pricing:write')
 
   @Roles('MASTER_ADMIN')
 
@@ -1582,6 +1620,8 @@ export class BillingController {
 
 
   @Put('admin/billing/price-versions/:versionId/draft')
+
+  @RequireBillingFinancialPermission('billing:pricing:write')
 
   @Roles('MASTER_ADMIN')
 
@@ -1630,6 +1670,8 @@ export class BillingController {
 
   @Post('admin/billing/price-versions/:versionId/publish')
 
+  @RequireBillingFinancialPermission('billing:pricing:write')
+
   @Roles('MASTER_ADMIN')
 
   @PricebookMutationRoute()
@@ -1662,6 +1704,8 @@ export class BillingController {
 
   @Post('admin/billing/price-versions/:versionId/duplicate')
 
+  @RequireBillingFinancialPermission('billing:pricing:write')
+
   @Roles('MASTER_ADMIN')
 
   @PricebookMutationRoute()
@@ -1681,6 +1725,8 @@ export class BillingController {
 
 
   @Post('admin/billing/price-versions/:versionId/archive')
+
+  @RequireBillingFinancialPermission('billing:pricing:write')
 
   @Roles('MASTER_ADMIN')
 
@@ -1702,6 +1748,8 @@ export class BillingController {
 
   @Post('admin/billing/price-versions/:versionId/cancel-scheduled')
 
+  @RequireBillingFinancialPermission('billing:pricing:write')
+
   @Roles('MASTER_ADMIN')
 
   @PricebookMutationRoute()
@@ -1721,6 +1769,8 @@ export class BillingController {
 
 
   @Delete('admin/billing/price-versions/:versionId')
+
+  @RequireBillingFinancialPermission('billing:pricing:write')
 
   @Roles('MASTER_ADMIN')
 
@@ -1777,6 +1827,8 @@ export class BillingController {
 
 
   @Post('admin/billing/price-versions/:versionId/simulate')
+
+  @RequireBillingFinancialPermission('billing:pricing:write')
 
   @Roles('MASTER_ADMIN')
 

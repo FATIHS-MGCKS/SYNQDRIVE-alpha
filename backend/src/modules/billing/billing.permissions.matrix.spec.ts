@@ -10,43 +10,30 @@ import {
   type MembershipPermissionsMap,
 } from '@shared/auth/permission.util';
 import { PAYMENT_PERMISSION_REQUIREMENTS } from '@modules/payments/payment-permission.constants';
+import { PERMISSION_KEY } from '@shared/decorators/require-permission.decorator';
+import { ROLES_KEY } from '@shared/decorators/roles.decorator';
+import {
+  MASTER_BILLING_KEY,
+} from '@shared/decorators/require-master-billing.decorator';
 import { resolveOrgScope } from './billing-scope.util';
+import { BillingController } from './billing.controller';
+import { MasterSubscriptionController } from './master-subscription.controller';
+import { StripeCatalogMappingController } from './stripe-catalog-mapping.controller';
+import {
+  BILLING_FINANCIAL_MUTATION_ROUTE_BINDINGS,
+  BILLING_FINANCIAL_PERMISSION_KEY,
+  BILLING_FINANCIAL_PERMISSION_REQUIREMENTS,
+  BILLING_FINANCIAL_PERMISSION_SLUGS,
+  evaluateBillingTenantCapability,
+  resolveBillingFinancialPermissionRequirement,
+  type BillingTenantCapability,
+} from './billing-permission.matrix';
 
-type TenantCapability =
-  | 'saas_subscription_read'
-  | 'saas_invoices_read'
-  | 'payment_method_read'
-  | 'payment_method_manage'
-  | 'customer_portal'
-  | 'customer_invoices_read'
-  | 'customer_invoices_write'
-  | 'customer_payments_manage'
-  | 'stripe_connect_manage';
-
-function capabilityGranted(
-  permissions: MembershipPermissionsMap | null,
-  capability: TenantCapability,
-): boolean {
-  switch (capability) {
-    case 'saas_subscription_read':
-    case 'saas_invoices_read':
-    case 'payment_method_read':
-      return evaluateModulePermission(permissions, 'billing', 'read');
-    case 'payment_method_manage':
-    case 'customer_portal':
-      return evaluateModulePermission(permissions, 'billing', 'write');
-    case 'customer_invoices_read':
-      return evaluateModulePermission(permissions, 'invoices', 'read');
-    case 'customer_invoices_write':
-      return evaluateModulePermission(permissions, 'invoices', 'write');
-    case 'customer_payments_manage':
-      return evaluateModulePermission(permissions, 'payments', 'write');
-    case 'stripe_connect_manage':
-      return evaluateModulePermission(permissions, 'payments-connect', 'manage');
-    default:
-      return false;
-  }
-}
+const CONTROLLER_PROTOTYPES = {
+  BillingController: BillingController.prototype,
+  MasterSubscriptionController: MasterSubscriptionController.prototype,
+  StripeCatalogMappingController: StripeCatalogMappingController.prototype,
+} as const;
 
 const templateByKey = (systemKey: string) =>
   DEFAULT_ORGANIZATION_ROLE_TEMPLATES.find((template) => template.systemKey === systemKey)!;
@@ -55,7 +42,7 @@ describe('Billing permissions matrix — tenant role templates', () => {
   const cases: Array<{
     label: string;
     systemKey: string;
-    expected: Record<TenantCapability, boolean>;
+    expected: Record<BillingTenantCapability, boolean>;
   }> = [
     {
       label: 'Org Admin',
@@ -137,9 +124,9 @@ describe('Billing permissions matrix — tenant role templates', () => {
   it.each(cases)('$label capability matrix matches template defaults', ({ systemKey, expected }) => {
     const permissions = normalizeMembershipPermissions(templateByKey(systemKey).permissions);
     for (const [capability, allowed] of Object.entries(expected) as Array<
-      [TenantCapability, boolean]
+      [BillingTenantCapability, boolean]
     >) {
-      expect(capabilityGranted(permissions, capability)).toBe(allowed);
+      expect(evaluateBillingTenantCapability(permissions, capability)).toBe(allowed);
     }
   });
 
@@ -150,14 +137,14 @@ describe('Billing permissions matrix — tenant role templates', () => {
       billing: { read: true, write: true, manage: false },
     };
 
-    expect(capabilityGranted(overridden, 'payment_method_manage')).toBe(true);
-    expect(capabilityGranted(overridden, 'customer_portal')).toBe(true);
-    expect(capabilityGranted(overridden, 'stripe_connect_manage')).toBe(false);
+    expect(evaluateBillingTenantCapability(overridden, 'payment_method_manage')).toBe(true);
+    expect(evaluateBillingTenantCapability(overridden, 'customer_portal')).toBe(true);
+    expect(evaluateBillingTenantCapability(overridden, 'stripe_connect_manage')).toBe(false);
   });
 
   it('Sub Admin without billing.write cannot open customer portal even if UI were tampered', () => {
     const permissions = normalizeMembershipPermissions(templateByKey('sub_admin').permissions);
-    expect(capabilityGranted(permissions, 'customer_portal')).toBe(false);
+    expect(evaluateBillingTenantCapability(permissions, 'customer_portal')).toBe(false);
   });
 });
 
@@ -418,6 +405,53 @@ describe('Billing permissions matrix — master platform operators', () => {
       guard.canActivate(ctx({ id: 'w', platformRole: 'USER', organizationId: 'org-a' }) as never),
     ).rejects.toThrow(ForbiddenException);
   });
+});
+
+describe('Billing permissions matrix — canonical slug registry (SUB-P2-PR-015)', () => {
+  it('covers every slug with a requirement (fail-closed on unknown)', () => {
+    for (const slug of BILLING_FINANCIAL_PERMISSION_SLUGS) {
+      expect(resolveBillingFinancialPermissionRequirement(slug).audience).toBeDefined();
+    }
+    expect(() => resolveBillingFinancialPermissionRequirement('billing:unknown:slug')).toThrow(
+      /Unknown billing financial permission slug/,
+    );
+  });
+
+  it.each(BILLING_FINANCIAL_MUTATION_ROUTE_BINDINGS)(
+    '$controller.$handler declares slug $slug and matching guards',
+    (binding) => {
+      const prototype = CONTROLLER_PROTOTYPES[binding.controller];
+      const handler = (prototype as unknown as Record<string, unknown>)[binding.handler];
+      expect(handler).toBeDefined();
+
+      expect(Reflect.getMetadata(BILLING_FINANCIAL_PERMISSION_KEY, handler as object)).toBe(
+        binding.slug,
+      );
+
+      const requirement = BILLING_FINANCIAL_PERMISSION_REQUIREMENTS[binding.slug];
+      if (requirement.audience === 'tenant') {
+        expect(Reflect.getMetadata(PERMISSION_KEY, handler as object)).toEqual({
+          module: requirement.module,
+          level: requirement.level,
+        });
+        return;
+      }
+
+      if (requirement.requireMasterBilling) {
+        const masterBilling =
+          Reflect.getMetadata(MASTER_BILLING_KEY, handler as object) ??
+          Reflect.getMetadata(MASTER_BILLING_KEY, prototype.constructor);
+        expect(masterBilling).toBe(true);
+      }
+
+      const roles =
+        Reflect.getMetadata(ROLES_KEY, handler as object) ??
+        Reflect.getMetadata(ROLES_KEY, prototype.constructor);
+      if (roles) {
+        expect(roles).toEqual(requirement.roles);
+      }
+    },
+  );
 });
 
 describe('Billing permissions matrix — payment action mapping', () => {
