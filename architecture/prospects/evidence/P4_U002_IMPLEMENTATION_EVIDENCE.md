@@ -20,7 +20,7 @@
 
 ## Folded reconciliation (#2919 post-merge)
 
-Same PR includes local + platform ledger freeze/`PRS-P4-U001-MERGED`, U001 evidence merge attestation pointer, MOI `PRS-P4-U001-MERGED` + `PRS-P4-U002` IN_PROGRESS fragments; `ledger_base_sha` = PR base `origin/main` @ `a7c3c48fd4fd092b01a6c000ba51cd8354aadf27`.
+Same PR includes local + platform ledger freeze/`PRS-P4-U001-MERGED`, U001 evidence merge attestation pointer, MOI `PRS-P4-U001-MERGED` + `PRS-P4-U002` IN_PROGRESS fragments; MCE reconcile admission for platform tail on #2924; `ledger_base_sha` = PR base `origin/main` @ `a7c3c48fd4fd092b01a6c000ba51cd8354aadf27`.
 
 ## Out of scope
 
@@ -33,9 +33,16 @@ bash architecture/prospects/scripts/validate-research-csv-contract.sh
 cd backend && npm ci && npx jest src/modules/prospects/prospects-research-csv-parse.service.spec.ts \
   src/modules/prospects/prospects-research-csv-template.service.spec.ts --runInBand --no-coverage
 bash architecture/scripts/validate-module-registry.sh
+node --test architecture/scripts/moi/moi-ledger-pr-policy.test.mjs
 node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only
 node architecture/scripts/moi/moi-ledger-render.mjs --write
 ```
+
+Reconcile admission: [`587fb4c7-1190-47b9-b8ff-07fe6ed6998f.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/587fb4c7-1190-47b9-b8ff-07fe6ed6998f.json) (`ledger_base_sha` = PR base `a7c3c48fd4fd092b01a6c000ba51cd8354aadf27`).
+
+## Dependencies (T2 avoided)
+
+JSON Schema validation uses `ajv` / `ajv-formats` via existing transitive `node_modules` resolution (`ajv/dist/2020`); **no** `backend/package.json` / `package-lock.json` change (production DB guard bundle hash unchanged).
 
 ## Independent review
 
