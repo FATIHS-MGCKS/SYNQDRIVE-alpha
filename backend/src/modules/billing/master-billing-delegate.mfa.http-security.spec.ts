@@ -12,6 +12,7 @@ import { IamMfaStepUpService } from '@modules/iam-mfa/iam-mfa-step-up.service';
 import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
 import { MASTER_BILLING_PLATFORM_PERMISSION } from '@shared/decorators/require-master-billing.decorator';
 import { MasterSubscriptionController } from './master-subscription.controller';
+import { BillingService } from './billing.service';
 import { BillingSubscriptionAdminService } from './billing-subscription-admin.service';
 import { TenantSubscriptionOverviewService } from './tenant-subscription-overview.service';
 import { PlatformPermissionService } from '@modules/users/platform-permissions/platform-permission.service';
@@ -101,6 +102,7 @@ describe('Master billing delegate MFA — HTTP (MasterSubscriptionController)', 
         { provide: IamMfaStepUpService, useValue: { validateGrant } },
         { provide: BillingSubscriptionAdminService, useValue: subscriptionAdmin },
         { provide: TenantSubscriptionOverviewService, useValue: subscriptionOverview },
+        { provide: BillingService, useValue: { getCommercialReadState: jest.fn() } },
       ],
     })
       .overrideGuard(RolesGuard)

@@ -15,6 +15,11 @@ import {
 import { BillingUsageService } from './billing-usage.service';
 import { PricebookService } from './pricebook.service';
 import { BillingAuditService } from './billing-audit.service';
+import {
+  CommercialReadStateService,
+  ResolveCommercialReadStateOptions,
+} from './commercial-read-state.service';
+import { CommercialReadStateDto } from './dto/commercial-read-state.dto';
 import { mapPrismaInvoiceToDisplayStatus } from './domain';
 import { resolveBillingLifecycleIngressMode } from './domain/subscription-lifecycle';
 
@@ -97,7 +102,19 @@ export class BillingService {
     private readonly usageService: BillingUsageService,
     private readonly pricebookService: PricebookService,
     private readonly audit: BillingAuditService,
+    private readonly commercialReadState: CommercialReadStateService,
   ) {}
+
+  /**
+   * Unified commercial read-state for UX consumers (SUB-P2-PR-040).
+   * CAT-03: read-only; no Stripe execution.
+   */
+  async getCommercialReadState(
+    organizationId: string,
+    opts: ResolveCommercialReadStateOptions = {},
+  ): Promise<CommercialReadStateDto> {
+    return this.commercialReadState.resolve(organizationId, opts);
+  }
 
   private mapInvoiceStatus(invoice: { status: InvoiceStatus; dueDate?: Date | null }): string {
     return mapPrismaInvoiceToDisplayStatus(invoice.status, {

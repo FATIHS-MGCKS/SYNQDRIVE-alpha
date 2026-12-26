@@ -23,6 +23,7 @@ describe('P4 assignable price version — HTTP assignment API', () => {
     const controller = new MasterSubscriptionController(
       subscriptionAdmin as never,
       subscriptionOverview as never,
+      { getCommercialReadState: jest.fn() } as never,
       {} as never,
     );
 

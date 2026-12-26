@@ -340,6 +340,7 @@ describe('BillingController tenant org isolation characterization', () => {
         {} as never,
         {} as never,
         {} as never,
+        {} as never,
       );
       const blockedController = new BillingController(
         legacyBlockedBilling as never,

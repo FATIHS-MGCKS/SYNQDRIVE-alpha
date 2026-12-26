@@ -100,6 +100,7 @@ import { BillingStripeMetricsRefreshService } from './observability/billing-stri
 import { EntitlementShadowCompareWorkerService } from './entitlement-shadow-compare.worker';
 import { GraceStateService } from './dunning/grace-state.service';
 import { DiscountLifecycleService } from './discount-lifecycle.service';
+import { CommercialReadStateService } from './commercial-read-state.service';
 
 @Module({
   imports: [OutboundEmailModule, BillingEntitlementResolverModule],
@@ -203,6 +204,7 @@ import { DiscountLifecycleService } from './discount-lifecycle.service';
     GraceStateService,
     BillingDunningNotificationProcessorService,
     BillingDunningNotificationWorkerService,
+    CommercialReadStateService,
   ],
   exports: [
     BillingService,
