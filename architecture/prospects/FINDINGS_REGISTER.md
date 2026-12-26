@@ -190,10 +190,10 @@
 | Field | Value |
 |-------|-------|
 | Category | Acquisition → Organization |
-| Current behavior | `convertToOrganization` calls `prisma.organization.create` with minimal fields — no Organizations module workflow, catalog assignment, billing, duplicate check. |
+| Current behavior | **P3-011 (2026-12-24):** unsafe `prisma.organization.create` **removed**; `POST …/convert` returns `501` `PRS_CONVERSION_DEFERRED_P7` until PRS-U-P7-001 saga. |
 | Expected behavior | Conversion via **Organizations & Tenancy** authority APIs. |
-| Evidence | `prospects.service.ts` L62–89 |
-| Remediation | Delegate to organizations service; idempotency; link billing/catalog. |
+| Evidence | `prospects.service.ts` `convertToOrganization`; [`P3_U011_IMPLEMENTATION_EVIDENCE.md`](evidence/P3_U011_IMPLEMENTATION_EVIDENCE.md) |
+| Remediation | **Partial:** P3-011 fail-closed deferral. **Remainder:** PRS-U-P7-001 saga; idempotency; billing/catalog gates. |
 | Dependencies | Organizations, Platform product catalog, Billing |
 | Owner decision | PRS-OD-007 conversion contract |
 | Regression | Integration test: convert does not duplicate org |

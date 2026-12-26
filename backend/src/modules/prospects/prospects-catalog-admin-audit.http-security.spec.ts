@@ -1,3 +1,4 @@
+import { NotImplementedException } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { UserPlatformRole } from '@prisma/client';
@@ -170,19 +171,24 @@ describe('ProspectsController — catalog semantic admin audit HTTP', () => {
     }
   });
 
-  it('records CONVERT with target organization attribution', async () => {
+  it('returns 501 for convert when saga is P7-deferred and skips catalog audit', async () => {
+    prospects.convertToOrganization.mockRejectedValue(
+      new NotImplementedException({
+        code: 'PRS_CONVERSION_DEFERRED_P7',
+        message: 'deferred',
+      }),
+    );
     const app = await createApp();
     try {
       await request(app.getHttpServer())
         .post(`/api/v1/admin/prospects/${prospectId}/convert`)
         .set('Authorization', 'Bearer master-token')
-        .expect(201);
-      expect(masterAdminAudit.record).toHaveBeenCalledWith(
-        expect.objectContaining({
-          targetOrganizationId: orgId,
-          metadata: expect.objectContaining({ operation: 'CONVERT' }),
-        }),
+        .expect(501);
+      expect(prospects.convertToOrganization).toHaveBeenCalledWith(prospectId);
+      const convertMutationAudit = masterAdminAudit.record.mock.calls.some((call) =>
+        String(call[0]?.metadata?.operation ?? '').includes('CONVERT'),
       );
+      expect(convertMutationAudit).toBe(false);
     } finally {
       await app.close();
     }

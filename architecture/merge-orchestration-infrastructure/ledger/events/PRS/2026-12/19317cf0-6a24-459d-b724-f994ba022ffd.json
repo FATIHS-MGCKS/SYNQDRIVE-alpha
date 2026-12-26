@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "19317cf0-6a24-459d-b724-f994ba022ffd",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-24T18:10:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P3-U010-MERGED",
+      "2026-12-24",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2914](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2914)",
+      "unit **PRS-U-P3-010**; disposable PostgreSQL integration specs (admin CRUD, sub-resources, research snapshots); merge `1d107fc44`; PR HEAD `b4610be5c`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "`*.postgres.integration.spec.ts` · loopback `prs_p3_*` guard",
+      "[`P3_U010_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P3_U010_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 rr2 PASS (Project store `bc-b7392255`; §30.7 https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2914#issuecomment-8041935229)",
+      "PRS-U-P3-011 convert deferral stub"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P3_U010_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/PROGRESS_LEDGER.md",
+    "backend/src/modules/prospects/testing/prospects-disposable-pg.helper.ts"
+  ]
+}

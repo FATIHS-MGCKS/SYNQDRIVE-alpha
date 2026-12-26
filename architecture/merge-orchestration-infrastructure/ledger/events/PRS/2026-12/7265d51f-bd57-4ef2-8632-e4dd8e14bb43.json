@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "7265d51f-bd57-4ef2-8632-e4dd8e14bb43",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-24T18:10:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P3-U011",
+      "2026-12-24",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P3-011**; remove unsafe convert `organization.create`; P7-deferred `PRS_CONVERSION_DEFERRED_P7` stub; branch `cursor/prs-p3-u011-convert-deferred-stub-2797`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "prospects.service convert stub · API_CONTRACT deferral note",
+      "[`P3_U011_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P3_U011_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P3-012 module authority reconciliation (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P3_U011_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/API_CONTRACT.md",
+    "backend/src/modules/prospects/prospects.service.ts",
+    "backend/src/modules/prospects/prospects.controller.ts"
+  ]
+}
