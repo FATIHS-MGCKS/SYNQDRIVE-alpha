@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b6ef83ed-3a4f-42ba-a522-d89e85b515bb",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-26T01:45:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P4-U001",
+      "2026-12-26",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P4-001**; GET research CSV template download (`csv/template`); contract v1.1.0-draft header row; branch `cursor/prs-u-p4-001-csv-template-5edb`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "prospects-research-csv-template.service · IMPORT permission · HTTP security spec · U012-MERGED ledger fold in same PR",
+      "[`P4_U001_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P4_U001_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P4-002 import preview (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P4_U001_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/CSV_RESEARCH_CONTRACT_V1.md",
+    "architecture/prospects/API_CONTRACT.md",
+    "backend/src/modules/prospects/prospects.controller.ts"
+  ]
+}

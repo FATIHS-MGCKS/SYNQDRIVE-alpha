@@ -12,6 +12,8 @@ import {
   UseGuards,
   UsePipes,
   ValidationPipe,
+  Header,
+  StreamableFile,
 } from '@nestjs/common';
 import { ProspectsService } from './prospects.service';
 import { MasterAdminMfaGuard } from '@shared/auth/master-admin-mfa.guard';
@@ -44,6 +46,9 @@ import { ImportProspectsValidationPipe } from './dto/import-prospects-validation
 import { ActivityLogService } from '@modules/activity-log/activity-log.service';
 import { MasterAdminAuditAction } from '@modules/activity-log/master-admin-audit.contract';
 import { PaginationParams } from '@shared/utils/pagination';
+import { PRS_RESEARCH_CSV_CONTRACT_VERSION } from './prospect-legacy-row-mapper';
+import { PRS_RESEARCH_CSV_TEMPLATE_DOWNLOAD_FILENAME } from './prospects-research-csv-template.constants';
+import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
 
 type AuthedRequest = CatalogAdminAuditRequest;
 
@@ -56,6 +61,7 @@ export class ProspectsController {
     private readonly prospectsService: ProspectsService,
     private readonly catalogAudit: MasterCatalogAdminAuditService,
     private readonly activityLogService: ActivityLogService,
+    private readonly researchCsvTemplate: ProspectsResearchCsvTemplateService,
   ) {}
 
   @Get()
@@ -80,6 +86,18 @@ export class ProspectsController {
       extraMetadata: { importCount: result.count },
     });
     return result;
+  }
+
+  @Get('csv/template')
+  @RequireMasterProspectsPermission(P.IMPORT)
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @Header('X-SynqDrive-Contract-Version', PRS_RESEARCH_CSV_CONTRACT_VERSION)
+  @Header(
+    'Content-Disposition',
+    `attachment; filename="${PRS_RESEARCH_CSV_TEMPLATE_DOWNLOAD_FILENAME}"`,
+  )
+  downloadResearchCsvTemplate(): StreamableFile {
+    return new StreamableFile(this.researchCsvTemplate.getHeaderRowUtf8Bytes());
   }
 
   @Get(':id')
