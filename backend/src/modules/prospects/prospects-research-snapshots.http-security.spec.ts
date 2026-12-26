@@ -16,6 +16,7 @@ import { createMasterAdminAuthGuard } from '@shared/auth/testing/master-admin-mf
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
 import {
+  prospectsResearchCsvImportConfirmServiceProvider,
   prospectsResearchCsvImportPreviewServiceProvider,
   prospectsResearchCsvTemplateServiceProvider,
 } from './prospects-research-csv-template.testing.stub';
@@ -80,7 +81,8 @@ describe('ProspectsController — research snapshot catalog audit HTTP', () => {
         { provide: MasterAdminAuditService, useValue: masterAdminAudit },
         { provide: ProspectsService, useValue: prospects },
         prospectsResearchCsvTemplateServiceProvider,
-        prospectsResearchCsvImportPreviewServiceProvider,
+        prospectsResearchCsvImportConfirmServiceProvider,
+  prospectsResearchCsvImportPreviewServiceProvider,
         { provide: ActivityLogService, useValue: activityLog },
         MasterAdminPrivilegedAuditInterceptor,
         GlobalExceptionFilter,

@@ -17,6 +17,7 @@ import {
   ValidationPipe,
   Header,
   StreamableFile,
+  Headers,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
@@ -55,7 +56,9 @@ import { PRS_RESEARCH_CSV_CONTRACT_VERSION } from './prospect-legacy-row-mapper'
 import { PRS_RESEARCH_CSV_TEMPLATE_DOWNLOAD_FILENAME } from './prospects-research-csv-template.constants';
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
 import { ProspectsResearchCsvImportPreviewService } from './prospects-research-csv-import-preview.service';
+import { ProspectsResearchCsvImportConfirmService } from './prospects-research-csv-import-confirm.service';
 import { PRS_RESEARCH_CSV_PREVIEW_MAX_BYTES } from './prospects-research-csv-import-preview.constants';
+import { ConfirmResearchCsvImportDto } from './dto/confirm-research-csv-import.dto';
 
 type AuthedRequest = CatalogAdminAuditRequest;
 
@@ -70,6 +73,7 @@ export class ProspectsController {
     private readonly activityLogService: ActivityLogService,
     private readonly researchCsvTemplate: ProspectsResearchCsvTemplateService,
     private readonly researchCsvImportPreview: ProspectsResearchCsvImportPreviewService,
+    private readonly researchCsvImportConfirm: ProspectsResearchCsvImportConfirmService,
   ) {}
 
   @Get()
@@ -91,6 +95,37 @@ export class ProspectsController {
   previewResearchCsvImport(@UploadedFile() file: Express.Multer.File | undefined) {
     const csvUtf8 = resolveResearchCsvUploadUtf8(file);
     return this.researchCsvImportPreview.previewUtf8(csvUtf8);
+  }
+
+  @Post('import/confirm')
+  @RequireMasterProspectsPermission(P.IMPORT)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  @Header('X-SynqDrive-Contract-Version', PRS_RESEARCH_CSV_CONTRACT_VERSION)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  async confirmResearchCsvImport(
+    @Body() body: ConfirmResearchCsvImportDto,
+    @Headers('idempotency-key') idempotencyKey: string | undefined,
+    @Req() req: AuthedRequest,
+  ) {
+    const result = await this.researchCsvImportConfirm.confirm(
+      body,
+      idempotencyKey ?? '',
+      req.user?.id,
+    );
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'IMPORT',
+      resource: 'prospect_import_confirm',
+      entityId: result.batchId,
+      extraMetadata: {
+        previewId: result.previewId,
+        admitted: result.summary.admitted,
+        errors: result.summary.errors,
+        idempotencyKey: result.idempotencyKey,
+      },
+    });
+    return result;
   }
 
   @Post('import')

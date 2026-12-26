@@ -13,6 +13,7 @@ import { PRS_RESEARCH_CSV_CONTRACT_VERSION } from './prospect-legacy-row-mapper'
 import { PRS_RESEARCH_CSV_EXAMPLES_FIXTURE_RELATIVE } from './prospects-research-csv-template.constants';
 import { ProspectsResearchCsvParseService } from './prospects-research-csv-parse.service';
 import { ProspectsResearchCsvImportPreviewService } from './prospects-research-csv-import-preview.service';
+import { prospectsResearchCsvImportConfirmServiceProvider } from './prospects-research-csv-template.testing.stub';
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
@@ -41,6 +42,7 @@ describe('ProspectsController — research CSV import preview HTTP security', ()
         ProspectsResearchCsvTemplateService,
         ProspectsResearchCsvParseService,
         ProspectsResearchCsvImportPreviewService,
+        prospectsResearchCsvImportConfirmServiceProvider,
         { provide: PlatformPermissionService, useValue: platformPermissions },
         { provide: ProspectsService, useValue: {} },
         {
