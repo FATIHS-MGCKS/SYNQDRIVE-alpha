@@ -36,6 +36,7 @@ describe('MasterSubscriptionController — CPA assign convergence', () => {
     controller = new MasterSubscriptionController(
       subscriptionAdmin as never,
       subscriptionOverview as never,
+      { getCommercialReadState: jest.fn() } as never,
       prisma as never,
     );
   });

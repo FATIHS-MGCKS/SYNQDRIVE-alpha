@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c7d8e9f0-a1b2-4c3d-8e5f-6a7b8c9d0e1f",
+  "workstream_id": "SUB",
+  "occurred_at": "2026-12-24T11:35:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "SUB-P2-PR-040-COMMERCIAL-READ-STATE-OPEN",
+      "2026-12-24",
+      "Billing (SynqDrive SaaS)",
+      "(PR pending)",
+      "SUB-P2-PR-040 unified commercial read-state (entitlement + contract + dunning); base main @ `e8d2c44c6`",
+      "**OPEN**",
+      "**NO**",
+      "**NOT_STARTED**",
+      "PH-D-UX; SUB-F-007; JA-OBS-006 / JA-SC-12 / CAT-03; scope note: commercial-read-state.service + module + master route",
+      "[`CHANGE_RECORD_SUB_P2_PR_040_COMMERCIAL_READ_STATE_2026-12-24.md`](../../../../billing-saas/CHANGE_RECORD_SUB_P2_PR_040_COMMERCIAL_READ_STATE_2026-12-24.md)",
+      "jest commercial-read-state",
+      "Autonomous merge when exact-head CI green (V1.2); no PROGRESS_LEDGER on feature PR"
+    ]
+  },
+  "refs": [
+    "architecture/billing-saas/CHANGE_RECORD_SUB_P2_PR_040_COMMERCIAL_READ_STATE_2026-12-24.md",
+    "architecture/merge-orchestration-infrastructure/ledger/events/SUB/2026-12/c7d8e9f0-a1b2-4c3d-8e5f-6a7b8c9d0e1f.json"
+  ]
+}

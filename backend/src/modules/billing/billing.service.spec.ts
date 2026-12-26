@@ -54,7 +54,13 @@ describe('BillingService legacy subscription create bypass retirement', () => {
   it('createSubscription surfaces HTTP 410 when bypass retired', async () => {
     process.env.BILLING_LEGACY_CREATE_BLOCKED = 'true';
     const prisma = { billingSubscription: { create: jest.fn() } };
-    const svc = new BillingService(prisma as never, {} as never, {} as never, {} as never);
+    const svc = new BillingService(
+      prisma as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    );
     await expect(
       svc.createSubscription('org-1', 'cus_1', 'sub_1', 'actor-1'),
     ).rejects.toBeInstanceOf(LegacySubscriptionCreateRetiredHttpException);
@@ -68,7 +74,7 @@ describe('BillingService.formatInvoice legacy safety', () => {
     const usageService = {} as any;
     const pricebookService = {} as any;
     const audit = {} as any;
-    const svc = new BillingService(prisma, usageService, pricebookService, audit);
+    const svc = new BillingService(prisma, usageService, pricebookService, audit, {} as never);
     return svc as any;
   };
 

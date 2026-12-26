@@ -4,7 +4,7 @@ import { mapStripeInvoiceStatus } from './stripe-status.mapper';
 
 describe('Billing invoice status mapping characterization', () => {
   const buildBillingService = () =>
-    new BillingService({} as never, {} as never, {} as never, {} as never);
+    new BillingService({} as never, {} as never, {} as never, {} as never, {} as never);
 
   const baseInvoice = {
     id: 'inv-1',
