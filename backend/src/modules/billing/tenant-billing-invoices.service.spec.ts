@@ -1,4 +1,3 @@
-import { NotFoundException } from '@nestjs/common';
 import { InvoiceStatus } from '@prisma/client';
 import { TenantBillingInvoicesService } from './tenant-billing-invoices.service';
 import { TenantBillingErrorCode } from './domain/tenant-billing.errors';
@@ -159,8 +158,35 @@ describe('TenantBillingInvoicesService', () => {
       invoicePdfUrl: 'https://evil.example/invoice.pdf',
     });
 
-    await expect(service.getInvoicePdfUrl('org-a', 'inv-1')).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
+    await expect(service.getInvoicePdfUrl('org-a', 'inv-1')).rejects.toMatchObject({
+      response: { code: TenantBillingErrorCode.INVOICE_PDF_UNAVAILABLE },
+    });
+  });
+
+  it('throws BILLING_HOSTED_INVOICE_UNAVAILABLE for non-stripe hosted url', async () => {
+    prisma.billingInvoice.findUnique.mockResolvedValue({
+      ...baseInvoice,
+      hostedInvoiceUrl: 'https://evil.example/hosted',
+    });
+
+    await expect(service.getHostedInvoiceUrl('org-a', 'inv-1')).rejects.toMatchObject({
+      response: { code: TenantBillingErrorCode.HOSTED_INVOICE_UNAVAILABLE },
+    });
+  });
+
+  it('marks hasPdf and hasHostedInvoice false when mirror urls are not verified', async () => {
+    prisma.billingInvoice.findMany.mockResolvedValue([
+      {
+        ...baseInvoice,
+        hostedInvoiceUrl: 'https://evil.example/hosted',
+        invoicePdfUrl: 'https://evil.example/invoice.pdf',
+      },
+    ]);
+    prisma.billingInvoice.count.mockResolvedValue(1);
+
+    const result = await service.listInvoices('org-a', { page: 1, limit: 10 });
+
+    expect(result.data[0].hasPdf).toBe(false);
+    expect(result.data[0].hasHostedInvoice).toBe(false);
   });
 });
