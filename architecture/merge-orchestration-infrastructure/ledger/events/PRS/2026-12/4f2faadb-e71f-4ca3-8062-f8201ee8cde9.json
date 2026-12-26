@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "4f2faadb-e71f-4ca3-8062-f8201ee8cde9",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-26T01:40:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P3-U012-MERGED",
+      "2026-12-26",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2917](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2917)",
+      "unit **PRS-U-P3-012**; authority + API_CONTRACT reconciliation after U011 Grok PASS; merge `4cb25653a093867439a6404f89847ca432f5df1b`; PR HEAD `de07ec24587ea0d5809632a4798c8a861ac5785a`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "DEPENDENCY_MATRIX · SYNQDRIVE_RENTAL_ARCHITECTURE · API_CONTRACT convert `501` · CHANGE_LEDGER · U012 post-merge fold in PRS-U-P4-001",
+      "[`P3_U012_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P3_U012_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 PASS (Project store `bc-3edb598f`; §30.7 https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2917#issuecomment-8081419276)",
+      "PRS-U-P4-001 CSV template download (P4-001)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P3_U012_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/DEPENDENCY_MATRIX.md",
+    "architecture/prospects/API_CONTRACT.md",
+    "architecture/SYNQDRIVE_RENTAL_ARCHITECTURE.md"
+  ]
+}

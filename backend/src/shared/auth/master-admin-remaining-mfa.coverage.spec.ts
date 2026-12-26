@@ -11,6 +11,7 @@ import { HighMobilityCompatibilityController } from '@modules/high-mobility/comp
 import { InsurancesAdminController } from '@modules/insurances/insurances.controller';
 import { PartsAccessoriesAdminController } from '@modules/parts-accessories/parts-accessories.controller';
 import { ProspectsController } from '@modules/prospects/prospects.controller';
+import { prospectsResearchCsvTemplateServiceProvider } from '@modules/prospects/prospects-research-csv-template.testing.stub';
 import { TwilioTenantProvisioningController } from '@modules/twilio/provisioning/twilio-tenant-provisioning.controller';
 import { ElevenLabsTwilioImportController } from '@modules/voice-assistant/provisioning/elevenlabs-twilio-import.controller';
 import { VoiceBillingAdminController } from '@modules/voice-billing/voice-billing-admin.controller';
@@ -131,6 +132,7 @@ describe('P5-B2 remaining admin MFA coverage — HTTP (real guard)', () => {
           useValue: { hasActiveGrant: jest.fn().mockResolvedValue(false) },
         },
         { provide: ProspectsService, useValue: prospects },
+        prospectsResearchCsvTemplateServiceProvider,
         { provide: MasterCatalogAdminAuditService, useValue: noopCatalogAudit },
         { provide: ActivityLogService, useValue: noopActivityLog },
       ],

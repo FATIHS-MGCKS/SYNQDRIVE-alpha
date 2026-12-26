@@ -9,7 +9,7 @@
 | POST | `/admin/prospects` | Manual create | policy |
 | PATCH | `/admin/prospects/:id` | CRM-field guarded update | policy |
 | DELETE | `/admin/prospects/:id` | Soft-delete/archive | policy + retention |
-| GET | `/admin/prospects/csv/template` | Empty template download | import perm |
+| GET | `/admin/prospects/csv/template` | Empty template download (**implemented P4-001**) | import perm |
 | GET | `/admin/prospects/csv/spec` | JSON field spec | import perm |
 | POST | `/admin/prospects/import/preview` | Upload → preview | import perm |
 | POST | `/admin/prospects/import/confirm` | Admit rows | import perm |
@@ -57,4 +57,16 @@ Reuse platform problem+json patterns; codes include `CRM_FIELD_PROTECTED`, `INVA
 
 Cursor-based `?cursor=&limit=` for lists; max limit 100.
 
-**P1:** Documentation only — no route implementation.
+## Implemented CSV template (P4-001)
+
+Live behavior after PRS-U-P4-001 — per [`CSV_RESEARCH_CONTRACT_V1.md`](CSV_RESEARCH_CONTRACT_V1.md) **Template download**.
+
+| Item | Value |
+|------|-------|
+| Route | `GET /api/v1/admin/prospects/csv/template` |
+| AuthZ | `MASTER_PROSPECTS_IMPORT` · `MasterProspectsPermissionGuard` + `MasterAdminMfaGuard` (no mutation MFA) |
+| Body | Single header row from [`fixtures/research-template-headers.v1.csv`](fixtures/research-template-headers.v1.csv) (46 columns) |
+| Response | `Content-Type: text/csv; charset=utf-8`; `X-SynqDrive-Contract-Version: 1.1.0-draft`; `Content-Disposition: attachment; filename="synqdrive_prospects_research_template_v1.1.csv"` |
+| Tests | `prospects-research-csv-template.service.spec.ts`; `prospects-csv-template.http-security.spec.ts` |
+
+**P1 (remainder):** CSV spec, preview, confirm, export, and AI routes — documentation only until implemented.

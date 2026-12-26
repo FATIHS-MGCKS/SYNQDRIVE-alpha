@@ -67,4 +67,4 @@ See [DURABLE_RESEARCH_IDENTITY_CONTRACT.md](DURABLE_RESEARCH_IDENTITY_CONTRACT.m
 - [fixtures/examples/research-row-invalid.v1.csv](fixtures/examples/research-row-invalid.v1.csv)
 - [fixtures/examples/research-row-update.v1.csv](fixtures/examples/research-row-update.v1.csv)
 
-**P1:** No HTTP endpoints.
+**P4-001:** `GET /api/v1/admin/prospects/csv/template` implements **Template download** (header row only; `MASTER_PROSPECTS_IMPORT`). Upload/preview/confirm remain future P4 units.
