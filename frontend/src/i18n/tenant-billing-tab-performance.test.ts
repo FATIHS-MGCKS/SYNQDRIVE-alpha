@@ -8,11 +8,15 @@ const billingTabPath = resolve(
 );
 
 describe('tenant BillingTab invoice query perf (SUB-P2-PR-046 / SUB-F-010)', () => {
-  it('uses a single useBillingInvoices hook for list and last-paid snippet', () => {
+  it('defers invoices list fetch and uses a dedicated last-paid overview query', () => {
     const source = readFileSync(billingTabPath, 'utf8');
-    const matches = source.match(/useBillingInvoices\(/g);
-    expect(matches?.length).toBe(1);
-    expect(source).toContain("invoice.status === 'PAID'");
+    expect(source).not.toContain('useBillingInvoices(');
+    expect(source).toContain('LAST_PAID_INVOICE_QUERY');
+    expect(source).toContain("status: 'PAID'");
+    expect(source).toContain('invoicesTabActivated');
+    expect(source).toContain('overview-last-paid:');
+    expect(source).toContain('enabled: billingFetchEnabled && invoicesTabActivated');
+    expect(source).toContain('enabled: billingFetchEnabled && subTab === \'overview\'');
     expect(source).toContain('tenantBilling.shell.title');
   });
 });
