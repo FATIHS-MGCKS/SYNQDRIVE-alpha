@@ -6,6 +6,7 @@
 | Branch | `cursor/prs-u-p4-006-f529` |
 | Base | `main` @ `b7cc85905262a6bd4896683eff3b87434c0c1d1e` (#2929 merge) |
 | Owner OD | PRS-OD-002 (research CSV / durable identity) |
+| PR | [#2930](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2930) |
 | Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
 | Scope tier | T0 — backend research CSV export HTTP + formula-injection serialization |
 
