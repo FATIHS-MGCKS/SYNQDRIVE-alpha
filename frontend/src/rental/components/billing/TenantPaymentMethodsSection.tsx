@@ -1,4 +1,10 @@
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from '../../../components/ui/button';
+import {
+  consumeTenantBillingPortalReturn,
+  useTenantBillingPortal,
+} from '../../../shared/api/billing';
+import { useRentalOrg } from '../../RentalContext';
 import type { TenantPaymentMethodDto } from '../../types/billing.types';
 import type { BillingStripeUiState } from './billing-stripe-ui';
 import {
@@ -41,7 +47,51 @@ export function TenantPaymentMethodsSection({
   onSetDefault,
   onDetach,
 }: TenantPaymentMethodsSectionProps) {
+  const { orgId } = useRentalOrg();
+  const {
+    loading: orchestratedPortalLoading,
+    error: orchestratedPortalError,
+    openForAddPaymentMethod,
+    openCustomerPortal,
+    notifyPortalReturn,
+  } = useTenantBillingPortal(orgId, canUseStripePayments && canWrite);
+  const [portalReturnNotice, setPortalReturnNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    const pending = consumeTenantBillingPortalReturn(orgId);
+    if (!pending) return;
+    notifyPortalReturn();
+    if (pending.intent === 'add_payment_method') {
+      setPortalReturnNotice(
+        'Sie sind aus dem Zahlungsportal zurückgekehrt. Nutzen Sie „Aktualisieren“, um neue Zahlungsmethoden zu laden.',
+      );
+      return;
+    }
+    setPortalReturnNotice(
+      'Sie sind aus dem Kundenportal zurückgekehrt. Nutzen Sie „Aktualisieren“, um Änderungen zu laden.',
+    );
+  }, [notifyPortalReturn, orgId]);
+
   const defaultMethod = paymentMethods.find((method) => method.isDefault) ?? null;
+
+  const integratedManagementActive = paymentMethods.length > 0;
+
+  const portalBusy = portalLoading || orchestratedPortalLoading;
+  const portalFailure = portalError ?? orchestratedPortalError;
+
+  const handleAddPaymentMethod = useMemo(() => {
+    if (orgId && canUseStripePayments && canWrite) {
+      return () => void openForAddPaymentMethod();
+    }
+    return onOpenPortal;
+  }, [canUseStripePayments, canWrite, onOpenPortal, openForAddPaymentMethod, orgId]);
+
+  const handleManageInPortal = useMemo(() => {
+    if (orgId && canUseStripePayments && canWrite) {
+      return () => void openCustomerPortal();
+    }
+    return onOpenPortal;
+  }, [canUseStripePayments, canWrite, onOpenPortal, openCustomerPortal, orgId]);
 
   return (
     <div className="space-y-4" data-testid="tenant-payment-methods-section">
@@ -61,6 +111,16 @@ export function TenantPaymentMethodsSection({
             </span>
           ) : null}
         </div>
+
+        {portalReturnNotice ? (
+          <div
+            className="rounded-xl border border-border/60 bg-muted/20 px-3.5 py-3 mb-4 text-[12px] text-foreground"
+            role="status"
+            data-testid="tenant-payment-methods-portal-return-notice"
+          >
+            {portalReturnNotice}
+          </div>
+        ) : null}
 
         {stripeState === 'not_configured' ? (
           <div
@@ -86,10 +146,10 @@ export function TenantPaymentMethodsSection({
                 variant="default"
                 size="sm"
                 className="mt-4"
-                disabled={portalLoading}
-                onClick={onOpenPortal}
+                disabled={portalBusy}
+                onClick={handleAddPaymentMethod}
               >
-                {portalLoading ? 'Wird geöffnet…' : 'Zahlungsmethode hinzufügen'}
+                {portalBusy ? 'Wird geöffnet…' : 'Zahlungsmethode hinzufügen'}
               </Button>
             ) : null}
           </div>
@@ -159,26 +219,32 @@ export function TenantPaymentMethodsSection({
           </div>
         )}
 
-        {canWrite && canUseStripePayments && paymentMethods.length > 0 ? (
-          <div className="flex flex-wrap gap-2 mt-4">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={portalLoading}
-              onClick={onOpenPortal}
-            >
-              {portalLoading ? 'Wird geöffnet…' : 'Zahlungsmethode hinzufügen'}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={portalLoading}
-              onClick={onOpenPortal}
-            >
-              {portalLoading ? 'Wird geöffnet…' : 'Kundenportal öffnen'}
-            </Button>
+        {canWrite && canUseStripePayments && integratedManagementActive ? (
+          <div className="mt-4 space-y-3">
+            <p className="text-[11px] text-muted-foreground">
+              Standard und Entfernen direkt hier. Neue Karte oder SEPA über das sichere Portal — oder
+              alle Abo-Zahlungsdetails im Kundenportal verwalten.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={portalBusy}
+                onClick={handleAddPaymentMethod}
+              >
+                {portalBusy ? 'Wird geöffnet…' : 'Zahlungsmethode hinzufügen'}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={portalBusy}
+                onClick={handleManageInPortal}
+              >
+                {portalBusy ? 'Wird geöffnet…' : 'Kundenportal öffnen'}
+              </Button>
+            </div>
           </div>
         ) : null}
 
@@ -187,9 +253,9 @@ export function TenantPaymentMethodsSection({
             {actionError}
           </p>
         ) : null}
-        {portalError ? (
+        {portalFailure ? (
           <p className="mt-3 text-[12px] text-destructive" role="alert">
-            {portalError}
+            {portalFailure}
           </p>
         ) : null}
       </div>
