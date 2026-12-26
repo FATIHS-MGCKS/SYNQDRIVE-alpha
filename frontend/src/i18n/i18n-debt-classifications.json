@@ -4108,6 +4108,16 @@
       "introducedAt": "2026-08-30",
       "reviewAt": "2026-12-01",
       "surfaceStatus": "mounted"
+    },
+    {
+      "id": "shared-tenant-billing-api-orchestration",
+      "classification": "MACHINE_DOMAIN",
+      "pathPattern": "shared/api/billing/",
+      "owner": "platform-frontend",
+      "reason": "SUB-P2-PR-043 tenant billing API orchestration (portal/read client); presentation strings owned by billing tab surfaces.",
+      "introducedAt": "2026-12-26",
+      "reviewAt": "2026-12-26",
+      "surfaceStatus": "mounted"
     }
   ],
   "entries": [],
