@@ -38,7 +38,7 @@ node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only
 node architecture/scripts/moi/moi-ledger-render.mjs --write
 ```
 
-Reconcile admission: [`c8e7d6f5-4b3a-4c2d-9e0f-1a2b3c4d5e6f.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/c8e7d6f5-4b3a-4c2d-9e0f-1a2b3c4d5e6f.json) (`ledger_base_sha` = PR base `68ef6a4c2542502ad6e410c6f237c340eb9f3cf7`).
+Reconcile admission: [`c8e7d6f5-4b3a-4c2d-9e0f-1a2b3c4d5e6f.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/c8e7d6f5-4b3a-4c2d-9e0f-1a2b3c4d5e6f.json) (`ledger_base_sha` = PR base `68ef6a4c2542502ad6e410c6f237c340eb9f3cf7`, `target_pull_request` = #2929).
 
 ## Independent review
 

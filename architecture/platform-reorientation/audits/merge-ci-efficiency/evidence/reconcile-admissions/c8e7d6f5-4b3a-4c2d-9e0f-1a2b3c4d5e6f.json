@@ -3,9 +3,9 @@
   "operation": "MCE_LEDGER_RECONCILE",
   "authorized": true,
   "admission_id": "c8e7d6f5-4b3a-4c2d-9e0f-1a2b3c4d5e6f",
-  "target_pull_request": 0,
+  "target_pull_request": 2929,
   "ledger_base_sha": "68ef6a4c2542502ad6e410c6f237c340eb9f3cf7",
   "issued_at": "2026-12-26T13:56:00Z",
-  "reason": "PRS-U-P4-005: U004-MERGED + P4-U005 IN_PROGRESS MOI fragments (a9e8f7d6, b8f7e6d5) + moi-ledger-render platform tail on P4-005 PR; target_pull_request filled at PR open",
+  "reason": "PRS-U-P4-005: U004-MERGED + P4-U005 IN_PROGRESS MOI fragments (a9e8f7d6, b8f7e6d5) + moi-ledger-render platform tail on PR #2929",
   "coordinator_workstream": "PRS"
 }
