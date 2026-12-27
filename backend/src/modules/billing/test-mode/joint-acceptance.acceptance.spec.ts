@@ -112,7 +112,7 @@ describe('SUB-P2-PR-052 joint STI/SUB Stripe Test Mode harness', () => {
       expect(subPort.attemptedOutboundCalls).toBe(0);
     });
 
-    it('execute with admission + write auth stays live-not-automated (zero outbound calls)', async () => {
+    it('execute with admission + write auth stays live-not-automated (stub port bookkeeping only)', async () => {
       const subPort = new NoopJointAcceptanceNetworkPort();
       const stiPort = new NoopStripeTestModeCertNetworkPort();
       const env = {
