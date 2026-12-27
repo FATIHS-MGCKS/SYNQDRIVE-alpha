@@ -19,6 +19,7 @@ import { resolveOrgScope } from './billing-scope.util';
 import { BillingController } from './billing.controller';
 import { MasterSubscriptionController } from './master-subscription.controller';
 import { StripeCatalogMappingController } from './stripe-catalog-mapping.controller';
+import { FreeLicenseController } from './free-license/free-license.controller';
 import {
   BILLING_FINANCIAL_MUTATION_ROUTE_BINDINGS,
   BILLING_FINANCIAL_PERMISSION_KEY,
@@ -38,6 +39,7 @@ const CONTROLLER_PROTOTYPES = {
   BillingController: BillingController.prototype,
   MasterSubscriptionController: MasterSubscriptionController.prototype,
   StripeCatalogMappingController: StripeCatalogMappingController.prototype,
+  FreeLicenseController: FreeLicenseController.prototype,
 } as const;
 
 const templateByKey = (systemKey: string) =>
