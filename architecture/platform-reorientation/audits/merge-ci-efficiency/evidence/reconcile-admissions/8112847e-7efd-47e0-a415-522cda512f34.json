@@ -4,8 +4,8 @@
   "authorized": true,
   "admission_id": "8112847e-7efd-47e0-a415-522cda512f34",
   "target_pull_request": 2938,
-  "ledger_base_sha": "15efd8a6e42da964b27cdb5cf4419f664b1fd634",
-  "issued_at": "2026-12-27T05:50:00Z",
-  "reason": "PRS-U-P5-001 P5 reconcile: PR #2938 base origin/main@15efd8a6 (#2937 merge); post-§30.7 branch sync; freeze PRS-P4-U008-MERGED + PRS-P5-U001 IN_PROGRESS",
+  "ledger_base_sha": "f9d8e79a364abe12c218d9ec6166f6310758321f",
+  "issued_at": "2026-12-27T06:52:00Z",
+  "reason": "PRS-U-P5-001 P5 reconcile: PR #2938 base origin/main@f9d8e79a (#2933 merge); Supervisor P5 pre-merge sync; freeze PRS-P4-U008-MERGED + PRS-P5-U001 IN_PROGRESS",
   "coordinator_workstream": "PRS"
 }

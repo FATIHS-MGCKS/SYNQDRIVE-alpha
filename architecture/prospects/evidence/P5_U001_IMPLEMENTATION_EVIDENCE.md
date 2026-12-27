@@ -5,6 +5,7 @@
 | Unit | PRS-U-P5-001 |
 | Branch | `cursor/prs-u-p5-001-list-pagination-8d58` |
 | Base (dispatch) | `main` @ `983e53747dc08600c6e89a349c51f109db8a041a` (#2936 merge) |
+| PR base (reconcile pin) | `main` @ `f9d8e79a364abe12c218d9ec6166f6310758321f` (#2933) — [`8112847e-7efd-47e0-a415-522cda512f34.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/8112847e-7efd-47e0-a415-522cda512f34.json) `target_pull_request: 2938` |
 | Owner OD | PRS-OD-001, PRS-OD-005 |
 | Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
 | Scope tier | T0 — `ProspectsView.tsx`, `api.ts`, `prospects.types.ts`; T1 authorities as needed |
