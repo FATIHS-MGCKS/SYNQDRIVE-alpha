@@ -14,6 +14,7 @@ import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
 import {
   prospectsResearchCsvExportServiceProvider,
+        prospectsResearchCsvImportBatchServiceProvider,
   prospectsResearchCsvImportConfirmServiceProvider,
   prospectsResearchCsvImportPreviewServiceProvider,
   prospectsResearchCsvTemplateServiceProvider,
@@ -69,6 +70,7 @@ describe('ProspectsController — catalog activity timeline HTTP', () => {
         prospectsResearchCsvImportConfirmServiceProvider,
         prospectsResearchCsvImportPreviewServiceProvider,
         prospectsResearchCsvExportServiceProvider,
+        prospectsResearchCsvImportBatchServiceProvider,
         { provide: ActivityLogService, useValue: activityLogService },
         GlobalExceptionFilter,
         { provide: APP_FILTER, useClass: GlobalExceptionFilter },

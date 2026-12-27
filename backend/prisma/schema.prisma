@@ -1082,6 +1082,12 @@ enum ProspectResearchSnapshotStatus {
   REJECTED
 }
 
+enum ProspectImportBatchStatus {
+  PROCESSING
+  COMMITTED
+  FAILED
+}
+
 enum ProspectYesNoUnknown {
   YES
   NO
@@ -2209,6 +2215,7 @@ model User {
   prospectsUpdated                     Prospect[]                              @relation("ProspectUpdatedBy")
   prospectsArchived                    Prospect[]                              @relation("ProspectArchivedBy")
   prospectResearchSnapshotsCreated     ProspectResearchSnapshot[]              @relation("ProspectResearchSnapshotCreatedBy")
+  prospectImportBatchesCreated         ProspectImportBatch[]                   @relation("ProspectImportBatchCreatedBy")
 
   @@map("users")
 }
@@ -6692,6 +6699,7 @@ model Prospect {
   digitalPresence           ProspectDigitalPresence?
   fleetProfile              ProspectFleetProfile?
   researchSnapshots         ProspectResearchSnapshot[]  @relation("ProspectResearchSnapshots")
+  importRows                ProspectImportRow[]
 
   @@unique([externalResearchNamespace, externalResearchId], map: "prospects_external_research_namespace_id_key")
   @@index([status])
@@ -6858,6 +6866,51 @@ model ProspectResearchSource {
 
   @@unique([snapshotId, sortOrder], map: "prospect_research_sources_snapshot_sort_key")
   @@map("prospect_research_sources")
+}
+
+model ProspectImportBatch {
+  id                        String                     @id @default(uuid())
+  idempotencyKey            String                     @unique @map("idempotency_key")
+  status                    ProspectImportBatchStatus  @default(PROCESSING)
+  previewId                 String                     @map("preview_id")
+  revisionToken             String                     @map("revision_token")
+  contractVersion           String                     @map("contract_version")
+  contentSha256             String?                    @map("content_sha256")
+  externalResearchNamespace String?                    @map("external_research_namespace")
+  admittedCount             Int                        @default(0) @map("admitted_count")
+  skippedCount              Int                        @default(0) @map("skipped_count")
+  errorCount                Int                        @default(0) @map("error_count")
+  totalRowCount             Int                        @default(0) @map("total_row_count")
+  /// Full HTTP confirm response for durable idempotency replay (PRS-U-P4-007).
+  confirmResponse           Json?                      @map("confirm_response")
+  createdByUserId           String?                    @map("created_by_user_id")
+  committedAt               DateTime?                  @map("committed_at")
+  createdAt                 DateTime                   @default(now()) @map("created_at")
+  updatedAt                 DateTime                   @updatedAt @map("updated_at")
+
+  createdByUser User?                 @relation("ProspectImportBatchCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  rows          ProspectImportRow[]
+
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
+  @@index([contentSha256, contractVersion, externalResearchNamespace])
+  @@map("prospect_import_batches")
+}
+
+model ProspectImportRow {
+  id          String  @id @default(uuid())
+  batchId     String  @map("batch_id")
+  rowNumber   Int     @map("row_number")
+  status      String
+  outcomeCode String? @map("outcome_code")
+  message     String? @db.Text
+  prospectId  String? @map("prospect_id")
+
+  batch    ProspectImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  prospect Prospect?           @relation(fields: [prospectId], references: [id], onDelete: SetNull)
+
+  @@unique([batchId, rowNumber], map: "prospect_import_rows_batch_row_key")
+  @@index([prospectId])
+  @@map("prospect_import_rows")
 }
 
 // ------------------------------------------------

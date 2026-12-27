@@ -57,6 +57,8 @@ import { PRS_RESEARCH_CSV_TEMPLATE_DOWNLOAD_FILENAME } from './prospects-researc
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
 import { ProspectsResearchCsvImportPreviewService } from './prospects-research-csv-import-preview.service';
 import { ProspectsResearchCsvImportConfirmService } from './prospects-research-csv-import-confirm.service';
+import { ProspectsResearchCsvImportBatchService } from './prospects-research-csv-import-batch.service';
+import { ListImportBatchesQueryDto } from './dto/list-import-batches-query.dto';
 import { ProspectsResearchCsvExportService } from './prospects-research-csv-export.service';
 import { PRS_RESEARCH_CSV_EXPORT_DOWNLOAD_FILENAME } from './prospects-research-csv-export.constants';
 import { PRS_RESEARCH_CSV_PREVIEW_MAX_BYTES } from './prospects-research-csv-import-preview.constants';
@@ -76,6 +78,7 @@ export class ProspectsController {
     private readonly researchCsvTemplate: ProspectsResearchCsvTemplateService,
     private readonly researchCsvImportPreview: ProspectsResearchCsvImportPreviewService,
     private readonly researchCsvImportConfirm: ProspectsResearchCsvImportConfirmService,
+    private readonly researchCsvImportBatches: ProspectsResearchCsvImportBatchService,
     private readonly researchCsvExport: ProspectsResearchCsvExportService,
   ) {}
 
@@ -98,6 +101,14 @@ export class ProspectsController {
   previewResearchCsvImport(@UploadedFile() file: Express.Multer.File | undefined) {
     const csvUtf8 = resolveResearchCsvUploadUtf8(file);
     return this.researchCsvImportPreview.previewUtf8(csvUtf8);
+  }
+
+  @Get('import/batches')
+  @RequireMasterProspectsPermission(P.IMPORT)
+  @Header('X-SynqDrive-Contract-Version', PRS_RESEARCH_CSV_CONTRACT_VERSION)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  listResearchCsvImportBatches(@Query() query: ListImportBatchesQueryDto) {
+    return this.researchCsvImportBatches.listBatches(query);
   }
 
   @Post('import/confirm')

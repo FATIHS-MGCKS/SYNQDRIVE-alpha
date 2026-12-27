@@ -17,6 +17,7 @@ import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
 import {
   prospectsResearchCsvExportServiceProvider,
+        prospectsResearchCsvImportBatchServiceProvider,
   prospectsResearchCsvImportConfirmServiceProvider,
   prospectsResearchCsvImportPreviewServiceProvider,
   prospectsResearchCsvTemplateServiceProvider,
@@ -85,6 +86,7 @@ describe('ProspectsController — research snapshot catalog audit HTTP', () => {
         prospectsResearchCsvImportConfirmServiceProvider,
         prospectsResearchCsvImportPreviewServiceProvider,
         prospectsResearchCsvExportServiceProvider,
+        prospectsResearchCsvImportBatchServiceProvider,
         { provide: ActivityLogService, useValue: activityLog },
         MasterAdminPrivilegedAuditInterceptor,
         GlobalExceptionFilter,

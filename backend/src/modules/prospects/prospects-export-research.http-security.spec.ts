@@ -13,6 +13,7 @@ import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
 import {
   prospectsResearchCsvExportServiceProvider,
+        prospectsResearchCsvImportBatchServiceProvider,
   prospectsResearchCsvImportConfirmServiceProvider,
   prospectsResearchCsvImportPreviewServiceProvider,
   prospectsResearchCsvTemplateServiceProvider,
@@ -39,6 +40,7 @@ describe('ProspectsController — research export HTTP security', () => {
         prospectsResearchCsvImportPreviewServiceProvider,
         prospectsResearchCsvImportConfirmServiceProvider,
         prospectsResearchCsvExportServiceProvider,
+        prospectsResearchCsvImportBatchServiceProvider,
         {
           provide: MasterCatalogAdminAuditService,
           useValue: { recordMutation: jest.fn() },

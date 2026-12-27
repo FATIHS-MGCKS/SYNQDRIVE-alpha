@@ -8,6 +8,8 @@ import { ProspectsResearchCsvParseService } from './prospects-research-csv-parse
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
 import { ProspectsEntityResolutionService } from './prospects-entity-resolution.service';
 import { buildResearchCsvAdmissionPlan } from './prospects-research-csv-import-canonical';
+import { ProspectsResearchCsvImportBatchService } from './prospects-research-csv-import-batch.service';
+import type { ProspectsResearchCsvImportConfirmResponse } from './prospects-research-csv-import-confirm.types';
 
 const REPO_ROOT = join(__dirname, '../../../..');
 
@@ -23,6 +25,9 @@ describe('ProspectsResearchCsvImportConfirmService', () => {
     new ProspectsResearchCsvParseService(new ProspectsResearchCsvTemplateService()),
   );
   const entityResolution = new ProspectsEntityResolutionService();
+
+  const batchesByIdempotencyKey = new Map<string, Record<string, unknown>>();
+  let batchSeq = 0;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const prisma: any = {
@@ -44,6 +49,27 @@ describe('ProspectsResearchCsvImportConfirmService', () => {
       create: jest.fn().mockResolvedValue({ id: 'snap-1' }),
       updateMany: jest.fn(),
     },
+    prospectImportBatch: {
+      findUnique: jest.fn(async ({ where }: { where: { idempotencyKey: string } }) =>
+        batchesByIdempotencyKey.get(where.idempotencyKey) ?? null,
+      ),
+      create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+        const id = `batch-${++batchSeq}`;
+        const row = { id, ...data, confirmResponse: null, status: 'PROCESSING' };
+        batchesByIdempotencyKey.set(data.idempotencyKey as string, row);
+        return { id };
+      }),
+      update: jest.fn(async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
+        for (const row of batchesByIdempotencyKey.values()) {
+          if (row.id === where.id) {
+            Object.assign(row, data);
+            return row;
+          }
+        }
+        return null;
+      }),
+    },
+    prospectImportRow: { createMany: jest.fn().mockResolvedValue({ count: 0 }) },
     $transaction: jest.fn(async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma)),
   };
 
@@ -51,10 +77,16 @@ describe('ProspectsResearchCsvImportConfirmService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    batchesByIdempotencyKey.clear();
+    batchSeq = 0;
+    const batchService = new ProspectsResearchCsvImportBatchService(
+      prisma as unknown as import('@shared/database/prisma.service').PrismaService,
+    );
     service = new ProspectsResearchCsvImportConfirmService(
       prisma as unknown as import('@shared/database/prisma.service').PrismaService,
       previewService,
       entityResolution,
+      batchService,
     );
   });
 
@@ -131,5 +163,59 @@ describe('ProspectsResearchCsvImportConfirmService', () => {
     expect(result.rows[0]?.prospectId).toBe(existingId);
     expect(prisma.prospect.create).not.toHaveBeenCalled();
     expect(prisma.prospect.update).toHaveBeenCalled();
+  });
+
+  it('does not double-admit when the confirm transaction aborts before commit', async () => {
+    const preview = previewService.previewUtf8(fixtureExample('research-row-valid.v1.csv'));
+    prisma.prospect.findFirst.mockResolvedValue(null);
+    prisma.prospect.create.mockResolvedValue({ id: 'prospect-new-1' });
+
+    const body = { previewId: preview.previewId, revisionToken: preview.revisionToken };
+    const runTx = async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma);
+    prisma.$transaction
+      .mockImplementationOnce(async () => {
+        throw new Error('commit-batch-failed');
+      })
+      .mockImplementation(runTx);
+
+    await expect(service.confirm(body, 'idem-tx-abort')).rejects.toThrow('commit-batch-failed');
+    expect(batchesByIdempotencyKey.size).toBe(0);
+
+    prisma.prospect.findFirst.mockResolvedValue(null);
+    prisma.prospect.create.mockResolvedValue({ id: 'prospect-new-1' });
+    const ok = await service.confirm(body, 'idem-tx-abort');
+    expect(ok.summary.admitted).toBe(1);
+    expect(prisma.prospect.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('replays stored response for COMMITTED batch without re-running admission', async () => {
+    const stored: ProspectsResearchCsvImportConfirmResponse = {
+      batchId: 'batch-committed-1',
+      previewId: 'preview-x',
+      revisionToken: 'rev-x',
+      idempotencyKey: 'idem-stored',
+      summary: { admitted: 1, skipped: 0, errors: 0, total: 1 },
+      rows: [
+        {
+          rowNumber: 1,
+          status: 'success',
+          code: 'ADMITTED_CREATE',
+          prospectId: 'prospect-stored',
+        },
+      ],
+    };
+    batchesByIdempotencyKey.set('idem-stored', {
+      id: stored.batchId,
+      idempotencyKey: 'idem-stored',
+      status: 'COMMITTED',
+      confirmResponse: stored,
+    });
+
+    const replay = await service.confirm(
+      { previewId: 'unused', revisionToken: 'unused' },
+      'idem-stored',
+    );
+    expect(replay).toEqual(stored);
+    expect(prisma.prospect.create).not.toHaveBeenCalled();
   });
 });
