@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "38bb6aff-c896-47fa-ac6b-53009a94345a",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-27T00:50:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P4-U008",
+      "2026-12-27",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P4-008**; disposable PG research CSV import→export→re-import; branch `cursor/prs-u-p4-008-pg-roundtrip-95a5` base `8fee6883d8de273213592ab2ffae97f3a7dc8e05`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "prospects-research-csv-roundtrip.postgres.integration.spec.ts · PRS-DV-002 engineering path · U007-MERGED ledger fold in same PR",
+      "[`P4_U008_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P4_U008_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P4-009 (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P4_U008_IMPLEMENTATION_EVIDENCE.md",
+    "architecture/prospects/DURABLE_RESEARCH_IDENTITY_CONTRACT.md",
+    "backend/src/modules/prospects/prospects-research-csv-roundtrip.postgres.integration.spec.ts"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "mce.ledger.reconcile.admission.v2",
+  "operation": "MCE_LEDGER_RECONCILE",
+  "authorized": true,
+  "admission_id": "07f2a3d3-0ddc-4895-babc-375171334b75",
+  "target_pull_request": 2936,
+  "ledger_base_sha": "98873b262af0e0620e192751795528a937a16f8e",
+  "issued_at": "2026-12-27T02:36:00Z",
+  "reason": "PRS-U-P4-008 P5 pre-merge reconcile: rebase onto origin/main@98873b26 (#2935 merge); ledger_base_sha matches live PR base pin",
+  "coordinator_workstream": "PRS"
+}

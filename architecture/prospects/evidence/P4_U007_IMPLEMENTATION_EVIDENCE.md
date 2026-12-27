@@ -7,7 +7,8 @@
 | Base | `main` @ `3e12d6343e8d39ae186fbf733e68ae15bf0d3e9e` (#2930 merge) |
 | Owner OD | PRS-OD-014 |
 | PR | [#2934](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2934) |
-| Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
+| Merge | `8fee6883d8de273213592ab2ffae97f3a7dc8e05` · certified HEAD `7b97ee293e6b584463412d93004225ab3ae65ff5` |
+| Status | **MERGED** (fold attestation into PRS-U-P4-008 #2935+ post-merge reconcile) |
 | Scope tier | T0 — `ProspectImportBatch` / `ProspectImportRow` Prisma + confirm durable idempotency + `GET …/import/batches` |
 
 ## Scope delivered
@@ -46,7 +47,7 @@ Reconcile admission: [`a0bb2711-007c-4202-9379-fbe16c992418.json`](../../platfor
 
 ## Independent review
 
-**Not attested in this PR** — distinct Grok 4.7 review required per coordinator gate (not self-attested).
+**MERGED attestation** — distinct Grok 4.7 PASS (Library [`docs/prs-u04007-final-independent-review-grok47-rr2.md`](/cursor/stores/bc-01a29df8-8b32-777a-a998-fee2744b6add/docs/prs-u04007-final-independent-review-grok47-rr2.md), `bc-46244df3`; rr1 HOLD historical). §30.7: https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2934#issuecomment-8107751940
 
 ## i18n
 
