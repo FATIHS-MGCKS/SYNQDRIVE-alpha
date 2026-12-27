@@ -20,6 +20,7 @@ export interface BillingEntitlementSnapshotPort {
 }
 import { SubscriptionStatus } from './domain/billing-domain.types';
 import { mapProductSlugToBillingProductKind } from './domain/mappers/billing-legacy.mappers';
+import { FreeLicenseGrantMarkerService } from './free-license/free-license-grant-marker.service';
 
 export const ENTITLEMENT_BRIDGE_READ_PERCENT_ENV = 'ENTITLEMENT_BRIDGE_READ_PERCENT' as const;
 export const BILLING_COMMERCIAL_BLOCK_ENV = 'BILLING_COMMERCIAL_BLOCK' as const;
@@ -55,6 +56,7 @@ export const EntitlementBridgeReasonCode = {
   COMMERCIAL_GRACE: 'COMMERCIAL_GRACE',
   COMMERCIAL_SCHEDULED_CANCEL: 'COMMERCIAL_SCHEDULED_CANCEL',
   AUTHORIZED_OPS_ONLY: 'AUTHORIZED_OPS_ONLY',
+  FREE_LICENSE_AUTHORIZED: 'FREE_LICENSE_AUTHORIZED',
 } as const;
 
 export type EntitlementBridgeReasonCode =
@@ -113,6 +115,7 @@ export interface EntitlementBridgePureInput {
   commercialBlockEnabled: boolean;
   bridgeReadPercent: number;
   asOf: Date;
+  authorizedFreeLicense?: boolean;
 }
 
 export function parseEntitlementBridgeReadPercent(env: NodeJS.ProcessEnv = process.env): number {
@@ -190,9 +193,16 @@ export function computeBridgeProductiveEntitlement(input: {
   opsAssignOverlay: OpsAssignOverlay;
   productSlug: string;
   commercialBlockEnabled: boolean;
+  authorizedFreeLicense?: boolean;
 }): { productive: boolean; decision: ProductiveAccessDecision; reasonCodes: EntitlementBridgeReasonCode[] } {
   const reasonCodes: EntitlementBridgeReasonCode[] = [];
-  const { billingSnapshot, opsAssignOverlay, productSlug, commercialBlockEnabled } = input;
+  const {
+    billingSnapshot,
+    opsAssignOverlay,
+    productSlug,
+    commercialBlockEnabled,
+    authorizedFreeLicense = false,
+  } = input;
 
   if (commercialBlockEnabled) {
     return {
@@ -216,6 +226,15 @@ export function computeBridgeProductiveEntitlement(input: {
     return {
       productive: false,
       decision: ProductiveAccessDecision.DENY,
+      reasonCodes,
+    };
+  }
+
+  if (authorizedFreeLicense) {
+    reasonCodes.push(EntitlementBridgeReasonCode.FREE_LICENSE_AUTHORIZED);
+    return {
+      productive: true,
+      decision: ProductiveAccessDecision.ALLOW,
       reasonCodes,
     };
   }
@@ -292,6 +311,7 @@ export function resolveEntitlementBridgeEffectiveDecision(
     opsAssignOverlay: input.opsAssignOverlay,
     productSlug: input.productSlug,
     commercialBlockEnabled,
+    authorizedFreeLicense: input.authorizedFreeLicense,
   });
 
   const legacyProductive = computeLegacyGuardProductiveEntitlement(input.opsAssignOverlay);
@@ -360,6 +380,7 @@ export class EntitlementBridgeService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly billingEntitlementSnapshot: BillingEntitlementSnapshotPort,
+    private readonly freeLicenseMarkers: FreeLicenseGrantMarkerService,
   ) {}
 
   async resolveEffectiveDecision(
@@ -379,6 +400,12 @@ export class EntitlementBridgeService {
 
     const opsAssignOverlay = await this.loadOpsAssignOverlay(organizationId, productSlug, asOf);
 
+    const freeLicenseMarker = await this.freeLicenseMarkers.resolveProductMarker({
+      organizationId,
+      productSlug,
+      asOf,
+    });
+
     const partial = resolveEntitlementBridgeEffectiveDecision({
       organizationId,
       productSlug,
@@ -387,6 +414,7 @@ export class EntitlementBridgeService {
       commercialBlockEnabled,
       bridgeReadPercent,
       asOf,
+      authorizedFreeLicense: freeLicenseMarker.active,
     });
 
     if (partial.shadow.mismatch) {
