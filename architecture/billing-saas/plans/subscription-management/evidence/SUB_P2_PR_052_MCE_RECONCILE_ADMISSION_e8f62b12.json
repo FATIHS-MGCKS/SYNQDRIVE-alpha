@@ -1,0 +1,18 @@
+{
+  "schema": "mce.ledger.reconcile.admission.v2",
+  "operation": "MCE_LEDGER_RECONCILE",
+  "authorized": true,
+  "admission_id": "e8f62b12-92d3-4d5a-a800-7926fd795998",
+  "target_pull_request": 2939,
+  "ledger_base_sha": "f4812319edd33585fe7a90aadeef12c7d15510cb",
+  "issued_at": "2026-12-27T16:35:00Z",
+  "reason": "SUB-P2-PR-052 post-merge P4 admission: merged #2939 merge_commit 373045dba (parent1 f4812319 PR base pin, parent2 a82c5286 PR HEAD); reservation e8f62b1292d34d5aa8007926fd795998; harness landed without pre-rebase reconcile file on branch",
+  "coordinator_workstream": "SUB",
+  "attestation": {
+    "merged_pr_head_sha": "a82c528663bfa106ce93f5fe245d4110eccb733f",
+    "merge_commit_sha": "373045dbad1486ec978265749cb550dda4aa3bd6",
+    "canonical_reconcile_path": "architecture/platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/e8f62b12-92d3-4d5a-a800-7926fd795998.json",
+    "plans_mirror_path": "architecture/billing-saas/plans/subscription-management/evidence/SUB_P2_PR_052_MCE_RECONCILE_ADMISSION_e8f62b12.json",
+    "promotion_note": "MOI fragments-only PR policy forbids reconcile-admissions/*.json without PROGRESS_LEDGER reconcile; Supervisor may copy this payload to canonical path on a dedicated MOI reconcile PR if required"
+  }
+}
