@@ -10,6 +10,7 @@ import { batteryV2HvInspectionFR } from './battery-v2-hv-inspection.fr';
 import { tireWearV3Fr } from './tire.wearV3.fr';
 import { serviceIntelligenceFr } from './service-intelligence.fr';
 import { masterPhysicalDeviceInventoryFr } from './master.physicalDeviceInventory.fr';
+import { masterProspectsFr } from './master.prospects.fr';
 import { masterIntelligenceFr } from './master.intelligence.fr';
 import { masterSidebarV1Fr } from './master.sidebar.v1.fr';
 import { masterMotionPhysicsFr } from './master.motionPhysics.fr';
@@ -976,6 +977,7 @@ export const fr = {
   ...masterDashboardFr,
   ...masterPlatformOpsDiS4Fr,
   ...masterPhysicalDeviceInventoryFr,
+  ...masterProspectsFr,
   ...masterIntelligenceFr,
   ...masterSidebarV1Fr,
   ...masterMotionPhysicsFr,

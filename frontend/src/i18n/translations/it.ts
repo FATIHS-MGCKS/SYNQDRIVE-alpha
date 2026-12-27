@@ -10,6 +10,7 @@ import { batteryV2HvInspectionIT } from './battery-v2-hv-inspection.it';
 import { tireWearV3It } from './tire.wearV3.it';
 import { serviceIntelligenceIt } from './service-intelligence.it';
 import { masterPhysicalDeviceInventoryIt } from './master.physicalDeviceInventory.it';
+import { masterProspectsIt } from './master.prospects.it';
 import { masterIntelligenceIt } from './master.intelligence.it';
 import { masterSidebarV1It } from './master.sidebar.v1.it';
 import { masterMotionPhysicsIt } from './master.motionPhysics.it';
@@ -225,6 +226,7 @@ export const it = {
   'trips.drivingImpact.quality.unavailable': 'Nessuna valutazione affidabile del carico veicolo disponibile.',
   'trips.drivingImpact.quality.r1Contained': 'Carico veicolo temporaneamente non disponibile (contenimento temporale R1).',
   ...masterPhysicalDeviceInventoryIt,
+  ...masterProspectsIt,
   ...masterIntelligenceIt,
   ...masterSidebarV1It,
   ...masterMotionPhysicsIt,

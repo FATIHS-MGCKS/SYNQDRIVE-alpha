@@ -1,0 +1,141 @@
+/** Admin list contract — mirrors backend ProspectListItemDto (PRS-U-P3-003). */
+
+export type ApiProspectStatus =
+  | 'NEW'
+  | 'CONTACTED'
+  | 'QUALIFIED'
+  | 'NEGOTIATION'
+  | 'CONVERTED'
+  | 'LOST';
+
+export type ApiProspectPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+
+export type ApiBusinessType = 'RENTAL' | 'FLEET' | 'TAXI' | 'LOGISTICS' | 'OTHER';
+
+export interface ProspectListItemDto {
+  id: string;
+  companyName: string;
+  businessType: ApiBusinessType;
+  status: ApiProspectStatus;
+  priority: ApiProspectPriority;
+  city?: string | null;
+  country?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  assignedToUserId?: string | null;
+  lastContactedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PaginatedProspectsList {
+  data: ProspectListItemDto[];
+  meta: {
+    total: number;
+    limit: number;
+    page?: number;
+    totalPages?: number;
+    nextCursor?: string | null;
+  };
+}
+
+export interface ListProspectsParams {
+  page?: number;
+  limit?: number;
+  cursor?: string;
+  status?: ApiProspectStatus;
+  priority?: ApiProspectPriority;
+  businessType?: ApiBusinessType;
+  search?: string;
+}
+
+const BUSINESS_TYPE_LABEL: Record<ApiBusinessType, string> = {
+  RENTAL: 'Rental',
+  FLEET: 'Fleet',
+  TAXI: 'Taxi',
+  LOGISTICS: 'Logistics',
+  OTHER: 'Other',
+};
+
+const BUSINESS_TYPE_FROM_LABEL: Record<string, ApiBusinessType> = Object.fromEntries(
+  Object.entries(BUSINESS_TYPE_LABEL).map(([k, v]) => [v, k as ApiBusinessType]),
+) as Record<string, ApiBusinessType>;
+
+export function formatProspectBusinessType(value: ApiBusinessType): string {
+  return BUSINESS_TYPE_LABEL[value] ?? value;
+}
+
+export function parseProspectBusinessTypeFilter(label: string): ApiBusinessType | undefined {
+  if (label === 'all') return undefined;
+  if (BUSINESS_TYPE_FROM_LABEL[label]) return BUSINESS_TYPE_FROM_LABEL[label];
+  const upper = label.toUpperCase().replace(/\s+/g, '_');
+  if (upper in BUSINESS_TYPE_LABEL) return upper as ApiBusinessType;
+  return undefined;
+}
+
+export function formatProspectStatus(status: ApiProspectStatus): string {
+  switch (status) {
+    case 'NEW':
+      return 'New';
+    case 'CONTACTED':
+      return 'Contacted';
+    case 'QUALIFIED':
+      return 'Qualified';
+    case 'NEGOTIATION':
+      return 'Negotiation';
+    case 'CONVERTED':
+      return 'Converted';
+    case 'LOST':
+      return 'Lost';
+    default:
+      return status;
+  }
+}
+
+export function formatProspectPriority(priority: ApiProspectPriority): string {
+  switch (priority) {
+    case 'LOW':
+      return 'Low';
+    case 'MEDIUM':
+      return 'Medium';
+    case 'HIGH':
+      return 'High';
+    case 'URGENT':
+      return 'Urgent';
+    default:
+      return priority;
+  }
+}
+
+const UI_STATUS_TO_API: Partial<Record<string, ApiProspectStatus>> = {
+  New: 'NEW',
+  Contacted: 'CONTACTED',
+  Qualified: 'QUALIFIED',
+  Converted: 'CONVERTED',
+  Negotiation: 'NEGOTIATION',
+  Lost: 'LOST',
+};
+
+export function parseProspectStatusFilter(uiStatus: string): ApiProspectStatus | undefined {
+  if (uiStatus === 'all') return undefined;
+  return UI_STATUS_TO_API[uiStatus];
+}
+
+/** UI-only lifecycle labels without API enum — client filter only. */
+export function isClientOnlyProspectStatusFilter(uiStatus: string): boolean {
+  return (
+    uiStatus !== 'all' &&
+    !UI_STATUS_TO_API[uiStatus]
+  );
+}
+
+export function parseProspectPriorityFilter(uiPriority: string): ApiProspectPriority | undefined {
+  if (uiPriority === 'all') return undefined;
+  const map: Record<string, ApiProspectPriority> = {
+    Low: 'LOW',
+    Medium: 'MEDIUM',
+    High: 'HIGH',
+    Urgent: 'URGENT',
+  };
+  return map[uiPriority];
+}

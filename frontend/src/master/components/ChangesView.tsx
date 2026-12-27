@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'prs-p5-u001-list-pagination-api-2026-12-27',
+    version: '4.9.5075',
+    title: 'PRS-U-P5-001 — MA prospects list wired to admin API',
+    summary: [
+      'ProspectsView loads paginated rows from GET /admin/prospects with server-side search, status, priority, and businessType filters.',
+      'api.prospects.listPaginated and prospects.types.ts align with ProspectListItemDto.',
+      'Loading, empty, and error states plus pagination controls; nine-locale master.prospects.* strings.',
+    ],
+    reason: 'PRS-P5 first UI unit — replace empty client list with live acquisition data.',
+    previousBehavior: 'Prospects table used useState([]) until mock import/enrich actions.',
+    details: 'architecture/prospects/evidence/P5_U001_IMPLEMENTATION_EVIDENCE.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-27T04:15:00.000Z',
+  },
+  {
     id: 'prs-p3-u005-iam-slugs-guards-2026-12-23',
     version: '4.9.5074',
     title: 'PRS-U-P3-005 — Prospect IAM platform permissions + guards',

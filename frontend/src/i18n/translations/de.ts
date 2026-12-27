@@ -65,6 +65,7 @@ import { batteryV2HvInspectionDE } from './battery-v2-hv-inspection.de';
 import { tireWearV3De } from './tire.wearV3.de';
 import { serviceIntelligenceDe } from './service-intelligence.de';
 import { masterPhysicalDeviceInventoryDe } from './master.physicalDeviceInventory.de';
+import { masterProspectsDe } from './master.prospects.de';
 import { masterIntelligenceDe } from './master.intelligence.de';
 import { masterSidebarV1De } from './master.sidebar.v1.de';
 import { masterMotionPhysicsDe } from './master.motionPhysics.de';
@@ -6046,6 +6047,7 @@ export const de: Record<TranslationKey, string> = {
   ...tripsM7aMapDE,
   ...masterPlatformOpsDiS4De,
   ...masterPhysicalDeviceInventoryDe,
+  ...masterProspectsDe,
   ...masterIntelligenceDe,
   ...masterSidebarV1De,
   ...masterMotionPhysicsDe,

@@ -63,6 +63,7 @@ import { batteryV2HvInspectionEN } from './battery-v2-hv-inspection.en';
 import { tireWearV3En } from './tire.wearV3.en';
 import { serviceIntelligenceEn } from './service-intelligence.en';
 import { masterPhysicalDeviceInventoryEn } from './master.physicalDeviceInventory.en';
+import { masterProspectsEn } from './master.prospects.en';
 import { masterIntelligenceEn } from './master.intelligence.en';
 import { masterSidebarV1En } from './master.sidebar.v1.en';
 import { masterMotionPhysicsEn } from './master.motionPhysics.en';
@@ -6034,6 +6035,7 @@ export const en = {
   ...tripsM7aMapEN,
   ...masterPlatformOpsDiS4En,
   ...masterPhysicalDeviceInventoryEn,
+  ...masterProspectsEn,
   ...masterIntelligenceEn,
   ...masterSidebarV1En,
   ...masterMotionPhysicsEn,

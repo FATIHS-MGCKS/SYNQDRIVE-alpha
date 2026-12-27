@@ -5,10 +5,10 @@
 | Unit | PRS-U-P4-008 |
 | Branch | `cursor/prs-u-p4-008-pg-roundtrip-95a5` |
 | Base (dispatch) | `main` @ `8fee6883d8de273213592ab2ffae97f3a7dc8e05` (#2934 merge) |
-| PR base (P5 reconcile) | `main` @ `98873b262af0e0620e192751795528a937a16f8e` (#2935 merge) |
+| Merge | `983e53747dc08600c6e89a349c51f109db8a041a` · certified HEAD `2a0433fb06f1723b96fed670db8bb19d61477938` |
 | Owner OD | PRS-OD-019 |
 | PR | [#2936](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2936) |
-| Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
+| Status | **MERGED** (fold attestation into PRS-U-P5-001 post-merge reconcile) |
 | Scope tier | T0 — disposable PG round-trip integration spec + prospects testing helper (unchanged env gate) |
 
 ## Scope delivered
@@ -50,11 +50,11 @@ PRS_P3_ADMIN_POSTGRES_INTEGRATION=1 DATABASE_URL=postgresql://synqdrive:synqdriv
   npx jest prospects-research-csv-roundtrip.postgres.integration --runInBand
 ```
 
-Reconcile admission: [`07f2a3d3-0ddc-4895-babc-375171334b75.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/07f2a3d3-0ddc-4895-babc-375171334b75.json) (`ledger_base_sha` = `98873b262af0e0620e192751795528a937a16f8e` after P5 rebase).
+Reconcile admission (pre-merge): [`07f2a3d3-0ddc-4895-babc-375171334b75.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/07f2a3d3-0ddc-4895-babc-375171334b75.json). P5 fold admission: [`8112847e-7efd-47e0-a415-522cda512f34.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/8112847e-7efd-47e0-a415-522cda512f34.json) (`ledger_base_sha` = `983e53747dc08600c6e89a349c51f109db8a041a`).
 
 ## Independent review
 
-**Not attested in this PR** — distinct Grok 4.7 review required per coordinator gate (not self-attested).
+Grok 4.7 **PASS** — Library [`docs/prs-u04008-final-independent-review-grok47-rr2.md`](/cursor/stores/bc-01a29df8-8b32-777a-a998-fee2744b6add/docs/prs-u04008-final-independent-review-grok47-rr2.md); §30.7 https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2936#issuecomment-8111355467
 
 ## i18n
 

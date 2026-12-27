@@ -21,6 +21,7 @@ import { operatorTodayTr } from './operator.today.tr';
 import { tenantBillingShellTr } from './tenant-billing.shell.tr';
 import { masterDashboardTr } from './master-dashboard.tr';
 import { masterPhysicalDeviceInventoryTr } from './master.physicalDeviceInventory.tr';
+import { masterProspectsTr } from './master.prospects.tr';
 
 /**
  * Turkish product-copy dictionary (partial).
@@ -28,6 +29,7 @@ import { masterPhysicalDeviceInventoryTr } from './master.physicalDeviceInventor
  */
 export const tr = {
   ...masterPhysicalDeviceInventoryTr,
+  ...masterProspectsTr,
   ...masterVehicleIdentityTr,
   ...masterOneAutoTr,
   ...masterOrganizationsTr,

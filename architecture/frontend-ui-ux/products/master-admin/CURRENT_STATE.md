@@ -113,6 +113,13 @@ MFA step-up retry flows in App.tsx; hub-level error states vary by maturity (INF
 
 See [`contradictions/KNOWLEDGE_GAPS.md`](./contradictions/KNOWLEDGE_GAPS.md).
 
+## Prospects / Acquisition center (`?view=prospects`)
+
+| Item | Epistemic |
+|------|-----------|
+| List rows from `GET /admin/prospects` with pagination + supported server filters (P5-001) | CONFIRMED — repository |
+| Import/AI/detail deep-link still mock or unwired | CONFIRMED — PRS `CURRENT_STATE` P5-002…007 |
+
 ## Physical Device Inventory hub (`?view=device-inventory`)
 
 | Item | Epistemic |
