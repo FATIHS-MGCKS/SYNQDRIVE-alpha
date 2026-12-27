@@ -378,8 +378,8 @@
 |-------|-------|
 | Category | Test |
 | Statement | Full CSV→API→DB round-trip in disposable Postgres. |
-| Blocker | No local `.env` / disposable DB on audit agent. |
-| Partial evidence | Backend audit jest 4/4; contract analysis in `CSV_CONTRACT_AUDIT.md` |
+| Blocker | Engineering verification **in progress** via **PRS-U-P4-008** (`prospects-research-csv-roundtrip.postgres.integration.spec.ts`); remains UNVERIFIED until opt-in CI pass + independent review. |
+| Partial evidence | Backend audit jest 4/4; contract analysis in `CSV_CONTRACT_AUDIT.md`; P4-008 round-trip harness (opt-in `PRS_P3_ADMIN_POSTGRES_INTEGRATION=1`) |
 
 ---
 
