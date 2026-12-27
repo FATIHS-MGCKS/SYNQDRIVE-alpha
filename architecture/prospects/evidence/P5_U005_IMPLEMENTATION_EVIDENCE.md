@@ -37,7 +37,7 @@ node architecture/scripts/moi/moi-ledger-render.mjs --write
 bash architecture/frontend-ui-ux/scripts/validate-graph.sh
 ```
 
-Reconcile admission: [`0269fcaf-dec5-496f-aaec-384218b61363.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/0269fcaf-dec5-496f-aaec-384218b61363.json) (`ledger_base_sha` = `854fa8b830eb35a6546fa76cd342644b1bb97cd7`, `target_pull_request` = _pending_).
+Reconcile admission: [`0269fcaf-dec5-496f-aaec-384218b61363.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/0269fcaf-dec5-496f-aaec-384218b61363.json) (`ledger_base_sha` = `854fa8b830eb35a6546fa76cd342644b1bb97cd7`, `target_pull_request` = #2945).
 
 ## Independent review
 
