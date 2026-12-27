@@ -6,7 +6,7 @@
 | Branch | `cursor/prs-u-p5-005-import-ui-58fb` |
 | Base (dispatch) | `main` @ `854fa8b830eb35a6546fa76cd342644b1bb97cd7` (#2944 merge) |
 | Owner OD | PRS-OD-002 (CSV research contract) + PRS-OD-001 (MA UI) |
-| Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
+| Status | **MERGED** ([#2945](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2945) merge `541cf64be00cdea4e079bd0aefc88d1699a7b3a1`; certified HEAD `d14622405590cbe55ae2ed5a31aec33f8be16d36`) |
 | Scope tier | T0 — `ProspectsView.tsx`, `ProspectCsvImportDialog.tsx`, `api.prospects` + `prospects.types.ts`; T1 — prospects + MA authorities; T2 — nine locale `master.prospects.import.*`, `ChangesView.tsx` |
 
 ## Scope delivered
@@ -41,7 +41,7 @@ Reconcile admission: [`0269fcaf-dec5-496f-aaec-384218b61363.json`](../../platfor
 
 ## Independent review
 
-**Not attested in this PR** — distinct Grok 4.7 review required per coordinator gate (implementer does not post §30.7).
+Grok 4.7 **PASS** — Library [`docs/prs-u05005-rr2-final-independent-review-grok47.md`](/cursor/stores/bc-01a29df8-8b32-777a-a998-fee2744b6add/docs/prs-u05005-rr2-final-independent-review-grok47.md); §30.7 https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2945#issuecomment-8131444895
 
 ## i18n
 

@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "9215b74c-2a59-4c27-93f2-15ae7b233a00",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-28T00:15:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P5-U006",
+      "2026-12-28",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P5-006**; nine-locale MA prospects copy sweep; branch `cursor/prs-u-p5-006-nine-locale-copy-31b0` base `541cf64be00cdea4e079bd0aefc88d1699a7b3a1`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "master.prospects list/kpi/filter/table/add/enum keys · U005-MERGED ledger fold in same PR",
+      "[`P5_U006_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P5_U006_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P5-007 map/geocode (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P5_U006_IMPLEMENTATION_EVIDENCE.md",
+    "frontend/src/master/components/ProspectsView.tsx",
+    "frontend/src/lib/prospects-i18n.ts"
+  ]
+}

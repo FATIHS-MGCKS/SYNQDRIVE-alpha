@@ -1,0 +1,11 @@
+{
+  "schema": "mce.ledger.reconcile.admission.v2",
+  "operation": "MCE_LEDGER_RECONCILE",
+  "authorized": true,
+  "admission_id": "aac40273-0a45-40f9-b4cb-b02be3e52fc5",
+  "target_pull_request": null,
+  "ledger_base_sha": "541cf64be00cdea4e079bd0aefc88d1699a7b3a1",
+  "issued_at": "2026-12-28T00:15:00Z",
+  "reason": "PRS-U-P5-006 P5 reconcile: post-#2945 origin/main@541cf64b; freeze PRS-P5-U005-MERGED + PRS-P5-U006 IN_PROGRESS",
+  "coordinator_workstream": "PRS"
+}

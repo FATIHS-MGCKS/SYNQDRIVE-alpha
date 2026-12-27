@@ -36,6 +36,23 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'prs-p5-u006-nine-locale-prospects-copy-2026-12-28',
+    version: '4.9.5080',
+    title: 'PRS-U-P5-006 — MA prospects nine-locale copy sweep',
+    summary: [
+      'Localized Prospects list chrome: page title, KPIs, filters, table headers, map legend, add-modal labels and toasts.',
+      'API status/priority/businessType labels via prospects-i18n.ts in list, detail, and Quick View drawer.',
+      'master.prospects.list|kpi|filter|view|table|map|add|enum.* across all nine product locales; PRS-F-014 remediated.',
+      'Folded post-#2945 ledger/MOI reconciliation (U005-MERGED, U006 IN_PROGRESS).',
+    ],
+    reason: 'PRS-OD-008 / PRS-F-014 — complete deferred English copy from P5-001…005 without behavior changes.',
+    previousBehavior: 'ProspectsView retained hardcoded English for title, KPIs, filters, table, and add modal; detail chips used English formatters only.',
+    details: 'architecture/prospects/evidence/P5_U006_IMPLEMENTATION_EVIDENCE.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-28T00:20:00.000Z',
+  },
+  {
     id: 'prs-p5-u005-import-ui-preview-2026-12-27',
     version: '4.9.5079',
     title: 'PRS-U-P5-005 — MA prospects research CSV import preview UI',

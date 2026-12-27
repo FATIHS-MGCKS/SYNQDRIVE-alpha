@@ -20,6 +20,11 @@ import {
   formatProspectPriority,
   formatProspectStatus,
 } from '../../lib/prospects.types';
+import {
+  prospectBusinessTypeTranslationKey,
+  prospectPriorityTranslationKey,
+  prospectStatusTranslationKey,
+} from '../../lib/prospects-i18n';
 import { MasterPageHeader } from '../shell';
 import { MasterErrorState, MasterLoadingState } from '../shell/MasterPageStates';
 
@@ -38,9 +43,9 @@ export interface ProspectDetailViewProps {
   onRetry: () => void;
 }
 
-function formatLocation(detail: ProspectDetailDto): string {
+function formatLocation(detail: ProspectDetailDto, emptyLabel: string): string {
   const parts = [detail.city, detail.country].filter(Boolean);
-  return parts.length > 0 ? parts.join(', ') : '—';
+  return parts.length > 0 ? parts.join(', ') : emptyLabel;
 }
 
 export function ProspectDetailView({
@@ -52,8 +57,9 @@ export function ProspectDetailView({
 }: ProspectDetailViewProps) {
   const { t } = useLanguage();
 
-  const statusLabel = detail ? formatProspectStatus(detail.status) : '';
-  const priorityLabel = detail ? formatProspectPriority(detail.priority) : '';
+  const statusToneLabel = detail ? formatProspectStatus(detail.status) : '';
+  const priorityToneLabel = detail ? formatProspectPriority(detail.priority) : '';
+  const emptyValue = t('master.prospects.common.emptyValue');
 
   return (
   <>
@@ -101,12 +107,16 @@ export function ProspectDetailView({
       {phase === 'ready' && detail && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <StatusChip tone={prospectStatusTone(statusLabel)} className="!text-[11px]">
-              {statusLabel}
+            <StatusChip tone={prospectStatusTone(statusToneLabel)} className="!text-[11px]">
+              {t(prospectStatusTranslationKey(detail.status))}
             </StatusChip>
-            <PriorityBadge priority={priorityLabel} className="!text-[11px]" />
+            <PriorityBadge
+              priority={priorityToneLabel}
+              label={t(prospectPriorityTranslationKey(detail.priority))}
+              className="!text-[11px]"
+            />
             <span className="text-xs text-muted-foreground">
-              {formatProspectBusinessType(detail.businessType)}
+              {t(prospectBusinessTypeTranslationKey(detail.businessType))}
             </span>
           </div>
 
@@ -120,11 +130,11 @@ export function ProspectDetailView({
               )}
               <div className="flex items-center gap-2">
                 <Mail className="h-4 w-4 shrink-0 text-muted-foreground" />
-                <span>{detail.email || '—'}</span>
+                <span>{detail.email || emptyValue}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="h-4 w-4 shrink-0 text-muted-foreground" />
-                <span>{detail.phone || '—'}</span>
+                <span>{detail.phone || emptyValue}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Globe className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -142,12 +152,12 @@ export function ProspectDetailView({
                     {detail.website}
                   </a>
                 ) : (
-                  <span>—</span>
+                  <span>{emptyValue}</span>
                 )}
               </div>
               <div className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
-                <span>{formatLocation(detail)}</span>
+                <span>{formatLocation(detail, emptyValue)}</span>
               </div>
             </div>
           </DataCard>
@@ -159,7 +169,7 @@ export function ProspectDetailView({
                   {t('master.prospects.detail.fleetEstimate')}
                 </dt>
                 <dd className="mt-1 font-medium">
-                  {detail.fleetSizeEstimate != null ? detail.fleetSizeEstimate : '—'}
+                  {detail.fleetSizeEstimate != null ? detail.fleetSizeEstimate : emptyValue}
                 </dd>
               </div>
               <div>

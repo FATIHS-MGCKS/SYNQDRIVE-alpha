@@ -233,9 +233,9 @@
 | Field | Value |
 |-------|-------|
 | Category | Localization |
-| Current behavior | ProspectsView strings hardcoded English (title, KPIs, filters, modals). |
-| Evidence | `ProspectsView.tsx`; `hardcoded-copy-inventory.json` |
-| Remediation | 9-locale keys per i18n rule |
+| Current behavior | **REMEDIATED (PRS-U-P5-006)** — primary MA prospects list/detail/drawer/add-modal chrome uses `master.prospects.*` across nine locales; enum labels via `prospects-i18n.ts`. |
+| Evidence | `ProspectsView.tsx`, `ProspectDetailView.tsx`, `ProspectQuickViewDrawer.tsx`, `frontend/src/i18n/translations/master.prospects.*.ts`, [P5_U006_IMPLEMENTATION_EVIDENCE.md](evidence/P5_U006_IMPLEMENTATION_EVIDENCE.md) |
+| Remediation | 9-locale keys per i18n rule — **done** for surfaces in scope; map chrome only (legend localized); geocode copy deferred U-P5-007 |
 | Dependencies | PRS-OD-001 |
 | Regression | `npm run i18n:check` + Prospects string coverage |
 

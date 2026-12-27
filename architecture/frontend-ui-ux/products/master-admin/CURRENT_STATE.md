@@ -122,6 +122,7 @@ See [`contradictions/KNOWLEDGE_GAPS.md`](./contradictions/KNOWLEDGE_GAPS.md).
 | `detailMode=drawer` Quick View (`ProspectQuickViewDrawer`, same API detail) (P5-003) | CONFIRMED — repository |
 | Mock CSV import / AI `setTimeout` stubs removed; disabled honest CTAs (P5-004) | CONFIRMED — repository |
 | Research CSV import preview UI + template download (P5-005); confirm import UI deferred | CONFIRMED — repository |
+| Nine-locale prospects list/detail/drawer/add-modal copy (`master.prospects.*`, P5-006) | CONFIRMED — repository |
 | Map coordinates still unwired | CONFIRMED — PRS `CURRENT_STATE` P5-007 |
 
 ## Physical Device Inventory hub (`?view=device-inventory`)
