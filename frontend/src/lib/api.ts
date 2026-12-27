@@ -8171,7 +8171,9 @@ export const api = {
         `/admin/prospects${qs ? `?${qs}` : ''}`,
       );
     },
-    get: (id: string) => get<any>(`/admin/prospects/${id}`),
+    get: (id: string) => get<import('./prospects.types').ProspectDetailDto>(`/admin/prospects/${id}`),
+    getDetailResult: (id: string) =>
+      requestResult<import('./prospects.types').ProspectDetailDto>(`/admin/prospects/${id}`),
     create: (data: any) => post<any>('/admin/prospects', data),
     update: (id: string, data: any) => patch<any>(`/admin/prospects/${id}`, data),
     delete: (id: string) => del<void>(`/admin/prospects/${id}`),

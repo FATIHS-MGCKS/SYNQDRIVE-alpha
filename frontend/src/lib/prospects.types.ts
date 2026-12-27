@@ -28,6 +28,16 @@ export interface ProspectListItemDto {
   updatedAt: string;
 }
 
+/** Detail aggregate — mirrors backend ProspectDetailDto (PRS-U-P3-003 / P5-002 UI). */
+export interface ProspectDetailDto extends ProspectListItemDto {
+  website?: string | null;
+  contactName?: string | null;
+  fleetSizeEstimate?: number | null;
+  notes?: string | null;
+  lockVersion: number;
+  convertedOrgId?: string | null;
+}
+
 export interface PaginatedProspectsList {
   data: ProspectListItemDto[];
   meta: {

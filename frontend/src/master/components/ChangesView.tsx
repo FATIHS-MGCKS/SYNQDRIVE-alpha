@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'prs-p5-u002-prospect-detail-deeplink-2026-12-27',
+    version: '4.9.5076',
+    title: 'PRS-U-P5-002 — MA prospectId deep-link detail route',
+    summary: [
+      'Refresh-safe `?view=prospects&prospectId={uuid}` loads ProspectDetailView from GET /admin/prospects/:id.',
+      'master-nav-url preserves prospectId; row opens set URL; invalid UUID error state; optional detailMode=drawer.',
+      'master.prospects.detail.* i18n across nine locales.',
+    ],
+    reason: 'PRS-OD-006 hybrid detail routing — address PRS-F-010 refresh-safe acquisition deep links.',
+    previousBehavior: 'Detail selection lived only in client state / DetailDrawer without prospectId query param.',
+    details: 'architecture/prospects/evidence/P5_U002_IMPLEMENTATION_EVIDENCE.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-27T12:30:00.000Z',
+  },
+  {
     id: 'prs-p5-u001-list-pagination-api-2026-12-27',
     version: '4.9.5075',
     title: 'PRS-U-P5-001 — MA prospects list wired to admin API',

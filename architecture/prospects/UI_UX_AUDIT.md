@@ -10,7 +10,7 @@ Authority references: [Master Admin FEUX](../../frontend-ui-ux/products/master-a
 |-------|--------|
 | Sidebar entry | ✓ `master-nav.config.ts` — localized label |
 | URL | ✓ `?view=prospects` |
-| Deep link to prospect detail | ✗ No `prospectId` param (PRS-F-010) |
+| Deep link to prospect detail | ✓ `?view=prospects&prospectId=` + `ProspectDetailView` (PRS-U-P5-002); drawer mock remains optional `detailMode=drawer` |
 | Breadcrumb / back navigation | N/A single drawer |
 
 ## Layout & patterns
