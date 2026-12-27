@@ -3,9 +3,9 @@
   "operation": "MCE_LEDGER_RECONCILE",
   "authorized": true,
   "admission_id": "8112847e-7efd-47e0-a415-522cda512f34",
-  "target_pull_request": 0,
+  "target_pull_request": 2938,
   "ledger_base_sha": "983e53747dc08600c6e89a349c51f109db8a041a",
   "issued_at": "2026-12-27T04:10:00Z",
-  "reason": "PRS-U-P5-001 P5 reconcile: PR base origin/main@983e53747 (#2936 merge); freeze PRS-P4-U008-MERGED + open PRS-P5-U001 IN_PROGRESS",
+  "reason": "PRS-U-P5-001 P5 reconcile: PR #2938 base origin/main@983e53747 (#2936 merge); freeze PRS-P4-U008-MERGED + open PRS-P5-U001 IN_PROGRESS",
   "coordinator_workstream": "PRS"
 }
