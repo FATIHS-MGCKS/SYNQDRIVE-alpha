@@ -6,7 +6,7 @@
 | Branch | `cursor/prs-u-p4-008-pg-roundtrip-95a5` |
 | Base | `main` @ `8fee6883d8de273213592ab2ffae97f3a7dc8e05` (#2934 merge) |
 | Owner OD | PRS-OD-019 |
-| PR | _pending_ |
+| PR | [#2936](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2936) |
 | Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
 | Scope tier | T0 — disposable PG round-trip integration spec + prospects testing helper (unchanged env gate) |
 

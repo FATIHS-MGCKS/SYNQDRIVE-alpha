@@ -1,0 +1,11 @@
+{
+  "schema": "mce.ledger.reconcile.admission.v2",
+  "operation": "MCE_LEDGER_RECONCILE",
+  "authorized": true,
+  "admission_id": "07f2a3d3-0ddc-4895-babc-375171334b75",
+  "target_pull_request": 2936,
+  "ledger_base_sha": "8fee6883d8de273213592ab2ffae97f3a7dc8e05",
+  "issued_at": "2026-12-27T00:50:00Z",
+  "reason": "PRS-U-P4-008: branch base origin/main@8fee6883 (#2934 merge); fold PRS-P4-U007-MERGED MOI + open PRS-P4-U008 IN_PROGRESS; ledger_base_sha matches PR base pin",
+  "coordinator_workstream": "PRS"
+}
