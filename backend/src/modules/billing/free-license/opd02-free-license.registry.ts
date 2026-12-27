@@ -22,7 +22,7 @@ export const FREE_LICENSE_GRANT_STATUS = {
   ACTIVE: 'ACTIVE',
   REVOKED: 'REVOKED',
   EXPIRED: 'EXPIRED',
-} as const;
+} as const satisfies Record<string, 'ACTIVE' | 'REVOKED' | 'EXPIRED'>;
 
 export type FreeLicenseGrantStatus =
   (typeof FREE_LICENSE_GRANT_STATUS)[keyof typeof FREE_LICENSE_GRANT_STATUS];

@@ -63,6 +63,26 @@ function goldenOps(partial: Partial<OpsAssignOverlay> = {}): OpsAssignOverlay {
 }
 
 describe('entitlement-bridge (PH-B-BRIDGE)', () => {
+  describe('OPD-02 free-license marker', () => {
+    it('allows productive access when authorized free-license is active without billing contract', () => {
+      const billing = goldenBillingSnapshot({
+        active: false,
+        grantsProductiveCommercialAccess: false,
+        source: BillingEntitlementSource.NONE,
+        status: BillingEntitlementAccessStatus.INACTIVE,
+      });
+      const result = computeBridgeProductiveEntitlement({
+        billingSnapshot: billing,
+        opsAssignOverlay: goldenOps(),
+        productSlug: 'RENTAL',
+        commercialBlockEnabled: false,
+        authorizedFreeLicense: true,
+      });
+      expect(result.productive).toBe(true);
+      expect(result.reasonCodes).toContain(EntitlementBridgeReasonCode.FREE_LICENSE_AUTHORIZED);
+    });
+  });
+
   describe('rollout flags', () => {
     it('parses ENTITLEMENT_BRIDGE_READ_PERCENT with bounds', () => {
       expect(parseEntitlementBridgeReadPercent({})).toBe(0);

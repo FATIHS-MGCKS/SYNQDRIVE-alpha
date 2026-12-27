@@ -774,6 +774,19 @@ enum BillingDunningPhase {
   CLEARED
 }
 
+/// OPD-02 authorized free-license grant lifecycle (SUB-P2-PR-022).
+enum BillingFreeLicenseGrantStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+enum BillingFreeLicenseAuditAction {
+  GRANT
+  REVOKE
+  EXPIRE
+}
+
 enum InvoiceStatus {
   DRAFT
   OPEN
@@ -1839,6 +1852,8 @@ model Organization {
   billingSubscriptionDunningStates                          BillingSubscriptionDunningState[]
   billingCommercialConditionHistories                       BillingCommercialConditionHistory[]
   billingDunningReminderMilestones                          BillingDunningReminderMilestone[]
+  billingFreeLicenseGrants                                  BillingFreeLicenseGrant[]
+  billingFreeLicenseAuditEvents                             BillingFreeLicenseAuditEvent[]
   billingSubscriptionItems                                  BillingSubscriptionItem[]
   billingUsageSnapshots                                     BillingUsageSnapshot[]
   billingBillableVehicleAssignments                         BillingBillableVehicleAssignment[]
@@ -5981,6 +5996,48 @@ model BillingDunningReminderMilestone {
   @@unique([billingSubscriptionId, milestoneDay])
   @@index([organizationId])
   @@map("billing_dunning_reminder_milestones")
+}
+
+/// OPD-02 authorized free-license exception grant (distinct from 100% discount / trial).
+model BillingFreeLicenseGrant {
+  id                     String                         @id @default(uuid())
+  organizationId         String                         @map("organization_id")
+  productKeysJson        Json                           @map("product_keys_json")
+  grantedByUserId        String                         @map("granted_by_user_id")
+  justification          String
+  validFrom              DateTime                       @map("valid_from") @db.Timestamptz(6)
+  validTo                DateTime?                      @map("valid_to") @db.Timestamptz(6)
+  ownerApprovalReference String?                        @map("owner_approval_reference")
+  markerType             String                         @map("marker_type")
+  status                 BillingFreeLicenseGrantStatus
+  createdAt              DateTime                       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime                       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  revokedAt              DateTime?                      @map("revoked_at") @db.Timestamptz(6)
+  revokedByUserId        String?                        @map("revoked_by_user_id")
+
+  organization Organization                     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  auditEvents  BillingFreeLicenseAuditEvent[]
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+  @@map("billing_free_license_grants")
+}
+
+model BillingFreeLicenseAuditEvent {
+  id             String                        @id @default(uuid())
+  grantId        String                        @map("grant_id")
+  organizationId String                        @map("organization_id")
+  action         BillingFreeLicenseAuditAction
+  actorUserId    String                        @map("actor_user_id")
+  payloadJson    Json                          @map("payload_json")
+  createdAt      DateTime                      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  grant        BillingFreeLicenseGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([grantId])
+  @@map("billing_free_license_audit_events")
 }
 
 /// Contract line item — base plan (Rental/Fleet) or add-on. Historical ENDED items do not block new tariffs.

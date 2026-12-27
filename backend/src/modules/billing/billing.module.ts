@@ -102,9 +102,10 @@ import { EntitlementShadowCompareWorkerService } from './entitlement-shadow-comp
 import { GraceStateService } from './dunning/grace-state.service';
 import { DiscountLifecycleService } from './discount-lifecycle.service';
 import { CommercialReadStateService } from './commercial-read-state.service';
+import { FreeLicenseModule } from './free-license/free-license.module';
 
 @Module({
-  imports: [OutboundEmailModule, BillingEntitlementResolverModule],
+  imports: [OutboundEmailModule, BillingEntitlementResolverModule, FreeLicenseModule],
   controllers: [
     BillingController,
     StripeWebhookController,

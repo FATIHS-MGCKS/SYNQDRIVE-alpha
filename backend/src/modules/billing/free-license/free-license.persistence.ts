@@ -1,19 +1,15 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
-import { randomUUID } from 'node:crypto';
+import {
+  BillingFreeLicenseAuditAction,
+  BillingFreeLicenseGrantStatus,
+  Prisma,
+} from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
 import {
-  BILLING_FREE_LICENSE_AUDIT_TABLE,
-  BILLING_FREE_LICENSE_GRANTS_TABLE,
   type BillingFreeLicenseAuditRow,
   type BillingFreeLicenseGrantRow,
 } from './free-license-audit.entity';
-import {
-  FREE_LICENSE_AUDIT_ACTION,
-  FREE_LICENSE_GRANT_STATUS,
-  FREE_LICENSE_MARKER_TYPE,
-  type FreeLicenseAuditAction,
-} from './opd02-free-license.registry';
+import { FREE_LICENSE_MARKER_TYPE } from './opd02-free-license.registry';
 
 export interface InsertFreeLicenseGrantInput {
   organizationId: string;
@@ -25,79 +21,99 @@ export interface InsertFreeLicenseGrantInput {
   ownerApprovalReference: string | null;
 }
 
+function mapGrantRow(row: {
+  id: string;
+  organizationId: string;
+  productKeysJson: Prisma.JsonValue;
+  grantedByUserId: string;
+  justification: string;
+  validFrom: Date;
+  validTo: Date | null;
+  ownerApprovalReference: string | null;
+  markerType: string;
+  status: BillingFreeLicenseGrantStatus;
+  createdAt: Date;
+  updatedAt: Date;
+  revokedAt: Date | null;
+  revokedByUserId: string | null;
+}): BillingFreeLicenseGrantRow {
+  return {
+    id: row.id,
+    organizationId: row.organizationId,
+    productKeysJson: row.productKeysJson,
+    grantedByUserId: row.grantedByUserId,
+    justification: row.justification,
+    validFrom: row.validFrom,
+    validTo: row.validTo,
+    ownerApprovalReference: row.ownerApprovalReference,
+    markerType: row.markerType,
+    status: row.status,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    revokedAt: row.revokedAt,
+    revokedByUserId: row.revokedByUserId,
+  };
+}
+
+function mapAuditRow(row: {
+  id: string;
+  grantId: string;
+  organizationId: string;
+  action: BillingFreeLicenseAuditAction;
+  actorUserId: string;
+  payloadJson: Prisma.JsonValue;
+  createdAt: Date;
+}): BillingFreeLicenseAuditRow {
+  return {
+    id: row.id,
+    grantId: row.grantId,
+    organizationId: row.organizationId,
+    action: row.action,
+    actorUserId: row.actorUserId,
+    payloadJson: row.payloadJson,
+    createdAt: row.createdAt,
+  };
+}
+
 @Injectable()
 export class FreeLicensePersistenceService {
   constructor(private readonly prisma: PrismaService) {}
 
   async insertGrantWithAudit(
     input: InsertFreeLicenseGrantInput,
-    tx?: Prisma.TransactionClient,
   ): Promise<{ grant: BillingFreeLicenseGrantRow; audit: BillingFreeLicenseAuditRow }> {
-    const client = tx ?? this.prisma;
-    const grantId = randomUUID();
-    const auditId = randomUUID();
-    const now = new Date();
+    return this.prisma.$transaction(async (tx) => {
+      const grant = await tx.billingFreeLicenseGrant.create({
+        data: {
+          organizationId: input.organizationId,
+          productKeysJson: [...input.productKeys],
+          grantedByUserId: input.grantedByUserId,
+          justification: input.justification,
+          validFrom: input.validFrom,
+          validTo: input.validTo,
+          ownerApprovalReference: input.ownerApprovalReference,
+          markerType: FREE_LICENSE_MARKER_TYPE,
+          status: BillingFreeLicenseGrantStatus.ACTIVE,
+        },
+      });
 
-    const grant = await client.$queryRaw<BillingFreeLicenseGrantRow[]>`
-      INSERT INTO ${Prisma.raw(BILLING_FREE_LICENSE_GRANTS_TABLE)} (
-        id,
-        organization_id,
-        product_keys_json,
-        granted_by_user_id,
-        justification,
-        valid_from,
-        valid_to,
-        owner_approval_reference,
-        marker_type,
-        status,
-        created_at,
-        updated_at
-      ) VALUES (
-        ${grantId}::uuid,
-        ${input.organizationId}::uuid,
-        ${JSON.stringify([...input.productKeys])}::jsonb,
-        ${input.grantedByUserId}::uuid,
-        ${input.justification},
-        ${input.validFrom}::timestamptz,
-        ${input.validTo}::timestamptz,
-        ${input.ownerApprovalReference},
-        ${FREE_LICENSE_MARKER_TYPE},
-        ${FREE_LICENSE_GRANT_STATUS.ACTIVE},
-        ${now}::timestamptz,
-        ${now}::timestamptz
-      )
-      RETURNING
-        id,
-        organization_id AS "organizationId",
-        product_keys_json AS "productKeysJson",
-        granted_by_user_id AS "grantedByUserId",
-        justification,
-        valid_from AS "validFrom",
-        valid_to AS "validTo",
-        owner_approval_reference AS "ownerApprovalReference",
-        marker_type AS "markerType",
-        status,
-        created_at AS "createdAt",
-        updated_at AS "updatedAt",
-        revoked_at AS "revokedAt",
-        revoked_by_user_id AS "revokedByUserId"
-    `;
+      const audit = await tx.billingFreeLicenseAuditEvent.create({
+        data: {
+          grantId: grant.id,
+          organizationId: input.organizationId,
+          action: BillingFreeLicenseAuditAction.GRANT,
+          actorUserId: input.grantedByUserId,
+          payloadJson: {
+            productKeys: input.productKeys,
+            validFrom: input.validFrom.toISOString(),
+            validTo: input.validTo?.toISOString() ?? null,
+            ownerApprovalReference: input.ownerApprovalReference,
+          },
+        },
+      });
 
-    const audit = await this.writeAudit(client, {
-      id: auditId,
-      grantId,
-      organizationId: input.organizationId,
-      action: FREE_LICENSE_AUDIT_ACTION.GRANT,
-      actorUserId: input.grantedByUserId,
-      payload: {
-        productKeys: input.productKeys,
-        validFrom: input.validFrom.toISOString(),
-        validTo: input.validTo?.toISOString() ?? null,
-        ownerApprovalReference: input.ownerApprovalReference,
-      },
+      return { grant: mapGrantRow(grant), audit: mapAuditRow(audit) };
     });
-
-    return { grant: grant[0]!, audit };
   }
 
   async revokeGrantWithAudit(input: {
@@ -108,108 +124,72 @@ export class FreeLicensePersistenceService {
   }): Promise<{ grant: BillingFreeLicenseGrantRow; audit: BillingFreeLicenseAuditRow } | null> {
     const now = new Date();
     return this.prisma.$transaction(async (tx) => {
-      const existing = await tx.$queryRaw<BillingFreeLicenseGrantRow[]>`
-        SELECT
-          id,
-          organization_id AS "organizationId",
-          product_keys_json AS "productKeysJson",
-          granted_by_user_id AS "grantedByUserId",
-          justification,
-          valid_from AS "validFrom",
-          valid_to AS "validTo",
-          owner_approval_reference AS "ownerApprovalReference",
-          marker_type AS "markerType",
-          status,
-          created_at AS "createdAt",
-          updated_at AS "updatedAt",
-          revoked_at AS "revokedAt",
-          revoked_by_user_id AS "revokedByUserId"
-        FROM ${Prisma.raw(BILLING_FREE_LICENSE_GRANTS_TABLE)}
-        WHERE id = ${input.grantId}::uuid
-        FOR UPDATE
-      `;
-      const row = existing[0];
-      if (!row || row.organizationId !== input.organizationId) {
+      const existing = await tx.billingFreeLicenseGrant.findFirst({
+        where: { id: input.grantId, organizationId: input.organizationId },
+      });
+      if (!existing || existing.status !== BillingFreeLicenseGrantStatus.ACTIVE) {
         return null;
       }
 
-      const updated = await tx.$queryRaw<BillingFreeLicenseGrantRow[]>`
-        UPDATE ${Prisma.raw(BILLING_FREE_LICENSE_GRANTS_TABLE)}
-        SET
-          status = ${FREE_LICENSE_GRANT_STATUS.REVOKED},
-          revoked_at = ${now}::timestamptz,
-          revoked_by_user_id = ${input.actorUserId}::uuid,
-          updated_at = ${now}::timestamptz
-        WHERE id = ${input.grantId}::uuid
-        RETURNING
-          id,
-          organization_id AS "organizationId",
-          product_keys_json AS "productKeysJson",
-          granted_by_user_id AS "grantedByUserId",
-          justification,
-          valid_from AS "validFrom",
-          valid_to AS "validTo",
-          owner_approval_reference AS "ownerApprovalReference",
-          marker_type AS "markerType",
-          status,
-          created_at AS "createdAt",
-          updated_at AS "updatedAt",
-          revoked_at AS "revokedAt",
-          revoked_by_user_id AS "revokedByUserId"
-      `;
-
-      const audit = await this.writeAudit(tx, {
-        id: randomUUID(),
-        grantId: input.grantId,
-        organizationId: input.organizationId,
-        action: FREE_LICENSE_AUDIT_ACTION.REVOKE,
-        actorUserId: input.actorUserId,
-        payload: { reason: input.reason },
+      const grant = await tx.billingFreeLicenseGrant.update({
+        where: { id: input.grantId },
+        data: {
+          status: BillingFreeLicenseGrantStatus.REVOKED,
+          revokedAt: now,
+          revokedByUserId: input.actorUserId,
+        },
       });
 
-      return { grant: updated[0]!, audit };
+      const audit = await tx.billingFreeLicenseAuditEvent.create({
+        data: {
+          grantId: input.grantId,
+          organizationId: input.organizationId,
+          action: BillingFreeLicenseAuditAction.REVOKE,
+          actorUserId: input.actorUserId,
+          payloadJson: { reason: input.reason },
+        },
+      });
+
+      return { grant: mapGrantRow(grant), audit: mapAuditRow(audit) };
     });
   }
 
-  private async writeAudit(
-    client: Prisma.TransactionClient | PrismaService,
-    input: {
-      id: string;
-      grantId: string;
-      organizationId: string;
-      action: FreeLicenseAuditAction;
-      actorUserId: string;
-      payload: unknown;
-    },
-  ): Promise<BillingFreeLicenseAuditRow> {
-    const now = new Date();
-    const rows = await client.$queryRaw<BillingFreeLicenseAuditRow[]>`
-      INSERT INTO ${Prisma.raw(BILLING_FREE_LICENSE_AUDIT_TABLE)} (
-        id,
-        grant_id,
-        organization_id,
-        action,
-        actor_user_id,
-        payload_json,
-        created_at
-      ) VALUES (
-        ${input.id}::uuid,
-        ${input.grantId}::uuid,
-        ${input.organizationId}::uuid,
-        ${input.action},
-        ${input.actorUserId}::uuid,
-        ${JSON.stringify(input.payload)}::jsonb,
-        ${now}::timestamptz
-      )
-      RETURNING
-        id,
-        grant_id AS "grantId",
-        organization_id AS "organizationId",
-        action,
-        actor_user_id AS "actorUserId",
-        payload_json AS "payloadJson",
-        created_at AS "createdAt"
-    `;
-    return rows[0]!;
+  async expireGrantWithAudit(input: {
+    grantId: string;
+    organizationId: string;
+    expiredAt: Date;
+  }): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.billingFreeLicenseGrant.findFirst({
+        where: {
+          id: input.grantId,
+          organizationId: input.organizationId,
+          status: BillingFreeLicenseGrantStatus.ACTIVE,
+        },
+      });
+      if (!existing) {
+        return false;
+      }
+
+      await tx.billingFreeLicenseGrant.update({
+        where: { id: input.grantId },
+        data: { status: BillingFreeLicenseGrantStatus.EXPIRED },
+      });
+
+      await tx.billingFreeLicenseAuditEvent.create({
+        data: {
+          grantId: input.grantId,
+          organizationId: input.organizationId,
+          action: BillingFreeLicenseAuditAction.EXPIRE,
+          actorUserId: existing.grantedByUserId,
+          payloadJson: {
+            expiredAt: input.expiredAt.toISOString(),
+            validTo: existing.validTo?.toISOString() ?? null,
+          },
+        },
+      });
+
+      return true;
+    });
   }
 }

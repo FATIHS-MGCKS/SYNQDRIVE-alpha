@@ -26,6 +26,7 @@ export const BILLING_FINANCIAL_PERMISSION_SLUGS = [
   'billing:stripe_catalog:write',
   'billing:lifecycle:write',
   'billing:outbox:replay',
+  'billing:free-license:write',
 ] as const;
 
 export type BillingFinancialPermissionSlug = (typeof BILLING_FINANCIAL_PERMISSION_SLUGS)[number];
@@ -126,6 +127,13 @@ export const BILLING_FINANCIAL_PERMISSION_REQUIREMENTS: Readonly<
     allowMasterBillingDelegate: true,
     requiresMfaStepUp: true,
   },
+  'billing:free-license:write': {
+    audience: 'master',
+    roles: ['MASTER_ADMIN'],
+    requireMasterBilling: true,
+    allowMasterBillingDelegate: true,
+    requiresMfaStepUp: true,
+  },
 };
 
 /** Declares the billing IAM slug enforced by `BillingFinancialPermissionGuard`. */
@@ -136,7 +144,8 @@ export interface BillingFinancialRouteBinding {
   readonly controller:
     | 'BillingController'
     | 'MasterSubscriptionController'
-    | 'StripeCatalogMappingController';
+    | 'StripeCatalogMappingController'
+    | 'FreeLicenseController';
   readonly handler: string;
   readonly slug: BillingFinancialPermissionSlug;
   /** When true, route must appear in financial-mutation permission tests. */
@@ -475,6 +484,20 @@ export const BILLING_FINANCIAL_ROUTE_BINDINGS: readonly BillingFinancialRouteBin
     handler: 'verifyStripeCatalogAccount',
     slug: 'billing:stripe_catalog:write',
     mutatesFinancialState: false,
+    masterBillingMetadataScope: 'class',
+  },
+  {
+    controller: 'FreeLicenseController',
+    handler: 'grant',
+    slug: 'billing:free-license:write',
+    mutatesFinancialState: true,
+    masterBillingMetadataScope: 'class',
+  },
+  {
+    controller: 'FreeLicenseController',
+    handler: 'revoke',
+    slug: 'billing:free-license:write',
+    mutatesFinancialState: true,
     masterBillingMetadataScope: 'class',
   },
 ];

@@ -38,6 +38,7 @@ const CONTROLLER_CLASS_NAMES: Record<BillingFinancialRouteBinding['controller'],
   BillingController: 'BillingController',
   MasterSubscriptionController: 'MasterSubscriptionController',
   StripeCatalogMappingController: 'StripeCatalogMappingController',
+  FreeLicenseController: 'FreeLicenseController',
 };
 
 function resolveBoundControllerName(className: string): BillingFinancialRouteBinding['controller'] | null {

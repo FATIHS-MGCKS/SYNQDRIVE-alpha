@@ -11,6 +11,7 @@ describe('FreeLicenseService (OPD-02)', () => {
     insertGrantWithAudit: jest.Mock;
     revokeGrantWithAudit: jest.Mock;
   };
+  let expiry: { expireDueGrants: jest.Mock };
   let service: FreeLicenseService;
 
   beforeEach(() => {
@@ -18,7 +19,8 @@ describe('FreeLicenseService (OPD-02)', () => {
       insertGrantWithAudit: jest.fn(),
       revokeGrantWithAudit: jest.fn(),
     };
-    service = new FreeLicenseService(persistence as any);
+    expiry = { expireDueGrants: jest.fn().mockResolvedValue(0) };
+    service = new FreeLicenseService(persistence as any, expiry as any);
     process.env.OPD02_FREE_LICENSE_GOVERNANCE = '1';
     process.env.OPD02_FREE_LICENSE_DELEGATION_ACTOR_IDS = actorUserId;
     process.env.OPD02_FREE_LICENSE_NUMERIC_THRESHOLDS_OWNER_APPROVED = '1';

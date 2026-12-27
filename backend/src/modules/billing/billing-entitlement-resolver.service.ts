@@ -5,6 +5,9 @@ import {
   ResolveEntitlementBridgeOptions,
   EntitlementBridgeEffectiveDecision,
 } from './entitlement-bridge.service';
+import { FreeLicenseExpiryService } from './free-license/free-license-expiry.service';
+import { FreeLicenseGrantMarkerService } from './free-license/free-license-grant-marker.service';
+import { FreeLicensePersistenceService } from './free-license/free-license.persistence';
 import {
   BillingEntitlementContractInput,
   BillingEntitlementSnapshot,
@@ -47,7 +50,14 @@ export class BillingEntitlementResolver {
   /** Lazily composed to avoid Nest module churn in PH-B-BRIDGE (PR-012 wires DI). */
   getEntitlementBridge(): EntitlementBridgeService {
     if (!this.entitlementBridge) {
-      this.entitlementBridge = new EntitlementBridgeService(this.prisma, this);
+      const freeLicensePersistence = new FreeLicensePersistenceService(this.prisma);
+      const freeLicenseExpiry = new FreeLicenseExpiryService(this.prisma, freeLicensePersistence);
+      const freeLicenseMarkers = new FreeLicenseGrantMarkerService(freeLicenseExpiry);
+      this.entitlementBridge = new EntitlementBridgeService(
+        this.prisma,
+        this,
+        freeLicenseMarkers,
+      );
     }
     return this.entitlementBridge;
   }

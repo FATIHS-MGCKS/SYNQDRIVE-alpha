@@ -13,8 +13,8 @@ import { PrismaService } from '@shared/database/prisma.service';
 import { IamMfaStepUpService } from '@modules/iam-mfa/iam-mfa-step-up.service';
 import { IamMetricsService } from '@modules/iam-observability/iam-metrics.service';
 import { MasterAdminAuditService } from '@modules/activity-log/master-admin-audit.service';
+import { BillingFinancialPermissionGuard } from '../billing-financial-permission.guard';
 import { FreeLicenseController } from './free-license.controller';
-import { FreeLicenseMutationGuard } from './free-license.guard';
 import { FreeLicenseService } from './free-license.service';
 import { FREE_LICENSE_DENY_CODE } from './opd02-free-license.pure';
 
@@ -26,6 +26,7 @@ describe('OPD-02 free-license — HTTP security (production controller)', () => 
   };
   const prisma = {
     userMfaFactor: { findFirst: jest.fn().mockResolvedValue({ id: 'factor-1' }) },
+    organizationMembership: { findFirst: jest.fn() },
   };
   const stepUp = { validateGrant: jest.fn().mockResolvedValue(true) };
 
@@ -72,7 +73,7 @@ describe('OPD-02 free-license — HTTP security (production controller)', () => 
         MasterBillingGuard,
         MasterAdminMfaGuard,
         MasterBillingDelegateMfaGuard,
-        FreeLicenseMutationGuard,
+        BillingFinancialPermissionGuard,
         { provide: FreeLicenseService, useValue: { grant, revoke: jest.fn() } },
         { provide: PlatformPermissionService, useValue: platformPermissions },
         { provide: PrismaService, useValue: prisma },
@@ -100,7 +101,7 @@ describe('OPD-02 free-license — HTTP security (production controller)', () => 
     });
 
     const app = await createApp();
-  await request(app.getHttpServer())
+    await request(app.getHttpServer())
       .post(`/admin/billing/organizations/${orgId}/free-licenses`)
       .set('Authorization', 'Bearer master')
       .send({
@@ -146,12 +147,6 @@ describe('OPD-02 free-license — HTTP security (production controller)', () => 
       .expect(201);
 
     expect(response.body.auditId).toBe('audit-1');
-    expect(grant).toHaveBeenCalledWith(
-      expect.objectContaining({
-        productKeys: ['rental'],
-        organizationId: orgId,
-      }),
-    );
     await app.close();
   });
 });

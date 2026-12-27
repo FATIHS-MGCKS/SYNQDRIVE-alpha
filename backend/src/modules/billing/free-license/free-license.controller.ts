@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   Param,
   Post,
   Req,
@@ -14,8 +15,9 @@ import { MasterBillingDelegateMfaGuard } from '@shared/auth/master-billing-deleg
 import { RequireMasterBilling } from '@shared/decorators/require-master-billing.decorator';
 import { RequireMasterAdminMfa } from '@shared/decorators/require-master-admin-mfa.decorator';
 import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
+import { RequireBillingFinancialPermission } from '../billing-permission.matrix';
+import { BillingFinancialPermissionGuard } from '../billing-financial-permission.guard';
 import { FreeLicenseGrantDto, FreeLicenseRevokeDto } from './free-license.dto';
-import { FreeLicenseMutationGuard } from './free-license.guard';
 import { FreeLicenseService } from './free-license.service';
 
 type AuthenticatedRequest = {
@@ -29,7 +31,7 @@ type AuthenticatedRequest = {
   MasterBillingGuard,
   MasterAdminMfaGuard,
   MasterBillingDelegateMfaGuard,
-  FreeLicenseMutationGuard,
+  BillingFinancialPermissionGuard,
 )
 @RequireMasterBilling()
 @RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_BILLING)
@@ -37,6 +39,7 @@ export class FreeLicenseController {
   constructor(private readonly freeLicense: FreeLicenseService) {}
 
   @Post()
+  @RequireBillingFinancialPermission('billing:free-license:write')
   async grant(
     @Param('orgId') orgId: string,
     @Body() body: FreeLicenseGrantDto,
@@ -44,7 +47,7 @@ export class FreeLicenseController {
   ) {
     const actorUserId = req.user?.id;
     if (!actorUserId) {
-      throw new Error('Authenticated user required');
+      throw new ForbiddenException('Authentication required');
     }
 
     const validTo =
@@ -67,6 +70,7 @@ export class FreeLicenseController {
   }
 
   @Post(':grantId/revoke')
+  @RequireBillingFinancialPermission('billing:free-license:write')
   async revoke(
     @Param('orgId') orgId: string,
     @Param('grantId') grantId: string,
@@ -75,7 +79,7 @@ export class FreeLicenseController {
   ) {
     const actorUserId = req.user?.id;
     if (!actorUserId) {
-      throw new Error('Authenticated user required');
+      throw new ForbiddenException('Authentication required');
     }
 
     return this.freeLicense.revoke({

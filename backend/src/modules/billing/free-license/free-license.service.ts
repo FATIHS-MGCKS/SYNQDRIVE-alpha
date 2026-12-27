@@ -6,6 +6,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { mapGrantRowToSnapshot, type FreeLicenseGrantSnapshot } from './free-license-audit.entity';
+import { FreeLicenseExpiryService } from './free-license-expiry.service';
 import { FreeLicensePersistenceService } from './free-license.persistence';
 import {
   assertFreeLicenseDoesNotMutatePaidContract,
@@ -36,7 +37,10 @@ export interface RevokeFreeLicenseCommand {
 export class FreeLicenseService {
   private readonly logger = new Logger(FreeLicenseService.name);
 
-  constructor(private readonly persistence: FreeLicensePersistenceService) {}
+  constructor(
+    private readonly persistence: FreeLicensePersistenceService,
+    private readonly expiry: FreeLicenseExpiryService,
+  ) {}
 
   isFeatureActive(env: NodeJS.ProcessEnv = process.env): boolean {
     return isOpd02FreeLicenseGovernanceActive(env);
@@ -52,6 +56,11 @@ export class FreeLicenseService {
         message: 'OPD-02 free-license governance is disabled',
       });
     }
+
+    await this.expiry.expireDueGrants({
+      organizationId: command.targetOrganizationId,
+      asOf: command.validFrom ?? new Date(),
+    });
 
     const validFrom = command.validFrom ?? new Date();
     const validTo =
@@ -108,6 +117,8 @@ export class FreeLicenseService {
         message: 'OPD-02 free-license governance is disabled',
       });
     }
+
+    await this.expiry.expireDueGrants({ organizationId: command.organizationId });
 
     const reason = command.reason?.trim() ?? '';
     if (reason.length < 8) {
