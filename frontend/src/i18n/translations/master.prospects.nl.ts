@@ -28,4 +28,37 @@ export const masterProspectsNl = {
   'master.prospects.actions.aiEnrich': 'AI-verrijking',
   'master.prospects.actions.aiEnrichDisabledTitle':
     'AI-verrijking in de app is niet beschikbaar. Gebruik de externe onderzoeks-CSV-workflow.',
+  'master.prospects.import.title': 'Onderzoeks-CSV importeren',
+  'master.prospects.import.description':
+    'Upload een externe onderzoeks-CSV voor een validatievoorbeeld. Importbevestiging volgt in een latere release.',
+  'master.prospects.import.downloadTemplate': 'Leeg sjabloon downloaden',
+  'master.prospects.import.downloadTemplateError': 'CSV-sjabloon kon niet worden gedownload.',
+  'master.prospects.import.dropHint':
+    'Sleep een CSV-bestand hierheen of kies een bestand op uw apparaat.',
+  'master.prospects.import.chooseFile': 'Bestand kiezen',
+  'master.prospects.import.selectedFile': 'Geselecteerd: {name}',
+  'master.prospects.import.preview': 'Importvoorbeeld',
+  'master.prospects.import.previewing': 'Valideren…',
+  'master.prospects.import.previewError': 'Voorbeeld van deze CSV kon niet worden gemaakt.',
+  'master.prospects.import.unauthorized': 'Geen toestemming voor importvoorbeeld.',
+  'master.prospects.import.stepUpRequired':
+    'Extra verificatie vereist. Rond step-up-verificatie af en probeer het opnieuw.',
+  'master.prospects.import.close': 'Sluiten',
+  'master.prospects.import.back': 'Ander bestand kiezen',
+  'master.prospects.import.summaryTitle': 'Samenvatting voorbeeld',
+  'master.prospects.import.summaryTotal': 'Totaal rijen',
+  'master.prospects.import.summaryValid': 'Geldige rijen',
+  'master.prospects.import.summaryInvalid': 'Ongeldige rijen',
+  'master.prospects.import.headerErrors': 'Kop / batchproblemen',
+  'master.prospects.import.previewId': 'Voorbeeldreferentie: {id}',
+  'master.prospects.import.confirmDeferred':
+    'Import toepassen (bevestigen) is niet beschikbaar in deze release.',
+  'master.prospects.import.invalidFileType': 'Kies een .csv-bestand.',
+  'master.prospects.import.noFile': 'Selecteer eerst een CSV-bestand.',
+  'master.prospects.import.rowErrorsTitle': 'Rijvalidatiefouten',
+  'master.prospects.import.rowStatus': 'Status',
+  'master.prospects.import.rowIssues': 'Problemen',
+  'master.prospects.import.rowValid': 'Geldig',
+  'master.prospects.import.rowInvalid': 'Ongeldig',
+  'master.prospects.import.rowErrorsTruncated': '{shown} van {total} ongeldige rijen weergegeven.',
 } as const;

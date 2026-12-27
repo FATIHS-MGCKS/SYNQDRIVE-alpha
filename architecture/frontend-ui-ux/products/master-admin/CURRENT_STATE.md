@@ -121,7 +121,8 @@ See [`contradictions/KNOWLEDGE_GAPS.md`](./contradictions/KNOWLEDGE_GAPS.md).
 | `?view=prospects&prospectId={uuid}` detail route + `GET /admin/prospects/:id` (P5-002) | CONFIRMED — repository |
 | `detailMode=drawer` Quick View (`ProspectQuickViewDrawer`, same API detail) (P5-003) | CONFIRMED — repository |
 | Mock CSV import / AI `setTimeout` stubs removed; disabled honest CTAs (P5-004) | CONFIRMED — repository |
-| Research import UI + map coordinates still unwired | CONFIRMED — PRS `CURRENT_STATE` P5-005…007 |
+| Research CSV import preview UI + template download (P5-005); confirm import UI deferred | CONFIRMED — repository |
+| Map coordinates still unwired | CONFIRMED — PRS `CURRENT_STATE` P5-007 |
 
 ## Physical Device Inventory hub (`?view=device-inventory`)
 

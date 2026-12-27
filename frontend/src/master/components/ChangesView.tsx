@@ -36,6 +36,23 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'prs-p5-u005-import-ui-preview-2026-12-27',
+    version: '4.9.5079',
+    title: 'PRS-U-P5-005 — MA prospects research CSV import preview UI',
+    summary: [
+      'Import CSV header action opens ProspectCsvImportDialog with real file input, drag/drop, and user-selected filename.',
+      'Template download (GET /admin/prospects/csv/template) and multipart preview (POST /admin/prospects/import/preview).',
+      'Structured preview summary, header/batch issues, invalid-row table, previewId; confirm import deferred.',
+      'master.prospects.import.* across nine locales; list/detail/drawer unchanged.',
+    ],
+    reason: 'PRS-OD-002 research CSV contract — wire preview UX for F-002/F-003 partial remediation.',
+    previousBehavior: 'Import CSV was disabled after P5-004 mock removal; no template download or preview in UI.',
+    details: 'architecture/prospects/evidence/P5_U005_IMPLEMENTATION_EVIDENCE.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-27T20:30:00.000Z',
+  },
+  {
     id: 'prs-p5-u004-remove-mock-import-ai-2026-12-27',
     version: '4.9.5078',
     title: 'PRS-U-P5-004 — MA prospects: remove mock import / AI timers',

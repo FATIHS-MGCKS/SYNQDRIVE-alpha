@@ -28,4 +28,37 @@ export const masterProspectsDe = {
   'master.prospects.actions.aiEnrich': 'KI-Anreicherung',
   'master.prospects.actions.aiEnrichDisabledTitle':
     'KI-Anreicherung in der Oberfläche ist nicht verfügbar. Nutzen Sie den externen Research-CSV-Workflow.',
+  'master.prospects.import.title': 'Research-CSV importieren',
+  'master.prospects.import.description':
+    'Externe Research-CSV zur Validierungsvorschau hochladen. Der Import-Bestätigungsschritt folgt in einer späteren Version.',
+  'master.prospects.import.downloadTemplate': 'Leere Vorlage herunterladen',
+  'master.prospects.import.downloadTemplateError': 'CSV-Vorlage konnte nicht heruntergeladen werden.',
+  'master.prospects.import.dropHint':
+    'CSV-Datei hierher ziehen oder eine Datei auf Ihrem Gerät auswählen.',
+  'master.prospects.import.chooseFile': 'Datei auswählen',
+  'master.prospects.import.selectedFile': 'Ausgewählt: {name}',
+  'master.prospects.import.preview': 'Import prüfen',
+  'master.prospects.import.previewing': 'Wird geprüft…',
+  'master.prospects.import.previewError': 'CSV-Vorschau konnte nicht erstellt werden.',
+  'master.prospects.import.unauthorized': 'Keine Berechtigung für Import-Vorschau.',
+  'master.prospects.import.stepUpRequired':
+    'Zusätzliche Verifizierung erforderlich. Schließen Sie die Step-up-Verifizierung ab und versuchen Sie es erneut.',
+  'master.prospects.import.close': 'Schließen',
+  'master.prospects.import.back': 'Andere Datei wählen',
+  'master.prospects.import.summaryTitle': 'Vorschau-Zusammenfassung',
+  'master.prospects.import.summaryTotal': 'Zeilen gesamt',
+  'master.prospects.import.summaryValid': 'Gültige Zeilen',
+  'master.prospects.import.summaryInvalid': 'Ungültige Zeilen',
+  'master.prospects.import.headerErrors': 'Kopfzeile / Batch-Hinweise',
+  'master.prospects.import.previewId': 'Vorschau-Referenz: {id}',
+  'master.prospects.import.confirmDeferred':
+    'Import anwenden (Bestätigung) ist in dieser Version nicht verfügbar.',
+  'master.prospects.import.invalidFileType': 'Bitte eine .csv-Datei wählen.',
+  'master.prospects.import.noFile': 'Zuerst eine CSV-Datei auswählen.',
+  'master.prospects.import.rowErrorsTitle': 'Zeilenvalidierung',
+  'master.prospects.import.rowStatus': 'Status',
+  'master.prospects.import.rowIssues': 'Hinweise',
+  'master.prospects.import.rowValid': 'Gültig',
+  'master.prospects.import.rowInvalid': 'Ungültig',
+  'master.prospects.import.rowErrorsTruncated': '{shown} von {total} ungültigen Zeilen angezeigt.',
 } as const;

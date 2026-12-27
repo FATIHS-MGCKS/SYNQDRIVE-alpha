@@ -28,4 +28,37 @@ export const masterProspectsPl = {
   'master.prospects.actions.aiEnrich': 'Wzbogacanie AI',
   'master.prospects.actions.aiEnrichDisabledTitle':
     'Wzbogacanie AI w aplikacji jest niedostępne. Użyj zewnętrznego przepływu CSV z badań.',
+  'master.prospects.import.title': 'Importuj CSV z badań',
+  'master.prospects.import.description':
+    'Prześlij zewnętrzny plik CSV z badań do podglądu walidacji. Potwierdzenie importu będzie dostępne w późniejszej wersji.',
+  'master.prospects.import.downloadTemplate': 'Pobierz pusty szablon',
+  'master.prospects.import.downloadTemplateError': 'Nie udało się pobrać szablonu CSV.',
+  'master.prospects.import.dropHint':
+    'Przeciągnij plik CSV tutaj lub wybierz plik na urządzeniu.',
+  'master.prospects.import.chooseFile': 'Wybierz plik',
+  'master.prospects.import.selectedFile': 'Wybrano: {name}',
+  'master.prospects.import.preview': 'Podgląd importu',
+  'master.prospects.import.previewing': 'Walidacja…',
+  'master.prospects.import.previewError': 'Nie udało się wyświetlić podglądu CSV.',
+  'master.prospects.import.unauthorized': 'Brak uprawnień do podglądu importu.',
+  'master.prospects.import.stepUpRequired':
+    'Wymagana dodatkowa weryfikacja. Ukończ weryfikację step-up i spróbuj ponownie.',
+  'master.prospects.import.close': 'Zamknij',
+  'master.prospects.import.back': 'Wybierz inny plik',
+  'master.prospects.import.summaryTitle': 'Podsumowanie podglądu',
+  'master.prospects.import.summaryTotal': 'Wiersze łącznie',
+  'master.prospects.import.summaryValid': 'Poprawne wiersze',
+  'master.prospects.import.summaryInvalid': 'Niepoprawne wiersze',
+  'master.prospects.import.headerErrors': 'Nagłówek / błędy wsadowe',
+  'master.prospects.import.previewId': 'Identyfikator podglądu: {id}',
+  'master.prospects.import.confirmDeferred':
+    'Zastosowanie importu (potwierdzenie) nie jest dostępne w tej wersji.',
+  'master.prospects.import.invalidFileType': 'Wybierz plik .csv.',
+  'master.prospects.import.noFile': 'Najpierw wybierz plik CSV.',
+  'master.prospects.import.rowErrorsTitle': 'Błędy walidacji wierszy',
+  'master.prospects.import.rowStatus': 'Status',
+  'master.prospects.import.rowIssues': 'Problemy',
+  'master.prospects.import.rowValid': 'Poprawny',
+  'master.prospects.import.rowInvalid': 'Niepoprawny',
+  'master.prospects.import.rowErrorsTruncated': 'Wyświetlono {shown} z {total} niepoprawnych wierszy.',
 } as const;

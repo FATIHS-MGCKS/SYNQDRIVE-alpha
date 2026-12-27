@@ -18,6 +18,7 @@ import { api } from '../../lib/api';
 import type { ProspectDetailDto, ProspectListItemDto } from '../../lib/prospects.types';
 import { ProspectDetailView, type ProspectDetailLoadPhase } from './ProspectDetailView';
 import { ProspectQuickViewDrawer } from './ProspectQuickViewDrawer';
+import { ProspectCsvImportDialog } from './ProspectCsvImportDialog';
 import {
   isValidProspectId,
   readProspectDetailModeDrawer,
@@ -177,6 +178,7 @@ export function ProspectsView() {
   const [filterSource, setFilterSource] = useState('all');
   const [viewMode, setViewMode] = useState<'table' | 'map'>('table');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showImportDialog, setShowImportDialog] = useState(false);
   const [sortField, setSortField] = useState<string>('companyName');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
 
@@ -381,6 +383,7 @@ export function ProspectsView() {
               </div>
             </div>
       </FormDialog>
+      <ProspectCsvImportDialog open={showImportDialog} onOpenChange={setShowImportDialog} />
     </>
   );
 
@@ -421,10 +424,8 @@ export function ProspectsView() {
           <div className="flex items-center gap-3 flex-wrap">
             <button
               type="button"
-              disabled
-              title={t('master.prospects.actions.importCsvDisabledTitle')}
-              aria-label={`${t('master.prospects.actions.importCsv')}. ${t('master.prospects.actions.importCsvDisabledTitle')}`}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-dialog sq-dialog-panel text-sm font-bold border border-border opacity-50 cursor-not-allowed"
+              onClick={() => setShowImportDialog(true)}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-dialog sq-dialog-panel text-sm font-bold border border-border"
             >
               <Upload className="w-5 h-5" />
               {t('master.prospects.actions.importCsv')}
