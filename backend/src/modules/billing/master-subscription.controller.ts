@@ -41,6 +41,8 @@ import { MasterAdminMfaGuard } from '@shared/auth/master-admin-mfa.guard';
 import { MasterBillingDelegateMfaGuard } from '@shared/auth/master-billing-delegate-mfa.guard';
 import { RequireMasterAdminMfa } from '@shared/decorators/require-master-admin-mfa.decorator';
 import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
+import { RequireBillingFinancialPermission } from './billing-permission.matrix';
+import { BillingFinancialPermissionGuard } from './billing-financial-permission.guard';
 
 @Controller('admin/billing/organizations/:orgId/subscription')
 @UseGuards(
@@ -49,6 +51,7 @@ import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
   MasterBillingGuard,
   MasterAdminMfaGuard,
   MasterBillingDelegateMfaGuard,
+  BillingFinancialPermissionGuard,
 )
 @RequireMasterBilling()
 @RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_SUBSCRIPTION)
@@ -92,6 +95,7 @@ export class MasterSubscriptionController {
   }
 
   @Post('draft')
+  @RequireBillingFinancialPermission('billing:contract:write')
   async createDraft(
     @Param('orgId') orgId: string,
     @Body() body: MasterSubscriptionDraftDto,
@@ -102,6 +106,7 @@ export class MasterSubscriptionController {
   }
 
   @Post('assign-rental')
+  @RequireBillingFinancialPermission('billing:contract:write')
   async assignRental(
     @Param('orgId') orgId: string,
     @Body() body: MasterSubscriptionAssignPlanDto,
@@ -118,6 +123,7 @@ export class MasterSubscriptionController {
   }
 
   @Post('assign-fleet')
+  @RequireBillingFinancialPermission('billing:contract:write')
   async assignFleet(
     @Param('orgId') orgId: string,
     @Body() body: MasterSubscriptionAssignPlanDto,
@@ -134,6 +140,7 @@ export class MasterSubscriptionController {
   }
 
   @Patch('price-version')
+  @RequireBillingFinancialPermission('billing:contract:write')
   async selectPriceVersion(
     @Param('orgId') orgId: string,
     @Body() body: MasterSubscriptionPriceVersionDto,
@@ -149,6 +156,7 @@ export class MasterSubscriptionController {
   }
 
   @Post('trial')
+  @RequireBillingFinancialPermission('billing:contract:write')
   async configureTrial(
     @Param('orgId') orgId: string,
     @Body() body: MasterSubscriptionTrialDto,
@@ -163,6 +171,7 @@ export class MasterSubscriptionController {
   }
 
   @Patch('billing-anchor')
+  @RequireBillingFinancialPermission('billing:contract:write')
   async configureBillingAnchor(
     @Param('orgId') orgId: string,
     @Body() body: MasterSubscriptionBillingAnchorDto,
@@ -177,6 +186,7 @@ export class MasterSubscriptionController {
   }
 
   @Post('activate')
+  @RequireBillingFinancialPermission('billing:contract:write')
   async activate(
     @Param('orgId') orgId: string,
     @Body() body: MasterSubscriptionActivateDto,
@@ -190,6 +200,7 @@ export class MasterSubscriptionController {
   }
 
   @Post('pause')
+  @RequireBillingFinancialPermission('billing:contract:write')
   async pause(
     @Param('orgId') orgId: string,
     @Body() body: MasterSubscriptionLockVersionDto,
@@ -200,6 +211,7 @@ export class MasterSubscriptionController {
   }
 
   @Post('reactivate')
+  @RequireBillingFinancialPermission('billing:contract:write')
   async reactivate(
     @Param('orgId') orgId: string,
     @Body() body: MasterSubscriptionLockVersionDto,
@@ -210,6 +222,7 @@ export class MasterSubscriptionController {
   }
 
   @Post('schedule-cancel')
+  @RequireBillingFinancialPermission('billing:contract:write')
   async scheduleCancel(
     @Param('orgId') orgId: string,
     @Body() body: MasterSubscriptionCancelDto,
@@ -224,6 +237,7 @@ export class MasterSubscriptionController {
   }
 
   @Post('revoke-cancel')
+  @RequireBillingFinancialPermission('billing:contract:write')
   async revokeCancel(
     @Param('orgId') orgId: string,
     @Body() body: MasterSubscriptionLockVersionDto,
@@ -234,6 +248,7 @@ export class MasterSubscriptionController {
   }
 
   @Post('schedule-tariff-change')
+  @RequireBillingFinancialPermission('billing:contract:write')
   async scheduleTariffChange(
     @Param('orgId') orgId: string,
     @Body() body: MasterSubscriptionEffectiveAtDto,
@@ -251,6 +266,7 @@ export class MasterSubscriptionController {
   }
 
   @Post('schedule-price-version-change')
+  @RequireBillingFinancialPermission('billing:contract:write')
   async schedulePriceVersionChange(
     @Param('orgId') orgId: string,
     @Body() body: MasterSubscriptionEffectiveAtDto,
@@ -268,6 +284,7 @@ export class MasterSubscriptionController {
   }
 
   @Post('discounts')
+  @RequireBillingFinancialPermission('billing:discount:write')
   async addDiscount(
     @Param('orgId') orgId: string,
     @Body() body: MasterSubscriptionAddDiscountDto,
@@ -288,6 +305,7 @@ export class MasterSubscriptionController {
   }
 
   @Patch('discounts/:discountId')
+  @RequireBillingFinancialPermission('billing:discount:write')
   async updateDiscount(
     @Param('orgId') orgId: string,
     @Param('discountId') discountId: string,
@@ -309,6 +327,7 @@ export class MasterSubscriptionController {
   }
 
   @Post('discounts/:discountId/end')
+  @RequireBillingFinancialPermission('billing:discount:write')
   async endDiscount(
     @Param('orgId') orgId: string,
     @Param('discountId') discountId: string,

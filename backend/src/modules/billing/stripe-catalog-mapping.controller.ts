@@ -21,6 +21,8 @@ import { MasterAdminMfaGuard } from '@shared/auth/master-admin-mfa.guard';
 import { MasterBillingDelegateMfaGuard } from '@shared/auth/master-billing-delegate-mfa.guard';
 import { RequireMasterAdminMfa } from '@shared/decorators/require-master-admin-mfa.decorator';
 import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
+import { RequireBillingFinancialPermission } from './billing-permission.matrix';
+import { BillingFinancialPermissionGuard } from './billing-financial-permission.guard';
 
 @Controller('admin/billing')
 @UseGuards(
@@ -29,6 +31,7 @@ import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
   MasterBillingGuard,
   MasterAdminMfaGuard,
   MasterBillingDelegateMfaGuard,
+  BillingFinancialPermissionGuard,
 )
 @RequireMasterBilling()
 @RequireMasterAdminMfa(STEP_UP_ACTION.MASTER_BILLING)
@@ -74,6 +77,7 @@ export class StripeCatalogMappingController {
   }
 
   @Post('price-versions/:versionId/stripe-mappings/connect')
+  @RequireBillingFinancialPermission('billing:stripe_catalog:write')
   async connectMapping(
     @Param('versionId') versionId: string,
     @Body() body: ConnectStripeCatalogMappingDto,
@@ -90,16 +94,19 @@ export class StripeCatalogMappingController {
   }
 
   @Post('stripe-catalog-mappings/:mappingId/validate')
+  @RequireBillingFinancialPermission('billing:stripe_catalog:write')
   async validateMapping(@Param('mappingId') mappingId: string) {
     return this.catalogMappings.validateMapping(mappingId);
   }
 
   @Post('stripe-catalog-mappings/:mappingId/deactivate')
+  @RequireBillingFinancialPermission('billing:stripe_catalog:write')
   async deactivateMapping(@Param('mappingId') mappingId: string) {
     return this.catalogMappings.deactivateMapping(mappingId);
   }
 
   @Post('price-versions/:versionId/stripe-sync')
+  @RequireBillingFinancialPermission('billing:stripe_catalog:write')
   async syncPriceVersion(
     @Param('versionId') versionId: string,
     @Body() body: SyncStripeCatalogDto,
@@ -111,6 +118,7 @@ export class StripeCatalogMappingController {
   }
 
   @Post('price-versions/:versionId/stripe-sync/dry-run')
+  @RequireBillingFinancialPermission('billing:stripe_catalog:write')
   async dryRunSyncPriceVersion(
     @Param('versionId') versionId: string,
     @Body() body: SyncStripeCatalogDto,
@@ -122,6 +130,7 @@ export class StripeCatalogMappingController {
   }
 
   @Post('stripe-catalog/account-verify')
+  @RequireBillingFinancialPermission('billing:stripe_catalog:write')
   async verifyStripeCatalogAccount(@Body() body: VerifyStripeCatalogAccountDto) {
     return this.catalogMappings.verifyConfiguredStripeAccount({
       expectedAccountId: body.expectedAccountId,
@@ -129,11 +138,13 @@ export class StripeCatalogMappingController {
   }
 
   @Post('stripe-catalog-mappings/:mappingId/sync')
+  @RequireBillingFinancialPermission('billing:stripe_catalog:write')
   async retrySyncMapping(@Param('mappingId') mappingId: string) {
     return this.catalogSync.retrySyncMapping(mappingId);
   }
 
   @Post('stripe-catalog-sync/scan-stale')
+  @RequireBillingFinancialPermission('billing:stripe_catalog:write')
   async scanStaleMappings() {
     return this.catalogSync.scanStaleMappings();
   }
