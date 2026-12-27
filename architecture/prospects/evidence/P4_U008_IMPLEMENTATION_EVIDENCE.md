@@ -4,7 +4,8 @@
 |-------|-------|
 | Unit | PRS-U-P4-008 |
 | Branch | `cursor/prs-u-p4-008-pg-roundtrip-95a5` |
-| Base | `main` @ `8fee6883d8de273213592ab2ffae97f3a7dc8e05` (#2934 merge) |
+| Base (dispatch) | `main` @ `8fee6883d8de273213592ab2ffae97f3a7dc8e05` (#2934 merge) |
+| PR base (P5 reconcile) | `main` @ `98873b262af0e0620e192751795528a937a16f8e` (#2935 merge) |
 | Owner OD | PRS-OD-019 |
 | PR | [#2936](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2936) |
 | Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
@@ -49,7 +50,7 @@ PRS_P3_ADMIN_POSTGRES_INTEGRATION=1 DATABASE_URL=postgresql://synqdrive:synqdriv
   npx jest prospects-research-csv-roundtrip.postgres.integration --runInBand
 ```
 
-Reconcile admission: [`07f2a3d3-0ddc-4895-babc-375171334b75.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/07f2a3d3-0ddc-4895-babc-375171334b75.json) (`ledger_base_sha` = `8fee6883d8de273213592ab2ffae97f3a7dc8e05`).
+Reconcile admission: [`07f2a3d3-0ddc-4895-babc-375171334b75.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/07f2a3d3-0ddc-4895-babc-375171334b75.json) (`ledger_base_sha` = `98873b262af0e0620e192751795528a937a16f8e` after P5 rebase).
 
 ## Independent review
 
