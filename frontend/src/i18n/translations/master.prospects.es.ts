@@ -22,4 +22,10 @@ export const masterProspectsEs = {
   'master.prospects.drawer.openFullDetail': 'Abrir detalle completo',
   'master.prospects.drawer.refresh': 'Actualizar',
   'master.prospects.drawer.openWebsite': 'Abrir sitio web',
+  'master.prospects.actions.importCsv': 'Importar CSV',
+  'master.prospects.actions.importCsvDisabledTitle':
+    'La interfaz de importación CSV de investigación llegará en una versión posterior.',
+  'master.prospects.actions.aiEnrich': 'Enriquecimiento con IA',
+  'master.prospects.actions.aiEnrichDisabledTitle':
+    'El enriquecimiento con IA en la aplicación no está disponible. Use el flujo CSV de investigación externo.',
 } as const;

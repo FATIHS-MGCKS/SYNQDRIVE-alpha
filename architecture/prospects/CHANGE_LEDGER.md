@@ -2,6 +2,7 @@
 
 | When (UTC) | Unit | Change | Expected effect | Validation |
 |------------|------|--------|-----------------|------------|
+| 2026-12-27 | PRS-U-P5-004 | Remove mock CSV import modal + AI enrich timer; disabled localized import/AI header CTAs; PRS-F-004 partial; U003 `#2943` post-merge ledger + MOI fold in same PR. | Operators no longer see fictitious import/enrichment; list/detail/drawer API wiring preserved. | `i18n:check` + moi-ledger-validate layer-a |
 | 2026-12-27 | PRS-U-P5-003 | `ProspectQuickViewDrawer` + list/map `detailMode=drawer`; real `getDetailResult` in drawer; PRS-F-010 partial; U002 `#2940` post-merge ledger + MOI fold in same PR. | Quick View shows API detail; full page via URL without drawer param. | `i18n:check` + moi-ledger-validate |
 | 2026-12-27 | PRS-U-P5-002 | MA `prospectId` query + `ProspectDetailView`; `prospects-url.ts`; master-nav preserve; `getDetailResult`; PRS-F-010 partial; U001 `#2938` post-merge ledger + MOI fold in same PR. | Refresh/bookmark opens live prospect detail; invalid UUID fails closed. | `i18n:check` + moi-ledger-validate |
 | 2026-12-27 | PRS-U-P5-001 | Wire MA `ProspectsView` list + pagination to `GET /admin/prospects`; `api.prospects.listPaginated` + `prospects.types.ts`; loading/empty/error i18n (9 locales); U008 `#2936` post-merge ledger + MOI fold in same PR. | Acquisition list reads live Postgres data for platform-global prospects (not client mock seed). | `i18n:check` + frontend compile |

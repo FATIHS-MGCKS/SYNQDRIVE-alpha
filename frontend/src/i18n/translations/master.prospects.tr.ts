@@ -22,4 +22,10 @@ export const masterProspectsTr = {
   'master.prospects.drawer.openFullDetail': 'Tam detayı aç',
   'master.prospects.drawer.refresh': 'Yenile',
   'master.prospects.drawer.openWebsite': 'Web sitesini aç',
+  'master.prospects.actions.importCsv': 'CSV içe aktar',
+  'master.prospects.actions.importCsvDisabledTitle':
+    'Araştırma CSV içe aktarma arayüzü sonraki bir sürümde gelecek.',
+  'master.prospects.actions.aiEnrich': 'AI zenginleştirme',
+  'master.prospects.actions.aiEnrichDisabledTitle':
+    'Uygulama içi AI zenginleştirme kullanılamıyor. Harici araştırma CSV iş akışını kullanın.',
 } as const;

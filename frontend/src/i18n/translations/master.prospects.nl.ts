@@ -22,4 +22,10 @@ export const masterProspectsNl = {
   'master.prospects.drawer.openFullDetail': 'Volledige detailpagina',
   'master.prospects.drawer.refresh': 'Vernieuwen',
   'master.prospects.drawer.openWebsite': 'Website openen',
+  'master.prospects.actions.importCsv': 'CSV importeren',
+  'master.prospects.actions.importCsvDisabledTitle':
+    'De importinterface voor onderzoeks-CSV komt in een latere release.',
+  'master.prospects.actions.aiEnrich': 'AI-verrijking',
+  'master.prospects.actions.aiEnrichDisabledTitle':
+    'AI-verrijking in de app is niet beschikbaar. Gebruik de externe onderzoeks-CSV-workflow.',
 } as const;

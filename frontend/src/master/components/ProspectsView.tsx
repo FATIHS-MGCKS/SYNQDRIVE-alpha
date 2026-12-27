@@ -1,4 +1,4 @@
-import { Building2, Search, Plus, Upload, Sparkles, MapPin, Table2, Map, CheckCircle, AlertTriangle, FileText, ArrowUpDown } from 'lucide-react';
+import { Building2, Search, Plus, Upload, Sparkles, MapPin, Table2, Map, ArrowUpDown } from 'lucide-react';
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   MetricCard,
@@ -176,14 +176,9 @@ export function ProspectsView() {
   const [filterPriority, setFilterPriority] = useState('all');
   const [filterSource, setFilterSource] = useState('all');
   const [viewMode, setViewMode] = useState<'table' | 'map'>('table');
-  const [showImportModal, setShowImportModal] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [sortField, setSortField] = useState<string>('companyName');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
-  // Import modal state
-  const [importStep, setImportStep] = useState<'upload' | 'mapping' | 'result'>('upload');
-  const [importDragOver, setImportDragOver] = useState(false);
-  const [importFile, setImportFile] = useState<string | null>(null);
 
   // Add modal state
   const [addForm, setAddForm] = useState({ companyName: '', businessType: 'Taxi Company', city: '', country: 'Germany', website: '', phone: '', email: '', fleetSizeEstimate: '', priority: 'Medium' as ProspectPriority, source: 'Manual' as ProspectSource });
@@ -348,28 +343,6 @@ export function ProspectsView() {
     toast.success(`Prospect "${np.companyName}" added`);
   };
 
-  const handleImport = () => {
-    setImportStep('result');
-    const baseProspect: Omit<Prospect, 'id'> = {
-      companyName: '', businessType: 'Logistics Company', city: '', country: 'Germany', website: '', phone: '', email: '',
-      fleetSizeEstimate: 0, source: 'CSV Import', status: 'New', priority: 'Medium', assignedTo: '', lastContact: '', nextAction: 'AI Enrichment',
-      tags: ['imported'], notes: [], activity: [], aiSummary: { category: 'Pending', productFit: 'Pending AI analysis', useCase: 'Pending', outreachAngle: 'Pending' }, lat: 51, lng: 7,
-    };
-    const newProspects: Prospect[] = [
-      { ...baseProspect, id: `p-imp-${Date.now()}-1`, companyName: 'RapidFleet Dortmund', city: 'Dortmund', fleetSizeEstimate: 55, email: 'fleet@rapidfleet.de', phone: '+49 231 1234567', website: 'rapidfleet-dortmund.de', activity: [{ id: `a-imp-1`, action: 'Imported from CSV', date: 'Mar 7, 2026', by: 'System' }], lat: 51.5136, lng: 7.4653 },
-      { ...baseProspect, id: `p-imp-${Date.now()}-2`, companyName: 'CityRide Essen', city: 'Essen', businessType: 'Car Sharing', fleetSizeEstimate: 30, email: 'info@cityride-essen.de', phone: '+49 201 9876543', website: 'cityride-essen.de', activity: [{ id: `a-imp-2`, action: 'Imported from CSV', date: 'Mar 7, 2026', by: 'System' }], lat: 51.4556, lng: 7.0116 },
-    ];
-    setProspects(prev => [...newProspects, ...prev]);
-  };
-
-  const handleAiEnrich = () => {
-    toast.success('AI Enrichment started for 3 "New" prospects. Results will appear shortly.');
-    setTimeout(() => {
-      setProspects(prev => prev.map(p => p.status === 'New' ? { ...p, status: 'Enriched' as ProspectStatus, nextAction: 'Review AI data' } : p));
-      toast.success('AI Enrichment complete. 3 prospects enriched.');
-    }, 2000);
-  };
-
   const inputClass = INPUT;
   const selectClass = `px-3 py-2.5 rounded-xl border text-sm font-medium appearance-none cursor-pointer border-border`;
   const thClass = `text-left px-3 py-3 text-xs font-semibold uppercase tracking-wider cursor-pointer select-none text-muted-foreground hover:text-foreground`;
@@ -407,87 +380,6 @@ export function ProspectsView() {
                 <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Fleet Size Estimate</label><input value={addForm.fleetSizeEstimate} onChange={e => setAddForm(f => ({ ...f, fleetSizeEstimate: e.target.value }))} className={inputClass} type="number" /></div>
               </div>
             </div>
-      </FormDialog>
-
-      <FormDialog
-        open={showImportModal}
-        onOpenChange={setShowImportModal}
-        title="Import CSV"
-        maxWidthClassName="sm:max-w-lg"
-      >
-            {importStep === 'upload' && (
-              <>
-                <div
-                  onDragOver={e => { e.preventDefault(); setImportDragOver(true); }}
-                  onDragLeave={() => setImportDragOver(false)}
-                  onDrop={e => { e.preventDefault(); setImportDragOver(false); setImportFile('prospects_batch_13.csv'); }}
-                  onClick={() => setImportFile('prospects_batch_13.csv')}
-                  className={`border-2 border-dashed rounded-lg p-12 text-center cursor-pointer transition-all ${importDragOver ? 'border-[color:var(--brand)] bg-[color:var(--brand-soft)]' : 'text-muted-foreground border-border'}`}
-                >
-                  <Upload className={`w-10 h-10 mx-auto mb-3 text-muted-foreground`} />
-                  <p className={`text-sm font-medium text-muted-foreground`}>Drop CSV file here or click to browse</p>
-                  <p className={`text-xs mt-1 text-muted-foreground`}>Supports .csv files up to 10MB</p>
-                </div>
-                {importFile && (
-                  <div className={`mt-4 p-3 rounded-xl border flex items-center justify-between bg-muted/50 border-border`}>
-                    <div className="flex items-center gap-2"><FileText className="w-4 h-4 text-[color:var(--brand)]" /><span className={`text-sm font-medium text-foreground`}>{importFile}</span></div>
-                    <StatusChip tone="success" className="!text-xs">Valid</StatusChip>
-                  </div>
-                )}
-                <div className="flex gap-3 mt-6">
-                  <button onClick={() => setShowImportModal(false)} className={`flex-1 px-4 py-2.5 rounded-xl font-semibold border-border`}>Cancel</button>
-                  <button onClick={() => setImportStep('mapping')} disabled={!importFile} className="sq-cta flex-1 px-4 py-2.5 font-semibold disabled:opacity-50">Next: Preview</button>
-                </div>
-              </>
-            )}
-
-            {importStep === 'mapping' && (
-              <>
-                <p className={`text-sm mb-4 text-muted-foreground`}>Field mapping preview for <span className="font-semibold">{importFile}</span></p>
-                <div className={`rounded-lg border overflow-hidden mb-4 border-border`}>
-                  <table className="w-full text-sm">
-                    <thead><tr className={`bg-muted/50`}><th className={`text-left px-4 py-2 text-xs font-semibold text-muted-foreground`}>CSV Column</th><th className={`text-left px-4 py-2 text-xs font-semibold text-muted-foreground`}>Maps To</th><th className={`text-left px-4 py-2 text-xs font-semibold text-muted-foreground`}>Preview</th></tr></thead>
-                    <tbody>
-                      {[['company_name','Company Name','RapidFleet Dortmund'],['type','Business Type','Logistics Company'],['city','City','Dortmund'],['email','Email','fleet@rapidfleet.de'],['phone','Phone','+49 231 1234567'],['fleet_est','Fleet Size','55']].map(([col,field,preview]) => (
-                        <tr key={col} className={`border-t border-border`}><td className={`px-4 py-2 font-mono text-xs text-muted-foreground`}>{col}</td><td className={`px-4 py-2 text-foreground`}>{field}</td><td className={`px-4 py-2 text-muted-foreground`}>{preview}</td></tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <div className="mb-4 rounded-xl border border-border sq-tone-watch p-3">
-                  <p className="flex items-center gap-1.5 text-xs text-[color:var(--status-watch)]"><AlertTriangle className="w-3.5 h-3.5 shrink-0" />1 potential duplicate detected (CityRide Essen → similar to existing entry). Will be skipped.</p>
-                </div>
-                <div className="flex gap-3">
-                  <button onClick={() => setImportStep('upload')} className={`flex-1 px-4 py-2.5 rounded-xl font-semibold border-border`}>Back</button>
-                  <button onClick={handleImport} className="sq-cta flex-1 px-4 py-2.5 font-semibold">Import 2 Prospects</button>
-                </div>
-              </>
-            )}
-
-            {importStep === 'result' && (
-              <>
-                <div className="mb-6 text-center">
-                  <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full sq-tone-success">
-                    <CheckCircle className="h-8 w-8 text-[color:var(--status-positive)]" />
-                  </div>
-                  <h3 className={`text-lg font-bold text-foreground`}>Import Complete</h3>
-                </div>
-                <div className="mb-6 grid grid-cols-2 gap-3">
-                  {([
-                    ['Imported', '2', 'success'],
-                    ['Skipped', '0', 'neutral'],
-                    ['Duplicates', '1', 'watch'],
-                    ['Errors', '0', 'critical'],
-                  ] as const).map(([label, count, tone]) => (
-                    <div key={label} className={`rounded-xl border border-border bg-muted/50 p-3 text-center`}>
-                      <p className="text-2xl font-bold text-foreground">{count}</p>
-                      <StatusChip tone={tone} className="mt-1 !text-[10px]">{label}</StatusChip>
-                    </div>
-                  ))}
-                </div>
-                <button onClick={() => setShowImportModal(false)} className="sq-cta w-full px-4 py-2.5 font-semibold">Done</button>
-              </>
-            )}
       </FormDialog>
     </>
   );
@@ -527,8 +419,26 @@ export function ProspectsView() {
         icon={<Building2 className="w-4 h-4" />}
         actions={
           <div className="flex items-center gap-3 flex-wrap">
-            <button onClick={() => { setShowImportModal(true); setImportStep('upload'); setImportFile(null); }} className="flex items-center gap-2 px-5 py-2.5 rounded-dialog sq-dialog-panel text-sm font-bold border border-border transition-all"><Upload className="w-5 h-5" />Import CSV</button>
-            <button onClick={handleAiEnrich} className="flex items-center gap-2 px-5 py-2.5 sq-cta text-sm font-bold"><Sparkles className="w-5 h-5" />AI Enrich</button>
+            <button
+              type="button"
+              disabled
+              title={t('master.prospects.actions.importCsvDisabledTitle')}
+              aria-label={`${t('master.prospects.actions.importCsv')}. ${t('master.prospects.actions.importCsvDisabledTitle')}`}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-dialog sq-dialog-panel text-sm font-bold border border-border opacity-50 cursor-not-allowed"
+            >
+              <Upload className="w-5 h-5" />
+              {t('master.prospects.actions.importCsv')}
+            </button>
+            <button
+              type="button"
+              disabled
+              title={t('master.prospects.actions.aiEnrichDisabledTitle')}
+              aria-label={`${t('master.prospects.actions.aiEnrich')}. ${t('master.prospects.actions.aiEnrichDisabledTitle')}`}
+              className="flex items-center gap-2 px-5 py-2.5 sq-cta text-sm font-bold opacity-50 cursor-not-allowed"
+            >
+              <Sparkles className="w-5 h-5" />
+              {t('master.prospects.actions.aiEnrich')}
+            </button>
             <button onClick={() => setShowAddModal(true)} className="flex items-center gap-2 px-5 py-2.5 sq-cta text-sm font-bold"><Plus className="w-5 h-5" />New Prospect</button>
           </div>
         }

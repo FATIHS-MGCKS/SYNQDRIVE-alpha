@@ -90,7 +90,7 @@
 | Field | Value |
 |-------|-------|
 | Category | AI enrichment |
-| Current behavior | `handleAiEnrich` shows toast and after 2s sets local status `Enriched` for `New` rows — no API, no provider. |
+| Current behavior | **P5-004:** in-app AI CTA disabled with honest copy; prior `setTimeout` stub removed. No enrichment API. |
 | Expected behavior | Documented enrichment pipeline or removal. |
 | Root cause | UI placeholder. |
 | Evidence | `ProspectsView.tsx` L181–187; `AI_ENRICHMENT_AUDIT.md` |

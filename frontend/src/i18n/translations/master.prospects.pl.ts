@@ -22,4 +22,10 @@ export const masterProspectsPl = {
   'master.prospects.drawer.openFullDetail': 'Otwórz pełny widok',
   'master.prospects.drawer.refresh': 'Odśwież',
   'master.prospects.drawer.openWebsite': 'Otwórz stronę',
+  'master.prospects.actions.importCsv': 'Importuj CSV',
+  'master.prospects.actions.importCsvDisabledTitle':
+    'Interfejs importu CSV z badań będzie dostępny w późniejszej wersji.',
+  'master.prospects.actions.aiEnrich': 'Wzbogacanie AI',
+  'master.prospects.actions.aiEnrichDisabledTitle':
+    'Wzbogacanie AI w aplikacji jest niedostępne. Użyj zewnętrznego przepływu CSV z badań.',
 } as const;

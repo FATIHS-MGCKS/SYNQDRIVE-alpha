@@ -22,4 +22,10 @@ export const masterProspectsEn = {
   'master.prospects.drawer.openFullDetail': 'Open full detail',
   'master.prospects.drawer.refresh': 'Refresh',
   'master.prospects.drawer.openWebsite': 'Open website',
+  'master.prospects.actions.importCsv': 'Import CSV',
+  'master.prospects.actions.importCsvDisabledTitle':
+    'Research CSV import UI is coming in a later release.',
+  'master.prospects.actions.aiEnrich': 'AI enrich',
+  'master.prospects.actions.aiEnrichDisabledTitle':
+    'In-product AI enrichment is not available. Use the external research CSV workflow.',
 } as const;

@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'prs-p5-u004-remove-mock-import-ai-2026-12-27',
+    version: '4.9.5078',
+    title: 'PRS-U-P5-004 — MA prospects: remove mock import / AI timers',
+    summary: [
+      'Removed fictitious CSV import modal (prospects_batch_13.csv demo rows) and AI enrich setTimeout/toasts from ProspectsView.',
+      'Import CSV and AI enrich header actions disabled with master.prospects.actions.* hints (9 locales).',
+      'List, detail deep link, and Quick View drawer API wiring unchanged.',
+    ],
+    reason: 'PRS-OD-001 de-mock — stop misleading operators; Option C transitional per AI_ENRICHMENT_AUDIT.',
+    previousBehavior: 'Import opened a fake multi-step CSV flow; AI Enrich pretended to enrich New prospects after 2s.',
+    details: 'architecture/prospects/evidence/P5_U004_IMPLEMENTATION_EVIDENCE.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-27T18:50:00.000Z',
+  },
+  {
     id: 'prs-p5-u003-quick-view-drawer-2026-12-27',
     version: '4.9.5077',
     title: 'PRS-U-P5-003 — MA prospect Quick View drawer (API detail)',
