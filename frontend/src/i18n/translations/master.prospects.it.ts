@@ -22,4 +22,10 @@ export const masterProspectsIt = {
   'master.prospects.drawer.openFullDetail': 'Apri dettaglio completo',
   'master.prospects.drawer.refresh': 'Aggiorna',
   'master.prospects.drawer.openWebsite': 'Apri sito web',
+  'master.prospects.actions.importCsv': 'Importa CSV',
+  'master.prospects.actions.importCsvDisabledTitle':
+    "L'interfaccia di import CSV ricerca sarà disponibile in una versione successiva.",
+  'master.prospects.actions.aiEnrich': 'Arricchimento IA',
+  'master.prospects.actions.aiEnrichDisabledTitle':
+    "L'arricchimento IA in-app non è disponibile. Usa il flusso CSV di ricerca esterno.",
 } as const;

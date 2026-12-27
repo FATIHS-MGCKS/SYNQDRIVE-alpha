@@ -22,4 +22,10 @@ export const masterProspectsCs = {
   'master.prospects.drawer.openFullDetail': 'Otevřít celý detail',
   'master.prospects.drawer.refresh': 'Obnovit',
   'master.prospects.drawer.openWebsite': 'Otevřít web',
+  'master.prospects.actions.importCsv': 'Importovat CSV',
+  'master.prospects.actions.importCsvDisabledTitle':
+    'Rozhraní pro import výzkumného CSV přijde v pozdější verzi.',
+  'master.prospects.actions.aiEnrich': 'AI obohacení',
+  'master.prospects.actions.aiEnrichDisabledTitle':
+    'AI obohacení v aplikaci není k dispozici. Použijte externí workflow výzkumného CSV.',
 } as const;

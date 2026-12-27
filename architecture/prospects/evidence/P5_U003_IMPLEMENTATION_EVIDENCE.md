@@ -6,7 +6,7 @@
 | Branch | `cursor/prs-u-p5-003-quick-view-drawer-5eab` |
 | Base (dispatch) | `main` @ `6a879eb156d889b318bbd405edaa052a5ab10e66` |
 | Owner OD | PRS-OD-006 |
-| Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
+| Status | **MERGED** ([#2943](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2943) merge `e87fbd0fcacd145427cf4d08906e82154e36c7ab`; certified HEAD `7f79bbfe489a59d7b7474568adf92a4e1aeaff27`) |
 | Scope tier | T0 — `ProspectsView.tsx`, `ProspectQuickViewDrawer.tsx`, `prospects-url.ts`; T1 — prospects + MA product authorities |
 
 ## Scope delivered
@@ -39,7 +39,7 @@ Reconcile admission: [`c9d8e7f6-a5b4-4c3d-9e8f-7a6b5c4d3e2f.json`](../../platfor
 
 ## Independent review
 
-**Not attested in this PR** — distinct Grok 4.7 review required per coordinator gate (implementer does not post §30.7).
+Grok 4.7 **PASS** — Library [`docs/prs-u05003-final-independent-review-grok47.md`](/cursor/stores/bc-01a29df8-8b32-777a-a998-fee2744b6add/docs/prs-u05003-final-independent-review-grok47.md); §30.7 https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2943#issuecomment-8126316332
 
 ## i18n
 

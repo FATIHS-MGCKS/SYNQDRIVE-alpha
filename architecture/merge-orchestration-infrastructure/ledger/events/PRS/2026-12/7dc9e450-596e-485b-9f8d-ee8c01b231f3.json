@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "7dc9e450-596e-485b-9f8d-ee8c01b231f3",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-27T18:50:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P5-U004",
+      "2026-12-27",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P5-004**; remove mock CSV import + AI `setTimeout` stubs in `ProspectsView`; disabled honest CTAs; branch `cursor/prs-u-p5-004-remove-mock-import-ai-dc05` base `e87fbd0fcacd145427cf4d08906e82154e36c7ab`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Mock import modal removed · AI enrich timer removed · U003-MERGED ledger fold in same PR",
+      "[`P5_U004_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P5_U004_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P5-005 research import UI (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P5_U004_IMPLEMENTATION_EVIDENCE.md",
+    "frontend/src/master/components/ProspectsView.tsx",
+    "architecture/prospects/AI_ENRICHMENT_AUDIT.md"
+  ]
+}

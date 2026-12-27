@@ -22,4 +22,10 @@ export const masterProspectsDe = {
   'master.prospects.drawer.openFullDetail': 'Vollansicht öffnen',
   'master.prospects.drawer.refresh': 'Aktualisieren',
   'master.prospects.drawer.openWebsite': 'Website öffnen',
+  'master.prospects.actions.importCsv': 'CSV importieren',
+  'master.prospects.actions.importCsvDisabledTitle':
+    'Die Oberfläche für den Research-CSV-Import folgt in einer späteren Version.',
+  'master.prospects.actions.aiEnrich': 'KI-Anreicherung',
+  'master.prospects.actions.aiEnrichDisabledTitle':
+    'KI-Anreicherung in der Oberfläche ist nicht verfügbar. Nutzen Sie den externen Research-CSV-Workflow.',
 } as const;

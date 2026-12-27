@@ -6,7 +6,7 @@
 
 ## Executive summary
 
-The Master Admin **Prospects / Acquisition center** UI (`ProspectsView.tsx`) **loads list rows from `GET /admin/prospects`** (PRS-U-P5-001) with server pagination and supported filters. **`?view=prospects&prospectId={uuid}`** opens a refresh-safe detail surface wired to `GET /admin/prospects/:id` (PRS-U-P5-002). **`detailMode=drawer`** opens [`ProspectQuickViewDrawer.tsx`](../../frontend/src/master/components/ProspectQuickViewDrawer.tsx) with the same API detail aggregate (PRS-U-P5-003). Import, AI enrichment, and map coordinates remain **partially mocked or unwired** (P5-004…007).
+The Master Admin **Prospects / Acquisition center** UI (`ProspectsView.tsx`) **loads list rows from `GET /admin/prospects`** (PRS-U-P5-001) with server pagination and supported filters. **`?view=prospects&prospectId={uuid}`** opens a refresh-safe detail surface wired to `GET /admin/prospects/:id` (PRS-U-P5-002). **`detailMode=drawer`** opens [`ProspectQuickViewDrawer.tsx`](../../frontend/src/master/components/ProspectQuickViewDrawer.tsx) with the same API detail aggregate (PRS-U-P5-003). **Mock CSV import and AI enrich timers were removed** (PRS-U-P5-004); import/AI header actions are **disabled** until U-P5-005 import UI. Map coordinates and manual-add enum drift remain **partially mocked or unwired** (P5-005…007).
 
 In parallel, the backend exposes a **real Master Admin REST API** and **`prospects` Postgres table** with CRUD, JSON batch `import`, MFA step-up, and catalog semantic audit — **not wired to the frontend**. `POST …/:id/convert` is **P7-deferred** (`501 PRS_CONVERSION_DEFERRED_P7`; unsafe direct `organization.create` removed P3-011).
 
@@ -42,11 +42,11 @@ Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FIN
 | Data source | `api.prospects.listPaginated` on mount/filter/page (P5-001) | Postgres via REST |
 | Status values | 8 UI labels (`New`, `Enriched`, …) | Enum `NEW`, `CONTACTED`, `QUALIFIED`, `NEGOTIATION`, `CONVERTED`, `LOST` |
 | Business type | Free-text select (“Taxi Company”, …) | Enum `RENTAL`, `FLEET`, `TAXI`, `LOGISTICS`, `OTHER` |
-| Import | Mock filename + demo rows | JSON array `ProspectCreateInput[]` — **no CSV** |
-| AI enrichment | `setTimeout` + toast | **Not implemented** |
+| Import | Disabled CTA (U-P5-005 UI pending); backend preview/confirm ready (P4) | JSON + research CSV HTTP (P4); **frontend import UI not wired** |
+| AI enrichment | Disabled CTA (Option C — external research CSV) | **Not implemented** |
 | Conversion | Toast + local status | `501` deferral stub (P7 saga); no org mutation |
 | Pagination | Server `page`/`limit` + UI controls (P5-001) | `listAdmin` paginated envelope |
-| API client | `listPaginated` + `getDetailResult` wired; drawer/import UI still partial | [`api.prospects`](../../frontend/src/lib/api.ts) |
+| API client | `listPaginated` + `getDetailResult` wired; import UI pending U-P5-005 | [`api.prospects`](../../frontend/src/lib/api.ts) |
 
 ## Acquisition lifecycle (as implemented)
 
@@ -58,7 +58,7 @@ Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FIN
 | Tasks / reminders | `nextAction` string (UI only) | None |
 | Assignment | `assignedTo` (UI only) | None |
 | Suppression / lost reasons | UI “Not Interested” | `LOST` status only |
-| Duplicate prevention | Import preview fiction (UI) | `POST …/import/preview` (P4-003); `POST …/import/confirm` transactional admit + per-row report (P4-005); `ProspectsEntityResolutionService` + Prisma candidate slice queries |
+| Duplicate prevention | No in-UI import preview (mock removed P5-004) | `POST …/import/preview` (P4-003); `POST …/import/confirm` transactional admit + per-row report (P4-005); `ProspectsEntityResolutionService` + Prisma candidate slice queries |
 | Conversion | UI toast points to Organizations | P7-deferred stub (PRS-OD-007 / PRS-U-P7-001) |
 
 ## P0 verdict
