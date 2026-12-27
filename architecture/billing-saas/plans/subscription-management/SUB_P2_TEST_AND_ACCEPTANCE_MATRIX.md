@@ -51,3 +51,13 @@ SF1 certification (SUB-P2-PR-005): **CAT-01**, **CAT-02** on repository CI; peer
 | SC-19–20 | PR-033 | — | T1 |
 
 Joint acceptance IDs **JA-SC-*** / **JA-OBS-*** per `CBE_P2_JOINT_ACCEPTANCE_MATRIX.md`.
+
+## SUB-P2-PR-052 joint harness (PH-E-ACC)
+
+| Item | Detail |
+|------|--------|
+| Harness | `backend/src/modules/billing/test-mode/joint-acceptance.harness.ts` |
+| Plan | `SUB_P2_JOINT_STRIPE_TEST_MODE_HARNESS.md` |
+| Default CI tier | **T1** (`plan` mode, noop Stripe ports) |
+| T3 / CAT-03 execute | `STRIPE_TEST_ADMISSION_REQUIRED` — env `STRIPE_TEST_ADMISSION` + `STRIPE_TEST_MODE_WRITE` + `sk_test_*` |
+| Production F.S Mobility | Mutations **forbidden**; T5 read-only distinct |
