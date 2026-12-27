@@ -36,6 +36,22 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'prs-p5-u003-quick-view-drawer-2026-12-27',
+    version: '4.9.5077',
+    title: 'PRS-U-P5-003 — MA prospect Quick View drawer (API detail)',
+    summary: [
+      'List/map row opens `?view=prospects&prospectId={uuid}&detailMode=drawer` with ProspectQuickViewDrawer fed by getDetailResult.',
+      'Loading/error/not-found/unauthorized + refresh; Open full detail clears drawer param for ProspectDetailView.',
+      'master.prospects.drawer.* i18n across nine locales.',
+    ],
+    reason: 'PRS-OD-006 hybrid detail — replace mock quick-view fields with live ProspectDetailDto.',
+    previousBehavior: 'DetailDrawer showed list-mapped mock enrichment (AI summary, client notes) after API load.',
+    details: 'architecture/prospects/evidence/P5_U003_IMPLEMENTATION_EVIDENCE.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-27T16:40:00.000Z',
+  },
+  {
     id: 'prs-p5-u002-prospect-detail-deeplink-2026-12-27',
     version: '4.9.5076',
     title: 'PRS-U-P5-002 — MA prospectId deep-link detail route',

@@ -177,10 +177,10 @@
 | Field | Value |
 |-------|-------|
 | Category | Detail routes |
-| Current behavior | **P5-002 (2026-12-27):** `?view=prospects&prospectId={uuid}` loads `ProspectDetailView` via `GET /admin/prospects/:id`; optional `detailMode=drawer` keeps legacy drawer (mock quick-view fields). |
+| Current behavior | **P5-002 + P5-003 (2026-12-27):** `?view=prospects&prospectId={uuid}` loads `ProspectDetailView` or `ProspectQuickViewDrawer` (`detailMode=drawer`) via `GET /admin/prospects/:id`; list row opens drawer URL by default. |
 | Expected behavior | Master Admin deep-linkable detail (per MA patterns). |
-| Evidence | [`prospects-url.ts`](../../frontend/src/master/components/prospects-url.ts); [`ProspectDetailView.tsx`](../../frontend/src/master/components/ProspectDetailView.tsx) |
-| Remediation | **Partial — addressed P5-002**; drawer full API parity remains P5-003. |
+| Evidence | [`prospects-url.ts`](../../frontend/src/master/components/prospects-url.ts); [`ProspectDetailView.tsx`](../../frontend/src/master/components/ProspectDetailView.tsx); [`ProspectQuickViewDrawer.tsx`](../../frontend/src/master/components/ProspectQuickViewDrawer.tsx) |
+| Remediation | **Partial — P5-002/003**; Playwright deep-link smoke remains U-P5-009. |
 | Owner decision | PRS-OD-006 navigation pattern |
 
 ---

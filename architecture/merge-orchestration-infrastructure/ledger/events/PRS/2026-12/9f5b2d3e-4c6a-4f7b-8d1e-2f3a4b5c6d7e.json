@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "9f5b2d3e-4c6a-4f7b-8d1e-2f3a4b5c6d7e",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-27T16:40:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P5-U003",
+      "2026-12-27",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P5-003**; MA Quick View drawer (`detailMode=drawer`) wired to `getDetailResult`; branch `cursor/prs-u-p5-003-quick-view-drawer-5eab` base `6a879eb156d889b318bbd405edaa052a5ab10e66`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "`ProspectQuickViewDrawer` · list row opens drawer URL · U002-MERGED ledger fold in same PR",
+      "[`P5_U003_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P5_U003_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P5-004 mock import/AI removal (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P5_U003_IMPLEMENTATION_EVIDENCE.md",
+    "frontend/src/master/components/ProspectQuickViewDrawer.tsx",
+    "frontend/src/master/components/ProspectsView.tsx"
+  ]
+}

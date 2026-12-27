@@ -18,4 +18,8 @@ export const masterProspectsCs = {
   'master.prospects.detail.sectionProfile': 'Profil',
   'master.prospects.detail.fleetEstimate': 'Odhadovaná velikost vozového parku',
   'master.prospects.detail.recordId': 'ID záznamu',
+  'master.prospects.drawer.close': 'Zavřít',
+  'master.prospects.drawer.openFullDetail': 'Otevřít celý detail',
+  'master.prospects.drawer.refresh': 'Obnovit',
+  'master.prospects.drawer.openWebsite': 'Otevřít web',
 } as const;
