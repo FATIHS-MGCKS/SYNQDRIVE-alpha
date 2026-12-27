@@ -149,3 +149,42 @@ export function parseProspectPriorityFilter(uiPriority: string): ApiProspectPrio
   };
   return map[uiPriority];
 }
+
+/** Mirrors backend ProspectsResearchCsvParseIssue (PRS-U-P4-003). */
+export interface ProspectResearchCsvParseIssue {
+  code: string;
+  message: string;
+  rowNumber?: number;
+  column?: string;
+  path?: string;
+}
+
+/** Mirrors backend ProspectsResearchCsvImportPreviewResponse (PRS-U-P4-003). */
+export interface ProspectResearchCsvImportPreviewDto {
+  previewId: string;
+  revisionToken: string;
+  contractVersion: string;
+  delimiter: ',' | ';';
+  summary: {
+    totalRows: number;
+    validRows: number;
+    invalidRows: number;
+    headerErrorCount: number;
+    headerWarningCount: number;
+  };
+  header: {
+    names: string[];
+    errors: ProspectResearchCsvParseIssue[];
+    warnings: ProspectResearchCsvParseIssue[];
+  };
+  rows: Array<{
+    rowNumber: number;
+    valid: boolean;
+    normalized: Record<string, unknown>;
+    errors: ProspectResearchCsvParseIssue[];
+  }>;
+  batchErrors: ProspectResearchCsvParseIssue[];
+}
+
+export const PROSPECT_RESEARCH_CSV_TEMPLATE_FILENAME =
+  'synqdrive_prospects_research_template_v1.1.csv';

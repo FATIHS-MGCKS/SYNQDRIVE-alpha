@@ -28,4 +28,37 @@ export const masterProspectsTr = {
   'master.prospects.actions.aiEnrich': 'AI zenginleştirme',
   'master.prospects.actions.aiEnrichDisabledTitle':
     'Uygulama içi AI zenginleştirme kullanılamıyor. Harici araştırma CSV iş akışını kullanın.',
+  'master.prospects.import.title': 'Araştırma CSV içe aktar',
+  'master.prospects.import.description':
+    'Doğrulama önizlemesi için harici bir araştırma CSV dosyası yükleyin. İçe aktarma onayı sonraki bir sürümde gelecek.',
+  'master.prospects.import.downloadTemplate': 'Boş şablonu indir',
+  'master.prospects.import.downloadTemplateError': 'CSV şablonu indirilemedi.',
+  'master.prospects.import.dropHint':
+    'Bir CSV dosyasını buraya sürükleyin veya cihazınızdan dosya seçin.',
+  'master.prospects.import.chooseFile': 'Dosya seç',
+  'master.prospects.import.selectedFile': 'Seçilen: {name}',
+  'master.prospects.import.preview': 'İçe aktarma önizlemesi',
+  'master.prospects.import.previewing': 'Doğrulanıyor…',
+  'master.prospects.import.previewError': 'Bu CSV önizlenemedi.',
+  'master.prospects.import.unauthorized': 'İçe aktarma önizleme izniniz yok.',
+  'master.prospects.import.stepUpRequired':
+    'Ek doğrulama gerekli. Step-up doğrulamasını tamamlayıp tekrar deneyin.',
+  'master.prospects.import.close': 'Kapat',
+  'master.prospects.import.back': 'Başka dosya seç',
+  'master.prospects.import.summaryTitle': 'Önizleme özeti',
+  'master.prospects.import.summaryTotal': 'Toplam satır',
+  'master.prospects.import.summaryValid': 'Geçerli satırlar',
+  'master.prospects.import.summaryInvalid': 'Geçersiz satırlar',
+  'master.prospects.import.headerErrors': 'Başlık / toplu iş sorunları',
+  'master.prospects.import.previewId': 'Önizleme referansı: {id}',
+  'master.prospects.import.confirmDeferred':
+    'İçe aktarmayı uygula (onay) bu sürümde kullanılamıyor.',
+  'master.prospects.import.invalidFileType': 'Lütfen bir .csv dosyası seçin.',
+  'master.prospects.import.noFile': 'Önce bir CSV dosyası seçin.',
+  'master.prospects.import.rowErrorsTitle': 'Satır doğrulama hataları',
+  'master.prospects.import.rowStatus': 'Durum',
+  'master.prospects.import.rowIssues': 'Sorunlar',
+  'master.prospects.import.rowValid': 'Geçerli',
+  'master.prospects.import.rowInvalid': 'Geçersiz',
+  'master.prospects.import.rowErrorsTruncated': '{total} geçersiz satırdan {shown} tanesi gösteriliyor.',
 } as const;

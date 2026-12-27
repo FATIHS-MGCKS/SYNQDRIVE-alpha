@@ -28,4 +28,37 @@ export const masterProspectsFr = {
   'master.prospects.actions.aiEnrich': 'Enrichissement IA',
   'master.prospects.actions.aiEnrichDisabledTitle':
     "L’enrichissement IA dans l’application n’est pas disponible. Utilisez le flux CSV de recherche externe.",
+  'master.prospects.import.title': 'Importer un CSV de recherche',
+  'master.prospects.import.description':
+    'Téléversez un CSV de recherche externe pour un aperçu de validation. La confirmation d’import sera disponible dans une version ultérieure.',
+  'master.prospects.import.downloadTemplate': 'Télécharger le modèle vide',
+  'master.prospects.import.downloadTemplateError': 'Impossible de télécharger le modèle CSV.',
+  'master.prospects.import.dropHint':
+    'Glissez-déposez un fichier CSV ici ou choisissez un fichier sur votre appareil.',
+  'master.prospects.import.chooseFile': 'Choisir un fichier',
+  'master.prospects.import.selectedFile': 'Sélectionné : {name}',
+  'master.prospects.import.preview': 'Aperçu de l’import',
+  'master.prospects.import.previewing': 'Validation…',
+  'master.prospects.import.previewError': 'Impossible de prévisualiser ce CSV.',
+  'master.prospects.import.unauthorized': 'Vous n’avez pas l’autorisation de prévisualiser les imports.',
+  'master.prospects.import.stepUpRequired':
+    'Vérification supplémentaire requise. Terminez la vérification step-up, puis réessayez.',
+  'master.prospects.import.close': 'Fermer',
+  'master.prospects.import.back': 'Choisir un autre fichier',
+  'master.prospects.import.summaryTitle': 'Résumé de l’aperçu',
+  'master.prospects.import.summaryTotal': 'Lignes au total',
+  'master.prospects.import.summaryValid': 'Lignes valides',
+  'master.prospects.import.summaryInvalid': 'Lignes invalides',
+  'master.prospects.import.headerErrors': 'En-tête / erreurs de lot',
+  'master.prospects.import.previewId': 'Référence d’aperçu : {id}',
+  'master.prospects.import.confirmDeferred':
+    'Appliquer l’import (confirmation) n’est pas disponible dans cette version.',
+  'master.prospects.import.invalidFileType': 'Veuillez choisir un fichier .csv.',
+  'master.prospects.import.noFile': 'Sélectionnez d’abord un fichier CSV.',
+  'master.prospects.import.rowErrorsTitle': 'Erreurs de validation des lignes',
+  'master.prospects.import.rowStatus': 'Statut',
+  'master.prospects.import.rowIssues': 'Problèmes',
+  'master.prospects.import.rowValid': 'Valide',
+  'master.prospects.import.rowInvalid': 'Invalide',
+  'master.prospects.import.rowErrorsTruncated': '{shown} sur {total} lignes invalides affichées.',
 } as const;

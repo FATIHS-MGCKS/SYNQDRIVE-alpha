@@ -28,4 +28,37 @@ export const masterProspectsIt = {
   'master.prospects.actions.aiEnrich': 'Arricchimento IA',
   'master.prospects.actions.aiEnrichDisabledTitle':
     "L'arricchimento IA in-app non è disponibile. Usa il flusso CSV di ricerca esterno.",
+  'master.prospects.import.title': 'Importa CSV di ricerca',
+  'master.prospects.import.description':
+    'Carica un CSV di ricerca esterno per l’anteprima di validazione. La conferma dell’import arriverà in una versione successiva.',
+  'master.prospects.import.downloadTemplate': 'Scarica modello vuoto',
+  'master.prospects.import.downloadTemplateError': 'Impossibile scaricare il modello CSV.',
+  'master.prospects.import.dropHint':
+    'Trascina qui un file CSV oppure scegli un file dal dispositivo.',
+  'master.prospects.import.chooseFile': 'Scegli file',
+  'master.prospects.import.selectedFile': 'Selezionato: {name}',
+  'master.prospects.import.preview': 'Anteprima import',
+  'master.prospects.import.previewing': 'Validazione…',
+  'master.prospects.import.previewError': 'Impossibile generare l’anteprima di questo CSV.',
+  'master.prospects.import.unauthorized': 'Non hai l’autorizzazione per l’anteprima di import.',
+  'master.prospects.import.stepUpRequired':
+    'È richiesta un’ulteriore verifica. Completa la verifica step-up e riprova.',
+  'master.prospects.import.close': 'Chiudi',
+  'master.prospects.import.back': 'Scegli un altro file',
+  'master.prospects.import.summaryTitle': 'Riepilogo anteprima',
+  'master.prospects.import.summaryTotal': 'Righe totali',
+  'master.prospects.import.summaryValid': 'Righe valide',
+  'master.prospects.import.summaryInvalid': 'Righe non valide',
+  'master.prospects.import.headerErrors': 'Intestazione / problemi batch',
+  'master.prospects.import.previewId': 'Riferimento anteprima: {id}',
+  'master.prospects.import.confirmDeferred':
+    'Applica import (conferma) non è disponibile in questa versione.',
+  'master.prospects.import.invalidFileType': 'Scegli un file .csv.',
+  'master.prospects.import.noFile': 'Seleziona prima un file CSV.',
+  'master.prospects.import.rowErrorsTitle': 'Errori di validazione righe',
+  'master.prospects.import.rowStatus': 'Stato',
+  'master.prospects.import.rowIssues': 'Problemi',
+  'master.prospects.import.rowValid': 'Valida',
+  'master.prospects.import.rowInvalid': 'Non valida',
+  'master.prospects.import.rowErrorsTruncated': 'Mostrate {shown} di {total} righe non valide.',
 } as const;

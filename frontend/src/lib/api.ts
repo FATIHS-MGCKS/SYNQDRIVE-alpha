@@ -748,10 +748,16 @@ export function getErrorMessage(err: unknown, fallback = 'An unexpected error oc
 }
 
 async function executeFetch(path: string, options?: RequestInit): Promise<Response> {
-  const headers = buildAuthorizedHeaders(
+  const isFormData =
+    typeof FormData !== 'undefined' && options?.body instanceof FormData;
+  let headers = buildAuthorizedHeaders(
     options?.headers as Record<string, string> | undefined,
     getStepUpToken(),
   );
+  if (isFormData) {
+    const { 'Content-Type': _omit, ...rest } = headers;
+    headers = rest;
+  }
   return fetch(`${BASE_URL}${path}`, {
     cache: 'no-store',
     ...options,
@@ -8178,6 +8184,15 @@ export const api = {
     update: (id: string, data: any) => patch<any>(`/admin/prospects/${id}`, data),
     delete: (id: string) => del<void>(`/admin/prospects/${id}`),
     convert: (id: string) => post<any>(`/admin/prospects/${id}/convert`, {}),
+    downloadResearchCsvTemplate: () => fetchBlob('/admin/prospects/csv/template'),
+    importResearchCsvPreview: (file: File) => {
+      const form = new FormData();
+      form.append('file', file);
+      return requestResult<import('./prospects.types').ProspectResearchCsvImportPreviewDto>(
+        '/admin/prospects/import/preview',
+        { method: 'POST', body: form },
+      );
+    },
   },
   vehicleIntelligence: {
     all: (vehicleId: string) => get<any>(`/vehicles/${vehicleId}/intelligence`),

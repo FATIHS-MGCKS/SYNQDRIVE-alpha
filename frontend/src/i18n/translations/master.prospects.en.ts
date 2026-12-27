@@ -28,4 +28,37 @@ export const masterProspectsEn = {
   'master.prospects.actions.aiEnrich': 'AI enrich',
   'master.prospects.actions.aiEnrichDisabledTitle':
     'In-product AI enrichment is not available. Use the external research CSV workflow.',
+  'master.prospects.import.title': 'Import research CSV',
+  'master.prospects.import.description':
+    'Upload an external research CSV for validation preview. Import confirmation is handled in a later release.',
+  'master.prospects.import.downloadTemplate': 'Download empty template',
+  'master.prospects.import.downloadTemplateError': 'Could not download the CSV template.',
+  'master.prospects.import.dropHint':
+    'Drag and drop a CSV file here, or choose a file from your device.',
+  'master.prospects.import.chooseFile': 'Choose file',
+  'master.prospects.import.selectedFile': 'Selected: {name}',
+  'master.prospects.import.preview': 'Preview import',
+  'master.prospects.import.previewing': 'Validating…',
+  'master.prospects.import.previewError': 'Could not preview this CSV.',
+  'master.prospects.import.unauthorized': 'You do not have permission to preview imports.',
+  'master.prospects.import.stepUpRequired':
+    'Additional verification is required. Complete step-up verification, then try again.',
+  'master.prospects.import.close': 'Close',
+  'master.prospects.import.back': 'Choose another file',
+  'master.prospects.import.summaryTitle': 'Preview summary',
+  'master.prospects.import.summaryTotal': 'Total rows',
+  'master.prospects.import.summaryValid': 'Valid rows',
+  'master.prospects.import.summaryInvalid': 'Invalid rows',
+  'master.prospects.import.headerErrors': 'Header / batch issues',
+  'master.prospects.import.previewId': 'Preview reference: {id}',
+  'master.prospects.import.confirmDeferred':
+    'Apply import (confirm) is not available in this release.',
+  'master.prospects.import.invalidFileType': 'Please choose a .csv file.',
+  'master.prospects.import.noFile': 'Select a CSV file first.',
+  'master.prospects.import.rowErrorsTitle': 'Row validation issues',
+  'master.prospects.import.rowStatus': 'Status',
+  'master.prospects.import.rowIssues': 'Issues',
+  'master.prospects.import.rowValid': 'Valid',
+  'master.prospects.import.rowInvalid': 'Invalid',
+  'master.prospects.import.rowErrorsTruncated': 'Showing {shown} of {total} invalid rows.',
 } as const;

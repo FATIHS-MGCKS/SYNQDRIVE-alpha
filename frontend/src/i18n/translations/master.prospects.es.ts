@@ -28,4 +28,37 @@ export const masterProspectsEs = {
   'master.prospects.actions.aiEnrich': 'Enriquecimiento con IA',
   'master.prospects.actions.aiEnrichDisabledTitle':
     'El enriquecimiento con IA en la aplicación no está disponible. Use el flujo CSV de investigación externo.',
+  'master.prospects.import.title': 'Importar CSV de investigación',
+  'master.prospects.import.description':
+    'Suba un CSV de investigación externo para una vista previa de validación. La confirmación de importación llegará en una versión posterior.',
+  'master.prospects.import.downloadTemplate': 'Descargar plantilla vacía',
+  'master.prospects.import.downloadTemplateError': 'No se pudo descargar la plantilla CSV.',
+  'master.prospects.import.dropHint':
+    'Arrastre un archivo CSV aquí o elija un archivo en su dispositivo.',
+  'master.prospects.import.chooseFile': 'Elegir archivo',
+  'master.prospects.import.selectedFile': 'Seleccionado: {name}',
+  'master.prospects.import.preview': 'Vista previa de importación',
+  'master.prospects.import.previewing': 'Validando…',
+  'master.prospects.import.previewError': 'No se pudo previsualizar este CSV.',
+  'master.prospects.import.unauthorized': 'No tiene permiso para previsualizar importaciones.',
+  'master.prospects.import.stepUpRequired':
+    'Se requiere verificación adicional. Complete la verificación step-up e inténtelo de nuevo.',
+  'master.prospects.import.close': 'Cerrar',
+  'master.prospects.import.back': 'Elegir otro archivo',
+  'master.prospects.import.summaryTitle': 'Resumen de la vista previa',
+  'master.prospects.import.summaryTotal': 'Filas totales',
+  'master.prospects.import.summaryValid': 'Filas válidas',
+  'master.prospects.import.summaryInvalid': 'Filas no válidas',
+  'master.prospects.import.headerErrors': 'Encabezado / problemas por lote',
+  'master.prospects.import.previewId': 'Referencia de vista previa: {id}',
+  'master.prospects.import.confirmDeferred':
+    'Aplicar importación (confirmar) no está disponible en esta versión.',
+  'master.prospects.import.invalidFileType': 'Elija un archivo .csv.',
+  'master.prospects.import.noFile': 'Seleccione primero un archivo CSV.',
+  'master.prospects.import.rowErrorsTitle': 'Errores de validación de filas',
+  'master.prospects.import.rowStatus': 'Estado',
+  'master.prospects.import.rowIssues': 'Problemas',
+  'master.prospects.import.rowValid': 'Válida',
+  'master.prospects.import.rowInvalid': 'No válida',
+  'master.prospects.import.rowErrorsTruncated': 'Mostrando {shown} de {total} filas no válidas.',
 } as const;

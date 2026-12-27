@@ -28,4 +28,37 @@ export const masterProspectsCs = {
   'master.prospects.actions.aiEnrich': 'AI obohacení',
   'master.prospects.actions.aiEnrichDisabledTitle':
     'AI obohacení v aplikaci není k dispozici. Použijte externí workflow výzkumného CSV.',
+  'master.prospects.import.title': 'Import výzkumného CSV',
+  'master.prospects.import.description':
+    'Nahrajte externí výzkumné CSV pro náhled validace. Potvrzení importu bude dostupné v pozdější verzi.',
+  'master.prospects.import.downloadTemplate': 'Stáhnout prázdnou šablonu',
+  'master.prospects.import.downloadTemplateError': 'Šablonu CSV se nepodařilo stáhnout.',
+  'master.prospects.import.dropHint':
+    'Přetáhněte soubor CSV sem nebo vyberte soubor v zařízení.',
+  'master.prospects.import.chooseFile': 'Vybrat soubor',
+  'master.prospects.import.selectedFile': 'Vybráno: {name}',
+  'master.prospects.import.preview': 'Náhled importu',
+  'master.prospects.import.previewing': 'Ověřování…',
+  'master.prospects.import.previewError': 'Náhled CSV se nepodařilo vytvořit.',
+  'master.prospects.import.unauthorized': 'Nemáte oprávnění k náhledu importu.',
+  'master.prospects.import.stepUpRequired':
+    'Je vyžadováno další ověření. Dokončete step-up ověření a zkuste to znovu.',
+  'master.prospects.import.close': 'Zavřít',
+  'master.prospects.import.back': 'Vybrat jiný soubor',
+  'master.prospects.import.summaryTitle': 'Shrnutí náhledu',
+  'master.prospects.import.summaryTotal': 'Řádků celkem',
+  'master.prospects.import.summaryValid': 'Platné řádky',
+  'master.prospects.import.summaryInvalid': 'Neplatné řádky',
+  'master.prospects.import.headerErrors': 'Hlavička / dávkové problémy',
+  'master.prospects.import.previewId': 'Reference náhledu: {id}',
+  'master.prospects.import.confirmDeferred':
+    'Použít import (potvrzení) není v této verzi k dispozici.',
+  'master.prospects.import.invalidFileType': 'Vyberte soubor .csv.',
+  'master.prospects.import.noFile': 'Nejprve vyberte soubor CSV.',
+  'master.prospects.import.rowErrorsTitle': 'Chyby validace řádků',
+  'master.prospects.import.rowStatus': 'Stav',
+  'master.prospects.import.rowIssues': 'Problémy',
+  'master.prospects.import.rowValid': 'Platný',
+  'master.prospects.import.rowInvalid': 'Neplatný',
+  'master.prospects.import.rowErrorsTruncated': 'Zobrazeno {shown} z {total} neplatných řádků.',
 } as const;

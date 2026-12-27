@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c982dc86-ab39-471a-b996-e9c64384f03d",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-27T20:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P5-U004-MERGED",
+      "2026-12-27",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2944](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2944)",
+      "unit **PRS-U-P5-004**; remove mock CSV import + AI `setTimeout` stubs in `ProspectsView`; disabled honest CTAs; merge `854fa8b830eb35a6546fa76cd342644b1bb97cd7`; PR HEAD `b9b9f91b65215fbd649f68a934e932a648021db6`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Mock import modal removed · AI enrich timer removed · U003-MERGED ledger fold in #2944",
+      "[`P5_U004_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P5_U004_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 PASS (Library §30.7 #2944)",
+      "PRS-U-P5-005 research import UI (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P5_U004_IMPLEMENTATION_EVIDENCE.md",
+    "frontend/src/master/components/ProspectsView.tsx",
+    "architecture/prospects/AI_ENRICHMENT_AUDIT.md"
+  ]
+}
