@@ -39,7 +39,7 @@ Supporting open risks (not exhaustive): **UR-004** (T3 harness execute), **UR-00
 
 | Source | Merge | SHA |
 |--------|-------|-----|
-| SUB-P2-PR-005 | [#2873](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2873) | `1d9621308aa58ce691b8c16bef60e6b754a20d94` |
+| SUB-P2-PR-005 | [#2873](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2873) | `1d96213087b8563201bfdf8141c47f8f0cc2e227` |
 
 **Attestation:** [`evidence/SF1_CAT_ATTESTATION.md`](SF1_CAT_ATTESTATION.md) — **CAT-01**, **CAT-02** (T1); producers PR-001..004 + STI-P2-PR-003 on `main`.
 
