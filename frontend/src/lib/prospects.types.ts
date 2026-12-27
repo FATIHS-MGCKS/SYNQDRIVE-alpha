@@ -113,7 +113,7 @@ const UI_STATUS_TO_API: Partial<Record<string, ApiProspectStatus>> = {
   Qualified: 'QUALIFIED',
   Converted: 'CONVERTED',
   Negotiation: 'NEGOTIATION',
-  Lost: 'Lost',
+  Lost: 'LOST',
 };
 
 export function parseProspectStatusFilter(uiStatus: string): ApiProspectStatus | undefined {
