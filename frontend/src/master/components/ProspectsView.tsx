@@ -1,5 +1,5 @@
 import { Building2, Search, Plus, Upload, Sparkles, MapPin, Table2, Map, X, ExternalLink, Phone, Mail, Globe, ChevronRight, User, Send, CheckCircle, AlertTriangle, FileText, ArrowRight, Users, ArrowUpDown } from 'lucide-react';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   MetricCard,
   DataCard,
@@ -13,7 +13,22 @@ import {
   prospectPriorityTone,
 } from '../../components/patterns';
 import { MasterPageHeader } from '../shell';
+import { MasterErrorState, MasterLoadingState } from '../shell/MasterPageStates';
 import { toast } from 'sonner';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { api } from '../../lib/api';
+import type { ProspectListItemDto } from '../../lib/prospects.types';
+import {
+  formatProspectBusinessType,
+  formatProspectPriority,
+  formatProspectStatus,
+  isClientOnlyProspectStatusFilter,
+  parseProspectBusinessTypeFilter,
+  parseProspectPriorityFilter,
+  parseProspectStatusFilter,
+} from '../../lib/prospects.types';
+
+const LIST_PAGE_SIZE = 20;
 
 /* ── Design-system token helpers ── */
 const CARD = 'surface-premium overflow-hidden';
@@ -28,7 +43,17 @@ function mapPinToneClass(priority: ProspectPriority): string {
   if (priority === 'Medium') return 'text-[color:var(--status-watch)] fill-[color:var(--status-watch)]';
   return 'text-[color:var(--status-info)] fill-[color:var(--status-info)]';
 }
-type ProspectStatus = 'New' | 'Enriched' | 'Ready to Contact' | 'Contacted' | 'Replied' | 'Qualified' | 'Not Interested' | 'Converted';
+type ProspectStatus =
+  | 'New'
+  | 'Enriched'
+  | 'Ready to Contact'
+  | 'Contacted'
+  | 'Replied'
+  | 'Qualified'
+  | 'Not Interested'
+  | 'Negotiation'
+  | 'Lost'
+  | 'Converted';
 type ProspectPriority = 'Low' | 'Medium' | 'High';
 type ProspectSource = 'Manual' | 'CSV Import' | 'Web Scraping' | 'Referral' | 'LinkedIn' | 'Event';
 
@@ -75,9 +100,52 @@ interface Prospect {
   lng: number;
 }
 
+function mapListItemToProspect(dto: ProspectListItemDto): Prospect {
+  return {
+    id: dto.id,
+    companyName: dto.companyName,
+    businessType: formatProspectBusinessType(dto.businessType),
+    city: dto.city ?? '',
+    country: dto.country ?? '',
+    website: '',
+    phone: dto.phone ?? '',
+    email: dto.email ?? '',
+    fleetSizeEstimate: 0,
+    source: 'Manual',
+    status: formatProspectStatus(dto.status) as ProspectStatus,
+    priority: formatProspectPriority(dto.priority) as ProspectPriority,
+    assignedTo: dto.assignedToUserId ?? '',
+    lastContact: dto.lastContactedAt
+      ? new Date(dto.lastContactedAt).toLocaleDateString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        })
+      : '',
+    nextAction: '',
+    tags: [],
+    notes: [],
+    activity: [],
+    aiSummary: {
+      category: formatProspectBusinessType(dto.businessType),
+      productFit: 'Pending AI analysis',
+      useCase: 'Pending AI analysis',
+      outreachAngle: 'Pending AI analysis',
+    },
+    lat: 51,
+    lng: 7,
+  };
+}
+
 // === COMPONENT ===
 export function ProspectsView() {
+  const { t } = useLanguage();
   const [prospects, setProspects] = useState<Prospect[]>([]);
+  const [listLoading, setListLoading] = useState(true);
+  const [listLoadError, setListLoadError] = useState(false);
+  const [listTotal, setListTotal] = useState(0);
+  const [listPage, setListPage] = useState(1);
+  const [listTotalPages, setListTotalPages] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState('all');
   const [filterCity, setFilterCity] = useState('all');
@@ -100,17 +168,55 @@ export function ProspectsView() {
   // Add modal state
   const [addForm, setAddForm] = useState({ companyName: '', businessType: 'Taxi Company', city: '', country: 'Germany', website: '', phone: '', email: '', fleetSizeEstimate: '', priority: 'Medium' as ProspectPriority, source: 'Manual' as ProspectSource });
 
-  const uniqueCities = [...new Set(prospects.map(p => p.city))].sort();
+  const loadProspects = useCallback(async () => {
+    setListLoading(true);
+    setListLoadError(false);
+    try {
+      const statusParam = isClientOnlyProspectStatusFilter(filterStatus)
+        ? undefined
+        : parseProspectStatusFilter(filterStatus);
+      const res = await api.prospects.listPaginated({
+        page: listPage,
+        limit: LIST_PAGE_SIZE,
+        search: searchQuery.trim() || undefined,
+        status: statusParam,
+        priority: parseProspectPriorityFilter(filterPriority),
+        businessType: parseProspectBusinessTypeFilter(filterType),
+      });
+      setProspects(res.data.map(mapListItemToProspect));
+      setListTotal(res.meta.total);
+      setListTotalPages(res.meta.totalPages ?? Math.max(1, Math.ceil(res.meta.total / res.meta.limit)));
+    } catch {
+      setListLoadError(true);
+      toast.error(t('master.prospects.load.listError'));
+    } finally {
+      setListLoading(false);
+    }
+  }, [filterPriority, filterStatus, filterType, listPage, searchQuery, t]);
+
+  useEffect(() => {
+    void loadProspects();
+  }, [loadProspects]);
+
+  useEffect(() => {
+    setListPage(1);
+  }, [searchQuery, filterType, filterCity, filterStatus, filterPriority, filterSource]);
+
+  const uniqueCities = [...new Set(prospects.map(p => p.city).filter(Boolean))].sort();
   const uniqueTypes = [...new Set(prospects.map(p => p.businessType))].sort();
 
   const filtered = useMemo(() => {
     let result = prospects.filter(p => {
       const q = searchQuery.toLowerCase();
       const matchesSearch = !q || p.companyName.toLowerCase().includes(q) || p.city.toLowerCase().includes(q) || p.email.toLowerCase().includes(q) || p.businessType.toLowerCase().includes(q);
+      const matchesClientStatus =
+        filterStatus === 'all' ||
+        !isClientOnlyProspectStatusFilter(filterStatus) ||
+        p.status === filterStatus;
       return matchesSearch
         && (filterType === 'all' || p.businessType === filterType)
         && (filterCity === 'all' || p.city === filterCity)
-        && (filterStatus === 'all' || p.status === filterStatus)
+        && matchesClientStatus
         && (filterPriority === 'all' || p.priority === filterPriority)
         && (filterSource === 'all' || p.source === filterSource);
     });
@@ -207,7 +313,7 @@ export function ProspectsView() {
       {/* KPI row */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         {[
-          { label: 'Total', count: prospects.length, status: undefined },
+          { label: 'Total', count: listTotal, status: undefined },
           { label: 'High Priority', count: prospects.filter(p => p.priority === 'High').length, status: 'critical' as const },
           { label: 'Qualified', count: prospects.filter(p => p.status === 'Qualified').length, status: 'success' as const },
           { label: 'Unassigned', count: prospects.filter(p => !p.assignedTo).length, status: 'watch' as const },
@@ -227,7 +333,7 @@ export function ProspectsView() {
             </div>
             <select value={filterType} onChange={e => setFilterType(e.target.value)} className={`px-4 py-3 rounded-md border text-sm font-bold appearance-none cursor-pointer border-border`}><option value="all">All Types</option>{uniqueTypes.map(t => <option key={t} value={t}>{t}</option>)}</select>
             <select value={filterCity} onChange={e => setFilterCity(e.target.value)} className={`px-4 py-3 rounded-md border text-sm font-bold appearance-none cursor-pointer border-border`}><option value="all">All Cities</option>{uniqueCities.map(c => <option key={c} value={c}>{c}</option>)}</select>
-            <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} className={`px-4 py-3 rounded-md border text-sm font-bold appearance-none cursor-pointer border-border`}><option value="all">All Status</option>{(['New','Enriched','Ready to Contact','Contacted','Replied','Qualified','Not Interested','Converted'] as ProspectStatus[]).map(s => <option key={s} value={s}>{s}</option>)}</select>
+            <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} className={`px-4 py-3 rounded-md border text-sm font-bold appearance-none cursor-pointer border-border`}><option value="all">All Status</option>{(['New','Enriched','Ready to Contact','Contacted','Replied','Qualified','Not Interested','Negotiation','Lost','Converted'] as ProspectStatus[]).map(s => <option key={s} value={s}>{s}</option>)}</select>
             <select value={filterPriority} onChange={e => setFilterPriority(e.target.value)} className={`px-4 py-3 rounded-md border text-sm font-bold appearance-none cursor-pointer border-border`}><option value="all">All Priority</option><option>Low</option><option>Medium</option><option>High</option></select>
           </div>
           <div className={`flex gap-1 p-1.5 rounded-lg shrink-0 bg-muted`}>
@@ -240,46 +346,93 @@ export function ProspectsView() {
       {/* TABLE VIEW */}
       {viewMode === 'table' && (
         <div className={`${CARD} overflow-hidden`}>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead><tr className={`border-b border-border`}>
-                <th onClick={() => toggleSort('companyName')} className={`${thClass} pl-6`}><span className="flex items-center gap-1">Company <ArrowUpDown className="w-3 h-3" /></span></th>
-                <th className={thClass}>Type</th>
-                <th onClick={() => toggleSort('city')} className={thClass}><span className="flex items-center gap-1">City <ArrowUpDown className="w-3 h-3" /></span></th>
-                <th onClick={() => toggleSort('fleetSizeEstimate')} className={thClass}><span className="flex items-center gap-1">Fleet Est. <ArrowUpDown className="w-3 h-3" /></span></th>
-                <th className={thClass}>Status</th>
-                <th className={thClass}>Priority</th>
-                <th className={thClass}>Assigned</th>
-                <th className={thClass}>Next Action</th>
-              </tr></thead>
-              <tbody>
-                {filtered.map(p => (
-                  <tr key={p.id} onClick={() => setSelectedProspect(p)} className={`border-b last:border-b-0 transition-colors cursor-pointer border-border hover:bg-muted/50 ${selectedProspect?.id === p.id ? ('sq-tone-info') : ''}`}>
-                    <td className="pl-6 pr-4 py-3.5"><p className={`text-sm font-semibold text-foreground`}>{p.companyName}</p><p className={`text-xs text-muted-foreground`}>{p.email}</p></td>
-                    <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>{p.businessType}</td>
-                    <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>{p.city}</td>
-                    <td className={`px-4 py-3.5 text-sm font-medium text-foreground`}>{p.fleetSizeEstimate || '—'}</td>
-                    <td className="px-4 py-3.5">
-                      <StatusChip tone={prospectStatusTone(p.status)} className="!text-[11px]">
-                        {p.status}
-                      </StatusChip>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <PriorityBadge priority={p.priority} className="!text-[11px]" />
-                    </td>
-                    <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>
-                      {p.assignedTo || (
-                        <StatusChip tone="watch" className="!text-[10px]">
-                          Unassigned
+          {listLoading && <MasterLoadingState variant="table" className="m-4" />}
+          {!listLoading && listLoadError && (
+            <MasterErrorState
+              title={t('master.prospects.load.listError')}
+              onRetry={() => void loadProspects()}
+            />
+          )}
+          {!listLoading && !listLoadError && filtered.length === 0 && (
+            <EmptyState
+              title={t('master.prospects.load.emptyTitle')}
+              description={t('master.prospects.load.emptyDescription')}
+            />
+          )}
+          {!listLoading && !listLoadError && filtered.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead><tr className={`border-b border-border`}>
+                  <th onClick={() => toggleSort('companyName')} className={`${thClass} pl-6`}><span className="flex items-center gap-1">Company <ArrowUpDown className="w-3 h-3" /></span></th>
+                  <th className={thClass}>Type</th>
+                  <th onClick={() => toggleSort('city')} className={thClass}><span className="flex items-center gap-1">City <ArrowUpDown className="w-3 h-3" /></span></th>
+                  <th onClick={() => toggleSort('fleetSizeEstimate')} className={thClass}><span className="flex items-center gap-1">Fleet Est. <ArrowUpDown className="w-3 h-3" /></span></th>
+                  <th className={thClass}>Status</th>
+                  <th className={thClass}>Priority</th>
+                  <th className={thClass}>Assigned</th>
+                  <th className={thClass}>Next Action</th>
+                </tr></thead>
+                <tbody>
+                  {filtered.map(p => (
+                    <tr key={p.id} onClick={() => setSelectedProspect(p)} className={`border-b last:border-b-0 transition-colors cursor-pointer border-border hover:bg-muted/50 ${selectedProspect?.id === p.id ? ('sq-tone-info') : ''}`}>
+                      <td className="pl-6 pr-4 py-3.5"><p className={`text-sm font-semibold text-foreground`}>{p.companyName}</p><p className={`text-xs text-muted-foreground`}>{p.email}</p></td>
+                      <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>{p.businessType}</td>
+                      <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>{p.city}</td>
+                      <td className={`px-4 py-3.5 text-sm font-medium text-foreground`}>{p.fleetSizeEstimate || '—'}</td>
+                      <td className="px-4 py-3.5">
+                        <StatusChip tone={prospectStatusTone(p.status)} className="!text-[11px]">
+                          {p.status}
                         </StatusChip>
-                      )}
-                    </td>
-                    <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>{p.nextAction}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <PriorityBadge priority={p.priority} className="!text-[11px]" />
+                      </td>
+                      <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>
+                        {p.assignedTo || (
+                          <StatusChip tone="watch" className="!text-[10px]">
+                            Unassigned
+                          </StatusChip>
+                        )}
+                      </td>
+                      <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>{p.nextAction || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {!listLoading && !listLoadError && listTotalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
+              <p className="text-xs text-muted-foreground">
+                {t('master.prospects.pagination.range', {
+                  start: (listPage - 1) * LIST_PAGE_SIZE + 1,
+                  end: Math.min(listPage * LIST_PAGE_SIZE, listTotal),
+                  total: listTotal,
+                })}
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={listPage <= 1}
+                  onClick={() => setListPage(p => Math.max(1, p - 1))}
+                  className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
+                >
+                  {t('master.prospects.pagination.back')}
+                </button>
+                <span className="text-xs text-muted-foreground">
+                  {t('master.prospects.pagination.pageOf', { page: listPage, total: listTotalPages })}
+                </span>
+                <button
+                  type="button"
+                  disabled={listPage >= listTotalPages}
+                  onClick={() => setListPage(p => Math.min(listTotalPages, p + 1))}
+                  className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
+                >
+                  {t('master.prospects.pagination.forward')}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

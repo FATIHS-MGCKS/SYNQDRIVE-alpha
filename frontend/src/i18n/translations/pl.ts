@@ -10,6 +10,7 @@ import { batteryV2HvInspectionPL } from './battery-v2-hv-inspection.pl';
 import { tireWearV3Pl } from './tire.wearV3.pl';
 import { serviceIntelligencePl } from './service-intelligence.pl';
 import { masterPhysicalDeviceInventoryPl } from './master.physicalDeviceInventory.pl';
+import { masterProspectsPl } from './master.prospects.pl';
 import { masterIntelligencePl } from './master.intelligence.pl';
 import { masterSidebarV1Pl } from './master.sidebar.v1.pl';
 import { masterMotionPhysicsPl } from './master.motionPhysics.pl';
@@ -225,6 +226,7 @@ export const pl = {
   'trips.drivingImpact.quality.unavailable': 'Brak wiarygodnej oceny obciążenia pojazdu.',
   'trips.drivingImpact.quality.r1Contained': 'Obciążenie pojazdu tymczasowo niedostępne (ograniczenie czasowe R1).',
   ...masterPhysicalDeviceInventoryPl,
+  ...masterProspectsPl,
   ...masterIntelligencePl,
   ...masterSidebarV1Pl,
   ...masterMotionPhysicsPl,

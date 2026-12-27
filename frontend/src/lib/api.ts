@@ -8142,7 +8142,35 @@ export const api = {
     listByOrg: (orgId: string) => get<any[]>(`/organizations/${orgId}/integrations`),
   },
   prospects: {
-    list: () => get<any[]>('/admin/prospects'),
+    listPaginated: (params?: import('./prospects.types').ListProspectsParams) => {
+      const q = new URLSearchParams();
+      if (params?.page != null) q.set('page', String(params.page));
+      if (params?.limit != null) q.set('limit', String(params.limit));
+      if (params?.cursor) q.set('cursor', params.cursor);
+      if (params?.status) q.set('status', params.status);
+      if (params?.priority) q.set('priority', params.priority);
+      if (params?.businessType) q.set('businessType', params.businessType);
+      if (params?.search?.trim()) q.set('search', params.search.trim());
+      const qs = q.toString();
+      return get<import('./prospects.types').PaginatedProspectsList>(
+        `/admin/prospects${qs ? `?${qs}` : ''}`,
+      );
+    },
+    /** @deprecated Prefer listPaginated — list API returns paginated envelope, not a bare array. */
+    list: (params?: import('./prospects.types').ListProspectsParams) => {
+      const q = new URLSearchParams();
+      if (params?.page != null) q.set('page', String(params.page));
+      if (params?.limit != null) q.set('limit', String(params.limit));
+      if (params?.cursor) q.set('cursor', params.cursor);
+      if (params?.status) q.set('status', params.status);
+      if (params?.priority) q.set('priority', params.priority);
+      if (params?.businessType) q.set('businessType', params.businessType);
+      if (params?.search?.trim()) q.set('search', params.search.trim());
+      const qs = q.toString();
+      return get<import('./prospects.types').PaginatedProspectsList>(
+        `/admin/prospects${qs ? `?${qs}` : ''}`,
+      );
+    },
     get: (id: string) => get<any>(`/admin/prospects/${id}`),
     create: (data: any) => post<any>('/admin/prospects', data),
     update: (id: string, data: any) => patch<any>(`/admin/prospects/${id}`, data),

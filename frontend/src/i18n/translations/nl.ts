@@ -10,6 +10,7 @@ import { batteryV2HvInspectionNL } from './battery-v2-hv-inspection.nl';
 import { tireWearV3Nl } from './tire.wearV3.nl';
 import { serviceIntelligenceNl } from './service-intelligence.nl';
 import { masterPhysicalDeviceInventoryNl } from './master.physicalDeviceInventory.nl';
+import { masterProspectsNl } from './master.prospects.nl';
 import { masterIntelligenceNl } from './master.intelligence.nl';
 import { masterSidebarV1Nl } from './master.sidebar.v1.nl';
 import { masterMotionPhysicsNl } from './master.motionPhysics.nl';
@@ -226,6 +227,7 @@ export const nl = {
   'trips.drivingImpact.quality.unavailable': 'Geen betrouwbare voertuigbelasting-evaluatie beschikbaar.',
   'trips.drivingImpact.quality.r1Contained': 'Voertuigbelasting tijdelijk niet beschikbaar (R1-tijdsbeperking).',
   ...masterPhysicalDeviceInventoryNl,
+  ...masterProspectsNl,
   ...masterIntelligenceNl,
   ...masterSidebarV1Nl,
   ...masterMotionPhysicsNl,

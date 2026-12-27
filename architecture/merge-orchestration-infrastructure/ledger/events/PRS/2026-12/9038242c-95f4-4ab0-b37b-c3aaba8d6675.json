@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "9038242c-95f4-4ab0-b37b-c3aaba8d6675",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-27T04:10:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P4-U008-MERGED",
+      "2026-12-27",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2936](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2936)",
+      "unit **PRS-U-P4-008**; disposable PG research CSV round-trip; merge `983e53747dc08600c6e89a349c51f109db8a041a`; PR HEAD `2a0433fb06f1723b96fed670db8bb19d61477938`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "prospects-research-csv-roundtrip.postgres.integration.spec.ts · PRS-DV-002 engineering path · U007-MERGED ledger fold in #2936",
+      "[`P4_U008_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P4_U008_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 PASS (Library §30.7 #2936)",
+      "PRS-U-P5-001 MA list/pagination wiring (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P4_U008_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/prospects/prospects-research-csv-roundtrip.postgres.integration.spec.ts"
+  ]
+}

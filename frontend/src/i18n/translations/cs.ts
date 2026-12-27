@@ -10,6 +10,7 @@ import { batteryV2HvInspectionCS } from './battery-v2-hv-inspection.cs';
 import { tireWearV3Cs } from './tire.wearV3.cs';
 import { serviceIntelligenceCs } from './service-intelligence.cs';
 import { masterPhysicalDeviceInventoryCs } from './master.physicalDeviceInventory.cs';
+import { masterProspectsCs } from './master.prospects.cs';
 import { masterIntelligenceCs } from './master.intelligence.cs';
 import { masterSidebarV1Cs } from './master.sidebar.v1.cs';
 import { masterMotionPhysicsCs } from './master.motionPhysics.cs';
@@ -225,6 +226,7 @@ export const cs = {
   'trips.drivingImpact.quality.unavailable': 'Není k dispozici spolehlivé hodnocení zatížení vozidla.',
   'trips.drivingImpact.quality.r1Contained': 'Zatížení vozidla dočasně nedostupné (časové omezení R1).',
   ...masterPhysicalDeviceInventoryCs,
+  ...masterProspectsCs,
   ...masterIntelligenceCs,
   ...masterSidebarV1Cs,
   ...masterMotionPhysicsCs,

@@ -6,7 +6,7 @@
 
 ## Executive summary
 
-The product presents a **fully featured Master Admin “Prospects / Acquisition center” UI** (`ProspectsView.tsx`), but that surface is a **client-only prototype**: it does not call `api.prospects`, does not parse uploaded files, and seeds demo rows only after mock import/enrich actions.
+The Master Admin **Prospects / Acquisition center** UI (`ProspectsView.tsx`) **loads list rows from `GET /admin/prospects`** (PRS-U-P5-001) with server pagination and supported filters. Import, AI enrichment, Quick View detail, deep-link route, and map coordinates remain **partially mocked or unwired** (P5-002…007).
 
 In parallel, the backend exposes a **real Master Admin REST API** and **`prospects` Postgres table** with CRUD, JSON batch `import`, MFA step-up, and catalog semantic audit — **not wired to the frontend**. `POST …/:id/convert` is **P7-deferred** (`501 PRS_CONVERSION_DEFERRED_P7`; unsafe direct `organization.create` removed P3-011).
 
@@ -38,14 +38,14 @@ Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FIN
 
 | Dimension | Frontend (`ProspectsView`) | Backend (`Prospect` / API) |
 |-----------|---------------------------|---------------------------|
-| Data source | `useState([])` only | Postgres via REST |
+| Data source | `api.prospects.listPaginated` on mount/filter/page (P5-001) | Postgres via REST |
 | Status values | 8 UI labels (`New`, `Enriched`, …) | Enum `NEW`, `CONTACTED`, `QUALIFIED`, `NEGOTIATION`, `CONVERTED`, `LOST` |
 | Business type | Free-text select (“Taxi Company”, …) | Enum `RENTAL`, `FLEET`, `TAXI`, `LOGISTICS`, `OTHER` |
 | Import | Mock filename + demo rows | JSON array `ProspectCreateInput[]` — **no CSV** |
 | AI enrichment | `setTimeout` + toast | **Not implemented** |
 | Conversion | Toast + local status | `501` deferral stub (P7 saga); no org mutation |
-| Pagination | N/A (in-memory) | `PaginatedResult` from `findAll` |
-| API client | **Unused** | [`api.prospects`](../../frontend/src/lib/api.ts) — missing `import` method |
+| Pagination | Server `page`/`limit` + UI controls (P5-001) | `listAdmin` paginated envelope |
+| API client | `listPaginated` wired; detail/import UI still partial | [`api.prospects`](../../frontend/src/lib/api.ts) |
 
 ## Acquisition lifecycle (as implemented)
 
