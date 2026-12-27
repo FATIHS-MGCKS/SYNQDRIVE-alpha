@@ -18,4 +18,8 @@ export const masterProspectsNl = {
   'master.prospects.detail.sectionProfile': 'Profiel',
   'master.prospects.detail.fleetEstimate': 'Geschatte vlootgrootte',
   'master.prospects.detail.recordId': 'Record-ID',
+  'master.prospects.drawer.close': 'Sluiten',
+  'master.prospects.drawer.openFullDetail': 'Volledige detailpagina',
+  'master.prospects.drawer.refresh': 'Vernieuwen',
+  'master.prospects.drawer.openWebsite': 'Website openen',
 } as const;

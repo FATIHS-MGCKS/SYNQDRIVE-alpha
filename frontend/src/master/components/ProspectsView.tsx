@@ -1,13 +1,11 @@
-import { Building2, Search, Plus, Upload, Sparkles, MapPin, Table2, Map, X, ExternalLink, Phone, Mail, Globe, ChevronRight, User, Send, CheckCircle, AlertTriangle, FileText, ArrowRight, Users, ArrowUpDown } from 'lucide-react';
+import { Building2, Search, Plus, Upload, Sparkles, MapPin, Table2, Map, CheckCircle, AlertTriangle, FileText, ArrowUpDown } from 'lucide-react';
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   MetricCard,
-  DataCard,
   EmptyState,
   StatusChip,
   StatusDot,
   PriorityBadge,
-  DetailDrawer,
   FormDialog,
   prospectStatusTone,
   prospectPriorityTone,
@@ -19,6 +17,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { api } from '../../lib/api';
 import type { ProspectDetailDto, ProspectListItemDto } from '../../lib/prospects.types';
 import { ProspectDetailView, type ProspectDetailLoadPhase } from './ProspectDetailView';
+import { ProspectQuickViewDrawer } from './ProspectQuickViewDrawer';
 import {
   isValidProspectId,
   readProspectDetailModeDrawer,
@@ -118,15 +117,6 @@ function readProspectsUrlState(): {
   };
 }
 
-function mapDetailDtoToProspect(dto: ProspectDetailDto): Prospect {
-  const base = mapListItemToProspect(dto);
-  return {
-    ...base,
-    website: dto.website ?? '',
-    fleetSizeEstimate: dto.fleetSizeEstimate ?? 0,
-  };
-}
-
 function mapListItemToProspect(dto: ProspectListItemDto): Prospect {
   return {
     id: dto.id,
@@ -186,13 +176,10 @@ export function ProspectsView() {
   const [filterPriority, setFilterPriority] = useState('all');
   const [filterSource, setFilterSource] = useState('all');
   const [viewMode, setViewMode] = useState<'table' | 'map'>('table');
-  const [selectedProspect, setSelectedProspect] = useState<Prospect | null>(null);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [sortField, setSortField] = useState<string>('companyName');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
-  const [newNote, setNewNote] = useState('');
-
   // Import modal state
   const [importStep, setImportStep] = useState<'upload' | 'mapping' | 'result'>('upload');
   const [importDragOver, setImportDragOver] = useState(false);
@@ -247,7 +234,7 @@ export function ProspectsView() {
     return () => window.removeEventListener('popstate', onPop);
   }, [refreshUrlFromLocation]);
 
-  const loadProspectDetail = useCallback(async (id: string, forDrawer: boolean) => {
+  const loadProspectDetail = useCallback(async (id: string) => {
     setDetailPhase('loading');
     setDetailDto(null);
     setDetailError(undefined);
@@ -255,9 +242,6 @@ export function ProspectsView() {
     if (result.ok && result.data) {
       setDetailDto(result.data);
       setDetailPhase('ready');
-      if (forDrawer) {
-        setSelectedProspect(mapDetailDtoToProspect(result.data));
-      }
       return;
     }
     if (result.status === 404) {
@@ -282,12 +266,9 @@ export function ProspectsView() {
     }
     if (!urlProspectValid) {
       setDetailDto(null);
-      if (!detailModeDrawer) {
-        setSelectedProspect(null);
-      }
       return;
     }
-    void loadProspectDetail(urlProspectValid, detailModeDrawer);
+    void loadProspectDetail(urlProspectValid);
   }, [
     urlProspectValid,
     urlProspectInvalid,
@@ -307,9 +288,14 @@ export function ProspectsView() {
   const closeProspect = useCallback(() => {
     syncProspectIdInUrl(null, { replace: false });
     refreshUrlFromLocation();
-    setSelectedProspect(null);
     setDetailDto(null);
   }, [refreshUrlFromLocation]);
+
+  const openProspectFullPage = useCallback(() => {
+    if (!urlProspectValid) return;
+    syncProspectIdInUrl(urlProspectValid, { detailModeDrawer: false, replace: false });
+    refreshUrlFromLocation();
+  }, [refreshUrlFromLocation, urlProspectValid]);
 
   useEffect(() => {
     setListPage(1);
@@ -345,27 +331,6 @@ export function ProspectsView() {
   const toggleSort = (field: string) => {
     if (sortField === field) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
     else { setSortField(field); setSortDir('asc'); }
-  };
-
-  const updateProspectStatus = (id: string, status: ProspectStatus) => {
-    setProspects(prev => prev.map(p => p.id === id ? { ...p, status } : p));
-    setSelectedProspect(prev => prev?.id === id ? { ...prev, status } : prev);
-    toast.success(`Status updated to "${status}"`);
-  };
-
-  const addNote = () => {
-    if (!newNote.trim() || !selectedProspect) return;
-    const note: ProspectNote = { id: `n-${Date.now()}`, text: newNote, author: 'Marcus Weber', date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) };
-    const updated = { ...selectedProspect, notes: [note, ...selectedProspect.notes] };
-    setProspects(prev => prev.map(p => p.id === updated.id ? updated : p));
-    setSelectedProspect(updated);
-    setNewNote('');
-    toast.success('Note added');
-  };
-
-  const handleConvert = (p: Prospect) => {
-    updateProspectStatus(p.id, 'Converted');
-    toast.success(`"${p.companyName}" marked as Converted. Create organization in Organizations page.`);
   };
 
   const handleAddProspect = () => {
@@ -548,7 +513,7 @@ export function ProspectsView() {
           detail={detailDto}
           errorMessage={detailError}
           onBack={closeProspect}
-          onRetry={() => void loadProspectDetail(urlProspectValid, false)}
+          onRetry={() => void loadProspectDetail(urlProspectValid)}
         />
         {dialogModals}
       </>
@@ -633,7 +598,7 @@ export function ProspectsView() {
                 </tr></thead>
                 <tbody>
                   {filtered.map(p => (
-                    <tr key={p.id} onClick={() => openProspect(p.id)} className={`border-b last:border-b-0 transition-colors cursor-pointer border-border hover:bg-muted/50 ${urlProspectValid === p.id ? ('sq-tone-info') : ''}`}>
+                    <tr key={p.id} onClick={() => openProspect(p.id, { drawer: true })} className={`border-b last:border-b-0 transition-colors cursor-pointer border-border hover:bg-muted/50 ${urlProspectValid === p.id ? ('sq-tone-info') : ''}`}>
                       <td className="pl-6 pr-4 py-3.5"><p className={`text-sm font-semibold text-foreground`}>{p.companyName}</p><p className={`text-xs text-muted-foreground`}>{p.email}</p></td>
                       <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>{p.businessType}</td>
                       <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>{p.city}</td>
@@ -709,7 +674,7 @@ export function ProspectsView() {
                   const x = ((p.lng - 6) / 8) * 80 + 10;
                   const y = (1 - (p.lat - 48) / 6) * 80 + 10;
                   return (
-                    <button key={p.id} onClick={() => openProspect(p.id)}
+                    <button key={p.id} onClick={() => openProspect(p.id, { drawer: true })}
                       className="absolute group" style={{ left: `${x}%`, top: `${y}%`, transform: 'translate(-50%, -100%)' }}>
                       <div className={`relative ${urlProspectValid === p.id ? 'scale-125' : 'hover:scale-110'} transition-transform`}>
                         <MapPin className={`h-7 w-7 drop-shadow-lg ${mapPinToneClass(p.priority)}`} />
@@ -743,154 +708,15 @@ export function ProspectsView() {
         </div>
       )}
 
-      <DetailDrawer
-        open={detailModeDrawer && !!urlProspectValid && !!selectedProspect}
-        onOpenChange={(open) => {
-          if (!open) closeProspect();
-        }}
-        title={selectedProspect?.companyName ?? ''}
-        description={selectedProspect ? `${selectedProspect.businessType} · ${selectedProspect.city}` : undefined}
-        widthClassName="sm:max-w-[480px]"
-        status={
-          selectedProspect ? (
-            <div className="flex items-center gap-2">
-              <select
-                value={selectedProspect.status}
-                onChange={(e) => updateProspectStatus(selectedProspect.id, e.target.value as ProspectStatus)}
-                className="rounded-lg border border-border bg-muted px-2 py-1 text-xs font-semibold text-foreground"
-              >
-                {(['New', 'Enriched', 'Ready to Contact', 'Contacted', 'Replied', 'Qualified', 'Not Interested', 'Converted'] as ProspectStatus[]).map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-              <PriorityBadge priority={selectedProspect.priority} />
-            </div>
-          ) : undefined
-        }
-        footer={
-          selectedProspect ? (
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => updateProspectStatus(selectedProspect.id, 'Contacted')}
-                className="sq-press flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-semibold"
-              >
-                <Send className="h-3 w-3" />
-                Mark Contacted
-              </button>
-              <button
-                type="button"
-                onClick={() => handleConvert(selectedProspect)}
-                className="sq-cta flex items-center gap-1.5 px-3 py-2 text-xs font-semibold"
-              >
-                <ArrowRight className="h-3 w-3" />
-                Convert to Org
-              </button>
-              <a
-                href={`https://${selectedProspect.website}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="sq-press flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-semibold"
-              >
-                <ExternalLink className="h-3 w-3" />
-                Open Website
-              </a>
-            </div>
-          ) : undefined
-        }
-      >
-        {selectedProspect && (
-          <>
-              <div className={`mb-4 space-y-2.5 rounded-lg border border-border bg-muted/50 p-4`}>
-                <div className="flex items-center gap-2"><Mail className={`w-3.5 h-3.5 text-muted-foreground`} /><span className={`text-sm text-foreground`}>{selectedProspect.email}</span></div>
-                <div className="flex items-center gap-2"><Phone className={`w-3.5 h-3.5 text-muted-foreground`} /><span className={`text-sm text-foreground`}>{selectedProspect.phone}</span></div>
-                <div className="flex items-center gap-2">
-                  <Globe className="h-3.5 w-3.5 text-muted-foreground" />
-                  <a
-                    href={`https://${selectedProspect.website}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-sm text-[color:var(--brand)] hover:underline"
-                  >
-                    {selectedProspect.website} <ExternalLink className="h-3 w-3" />
-                  </a>
-                </div>
-                <div className="flex items-center gap-2"><Users className={`w-3.5 h-3.5 text-muted-foreground`} /><span className={`text-sm text-foreground`}>Est. fleet: {selectedProspect.fleetSizeEstimate || '—'} vehicles</span></div>
-                <div className="flex items-center gap-2"><User className={`w-3.5 h-3.5 text-muted-foreground`} /><span className={`text-sm text-foreground`}>Assigned: {selectedProspect.assignedTo || 'Unassigned'}</span></div>
-              </div>
-
-              {/* Tags */}
-              {selectedProspect.tags.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 mb-4">
-                  {selectedProspect.tags.map(tag => (
-                    <span key={tag} className={`px-2 py-0.5 rounded-md text-[10px] font-semibold sq-chip-neutral`}>{tag}</span>
-                  ))}
-                </div>
-              )}
-
-              {/* AI Summary */}
-              <div className="sq-tone-ai mb-4 rounded-lg border border-border p-4">
-                <div className="mb-3 flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[color:var(--status-ai)]" />
-                  <h4 className="text-sm font-bold text-foreground">AI Summary</h4>
-                </div>
-                <div className="space-y-2 text-xs">
-                  <div><span className={`font-semibold text-muted-foreground`}>Category:</span> <span className={'text-muted-foreground'}>{selectedProspect.aiSummary.category}</span></div>
-                  <div><span className={`font-semibold text-muted-foreground`}>Product Fit:</span> <span className={'text-muted-foreground'}>{selectedProspect.aiSummary.productFit}</span></div>
-                  <div><span className={`font-semibold text-muted-foreground`}>Use Case:</span> <span className={'text-muted-foreground'}>{selectedProspect.aiSummary.useCase}</span></div>
-                  <div><span className={`font-semibold text-muted-foreground`}>Outreach Angle:</span> <span className={'text-muted-foreground'}>{selectedProspect.aiSummary.outreachAngle}</span></div>
-                </div>
-              </div>
-
-              <div className="mb-4">
-                <h4 className="mb-2 text-sm font-bold text-foreground">Notes</h4>
-                <div className="mb-3 flex gap-2">
-                  <input
-                    value={newNote}
-                    onChange={(e) => setNewNote(e.target.value)}
-                    placeholder="Add a note..."
-                    onKeyDown={(e) => e.key === 'Enter' && addNote()}
-                    className="flex-1 rounded-xl border border-border px-3 py-2 text-sm outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={addNote}
-                    disabled={!newNote.trim()}
-                    className="sq-cta px-3 py-2 text-sm font-semibold disabled:opacity-50"
-                  >
-                    Add
-                  </button>
-                </div>
-                <div className="space-y-2 max-h-40 overflow-y-auto">
-                  {selectedProspect.notes.map(note => (
-                    <div key={note.id} className={`p-3 rounded-xl border bg-muted/50 border-border`}>
-                      <p className={`text-xs text-foreground`}>{note.text}</p>
-                      <p className={`text-[10px] mt-1 text-muted-foreground`}>{note.author} · {note.date}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Activity History */}
-              <div>
-                <h4 className={`text-sm font-bold mb-2 text-foreground`}>Outreach History</h4>
-                <div className="space-y-2 max-h-40 overflow-y-auto">
-                  {selectedProspect.activity.map(act => (
-                    <div key={act.id} className="flex items-start gap-2">
-                      <div className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 bg-muted-foreground/40`} />
-                      <div>
-                        <p className={`text-xs text-muted-foreground`}>{act.action}</p>
-                        <p className={`text-[10px] text-muted-foreground`}>{act.date} · {act.by}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-          </>
-        )}
-      </DetailDrawer>
+      <ProspectQuickViewDrawer
+        open={detailModeDrawer && !!urlProspectValid}
+        phase={detailPhase}
+        detail={detailDto}
+        errorMessage={detailError}
+        onClose={closeProspect}
+        onRetry={() => urlProspectValid && void loadProspectDetail(urlProspectValid)}
+        onOpenFullPage={openProspectFullPage}
+      />
 
       {dialogModals}
     </>

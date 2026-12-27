@@ -119,7 +119,8 @@ See [`contradictions/KNOWLEDGE_GAPS.md`](./contradictions/KNOWLEDGE_GAPS.md).
 |------|-----------|
 | List rows from `GET /admin/prospects` with pagination + supported server filters (P5-001) | CONFIRMED — repository |
 | `?view=prospects&prospectId={uuid}` detail route + `GET /admin/prospects/:id` (P5-002) | CONFIRMED — repository |
-| Import/AI/drawer quick-view still mock or unwired | CONFIRMED — PRS `CURRENT_STATE` P5-003…007 |
+| `detailMode=drawer` Quick View (`ProspectQuickViewDrawer`, same API detail) (P5-003) | CONFIRMED — repository |
+| Import/AI timers and map coordinates still mock or unwired | CONFIRMED — PRS `CURRENT_STATE` P5-004…007 |
 
 ## Physical Device Inventory hub (`?view=device-inventory`)
 

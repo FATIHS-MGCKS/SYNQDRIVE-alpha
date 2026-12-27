@@ -18,4 +18,8 @@ export const masterProspectsEs = {
   'master.prospects.detail.sectionProfile': 'Perfil',
   'master.prospects.detail.fleetEstimate': 'Tamaño estimado de flota',
   'master.prospects.detail.recordId': 'ID del registro',
+  'master.prospects.drawer.close': 'Cerrar',
+  'master.prospects.drawer.openFullDetail': 'Abrir detalle completo',
+  'master.prospects.drawer.refresh': 'Actualizar',
+  'master.prospects.drawer.openWebsite': 'Abrir sitio web',
 } as const;

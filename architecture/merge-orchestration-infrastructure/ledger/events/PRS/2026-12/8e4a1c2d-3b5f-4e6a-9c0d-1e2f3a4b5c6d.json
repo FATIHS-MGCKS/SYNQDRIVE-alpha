@@ -1,0 +1,28 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "8e4a1c2d-3b5f-4e6a-9c0d-1e2f3a4b5c6d",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-27T16:40:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P5-U002-MERGED",
+      "2026-12-27",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2940](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2940)",
+      "unit **PRS-U-P5-002**; MA `?view=prospects&prospectId=` refresh-safe detail route; merge `0f0aef5f2d56e8065dc6eb632977e9727695ec3f`; PR HEAD `d1848e973c13921c9330db872c03c5f8f1e798d3`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "`ProspectDetailView` + `prospects-url.ts` · `api.prospects.getDetailResult` · U001-MERGED ledger fold in #2940",
+      "[`P5_U002_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P5_U002_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 PASS (Library §30.7 #2940)",
+      "PRS-U-P5-003 Quick View drawer real-data (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P5_U002_IMPLEMENTATION_EVIDENCE.md",
+    "frontend/src/master/components/ProspectDetailView.tsx",
+    "frontend/src/master/components/prospects-url.ts"
+  ]
+}

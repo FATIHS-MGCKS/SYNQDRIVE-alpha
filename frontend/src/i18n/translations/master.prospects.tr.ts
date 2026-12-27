@@ -18,4 +18,8 @@ export const masterProspectsTr = {
   'master.prospects.detail.sectionProfile': 'Profil',
   'master.prospects.detail.fleetEstimate': 'Tahmini filo büyüklüğü',
   'master.prospects.detail.recordId': 'Kayıt kimliği',
+  'master.prospects.drawer.close': 'Kapat',
+  'master.prospects.drawer.openFullDetail': 'Tam detayı aç',
+  'master.prospects.drawer.refresh': 'Yenile',
+  'master.prospects.drawer.openWebsite': 'Web sitesini aç',
 } as const;
