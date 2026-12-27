@@ -1,4 +1,8 @@
 import {
+  appendProspectsParamsFromSearch,
+  stripProspectsNavParams,
+} from '../components/prospects-url';
+import {
   appendPhysicalDeviceInventoryParamsFromSearch,
   stripPhysicalDeviceInventoryParams,
 } from '../physical-device-inventory/pdi-inventory-url';
@@ -231,6 +235,17 @@ export function buildMasterNavSearch(
     }
   } else {
     stripPhysicalDeviceInventoryParams(params);
+  }
+
+  if (state.view === 'prospects') {
+    const source =
+      searchSource ??
+      (typeof window !== 'undefined' ? window.location.search : '');
+    if (source) {
+      appendProspectsParamsFromSearch(params, source);
+    }
+  } else {
+    stripProspectsNavParams(params);
   }
 
   const qs = params.toString();

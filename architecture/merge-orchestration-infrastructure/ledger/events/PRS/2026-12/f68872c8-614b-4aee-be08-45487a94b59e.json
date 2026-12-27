@@ -1,0 +1,29 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f68872c8-614b-4aee-be08-45487a94b59e",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-27T12:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P5-U002",
+      "2026-12-27",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P5-002**; MA `?view=prospects&prospectId=` refresh-safe detail route; branch `cursor/prs-u-p5-002-deeplink-b34f` base `f4812319edd33585fe7a90aadeef12c7d15510cb`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "`ProspectDetailView` + `prospects-url.ts` · `api.prospects.getDetailResult` · U001-MERGED ledger fold in same PR",
+      "[`P5_U002_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P5_U002_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P5-003 Quick View drawer real-data (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P5_U002_IMPLEMENTATION_EVIDENCE.md",
+    "frontend/src/master/components/ProspectDetailView.tsx",
+    "frontend/src/master/components/prospects-url.ts",
+    "frontend/src/master/navigation/master-nav-url.ts"
+  ]
+}

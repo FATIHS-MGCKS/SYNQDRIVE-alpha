@@ -177,10 +177,10 @@
 | Field | Value |
 |-------|-------|
 | Category | Detail routes |
-| Current behavior | Detail only in `DetailDrawer`; no `prospectId` query param; refresh loses selection. |
+| Current behavior | **P5-002 (2026-12-27):** `?view=prospects&prospectId={uuid}` loads `ProspectDetailView` via `GET /admin/prospects/:id`; optional `detailMode=drawer` keeps legacy drawer (mock quick-view fields). |
 | Expected behavior | Master Admin deep-linkable detail (per MA patterns). |
-| Evidence | `master-nav-url.ts` — no prospect id param |
-| Remediation | Add routed detail or document drawer-only as interim. |
+| Evidence | [`prospects-url.ts`](../../frontend/src/master/components/prospects-url.ts); [`ProspectDetailView.tsx`](../../frontend/src/master/components/ProspectDetailView.tsx) |
+| Remediation | **Partial — addressed P5-002**; drawer full API parity remains P5-003. |
 | Owner decision | PRS-OD-006 navigation pattern |
 
 ---

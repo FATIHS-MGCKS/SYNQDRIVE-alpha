@@ -118,7 +118,8 @@ See [`contradictions/KNOWLEDGE_GAPS.md`](./contradictions/KNOWLEDGE_GAPS.md).
 | Item | Epistemic |
 |------|-----------|
 | List rows from `GET /admin/prospects` with pagination + supported server filters (P5-001) | CONFIRMED — repository |
-| Import/AI/detail deep-link still mock or unwired | CONFIRMED — PRS `CURRENT_STATE` P5-002…007 |
+| `?view=prospects&prospectId={uuid}` detail route + `GET /admin/prospects/:id` (P5-002) | CONFIRMED — repository |
+| Import/AI/drawer quick-view still mock or unwired | CONFIRMED — PRS `CURRENT_STATE` P5-003…007 |
 
 ## Physical Device Inventory hub (`?view=device-inventory`)
 

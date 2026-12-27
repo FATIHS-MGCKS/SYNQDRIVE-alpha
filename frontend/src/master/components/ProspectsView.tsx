@@ -17,7 +17,14 @@ import { MasterErrorState, MasterLoadingState } from '../shell/MasterPageStates'
 import { toast } from 'sonner';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { api } from '../../lib/api';
-import type { ProspectListItemDto } from '../../lib/prospects.types';
+import type { ProspectDetailDto, ProspectListItemDto } from '../../lib/prospects.types';
+import { ProspectDetailView, type ProspectDetailLoadPhase } from './ProspectDetailView';
+import {
+  isValidProspectId,
+  readProspectDetailModeDrawer,
+  readRawProspectIdFromSearch,
+  syncProspectIdInUrl,
+} from './prospects-url';
 import {
   formatProspectBusinessType,
   formatProspectPriority,
@@ -100,6 +107,26 @@ interface Prospect {
   lng: number;
 }
 
+function readProspectsUrlState(): {
+  rawProspectId: string | null;
+  detailModeDrawer: boolean;
+} {
+  const search = typeof window !== 'undefined' ? window.location.search : '';
+  return {
+    rawProspectId: readRawProspectIdFromSearch(search),
+    detailModeDrawer: readProspectDetailModeDrawer(search),
+  };
+}
+
+function mapDetailDtoToProspect(dto: ProspectDetailDto): Prospect {
+  const base = mapListItemToProspect(dto);
+  return {
+    ...base,
+    website: dto.website ?? '',
+    fleetSizeEstimate: dto.fleetSizeEstimate ?? 0,
+  };
+}
+
 function mapListItemToProspect(dto: ProspectListItemDto): Prospect {
   return {
     id: dto.id,
@@ -140,6 +167,12 @@ function mapListItemToProspect(dto: ProspectListItemDto): Prospect {
 // === COMPONENT ===
 export function ProspectsView() {
   const { t } = useLanguage();
+  const initialUrl = readProspectsUrlState();
+  const [urlProspectRaw, setUrlProspectRaw] = useState<string | null>(initialUrl.rawProspectId);
+  const [detailModeDrawer, setDetailModeDrawer] = useState(initialUrl.detailModeDrawer);
+  const [detailPhase, setDetailPhase] = useState<ProspectDetailLoadPhase>('loading');
+  const [detailDto, setDetailDto] = useState<ProspectDetailDto | null>(null);
+  const [detailError, setDetailError] = useState<string | undefined>();
   const [prospects, setProspects] = useState<Prospect[]>([]);
   const [listLoading, setListLoading] = useState(true);
   const [listLoadError, setListLoadError] = useState(false);
@@ -197,6 +230,86 @@ export function ProspectsView() {
   useEffect(() => {
     void loadProspects();
   }, [loadProspects]);
+
+  const urlProspectValid =
+    urlProspectRaw && isValidProspectId(urlProspectRaw) ? urlProspectRaw : null;
+  const urlProspectInvalid = Boolean(urlProspectRaw && !isValidProspectId(urlProspectRaw));
+
+  const refreshUrlFromLocation = useCallback(() => {
+    const state = readProspectsUrlState();
+    setUrlProspectRaw(state.rawProspectId);
+    setDetailModeDrawer(state.detailModeDrawer);
+  }, []);
+
+  useEffect(() => {
+    const onPop = () => refreshUrlFromLocation();
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [refreshUrlFromLocation]);
+
+  const loadProspectDetail = useCallback(async (id: string, forDrawer: boolean) => {
+    setDetailPhase('loading');
+    setDetailDto(null);
+    setDetailError(undefined);
+    const result = await api.prospects.getDetailResult(id);
+    if (result.ok && result.data) {
+      setDetailDto(result.data);
+      setDetailPhase('ready');
+      if (forDrawer) {
+        setSelectedProspect(mapDetailDtoToProspect(result.data));
+      }
+      return;
+    }
+    if (result.status === 404) {
+      setDetailPhase('not-found');
+      return;
+    }
+    if (result.status === 403) {
+      setDetailPhase('unauthorized');
+      setDetailError(result.errorMessage);
+      return;
+    }
+    setDetailPhase('error');
+    setDetailError(result.errorMessage);
+  }, []);
+
+  useEffect(() => {
+    if (urlProspectInvalid) {
+      setDetailPhase('error');
+      setDetailDto(null);
+      setDetailError(t('master.prospects.detail.invalidIdDescription'));
+      return;
+    }
+    if (!urlProspectValid) {
+      setDetailDto(null);
+      if (!detailModeDrawer) {
+        setSelectedProspect(null);
+      }
+      return;
+    }
+    void loadProspectDetail(urlProspectValid, detailModeDrawer);
+  }, [
+    urlProspectValid,
+    urlProspectInvalid,
+    detailModeDrawer,
+    loadProspectDetail,
+    t,
+  ]);
+
+  const openProspect = useCallback(
+    (id: string, opts?: { drawer?: boolean }) => {
+      syncProspectIdInUrl(id, { detailModeDrawer: opts?.drawer, replace: false });
+      refreshUrlFromLocation();
+    },
+    [refreshUrlFromLocation],
+  );
+
+  const closeProspect = useCallback(() => {
+    syncProspectIdInUrl(null, { replace: false });
+    refreshUrlFromLocation();
+    setSelectedProspect(null);
+    setDetailDto(null);
+  }, [refreshUrlFromLocation]);
 
   useEffect(() => {
     setListPage(1);
@@ -296,6 +409,152 @@ export function ProspectsView() {
   const selectClass = `px-3 py-2.5 rounded-xl border text-sm font-medium appearance-none cursor-pointer border-border`;
   const thClass = `text-left px-3 py-3 text-xs font-semibold uppercase tracking-wider cursor-pointer select-none text-muted-foreground hover:text-foreground`;
 
+  const dialogModals = (
+    <>
+      <FormDialog
+        open={showAddModal}
+        onOpenChange={setShowAddModal}
+        title="Add Prospect"
+        maxWidthClassName="sm:max-w-lg"
+        footer={(
+          <div className="flex w-full gap-3">
+            <button type="button" onClick={() => setShowAddModal(false)} className="sq-press flex-1 rounded-xl border border-border px-4 py-2.5 font-semibold">Cancel</button>
+            <button type="button" onClick={handleAddProspect} disabled={!addForm.companyName} className="sq-cta flex flex-1 items-center justify-center gap-2 px-4 py-2.5 font-semibold disabled:opacity-50"><Plus className="w-4 h-4" />Add Prospect</button>
+          </div>
+        )}
+      >
+            <div className="space-y-4">
+              <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Company Name *</label><input value={addForm.companyName} onChange={e => setAddForm(f => ({ ...f, companyName: e.target.value }))} className={inputClass} /></div>
+              <div className="grid grid-cols-2 gap-4">
+                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Business Type</label><select value={addForm.businessType} onChange={e => setAddForm(f => ({ ...f, businessType: e.target.value }))} className={inputClass}><option>Taxi Company</option><option>Rental Company</option><option>Fleet Operator</option><option>Logistics Company</option><option>Courier Service</option><option>Shuttle Service</option><option>Medical Transport</option><option>Driving School</option><option>Car Sharing</option><option>Workshop Partner</option></select></div>
+                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Priority</label><select value={addForm.priority} onChange={e => setAddForm(f => ({ ...f, priority: e.target.value as ProspectPriority }))} className={inputClass}><option>Low</option><option>Medium</option><option>High</option></select></div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>City</label><input value={addForm.city} onChange={e => setAddForm(f => ({ ...f, city: e.target.value }))} className={inputClass} /></div>
+                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Country</label><input value={addForm.country} onChange={e => setAddForm(f => ({ ...f, country: e.target.value }))} className={inputClass} /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Email</label><input value={addForm.email} onChange={e => setAddForm(f => ({ ...f, email: e.target.value }))} className={inputClass} type="email" /></div>
+                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Phone</label><input value={addForm.phone} onChange={e => setAddForm(f => ({ ...f, phone: e.target.value }))} className={inputClass} /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Website</label><input value={addForm.website} onChange={e => setAddForm(f => ({ ...f, website: e.target.value }))} className={inputClass} /></div>
+                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Fleet Size Estimate</label><input value={addForm.fleetSizeEstimate} onChange={e => setAddForm(f => ({ ...f, fleetSizeEstimate: e.target.value }))} className={inputClass} type="number" /></div>
+              </div>
+            </div>
+      </FormDialog>
+
+      <FormDialog
+        open={showImportModal}
+        onOpenChange={setShowImportModal}
+        title="Import CSV"
+        maxWidthClassName="sm:max-w-lg"
+      >
+            {importStep === 'upload' && (
+              <>
+                <div
+                  onDragOver={e => { e.preventDefault(); setImportDragOver(true); }}
+                  onDragLeave={() => setImportDragOver(false)}
+                  onDrop={e => { e.preventDefault(); setImportDragOver(false); setImportFile('prospects_batch_13.csv'); }}
+                  onClick={() => setImportFile('prospects_batch_13.csv')}
+                  className={`border-2 border-dashed rounded-lg p-12 text-center cursor-pointer transition-all ${importDragOver ? 'border-[color:var(--brand)] bg-[color:var(--brand-soft)]' : 'text-muted-foreground border-border'}`}
+                >
+                  <Upload className={`w-10 h-10 mx-auto mb-3 text-muted-foreground`} />
+                  <p className={`text-sm font-medium text-muted-foreground`}>Drop CSV file here or click to browse</p>
+                  <p className={`text-xs mt-1 text-muted-foreground`}>Supports .csv files up to 10MB</p>
+                </div>
+                {importFile && (
+                  <div className={`mt-4 p-3 rounded-xl border flex items-center justify-between bg-muted/50 border-border`}>
+                    <div className="flex items-center gap-2"><FileText className="w-4 h-4 text-[color:var(--brand)]" /><span className={`text-sm font-medium text-foreground`}>{importFile}</span></div>
+                    <StatusChip tone="success" className="!text-xs">Valid</StatusChip>
+                  </div>
+                )}
+                <div className="flex gap-3 mt-6">
+                  <button onClick={() => setShowImportModal(false)} className={`flex-1 px-4 py-2.5 rounded-xl font-semibold border-border`}>Cancel</button>
+                  <button onClick={() => setImportStep('mapping')} disabled={!importFile} className="sq-cta flex-1 px-4 py-2.5 font-semibold disabled:opacity-50">Next: Preview</button>
+                </div>
+              </>
+            )}
+
+            {importStep === 'mapping' && (
+              <>
+                <p className={`text-sm mb-4 text-muted-foreground`}>Field mapping preview for <span className="font-semibold">{importFile}</span></p>
+                <div className={`rounded-lg border overflow-hidden mb-4 border-border`}>
+                  <table className="w-full text-sm">
+                    <thead><tr className={`bg-muted/50`}><th className={`text-left px-4 py-2 text-xs font-semibold text-muted-foreground`}>CSV Column</th><th className={`text-left px-4 py-2 text-xs font-semibold text-muted-foreground`}>Maps To</th><th className={`text-left px-4 py-2 text-xs font-semibold text-muted-foreground`}>Preview</th></tr></thead>
+                    <tbody>
+                      {[['company_name','Company Name','RapidFleet Dortmund'],['type','Business Type','Logistics Company'],['city','City','Dortmund'],['email','Email','fleet@rapidfleet.de'],['phone','Phone','+49 231 1234567'],['fleet_est','Fleet Size','55']].map(([col,field,preview]) => (
+                        <tr key={col} className={`border-t border-border`}><td className={`px-4 py-2 font-mono text-xs text-muted-foreground`}>{col}</td><td className={`px-4 py-2 text-foreground`}>{field}</td><td className={`px-4 py-2 text-muted-foreground`}>{preview}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="mb-4 rounded-xl border border-border sq-tone-watch p-3">
+                  <p className="flex items-center gap-1.5 text-xs text-[color:var(--status-watch)]"><AlertTriangle className="w-3.5 h-3.5 shrink-0" />1 potential duplicate detected (CityRide Essen → similar to existing entry). Will be skipped.</p>
+                </div>
+                <div className="flex gap-3">
+                  <button onClick={() => setImportStep('upload')} className={`flex-1 px-4 py-2.5 rounded-xl font-semibold border-border`}>Back</button>
+                  <button onClick={handleImport} className="sq-cta flex-1 px-4 py-2.5 font-semibold">Import 2 Prospects</button>
+                </div>
+              </>
+            )}
+
+            {importStep === 'result' && (
+              <>
+                <div className="mb-6 text-center">
+                  <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full sq-tone-success">
+                    <CheckCircle className="h-8 w-8 text-[color:var(--status-positive)]" />
+                  </div>
+                  <h3 className={`text-lg font-bold text-foreground`}>Import Complete</h3>
+                </div>
+                <div className="mb-6 grid grid-cols-2 gap-3">
+                  {([
+                    ['Imported', '2', 'success'],
+                    ['Skipped', '0', 'neutral'],
+                    ['Duplicates', '1', 'watch'],
+                    ['Errors', '0', 'critical'],
+                  ] as const).map(([label, count, tone]) => (
+                    <div key={label} className={`rounded-xl border border-border bg-muted/50 p-3 text-center`}>
+                      <p className="text-2xl font-bold text-foreground">{count}</p>
+                      <StatusChip tone={tone} className="mt-1 !text-[10px]">{label}</StatusChip>
+                    </div>
+                  ))}
+                </div>
+                <button onClick={() => setShowImportModal(false)} className="sq-cta w-full px-4 py-2.5 font-semibold">Done</button>
+              </>
+            )}
+      </FormDialog>
+    </>
+  );
+
+  if (urlProspectInvalid) {
+    return (
+      <>
+        <MasterErrorState
+          title={t('master.prospects.detail.invalidIdTitle')}
+          error={t('master.prospects.detail.invalidIdDescription')}
+          onRetry={closeProspect}
+        />
+        {dialogModals}
+      </>
+    );
+  }
+
+  if (urlProspectValid && !detailModeDrawer) {
+    return (
+      <>
+        <ProspectDetailView
+          phase={detailPhase}
+          detail={detailDto}
+          errorMessage={detailError}
+          onBack={closeProspect}
+          onRetry={() => void loadProspectDetail(urlProspectValid, false)}
+        />
+        {dialogModals}
+      </>
+    );
+  }
+
   return (
     <>
       <MasterPageHeader
@@ -374,7 +633,7 @@ export function ProspectsView() {
                 </tr></thead>
                 <tbody>
                   {filtered.map(p => (
-                    <tr key={p.id} onClick={() => setSelectedProspect(p)} className={`border-b last:border-b-0 transition-colors cursor-pointer border-border hover:bg-muted/50 ${selectedProspect?.id === p.id ? ('sq-tone-info') : ''}`}>
+                    <tr key={p.id} onClick={() => openProspect(p.id)} className={`border-b last:border-b-0 transition-colors cursor-pointer border-border hover:bg-muted/50 ${urlProspectValid === p.id ? ('sq-tone-info') : ''}`}>
                       <td className="pl-6 pr-4 py-3.5"><p className={`text-sm font-semibold text-foreground`}>{p.companyName}</p><p className={`text-xs text-muted-foreground`}>{p.email}</p></td>
                       <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>{p.businessType}</td>
                       <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>{p.city}</td>
@@ -450,9 +709,9 @@ export function ProspectsView() {
                   const x = ((p.lng - 6) / 8) * 80 + 10;
                   const y = (1 - (p.lat - 48) / 6) * 80 + 10;
                   return (
-                    <button key={p.id} onClick={() => setSelectedProspect(p)}
+                    <button key={p.id} onClick={() => openProspect(p.id)}
                       className="absolute group" style={{ left: `${x}%`, top: `${y}%`, transform: 'translate(-50%, -100%)' }}>
-                      <div className={`relative ${selectedProspect?.id === p.id ? 'scale-125' : 'hover:scale-110'} transition-transform`}>
+                      <div className={`relative ${urlProspectValid === p.id ? 'scale-125' : 'hover:scale-110'} transition-transform`}>
                         <MapPin className={`h-7 w-7 drop-shadow-lg ${mapPinToneClass(p.priority)}`} />
                       </div>
                       <div className={`absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-1 rounded-lg text-[10px] font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-lg bg-muted/50`}>
@@ -485,8 +744,10 @@ export function ProspectsView() {
       )}
 
       <DetailDrawer
-        open={!!selectedProspect}
-        onOpenChange={(open) => !open && setSelectedProspect(null)}
+        open={detailModeDrawer && !!urlProspectValid && !!selectedProspect}
+        onOpenChange={(open) => {
+          if (!open) closeProspect();
+        }}
         title={selectedProspect?.companyName ?? ''}
         description={selectedProspect ? `${selectedProspect.businessType} · ${selectedProspect.city}` : undefined}
         widthClassName="sm:max-w-[480px]"
@@ -631,119 +892,7 @@ export function ProspectsView() {
         )}
       </DetailDrawer>
 
-      <FormDialog
-        open={showAddModal}
-        onOpenChange={setShowAddModal}
-        title="Add Prospect"
-        maxWidthClassName="sm:max-w-lg"
-        footer={(
-          <div className="flex w-full gap-3">
-            <button type="button" onClick={() => setShowAddModal(false)} className="sq-press flex-1 rounded-xl border border-border px-4 py-2.5 font-semibold">Cancel</button>
-            <button type="button" onClick={handleAddProspect} disabled={!addForm.companyName} className="sq-cta flex flex-1 items-center justify-center gap-2 px-4 py-2.5 font-semibold disabled:opacity-50"><Plus className="w-4 h-4" />Add Prospect</button>
-          </div>
-        )}
-      >
-            <div className="space-y-4">
-              <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Company Name *</label><input value={addForm.companyName} onChange={e => setAddForm(f => ({ ...f, companyName: e.target.value }))} className={inputClass} /></div>
-              <div className="grid grid-cols-2 gap-4">
-                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Business Type</label><select value={addForm.businessType} onChange={e => setAddForm(f => ({ ...f, businessType: e.target.value }))} className={inputClass}><option>Taxi Company</option><option>Rental Company</option><option>Fleet Operator</option><option>Logistics Company</option><option>Courier Service</option><option>Shuttle Service</option><option>Medical Transport</option><option>Driving School</option><option>Car Sharing</option><option>Workshop Partner</option></select></div>
-                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Priority</label><select value={addForm.priority} onChange={e => setAddForm(f => ({ ...f, priority: e.target.value as ProspectPriority }))} className={inputClass}><option>Low</option><option>Medium</option><option>High</option></select></div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>City</label><input value={addForm.city} onChange={e => setAddForm(f => ({ ...f, city: e.target.value }))} className={inputClass} /></div>
-                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Country</label><input value={addForm.country} onChange={e => setAddForm(f => ({ ...f, country: e.target.value }))} className={inputClass} /></div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Email</label><input value={addForm.email} onChange={e => setAddForm(f => ({ ...f, email: e.target.value }))} className={inputClass} type="email" /></div>
-                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Phone</label><input value={addForm.phone} onChange={e => setAddForm(f => ({ ...f, phone: e.target.value }))} className={inputClass} /></div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Website</label><input value={addForm.website} onChange={e => setAddForm(f => ({ ...f, website: e.target.value }))} className={inputClass} /></div>
-                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Fleet Size Estimate</label><input value={addForm.fleetSizeEstimate} onChange={e => setAddForm(f => ({ ...f, fleetSizeEstimate: e.target.value }))} className={inputClass} type="number" /></div>
-              </div>
-            </div>
-      </FormDialog>
-
-      <FormDialog
-        open={showImportModal}
-        onOpenChange={setShowImportModal}
-        title="Import CSV"
-        maxWidthClassName="sm:max-w-lg"
-      >
-            {importStep === 'upload' && (
-              <>
-                <div
-                  onDragOver={e => { e.preventDefault(); setImportDragOver(true); }}
-                  onDragLeave={() => setImportDragOver(false)}
-                  onDrop={e => { e.preventDefault(); setImportDragOver(false); setImportFile('prospects_batch_13.csv'); }}
-                  onClick={() => setImportFile('prospects_batch_13.csv')}
-                  className={`border-2 border-dashed rounded-lg p-12 text-center cursor-pointer transition-all ${importDragOver ? 'border-[color:var(--brand)] bg-[color:var(--brand-soft)]' : 'text-muted-foreground border-border'}`}
-                >
-                  <Upload className={`w-10 h-10 mx-auto mb-3 text-muted-foreground`} />
-                  <p className={`text-sm font-medium text-muted-foreground`}>Drop CSV file here or click to browse</p>
-                  <p className={`text-xs mt-1 text-muted-foreground`}>Supports .csv files up to 10MB</p>
-                </div>
-                {importFile && (
-                  <div className={`mt-4 p-3 rounded-xl border flex items-center justify-between bg-muted/50 border-border`}>
-                    <div className="flex items-center gap-2"><FileText className="w-4 h-4 text-[color:var(--brand)]" /><span className={`text-sm font-medium text-foreground`}>{importFile}</span></div>
-                    <StatusChip tone="success" className="!text-xs">Valid</StatusChip>
-                  </div>
-                )}
-                <div className="flex gap-3 mt-6">
-                  <button onClick={() => setShowImportModal(false)} className={`flex-1 px-4 py-2.5 rounded-xl font-semibold border-border`}>Cancel</button>
-                  <button onClick={() => setImportStep('mapping')} disabled={!importFile} className="sq-cta flex-1 px-4 py-2.5 font-semibold disabled:opacity-50">Next: Preview</button>
-                </div>
-              </>
-            )}
-
-            {importStep === 'mapping' && (
-              <>
-                <p className={`text-sm mb-4 text-muted-foreground`}>Field mapping preview for <span className="font-semibold">{importFile}</span></p>
-                <div className={`rounded-lg border overflow-hidden mb-4 border-border`}>
-                  <table className="w-full text-sm">
-                    <thead><tr className={`bg-muted/50`}><th className={`text-left px-4 py-2 text-xs font-semibold text-muted-foreground`}>CSV Column</th><th className={`text-left px-4 py-2 text-xs font-semibold text-muted-foreground`}>Maps To</th><th className={`text-left px-4 py-2 text-xs font-semibold text-muted-foreground`}>Preview</th></tr></thead>
-                    <tbody>
-                      {[['company_name','Company Name','RapidFleet Dortmund'],['type','Business Type','Logistics Company'],['city','City','Dortmund'],['email','Email','fleet@rapidfleet.de'],['phone','Phone','+49 231 1234567'],['fleet_est','Fleet Size','55']].map(([col,field,preview]) => (
-                        <tr key={col} className={`border-t border-border`}><td className={`px-4 py-2 font-mono text-xs text-muted-foreground`}>{col}</td><td className={`px-4 py-2 text-foreground`}>{field}</td><td className={`px-4 py-2 text-muted-foreground`}>{preview}</td></tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <div className="mb-4 rounded-xl border border-border sq-tone-watch p-3">
-                  <p className="flex items-center gap-1.5 text-xs text-[color:var(--status-watch)]"><AlertTriangle className="w-3.5 h-3.5 shrink-0" />1 potential duplicate detected (CityRide Essen → similar to existing entry). Will be skipped.</p>
-                </div>
-                <div className="flex gap-3">
-                  <button onClick={() => setImportStep('upload')} className={`flex-1 px-4 py-2.5 rounded-xl font-semibold border-border`}>Back</button>
-                  <button onClick={handleImport} className="sq-cta flex-1 px-4 py-2.5 font-semibold">Import 2 Prospects</button>
-                </div>
-              </>
-            )}
-
-            {importStep === 'result' && (
-              <>
-                <div className="mb-6 text-center">
-                  <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full sq-tone-success">
-                    <CheckCircle className="h-8 w-8 text-[color:var(--status-positive)]" />
-                  </div>
-                  <h3 className={`text-lg font-bold text-foreground`}>Import Complete</h3>
-                </div>
-                <div className="mb-6 grid grid-cols-2 gap-3">
-                  {([
-                    ['Imported', '2', 'success'],
-                    ['Skipped', '0', 'neutral'],
-                    ['Duplicates', '1', 'watch'],
-                    ['Errors', '0', 'critical'],
-                  ] as const).map(([label, count, tone]) => (
-                    <div key={label} className={`rounded-xl border border-border bg-muted/50 p-3 text-center`}>
-                      <p className="text-2xl font-bold text-foreground">{count}</p>
-                      <StatusChip tone={tone} className="mt-1 !text-[10px]">{label}</StatusChip>
-                    </div>
-                  ))}
-                </div>
-                <button onClick={() => setShowImportModal(false)} className="sq-cta w-full px-4 py-2.5 font-semibold">Done</button>
-              </>
-            )}
-      </FormDialog>
+      {dialogModals}
     </>
   );
 }
