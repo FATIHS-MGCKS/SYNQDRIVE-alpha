@@ -305,7 +305,7 @@ function ImportPreviewBody(props: {
   preview: ProspectResearchCsvImportPreviewDto;
   visibleRows: ProspectResearchCsvImportPreviewDto['rows'];
   invalidCount: number;
-  t: (key: string, vars?: Record<string, string | number>) => string;
+  t: ReturnType<typeof useLanguage>['t'];
   formatIssues: (issues: Array<{ code: string; message: string }>) => string;
 }) {
   const { preview, visibleRows, invalidCount, t, formatIssues } = props;
