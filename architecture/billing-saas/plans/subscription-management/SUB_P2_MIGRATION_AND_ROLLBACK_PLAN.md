@@ -53,3 +53,21 @@ SUB owns commercial intent, charge eligibility, commercial block on projection f
 ## Production
 
 Deploy rollback requires separate Owner deploy authorization; not part of planning PR.
+
+## SUB-P2-PR-053 — Migration rehearsal execution (repository evidence)
+
+**Executed:** 2026-12-27 (Europe/Berlin)  
+**Baseline:** `main` @ `373045dbad1486ec978265749cb550dda4aa3bd6`  
+**Evidence pack:** [`evidence/RELEASE_READINESS_PACK.md`](evidence/RELEASE_READINESS_PACK.md) §7
+
+| Rehearsal constraint | Honored |
+|---------------------|---------|
+| No production VPS deploy | Yes — `PRODUCTION_ADMISSION_REQUIRED` |
+| No live / Stripe Test Mode execution | Yes — `STRIPE_TEST_ADMISSION_REQUIRED` |
+| No autonomous financial flag arming | Yes — attest flags default-off only |
+
+**Checklist outcome:** Migration candidate rows in the table above traced to **merged** owner PRs on baseline ancestry; rollback principles remain binding for any future Owner-authorized expand/contract on production.
+
+**Explicit non-outcome:** This rehearsal does **not** execute Prisma migrate on production, does **not** close **UR-001** (T5 F.S Mobility read-only), and does **not** certify holistic **JA-OBS-011** production-ready — see release pack § negative test (UR-001 / T5 disposition).
+
+**Cross-links:** SUB-P2-PR-050 [#2932](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2932), PR-051 [#2933](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2933), PR-052 [#2939](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2939), SF1 [`evidence/SF1_CAT_ATTESTATION.md`](evidence/SF1_CAT_ATTESTATION.md).
