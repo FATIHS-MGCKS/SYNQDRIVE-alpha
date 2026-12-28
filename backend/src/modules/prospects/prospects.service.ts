@@ -60,6 +60,14 @@ const LOCATION_LIST_ORDER = [
   { createdAt: 'asc' as const },
 ] satisfies Prisma.ProspectLocationOrderByWithRelationInput[];
 
+const PROSPECT_LIST_PRIMARY_LOCATION_INCLUDE = {
+  locations: {
+    where: { isPrimary: true },
+    take: 1,
+    select: { latitude: true, longitude: true },
+  },
+} satisfies Prisma.ProspectInclude;
+
 const RESEARCH_SNAPSHOT_LIST_ORDER = [
   { sequenceNumber: 'desc' as const },
 ] satisfies Prisma.ProspectResearchSnapshotOrderByWithRelationInput[];
@@ -123,12 +131,15 @@ export class ProspectsService {
         where: cursorWhere,
         take: limit + 1,
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        include: PROSPECT_LIST_PRIMARY_LOCATION_INCLUDE,
       });
       const hasMore = rows.length > limit;
       const pageRows = hasMore ? rows.slice(0, limit) : rows;
       const total = await this.prisma.prospect.count({ where });
       return {
-        data: pageRows.map((row) => ProspectListItemDto.fromProspect(row)),
+        data: pageRows.map((row) =>
+          ProspectListItemDto.fromProspectWithPrimaryLocation(row),
+        ),
         meta: {
           total,
           limit,
@@ -145,12 +156,15 @@ export class ProspectsService {
         skip,
         take,
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        include: PROSPECT_LIST_PRIMARY_LOCATION_INCLUDE,
       }),
       this.prisma.prospect.count({ where }),
     ]);
     const built = buildPaginatedResult(rows, total, paginationParams);
     return {
-      data: built.data.map((row) => ProspectListItemDto.fromProspect(row)),
+      data: built.data.map((row) =>
+        ProspectListItemDto.fromProspectWithPrimaryLocation(row),
+      ),
       meta: {
         total: built.meta.total,
         limit: built.meta.limit,

@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "eed9400a-2c54-44f0-9411-3492f9e04192",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-28T01:00:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P5-U007",
+      "2026-12-28",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P5-007**; geographic map (real coordinates); branch `cursor/prs-u-p5-007-geographic-map-cf79` base `22383e3b41d9538553dda2ef13a08547cd3f2930`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Mapbox map + list primary-location projection · U006-MERGED ledger fold in same PR",
+      "[`P5_U007_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P5_U007_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P5-008 geocode async (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P5_U007_IMPLEMENTATION_EVIDENCE.md",
+    "frontend/src/master/components/ProspectsGeographicMap.tsx"
+  ]
+}

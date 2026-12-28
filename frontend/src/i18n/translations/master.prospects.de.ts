@@ -87,6 +87,11 @@ export const masterProspectsDe = {
   'master.prospects.map.legendHigh': 'Hoch',
   'master.prospects.map.legendMedium': 'Mittel',
   'master.prospects.map.legendLow': 'Niedrig',
+  'master.prospects.map.missingToken': 'Die Karte ist nicht verfügbar, weil für diese Umgebung kein Mapbox-Zugangstoken konfiguriert ist.',
+  'master.prospects.map.unlocatedTitle': 'Noch keine Kartenkoordinaten',
+  'master.prospects.map.unlocatedDescription':
+    'Keiner der gefilterten Kontakte hat gespeicherte Breiten- und Längengrade am primären Standort. Koordinaten erscheinen nach Geocodierung oder manueller Standorteingabe.',
+  'master.prospects.map.locatedSummary': '{located} von {total} gefilterten Kontakten mit Kartenkoordinaten (bis zu {located} Pins).',
   'master.prospects.common.emptyValue': '—',
   'master.prospects.add.title': 'Kontakt hinzufügen',
   'master.prospects.add.cancel': 'Abbrechen',

@@ -123,7 +123,8 @@ See [`contradictions/KNOWLEDGE_GAPS.md`](./contradictions/KNOWLEDGE_GAPS.md).
 | Mock CSV import / AI `setTimeout` stubs removed; disabled honest CTAs (P5-004) | CONFIRMED — repository |
 | Research CSV import preview UI + template download (P5-005); confirm import UI deferred | CONFIRMED — repository |
 | Nine-locale prospects list/detail/drawer/add-modal copy (`master.prospects.*`, P5-006) | CONFIRMED — repository |
-| Map coordinates still unwired | CONFIRMED — PRS `CURRENT_STATE` P5-007 |
+| Geographic map (Mapbox, primary-location coordinates from list API, P5-007) | CONFIRMED — repository |
+| Async geocode on address change | OPEN — PRS U-P5-008 |
 
 ## Physical Device Inventory hub (`?view=device-inventory`)
 

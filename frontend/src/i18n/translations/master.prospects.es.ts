@@ -87,6 +87,11 @@ export const masterProspectsEs = {
   'master.prospects.map.legendHigh': 'Alta',
   'master.prospects.map.legendMedium': 'Media',
   'master.prospects.map.legendLow': 'Baja',
+  'master.prospects.map.missingToken': 'El mapa no está disponible porque el token de acceso de Mapbox no está configurado en este entorno.',
+  'master.prospects.map.unlocatedTitle': 'Aún no hay coordenadas en el mapa',
+  'master.prospects.map.unlocatedDescription':
+    'Ninguno de los prospectos filtrados tiene latitud y longitud guardadas en la ubicación principal. Las coordenadas aparecen tras geocodificación o entrada manual.',
+  'master.prospects.map.locatedSummary': 'Se muestran {located} de {total} prospectos filtrados con coordenadas (hasta {located} marcadores).',
   'master.prospects.common.emptyValue': '—',
   'master.prospects.add.title': 'Añadir prospecto',
   'master.prospects.add.cancel': 'Cancelar',

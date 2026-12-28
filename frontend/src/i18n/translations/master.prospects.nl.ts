@@ -87,6 +87,11 @@ export const masterProspectsNl = {
   'master.prospects.map.legendHigh': 'Hoog',
   'master.prospects.map.legendMedium': 'Middel',
   'master.prospects.map.legendLow': 'Laag',
+  'master.prospects.map.missingToken': 'De kaart is niet beschikbaar omdat het Mapbox-toegangstoken niet is geconfigureerd voor deze omgeving.',
+  'master.prospects.map.unlocatedTitle': 'Nog geen kaartcoördinaten',
+  'master.prospects.map.unlocatedDescription':
+    'Geen van de gefilterde prospects heeft opgeslagen breedte- en lengtegraad op de primaire locatie. Coördinaten verschijnen na geocodering of handmatige invoer.',
+  'master.prospects.map.locatedSummary': '{located} van {total} gefilterde prospects met coördinaten (max. {located} pins).',
   'master.prospects.common.emptyValue': '—',
   'master.prospects.add.title': 'Prospect toevoegen',
   'master.prospects.add.cancel': 'Annuleren',

@@ -36,6 +36,23 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'prs-p5-u007-geographic-map-real-coords-2026-12-28',
+    version: '4.9.5081',
+    title: 'PRS-U-P5-007 — MA prospects geographic map (real coordinates)',
+    summary: [
+      'Replaced pseudo-map percent pins with Mapbox GL clustering via ProspectsGeographicMap.',
+      'List API projects primary ProspectLocation latitude/longitude (no fabricated coords).',
+      'Map mode loads up to 100 filtered rows; unlocated prospects show honest empty state.',
+      'master.prospects.map.* strings in nine locales; folded post-#2946 ledger/MOI (U006-MERGED).',
+    ],
+    reason: 'PRS-OD-017 / PRS-F-016 — geographic view must use stored coordinates only.',
+    previousBehavior: 'ProspectsView used hardcoded Germany defaults and random lat/lng for manual-add and map pins.',
+    details: 'architecture/prospects/evidence/P5_U007_IMPLEMENTATION_EVIDENCE.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-28T01:05:00.000Z',
+  },
+  {
     id: 'prs-p5-u006-nine-locale-prospects-copy-2026-12-28',
     version: '4.9.5080',
     title: 'PRS-U-P5-006 — MA prospects nine-locale copy sweep',
