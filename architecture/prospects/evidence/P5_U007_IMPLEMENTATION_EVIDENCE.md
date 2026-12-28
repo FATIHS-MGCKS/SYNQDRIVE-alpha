@@ -50,3 +50,5 @@ New/changed keys: `master.prospects.map.missingToken`, `unlocatedTitle`, `unloca
 |---------|-----|
 | IR-P5007-I18N-AUTH-001 / IR-P5007-T2-001 | Restored `frontend/src/i18n/hardcoded-copy-inventory.json` to exact `main@22383e3b` blob; map strings remain in `translations/master.prospects.*` only |
 | IR-P5007-CI-001 | Re-run `npm run i18n:check` post-restore; push new HEAD for exact-head CI |
+
+**Remediation HEAD:** `0a6625d1c85bc67db357aa1392172ec17171cde3` (await exact-head CI + Grok 4.7 re-review).
