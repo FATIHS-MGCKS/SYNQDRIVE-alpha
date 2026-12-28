@@ -6,7 +6,7 @@
 
 ## Executive summary
 
-The Master Admin **Prospects / Acquisition center** UI (`ProspectsView.tsx`) **loads list rows from `GET /admin/prospects`** (PRS-U-P5-001) with server pagination and supported filters. **`?view=prospects&prospectId={uuid}`** opens a refresh-safe detail surface wired to `GET /admin/prospects/:id` (PRS-U-P5-002). **`detailMode=drawer`** opens [`ProspectQuickViewDrawer.tsx`](../../frontend/src/master/components/ProspectQuickViewDrawer.tsx) with the same API detail aggregate (PRS-U-P5-003). **Mock CSV import and AI enrich timers were removed** (PRS-U-P5-004). **Research CSV import preview UI** (file picker, template download, `POST …/import/preview`) ships in PRS-U-P5-005 via [`ProspectCsvImportDialog.tsx`](../../frontend/src/master/components/ProspectCsvImportDialog.tsx); **confirm import** remains backend-only until a later UI unit. AI enrich header CTA stays **disabled** (Option C). Map coordinates and manual-add enum drift remain **partially mocked or unwired** (P5-006…007).
+The Master Admin **Prospects / Acquisition center** UI (`ProspectsView.tsx`) **loads list rows from `GET /admin/prospects`** (PRS-U-P5-001) with server pagination and supported filters. **`?view=prospects&prospectId={uuid}`** opens a refresh-safe detail surface wired to `GET /admin/prospects/:id` (PRS-U-P5-002). **`detailMode=drawer`** opens [`ProspectQuickViewDrawer.tsx`](../../frontend/src/master/components/ProspectQuickViewDrawer.tsx) with the same API detail aggregate (PRS-U-P5-003). **Mock CSV import and AI enrich timers were removed** (PRS-U-P5-004). **Research CSV import preview UI** (PRS-U-P5-005). **Nine-locale product copy** for list/detail/drawer/add-modal chrome (PRS-U-P5-006). **confirm import** remains backend-only until a later UI unit. AI enrich header CTA stays **disabled** (Option C). Map coordinates and manual-add enum drift remain **partially mocked or unwired** (U-P5-007).
 
 In parallel, the backend exposes a **real Master Admin REST API** and **`prospects` Postgres table** with CRUD, JSON batch `import`, MFA step-up, and catalog semantic audit — **not wired to the frontend**. `POST …/:id/convert` is **P7-deferred** (`501 PRS_CONVERSION_DEFERRED_P7`; unsafe direct `organization.create` removed P3-011).
 
@@ -20,7 +20,7 @@ Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FIN
 | Route | Master SPA `?view=prospects` ([`master-nav-url.ts`](../../frontend/src/master/navigation/master-nav-url.ts)) |
 | View component | [`ProspectsView.tsx`](../../frontend/src/master/components/ProspectsView.tsx) — table/map + [`ProspectQuickViewDrawer.tsx`](../../frontend/src/master/components/ProspectQuickViewDrawer.tsx) (`detailMode=drawer`); full-page [`ProspectDetailView.tsx`](../../frontend/src/master/components/ProspectDetailView.tsx) when `prospectId` without drawer |
 | Detail deep link | `?view=prospects&prospectId={uuid}` — [`prospects-url.ts`](../../frontend/src/master/components/prospects-url.ts); preserved in [`master-nav-url.ts`](../../frontend/src/master/navigation/master-nav-url.ts) |
-| Page title (UI) | Hardcoded English `"Prospects"` in `MasterPageHeader` (not `master.nav.prospects`) |
+| Page title (UI) | `master.prospects.list.title` (nine locales; PRS-U-P5-006) — nav label remains `master.nav.prospects` |
 | Dashboard KPI | [`platform-dashboard.service.ts`](../../backend/src/modules/platform-admin/platform-dashboard.service.ts) counts **non-archived** prospects (`archivedAt: null`) — **can be non-zero while UI list stays empty** |
 
 ## Backend surface

@@ -71,6 +71,7 @@ const BUSINESS_TYPE_FROM_LABEL: Record<string, ApiBusinessType> = Object.fromEnt
   Object.entries(BUSINESS_TYPE_LABEL).map(([k, v]) => [v, k as ApiBusinessType]),
 ) as Record<string, ApiBusinessType>;
 
+/** English canonical label for filters/parsing; display via `prospectBusinessTypeTranslationKey` + `t()`. */
 export function formatProspectBusinessType(value: ApiBusinessType): string {
   return BUSINESS_TYPE_LABEL[value] ?? value;
 }
@@ -83,6 +84,7 @@ export function parseProspectBusinessTypeFilter(label: string): ApiBusinessType 
   return undefined;
 }
 
+/** English canonical label for status-tone helpers; display via `prospectStatusTranslationKey` + `t()`. */
 export function formatProspectStatus(status: ApiProspectStatus): string {
   switch (status) {
     case 'NEW':
@@ -102,6 +104,7 @@ export function formatProspectStatus(status: ApiProspectStatus): string {
   }
 }
 
+/** English canonical label for priority-tone helpers; display via `prospectPriorityTranslationKey` + `t()`. */
 export function formatProspectPriority(priority: ApiProspectPriority): string {
   switch (priority) {
     case 'LOW':

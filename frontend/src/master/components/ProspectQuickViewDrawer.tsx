@@ -16,17 +16,18 @@ import {
 } from '../../components/patterns';
 import { useLanguage } from '../../i18n/LanguageContext';
 import type { ProspectDetailDto } from '../../lib/prospects.types';
+import { formatProspectPriority, formatProspectStatus } from '../../lib/prospects.types';
 import {
-  formatProspectBusinessType,
-  formatProspectPriority,
-  formatProspectStatus,
-} from '../../lib/prospects.types';
+  prospectBusinessTypeTranslationKey,
+  prospectPriorityTranslationKey,
+  prospectStatusTranslationKey,
+} from '../../lib/prospects-i18n';
 import { MasterErrorState, MasterLoadingState } from '../shell/MasterPageStates';
 import type { ProspectDetailLoadPhase } from './ProspectDetailView';
 
-function formatLocation(detail: ProspectDetailDto): string {
+function formatLocation(detail: ProspectDetailDto, emptyLabel: string): string {
   const parts = [detail.city, detail.country].filter(Boolean);
-  return parts.length > 0 ? parts.join(', ') : '—';
+  return parts.length > 0 ? parts.join(', ') : emptyLabel;
 }
 
 function websiteHref(website: string): string {
@@ -54,9 +55,12 @@ export function ProspectQuickViewDrawer({
 }: ProspectQuickViewDrawerProps) {
   const { t } = useLanguage();
 
-  const statusLabel = detail ? formatProspectStatus(detail.status) : '';
-  const priorityLabel = detail ? formatProspectPriority(detail.priority) : '';
-  const businessLabel = detail ? formatProspectBusinessType(detail.businessType) : '';
+  const emptyValue = t('master.prospects.common.emptyValue');
+  const statusToneLabel = detail ? formatProspectStatus(detail.status) : '';
+  const priorityToneLabel = detail ? formatProspectPriority(detail.priority) : '';
+  const businessLabel = detail
+    ? t(prospectBusinessTypeTranslationKey(detail.businessType))
+    : '';
 
   return (
     <DetailDrawer
@@ -73,10 +77,14 @@ export function ProspectQuickViewDrawer({
       status={
         phase === 'ready' && detail ? (
           <div className="flex flex-wrap items-center gap-2">
-            <StatusChip tone={prospectStatusTone(statusLabel)} className="!text-[11px]">
-              {statusLabel}
+            <StatusChip tone={prospectStatusTone(statusToneLabel)} className="!text-[11px]">
+              {t(prospectStatusTranslationKey(detail.status))}
             </StatusChip>
-            <PriorityBadge priority={priorityLabel} className="!text-[11px]" />
+            <PriorityBadge
+              priority={priorityToneLabel}
+              label={t(prospectPriorityTranslationKey(detail.priority))}
+              className="!text-[11px]"
+            />
           </div>
         ) : undefined
       }
@@ -159,11 +167,11 @@ export function ProspectQuickViewDrawer({
             ) : null}
             <div className="flex items-center gap-2">
               <Mail className="h-3.5 w-3.5 text-muted-foreground" />
-              <span className="text-sm text-foreground">{detail.email || '—'}</span>
+              <span className="text-sm text-foreground">{detail.email || emptyValue}</span>
             </div>
             <div className="flex items-center gap-2">
               <Phone className="h-3.5 w-3.5 text-muted-foreground" />
-              <span className="text-sm text-foreground">{detail.phone || '—'}</span>
+              <span className="text-sm text-foreground">{detail.phone || emptyValue}</span>
             </div>
             <div className="flex items-center gap-2">
               <Globe className="h-3.5 w-3.5 text-muted-foreground" />
@@ -177,12 +185,12 @@ export function ProspectQuickViewDrawer({
                   {detail.website}
                 </a>
               ) : (
-                <span className="text-sm text-foreground">—</span>
+                <span className="text-sm text-foreground">{emptyValue}</span>
               )}
             </div>
             <div className="flex items-center gap-2">
               <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
-              <span className="text-sm text-foreground">{formatLocation(detail)}</span>
+              <span className="text-sm text-foreground">{formatLocation(detail, emptyValue)}</span>
             </div>
           </div>
 
@@ -192,7 +200,7 @@ export function ProspectQuickViewDrawer({
                 {t('master.prospects.detail.fleetEstimate')}
               </dt>
               <dd className="mt-1 font-medium">
-                {detail.fleetSizeEstimate != null ? detail.fleetSizeEstimate : '—'}
+                {detail.fleetSizeEstimate != null ? detail.fleetSizeEstimate : emptyValue}
               </dd>
             </div>
             <div>

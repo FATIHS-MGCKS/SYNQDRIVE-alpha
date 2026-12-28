@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b309b53f-86ec-46e9-8a5d-0505d24f8461",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-28T00:15:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P5-U005-MERGED",
+      "2026-12-28",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2945](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2945)",
+      "unit **PRS-U-P5-005**; MA research CSV import preview UI; merge `541cf64be00cdea4e079bd0aefc88d1699a7b3a1`; PR HEAD `d14622405590cbe55ae2ed5a31aec33f8be16d36`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Import CSV preview UI · U004-MERGED ledger fold in #2945",
+      "[`P5_U005_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P5_U005_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 PASS (Library §30.7 #2945)",
+      "PRS-U-P5-006 nine-locale prospects copy sweep (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P5_U005_IMPLEMENTATION_EVIDENCE.md",
+    "frontend/src/master/components/ProspectCsvImportDialog.tsx"
+  ]
+}

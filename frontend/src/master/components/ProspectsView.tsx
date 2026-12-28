@@ -34,8 +34,26 @@ import {
   parseProspectPriorityFilter,
   parseProspectStatusFilter,
 } from '../../lib/prospects.types';
+import {
+  translateProspectUiBusinessTypeLabel,
+  translateProspectUiPriorityLabel,
+  translateProspectUiStatusLabel,
+} from '../../lib/prospects-i18n';
 
 const LIST_PAGE_SIZE = 20;
+
+const ADD_BUSINESS_TYPE_VALUES = [
+  'Taxi Company',
+  'Rental Company',
+  'Fleet Operator',
+  'Logistics Company',
+  'Courier Service',
+  'Shuttle Service',
+  'Medical Transport',
+  'Driving School',
+  'Car Sharing',
+  'Workshop Partner',
+] as const;
 
 /* ── Design-system token helpers ── */
 const CARD = 'surface-premium overflow-hidden';
@@ -63,6 +81,21 @@ type ProspectStatus =
   | 'Converted';
 type ProspectPriority = 'Low' | 'Medium' | 'High';
 type ProspectSource = 'Manual' | 'CSV Import' | 'Web Scraping' | 'Referral' | 'LinkedIn' | 'Event';
+
+const FILTER_STATUS_VALUES: ProspectStatus[] = [
+  'New',
+  'Enriched',
+  'Ready to Contact',
+  'Contacted',
+  'Replied',
+  'Qualified',
+  'Not Interested',
+  'Negotiation',
+  'Lost',
+  'Converted',
+];
+
+const FILTER_PRIORITY_VALUES: ProspectPriority[] = ['Low', 'Medium', 'High'];
 
 interface ProspectNote {
   id: string;
@@ -146,9 +179,9 @@ function mapListItemToProspect(dto: ProspectListItemDto): Prospect {
     activity: [],
     aiSummary: {
       category: formatProspectBusinessType(dto.businessType),
-      productFit: 'Pending AI analysis',
-      useCase: 'Pending AI analysis',
-      outreachAngle: 'Pending AI analysis',
+      productFit: '',
+      useCase: '',
+      outreachAngle: '',
     },
     lat: 51,
     lng: 7,
@@ -157,7 +190,7 @@ function mapListItemToProspect(dto: ProspectListItemDto): Prospect {
 
 // === COMPONENT ===
 export function ProspectsView() {
-  const { t } = useLanguage();
+  const { t, formattingLocale } = useLanguage();
   const initialUrl = readProspectsUrlState();
   const [urlProspectRaw, setUrlProspectRaw] = useState<string | null>(initialUrl.rawProspectId);
   const [detailModeDrawer, setDetailModeDrawer] = useState(initialUrl.detailModeDrawer);
@@ -331,18 +364,24 @@ export function ProspectsView() {
   };
 
   const handleAddProspect = () => {
+    const pendingAi = t('master.prospects.ai.pendingAnalysis');
     const np: Prospect = {
       id: `p-${Date.now()}`, companyName: addForm.companyName, businessType: addForm.businessType, city: addForm.city, country: addForm.country,
       website: addForm.website, phone: addForm.phone, email: addForm.email, fleetSizeEstimate: parseInt(addForm.fleetSizeEstimate, 10) || 0,
-      source: addForm.source, status: 'New', priority: addForm.priority, assignedTo: '', lastContact: '', nextAction: 'AI Enrichment',
-      tags: [], notes: [], activity: [{ id: `a-${Date.now()}`, action: 'Prospect created manually', date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), by: 'Marcus Weber' }],
-      aiSummary: { category: addForm.businessType, productFit: 'Pending AI analysis', useCase: 'Pending AI analysis', outreachAngle: 'Pending AI analysis' },
+      source: addForm.source, status: 'New', priority: addForm.priority, assignedTo: '', lastContact: '', nextAction: t('master.prospects.add.nextActionAiEnrich'),
+      tags: [], notes: [], activity: [{
+        id: `a-${Date.now()}`,
+        action: t('master.prospects.add.activityCreated'),
+        date: new Date().toLocaleDateString(formattingLocale, { month: 'short', day: 'numeric', year: 'numeric' }),
+        by: t('master.prospects.add.activityByYou'),
+      }],
+      aiSummary: { category: addForm.businessType, productFit: pendingAi, useCase: pendingAi, outreachAngle: pendingAi },
       lat: 51 + Math.random() * 3, lng: 8 + Math.random() * 6,
     };
     setProspects(prev => [np, ...prev]);
     setShowAddModal(false);
     setAddForm({ companyName: '', businessType: 'Taxi Company', city: '', country: 'Germany', website: '', phone: '', email: '', fleetSizeEstimate: '', priority: 'Medium', source: 'Manual' });
-    toast.success(`Prospect "${np.companyName}" added`);
+    toast.success(t('master.prospects.add.toastSuccess', { name: np.companyName }));
   };
 
   const inputClass = INPUT;
@@ -354,32 +393,32 @@ export function ProspectsView() {
       <FormDialog
         open={showAddModal}
         onOpenChange={setShowAddModal}
-        title="Add Prospect"
+        title={t('master.prospects.add.title')}
         maxWidthClassName="sm:max-w-lg"
         footer={(
           <div className="flex w-full gap-3">
-            <button type="button" onClick={() => setShowAddModal(false)} className="sq-press flex-1 rounded-xl border border-border px-4 py-2.5 font-semibold">Cancel</button>
-            <button type="button" onClick={handleAddProspect} disabled={!addForm.companyName} className="sq-cta flex flex-1 items-center justify-center gap-2 px-4 py-2.5 font-semibold disabled:opacity-50"><Plus className="w-4 h-4" />Add Prospect</button>
+            <button type="button" onClick={() => setShowAddModal(false)} className="sq-press flex-1 rounded-xl border border-border px-4 py-2.5 font-semibold">{t('master.prospects.add.cancel')}</button>
+            <button type="button" onClick={handleAddProspect} disabled={!addForm.companyName} className="sq-cta flex flex-1 items-center justify-center gap-2 px-4 py-2.5 font-semibold disabled:opacity-50"><Plus className="w-4 h-4" />{t('master.prospects.add.submit')}</button>
           </div>
         )}
       >
             <div className="space-y-4">
-              <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Company Name *</label><input value={addForm.companyName} onChange={e => setAddForm(f => ({ ...f, companyName: e.target.value }))} className={inputClass} /></div>
+              <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>{t('master.prospects.add.companyName')}</label><input value={addForm.companyName} onChange={e => setAddForm(f => ({ ...f, companyName: e.target.value }))} className={inputClass} /></div>
               <div className="grid grid-cols-2 gap-4">
-                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Business Type</label><select value={addForm.businessType} onChange={e => setAddForm(f => ({ ...f, businessType: e.target.value }))} className={inputClass}><option>Taxi Company</option><option>Rental Company</option><option>Fleet Operator</option><option>Logistics Company</option><option>Courier Service</option><option>Shuttle Service</option><option>Medical Transport</option><option>Driving School</option><option>Car Sharing</option><option>Workshop Partner</option></select></div>
-                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Priority</label><select value={addForm.priority} onChange={e => setAddForm(f => ({ ...f, priority: e.target.value as ProspectPriority }))} className={inputClass}><option>Low</option><option>Medium</option><option>High</option></select></div>
+                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>{t('master.prospects.add.businessType')}</label><select value={addForm.businessType} onChange={e => setAddForm(f => ({ ...f, businessType: e.target.value }))} className={inputClass}>{ADD_BUSINESS_TYPE_VALUES.map(value => (<option key={value} value={value}>{translateProspectUiBusinessTypeLabel(value, t)}</option>))}</select></div>
+                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>{t('master.prospects.add.priority')}</label><select value={addForm.priority} onChange={e => setAddForm(f => ({ ...f, priority: e.target.value as ProspectPriority }))} className={inputClass}>{FILTER_PRIORITY_VALUES.map(value => (<option key={value} value={value}>{translateProspectUiPriorityLabel(value, t)}</option>))}</select></div>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>City</label><input value={addForm.city} onChange={e => setAddForm(f => ({ ...f, city: e.target.value }))} className={inputClass} /></div>
-                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Country</label><input value={addForm.country} onChange={e => setAddForm(f => ({ ...f, country: e.target.value }))} className={inputClass} /></div>
+                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>{t('master.prospects.add.city')}</label><input value={addForm.city} onChange={e => setAddForm(f => ({ ...f, city: e.target.value }))} className={inputClass} /></div>
+                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>{t('master.prospects.add.country')}</label><input value={addForm.country} onChange={e => setAddForm(f => ({ ...f, country: e.target.value }))} className={inputClass} /></div>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Email</label><input value={addForm.email} onChange={e => setAddForm(f => ({ ...f, email: e.target.value }))} className={inputClass} type="email" /></div>
-                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Phone</label><input value={addForm.phone} onChange={e => setAddForm(f => ({ ...f, phone: e.target.value }))} className={inputClass} /></div>
+                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>{t('master.prospects.add.email')}</label><input value={addForm.email} onChange={e => setAddForm(f => ({ ...f, email: e.target.value }))} className={inputClass} type="email" /></div>
+                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>{t('master.prospects.add.phone')}</label><input value={addForm.phone} onChange={e => setAddForm(f => ({ ...f, phone: e.target.value }))} className={inputClass} /></div>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Website</label><input value={addForm.website} onChange={e => setAddForm(f => ({ ...f, website: e.target.value }))} className={inputClass} /></div>
-                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>Fleet Size Estimate</label><input value={addForm.fleetSizeEstimate} onChange={e => setAddForm(f => ({ ...f, fleetSizeEstimate: e.target.value }))} className={inputClass} type="number" /></div>
+                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>{t('master.prospects.add.website')}</label><input value={addForm.website} onChange={e => setAddForm(f => ({ ...f, website: e.target.value }))} className={inputClass} /></div>
+                <div><label className={`block text-sm font-semibold mb-1 text-foreground`}>{t('master.prospects.add.fleetSizeEstimate')}</label><input value={addForm.fleetSizeEstimate} onChange={e => setAddForm(f => ({ ...f, fleetSizeEstimate: e.target.value }))} className={inputClass} type="number" /></div>
               </div>
             </div>
       </FormDialog>
@@ -418,7 +457,7 @@ export function ProspectsView() {
   return (
     <>
       <MasterPageHeader
-        title="Prospects"
+        title={t('master.prospects.list.title')}
         icon={<Building2 className="w-4 h-4" />}
         actions={
           <div className="flex items-center gap-3 flex-wrap">
@@ -440,21 +479,21 @@ export function ProspectsView() {
               <Sparkles className="w-5 h-5" />
               {t('master.prospects.actions.aiEnrich')}
             </button>
-            <button onClick={() => setShowAddModal(true)} className="flex items-center gap-2 px-5 py-2.5 sq-cta text-sm font-bold"><Plus className="w-5 h-5" />New Prospect</button>
+            <button onClick={() => setShowAddModal(true)} className="flex items-center gap-2 px-5 py-2.5 sq-cta text-sm font-bold"><Plus className="w-5 h-5" />{t('master.prospects.list.newProspect')}</button>
           </div>
         }
       />
 
       {/* KPI row */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        {[
-          { label: 'Total', count: listTotal, status: undefined },
-          { label: 'High Priority', count: prospects.filter(p => p.priority === 'High').length, status: 'critical' as const },
-          { label: 'Qualified', count: prospects.filter(p => p.status === 'Qualified').length, status: 'success' as const },
-          { label: 'Unassigned', count: prospects.filter(p => !p.assignedTo).length, status: 'watch' as const },
-          { label: 'Converted', count: prospects.filter(p => p.status === 'Converted').length, status: 'success' as const },
-        ].map(k => (
-          <MetricCard key={k.label} label={k.label} value={k.count} status={k.status} />
+        {([
+          { labelKey: 'master.prospects.kpi.total' as const, count: listTotal, status: undefined },
+          { labelKey: 'master.prospects.kpi.highPriority' as const, count: prospects.filter(p => p.priority === 'High').length, status: 'critical' as const },
+          { labelKey: 'master.prospects.kpi.qualified' as const, count: prospects.filter(p => p.status === 'Qualified').length, status: 'success' as const },
+          { labelKey: 'master.prospects.kpi.unassigned' as const, count: prospects.filter(p => !p.assignedTo).length, status: 'watch' as const },
+          { labelKey: 'master.prospects.kpi.converted' as const, count: prospects.filter(p => p.status === 'Converted').length, status: 'success' as const },
+        ]).map(k => (
+          <MetricCard key={k.labelKey} label={t(k.labelKey)} value={k.count} status={k.status} />
         ))}
       </div>
 
@@ -464,16 +503,16 @@ export function ProspectsView() {
           <div className="flex flex-wrap gap-3 flex-1">
             <div className={`flex items-center gap-2 flex-1 min-w-[200px] px-4 py-3 rounded-md border border-border`}>
               <Search className={`w-5 h-5 shrink-0 text-muted-foreground`} />
-              <input type="text" placeholder="Search prospects..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className={`flex-1 bg-transparent outline-none text-sm font-medium bg-muted/50`} />
+              <input type="text" placeholder={t('master.prospects.filter.searchPlaceholder')} value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className={`flex-1 bg-transparent outline-none text-sm font-medium bg-muted/50`} />
             </div>
-            <select value={filterType} onChange={e => setFilterType(e.target.value)} className={`px-4 py-3 rounded-md border text-sm font-bold appearance-none cursor-pointer border-border`}><option value="all">All Types</option>{uniqueTypes.map(t => <option key={t} value={t}>{t}</option>)}</select>
-            <select value={filterCity} onChange={e => setFilterCity(e.target.value)} className={`px-4 py-3 rounded-md border text-sm font-bold appearance-none cursor-pointer border-border`}><option value="all">All Cities</option>{uniqueCities.map(c => <option key={c} value={c}>{c}</option>)}</select>
-            <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} className={`px-4 py-3 rounded-md border text-sm font-bold appearance-none cursor-pointer border-border`}><option value="all">All Status</option>{(['New','Enriched','Ready to Contact','Contacted','Replied','Qualified','Not Interested','Negotiation','Lost','Converted'] as ProspectStatus[]).map(s => <option key={s} value={s}>{s}</option>)}</select>
-            <select value={filterPriority} onChange={e => setFilterPriority(e.target.value)} className={`px-4 py-3 rounded-md border text-sm font-bold appearance-none cursor-pointer border-border`}><option value="all">All Priority</option><option>Low</option><option>Medium</option><option>High</option></select>
+            <select value={filterType} onChange={e => setFilterType(e.target.value)} className={`px-4 py-3 rounded-md border text-sm font-bold appearance-none cursor-pointer border-border`}><option value="all">{t('master.prospects.filter.allTypes')}</option>{uniqueTypes.map(typeLabel => (<option key={typeLabel} value={typeLabel}>{translateProspectUiBusinessTypeLabel(typeLabel, t)}</option>))}</select>
+            <select value={filterCity} onChange={e => setFilterCity(e.target.value)} className={`px-4 py-3 rounded-md border text-sm font-bold appearance-none cursor-pointer border-border`}><option value="all">{t('master.prospects.filter.allCities')}</option>{uniqueCities.map(c => <option key={c} value={c}>{c}</option>)}</select>
+            <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} className={`px-4 py-3 rounded-md border text-sm font-bold appearance-none cursor-pointer border-border`}><option value="all">{t('master.prospects.filter.allStatus')}</option>{FILTER_STATUS_VALUES.map(s => (<option key={s} value={s}>{translateProspectUiStatusLabel(s, t)}</option>))}</select>
+            <select value={filterPriority} onChange={e => setFilterPriority(e.target.value)} className={`px-4 py-3 rounded-md border text-sm font-bold appearance-none cursor-pointer border-border`}><option value="all">{t('master.prospects.filter.allPriority')}</option>{FILTER_PRIORITY_VALUES.map(p => (<option key={p} value={p}>{translateProspectUiPriorityLabel(p, t)}</option>))}</select>
           </div>
           <div className={`flex gap-1 p-1.5 rounded-lg shrink-0 bg-muted`}>
-            <button onClick={() => setViewMode('table')} className={`px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition-all ${viewMode === 'table' ? ('bg-CARD text-foreground shadow-sm ring-1 ring-border') : ('text-muted-foreground hover:text-foreground')}`}><Table2 className="w-4 h-4" />Table</button>
-            <button onClick={() => setViewMode('map')} className={`px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition-all ${viewMode === 'map' ? ('bg-CARD text-foreground shadow-sm ring-1 ring-border') : ('text-muted-foreground hover:text-foreground')}`}><Map className="w-4 h-4" />Map</button>
+            <button onClick={() => setViewMode('table')} className={`px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition-all ${viewMode === 'table' ? ('bg-CARD text-foreground shadow-sm ring-1 ring-border') : ('text-muted-foreground hover:text-foreground')}`}><Table2 className="w-4 h-4" />{t('master.prospects.view.table')}</button>
+            <button onClick={() => setViewMode('map')} className={`px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition-all ${viewMode === 'map' ? ('bg-CARD text-foreground shadow-sm ring-1 ring-border') : ('text-muted-foreground hover:text-foreground')}`}><Map className="w-4 h-4" />{t('master.prospects.view.map')}</button>
           </div>
         </div>
       </div>
@@ -498,38 +537,38 @@ export function ProspectsView() {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead><tr className={`border-b border-border`}>
-                  <th onClick={() => toggleSort('companyName')} className={`${thClass} pl-6`}><span className="flex items-center gap-1">Company <ArrowUpDown className="w-3 h-3" /></span></th>
-                  <th className={thClass}>Type</th>
-                  <th onClick={() => toggleSort('city')} className={thClass}><span className="flex items-center gap-1">City <ArrowUpDown className="w-3 h-3" /></span></th>
-                  <th onClick={() => toggleSort('fleetSizeEstimate')} className={thClass}><span className="flex items-center gap-1">Fleet Est. <ArrowUpDown className="w-3 h-3" /></span></th>
-                  <th className={thClass}>Status</th>
-                  <th className={thClass}>Priority</th>
-                  <th className={thClass}>Assigned</th>
-                  <th className={thClass}>Next Action</th>
+                  <th onClick={() => toggleSort('companyName')} className={`${thClass} pl-6`}><span className="flex items-center gap-1">{t('master.prospects.table.company')} <ArrowUpDown className="w-3 h-3" /></span></th>
+                  <th className={thClass}>{t('master.prospects.table.type')}</th>
+                  <th onClick={() => toggleSort('city')} className={thClass}><span className="flex items-center gap-1">{t('master.prospects.table.city')} <ArrowUpDown className="w-3 h-3" /></span></th>
+                  <th onClick={() => toggleSort('fleetSizeEstimate')} className={thClass}><span className="flex items-center gap-1">{t('master.prospects.table.fleetEst')} <ArrowUpDown className="w-3 h-3" /></span></th>
+                  <th className={thClass}>{t('master.prospects.table.status')}</th>
+                  <th className={thClass}>{t('master.prospects.table.priority')}</th>
+                  <th className={thClass}>{t('master.prospects.table.assigned')}</th>
+                  <th className={thClass}>{t('master.prospects.table.nextAction')}</th>
                 </tr></thead>
                 <tbody>
                   {filtered.map(p => (
                     <tr key={p.id} onClick={() => openProspect(p.id, { drawer: true })} className={`border-b last:border-b-0 transition-colors cursor-pointer border-border hover:bg-muted/50 ${urlProspectValid === p.id ? ('sq-tone-info') : ''}`}>
                       <td className="pl-6 pr-4 py-3.5"><p className={`text-sm font-semibold text-foreground`}>{p.companyName}</p><p className={`text-xs text-muted-foreground`}>{p.email}</p></td>
-                      <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>{p.businessType}</td>
+                      <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>{translateProspectUiBusinessTypeLabel(p.businessType, t)}</td>
                       <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>{p.city}</td>
-                      <td className={`px-4 py-3.5 text-sm font-medium text-foreground`}>{p.fleetSizeEstimate || '—'}</td>
+                      <td className={`px-4 py-3.5 text-sm font-medium text-foreground`}>{p.fleetSizeEstimate || t('master.prospects.common.emptyValue')}</td>
                       <td className="px-4 py-3.5">
                         <StatusChip tone={prospectStatusTone(p.status)} className="!text-[11px]">
-                          {p.status}
+                          {translateProspectUiStatusLabel(p.status, t)}
                         </StatusChip>
                       </td>
                       <td className="px-4 py-3.5">
-                        <PriorityBadge priority={p.priority} className="!text-[11px]" />
+                        <PriorityBadge priority={p.priority} label={translateProspectUiPriorityLabel(p.priority, t)} className="!text-[11px]" />
                       </td>
                       <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>
                         {p.assignedTo || (
                           <StatusChip tone="watch" className="!text-[10px]">
-                            Unassigned
+                            {t('master.prospects.table.unassigned')}
                           </StatusChip>
                         )}
                       </td>
-                      <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>{p.nextAction || '—'}</td>
+                      <td className={`px-4 py-3.5 text-sm text-muted-foreground`}>{p.nextAction || t('master.prospects.common.emptyValue')}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -603,15 +642,15 @@ export function ProspectsView() {
               <div className="flex items-center gap-3 text-[10px] font-semibold">
                 <span className="flex items-center gap-1">
                   <StatusDot tone="critical" />
-                  High
+                  {t('master.prospects.map.legendHigh')}
                 </span>
                 <span className="flex items-center gap-1">
                   <StatusDot tone="watch" />
-                  Medium
+                  {t('master.prospects.map.legendMedium')}
                 </span>
                 <span className="flex items-center gap-1">
                   <StatusDot tone="info" />
-                  Low
+                  {t('master.prospects.map.legendLow')}
                 </span>
               </div>
             </div>
