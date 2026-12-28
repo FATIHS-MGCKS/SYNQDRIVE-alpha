@@ -33,7 +33,7 @@ node architecture/scripts/moi/moi-ledger-render.mjs --write
 bash architecture/scripts/validate-module-registry.sh
 ```
 
-Reconcile admission: [`c24f415d-5345-4948-8bd9-98f323cb5a70.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/c24f415d-5345-4948-8bd9-98f323cb5a70.json) (`ledger_base_sha` = `0e9e26ce42e9f821193be2388e0ee4bf48390edd`; `target_pull_request` = this PR).
+Reconcile admission: [`c24f415d-5345-4948-8bd9-98f323cb5a70.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/c24f415d-5345-4948-8bd9-98f323cb5a70.json) (`ledger_base_sha` = `0e9e26ce42e9f821193be2388e0ee4bf48390edd`, `target_pull_request` = [#2948](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2948)).
 
 ## Independent review
 
