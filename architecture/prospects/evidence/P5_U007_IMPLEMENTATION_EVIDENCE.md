@@ -42,4 +42,11 @@ Reconcile admission: [`0fb2b4eb-1797-4bd2-aed0-7eb0b92ff2c4.json`](../../platfor
 
 ## i18n
 
-New/changed keys: `master.prospects.map.missingToken`, `unlocatedTitle`, `unlocatedDescription`, `locatedSummary` — all nine official locales. No `...en` spread.
+New/changed keys: `master.prospects.map.missingToken`, `unlocatedTitle`, `unlocatedDescription`, `locatedSummary` — all nine official locales. No `...en` spread. **`hardcoded-copy-inventory.json` not committed** (U006 pattern; local `i18n:check` may refresh inventory without committing).
+
+## Remediation (Grok 4.7 rr1 FAIL @ `34d76ae33`)
+
+| Finding | Fix |
+|---------|-----|
+| IR-P5007-I18N-AUTH-001 / IR-P5007-T2-001 | Restored `frontend/src/i18n/hardcoded-copy-inventory.json` to exact `main@22383e3b` blob; map strings remain in `translations/master.prospects.*` only |
+| IR-P5007-CI-001 | Re-run `npm run i18n:check` post-restore; push new HEAD for exact-head CI |
