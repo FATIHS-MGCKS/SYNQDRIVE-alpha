@@ -1,4 +1,4 @@
-import { Building2, Search, Plus, Upload, Sparkles, MapPin, Table2, Map, ArrowUpDown } from 'lucide-react';
+import { Building2, Search, Plus, Upload, Sparkles, Table2, Map, ArrowUpDown } from 'lucide-react';
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   MetricCard,
@@ -39,8 +39,14 @@ import {
   translateProspectUiPriorityLabel,
   translateProspectUiStatusLabel,
 } from '../../lib/prospects-i18n';
+import { isValidCoord } from '../../lib/geospatial';
+import {
+  ProspectsGeographicMap,
+  type ProspectMapPin,
+} from './ProspectsGeographicMap';
 
 const LIST_PAGE_SIZE = 20;
+const MAP_LIST_LIMIT = 100;
 
 const ADD_BUSINESS_TYPE_VALUES = [
   'Taxi Company',
@@ -63,11 +69,6 @@ const LABEL = 'block text-xs font-semibold uppercase tracking-wider mb-1.5 text-
 const HEAD = 'text-xs font-semibold uppercase tracking-wider text-muted-foreground';
 const TAB_BAR = 'sq-tab-bar flex gap-1 p-1 rounded-md overflow-x-auto w-fit';
 
-function mapPinToneClass(priority: ProspectPriority): string {
-  if (priority === 'High') return 'text-[color:var(--status-critical)] fill-[color:var(--status-critical)]';
-  if (priority === 'Medium') return 'text-[color:var(--status-watch)] fill-[color:var(--status-watch)]';
-  return 'text-[color:var(--status-info)] fill-[color:var(--status-info)]';
-}
 type ProspectStatus =
   | 'New'
   | 'Enriched'
@@ -136,8 +137,8 @@ interface Prospect {
     useCase: string;
     outreachAngle: string;
   };
-  lat: number;
-  lng: number;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 function readProspectsUrlState(): {
@@ -183,8 +184,14 @@ function mapListItemToProspect(dto: ProspectListItemDto): Prospect {
       useCase: '',
       outreachAngle: '',
     },
-    lat: 51,
-    lng: 7,
+    latitude:
+      dto.primaryLatitude != null && isValidCoord(dto.primaryLatitude, dto.primaryLongitude ?? null)
+        ? dto.primaryLatitude
+        : null,
+    longitude:
+      dto.primaryLongitude != null && isValidCoord(dto.primaryLatitude ?? null, dto.primaryLongitude)
+        ? dto.primaryLongitude
+        : null,
   };
 }
 
@@ -198,6 +205,9 @@ export function ProspectsView() {
   const [detailDto, setDetailDto] = useState<ProspectDetailDto | null>(null);
   const [detailError, setDetailError] = useState<string | undefined>();
   const [prospects, setProspects] = useState<Prospect[]>([]);
+  const [mapProspects, setMapProspects] = useState<Prospect[]>([]);
+  const [mapLoading, setMapLoading] = useState(false);
+  const [mapLoadError, setMapLoadError] = useState(false);
   const [listLoading, setListLoading] = useState(true);
   const [listLoadError, setListLoadError] = useState(false);
   const [listTotal, setListTotal] = useState(0);
@@ -244,9 +254,37 @@ export function ProspectsView() {
     }
   }, [filterPriority, filterStatus, filterType, listPage, searchQuery, t]);
 
+  const loadMapProspects = useCallback(async () => {
+    setMapLoading(true);
+    setMapLoadError(false);
+    try {
+      const statusParam = isClientOnlyProspectStatusFilter(filterStatus)
+        ? undefined
+        : parseProspectStatusFilter(filterStatus);
+      const res = await api.prospects.listPaginated({
+        page: 1,
+        limit: MAP_LIST_LIMIT,
+        search: searchQuery.trim() || undefined,
+        status: statusParam,
+        priority: parseProspectPriorityFilter(filterPriority),
+        businessType: parseProspectBusinessTypeFilter(filterType),
+      });
+      setMapProspects(res.data.map(mapListItemToProspect));
+    } catch {
+      setMapLoadError(true);
+      toast.error(t('master.prospects.load.listError'));
+    } finally {
+      setMapLoading(false);
+    }
+  }, [filterPriority, filterStatus, filterType, searchQuery, t]);
+
   useEffect(() => {
     void loadProspects();
   }, [loadProspects]);
+
+  useEffect(() => {
+    if (viewMode === 'map') void loadMapProspects();
+  }, [viewMode, loadMapProspects]);
 
   const urlProspectValid =
     urlProspectRaw && isValidProspectId(urlProspectRaw) ? urlProspectRaw : null;
@@ -358,6 +396,50 @@ export function ProspectsView() {
     return result;
   }, [prospects, searchQuery, filterType, filterCity, filterStatus, filterPriority, filterSource, sortField, sortDir]);
 
+  const mapFilteredResolved = useMemo(() => {
+    return mapProspects.filter(p => {
+      const q = searchQuery.toLowerCase();
+      const matchesSearch =
+        !q ||
+        p.companyName.toLowerCase().includes(q) ||
+        p.city.toLowerCase().includes(q) ||
+        p.email.toLowerCase().includes(q) ||
+        p.businessType.toLowerCase().includes(q);
+      const matchesClientStatus =
+        filterStatus === 'all' ||
+        !isClientOnlyProspectStatusFilter(filterStatus) ||
+        p.status === filterStatus;
+      return (
+        matchesSearch &&
+        (filterType === 'all' || p.businessType === filterType) &&
+        (filterCity === 'all' || p.city === filterCity) &&
+        matchesClientStatus &&
+        (filterPriority === 'all' || p.priority === filterPriority) &&
+        (filterSource === 'all' || p.source === filterSource)
+      );
+    });
+  }, [
+    mapProspects,
+    searchQuery,
+    filterType,
+    filterCity,
+    filterStatus,
+    filterPriority,
+    filterSource,
+  ]);
+
+  const mapPins = useMemo((): ProspectMapPin[] => {
+    return mapFilteredResolved
+      .filter((p) => isValidCoord(p.latitude, p.longitude))
+      .map((p) => ({
+        id: p.id,
+        companyName: p.companyName,
+        latitude: p.latitude as number,
+        longitude: p.longitude as number,
+        priority: p.priority,
+      }));
+  }, [mapFilteredResolved]);
+
   const toggleSort = (field: string) => {
     if (sortField === field) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
     else { setSortField(field); setSortDir('asc'); }
@@ -376,7 +458,8 @@ export function ProspectsView() {
         by: t('master.prospects.add.activityByYou'),
       }],
       aiSummary: { category: addForm.businessType, productFit: pendingAi, useCase: pendingAi, outreachAngle: pendingAi },
-      lat: 51 + Math.random() * 3, lng: 8 + Math.random() * 6,
+      latitude: null,
+      longitude: null,
     };
     setProspects(prev => [np, ...prev]);
     setShowAddModal(false);
@@ -612,49 +695,59 @@ export function ProspectsView() {
 
       {/* MAP VIEW */}
       {viewMode === 'map' && (
-        <div className={`${CARD} p-4`}>
-          <div className={`relative w-full h-[500px] rounded-lg overflow-hidden bg-muted`}>
-            {/* Simplified map representation */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="relative w-full h-full">
-                {/* Germany outline placeholder */}
-                <div className={`absolute inset-4 rounded-lg border-2 border-dashed border-border`} />
-                {/* City pins */}
-                {filtered.map(p => {
-                  const x = ((p.lng - 6) / 8) * 80 + 10;
-                  const y = (1 - (p.lat - 48) / 6) * 80 + 10;
-                  return (
-                    <button key={p.id} onClick={() => openProspect(p.id, { drawer: true })}
-                      className="absolute group" style={{ left: `${x}%`, top: `${y}%`, transform: 'translate(-50%, -100%)' }}>
-                      <div className={`relative ${urlProspectValid === p.id ? 'scale-125' : 'hover:scale-110'} transition-transform`}>
-                        <MapPin className={`h-7 w-7 drop-shadow-lg ${mapPinToneClass(p.priority)}`} />
-                      </div>
-                      <div className={`absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-1 rounded-lg text-[10px] font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-lg bg-muted/50`}>
-                        {p.companyName}
-                      </div>
-                    </button>
-                  );
-                })}
+        <div className={`${CARD} p-4 space-y-3`}>
+          {mapLoading && <MasterLoadingState variant="card" className="h-24" />}
+          {!mapLoading && mapLoadError && (
+            <MasterErrorState
+              title={t('master.prospects.load.listError')}
+              onRetry={() => void loadMapProspects()}
+            />
+          )}
+          {!mapLoading && !mapLoadError && mapFilteredResolved.length > 0 && mapPins.length === 0 && (
+            <EmptyState
+              title={t('master.prospects.map.unlocatedTitle')}
+              description={t('master.prospects.map.unlocatedDescription')}
+            />
+          )}
+          {!mapLoading && !mapLoadError && mapFilteredResolved.length === 0 && (
+            <EmptyState
+              title={t('master.prospects.load.emptyTitle')}
+              description={t('master.prospects.load.emptyDescription')}
+            />
+          )}
+          {!mapLoading && !mapLoadError && mapPins.length > 0 && (
+            <p className="text-xs text-muted-foreground">
+              {t('master.prospects.map.locatedSummary', {
+                located: mapPins.length,
+                total: mapFilteredResolved.length,
+              })}
+            </p>
+          )}
+          {!mapLoading && !mapLoadError && mapPins.length > 0 && (
+            <div className={`relative w-full h-[500px] rounded-lg overflow-hidden bg-muted`}>
+              <ProspectsGeographicMap
+                pins={mapPins}
+                selectedId={urlProspectValid}
+                onSelectPin={(id) => openProspect(id, { drawer: true })}
+              />
+              <div className={`absolute bottom-4 left-4 px-3 py-2 rounded-xl backdrop-blur-sm bg-muted/50 pointer-events-none`}>
+                <div className="flex items-center gap-3 text-[10px] font-semibold">
+                  <span className="flex items-center gap-1">
+                    <StatusDot tone="critical" />
+                    {t('master.prospects.map.legendHigh')}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <StatusDot tone="watch" />
+                    {t('master.prospects.map.legendMedium')}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <StatusDot tone="info" />
+                    {t('master.prospects.map.legendLow')}
+                  </span>
+                </div>
               </div>
             </div>
-            {/* Legend */}
-            <div className={`absolute bottom-4 left-4 px-3 py-2 rounded-xl backdrop-blur-sm bg-muted/50`}>
-              <div className="flex items-center gap-3 text-[10px] font-semibold">
-                <span className="flex items-center gap-1">
-                  <StatusDot tone="critical" />
-                  {t('master.prospects.map.legendHigh')}
-                </span>
-                <span className="flex items-center gap-1">
-                  <StatusDot tone="watch" />
-                  {t('master.prospects.map.legendMedium')}
-                </span>
-                <span className="flex items-center gap-1">
-                  <StatusDot tone="info" />
-                  {t('master.prospects.map.legendLow')}
-                </span>
-              </div>
-            </div>
-          </div>
+          )}
         </div>
       )}
 

@@ -87,6 +87,11 @@ export const masterProspectsPl = {
   'master.prospects.map.legendHigh': 'Wysoki',
   'master.prospects.map.legendMedium': 'Średni',
   'master.prospects.map.legendLow': 'Niski',
+  'master.prospects.map.missingToken': 'Mapa jest niedostępna, ponieważ token dostępu Mapbox nie jest skonfigurowany w tym środowisku.',
+  'master.prospects.map.unlocatedTitle': 'Brak współrzędnych mapy',
+  'master.prospects.map.unlocatedDescription':
+    'Żaden z odfiltrowanych kontaktów nie ma zapisanej szerokości i długości geograficznej w lokalizacji głównej. Współrzędne pojawią się po geokodowaniu lub ręcznym wpisie lokalizacji.',
+  'master.prospects.map.locatedSummary': 'Wyświetlono {located} z {total} odfiltrowanych kontaktów ze współrzędnymi (do {located} pinezek).',
   'master.prospects.common.emptyValue': '—',
   'master.prospects.add.title': 'Dodaj kontakt',
   'master.prospects.add.cancel': 'Anuluj',

@@ -27,8 +27,20 @@ export class ProspectListItemDto {
   lastContactedAt?: Date | null;
   createdAt!: Date;
   updatedAt!: Date;
+  /** Primary `ProspectLocation` projection for map list mode (no fabricated coords). */
+  primaryLatitude?: number | null;
+  primaryLongitude?: number | null;
 
   static fromProspect(row: Prospect): ProspectListItemDto {
+    return ProspectListItemDto.fromProspectWithPrimaryLocation(row);
+  }
+
+  static fromProspectWithPrimaryLocation(
+    row: Prospect & { locations?: Pick<ProspectLocation, 'latitude' | 'longitude'>[] },
+  ): ProspectListItemDto {
+    const primary = row.locations?.[0];
+    const lat = primary?.latitude ?? null;
+    const lng = primary?.longitude ?? null;
     return {
       id: row.id,
       companyName: row.companyName,
@@ -43,6 +55,8 @@ export class ProspectListItemDto {
       lastContactedAt: row.lastContactedAt,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
+      primaryLatitude: lat,
+      primaryLongitude: lng,
     };
   }
 }

@@ -87,6 +87,11 @@ export const masterProspectsTr = {
   'master.prospects.map.legendHigh': 'Yüksek',
   'master.prospects.map.legendMedium': 'Orta',
   'master.prospects.map.legendLow': 'Düşük',
+  'master.prospects.map.missingToken': 'Bu ortam için Mapbox erişim jetonu yapılandırılmadığından harita kullanılamıyor.',
+  'master.prospects.map.unlocatedTitle': 'Henüz harita koordinatı yok',
+  'master.prospects.map.unlocatedDescription':
+    'Filtrelenen potansiyel müşterilerin hiçbirinde birincil konumda kayıtlı enlem ve boylam yok. Koordinatlar geokodlama veya manuel girişten sonra görünür.',
+  'master.prospects.map.locatedSummary': 'Koordinatı olan {total} filtrelenmiş kayıttan {located} tanesi gösteriliyor (en fazla {located} pin).',
   'master.prospects.common.emptyValue': '—',
   'master.prospects.add.title': 'Potansiyel ekle',
   'master.prospects.add.cancel': 'İptal',

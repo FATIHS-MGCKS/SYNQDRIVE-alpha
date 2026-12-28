@@ -87,6 +87,11 @@ export const masterProspectsCs = {
   'master.prospects.map.legendHigh': 'Vysoká',
   'master.prospects.map.legendMedium': 'Střední',
   'master.prospects.map.legendLow': 'Nízká',
+  'master.prospects.map.missingToken': 'Mapa není k dispozici, protože pro toto prostředí není nakonfigurován přístupový token Mapbox.',
+  'master.prospects.map.unlocatedTitle': 'Zatím žádné souřadnice na mapě',
+  'master.prospects.map.unlocatedDescription':
+    'Žádný z filtrovaných kontaktů nemá uloženou zeměpisnou šířku a délku u primární lokality. Souřadnice se zobrazí po geokódování nebo ručním zadání.',
+  'master.prospects.map.locatedSummary': 'Zobrazeno {located} z {total} filtrovaných kontaktů se souřadnicemi (až {located} pinů).',
   'master.prospects.common.emptyValue': '—',
   'master.prospects.add.title': 'Přidat kontakt',
   'master.prospects.add.cancel': 'Zrušit',

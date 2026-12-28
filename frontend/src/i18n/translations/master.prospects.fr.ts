@@ -87,6 +87,11 @@ export const masterProspectsFr = {
   'master.prospects.map.legendHigh': 'Élevée',
   'master.prospects.map.legendMedium': 'Moyenne',
   'master.prospects.map.legendLow': 'Faible',
+  'master.prospects.map.missingToken': 'La carte est indisponible car le jeton d’accès Mapbox n’est pas configuré pour cet environnement.',
+  'master.prospects.map.unlocatedTitle': 'Pas encore de coordonnées carte',
+  'master.prospects.map.unlocatedDescription':
+    'Aucun prospect filtré n’a de latitude et longitude enregistrées sur le site principal. Les coordonnées apparaissent après géocodage ou saisie manuelle.',
+  'master.prospects.map.locatedSummary': '{located} prospect(s) filtré(s) sur {total} avec coordonnées (jusqu’à {located} repères).',
   'master.prospects.common.emptyValue': '—',
   'master.prospects.add.title': 'Ajouter un prospect',
   'master.prospects.add.cancel': 'Annuler',

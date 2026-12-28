@@ -26,6 +26,9 @@ export interface ProspectListItemDto {
   lastContactedAt?: string | null;
   createdAt: string;
   updatedAt: string;
+  /** Primary location projection from `ProspectLocation` (map list mode). */
+  primaryLatitude?: number | null;
+  primaryLongitude?: number | null;
 }
 
 /** Detail aggregate — mirrors backend ProspectDetailDto (PRS-U-P3-003 / P5-002 UI). */

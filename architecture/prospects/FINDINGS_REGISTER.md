@@ -259,10 +259,10 @@
 | Field | Value |
 |-------|-------|
 | Category | Geospatial |
-| Current behavior | Map uses random/generated lat/lng — not geocoded addresses. |
-| Evidence | `ProspectsView.tsx` L159, L296+ |
-| DB | No lat/lng on `Prospect` |
-| Remediation | Geocode pipeline or remove map until coords stored |
+| Current behavior | **Remediated (P5-007):** map pins use API `primaryLatitude`/`primaryLongitude` from `ProspectLocation`; no fabricated coords. Async geocode pipeline remains **U-P5-008**. |
+| Evidence | `ProspectsGeographicMap.tsx`, `ProspectsView.tsx`, `ProspectListItemDto` |
+| DB | Coords on `ProspectLocation` (not flat `Prospect`) |
+| Remediation | **Done** for map display; geocode on address change deferred U-P5-008 |
 | Owner decision | PRS-OD-003 |
 | Regression | Map pins match geocoded fixtures |
 
