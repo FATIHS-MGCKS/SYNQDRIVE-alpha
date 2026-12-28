@@ -41,7 +41,7 @@ export const FALLBACK_ENTRIES: ChangelogEntry[] = [
     title: 'PRS-U-P5-008 — Prospect geocode plumbing (OP-014, default OFF)',
     summary: [
       'BullMQ queue prospects.geocode + Redis cache plumbing for ProspectLocation geocode (OP-014).',
-      'Pipeline inactive unless PRS_GEOCODE_WORKER_ENABLED and PRS_GEOCODE_STORAGE_COMPATIBLE_AUTHORIZED are both explicit true (Owner HOLD; no active Mapbox/cache/DB geocode I/O by default).',
+      'Pipeline inactive by default: dual env authorization plus storage-compatible endpoint check (temporary mapbox.places in code keeps pipeline off even if env flags are true; Owner HOLD).',
       'When armed per Owner-authorized storage-compatible plan only: 30d Redis TTL, enqueue on location CRUD + CSV admit; manual pins preserved.',
       'Folded post-#2947 ledger/MOI (U007-MERGED, U008 IN_PROGRESS).',
     ],

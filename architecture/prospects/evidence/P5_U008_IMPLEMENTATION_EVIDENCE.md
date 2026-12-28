@@ -14,7 +14,7 @@
 | Item | Detail |
 |------|--------|
 | Geocode plumbing | BullMQ `prospects.geocode` + producer/processor wired; **default disabled** (dual gate: both env flags unset → **false**) |
-| Dual gate | `pipelineEnabled` only when `PRS_GEOCODE_WORKER_ENABLED=true` **and** `PRS_GEOCODE_STORAGE_COMPATIBLE_AUTHORIZED=true` (explicit `true` each; fail-closed) |
+| Dual gate | `pipelineEnabled` only when both env flags explicit `true` **and** `endpointStorageCompatible` (`isStorageCompatibleGeocodeEndpoint` on configured base; temporary `mapbox.places` → false) |
 | While disabled | Producer/processor/service/cache short-circuit before Prisma geocode writes (incl. CSV `enqueuePrimaryLocationForProspect` before `findFirst`), Redis, Mapbox, or `queue.add`; location CRUD + CSV import unchanged vs `main` |
 | When explicitly enabled | Mapbox temporary forward geocode + Redis TTL 30d + persistence — **requires Owner-authorized storage-compatible Mapbox plan** (not activated in this PR; Owner HOLD 2026-12-28) |
 | Licensing note | Current util uses `mapbox.places` (temporary). Storing/caching results + background enqueue is **not** authorized under temporary terms — enablement gate documents permanent-plan requirement only |
@@ -78,3 +78,11 @@ Reconcile admission: [`c24f415d-5345-4948-8bd9-98f323cb5a70.json`](../../platfor
 | Worker-only true | Pipeline remains off; tests prove zero I/O |
 | Stale copy | `ChangesView` FALLBACK_ENTRIES + `.env.example` document default-OFF dual gate |
 | §30.7 / merge | **Not by implementer** — await coordinator Grok rr4 + §30.7 (`owner_hold_remains`, `merge_ready: false`) |
+
+## Owner directive — endpoint-aware storage (2026-12-28)
+
+| Requirement | Implementation |
+|-------------|----------------|
+| Endpoint export | `prospectForwardGeocodeEndpointBase`, `isStorageCompatibleGeocodeEndpoint` in `prospect-forward-geocode.util.ts` |
+| Config | `endpointStorageCompatible` gates `pipelineEnabled` / `cacheEnabled` with env flags |
+| Binding | Temporary `mapbox.places` → pipeline off even when both env flags `true`; regression test in `prospect-geocode.config.spec.ts` |

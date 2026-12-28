@@ -1,4 +1,8 @@
 import { registerAs } from '@nestjs/config';
+import {
+  isStorageCompatibleGeocodeEndpoint,
+  prospectForwardGeocodeEndpointBase,
+} from '@modules/prospects/geocode/prospect-forward-geocode.util';
 
 const SECONDS_PER_DAY = 86_400;
 
@@ -20,7 +24,11 @@ export default registerAs('prospectGeocode', () => {
   const storageCompatibleAuthorized = envExplicitTrue(
     'PRS_GEOCODE_STORAGE_COMPATIBLE_AUTHORIZED',
   );
-  const pipelineEnabled = workerEnabled && storageCompatibleAuthorized;
+  const endpointStorageCompatible = isStorageCompatibleGeocodeEndpoint(
+    prospectForwardGeocodeEndpointBase(),
+  );
+  const pipelineEnabled =
+    workerEnabled && storageCompatibleAuthorized && endpointStorageCompatible;
   const ttlDays = intEnv('PRS_GEOCODE_CACHE_TTL_DAYS', 30);
   const cacheExplicitlyDisabled =
     (process.env.PRS_GEOCODE_CACHE_ENABLED ?? '').trim().toLowerCase() === 'false';
@@ -29,6 +37,7 @@ export default registerAs('prospectGeocode', () => {
   return {
     workerEnabled,
     storageCompatibleAuthorized,
+    endpointStorageCompatible,
     pipelineEnabled,
     cacheEnabled,
     cacheTtlSeconds: cacheEnabled ? ttlDays * SECONDS_PER_DAY : 0,

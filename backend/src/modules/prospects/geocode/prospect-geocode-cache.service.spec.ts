@@ -6,6 +6,7 @@ describe('ProspectGeocodeCacheService', () => {
   const pipelineOn = {
     workerEnabled: true,
     storageCompatibleAuthorized: true,
+    endpointStorageCompatible: true,
     pipelineEnabled: true,
     jobAttempts: 3,
   };

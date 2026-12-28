@@ -18,6 +18,7 @@ describe('ProspectGeocodeService', () => {
       {
         workerEnabled: false,
         storageCompatibleAuthorized: false,
+        endpointStorageCompatible: false,
         pipelineEnabled: false,
         cacheEnabled: false,
         cacheTtlSeconds: 0,

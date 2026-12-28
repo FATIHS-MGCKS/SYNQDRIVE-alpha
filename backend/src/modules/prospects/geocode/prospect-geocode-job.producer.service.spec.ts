@@ -7,6 +7,7 @@ describe('ProspectGeocodeJobProducerService', () => {
     cacheTtlSeconds: 2_592_000,
     workerEnabled: true,
     storageCompatibleAuthorized: true,
+    endpointStorageCompatible: true,
     pipelineEnabled: true,
     jobAttempts: 3,
   };
