@@ -1,5 +1,7 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { ConfigType } from '@nestjs/config';
 import { ProspectGeocodeSource } from '@prisma/client';
+import prospectGeocodeConfig from '@config/prospect-geocode.config';
 import { PrismaService } from '@shared/database/prisma.service';
 import { mapboxAccessToken } from '../../stations/station-geocode.util';
 import { prospectGeocodeAddressRevision } from './prospect-geocode-address.util';
@@ -21,9 +23,13 @@ export class ProspectGeocodeService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cache: ProspectGeocodeCacheService,
+    @Inject(prospectGeocodeConfig.KEY)
+    private readonly config: ConfigType<typeof prospectGeocodeConfig>,
   ) {}
 
   async processJob(data: ProspectGeocodeJobData): Promise<void> {
+    if (!this.config.workerEnabled) return;
+
     const location = await this.prisma.prospectLocation.findFirst({
       where: { id: data.locationId, prospectId: data.prospectId },
     });

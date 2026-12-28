@@ -42,6 +42,8 @@ export class ProspectGeocodeJobProducerService {
   }
 
   async enqueueForLocation(prospectId: string, locationId: string): Promise<void> {
+    if (!this.config.workerEnabled) return;
+
     const location = await this.prisma.prospectLocation.findFirst({
       where: { id: locationId, prospectId },
     });

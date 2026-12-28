@@ -16,7 +16,11 @@ export class ProspectGeocodeCacheService {
   ) {}
 
   isCacheEnabled(): boolean {
-    return this.config.cacheEnabled && this.config.cacheTtlSeconds > 0;
+    return (
+      this.config.workerEnabled &&
+      this.config.cacheEnabled &&
+      this.config.cacheTtlSeconds > 0
+    );
   }
 
   cacheTtlSeconds(): number {

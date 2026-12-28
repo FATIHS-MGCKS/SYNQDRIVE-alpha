@@ -2,6 +2,31 @@ import { ProspectGeocodeSource } from '@prisma/client';
 import { ProspectGeocodeJobProducerService } from './prospect-geocode-job.producer.service';
 
 describe('ProspectGeocodeJobProducerService', () => {
+  const enabledConfig = {
+    cacheEnabled: true,
+    cacheTtlSeconds: 2_592_000,
+    workerEnabled: true,
+    jobAttempts: 3,
+  };
+
+  it('enqueueForLocation is a no-op when worker pipeline disabled', async () => {
+    const prisma = {
+      prospectLocation: {
+        findFirst: jest.fn(),
+        update: jest.fn(),
+      },
+    };
+    const queue = { add: jest.fn(), getJob: jest.fn() };
+    const service = new ProspectGeocodeJobProducerService(
+      prisma as never,
+      queue as never,
+      { ...enabledConfig, workerEnabled: false },
+    );
+    await service.enqueueForLocation('p1', 'loc1');
+    expect(prisma.prospectLocation.findFirst).not.toHaveBeenCalled();
+    expect(queue.add).not.toHaveBeenCalled();
+  });
+
   it('buildJobId is colon-free for BullMQ', () => {
     const id = ProspectGeocodeJobProducerService.buildJobId(
       'p1',
@@ -34,7 +59,7 @@ describe('ProspectGeocodeJobProducerService', () => {
     const service = new ProspectGeocodeJobProducerService(
       prisma as never,
       queue as never,
-      { cacheEnabled: true, cacheTtlSeconds: 2_592_000, workerEnabled: true, jobAttempts: 3 },
+      enabledConfig,
     );
     await service.enqueueForLocation('p1', 'loc1');
     expect(queue.add).not.toHaveBeenCalled();
@@ -68,7 +93,7 @@ describe('ProspectGeocodeJobProducerService', () => {
     const service = new ProspectGeocodeJobProducerService(
       prisma as never,
       queue as never,
-      { cacheEnabled: true, cacheTtlSeconds: 2_592_000, workerEnabled: true, jobAttempts: 3 },
+      enabledConfig,
     );
     await service.enqueueForLocation('p1', 'loc1');
     expect(queue.add).not.toHaveBeenCalled();

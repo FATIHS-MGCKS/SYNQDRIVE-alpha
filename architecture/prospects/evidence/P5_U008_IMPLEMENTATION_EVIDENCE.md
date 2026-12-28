@@ -13,11 +13,10 @@
 
 | Item | Detail |
 |------|--------|
-| Async geocode | BullMQ queue `prospects.geocode` + `ProspectGeocodeProcessor`; stable `jobId` from `prospectId` + `locationId` + address revision |
-| Mapbox forward geocode | Reuses `station-geocode.util` token/country filter + stations relevance floor (≥ 0.5); **no fabricated** coordinates |
-| Redis cache | Platform-global key `prs:geocode:v1:{addressRevision}`; **TTL default 30d** (`PRS_GEOCODE_CACHE_TTL_DAYS`); `PRS_GEOCODE_CACHE_ENABLED=false` or TTL ≤ 0 → always re-fetch (OP-014) |
-| Triggers | Admin location create/update; research CSV import confirm admitted rows (primary location) |
-| Persistence | Sets `MAPBOX` source, accuracy string, `verifiedAt`; failures set `unlocatedReason` codes; manual pin with coords preserved |
+| Geocode plumbing | BullMQ `prospects.geocode` + producer/processor wired; **default disabled** (`PRS_GEOCODE_WORKER_ENABLED` unset → **false**) |
+| While disabled | Producer/processor/service short-circuit before Prisma geocode writes, Redis, Mapbox, or `queue.add`; location CRUD + CSV import unchanged vs `main` |
+| When explicitly enabled | Mapbox temporary forward geocode + Redis TTL 30d + persistence — **requires Owner-authorized storage-compatible Mapbox plan** (not activated in this PR; Owner HOLD 2026-12-28) |
+| Licensing note | Current util uses `mapbox.places` (temporary). Storing/caching results + background enqueue is **not** authorized under temporary terms — enablement gate documents permanent-plan requirement only |
 | Folded reconciliation (#2947 post-merge) | Local ledger `PRS-P5-U007-MERGED` + `PRS-P5-U008` IN_PROGRESS; U007 evidence MERGED attestation; MOI fragments + MCE reconcile admission |
 
 ## Out of scope
@@ -49,3 +48,22 @@ Reconcile admission: [`c24f415d-5345-4948-8bd9-98f323cb5a70.json`](../../platfor
 |---------|-----|
 | Nest `WorkersModule` boot — `ProspectGeocodeProcessor` missing `CONFIGURATION(prospectGeocode)` | `ConfigModule.forFeature(prospectGeocodeConfig)` on `WorkersModule` imports (processor runs in worker app context) |
 | Duplicate stable `jobId` re-enqueue cleared coords before noop `queue.add` | `getJob` guard skips clear/add for waiting/active/completed jobs; failed jobs removed then re-enqueued; duplicate-add errors swallowed without coordinate wipe |
+
+## Remediation (Owner HOLD 2026-12-28 — Mapbox licensing)
+
+| Requirement | Implementation |
+|-------------|----------------|
+| Default OFF | `PRS_GEOCODE_WORKER_ENABLED` explicit `true` only; cache armed only when worker armed |
+| Disabled path zero I/O | `ProspectGeocodeJobProducerService.enqueue*` returns before Prisma/queue; `ProspectGeocodeService.processJob` + cache + processor guarded |
+| No merge / void §30.7 | **Owner HOLD** on #2948 — prior §30.7 on `a772b9a7…` void for merge; coordinator fresh Grok + §30.7 for Supervisor→Owner only |
+
+## Implementer attestation (Owner HOLD remediation)
+
+| Field | Value |
+|-------|-------|
+| Attested at | 2026-12-28 (Europe/Berlin) |
+| Implementer | `bc-dd54b18d-4c9c-5126-8c9c-2e2f2fd27f84` |
+| Prior certified HEAD | `a772b9a7e9339535c1b6402c3cf056fec547fbe4` (void for merge per Owner HOLD) |
+| Remediation | Default-off pipeline; licensing documented in OP-014 + this evidence |
+| §30.7 | **Not posted** by implementer (coordinator only) |
+| Merge | **Not authorized** (Owner HOLD) |
