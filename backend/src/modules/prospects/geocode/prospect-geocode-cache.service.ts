@@ -17,7 +17,7 @@ export class ProspectGeocodeCacheService {
 
   isCacheEnabled(): boolean {
     return (
-      this.config.workerEnabled &&
+      this.config.pipelineEnabled &&
       this.config.cacheEnabled &&
       this.config.cacheTtlSeconds > 0
     );

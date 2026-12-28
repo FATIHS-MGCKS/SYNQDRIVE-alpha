@@ -40,7 +40,7 @@
 | PRS-OP-007 | 10 MiB / 500 rows | HTTP 413 |
 | PRS-OP-008 | See [LEAD_SCORING_CONTRACT.md](LEAD_SCORING_CONTRACT.md) v1.1.0 weights | Score job no-op |
 | PRS-OP-013 | Permission slugs per [SECURITY_COMPLIANCE_CONTRACT.md](SECURITY_COMPLIANCE_CONTRACT.md) | IAM coordination PR |
-| PRS-OP-014 | Geocode cache TTL 30d when pipeline armed (`PRS_GEOCODE_WORKER_ENABLED=true` **only**; `PRS_GEOCODE_CACHE_TTL_DAYS` default 30) | **Default OFF** — no Mapbox/Redis/Prisma geocode writes/enqueue unless explicitly enabled. Enabling requires **Owner-authorized storage-compatible Mapbox (permanent geocoding) plan** — temporary `mapbox.places` + Redis/DB persistence **not** licensed for production use (Owner HOLD 2026-12-28). Code path present P5-U008; **not active** until Owner admits compatible plan. |
+| PRS-OP-014 | Geocode cache TTL 30d when pipeline armed (`PRS_GEOCODE_CACHE_TTL_DAYS` default 30) | **Default OFF (dual gate)** — pipeline runs only when **`PRS_GEOCODE_WORKER_ENABLED=true` AND `PRS_GEOCODE_STORAGE_COMPATIBLE_AUTHORIZED=true`** (explicit `true` each). Otherwise zero Mapbox/Redis/Prisma geocode writes/enqueue (incl. CSV import primary lookup). Enabling requires **Owner-authorized storage-compatible Mapbox plan** — temporary `mapbox.places` + Redis/DB persistence **not** licensed (Owner HOLD 2026-12-28). No permanent endpoint activation in repo. |
 
 ## External module dependency (open)
 

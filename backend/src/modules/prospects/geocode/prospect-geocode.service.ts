@@ -28,7 +28,7 @@ export class ProspectGeocodeService {
   ) {}
 
   async processJob(data: ProspectGeocodeJobData): Promise<void> {
-    if (!this.config.workerEnabled) return;
+    if (!this.config.pipelineEnabled) return;
 
     const location = await this.prisma.prospectLocation.findFirst({
       where: { id: data.locationId, prospectId: data.prospectId },

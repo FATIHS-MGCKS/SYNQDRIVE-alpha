@@ -6,10 +6,12 @@ describe('ProspectGeocodeJobProducerService', () => {
     cacheEnabled: true,
     cacheTtlSeconds: 2_592_000,
     workerEnabled: true,
+    storageCompatibleAuthorized: true,
+    pipelineEnabled: true,
     jobAttempts: 3,
   };
 
-  it('enqueueForLocation is a no-op when worker pipeline disabled', async () => {
+  it('enqueueForLocation is a no-op when pipeline disabled', async () => {
     const prisma = {
       prospectLocation: {
         findFirst: jest.fn(),
@@ -20,9 +22,45 @@ describe('ProspectGeocodeJobProducerService', () => {
     const service = new ProspectGeocodeJobProducerService(
       prisma as never,
       queue as never,
-      { ...enabledConfig, workerEnabled: false },
+      { ...enabledConfig, pipelineEnabled: false },
     );
     await service.enqueueForLocation('p1', 'loc1');
+    expect(prisma.prospectLocation.findFirst).not.toHaveBeenCalled();
+    expect(queue.add).not.toHaveBeenCalled();
+  });
+
+  it('enqueueForLocation is a no-op when worker enabled but storage authorization off', async () => {
+    const prisma = {
+      prospectLocation: {
+        findFirst: jest.fn(),
+        update: jest.fn(),
+      },
+    };
+    const queue = { add: jest.fn(), getJob: jest.fn() };
+    const service = new ProspectGeocodeJobProducerService(
+      prisma as never,
+      queue as never,
+      { ...enabledConfig, workerEnabled: true, storageCompatibleAuthorized: false, pipelineEnabled: false },
+    );
+    await service.enqueueForLocation('p1', 'loc1');
+    expect(prisma.prospectLocation.findFirst).not.toHaveBeenCalled();
+    expect(queue.add).not.toHaveBeenCalled();
+  });
+
+  it('enqueuePrimaryLocationForProspect is a no-op when pipeline disabled (no findFirst)', async () => {
+    const prisma = {
+      prospectLocation: {
+        findFirst: jest.fn(),
+        update: jest.fn(),
+      },
+    };
+    const queue = { add: jest.fn(), getJob: jest.fn() };
+    const service = new ProspectGeocodeJobProducerService(
+      prisma as never,
+      queue as never,
+      { ...enabledConfig, pipelineEnabled: false },
+    );
+    await service.enqueuePrimaryLocationForProspect('p1');
     expect(prisma.prospectLocation.findFirst).not.toHaveBeenCalled();
     expect(queue.add).not.toHaveBeenCalled();
   });

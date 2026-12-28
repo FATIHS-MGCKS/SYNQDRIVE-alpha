@@ -17,13 +17,19 @@ function envExplicitTrue(name: string): boolean {
 /** PRS-OP-014 — forward geocode Redis cache (platform-global prospects namespace). */
 export default registerAs('prospectGeocode', () => {
   const workerEnabled = envExplicitTrue('PRS_GEOCODE_WORKER_ENABLED');
+  const storageCompatibleAuthorized = envExplicitTrue(
+    'PRS_GEOCODE_STORAGE_COMPATIBLE_AUTHORIZED',
+  );
+  const pipelineEnabled = workerEnabled && storageCompatibleAuthorized;
   const ttlDays = intEnv('PRS_GEOCODE_CACHE_TTL_DAYS', 30);
   const cacheExplicitlyDisabled =
     (process.env.PRS_GEOCODE_CACHE_ENABLED ?? '').trim().toLowerCase() === 'false';
-  const cacheEnabled = workerEnabled && !cacheExplicitlyDisabled && ttlDays > 0;
+  const cacheEnabled = pipelineEnabled && !cacheExplicitlyDisabled && ttlDays > 0;
 
   return {
     workerEnabled,
+    storageCompatibleAuthorized,
+    pipelineEnabled,
     cacheEnabled,
     cacheTtlSeconds: cacheEnabled ? ttlDays * SECONDS_PER_DAY : 0,
     jobAttempts: Math.max(1, intEnv('PRS_GEOCODE_JOB_ATTEMPTS', 3)),

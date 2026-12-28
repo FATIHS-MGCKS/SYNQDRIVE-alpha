@@ -3,25 +3,32 @@ import { ProspectGeocodeCacheService } from './prospect-geocode-cache.service';
 describe('ProspectGeocodeCacheService', () => {
   const sample = { latitude: 52.5, longitude: 13.4, relevance: 0.9 };
 
+  const pipelineOn = {
+    workerEnabled: true,
+    storageCompatibleAuthorized: true,
+    pipelineEnabled: true,
+    jobAttempts: 3,
+  };
+
   function buildService(
     cacheEnabled: boolean,
     cacheTtlSeconds: number,
-    workerEnabled = true,
+    pipelineEnabled = true,
   ) {
     const redis = {
       get: jest.fn(),
       setex: jest.fn().mockResolvedValue('OK'),
     };
     const service = new ProspectGeocodeCacheService(redis as never, {
+      ...pipelineOn,
+      pipelineEnabled,
       cacheEnabled,
       cacheTtlSeconds,
-      workerEnabled,
-      jobAttempts: 3,
     });
     return { service, redis };
   }
 
-  it('skips Redis when worker pipeline disabled', async () => {
+  it('skips Redis when geocode pipeline disabled', async () => {
     const { service, redis } = buildService(true, 30 * 86_400, false);
     expect(service.isCacheEnabled()).toBe(false);
     await service.set('rev', sample);

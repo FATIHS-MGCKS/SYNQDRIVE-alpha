@@ -42,7 +42,7 @@ export class ProspectGeocodeJobProducerService {
   }
 
   async enqueueForLocation(prospectId: string, locationId: string): Promise<void> {
-    if (!this.config.workerEnabled) return;
+    if (!this.config.pipelineEnabled) return;
 
     const location = await this.prisma.prospectLocation.findFirst({
       where: { id: locationId, prospectId },
@@ -123,6 +123,8 @@ export class ProspectGeocodeJobProducerService {
   }
 
   async enqueuePrimaryLocationForProspect(prospectId: string): Promise<void> {
+    if (!this.config.pipelineEnabled) return;
+
     const primary = await this.prisma.prospectLocation.findFirst({
       where: { prospectId, isPrimary: true },
       orderBy: { updatedAt: 'desc' },

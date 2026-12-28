@@ -7,14 +7,15 @@
 | Base (dispatch) | `main` @ `0e9e26ce42e9f821193be2388e0ee4bf48390edd` (#2947 merge) |
 | Owner OD | PRS-OD-017 (geographic / geocode) |
 | Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
-| Scope tier | **T0** — `backend/src/modules/prospects/geocode/*`, `prospects.service` location hooks, `prospects-research-csv-import-confirm.service` post-admit enqueue, `prospects.module`, `workers` `prospects.geocode` queue + processor; **T1** — prospects authorities, OP-014 note, ledger/MOI/MCE reconcile; **T2** — `ChangesView.tsx` only |
+| Scope tier | **T0** — `backend/src/modules/prospects/geocode/*`, `prospects.service` location hooks, `prospects-research-csv-import-confirm.service` post-admit enqueue, `prospects.module`, `workers` `prospects.geocode` queue + processor; **T1** — prospects authorities, OP-014 note, ledger/MOI/MCE reconcile; **T2** — `backend/.env.example`, `frontend/src/master/components/ChangesView.tsx` (FALLBACK_ENTRIES only) |
 
 ## Scope delivered
 
 | Item | Detail |
 |------|--------|
-| Geocode plumbing | BullMQ `prospects.geocode` + producer/processor wired; **default disabled** (`PRS_GEOCODE_WORKER_ENABLED` unset → **false**) |
-| While disabled | Producer/processor/service short-circuit before Prisma geocode writes, Redis, Mapbox, or `queue.add`; location CRUD + CSV import unchanged vs `main` |
+| Geocode plumbing | BullMQ `prospects.geocode` + producer/processor wired; **default disabled** (dual gate: both env flags unset → **false**) |
+| Dual gate | `pipelineEnabled` only when `PRS_GEOCODE_WORKER_ENABLED=true` **and** `PRS_GEOCODE_STORAGE_COMPATIBLE_AUTHORIZED=true` (explicit `true` each; fail-closed) |
+| While disabled | Producer/processor/service/cache short-circuit before Prisma geocode writes (incl. CSV `enqueuePrimaryLocationForProspect` before `findFirst`), Redis, Mapbox, or `queue.add`; location CRUD + CSV import unchanged vs `main` |
 | When explicitly enabled | Mapbox temporary forward geocode + Redis TTL 30d + persistence — **requires Owner-authorized storage-compatible Mapbox plan** (not activated in this PR; Owner HOLD 2026-12-28) |
 | Licensing note | Current util uses `mapbox.places` (temporary). Storing/caching results + background enqueue is **not** authorized under temporary terms — enablement gate documents permanent-plan requirement only |
 | Folded reconciliation (#2947 post-merge) | Local ledger `PRS-P5-U007-MERGED` + `PRS-P5-U008` IN_PROGRESS; U007 evidence MERGED attestation; MOI fragments + MCE reconcile admission |
@@ -53,8 +54,8 @@ Reconcile admission: [`c24f415d-5345-4948-8bd9-98f323cb5a70.json`](../../platfor
 
 | Requirement | Implementation |
 |-------------|----------------|
-| Default OFF | `PRS_GEOCODE_WORKER_ENABLED` explicit `true` only; cache armed only when worker armed |
-| Disabled path zero I/O | `ProspectGeocodeJobProducerService.enqueue*` returns before Prisma/queue; `ProspectGeocodeService.processJob` + cache + processor guarded |
+| Default OFF | `PRS_GEOCODE_WORKER_ENABLED` + `PRS_GEOCODE_STORAGE_COMPATIBLE_AUTHORIZED` explicit `true` only; `pipelineEnabled` = both; cache armed only when pipeline armed |
+| Disabled path zero I/O | `ProspectGeocodeJobProducerService.enqueue*` / `enqueuePrimaryLocationForProspect` return before Prisma/queue; `ProspectGeocodeService.processJob` + cache + processor guarded |
 | No merge / void §30.7 | **Owner HOLD** on #2948 — prior §30.7 on `a772b9a7…` void for merge; coordinator fresh Grok + §30.7 for Supervisor→Owner only |
 
 ## Implementer attestation (Owner HOLD remediation)
@@ -67,3 +68,13 @@ Reconcile admission: [`c24f415d-5345-4948-8bd9-98f323cb5a70.json`](../../platfor
 | Remediation | Default-off pipeline; licensing documented in OP-014 + this evidence |
 | §30.7 | **Not posted** by implementer (coordinator only) |
 | Merge | **Not authorized** (Owner HOLD) |
+
+## Owner decision — second bounded remediation (2026-12-28 16:34 CET)
+
+| Requirement | Implementation |
+|-------------|----------------|
+| Dual gate | `PRS_GEOCODE_STORAGE_COMPATIBLE_AUTHORIZED` (default OFF); `pipelineEnabled = workerEnabled ∧ storageCompatibleAuthorized` |
+| CSV NB-006 | `enqueuePrimaryLocationForProspect` checks `pipelineEnabled` before `findFirst` |
+| Worker-only true | Pipeline remains off; tests prove zero I/O |
+| Stale copy | `ChangesView` FALLBACK_ENTRIES + `.env.example` document default-OFF dual gate |
+| §30.7 / merge | **Not by implementer** — await coordinator Grok rr4 + §30.7 (`owner_hold_remains`, `merge_ready: false`) |

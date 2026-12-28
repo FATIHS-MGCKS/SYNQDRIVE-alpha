@@ -21,8 +21,8 @@ export class ProspectGeocodeProcessor extends WorkerHost {
   }
 
   async process(job: Job<ProspectGeocodeJobData>): Promise<void> {
-    if (!this.config.workerEnabled) {
-      this.logger.debug(`Prospect geocode worker disabled — skipping job ${job.id}`);
+    if (!this.config.pipelineEnabled) {
+      this.logger.debug(`Prospect geocode pipeline disabled — skipping job ${job.id}`);
       return;
     }
     await this.geocode.processJob(job.data);

@@ -38,11 +38,11 @@ export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
     id: 'prs-p5-u008-geocode-cache-async-2026-12-28',
     version: '4.9.5082',
-    title: 'PRS-U-P5-008 — Prospect geocode queue + Redis cache (OP-014)',
+    title: 'PRS-U-P5-008 — Prospect geocode plumbing (OP-014, default OFF)',
     summary: [
-      'BullMQ queue prospects.geocode processes Mapbox forward geocode jobs for ProspectLocation rows.',
-      'Redis cache keys normalized address revisions with 30-day TTL (OP-014); disabled env forces re-fetch.',
-      'Enqueue on admin location create/update and research CSV import admit; manual pins preserved.',
+      'BullMQ queue prospects.geocode + Redis cache plumbing for ProspectLocation geocode (OP-014).',
+      'Pipeline inactive unless PRS_GEOCODE_WORKER_ENABLED and PRS_GEOCODE_STORAGE_COMPATIBLE_AUTHORIZED are both explicit true (Owner HOLD; no active Mapbox/cache/DB geocode I/O by default).',
+      'When armed per Owner-authorized storage-compatible plan only: 30d Redis TTL, enqueue on location CRUD + CSV admit; manual pins preserved.',
       'Folded post-#2947 ledger/MOI (U007-MERGED, U008 IN_PROGRESS).',
     ],
     reason: 'PRS-OD-017 — geographic view needs async geocode without fabricated coordinates.',
