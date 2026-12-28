@@ -40,4 +40,38 @@ describe('ProspectGeocodeJobProducerService', () => {
     expect(queue.add).not.toHaveBeenCalled();
     expect(prisma.prospectLocation.update).not.toHaveBeenCalled();
   });
+
+  it('enqueueForLocation skips coordinate clear when an in-flight job already exists', async () => {
+    const prisma = {
+      prospectLocation: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'loc1',
+          prospectId: 'p1',
+          geocodeSource: null,
+          latitude: 52.1,
+          longitude: 13.1,
+          street: 'Street 1',
+          city: 'Berlin',
+          postalCode: '10115',
+          stateRegion: null,
+          country: 'de',
+        }),
+        update: jest.fn(),
+      },
+    };
+    const queue = {
+      add: jest.fn(),
+      getJob: jest.fn().mockResolvedValue({
+        getState: jest.fn().mockResolvedValue('waiting'),
+      }),
+    };
+    const service = new ProspectGeocodeJobProducerService(
+      prisma as never,
+      queue as never,
+      { cacheEnabled: true, cacheTtlSeconds: 2_592_000, workerEnabled: true, jobAttempts: 3 },
+    );
+    await service.enqueueForLocation('p1', 'loc1');
+    expect(queue.add).not.toHaveBeenCalled();
+    expect(prisma.prospectLocation.update).not.toHaveBeenCalled();
+  });
 });

@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { BullModule } from '@nestjs/bullmq';
+import prospectGeocodeConfig from '@config/prospect-geocode.config';
 
 import { QUEUE_NAMES } from './queues/queue-names';
 import { DimoModule } from '@modules/dimo/dimo.module';
@@ -99,6 +101,7 @@ import { VehicleRegistryLifecycleOutboxWorker } from '@modules/vehicle-onboardin
 
 @Module({
   imports: [
+    ConfigModule.forFeature(prospectGeocodeConfig),
     BullModule.registerQueue(
       { name: QUEUE_NAMES.DIMO_SNAPSHOT },
       { name: QUEUE_NAMES.SNAPSHOT_WAKE_HANDOFF },

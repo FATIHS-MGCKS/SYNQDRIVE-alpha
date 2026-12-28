@@ -42,3 +42,10 @@ Reconcile admission: [`c24f415d-5345-4948-8bd9-98f323cb5a70.json`](../../platfor
 ## i18n
 
 **No new user-visible strings** (backend-only unit).
+
+## Remediation (CI boot + Grok rr1 idempotency)
+
+| Finding | Fix |
+|---------|-----|
+| Nest `WorkersModule` boot — `ProspectGeocodeProcessor` missing `CONFIGURATION(prospectGeocode)` | `ConfigModule.forFeature(prospectGeocodeConfig)` on `WorkersModule` imports (processor runs in worker app context) |
+| Duplicate stable `jobId` re-enqueue cleared coords before noop `queue.add` | `getJob` guard skips clear/add for waiting/active/completed jobs; failed jobs removed then re-enqueued; duplicate-add errors swallowed without coordinate wipe |

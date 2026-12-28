@@ -48,6 +48,15 @@ export class ProspectGeocodeJobProducerService {
     if (!location || !shouldEnqueueProspectGeocode(location)) return;
 
     const addressRevision = prospectGeocodeAddressRevision(location);
+    const jobId = ProspectGeocodeJobProducerService.buildJobId(
+      prospectId,
+      locationId,
+      addressRevision,
+    );
+
+    const skipEnqueue = await this.shouldSkipDuplicateGeocodeJob(jobId);
+    if (skipEnqueue) return;
+
     if (location.geocodeSource !== ProspectGeocodeSource.MANUAL_PIN) {
       await this.prisma.prospectLocation.update({
         where: { id: locationId },
@@ -62,12 +71,6 @@ export class ProspectGeocodeJobProducerService {
       });
     }
 
-    const jobId = ProspectGeocodeJobProducerService.buildJobId(
-      prospectId,
-      locationId,
-      addressRevision,
-    );
-
     try {
       await this.queue.add(
         PROSPECT_GEOCODE_JOB_NAME,
@@ -80,10 +83,41 @@ export class ProspectGeocodeJobProducerService {
         },
       );
     } catch (err) {
+      if (ProspectGeocodeJobProducerService.isDuplicateJobError(err)) {
+        return;
+      }
       this.logger.warn(
         `Failed to enqueue prospect geocode job locationId=${locationId}: ${(err as Error).message}`,
       );
     }
+  }
+
+  /** Avoid clearing coordinates when BullMQ already has a runnable or successful job for this revision. */
+  private async shouldSkipDuplicateGeocodeJob(jobId: string): Promise<boolean> {
+    const existing = await this.queue.getJob(jobId);
+    if (!existing) return false;
+
+    const state = await existing.getState();
+    if (state === 'completed') return true;
+    if (state === 'waiting' || state === 'active' || state === 'delayed' || state === 'prioritized') {
+      return true;
+    }
+    if (state === 'failed') {
+      try {
+        await existing.remove();
+      } catch (err) {
+        this.logger.warn(
+          `Could not remove failed prospect geocode job ${jobId}: ${(err as Error).message}`,
+        );
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static isDuplicateJobError(err: unknown): boolean {
+    const message = (err as Error)?.message?.toLowerCase() ?? '';
+    return message.includes('already exists') || message.includes('jobid already exists');
   }
 
   async enqueuePrimaryLocationForProspect(prospectId: string): Promise<void> {
