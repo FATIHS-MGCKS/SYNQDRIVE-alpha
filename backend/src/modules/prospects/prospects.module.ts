@@ -1,4 +1,8 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { BullModule } from '@nestjs/bullmq';
+import prospectGeocodeConfig from '@config/prospect-geocode.config';
+import { QUEUE_NAMES } from '@workers/queues/queue-names';
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
 import { ProspectsResearchCsvParseService } from './prospects-research-csv-parse.service';
@@ -8,6 +12,9 @@ import { ProspectsResearchCsvImportBatchService } from './prospects-research-csv
 import { ProspectsEntityResolutionService } from './prospects-entity-resolution.service';
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
 import { ProspectsResearchCsvExportService } from './prospects-research-csv-export.service';
+import { ProspectGeocodeCacheService } from './geocode/prospect-geocode-cache.service';
+import { ProspectGeocodeService } from './geocode/prospect-geocode.service';
+import { ProspectGeocodeJobProducerService } from './geocode/prospect-geocode-job.producer.service';
 import {
   ImportProspectsValidationPipe,
   ProspectImportCrmGuardPipe,
@@ -15,6 +22,10 @@ import {
 } from './dto';
 
 @Module({
+  imports: [
+    ConfigModule.forFeature(prospectGeocodeConfig),
+    BullModule.registerQueue({ name: QUEUE_NAMES.PROSPECTS_GEOCODE }),
+  ],
   controllers: [ProspectsController],
   providers: [
     ProspectsService,
@@ -25,6 +36,9 @@ import {
     ProspectsResearchCsvImportBatchService,
     ProspectsResearchCsvExportService,
     ProspectsEntityResolutionService,
+    ProspectGeocodeCacheService,
+    ProspectGeocodeService,
+    ProspectGeocodeJobProducerService,
     ImportProspectsValidationPipe,
     ProspectImportCrmGuardPipe,
     ProspectUpdateCrmGuardPipe,
@@ -33,6 +47,8 @@ import {
     ProspectsService,
     ProspectsResearchCsvParseService,
     ProspectsEntityResolutionService,
+    ProspectGeocodeService,
+    ProspectGeocodeJobProducerService,
   ],
 })
 export class ProspectsModule {}

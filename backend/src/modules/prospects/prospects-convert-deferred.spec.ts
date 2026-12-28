@@ -3,6 +3,8 @@ import { Test } from '@nestjs/testing';
 import { BusinessType, ProspectPriority, ProspectStatus } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
 import { ProspectsService } from './prospects.service';
+import { ProspectGeocodeJobProducerService } from './geocode/prospect-geocode-job.producer.service';
+import { prospectGeocodeJobProducerTestingStub } from './geocode/prospect-geocode-job.producer.testing.stub';
 
 describe('ProspectsService — convertToOrganization P7 deferral (P3-011)', () => {
   const prospectId = '11111111-1111-1111-1111-111111111111';
@@ -28,7 +30,14 @@ describe('ProspectsService — convertToOrganization P7 deferral (P3-011)', () =
   beforeEach(async () => {
     jest.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
-      providers: [ProspectsService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        ProspectsService,
+        { provide: PrismaService, useValue: prisma },
+        {
+          provide: ProspectGeocodeJobProducerService,
+          useValue: prospectGeocodeJobProducerTestingStub,
+        },
+      ],
     }).compile();
     service = moduleRef.get(ProspectsService);
   });

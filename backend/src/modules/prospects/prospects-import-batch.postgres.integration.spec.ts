@@ -12,6 +12,7 @@ import { ProspectsResearchCsvImportConfirmService } from './prospects-research-c
 import { ProspectsResearchCsvImportBatchService } from './prospects-research-csv-import-batch.service';
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
 import { ProspectsEntityResolutionService } from './prospects-entity-resolution.service';
+import { prospectGeocodeJobProducerTestingStub } from './geocode/prospect-geocode-job.producer.testing.stub';
 import { PRS_RESEARCH_CSV_EXAMPLES_FIXTURE_RELATIVE } from './prospects-research-csv-template.constants';
 import {
   assertProspectsDisposablePg,
@@ -45,6 +46,7 @@ describePg('Prospects research CSV import batches (disposable PostgreSQL)', () =
       preview,
       new ProspectsEntityResolutionService(),
       batches,
+      prospectGeocodeJobProducerTestingStub as never,
     );
     await Test.createTestingModule({
       providers: [{ provide: PrismaService, useValue: prisma }],

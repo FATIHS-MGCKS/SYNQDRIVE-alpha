@@ -3,6 +3,8 @@ import { Test } from '@nestjs/testing';
 import { BusinessType, ProspectPriority, ProspectStatus } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
 import { ProspectsService } from './prospects.service';
+import { ProspectGeocodeJobProducerService } from './geocode/prospect-geocode-job.producer.service';
+import { prospectGeocodeJobProducerTestingStub } from './geocode/prospect-geocode-job.producer.testing.stub';
 
 describe('ProspectsService — admin CRUD wiring', () => {
   const baseRow = {
@@ -64,7 +66,14 @@ describe('ProspectsService — admin CRUD wiring', () => {
     };
 
     const moduleRef = await Test.createTestingModule({
-      providers: [ProspectsService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        ProspectsService,
+        { provide: PrismaService, useValue: prisma },
+        {
+          provide: ProspectGeocodeJobProducerService,
+          useValue: prospectGeocodeJobProducerTestingStub,
+        },
+      ],
     }).compile();
 
     service = moduleRef.get(ProspectsService);

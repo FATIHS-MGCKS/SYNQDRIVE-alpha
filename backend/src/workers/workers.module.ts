@@ -64,6 +64,8 @@ import { ReferenceCaptureExp021FleetCoordinatorScheduler } from './schedulers/re
 import { ReferenceCaptureExp021CanaryLiveWindowActivationScheduler } from './schedulers/reference-capture-exp021-canary-live-window-activation.scheduler';
 import { ReferenceCaptureExp021CanaryLiveWindowActivationSchedulerRuntimeModule } from '@modules/vehicle-intelligence/reference-capture/exp021-canary-live-window/reference-capture-exp021-canary-live-window-activation-scheduler-runtime.module';
 import { OneAutoProviderModule } from '@modules/oneauto-provider/oneauto-provider.module';
+import { ProspectsModule } from '@modules/prospects/prospects.module';
+import { ProspectGeocodeProcessor } from './processors/prospect-geocode.processor';
 
 import { DimoSnapshotScheduler } from './schedulers/dimo-snapshot.scheduler';
 import { SnapshotWakeHandoffRecoveryScheduler } from './schedulers/snapshot-wake-handoff-recovery.scheduler';
@@ -125,6 +127,7 @@ import { VehicleRegistryLifecycleOutboxWorker } from '@modules/vehicle-onboardin
       { name: QUEUE_NAMES.REFERENCE_CAPTURE_SETTLEMENT_SHADOW },
       { name: QUEUE_NAMES.REFERENCE_CAPTURE_EXP021_MATURATION_SHADOW },
       { name: QUEUE_NAMES.ONEAUTO_PROVIDER },
+      { name: QUEUE_NAMES.PROSPECTS_GEOCODE },
     ),
     DimoModule,
     PdiIdentityDriftShadowModule,
@@ -152,6 +155,7 @@ import { VehicleRegistryLifecycleOutboxWorker } from '@modules/vehicle-onboardin
     BookingDocumentGenerationModule,
     ReferenceCaptureExp021CanaryLiveWindowActivationSchedulerRuntimeModule,
     OneAutoProviderModule,
+    ProspectsModule,
   ],
   providers: [
     // Processors
@@ -182,6 +186,7 @@ import { VehicleRegistryLifecycleOutboxWorker } from '@modules/vehicle-onboardin
     ReferenceCaptureSettlementShadowProcessor,
     ReferenceCaptureExp021MaturationShadowProcessor,
     OneAutoProviderProcessor,
+    ProspectGeocodeProcessor,
 
     // Schedulers
     DimoSnapshotScheduler,

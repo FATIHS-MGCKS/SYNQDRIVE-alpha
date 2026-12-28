@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { ConflictException } from '@nestjs/common';
 import { PRS_RESEARCH_CSV_EXAMPLES_FIXTURE_RELATIVE } from './prospects-research-csv-template.constants';
 import { ProspectsResearchCsvImportConfirmService } from './prospects-research-csv-import-confirm.service';
+import { prospectGeocodeJobProducerTestingStub } from './geocode/prospect-geocode-job.producer.testing.stub';
 import { ProspectsResearchCsvImportPreviewService } from './prospects-research-csv-import-preview.service';
 import { ProspectsResearchCsvParseService } from './prospects-research-csv-parse.service';
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
@@ -87,6 +88,7 @@ describe('ProspectsResearchCsvImportConfirmService', () => {
       previewService,
       entityResolution,
       batchService,
+      prospectGeocodeJobProducerTestingStub as never,
     );
   });
 

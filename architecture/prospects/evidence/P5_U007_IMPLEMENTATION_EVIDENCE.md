@@ -6,7 +6,7 @@
 | Branch | `cursor/prs-u-p5-007-geographic-map-cf79` |
 | Base (dispatch) | `main` @ `22383e3b41d9538553dda2ef13a08547cd3f2930` (#2946 merge) |
 | Owner OD | PRS-OD-017 (geographic view) + PRS-OD-001 (MA UI) |
-| Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
+| Status | **MERGED** ([#2947](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2947) merge `0e9e26ce42e9f821193be2388e0ee4bf48390edd`; certified HEAD `c85f22335d35af5e5d7a9401b044fdf7605b54f0`) |
 | Scope tier | T0 — `ProspectsGeographicMap.tsx`, `ProspectsView.tsx` map mode, `api.prospects` + `prospects.types.ts`, `prospects.service` list primary-location projection; T1 — prospects authorities + **PRS-F-016**; **T2** — nine `master.prospects.map.*` locale modules, `ChangesView.tsx`, MA `CURRENT_STATE.md`, platform `PROGRESS_LEDGER.md` (t53u) |
 
 ## Scope delivered
@@ -38,7 +38,7 @@ Reconcile admission: [`0fb2b4eb-1797-4bd2-aed0-7eb0b92ff2c4.json`](../../platfor
 
 ## Independent review
 
-**Not attested in this PR** — distinct Grok 4.7 review required per coordinator gate (implementer does not post §30.7).
+Grok 4.7 **PASS** — Library [`docs/prs-u05007-final-independent-review-grok47.md`](/cursor/stores/bc-01a29df8-8b32-777a-a998-fee2744b6add/docs/prs-u05007-final-independent-review-grok47.md); §30.7 https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2947#issuecomment-8136283218
 
 ## i18n
 

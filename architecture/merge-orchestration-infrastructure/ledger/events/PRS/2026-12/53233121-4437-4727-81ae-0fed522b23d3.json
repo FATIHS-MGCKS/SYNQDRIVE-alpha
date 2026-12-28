@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "53233121-4437-4727-81ae-0fed522b23d3",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-28T02:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P5-U008",
+      "2026-12-28",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P5-008**; geocode cache policy (OP-014); branch `cursor/prs-u-p5-008-geocode-cache-7f84` base `0e9e26ce42e9f821193be2388e0ee4bf48390edd`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "BullMQ `prospects.geocode` + Redis forward-geocode cache TTL 30d · U007-MERGED ledger fold in same PR",
+      "[`P5_U008_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P5_U008_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P5-009 Playwright (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P5_U008_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/prospects/geocode/prospect-geocode.service.ts"
+  ]
+}

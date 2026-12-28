@@ -38,6 +38,7 @@ import {
   normalizeProspectEmail,
   normalizeProspectPhone,
 } from './prospect-projection-normalize';
+import { ProspectGeocodeJobProducerService } from './geocode/prospect-geocode-job.producer.service';
 
 const ACTIVE_PROSPECT_WHERE = { archivedAt: null } satisfies Prisma.ProspectWhereInput;
 
@@ -104,7 +105,10 @@ export type ProspectLegacyBackfillResult = {
 
 @Injectable()
 export class ProspectsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly prospectGeocodeJobs: ProspectGeocodeJobProducerService,
+  ) {}
 
   async listAdmin(query: ListProspectsQueryDto): Promise<ProspectAdminListResult> {
     const limit = Math.min(
@@ -495,6 +499,7 @@ export class ProspectsService {
       });
     });
 
+    await this.prospectGeocodeJobs.enqueueForLocation(prospectId, row.id);
     return ProspectLocationDto.fromEntity(row);
   }
 
@@ -543,6 +548,7 @@ export class ProspectsService {
       });
     });
 
+    await this.prospectGeocodeJobs.enqueueForLocation(prospectId, row.id);
     return ProspectLocationDto.fromEntity(row);
   }
 

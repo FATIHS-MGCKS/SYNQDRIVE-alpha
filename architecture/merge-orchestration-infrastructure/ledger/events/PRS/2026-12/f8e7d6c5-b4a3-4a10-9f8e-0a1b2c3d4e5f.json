@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "f8e7d6c5-b4a3-4a10-9f8e-0a1b2c3d4e5f",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-28T02:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P5-U007-MERGED",
+      "2026-12-28",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2947](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2947)",
+      "unit **PRS-U-P5-007**; geographic map (real coordinates); merge `0e9e26ce42e9f821193be2388e0ee4bf48390edd`; PR HEAD `c85f22335d35af5e5d7a9401b044fdf7605b54f0`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "Mapbox map + list primary-location projection · U006-MERGED ledger fold in #2947",
+      "[`P5_U007_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P5_U007_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 PASS (Library §30.7 #2947)",
+      "PRS-U-P5-008 geocode async (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P5_U007_IMPLEMENTATION_EVIDENCE.md",
+    "frontend/src/master/components/ProspectsGeographicMap.tsx"
+  ]
+}

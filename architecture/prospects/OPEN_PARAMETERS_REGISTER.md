@@ -40,7 +40,7 @@
 | PRS-OP-007 | 10 MiB / 500 rows | HTTP 413 |
 | PRS-OP-008 | See [LEAD_SCORING_CONTRACT.md](LEAD_SCORING_CONTRACT.md) v1.1.0 weights | Score job no-op |
 | PRS-OP-013 | Permission slugs per [SECURITY_COMPLIANCE_CONTRACT.md](SECURITY_COMPLIANCE_CONTRACT.md) | IAM coordination PR |
-| PRS-OP-014 | Geocode cache TTL 30d | Always re-fetch if unset |
+| PRS-OP-014 | Geocode cache TTL 30d (`PRS_GEOCODE_CACHE_TTL_DAYS`, default 30; disable via `PRS_GEOCODE_CACHE_ENABLED=false` or TTL ≤ 0) | Always re-fetch when cache disabled — **implemented** P5-U008 |
 
 ## External module dependency (open)
 

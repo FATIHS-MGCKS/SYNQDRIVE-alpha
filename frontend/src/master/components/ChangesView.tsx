@@ -36,6 +36,23 @@ const PRESET_MODULES = ['Insurance', 'Parts & Accessories', 'Master Admin', 'Veh
 
 export const FALLBACK_ENTRIES: ChangelogEntry[] = [
   {
+    id: 'prs-p5-u008-geocode-cache-async-2026-12-28',
+    version: '4.9.5082',
+    title: 'PRS-U-P5-008 — Prospect geocode queue + Redis cache (OP-014)',
+    summary: [
+      'BullMQ queue prospects.geocode processes Mapbox forward geocode jobs for ProspectLocation rows.',
+      'Redis cache keys normalized address revisions with 30-day TTL (OP-014); disabled env forces re-fetch.',
+      'Enqueue on admin location create/update and research CSV import admit; manual pins preserved.',
+      'Folded post-#2947 ledger/MOI (U007-MERGED, U008 IN_PROGRESS).',
+    ],
+    reason: 'PRS-OD-017 — geographic view needs async geocode without fabricated coordinates.',
+    previousBehavior: 'Locations kept null coordinates until manual entry; map showed unlocated for admitted addresses.',
+    details: 'architecture/prospects/evidence/P5_U008_IMPLEMENTATION_EVIDENCE.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-28T02:35:00.000Z',
+  },
+  {
     id: 'prs-p5-u007-geographic-map-real-coords-2026-12-28',
     version: '4.9.5081',
     title: 'PRS-U-P5-007 — MA prospects geographic map (real coordinates)',
