@@ -16,10 +16,15 @@ function envExplicitTrue(name: string): boolean {
 export default registerAs('prsAiResearch', () => {
   const workerEnabled = envExplicitTrue('PRS_AI_RESEARCH_WORKER_ENABLED');
 
+  const executionEnabled = envExplicitTrue('PRS_AI_RESEARCH_EXECUTION_ENABLED');
+
   return {
     workerEnabled,
+    executionEnabled,
     jobAttempts: Math.max(1, intEnv('PRS_AI_RESEARCH_JOB_ATTEMPTS', 3)),
-    /** Stub reserve amount when ledger enabled (released immediately — no provider spend). */
+    /** Stub reserve when execution gate off (released on terminal — no provider spend). */
     stubReserveEurMicros: 1n,
+    /** Skeleton reconcile amount when execution gate on (tests mock gateway — no live spend). */
+    executionReconcileEurMicros: 1n,
   };
 });

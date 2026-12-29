@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AiModule } from '@modules/ai/ai.module';
 import { ConfigModule } from '@nestjs/config';
 import { BullModule } from '@nestjs/bullmq';
 import prospectGeocodeConfig from '@config/prospect-geocode.config';
@@ -26,9 +27,11 @@ import {
 import { PrsAiBudgetService } from './prs-ai-budget/prs-ai-budget.service';
 import { ProspectAiResearchJobService } from './ai-research/prospect-ai-research-job.service';
 import { ProspectAiResearchJobProducerService } from './ai-research/prospect-ai-research-job.producer.service';
+import { ProspectAiResearchExecutionService } from './ai-research/prospect-ai-research-execution.service';
 
 @Module({
   imports: [
+    AiModule,
     ConfigModule.forFeature(prospectGeocodeConfig),
     ConfigModule.forFeature(prsAiBudgetConfig),
     ConfigModule.forFeature(prsAiResearchConfig),
@@ -54,6 +57,7 @@ import { ProspectAiResearchJobProducerService } from './ai-research/prospect-ai-
     PrsAiBudgetService,
     ProspectAiResearchJobService,
     ProspectAiResearchJobProducerService,
+    ProspectAiResearchExecutionService,
     ImportProspectsValidationPipe,
     ProspectImportCrmGuardPipe,
     ProspectUpdateCrmGuardPipe,
@@ -67,6 +71,7 @@ import { ProspectAiResearchJobProducerService } from './ai-research/prospect-ai-
     PrsAiBudgetService,
     ProspectAiResearchJobService,
     ProspectAiResearchJobProducerService,
+    ProspectAiResearchExecutionService,
   ],
 })
 export class ProspectsModule {}

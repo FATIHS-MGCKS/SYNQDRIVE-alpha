@@ -7,7 +7,7 @@ import { ProspectAiResearchJobService } from '@modules/prospects/ai-research/pro
 import { ProspectAiResearchJobStatus } from '@prisma/client';
 import {
   PRS_AI_RESEARCH_FAILURE_CODES,
-  PRS_AI_RESEARCH_STUB_FAILURE_DETAIL,
+  PRS_AI_RESEARCH_EXECUTION_GATE_OFF_DETAIL,
 } from '@modules/prospects/ai-research/prospect-ai-research.constants';
 import { PROSPECT_AI_RESEARCH_JOB_NAME } from '@modules/prospects/ai-research/prospect-ai-research-job.types';
 import { buildProspectAiResearchBullJobId } from '@modules/prospects/ai-research/prospect-ai-research-job-id.util';
@@ -59,14 +59,20 @@ const LIVE = process.env.RUN_BULLMQ_PRS_AI_RESEARCH_INTEGRATION === '1';
           isLedgerOperational: () => false,
           reserveEstimatedCost: jest.fn(),
           releaseReservation: jest.fn(),
+          reconcileActual: jest.fn(),
+        } as never,
+        {
+          execute: jest.fn().mockResolvedValue({ kind: 'execution_disabled' }),
         } as never,
         { stubReserveEurMicros: 1n } as never,
       );
 
       processor = new ProspectAiResearchProcessor(researchJobs, {
         workerEnabled: true,
+        executionEnabled: false,
         jobAttempts: 1,
         stubReserveEurMicros: 1n,
+        executionReconcileEurMicros: 1n,
       });
 
       queue = new Queue(QUEUE_NAMES.PROSPECTS_AI_RESEARCH, { connection });
@@ -87,7 +93,7 @@ const LIVE = process.env.RUN_BULLMQ_PRS_AI_RESEARCH_INTEGRATION === '1';
       await memoryServer?.stop();
     });
 
-    it('processes job to PROVIDER_NOT_WIRED terminal stub', async () => {
+    it('processes job to EXECUTION_GATE_DISABLED terminal when gate off', async () => {
       const flow = 'B';
       const inputRevision = 'integration-rev';
       const bullJobId = buildProspectAiResearchBullJobId('p-int', flow, inputRevision);
@@ -106,8 +112,8 @@ const LIVE = process.env.RUN_BULLMQ_PRS_AI_RESEARCH_INTEGRATION === '1';
           expect.objectContaining({ status: ProspectAiResearchJobStatus.RUNNING }),
           expect.objectContaining({
             status: ProspectAiResearchJobStatus.FAILED,
-            failureCode: PRS_AI_RESEARCH_FAILURE_CODES.PROVIDER_NOT_WIRED,
-            failureDetail: PRS_AI_RESEARCH_STUB_FAILURE_DETAIL,
+            failureCode: PRS_AI_RESEARCH_FAILURE_CODES.EXECUTION_GATE_DISABLED,
+            failureDetail: PRS_AI_RESEARCH_EXECUTION_GATE_OFF_DETAIL,
           }),
         ]),
       );

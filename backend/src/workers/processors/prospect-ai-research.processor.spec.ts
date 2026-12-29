@@ -6,8 +6,10 @@ describe('ProspectAiResearchProcessor', () => {
     const researchJobs = { processJob: jest.fn() };
     const processor = new ProspectAiResearchProcessor(researchJobs as never, {
       workerEnabled: false,
+      executionEnabled: false,
       jobAttempts: 3,
       stubReserveEurMicros: 1n,
+      executionReconcileEurMicros: 1n,
     });
     const job = {
       id: 'j1',
@@ -22,8 +24,10 @@ describe('ProspectAiResearchProcessor', () => {
     const researchJobs = { processJob: jest.fn().mockResolvedValue(undefined) };
     const processor = new ProspectAiResearchProcessor(researchJobs as never, {
       workerEnabled: true,
+      executionEnabled: false,
       jobAttempts: 3,
       stubReserveEurMicros: 1n,
+      executionReconcileEurMicros: 1n,
     });
     await processor.process({ id: 'j1', data } as Job);
     expect(researchJobs.processJob).toHaveBeenCalledWith(data);
