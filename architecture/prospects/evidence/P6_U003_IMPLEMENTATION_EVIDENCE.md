@@ -6,6 +6,7 @@
 | Branch | `cursor/prs-u-p6-003-mistral-research-job-7ab0` |
 | Base (dispatch) | `main` @ `7ad9ae1c0aae132bb54555445bc543973fab0c59` (#2951 merge) |
 | Owner OD | PRS-OD-004, PRS-OD-018 |
+| PR | [#2952](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2952) |
 | Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
 | Scope tier | **19 paths** vs `main@7ad9ae1c` @ PR HEAD — **T0** (12) + **T1** (7) + **T2** (0); path-complete inventory below |
 
