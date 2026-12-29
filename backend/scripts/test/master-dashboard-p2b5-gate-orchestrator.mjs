@@ -84,6 +84,9 @@ export function validateManifestStructure(manifest, { throwOnly = false } = {}) 
     if (!manifest.expectedOrganizationsNavPlaywrightCases) {
       report('expectedOrganizationsNavPlaywrightCases required');
     }
+    if (!manifest.expectedProspectsSmokePlaywrightCases) {
+      report('expectedProspectsSmokePlaywrightCases required');
+    }
     return { gateIds: [...ids], requiredJobs };
   } catch (e) {
     if (e instanceof ValidationError) throw e;
@@ -316,6 +319,7 @@ export function runFullLocalCertificationGates(manifest = loadManifest()) {
     testedCodeSha,
     expectedPlaywrightCases: manifest.expectedPlaywrightCases,
     expectedOrganizationsNavPlaywrightCases: manifest.expectedOrganizationsNavPlaywrightCases,
+    expectedProspectsSmokePlaywrightCases: manifest.expectedProspectsSmokePlaywrightCases,
     expectedScreenshotManifest: manifest.expectedScreenshotManifest,
     p2aDir: p2aEvidenceDir(REPO_ROOT, { evidenceDir }),
   });
@@ -345,6 +349,7 @@ export function runLocalCertificationGates(manifest = loadManifest()) {
     testedCodeSha,
     expectedPlaywrightCases: manifest.expectedPlaywrightCases,
     expectedOrganizationsNavPlaywrightCases: manifest.expectedOrganizationsNavPlaywrightCases,
+    expectedProspectsSmokePlaywrightCases: manifest.expectedProspectsSmokePlaywrightCases,
     expectedScreenshotManifest: manifest.expectedScreenshotManifest,
     p2aDir: p2aEvidenceDir(REPO_ROOT, { evidenceDir }),
   });
@@ -413,6 +418,7 @@ function main() {
       testedCodeSha,
       expectedPlaywrightCases: manifest.expectedPlaywrightCases,
       expectedOrganizationsNavPlaywrightCases: manifest.expectedOrganizationsNavPlaywrightCases,
+    expectedProspectsSmokePlaywrightCases: manifest.expectedProspectsSmokePlaywrightCases,
       expectedScreenshotManifest: manifest.expectedScreenshotManifest,
     });
     console.log(`EVIDENCE_WRITTEN=${outDir}/certification-evidence.json`);
@@ -430,6 +436,7 @@ function main() {
           aggregateGate: { ciJob: 'ci-gate', requiresJobs: ['x'] },
           expectedPlaywrightCases: 67,
           expectedOrganizationsNavPlaywrightCases: 32,
+          expectedProspectsSmokePlaywrightCases: 14,
           expectedScreenshotManifest: 64,
         }),
       );
@@ -451,6 +458,7 @@ function main() {
           aggregateGate: { ciJob: 'ci-gate', requiresJobs: ['x'] },
           expectedPlaywrightCases: 67,
           expectedOrganizationsNavPlaywrightCases: 32,
+          expectedProspectsSmokePlaywrightCases: 14,
           expectedScreenshotManifest: 64,
         }),
       );

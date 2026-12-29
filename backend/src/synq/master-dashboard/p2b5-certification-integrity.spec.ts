@@ -35,6 +35,7 @@ const GATE_MANIFEST = JSON.parse(
   failClosed: boolean;
   expectedPlaywrightCases?: number;
   expectedOrganizationsNavPlaywrightCases?: number;
+  expectedProspectsSmokePlaywrightCases?: number;
   expectedScreenshotManifest?: number;
   mandatoryGates: Array<{
     id: string;
@@ -80,6 +81,7 @@ describe('P2B.5 integrated certification traceability (not behavioral certificat
     }
     expect(GATE_MANIFEST.expectedPlaywrightCases).toBe(67);
     expect(GATE_MANIFEST.expectedOrganizationsNavPlaywrightCases).toBe(32);
+    expect(GATE_MANIFEST.expectedProspectsSmokePlaywrightCases).toBe(14);
     expect(GATE_MANIFEST.expectedScreenshotManifest).toBe(64);
   });
 
@@ -102,6 +104,27 @@ describe('P2B.5 integrated certification traceability (not behavioral certificat
     const orgIdx = workflow.indexOf('GATE_PLAYWRIGHT_ORGANIZATIONS_NAV');
     expect(p2aIdx).toBeGreaterThan(-1);
     expect(orgIdx).toBeGreaterThan(p2aIdx);
+  });
+
+  it('PRS-SMOKE-01 — prospects smoke Playwright gate is mandatory and binds desktop + mobile projects', () => {
+    const gate = GATE_MANIFEST.mandatoryGates.find((g) => g.id === 'GATE_PLAYWRIGHT_PROSPECTS_SMOKE');
+    expect(gate).toBeTruthy();
+    expect(gate?.shell).toContain('master-prospects-smoke.spec.ts');
+    for (const project of ['desktop-1280', 'mobile-375']) {
+      expect(gate?.shell).toContain(project);
+    }
+  });
+
+  it('PRS-SMOKE-02 — permanent CI workflow executes prospects smoke gate after organizations nav', () => {
+    const workflow = fs.readFileSync(
+      path.join(REPO_ROOT, CONTRACT.permanentCiWorkflow),
+      'utf8',
+    );
+    expect(workflow).toContain('master-dashboard-p2b5-exec-gate.sh GATE_PLAYWRIGHT_PROSPECTS_SMOKE');
+    const orgIdx = workflow.indexOf('GATE_PLAYWRIGHT_ORGANIZATIONS_NAV');
+    const prsIdx = workflow.indexOf('GATE_PLAYWRIGHT_PROSPECTS_SMOKE');
+    expect(orgIdx).toBeGreaterThan(-1);
+    expect(prsIdx).toBeGreaterThan(orgIdx);
   });
 
   it('executable entrypoint and permanent CI workflow paths exist', () => {

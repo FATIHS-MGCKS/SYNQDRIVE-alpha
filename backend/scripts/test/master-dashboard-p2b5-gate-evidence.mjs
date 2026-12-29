@@ -590,6 +590,7 @@ export function assertEvidenceComplete({
   testedCodeSha,
   expectedPlaywrightCases,
   expectedOrganizationsNavPlaywrightCases,
+  expectedProspectsSmokePlaywrightCases,
   expectedScreenshotManifest,
   p2aDir,
 }) {
@@ -715,6 +716,20 @@ export function assertEvidenceComplete({
     }
   }
 
+  const prospectsPw = byId.get('GATE_PLAYWRIGHT_PROSPECTS_SMOKE');
+  if (prospectsPw && expectedProspectsSmokePlaywrightCases != null) {
+    const counts = prospectsPw.counts ?? {};
+    const passed = counts.passed ?? counts.total ?? 0;
+    if (passed !== expectedProspectsSmokePlaywrightCases) {
+      throw new Error(
+        `evidence_prospects_smoke_playwright_count:${passed}!=${expectedProspectsSmokePlaywrightCases}`,
+      );
+    }
+    if (counts.failed > 0 || counts.skipped > 0) {
+      throw new Error(`evidence_prospects_smoke_playwright_incomplete:${JSON.stringify(counts)}`);
+    }
+  }
+
   const aggregate = {
     testedCodeSha,
     recordedAt: new Date().toISOString(),
@@ -723,6 +738,7 @@ export function assertEvidenceComplete({
     gates: mandatoryGateIds.map((id) => byId.get(id)),
     expectedPlaywrightCases,
     expectedOrganizationsNavPlaywrightCases,
+  expectedProspectsSmokePlaywrightCases,
     expectedScreenshotManifest,
     gateCount: mandatoryGateIds.length,
   };

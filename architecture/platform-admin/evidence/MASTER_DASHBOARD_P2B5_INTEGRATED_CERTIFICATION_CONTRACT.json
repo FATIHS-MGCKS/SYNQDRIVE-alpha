@@ -36,6 +36,15 @@
         "ownerDecision": "OWN-06"
       }
     },
+    "mauxProspectsSmoke": {
+      "playwright": {
+        "file": "frontend/e2e/master-prospects-smoke.spec.ts",
+        "mandatoryGate": "GATE_PLAYWRIGHT_PROSPECTS_SMOKE",
+        "playwrightCases": 14,
+        "projects": ["desktop-1280", "mobile-375"],
+        "ownerDecision": "PRS-OD-019"
+      }
+    },
     "p2b1": {
       "files": [
         "backend/src/modules/platform-admin/master-dashboard-p2b1-operational.http-security.integration.spec.ts",

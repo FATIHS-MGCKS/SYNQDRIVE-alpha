@@ -180,7 +180,7 @@
 | Current behavior | **P5-002 + P5-003 (2026-12-27):** `?view=prospects&prospectId={uuid}` loads `ProspectDetailView` or `ProspectQuickViewDrawer` (`detailMode=drawer`) via `GET /admin/prospects/:id`; list row opens drawer URL by default. |
 | Expected behavior | Master Admin deep-linkable detail (per MA patterns). |
 | Evidence | [`prospects-url.ts`](../../frontend/src/master/components/prospects-url.ts); [`ProspectDetailView.tsx`](../../frontend/src/master/components/ProspectDetailView.tsx); [`ProspectQuickViewDrawer.tsx`](../../frontend/src/master/components/ProspectQuickViewDrawer.tsx) |
-| Remediation | **Partial — P5-002/003**; Playwright deep-link smoke remains U-P5-009. |
+| Remediation | **Partial — P5-002/003 + P5-009**; Playwright smoke (`master-prospects-smoke.spec.ts`) covers list, deep link, drawer, invalid id; production MFA path still DV-005. |
 | Owner decision | PRS-OD-006 navigation pattern |
 
 ---

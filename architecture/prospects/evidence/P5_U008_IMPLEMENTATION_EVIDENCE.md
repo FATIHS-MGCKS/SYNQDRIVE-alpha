@@ -6,7 +6,7 @@
 | Branch | `cursor/prs-u-p5-008-geocode-cache-7f84` |
 | Base (dispatch) | `main` @ `0e9e26ce42e9f821193be2388e0ee4bf48390edd` (#2947 merge) |
 | Owner OD | PRS-OD-017 (geographic / geocode) |
-| Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
+| Status | **MERGED** ([#2948](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2948) merge `c9a305d1bfb214fae3738d59d0a6f4b90e27a40a`; certified HEAD `c97057af22266e0c8221a5ded539fb3456fb7aca`) |
 | Scope tier | **T0** — `backend/src/modules/prospects/geocode/*`, `prospects.service` location hooks, `prospects-research-csv-import-confirm.service` post-admit enqueue, `prospects.module`, `workers` `prospects.geocode` queue + processor; **T1** — prospects authorities, OP-014 note, ledger/MOI/MCE reconcile; **T2** — `backend/.env.example`, `frontend/src/master/components/ChangesView.tsx` (FALLBACK_ENTRIES only) |
 
 ## Scope delivered
@@ -37,7 +37,7 @@ Reconcile admission: [`c24f415d-5345-4948-8bd9-98f323cb5a70.json`](../../platfor
 
 ## Independent review
 
-**Not attested in this PR** — distinct Grok 4.7 review required per coordinator gate (implementer does not post §30.7).
+Grok 4.7 **PASS** (rr5) — Library [`docs/prs-u05008-final-independent-review-grok47.md`](/cursor/stores/bc-01a29df8-8b32-777a-a998-fee2744b6add/docs/prs-u05008-final-independent-review-grok47.md) @ certified HEAD `c97057af22266e0c8221a5ded539fb3456fb7aca`; §30.7 https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2948#issuecomment-8157827784; Owner post-merge authorization **t55s2012** (shared-path approval; HOLD lifted).
 
 ## i18n
 

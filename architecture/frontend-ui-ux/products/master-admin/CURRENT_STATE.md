@@ -123,6 +123,7 @@ See [`contradictions/KNOWLEDGE_GAPS.md`](./contradictions/KNOWLEDGE_GAPS.md).
 | Mock CSV import / AI `setTimeout` stubs removed; disabled honest CTAs (P5-004) | CONFIRMED — repository |
 | Research CSV import preview UI + template download (P5-005); confirm import UI deferred | CONFIRMED — repository |
 | Nine-locale prospects list/detail/drawer/add-modal copy (`master.prospects.*`, P5-006) | CONFIRMED — repository |
+| Playwright MA prospects smoke (`e2e/master-prospects-smoke.spec.ts`, P2B.5 `GATE_PLAYWRIGHT_PROSPECTS_SMOKE`, P5-009) | CONFIRMED — repository |
 | Geographic map (Mapbox, primary-location coordinates from list API, P5-007) | CONFIRMED — repository |
 | Async geocode on address change | OPEN — PRS U-P5-008 |
 
