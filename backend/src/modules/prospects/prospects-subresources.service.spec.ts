@@ -2,6 +2,8 @@ import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { PrismaService } from '@shared/database/prisma.service';
 import { ProspectsService } from './prospects.service';
+import { ProspectGeocodeJobProducerService } from './geocode/prospect-geocode-job.producer.service';
+import { prospectGeocodeJobProducerTestingStub } from './geocode/prospect-geocode-job.producer.testing.stub';
 
 describe('ProspectsService — contacts/locations sub-resources', () => {
   const prospectId = '11111111-1111-1111-1111-111111111111';
@@ -53,7 +55,14 @@ describe('ProspectsService — contacts/locations sub-resources', () => {
     };
 
     const moduleRef = await Test.createTestingModule({
-      providers: [ProspectsService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        ProspectsService,
+        { provide: PrismaService, useValue: prisma },
+        {
+          provide: ProspectGeocodeJobProducerService,
+          useValue: prospectGeocodeJobProducerTestingStub,
+        },
+      ],
     }).compile();
 
     service = moduleRef.get(ProspectsService);

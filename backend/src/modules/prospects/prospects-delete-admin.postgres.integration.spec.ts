@@ -13,6 +13,8 @@ import {
   isProspectsP3PostgresIntegrationEnabled,
 } from './testing/prospects-disposable-pg.helper';
 import { ProspectsService } from './prospects.service';
+import { ProspectGeocodeJobProducerService } from './geocode/prospect-geocode-job.producer.service';
+import { prospectGeocodeJobProducerTestingStub } from './geocode/prospect-geocode-job.producer.testing.stub';
 
 const describePg = isProspectsP3PostgresIntegrationEnabled() ? describe : describe.skip;
 
@@ -27,7 +29,14 @@ describePg('ProspectsService — deleteAdmin archive (disposable PostgreSQL)', (
     prisma = new PrismaClient();
     await prisma.$connect();
     const moduleRef = await Test.createTestingModule({
-      providers: [ProspectsService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        ProspectsService,
+        { provide: PrismaService, useValue: prisma },
+        {
+          provide: ProspectGeocodeJobProducerService,
+          useValue: prospectGeocodeJobProducerTestingStub,
+        },
+      ],
     }).compile();
     service = moduleRef.get(ProspectsService);
   });

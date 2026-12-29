@@ -46,4 +46,6 @@ export const QUEUE_NAMES = {
   REFERENCE_CAPTURE_EXP021_MATURATION_SHADOW: 'reference.capture.exp021-maturation-shadow',
   /** One Auto API — Master Admin external lookups (P1, OFF by default). */
   ONEAUTO_PROVIDER: 'oneauto.provider',
+  /** PRS — async Mapbox forward geocode for ProspectLocation rows. */
+  PROSPECTS_GEOCODE: 'prospects.geocode',
 } as const;

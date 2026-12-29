@@ -24,6 +24,7 @@ import type {
 import { ProspectsEntityResolutionService } from './prospects-entity-resolution.service';
 import type { ProspectEntityResolutionCandidate } from './prospects-entity-resolution.types';
 import { prospectEntityResolutionRawFromResearchRow } from './prospects-entity-resolution-normalize';
+import { ProspectGeocodeJobProducerService } from './geocode/prospect-geocode-job.producer.service';
 
 const ACTIVE_PROSPECT_WHERE = { archivedAt: null } satisfies Prisma.ProspectWhereInput;
 
@@ -62,6 +63,7 @@ export class ProspectsResearchCsvImportConfirmService {
     private readonly previewService: ProspectsResearchCsvImportPreviewService,
     private readonly entityResolution: ProspectsEntityResolutionService,
     private readonly batchService: ProspectsResearchCsvImportBatchService,
+    private readonly prospectGeocodeJobs: ProspectGeocodeJobProducerService,
   ) {}
 
   async confirm(
@@ -113,13 +115,15 @@ export class ProspectsResearchCsvImportConfirmService {
     };
 
     try {
-      return await this.prisma.$transaction(
+      const response = await this.prisma.$transaction(
         async (tx) => this.runConfirmInTransaction(tx, body, preview, trimmedKey, batchMeta),
         {
           maxWait: CONFIRM_TRANSACTION_MAX_WAIT_MS,
           timeout: CONFIRM_TRANSACTION_TIMEOUT_MS,
         },
       );
+      await this.scheduleGeocodeForAdmittedProspects(response);
+      return response;
     } catch (err) {
       if (err instanceof ImportIdempotencyReplaySignal) return err.response;
       if (isUniqueViolation(err)) {
@@ -557,6 +561,20 @@ export class ProspectsResearchCsvImportConfirmService {
       where: { id: prospectId },
       data: { currentAdmittedSnapshotId: snapshotId },
     });
+  }
+
+  private async scheduleGeocodeForAdmittedProspects(
+    response: ProspectsResearchCsvImportConfirmResponse,
+  ): Promise<void> {
+    const prospectIds = new Set<string>();
+    for (const row of response.rows) {
+      if (row.status === 'success' && row.prospectId) {
+        prospectIds.add(row.prospectId);
+      }
+    }
+    for (const prospectId of prospectIds) {
+      await this.prospectGeocodeJobs.enqueuePrimaryLocationForProspect(prospectId);
+    }
   }
 
   private async persistCanonicalSlices(

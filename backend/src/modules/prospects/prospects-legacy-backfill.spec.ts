@@ -2,6 +2,8 @@ import { Test } from '@nestjs/testing';
 import { BusinessType, ProspectPriority, ProspectStatus } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
 import { ProspectsService } from './prospects.service';
+import { ProspectGeocodeJobProducerService } from './geocode/prospect-geocode-job.producer.service';
+import { prospectGeocodeJobProducerTestingStub } from './geocode/prospect-geocode-job.producer.testing.stub';
 
 describe('ProspectsService.backfillLegacyCanonicalProjections', () => {
   const prospectRow = {
@@ -61,6 +63,10 @@ describe('ProspectsService.backfillLegacyCanonicalProjections', () => {
       providers: [
         ProspectsService,
         { provide: PrismaService, useValue: prisma },
+        {
+          provide: ProspectGeocodeJobProducerService,
+          useValue: prospectGeocodeJobProducerTestingStub,
+        },
       ],
     }).compile();
 
