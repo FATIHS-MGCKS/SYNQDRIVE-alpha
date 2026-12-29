@@ -49,6 +49,12 @@ Reconcile admission: [`e7f8a9b0-c1d2-4e3f-8a9b-0c1d2e3f4a5b.json`](../../platfor
 
 **Not attested in this PR** — distinct Grok 4.7 review required per coordinator gate (implementer does not post §30.7).
 
+## Remediation (Grok 4.7 rr1 FAIL @ `cf8ec907a` — IR-P5009-T2-001)
+
+| Finding | Fix |
+|---------|-----|
+| IR-P5009-T2-001 — CG-V1.5 §31 T2 honesty (PR body under-declared P2B.5/workflow T2 paths) | PR #2949 body rewritten: T0 = e2e specs only; T2 lists live workflow/manifest/orchestrator/evidence/contract/MA `CURRENT_STATE` paths; Owner ack for P5.1 gate wiring. No Playwright code revert. |
+
 ## i18n
 
 **No new user-visible strings** (e2e assertions use existing DE product copy).
