@@ -83,16 +83,24 @@ function writeIntegratedBindingReports(tmp: string) {
 type GateManifestCounts = {
   expectedPlaywrightCases?: number;
   expectedOrganizationsNavPlaywrightCases?: number;
+  expectedProspectsSmokePlaywrightCases?: number;
 };
 
 function isPlaywrightCertGate(gateId: string): boolean {
-  return gateId === 'GATE_PLAYWRIGHT_P2A' || gateId === 'GATE_PLAYWRIGHT_ORGANIZATIONS_NAV';
+  return (
+    gateId === 'GATE_PLAYWRIGHT_P2A' ||
+    gateId === 'GATE_PLAYWRIGHT_ORGANIZATIONS_NAV' ||
+    gateId === 'GATE_PLAYWRIGHT_PROSPECTS_SMOKE'
+  );
 }
 
 function playwrightCertGateCaseTotal(manifest: GateManifestCounts, gateId: string): number | null {
   if (gateId === 'GATE_PLAYWRIGHT_P2A') return manifest.expectedPlaywrightCases ?? 67;
   if (gateId === 'GATE_PLAYWRIGHT_ORGANIZATIONS_NAV') {
     return manifest.expectedOrganizationsNavPlaywrightCases ?? 32;
+  }
+  if (gateId === 'GATE_PLAYWRIGHT_PROSPECTS_SMOKE') {
+    return manifest.expectedProspectsSmokePlaywrightCases ?? 14;
   }
   return null;
 }
@@ -109,6 +117,7 @@ describe('P2B.5 fail-closed negative certification', () => {
         aggregateGate: { ciJob: 'ci-gate', requiresJobs: ['x'] },
         expectedPlaywrightCases: 67,
         expectedOrganizationsNavPlaywrightCases: 32,
+        expectedProspectsSmokePlaywrightCases: 14,
         expectedScreenshotManifest: 64,
       }),
     );
@@ -132,6 +141,7 @@ describe('P2B.5 fail-closed negative certification', () => {
         aggregateGate: { ciJob: 'ci-gate', requiresJobs: ['x'] },
         expectedPlaywrightCases: 67,
         expectedOrganizationsNavPlaywrightCases: 32,
+        expectedProspectsSmokePlaywrightCases: 14,
         expectedScreenshotManifest: 64,
       }),
     );

@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a8b9c0d1-e2f3-4a5b-8c9d-0e1f2a3b4c5d",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-29T07:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P5-U008-MERGED",
+      "2026-12-29",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2948](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2948)",
+      "unit **PRS-U-P5-008**; geocode cache policy (OP-014); merge `c9a305d1bfb214fae3738d59d0a6f4b90e27a40a`; PR HEAD `c97057af22266e0c8221a5ded539fb3456fb7aca`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "BullMQ `prospects.geocode` dual-gate default OFF · U007-MERGED ledger fold in #2948",
+      "[`P5_U008_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P5_U008_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 PASS (Library §30.7 #2948) · Owner **t55s2012**",
+      "PRS-U-P5-009 Playwright (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P5_U008_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/prospects/geocode/prospect-geocode.config.ts"
+  ]
+}

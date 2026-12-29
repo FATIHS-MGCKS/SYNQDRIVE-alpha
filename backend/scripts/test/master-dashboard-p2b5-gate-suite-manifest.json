@@ -5,6 +5,7 @@
   "executionAuthorityNote": "Declared failClosed is not executable proof; gates run only via master-dashboard-p2b5-exec-gate.sh / gate-orchestrator.",
   "expectedPlaywrightCases": 67,
   "expectedOrganizationsNavPlaywrightCases": 32,
+  "expectedProspectsSmokePlaywrightCases": 14,
   "expectedScreenshotManifest": 64,
   "aggregateGate": {
     "ciJob": "ci-gate",
@@ -59,6 +60,11 @@
       "id": "GATE_PLAYWRIGHT_ORGANIZATIONS_NAV",
       "description": "Playwright master-organizations-navigation (32 cases: 8 scenarios × mobile-375, tablet-768, desktop-1280, webkit-iphone-13)",
       "shell": "mkdir -p \"${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}/reports\" && export MASTER_DASHBOARD_P2B5_PLAYWRIGHT_JSON_REPORT=\"${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}/reports/GATE_PLAYWRIGHT_ORGANIZATIONS_NAV.playwright.json\" && cd frontend && npx playwright test -c e2e/playwright.config.ts master-organizations-navigation.spec.ts --project=mobile-375 --project=tablet-768 --project=desktop-1280 --project=webkit-iphone-13"
+    },
+    {
+      "id": "GATE_PLAYWRIGHT_PROSPECTS_SMOKE",
+      "description": "Playwright master-prospects-smoke (14 cases: 7 scenarios × desktop-1280, mobile-375) — PRS-DV-003",
+      "shell": "mkdir -p \"${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}/reports\" && export MASTER_DASHBOARD_P2B5_PLAYWRIGHT_JSON_REPORT=\"${MASTER_DASHBOARD_P2B5_EVIDENCE_DIR}/reports/GATE_PLAYWRIGHT_PROSPECTS_SMOKE.playwright.json\" && cd frontend && npx playwright test -c e2e/playwright.config.ts master-prospects-smoke.spec.ts --project=desktop-1280 --project=mobile-375"
     },
     {
       "id": "GATE_I18N_AUTHORITY",

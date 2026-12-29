@@ -145,7 +145,9 @@ function writeCompleteSyntheticEvidence(
     const needsCounts = !SHELL_GATES.has(gate.id);
     const isVitest = gate.id === 'GATE_FRONTEND_DASHBOARD';
     const isPlaywright =
-      gate.id === 'GATE_PLAYWRIGHT_P2A' || gate.id === 'GATE_PLAYWRIGHT_ORGANIZATIONS_NAV';
+      gate.id === 'GATE_PLAYWRIGHT_P2A' ||
+      gate.id === 'GATE_PLAYWRIGHT_ORGANIZATIONS_NAV' ||
+      gate.id === 'GATE_PLAYWRIGHT_PROSPECTS_SMOKE';
     const ext = isPlaywright ? 'playwright.json' : isVitest ? 'vitest.json' : 'jest.json';
     const kind = isPlaywright ? 'playwright-json' : isVitest ? 'vitest-json' : 'jest-json';
     let total =
@@ -153,6 +155,8 @@ function writeCompleteSyntheticEvidence(
         ? manifest.expectedPlaywrightCases
         : gate.id === 'GATE_PLAYWRIGHT_ORGANIZATIONS_NAV'
           ? manifest.expectedOrganizationsNavPlaywrightCases
+          : gate.id === 'GATE_PLAYWRIGHT_PROSPECTS_SMOKE'
+            ? manifest.expectedProspectsSmokePlaywrightCases
           : gate.id === 'GATE_TRACEABILITY'
             ? 20
             : 10;
@@ -416,6 +420,7 @@ if(failed.length){console.error('[p2b5-ci-gate] upstream_failed:'+failed.join(',
     );
     expect(manifest.expectedPlaywrightCases).toBe(67);
     expect(manifest.expectedOrganizationsNavPlaywrightCases).toBe(32);
+    expect(manifest.expectedProspectsSmokePlaywrightCases).toBe(14);
     expect(manifest.expectedScreenshotManifest).toBe(64);
     const contract = JSON.parse(
       fs.readFileSync(
