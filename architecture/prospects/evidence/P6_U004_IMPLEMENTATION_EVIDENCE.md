@@ -6,7 +6,7 @@
 | Branch | `cursor/prs-u-p6-004-human-review-apply-1517` |
 | Base (dispatch) | `main` @ `7f47eef96d5770227e85042736c8d936948d5458` (#2952 merge) |
 | Owner OD | PRS-OD-004, PRS-OD-010 |
-| PR | _pending_ |
+| PR | [#2953](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2953) |
 | Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
 | Scope tier | **55 paths** vs `main@7f47eef9` @ PR HEAD — **T0** (35) + **T1** (20) + **T2** (0); path-complete inventory below |
 
@@ -72,6 +72,8 @@
 | **T2** | — | *(none)* |
 
 **T0** = 35 · **T1** = 20 · **T2** = 0 · **Total** = 55
+
+**Supervisor t56u (scope):** `frontend/src/i18n/hardcoded-copy-inventory.json` is **byte-identical** to `main@7f47eef96d5770227e85042736c8d936948d5458` — **excluded** from live diff / path inventory (not regenerated).
 
 ## Folded reconciliation (#2952 post-merge)
 
