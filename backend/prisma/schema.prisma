@@ -6970,6 +6970,46 @@ model ProspectImportRow {
   @@map("prospect_import_rows")
 }
 
+enum PrsAiBudgetReservationStatus {
+  ACTIVE
+  RECONCILED
+  RELEASED
+}
+
+/// PRS-OP-004 — platform-global monthly EUR ledger (`prs_acquisition` namespace).
+model PrsAiBudgetPeriod {
+  id                String   @id @default(uuid())
+  namespace         String
+  periodYear        Int      @map("period_year")
+  periodMonth       Int      @map("period_month")
+  consumedEurMicros BigInt   @default(0) @map("consumed_eur_micros")
+  reservedEurMicros BigInt   @default(0) @map("reserved_eur_micros")
+  version           Int      @default(0)
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  reservations PrsAiBudgetReservation[]
+
+  @@unique([namespace, periodYear, periodMonth], map: "prs_ai_budget_periods_namespace_month_key")
+  @@map("prs_ai_budget_periods")
+}
+
+model PrsAiBudgetReservation {
+  id                  String                       @id @default(uuid())
+  periodId            String                       @map("period_id")
+  reservationToken    String                       @unique @map("reservation_token")
+  estimatedEurMicros  BigInt                       @map("estimated_eur_micros")
+  consumedEurMicros   BigInt                       @default(0) @map("consumed_eur_micros")
+  status              PrsAiBudgetReservationStatus @default(ACTIVE)
+  createdAt           DateTime                     @default(now()) @map("created_at")
+  updatedAt           DateTime                     @updatedAt @map("updated_at")
+
+  period PrsAiBudgetPeriod @relation(fields: [periodId], references: [id], onDelete: Cascade)
+
+  @@index([periodId, status])
+  @@map("prs_ai_budget_reservations")
+}
+
 // ------------------------------------------------
 // CUSTOMERS (rental/org-scoped)
 // ------------------------------------------------

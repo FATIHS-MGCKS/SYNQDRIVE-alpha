@@ -1,0 +1,63 @@
+# PRS-U-P6-001 — implementation evidence
+
+| Field | Value |
+|-------|-------|
+| Unit | PRS-U-P6-001 |
+| Branch | `cursor/prs-u-p6-001-budget-ledger-1e7a` |
+| Base (dispatch) | `main` @ `b02a3981b8b39c2c3e7f1ad0d456cecb93955abb` (#2949 merge) |
+| Owner OD | PRS-OD-004, PRS-OD-018 |
+| Owner OP | PRS-OP-004 (EUR 30/mo dedicated PRS budget — ledger/accounting only) |
+| Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
+| Scope tier | **T0** — `PrsAiBudgetService`, `prs-ai-budget.config`, Prisma `prs_ai_budget_*`, migration `20261229120000_prs_p6_u001_ai_budget_ledger`; **T1** — prospects authorities, ledger/MOI/MCE reconcile, `P5_U009-MERGED` fold |
+
+## OP-004 mapping
+
+| Requirement | Implementation |
+|-------------|----------------|
+| `PRS_AI_MONTHLY_BUDGET_EUR` = 30.00 | `prs-ai-budget.config.ts` → `monthlyBudgetEurMicros` (default 30_000_000 micro-EUR) |
+| 80% warning / 100% admission | `warningThresholdEurMicros`, `admissionLimitEurMicros`; exposed on `getPeriodStatus()` |
+| Namespace `prs_acquisition` | Config `namespace` constant; period rows scoped by namespace + UTC calendar month |
+| Reserve → reconcile / release | `reserveEstimatedCost`, `reconcileActual`, `releaseReservation` (idempotent reservation token) |
+| Multi-replica safety | Redis NX lock per month + Prisma optimistic `version` on period row |
+| Fail-closed default | `PRS_AI_BUDGET_LEDGER_ENABLED` default **false** → `AI_BUDGET_DISABLED` |
+| Exhaustion | `PRS_BUDGET_EXHAUSTED` when estimate exceeds headroom |
+| No live Mistral / spend | **No** `LlmGatewayService` callers; no BullMQ processor in this unit |
+
+## Schema summary
+
+| Table | Purpose |
+|-------|---------|
+| `prs_ai_budget_periods` | Monthly consumed + reserved EUR micros per namespace |
+| `prs_ai_budget_reservations` | Idempotent token, estimated/consumed micros, `ACTIVE` / `RECONCILED` / `RELEASED` |
+
+## Folded reconciliation (#2949 post-merge)
+
+Local prospects ledger: `PRS-P5-U009` frozen → `PRS-P5-U009-MERGED`; **PRS-P5 complete (9/9)**; `PRS-P6-U001` **IN_PROGRESS**. MOI layer-a fragments + MCE reconcile admission: [`4aa1fdbc-c566-4363-b8da-0ccb2fdb50bd.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/4aa1fdbc-c566-4363-b8da-0ccb2fdb50bd.json) (`ledger_base_sha` = `b02a3981b8b39c2c3e7f1ad0d456cecb93955abb`).
+
+## Validation (local)
+
+```bash
+cd backend && npx prisma generate
+npm test -- --testPathPatterns=prs-ai-budget
+# Optional disposable PG:
+# PRS_P3_ADMIN_POSTGRES_INTEGRATION=1 npm test -- --testPathPatterns=prs-ai-budget.postgres
+bash architecture/scripts/validate-module-registry.sh
+node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only
+```
+
+## Hard bans attestation
+
+| Ban | Status |
+|-----|--------|
+| Live LLM HTTP | **Not invoked** |
+| BullMQ `prospects.ai.research` | **Not added** |
+| New infra / secrets | **None** |
+| Production deploy / P9 | **Not in scope** |
+
+## i18n
+
+**No new user-visible product strings** (backend service + config only).
+
+## Independent review
+
+**Not attested in this PR** — distinct Grok 4.7 review required per coordinator gate (implementer does not post §30.7).
