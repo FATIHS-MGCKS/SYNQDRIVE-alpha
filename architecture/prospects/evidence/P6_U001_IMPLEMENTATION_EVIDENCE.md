@@ -8,7 +8,7 @@
 | Owner OD | PRS-OD-004, PRS-OD-018 |
 | Owner OP | PRS-OP-004 (EUR 30/mo dedicated PRS budget — ledger/accounting only) |
 | Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
-| Scope tier | **T0** — `PrsAiBudgetService`, `prs-ai-budget.config`, Prisma `prs_ai_budget_*`, migration `20261229120000_prs_p6_u001_ai_budget_ledger`; **T1** — prospects authorities, ledger/MOI/MCE reconcile, `P5_U009-MERGED` fold |
+| Scope tier | **21 paths** vs `main@b02a3981` — **T0** (11): ledger service/config/Prisma/tests/module; **T1** (9): prospects + platform ledger/MOI/MCE + evidence; **T2** (1): `backend/.env.example` (non-secret `PRS_AI_*` documentation; Owner **t418u** / **t39u** ack) |
 
 ## OP-004 mapping
 
