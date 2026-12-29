@@ -6757,6 +6757,7 @@ model Prospect {
   fleetProfile              ProspectFleetProfile?
   researchSnapshots         ProspectResearchSnapshot[]  @relation("ProspectResearchSnapshots")
   importRows                ProspectImportRow[]
+  aiResearchJobs            ProspectAiResearchJob[]
 
   @@unique([externalResearchNamespace, externalResearchId], map: "prospects_external_research_namespace_id_key")
   @@index([status])
@@ -6968,6 +6969,40 @@ model ProspectImportRow {
   @@unique([batchId, rowNumber], map: "prospect_import_rows_batch_row_key")
   @@index([prospectId])
   @@map("prospect_import_rows")
+}
+
+enum ProspectAiResearchJobStatus {
+  QUEUED
+  RUNNING
+  REVIEW_REQUIRED
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+/// PRS — durable BullMQ `prospects.ai.research` lifecycle (Mistral body deferred U-P6-003).
+model ProspectAiResearchJob {
+  id                 String                      @id @default(uuid())
+  prospectId         String                      @map("prospect_id")
+  flow               String
+  inputRevision      String                      @map("input_revision")
+  bullJobId          String                      @unique @map("bull_job_id")
+  status             ProspectAiResearchJobStatus @default(QUEUED)
+  failureCode        String?                     @map("failure_code")
+  failureDetail      String?                     @map("failure_detail") @db.Text
+  reservationToken   String?                     @map("reservation_token")
+  requestedByUserId  String?                     @map("requested_by_user_id")
+  queuedAt           DateTime                    @default(now()) @map("queued_at")
+  startedAt          DateTime?                   @map("started_at")
+  finishedAt         DateTime?                   @map("finished_at")
+  createdAt          DateTime                    @default(now()) @map("created_at")
+  updatedAt          DateTime                    @updatedAt @map("updated_at")
+
+  prospect Prospect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  @@unique([prospectId, flow, inputRevision], map: "prospect_ai_research_jobs_dedupe_key")
+  @@index([prospectId, status])
+  @@map("prospect_ai_research_jobs")
 }
 
 enum PrsAiBudgetReservationStatus {

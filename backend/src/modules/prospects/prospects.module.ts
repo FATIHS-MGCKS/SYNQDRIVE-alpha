@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { BullModule } from '@nestjs/bullmq';
 import prospectGeocodeConfig from '@config/prospect-geocode.config';
 import prsAiBudgetConfig from '@config/prs-ai-budget.config';
+import prsAiResearchConfig from '@config/prs-ai-research.config';
 import { RedisModule } from '@shared/redis/redis.module';
 import { QUEUE_NAMES } from '@workers/queues/queue-names';
 import { ProspectsController } from './prospects.controller';
@@ -23,13 +24,19 @@ import {
   ProspectUpdateCrmGuardPipe,
 } from './dto';
 import { PrsAiBudgetService } from './prs-ai-budget/prs-ai-budget.service';
+import { ProspectAiResearchJobService } from './ai-research/prospect-ai-research-job.service';
+import { ProspectAiResearchJobProducerService } from './ai-research/prospect-ai-research-job.producer.service';
 
 @Module({
   imports: [
     ConfigModule.forFeature(prospectGeocodeConfig),
     ConfigModule.forFeature(prsAiBudgetConfig),
+    ConfigModule.forFeature(prsAiResearchConfig),
     RedisModule,
-    BullModule.registerQueue({ name: QUEUE_NAMES.PROSPECTS_GEOCODE }),
+    BullModule.registerQueue(
+      { name: QUEUE_NAMES.PROSPECTS_GEOCODE },
+      { name: QUEUE_NAMES.PROSPECTS_AI_RESEARCH },
+    ),
   ],
   controllers: [ProspectsController],
   providers: [
@@ -45,6 +52,8 @@ import { PrsAiBudgetService } from './prs-ai-budget/prs-ai-budget.service';
     ProspectGeocodeService,
     ProspectGeocodeJobProducerService,
     PrsAiBudgetService,
+    ProspectAiResearchJobService,
+    ProspectAiResearchJobProducerService,
     ImportProspectsValidationPipe,
     ProspectImportCrmGuardPipe,
     ProspectUpdateCrmGuardPipe,
@@ -56,6 +65,8 @@ import { PrsAiBudgetService } from './prs-ai-budget/prs-ai-budget.service';
     ProspectGeocodeService,
     ProspectGeocodeJobProducerService,
     PrsAiBudgetService,
+    ProspectAiResearchJobService,
+    ProspectAiResearchJobProducerService,
   ],
 })
 export class ProspectsModule {}

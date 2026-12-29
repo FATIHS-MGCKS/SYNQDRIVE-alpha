@@ -2,6 +2,7 @@
 
 | When (UTC) | Unit | Change | Expected effect | Validation |
 |------------|------|--------|-----------------|------------|
+| 2026-12-29 | PRS-U-P6-002 | BullMQ `prospects.ai.research` queue + processor skeleton; `ProspectAiResearchJob` durable lifecycle; dedupe `jobId`; terminal `FAILED`/`PROVIDER_NOT_WIRED` stub; U001 `#2950` MERGED fold + t57u governance correction in same PR. | Worker plumbing without `LlmGatewayService` / Mistral HTTP (deferred U-P6-003). | Jest `prospect-ai-research*` + opt-in BullMQ Redis integration |
 | 2026-12-29 | PRS-U-P6-001 | `PrsAiBudgetService` + Prisma `prs_ai_budget_*` migration; config `PRS_AI_*`; Redis lock + fail-closed default; U009 `#2949` MERGED ledger/MOI fold in same PR. | Server-authoritative monthly EUR accounting for `prs_acquisition` without live Mistral. | Jest `prs-ai-budget*` + optional disposable PG |
 | 2026-12-28 | PRS-U-P5-008 | Owner HOLD remediation (2): dual gate `PRS_GEOCODE_STORAGE_COMPATIBLE_AUTHORIZED` + `pipelineEnabled`; CSV enqueue before Prisma; default-OFF docs/copy. | Zero geocode I/O unless both flags true; worker-only true still off. | geocode config + processor/producer specs |
 | 2026-12-28 | PRS-U-P5-008 | BullMQ `prospects.geocode`, Mapbox forward geocode + Redis cache (OP-014 30d); location admin + CSV import admit hooks; U007 `#2947` post-merge ledger/MOI in same PR. | Admitted addresses geocode asynchronously without fabricated coordinates. | backend geocode specs + moi-ledger-validate layer-a |

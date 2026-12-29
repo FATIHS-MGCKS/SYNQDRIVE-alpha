@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { BullModule } from '@nestjs/bullmq';
 import prospectGeocodeConfig from '@config/prospect-geocode.config';
+import prsAiResearchConfig from '@config/prs-ai-research.config';
 
 import { QUEUE_NAMES } from './queues/queue-names';
 import { DimoModule } from '@modules/dimo/dimo.module';
@@ -68,6 +69,7 @@ import { ReferenceCaptureExp021CanaryLiveWindowActivationSchedulerRuntimeModule 
 import { OneAutoProviderModule } from '@modules/oneauto-provider/oneauto-provider.module';
 import { ProspectsModule } from '@modules/prospects/prospects.module';
 import { ProspectGeocodeProcessor } from './processors/prospect-geocode.processor';
+import { ProspectAiResearchProcessor } from './processors/prospect-ai-research.processor';
 
 import { DimoSnapshotScheduler } from './schedulers/dimo-snapshot.scheduler';
 import { SnapshotWakeHandoffRecoveryScheduler } from './schedulers/snapshot-wake-handoff-recovery.scheduler';
@@ -102,6 +104,7 @@ import { VehicleRegistryLifecycleOutboxWorker } from '@modules/vehicle-onboardin
 @Module({
   imports: [
     ConfigModule.forFeature(prospectGeocodeConfig),
+    ConfigModule.forFeature(prsAiResearchConfig),
     BullModule.registerQueue(
       { name: QUEUE_NAMES.DIMO_SNAPSHOT },
       { name: QUEUE_NAMES.SNAPSHOT_WAKE_HANDOFF },
@@ -131,6 +134,7 @@ import { VehicleRegistryLifecycleOutboxWorker } from '@modules/vehicle-onboardin
       { name: QUEUE_NAMES.REFERENCE_CAPTURE_EXP021_MATURATION_SHADOW },
       { name: QUEUE_NAMES.ONEAUTO_PROVIDER },
       { name: QUEUE_NAMES.PROSPECTS_GEOCODE },
+      { name: QUEUE_NAMES.PROSPECTS_AI_RESEARCH },
     ),
     DimoModule,
     PdiIdentityDriftShadowModule,
@@ -190,6 +194,7 @@ import { VehicleRegistryLifecycleOutboxWorker } from '@modules/vehicle-onboardin
     ReferenceCaptureExp021MaturationShadowProcessor,
     OneAutoProviderProcessor,
     ProspectGeocodeProcessor,
+    ProspectAiResearchProcessor,
 
     // Schedulers
     DimoSnapshotScheduler,
