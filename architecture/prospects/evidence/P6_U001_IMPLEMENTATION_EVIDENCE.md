@@ -32,7 +32,7 @@
 
 ## Folded reconciliation (#2949 post-merge)
 
-Local prospects ledger: `PRS-P5-U009` frozen → `PRS-P5-U009-MERGED`; **PRS-P5 complete (9/9)**; `PRS-P6-U001` **IN_PROGRESS**. MOI layer-a fragments + MCE reconcile admission: [`4aa1fdbc-c566-4363-b8da-0ccb2fdb50bd.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/4aa1fdbc-c566-4363-b8da-0ccb2fdb50bd.json) (`ledger_base_sha` = `b02a3981b8b39c2c3e7f1ad0d456cecb93955abb`).
+Local prospects ledger: `PRS-P5-U009` frozen → `PRS-P5-U009-MERGED`; **PRS-P5 complete (9/9)**; `PRS-P6-U001` **IN_PROGRESS**. MOI layer-a fragments + MCE reconcile admission: [`4aa1fdbc-c566-4363-b8da-0ccb2fdb50bd.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/4aa1fdbc-c566-4363-b8da-0ccb2fdb50bd.json) (`ledger_base_sha` = `b02a3981b8b39c2c3e7f1ad0d456cecb93955abb`, `target_pull_request` = [#2950](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2950)).
 
 ## Validation (local)
 
