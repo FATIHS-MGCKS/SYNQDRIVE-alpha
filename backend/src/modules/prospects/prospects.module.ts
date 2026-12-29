@@ -28,6 +28,9 @@ import { PrsAiBudgetService } from './prs-ai-budget/prs-ai-budget.service';
 import { ProspectAiResearchJobService } from './ai-research/prospect-ai-research-job.service';
 import { ProspectAiResearchJobProducerService } from './ai-research/prospect-ai-research-job.producer.service';
 import { ProspectAiResearchExecutionService } from './ai-research/prospect-ai-research-execution.service';
+import { ProspectAiResearchReviewService } from './ai-research/prospect-ai-research-review.service';
+import { ProspectAiResearchApplyPreviewService } from './ai-research/prospect-ai-research-apply-preview.service';
+import { ProspectAiResearchApplyConfirmService } from './ai-research/prospect-ai-research-apply-confirm.service';
 
 @Module({
   imports: [
@@ -58,6 +61,9 @@ import { ProspectAiResearchExecutionService } from './ai-research/prospect-ai-re
     ProspectAiResearchJobService,
     ProspectAiResearchJobProducerService,
     ProspectAiResearchExecutionService,
+    ProspectAiResearchReviewService,
+    ProspectAiResearchApplyPreviewService,
+    ProspectAiResearchApplyConfirmService,
     ImportProspectsValidationPipe,
     ProspectImportCrmGuardPipe,
     ProspectUpdateCrmGuardPipe,

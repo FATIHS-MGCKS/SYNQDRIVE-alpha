@@ -3,6 +3,9 @@ import { ProspectsResearchCsvImportPreviewService } from './prospects-research-c
 import { ProspectsResearchCsvImportConfirmService } from './prospects-research-csv-import-confirm.service';
 import { ProspectsResearchCsvExportService } from './prospects-research-csv-export.service';
 import { ProspectsResearchCsvImportBatchService } from './prospects-research-csv-import-batch.service';
+import { ProspectAiResearchReviewService } from './ai-research/prospect-ai-research-review.service';
+import { ProspectAiResearchApplyPreviewService } from './ai-research/prospect-ai-research-apply-preview.service';
+import { ProspectAiResearchApplyConfirmService } from './ai-research/prospect-ai-research-apply-confirm.service';
 
 /** Minimal stub for ProspectsController HTTP security test modules. */
 export const prospectsResearchCsvTemplateServiceStub: Pick<
@@ -90,4 +93,58 @@ export const prospectsResearchCsvImportBatchServiceStub: Pick<
 export const prospectsResearchCsvImportBatchServiceProvider = {
   provide: ProspectsResearchCsvImportBatchService,
   useValue: prospectsResearchCsvImportBatchServiceStub,
+};
+
+export const prospectsAiResearchReviewServiceProvider = {
+  provide: ProspectAiResearchReviewService,
+  useValue: {
+    listReviewRequired: async () => [],
+    getJob: async () => ({
+      id: 'job-stub',
+      prospectId: 'p-stub',
+      flow: 'B',
+      inputRevision: 'rev',
+      status: 'REVIEW_REQUIRED',
+      summary: null,
+      queuedAt: new Date(0).toISOString(),
+      finishedAt: null,
+      proposal: null,
+    }),
+    rejectJob: async () => ({ jobId: 'job-stub', prospectId: 'p-stub', status: 'CANCELLED' as const }),
+    assertApplySurfaceEnabled: () => undefined,
+  },
+};
+
+export const prospectsAiResearchApplyPreviewServiceProvider = {
+  provide: ProspectAiResearchApplyPreviewService,
+  useValue: {
+    previewApply: async () => ({
+      previewId: 'preview-ai',
+      revisionToken: 'a'.repeat(64),
+      jobId: 'job-stub',
+      prospectId: 'p-stub',
+      lockVersion: 0,
+      proposalSummary: 'stub',
+      unresolvedFlags: [],
+      fields: [],
+      blockedCount: 0,
+      readyCount: 0,
+    }),
+    getStoredPreview: () => undefined,
+  },
+};
+
+export const prospectsAiResearchApplyConfirmServiceProvider = {
+  provide: ProspectAiResearchApplyConfirmService,
+  useValue: {
+    confirm: async () => ({
+      jobId: 'job-stub',
+      prospectId: 'p-stub',
+      status: 'COMPLETED' as const,
+      idempotencyKey: 'idem-stub',
+      appliedFieldKeys: [],
+      skippedFieldKeys: [],
+      blockedFieldKeys: [],
+    }),
+  },
 };

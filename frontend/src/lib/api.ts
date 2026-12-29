@@ -8193,6 +8193,47 @@ export const api = {
         { method: 'POST', body: form },
       );
     },
+    listAiResearchReviewJobs: (prospectId?: string) => {
+      const q = prospectId ? `?prospectId=${encodeURIComponent(prospectId)}` : '';
+      return requestResult<import('./prospects.types').ProspectAiResearchJobSummaryDto[]>(
+        `/admin/prospects/ai/jobs${q}`,
+      );
+    },
+    getAiResearchJob: (jobId: string) =>
+      requestResult<import('./prospects.types').ProspectAiResearchJobDetailDto>(
+        `/admin/prospects/ai/jobs/${jobId}`,
+      ),
+    previewAiResearchApply: (jobId: string, fieldKeys?: string[]) =>
+      requestResult<import('./prospects.types').ProspectAiResearchApplyPreviewDto>(
+        `/admin/prospects/ai/jobs/${jobId}/apply/preview`,
+        {
+          method: 'POST',
+          body: JSON.stringify(fieldKeys?.length ? { fieldKeys } : {}),
+        },
+      ),
+    confirmAiResearchApply: (
+      jobId: string,
+      body: {
+        previewId: string;
+        revisionToken: string;
+        jobId: string;
+        lockVersion: number;
+      },
+      idempotencyKey: string,
+    ) =>
+      requestResult<{ jobId: string; appliedFieldKeys: string[] }>(
+        `/admin/prospects/ai/jobs/${jobId}/apply/confirm`,
+        {
+          method: 'POST',
+          body: JSON.stringify(body),
+          headers: { 'Idempotency-Key': idempotencyKey },
+        },
+      ),
+    rejectAiResearchJob: (jobId: string) =>
+      requestResult<{ jobId: string }>(`/admin/prospects/ai/jobs/${jobId}/reject`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      }),
   },
   vehicleIntelligence: {
     all: (vehicleId: string) => get<any>(`/vehicles/${vehicleId}/intelligence`),

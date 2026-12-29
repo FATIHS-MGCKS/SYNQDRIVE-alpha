@@ -63,6 +63,11 @@ import { ProspectsResearchCsvExportService } from './prospects-research-csv-expo
 import { PRS_RESEARCH_CSV_EXPORT_DOWNLOAD_FILENAME } from './prospects-research-csv-export.constants';
 import { PRS_RESEARCH_CSV_PREVIEW_MAX_BYTES } from './prospects-research-csv-import-preview.constants';
 import { ConfirmResearchCsvImportDto } from './dto/confirm-research-csv-import.dto';
+import { ConfirmProspectAiResearchApplyDto } from './dto/confirm-prospect-ai-research-apply.dto';
+import { PreviewProspectAiResearchApplyDto } from './dto/preview-prospect-ai-research-apply.dto';
+import { ProspectAiResearchReviewService } from './ai-research/prospect-ai-research-review.service';
+import { ProspectAiResearchApplyPreviewService } from './ai-research/prospect-ai-research-apply-preview.service';
+import { ProspectAiResearchApplyConfirmService } from './ai-research/prospect-ai-research-apply-confirm.service';
 
 type AuthedRequest = CatalogAdminAuditRequest;
 
@@ -80,7 +85,87 @@ export class ProspectsController {
     private readonly researchCsvImportConfirm: ProspectsResearchCsvImportConfirmService,
     private readonly researchCsvImportBatches: ProspectsResearchCsvImportBatchService,
     private readonly researchCsvExport: ProspectsResearchCsvExportService,
+    private readonly aiResearchReview: ProspectAiResearchReviewService,
+    private readonly aiResearchApplyPreview: ProspectAiResearchApplyPreviewService,
+    private readonly aiResearchApplyConfirm: ProspectAiResearchApplyConfirmService,
   ) {}
+
+  @Get('ai/jobs')
+  @RequireMasterProspectsPermission(P.READ)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  listAiResearchReviewJobs(@Query('prospectId') prospectId?: string) {
+    return this.aiResearchReview.listReviewRequired({
+      prospectId: prospectId?.trim() || undefined,
+    });
+  }
+
+  @Get('ai/jobs/:jobId')
+  @RequireMasterProspectsPermission(P.READ)
+  getAiResearchJob(@Param('jobId') jobId: string) {
+    return this.aiResearchReview.getJob(jobId);
+  }
+
+  @Post('ai/jobs/:jobId/apply/preview')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  async previewAiResearchApply(
+    @Param('jobId') jobId: string,
+    @Body() body: PreviewProspectAiResearchApplyDto,
+  ) {
+    return this.aiResearchApplyPreview.previewApply(jobId, body.fieldKeys);
+  }
+
+  @Post('ai/jobs/:jobId/apply/confirm')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  async confirmAiResearchApply(
+    @Param('jobId') jobId: string,
+    @Body() body: ConfirmProspectAiResearchApplyDto,
+    @Headers('idempotency-key') idempotencyKey: string | undefined,
+    @Req() req: AuthedRequest,
+  ) {
+    if (jobId !== body.jobId) {
+      throw new BadRequestException({
+        code: 'AI_RESEARCH_JOB_MISMATCH',
+        message: 'Job id in URL does not match confirm body',
+      });
+    }
+    const result = await this.aiResearchApplyConfirm.confirm(
+      body,
+      idempotencyKey ?? '',
+      req.user?.id,
+    );
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'UPDATE',
+      resource: 'prospect_ai_research_apply',
+      entityId: result.prospectId,
+      extraMetadata: {
+        jobId: result.jobId,
+        appliedFieldKeys: result.appliedFieldKeys,
+        idempotencyKey: result.idempotencyKey,
+      },
+    });
+    return result;
+  }
+
+  @Post('ai/jobs/:jobId/reject')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  async rejectAiResearchJob(@Param('jobId') jobId: string, @Req() req: AuthedRequest) {
+    const result = await this.aiResearchReview.rejectJob(jobId, req.user?.id);
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'UPDATE',
+      resource: 'prospect_ai_research_reject',
+      entityId: result.prospectId,
+      extraMetadata: { jobId: result.jobId },
+    });
+    return result;
+  }
 
   @Get()
   @RequireMasterProspectsPermission(P.READ)

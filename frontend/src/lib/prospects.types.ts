@@ -194,3 +194,55 @@ export interface ProspectResearchCsvImportPreviewDto {
 
 export const PROSPECT_RESEARCH_CSV_TEMPLATE_FILENAME =
   'synqdrive_prospects_research_template_v1.1.csv';
+
+export interface ProspectAiResearchJobSummaryDto {
+  id: string;
+  prospectId: string;
+  flow: string;
+  inputRevision: string;
+  status: string;
+  summary: string | null;
+  queuedAt: string;
+  finishedAt: string | null;
+}
+
+export interface ProspectAiResearchJobDetailDto extends ProspectAiResearchJobSummaryDto {
+  proposal: {
+    schemaVersion: number;
+    prospectId: string;
+    flow: string;
+    inputRevision: string;
+    summary: string;
+    fieldProposals: Array<{
+      fieldKey: string;
+      proposedValue: string;
+      confidence: 'low' | 'medium' | 'high';
+      rationale: string;
+    }>;
+    unresolvedFlags: string[];
+  } | null;
+}
+
+export interface ProspectAiResearchApplyFieldDiff {
+  fieldKey: string;
+  currentValue: string | null;
+  proposedValue: string;
+  confidence: 'low' | 'medium' | 'high';
+  rationale: string;
+  status: 'ready' | 'blocked' | 'unchanged' | 'skipped';
+  issueCode?: string;
+  issueMessage?: string;
+}
+
+export interface ProspectAiResearchApplyPreviewDto {
+  previewId: string;
+  revisionToken: string;
+  jobId: string;
+  prospectId: string;
+  lockVersion: number;
+  proposalSummary: string;
+  unresolvedFlags: string[];
+  fields: ProspectAiResearchApplyFieldDiff[];
+  blockedCount: number;
+  readyCount: number;
+}

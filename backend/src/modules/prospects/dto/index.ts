@@ -15,3 +15,5 @@ export * from './prospect-crm-guard.pipe';
 export * from './import-prospects-validation.pipe';
 export * from './create-prospect-research-snapshot.dto';
 export * from './prospect-research-row-payload-guard.pipe';
+export * from './confirm-prospect-ai-research-apply.dto';
+export * from './preview-prospect-ai-research-apply.dto';

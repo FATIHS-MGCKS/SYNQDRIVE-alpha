@@ -139,4 +139,18 @@ export const masterProspectsCs = {
   'master.prospects.add.option.drivingSchool': 'Autoškola',
   'master.prospects.add.option.carSharing': 'Sdílení aut',
   'master.prospects.add.option.workshopPartner': 'Servisní partner',
+  'master.prospects.aiResearch.sectionTitle': 'Kontrola AI výzkumu',
+  'master.prospects.aiResearch.sectionDescription':
+    'Strukturované návrhy vyžadují výslovné potvrzení před změnou prospektu.',
+  'master.prospects.aiResearch.flowLabel': 'Výzkumný tok {flow}',
+  'master.prospects.aiResearch.wasValue': 'Aktuální hodnota: {value}',
+  'master.prospects.aiResearch.preview': 'Náhled změn',
+  'master.prospects.aiResearch.confirmApply': 'Použít vybrané změny',
+  'master.prospects.aiResearch.reject': 'Zamítnout návrh',
+  'master.prospects.aiResearch.previewError': 'Náhled změn AI se nepodařilo zobrazit.',
+  'master.prospects.aiResearch.confirmError': 'Změny AI se nepodařilo použít.',
+  'master.prospects.aiResearch.confirmSuccess': 'Změny z AI výzkumu byly použity.',
+  'master.prospects.aiResearch.rejectError': 'Návrh se nepodařilo zamítnout.',
+  'master.prospects.aiResearch.rejectSuccess': 'Návrh zamítnut.',
+  'master.prospects.aiResearch.nothingToApply': 'Nejsou připraveny žádné použitelné změny.',
 } as const;

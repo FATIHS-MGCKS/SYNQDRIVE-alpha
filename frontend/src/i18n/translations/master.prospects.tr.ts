@@ -139,4 +139,18 @@ export const masterProspectsTr = {
   'master.prospects.add.option.drivingSchool': 'Sürücü kursu',
   'master.prospects.add.option.carSharing': 'Araç paylaşımı',
   'master.prospects.add.option.workshopPartner': 'Servis ortağı',
+  'master.prospects.aiResearch.sectionTitle': 'Yapay zekâ araştırması incelemesi',
+  'master.prospects.aiResearch.sectionDescription':
+    'Yapılandırılmış öneriler, adayı değiştirmeden önce açık onayınızı gerektirir.',
+  'master.prospects.aiResearch.flowLabel': 'Araştırma akışı {flow}',
+  'master.prospects.aiResearch.wasValue': 'Mevcut değer: {value}',
+  'master.prospects.aiResearch.preview': 'Değişiklikleri önizle',
+  'master.prospects.aiResearch.confirmApply': 'Seçili değişiklikleri uygula',
+  'master.prospects.aiResearch.reject': 'Öneriyi reddet',
+  'master.prospects.aiResearch.previewError': 'YZ değişiklik önizlemesi yapılamadı.',
+  'master.prospects.aiResearch.confirmError': 'YZ değişiklikleri uygulanamadı.',
+  'master.prospects.aiResearch.confirmSuccess': 'YZ araştırma değişiklikleri uygulandı.',
+  'master.prospects.aiResearch.rejectError': 'Öneri reddedilemedi.',
+  'master.prospects.aiResearch.rejectSuccess': 'Öneri reddedildi.',
+  'master.prospects.aiResearch.nothingToApply': 'Uygulanabilir alan değişikliği hazır değil.',
 } as const;

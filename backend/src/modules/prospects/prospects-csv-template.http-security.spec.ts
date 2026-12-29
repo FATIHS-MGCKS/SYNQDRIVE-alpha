@@ -17,6 +17,9 @@ import {
   prospectsResearchCsvExportServiceProvider,
         prospectsResearchCsvImportBatchServiceProvider,
   prospectsResearchCsvImportConfirmServiceProvider,
+        prospectsAiResearchReviewServiceProvider,
+        prospectsAiResearchApplyPreviewServiceProvider,
+        prospectsAiResearchApplyConfirmServiceProvider,
   prospectsResearchCsvImportPreviewServiceProvider,
 } from './prospects-research-csv-template.testing.stub';
 import { ProspectsController } from './prospects.controller';
@@ -39,6 +42,9 @@ describe('ProspectsController — research CSV template HTTP security', () => {
         MasterProspectsPermissionGuard,
         ProspectsResearchCsvTemplateService,
         prospectsResearchCsvImportConfirmServiceProvider,
+        prospectsAiResearchReviewServiceProvider,
+        prospectsAiResearchApplyPreviewServiceProvider,
+        prospectsAiResearchApplyConfirmServiceProvider,
         prospectsResearchCsvImportPreviewServiceProvider,
         prospectsResearchCsvExportServiceProvider,
         prospectsResearchCsvImportBatchServiceProvider,

@@ -139,4 +139,18 @@ export const masterProspectsFr = {
   'master.prospects.add.option.drivingSchool': 'Auto-école',
   'master.prospects.add.option.carSharing': 'Autopartage',
   'master.prospects.add.option.workshopPartner': 'Partenaire atelier',
+  'master.prospects.aiResearch.sectionTitle': 'Revue de recherche IA',
+  'master.prospects.aiResearch.sectionDescription':
+    'Les propositions structurées nécessitent votre confirmation explicite avant toute modification.',
+  'master.prospects.aiResearch.flowLabel': 'Flux de recherche {flow}',
+  'master.prospects.aiResearch.wasValue': 'Valeur actuelle : {value}',
+  'master.prospects.aiResearch.preview': 'Aperçu des modifications',
+  'master.prospects.aiResearch.confirmApply': 'Appliquer les modifications sélectionnées',
+  'master.prospects.aiResearch.reject': 'Rejeter la proposition',
+  'master.prospects.aiResearch.previewError': 'Impossible de prévisualiser les modifications IA.',
+  'master.prospects.aiResearch.confirmError': 'Impossible d’appliquer les modifications IA.',
+  'master.prospects.aiResearch.confirmSuccess': 'Modifications de recherche IA appliquées.',
+  'master.prospects.aiResearch.rejectError': 'Impossible de rejeter cette proposition.',
+  'master.prospects.aiResearch.rejectSuccess': 'Proposition rejetée.',
+  'master.prospects.aiResearch.nothingToApply': 'Aucune modification applicable n’est prête.',
 } as const;
