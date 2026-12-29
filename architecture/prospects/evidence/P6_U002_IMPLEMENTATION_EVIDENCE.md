@@ -16,7 +16,7 @@
 | Local ledger | `PRS-P6-U001` → **PRS-P6-U001-MERGED**; **PRS-P6-U002** **IN_PROGRESS** |
 | Owner T2 `#2950` correction | `backend/.env.example` path approval cited as **t57u only** — [`PRS_U_P6_001_2950_OWNER_APPROVAL_ENV_EXAMPLE_t57u.md`](/cursor/stores/bc-01a29df8-8b32-777a-a998-fee2744b6add/owner_decisions/PRS_U_P6_001_2950_OWNER_APPROVAL_ENV_EXAMPLE_t57u.md) (supersedes false t418u/t39u ack wording in pre-merge evidence rows; frozen artifacts not rewritten in place) |
 | MOI layer-a | [`ce307ab7-aa0e-446d-92c2-96d80166891b.json`](../../merge-orchestration-infrastructure/ledger/events/PRS/2026-12/ce307ab7-aa0e-446d-92c2-96d80166891b.json) |
-| MCE reconcile admission | [`fcdc6349-8e36-46cc-8eeb-7ff0a145a3f5.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/fcdc6349-8e36-46cc-8eeb-7ff0a145a3f5.json) (`ledger_base_sha` = `566ca69261580c6055c6a9eccf3d5c227b85ebf6`, `target_pull_request` = pending) |
+| MCE reconcile admission | [`fcdc6349-8e36-46cc-8eeb-7ff0a145a3f5.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/fcdc6349-8e36-46cc-8eeb-7ff0a145a3f5.json) (`ledger_base_sha` = `566ca69261580c6055c6a9eccf3d5c227b85ebf6`, `target_pull_request` = [#2951](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2951)) |
 
 ## Processor behavior (skeleton)
 
