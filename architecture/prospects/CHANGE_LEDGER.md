@@ -2,6 +2,7 @@
 
 | When (UTC) | Unit | Change | Expected effect | Validation |
 |------------|------|--------|-----------------|------------|
+| 2026-12-29 | PRS-U-P6-001 | `PrsAiBudgetService` + Prisma `prs_ai_budget_*` migration; config `PRS_AI_*`; Redis lock + fail-closed default; U009 `#2949` MERGED ledger/MOI fold in same PR. | Server-authoritative monthly EUR accounting for `prs_acquisition` without live Mistral. | Jest `prs-ai-budget*` + optional disposable PG |
 | 2026-12-28 | PRS-U-P5-008 | Owner HOLD remediation (2): dual gate `PRS_GEOCODE_STORAGE_COMPATIBLE_AUTHORIZED` + `pipelineEnabled`; CSV enqueue before Prisma; default-OFF docs/copy. | Zero geocode I/O unless both flags true; worker-only true still off. | geocode config + processor/producer specs |
 | 2026-12-28 | PRS-U-P5-008 | BullMQ `prospects.geocode`, Mapbox forward geocode + Redis cache (OP-014 30d); location admin + CSV import admit hooks; U007 `#2947` post-merge ledger/MOI in same PR. | Admitted addresses geocode asynchronously without fabricated coordinates. | backend geocode specs + moi-ledger-validate layer-a |
 | 2026-12-29 | PRS-U-P5-009 | `master-prospects-smoke.spec.ts` + fixtures; P2B.5 prospects smoke gate; PRS-DV-003 / PRS-F-010 Playwright path; U008 `#2948` post-merge ledger + MOI fold in same PR. | MA Acquisition list/deep-link/import template smoke in CI with mocked APIs. | Playwright gate + moi-ledger-validate |

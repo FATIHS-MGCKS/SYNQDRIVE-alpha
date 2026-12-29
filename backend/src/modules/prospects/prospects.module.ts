@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { BullModule } from '@nestjs/bullmq';
 import prospectGeocodeConfig from '@config/prospect-geocode.config';
+import prsAiBudgetConfig from '@config/prs-ai-budget.config';
+import { RedisModule } from '@shared/redis/redis.module';
 import { QUEUE_NAMES } from '@workers/queues/queue-names';
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
@@ -20,10 +22,13 @@ import {
   ProspectImportCrmGuardPipe,
   ProspectUpdateCrmGuardPipe,
 } from './dto';
+import { PrsAiBudgetService } from './prs-ai-budget/prs-ai-budget.service';
 
 @Module({
   imports: [
     ConfigModule.forFeature(prospectGeocodeConfig),
+    ConfigModule.forFeature(prsAiBudgetConfig),
+    RedisModule,
     BullModule.registerQueue({ name: QUEUE_NAMES.PROSPECTS_GEOCODE }),
   ],
   controllers: [ProspectsController],
@@ -39,6 +44,7 @@ import {
     ProspectGeocodeCacheService,
     ProspectGeocodeService,
     ProspectGeocodeJobProducerService,
+    PrsAiBudgetService,
     ImportProspectsValidationPipe,
     ProspectImportCrmGuardPipe,
     ProspectUpdateCrmGuardPipe,
@@ -49,6 +55,7 @@ import {
     ProspectsEntityResolutionService,
     ProspectGeocodeService,
     ProspectGeocodeJobProducerService,
+    PrsAiBudgetService,
   ],
 })
 export class ProspectsModule {}
