@@ -61,3 +61,11 @@ node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only
 ## Independent review
 
 **Not attested in this PR** — distinct Grok 4.7 review required per coordinator gate (implementer does not post §30.7).
+
+## Remediation (Grok 4.7 rr1 FAIL @ `2e6c217da` — IR-P6001-T2-001)
+
+| Finding | Fix |
+|---------|-----|
+| PR body T2 “None declared” vs live `backend/.env.example` (21 ≠ 20 paths) | PR #2950 body: path-complete T0/T1/T2 table (11+9+1); T2 + Owner t418u/t39u ack for bounded ops-doc env keys only |
+
+No substance change to ledger implementation.
