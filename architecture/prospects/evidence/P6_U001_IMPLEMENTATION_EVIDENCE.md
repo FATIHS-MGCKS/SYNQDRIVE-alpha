@@ -7,8 +7,8 @@
 | Base (dispatch) | `main` @ `b02a3981b8b39c2c3e7f1ad0d456cecb93955abb` (#2949 merge) |
 | Owner OD | PRS-OD-004, PRS-OD-018 |
 | Owner OP | PRS-OP-004 (EUR 30/mo dedicated PRS budget — ledger/accounting only) |
-| Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
-| Scope tier | **21 paths** vs `main@b02a3981` — **T0** (11): ledger service/config/Prisma/tests/module; **T1** (9): prospects + platform ledger/MOI/MCE + evidence; **T2** (1): `backend/.env.example` (non-secret `PRS_AI_*` documentation; Owner **t418u** / **t39u** ack) |
+| Status | **MERGED** ([#2950](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2950) merge `566ca69261580c6055c6a9eccf3d5c227b85ebf6`; certified HEAD `0c87604d085e0b3720df97607b608560201d4b3e`) |
+| Scope tier | **21 paths** vs `main@b02a3981` — **T0** (11): ledger service/config/Prisma/tests/module; **T1** (9): prospects + platform ledger/MOI/MCE + evidence; **T2** (1): `backend/.env.example` (non-secret `PRS_AI_*` documentation; Owner **t57u** ack only — see [`PRS_U_P6_001_2950_OWNER_APPROVAL_ENV_EXAMPLE_t57u.md`](/cursor/stores/bc-01a29df8-8b32-777a-a998-fee2744b6add/owner_decisions/PRS_U_P6_001_2950_OWNER_APPROVAL_ENV_EXAMPLE_t57u.md)) |
 
 ## OP-004 mapping
 
@@ -69,3 +69,11 @@ node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only
 | PR body T2 “None declared” vs live `backend/.env.example` (21 ≠ 20 paths) | PR #2950 body: path-complete T0/T1/T2 table (11+9+1); T2 + Owner t418u/t39u ack for bounded ops-doc env keys only |
 
 No substance change to ledger implementation.
+
+## Post-merge attestation (folded in PRS-U-P6-002)
+
+| Field | Value |
+|-------|-------|
+| Merge on `main` | `566ca69261580c6055c6a9eccf3d5c227b85ebf6` |
+| Certified PR HEAD | `0c87604d085e0b3720df97607b608560201d4b3e` |
+| Owner T2 `#2950` `backend/.env.example` | **t57u** only — [`PRS_U_P6_001_2950_OWNER_APPROVAL_ENV_EXAMPLE_t57u.md`](/cursor/stores/bc-01a29df8-8b32-777a-a998-fee2744b6add/owner_decisions/PRS_U_P6_001_2950_OWNER_APPROVAL_ENV_EXAMPLE_t57u.md); **do not** cite t418u or t39u as path approval for that T2 row |

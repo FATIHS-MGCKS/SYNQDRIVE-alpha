@@ -48,4 +48,6 @@ export const QUEUE_NAMES = {
   ONEAUTO_PROVIDER: 'oneauto.provider',
   /** PRS — async Mapbox forward geocode for ProspectLocation rows. */
   PROSPECTS_GEOCODE: 'prospects.geocode',
+  /** PRS — Mistral AI research jobs for existing prospects (skeleton U-P6-002; provider U-P6-003). */
+  PROSPECTS_AI_RESEARCH: 'prospects.ai.research',
 } as const;
