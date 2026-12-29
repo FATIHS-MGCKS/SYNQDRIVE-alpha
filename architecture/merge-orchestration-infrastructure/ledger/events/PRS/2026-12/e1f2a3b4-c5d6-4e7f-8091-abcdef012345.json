@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "e1f2a3b4-c5d6-4e7f-8091-abcdef012345",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-29T20:15:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P6-U003",
+      "2026-12-29",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P6-003**; Mistral research execution layer (gated stub); branch `cursor/prs-u-p6-003-mistral-research-job-7ab0` base `7ad9ae1c0aae132bb54555445bc543973fab0c59`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "`ProspectAiResearchExecutionService` + `LlmGatewayService` behind `PRS_AI_RESEARCH_EXECUTION_ENABLED` default false · U002-MERGED fold",
+      "[`P6_U003_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P6_U003_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P6-004 human review admission (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P6_U003_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/prospects/ai-research/prospect-ai-research-execution.service.ts"
+  ]
+}
