@@ -6,7 +6,7 @@
 | Branch | `cursor/prs-u-p6-007-lifecycle-fsm-5bb0` |
 | Base (dispatch) | `main` @ `acc12bf586122b991f0f5acdb1e334465cc0b410` (#2955 merge) |
 | Owner OD | PRS-OD-005 |
-| PR | _pending_ |
+| PR | [#2956](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2956) |
 | Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
 | Scope tier | **47 paths** vs `main@acc12bf5` — **T0** (19) + **T1** (10) + **T2** (18); path-complete inventory below |
 
@@ -42,32 +42,29 @@
 | **T1** | 26 | `architecture/prospects/PROGRESS_LEDGER.md` |
 | **T1** | 27 | `architecture/prospects/evidence/P6_U006_IMPLEMENTATION_EVIDENCE.md` |
 | **T1** | 28 | `architecture/prospects/evidence/P6_U007_IMPLEMENTATION_EVIDENCE.md` |
-| **T1** | 29 | `architecture/prospects/API_CONTRACT.md` |
-| **T2 (t56u)** | 30 | `backend/src/modules/prospects/prospects-activity-log.http-security.spec.ts` |
-| **T2 (t56u)** | 31 | `backend/src/modules/prospects/prospects-admin-crud.postgres.integration.spec.ts` |
-| **T2 (t56u)** | 32 | `backend/src/modules/prospects/prospects-ai-research-apply.http-security.spec.ts` |
-| **T2 (t56u)** | 33 | `backend/src/modules/prospects/prospects-catalog-admin-audit.http-security.spec.ts` |
-| **T2 (t56u)** | 34 | `backend/src/modules/prospects/prospects-csv-template.http-security.spec.ts` |
-| **T2 (t56u)** | 35 | `backend/src/modules/prospects/prospects-delete-admin.http-security.spec.ts` |
-| **T2 (t56u)** | 36 | `backend/src/modules/prospects/prospects-export-research.http-security.spec.ts` |
-| **T2 (t56u)** | 37 | `backend/src/modules/prospects/prospects-import-batches.http-security.spec.ts` |
-| **T2 (t56u)** | 38 | `backend/src/modules/prospects/prospects-import-confirm.http-security.spec.ts` |
-| **T2 (t56u)** | 39 | `backend/src/modules/prospects/prospects-import-preview.http-security.spec.ts` |
-| **T2 (t56u)** | 40 | `backend/src/modules/prospects/prospects-lifecycle.http-security.spec.ts` |
-| **T2 (t56u)** | 41 | `backend/src/modules/prospects/prospects-lifecycle.postgres.integration.spec.ts` |
-| **T2 (t56u)** | 42 | `backend/src/modules/prospects/prospects-platform-permission.http-security.spec.ts` |
-| **T2 (t56u)** | 43 | `backend/src/modules/prospects/prospects-research-csv-template.testing.stub.ts` |
-| **T2 (t56u)** | 44 | `backend/src/modules/prospects/prospects-research-snapshots.http-security.spec.ts` |
-| **T2 (t56u)** | 45 | `backend/src/modules/prospects/prospects-subresources.http-security.spec.ts` |
-| **T2 (t56u)** | 46 | `backend/src/modules/prospects/dto/prospect.dto.validation.spec.ts` |
-| **T2 (t56u)** | 47 | `backend/src/shared/auth/master-admin-privileged-failure-audit.http-security.spec.ts` |
-| **T2 (t56u)** | 48 | `backend/src/shared/auth/master-admin-remaining-mfa.coverage.spec.ts` |
+| **T2 (t56u)** | 29 | `backend/src/modules/prospects/prospects-activity-log.http-security.spec.ts` |
+| **T2 (t56u)** | 30 | `backend/src/modules/prospects/prospects-admin-crud.postgres.integration.spec.ts` |
+| **T2 (t56u)** | 31 | `backend/src/modules/prospects/prospects-ai-research-apply.http-security.spec.ts` |
+| **T2 (t56u)** | 32 | `backend/src/modules/prospects/prospects-catalog-admin-audit.http-security.spec.ts` |
+| **T2 (t56u)** | 33 | `backend/src/modules/prospects/prospects-csv-template.http-security.spec.ts` |
+| **T2 (t56u)** | 34 | `backend/src/modules/prospects/prospects-delete-admin.http-security.spec.ts` |
+| **T2 (t56u)** | 35 | `backend/src/modules/prospects/prospects-export-research.http-security.spec.ts` |
+| **T2 (t56u)** | 36 | `backend/src/modules/prospects/prospects-import-batches.http-security.spec.ts` |
+| **T2 (t56u)** | 37 | `backend/src/modules/prospects/prospects-import-confirm.http-security.spec.ts` |
+| **T2 (t56u)** | 38 | `backend/src/modules/prospects/prospects-import-preview.http-security.spec.ts` |
+| **T2 (t56u)** | 39 | `backend/src/modules/prospects/prospects-lifecycle.http-security.spec.ts` |
+| **T2 (t56u)** | 40 | `backend/src/modules/prospects/prospects-lifecycle.postgres.integration.spec.ts` |
+| **T2 (t56u)** | 41 | `backend/src/modules/prospects/prospects-platform-permission.http-security.spec.ts` |
+| **T2 (t56u)** | 42 | `backend/src/modules/prospects/prospects-research-csv-template.testing.stub.ts` |
+| **T2 (t56u)** | 43 | `backend/src/modules/prospects/prospects-research-snapshots.http-security.spec.ts` |
+| **T2 (t56u)** | 44 | `backend/src/modules/prospects/prospects-subresources.http-security.spec.ts` |
+| **T2 (t56u)** | 45 | `backend/src/modules/prospects/dto/prospect.dto.validation.spec.ts` |
+| **T2 (t56u)** | 46 | `backend/src/shared/auth/master-admin-privileged-failure-audit.http-security.spec.ts` |
+| **T2 (t56u)** | 47 | `backend/src/shared/auth/master-admin-remaining-mfa.coverage.spec.ts` |
 
-**T0** = 19 · **T1** = 11 · **T2** = 18 · **Total** = 48
+**T0** = 19 · **T1** = 10 · **T2** = 18 · **Total** = 47
 
-_Note: reconcile path count after final `git diff` before merge — update PR HEAD row if delta._
-
-**t56u companions:** T2 rows 30–48 — `ProspectLifecycleService` DI stubs + HTTP-security harness ripple only.
+**t56u companions:** T2 rows 29–47 — `ProspectLifecycleService` DI stubs + HTTP-security harness ripple only.
 
 ## Scope delivered
 
@@ -86,7 +83,7 @@ _Note: reconcile path count after final `git diff` before merge — update PR HE
 |------|--------|
 | Local ledger | `PRS-P6-U006` → **PRS-P6-U006-MERGED**; **PRS-P6-U007** **IN_PROGRESS** |
 | MOI layer-a | [`c8d9e0f1-a2b3-4c5d-9e0f-1a2b3c4d5e6f.json`](../../merge-orchestration-infrastructure/ledger/events/PRS/2026-12/c8d9e0f1-a2b3-4c5d-9e0f-1a2b3c4d5e6f.json) · [`d9e0f1a2-b3c4-4d5e-8f9a-0b1c2d3e4f5a.json`](../../merge-orchestration-infrastructure/ledger/events/PRS/2026-12/d9e0f1a2-b3c4-4d5e-8f9a-0b1c2d3e4f5a.json) |
-| MCE reconcile admission | [`e0f1a2b3-c4d5-4e6f-9a0b-1c2d3e4f5a6b.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/e0f1a2b3-c4d5-4e6f-9a0b-1c2d3e4f5a6b.json) (`ledger_base_sha` = `acc12bf586122b991f0f5acdb1e334465cc0b410`) |
+| MCE reconcile admission | [`e0f1a2b3-c4d5-4e6f-9a0b-1c2d3e4f5a6b.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/e0f1a2b3-c4d5-4e6f-9a0b-1c2d3e4f5a6b.json) (`ledger_base_sha` = `acc12bf586122b991f0f5acdb1e334465cc0b410`, `target_pull_request` = #2956) |
 
 ## Hard bans attestation
 
