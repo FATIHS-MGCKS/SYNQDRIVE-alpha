@@ -70,6 +70,7 @@ const LIVE = process.env.RUN_BULLMQ_PRS_AI_RESEARCH_INTEGRATION === '1';
       processor = new ProspectAiResearchProcessor(researchJobs, {
         workerEnabled: true,
         executionEnabled: false,
+        applyEnabled: false,
         jobAttempts: 1,
         stubReserveEurMicros: 1n,
         executionReconcileEurMicros: 1n,
