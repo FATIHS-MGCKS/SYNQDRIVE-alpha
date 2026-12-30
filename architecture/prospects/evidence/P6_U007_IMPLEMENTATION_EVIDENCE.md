@@ -8,7 +8,7 @@
 | Owner OD | PRS-OD-005 |
 | PR | [#2956](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2956) |
 | Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
-| Scope tier | **47 paths** vs `main@acc12bf5` — **T0** (19) + **T1** (10) + **T2** (18); path-complete inventory below |
+| Scope tier | **48 paths** vs `main@acc12bf5` — **T0** (19) + **T1** (11) + **T2** (18); path-complete inventory below |
 
 ### Path-complete scope (live diff @ PR HEAD — CG-V1.5)
 
@@ -42,29 +42,30 @@
 | **T1** | 26 | `architecture/prospects/PROGRESS_LEDGER.md` |
 | **T1** | 27 | `architecture/prospects/evidence/P6_U006_IMPLEMENTATION_EVIDENCE.md` |
 | **T1** | 28 | `architecture/prospects/evidence/P6_U007_IMPLEMENTATION_EVIDENCE.md` |
-| **T2 (t56u)** | 29 | `backend/src/modules/prospects/prospects-activity-log.http-security.spec.ts` |
-| **T2 (t56u)** | 30 | `backend/src/modules/prospects/prospects-admin-crud.postgres.integration.spec.ts` |
-| **T2 (t56u)** | 31 | `backend/src/modules/prospects/prospects-ai-research-apply.http-security.spec.ts` |
-| **T2 (t56u)** | 32 | `backend/src/modules/prospects/prospects-catalog-admin-audit.http-security.spec.ts` |
-| **T2 (t56u)** | 33 | `backend/src/modules/prospects/prospects-csv-template.http-security.spec.ts` |
-| **T2 (t56u)** | 34 | `backend/src/modules/prospects/prospects-delete-admin.http-security.spec.ts` |
-| **T2 (t56u)** | 35 | `backend/src/modules/prospects/prospects-export-research.http-security.spec.ts` |
-| **T2 (t56u)** | 36 | `backend/src/modules/prospects/prospects-import-batches.http-security.spec.ts` |
-| **T2 (t56u)** | 37 | `backend/src/modules/prospects/prospects-import-confirm.http-security.spec.ts` |
-| **T2 (t56u)** | 38 | `backend/src/modules/prospects/prospects-import-preview.http-security.spec.ts` |
-| **T2 (t56u)** | 39 | `backend/src/modules/prospects/prospects-lifecycle.http-security.spec.ts` |
-| **T2 (t56u)** | 40 | `backend/src/modules/prospects/prospects-lifecycle.postgres.integration.spec.ts` |
-| **T2 (t56u)** | 41 | `backend/src/modules/prospects/prospects-platform-permission.http-security.spec.ts` |
-| **T2 (t56u)** | 42 | `backend/src/modules/prospects/prospects-research-csv-template.testing.stub.ts` |
-| **T2 (t56u)** | 43 | `backend/src/modules/prospects/prospects-research-snapshots.http-security.spec.ts` |
-| **T2 (t56u)** | 44 | `backend/src/modules/prospects/prospects-subresources.http-security.spec.ts` |
-| **T2 (t56u)** | 45 | `backend/src/modules/prospects/dto/prospect.dto.validation.spec.ts` |
-| **T2 (t56u)** | 46 | `backend/src/shared/auth/master-admin-privileged-failure-audit.http-security.spec.ts` |
-| **T2 (t56u)** | 47 | `backend/src/shared/auth/master-admin-remaining-mfa.coverage.spec.ts` |
+| **T1** | 29 | `.github/workflows/s4a-postgres-integration.yml` — `NODE_OPTIONS=8192` on S4 postgres job (s4p9b backlog-quarantine OOM on default heap) |
+| **T2 (t56u)** | 30 | `backend/src/modules/prospects/prospects-activity-log.http-security.spec.ts` |
+| **T2 (t56u)** | 31 | `backend/src/modules/prospects/prospects-admin-crud.postgres.integration.spec.ts` |
+| **T2 (t56u)** | 32 | `backend/src/modules/prospects/prospects-ai-research-apply.http-security.spec.ts` |
+| **T2 (t56u)** | 33 | `backend/src/modules/prospects/prospects-catalog-admin-audit.http-security.spec.ts` |
+| **T2 (t56u)** | 34 | `backend/src/modules/prospects/prospects-csv-template.http-security.spec.ts` |
+| **T2 (t56u)** | 35 | `backend/src/modules/prospects/prospects-delete-admin.http-security.spec.ts` |
+| **T2 (t56u)** | 36 | `backend/src/modules/prospects/prospects-export-research.http-security.spec.ts` |
+| **T2 (t56u)** | 37 | `backend/src/modules/prospects/prospects-import-batches.http-security.spec.ts` |
+| **T2 (t56u)** | 38 | `backend/src/modules/prospects/prospects-import-confirm.http-security.spec.ts` |
+| **T2 (t56u)** | 39 | `backend/src/modules/prospects/prospects-import-preview.http-security.spec.ts` |
+| **T2 (t56u)** | 40 | `backend/src/modules/prospects/prospects-lifecycle.http-security.spec.ts` |
+| **T2 (t56u)** | 41 | `backend/src/modules/prospects/prospects-lifecycle.postgres.integration.spec.ts` |
+| **T2 (t56u)** | 42 | `backend/src/modules/prospects/prospects-platform-permission.http-security.spec.ts` |
+| **T2 (t56u)** | 43 | `backend/src/modules/prospects/prospects-research-csv-template.testing.stub.ts` |
+| **T2 (t56u)** | 44 | `backend/src/modules/prospects/prospects-research-snapshots.http-security.spec.ts` |
+| **T2 (t56u)** | 45 | `backend/src/modules/prospects/prospects-subresources.http-security.spec.ts` |
+| **T2 (t56u)** | 46 | `backend/src/modules/prospects/dto/prospect.dto.validation.spec.ts` |
+| **T2 (t56u)** | 47 | `backend/src/shared/auth/master-admin-privileged-failure-audit.http-security.spec.ts` |
+| **T2 (t56u)** | 48 | `backend/src/shared/auth/master-admin-remaining-mfa.coverage.spec.ts` |
 
-**T0** = 19 · **T1** = 10 · **T2** = 18 · **Total** = 47
+**T0** = 19 · **T1** = 11 · **T2** = 18 · **Total** = 48
 
-**t56u companions:** T2 rows 29–47 — `ProspectLifecycleService` DI stubs + HTTP-security harness ripple only.
+**t56u companions:** T2 rows 30–48 — `ProspectLifecycleService` DI stubs + HTTP-security harness ripple only.
 
 ## Scope delivered
 

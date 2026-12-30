@@ -255,6 +255,7 @@ jobs:
       - name: Run S4A–S4F PostgreSQL suites
         working-directory: backend
         env:
+          NODE_OPTIONS: --max-old-space-size=8192
           DI_V0_S4A_PG_ADMIN_URL: ${{ env.DI_V0_S4A_PG_ADMIN_URL }}
           DI_V0_S4A_DB_PREFIX: ${{ env.DI_V0_S4A_DB_PREFIX }}
           DI_V0_S4A_POSTGRES_INTEGRATION: '1'
