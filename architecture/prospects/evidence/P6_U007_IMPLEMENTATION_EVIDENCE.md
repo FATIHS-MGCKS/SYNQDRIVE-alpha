@@ -42,7 +42,7 @@
 | **T1** | 26 | `architecture/prospects/PROGRESS_LEDGER.md` |
 | **T1** | 27 | `architecture/prospects/evidence/P6_U006_IMPLEMENTATION_EVIDENCE.md` |
 | **T1** | 28 | `architecture/prospects/evidence/P6_U007_IMPLEMENTATION_EVIDENCE.md` |
-| **T1** | 29 | `backend/package.json` — `NODE_OPTIONS=8192` on `test:di:s4p9b:backlog-quarantine:postgres` (CI OOM; avoids i18n workflow authority gate) |
+| **T1** | 29 | `backend/scripts/test/di-v0-s4a-postgres-bootstrap.sh` — export `NODE_OPTIONS=8192` for S4 postgres CI chain (s4p9b OOM; no workflow/package guard pins) |
 | **T2 (t56u)** | 30 | `backend/src/modules/prospects/prospects-activity-log.http-security.spec.ts` |
 | **T2 (t56u)** | 31 | `backend/src/modules/prospects/prospects-admin-crud.postgres.integration.spec.ts` |
 | **T2 (t56u)** | 32 | `backend/src/modules/prospects/prospects-ai-research-apply.http-security.spec.ts` |
