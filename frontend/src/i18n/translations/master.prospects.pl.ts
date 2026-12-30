@@ -139,4 +139,18 @@ export const masterProspectsPl = {
   'master.prospects.add.option.drivingSchool': 'Szkoła jazdy',
   'master.prospects.add.option.carSharing': 'Carsharing',
   'master.prospects.add.option.workshopPartner': 'Partner warsztatowy',
+  'master.prospects.aiResearch.sectionTitle': 'Przegląd badań AI',
+  'master.prospects.aiResearch.sectionDescription':
+    'Ustrukturyzowane propozycje wymagają wyraźnego potwierdzenia przed zmianą prospektu.',
+  'master.prospects.aiResearch.flowLabel': 'Przepływ badania {flow}',
+  'master.prospects.aiResearch.wasValue': 'Bieżąca wartość: {value}',
+  'master.prospects.aiResearch.preview': 'Podgląd zmian',
+  'master.prospects.aiResearch.confirmApply': 'Zastosuj wybrane zmiany',
+  'master.prospects.aiResearch.reject': 'Odrzuć propozycję',
+  'master.prospects.aiResearch.previewError': 'Nie udało się wyświetlić podglądu zmian AI.',
+  'master.prospects.aiResearch.confirmError': 'Nie udało się zastosować zmian AI.',
+  'master.prospects.aiResearch.confirmSuccess': 'Zastosowano zmiany z badań AI.',
+  'master.prospects.aiResearch.rejectError': 'Nie udało się odrzucić propozycji.',
+  'master.prospects.aiResearch.rejectSuccess': 'Propozycja odrzucona.',
+  'master.prospects.aiResearch.nothingToApply': 'Brak gotowych zmian do zastosowania.',
 } as const;

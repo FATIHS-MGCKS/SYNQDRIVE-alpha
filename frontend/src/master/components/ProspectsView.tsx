@@ -531,6 +531,7 @@ export function ProspectsView() {
           errorMessage={detailError}
           onBack={closeProspect}
           onRetry={() => void loadProspectDetail(urlProspectValid)}
+          onDetailRefresh={() => void loadProspectDetail(urlProspectValid)}
         />
         {dialogModals}
       </>

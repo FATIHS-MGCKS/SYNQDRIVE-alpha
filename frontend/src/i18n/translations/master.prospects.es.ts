@@ -139,4 +139,18 @@ export const masterProspectsEs = {
   'master.prospects.add.option.drivingSchool': 'Autoescuela',
   'master.prospects.add.option.carSharing': 'Coche compartido',
   'master.prospects.add.option.workshopPartner': 'Partner de taller',
+  'master.prospects.aiResearch.sectionTitle': 'Revisión de investigación IA',
+  'master.prospects.aiResearch.sectionDescription':
+    'Las propuestas estructuradas requieren su confirmación explícita antes de cambiar el prospecto.',
+  'master.prospects.aiResearch.flowLabel': 'Flujo de investigación {flow}',
+  'master.prospects.aiResearch.wasValue': 'Valor actual: {value}',
+  'master.prospects.aiResearch.preview': 'Vista previa de cambios',
+  'master.prospects.aiResearch.confirmApply': 'Aplicar cambios seleccionados',
+  'master.prospects.aiResearch.reject': 'Descartar propuesta',
+  'master.prospects.aiResearch.previewError': 'No se pudo previsualizar los cambios de IA.',
+  'master.prospects.aiResearch.confirmError': 'No se pudieron aplicar los cambios de IA.',
+  'master.prospects.aiResearch.confirmSuccess': 'Cambios de investigación IA aplicados.',
+  'master.prospects.aiResearch.rejectError': 'No se pudo descartar la propuesta.',
+  'master.prospects.aiResearch.rejectSuccess': 'Propuesta descartada.',
+  'master.prospects.aiResearch.nothingToApply': 'No hay cambios aplicables listos.',
 } as const;

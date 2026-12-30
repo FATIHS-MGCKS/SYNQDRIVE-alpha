@@ -18,9 +18,12 @@ export default registerAs('prsAiResearch', () => {
 
   const executionEnabled = envExplicitTrue('PRS_AI_RESEARCH_EXECUTION_ENABLED');
 
+  const applyEnabled = envExplicitTrue('PRS_AI_RESEARCH_APPLY_ENABLED');
+
   return {
     workerEnabled,
     executionEnabled,
+    applyEnabled,
     jobAttempts: Math.max(1, intEnv('PRS_AI_RESEARCH_JOB_ATTEMPTS', 3)),
     /** Stub reserve when execution gate off (released on terminal — no provider spend). */
     stubReserveEurMicros: 1n,

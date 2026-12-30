@@ -139,4 +139,18 @@ export const masterProspectsIt = {
   'master.prospects.add.option.drivingSchool': 'Scuola guida',
   'master.prospects.add.option.carSharing': 'Car sharing',
   'master.prospects.add.option.workshopPartner': 'Partner officina',
+  'master.prospects.aiResearch.sectionTitle': 'Revisione ricerca IA',
+  'master.prospects.aiResearch.sectionDescription':
+    'Le proposte strutturate richiedono la tua conferma esplicita prima di modificare il prospect.',
+  'master.prospects.aiResearch.flowLabel': 'Flusso di ricerca {flow}',
+  'master.prospects.aiResearch.wasValue': 'Valore attuale: {value}',
+  'master.prospects.aiResearch.preview': 'Anteprima modifiche',
+  'master.prospects.aiResearch.confirmApply': 'Applica modifiche selezionate',
+  'master.prospects.aiResearch.reject': 'Rifiuta proposta',
+  'master.prospects.aiResearch.previewError': 'Impossibile visualizzare l’anteprima delle modifiche IA.',
+  'master.prospects.aiResearch.confirmError': 'Impossibile applicare le modifiche IA.',
+  'master.prospects.aiResearch.confirmSuccess': 'Modifiche di ricerca IA applicate.',
+  'master.prospects.aiResearch.rejectError': 'Impossibile rifiutare la proposta.',
+  'master.prospects.aiResearch.rejectSuccess': 'Proposta rifiutata.',
+  'master.prospects.aiResearch.nothingToApply': 'Nessuna modifica applicabile pronta.',
 } as const;

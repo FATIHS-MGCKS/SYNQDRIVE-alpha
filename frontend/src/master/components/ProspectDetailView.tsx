@@ -27,6 +27,7 @@ import {
 } from '../../lib/prospects-i18n';
 import { MasterPageHeader } from '../shell';
 import { MasterErrorState, MasterLoadingState } from '../shell/MasterPageStates';
+import { ProspectAiResearchReviewPanel } from './ProspectAiResearchReviewPanel';
 
 export type ProspectDetailLoadPhase =
   | 'loading'
@@ -41,6 +42,7 @@ export interface ProspectDetailViewProps {
   errorMessage?: string;
   onBack: () => void;
   onRetry: () => void;
+  onDetailRefresh?: () => void;
 }
 
 function formatLocation(detail: ProspectDetailDto, emptyLabel: string): string {
@@ -54,6 +56,7 @@ export function ProspectDetailView({
   errorMessage,
   onBack,
   onRetry,
+  onDetailRefresh,
 }: ProspectDetailViewProps) {
   const { t } = useLanguage();
 
@@ -185,6 +188,11 @@ export function ProspectDetailView({
               </p>
             )}
           </DataCard>
+
+          <ProspectAiResearchReviewPanel
+            prospectId={detail.id}
+            onApplied={onDetailRefresh}
+          />
         </div>
       )}
     </>

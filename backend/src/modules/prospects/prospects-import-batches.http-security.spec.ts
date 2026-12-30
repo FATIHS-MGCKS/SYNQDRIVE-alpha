@@ -13,6 +13,9 @@ import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-te
 import {
   prospectsResearchCsvExportServiceProvider,
   prospectsResearchCsvImportConfirmServiceProvider,
+        prospectsAiResearchReviewServiceProvider,
+        prospectsAiResearchApplyPreviewServiceProvider,
+        prospectsAiResearchApplyConfirmServiceProvider,
   prospectsResearchCsvImportPreviewServiceProvider,
 } from './prospects-research-csv-template.testing.stub';
 import { ProspectsController } from './prospects.controller';
@@ -53,6 +56,9 @@ describe('ProspectsController — import batch history HTTP security', () => {
       providers: [
         MasterProspectsPermissionGuard,
         prospectsResearchCsvImportConfirmServiceProvider,
+        prospectsAiResearchReviewServiceProvider,
+        prospectsAiResearchApplyPreviewServiceProvider,
+        prospectsAiResearchApplyConfirmServiceProvider,
         prospectsResearchCsvImportPreviewServiceProvider,
         prospectsResearchCsvExportServiceProvider,
         { provide: ProspectsResearchCsvImportBatchService, useValue: batchService },

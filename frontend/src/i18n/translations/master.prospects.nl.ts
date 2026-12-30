@@ -139,4 +139,18 @@ export const masterProspectsNl = {
   'master.prospects.add.option.drivingSchool': 'Rijschool',
   'master.prospects.add.option.carSharing': 'Carsharing',
   'master.prospects.add.option.workshopPartner': 'Werkplaatspartner',
+  'master.prospects.aiResearch.sectionTitle': 'AI-onderzoek beoordelen',
+  'master.prospects.aiResearch.sectionDescription':
+    'Gestructureerde voorstellen vereisen uw expliciete bevestiging voordat het prospect wordt gewijzigd.',
+  'master.prospects.aiResearch.flowLabel': 'Onderzoeksstroom {flow}',
+  'master.prospects.aiResearch.wasValue': 'Huidige waarde: {value}',
+  'master.prospects.aiResearch.preview': 'Wijzigingen bekijken',
+  'master.prospects.aiResearch.confirmApply': 'Geselecteerde wijzigingen toepassen',
+  'master.prospects.aiResearch.reject': 'Voorstel afwijzen',
+  'master.prospects.aiResearch.previewError': 'Voorbeeld van AI-wijzigingen mislukt.',
+  'master.prospects.aiResearch.confirmError': 'AI-wijzigingen konden niet worden toegepast.',
+  'master.prospects.aiResearch.confirmSuccess': 'AI-onderzoekswijzigingen toegepast.',
+  'master.prospects.aiResearch.rejectError': 'Voorstel kon niet worden afgewezen.',
+  'master.prospects.aiResearch.rejectSuccess': 'Voorstel afgewezen.',
+  'master.prospects.aiResearch.nothingToApply': 'Geen toepasbare veldwijzigingen klaar.',
 } as const;

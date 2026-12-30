@@ -6990,6 +6990,7 @@ model ProspectAiResearchJob {
   status             ProspectAiResearchJobStatus @default(QUEUED)
   failureCode        String?                     @map("failure_code")
   failureDetail      String?                     @map("failure_detail") @db.Text
+  applyConfirmIdempotencyKey String?             @unique @map("apply_confirm_idempotency_key")
   reservationToken   String?                     @map("reservation_token")
   requestedByUserId  String?                     @map("requested_by_user_id")
   queuedAt           DateTime                    @default(now()) @map("queued_at")

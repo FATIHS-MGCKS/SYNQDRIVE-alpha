@@ -7,6 +7,7 @@ describe('ProspectAiResearchProcessor', () => {
     const processor = new ProspectAiResearchProcessor(researchJobs as never, {
       workerEnabled: false,
       executionEnabled: false,
+      applyEnabled: false,
       jobAttempts: 3,
       stubReserveEurMicros: 1n,
       executionReconcileEurMicros: 1n,
@@ -25,6 +26,7 @@ describe('ProspectAiResearchProcessor', () => {
     const processor = new ProspectAiResearchProcessor(researchJobs as never, {
       workerEnabled: true,
       executionEnabled: false,
+      applyEnabled: false,
       jobAttempts: 3,
       stubReserveEurMicros: 1n,
       executionReconcileEurMicros: 1n,

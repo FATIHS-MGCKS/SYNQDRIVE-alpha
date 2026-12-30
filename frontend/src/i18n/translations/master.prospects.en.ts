@@ -139,4 +139,18 @@ export const masterProspectsEn = {
   'master.prospects.add.option.drivingSchool': 'Driving School',
   'master.prospects.add.option.carSharing': 'Car Sharing',
   'master.prospects.add.option.workshopPartner': 'Workshop Partner',
+  'master.prospects.aiResearch.sectionTitle': 'AI research review',
+  'master.prospects.aiResearch.sectionDescription':
+    'Structured proposals require your explicit confirmation before changing this prospect.',
+  'master.prospects.aiResearch.flowLabel': 'Research flow {flow}',
+  'master.prospects.aiResearch.wasValue': 'Current value: {value}',
+  'master.prospects.aiResearch.preview': 'Preview changes',
+  'master.prospects.aiResearch.confirmApply': 'Apply selected changes',
+  'master.prospects.aiResearch.reject': 'Dismiss proposal',
+  'master.prospects.aiResearch.previewError': 'Could not preview AI proposal changes.',
+  'master.prospects.aiResearch.confirmError': 'Could not apply AI proposal changes.',
+  'master.prospects.aiResearch.confirmSuccess': 'Applied AI research changes.',
+  'master.prospects.aiResearch.rejectError': 'Could not dismiss this proposal.',
+  'master.prospects.aiResearch.rejectSuccess': 'Proposal dismissed.',
+  'master.prospects.aiResearch.nothingToApply': 'No applyable field changes are ready.',
 } as const;

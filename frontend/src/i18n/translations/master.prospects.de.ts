@@ -139,4 +139,18 @@ export const masterProspectsDe = {
   'master.prospects.add.option.drivingSchool': 'Fahrschule',
   'master.prospects.add.option.carSharing': 'Carsharing',
   'master.prospects.add.option.workshopPartner': 'Werkstattpartner',
+  'master.prospects.aiResearch.sectionTitle': 'KI-Recherche prüfen',
+  'master.prospects.aiResearch.sectionDescription':
+    'Strukturierte Vorschläge werden erst nach Ihrer ausdrücklichen Bestätigung übernommen.',
+  'master.prospects.aiResearch.flowLabel': 'Recherche-Flow {flow}',
+  'master.prospects.aiResearch.wasValue': 'Aktueller Wert: {value}',
+  'master.prospects.aiResearch.preview': 'Änderungen anzeigen',
+  'master.prospects.aiResearch.confirmApply': 'Ausgewählte Änderungen übernehmen',
+  'master.prospects.aiResearch.reject': 'Vorschlag verwerfen',
+  'master.prospects.aiResearch.previewError': 'Vorschau der KI-Änderungen fehlgeschlagen.',
+  'master.prospects.aiResearch.confirmError': 'KI-Änderungen konnten nicht übernommen werden.',
+  'master.prospects.aiResearch.confirmSuccess': 'KI-Recherche-Änderungen übernommen.',
+  'master.prospects.aiResearch.rejectError': 'Vorschlag konnte nicht verworfen werden.',
+  'master.prospects.aiResearch.rejectSuccess': 'Vorschlag verworfen.',
+  'master.prospects.aiResearch.nothingToApply': 'Keine übernehmbaren Feldänderungen bereit.',
 } as const;

@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a9b8c7d6-e5f4-4a23-b901-23456789abcd",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-29T22:44:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P6-U003-MERGED",
+      "2026-12-29",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2952](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2952)",
+      "unit **PRS-U-P6-003**; gated Mistral research execution; merge `7f47eef96d5770227e85042736c8d936948d5458`; PR HEAD `8503959cec492b65e3ba7efd2e7c012a93998014`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "`ProspectAiResearchExecutionService` · `PRS_AI_RESEARCH_EXECUTION_ENABLED` default false · U002-MERGED fold in #2952",
+      "[`P6_U003_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P6_U003_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 PASS (Library review artifact)",
+      "PRS-U-P6-004 human review admission (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P6_U003_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/prospects/ai-research/prospect-ai-research-execution.service.ts"
+  ]
+}

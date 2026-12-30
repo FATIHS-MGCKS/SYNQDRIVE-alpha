@@ -87,6 +87,22 @@ export const FALLBACK_ENTRIES: ChangelogEntry[] = [
     createdAt: '2026-12-28T00:20:00.000Z',
   },
   {
+    id: 'prs-p6-u004-ai-research-review-apply-2026-12-29',
+    version: '4.9.5082',
+    title: 'PRS-U-P6-004 — MA AI research proposal review + apply',
+    summary: [
+      'Backend: list/get REVIEW_REQUIRED jobs; apply preview/confirm with idempotency + CRM_FIELD_PROTECTED guards; reject dismisses to CANCELLED.',
+      'PRS_AI_RESEARCH_APPLY_ENABLED default false; no live Mistral on apply path.',
+      'ProspectDetailView embeds ProspectAiResearchReviewPanel; master.prospects.aiResearch.* across nine locales.',
+    ],
+    reason: 'PRS-OD-010 human admission — mirror import preview/confirm without auto-mutate.',
+    previousBehavior: 'REVIEW_REQUIRED proposals persisted in job failureDetail only; no MA apply surface.',
+    details: 'architecture/prospects/evidence/P6_U004_IMPLEMENTATION_EVIDENCE.md',
+    affectsArchitecture: true,
+    module: 'Master Admin',
+    createdAt: '2026-12-29T23:45:00.000Z',
+  },
+  {
     id: 'prs-p5-u005-import-ui-preview-2026-12-27',
     version: '4.9.5079',
     title: 'PRS-U-P5-005 — MA prospects research CSV import preview UI',
