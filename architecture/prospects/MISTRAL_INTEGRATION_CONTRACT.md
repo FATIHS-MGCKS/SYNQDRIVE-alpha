@@ -59,8 +59,10 @@
 
 ## Not verified in repository
 
-- PRS-safe HTTP fetch for untrusted URLs.
+- PRS-safe HTTP **fetch** for untrusted URLs (response body size/time bounds at wire layer — **policy admission only** in U-P6-005).
 - Conversations API / `web_search` integration in `backend/src/modules/ai/`.
+
+**Repository addition (PRS-U-P6-005, OP-002):** `prospect-ai-research-url-policy.ts` — synchronous deny-by-default admission for `http`/`https` URLs (private/metadata hosts, IP literals, userinfo, redirect hop cap). **Does not** certify live provider web research; gated harness `PRS_OP002_RUNTIME_VERIFY=1` documents manual DV without live LLM in CI.
 
 ## PRS AI research job lifecycle (target)
 

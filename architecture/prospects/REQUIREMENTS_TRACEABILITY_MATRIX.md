@@ -68,7 +68,7 @@ Full row-level detail preserved in [`FINDINGS_REGISTER.md`](FINDINGS_REGISTER.md
 | AF-002 | ADDRESSED | U-P6-006 scoring |
 | AF-003 | SUPERSEDED | — |
 | AF-004 | **OPEN** | U-P7-002 — coordination |
-| AF-005 | **OPEN** | U-P6-005 OP-002 verification |
+| AF-005 | **OPEN** (SSRF policy + offline harness **U-P6-005**; live `web_search`/fetch **not** certified) | U-P6-005 OP-002 verification |
 
 ## Deferred verifications (label reconciliation)
 
