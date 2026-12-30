@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ProspectStatus } from '@prisma/client';
 
@@ -7,12 +7,27 @@ type LifecycleFixture = {
   standardTransitions: Record<string, ProspectStatus[]>;
 };
 
-const FIXTURE_PATH = join(
-  __dirname,
-  '../../../../../architecture/prospects/fixtures/acquisition-lifecycle-v1-transitions.json',
-);
+const LIFECYCLE_FIXTURE_RELATIVE =
+  'architecture/prospects/fixtures/acquisition-lifecycle-v1-transitions.json';
 
-const FIXTURE = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8')) as LifecycleFixture;
+/** Resolves monorepo root from compiled `dist/.../lifecycle` or source `src/.../lifecycle`. */
+function resolveLifecycleFixturePath(): string {
+  const candidates = [
+    join(__dirname, '../../../../../..'),
+    join(__dirname, '../../../../..'),
+  ];
+  for (const repoRoot of candidates) {
+    const fixturePath = join(repoRoot, LIFECYCLE_FIXTURE_RELATIVE);
+    if (existsSync(fixturePath)) {
+      return fixturePath;
+    }
+  }
+  throw new Error(
+    `Missing ${LIFECYCLE_FIXTURE_RELATIVE} (searched from lifecycle module dir=${__dirname})`,
+  );
+}
+
+const FIXTURE = JSON.parse(readFileSync(resolveLifecycleFixturePath(), 'utf8')) as LifecycleFixture;
 
 export const PROSPECT_LIFECYCLE_TERMINAL_STATUSES: ReadonlySet<ProspectStatus> = new Set(
   FIXTURE.terminalStatuses,
