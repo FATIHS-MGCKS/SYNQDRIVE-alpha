@@ -6,7 +6,7 @@
 | Branch | `cursor/prs-u-p6-005-op002-harness-633a` |
 | Base (dispatch) | `main` @ `36ef9453a64a65f4f45a176a179c5c122e869086` (#2953 merge) |
 | Owner OD | PRS-OD-004, PRS-OP-002 (bounded verification — **not** live provider certification) |
-| PR | _pending_ |
+| PR | [#2954](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2954) |
 | Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
 | Scope tier | **15 paths** vs `main@36ef9453` @ PR HEAD — **T0** (4) + **T1** (11) + **T2** (0); path-complete inventory below |
 

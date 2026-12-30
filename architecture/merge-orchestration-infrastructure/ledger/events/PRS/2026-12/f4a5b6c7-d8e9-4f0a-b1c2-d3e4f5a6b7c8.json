@@ -9,7 +9,7 @@
       "PRS-P6-U005",
       "2026-12-30",
       "Prospects (`AUDIT_IN_PROGRESS`)",
-      "_PR pending_",
+      "[#2954](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2954)",
       "unit **PRS-U-P6-005**; OP-002 SSRF URL policy + gated runtime verification harness; branch `cursor/prs-u-p6-005-op002-harness-633a` base `36ef9453a64a65f4f45a176a179c5c122e869086`",
       "**IN_PROGRESS**",
       "**NO**",
