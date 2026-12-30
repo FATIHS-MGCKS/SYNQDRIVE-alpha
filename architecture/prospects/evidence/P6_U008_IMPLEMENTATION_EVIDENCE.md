@@ -6,9 +6,9 @@
 | Branch | `cursor/prs-u-p6-008-activities-tasks-1ad7` |
 | Base (dispatch) | `main` @ `415d2ae2a1a1a57e2a5e7a7e63bd6bba101c737f` (#2956 merge) |
 | Owner OD | PRS-OD-016 |
-| PR | _pending_ |
+| PR | [#2957](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2957) |
 | Status | **IN_PROGRESS** (exact-head CI + distinct Grok 4.7 review) |
-| Scope tier | **46 paths** vs `main@415d2ae2` — **T0** (22) + **T1** (8) + **T2** (16); path-complete inventory below |
+| Scope tier | **48 paths** vs `main@415d2ae2` — **T0** (22) + **T1** (9) + **T2** (17); path-complete inventory below |
 
 ### Path-complete scope (live diff @ PR HEAD — CG-V1.5)
 
@@ -44,25 +44,26 @@
 | **T1** | 28 | `architecture/prospects/PROGRESS_LEDGER.md` |
 | **T1** | 29 | `architecture/prospects/evidence/P6_U007_IMPLEMENTATION_EVIDENCE.md` |
 | **T1** | 30 | `architecture/prospects/evidence/P6_U008_IMPLEMENTATION_EVIDENCE.md` |
-| **T2 (t56u)** | 31 | `backend/src/modules/prospects/activities-tasks/prospect-crm-activities-tasks.service.testing.stub.ts` |
-| **T2 (t56u)** | 32 | `backend/src/modules/prospects/prospects-research-csv-template.testing.stub.ts` |
-| **T2 (t56u)** | 33 | `backend/src/modules/prospects/prospects-activity-log.http-security.spec.ts` |
-| **T2 (t56u)** | 34 | `backend/src/modules/prospects/prospects-ai-research-apply.http-security.spec.ts` |
-| **T2 (t56u)** | 35 | `backend/src/modules/prospects/prospects-catalog-admin-audit.http-security.spec.ts` |
-| **T2 (t56u)** | 36 | `backend/src/modules/prospects/prospects-csv-template.http-security.spec.ts` |
-| **T2 (t56u)** | 37 | `backend/src/modules/prospects/prospects-delete-admin.http-security.spec.ts` |
-| **T2 (t56u)** | 38 | `backend/src/modules/prospects/prospects-export-research.http-security.spec.ts` |
-| **T2 (t56u)** | 39 | `backend/src/modules/prospects/prospects-import-batches.http-security.spec.ts` |
-| **T2 (t56u)** | 40 | `backend/src/modules/prospects/prospects-import-confirm.http-security.spec.ts` |
-| **T2 (t56u)** | 41 | `backend/src/modules/prospects/prospects-import-preview.http-security.spec.ts` |
-| **T2 (t56u)** | 42 | `backend/src/modules/prospects/prospects-lifecycle.http-security.spec.ts` |
-| **T2 (t56u)** | 43 | `backend/src/modules/prospects/prospects-platform-permission.http-security.spec.ts` |
-| **T2 (t56u)** | 44 | `backend/src/modules/prospects/prospects-research-snapshots.http-security.spec.ts` |
-| **T2 (t56u)** | 45 | `backend/src/modules/prospects/prospects-subresources.http-security.spec.ts` |
-| **T2 (t56u)** | 46 | `backend/src/shared/auth/master-admin-privileged-failure-audit.http-security.spec.ts` |
-| **T2 (t56u)** | 46 | `backend/src/shared/auth/master-admin-remaining-mfa.coverage.spec.ts` |
+| **T1** | 31 | `architecture/platform-reorientation/PROGRESS_LEDGER.md` |
+| **T2 (t56u)** | 32 | `backend/src/modules/prospects/activities-tasks/prospect-crm-activities-tasks.service.testing.stub.ts` |
+| **T2 (t56u)** | 33 | `backend/src/modules/prospects/prospects-research-csv-template.testing.stub.ts` |
+| **T2 (t56u)** | 34 | `backend/src/modules/prospects/prospects-activity-log.http-security.spec.ts` |
+| **T2 (t56u)** | 35 | `backend/src/modules/prospects/prospects-ai-research-apply.http-security.spec.ts` |
+| **T2 (t56u)** | 36 | `backend/src/modules/prospects/prospects-catalog-admin-audit.http-security.spec.ts` |
+| **T2 (t56u)** | 37 | `backend/src/modules/prospects/prospects-csv-template.http-security.spec.ts` |
+| **T2 (t56u)** | 38 | `backend/src/modules/prospects/prospects-delete-admin.http-security.spec.ts` |
+| **T2 (t56u)** | 39 | `backend/src/modules/prospects/prospects-export-research.http-security.spec.ts` |
+| **T2 (t56u)** | 40 | `backend/src/modules/prospects/prospects-import-batches.http-security.spec.ts` |
+| **T2 (t56u)** | 41 | `backend/src/modules/prospects/prospects-import-confirm.http-security.spec.ts` |
+| **T2 (t56u)** | 42 | `backend/src/modules/prospects/prospects-import-preview.http-security.spec.ts` |
+| **T2 (t56u)** | 43 | `backend/src/modules/prospects/prospects-lifecycle.http-security.spec.ts` |
+| **T2 (t56u)** | 44 | `backend/src/modules/prospects/prospects-platform-permission.http-security.spec.ts` |
+| **T2 (t56u)** | 45 | `backend/src/modules/prospects/prospects-research-snapshots.http-security.spec.ts` |
+| **T2 (t56u)** | 46 | `backend/src/modules/prospects/prospects-subresources.http-security.spec.ts` |
+| **T2 (t56u)** | 47 | `backend/src/shared/auth/master-admin-privileged-failure-audit.http-security.spec.ts` |
+| **T2 (t56u)** | 48 | `backend/src/shared/auth/master-admin-remaining-mfa.coverage.spec.ts` |
 
-**T0** = 22 · **T1** = 8 · **T2** = 16 · **Total** = 46
+**T0** = 22 · **T1** = 9 · **T2** = 17 · **Total** = 48
 
 **T0 (this unit):** Prisma models + admin APIs + platform permission wiring + lead-score engagement from `ProspectActivity` + functional Jest/PG specs (rows 1–22).
 
