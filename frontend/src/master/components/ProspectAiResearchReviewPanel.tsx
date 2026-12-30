@@ -34,7 +34,7 @@ export function ProspectAiResearchReviewPanel({
       setLoading(false);
       return;
     }
-    const first = list.data[0];
+    const first = list.data?.[0];
     if (!first) {
       setJob(null);
       setLoading(false);
@@ -46,7 +46,13 @@ export function ProspectAiResearchReviewPanel({
       setLoading(false);
       return;
     }
-    setJob(detail.data);
+    const jobDetail = detail.data ?? null;
+    if (!jobDetail) {
+      setJob(null);
+      setLoading(false);
+      return;
+    }
+    setJob(jobDetail);
     setPreview(null);
     setLoading(false);
   }, [prospectId]);
@@ -65,7 +71,12 @@ export function ProspectAiResearchReviewPanel({
       toast.error(t('master.prospects.aiResearch.previewError'));
       return;
     }
-    setPreview(result.data);
+    const previewDto = result.data ?? null;
+    if (!previewDto) {
+      toast.error(t('master.prospects.aiResearch.previewError'));
+      return;
+    }
+    setPreview(previewDto);
   };
 
   const runConfirm = async () => {
@@ -78,8 +89,14 @@ export function ProspectAiResearchReviewPanel({
         toast.error(t('master.prospects.aiResearch.previewError'));
         return;
       }
-      activePreview = result.data;
-      setPreview(result.data);
+      activePreview = result.data ?? null;
+      if (activePreview) {
+        setPreview(activePreview);
+      }
+    }
+    if (!activePreview) {
+      toast.error(t('master.prospects.aiResearch.previewError'));
+      return;
     }
     if (activePreview.readyCount === 0) {
       toast.error(t('master.prospects.aiResearch.nothingToApply'));
