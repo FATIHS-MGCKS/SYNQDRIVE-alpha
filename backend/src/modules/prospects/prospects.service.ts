@@ -39,6 +39,10 @@ import {
   normalizeProspectPhone,
 } from './prospect-projection-normalize';
 import { ProspectGeocodeJobProducerService } from './geocode/prospect-geocode-job.producer.service';
+import {
+  mapPersistedProspectLeadScore,
+  ProspectLeadScoreService,
+} from './lead-score/prospect-lead-score.service';
 
 const ACTIVE_PROSPECT_WHERE = { archivedAt: null } satisfies Prisma.ProspectWhereInput;
 
@@ -108,6 +112,7 @@ export class ProspectsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly prospectGeocodeJobs: ProspectGeocodeJobProducerService,
+    private readonly prospectLeadScores: ProspectLeadScoreService,
   ) {}
 
   async listAdmin(query: ListProspectsQueryDto): Promise<ProspectAdminListResult> {
@@ -184,7 +189,10 @@ export class ProspectsService {
       where: { id, ...ACTIVE_PROSPECT_WHERE },
       include: PROSPECT_DETAIL_INCLUDE,
     });
-    return row ? ProspectDetailDto.fromAggregate(row) : null;
+    if (!row) return null;
+    const latest = await this.prospectLeadScores.findLatestForProspect(id);
+    const latestLeadScore = latest ? mapPersistedProspectLeadScore(latest) : null;
+    return ProspectDetailDto.fromAggregate({ ...row, latestLeadScore });
   }
 
   /** Legacy flat row for convert/activity helpers. */
@@ -696,6 +704,11 @@ export class ProspectsService {
         include: RESEARCH_SNAPSHOT_DETAIL_INCLUDE,
       });
     });
+
+    await this.prospectLeadScores.recalculateAndPersist(
+      prospectId,
+      'research_admission',
+    );
 
     return ProspectResearchSnapshotDetailDto.fromAggregate(row);
   }

@@ -151,6 +151,20 @@ export class ProspectAdmittedSnapshotSummaryDto {
   }
 }
 
+export class ProspectLeadScoreSummaryDto {
+  id!: string;
+  version!: string;
+  leadScore!: number;
+  researchConfidenceScore!: number;
+  economic!: number;
+  digital!: number;
+  completeness!: number;
+  marketPlausibility!: number;
+  engagement!: number;
+  calculatedAt!: Date;
+  explainability!: unknown;
+}
+
 /** Detail aggregate — CRM root + optional canonical projections (read model). */
 export class ProspectDetailDto extends ProspectListItemDto {
   website?: string | null;
@@ -171,6 +185,7 @@ export class ProspectDetailDto extends ProspectListItemDto {
   digitalPresence?: ProspectDigitalPresence | null;
   fleetProfile?: ProspectFleetProfile | null;
   currentAdmittedSnapshot?: ProspectAdmittedSnapshotSummaryDto | null;
+  leadScore?: ProspectLeadScoreSummaryDto | null;
 
   static fromAggregate(row: Prospect & {
     companyIdentity?: ProspectCompanyIdentity | null;
@@ -179,6 +194,7 @@ export class ProspectDetailDto extends ProspectListItemDto {
     digitalPresence?: ProspectDigitalPresence | null;
     fleetProfile?: ProspectFleetProfile | null;
     currentAdmittedSnapshot?: ProspectResearchSnapshot | null;
+    latestLeadScore?: ProspectLeadScoreSummaryDto | null;
   }): ProspectDetailDto {
     const base = ProspectListItemDto.fromProspect(row);
     return {
@@ -205,6 +221,7 @@ export class ProspectDetailDto extends ProspectListItemDto {
       currentAdmittedSnapshot: row.currentAdmittedSnapshot
         ? ProspectAdmittedSnapshotSummaryDto.fromEntity(row.currentAdmittedSnapshot)
         : null,
+      leadScore: row.latestLeadScore ?? null,
     };
   }
 }

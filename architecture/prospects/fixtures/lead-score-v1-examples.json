@@ -5,11 +5,11 @@
       "label": "high_potential_incomplete_research",
       "economic": 28,
       "digital": 8,
-      "completeness": 9,
-      "market_plausibility": 12,
+      "completeness": 11,
+      "market_plausibility": 10,
       "engagement": 3,
       "lead_score": 60,
-      "research_confidence_score": 45,
+      "research_confidence_score": 57,
       "notes": "VERY_HIGH band but INACCESSIBLE website lowers digital; engagement low — does not inflate economic"
     },
     {
@@ -20,7 +20,7 @@
       "market_plausibility": 10,
       "engagement": 12,
       "lead_score": 61,
-      "research_confidence_score": 72,
+      "research_confidence_score": 78,
       "notes": "LEGAL_AND_QUALIFICATION caps economic sub-score at 10"
     },
     {
@@ -31,7 +31,7 @@
       "market_plausibility": 15,
       "engagement": 15,
       "lead_score": 100,
-      "research_confidence_score": 95,
+      "research_confidence_score": 100,
       "notes": "Synthetic maximum — all components at cap"
     }
   ]

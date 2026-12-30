@@ -18,6 +18,7 @@ import {
         prospectsAiResearchReviewServiceProvider,
         prospectsAiResearchApplyPreviewServiceProvider,
         prospectsAiResearchApplyConfirmServiceProvider,
+        prospectsLeadScoreServiceProvider,
   prospectsResearchCsvImportPreviewServiceProvider,
   prospectsResearchCsvTemplateServiceProvider,
 } from './prospects-research-csv-template.testing.stub';

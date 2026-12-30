@@ -17,6 +17,8 @@ import {
 import { ProspectsService } from './prospects.service';
 import { ProspectGeocodeJobProducerService } from './geocode/prospect-geocode-job.producer.service';
 import { prospectGeocodeJobProducerTestingStub } from './geocode/prospect-geocode-job.producer.testing.stub';
+import { ProspectLeadScoreService } from './lead-score/prospect-lead-score.service';
+import { prospectLeadScoreServiceTestingStub } from './lead-score/prospect-lead-score.service.testing.stub';
 
 const describePg = isProspectsP3PostgresIntegrationEnabled() ? describe : describe.skip;
 

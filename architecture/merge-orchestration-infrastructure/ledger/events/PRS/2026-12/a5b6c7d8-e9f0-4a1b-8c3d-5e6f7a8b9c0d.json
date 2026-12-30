@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a5b6c7d8-e9f0-4a1b-8c3d-5e6f7a8b9c0d",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-30T11:05:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P6-U005-MERGED",
+      "2026-12-30",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2954](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2954)",
+      "unit **PRS-U-P6-005**; OP-002 SSRF URL policy + gated runtime verification harness; merge `868812eacefe7ba3e65a3266df8ce27a30b7f7b7`; PR substance `903dea80c90bbbc09ac3dd8557396f07a049ed1a`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "`PRS_OP002_RUNTIME_VERIFY` opt-in harness · no live Mistral in CI",
+      "[`P6_U005_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P6_U005_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P6-006 lead score v1.1 deterministic calculator (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P6_U005_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/prospects/ai-research/url-policy/prospect-ai-research-url-policy.ts"
+  ]
+}

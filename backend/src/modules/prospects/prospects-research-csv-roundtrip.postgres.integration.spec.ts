@@ -15,6 +15,8 @@ import { ProspectsResearchCsvExportService } from './prospects-research-csv-expo
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
 import { ProspectsEntityResolutionService } from './prospects-entity-resolution.service';
 import { prospectGeocodeJobProducerTestingStub } from './geocode/prospect-geocode-job.producer.testing.stub';
+import { ProspectLeadScoreService } from './lead-score/prospect-lead-score.service';
+import { prospectLeadScoreServiceTestingStub } from './lead-score/prospect-lead-score.service.testing.stub';
 import { PRS_RESEARCH_CSV_EXAMPLES_FIXTURE_RELATIVE } from './prospects-research-csv-template.constants';
 import {
   assertProspectsDisposablePg,
@@ -119,6 +121,7 @@ describePg('Prospects research CSV round-trip (disposable PostgreSQL)', () => {
       new ProspectsEntityResolutionService(),
       batches,
       prospectGeocodeJobProducerTestingStub as never,
+      prospectLeadScoreServiceTestingStub() as never,
     );
     exportSvc = new ProspectsResearchCsvExportService(
       prisma as unknown as PrismaService,

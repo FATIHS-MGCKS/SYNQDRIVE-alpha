@@ -6,6 +6,8 @@ import { ProspectsResearchCsvImportBatchService } from './prospects-research-csv
 import { ProspectAiResearchReviewService } from './ai-research/prospect-ai-research-review.service';
 import { ProspectAiResearchApplyPreviewService } from './ai-research/prospect-ai-research-apply-preview.service';
 import { ProspectAiResearchApplyConfirmService } from './ai-research/prospect-ai-research-apply-confirm.service';
+import { ProspectLeadScoreService } from './lead-score/prospect-lead-score.service';
+import { prospectLeadScoreServiceTestingStub } from './lead-score/prospect-lead-score.service.testing.stub';
 
 /** Minimal stub for ProspectsController HTTP security test modules. */
 export const prospectsResearchCsvTemplateServiceStub: Pick<
@@ -147,4 +149,9 @@ export const prospectsAiResearchApplyConfirmServiceProvider = {
       blockedFieldKeys: [],
     }),
   },
+};
+
+export const prospectsLeadScoreServiceProvider = {
+  provide: ProspectLeadScoreService,
+  useValue: prospectLeadScoreServiceTestingStub(),
 };

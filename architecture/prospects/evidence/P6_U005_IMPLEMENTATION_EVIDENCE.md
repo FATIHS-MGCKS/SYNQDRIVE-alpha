@@ -7,7 +7,7 @@
 | Base (dispatch) | `main` @ `36ef9453a64a65f4f45a176a179c5c122e869086` (#2953 merge) |
 | Owner OD | PRS-OD-004, PRS-OP-002 (bounded verification — **not** live provider certification) |
 | PR | [#2954](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2954) |
-| Status | **IN_PROGRESS** (rr1 FAIL `IR-P6005-SSRF-001` remediated on branch — awaiting re-review + CI) |
+| Status | **MERGED** ([#2954](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2954) merge `868812eacefe7ba3e65a3266df8ce27a30b7f7b7`; certified substance HEAD `903dea80c90bbbc09ac3dd8557396f07a049ed1a`) |
 | Scope tier | **15 paths** vs `main@36ef9453` @ PR HEAD — **T0** (4) + **T1** (11) + **T2** (0); path-complete inventory below |
 
 ### Path-complete scope (live diff @ PR HEAD — CG-V1.5)
