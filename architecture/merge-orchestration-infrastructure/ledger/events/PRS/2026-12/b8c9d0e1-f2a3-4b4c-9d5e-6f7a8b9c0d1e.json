@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "b8c9d0e1-f2a3-4b4c-9d5e-6f7a8b9c0d1e",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-30T21:15:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P6-U008",
+      "2026-12-30",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P6-008**; activities/tasks persistence + queries; branch `cursor/prs-u-p6-008-activities-tasks-1ad7` base `415d2ae2a1a1a57e2a5e7a7e63bd6bba101c737f`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "`ProspectActivity` + `ProspectTask` admin APIs · U007-MERGED fold in same PR",
+      "[`P6_U008_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P6_U008_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P6-009 AI security test suite (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P6_U008_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/prospects/activities-tasks/prospect-crm-activities-tasks.service.ts"
+  ]
+}

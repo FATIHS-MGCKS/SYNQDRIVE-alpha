@@ -72,6 +72,14 @@ import { mapPersistedProspectLeadScore, ProspectLeadScoreService } from './lead-
 import { ProspectLifecycleService } from './lifecycle/prospect-lifecycle.service';
 import { ProspectLifecycleTransitionDto } from './dto/lifecycle-transition.dto';
 import { ListLifecycleTransitionsQueryDto } from './dto/list-lifecycle-transitions-query.dto';
+import { ProspectCrmActivitiesTasksService } from './activities-tasks/prospect-crm-activities-tasks.service';
+import {
+  CreateProspectActivityDto,
+  CreateProspectTaskDto,
+  ListProspectActivitiesQueryDto,
+  ListProspectTasksQueryDto,
+  UpdateProspectTaskDto,
+} from './dto';
 
 type AuthedRequest = CatalogAdminAuditRequest;
 
@@ -94,6 +102,7 @@ export class ProspectsController {
     private readonly aiResearchApplyConfirm: ProspectAiResearchApplyConfirmService,
     private readonly prospectLeadScores: ProspectLeadScoreService,
     private readonly prospectLifecycle: ProspectLifecycleService,
+    private readonly prospectCrmActivitiesTasks: ProspectCrmActivitiesTasksService,
   ) {}
 
   @Get('ai/jobs')
@@ -312,6 +321,106 @@ export class ProspectsController {
         reasonCode: body.reasonCode ?? null,
         nonLinearOverride: body.nonLinearOverride === true,
       },
+    });
+    return updated;
+  }
+
+  @Get(':id/activities')
+  @RequireMasterProspectsPermission(P.READ)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  listActivities(
+    @Param('id') prospectId: string,
+    @Query() query: ListProspectActivitiesQueryDto,
+  ) {
+    return this.prospectCrmActivitiesTasks.listActivitiesAdmin(prospectId, query);
+  }
+
+  @Post(':id/activities')
+  @RequireMasterProspectsPermission(P.ACTIVITY_WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  async createActivity(
+    @Param('id') prospectId: string,
+    @Body() body: CreateProspectActivityDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const created = await this.prospectCrmActivitiesTasks.createActivityAdmin(prospectId, body, {
+      userId: req.user?.id,
+      platformPermissions: req.user?.platformPermissions,
+    });
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'CREATE',
+      resource: 'prospect_activity',
+      entityId: prospectId,
+      extraMetadata: {
+        prospectId,
+        subResourceId: created.id,
+        activityType: created.activityType,
+      },
+    });
+    return created;
+  }
+
+  @Get(':id/tasks')
+  @RequireMasterProspectsPermission(P.READ)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  listTasks(@Param('id') prospectId: string, @Query() query: ListProspectTasksQueryDto) {
+    return this.prospectCrmActivitiesTasks.listTasksAdmin(prospectId, query);
+  }
+
+  @Post(':id/tasks')
+  @RequireMasterProspectsPermission(P.TASK_WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  async createTask(
+    @Param('id') prospectId: string,
+    @Body() body: CreateProspectTaskDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const created = await this.prospectCrmActivitiesTasks.createTaskAdmin(prospectId, body, {
+      userId: req.user?.id,
+      platformPermissions: req.user?.platformPermissions,
+    });
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'CREATE',
+      resource: 'prospect_task',
+      entityId: prospectId,
+      extraMetadata: { prospectId, subResourceId: created.id },
+    });
+    return created;
+  }
+
+  @Patch(':id/tasks/:taskId')
+  @RequireMasterProspectsPermission(P.TASK_WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  async updateTask(
+    @Param('id') prospectId: string,
+    @Param('taskId') taskId: string,
+    @Body() body: UpdateProspectTaskDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const updated = await this.prospectCrmActivitiesTasks.updateTaskAdmin(
+      prospectId,
+      taskId,
+      body,
+      {
+        userId: req.user?.id,
+        platformPermissions: req.user?.platformPermissions,
+      },
+    );
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'UPDATE',
+      resource: 'prospect_task',
+      entityId: prospectId,
+      updatedFieldNames: catalogMutationFieldNames(body),
+      extraMetadata: { prospectId, subResourceId: taskId },
     });
     return updated;
   }

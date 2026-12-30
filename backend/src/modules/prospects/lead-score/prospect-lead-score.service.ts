@@ -25,7 +25,8 @@ export type ProspectLeadScoreTrigger =
   | 'manual_recalculate'
   | 'research_admission'
   | 'import_confirm'
-  | 'ai_research_apply';
+  | 'ai_research_apply'
+  | 'crm_activity';
 
 export type PersistedProspectLeadScore = {
   id: string;
@@ -93,7 +94,7 @@ export class ProspectLeadScoreService {
 
     const engagement =
       engagementOverride ??
-      this.engagementFromProspect(prospect as ProspectLeadScoreAggregate);
+      (await this.resolveEngagementSignals(prospectId, prospect.lastContactedAt));
     const input = mapProspectToLeadScoreV1Input(
       prospect as ProspectLeadScoreAggregate,
       engagement,
@@ -132,11 +133,28 @@ export class ProspectLeadScoreService {
     }
   }
 
-  private engagementFromProspect(row: ProspectLeadScoreAggregate): LeadScoreV1EngagementSignals {
+  private async resolveEngagementSignals(
+    prospectId: string,
+    lastContactedAt: Date | null,
+  ): Promise<LeadScoreV1EngagementSignals> {
+    const since = new Date();
+    since.setUTCDate(since.getUTCDate() - 90);
+
+    const [activityCountLast90Days, latest] = await Promise.all([
+      this.prisma.prospectActivity.count({
+        where: { prospectId, occurredAt: { gte: since } },
+      }),
+      this.prisma.prospectActivity.findFirst({
+        where: { prospectId },
+        orderBy: { occurredAt: 'desc' },
+        select: { occurredAt: true },
+      }),
+    ]);
+
     return {
-      activityCountLast90Days: 0,
-      lastActivityAt: null,
-      lastContactedAt: row.lastContactedAt,
+      activityCountLast90Days,
+      lastActivityAt: latest?.occurredAt ?? null,
+      lastContactedAt,
     };
   }
 }

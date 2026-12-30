@@ -42,6 +42,7 @@ import {
   prospectsAiResearchApplyConfirmServiceProvider,
   prospectsLeadScoreServiceProvider,
         prospectsLifecycleServiceProvider,
+        prospectsCrmActivitiesTasksServiceProvider,
 } from '@modules/prospects/prospects-research-csv-template.testing.stub';
 import { Roles } from '@shared/decorators/roles.decorator';
 import { MFA_ERROR } from '@modules/iam-mfa/iam-mfa.policy';
@@ -268,6 +269,7 @@ describe('Master admin privileged failure audit — HTTP security', () => {
           prospectsAiResearchApplyConfirmServiceProvider,
           prospectsLeadScoreServiceProvider,
         prospectsLifecycleServiceProvider,
+        prospectsCrmActivitiesTasksServiceProvider,
           { provide: MasterCatalogAdminAuditService, useValue: noopCatalogAudit },
           { provide: ActivityLogService, useValue: noopActivityLog },
         ],
@@ -327,6 +329,7 @@ describe('Master admin privileged failure audit — HTTP security', () => {
           prospectsAiResearchApplyConfirmServiceProvider,
           prospectsLeadScoreServiceProvider,
         prospectsLifecycleServiceProvider,
+        prospectsCrmActivitiesTasksServiceProvider,
           { provide: MasterCatalogAdminAuditService, useValue: noopCatalogAudit },
           { provide: ActivityLogService, useValue: noopActivityLog },
         ],

@@ -1,0 +1,13 @@
+[
+  "CALL",
+  "EMAIL_LOG",
+  "MEETING",
+  "DEMO",
+  "OFFER",
+  "NOTE",
+  "RESEARCH_ADMISSION",
+  "IMPORT",
+  "AI_REVIEW",
+  "LIFECYCLE_CHANGE",
+  "CONVERSION_STEP"
+]

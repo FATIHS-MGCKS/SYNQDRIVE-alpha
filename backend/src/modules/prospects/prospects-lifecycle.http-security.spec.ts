@@ -19,6 +19,7 @@ import {
   prospectsAiResearchApplyPreviewServiceProvider,
   prospectsAiResearchApplyConfirmServiceProvider,
   prospectsLeadScoreServiceProvider,
+  prospectsCrmActivitiesTasksServiceProvider,
   prospectsResearchCsvImportPreviewServiceProvider,
   prospectsResearchCsvTemplateServiceProvider,
 } from './prospects-research-csv-template.testing.stub';
@@ -59,6 +60,7 @@ describe('ProspectsController — lifecycle transition HTTP', () => {
         { provide: PlatformPermissionService, useValue: platformPermissions },
         { provide: ProspectsService, useValue: {} },
         { provide: ProspectLifecycleService, useValue: lifecycle },
+        prospectsCrmActivitiesTasksServiceProvider,
         { provide: MasterCatalogAdminAuditService, useValue: { recordMutation: jest.fn() } },
         { provide: MasterAdminAuditService, useValue: { record: jest.fn() } },
         { provide: ActivityLogService, useValue: { findMasterCatalogEntityAuditTimeline: jest.fn() } },
