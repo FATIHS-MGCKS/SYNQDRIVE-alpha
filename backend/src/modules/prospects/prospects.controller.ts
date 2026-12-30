@@ -69,6 +69,9 @@ import { ProspectAiResearchReviewService } from './ai-research/prospect-ai-resea
 import { ProspectAiResearchApplyPreviewService } from './ai-research/prospect-ai-research-apply-preview.service';
 import { ProspectAiResearchApplyConfirmService } from './ai-research/prospect-ai-research-apply-confirm.service';
 import { mapPersistedProspectLeadScore, ProspectLeadScoreService } from './lead-score/prospect-lead-score.service';
+import { ProspectLifecycleService } from './lifecycle/prospect-lifecycle.service';
+import { ProspectLifecycleTransitionDto } from './dto/lifecycle-transition.dto';
+import { ListLifecycleTransitionsQueryDto } from './dto/list-lifecycle-transitions-query.dto';
 
 type AuthedRequest = CatalogAdminAuditRequest;
 
@@ -90,6 +93,7 @@ export class ProspectsController {
     private readonly aiResearchApplyPreview: ProspectAiResearchApplyPreviewService,
     private readonly aiResearchApplyConfirm: ProspectAiResearchApplyConfirmService,
     private readonly prospectLeadScores: ProspectLeadScoreService,
+    private readonly prospectLifecycle: ProspectLifecycleService,
   ) {}
 
   @Get('ai/jobs')
@@ -269,6 +273,47 @@ export class ProspectsController {
   )
   downloadResearchCsvTemplate(): StreamableFile {
     return new StreamableFile(this.researchCsvTemplate.getHeaderRowUtf8Bytes());
+  }
+
+  @Get(':id/lifecycle/transitions')
+  @RequireMasterProspectsPermission(P.READ)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  listLifecycleTransitions(
+    @Param('id') id: string,
+    @Query() query: ListLifecycleTransitionsQueryDto,
+  ) {
+    return this.prospectLifecycle.listTransitionsAdmin(id, query);
+  }
+
+  @Post(':id/lifecycle/transition')
+  @RequireMasterProspectsPermission(P.LIFECYCLE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  async transitionLifecycle(
+    @Param('id') id: string,
+    @Body() body: ProspectLifecycleTransitionDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const updated = await this.prospectLifecycle.transitionAdmin(id, {
+      toStatus: body.toStatus,
+      reasonCode: body.reasonCode,
+      nonLinearOverride: body.nonLinearOverride,
+      actorUserId: req.user?.id,
+      actorPlatformPermissions: req.user?.platformPermissions,
+    });
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'UPDATE',
+      resource: 'prospect_lifecycle',
+      entityId: id,
+      extraMetadata: {
+        toStatus: body.toStatus,
+        reasonCode: body.reasonCode ?? null,
+        nonLinearOverride: body.nonLinearOverride === true,
+      },
+    });
+    return updated;
   }
 
   @Post(':id/lead-score/recalculate')

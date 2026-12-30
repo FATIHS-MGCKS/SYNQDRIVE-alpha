@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "d9e0f1a2-b3c4-4d5e-8f9a-0b1c2d3e4f5a",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-30T14:45:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P6-U007",
+      "2026-12-30",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "_PR pending_",
+      "unit **PRS-U-P6-007**; acquisition lifecycle FSM + history; branch `cursor/prs-u-p6-007-lifecycle-fsm-5bb0` base `acc12bf586122b991f0f5acdb1e334465cc0b410`",
+      "**IN_PROGRESS**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "`ProspectLifecycleTransition` + `POST/GET …/lifecycle/*` · U006-MERGED fold in same PR",
+      "[`P6_U007_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P6_U007_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P6-008 activities/tasks persistence (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P6_U007_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/prospects/lifecycle/prospect-lifecycle.service.ts"
+  ]
+}

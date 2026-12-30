@@ -80,3 +80,5 @@ log "ready"
 printf 'export DATABASE_URL=%q\n' "${RACE_URL}?schema=public"
 printf 'export DI_V0_S4A_PG_ADMIN_URL=%q\n' "$ADMIN_URL"
 printf 'export DI_V0_S4A_PG_TEMPLATE_DB=%q\n' "$BASE_DB"
+# s4p9b backlog-quarantine postgres integration exceeds default Node heap on CI runners.
+printf 'export NODE_OPTIONS=%q\n' '--max-old-space-size=8192'

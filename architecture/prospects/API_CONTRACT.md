@@ -57,6 +57,22 @@ Reuse platform problem+json patterns; codes include `CRM_FIELD_PROTECTED`, `INVA
 
 Cursor-based `?cursor=&limit=` for lists; max limit 100.
 
+## Implemented acquisition lifecycle (P6-007)
+
+Live behavior after PRS-U-P6-007 — per [`ACQUISITION_LIFECYCLE_CONTRACT.md`](ACQUISITION_LIFECYCLE_CONTRACT.md).
+
+| Item | Value |
+|------|-------|
+| Routes | `POST /api/v1/admin/prospects/:id/lifecycle/transition` · `GET …/lifecycle/transitions` |
+| AuthZ | `MASTER_PROSPECTS_LIFECYCLE` on transition · `MASTER_PROSPECTS_READ` on history |
+| MFA | Mutation step-up on `POST …/transition` (`CATALOG_MUTATION`) |
+| PATCH | Direct `status` updates rejected (`CRM_FIELD_PROTECTED`) — use lifecycle transition |
+| Invalid edge | HTTP **409** + `code: INVALID_LIFECYCLE_TRANSITION` |
+| Non-linear | Body `nonLinearOverride: true` requires delegate `MASTER_PROSPECTS_WRITE` JWT claim |
+| `CONVERTED` | Requires existing `convertedOrgId` (P7 saga still required to establish linkage) |
+| Persistence | Append-only `ProspectLifecycleTransition` rows per transition |
+| Tests | `prospect-lifecycle.transition.spec.ts`; `prospect-lifecycle.service.spec.ts`; `prospects-lifecycle.http-security.spec.ts`; opt-in PG `prospects-lifecycle.postgres.integration.spec.ts` |
+
 ## Implemented CSV template (P4-001)
 
 Live behavior after PRS-U-P4-001 — per [`CSV_RESEARCH_CONTRACT_V1.md`](CSV_RESEARCH_CONTRACT_V1.md) **Template download**.

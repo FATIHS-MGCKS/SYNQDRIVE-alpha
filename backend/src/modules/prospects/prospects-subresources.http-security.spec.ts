@@ -22,6 +22,7 @@ import {
         prospectsAiResearchApplyPreviewServiceProvider,
         prospectsAiResearchApplyConfirmServiceProvider,
         prospectsLeadScoreServiceProvider,
+        prospectsLifecycleServiceProvider,
   prospectsResearchCsvImportPreviewServiceProvider,
   prospectsResearchCsvTemplateServiceProvider,
 } from './prospects-research-csv-template.testing.stub';

@@ -30,6 +30,7 @@ export const PROSPECT_CRM_PROTECTED_ON_IMPORT: ReadonlySet<string> = new Set([
 /** Keys that must not appear on manual CRM PATCH (system / conversion / admission). */
 export const PROSPECT_FORBIDDEN_ON_CRM_UPDATE: ReadonlySet<string> = new Set([
   'id',
+  'status',
   'convertedOrgId',
   'converted_org_id',
   'currentAdmittedSnapshotId',

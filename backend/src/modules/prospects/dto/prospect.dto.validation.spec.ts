@@ -86,6 +86,17 @@ describe('Prospect DTO validation (PRS-U-P3-003)', () => {
     }
   });
 
+  it('update CRM guard pipe rejects lifecycle status', () => {
+    const pipe = new ProspectUpdateCrmGuardPipe();
+    try {
+      pipe.transform({ status: ProspectStatus.CONTACTED });
+      fail('expected guard to throw');
+    } catch (err: unknown) {
+      const response = (err as { getResponse?: () => { code?: string } }).getResponse?.();
+      expect(response?.code).toBe('CRM_FIELD_PROTECTED');
+    }
+  });
+
   it('update CRM guard pipe rejects convertedOrgId', () => {
     const pipe = new ProspectUpdateCrmGuardPipe();
     try {

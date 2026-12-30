@@ -21,6 +21,7 @@ import {
   prospectsAiResearchApplyPreviewServiceProvider,
   prospectsAiResearchApplyConfirmServiceProvider,
   prospectsLeadScoreServiceProvider,
+        prospectsLifecycleServiceProvider,
 } from '@modules/prospects/prospects-research-csv-template.testing.stub';
 import { TwilioTenantProvisioningController } from '@modules/twilio/provisioning/twilio-tenant-provisioning.controller';
 import { ElevenLabsTwilioImportController } from '@modules/voice-assistant/provisioning/elevenlabs-twilio-import.controller';
@@ -151,6 +152,7 @@ describe('P5-B2 remaining admin MFA coverage — HTTP (real guard)', () => {
         prospectsAiResearchApplyPreviewServiceProvider,
         prospectsAiResearchApplyConfirmServiceProvider,
         prospectsLeadScoreServiceProvider,
+        prospectsLifecycleServiceProvider,
         { provide: MasterCatalogAdminAuditService, useValue: noopCatalogAudit },
         { provide: ActivityLogService, useValue: noopActivityLog },
       ],

@@ -52,7 +52,7 @@ Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FIN
 
 | Capability | Frontend | Backend |
 |------------|----------|---------|
-| Lifecycle stages | Rich UI labels | Narrow enum |
+| Lifecycle stages | Rich UI labels | Expanded `ProspectStatus` + FSM `POST …/lifecycle/transition` + history (PRS-U-P6-007); PATCH cannot set `status` |
 | Lead scoring | `ProspectLeadScore` + `POST …/lead-score/recalculate` (PRS-U-P6-006) | UI surfacing later |
 | Activities / notes | In-memory arrays | Single `notes` text; `lastContactedAt` |
 | Tasks / reminders | `nextAction` string (UI only) | None |

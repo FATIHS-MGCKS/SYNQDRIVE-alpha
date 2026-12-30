@@ -303,6 +303,7 @@ enum PlatformPermissionKey {
   MASTER_PROSPECTS_IMPORT @map("master-prospects-import")
   MASTER_PROSPECTS_EXPORT_RESEARCH @map("master-prospects-export-research")
   MASTER_PROSPECTS_CONVERT @map("master-prospects-convert")
+  MASTER_PROSPECTS_LIFECYCLE @map("master-prospects-lifecycle")
   MASTER_PROSPECTS_RETENTION_ADMIN @map("master-prospects-retention-admin")
 }
 
@@ -1067,11 +1068,17 @@ enum BillingOrgPriceOverrideStatus {
 
 enum ProspectStatus {
   NEW
-  CONTACTED
   QUALIFIED
+  CONTACTED
+  INTERESTED
+  DEMO_SCHEDULED
+  DEMO_COMPLETED
+  OFFER_SENT
   NEGOTIATION
   CONVERTED
+  ON_HOLD
   LOST
+  DISQUALIFIED
 }
 
 enum ProspectPriority {
@@ -2229,6 +2236,7 @@ model User {
   prospectsCreated                     Prospect[]                              @relation("ProspectCreatedBy")
   prospectsUpdated                     Prospect[]                              @relation("ProspectUpdatedBy")
   prospectsArchived                    Prospect[]                              @relation("ProspectArchivedBy")
+  prospectLifecycleTransitionsActed    ProspectLifecycleTransition[]           @relation("ProspectLifecycleTransitionActor")
   prospectResearchSnapshotsCreated     ProspectResearchSnapshot[]              @relation("ProspectResearchSnapshotCreatedBy")
   prospectImportBatchesCreated         ProspectImportBatch[]                   @relation("ProspectImportBatchCreatedBy")
 
@@ -6759,6 +6767,7 @@ model Prospect {
   importRows                ProspectImportRow[]
   aiResearchJobs            ProspectAiResearchJob[]
   leadScores                ProspectLeadScore[]
+  lifecycleTransitions      ProspectLifecycleTransition[]
 
   @@unique([externalResearchNamespace, externalResearchId], map: "prospects_external_research_namespace_id_key")
   @@index([status])
@@ -6946,6 +6955,23 @@ model ProspectLeadScore {
 
   @@index([prospectId, calculatedAt(sort: Desc)])
   @@map("prospect_lead_scores")
+}
+
+model ProspectLifecycleTransition {
+  id                  String          @id @default(uuid())
+  prospectId          String          @map("prospect_id")
+  fromStatus          ProspectStatus? @map("from_status")
+  toStatus            ProspectStatus  @map("to_status")
+  reasonCode          String?         @map("reason_code")
+  nonLinearOverride   Boolean         @default(false) @map("non_linear_override")
+  actorUserId         String?         @map("actor_user_id")
+  createdAt           DateTime        @default(now()) @map("created_at")
+
+  prospect  Prospect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+  actorUser User?    @relation("ProspectLifecycleTransitionActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([prospectId, createdAt(sort: Desc)])
+  @@map("prospect_lifecycle_transitions")
 }
 
 model ProspectImportBatch {

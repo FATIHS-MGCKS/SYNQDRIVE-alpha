@@ -16,6 +16,7 @@ import { ProspectsResearchCsvImportPreviewService } from './prospects-research-c
 import {
   prospectsAiResearchApplyConfirmServiceProvider,
         prospectsLeadScoreServiceProvider,
+        prospectsLifecycleServiceProvider,
   prospectsAiResearchApplyPreviewServiceProvider,
   prospectsAiResearchReviewServiceProvider,
   prospectsResearchCsvExportServiceProvider,
