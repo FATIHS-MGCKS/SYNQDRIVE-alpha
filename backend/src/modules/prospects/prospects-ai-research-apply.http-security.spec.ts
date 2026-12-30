@@ -12,6 +12,7 @@ import { ProspectsService } from './prospects.service';
 import {
   prospectsAiResearchApplyConfirmServiceProvider,
         prospectsLeadScoreServiceProvider,
+        prospectsLifecycleServiceProvider,
   prospectsAiResearchApplyPreviewServiceProvider,
   prospectsAiResearchReviewServiceProvider,
   prospectsResearchCsvExportServiceProvider,

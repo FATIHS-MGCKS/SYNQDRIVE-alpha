@@ -32,6 +32,7 @@ import { ProspectAiResearchReviewService } from './ai-research/prospect-ai-resea
 import { ProspectAiResearchApplyPreviewService } from './ai-research/prospect-ai-research-apply-preview.service';
 import { ProspectAiResearchApplyConfirmService } from './ai-research/prospect-ai-research-apply-confirm.service';
 import { ProspectLeadScoreService } from './lead-score/prospect-lead-score.service';
+import { ProspectLifecycleService } from './lifecycle/prospect-lifecycle.service';
 
 @Module({
   imports: [
@@ -66,6 +67,7 @@ import { ProspectLeadScoreService } from './lead-score/prospect-lead-score.servi
     ProspectAiResearchApplyPreviewService,
     ProspectAiResearchApplyConfirmService,
     ProspectLeadScoreService,
+    ProspectLifecycleService,
     ImportProspectsValidationPipe,
     ProspectImportCrmGuardPipe,
     ProspectUpdateCrmGuardPipe,
@@ -81,6 +83,7 @@ import { ProspectLeadScoreService } from './lead-score/prospect-lead-score.servi
     ProspectAiResearchJobProducerService,
     ProspectAiResearchExecutionService,
     ProspectLeadScoreService,
+    ProspectLifecycleService,
   ],
 })
 export class ProspectsModule {}

@@ -28,6 +28,7 @@ import {
         prospectsAiResearchApplyPreviewServiceProvider,
         prospectsAiResearchApplyConfirmServiceProvider,
         prospectsLeadScoreServiceProvider,
+        prospectsLifecycleServiceProvider,
   prospectsResearchCsvImportPreviewServiceProvider,
   prospectsResearchCsvTemplateServiceProvider,
 } from './prospects-research-csv-template.testing.stub';
@@ -139,7 +140,7 @@ describe('ProspectsController — catalog semantic admin audit HTTP', () => {
       await request(app.getHttpServer())
         .patch(`/api/v1/admin/prospects/${prospectId}`)
         .set('Authorization', 'Bearer master-token')
-        .send({ companyName: 'Acme Updated', status: 'CONTACTED' })
+        .send({ companyName: 'Acme Updated' })
         .expect(200);
       expect(masterAdminAudit.record).toHaveBeenCalledWith(
         expect.objectContaining({

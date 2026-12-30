@@ -312,7 +312,7 @@ export class ProspectsService {
       city: dto.city,
       country: dto.country,
       fleetSizeEstimate: dto.fleetSizeEstimate,
-      status: dto.status,
+      status: ProspectStatus.NEW,
       priority: dto.priority,
       notes: dto.notes,
       assignedToUser: dto.assignedToUserId

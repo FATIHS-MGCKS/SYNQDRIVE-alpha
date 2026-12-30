@@ -20,6 +20,7 @@ import {
   prospectsAiResearchApplyPreviewServiceProvider,
   prospectsAiResearchReviewServiceProvider,
   prospectsLeadScoreServiceProvider,
+        prospectsLifecycleServiceProvider,
 } from './prospects-research-csv-template.testing.stub';
 
 describe('ProspectsController — research CSV import confirm HTTP security', () => {
@@ -67,6 +68,7 @@ describe('ProspectsController — research CSV import confirm HTTP security', ()
         prospectsAiResearchApplyPreviewServiceProvider,
         prospectsAiResearchApplyConfirmServiceProvider,
         prospectsLeadScoreServiceProvider,
+        prospectsLifecycleServiceProvider,
       ],
     })
       .overrideGuard(MasterAdminMfaGuard)

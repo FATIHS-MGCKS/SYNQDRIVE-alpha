@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "c8d9e0f1-a2b3-4c5d-9e0f-1a2b3c4d5e6f",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-30T14:45:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P6-U006-MERGED",
+      "2026-12-30",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2955](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2955)",
+      "unit **PRS-U-P6-006**; lead score v1.1 deterministic calculator; merge `acc12bf586122b991f0f5acdb1e334465cc0b410`; PR substance `a9a8b72d7c1486817ef37eb0d3dd4869ef9ec831`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "`ProspectLeadScore` persistence + import/snapshot recalc hooks",
+      "[`P6_U006_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P6_U006_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI",
+      "PRS-U-P6-007 acquisition lifecycle FSM (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P6_U006_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/prospects/lead-score/prospect-lead-score.service.ts"
+  ]
+}

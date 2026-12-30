@@ -42,6 +42,10 @@ describePg('ProspectsService — admin CRUD (disposable PostgreSQL)', () => {
           provide: ProspectGeocodeJobProducerService,
           useValue: prospectGeocodeJobProducerTestingStub,
         },
+        {
+          provide: ProspectLeadScoreService,
+          useValue: prospectLeadScoreServiceTestingStub(),
+        },
       ],
     }).compile();
     service = moduleRef.get(ProspectsService);

@@ -8,6 +8,7 @@ import { ProspectAiResearchApplyPreviewService } from './ai-research/prospect-ai
 import { ProspectAiResearchApplyConfirmService } from './ai-research/prospect-ai-research-apply-confirm.service';
 import { ProspectLeadScoreService } from './lead-score/prospect-lead-score.service';
 import { prospectLeadScoreServiceTestingStub } from './lead-score/prospect-lead-score.service.testing.stub';
+import { prospectsLifecycleServiceProvider } from './lifecycle/prospect-lifecycle.service.testing.stub';
 
 /** Minimal stub for ProspectsController HTTP security test modules. */
 export const prospectsResearchCsvTemplateServiceStub: Pick<
@@ -155,3 +156,5 @@ export const prospectsLeadScoreServiceProvider = {
   provide: ProspectLeadScoreService,
   useValue: prospectLeadScoreServiceTestingStub(),
 };
+
+export { prospectsLifecycleServiceProvider };
