@@ -705,8 +705,8 @@ export class ProspectsService {
       });
     });
 
-    await this.prospectLeadScores.recalculateAndPersist(
-      prospectId,
+    await this.prospectLeadScores.scheduleRecalculateForProspectIds(
+      [prospectId],
       'research_admission',
     );
 
