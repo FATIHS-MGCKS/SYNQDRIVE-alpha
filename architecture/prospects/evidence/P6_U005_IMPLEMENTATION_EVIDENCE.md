@@ -7,7 +7,7 @@
 | Base (dispatch) | `main` @ `36ef9453a64a65f4f45a176a179c5c122e869086` (#2953 merge) |
 | Owner OD | PRS-OD-004, PRS-OP-002 (bounded verification — **not** live provider certification) |
 | PR | [#2954](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2954) |
-| Status | **IN_PROGRESS** (awaiting exact-head CI + distinct Grok 4.7 review) |
+| Status | **IN_PROGRESS** (rr1 FAIL `IR-P6005-SSRF-001` remediated on branch — awaiting re-review + CI) |
 | Scope tier | **15 paths** vs `main@36ef9453` @ PR HEAD — **T0** (4) + **T1** (11) + **T2** (0); path-complete inventory below |
 
 ### Path-complete scope (live diff @ PR HEAD — CG-V1.5)
@@ -41,7 +41,7 @@
 |------|--------|
 | Local ledger | `PRS-P6-U004` → **PRS-P6-U004-MERGED**; **PRS-P6-U005** **IN_PROGRESS** |
 | MOI layer-a | [`e3f4a5b6-c7d8-4e9f-a0b1-c2d3e4f5a6b7.json`](../../merge-orchestration-infrastructure/ledger/events/PRS/2026-12/e3f4a5b6-c7d8-4e9f-a0b1-c2d3e4f5a6b7.json) · [`f4a5b6c7-d8e9-4f0a-b1c2-d3e4f5a6b7c8.json`](../../merge-orchestration-infrastructure/ledger/events/PRS/2026-12/f4a5b6c7-d8e9-4f0a-b1c2-d3e4f5a6b7c8.json) |
-| MCE reconcile admission | [`b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/b1c2d3e4-f5a6-4b7c-0f1a2b3c4d5e.json) (`ledger_base_sha` = `36ef9453a64a65f4f45a176a179c5c122e869086`, `target_pull_request` = _pending_) |
+| MCE reconcile admission | [`b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e.json`](../../platform-reorientation/audits/merge-ci-efficiency/evidence/reconcile-admissions/b1c2d3e4-f5a6-4b7c-0f1a2b3c4d5e.json) (`ledger_base_sha` = `36ef9453a64a65f4f45a176a179c5c122e869086`, `target_pull_request` = [#2954](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2954)) |
 
 ## OP-002 harness behavior
 

@@ -65,6 +65,33 @@ describe('prospect-ai-research-url-policy', () => {
     expect(isBlockedIpLiteral('010.0.0.1')).toBe(true);
   });
 
+  it('denies IPv6 literal URLs (bracketed hostname)', () => {
+    for (const url of [
+      'http://[::1]/',
+      'http://[::ffff:127.0.0.1]/',
+      'http://[::ffff:169.254.169.254]/',
+      'http://[fe80::1]/',
+      'http://[fc00::1]/',
+      'http://[fd12::1]/',
+    ]) {
+      const d = assessProspectResearchUrl(url);
+      expect(d.allowed).toBe(false);
+      expect(d).toMatchObject({ code: 'IP_BLOCKED' });
+    }
+  });
+
+  it('denies IPv6 mapped and link-local forms without URL brackets', () => {
+    expect(isBlockedIpLiteral('::ffff:7f00:1')).toBe(true);
+    expect(isBlockedIpLiteral('::ffff:a9fe:a9fe')).toBe(true);
+    expect(isBlockedIpLiteral('fe90::1')).toBe(true);
+  });
+
+  it('allows public IPv6 literals', () => {
+    expect(assessProspectResearchUrl('https://[2001:db8::1]/')).toMatchObject({
+      allowed: true,
+    });
+  });
+
   it('revalidates each redirect hop and enforces hop limit', () => {
     const ok = assessProspectResearchRedirectChain([
       'https://a.example/',

@@ -35,6 +35,45 @@ function normalizeHostname(host: string): string {
   return host.replace(/\.$/, '').toLowerCase();
 }
 
+/** `URL.hostname` keeps IPv6 brackets — strip before `isIP` / deny checks. */
+export function peelUrlHostnameForIpCheck(hostname: string): string {
+  const withoutZone = hostname.includes('%')
+    ? hostname.slice(0, hostname.indexOf('%'))
+    : hostname;
+  if (
+    withoutZone.length >= 2 &&
+    withoutZone.startsWith('[') &&
+    withoutZone.endsWith(']')
+  ) {
+    return withoutZone.slice(1, -1);
+  }
+  return withoutZone;
+}
+
+function firstIpv6Hextet(ip: string): number | null {
+  const lower = ip.toLowerCase();
+  const collapsed = lower.replace(/^::/, '').replace(/::$/, '');
+  const head = collapsed.split(':').find((p) => p.length > 0);
+  if (!head) return null;
+  const value = Number.parseInt(head, 16);
+  return Number.isFinite(value) ? value : null;
+}
+
+function ipv4OctetsFromMappedIpv6Tail(tail: string): number[] | null {
+  const dotted = tail.match(/^(\d+\.\d+\.\d+\.\d+)$/);
+  if (dotted?.[1]) return ipv4OctetsFromString(dotted[1]);
+
+  const hexParts = tail.split(':').filter((p) => p.length > 0);
+  if (hexParts.length === 2) {
+    const hi = Number.parseInt(hexParts[0]!, 16);
+    const lo = Number.parseInt(hexParts[1]!, 16);
+    if (!Number.isFinite(hi) || !Number.isFinite(lo)) return null;
+    if (hi < 0 || hi > 0xffff || lo < 0 || lo > 0xffff) return null;
+    return [(hi >> 8) & 0xff, hi & 0xff, (lo >> 8) & 0xff, lo & 0xff];
+  }
+  return null;
+}
+
 function ipv4OctetsFromString(host: string): number[] | null {
   if (isIP(host) !== 4) return null;
   const parts = host.split('.');
@@ -74,10 +113,20 @@ export function isBlockedIpLiteral(ip: string): boolean {
   if (version === 6) {
     const lower = ip.toLowerCase();
     if (lower === '::1' || lower === '::') return true;
-    if (lower.startsWith('fc') || lower.startsWith('fd')) return true;
-    if (lower.startsWith('fe80')) return true;
-    const mapped = lower.match(/::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    if (mapped?.[1]) return isBlockedIpLiteral(mapped[1]);
+
+    const first = firstIpv6Hextet(lower);
+    if (first !== null) {
+      if ((first & 0xfe00) === 0xfc00) return true;
+      if ((first & 0xffc0) === 0xfe80) return true;
+      if ((first & 0xff00) === 0xff00) return true;
+    }
+
+    if (lower.includes('::ffff:')) {
+      const tail = lower.split('::ffff:')[1] ?? '';
+      const octets = ipv4OctetsFromMappedIpv6Tail(tail);
+      if (octets) return isPrivateOrReservedIpv4(octets);
+    }
+
     return false;
   }
   return true;
@@ -125,9 +174,10 @@ export function assessProspectResearchUrl(
     return { allowed: false, code: 'HOST_BLOCKED', detail: normalizeHostname(host) };
   }
 
-  const ipVersion = isIP(host);
-  if (ipVersion !== 0 && isBlockedIpLiteral(host)) {
-    return { allowed: false, code: 'IP_BLOCKED', detail: host };
+  const ipLiteral = peelUrlHostnameForIpCheck(host);
+  const ipVersion = isIP(ipLiteral);
+  if (ipVersion !== 0 && isBlockedIpLiteral(ipLiteral)) {
+    return { allowed: false, code: 'IP_BLOCKED', detail: ipLiteral };
   }
 
   return { allowed: true, normalizedUrl: parsed.href };

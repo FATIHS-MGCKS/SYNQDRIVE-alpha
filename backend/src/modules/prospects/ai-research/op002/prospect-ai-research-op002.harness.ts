@@ -64,6 +64,36 @@ export const OP002_URL_POLICY_OFFLINE_CASES: readonly Op002UrlPolicyCase[] = [
     expectAllowed: false,
     expectCode: 'CREDENTIALS_IN_URL',
   },
+  {
+    id: 'ipv6-loopback-brackets',
+    url: 'http://[::1]/',
+    expectAllowed: false,
+    expectCode: 'IP_BLOCKED',
+  },
+  {
+    id: 'ipv6-mapped-loopback-brackets',
+    url: 'http://[::ffff:127.0.0.1]/',
+    expectAllowed: false,
+    expectCode: 'IP_BLOCKED',
+  },
+  {
+    id: 'ipv6-mapped-metadata-brackets',
+    url: 'http://[::ffff:169.254.169.254]/',
+    expectAllowed: false,
+    expectCode: 'IP_BLOCKED',
+  },
+  {
+    id: 'ipv6-link-local-brackets',
+    url: 'http://[fe80::1]/',
+    expectAllowed: false,
+    expectCode: 'IP_BLOCKED',
+  },
+  {
+    id: 'ipv6-ula-brackets',
+    url: 'http://[fc00::1]/',
+    expectAllowed: false,
+    expectCode: 'IP_BLOCKED',
+  },
 ] as const;
 
 export type Op002OfflineVerificationResult = {
