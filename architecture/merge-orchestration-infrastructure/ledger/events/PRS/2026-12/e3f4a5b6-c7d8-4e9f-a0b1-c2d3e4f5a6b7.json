@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "e3f4a5b6-c7d8-4e9f-a0b1-c2d3e4f5a6b7",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-30T07:45:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P6-U004-MERGED",
+      "2026-12-30",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2953](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2953)",
+      "unit **PRS-U-P6-004**; human review + apply AI proposals; merge `36ef9453a64a65f4f45a176a179c5c122e869086`; PR HEAD `792f5de2dd4298a0505d5ad05e7301d44846b04c`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "`PRS_AI_RESEARCH_APPLY_ENABLED` default false · MA `ProspectAiResearchReviewPanel` · U003-MERGED fold in #2953",
+      "[`P6_U004_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P6_U004_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 PASS (Library review artifact)",
+      "PRS-U-P6-005 OP-002 bounded runtime verification harness (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P6_U004_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/prospects/ai-research/prospect-ai-research-apply-confirm.service.ts"
+  ]
+}
