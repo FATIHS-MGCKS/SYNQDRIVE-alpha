@@ -4,6 +4,8 @@ import { PrismaService } from '@shared/database/prisma.service';
 import { ProspectsService } from './prospects.service';
 import { ProspectGeocodeJobProducerService } from './geocode/prospect-geocode-job.producer.service';
 import { prospectGeocodeJobProducerTestingStub } from './geocode/prospect-geocode-job.producer.testing.stub';
+import { ProspectLeadScoreService } from './lead-score/prospect-lead-score.service';
+import { prospectLeadScoreServiceTestingStub } from './lead-score/prospect-lead-score.service.testing.stub';
 
 describe('ProspectsService.backfillLegacyCanonicalProjections', () => {
   const prospectRow = {

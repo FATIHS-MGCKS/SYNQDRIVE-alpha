@@ -11,6 +11,7 @@ import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
 import {
   prospectsAiResearchApplyConfirmServiceProvider,
+        prospectsLeadScoreServiceProvider,
   prospectsAiResearchApplyPreviewServiceProvider,
   prospectsAiResearchReviewServiceProvider,
   prospectsResearchCsvExportServiceProvider,

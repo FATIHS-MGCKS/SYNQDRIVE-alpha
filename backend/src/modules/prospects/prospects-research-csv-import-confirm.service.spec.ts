@@ -4,6 +4,8 @@ import { ConflictException } from '@nestjs/common';
 import { PRS_RESEARCH_CSV_EXAMPLES_FIXTURE_RELATIVE } from './prospects-research-csv-template.constants';
 import { ProspectsResearchCsvImportConfirmService } from './prospects-research-csv-import-confirm.service';
 import { prospectGeocodeJobProducerTestingStub } from './geocode/prospect-geocode-job.producer.testing.stub';
+import { ProspectLeadScoreService } from './lead-score/prospect-lead-score.service';
+import { prospectLeadScoreServiceTestingStub } from './lead-score/prospect-lead-score.service.testing.stub';
 import { ProspectsResearchCsvImportPreviewService } from './prospects-research-csv-import-preview.service';
 import { ProspectsResearchCsvParseService } from './prospects-research-csv-parse.service';
 import { ProspectsResearchCsvTemplateService } from './prospects-research-csv-template.service';
@@ -89,6 +91,7 @@ describe('ProspectsResearchCsvImportConfirmService', () => {
       entityResolution,
       batchService,
       prospectGeocodeJobProducerTestingStub as never,
+      prospectLeadScoreServiceTestingStub() as never,
     );
   });
 

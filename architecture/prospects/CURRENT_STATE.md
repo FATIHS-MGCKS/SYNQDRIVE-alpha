@@ -53,7 +53,7 @@ Owner observations **OWNER-OBS-01..04** are **reproduced and explained** in [FIN
 | Capability | Frontend | Backend |
 |------------|----------|---------|
 | Lifecycle stages | Rich UI labels | Narrow enum |
-| Lead scoring | None | None |
+| Lead scoring | `ProspectLeadScore` + `POST …/lead-score/recalculate` (PRS-U-P6-006) | UI surfacing later |
 | Activities / notes | In-memory arrays | Single `notes` text; `lastContactedAt` |
 | Tasks / reminders | `nextAction` string (UI only) | None |
 | Assignment | `assignedTo` (UI only) | None |

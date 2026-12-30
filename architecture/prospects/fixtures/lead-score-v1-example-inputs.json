@@ -1,0 +1,93 @@
+{
+  "version": "lead_score_v1.1.0",
+  "paired_with": "lead-score-v1-examples.json",
+  "examples": [
+    {
+      "label": "high_potential_incomplete_research",
+      "input": {
+        "synqdrivePotentialBand": "VERY_HIGH",
+        "qualificationRequirement": "NONE",
+        "fleetCountExact": 60,
+        "fleetCountLowerBound": 45,
+        "fleetCountUpperBound": 60,
+        "fleetEvidenceConfidence": "ESTIMATED",
+        "websiteExists": "YES",
+        "websiteOperationalStatus": "INACCESSIBLE",
+        "bookingCapabilityObserved": "YES",
+        "bookingVerificationStatus": "NOT_VERIFIED",
+        "classifiedAdsCount": 65,
+        "companyLegalNamePresent": true,
+        "companyTradeNamePresent": true,
+        "primaryLocationAddressPresent": true,
+        "primaryContactChannelPresent": false,
+        "fleetBandOrCountPresent": true,
+        "digitalPresenceRowPresent": false,
+        "researchSourceUrlCount": 0,
+        "admittedSnapshotAgeDays": 150,
+        "engagement": {
+          "activityCountLast90Days": 1,
+          "lastContactedAt": "2026-10-10T10:00:00.000Z"
+        }
+      }
+    },
+    {
+      "label": "legal_qualification_cap",
+      "input": {
+        "synqdrivePotentialBand": "LEGAL_AND_QUALIFICATION",
+        "qualificationRequirement": "LEGAL_AND_QUALIFICATION",
+        "fleetCountExact": 40,
+        "fleetCountLowerBound": 30,
+        "fleetCountUpperBound": 45,
+        "fleetEvidenceConfidence": "CONFIRMED",
+        "websiteExists": "YES",
+        "websiteOperationalStatus": "ACCESSIBLE",
+        "bookingCapabilityObserved": "YES",
+        "bookingVerificationStatus": "UNKNOWN",
+        "classifiedAdsCount": 50,
+        "advertisedVehiclesCount": 50,
+        "companyLegalNamePresent": true,
+        "companyTradeNamePresent": true,
+        "primaryLocationAddressPresent": true,
+        "primaryContactChannelPresent": false,
+        "fleetBandOrCountPresent": true,
+        "digitalPresenceRowPresent": true,
+        "researchSourceUrlCount": 2,
+        "admittedSnapshotAgeDays": 120,
+        "engagement": {
+          "activityCountLast90Days": 4,
+          "lastActivityAt": "2026-12-01T10:00:00.000Z"
+        }
+      }
+    },
+    {
+      "label": "boundary_max",
+      "input": {
+        "synqdrivePotentialBand": "VERY_HIGH",
+        "qualificationRequirement": "NONE",
+        "fleetCountExact": 80,
+        "fleetCountLowerBound": 75,
+        "fleetCountUpperBound": 85,
+        "fleetEvidenceConfidence": "CONFIRMED",
+        "websiteExists": "YES",
+        "websiteOperationalStatus": "ACCESSIBLE",
+        "bookingCapabilityObserved": "YES",
+        "bookingVerificationStatus": "VERIFIED",
+        "classifiedAdsCount": 80,
+        "advertisedVehiclesCount": 80,
+        "companyLegalNamePresent": true,
+        "companyTradeNamePresent": true,
+        "primaryLocationAddressPresent": true,
+        "primaryContactChannelPresent": true,
+        "fleetBandOrCountPresent": true,
+        "digitalPresenceRowPresent": true,
+        "researchSourceUrlCount": 6,
+        "admittedSnapshotAgeDays": 10,
+        "engagement": {
+          "activityCountLast90Days": 6,
+          "lastActivityAt": "2026-12-28T10:00:00.000Z",
+          "lastContactedAt": "2026-12-28T10:00:00.000Z"
+        }
+      }
+    }
+  ]
+}

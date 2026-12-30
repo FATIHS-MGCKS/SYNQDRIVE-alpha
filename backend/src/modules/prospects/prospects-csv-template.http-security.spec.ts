@@ -20,6 +20,7 @@ import {
         prospectsAiResearchReviewServiceProvider,
         prospectsAiResearchApplyPreviewServiceProvider,
         prospectsAiResearchApplyConfirmServiceProvider,
+        prospectsLeadScoreServiceProvider,
   prospectsResearchCsvImportPreviewServiceProvider,
 } from './prospects-research-csv-template.testing.stub';
 import { ProspectsController } from './prospects.controller';

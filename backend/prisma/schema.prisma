@@ -6758,6 +6758,7 @@ model Prospect {
   researchSnapshots         ProspectResearchSnapshot[]  @relation("ProspectResearchSnapshots")
   importRows                ProspectImportRow[]
   aiResearchJobs            ProspectAiResearchJob[]
+  leadScores                ProspectLeadScore[]
 
   @@unique([externalResearchNamespace, externalResearchId], map: "prospects_external_research_namespace_id_key")
   @@index([status])
@@ -6924,6 +6925,27 @@ model ProspectResearchSource {
 
   @@unique([snapshotId, sortOrder], map: "prospect_research_sources_snapshot_sort_key")
   @@map("prospect_research_sources")
+}
+
+model ProspectLeadScore {
+  id                      String   @id @default(uuid())
+  prospectId              String   @map("prospect_id")
+  version                 String
+  leadScore               Int      @map("lead_score")
+  researchConfidenceScore Int      @map("research_confidence_score")
+  economic                Int
+  digital                 Int
+  completeness            Int
+  marketPlausibility      Int      @map("market_plausibility")
+  engagement              Int
+  explainability          Json
+  triggerSource           String   @map("trigger_source")
+  calculatedAt            DateTime @default(now()) @map("calculated_at")
+
+  prospect Prospect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  @@index([prospectId, calculatedAt(sort: Desc)])
+  @@map("prospect_lead_scores")
 }
 
 model ProspectImportBatch {

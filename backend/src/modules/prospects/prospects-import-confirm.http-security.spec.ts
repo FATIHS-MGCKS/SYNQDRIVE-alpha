@@ -15,6 +15,12 @@ import { ProspectsResearchCsvExportService } from './prospects-research-csv-expo
 import { ProspectsResearchCsvImportBatchService } from './prospects-research-csv-import-batch.service';
 import { ProspectsController } from './prospects.controller';
 import { ProspectsService } from './prospects.service';
+import {
+  prospectsAiResearchApplyConfirmServiceProvider,
+  prospectsAiResearchApplyPreviewServiceProvider,
+  prospectsAiResearchReviewServiceProvider,
+  prospectsLeadScoreServiceProvider,
+} from './prospects-research-csv-template.testing.stub';
 
 describe('ProspectsController — research CSV import confirm HTTP security', () => {
   const platformPermissions = { hasActiveGrant: jest.fn() };
@@ -57,6 +63,10 @@ describe('ProspectsController — research CSV import confirm HTTP security', ()
           provide: ProspectsResearchCsvImportBatchService,
           useValue: { listBatches: jest.fn().mockResolvedValue({ data: [], meta: { limit: 20, nextCursor: null } }) },
         },
+        prospectsAiResearchReviewServiceProvider,
+        prospectsAiResearchApplyPreviewServiceProvider,
+        prospectsAiResearchApplyConfirmServiceProvider,
+        prospectsLeadScoreServiceProvider,
       ],
     })
       .overrideGuard(MasterAdminMfaGuard)

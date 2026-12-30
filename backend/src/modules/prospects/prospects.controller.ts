@@ -68,6 +68,7 @@ import { PreviewProspectAiResearchApplyDto } from './dto/preview-prospect-ai-res
 import { ProspectAiResearchReviewService } from './ai-research/prospect-ai-research-review.service';
 import { ProspectAiResearchApplyPreviewService } from './ai-research/prospect-ai-research-apply-preview.service';
 import { ProspectAiResearchApplyConfirmService } from './ai-research/prospect-ai-research-apply-confirm.service';
+import { mapPersistedProspectLeadScore, ProspectLeadScoreService } from './lead-score/prospect-lead-score.service';
 
 type AuthedRequest = CatalogAdminAuditRequest;
 
@@ -88,6 +89,7 @@ export class ProspectsController {
     private readonly aiResearchReview: ProspectAiResearchReviewService,
     private readonly aiResearchApplyPreview: ProspectAiResearchApplyPreviewService,
     private readonly aiResearchApplyConfirm: ProspectAiResearchApplyConfirmService,
+    private readonly prospectLeadScores: ProspectLeadScoreService,
   ) {}
 
   @Get('ai/jobs')
@@ -267,6 +269,43 @@ export class ProspectsController {
   )
   downloadResearchCsvTemplate(): StreamableFile {
     return new StreamableFile(this.researchCsvTemplate.getHeaderRowUtf8Bytes());
+  }
+
+  @Post(':id/lead-score/recalculate')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @RequireMasterAdminMfa(PROSPECTS_MASTER_ADMIN_MFA.CATALOG_MUTATION)
+  async recalculateLeadScore(@Param('id') id: string, @Req() req: AuthedRequest) {
+    const result = await this.prospectLeadScores.recalculateAndPersist(
+      id,
+      'manual_recalculate',
+    );
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'UPDATE',
+      resource: 'prospect_lead_score',
+      entityId: result.id,
+      extraMetadata: {
+        prospectId: id,
+        leadScore: result.leadScore,
+        version: result.version,
+      },
+    });
+    return mapPersistedProspectLeadScore({
+      id: result.id,
+      prospectId: id,
+      version: result.version,
+      leadScore: result.leadScore,
+      researchConfidenceScore: result.researchConfidenceScore,
+      economic: result.economic,
+      digital: result.digital,
+      completeness: result.completeness,
+      marketPlausibility: result.marketPlausibility,
+      engagement: result.engagement,
+      explainability: result.explainability as object,
+      triggerSource: 'manual_recalculate',
+      calculatedAt: result.calculatedAt,
+    });
   }
 
   @Get(':id')
