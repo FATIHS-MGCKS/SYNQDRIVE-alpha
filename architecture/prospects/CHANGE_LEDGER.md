@@ -2,6 +2,7 @@
 
 | When (UTC) | Unit | Change | Expected effect | Validation |
 |------------|------|--------|-----------------|------------|
+| 2026-12-31 | PRS-U-P6-009 | `prospect-ai-research-security.spec.ts` — injection (untrusted notes/proposals, bounded parser), SSRF (OP-002 matrix + redirect revalidation), scope (existing-prospect-only, apply field policy, job/prospect guards); U008 `#2957` MERGED fold + MOI/MCE reconcile in same PR. | P6 AI security suite certifiable without live Mistral/outbound fetch. | Jest `prospect-ai-research-security` |
 | 2026-12-30 | PRS-U-P6-008 | `ProspectActivity` + `ProspectTask`; admin list/create/patch APIs; wired `MASTER_PROSPECTS_ACTIVITY_WRITE` / `TASK_WRITE` / `TASK_ASSIGN`; lead-score engagement from activities; U007 `#2956` MERGED fold + MOI/MCE reconcile in same PR. | Manual CRM activity/task persistence; overdue query server-side; distinct from catalog `GET …/activity`. | Jest activities-tasks specs + opt-in PG |
 | 2026-12-30 | PRS-U-P6-007 | Acquisition lifecycle FSM + `ProspectLifecycleTransition`; `MASTER_PROSPECTS_LIFECYCLE`; U006 `#2955` MERGED fold (landed #2956). | PATCH `status` guarded; transitions append-only history. | Jest lifecycle specs |
 | 2026-12-30 | PRS-U-P6-005 (remediation) | IPv6 literal SSRF hardening (`peelUrlHostnameForIpCheck`, fe80::/10, fc00::/7, IPv4-mapped hex); expanded Jest + OP-002 matrix per Grok `IR-P6005-SSRF-001`. | Bracketed `http://[::1]/` and mapped/metadata IPv6 URLs denied. | Jest url-policy + op002 harness |

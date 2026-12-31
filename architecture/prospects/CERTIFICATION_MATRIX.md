@@ -10,7 +10,7 @@ Engineering certification ≠ legal approval ≠ production deploy.
 | Master Dashboard P2B.5 workflow | Platform | Yes (exact-head) |
 | i18n `npm run i18n:check` | 9 locales | Yes when FE copy |
 | Playwright MA prospects | DV-003 | P5+ |
-| AI security specs | MISTRAL contract | P6+ |
+| AI security specs (`prospect-ai-research-security.spec.ts` + url-policy / OP-002) | MISTRAL contract | P6+ (`PRS-U-P6-009`) |
 | Budget concurrency tests | OP-004 | P6+ |
 | Cross-module org conversion tests | AF-004 | P7 |
 | Migration integrity tests | Migration plan | P3+ |
