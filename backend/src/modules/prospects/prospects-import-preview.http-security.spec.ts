@@ -17,6 +17,7 @@ import {
   prospectsAiResearchApplyConfirmServiceProvider,
         prospectsLeadScoreServiceProvider,
         prospectsLifecycleServiceProvider,
+        prospectsCrmActivitiesTasksServiceProvider,
   prospectsAiResearchApplyPreviewServiceProvider,
   prospectsAiResearchReviewServiceProvider,
   prospectsResearchCsvExportServiceProvider,

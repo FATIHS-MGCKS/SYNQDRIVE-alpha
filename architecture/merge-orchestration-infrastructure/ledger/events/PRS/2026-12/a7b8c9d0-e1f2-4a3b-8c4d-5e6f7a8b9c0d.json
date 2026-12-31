@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "a7b8c9d0-e1f2-4a3b-8c4d-5e6f7a8b9c0d",
+  "workstream_id": "PRS",
+  "occurred_at": "2026-12-30T21:15:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P6-U007-MERGED",
+      "2026-12-30",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2956](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2956)",
+      "unit **PRS-U-P6-007**; acquisition lifecycle FSM + history; merge `415d2ae2a1a1a57e2a5e7a7e63bd6bba101c737f`; PR substance `0d24ba428642d27c181ac82efc8d9ba43f74e7f8`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "`ProspectLifecycleTransition` + `POST/GET …/lifecycle/*`",
+      "[`P6_U007_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P6_U007_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 PASS",
+      "PRS-U-P6-008 activities/tasks persistence (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P6_U007_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/prospects/lifecycle/prospect-lifecycle.service.ts"
+  ]
+}

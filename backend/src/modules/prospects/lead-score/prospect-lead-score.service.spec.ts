@@ -8,6 +8,7 @@ describe('ProspectLeadScoreService', () => {
   let prisma: {
     prospect: { findFirst: jest.Mock };
     prospectLeadScore: { findFirst: jest.Mock; create: jest.Mock };
+    prospectActivity: { count: jest.Mock; findFirst: jest.Mock };
   };
 
   const prospectRow = {
@@ -54,6 +55,10 @@ describe('ProspectLeadScoreService', () => {
     prisma = {
       prospect: { findFirst: jest.fn() },
       prospectLeadScore: { findFirst: jest.fn(), create: jest.fn() },
+      prospectActivity: {
+        count: jest.fn().mockResolvedValue(0),
+        findFirst: jest.fn().mockResolvedValue(null),
+      },
     };
 
     const moduleRef = await Test.createTestingModule({

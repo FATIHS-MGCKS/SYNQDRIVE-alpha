@@ -73,6 +73,21 @@ Live behavior after PRS-U-P6-007 — per [`ACQUISITION_LIFECYCLE_CONTRACT.md`](A
 | Persistence | Append-only `ProspectLifecycleTransition` rows per transition |
 | Tests | `prospect-lifecycle.transition.spec.ts`; `prospect-lifecycle.service.spec.ts`; `prospects-lifecycle.http-security.spec.ts`; opt-in PG `prospects-lifecycle.postgres.integration.spec.ts` |
 
+## Implemented CRM activities + tasks (P6-008)
+
+Live behavior after PRS-U-P6-008 — per [`ACTIVITIES_TASKS_CONTRACT.md`](ACTIVITIES_TASKS_CONTRACT.md). Distinct from catalog audit timeline `GET …/:id/activity` (P3-007).
+
+| Item | Value |
+|------|-------|
+| Routes | `GET/POST /api/v1/admin/prospects/:id/activities` · `GET/POST /api/v1/admin/prospects/:id/tasks` · `PATCH …/tasks/:taskId` |
+| AuthZ | `MASTER_PROSPECTS_READ` on lists · `MASTER_PROSPECTS_ACTIVITY_WRITE` on activity create · `MASTER_PROSPECTS_TASK_WRITE` on task create/patch · assignee changes require `MASTER_PROSPECTS_TASK_ASSIGN` |
+| MFA | Mutation step-up on POST/PATCH (`CATALOG_MUTATION`) |
+| Pagination | Cursor `?cursor=&limit=` (max 100) on activity/task lists |
+| Overdue tasks | `GET …/tasks?overdue=true` → `status=OPEN` and `dueAt < now()` |
+| Lead score | `activityCountLast90Days` / `lastActivityAt` from `ProspectActivity`; best-effort recalc trigger `crm_activity` on activity create |
+| Persistence | `ProspectActivity` + `ProspectTask` (platform-global; no org scope) |
+| Tests | `prospect-crm-activities-tasks.service.spec.ts`; `prospects-activities-tasks.http-security.spec.ts`; opt-in PG `prospects-activities-tasks.postgres.integration.spec.ts` |
+
 ## Implemented CSV template (P4-001)
 
 Live behavior after PRS-U-P4-001 — per [`CSV_RESEARCH_CONTRACT_V1.md`](CSV_RESEARCH_CONTRACT_V1.md) **Template download**.
