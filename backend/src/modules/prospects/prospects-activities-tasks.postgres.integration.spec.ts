@@ -10,6 +10,7 @@ import {
   ProspectPriority,
   ProspectStatus,
   ProspectTaskStatus,
+  UserPlatformRole,
 } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
 import {
@@ -123,5 +124,19 @@ describePg('ProspectCrmActivitiesTasksService — disposable PostgreSQL', () => 
     );
     expect(updated.status).toBe(ProspectTaskStatus.DONE);
     expect(updated.completedAt).toBeTruthy();
+  });
+
+  it('allows MASTER_ADMIN assign without platformPermissions claim', async () => {
+    const task = await service.createTaskAdmin(prospectId, { title: 'MA assign path' });
+    const updated = await service.updateTaskAdmin(
+      prospectId,
+      task.id,
+      { assigneeUserId: '00000000-0000-0000-0000-000000000099' },
+      {
+        platformRole: UserPlatformRole.MASTER_ADMIN,
+        platformPermissions: [],
+      },
+    );
+    expect(updated.assigneeUserId).toBe('00000000-0000-0000-0000-000000000099');
   });
 });

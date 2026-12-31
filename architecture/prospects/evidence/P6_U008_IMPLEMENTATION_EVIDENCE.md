@@ -112,6 +112,12 @@ bash architecture/scripts/validate-module-registry.sh
 node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only
 ```
 
+## Remediation (Grok rr1)
+
+| id | Action |
+|----|--------|
+| `IR-P6008-AUTHZ-001` | `assertTaskAssignPermission` honors `MASTER_ADMIN` + empty JWT grants (aligned with `MasterProspectsPermissionGuard`); controller passes `platformRole`; T0 unit + PG specs cover MA assign |
+
 ## Independent review
 
 **Not attested in this PR** — distinct Grok 4.7 review required per coordinator gate (implementer does not post §30.7).

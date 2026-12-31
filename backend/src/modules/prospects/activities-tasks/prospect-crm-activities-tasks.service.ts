@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma, ProspectTaskStatus } from '@prisma/client';
+import { Prisma, ProspectTaskStatus, UserPlatformRole } from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
 import { PLATFORM_PERMISSION_JWT_VALUES } from '@modules/users/platform-permissions/platform-permission.constants';
 import { CreateProspectActivityDto } from '../dto/create-prospect-activity.dto';
@@ -20,6 +20,7 @@ const MAX_LIST_LIMIT = 100;
 
 export type ProspectCrmActivitiesTasksActor = {
   userId?: string;
+  platformRole?: UserPlatformRole;
   platformPermissions?: string[];
 };
 
@@ -193,6 +194,9 @@ export class ProspectCrmActivitiesTasksService {
   }
 
   private assertTaskAssignPermission(actor?: ProspectCrmActivitiesTasksActor): void {
+    if (actor?.platformRole === UserPlatformRole.MASTER_ADMIN) {
+      return;
+    }
     const claims = actor?.platformPermissions ?? [];
     if (!claims.includes(PLATFORM_PERMISSION_JWT_VALUES.MASTER_PROSPECTS_TASK_ASSIGN)) {
       throw new ForbiddenException({

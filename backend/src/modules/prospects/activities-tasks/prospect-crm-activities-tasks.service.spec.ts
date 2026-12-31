@@ -1,5 +1,5 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
-import { ProspectActivityType, ProspectTaskStatus } from '@prisma/client';
+import { ProspectActivityType, ProspectTaskStatus, UserPlatformRole } from '@prisma/client';
 import { ProspectCrmActivitiesTasksService } from './prospect-crm-activities-tasks.service';
 import { PLATFORM_PERMISSION_JWT_VALUES } from '@modules/users/platform-permissions/platform-permission.constants';
 
@@ -100,6 +100,32 @@ describe('ProspectCrmActivitiesTasksService', () => {
       { title: 'Follow up', assigneeUserId: 'u-2' },
       {
         platformPermissions: [PLATFORM_PERMISSION_JWT_VALUES.MASTER_PROSPECTS_TASK_ASSIGN],
+      },
+    );
+    expect(created.assigneeUserId).toBe('u-2');
+  });
+
+  it('allows MASTER_ADMIN to set assignee without delegated task.assign claim', async () => {
+    prisma.prospectTask.create.mockResolvedValue({
+      id: 't-ma',
+      prospectId,
+      title: 'Assign as MA',
+      dueAt: null,
+      status: ProspectTaskStatus.OPEN,
+      assigneeUserId: 'u-2',
+      createdByUserId: 'ma-1',
+      completedAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const created = await service.createTaskAdmin(
+      prospectId,
+      { title: 'Assign as MA', assigneeUserId: 'u-2' },
+      {
+        userId: 'ma-1',
+        platformRole: UserPlatformRole.MASTER_ADMIN,
+        platformPermissions: [],
       },
     );
     expect(created.assigneeUserId).toBe('u-2');

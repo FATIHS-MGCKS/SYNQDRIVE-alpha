@@ -381,6 +381,7 @@ export class ProspectsController {
   ) {
     const created = await this.prospectCrmActivitiesTasks.createTaskAdmin(prospectId, body, {
       userId: req.user?.id,
+      platformRole: req.user?.platformRole,
       platformPermissions: req.user?.platformPermissions,
     });
     this.catalogAudit.recordMutation({
@@ -410,6 +411,7 @@ export class ProspectsController {
       body,
       {
         userId: req.user?.id,
+        platformRole: req.user?.platformRole,
         platformPermissions: req.user?.platformPermissions,
       },
     );
