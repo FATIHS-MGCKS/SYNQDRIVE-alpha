@@ -7,7 +7,7 @@
 | Base (dispatch) | `main` @ `415d2ae2a1a1a57e2a5e7a7e63bd6bba101c737f` (#2956 merge) |
 | Owner OD | PRS-OD-016 |
 | PR | [#2957](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2957) |
-| Status | **IN_PROGRESS** (exact-head CI + distinct Grok 4.7 review) |
+| Status | **MERGED** ([#2957](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2957) merge `37f43079dc8ae4a284e8f9b064b7c63cc4a9cc24`; certified substance HEAD `fa9278d010ebd016c0cf8d97cbc40261292c0a51`) |
 | Scope tier | **50 paths** vs `main@415d2ae2` — **T0** (22) + **T1** (9) + **T2** (19); path-complete inventory below |
 
 ### Path-complete scope (live diff @ PR HEAD — CG-V1.5)
