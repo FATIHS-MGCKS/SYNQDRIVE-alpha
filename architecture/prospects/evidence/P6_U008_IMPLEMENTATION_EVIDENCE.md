@@ -8,7 +8,7 @@
 | Owner OD | PRS-OD-016 |
 | PR | [#2957](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2957) |
 | Status | **IN_PROGRESS** (exact-head CI + distinct Grok 4.7 review) |
-| Scope tier | **49 paths** vs `main@415d2ae2` — **T0** (22) + **T1** (9) + **T2** (18); path-complete inventory below |
+| Scope tier | **50 paths** vs `main@415d2ae2` — **T0** (22) + **T1** (9) + **T2** (19); path-complete inventory below |
 
 ### Path-complete scope (live diff @ PR HEAD — CG-V1.5)
 
@@ -63,8 +63,9 @@
 | **T2 (t56u)** | 47 | `backend/src/shared/auth/master-admin-privileged-failure-audit.http-security.spec.ts` |
 | **T2 (t56u)** | 48 | `backend/src/shared/auth/master-admin-remaining-mfa.coverage.spec.ts` |
 | **T2 (Owner-acked t56s2268)** | 49 | `backend/package.json` — `NODE_OPTIONS='--max-old-space-size=8192'` on `test:di:s4p9b:backlog-quarantine:postgres` only (S4A `s4p9b` CI heap; Path A; #2957 @ `4e96b93dd` base) |
+| **T2 (Owner-acked t56s2285)** | 50 | `backend/scripts/ops/contracts/production-database-guard-bundle.manifest.sha256` — single-line `backend/package.json` hash pin after t56s2268 |
 
-**T0** = 22 · **T1** = 9 · **T2** = 18 · **Total** = 49
+**T0** = 22 · **T1** = 9 · **T2** = 19 · **Total** = 50
 
 **T0 (this unit):** Prisma models + admin APIs + platform permission wiring + lead-score engagement from `ProspectActivity` + functional Jest/PG specs (rows 1–22).
 
@@ -72,7 +73,7 @@
 
 **t56u companions (T2 only):** `ProspectCrmActivitiesTasksService` DI stub + shared ProspectsController HTTP-security harness ripple (rows 32–48).
 
-**Owner-acked CI infra (T2, not t56u):** row 49 — Owner ack card **t56s2268** (2025-12-31 14:50 CET), PR #2957 only.
+**Owner-acked CI infra (T2, not t56u):** row 49 — **t56s2268** (2025-12-31 14:50 CET); row 50 — **t56s2285** (2026-12-31 18:20 CET) guard manifest hash; PR #2957 only.
 
 ## Scope delivered
 
