@@ -6,7 +6,7 @@
 | Branch | `cursor/prs-u-p6-009-ai-security-tests-9b39` |
 | Base (dispatch) | `main` @ `37f43079dc8ae4a284e8f9b064b7c63cc4a9cc24` (#2957 merge) |
 | Owner OD | PRS-OD-009 (certification-oriented), PRS-OD-019 (P8 evidence trace) |
-| PR | _pending_ |
+| PR | [#2958](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2958) |
 | Status | **IN_PROGRESS** (exact-head CI + distinct Grok 4.7 review) |
 | Scope tier | **12 paths** vs `main@37f43079` @ PR HEAD — **T0** (1) + **T1** (11) + **T2** (0); path-complete inventory below |
 
