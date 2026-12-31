@@ -80,8 +80,17 @@ import {
   ListProspectTasksQueryDto,
   UpdateProspectTaskDto,
 } from './dto';
+import { UserPlatformRole } from '@prisma/client';
 
 type AuthedRequest = CatalogAdminAuditRequest;
+
+function crmActivitiesTasksActor(req: AuthedRequest) {
+  return {
+    userId: req.user?.id,
+    platformRole: req.user?.platformRole as UserPlatformRole | undefined,
+    platformPermissions: req.user?.platformPermissions,
+  };
+}
 
 const P = MASTER_PROSPECTS_WIRED_PLATFORM_KEYS;
 
@@ -379,11 +388,11 @@ export class ProspectsController {
     @Body() body: CreateProspectTaskDto,
     @Req() req: AuthedRequest,
   ) {
-    const created = await this.prospectCrmActivitiesTasks.createTaskAdmin(prospectId, body, {
-      userId: req.user?.id,
-      platformRole: req.user?.platformRole,
-      platformPermissions: req.user?.platformPermissions,
-    });
+    const created = await this.prospectCrmActivitiesTasks.createTaskAdmin(
+      prospectId,
+      body,
+      crmActivitiesTasksActor(req),
+    );
     this.catalogAudit.recordMutation({
       req,
       domain: 'PROSPECT',
@@ -409,11 +418,7 @@ export class ProspectsController {
       prospectId,
       taskId,
       body,
-      {
-        userId: req.user?.id,
-        platformRole: req.user?.platformRole,
-        platformPermissions: req.user?.platformPermissions,
-      },
+      crmActivitiesTasksActor(req),
     );
     this.catalogAudit.recordMutation({
       req,
