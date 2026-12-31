@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "e3f4a5b6-c7d8-4e9f-8a1b-9c3d4e5f6a7b",
+  "workstream_id": "PRS",
+  "occurred_at": "2027-01-01T00:30:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P6-U009-MERGED",
+      "2026-12-31",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2958](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2958)",
+      "unit **PRS-U-P6-009**; AI security test suite (injection/SSRF/scope); merge `caac1f8a645a3cf6a331481f2700067e98376e96`; PR substance `3e5ff824ba82c035f1119c78f0f115e6922ecb29`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "`prospect-ai-research-security.spec.ts` · offline mocks only",
+      "[`P6_U009_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P6_U009_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 PASS (coordinator §30.7 #2958)",
+      "PRS-U-P6-010 batch admission + cost reservation (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P6_U009_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/prospects/ai-research/prospect-ai-research-security.spec.ts"
+  ]
+}
