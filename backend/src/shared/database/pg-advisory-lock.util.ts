@@ -52,3 +52,7 @@ export function organizationOffboardingFinalizeLockKey(organizationId: string): 
 export function userEmailRegistrationLockKey(email: string): string {
   return `user-email-registration:${email.trim().toLowerCase()}`;
 }
+
+export function prospectConversionOrgCreateLockKey(lockSeed: string): string {
+  return `prospect-conversion-org-create:${lockSeed.trim().toLowerCase()}`;
+}

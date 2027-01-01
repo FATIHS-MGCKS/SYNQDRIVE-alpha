@@ -36,10 +36,15 @@ import { ProspectAiResearchOutreachDraftAdmissionService } from './ai-research/p
 import { ProspectLeadScoreService } from './lead-score/prospect-lead-score.service';
 import { ProspectLifecycleService } from './lifecycle/prospect-lifecycle.service';
 import { ProspectCrmActivitiesTasksService } from './activities-tasks/prospect-crm-activities-tasks.service';
+import { OrganizationsModule } from '@modules/organizations/organizations.module';
+import { ProspectConversionSagaService } from './conversion/prospect-conversion-saga.service';
+import { ProspectConversionOrganizationsAdapter } from './conversion/prospect-conversion-organizations.adapter';
+import { PROSPECT_CONVERSION_ORGANIZATIONS_PORT } from './conversion/prospect-conversion-organizations.port';
 
 @Module({
   imports: [
     AiModule,
+    OrganizationsModule,
     ConfigModule.forFeature(prospectGeocodeConfig),
     ConfigModule.forFeature(prsAiBudgetConfig),
     ConfigModule.forFeature(prsAiResearchConfig),
@@ -74,6 +79,12 @@ import { ProspectCrmActivitiesTasksService } from './activities-tasks/prospect-c
     ProspectLeadScoreService,
     ProspectLifecycleService,
     ProspectCrmActivitiesTasksService,
+    ProspectConversionSagaService,
+    ProspectConversionOrganizationsAdapter,
+    {
+      provide: PROSPECT_CONVERSION_ORGANIZATIONS_PORT,
+      useExisting: ProspectConversionOrganizationsAdapter,
+    },
     ImportProspectsValidationPipe,
     ProspectImportCrmGuardPipe,
     ProspectUpdateCrmGuardPipe,

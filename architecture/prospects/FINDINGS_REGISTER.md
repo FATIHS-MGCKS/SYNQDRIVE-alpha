@@ -190,10 +190,10 @@
 | Field | Value |
 |-------|-------|
 | Category | Acquisition → Organization |
-| Current behavior | **P3-011 (2026-12-24):** unsafe `prisma.organization.create` **removed**; `POST …/convert` returns `501` `PRS_CONVERSION_DEFERRED_P7` until PRS-U-P7-001 saga. |
+| Current behavior | **P3-011:** unsafe `prisma.organization.create` **removed**. **P7-001:** `ProspectConversionSagaService` steps 1–4 + `ProspectConversionAttempt`; convert HTTP still `501` `PRS_CONVERSION_DEFERRED_P7` pending Supervisor race gate. |
 | Expected behavior | Conversion via **Organizations & Tenancy** authority APIs. |
-| Evidence | `prospects.service.ts` `convertToOrganization`; [`P3_U011_IMPLEMENTATION_EVIDENCE.md`](evidence/P3_U011_IMPLEMENTATION_EVIDENCE.md) |
-| Remediation | **Partial:** P3-011 fail-closed deferral. **Remainder:** PRS-U-P7-001 saga; idempotency; billing/catalog gates. |
+| Evidence | `ProspectConversionSagaService`; [`P7_U001_IMPLEMENTATION_EVIDENCE.md`](evidence/P7_U001_IMPLEMENTATION_EVIDENCE.md); [`P3_U011_IMPLEMENTATION_EVIDENCE.md`](evidence/P3_U011_IMPLEMENTATION_EVIDENCE.md) |
+| Remediation | **Partial:** saga skeleton + PRS-AF-004 consumer + advisory-lock create guard. **Remainder:** steps 5–8; enable convert HTTP after Supervisor verification. |
 | Dependencies | Organizations, Platform product catalog, Billing |
 | Owner decision | PRS-OD-007 conversion contract |
 | Regression | `prospects-convert-deferred.spec.ts` — convert does not call `organization.create`; P7 saga integration tests remain future work |

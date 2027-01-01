@@ -67,7 +67,7 @@ Full row-level detail preserved in [`FINDINGS_REGISTER.md`](FINDINGS_REGISTER.md
 | AF-001 | ADDRESSED | P4 CSV v1.1 |
 | AF-002 | ADDRESSED | U-P6-006 scoring |
 | AF-003 | SUPERSEDED | — |
-| AF-004 | **OPEN** | U-P7-002 — coordination |
+| AF-004 | **ADDRESSED** | U-P7-001 — Organizations duplicate-check consumer + conversion saga steps 1–4 (convert HTTP fail-closed) |
 | AF-005 | **OPEN** (SSRF policy + offline harness **U-P6-005** + consolidated security Jest **U-P6-009**; live `web_search`/fetch **not** certified) | U-P6-005 OP-002 · U-P6-009 security specs |
 
 ## Deferred verifications (label reconciliation)
