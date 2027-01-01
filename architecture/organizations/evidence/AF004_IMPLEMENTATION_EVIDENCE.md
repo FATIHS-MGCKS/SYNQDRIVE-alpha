@@ -11,7 +11,7 @@
 | Tier | Paths |
 |------|--------|
 | **T0 `IN_SCOPE_PRIMARY`** | `backend/src/modules/organizations/organizations.controller.ts` (route); `dto/organization-duplicate-check.dto.ts`; `organizations-duplicate-check.service.ts`; `organizations-duplicate-check.match.ts`; `organizations-duplicate-check.types.ts`; `utils/organizations-entity-resolution-normalize.ts`; `organizations-duplicate-check.match.spec.ts`; `organizations-duplicate-check.service.spec.ts`; `organizations-duplicate-check.postgres.integration.spec.ts`; `organizations-duplicate-check.http-security.spec.ts`; `utils/organizations-entity-resolution-normalize.golden-parity.spec.ts`; `testing/org-duplicate-check-disposable-postgres-preflight.ts`; `architecture/organizations/ORGANIZATION_DUPLICATE_CHECK_CONTRACT.md` |
-| **T1 `SAFE_TECHNICAL_COMPANION`** | `architecture/organizations/CHANGE_RECORD_AF004_2027-01-01.md`; this evidence file; `architecture/organizations/README.md` (pointer); `organizations.module.ts` (provider registration) |
+| **T1 `SAFE_TECHNICAL_COMPANION`** | `architecture/organizations/CHANGE_RECORD_AF004_2027-01-01.md`; this evidence file; `architecture/organizations/README.md` (pointer); `organizations.module.ts` (provider registration). No `PROGRESS_LEDGER.md` edit — MCE reconcile admission not required. |
 | **T2 `PROTECTED_OR_FUNCTIONAL_EXPANSION`** | None |
 
 ## Hard-ban attestation
