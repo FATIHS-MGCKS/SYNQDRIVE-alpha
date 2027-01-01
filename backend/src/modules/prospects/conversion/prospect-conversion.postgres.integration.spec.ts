@@ -62,6 +62,53 @@ function optionalCreateString(value: unknown): string | undefined {
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
+function buildRealOrganizationsConversionHarness(
+  prisma: PrismaClient,
+  duplicateCheck: OrganizationsDuplicateCheckService,
+  orgIds: string[],
+) {
+  const audit = { record: jest.fn().mockResolvedValue(undefined) } as unknown as AuditService;
+  const organizationsService = new OrganizationsService(
+    prisma as unknown as PrismaService,
+    audit,
+    {
+      ensureDefaultRoles: jest.fn().mockResolvedValue(undefined),
+      assertOrganizationSystemRolesProvisioned: jest.fn().mockResolvedValue(undefined),
+    } as never,
+    { aggregateDerivedFleetStatusCounts: jest.fn().mockResolvedValue({}) } as never,
+    { get: () => null } as unknown as ModuleRef,
+  );
+  const adapter = new ProspectConversionOrganizationsAdapter(
+    duplicateCheck,
+    organizationsService,
+    audit,
+  );
+  let realCreates = 0;
+  const port: ProspectConversionOrganizationsPort = {
+    duplicateCheck: (dto, ctx) => adapter.duplicateCheck(dto, ctx),
+    duplicateCheckInTransaction: (tx, dto, ctx) =>
+      adapter.duplicateCheckInTransaction(tx, dto, ctx),
+    createWithAdmin: async (input, ctx) => {
+      realCreates += 1;
+      const result = await adapter.createWithAdmin(input, ctx);
+      orgIds.push(result.organization.id);
+      return result;
+    },
+  };
+  const saga = new ProspectConversionSagaService(prisma as unknown as PrismaService, port);
+  return {
+    saga,
+    port,
+    adapter,
+    get realCreates() {
+      return realCreates;
+    },
+    set realCreates(v: number) {
+      realCreates = v;
+    },
+  };
+}
+
 /** Mirrors OrganizationsService.buildOrganizationCreateInput on main (post #2963). */
 async function createOrganizationLikeBuildOrganizationCreateInput(
   prisma: PrismaClient,
@@ -295,42 +342,57 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
     expect([a, b].filter((o) => o.kind === 'linked')).toHaveLength(1);
   });
 
-  it('persists identity on create via orgData (mock mirrors producer, no post-patch)', async () => {
+  it('real OrganizationsService port: persists vatId, legalCompanyName, zip on create (producer #2963)', async () => {
+    const harness = buildRealOrganizationsConversionHarness(prisma, duplicateCheck, orgIds);
     const ts = Date.now();
+    const vat = `DEZIP${ts}`;
+    const legal = `legal-zip-${ts}`;
+    const zip = `80${String(ts).slice(-3)}`.padStart(5, '0');
     const prospect = await prisma.prospect.create({
       data: {
-        companyName: `PG Identity On Create ${ts}`,
+        companyName: `PG Real Identity ${ts}`,
         businessType: BusinessType.RENTAL,
         status: ProspectStatus.QUALIFIED,
-        email: `pg-id-create-${ts}@prs-p3-test.invalid`,
+        email: `pg-real-id-${ts}@prs-p3-test.invalid`,
         companyIdentity: {
           create: {
-            vatIdNormalized: `DEID${ts}`,
-            legalNameNormalized: `legal-id-${ts}`,
+            vatIdNormalized: vat,
+            legalNameNormalized: legal,
+          },
+        },
+        locations: {
+          create: {
+            isPrimary: true,
+            postalCode: zip,
+            city: 'München',
+            country: 'DE',
           },
         },
       },
     });
     prospectIds.push(prospect.id);
+    const idempotencyKey = `idem-real-id-${ts}`;
 
-    const steps = await service.runSteps1Through4({
+    const steps = await harness.saga.runSteps1Through4({
       prospectId: prospect.id,
-      conversionIdempotencyKey: `idem-id-${ts}`,
+      conversionIdempotencyKey: idempotencyKey,
     });
-    const result = await service.executeRoutedOrganizationResolution(
+    const result = await harness.saga.executeRoutedOrganizationResolution(
       {
         prospectId: prospect.id,
-        conversionIdempotencyKey: `idem-id-${ts}`,
+        conversionIdempotencyKey: idempotencyKey,
         organizationCreateHandoff: pgTestAdminHandoff(),
       },
       steps,
     );
     expect(result.kind).toBe('created');
+    expect(harness.realCreates).toBe(1);
     if (result.kind === 'created') {
-      orgIds.push(result.organizationId);
       const row = await prisma.organization.findUnique({ where: { id: result.organizationId } });
-      expect(row?.vatId).toBe(`DEID${ts}`);
-      expect(row?.legalCompanyName).toBe(`legal-id-${ts}`);
+      expect(row?.vatId).toBe(vat);
+      expect(row?.legalCompanyName).toBe(legal);
+      expect(row?.zip).toBe(zip);
+      expect(row?.status).toBe(OrganizationStatus.PENDING);
     }
   });
 
@@ -381,37 +443,217 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
     expect(createInvocations).toBe(0);
   });
 
-  it('real OrganizationsService port: parallel VAT+legal without website (producer on main)', async () => {
-    const audit = { record: jest.fn().mockResolvedValue(undefined) } as unknown as AuditService;
-    const organizationsService = new OrganizationsService(
-      prisma as unknown as PrismaService,
-      audit,
-      {
-        ensureDefaultRoles: jest.fn().mockResolvedValue(undefined),
-        assertOrganizationSystemRolesProvisioned: jest.fn().mockResolvedValue(undefined),
-      } as never,
-      { aggregateDerivedFleetStatusCounts: jest.fn().mockResolvedValue({}) } as never,
-      { get: () => null } as unknown as ModuleRef,
+  it('retry same conversionIdempotencyKey after SUCCEEDED: no second org create', async () => {
+    const harness = buildRealOrganizationsConversionHarness(prisma, duplicateCheck, orgIds);
+    const ts = Date.now();
+    const vat = `DERETRY${ts}`;
+    const prospect = await prisma.prospect.create({
+      data: {
+        companyName: `PG Retry Success ${ts}`,
+        businessType: BusinessType.RENTAL,
+        status: ProspectStatus.QUALIFIED,
+        email: `pg-retry-ok-${ts}@prs-p3-test.invalid`,
+        companyIdentity: {
+          create: { vatIdNormalized: vat, legalNameNormalized: `retry-legal-${ts}` },
+        },
+      },
+    });
+    prospectIds.push(prospect.id);
+    const idempotencyKey = `idem-retry-ok-${ts}`;
+
+    const runFull = async () => {
+      const steps = await harness.saga.runSteps1Through4({
+        prospectId: prospect.id,
+        conversionIdempotencyKey: idempotencyKey,
+      });
+      return harness.saga.executeRoutedOrganizationResolution(
+        {
+          prospectId: prospect.id,
+          conversionIdempotencyKey: idempotencyKey,
+          organizationCreateHandoff: pgTestAdminHandoff(),
+        },
+        steps,
+      );
+    };
+
+    const first = await runFull();
+    expect(first.kind).toBe('created');
+    const orgCountAfterFirst = await prisma.organization.count({
+      where: { vatId: vat },
+    });
+    expect(harness.realCreates).toBe(1);
+
+    const attemptAfterFirst = await prisma.prospectConversionAttempt.findFirst({
+      where: { idempotencyKey },
+    });
+    expect(attemptAfterFirst?.status).toBe('SUCCEEDED');
+
+    const second = await runFull();
+    expect(second.kind).toBe('linked');
+    if (first.kind === 'created' && second.kind === 'linked') {
+      expect(second.organizationId).toBe(first.organizationId);
+    }
+    expect(harness.realCreates).toBe(1);
+    expect(await prisma.organization.count({ where: { vatId: vat } })).toBe(orgCountAfterFirst);
+
+    const attempts = await prisma.prospectConversionAttempt.findMany({
+      where: { idempotencyKey },
+    });
+    expect(attempts).toHaveLength(1);
+    // Observed: idempotent re-run short-circuits to LINK_EXISTING; execute sets LINK_PENDING (not SUCCEEDED).
+    expect(attempts[0]?.status).toBe('LINK_PENDING');
+    expect(attempts[0]?.organizationId).toBe(
+      first.kind === 'created' ? first.organizationId : undefined,
     );
-    const adapter = new ProspectConversionOrganizationsAdapter(
-      duplicateCheck,
-      organizationsService,
-      audit,
+  });
+
+  it('retry same conversionIdempotencyKey after createWithAdmin failure: one org on eventual success', async () => {
+    const ts = Date.now();
+    const vat = `DEFAILRT${ts}`;
+    const prospect = await prisma.prospect.create({
+      data: {
+        companyName: `PG Retry Fail ${ts}`,
+        businessType: BusinessType.RENTAL,
+        status: ProspectStatus.QUALIFIED,
+        email: `pg-retry-fail-${ts}@prs-p3-test.invalid`,
+        companyIdentity: {
+          create: { vatIdNormalized: vat, legalNameNormalized: `retry-fail-legal-${ts}` },
+        },
+      },
+    });
+    prospectIds.push(prospect.id);
+    const idempotencyKey = `idem-retry-fail-${ts}`;
+    const handoff = pgTestAdminHandoff();
+
+    const steps1 = await service.runSteps1Through4({
+      prospectId: prospect.id,
+      conversionIdempotencyKey: idempotencyKey,
+    });
+    const failingSaga = new ProspectConversionSagaService(prisma as unknown as PrismaService, {
+      ...orgPort,
+      createWithAdmin: jest.fn().mockRejectedValue(new Error('PG harness create failure')),
+    });
+    await expect(
+      failingSaga.executeRoutedOrganizationResolution(
+        { prospectId: prospect.id, conversionIdempotencyKey: idempotencyKey, organizationCreateHandoff: handoff },
+        steps1,
+      ),
+    ).rejects.toThrow('PG harness create failure');
+
+    expect(await prisma.organization.count({ where: { vatId: vat } })).toBe(0);
+    const attemptAfterFail = await prisma.prospectConversionAttempt.findFirst({
+      where: { idempotencyKey },
+    });
+    expect(attemptAfterFail?.status).not.toBe('SUCCEEDED');
+
+    createInvocations = 0;
+    const steps2 = await service.runSteps1Through4({
+      prospectId: prospect.id,
+      conversionIdempotencyKey: idempotencyKey,
+    });
+    const result = await service.executeRoutedOrganizationResolution(
+      { prospectId: prospect.id, conversionIdempotencyKey: idempotencyKey, organizationCreateHandoff: handoff },
+      steps2,
     );
-    let realCreates = 0;
-    const realPort: ProspectConversionOrganizationsPort = {
-      duplicateCheck: (dto, ctx) => adapter.duplicateCheck(dto, ctx),
+    expect(result.kind).toBe('created');
+    expect(createInvocations).toBe(1);
+    expect(await prisma.organization.count({ where: { vatId: vat } })).toBe(1);
+
+    const attempts = await prisma.prospectConversionAttempt.findMany({
+      where: { idempotencyKey },
+    });
+    expect(attempts).toHaveLength(1);
+    expect(attempts[0]?.status).toBe('SUCCEEDED');
+  });
+
+  it('partial failure after createWithAdmin commits: orphan PENDING org survives; retry links (no duplicate create)', async () => {
+    const harness = buildRealOrganizationsConversionHarness(prisma, duplicateCheck, orgIds);
+    const ts = Date.now();
+    const vat = `DEPART${ts}`;
+    const legal = `partial-fail-${ts}`;
+    const prospect = await prisma.prospect.create({
+      data: {
+        companyName: `PG Partial Fail ${ts}`,
+        businessType: BusinessType.RENTAL,
+        status: ProspectStatus.QUALIFIED,
+        email: `pg-partial-${ts}@prs-p3-test.invalid`,
+        companyIdentity: {
+          create: { vatIdNormalized: vat, legalNameNormalized: legal },
+        },
+      },
+    });
+    prospectIds.push(prospect.id);
+    const idempotencyKey = `idem-partial-${ts}`;
+    const handoff = pgTestAdminHandoff();
+    let orphanOrgId: string | undefined;
+
+    const postCreateFailPort: ProspectConversionOrganizationsPort = {
+      duplicateCheck: (dto, ctx) => harness.port.duplicateCheck(dto, ctx),
       duplicateCheckInTransaction: (tx, dto, ctx) =>
-        adapter.duplicateCheckInTransaction(tx, dto, ctx),
+        harness.port.duplicateCheckInTransaction(tx, dto, ctx),
       createWithAdmin: async (input, ctx) => {
-        realCreates += 1;
-        return adapter.createWithAdmin(input, ctx);
+        const result = await harness.adapter.createWithAdmin(input, ctx);
+        orphanOrgId = result.organization.id;
+        if (!orgIds.includes(orphanOrgId)) {
+          orgIds.push(orphanOrgId);
+        }
+        throw new Error('PG harness post-create saga failure');
       },
     };
-    const realSaga = new ProspectConversionSagaService(
+    const failingSaga = new ProspectConversionSagaService(
       prisma as unknown as PrismaService,
-      realPort,
+      postCreateFailPort,
     );
+
+    const steps1 = await failingSaga.runSteps1Through4({
+      prospectId: prospect.id,
+      conversionIdempotencyKey: idempotencyKey,
+    });
+    await expect(
+      failingSaga.executeRoutedOrganizationResolution(
+        { prospectId: prospect.id, conversionIdempotencyKey: idempotencyKey, organizationCreateHandoff: handoff },
+        steps1,
+      ),
+    ).rejects.toThrow('PG harness post-create saga failure');
+
+    expect(orphanOrgId).toBeDefined();
+    const orphan = await prisma.organization.findUnique({ where: { id: orphanOrgId! } });
+    expect(orphan?.vatId).toBe(vat);
+    expect(orphan?.status).toBe(OrganizationStatus.PENDING);
+
+    const attemptAfterFail = await prisma.prospectConversionAttempt.findFirst({
+      where: { idempotencyKey },
+    });
+    expect(attemptAfterFail?.status).not.toBe('SUCCEEDED');
+    expect(attemptAfterFail?.organizationId ?? null).toBeNull();
+
+    harness.realCreates = 0;
+    const steps2 = await harness.saga.runSteps1Through4({
+      prospectId: prospect.id,
+      conversionIdempotencyKey: idempotencyKey,
+    });
+    const retry = await harness.saga.executeRoutedOrganizationResolution(
+      { prospectId: prospect.id, conversionIdempotencyKey: idempotencyKey, organizationCreateHandoff: handoff },
+      steps2,
+    );
+
+    expect(await prisma.organization.count({ where: { vatId: vat } })).toBe(1);
+    expect(harness.realCreates).toBe(0);
+    expect(retry.kind).toBe('linked');
+    if (retry.kind === 'linked') {
+      expect(retry.organizationId).toBe(orphanOrgId);
+    }
+
+    const attemptAfterRetry = await prisma.prospectConversionAttempt.findFirst({
+      where: { idempotencyKey },
+    });
+    expect(attemptAfterRetry?.status).toBe('LINK_PENDING');
+    expect(attemptAfterRetry?.organizationId).toBe(orphanOrgId);
+  });
+
+  it('real OrganizationsService port: parallel VAT+legal without website (producer on main)', async () => {
+    const harness = buildRealOrganizationsConversionHarness(prisma, duplicateCheck, orgIds);
+    const realSaga = harness.saga;
 
     const ts = Date.now();
     const vat = `DERERAL${ts}`;
@@ -458,7 +700,7 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
       runReal(prospectB.id, `rr3-b-${ts}`),
     ]);
 
-    expect(realCreates).toBe(1);
+    expect(harness.realCreates).toBe(1);
     const created = [a, b].filter((o) => o.kind === 'created');
     const linked = [a, b].filter((o) => o.kind === 'linked');
     expect(created).toHaveLength(1);
@@ -466,7 +708,6 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
 
     const orgId = created[0]?.kind === 'created' ? created[0].organizationId : linked[0]?.organizationId;
     if (orgId) {
-      orgIds.push(orgId);
       const row = await prisma.organization.findUnique({ where: { id: orgId } });
       expect(row?.vatId).toBe(vat);
       expect(row?.legalCompanyName).toBe(legal);
