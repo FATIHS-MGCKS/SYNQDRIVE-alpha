@@ -24,7 +24,10 @@ import {
   PROSPECT_CONVERSION_ORGANIZATIONS_PORT,
   type ProspectConversionOrganizationsPort,
 } from './prospect-conversion-organizations.port';
+import { ModuleRef } from '@nestjs/core';
+import { OrganizationsService } from '@modules/organizations/organizations.service';
 import { duplicateCheckForConversionInTransaction } from './prospect-conversion-duplicate-recheck';
+import { ProspectConversionOrganizationsAdapter } from './prospect-conversion-organizations.adapter';
 import { ProspectConversionSagaService } from './prospect-conversion-saga.service';
 import type { ProspectConversionOrganizationCreateHandoff } from './prospect-conversion.types';
 
@@ -51,6 +54,31 @@ async function countGrantedGlobalConversionLocks(prisma: PrismaClient): Promise<
       AND objid = (${k2})::int
   `;
   return Number(rows[0]?.count ?? 0);
+}
+
+/** Mirrors OrganizationsService.buildOrganizationCreateInput fields only (no vat/legal/zip). */
+async function createOrganizationLikeBuildOrganizationCreateInput(
+  prisma: PrismaClient,
+  orgData: Record<string, unknown>,
+  invocation: number,
+): Promise<{ id: string }> {
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  return prisma.organization.create({
+    data: {
+      companyName: String(orgData.companyName ?? `Parallel Org ${invocation}`),
+      businessType: (orgData.businessType as BusinessType) ?? BusinessType.RENTAL,
+      status: OrganizationStatus.PENDING,
+      email:
+        orgData.email != null && String(orgData.email).trim()
+          ? String(orgData.email)
+          : `pg-harness-${invocation}@prs-p3-test.invalid`,
+      phone: orgData.phone ? String(orgData.phone) : undefined,
+      website: orgData.website ? String(orgData.website) : undefined,
+      address: orgData.address ? String(orgData.address) : undefined,
+      city: orgData.city ? String(orgData.city) : undefined,
+      country: orgData.country ? String(orgData.country) : undefined,
+    },
+  });
 }
 
 describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL)', () => {
@@ -86,20 +114,11 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
         duplicateCheckForConversionInTransaction(tx, audit, dto, ctx),
       createWithAdmin: jest.fn().mockImplementation(async (input) => {
         createInvocations += 1;
-        await new Promise((resolve) => setTimeout(resolve, 250));
-        const org = await prisma.organization.create({
-          data: {
-            companyName: (input.orgData.companyName as string) ?? `Parallel Org ${createInvocations}`,
-            businessType: 'RENTAL',
-            status: OrganizationStatus.PENDING,
-            vatId: (input.orgData.vatId as string | undefined) ?? undefined,
-            legalCompanyName: (input.orgData.legalCompanyName as string | undefined) ?? sharedLegal,
-            website: (input.orgData.website as string | undefined) ?? undefined,
-            email:
-              (input.orgData.email as string | undefined) ??
-              `pg-harness-${createInvocations}@prs-p3-test.invalid`,
-          },
-        });
+        const org = await createOrganizationLikeBuildOrganizationCreateInput(
+          prisma,
+          input.orgData as Record<string, unknown>,
+          createInvocations,
+        );
         orgIds.push(org.id);
         return { organization: { id: org.id } };
       }),
@@ -128,8 +147,13 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
       await prisma.prospect.deleteMany({ where: { id: { in: prospectIds } } });
     }
     if (orgIds.length) {
-      await prisma.organization.deleteMany({ where: { id: { in: orgIds.splice(0) } } });
+      const ids = orgIds.splice(0);
+      await prisma.organizationMembership.deleteMany({ where: { organizationId: { in: ids } } });
+      await prisma.organization.deleteMany({ where: { id: { in: ids } } });
     }
+    await prisma.user.deleteMany({
+      where: { email: { endsWith: '@prs-p3-test.invalid' } },
+    });
     expect(await countGrantedGlobalConversionLocks(prisma)).toBe(0);
   });
 
@@ -156,6 +180,7 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
         companyName: `PG Conversion ${ts}`,
         businessType: BusinessType.RENTAL,
         status: ProspectStatus.QUALIFIED,
+        email: `pg-same-prospect-${ts}@prs-p3-test.invalid`,
         companyIdentity: {
           create: {
             vatIdNormalized: sharedVat,
@@ -189,6 +214,7 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
           companyName: `PG Dup Co ${ts} ${suffix}`,
           businessType: BusinessType.RENTAL,
           status: ProspectStatus.QUALIFIED,
+          email: `pg-dup-${ts}-${suffix}@prs-p3-test.invalid`,
           companyIdentity: {
             create: {
               vatIdNormalized: sharedVat,
@@ -222,6 +248,7 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
         businessType: BusinessType.RENTAL,
         status: ProspectStatus.QUALIFIED,
         website: sharedWebsite,
+        email: `pg-legal-only-${ts}@prs-p3-test.invalid`,
         companyIdentity: {
           create: {
             legalNameNormalized: sharedLegal,
@@ -236,6 +263,7 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
         businessType: BusinessType.RENTAL,
         status: ProspectStatus.QUALIFIED,
         website: sharedWebsite,
+        email: `pg-with-vat-${ts}@prs-p3-test.invalid`,
         companyIdentity: {
           create: {
             vatIdNormalized: sharedVat,
@@ -256,5 +284,98 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
     expect(createInvocations).toBe(1);
     expect([a, b].filter((o) => o.kind === 'created')).toHaveLength(1);
     expect([a, b].filter((o) => o.kind === 'linked')).toHaveLength(1);
+  });
+
+  it('real OrganizationsService port: parallel VAT+legal without website (rr3 probe)', async () => {
+    const audit = { record: jest.fn().mockResolvedValue(undefined) } as unknown as AuditService;
+    const organizationsService = new OrganizationsService(
+      prisma as unknown as PrismaService,
+      audit,
+      {
+        ensureDefaultRoles: jest.fn().mockResolvedValue(undefined),
+        assertOrganizationSystemRolesProvisioned: jest.fn().mockResolvedValue(undefined),
+      } as never,
+      { aggregateDerivedFleetStatusCounts: jest.fn().mockResolvedValue({}) } as never,
+      { get: () => null } as unknown as ModuleRef,
+    );
+    const adapter = new ProspectConversionOrganizationsAdapter(
+      duplicateCheck,
+      organizationsService,
+      audit,
+    );
+    let realCreates = 0;
+    const realPort: ProspectConversionOrganizationsPort = {
+      duplicateCheck: (dto, ctx) => adapter.duplicateCheck(dto, ctx),
+      duplicateCheckInTransaction: (tx, dto, ctx) =>
+        adapter.duplicateCheckInTransaction(tx, dto, ctx),
+      createWithAdmin: async (input, ctx) => {
+        realCreates += 1;
+        return adapter.createWithAdmin(input, ctx);
+      },
+    };
+    const realSaga = new ProspectConversionSagaService(
+      prisma as unknown as PrismaService,
+      realPort,
+    );
+
+    const ts = Date.now();
+    const vat = `DERERAL${ts}`;
+    const legal = `rr3-legal-${ts}`;
+    const mkProspect = async (suffix: string, email: string) =>
+      prisma.prospect.create({
+        data: {
+          companyName: `RR3 Real Port ${ts} ${suffix}`,
+          businessType: BusinessType.RENTAL,
+          status: ProspectStatus.QUALIFIED,
+          email,
+          companyIdentity: {
+            create: {
+              vatIdNormalized: vat,
+              legalNameNormalized: legal,
+            },
+          },
+        },
+      });
+
+    const [prospectA, prospectB] = await Promise.all([
+      mkProspect('A', `rr3-real-a-${ts}@prs-p3-test.invalid`),
+      mkProspect('B', `rr3-real-b-${ts}@prs-p3-test.invalid`),
+    ]);
+    prospectIds.push(prospectA.id, prospectB.id);
+
+    const runReal = async (prospectId: string, idempotencyKey: string) => {
+      const steps = await realSaga.runSteps1Through4({
+        prospectId,
+        conversionIdempotencyKey: idempotencyKey,
+      });
+      return realSaga.executeRoutedOrganizationResolution(
+        {
+          prospectId,
+          conversionIdempotencyKey: idempotencyKey,
+          organizationCreateHandoff: pgTestAdminHandoff(),
+        },
+        steps,
+      );
+    };
+
+    const [a, b] = await Promise.all([
+      runReal(prospectA.id, `rr3-a-${ts}`),
+      runReal(prospectB.id, `rr3-b-${ts}`),
+    ]);
+
+    expect(realCreates).toBe(1);
+    const created = [a, b].filter((o) => o.kind === 'created');
+    const linked = [a, b].filter((o) => o.kind === 'linked');
+    expect(created).toHaveLength(1);
+    expect(linked).toHaveLength(1);
+
+    const orgId = created[0]?.kind === 'created' ? created[0].organizationId : linked[0]?.organizationId;
+    if (orgId) {
+      orgIds.push(orgId);
+      const row = await prisma.organization.findUnique({ where: { id: orgId } });
+      expect(row?.vatId).toBe(vat);
+      expect(row?.legalCompanyName).toBe(legal);
+      expect(row?.status).toBe(OrganizationStatus.PENDING);
+    }
   });
 });

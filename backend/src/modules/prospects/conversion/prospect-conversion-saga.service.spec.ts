@@ -38,6 +38,7 @@ describe('ProspectConversionSagaService', () => {
 
   const txClient = {
     prospectConversionAttempt,
+    organization: { update: jest.fn().mockResolvedValue({ id: 'new-org' }) },
     $executeRaw: jest.fn().mockResolvedValue(undefined),
   };
 
