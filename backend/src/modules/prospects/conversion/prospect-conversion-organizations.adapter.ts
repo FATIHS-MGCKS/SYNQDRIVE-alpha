@@ -10,6 +10,7 @@ import type {
   ProspectConversionOrganizationsDuplicateCheckContext,
   ProspectConversionOrganizationsPort,
 } from './prospect-conversion-organizations.port';
+import { duplicateCheckForConversionInTransaction } from './prospect-conversion-duplicate-recheck';
 
 /**
  * In-process consumer for PRS-AF-004 duplicate-check and Organizations createWithAdmin.
@@ -38,11 +39,7 @@ export class ProspectConversionOrganizationsAdapter implements ProspectConversio
     dto: OrganizationDuplicateCheckDto,
     ctx?: ProspectConversionOrganizationsDuplicateCheckContext,
   ) {
-    const txScoped = new OrganizationsDuplicateCheckService(
-      tx as unknown as PrismaService,
-      this.audit,
-    );
-    return txScoped.check(dto, {
+    return duplicateCheckForConversionInTransaction(tx, this.audit, dto, {
       actorUserId: ctx?.actorUserId ?? null,
       idempotencyKey: ctx?.idempotencyKey ?? null,
     });

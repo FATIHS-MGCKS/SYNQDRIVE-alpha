@@ -44,7 +44,10 @@ export function mapProspectToConversionOrganizationFields(
   const identity = prospect.companyIdentity;
   const legalCompanyName =
     identity?.legalNameNormalized ?? identity?.brandName ?? prospect.companyName;
-  const websiteUrl = prospect.website ?? undefined;
+  const domainFromIdentity = identity?.domainNormalized?.trim();
+  const websiteUrl =
+    prospect.website?.trim() ||
+    (domainFromIdentity ? `https://${domainFromIdentity}` : undefined);
   const email = prospect.email ?? identity?.emailNormalized ?? undefined;
   const phone = prospect.phone ?? identity?.phoneNormalized ?? undefined;
   const country = location?.country ?? prospect.country ?? undefined;

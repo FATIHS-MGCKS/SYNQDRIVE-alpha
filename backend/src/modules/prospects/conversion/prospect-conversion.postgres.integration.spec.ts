@@ -8,7 +8,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
-import { BusinessType, PrismaClient, ProspectStatus } from '@prisma/client';
+import { BusinessType, OrganizationStatus, PrismaClient, ProspectStatus } from '@prisma/client';
 import { AuditService } from '@modules/activity-log/audit.service';
 import { OrganizationsDuplicateCheckService } from '@modules/organizations/organizations-duplicate-check.service';
 import { PrismaService } from '@shared/database/prisma.service';
@@ -24,6 +24,7 @@ import {
   PROSPECT_CONVERSION_ORGANIZATIONS_PORT,
   type ProspectConversionOrganizationsPort,
 } from './prospect-conversion-organizations.port';
+import { duplicateCheckForConversionInTransaction } from './prospect-conversion-duplicate-recheck';
 import { ProspectConversionSagaService } from './prospect-conversion-saga.service';
 import type { ProspectConversionOrganizationCreateHandoff } from './prospect-conversion.types';
 
@@ -65,6 +66,8 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
   const orgIds: string[] = [];
   const sharedVat = 'DEPARALLEL001';
   const sharedLegal = 'parallel-test-legal';
+  const sharedDomain = 'divergent-lock.example';
+  const sharedWebsite = `https://${sharedDomain}`;
 
   beforeAll(async () => {
     assertProspectsDisposablePg();
@@ -79,23 +82,22 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
 
     orgPort = {
       duplicateCheck: (dto, ctx) => duplicateCheck.check(dto, ctx),
-      duplicateCheckInTransaction: (tx, dto, ctx) => {
-        const txScoped = new OrganizationsDuplicateCheckService(
-          tx as unknown as PrismaService,
-          audit,
-        );
-        return txScoped.check(dto, ctx);
-      },
+      duplicateCheckInTransaction: (tx, dto, ctx) =>
+        duplicateCheckForConversionInTransaction(tx, audit, dto, ctx),
       createWithAdmin: jest.fn().mockImplementation(async (input) => {
         createInvocations += 1;
         await new Promise((resolve) => setTimeout(resolve, 250));
-        const vatId = (input.orgData.vatId as string | undefined) ?? sharedVat;
         const org = await prisma.organization.create({
           data: {
             companyName: (input.orgData.companyName as string) ?? `Parallel Org ${createInvocations}`,
             businessType: 'RENTAL',
-            vatId,
+            status: OrganizationStatus.PENDING,
+            vatId: (input.orgData.vatId as string | undefined) ?? undefined,
             legalCompanyName: (input.orgData.legalCompanyName as string | undefined) ?? sharedLegal,
+            website: (input.orgData.website as string | undefined) ?? undefined,
+            email:
+              (input.orgData.email as string | undefined) ??
+              `pg-harness-${createInvocations}@prs-p3-test.invalid`,
           },
         });
         orgIds.push(org.id);
@@ -219,11 +221,11 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
         companyName: `PG Legal Only ${ts}`,
         businessType: BusinessType.RENTAL,
         status: ProspectStatus.QUALIFIED,
-        website: 'https://divergent-lock.example',
+        website: sharedWebsite,
         companyIdentity: {
           create: {
             legalNameNormalized: sharedLegal,
-            domainNormalized: 'divergent-lock.example',
+            domainNormalized: sharedDomain,
           },
         },
       },
@@ -233,10 +235,12 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
         companyName: `PG With VAT ${ts}`,
         businessType: BusinessType.RENTAL,
         status: ProspectStatus.QUALIFIED,
+        website: sharedWebsite,
         companyIdentity: {
           create: {
             vatIdNormalized: sharedVat,
             legalNameNormalized: sharedLegal,
+            domainNormalized: sharedDomain,
           },
         },
       },

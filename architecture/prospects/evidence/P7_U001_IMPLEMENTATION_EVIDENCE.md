@@ -7,7 +7,7 @@
 | Base (Supervisor t57u) | `main` @ `7c841aced01b2cbaaa122f6906e0bfd38e49d4f6` |
 | Owner OD | PRS-OD-007 |
 | Status | **OPEN** — convert HTTP **fail-closed** (`501` / `raceSafetyGate: PENDING_SUPERVISOR_VERIFICATION`) until Supervisor verifies **S-P7-003** PG evidence on latest substance HEAD |
-| Latest substance HEAD (post S-P7-003) | `79a6555159d04993c8c88afdf282bdfdea4cd0bf` |
+| Latest substance HEAD | *(updated on push after IR-P7-001-B-001/B-002)* |
 
 ## Scope summary
 
@@ -70,7 +70,8 @@ npx jest prospect-conversion.postgres.integration --runInBand --no-coverage
 
 | Run | Result |
 |-----|--------|
-| 2026-01-01 worker VM | **3/3 PASS** — log: `/opt/cursor/artifacts/prs-p7-u001-postgres-integration-pass.log` |
+| 2026-01-01 worker (S-P7-003 first pass) | 3/3 PASS — superseded by rr2 FAIL (flake + PENDING blind spot) |
+| 2026-01-01 worker (IR-P7-001-B-001/B-002) | **6/6 consecutive 3/3 PASS** — `/opt/cursor/artifacts/prs-p7-u001-ir-b001-b002-pg-stability.log` |
 
 Cases covered:
 
@@ -78,6 +79,7 @@ Cases covered:
 2. Two prospects, same VAT + legal identity → **1** create + **1** link.
 3. Same company: prospect **without** VAT identity vs **with** `sharedVat` (would have diverged per-seed lock keys) → **1** create + **1** link under **global** lock.
 4. `afterEach` + post-`Promise.all`: `pg_locks` granted count for `prospectConversionGlobalOrgCreateLockKey()` halves == **0**.
+5. Harness creates orgs with **`status: PENDING`** (matches `OrganizationsService.createWithAdmin`); in-tx recheck uses **`duplicateCheckForConversionInTransaction`** (AF-004 + PENDING supplement).
 
 ### CI / opt-in gate (Supervisor S-P7-001)
 
@@ -86,6 +88,23 @@ Cases covered:
 | Default backend CI (`npm test`) | Spec file is **`describe.skip`** unless `PRS_P3_ADMIN_POSTGRES_INTEGRATION=1` — **does not run** in standard CI |
 | Dedicated workflow | **None** in repo sets `PRS_P3_ADMIN_POSTGRES_INTEGRATION=1` (same as other PRS `prospects-*.postgres.integration.spec.ts`); workflow admission is **out of P7-001** (`backend/package.json` / workflows hard ban) |
 | Supervisor race gate | Run command above on disposable `prs_p3_*` loopback DB before enabling convert HTTP |
+
+## Remediation (Grok rr2 — `IR-P7-001-B-001` / `IR-P7-001-B-002`)
+
+### IR-P7-001-B-001 — VAT vs legal-only PG flake
+
+| Cause | Fix |
+|-------|-----|
+| VAT winner created org without website; legal-only waiter matched **legal_name** only → `MATCH_AMBIGUOUS` | Shared `website` + `domainNormalized` on both prospects; field map derives `websiteUrl` from `domainNormalized` when `prospect.website` absent |
+| Mock injected `sharedVat` when org payload omitted VAT | Mock persists **only** `orgData` fields; **`status: PENDING`** |
+
+### IR-P7-001-B-002 — PENDING invisible to AF-004
+
+| Cause | Fix (P7-001, no `organizations/**` edits) |
+|-------|---------------------------------------------|
+| `createWithAdmin` → org `PENDING`; AF-004 prefetch only `ACTIVE`/`SUSPENDED` | `duplicateCheckForConversionInTransaction` — standard AF-004 on tx, then on `NO_MATCH` a second prefetch/classify pass for **`PENDING`** orgs using the same signal-scoped OR clauses (`prospect-conversion-duplicate-recheck.ts`), wired via adapter `duplicateCheckInTransaction` |
+
+**Owner / producer follow-up (not implemented):** extend AF-004 to score `PENDING` in Organizations, and/or teach `buildOrganizationCreateInput` to persist `vatId` / `legalCompanyName` from MA onboarding payloads (today conversion field map sends them but org create input omits them).
 
 ## Remediation (Supervisor HOLD `94d32ac917334d7eba5443845d0d0648` @ `524e5bd2e`)
 
