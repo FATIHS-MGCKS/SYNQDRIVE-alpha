@@ -8,6 +8,8 @@ import {
   Param,
   Query,
   Req,
+  Headers,
+  HttpCode,
   UseGuards,
 } from '@nestjs/common';
 import { OrganizationsService } from './organizations.service';
@@ -21,7 +23,9 @@ import { RequireMasterAdminMfa } from '@shared/decorators/require-master-admin-m
 import { STEP_UP_ACTION } from '@modules/iam-mfa/iam-mfa.policy';
 import { AdminCreateOrganizationDto } from './dto/admin-create-organization.dto';
 import { AdminUpdateOrganizationDto } from './dto/admin-update-organization.dto';
+import { OrganizationDuplicateCheckDto } from './dto/organization-duplicate-check.dto';
 import { CreateOrgAdminDto } from '@shared/dto/organization.dto';
+import { OrganizationsDuplicateCheckService } from './organizations-duplicate-check.service';
 
 @Controller('admin/organizations')
 @UseGuards(RolesGuard, MasterAdminMfaGuard)
@@ -32,11 +36,25 @@ export class OrganizationsController {
     private readonly organizationsService: OrganizationsService,
     private readonly organizationsOperational: OrganizationsOperationalService,
     private readonly paymentsAccessService: PaymentsAccessService,
+    private readonly organizationsDuplicateCheck: OrganizationsDuplicateCheckService,
   ) {}
 
   @Get('operational')
   async findAllOperational(@Query() query: OrganizationOperationalQueryDto) {
     return this.organizationsOperational.findAllOperational(query);
+  }
+
+  @Post('duplicate-check')
+  @HttpCode(200)
+  async duplicateCheck(
+    @Body() body: OrganizationDuplicateCheckDto,
+    @Req() req: { user?: { id?: string } },
+    @Headers('idempotency-key') idempotencyKey?: string,
+  ) {
+    return this.organizationsDuplicateCheck.check(body, {
+      actorUserId: req.user?.id ?? null,
+      idempotencyKey: idempotencyKey?.trim() || null,
+    });
   }
 
   @Get(':id/connectivity-summary')

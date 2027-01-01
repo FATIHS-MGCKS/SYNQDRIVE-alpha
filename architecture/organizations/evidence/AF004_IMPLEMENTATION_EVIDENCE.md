@@ -1,0 +1,34 @@
+# PRS-AF-004 — implementation evidence
+
+| Field | Value |
+|-------|-------|
+| **Workstream** | Organizations & Tenancy |
+| **Base SHA** | `630a764f6f9c171995856f6981d33fa3be06cffd` |
+| **Owner admission** | `PRS_AF_004_ORG_PRODUCER_ADMISSION_t57u` |
+
+## CG-V1.5 path / tier table
+
+| Tier | Paths |
+|------|--------|
+| **T0 `IN_SCOPE_PRIMARY`** | `backend/src/modules/organizations/organizations.controller.ts` (route); `dto/organization-duplicate-check.dto.ts`; `organizations-duplicate-check.service.ts`; `organizations-duplicate-check.match.ts`; `organizations-duplicate-check.types.ts`; `utils/organizations-entity-resolution-normalize.ts`; `organizations-duplicate-check.match.spec.ts`; `organizations-duplicate-check.service.spec.ts`; `organizations-duplicate-check.postgres.integration.spec.ts`; `organizations-duplicate-check.http-security.spec.ts`; `utils/organizations-entity-resolution-normalize.golden-parity.spec.ts`; `testing/org-duplicate-check-disposable-postgres-preflight.ts`; `architecture/organizations/ORGANIZATION_DUPLICATE_CHECK_CONTRACT.md` |
+| **T1 `SAFE_TECHNICAL_COMPANION`** | `architecture/organizations/CHANGE_RECORD_AF004_2027-01-01.md`; this evidence file; `architecture/organizations/README.md` (pointer); `organizations.module.ts` (provider registration) |
+| **T2 `PROTECTED_OR_FUNCTIONAL_EXPANSION`** | None |
+
+## Hard-ban attestation
+
+| Ban | Status |
+|-----|--------|
+| No writes to `backend/src/modules/prospects/**` | PASS |
+| No `backend/package.json` / `.github/workflows/**` / guard-manifest changes | PASS |
+| `hardcoded-copy-inventory.json` absent from diff | PASS |
+| No org create on duplicate-check path (unit assertion) | PASS |
+
+## Tests
+
+| Suite | Purpose |
+|-------|---------|
+| `organizations-duplicate-check.match.spec.ts` | Outcome rules incl. weak legal name |
+| `organizations-entity-resolution-normalize.golden-parity.spec.ts` | Parity vs prospects normalize |
+| `organizations-duplicate-check.service.spec.ts` | No `organization.create` |
+| `organizations-duplicate-check.postgres.integration.spec.ts` | VAT UNIQUE, legal AMBIGUOUS, exclude id |
+| `organizations-duplicate-check.http-security.spec.ts` | MASTER_ADMIN + MFA metadata |

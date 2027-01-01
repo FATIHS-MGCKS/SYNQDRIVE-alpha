@@ -22,8 +22,14 @@ Recorded in [`CHANGE_RECORD_P6D2_2026-11-22.md`](CHANGE_RECORD_P6D2_2026-11-22.m
 - **REPOSITORY_AUDIT_PASS** at `b2e87c7e0ae645b1b1cbecfcfdc59106a8ad040b` — [`../platform-reorientation/evidence/P6E_ORGANIZATIONS_REPOSITORY_AUDIT_SEAL_2026-11-22.md`](../platform-reorientation/evidence/P6E_ORGANIZATIONS_REPOSITORY_AUDIT_SEAL_2026-11-22.md)
 - **Not** production certification; registry remains **`AUDIT_IN_PROGRESS`** until approved production baseline evidence.
 
+## PRS-AF-004 (2027-01-01)
+
+- Read-only Master Admin duplicate-check API — [`ORGANIZATION_DUPLICATE_CHECK_CONTRACT.md`](ORGANIZATION_DUPLICATE_CHECK_CONTRACT.md)
+- Change record — [`CHANGE_RECORD_AF004_2027-01-01.md`](CHANGE_RECORD_AF004_2027-01-01.md)
+
 ## Validation
 
 ```bash
 cd backend && npm test -- --runInBand organization-offboarding
+cd backend && npm test -- --runInBand organizations-duplicate-check
 ```

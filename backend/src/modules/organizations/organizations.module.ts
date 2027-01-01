@@ -6,6 +6,7 @@ import { OrganizationsController } from './organizations.controller';
 import { TenantOrganizationProfileController } from './tenant-organization-profile.controller';
 import { OrganizationsService } from './organizations.service';
 import { OrganizationsOperationalService } from './organizations-operational.service';
+import { OrganizationsDuplicateCheckService } from './organizations-duplicate-check.service';
 import { UsersModule } from '@modules/users/users.module';
 import { PaymentsModule } from '@modules/payments/payments.module';
 import { VehiclesModule } from '@modules/vehicles/vehicles.module';
@@ -45,6 +46,7 @@ import { OrganizationOffboardingHmLiveDisconnectAdapter } from './offboarding/or
   providers: [
     OrganizationsService,
     OrganizationsOperationalService,
+    OrganizationsDuplicateCheckService,
     OrganizationOffboardingService,
     OrganizationOffboardPreflightService,
     OrganizationOffboardingExecutionService,
@@ -57,6 +59,7 @@ import { OrganizationOffboardingHmLiveDisconnectAdapter } from './offboarding/or
   exports: [
     OrganizationsService,
     OrganizationsOperationalService,
+    OrganizationsDuplicateCheckService,
     OrganizationOffboardingService,
     OrganizationOffboardPreflightService,
     OrganizationOffboardingExecutionService,
