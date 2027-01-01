@@ -757,9 +757,11 @@ export class ProspectsService {
     throw new NotImplementedException({
       code: 'PRS_CONVERSION_DEFERRED_P7',
       message:
-        'Prospect-to-organization conversion is not available yet. Implementation deferred to PRS-U-P7-001 (Organizations saga; no Prisma bypass).',
+        'Prospect-to-organization conversion HTTP entry remains disabled until Supervisor verifies the P7-001 race-safety integration gate. Organizations saga steps 1–4 are implemented in ProspectConversionSagaService (PRS-AF-004 duplicate-check consumer; no Prisma org bypass).',
       deferredUnit: 'PRS-U-P7-001',
       ownerDecision: 'PRS-OD-007',
+      raceSafetyGate: 'PENDING_SUPERVISOR_VERIFICATION',
+      sagaService: 'ProspectConversionSagaService',
     });
   }
 

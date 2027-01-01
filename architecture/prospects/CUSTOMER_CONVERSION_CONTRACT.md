@@ -32,8 +32,8 @@
 
 | Need | Current repository | Gap |
 |------|-------------------|-----|
-| Pre-create duplicate check | `OrganizationsService` supports `search` on list (`organizations.controller.ts` query `search`) — **fuzzy** `companyName contains` | No dedicated deterministic duplicate API (taxId/domain tuple); conversion orchestration must define match thresholds |
-| Org creation | `createWithAdmin` transaction | **Must use** — no Prisma bypass |
-| Tax ID / domain | Fields on org profile | Matcher rules in P7 implementation |
+| Pre-create duplicate check | **PRS-AF-004** `OrganizationsDuplicateCheckService` / `POST …/duplicate-check` consumed via `ProspectConversionOrganizationsAdapter` | HTTP convert still fail-closed until Supervisor race gate |
+| Org creation | `OrganizationsService.createWithAdmin` via conversion port | **Must use** — no Prisma bypass in prospects |
+| Tax ID / domain | AF-004 matcher + `mapProspectToConversionOrganizationFields` | Steps 5–8 (catalog, billing, invite, finalize) still **OPEN** |
 
-**Classification:** **EXTERNAL_DEPENDENCY** — coordinated P2 PR with Organizations authority (read-only contract extension); conversion steps 2–3 **blocked** until API contract admitted. Other PRS phases (P3–P6) may proceed independently where safe.
+**Classification:** **ADDRESSED (steps 1–4 skeleton)** — remainder: commercial onboarding + enable convert HTTP after Supervisor verification.

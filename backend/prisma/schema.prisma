@@ -6794,6 +6794,7 @@ model Prospect {
   aiResearchJobs            ProspectAiResearchJob[]
   leadScores                ProspectLeadScore[]
   lifecycleTransitions      ProspectLifecycleTransition[]
+  conversionAttempts        ProspectConversionAttempt[]
   activities                ProspectActivity[]
   tasks                     ProspectTask[]
 
@@ -7000,6 +7001,49 @@ model ProspectLifecycleTransition {
 
   @@index([prospectId, createdAt(sort: Desc)])
   @@map("prospect_lifecycle_transitions")
+}
+
+enum ProspectConversionAttemptStatus {
+  INITIATED
+  DUPLICATE_CHECKED
+  ROUTED
+  CREATE_IN_PROGRESS
+  LINK_PENDING
+  FAILED
+  SUCCEEDED
+
+  @@map("prospect_conversion_attempt_status")
+}
+
+enum ProspectConversionRoute {
+  LINK_EXISTING
+  CREATE_NEW
+  BLOCKED_MANUAL
+
+  @@map("prospect_conversion_route")
+}
+
+model ProspectConversionAttempt {
+  id                    String                          @id @default(uuid())
+  prospectId            String                          @map("prospect_id")
+  idempotencyKey        String                          @unique @map("idempotency_key")
+  status                ProspectConversionAttemptStatus @default(INITIATED)
+  currentStep           String?                         @map("current_step")
+  route                 ProspectConversionRoute?
+  duplicateCheckId      String?                         @map("duplicate_check_id")
+  duplicateCheckOutcome String?                         @map("duplicate_check_outcome")
+  organizationId        String?                         @map("organization_id")
+  errorCode             String?                         @map("error_code")
+  errorDetail           Json?                           @map("error_detail")
+  initiatedByUserId     String?                         @map("initiated_by_user_id")
+  createdAt             DateTime                        @default(now()) @map("created_at")
+  updatedAt             DateTime                        @updatedAt @map("updated_at")
+
+  prospect Prospect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  @@index([prospectId, createdAt(sort: Desc)])
+  @@index([prospectId, status])
+  @@map("prospect_conversion_attempts")
 }
 
 model ProspectActivity {

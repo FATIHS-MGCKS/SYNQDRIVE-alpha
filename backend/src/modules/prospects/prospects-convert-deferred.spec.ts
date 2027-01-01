@@ -39,6 +39,10 @@ describe('ProspectsService — convertToOrganization P7 deferral (P3-011)', () =
           provide: ProspectGeocodeJobProducerService,
           useValue: prospectGeocodeJobProducerTestingStub,
         },
+        {
+          provide: ProspectLeadScoreService,
+          useValue: prospectLeadScoreServiceTestingStub(),
+        },
       ],
     }).compile();
     service = moduleRef.get(ProspectsService);
@@ -69,6 +73,7 @@ describe('ProspectsService — convertToOrganization P7 deferral (P3-011)', () =
       response: expect.objectContaining({
         code: 'PRS_CONVERSION_DEFERRED_P7',
         deferredUnit: 'PRS-U-P7-001',
+        raceSafetyGate: 'PENDING_SUPERVISOR_VERIFICATION',
       }),
     });
     expect(prisma.organization.create).not.toHaveBeenCalled();

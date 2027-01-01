@@ -43,7 +43,7 @@ Live behavior on `main` after PRS-U-P3-011 ([#2916](https://github.com/FATIHS-MG
 | Route | `POST /api/v1/admin/prospects/:id/convert` (module prefix + global `/api/v1`) |
 | AuthZ | `MASTER_PROSPECTS_CONVERT` · MA MFA `MASTER_PLATFORM_SETTINGS` on mutation |
 | Preconditions | Active prospect (`archivedAt: null`); rejects missing prospect / already-`CONVERTED` with `404` (unchanged pre-P7 semantics) |
-| Success | **None** — no org creation, no `CONVERTED` / `convertedOrgId` mutation |
+| Success | **None** — no org creation, no `CONVERTED` / `convertedOrgId` mutation; saga internals live on `ProspectConversionSagaService` (P7-001) until Supervisor race gate |
 | Deferral | HTTP **501** + JSON body: `code: PRS_CONVERSION_DEFERRED_P7`, `deferredUnit: PRS-U-P7-001`, `ownerDecision: PRS-OD-007` |
 | Tests | `prospects-convert-deferred.spec.ts` (structured payload); catalog audit HTTP asserts `501` on convert |
 
