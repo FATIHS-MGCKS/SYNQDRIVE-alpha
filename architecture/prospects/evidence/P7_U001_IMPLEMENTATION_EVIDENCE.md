@@ -7,7 +7,7 @@
 | Base (Supervisor t57u) | `main` @ `7c841aced01b2cbaaa122f6906e0bfd38e49d4f6` |
 | Owner OD | PRS-OD-007 |
 | Status | **OPEN** — convert HTTP **fail-closed** (`501` / `raceSafetyGate: PENDING_SUPERVISOR_VERIFICATION`) until Supervisor verifies **S-P7-003** PG evidence on latest substance HEAD |
-| Latest substance HEAD | `819a1f4b631a68ba084c49e85b2c94d1e17f577b` |
+| Latest substance HEAD | *(set on push — IR B-002 identity patch)* |
 
 ## Scope summary
 
@@ -71,7 +71,8 @@ npx jest prospect-conversion.postgres.integration --runInBand --no-coverage
 | Run | Result |
 |-----|--------|
 | 2026-01-01 worker (S-P7-003 first pass) | 3/3 PASS — superseded by rr2 FAIL (flake + PENDING blind spot) |
-| 2026-01-01 worker (IR-P7-001-B-001/B-002) | **6/6 consecutive 3/3 PASS** — `/opt/cursor/artifacts/prs-p7-u001-ir-b001-b002-pg-stability.log` |
+| 2026-01-01 worker (IR-P7-001-B-001/B-002) | 6/6 × 3/3 (superseded — B-002 open on rr3) |
+| 2026-01-01 worker (B-002 identity patch) | **6/6 consecutive 4/4 PASS** — `/opt/cursor/artifacts/prs-p7-u001-rr4-pg-stability.log` (incl. real `OrganizationsService` VAT+legal probe) |
 
 Cases covered:
 
@@ -98,13 +99,15 @@ Cases covered:
 | VAT winner created org without website; legal-only waiter matched **legal_name** only → `MATCH_AMBIGUOUS` | Shared `website` + `domainNormalized` on both prospects; field map derives `websiteUrl` from `domainNormalized` when `prospect.website` absent |
 | Mock injected `sharedVat` when org payload omitted VAT | Mock persists **only** `orgData` fields; **`status: PENDING`** |
 
-### IR-P7-001-B-002 — PENDING invisible to AF-004
+### IR-P7-001-B-002 — PENDING invisible to AF-004 (+ dropped identity fields)
 
 | Cause | Fix (P7-001, no `organizations/**` edits) |
 |-------|---------------------------------------------|
-| `createWithAdmin` → org `PENDING`; AF-004 prefetch only `ACTIVE`/`SUSPENDED` | `duplicateCheckForConversionInTransaction` — standard AF-004 on tx, then on `NO_MATCH` a second prefetch/classify pass for **`PENDING`** orgs using the same signal-scoped OR clauses (`prospect-conversion-duplicate-recheck.ts`), wired via adapter `duplicateCheckInTransaction` |
+| `createWithAdmin` → org `PENDING`; AF-004 prefetch only `ACTIVE`/`SUSPENDED` | `duplicateCheckForConversionInTransaction` — AF-004 on tx, then **`PENDING`** prefetch/classify supplement (`prospect-conversion-duplicate-recheck.ts`) |
+| `buildOrganizationCreateInput` omits `vatId` / `legalCompanyName` / `zip` | After `createWithAdmin`, saga applies **`applyConversionOrganizationIdentityPatch(tx, orgId, organizationCreatePayload)`** on the outer conversion transaction client so waiters score the inserted row |
+| PG harness wrote identity fields mock-only | Mock create persists **`buildOrganizationCreateInput` subset only**; patch mirrors production; **4th case** uses real `OrganizationsService` via `ProspectConversionOrganizationsAdapter` (rr3 VAT+legal parallel probe) |
 
-**Owner / producer follow-up (not implemented):** extend AF-004 to score `PENDING` in Organizations, and/or teach `buildOrganizationCreateInput` to persist `vatId` / `legalCompanyName` from MA onboarding payloads (today conversion field map sends them but org create input omits them).
+**Owner / producer follow-up (not implemented):** persist `vatId` / `legalCompanyName` / `zip` in Organizations `buildOrganizationCreateInput` (admitted producer PR) so conversion patch can retire.
 
 ## Remediation (Supervisor HOLD `94d32ac917334d7eba5443845d0d0648` @ `524e5bd2e`)
 
