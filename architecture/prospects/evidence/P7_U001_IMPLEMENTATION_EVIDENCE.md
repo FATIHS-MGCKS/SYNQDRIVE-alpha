@@ -11,8 +11,8 @@
 ## Scope summary
 
 - **Saga steps 1–4:** initiate (`ProspectConversionAttempt` + `conversionIdempotencyKey`) → PRS-AF-004 duplicate-check via `ProspectConversionOrganizationsAdapter` → outcome routing → field-mapping hooks.
-- **Outcome routing:** `MATCH_UNIQUE` → link-existing only; `MATCH_AMBIGUOUS` / `prefetchTruncated` → `BLOCKED_MANUAL` + `ENTITY_AMBIGUOUS`; `NO_MATCH` → `createWithAdmin` via port only (no `prisma.organization.create` in prospects).
-- **Race safety:** `pg_advisory_xact_lock64` on `prospectConversionOrgCreateLockKey(lockSeed)` + in-flight `CREATE_IN_PROGRESS` attempt guard before org create.
+- **Outcome routing:** `MATCH_UNIQUE` → link-existing only; `MATCH_AMBIGUOUS` / `prefetchTruncated` → `BLOCKED_MANUAL` + `ENTITY_AMBIGUOUS`; `NO_MATCH` → create **only** when `organizationCreateHandoff` is supplied (tests / future P7-006); otherwise **deferred** (`PRS_CONVERSION_ADMIN_HANDOFF_DEFERRED_P7_006`).
+- **Race safety:** session-level `pg_advisory_lock` / `pg_advisory_unlock` on `prospectConversionOrgCreateLockKey(lockSeed)` **holding through duplicate recheck and `createWithAdmin`** (shared lock seed for same company signals → cross-prospect serialization).
 - **Migration:** additive `prospect_conversion_attempts` only (no org unique constraint — Owner ack not requested).
 
 ### Path-complete scope (live diff @ PR HEAD — CG-V1.5)
@@ -51,7 +51,32 @@
 | Command | Intent |
 |---------|--------|
 | `npm test -- --runInBand prospect-conversion-routing prospect-conversion-saga.service prospects-convert-deferred` | Outcome routing + saga port wiring + convert still `501` |
-| `PRS_P3_ADMIN_POSTGRES_INTEGRATION=1 DATABASE_URL=…prs_p3_*… npm test -- --runInBand prospect-conversion.postgres.integration` | Parallel conversion create guard (1 create, 1 blocked `CONVERSION_IN_FLIGHT`) |
+| `PRS_P3_ADMIN_POSTGRES_INTEGRATION=1 DATABASE_URL=…prs_p3_*… npm test -- --runInBand prospect-conversion.postgres.integration` | (1) same-prospect parallel → 1 create + 1 link on recheck; (2) two prospects, same VAT → 1 create + 1 link |
+
+### CI / opt-in gate (Supervisor S-P7-001)
+
+| Item | Finding |
+|------|---------|
+| Default backend CI (`npm test`) | Spec file is **`describe.skip`** unless `PRS_P3_ADMIN_POSTGRES_INTEGRATION=1` — **does not run** in standard CI |
+| Dedicated workflow | **None** in repo sets `PRS_P3_ADMIN_POSTGRES_INTEGRATION=1` (same as other PRS `prospects-*.postgres.integration.spec.ts`); workflow admission is **out of P7-001** (`backend/package.json` / workflows hard ban) |
+| Supervisor race gate | Run command above on disposable `prs_p3_*` loopback DB before enabling convert HTTP |
+
+## Remediation (Supervisor HOLD `e4ec83cdcbb44fba896621f7e93e54d5`)
+
+### S-P7-001 — race safety
+
+| Before | After |
+|--------|-------|
+| `pg_advisory_xact_lock` inside short `$transaction`, then **released before** `createWithAdmin` | `acquirePgAdvisorySessionLock64` → recheck → optional `createWithAdmin` → `releasePgAdvisorySessionLock64` in `finally` |
+| Same-`prospectId` in-flight guard only | Lock seed from duplicate signals (e.g. VAT) serializes **different prospects** for same company |
+
+### S-P7-002 — admin / invite scope
+
+| Constraint | Detail |
+|------------|--------|
+| `OrganizationsService.createWithAdmin` | **Requires** `adminData: { name, email, password }` — creates `User` + `ORG_ADMIN` membership in one transaction (Organizations authority; prospects does not modify it) |
+| P7-001 production behavior | **No** bootstrap admin from prospect email / `prospect-convert+*` / `randomUUID()` password; `executeRoutedOrganizationResolution` returns `kind: 'deferred'` until PRS-U-P7-006 invite handoff supplies admin explicitly |
+| Options (Owner / P7-006 — not implemented here) | (A) MA-selected invite email separate from prospect contact; (B) org create without initial admin if Organizations adds a new API (needs Organizations producer PR); (C) link-only path when duplicate match exists |
 
 ## Hard bans attestation
 
