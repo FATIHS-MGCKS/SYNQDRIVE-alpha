@@ -88,6 +88,21 @@ Live behavior after PRS-U-P6-008 — per [`ACTIVITIES_TASKS_CONTRACT.md`](ACTIVI
 | Persistence | `ProspectActivity` + `ProspectTask` (platform-global; no org scope) |
 | Tests | `prospect-crm-activities-tasks.service.spec.ts`; `prospects-activities-tasks.http-security.spec.ts`; opt-in PG `prospects-activities-tasks.postgres.integration.spec.ts` |
 
+## Implemented AI research batch admission (P6-010)
+
+Live behavior after PRS-U-P6-010 — per [`MISTRAL_INTEGRATION_CONTRACT.md`](MISTRAL_INTEGRATION_CONTRACT.md) flow **H** and **PRS-OP-005**.
+
+| Item | Value |
+|------|-------|
+| Route | `POST /api/v1/admin/prospects/ai/research/batch` |
+| Body | JSON `{ prospectIds: uuid[] }` (unique, non-empty; max **25**) |
+| AuthZ | `MASTER_PROSPECTS_WRITE` (wired; conceptual `master.prospects.ai.research` per security contract) |
+| MFA | No step-up (enqueue only; human review remains on apply path) |
+| Flow | `H` batch enrichment — per-row durable job + BullMQ enqueue when worker enabled |
+| Budget | Aggregate `PrsAiBudgetService.reserveEstimatedCost` for `count × stubReserveEurMicros` before enqueue; `releaseReservation` after admission (per-job reserve at processor unchanged) |
+| Errors | `PRS_AI_BATCH_SIZE_EXCEEDED` (400); `PRS_BUDGET_EXHAUSTED` / `AI_BUDGET_DISABLED`; per-row `PROSPECT_REQUIRED_FOR_AI_JOB`; `PRS_AI_RESEARCH_WORKER_DISABLED` when worker gate off |
+| Tests | `prospect-ai-research-batch-admission.service.spec.ts`; `prospects-ai-research-batch.http-security.spec.ts` |
+
 ## Implemented CSV template (P4-001)
 
 Live behavior after PRS-U-P4-001 — per [`CSV_RESEARCH_CONTRACT_V1.md`](CSV_RESEARCH_CONTRACT_V1.md) **Template download**.

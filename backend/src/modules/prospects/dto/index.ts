@@ -17,6 +17,7 @@ export * from './create-prospect-research-snapshot.dto';
 export * from './prospect-research-row-payload-guard.pipe';
 export * from './confirm-prospect-ai-research-apply.dto';
 export * from './preview-prospect-ai-research-apply.dto';
+export * from './batch-prospect-ai-research.dto';
 export * from './lifecycle-transition.dto';
 export * from './list-lifecycle-transitions-query.dto';
 export * from './prospect-lifecycle-transition-response.dto';

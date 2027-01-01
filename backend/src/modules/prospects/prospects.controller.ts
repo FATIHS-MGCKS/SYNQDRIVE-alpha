@@ -68,6 +68,8 @@ import { PreviewProspectAiResearchApplyDto } from './dto/preview-prospect-ai-res
 import { ProspectAiResearchReviewService } from './ai-research/prospect-ai-research-review.service';
 import { ProspectAiResearchApplyPreviewService } from './ai-research/prospect-ai-research-apply-preview.service';
 import { ProspectAiResearchApplyConfirmService } from './ai-research/prospect-ai-research-apply-confirm.service';
+import { ProspectAiResearchBatchAdmissionService } from './ai-research/prospect-ai-research-batch-admission.service';
+import { BatchProspectAiResearchDto } from './dto/batch-prospect-ai-research.dto';
 import { mapPersistedProspectLeadScore, ProspectLeadScoreService } from './lead-score/prospect-lead-score.service';
 import { ProspectLifecycleService } from './lifecycle/prospect-lifecycle.service';
 import { ProspectLifecycleTransitionDto } from './dto/lifecycle-transition.dto';
@@ -109,6 +111,7 @@ export class ProspectsController {
     private readonly aiResearchReview: ProspectAiResearchReviewService,
     private readonly aiResearchApplyPreview: ProspectAiResearchApplyPreviewService,
     private readonly aiResearchApplyConfirm: ProspectAiResearchApplyConfirmService,
+    private readonly aiResearchBatchAdmission: ProspectAiResearchBatchAdmissionService,
     private readonly prospectLeadScores: ProspectLeadScoreService,
     private readonly prospectLifecycle: ProspectLifecycleService,
     private readonly prospectCrmActivitiesTasks: ProspectCrmActivitiesTasksService,
@@ -187,6 +190,33 @@ export class ProspectsController {
       resource: 'prospect_ai_research_reject',
       entityId: result.prospectId,
       extraMetadata: { jobId: result.jobId },
+    });
+    return result;
+  }
+
+  @Post('ai/research/batch')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  async batchAdmitAiResearch(
+    @Body() body: BatchProspectAiResearchDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const result = await this.aiResearchBatchAdmission.admitBatch({
+      prospectIds: body.prospectIds,
+      requestedByUserId: req.user?.id,
+    });
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'CREATE',
+      resource: 'prospect_ai_research_batch',
+      entityId: result.batchId,
+      extraMetadata: {
+        flow: result.flow,
+        requestedCount: result.requestedCount,
+        enqueuedCount: result.enqueuedCount,
+        errorCount: result.errorCount,
+      },
     });
     return result;
   }

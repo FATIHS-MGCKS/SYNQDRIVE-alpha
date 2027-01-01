@@ -6,6 +6,7 @@ import { ProspectsResearchCsvImportBatchService } from './prospects-research-csv
 import { ProspectAiResearchReviewService } from './ai-research/prospect-ai-research-review.service';
 import { ProspectAiResearchApplyPreviewService } from './ai-research/prospect-ai-research-apply-preview.service';
 import { ProspectAiResearchApplyConfirmService } from './ai-research/prospect-ai-research-apply-confirm.service';
+import { ProspectAiResearchBatchAdmissionService } from './ai-research/prospect-ai-research-batch-admission.service';
 import { ProspectLeadScoreService } from './lead-score/prospect-lead-score.service';
 import { prospectLeadScoreServiceTestingStub } from './lead-score/prospect-lead-score.service.testing.stub';
 import { prospectsLifecycleServiceProvider } from './lifecycle/prospect-lifecycle.service.testing.stub';
@@ -149,6 +150,23 @@ export const prospectsAiResearchApplyConfirmServiceProvider = {
       appliedFieldKeys: [],
       skippedFieldKeys: [],
       blockedFieldKeys: [],
+    }),
+  },
+};
+
+export const prospectsAiResearchBatchAdmissionServiceProvider = {
+  provide: ProspectAiResearchBatchAdmissionService,
+  useValue: {
+    admitBatch: async () => ({
+      batchId: 'batch-stub',
+      flow: 'H' as const,
+      requestedCount: 1,
+      enqueuedCount: 1,
+      skippedCount: 0,
+      errorCount: 0,
+      rows: [],
+      budgetReservationToken: null,
+      estimatedReserveEurMicros: null,
     }),
   },
 };
