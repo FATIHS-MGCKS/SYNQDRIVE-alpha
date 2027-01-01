@@ -3,7 +3,11 @@ import { ConfigType } from '@nestjs/config';
 import { LlmGatewayService } from '@modules/ai/llm/llm-gateway.service';
 import prsAiResearchConfig from '@config/prs-ai-research.config';
 import { PrismaService } from '@shared/database/prisma.service';
-import type { PrsAiResearchFlow } from './prospect-ai-research.constants';
+import {
+  PRS_AI_OUTREACH_CHANNELS,
+  PRS_AI_OUTREACH_TEMPLATE_KEYS,
+  type PrsAiResearchFlow,
+} from './prospect-ai-research.constants';
 import {
   buildProspectAiResearchExecutionPrompt,
   buildProspectAiResearchProposalJsonSchema,
@@ -11,6 +15,7 @@ import {
 import type {
   ProspectAiResearchExecutionInput,
   ProspectAiResearchExecutionOutcome,
+  ProspectAiResearchOutreachDraftV1,
   ProspectAiResearchProposalV1,
 } from './prospect-ai-research-execution.types';
 
@@ -129,6 +134,27 @@ export class ProspectAiResearchExecutionService {
         : '';
     if (!summary) return null;
 
+    if (input.flow === 'G') {
+      const outreachDraft = this.parseOutreachDraft(parsed.outreachDraft);
+      if (!outreachDraft) return null;
+      const unresolvedFlags = Array.isArray(parsed.unresolvedFlags)
+        ? parsed.unresolvedFlags
+            .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+            .map((v) => v.trim().slice(0, 200))
+            .slice(0, 8)
+        : [];
+      return {
+        schemaVersion: 1,
+        prospectId: input.prospectId,
+        flow: input.flow,
+        inputRevision: input.inputRevision,
+        summary,
+        fieldProposals: [],
+        unresolvedFlags,
+        outreachDraft,
+      };
+    }
+
     const rawFields = Array.isArray(parsed.fieldProposals) ? parsed.fieldProposals : [];
     const fieldProposals: ProspectAiResearchProposalV1['fieldProposals'] = [];
 
@@ -165,6 +191,48 @@ export class ProspectAiResearchExecutionService {
       summary,
       fieldProposals,
       unresolvedFlags,
+    };
+  }
+
+  private parseOutreachDraft(raw: unknown): ProspectAiResearchOutreachDraftV1 | null {
+    if (!raw || typeof raw !== 'object') return null;
+    const row = raw as Record<string, unknown>;
+    const channel = row.channel;
+    const templateKey = row.templateKey;
+    const body = typeof row.body === 'string' ? row.body.trim() : '';
+    if (
+      typeof channel !== 'string' ||
+      !PRS_AI_OUTREACH_CHANNELS.includes(channel as (typeof PRS_AI_OUTREACH_CHANNELS)[number])
+    ) {
+      return null;
+    }
+    if (
+      typeof templateKey !== 'string' ||
+      !PRS_AI_OUTREACH_TEMPLATE_KEYS.includes(
+        templateKey as (typeof PRS_AI_OUTREACH_TEMPLATE_KEYS)[number],
+      )
+    ) {
+      return null;
+    }
+    if (!body) return null;
+    const subject =
+      row.subject === null || row.subject === undefined
+        ? null
+        : typeof row.subject === 'string'
+          ? row.subject.trim().slice(0, 240) || null
+          : null;
+    const disclaimer =
+      row.disclaimer === null || row.disclaimer === undefined
+        ? null
+        : typeof row.disclaimer === 'string'
+          ? row.disclaimer.trim().slice(0, 600) || null
+          : null;
+    return {
+      channel: channel as ProspectAiResearchOutreachDraftV1['channel'],
+      templateKey: templateKey as ProspectAiResearchOutreachDraftV1['templateKey'],
+      subject,
+      body: body.slice(0, 8000),
+      disclaimer,
     };
   }
 }

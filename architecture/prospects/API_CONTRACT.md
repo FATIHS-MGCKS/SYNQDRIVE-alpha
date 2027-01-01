@@ -103,6 +103,21 @@ Live behavior after PRS-U-P6-010 — per [`MISTRAL_INTEGRATION_CONTRACT.md`](MIS
 | Errors | `PRS_AI_BATCH_SIZE_EXCEEDED` (400); `PRS_BUDGET_EXHAUSTED` / `AI_BUDGET_DISABLED`; per-row `PROSPECT_REQUIRED_FOR_AI_JOB`; `PRS_AI_RESEARCH_WORKER_DISABLED` when worker gate off |
 | Tests | `prospect-ai-research-batch-admission.service.spec.ts`; `prospects-ai-research-batch.http-security.spec.ts` |
 
+## Implemented AI outreach draft admission (P6-011)
+
+Live behavior after PRS-U-P6-011 — per [`MISTRAL_INTEGRATION_CONTRACT.md`](MISTRAL_INTEGRATION_CONTRACT.md) flow **G** and PRS-OD-010 (assisted drafts, **no send**).
+
+| Item | Value |
+|------|-------|
+| Route | `POST /api/v1/admin/prospects/:id/ai/research` |
+| Body | JSON `{ flow: "G", channel: "email" \| "phone_script" \| "linkedin", templateKey: "intro" \| "follow_up" \| "meeting_request" \| "value_proposition" }` |
+| AuthZ | `MASTER_PROSPECTS_WRITE` |
+| MFA | No step-up (enqueue only; human review + manual activity log on confirm) |
+| Flow | `G` outreach draft — structured `outreachDraft` proposal; confirm logs `ProspectActivity` (`AI_REVIEW`) — **no** outbound send |
+| Budget | Single-job `PrsAiBudgetService.reserveEstimatedCost` + `releaseReservation` around enqueue (same stub micros as batch row) |
+| Errors | `PRS_AI_RESEARCH_WORKER_DISABLED`; `PRS_BUDGET_EXHAUSTED` / `AI_BUDGET_DISABLED`; archived/missing prospect |
+| Tests | `prospect-ai-research-outreach-draft-admission.service.spec.ts`; `prospects-ai-research-outreach-draft.http-security.spec.ts` |
+
 ## Implemented CSV template (P4-001)
 
 Live behavior after PRS-U-P4-001 — per [`CSV_RESEARCH_CONTRACT_V1.md`](CSV_RESEARCH_CONTRACT_V1.md) **Template download**.

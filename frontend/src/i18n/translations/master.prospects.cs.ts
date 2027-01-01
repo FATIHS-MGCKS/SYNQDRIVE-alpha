@@ -153,4 +153,27 @@ export const masterProspectsCs = {
   'master.prospects.aiResearch.rejectError': 'Návrh se nepodařilo zamítnout.',
   'master.prospects.aiResearch.rejectSuccess': 'Návrh zamítnut.',
   'master.prospects.aiResearch.nothingToApply': 'Nejsou připraveny žádné použitelné změny.',
+
+  'master.prospects.outreachDraft.sectionTitle': 'Asistovaný návrh outreachu',
+  'master.prospects.outreachDraft.sectionDescription':
+    'Vygenerujte návrh textu pro ruční oslovení. Nic se neodesílá automaticky.',
+  'master.prospects.outreachDraft.channelLabel': 'Kanál',
+  'master.prospects.outreachDraft.templateLabel': 'Šablona',
+  'master.prospects.outreachDraft.channel.email': 'E-mail',
+  'master.prospects.outreachDraft.channel.phone_script': 'Telefonní scénář',
+  'master.prospects.outreachDraft.channel.linkedin': 'Zpráva na LinkedIn',
+  'master.prospects.outreachDraft.template.intro': 'Úvod',
+  'master.prospects.outreachDraft.template.follow_up': 'Následná zpráva',
+  'master.prospects.outreachDraft.template.meeting_request': 'Žádost o schůzku',
+  'master.prospects.outreachDraft.template.value_proposition': 'Nabídka hodnoty',
+  'master.prospects.outreachDraft.requestButton': 'Vygenerovat návrh',
+  'master.prospects.outreachDraft.requestSuccess': 'Úloha návrhu outreachu zařazena ke kontrole.',
+  'master.prospects.outreachDraft.requestError': 'Návrh outreachu se nepodařilo zařadit.',
+  'master.prospects.outreachDraft.noSendNotice':
+    'Pouze návrhy: zprávy musíte odeslat ručně mimo SynqDrive.',
+  'master.prospects.aiResearch.outreachDraftTitle': 'Kontrola návrhu outreachu AI',
+  'master.prospects.aiResearch.confirmLogActivity': 'Uložit návrh do aktivity',
+  'master.prospects.aiResearch.confirmLogSuccess': 'Návrh uložen do protokolu aktivit prospectu.',
+  'master.prospects.aiResearch.subjectLabel': 'Předmět',
+  'master.prospects.aiResearch.disclaimerLabel': 'Upozornění',
 } as const;

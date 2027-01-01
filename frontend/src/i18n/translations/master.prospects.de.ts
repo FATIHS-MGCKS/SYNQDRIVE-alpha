@@ -153,4 +153,27 @@ export const masterProspectsDe = {
   'master.prospects.aiResearch.rejectError': 'Vorschlag konnte nicht verworfen werden.',
   'master.prospects.aiResearch.rejectSuccess': 'Vorschlag verworfen.',
   'master.prospects.aiResearch.nothingToApply': 'Keine übernehmbaren Feldänderungen bereit.',
+
+  'master.prospects.outreachDraft.sectionTitle': 'Assistierter Outreach-Entwurf',
+  'master.prospects.outreachDraft.sectionDescription':
+    'Entwurfstext für manuelles Outreach erzeugen. Es wird nichts automatisch versendet.',
+  'master.prospects.outreachDraft.channelLabel': 'Kanal',
+  'master.prospects.outreachDraft.templateLabel': 'Vorlage',
+  'master.prospects.outreachDraft.channel.email': 'E-Mail',
+  'master.prospects.outreachDraft.channel.phone_script': 'Telefon-Skript',
+  'master.prospects.outreachDraft.channel.linkedin': 'LinkedIn-Nachricht',
+  'master.prospects.outreachDraft.template.intro': 'Vorstellung',
+  'master.prospects.outreachDraft.template.follow_up': 'Nachfassen',
+  'master.prospects.outreachDraft.template.meeting_request': 'Terminanfrage',
+  'master.prospects.outreachDraft.template.value_proposition': 'Wertversprechen',
+  'master.prospects.outreachDraft.requestButton': 'Entwurf erzeugen',
+  'master.prospects.outreachDraft.requestSuccess': 'Outreach-Entwurf zur Prüfung eingereiht.',
+  'master.prospects.outreachDraft.requestError': 'Outreach-Entwurf konnte nicht eingereiht werden.',
+  'master.prospects.outreachDraft.noSendNotice':
+    'Nur Entwürfe: Nachrichten müssen Sie manuell außerhalb von SynqDrive versenden.',
+  'master.prospects.aiResearch.outreachDraftTitle': 'KI-Outreach-Entwurf prüfen',
+  'master.prospects.aiResearch.confirmLogActivity': 'Entwurf im Aktivitätslog speichern',
+  'master.prospects.aiResearch.confirmLogSuccess': 'Entwurf im Prospects-Aktivitätslog gespeichert.',
+  'master.prospects.aiResearch.subjectLabel': 'Betreff',
+  'master.prospects.aiResearch.disclaimerLabel': 'Hinweis',
 } as const;

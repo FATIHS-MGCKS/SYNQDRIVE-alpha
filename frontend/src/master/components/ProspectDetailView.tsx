@@ -28,6 +28,7 @@ import {
 import { MasterPageHeader } from '../shell';
 import { MasterErrorState, MasterLoadingState } from '../shell/MasterPageStates';
 import { ProspectAiResearchReviewPanel } from './ProspectAiResearchReviewPanel';
+import { ProspectOutreachDraftRequestPanel } from './ProspectOutreachDraftRequestPanel';
 
 export type ProspectDetailLoadPhase =
   | 'loading'
@@ -188,6 +189,11 @@ export function ProspectDetailView({
               </p>
             )}
           </DataCard>
+
+          <ProspectOutreachDraftRequestPanel
+            prospectId={detail.id}
+            onRequested={onDetailRefresh}
+          />
 
           <ProspectAiResearchReviewPanel
             prospectId={detail.id}

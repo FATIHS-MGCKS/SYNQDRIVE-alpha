@@ -19,6 +19,7 @@ import {
         prospectsAiResearchApplyPreviewServiceProvider,
         prospectsAiResearchApplyConfirmServiceProvider,
   prospectsAiResearchBatchAdmissionServiceProvider,
+  prospectsAiResearchOutreachDraftAdmissionServiceProvider,
         prospectsLeadScoreServiceProvider,
         prospectsLifecycleServiceProvider,
         prospectsCrmActivitiesTasksServiceProvider,
@@ -50,6 +51,7 @@ describe('ProspectsController — research export HTTP security', () => {
         prospectsAiResearchApplyPreviewServiceProvider,
         prospectsAiResearchApplyConfirmServiceProvider,
   prospectsAiResearchBatchAdmissionServiceProvider,
+  prospectsAiResearchOutreachDraftAdmissionServiceProvider,
         prospectsResearchCsvExportServiceProvider,
         prospectsResearchCsvImportBatchServiceProvider,
         {

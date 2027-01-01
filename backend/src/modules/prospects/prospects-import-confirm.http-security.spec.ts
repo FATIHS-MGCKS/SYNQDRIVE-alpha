@@ -18,6 +18,7 @@ import { ProspectsService } from './prospects.service';
 import {
   prospectsAiResearchApplyConfirmServiceProvider,
   prospectsAiResearchBatchAdmissionServiceProvider,
+  prospectsAiResearchOutreachDraftAdmissionServiceProvider,
   prospectsAiResearchApplyPreviewServiceProvider,
   prospectsAiResearchReviewServiceProvider,
   prospectsLeadScoreServiceProvider,
@@ -70,6 +71,7 @@ describe('ProspectsController — research CSV import confirm HTTP security', ()
         prospectsAiResearchApplyPreviewServiceProvider,
         prospectsAiResearchApplyConfirmServiceProvider,
   prospectsAiResearchBatchAdmissionServiceProvider,
+  prospectsAiResearchOutreachDraftAdmissionServiceProvider,
         prospectsLeadScoreServiceProvider,
         prospectsLifecycleServiceProvider,
         prospectsCrmActivitiesTasksServiceProvider,

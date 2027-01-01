@@ -8193,6 +8193,18 @@ export const api = {
         { method: 'POST', body: form },
       );
     },
+    startAiOutreachDraft: (
+      prospectId: string,
+      body: {
+        flow: 'G';
+        channel: import('./prospects.types').ProspectAiOutreachChannel;
+        templateKey: import('./prospects.types').ProspectAiOutreachTemplateKey;
+      },
+    ) =>
+      requestResult<import('./prospects.types').ProspectAiOutreachDraftStartResultDto>(
+        `/admin/prospects/${prospectId}/ai/research`,
+        { method: 'POST', body: JSON.stringify(body) },
+      ),
     listAiResearchReviewJobs: (prospectId?: string) => {
       const q = prospectId ? `?prospectId=${encodeURIComponent(prospectId)}` : '';
       return requestResult<import('./prospects.types').ProspectAiResearchJobSummaryDto[]>(

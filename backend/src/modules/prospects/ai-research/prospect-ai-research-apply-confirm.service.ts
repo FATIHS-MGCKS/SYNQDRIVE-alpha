@@ -4,7 +4,12 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { BusinessType, ProspectAiResearchJobStatus, type Prisma } from '@prisma/client';
+import {
+  BusinessType,
+  ProspectActivityType,
+  ProspectAiResearchJobStatus,
+  type Prisma,
+} from '@prisma/client';
 import { PrismaService } from '@shared/database/prisma.service';
 import type { ConfirmProspectAiResearchApplyDto } from '../dto/confirm-prospect-ai-research-apply.dto';
 import { ProspectAiResearchApplyPreviewService } from './prospect-ai-research-apply-preview.service';
@@ -80,6 +85,15 @@ export class ProspectAiResearchApplyConfirmService {
       throw new ConflictException({
         code: 'LOCK_VERSION_CONFLICT',
         message: 'Prospect lockVersion does not match preview; preview again',
+      });
+    }
+
+    if (stored.response.applyKind === 'outreach_activity_log') {
+      return this.confirmOutreachDraftActivityLog({
+        body,
+        stored,
+        idempotencyKey: trimmedKey,
+        actorUserId,
       });
     }
 
@@ -200,10 +214,12 @@ export class ProspectAiResearchApplyConfirmService {
           failureCode: null,
           failureDetail: JSON.stringify({
             kind: 'admitted',
+            applyKind: 'prospect_fields',
             idempotencyKey: trimmedKey,
             appliedFieldKeys,
             skippedFieldKeys,
             blockedFieldKeys,
+            loggedActivityId: null,
             admittedAt: new Date().toISOString(),
             admittedByUserId: actorUserId ?? null,
           }),
@@ -232,6 +248,86 @@ export class ProspectAiResearchApplyConfirmService {
     return response;
   }
 
+  private async confirmOutreachDraftActivityLog(input: {
+    body: ConfirmProspectAiResearchApplyDto;
+    stored: {
+      response: {
+        prospectId: string;
+        outreachDraft: { body: string; subject: string | null; disclaimer: string | null } | null;
+        proposalSummary: string;
+      };
+    };
+    idempotencyKey: string;
+    actorUserId?: string;
+  }): Promise<ProspectAiResearchApplyConfirmResponse> {
+    const draft = input.stored.response.outreachDraft;
+    if (!draft?.body?.trim()) {
+      throw new BadRequestException({
+        code: 'AI_RESEARCH_OUTREACH_DRAFT_INVALID',
+        message: 'Outreach draft text is not ready for activity logging',
+      });
+    }
+
+    const bodyText = [
+      draft.body.trim(),
+      draft.disclaimer?.trim() ? `\n\n---\n${draft.disclaimer.trim()}` : '',
+    ]
+      .join('')
+      .slice(0, 12_000);
+
+    const response = await this.prisma.$transaction(async (tx) => {
+      const activity = await tx.prospectActivity.create({
+        data: {
+          prospectId: input.stored.response.prospectId,
+          activityType: ProspectActivityType.AI_REVIEW,
+          summary: (draft.subject?.trim() || input.stored.response.proposalSummary).slice(0, 500),
+          body: bodyText,
+          occurredAt: new Date(),
+          createdByUserId: input.actorUserId ?? null,
+        },
+      });
+
+      const jobUpdate = await tx.prospectAiResearchJob.updateMany({
+        where: {
+          id: input.body.jobId,
+          status: ProspectAiResearchJobStatus.REVIEW_REQUIRED,
+        },
+        data: {
+          status: ProspectAiResearchJobStatus.COMPLETED,
+          failureCode: null,
+          failureDetail: JSON.stringify({
+            kind: 'outreach_draft_logged',
+            idempotencyKey: input.idempotencyKey,
+            applyKind: 'outreach_activity_log',
+            loggedActivityId: activity.id,
+            admittedAt: new Date().toISOString(),
+            admittedByUserId: input.actorUserId ?? null,
+          }),
+          applyConfirmIdempotencyKey: input.idempotencyKey,
+          finishedAt: new Date(),
+        },
+      });
+      if (jobUpdate.count === 0) {
+        const job = await tx.prospectAiResearchJob.findUnique({ where: { id: input.body.jobId } });
+        if (
+          job?.status === ProspectAiResearchJobStatus.COMPLETED &&
+          job.applyConfirmIdempotencyKey === input.idempotencyKey
+        ) {
+          return this.admissionResponseFromJob(job, input.idempotencyKey);
+        }
+        throw new ConflictException({
+          code: 'AI_RESEARCH_JOB_NOT_REVIEWABLE',
+          message: 'Job is no longer awaiting review',
+        });
+      }
+
+      const job = await tx.prospectAiResearchJob.findUniqueOrThrow({ where: { id: input.body.jobId } });
+      return this.admissionResponseFromJob(job, input.idempotencyKey);
+    });
+
+    return response;
+  }
+
   private admissionResponseFromJob(
     job: { id: string; prospectId: string; failureDetail: string | null },
     idempotencyKey: string,
@@ -239,8 +335,16 @@ export class ProspectAiResearchApplyConfirmService {
     let appliedFieldKeys: string[] = [];
     let skippedFieldKeys: string[] = [];
     let blockedFieldKeys: string[] = [];
+    let applyKind: ProspectAiResearchApplyConfirmResponse['applyKind'] = 'prospect_fields';
+    let loggedActivityId: string | null = null;
     try {
       const parsed = JSON.parse(job.failureDetail ?? '{}') as Record<string, unknown>;
+      if (parsed.applyKind === 'outreach_activity_log') {
+        applyKind = 'outreach_activity_log';
+      }
+      if (typeof parsed.loggedActivityId === 'string') {
+        loggedActivityId = parsed.loggedActivityId;
+      }
       appliedFieldKeys = Array.isArray(parsed.appliedFieldKeys)
         ? parsed.appliedFieldKeys.filter((k): k is string => typeof k === 'string')
         : [];
@@ -258,9 +362,11 @@ export class ProspectAiResearchApplyConfirmService {
       prospectId: job.prospectId,
       status: 'COMPLETED',
       idempotencyKey,
+      applyKind,
       appliedFieldKeys,
       skippedFieldKeys,
       blockedFieldKeys,
+      loggedActivityId,
     };
   }
 

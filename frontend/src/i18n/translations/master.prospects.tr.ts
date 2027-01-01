@@ -153,4 +153,27 @@ export const masterProspectsTr = {
   'master.prospects.aiResearch.rejectError': 'Öneri reddedilemedi.',
   'master.prospects.aiResearch.rejectSuccess': 'Öneri reddedildi.',
   'master.prospects.aiResearch.nothingToApply': 'Uygulanabilir alan değişikliği hazır değil.',
+
+  'master.prospects.outreachDraft.sectionTitle': 'Destekli outreach taslağı',
+  'master.prospects.outreachDraft.sectionDescription':
+    'Manuel iletişim için taslak metin oluşturun. Hiçbir şey otomatik gönderilmez.',
+  'master.prospects.outreachDraft.channelLabel': 'Kanal',
+  'master.prospects.outreachDraft.templateLabel': 'Şablon',
+  'master.prospects.outreachDraft.channel.email': 'E-posta',
+  'master.prospects.outreachDraft.channel.phone_script': 'Telefon metni',
+  'master.prospects.outreachDraft.channel.linkedin': 'LinkedIn mesajı',
+  'master.prospects.outreachDraft.template.intro': 'Giriş',
+  'master.prospects.outreachDraft.template.follow_up': 'Takip',
+  'master.prospects.outreachDraft.template.meeting_request': 'Toplantı talebi',
+  'master.prospects.outreachDraft.template.value_proposition': 'Değer önerisi',
+  'master.prospects.outreachDraft.requestButton': 'Taslak oluştur',
+  'master.prospects.outreachDraft.requestSuccess': 'Outreach taslağı inceleme için kuyruğa alındı.',
+  'master.prospects.outreachDraft.requestError': 'Outreach taslağı kuyruğa alınamadı.',
+  'master.prospects.outreachDraft.noSendNotice':
+    'Yalnızca taslak: mesajları SynqDrive dışında manuel göndermelisiniz.',
+  'master.prospects.aiResearch.outreachDraftTitle': 'Yapay zekâ outreach taslağı incelemesi',
+  'master.prospects.aiResearch.confirmLogActivity': 'Taslağı etkinliğe kaydet',
+  'master.prospects.aiResearch.confirmLogSuccess': 'Taslak prospect etkinlik günlüğüne kaydedildi.',
+  'master.prospects.aiResearch.subjectLabel': 'Konu',
+  'master.prospects.aiResearch.disclaimerLabel': 'Uyarı',
 } as const;

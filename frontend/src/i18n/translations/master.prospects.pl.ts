@@ -153,4 +153,27 @@ export const masterProspectsPl = {
   'master.prospects.aiResearch.rejectError': 'Nie udało się odrzucić propozycji.',
   'master.prospects.aiResearch.rejectSuccess': 'Propozycja odrzucona.',
   'master.prospects.aiResearch.nothingToApply': 'Brak gotowych zmian do zastosowania.',
+
+  'master.prospects.outreachDraft.sectionTitle': 'Asystowany szkic outreachu',
+  'master.prospects.outreachDraft.sectionDescription':
+    'Wygeneruj treść szkicu do ręcznego kontaktu. Nic nie jest wysyłane automatycznie.',
+  'master.prospects.outreachDraft.channelLabel': 'Kanał',
+  'master.prospects.outreachDraft.templateLabel': 'Szablon',
+  'master.prospects.outreachDraft.channel.email': 'E-mail',
+  'master.prospects.outreachDraft.channel.phone_script': 'Scenariusz rozmowy',
+  'master.prospects.outreachDraft.channel.linkedin': 'Wiadomość LinkedIn',
+  'master.prospects.outreachDraft.template.intro': 'Wprowadzenie',
+  'master.prospects.outreachDraft.template.follow_up': 'Follow-up',
+  'master.prospects.outreachDraft.template.meeting_request': 'Prośba o spotkanie',
+  'master.prospects.outreachDraft.template.value_proposition': 'Propozycja wartości',
+  'master.prospects.outreachDraft.requestButton': 'Generuj szkic',
+  'master.prospects.outreachDraft.requestSuccess': 'Zadanie szkicu outreachu dodano do przeglądu.',
+  'master.prospects.outreachDraft.requestError': 'Nie udało się dodać szkicu outreachu.',
+  'master.prospects.outreachDraft.noSendNotice':
+    'Tylko szkice: wiadomości musisz wysłać ręcznie poza SynqDrive.',
+  'master.prospects.aiResearch.outreachDraftTitle': 'Przegląd szkicu outreachu AI',
+  'master.prospects.aiResearch.confirmLogActivity': 'Zapisz szkic w aktywności',
+  'master.prospects.aiResearch.confirmLogSuccess': 'Szkic zapisano w dzienniku aktywności prospectu.',
+  'master.prospects.aiResearch.subjectLabel': 'Temat',
+  'master.prospects.aiResearch.disclaimerLabel': 'Zastrzeżenie',
 } as const;

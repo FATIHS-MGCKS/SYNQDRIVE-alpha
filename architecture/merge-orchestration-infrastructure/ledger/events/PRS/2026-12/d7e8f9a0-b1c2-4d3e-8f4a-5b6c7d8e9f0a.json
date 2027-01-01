@@ -1,0 +1,27 @@
+{
+  "schema": "moi.ledger.event.v1",
+  "event_id": "d7e8f9a0-b1c2-4d3e-8f4a-5b6c7d8e9f0a",
+  "workstream_id": "PRS",
+  "occurred_at": "2027-01-01T01:00:00Z",
+  "type": "MILESTONE",
+  "payload": {
+    "row": [
+      "PRS-P6-U010-MERGED",
+      "2027-01-01",
+      "Prospects (`AUDIT_IN_PROGRESS`)",
+      "[#2959](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2959)",
+      "unit **PRS-U-P6-010**; batch AI research admission (max 25) + `PrsAiBudgetService` aggregate reserve; merge `843a783de4a76caa1fd4597b7bf22d2965f7d61a`; PR substance `1bf2eb0758765154160d356166d96091e7e93f6c`",
+      "**MERGED**",
+      "**NO**",
+      "**NOT_APPLICABLE**",
+      "`POST …/ai/research/batch` flow H · per-row enqueue · no live LLM in tests",
+      "[`P6_U010_IMPLEMENTATION_EVIDENCE.md`](../../prospects/evidence/P6_U010_IMPLEMENTATION_EVIDENCE.md)",
+      "exact-head CI · Grok 4.7 (Coordinator §30.7 #2959)",
+      "PRS-U-P6-011 assisted drafts (per register)"
+    ]
+  },
+  "refs": [
+    "architecture/prospects/evidence/P6_U010_IMPLEMENTATION_EVIDENCE.md",
+    "backend/src/modules/prospects/ai-research/prospect-ai-research-batch-admission.service.ts"
+  ]
+}

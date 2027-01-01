@@ -12,8 +12,42 @@ const FIELD_PROPOSAL_ITEM = {
   required: ['fieldKey', 'proposedValue', 'confidence', 'rationale'],
 } as const;
 
-/** Mistral `completeJson` schema — CAPABILITY-A enrichment skeleton (flows B–H share shape in U-P6-003). */
+const OUTREACH_DRAFT_OBJECT = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    channel: { type: 'string', enum: ['email', 'phone_script', 'linkedin'] },
+    templateKey: {
+      type: 'string',
+      enum: ['intro', 'follow_up', 'meeting_request', 'value_proposition'],
+    },
+    subject: { type: ['string', 'null'], maxLength: 240 },
+    body: { type: 'string', maxLength: 8000 },
+    disclaimer: { type: ['string', 'null'], maxLength: 600 },
+  },
+  required: ['channel', 'templateKey', 'body'],
+} as const;
+
+/** Mistral `completeJson` schema — enrichment (B–F,H) or outreach draft (G). */
 export function buildProspectAiResearchProposalJsonSchema(flow: PrsAiResearchFlow): Record<string, unknown> {
+  if (flow === 'G') {
+    return {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        summary: { type: 'string', maxLength: 1200 },
+        outreachDraft: OUTREACH_DRAFT_OBJECT,
+        unresolvedFlags: {
+          type: 'array',
+          maxItems: 8,
+          items: { type: 'string', maxLength: 200 },
+        },
+        flowHint: { type: 'string', enum: ['G'] },
+      },
+      required: ['summary', 'outreachDraft', 'unresolvedFlags'],
+    };
+  }
+
   return {
     type: 'object',
     additionalProperties: false,
@@ -52,13 +86,23 @@ export function buildProspectAiResearchExecutionPrompt(input: {
     notes: string | null;
   };
 }): { system: string; user: string } {
-  const system = [
+  const systemParts = [
     'You are SynqDrive acquisition research assistant.',
     'Analyze only the supplied existing prospect record.',
     'Do not invent prospect identities or create new customer records.',
-    'Return JSON matching the schema: field-level proposals with confidence and rationale.',
     'Flag unverifiable claims in unresolvedFlags.',
-  ].join(' ');
+  ];
+  if (input.flow === 'G') {
+    systemParts.push(
+      'Produce assisted outreach draft text only — never schedule sends or claim legal contact approval.',
+      'Return JSON with outreachDraft (subject optional, body required, disclaimer when eligibility is unclear).',
+    );
+  } else {
+    systemParts.push(
+      'Return JSON matching the schema: field-level proposals with confidence and rationale.',
+    );
+  }
+  const system = systemParts.join(' ');
 
   const user = [
     `Flow: ${input.flow}`,

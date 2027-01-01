@@ -1,5 +1,50 @@
-import type { ProspectAiResearchProposalV1 } from './prospect-ai-research-execution.types';
+import type {
+  ProspectAiResearchOutreachDraftV1,
+  ProspectAiResearchProposalV1,
+} from './prospect-ai-research-execution.types';
+import {
+  PRS_AI_OUTREACH_CHANNELS,
+  PRS_AI_OUTREACH_TEMPLATE_KEYS,
+} from './prospect-ai-research.constants';
 import { ProspectAiResearchJobService } from './prospect-ai-research-job.service';
+
+function parseOutreachDraftBlock(raw: unknown): ProspectAiResearchOutreachDraftV1 | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const row = raw as Record<string, unknown>;
+  const channel = row.channel;
+  const templateKey = row.templateKey;
+  const body = typeof row.body === 'string' ? row.body.trim() : '';
+  if (
+    typeof channel !== 'string' ||
+    !PRS_AI_OUTREACH_CHANNELS.includes(channel as (typeof PRS_AI_OUTREACH_CHANNELS)[number]) ||
+    typeof templateKey !== 'string' ||
+    !PRS_AI_OUTREACH_TEMPLATE_KEYS.includes(
+      templateKey as (typeof PRS_AI_OUTREACH_TEMPLATE_KEYS)[number],
+    ) ||
+    !body
+  ) {
+    return undefined;
+  }
+  const subject =
+    row.subject === null || row.subject === undefined
+      ? null
+      : typeof row.subject === 'string'
+        ? row.subject.trim().slice(0, 240) || null
+        : null;
+  const disclaimer =
+    row.disclaimer === null || row.disclaimer === undefined
+      ? null
+      : typeof row.disclaimer === 'string'
+        ? row.disclaimer.trim().slice(0, 600) || null
+        : null;
+  return {
+    channel: channel as ProspectAiResearchOutreachDraftV1['channel'],
+    templateKey: templateKey as ProspectAiResearchOutreachDraftV1['templateKey'],
+    subject,
+    body: body.slice(0, 8000),
+    disclaimer,
+  };
+}
 
 export function parseProspectAiResearchProposalV1(
   raw: string | null | undefined,
@@ -46,6 +91,9 @@ export function parseProspectAiResearchProposalV1(
         if (typeof flag === 'string' && flag.trim()) unresolvedFlags.push(flag.trim());
       }
     }
+    const outreachDraft = parseOutreachDraftBlock(p.outreachDraft);
+    if (flow === 'G' && !outreachDraft) return null;
+
     return {
       schemaVersion: 1,
       prospectId,
@@ -54,6 +102,7 @@ export function parseProspectAiResearchProposalV1(
       summary,
       fieldProposals,
       unresolvedFlags,
+      ...(outreachDraft ? { outreachDraft } : {}),
     };
   } catch {
     return null;
