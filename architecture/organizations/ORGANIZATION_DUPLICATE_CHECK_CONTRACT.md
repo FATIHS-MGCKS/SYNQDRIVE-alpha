@@ -87,7 +87,7 @@ interface OrganizationDuplicateCheckResult {
 
 - **Include:** `ACTIVE`, `SUSPENDED`
 - **Exclude:** `ARCHIVED` and `excludeOrganizationId`
-- **Prefetch:** signal-scoped SQL `contains` / identifier matching on incoming normalized values (not column non-null scans); **`orderBy: { id: 'asc' }`**; `take = limit + 1` (default limit 500) to detect truncation
+- **Prefetch:** recall-safe signal-scoped SQL `contains` (multiple needles per signal: digit groups/spacing for VAT/tax, national phone variants, NFKD/umlaut name tokens + raw request values); fixed internal limit **500** (no env config); **`orderBy: { id: 'asc' }`**; `take = limit + 1` to detect truncation. Matcher normalization runs on loaded rows only.
 - **`prefetchTruncated`:** when limit exceeded, response sets `prefetchTruncated: true` and **fail-closed** outcome `MATCH_AMBIGUOUS` (never `NO_MATCH` / never `MATCH_UNIQUE` on truncated prefetch)
 
 ## Audit

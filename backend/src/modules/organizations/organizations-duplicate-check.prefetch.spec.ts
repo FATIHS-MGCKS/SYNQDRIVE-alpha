@@ -2,6 +2,9 @@ import { Prisma } from '@prisma/client';
 import {
   applyPrefetchTruncationFailClosed,
   buildSignalScopedPrefetchOrClauses,
+  identifierRecallNeedles,
+  legalNameRecallTokens,
+  phoneRecallNeedles,
 } from './organizations-duplicate-check.prefetch';
 
 describe('organizations duplicate-check prefetch (S-001)', () => {
@@ -24,15 +27,36 @@ describe('organizations duplicate-check prefetch (S-001)', () => {
     expect(clauses.some((c) => 'companyName' in c)).toBe(false);
   });
 
-  it('legal-name prefetch uses distinctive token contains on companyName', () => {
-    const clauses = buildSignalScopedPrefetchOrClauses({
-      legalNameNormalized: 'muster autovermietung',
-      domainNormalized: null,
-      phoneE164Normalized: null,
-      vatIdNormalized: null,
-      taxIdNormalized: null,
-      addressNormalized: null,
+  it('VAT recall needles include spaced digit groups for formatted DB VAT', () => {
+    const needles = identifierRecallNeedles('DE123456789');
+    expect(needles).toEqual(expect.arrayContaining(['123 456 789', 'DE 123 456 789']));
+  });
+
+  it('phone recall needles include national spacing variants', () => {
+    const needles = phoneRecallNeedles('+49301234567', '030 1234567');
+    expect(needles).toContain('030 1234567');
+    expect(needles.some((n) => n.startsWith('030'))).toBe(true);
+  });
+
+  it('legal name recall includes umlaut token variants', () => {
+    const tokens = legalNameRecallTokens('mueller autovermietung', {
+      companyName: 'Müller Autovermietung GmbH',
     });
+    expect(tokens.some((t) => t.toLowerCase().includes('müller') || t === 'Müller')).toBe(true);
+  });
+
+  it('legal-name prefetch uses distinctive token contains on companyName', () => {
+    const clauses = buildSignalScopedPrefetchOrClauses(
+      {
+        legalNameNormalized: 'muster autovermietung',
+        domainNormalized: null,
+        phoneE164Normalized: null,
+        vatIdNormalized: null,
+        taxIdNormalized: null,
+        addressNormalized: null,
+      },
+      { companyName: 'Muster Autovermietung GmbH' },
+    );
     expect(
       clauses.some(
         (c) =>

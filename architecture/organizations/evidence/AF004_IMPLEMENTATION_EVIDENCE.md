@@ -23,6 +23,14 @@
 | `hardcoded-copy-inventory.json` absent from diff | PASS |
 | No org create on duplicate-check path (unit assertion) | PASS |
 
+## Supervisor pre-merge prefetch hardening (P4 reservation)
+
+| Item | Value |
+|------|--------|
+| Env var `ORG_DUPLICATE_CHECK_PREFETCH_LIMIT` | **Removed** — fixed `ORG_DUPLICATE_CHECK_PREFETCH_LIMIT = 500`; test override via `orgDuplicateCheckPrefetchLimitForTests` only |
+| Recall-safe prefetch | Spaced VAT, formatted phone, umlaut/diacritic name needles + raw request values in OR clauses |
+| P4 token (record only) | `8eef6bf8486f4496b63a70a415b72bc8` |
+
 ## Supervisor S-001 prefetch determinism (P4 reservation)
 
 | Item | Value |

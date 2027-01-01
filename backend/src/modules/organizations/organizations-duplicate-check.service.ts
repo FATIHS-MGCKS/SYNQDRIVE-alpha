@@ -12,7 +12,8 @@ import type { OrganizationDuplicateCheckResult } from './organizations-duplicate
 import {
   applyPrefetchTruncationFailClosed,
   buildSignalScopedPrefetchOrClauses,
-  resolveOrgDuplicateCheckPrefetchLimit,
+  orgDuplicateCheckPrefetchLimit,
+  type OrgDuplicateCheckPrefetchRawRecall,
 } from './organizations-duplicate-check.prefetch';
 import {
   normalizeOrganizationDuplicateCheckSignals,
@@ -72,9 +73,17 @@ export class OrganizationsDuplicateCheckService {
       return finalized;
     }
 
+    const recallRaw: OrgDuplicateCheckPrefetchRawRecall = {
+      legalCompanyName: rawInput.legalCompanyName,
+      companyName: rawInput.companyName,
+      vatId: rawInput.vatId,
+      taxId: rawInput.taxId,
+      phone: rawInput.phone,
+    };
     const { rows, truncated } = await this.fetchPrefetchRows(
       dto.excludeOrganizationId,
       incoming,
+      recallRaw,
     );
     const candidates = rows.map((row) => this.rowToMatchCandidate(row));
     const classified = classifyOrganizationDuplicateCheck(rawInput, candidates, checkId);
@@ -136,9 +145,10 @@ export class OrganizationsDuplicateCheckService {
   async fetchPrefetchRows(
     excludeOrganizationId: string | undefined,
     incoming: ReturnType<typeof normalizeOrganizationDuplicateCheckSignals>,
+    recallRaw?: OrgDuplicateCheckPrefetchRawRecall,
   ): Promise<OrgDuplicateCheckPrefetchResult> {
-    const limit = resolveOrgDuplicateCheckPrefetchLimit();
-    const orClauses = buildSignalScopedPrefetchOrClauses(incoming);
+    const limit = orgDuplicateCheckPrefetchLimit();
+    const orClauses = buildSignalScopedPrefetchOrClauses(incoming, recallRaw);
     if (orClauses.length === 0) {
       return { rows: [], truncated: false };
     }
