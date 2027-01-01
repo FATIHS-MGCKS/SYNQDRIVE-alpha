@@ -7,7 +7,7 @@
 | Base (rebased) | `main` @ `be17db50ca3dcaf0853485a3c021ebc028bbd2ab` ([#2963](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2963) merge) |
 | Owner OD | PRS-OD-007 |
 | Status | **OPEN** — S-P7-004 Step 2 **complete** (no PRS `organization` writes); convert HTTP **501** until Supervisor race gate. Await fresh exact-head CI + Grok §30.7 — **do not merge** without gates. |
-| Latest substance HEAD | `28c9a12bc` (substance `bf4d97b0f` + evidence pin) |
+| Latest substance HEAD | `28c9a12bc87ae0a259a744498aa552f66fba37c1` |
 | Producer merged | [#2963](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2963) → `main` @ `be17db50` |
 
 ## S-P7-004 Option A — boundary fix (PC-57 Step 2)
