@@ -32,6 +32,7 @@ import { ProspectAiResearchReviewService } from './ai-research/prospect-ai-resea
 import { ProspectAiResearchApplyPreviewService } from './ai-research/prospect-ai-research-apply-preview.service';
 import { ProspectAiResearchApplyConfirmService } from './ai-research/prospect-ai-research-apply-confirm.service';
 import { ProspectAiResearchBatchAdmissionService } from './ai-research/prospect-ai-research-batch-admission.service';
+import { ProspectAiResearchOutreachDraftAdmissionService } from './ai-research/prospect-ai-research-outreach-draft-admission.service';
 import { ProspectLeadScoreService } from './lead-score/prospect-lead-score.service';
 import { ProspectLifecycleService } from './lifecycle/prospect-lifecycle.service';
 import { ProspectCrmActivitiesTasksService } from './activities-tasks/prospect-crm-activities-tasks.service';
@@ -69,6 +70,7 @@ import { ProspectCrmActivitiesTasksService } from './activities-tasks/prospect-c
     ProspectAiResearchApplyPreviewService,
     ProspectAiResearchApplyConfirmService,
     ProspectAiResearchBatchAdmissionService,
+    ProspectAiResearchOutreachDraftAdmissionService,
     ProspectLeadScoreService,
     ProspectLifecycleService,
     ProspectCrmActivitiesTasksService,

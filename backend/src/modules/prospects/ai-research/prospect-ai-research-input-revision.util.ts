@@ -5,3 +5,12 @@ export function buildProspectAiResearchBatchInputRevision(
 ): string {
   return `H-batch:${batchId}:lv${lockVersion}`;
 }
+
+/** Stable dedupe revision for flow G outreach drafts (channel + template + lockVersion). */
+export function buildProspectAiResearchOutreachInputRevision(
+  channel: string,
+  templateKey: string,
+  lockVersion: number,
+): string {
+  return `G-outreach:${channel}:${templateKey}:lv${lockVersion}`;
+}

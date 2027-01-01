@@ -8,6 +8,27 @@ export const PRS_AI_RESEARCH_APPLY_PREVIEW_TTL_MS = 24 * 60 * 60 * 1000;
 /** PRS-OP-005 — max prospects per batch enrichment admission. */
 export const PRS_AI_RESEARCH_BATCH_MAX_PROSPECTS = 25;
 
+/** Flow G outreach draft channels (assisted drafts only — no send). */
+export const PRS_AI_OUTREACH_CHANNELS = ['email', 'phone_script', 'linkedin'] as const;
+
+export type PrsAiOutreachChannel = (typeof PRS_AI_OUTREACH_CHANNELS)[number];
+
+/** Named templates for flow G admission (human-selected; not automated campaigns). */
+export const PRS_AI_OUTREACH_TEMPLATE_KEYS = [
+  'intro',
+  'follow_up',
+  'meeting_request',
+  'value_proposition',
+] as const;
+
+export type PrsAiOutreachTemplateKey = (typeof PRS_AI_OUTREACH_TEMPLATE_KEYS)[number];
+
+export const PRS_AI_OUTREACH_ADMISSION_ERROR_CODES = {
+  INVALID_CHANNEL: 'PRS_AI_OUTREACH_INVALID_CHANNEL',
+  INVALID_TEMPLATE: 'PRS_AI_OUTREACH_INVALID_TEMPLATE',
+  FLOW_MISMATCH: 'PRS_AI_OUTREACH_FLOW_MISMATCH',
+} as const;
+
 export const PRS_AI_RESEARCH_ADMISSION_ERROR_CODES = {
   BATCH_SIZE_EXCEEDED: 'PRS_AI_BATCH_SIZE_EXCEEDED',
   WORKER_DISABLED: 'PRS_AI_RESEARCH_WORKER_DISABLED',

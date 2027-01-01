@@ -122,7 +122,11 @@ export function ProspectAiResearchReviewPanel({
       toast.error(t('master.prospects.aiResearch.confirmError'));
       return;
     }
-    toast.success(t('master.prospects.aiResearch.confirmSuccess'));
+    toast.success(
+      job.flow === 'G'
+        ? t('master.prospects.aiResearch.confirmLogSuccess')
+        : t('master.prospects.aiResearch.confirmSuccess'),
+    );
     onApplied?.();
     void load();
   };
@@ -139,17 +143,25 @@ export function ProspectAiResearchReviewPanel({
     void load();
   };
 
-  const rows =
-    preview?.fields ??
-    job.proposal.fieldProposals.map((fp) => ({
-      ...fp,
-      currentValue: null as string | null,
-      status: 'ready' as const,
-    }));
+  const isOutreachDraft = job.flow === 'G' && job.proposal.outreachDraft;
+  const outreach = preview?.outreachDraft ?? job.proposal.outreachDraft;
+
+  const rows = isOutreachDraft
+    ? []
+    : (preview?.fields ??
+      job.proposal.fieldProposals.map((fp) => ({
+        ...fp,
+        currentValue: null as string | null,
+        status: 'ready' as const,
+      })));
 
   return (
     <DataCard
-      title={t('master.prospects.aiResearch.sectionTitle')}
+      title={
+        isOutreachDraft
+          ? t('master.prospects.aiResearch.outreachDraftTitle')
+          : t('master.prospects.aiResearch.sectionTitle')
+      }
       description={t('master.prospects.aiResearch.sectionDescription')}
     >
       <div className="space-y-3 text-sm">
@@ -162,6 +174,25 @@ export function ProspectAiResearchReviewPanel({
             </p>
           </div>
         </div>
+
+        {isOutreachDraft && outreach && (
+          <div className="space-y-2 rounded-lg border border-border px-3 py-3">
+            {outreach.subject?.trim() && (
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {t('master.prospects.aiResearch.subjectLabel')}
+                </p>
+                <p className="mt-1 font-medium">{outreach.subject}</p>
+              </div>
+            )}
+            <p className="whitespace-pre-wrap text-sm">{outreach.body}</p>
+            {outreach.disclaimer?.trim() && (
+              <p className="text-xs text-muted-foreground">
+                {t('master.prospects.aiResearch.disclaimerLabel')}: {outreach.disclaimer}
+              </p>
+            )}
+          </div>
+        )}
 
         {rows.map((row) => (
           <div key={row.fieldKey} className="rounded-lg border border-border px-3 py-2">
@@ -195,7 +226,9 @@ export function ProspectAiResearchReviewPanel({
             onClick={() => void runConfirm()}
             className="rounded-xl bg-[color:var(--brand)] px-4 py-2 text-sm font-semibold text-white"
           >
-            {t('master.prospects.aiResearch.confirmApply')}
+            {isOutreachDraft
+              ? t('master.prospects.aiResearch.confirmLogActivity')
+              : t('master.prospects.aiResearch.confirmApply')}
           </button>
           <button
             type="button"

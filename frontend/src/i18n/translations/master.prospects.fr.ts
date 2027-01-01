@@ -153,4 +153,27 @@ export const masterProspectsFr = {
   'master.prospects.aiResearch.rejectError': 'Impossible de rejeter cette proposition.',
   'master.prospects.aiResearch.rejectSuccess': 'Proposition rejetée.',
   'master.prospects.aiResearch.nothingToApply': 'Aucune modification applicable n’est prête.',
+
+  'master.prospects.outreachDraft.sectionTitle': 'Brouillon d’outreach assisté',
+  'master.prospects.outreachDraft.sectionDescription':
+    'Générez un texte de brouillon pour une prise de contact manuelle. Rien n’est envoyé automatiquement.',
+  'master.prospects.outreachDraft.channelLabel': 'Canal',
+  'master.prospects.outreachDraft.templateLabel': 'Modèle',
+  'master.prospects.outreachDraft.channel.email': 'E-mail',
+  'master.prospects.outreachDraft.channel.phone_script': 'Script téléphonique',
+  'master.prospects.outreachDraft.channel.linkedin': 'Message LinkedIn',
+  'master.prospects.outreachDraft.template.intro': 'Introduction',
+  'master.prospects.outreachDraft.template.follow_up': 'Relance',
+  'master.prospects.outreachDraft.template.meeting_request': 'Demande de rendez-vous',
+  'master.prospects.outreachDraft.template.value_proposition': 'Proposition de valeur',
+  'master.prospects.outreachDraft.requestButton': 'Générer le brouillon',
+  'master.prospects.outreachDraft.requestSuccess': 'Brouillon d’outreach mis en file pour révision.',
+  'master.prospects.outreachDraft.requestError': 'Impossible de mettre le brouillon en file.',
+  'master.prospects.outreachDraft.noSendNotice':
+    'Brouillons uniquement : vous devez envoyer les messages manuellement hors SynqDrive.',
+  'master.prospects.aiResearch.outreachDraftTitle': 'Révision du brouillon d’outreach IA',
+  'master.prospects.aiResearch.confirmLogActivity': 'Enregistrer le brouillon dans l’activité',
+  'master.prospects.aiResearch.confirmLogSuccess': 'Brouillon enregistré dans le journal d’activité du prospect.',
+  'master.prospects.aiResearch.subjectLabel': 'Objet',
+  'master.prospects.aiResearch.disclaimerLabel': 'Avertissement',
 } as const;

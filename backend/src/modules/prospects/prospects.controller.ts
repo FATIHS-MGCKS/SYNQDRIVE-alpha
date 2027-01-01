@@ -69,7 +69,9 @@ import { ProspectAiResearchReviewService } from './ai-research/prospect-ai-resea
 import { ProspectAiResearchApplyPreviewService } from './ai-research/prospect-ai-research-apply-preview.service';
 import { ProspectAiResearchApplyConfirmService } from './ai-research/prospect-ai-research-apply-confirm.service';
 import { ProspectAiResearchBatchAdmissionService } from './ai-research/prospect-ai-research-batch-admission.service';
+import { ProspectAiResearchOutreachDraftAdmissionService } from './ai-research/prospect-ai-research-outreach-draft-admission.service';
 import { BatchProspectAiResearchDto } from './dto/batch-prospect-ai-research.dto';
+import { StartProspectAiOutreachDraftDto } from './dto/start-prospect-ai-outreach-draft.dto';
 import { mapPersistedProspectLeadScore, ProspectLeadScoreService } from './lead-score/prospect-lead-score.service';
 import { ProspectLifecycleService } from './lifecycle/prospect-lifecycle.service';
 import { ProspectLifecycleTransitionDto } from './dto/lifecycle-transition.dto';
@@ -112,6 +114,7 @@ export class ProspectsController {
     private readonly aiResearchApplyPreview: ProspectAiResearchApplyPreviewService,
     private readonly aiResearchApplyConfirm: ProspectAiResearchApplyConfirmService,
     private readonly aiResearchBatchAdmission: ProspectAiResearchBatchAdmissionService,
+    private readonly aiResearchOutreachDraftAdmission: ProspectAiResearchOutreachDraftAdmissionService,
     private readonly prospectLeadScores: ProspectLeadScoreService,
     private readonly prospectLifecycle: ProspectLifecycleService,
     private readonly prospectCrmActivitiesTasks: ProspectCrmActivitiesTasksService,
@@ -216,6 +219,38 @@ export class ProspectsController {
         requestedCount: result.requestedCount,
         enqueuedCount: result.enqueuedCount,
         errorCount: result.errorCount,
+      },
+    });
+    return result;
+  }
+
+  @Post(':id/ai/research')
+  @RequireMasterProspectsPermission(P.WRITE)
+  @UsePipes(new ValidationPipe(PROSPECTS_VALIDATION_PIPE_OPTIONS))
+  async startProspectAiOutreachDraft(
+    @Param('id') prospectId: string,
+    @Body() body: StartProspectAiOutreachDraftDto,
+    @Req() req: AuthedRequest,
+  ) {
+    const result = await this.aiResearchOutreachDraftAdmission.admitOutreachDraft({
+      prospectId: prospectId.trim(),
+      flow: body.flow,
+      channel: body.channel,
+      templateKey: body.templateKey,
+      requestedByUserId: req.user?.id,
+    });
+    this.catalogAudit.recordMutation({
+      req,
+      domain: 'PROSPECT',
+      operation: 'CREATE',
+      resource: 'prospect_ai_research_outreach_draft',
+      entityId: result.durableJobId || prospectId,
+      extraMetadata: {
+        flow: result.flow,
+        channel: result.channel,
+        templateKey: result.templateKey,
+        enqueued: result.enqueued,
+        admissionId: result.admissionId,
       },
     });
     return result;

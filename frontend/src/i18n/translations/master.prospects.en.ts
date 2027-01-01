@@ -153,4 +153,27 @@ export const masterProspectsEn = {
   'master.prospects.aiResearch.rejectError': 'Could not dismiss this proposal.',
   'master.prospects.aiResearch.rejectSuccess': 'Proposal dismissed.',
   'master.prospects.aiResearch.nothingToApply': 'No applyable field changes are ready.',
+
+  'master.prospects.outreachDraft.sectionTitle': 'Assisted outreach draft',
+  'master.prospects.outreachDraft.sectionDescription':
+    'Generate draft copy for manual outreach. Nothing is sent automatically.',
+  'master.prospects.outreachDraft.channelLabel': 'Channel',
+  'master.prospects.outreachDraft.templateLabel': 'Template',
+  'master.prospects.outreachDraft.channel.email': 'Email',
+  'master.prospects.outreachDraft.channel.phone_script': 'Phone script',
+  'master.prospects.outreachDraft.channel.linkedin': 'LinkedIn message',
+  'master.prospects.outreachDraft.template.intro': 'Introduction',
+  'master.prospects.outreachDraft.template.follow_up': 'Follow-up',
+  'master.prospects.outreachDraft.template.meeting_request': 'Meeting request',
+  'master.prospects.outreachDraft.template.value_proposition': 'Value proposition',
+  'master.prospects.outreachDraft.requestButton': 'Generate draft',
+  'master.prospects.outreachDraft.requestSuccess': 'Outreach draft job queued for review.',
+  'master.prospects.outreachDraft.requestError': 'Could not queue outreach draft.',
+  'master.prospects.outreachDraft.noSendNotice':
+    'Drafts only: you must send messages manually outside SynqDrive.',
+  'master.prospects.aiResearch.outreachDraftTitle': 'AI outreach draft review',
+  'master.prospects.aiResearch.confirmLogActivity': 'Log draft to activity',
+  'master.prospects.aiResearch.confirmLogSuccess': 'Draft saved to prospect activity log.',
+  'master.prospects.aiResearch.subjectLabel': 'Subject',
+  'master.prospects.aiResearch.disclaimerLabel': 'Disclaimer',
 } as const;

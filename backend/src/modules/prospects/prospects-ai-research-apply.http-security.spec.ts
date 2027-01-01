@@ -12,6 +12,7 @@ import { ProspectsService } from './prospects.service';
 import {
   prospectsAiResearchApplyConfirmServiceProvider,
   prospectsAiResearchBatchAdmissionServiceProvider,
+  prospectsAiResearchOutreachDraftAdmissionServiceProvider,
         prospectsLeadScoreServiceProvider,
         prospectsLifecycleServiceProvider,
         prospectsCrmActivitiesTasksServiceProvider,
@@ -46,6 +47,7 @@ describe('ProspectsController — AI research apply HTTP security', () => {
         prospectsAiResearchApplyPreviewServiceProvider,
         prospectsAiResearchApplyConfirmServiceProvider,
   prospectsAiResearchBatchAdmissionServiceProvider,
+  prospectsAiResearchOutreachDraftAdmissionServiceProvider,
         { provide: PlatformPermissionService, useValue: platformPermissions },
         { provide: ProspectsService, useValue: {} },
         {

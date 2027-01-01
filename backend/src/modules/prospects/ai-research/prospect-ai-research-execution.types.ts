@@ -1,4 +1,16 @@
-import type { PrsAiResearchFlow } from './prospect-ai-research.constants';
+import type {
+  PrsAiOutreachChannel,
+  PrsAiOutreachTemplateKey,
+  PrsAiResearchFlow,
+} from './prospect-ai-research.constants';
+
+export type ProspectAiResearchOutreachDraftV1 = {
+  channel: PrsAiOutreachChannel;
+  templateKey: PrsAiOutreachTemplateKey;
+  subject: string | null;
+  body: string;
+  disclaimer: string | null;
+};
 
 /** Versioned structured proposal skeleton (persisted until U-P6-004 admission UI). */
 export type ProspectAiResearchProposalV1 = {
@@ -14,6 +26,7 @@ export type ProspectAiResearchProposalV1 = {
     rationale: string;
   }>;
   unresolvedFlags: string[];
+  outreachDraft?: ProspectAiResearchOutreachDraftV1;
 };
 
 export type ProspectAiResearchExecutionInput = {

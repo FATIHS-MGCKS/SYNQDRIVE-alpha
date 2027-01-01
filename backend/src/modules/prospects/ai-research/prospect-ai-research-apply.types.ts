@@ -1,5 +1,10 @@
-import type { ProspectAiResearchProposalV1 } from './prospect-ai-research-execution.types';
+import type {
+  ProspectAiResearchOutreachDraftV1,
+  ProspectAiResearchProposalV1,
+} from './prospect-ai-research-execution.types';
 import type { PrsAiResearchFlow } from './prospect-ai-research.constants';
+
+export type ProspectAiResearchApplyKind = 'prospect_fields' | 'outreach_activity_log';
 
 export type ProspectAiResearchJobSummaryDto = {
   id: string;
@@ -35,7 +40,9 @@ export type ProspectAiResearchApplyPreviewResponse = {
   lockVersion: number;
   proposalSummary: string;
   unresolvedFlags: string[];
+  applyKind: ProspectAiResearchApplyKind;
   fields: ProspectAiResearchApplyFieldDiff[];
+  outreachDraft: ProspectAiResearchOutreachDraftV1 | null;
   blockedCount: number;
   readyCount: number;
 };
@@ -45,9 +52,11 @@ export type ProspectAiResearchApplyConfirmResponse = {
   prospectId: string;
   status: 'COMPLETED';
   idempotencyKey: string;
+  applyKind: ProspectAiResearchApplyKind;
   appliedFieldKeys: string[];
   skippedFieldKeys: string[];
   blockedFieldKeys: string[];
+  loggedActivityId: string | null;
 };
 
 export type ProspectAiResearchRejectResponse = {

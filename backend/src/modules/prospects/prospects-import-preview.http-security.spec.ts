@@ -16,6 +16,7 @@ import { ProspectsResearchCsvImportPreviewService } from './prospects-research-c
 import {
   prospectsAiResearchApplyConfirmServiceProvider,
   prospectsAiResearchBatchAdmissionServiceProvider,
+  prospectsAiResearchOutreachDraftAdmissionServiceProvider,
         prospectsLeadScoreServiceProvider,
         prospectsLifecycleServiceProvider,
         prospectsCrmActivitiesTasksServiceProvider,
@@ -60,6 +61,7 @@ describe('ProspectsController — research CSV import preview HTTP security', ()
         prospectsAiResearchApplyPreviewServiceProvider,
         prospectsAiResearchApplyConfirmServiceProvider,
   prospectsAiResearchBatchAdmissionServiceProvider,
+  prospectsAiResearchOutreachDraftAdmissionServiceProvider,
         { provide: PlatformPermissionService, useValue: platformPermissions },
         { provide: ProspectsService, useValue: {} },
         {

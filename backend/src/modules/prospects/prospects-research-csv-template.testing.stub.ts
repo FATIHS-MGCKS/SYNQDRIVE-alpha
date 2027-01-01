@@ -7,6 +7,7 @@ import { ProspectAiResearchReviewService } from './ai-research/prospect-ai-resea
 import { ProspectAiResearchApplyPreviewService } from './ai-research/prospect-ai-research-apply-preview.service';
 import { ProspectAiResearchApplyConfirmService } from './ai-research/prospect-ai-research-apply-confirm.service';
 import { ProspectAiResearchBatchAdmissionService } from './ai-research/prospect-ai-research-batch-admission.service';
+import { ProspectAiResearchOutreachDraftAdmissionService } from './ai-research/prospect-ai-research-outreach-draft-admission.service';
 import { ProspectLeadScoreService } from './lead-score/prospect-lead-score.service';
 import { prospectLeadScoreServiceTestingStub } from './lead-score/prospect-lead-score.service.testing.stub';
 import { prospectsLifecycleServiceProvider } from './lifecycle/prospect-lifecycle.service.testing.stub';
@@ -132,6 +133,8 @@ export const prospectsAiResearchApplyPreviewServiceProvider = {
       proposalSummary: 'stub',
       unresolvedFlags: [],
       fields: [],
+      applyKind: 'prospect_fields' as const,
+      outreachDraft: null,
       blockedCount: 0,
       readyCount: 0,
     }),
@@ -147,9 +150,30 @@ export const prospectsAiResearchApplyConfirmServiceProvider = {
       prospectId: 'p-stub',
       status: 'COMPLETED' as const,
       idempotencyKey: 'idem-stub',
+      applyKind: 'prospect_fields' as const,
       appliedFieldKeys: [],
       skippedFieldKeys: [],
       blockedFieldKeys: [],
+      loggedActivityId: null,
+    }),
+  },
+};
+
+export const prospectsAiResearchOutreachDraftAdmissionServiceProvider = {
+  provide: ProspectAiResearchOutreachDraftAdmissionService,
+  useValue: {
+    admitOutreachDraft: async () => ({
+      admissionId: 'admit-stub',
+      prospectId: 'p-stub',
+      flow: 'G' as const,
+      channel: 'email' as const,
+      templateKey: 'intro' as const,
+      inputRevision: 'G-outreach:email:intro:lv0',
+      enqueued: true,
+      durableJobId: 'job-stub',
+      bullJobId: 'bull-stub',
+      budgetReservationToken: null,
+      estimatedReserveEurMicros: null,
     }),
   },
 };

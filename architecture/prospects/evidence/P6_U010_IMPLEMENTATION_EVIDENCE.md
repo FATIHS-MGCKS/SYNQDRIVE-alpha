@@ -6,8 +6,8 @@
 | Branch | `cursor/prs-u-p6-010-batch-admission-614f` |
 | Base (dispatch) | `main` @ `caac1f8a645a3cf6a331481f2700067e98376e96` (#2958 merge) |
 | Owner OP | PRS-OP-005 (batch max 25) |
-| PR | _pending_ |
-| Status | **IN_PROGRESS** (exact-head CI + distinct Grok 4.7 review) |
+| PR | [#2959](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2959) |
+| Status | **MERGED** ([#2959](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2959) merge `843a783de4a76caa1fd4597b7bf22d2965f7d61a`; certified substance HEAD `1bf2eb0758765154160d356166d96091e7e93f6c`) |
 | Scope tier | **37 paths** vs `main@caac1f8a` — **T0** (11) + **T1** (10) + **T2** (16); path-complete inventory below |
 
 ### Path-complete scope (live diff @ PR HEAD — CG-V1.5)

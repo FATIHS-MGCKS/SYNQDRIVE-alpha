@@ -153,4 +153,27 @@ export const masterProspectsNl = {
   'master.prospects.aiResearch.rejectError': 'Voorstel kon niet worden afgewezen.',
   'master.prospects.aiResearch.rejectSuccess': 'Voorstel afgewezen.',
   'master.prospects.aiResearch.nothingToApply': 'Geen toepasbare veldwijzigingen klaar.',
+
+  'master.prospects.outreachDraft.sectionTitle': 'Ondersteunde outreach-concept',
+  'master.prospects.outreachDraft.sectionDescription':
+    'Genereer concepttekst voor handmatige outreach. Er wordt niets automatisch verzonden.',
+  'master.prospects.outreachDraft.channelLabel': 'Kanaal',
+  'master.prospects.outreachDraft.templateLabel': 'Sjabloon',
+  'master.prospects.outreachDraft.channel.email': 'E-mail',
+  'master.prospects.outreachDraft.channel.phone_script': 'Telefoonscript',
+  'master.prospects.outreachDraft.channel.linkedin': 'LinkedIn-bericht',
+  'master.prospects.outreachDraft.template.intro': 'Introductie',
+  'master.prospects.outreachDraft.template.follow_up': 'Opvolging',
+  'master.prospects.outreachDraft.template.meeting_request': 'Afspraakverzoek',
+  'master.prospects.outreachDraft.template.value_proposition': 'Waardepropositie',
+  'master.prospects.outreachDraft.requestButton': 'Concept genereren',
+  'master.prospects.outreachDraft.requestSuccess': 'Outreach-concept in wachtrij voor beoordeling.',
+  'master.prospects.outreachDraft.requestError': 'Outreach-concept kon niet worden aangevraagd.',
+  'master.prospects.outreachDraft.noSendNotice':
+    'Alleen concepten: u moet berichten handmatig buiten SynqDrive verzenden.',
+  'master.prospects.aiResearch.outreachDraftTitle': 'Beoordeling AI-outreach-concept',
+  'master.prospects.aiResearch.confirmLogActivity': 'Concept in activiteit loggen',
+  'master.prospects.aiResearch.confirmLogSuccess': 'Concept opgeslagen in activiteitenlog van prospect.',
+  'master.prospects.aiResearch.subjectLabel': 'Onderwerp',
+  'master.prospects.aiResearch.disclaimerLabel': 'Disclaimer',
 } as const;

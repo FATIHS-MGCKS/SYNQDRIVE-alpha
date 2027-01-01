@@ -206,6 +206,21 @@ export interface ProspectAiResearchJobSummaryDto {
   finishedAt: string | null;
 }
 
+export type ProspectAiOutreachChannel = 'email' | 'phone_script' | 'linkedin';
+export type ProspectAiOutreachTemplateKey =
+  | 'intro'
+  | 'follow_up'
+  | 'meeting_request'
+  | 'value_proposition';
+
+export interface ProspectAiResearchOutreachDraftDto {
+  channel: ProspectAiOutreachChannel;
+  templateKey: ProspectAiOutreachTemplateKey;
+  subject: string | null;
+  body: string;
+  disclaimer: string | null;
+}
+
 export interface ProspectAiResearchJobDetailDto extends ProspectAiResearchJobSummaryDto {
   proposal: {
     schemaVersion: number;
@@ -220,7 +235,18 @@ export interface ProspectAiResearchJobDetailDto extends ProspectAiResearchJobSum
       rationale: string;
     }>;
     unresolvedFlags: string[];
+    outreachDraft?: ProspectAiResearchOutreachDraftDto;
   } | null;
+}
+
+export interface ProspectAiOutreachDraftStartResultDto {
+  admissionId: string;
+  prospectId: string;
+  flow: 'G';
+  channel: ProspectAiOutreachChannel;
+  templateKey: ProspectAiOutreachTemplateKey;
+  enqueued: boolean;
+  durableJobId: string;
 }
 
 export interface ProspectAiResearchApplyFieldDiff {
@@ -242,7 +268,9 @@ export interface ProspectAiResearchApplyPreviewDto {
   lockVersion: number;
   proposalSummary: string;
   unresolvedFlags: string[];
+  applyKind: 'prospect_fields' | 'outreach_activity_log';
   fields: ProspectAiResearchApplyFieldDiff[];
+  outreachDraft: ProspectAiResearchOutreachDraftDto | null;
   blockedCount: number;
   readyCount: number;
 }

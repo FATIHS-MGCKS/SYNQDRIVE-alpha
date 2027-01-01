@@ -153,4 +153,27 @@ export const masterProspectsIt = {
   'master.prospects.aiResearch.rejectError': 'Impossibile rifiutare la proposta.',
   'master.prospects.aiResearch.rejectSuccess': 'Proposta rifiutata.',
   'master.prospects.aiResearch.nothingToApply': 'Nessuna modifica applicabile pronta.',
+
+  'master.prospects.outreachDraft.sectionTitle': 'Bozza outreach assistita',
+  'master.prospects.outreachDraft.sectionDescription':
+    'Genera testo bozza per contatto manuale. Nulla viene inviato automaticamente.',
+  'master.prospects.outreachDraft.channelLabel': 'Canale',
+  'master.prospects.outreachDraft.templateLabel': 'Modello',
+  'master.prospects.outreachDraft.channel.email': 'E-mail',
+  'master.prospects.outreachDraft.channel.phone_script': 'Script telefonico',
+  'master.prospects.outreachDraft.channel.linkedin': 'Messaggio LinkedIn',
+  'master.prospects.outreachDraft.template.intro': 'Presentazione',
+  'master.prospects.outreachDraft.template.follow_up': 'Follow-up',
+  'master.prospects.outreachDraft.template.meeting_request': 'Richiesta riunione',
+  'master.prospects.outreachDraft.template.value_proposition': 'Proposta di valore',
+  'master.prospects.outreachDraft.requestButton': 'Genera bozza',
+  'master.prospects.outreachDraft.requestSuccess': 'Bozza outreach accodata per revisione.',
+  'master.prospects.outreachDraft.requestError': 'Impossibile accodare la bozza outreach.',
+  'master.prospects.outreachDraft.noSendNotice':
+    'Solo bozze: devi inviare i messaggi manualmente fuori da SynqDrive.',
+  'master.prospects.aiResearch.outreachDraftTitle': 'Revisione bozza outreach IA',
+  'master.prospects.aiResearch.confirmLogActivity': 'Registra bozza in attività',
+  'master.prospects.aiResearch.confirmLogSuccess': 'Bozza salvata nel registro attività del prospect.',
+  'master.prospects.aiResearch.subjectLabel': 'Oggetto',
+  'master.prospects.aiResearch.disclaimerLabel': 'Avvertenza',
 } as const;

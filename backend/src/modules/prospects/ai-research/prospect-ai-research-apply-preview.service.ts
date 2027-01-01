@@ -64,6 +64,41 @@ export class ProspectAiResearchApplyPreviewService {
       throw new NotFoundException({ code: 'PROSPECT_NOT_FOUND', message: 'Prospect not found' });
     }
 
+    if (job.flow === 'G') {
+      const draft = proposal.outreachDraft;
+      if (!draft?.body?.trim()) {
+        throw new ConflictException({
+          code: 'AI_RESEARCH_OUTREACH_DRAFT_INVALID',
+          message: 'Outreach draft proposal is missing body text',
+        });
+      }
+      const body = {
+        jobId,
+        prospectId: job.prospectId,
+        lockVersion: prospect.lockVersion,
+        proposalSummary: proposal.summary,
+        unresolvedFlags: proposal.unresolvedFlags,
+        applyKind: 'outreach_activity_log' as const,
+        fields: [] as ProspectAiResearchApplyPreviewResponse['fields'],
+        outreachDraft: draft,
+        blockedCount: 0,
+        readyCount: 1,
+      };
+      const revisionToken = createHash('sha256').update(stablePreviewPayload(body)).digest('hex');
+      const previewId = randomUUID();
+      const response: ProspectAiResearchApplyPreviewResponse = {
+        previewId,
+        revisionToken,
+        ...body,
+      };
+      this.previews.set(previewId, {
+        revisionToken,
+        expiresAt: Date.now() + PRS_AI_RESEARCH_APPLY_PREVIEW_TTL_MS,
+        response: body,
+      });
+      return response;
+    }
+
     const selected = new Set(
       (selectedFieldKeys?.length ? selectedFieldKeys : proposal.fieldProposals.map((f) => f.fieldKey))
         .map((k) => k.trim())
@@ -128,7 +163,9 @@ export class ProspectAiResearchApplyPreviewService {
       lockVersion: prospect.lockVersion,
       proposalSummary: proposal.summary,
       unresolvedFlags: proposal.unresolvedFlags,
+      applyKind: 'prospect_fields' as const,
       fields,
+      outreachDraft: null,
       blockedCount,
       readyCount,
     };

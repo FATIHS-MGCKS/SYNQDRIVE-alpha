@@ -153,4 +153,27 @@ export const masterProspectsEs = {
   'master.prospects.aiResearch.rejectError': 'No se pudo descartar la propuesta.',
   'master.prospects.aiResearch.rejectSuccess': 'Propuesta descartada.',
   'master.prospects.aiResearch.nothingToApply': 'No hay cambios aplicables listos.',
+
+  'master.prospects.outreachDraft.sectionTitle': 'Borrador de outreach asistido',
+  'master.prospects.outreachDraft.sectionDescription':
+    'Genere texto de borrador para contacto manual. No se envía nada automáticamente.',
+  'master.prospects.outreachDraft.channelLabel': 'Canal',
+  'master.prospects.outreachDraft.templateLabel': 'Plantilla',
+  'master.prospects.outreachDraft.channel.email': 'Correo electrónico',
+  'master.prospects.outreachDraft.channel.phone_script': 'Guion telefónico',
+  'master.prospects.outreachDraft.channel.linkedin': 'Mensaje de LinkedIn',
+  'master.prospects.outreachDraft.template.intro': 'Introducción',
+  'master.prospects.outreachDraft.template.follow_up': 'Seguimiento',
+  'master.prospects.outreachDraft.template.meeting_request': 'Solicitud de reunión',
+  'master.prospects.outreachDraft.template.value_proposition': 'Propuesta de valor',
+  'master.prospects.outreachDraft.requestButton': 'Generar borrador',
+  'master.prospects.outreachDraft.requestSuccess': 'Borrador de outreach en cola para revisión.',
+  'master.prospects.outreachDraft.requestError': 'No se pudo solicitar el borrador de outreach.',
+  'master.prospects.outreachDraft.noSendNotice':
+    'Solo borradores: debe enviar los mensajes manualmente fuera de SynqDrive.',
+  'master.prospects.aiResearch.outreachDraftTitle': 'Revisión de borrador de outreach con IA',
+  'master.prospects.aiResearch.confirmLogActivity': 'Registrar borrador en actividad',
+  'master.prospects.aiResearch.confirmLogSuccess': 'Borrador guardado en el registro de actividad del prospecto.',
+  'master.prospects.aiResearch.subjectLabel': 'Asunto',
+  'master.prospects.aiResearch.disclaimerLabel': 'Aviso',
 } as const;
