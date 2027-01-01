@@ -6,8 +6,18 @@
 | Branch | `cursor/prs-u-p7-001-conversion-saga-6a74` |
 | Base (Supervisor t57u) | `main` @ `7c841aced01b2cbaaa122f6906e0bfd38e49d4f6` |
 | Owner OD | PRS-OD-007 |
-| Status | **OPEN** — convert HTTP **fail-closed** (`501` / `raceSafetyGate: PENDING_SUPERVISOR_VERIFICATION`) until Supervisor verifies **S-P7-003** PG evidence on latest substance HEAD |
-| Latest substance HEAD | *(set on push — IR B-002 identity patch)* |
+| Status | **HOLD S-P7-004** — do **not** merge at HEAD until Step 2 (remove PRS org patch) after Organizations producer [#2963](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2963) merges. Convert HTTP stays **501**. |
+| Latest substance HEAD | `684a1df67219ba2e4ef9a749fb43c9477809e967` (+ docs pin `892bbc285`; rr4 PASS **superseded** by S-P7-004) |
+| Producer prerequisite | [#2963](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2963) @ `99b8ffae7` — Option A `createWithAdmin` persists `vatId` / `legalCompanyName` / `zip` |
+
+## Coordinator HOLD — S-P7-004 (Option A)
+
+| Step | Action | Status |
+|------|--------|--------|
+| 1 | Organizations producer PR — atomic identity on `createWithAdmin` | **OPEN** [#2963](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2963) |
+| 2 | #2962 — remove `applyConversionOrganizationIdentityPatch` + all direct `organization` writes from PRS; rebase `main`; fresh CI + Grok + §30.7 | **BLOCKED** on Step 1 merge |
+
+Interim `applyConversionOrganizationIdentityPatch` on branch `892bbc285` is **out of admitted consumer boundary** — retained only until Step 2.
 
 ## Scope summary
 
