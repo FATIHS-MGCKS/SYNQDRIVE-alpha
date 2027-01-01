@@ -105,6 +105,38 @@ describe('OrganizationsService — atomic MA onboarding', () => {
     );
   });
 
+  it('createWithAdmin persists legal identity fields when provided in orgData', async () => {
+    const tx = {
+      $executeRaw: jest.fn(),
+      organization: { create: jest.fn().mockResolvedValue({ id: orgId, companyName: 'Id Co' }) },
+      user: {
+        findUnique: jest.fn().mockResolvedValue(null),
+        create: jest.fn().mockResolvedValue({ id: adminId, email, name: 'Admin' }),
+      },
+      organizationMembership: { create: jest.fn().mockResolvedValue({ id: 'mem-1' }) },
+    };
+    prisma.$transaction.mockImplementation(async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx));
+
+    await service.createWithAdmin(
+      {
+        companyName: 'Id Co',
+        email: 'ops@id-co.test',
+        legalCompanyName: 'Id Co Legal GmbH',
+        vatId: 'DE999888777',
+        zip: '10115',
+      },
+      { name: 'A', email, password: 'Str0ng!Passw0rd' },
+    );
+
+    expect(tx.organization.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        legalCompanyName: 'Id Co Legal GmbH',
+        vatId: 'DE999888777',
+        zip: '10115',
+      }),
+    });
+  });
+
   it('rejects duplicate admin email inside createWithAdmin transaction', async () => {
     const tx = {
       $executeRaw: jest.fn(),

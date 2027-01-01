@@ -184,6 +184,12 @@ export class OrganizationsService {
     return org;
   }
 
+  private optionalOrgCreateString(value: unknown): string | undefined {
+    if (value === null || value === undefined) return undefined;
+    const trimmed = String(value).trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  }
+
   private buildOrganizationCreateInput(
     data: Record<string, unknown>,
   ): Prisma.OrganizationCreateInput {
@@ -200,6 +206,9 @@ export class OrganizationsService {
       city: data.city ? String(data.city) : undefined,
       country: data.country ? String(data.country) : undefined,
       website: data.website ? String(data.website) : undefined,
+      legalCompanyName: this.optionalOrgCreateString(data.legalCompanyName),
+      vatId: this.optionalOrgCreateString(data.vatId),
+      zip: this.optionalOrgCreateString(data.zip),
     };
   }
 
