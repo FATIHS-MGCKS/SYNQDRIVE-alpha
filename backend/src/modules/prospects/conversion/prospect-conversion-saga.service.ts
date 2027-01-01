@@ -9,9 +9,8 @@ import { randomUUID } from 'node:crypto';
 import type { OrganizationDuplicateCheckDto } from '@modules/organizations/dto/organization-duplicate-check.dto';
 import { PrismaService } from '@shared/database/prisma.service';
 import {
-  acquirePgAdvisorySessionLock64,
-  prospectConversionOrgCreateLockKey,
-  releasePgAdvisorySessionLock64,
+  acquirePgAdvisoryXactLock64,
+  prospectConversionGlobalOrgCreateLockKey,
 } from '@shared/database/pg-advisory-lock.util';
 import type { ProspectConversionOrganizationCreateHandoff } from './prospect-conversion.types';
 import { mapProspectToConversionOrganizationFields } from './prospect-conversion-field-mapping';
@@ -236,20 +235,24 @@ export class ProspectConversionSagaService {
       };
     }
 
-    const lockKey = prospectConversionOrgCreateLockKey(routeDecision.lockSeed);
-    await acquirePgAdvisorySessionLock64(this.prisma, lockKey);
-    try {
-      const recheck = await this.organizationsPort.duplicateCheck(
-        fieldMap.duplicateCheckInput as OrganizationDuplicateCheckDto,
-        {
-          actorUserId: input.initiatedByUserId,
-          idempotencyKey: input.conversionIdempotencyKey,
-        },
+    const duplicateCtx = {
+      actorUserId: input.initiatedByUserId,
+      idempotencyKey: input.conversionIdempotencyKey,
+    };
+    const duplicateDto = fieldMap.duplicateCheckInput as OrganizationDuplicateCheckDto;
+
+    return this.prisma.$transaction(async (tx) => {
+      await acquirePgAdvisoryXactLock64(tx, prospectConversionGlobalOrgCreateLockKey());
+
+      const recheck = await this.organizationsPort.duplicateCheckInTransaction(
+        tx,
+        duplicateDto,
+        duplicateCtx,
       );
       const reroute = routeProspectConversionDuplicateOutcome(recheck, input.prospectId);
 
       if (reroute.route === ProspectConversionRoute.LINK_EXISTING) {
-        await this.prisma.prospectConversionAttempt.update({
+        await tx.prospectConversionAttempt.update({
           where: { id: attemptId },
           data: {
             status: ProspectConversionAttemptStatus.LINK_PENDING,
@@ -259,11 +262,11 @@ export class ProspectConversionSagaService {
             duplicateCheckOutcome: recheck.outcome,
           },
         });
-        return { kind: 'linked', organizationId: reroute.organizationId, attemptId };
+        return { kind: 'linked' as const, organizationId: reroute.organizationId, attemptId };
       }
 
       if (reroute.route === ProspectConversionRoute.BLOCKED_MANUAL) {
-        await this.prisma.prospectConversionAttempt.update({
+        await tx.prospectConversionAttempt.update({
           where: { id: attemptId },
           data: {
             status: ProspectConversionAttemptStatus.FAILED,
@@ -273,7 +276,7 @@ export class ProspectConversionSagaService {
           },
         });
         return {
-          kind: 'blocked',
+          kind: 'blocked' as const,
           attemptId,
           errorCode: reroute.errorCode,
           reason: reroute.reason,
@@ -281,7 +284,7 @@ export class ProspectConversionSagaService {
       }
 
       if (!input.organizationCreateHandoff) {
-        await this.prisma.prospectConversionAttempt.update({
+        await tx.prospectConversionAttempt.update({
           where: { id: attemptId },
           data: {
             status: ProspectConversionAttemptStatus.ROUTED,
@@ -293,14 +296,14 @@ export class ProspectConversionSagaService {
           },
         });
         return {
-          kind: 'deferred',
+          kind: 'deferred' as const,
           attemptId,
-          errorCode: 'PRS_CONVERSION_ADMIN_HANDOFF_DEFERRED_P7_006',
-          reason: 'ADMIN_HANDOFF_DEFERRED_P7_006',
+          errorCode: 'PRS_CONVERSION_ADMIN_HANDOFF_DEFERRED_P7_006' as const,
+          reason: 'ADMIN_HANDOFF_DEFERRED_P7_006' as const,
         };
       }
 
-      await this.prisma.prospectConversionAttempt.update({
+      await tx.prospectConversionAttempt.update({
         where: { id: attemptId },
         data: {
           status: ProspectConversionAttemptStatus.CREATE_IN_PROGRESS,
@@ -316,7 +319,7 @@ export class ProspectConversionSagaService {
         { actorUserId: input.initiatedByUserId ?? null },
       );
 
-      await this.prisma.prospectConversionAttempt.update({
+      await tx.prospectConversionAttempt.update({
         where: { id: attemptId },
         data: {
           status: ProspectConversionAttemptStatus.SUCCEEDED,
@@ -325,9 +328,7 @@ export class ProspectConversionSagaService {
         },
       });
 
-      return { kind: 'created', organizationId: org.organization.id, attemptId };
-    } finally {
-      await releasePgAdvisorySessionLock64(this.prisma, lockKey);
-    }
+      return { kind: 'created' as const, organizationId: org.organization.id, attemptId };
+    });
   }
 }

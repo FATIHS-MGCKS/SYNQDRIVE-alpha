@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
+import { AuditService } from '@modules/activity-log/audit.service';
 import type { OrganizationDuplicateCheckDto } from '@modules/organizations/dto/organization-duplicate-check.dto';
 import { OrganizationsDuplicateCheckService } from '@modules/organizations/organizations-duplicate-check.service';
 import { OrganizationsService } from '@modules/organizations/organizations.service';
+import { PrismaService } from '@shared/database/prisma.service';
 import type {
   ProspectConversionOrganizationsCreateAdminInput,
   ProspectConversionOrganizationsDuplicateCheckContext,
@@ -17,6 +20,7 @@ export class ProspectConversionOrganizationsAdapter implements ProspectConversio
   constructor(
     private readonly duplicateCheckService: OrganizationsDuplicateCheckService,
     private readonly organizations: OrganizationsService,
+    private readonly audit: AuditService,
   ) {}
 
   duplicateCheck(
@@ -24,6 +28,21 @@ export class ProspectConversionOrganizationsAdapter implements ProspectConversio
     ctx?: ProspectConversionOrganizationsDuplicateCheckContext,
   ) {
     return this.duplicateCheckService.check(dto, {
+      actorUserId: ctx?.actorUserId ?? null,
+      idempotencyKey: ctx?.idempotencyKey ?? null,
+    });
+  }
+
+  duplicateCheckInTransaction(
+    tx: Prisma.TransactionClient,
+    dto: OrganizationDuplicateCheckDto,
+    ctx?: ProspectConversionOrganizationsDuplicateCheckContext,
+  ) {
+    const txScoped = new OrganizationsDuplicateCheckService(
+      tx as unknown as PrismaService,
+      this.audit,
+    );
+    return txScoped.check(dto, {
       actorUserId: ctx?.actorUserId ?? null,
       idempotencyKey: ctx?.idempotencyKey ?? null,
     });

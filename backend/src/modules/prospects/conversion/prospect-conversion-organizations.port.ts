@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import type { OrganizationDuplicateCheckDto } from '@modules/organizations/dto/organization-duplicate-check.dto';
 import type { OrganizationDuplicateCheckResult } from '@modules/organizations/organizations-duplicate-check.types';
 
@@ -13,6 +14,13 @@ export type ProspectConversionOrganizationsCreateAdminInput = {
 
 export interface ProspectConversionOrganizationsPort {
   duplicateCheck(
+    dto: OrganizationDuplicateCheckDto,
+    ctx?: ProspectConversionOrganizationsDuplicateCheckContext,
+  ): Promise<OrganizationDuplicateCheckResult>;
+
+  /** Same-connection recheck inside an interactive Prisma transaction (advisory xact lock). */
+  duplicateCheckInTransaction(
+    tx: Prisma.TransactionClient,
     dto: OrganizationDuplicateCheckDto,
     ctx?: ProspectConversionOrganizationsDuplicateCheckContext,
   ): Promise<OrganizationDuplicateCheckResult>;

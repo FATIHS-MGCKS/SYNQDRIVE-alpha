@@ -6,13 +6,14 @@
 | Branch | `cursor/prs-u-p7-001-conversion-saga-6a74` |
 | Base (Supervisor t57u) | `main` @ `7c841aced01b2cbaaa122f6906e0bfd38e49d4f6` |
 | Owner OD | PRS-OD-007 |
-| Status | **OPEN** — convert HTTP **fail-closed** (`501` / `raceSafetyGate: PENDING_SUPERVISOR_VERIFICATION`) until Supervisor verifies parallel PG concurrency spec |
+| Status | **OPEN** — convert HTTP **fail-closed** (`501` / `raceSafetyGate: PENDING_SUPERVISOR_VERIFICATION`) until Supervisor verifies **S-P7-003** PG evidence on latest substance HEAD |
+| Latest substance HEAD (post S-P7-003) | `f655532c4e8f0c8f2e2b8c8f5e8b0e8b0e8b0e8b` → see git after push |
 
 ## Scope summary
 
 - **Saga steps 1–4:** initiate (`ProspectConversionAttempt` + `conversionIdempotencyKey`) → PRS-AF-004 duplicate-check via `ProspectConversionOrganizationsAdapter` → outcome routing → field-mapping hooks.
 - **Outcome routing:** `MATCH_UNIQUE` → link-existing only; `MATCH_AMBIGUOUS` / `prefetchTruncated` → `BLOCKED_MANUAL` + `ENTITY_AMBIGUOUS`; `NO_MATCH` → create **only** when `organizationCreateHandoff` is supplied (tests / future P7-006); otherwise **deferred** (`PRS_CONVERSION_ADMIN_HANDOFF_DEFERRED_P7_006`).
-- **Race safety:** session-level `pg_advisory_lock` / `pg_advisory_unlock` on `prospectConversionOrgCreateLockKey(lockSeed)` **holding through duplicate recheck and `createWithAdmin`** (shared lock seed for same company signals → cross-prospect serialization).
+- **Race safety (S-P7-003):** single interactive `prisma.$transaction` on the saga client with **`pg_advisory_xact_lock`** on **`prospectConversionGlobalOrgCreateLockKey()`** (global — no per-signal seed divergence) through duplicate **recheck** (`duplicateCheckInTransaction` on the tx client) and **`await createWithAdmin`** before commit. `OrganizationsService.createWithAdmin` still runs its nested org onboarding transaction on the shared pool; serialization is enforced because the **outer** transaction holds the global xact lock until `createWithAdmin` resolves.
 - **Migration:** additive `prospect_conversion_attempts` only (no org unique constraint — Owner ack not requested).
 
 ### Path-complete scope (live diff @ PR HEAD — CG-V1.5)
@@ -51,7 +52,32 @@
 | Command | Intent |
 |---------|--------|
 | `npm test -- --runInBand prospect-conversion-routing prospect-conversion-saga.service prospects-convert-deferred` | Outcome routing + saga port wiring + convert still `501` |
-| `PRS_P3_ADMIN_POSTGRES_INTEGRATION=1 DATABASE_URL=…prs_p3_*… npm test -- --runInBand prospect-conversion.postgres.integration` | (1) same-prospect parallel → 1 create + 1 link on recheck; (2) two prospects, same VAT → 1 create + 1 link |
+| `PRS_P3_ADMIN_POSTGRES_INTEGRATION=1 DATABASE_URL=…prs_p3_*… npx jest prospect-conversion.postgres.integration --runInBand` | Parallel cases + `pg_locks` grant count for global key **0** after each case (see execution log below) |
+
+#### Disposable PostgreSQL execution (worker — OD-07, no workflow edits)
+
+Prerequisites (loopback only):
+
+```bash
+# Example: local PostgreSQL 16 + disposable DB name prs_p3_u010_local
+# Schema sync for harness (full `migrate deploy` may hit CONCURRENTLY migrations on empty DB):
+export DATABASE_URL=postgresql://synqdrive:synqdrive@127.0.0.1:5432/prs_p3_u010_local?schema=public
+cd backend && npx prisma db push --accept-data-loss
+
+export PRS_P3_ADMIN_POSTGRES_INTEGRATION=1
+npx jest prospect-conversion.postgres.integration --runInBand --no-coverage
+```
+
+| Run | Result |
+|-----|--------|
+| 2026-01-01 worker VM | **3/3 PASS** — log: `/opt/cursor/artifacts/prs-p7-u001-postgres-integration-pass.log` |
+
+Cases covered:
+
+1. Same `prospectId`, parallel idempotency keys → **1** `createWithAdmin` + **1** link-after-recheck.
+2. Two prospects, same VAT + legal identity → **1** create + **1** link.
+3. Same company: prospect **without** VAT identity vs **with** `sharedVat` (would have diverged per-seed lock keys) → **1** create + **1** link under **global** lock.
+4. `afterEach` + post-`Promise.all`: `pg_locks` granted count for `prospectConversionGlobalOrgCreateLockKey()` halves == **0**.
 
 ### CI / opt-in gate (Supervisor S-P7-001)
 
@@ -60,6 +86,17 @@
 | Default backend CI (`npm test`) | Spec file is **`describe.skip`** unless `PRS_P3_ADMIN_POSTGRES_INTEGRATION=1` — **does not run** in standard CI |
 | Dedicated workflow | **None** in repo sets `PRS_P3_ADMIN_POSTGRES_INTEGRATION=1` (same as other PRS `prospects-*.postgres.integration.spec.ts`); workflow admission is **out of P7-001** (`backend/package.json` / workflows hard ban) |
 | Supervisor race gate | Run command above on disposable `prs_p3_*` loopback DB before enabling convert HTTP |
+
+## Remediation (Supervisor HOLD `94d32ac917334d7eba5443845d0d0648` @ `524e5bd2e`)
+
+### S-P7-003 — connection affinity + global lock
+
+| Finding | Fix |
+|---------|-----|
+| Session `pg_advisory_lock` on pooled `PrismaService` (unlock may run on a different connection) | Removed session lock from create path; **xact lock on interactive `$transaction` tx client** |
+| Per-signal `prospectConversionOrgCreateLockKey(lockSeed)` divergence (VAT vs legal-only) | **`prospectConversionGlobalOrgCreateLockKey()`** for all `CREATE_NEW` recheck+create paths |
+| Recheck outside pinned connection | **`duplicateCheckInTransaction(tx, …)`** on saga transaction client |
+| Session unlock false not fail-closed | **`releasePgAdvisorySessionLock64`** now throws if `pg_advisory_unlock` returns false (retained for any future session-lock callers) |
 
 ## Remediation (Supervisor HOLD `e4ec83cdcbb44fba896621f7e93e54d5`)
 

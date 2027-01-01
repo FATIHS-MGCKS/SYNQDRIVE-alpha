@@ -36,16 +36,23 @@ describe('ProspectConversionSagaService', () => {
     findFirst: jest.fn(),
   };
 
+  const txClient = {
+    prospectConversionAttempt,
+    $executeRaw: jest.fn().mockResolvedValue(undefined),
+  };
+
   const prisma = {
     prospect: { findFirst: jest.fn() },
     prospectConversionAttempt,
     $executeRaw: jest.fn().mockResolvedValue(undefined),
+    $transaction: jest.fn(async (fn: (tx: typeof txClient) => Promise<unknown>) => fn(txClient)),
   };
 
   beforeEach(async () => {
     jest.clearAllMocks();
     orgPort = {
       duplicateCheck: jest.fn(),
+      duplicateCheckInTransaction: jest.fn(),
       createWithAdmin: jest.fn(),
     };
 
@@ -137,6 +144,7 @@ describe('ProspectConversionSagaService', () => {
 
   it('NO_MATCH without admin handoff defers create (P7-006)', async () => {
     orgPort.duplicateCheck.mockResolvedValue(noMatchDuplicate);
+    orgPort.duplicateCheckInTransaction.mockResolvedValue(noMatchDuplicate);
 
     const steps = await service.runSteps1Through4({
       prospectId,
@@ -156,8 +164,9 @@ describe('ProspectConversionSagaService', () => {
     });
   });
 
-  it('NO_MATCH with explicit handoff uses createWithAdmin inside session lock', async () => {
+  it('NO_MATCH with explicit handoff uses createWithAdmin inside xact lock transaction', async () => {
     orgPort.duplicateCheck.mockResolvedValue(noMatchDuplicate);
+    orgPort.duplicateCheckInTransaction.mockResolvedValue(noMatchDuplicate);
     orgPort.createWithAdmin.mockResolvedValue({ organization: { id: 'new-org' } });
 
     const steps = await service.runSteps1Through4({
@@ -180,7 +189,9 @@ describe('ProspectConversionSagaService', () => {
     );
 
     expect(orgPort.createWithAdmin).toHaveBeenCalledTimes(1);
-    expect(prisma.$executeRaw).toHaveBeenCalled();
+    expect(orgPort.duplicateCheckInTransaction).toHaveBeenCalledTimes(1);
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    expect(txClient.$executeRaw).toHaveBeenCalled();
     expect(resolved).toEqual({
       kind: 'created',
       organizationId: 'new-org',

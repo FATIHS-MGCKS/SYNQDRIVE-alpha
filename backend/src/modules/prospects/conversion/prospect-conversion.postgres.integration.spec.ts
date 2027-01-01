@@ -1,13 +1,10 @@
 /**
- * PRS-U-P7-001 — conversion saga session advisory lock + concurrent create guard.
+ * PRS-U-P7-001 — conversion saga global xact lock + concurrent create guard.
  *
- * Opt-in (same gate as other PRS disposable PG specs — not in default `npm test`):
+ * Opt-in (not in default `npm test` — no workflow sets this flag per OD-07):
  *   PRS_P3_ADMIN_POSTGRES_INTEGRATION=1 \
  *   DATABASE_URL=postgresql://synqdrive:synqdrive@127.0.0.1:5432/prs_p3_u010_local?schema=public \
  *   npx jest prospect-conversion.postgres.integration --runInBand
- *
- * CI: no workflow sets `PRS_P3_ADMIN_POSTGRES_INTEGRATION=1` today (see P7_U001 evidence);
- * Supervisor race gate runs this spec manually / via future PRS PG workflow admission.
  */
 import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
@@ -15,6 +12,10 @@ import { BusinessType, PrismaClient, ProspectStatus } from '@prisma/client';
 import { AuditService } from '@modules/activity-log/audit.service';
 import { OrganizationsDuplicateCheckService } from '@modules/organizations/organizations-duplicate-check.service';
 import { PrismaService } from '@shared/database/prisma.service';
+import {
+  pgAdvisoryLockKeysFromSeed,
+  prospectConversionGlobalOrgCreateLockKey,
+} from '@shared/database/pg-advisory-lock.util';
 import {
   assertProspectsDisposablePg,
   isProspectsP3PostgresIntegrationEnabled,
@@ -38,6 +39,19 @@ function pgTestAdminHandoff(): ProspectConversionOrganizationCreateHandoff {
   };
 }
 
+async function countGrantedGlobalConversionLocks(prisma: PrismaClient): Promise<number> {
+  const [k1, k2] = pgAdvisoryLockKeysFromSeed(prospectConversionGlobalOrgCreateLockKey());
+  const rows = await prisma.$queryRaw<{ count: bigint }[]>`
+    SELECT count(*)::bigint AS count
+    FROM pg_locks
+    WHERE locktype = 'advisory'
+      AND granted = true
+      AND classid = (${k1})::int
+      AND objid = (${k2})::int
+  `;
+  return Number(rows[0]?.count ?? 0);
+}
+
 describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL)', () => {
   jest.setTimeout(120_000);
 
@@ -50,6 +64,7 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
   const prospectIds: string[] = [];
   const orgIds: string[] = [];
   const sharedVat = 'DEPARALLEL001';
+  const sharedLegal = 'parallel-test-legal';
 
   beforeAll(async () => {
     assertProspectsDisposablePg();
@@ -64,18 +79,23 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
 
     orgPort = {
       duplicateCheck: (dto, ctx) => duplicateCheck.check(dto, ctx),
+      duplicateCheckInTransaction: (tx, dto, ctx) => {
+        const txScoped = new OrganizationsDuplicateCheckService(
+          tx as unknown as PrismaService,
+          audit,
+        );
+        return txScoped.check(dto, ctx);
+      },
       createWithAdmin: jest.fn().mockImplementation(async (input) => {
         createInvocations += 1;
         await new Promise((resolve) => setTimeout(resolve, 250));
-        const vatId =
-          (input.orgData.vatId as string | undefined) ??
-          (input.orgData.vatIdNormalized as string | undefined) ??
-          sharedVat;
+        const vatId = (input.orgData.vatId as string | undefined) ?? sharedVat;
         const org = await prisma.organization.create({
           data: {
             companyName: (input.orgData.companyName as string) ?? `Parallel Org ${createInvocations}`,
             businessType: 'RENTAL',
             vatId,
+            legalCompanyName: (input.orgData.legalCompanyName as string | undefined) ?? sharedLegal,
           },
         });
         orgIds.push(org.id);
@@ -108,6 +128,7 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
     if (orgIds.length) {
       await prisma.organization.deleteMany({ where: { id: { in: orgIds.splice(0) } } });
     }
+    expect(await countGrantedGlobalConversionLocks(prisma)).toBe(0);
   });
 
   const runConversion = async (prospectId: string, idempotencyKey: string) => {
@@ -136,7 +157,7 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
         companyIdentity: {
           create: {
             vatIdNormalized: sharedVat,
-            legalNameNormalized: 'parallel-test',
+            legalNameNormalized: sharedLegal,
           },
         },
       },
@@ -147,6 +168,7 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
       runConversion(prospect.id, 'idem-a'),
       runConversion(prospect.id, 'idem-b'),
     ]);
+    expect(await countGrantedGlobalConversionLocks(prisma)).toBe(0);
 
     const outcomes = [first, second];
     const created = outcomes.filter((o) => o.kind === 'created');
@@ -168,7 +190,7 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
           companyIdentity: {
             create: {
               vatIdNormalized: sharedVat,
-              legalNameNormalized: 'parallel-test',
+              legalNameNormalized: sharedLegal,
             },
           },
         },
@@ -181,11 +203,54 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
       runConversion(prospectA.id, `idem-a-${ts}`),
       runConversion(prospectB.id, `idem-b-${ts}`),
     ]);
+    expect(await countGrantedGlobalConversionLocks(prisma)).toBe(0);
 
     expect(createInvocations).toBe(1);
     const created = [first, second].filter((o) => o.kind === 'created');
     const linked = [first, second].filter((o) => o.kind === 'linked');
     expect(created).toHaveLength(1);
     expect(linked).toHaveLength(1);
+  });
+
+  it('serializes VAT vs legal-only identity paths (divergent per-seed keys, global lock)', async () => {
+    const ts = Date.now();
+    const legalOnly = await prisma.prospect.create({
+      data: {
+        companyName: `PG Legal Only ${ts}`,
+        businessType: BusinessType.RENTAL,
+        status: ProspectStatus.QUALIFIED,
+        website: 'https://divergent-lock.example',
+        companyIdentity: {
+          create: {
+            legalNameNormalized: sharedLegal,
+            domainNormalized: 'divergent-lock.example',
+          },
+        },
+      },
+    });
+    const withVat = await prisma.prospect.create({
+      data: {
+        companyName: `PG With VAT ${ts}`,
+        businessType: BusinessType.RENTAL,
+        status: ProspectStatus.QUALIFIED,
+        companyIdentity: {
+          create: {
+            vatIdNormalized: sharedVat,
+            legalNameNormalized: sharedLegal,
+          },
+        },
+      },
+    });
+    prospectIds.push(legalOnly.id, withVat.id);
+
+    const [a, b] = await Promise.all([
+      runConversion(legalOnly.id, `idem-legal-${ts}`),
+      runConversion(withVat.id, `idem-vat-${ts}`),
+    ]);
+    expect(await countGrantedGlobalConversionLocks(prisma)).toBe(0);
+
+    expect(createInvocations).toBe(1);
+    expect([a, b].filter((o) => o.kind === 'created')).toHaveLength(1);
+    expect([a, b].filter((o) => o.kind === 'linked')).toHaveLength(1);
   });
 });
