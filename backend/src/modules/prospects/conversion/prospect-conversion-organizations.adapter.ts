@@ -15,7 +15,7 @@ import type {
 @Injectable()
 export class ProspectConversionOrganizationsAdapter implements ProspectConversionOrganizationsPort {
   constructor(
-    private readonly duplicateCheck: OrganizationsDuplicateCheckService,
+    private readonly duplicateCheckService: OrganizationsDuplicateCheckService,
     private readonly organizations: OrganizationsService,
   ) {}
 
@@ -23,7 +23,7 @@ export class ProspectConversionOrganizationsAdapter implements ProspectConversio
     dto: OrganizationDuplicateCheckDto,
     ctx?: ProspectConversionOrganizationsDuplicateCheckContext,
   ) {
-    return this.duplicateCheck.check(dto, {
+    return this.duplicateCheckService.check(dto, {
       actorUserId: ctx?.actorUserId ?? null,
       idempotencyKey: ctx?.idempotencyKey ?? null,
     });
