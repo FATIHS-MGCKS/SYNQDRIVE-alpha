@@ -7,6 +7,7 @@ export type OrganizationDuplicateCheckOutcome =
 
 export type OrganizationDuplicateMatchKind =
   | 'vat'
+  | 'tax_id'
   | 'legal_name_with_contact'
   | 'legal_name'
   | 'domain_with_legal_name'

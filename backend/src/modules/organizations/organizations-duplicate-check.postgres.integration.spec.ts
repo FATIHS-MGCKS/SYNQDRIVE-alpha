@@ -108,6 +108,32 @@ describePg('OrganizationsDuplicateCheckService (disposable PostgreSQL)', () => {
     expect(result.outcome).toBe('NO_MATCH');
   });
 
+  it('companyName-only stored org is not NO_MATCH on legal name collision', async () => {
+    const displayName = 'Prefetch Fallback GmbH';
+    await seedOrg({
+      companyName: displayName,
+      legalCompanyName: undefined,
+    });
+    const result = await service.check({ legalCompanyName: displayName });
+    expect(result.outcome).toBe('MATCH_AMBIGUOUS');
+    expect(result.candidates.some((c) => c.matchKinds.includes('legal_name'))).toBe(true);
+  });
+
+  it('taxId-only request never MATCH_UNIQUE', async () => {
+    await seedOrg({
+      companyName: 'Tax Only Org',
+      vatId: undefined,
+    });
+    const taxOnly = await prisma.organization.update({
+      where: { id: orgIds[orgIds.length - 1] },
+      data: { taxId: '12/345/67890', vatId: null },
+    });
+    const result = await service.check({ taxId: '12/345/67890' });
+    expect(result.outcome).toBe('MATCH_AMBIGUOUS');
+    expect(result.candidates.some((c) => c.organizationId === taxOnly.id)).toBe(true);
+    expect(result.candidates.every((c) => !c.matchKinds.includes('vat'))).toBe(true);
+  });
+
   it('includes SUSPENDED organizations', async () => {
     await seedOrg({
       companyName: 'Suspended VAT',

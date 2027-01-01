@@ -96,7 +96,7 @@ export class OrganizationsDuplicateCheckService {
       email: row.email,
       phone: row.phone,
       vatId: row.vatId,
-      taxId: row.taxId ?? row.taxNumber,
+      taxId: row.taxId ?? row.taxNumber ?? null,
       country: row.country,
       address: {
         street: row.address,
@@ -121,6 +121,8 @@ export class OrganizationsDuplicateCheckService {
     const orClauses: Prisma.OrganizationWhereInput[] = [];
     if (incoming.vatIdNormalized) {
       orClauses.push({ vatId: { not: null } });
+    }
+    if (incoming.taxIdNormalized) {
       orClauses.push({ taxId: { not: null } });
       orClauses.push({ taxNumber: { not: null } });
     }
@@ -129,7 +131,8 @@ export class OrganizationsDuplicateCheckService {
       orClauses.push({ email: { not: null } });
     }
     if (incoming.legalNameNormalized) {
-      orClauses.push({ legalCompanyName: { not: null } });
+      // Include rows where legal name matching uses companyName fallback (legalCompanyName null).
+      orClauses.push({ companyName: { not: '' } });
     }
     if (incoming.phoneE164Normalized) {
       orClauses.push({ phone: { not: null } });

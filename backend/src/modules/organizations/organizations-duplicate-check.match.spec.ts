@@ -3,20 +3,22 @@ import {
   isOrganizationDuplicateStrongMatch,
 } from './organizations-duplicate-check.match';
 import type { OrganizationDuplicateMatchCandidate } from './organizations-duplicate-check.match';
+import type { OrganizationDuplicateCheckNormalizedSignals } from './utils/organizations-entity-resolution-normalize';
 
 const checkId = '00000000-0000-4000-8000-000000000001';
 
-const baseSignals = {
+const baseSignals: OrganizationDuplicateCheckNormalizedSignals = {
   legalNameNormalized: 'muster autovermietung',
   domainNormalized: 'muster-rent.example',
   phoneE164Normalized: '+49301234567',
-  vatIdNormalized: null as string | null,
+  vatIdNormalized: null,
+  taxIdNormalized: null,
   addressNormalized: 'hauptstr 1|10115|berlin|DE',
 };
 
 function candidate(
   id: string,
-  signals: typeof baseSignals,
+  signals: OrganizationDuplicateCheckNormalizedSignals,
 ): OrganizationDuplicateMatchCandidate {
   return {
     organizationId: id,
@@ -88,6 +90,24 @@ describe('organizations duplicate-check matching', () => {
     );
     expect(result.outcome).toBe('NO_MATCH');
     expect(result.candidates).toHaveLength(0);
+  });
+
+  it('taxId-only match is weak and never MATCH_UNIQUE', () => {
+    const result = classifyOrganizationDuplicateCheck(
+      { taxId: '12/345/67890' },
+      [
+        candidate('org-tax', {
+          ...baseSignals,
+          legalNameNormalized: null,
+          domainNormalized: null,
+          taxIdNormalized: '1234567890',
+        }),
+      ],
+      checkId,
+    );
+    expect(result.outcome).toBe('MATCH_AMBIGUOUS');
+    expect(result.candidates[0]?.matchKinds).toEqual(['tax_id']);
+    expect(result.candidates[0]?.scoreBand).toBe('weak');
   });
 
   it('includes checkId in result', () => {

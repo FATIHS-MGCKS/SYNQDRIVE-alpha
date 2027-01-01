@@ -38,6 +38,10 @@ function scoreCandidate(
     kinds.push('vat');
   }
 
+  if (signalsEqual(incoming.taxIdNormalized, c.taxIdNormalized)) {
+    kinds.push('tax_id');
+  }
+
   const legalMatch = signalsEqual(incoming.legalNameNormalized, c.legalNameNormalized);
   const domainMatch = signalsEqual(incoming.domainNormalized, c.domainNormalized);
   const phoneMatch = signalsEqual(incoming.phoneE164Normalized, c.phoneE164Normalized);

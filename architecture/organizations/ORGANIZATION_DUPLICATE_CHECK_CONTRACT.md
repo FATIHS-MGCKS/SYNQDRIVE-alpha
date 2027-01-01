@@ -41,11 +41,16 @@
 
 | Priority | Rule | Band |
 |----------|------|------|
-| 1 | Normalized `vatId` exact match (non-empty) | strong |
+| 1 | Normalized **`vatId` field** exact match (non-empty) | strong |
 | 2 | Normalized legal name + (domain OR E.164 OR address key) | strong |
 | 3 | Registrable domain + legal name | strong |
 | 4 | Legal name only | **weak** — never `MATCH_UNIQUE` alone |
 | 5 | Domain only without legal name | **weak** — ambiguous |
+| 6 | `taxId` / national tax number only | **weak** — never `MATCH_UNIQUE`; does not participate in `vat` strong match |
+
+**Normalization:** `vatIdNormalized` is derived from request/candidate **`vatId` only**. `taxIdNormalized` is derived from request **`taxId`** or candidate **`taxId` / `taxNumber`** — never folded into VAT.
+
+**Prefetch:** Legal-name signals prefetch org rows with non-empty `companyName` so `legalCompanyName=null` rows (canonical `createWithAdmin`) remain scorable.
 
 ## Response
 
@@ -63,6 +68,7 @@ interface OrganizationDuplicateCheckResult {
     domainNormalized: string | null;
     phoneE164Normalized: string | null;
     vatIdNormalized: string | null;
+    taxIdNormalized: string | null;
     addressNormalized: string | null;
   };
   candidates: Array<{

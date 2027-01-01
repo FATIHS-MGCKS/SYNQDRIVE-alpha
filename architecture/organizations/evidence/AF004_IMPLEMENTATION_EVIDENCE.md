@@ -23,6 +23,13 @@
 | `hardcoded-copy-inventory.json` absent from diff | PASS |
 | No org create on duplicate-check path (unit assertion) | PASS |
 
+## Grok 4.7 rr1 remediation (HEAD after `1fce66364`)
+
+| Finding | Fix |
+|---------|-----|
+| IR-AF004-B-001 | Legal-name prefetch uses `companyName: { not: '' }` so companyName-only orgs score; service + postgres tests |
+| IR-AF004-B-002 | `vatIdNormalized` from `vatId` only; separate weak `tax_id` match kind; contract updated |
+
 ## Tests
 
 | Suite | Purpose |

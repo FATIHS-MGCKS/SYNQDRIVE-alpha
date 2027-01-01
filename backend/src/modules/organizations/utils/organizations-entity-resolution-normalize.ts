@@ -64,7 +64,10 @@ export type OrganizationDuplicateCheckNormalizedSignals = {
   legalNameNormalized: string | null;
   domainNormalized: string | null;
   phoneE164Normalized: string | null;
+  /** Strong match signal — `vatId` field only (not taxId). */
   vatIdNormalized: string | null;
+  /** Weak match signal — national tax identifiers (`taxId` / org `taxNumber` on candidates). */
+  taxIdNormalized: string | null;
   addressNormalized: string | null;
 };
 
@@ -180,6 +183,11 @@ export function normalizeOrganizationVatId(value: string | null | undefined): st
   return alnum || null;
 }
 
+/** Same deterministic strip as VAT; used for weak tax-id matching only. */
+export function normalizeOrganizationTaxId(value: string | null | undefined): string | null {
+  return normalizeOrganizationVatId(value);
+}
+
 export function normalizeOrganizationAddressKey(
   address: OrganizationDuplicateCheckAddressInput | null | undefined,
 ): string | null {
@@ -211,12 +219,12 @@ export function normalizeOrganizationDuplicateCheckSignals(
   const country = input.country ?? input.address?.country ?? null;
   const domainSource =
     input.websiteUrl?.trim() ? input.websiteUrl : domainFromEmail(input.email);
-  const vatSource = input.vatId?.trim() ? input.vatId : input.taxId;
   return {
     legalNameNormalized: normalizeOrganizationLegalName(legalSource),
     domainNormalized: normalizeOrganizationRegistrableDomain(domainSource),
     phoneE164Normalized: normalizeOrganizationPhoneE164(input.phone, country),
-    vatIdNormalized: normalizeOrganizationVatId(vatSource),
+    vatIdNormalized: normalizeOrganizationVatId(input.vatId),
+    taxIdNormalized: normalizeOrganizationTaxId(input.taxId),
     addressNormalized: normalizeOrganizationAddressKey(input.address),
   };
 }

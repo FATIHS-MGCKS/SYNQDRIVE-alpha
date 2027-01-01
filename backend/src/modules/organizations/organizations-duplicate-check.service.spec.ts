@@ -33,6 +33,62 @@ describe('OrganizationsDuplicateCheckService', () => {
     expect(transaction).not.toHaveBeenCalled();
   });
 
+  it('taxId-only collision is MATCH_AMBIGUOUS (not strong VAT)', async () => {
+    findMany.mockResolvedValue([
+      {
+        id: 'org-tax',
+        companyName: 'Tax Co',
+        legalCompanyName: null,
+        status: OrganizationStatus.ACTIVE,
+        website: null,
+        email: null,
+        phone: null,
+        vatId: null,
+        taxId: '12/345/67890',
+        taxNumber: null,
+        country: 'DE',
+        address: null,
+        city: null,
+        zip: null,
+      },
+    ]);
+    const result = await service.check({ taxId: '12/345/67890' });
+    expect(result.outcome).toBe('MATCH_AMBIGUOUS');
+    expect(result.candidates[0]?.matchKinds).toContain('tax_id');
+    expect(result.candidates[0]?.matchKinds).not.toContain('vat');
+  });
+
+  it('loads companyName-only org for legal-name signal (legalCompanyName null)', async () => {
+    findMany.mockResolvedValue([
+      {
+        id: 'org-cn',
+        companyName: 'Muster Autovermietung GmbH',
+        legalCompanyName: null,
+        status: OrganizationStatus.ACTIVE,
+        website: null,
+        email: null,
+        phone: null,
+        vatId: null,
+        taxId: null,
+        taxNumber: null,
+        country: 'DE',
+        address: null,
+        city: null,
+        zip: null,
+      },
+    ]);
+    const result = await service.check({ companyName: 'Muster Autovermietung GmbH' });
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          OR: expect.arrayContaining([{ companyName: { not: '' } }]),
+        }),
+      }),
+    );
+    expect(result.outcome).not.toBe('NO_MATCH');
+    expect(result.candidates.length).toBeGreaterThanOrEqual(1);
+  });
+
   it('records structured audit on check', async () => {
     findMany.mockResolvedValue([
       {
