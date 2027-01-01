@@ -6,9 +6,9 @@
 | Branch | `cursor/prs-u-p6-011-assisted-drafts-e223` |
 | Base (dispatch) | `main` @ `843a783de4a76caa1fd4597b7bf22d2965f7d61a` (#2959 merge) |
 | Owner OD | PRS-OD-010 (assisted drafts, no send) |
-| PR | _pending_ |
-| Status | **IN_PROGRESS** (exact-head CI + distinct Grok 4.7 review) |
-| Scope tier | **58 paths** vs `main@843a783d` — **T0** (28) + **T1** (10) + **T2** (20); path-complete inventory below |
+| PR | [#2960](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2960) |
+| Status | **IN_PROGRESS** (exact-head CI + distinct Grok 4.7 review; t570u inventory restore) |
+| Scope tier | **59 paths** vs `main@843a783d` — **T0** (31) + **T1** (10) + **T2** (18); path-complete inventory below |
 
 ### Path-complete scope (live diff @ PR HEAD — CG-V1.5)
 
@@ -56,9 +56,39 @@
 | **T1** | 40 | `architecture/prospects/evidence/P6_U010_IMPLEMENTATION_EVIDENCE.md` |
 | **T1** | 41 | `architecture/prospects/evidence/P6_U011_IMPLEMENTATION_EVIDENCE.md` |
 | **T2 (t56u)** | 42 | `backend/src/modules/prospects/prospects-research-csv-template.testing.stub.ts` |
-| **T2 (t56u)** | 43–59 | HTTP-security DI ripple (`prospects-*.http-security.spec.ts`, shared auth MFA specs) |
+| **T2 (t56u)** | 43 | `backend/src/modules/prospects/prospects-activities-tasks.http-security.spec.ts` |
+| **T2 (t56u)** | 44 | `backend/src/modules/prospects/prospects-activity-log.http-security.spec.ts` |
+| **T2 (t56u)** | 45 | `backend/src/modules/prospects/prospects-ai-research-apply.http-security.spec.ts` |
+| **T2 (t56u)** | 46 | `backend/src/modules/prospects/prospects-ai-research-batch.http-security.spec.ts` |
+| **T2 (t56u)** | 47 | `backend/src/modules/prospects/prospects-catalog-admin-audit.http-security.spec.ts` |
+| **T2 (t56u)** | 48 | `backend/src/modules/prospects/prospects-csv-template.http-security.spec.ts` |
+| **T2 (t56u)** | 49 | `backend/src/modules/prospects/prospects-delete-admin.http-security.spec.ts` |
+| **T2 (t56u)** | 50 | `backend/src/modules/prospects/prospects-export-research.http-security.spec.ts` |
+| **T2 (t56u)** | 51 | `backend/src/modules/prospects/prospects-import-batches.http-security.spec.ts` |
+| **T2 (t56u)** | 52 | `backend/src/modules/prospects/prospects-import-confirm.http-security.spec.ts` |
+| **T2 (t56u)** | 53 | `backend/src/modules/prospects/prospects-import-preview.http-security.spec.ts` |
+| **T2 (t56u)** | 54 | `backend/src/modules/prospects/prospects-lifecycle.http-security.spec.ts` |
+| **T2 (t56u)** | 55 | `backend/src/modules/prospects/prospects-platform-permission.http-security.spec.ts` |
+| **T2 (t56u)** | 56 | `backend/src/modules/prospects/prospects-research-snapshots.http-security.spec.ts` |
+| **T2 (t56u)** | 57 | `backend/src/modules/prospects/prospects-subresources.http-security.spec.ts` |
+| **T2 (t56u)** | 58 | `backend/src/shared/auth/master-admin-privileged-failure-audit.http-security.spec.ts` |
+| **T2 (t56u)** | 59 | `backend/src/shared/auth/master-admin-remaining-mfa.coverage.spec.ts` |
 
-**T0** = 31 · **T1** = 10 · **T2** = 17 · **Total** = 58
+**T0** = 31 · **T1** = 10 · **T2** = 18 · **Total** = 59
+
+### Frontend admitted scope (CG-V1.5 — supervisor t570u)
+
+| Path | Tier | In PR diff @ HEAD? | Notes |
+|------|------|--------------------|-------|
+| `frontend/src/master/components/ProspectAiResearchReviewPanel.tsx` | **T0** | **Yes** | Flow G review UI; confirm logs activity only |
+| `frontend/src/master/components/ProspectDetailView.tsx` | **T0** | **Yes** | Wires outreach request + review panels |
+| `frontend/src/master/components/ProspectOutreachDraftRequestPanel.tsx` | **T0** | **Yes** (new) | Channel/template → `startAiOutreachDraft`; **no send** |
+| `frontend/src/lib/api.ts` | **T0** | **Yes** | Master-admin prospects client (`startAiOutreachDraft`) |
+| `frontend/src/lib/prospects.types.ts` | **T0** | **Yes** | Shared DTO types for MA prospects AI |
+| `frontend/src/rental/lib/api.ts` | — | **No** | Unchanged vs `main@843a783d` |
+| `frontend/src/rental/types/prospects.types.ts` | — | **No** | Unchanged vs `main@843a783d` (rental island not touched) |
+
+**Outreach drafts are never sent:** admission enqueues Mistral flow G only; confirm persists draft text to `ProspectActivity` (`AI_REVIEW`). No email/SMS/outbound integration paths or tests.
 
 ## Scope delivered
 
@@ -87,7 +117,7 @@
 | Live LLM / outbound in tests | **None** — mocks only |
 | Email/SMS send | **None** — draft + activity log only |
 | Stripe / CAT-03 | **None** |
-| `hardcoded-copy-inventory.json` | **Unchanged** vs `main@843a783d` |
+| `hardcoded-copy-inventory.json` | **Byte-identical** vs `main@843a783d` (t570u restore; accidental `i18n:check` refresh reverted) |
 | package.json / workflows / guard manifest | **None** |
 
 ## Validation (local)
@@ -97,5 +127,5 @@ cd backend && npx jest prospect-ai-research-outreach prospects-ai-research-outre
 bash architecture/scripts/validate-module-registry.sh
 node architecture/scripts/moi/moi-ledger-render.mjs --write
 node architecture/scripts/moi/moi-ledger-validate.mjs --layer-a-only
-cd frontend && npm run i18n:check
+cd frontend && npm run i18n:check:ci
 ```
