@@ -9,9 +9,11 @@ import { randomUUID } from 'node:crypto';
 import type { OrganizationDuplicateCheckDto } from '@modules/organizations/dto/organization-duplicate-check.dto';
 import { PrismaService } from '@shared/database/prisma.service';
 import {
-  acquirePgAdvisoryXactLock64,
+  acquirePgAdvisorySessionLock64,
   prospectConversionOrgCreateLockKey,
+  releasePgAdvisorySessionLock64,
 } from '@shared/database/pg-advisory-lock.util';
+import type { ProspectConversionOrganizationCreateHandoff } from './prospect-conversion.types';
 import { mapProspectToConversionOrganizationFields } from './prospect-conversion-field-mapping';
 import {
   PROSPECT_CONVERSION_ORGANIZATIONS_PORT,
@@ -31,6 +33,11 @@ export type ProspectConversionSagaRunInput = {
   prospectId: string;
   conversionIdempotencyKey: string;
   initiatedByUserId?: string | null;
+  /**
+   * Required to invoke `createWithAdmin` (Organizations onboarding requires admin user).
+   * Omitted in production P7-001 — create deferred to PRS-U-P7-006 invite handoff.
+   */
+  organizationCreateHandoff?: ProspectConversionOrganizationCreateHandoff;
 };
 
 export type ProspectConversionSagaSteps1To4Result = {
@@ -56,6 +63,12 @@ export type ProspectConversionCreatePathResult =
       attemptId: string;
       errorCode: string;
       reason: string;
+    }
+  | {
+      kind: 'deferred';
+      attemptId: string;
+      errorCode: 'PRS_CONVERSION_ADMIN_HANDOFF_DEFERRED_P7_006';
+      reason: 'ADMIN_HANDOFF_DEFERRED_P7_006';
     };
 
 @Injectable()
@@ -223,21 +236,9 @@ export class ProspectConversionSagaService {
       };
     }
 
-    const lockSeed = routeDecision.lockSeed;
-    const reserved = await this.prisma.$transaction(async (tx) => {
-      await acquirePgAdvisoryXactLock64(tx, prospectConversionOrgCreateLockKey(lockSeed));
-
-      const inFlight = await tx.prospectConversionAttempt.findFirst({
-        where: {
-          prospectId: input.prospectId,
-          status: ProspectConversionAttemptStatus.CREATE_IN_PROGRESS,
-          NOT: { id: attemptId },
-        },
-      });
-      if (inFlight) {
-        return { proceed: false as const, reason: 'CONVERSION_IN_FLIGHT' };
-      }
-
+    const lockKey = prospectConversionOrgCreateLockKey(routeDecision.lockSeed);
+    await acquirePgAdvisorySessionLock64(this.prisma, lockKey);
+    try {
       const recheck = await this.organizationsPort.duplicateCheck(
         fieldMap.duplicateCheckInput as OrganizationDuplicateCheckDto,
         {
@@ -246,62 +247,87 @@ export class ProspectConversionSagaService {
         },
       );
       const reroute = routeProspectConversionDuplicateOutcome(recheck, input.prospectId);
-      if (reroute.route !== ProspectConversionRoute.CREATE_NEW) {
-        return { proceed: false as const, reason: 'DUPLICATE_ON_RECHECK', reroute };
+
+      if (reroute.route === ProspectConversionRoute.LINK_EXISTING) {
+        await this.prisma.prospectConversionAttempt.update({
+          where: { id: attemptId },
+          data: {
+            status: ProspectConversionAttemptStatus.LINK_PENDING,
+            currentStep: 'link_existing_after_recheck',
+            organizationId: reroute.organizationId,
+            duplicateCheckId: recheck.checkId,
+            duplicateCheckOutcome: recheck.outcome,
+          },
+        });
+        return { kind: 'linked', organizationId: reroute.organizationId, attemptId };
       }
 
-      await tx.prospectConversionAttempt.update({
+      if (reroute.route === ProspectConversionRoute.BLOCKED_MANUAL) {
+        await this.prisma.prospectConversionAttempt.update({
+          where: { id: attemptId },
+          data: {
+            status: ProspectConversionAttemptStatus.FAILED,
+            currentStep: 'blocked_manual_after_recheck',
+            errorCode: reroute.errorCode,
+            errorDetail: { reason: reroute.reason },
+          },
+        });
+        return {
+          kind: 'blocked',
+          attemptId,
+          errorCode: reroute.errorCode,
+          reason: reroute.reason,
+        };
+      }
+
+      if (!input.organizationCreateHandoff) {
+        await this.prisma.prospectConversionAttempt.update({
+          where: { id: attemptId },
+          data: {
+            status: ProspectConversionAttemptStatus.ROUTED,
+            currentStep: 'awaiting_admin_handoff_p7_006',
+            errorCode: 'PRS_CONVERSION_ADMIN_HANDOFF_DEFERRED_P7_006',
+            errorDetail: {
+              reason: 'OrganizationsService.createWithAdmin requires admin user — PRS-U-P7-006',
+            },
+          },
+        });
+        return {
+          kind: 'deferred',
+          attemptId,
+          errorCode: 'PRS_CONVERSION_ADMIN_HANDOFF_DEFERRED_P7_006',
+          reason: 'ADMIN_HANDOFF_DEFERRED_P7_006',
+        };
+      }
+
+      await this.prisma.prospectConversionAttempt.update({
         where: { id: attemptId },
         data: {
           status: ProspectConversionAttemptStatus.CREATE_IN_PROGRESS,
           currentStep: 'create_organization',
         },
       });
-      return { proceed: true as const };
-    });
 
-    if (!reserved.proceed) {
+      const org = await this.organizationsPort.createWithAdmin(
+        {
+          orgData: fieldMap.organizationCreatePayload,
+          adminData: input.organizationCreateHandoff.adminData,
+        },
+        { actorUserId: input.initiatedByUserId ?? null },
+      );
+
       await this.prisma.prospectConversionAttempt.update({
         where: { id: attemptId },
         data: {
-          status: ProspectConversionAttemptStatus.FAILED,
-          currentStep: 'create_organization_blocked',
-          errorCode: 'ENTITY_AMBIGUOUS',
-          errorDetail: { reason: reserved.reason },
+          status: ProspectConversionAttemptStatus.SUCCEEDED,
+          currentStep: 'create_organization_done',
+          organizationId: org.organization.id,
         },
       });
-      return {
-        kind: 'blocked',
-        attemptId,
-        errorCode: 'ENTITY_AMBIGUOUS',
-        reason: reserved.reason,
-      };
+
+      return { kind: 'created', organizationId: org.organization.id, attemptId };
+    } finally {
+      await releasePgAdvisorySessionLock64(this.prisma, lockKey);
     }
-
-    const adminEmail =
-      (fieldMap.organizationCreatePayload.email as string | undefined)?.trim() ||
-      `prospect-convert+${input.prospectId}@conversion.local`;
-    const org = await this.organizationsPort.createWithAdmin(
-      {
-        orgData: fieldMap.organizationCreatePayload,
-        adminData: {
-          name: 'Conversion Bootstrap Admin',
-          email: adminEmail,
-          password: randomUUID(),
-        },
-      },
-      { actorUserId: input.initiatedByUserId ?? null },
-    );
-
-    await this.prisma.prospectConversionAttempt.update({
-      where: { id: attemptId },
-      data: {
-        status: ProspectConversionAttemptStatus.SUCCEEDED,
-        currentStep: 'create_organization_done',
-        organizationId: org.organization.id,
-      },
-    });
-
-    return { kind: 'created', organizationId: org.organization.id, attemptId };
   }
 }

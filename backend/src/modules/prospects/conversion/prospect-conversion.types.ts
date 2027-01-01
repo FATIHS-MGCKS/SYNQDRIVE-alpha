@@ -1,6 +1,11 @@
 import type { OrganizationDuplicateCheckResult } from '@modules/organizations/organizations-duplicate-check.types';
 import type { ProspectConversionRoute } from '@prisma/client';
 
+/** PRS-U-P7-006+ — production P7-001 must not auto-create Users/Invites from prospect contact data. */
+export type ProspectConversionOrganizationCreateHandoff = {
+  adminData: { name: string; email: string; password: string };
+};
+
 export type ProspectConversionSagaStep =
   | 'initiate'
   | 'duplicate_check'

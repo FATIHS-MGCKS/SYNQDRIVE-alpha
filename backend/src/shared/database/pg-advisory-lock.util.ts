@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import type { Prisma } from '@prisma/client';
 
 type TxClient = Prisma.TransactionClient;
+type SqlExecutor = { $executeRaw: Prisma.TransactionClient['$executeRaw'] };
 
 /** 64-bit advisory lock keys derived from a stable seed (two signed int4 keys). */
 export function pgAdvisoryLockKeysFromSeed(seed: string): [number, number] {
@@ -27,6 +28,23 @@ export async function acquirePgAdvisoryXactLock64(
 ): Promise<void> {
   const [k1, k2] = pgAdvisoryLockKeysFromSeed(lockKey);
   await tx.$executeRaw`SELECT pg_advisory_xact_lock((${k1})::int, (${k2})::int)`;
+}
+
+/** Session-scoped advisory lock — must pair with `releasePgAdvisorySessionLock64` in `finally`. */
+export async function acquirePgAdvisorySessionLock64(
+  client: SqlExecutor,
+  lockKey: string,
+): Promise<void> {
+  const [k1, k2] = pgAdvisoryLockKeysFromSeed(lockKey);
+  await client.$executeRaw`SELECT pg_advisory_lock((${k1})::int, (${k2})::int)`;
+}
+
+export async function releasePgAdvisorySessionLock64(
+  client: SqlExecutor,
+  lockKey: string,
+): Promise<void> {
+  const [k1, k2] = pgAdvisoryLockKeysFromSeed(lockKey);
+  await client.$executeRaw`SELECT pg_advisory_unlock((${k1})::int, (${k2})::int)`;
 }
 
 export function vehicleDimoBindingLockKey(dimoVehicleId: string): string {

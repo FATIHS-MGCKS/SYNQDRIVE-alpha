@@ -39,18 +39,7 @@ describe('ProspectConversionSagaService', () => {
   const prisma = {
     prospect: { findFirst: jest.fn() },
     prospectConversionAttempt,
-    $transaction: jest.fn(
-      async (
-        fn: (tx: {
-          prospectConversionAttempt: typeof prospectConversionAttempt;
-          $executeRaw: jest.Mock;
-        }) => unknown,
-      ) =>
-        fn({
-          prospectConversionAttempt,
-          $executeRaw: jest.fn().mockResolvedValue(undefined),
-        }),
-    ),
+    $executeRaw: jest.fn().mockResolvedValue(undefined),
   };
 
   beforeEach(async () => {
@@ -146,9 +135,29 @@ describe('ProspectConversionSagaService', () => {
     expect(orgPort.createWithAdmin).not.toHaveBeenCalled();
   });
 
-  it('NO_MATCH uses createWithAdmin on organizations port', async () => {
+  it('NO_MATCH without admin handoff defers create (P7-006)', async () => {
     orgPort.duplicateCheck.mockResolvedValue(noMatchDuplicate);
-    prospectConversionAttempt.findFirst.mockResolvedValue(null);
+
+    const steps = await service.runSteps1Through4({
+      prospectId,
+      conversionIdempotencyKey: 'idem-defer',
+    });
+    const resolved = await service.executeRoutedOrganizationResolution(
+      { prospectId, conversionIdempotencyKey: 'idem-defer' },
+      steps,
+    );
+
+    expect(orgPort.createWithAdmin).not.toHaveBeenCalled();
+    expect(resolved).toEqual({
+      kind: 'deferred',
+      attemptId: steps.attemptId,
+      errorCode: 'PRS_CONVERSION_ADMIN_HANDOFF_DEFERRED_P7_006',
+      reason: 'ADMIN_HANDOFF_DEFERRED_P7_006',
+    });
+  });
+
+  it('NO_MATCH with explicit handoff uses createWithAdmin inside session lock', async () => {
+    orgPort.duplicateCheck.mockResolvedValue(noMatchDuplicate);
     orgPort.createWithAdmin.mockResolvedValue({ organization: { id: 'new-org' } });
 
     const steps = await service.runSteps1Through4({
@@ -156,11 +165,22 @@ describe('ProspectConversionSagaService', () => {
       conversionIdempotencyKey: 'idem-create',
     });
     const resolved = await service.executeRoutedOrganizationResolution(
-      { prospectId, conversionIdempotencyKey: 'idem-create' },
+      {
+        prospectId,
+        conversionIdempotencyKey: 'idem-create',
+        organizationCreateHandoff: {
+          adminData: {
+            name: 'Harness Admin',
+            email: 'harness-admin@prs-unit-test.invalid',
+            password: 'test-password',
+          },
+        },
+      },
       steps,
     );
 
     expect(orgPort.createWithAdmin).toHaveBeenCalledTimes(1);
+    expect(prisma.$executeRaw).toHaveBeenCalled();
     expect(resolved).toEqual({
       kind: 'created',
       organizationId: 'new-org',

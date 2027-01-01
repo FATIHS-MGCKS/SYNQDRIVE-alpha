@@ -1,12 +1,19 @@
 /**
- * PRS-U-P7-001 — conversion saga + concurrent create guard (disposable PostgreSQL).
+ * PRS-U-P7-001 — conversion saga session advisory lock + concurrent create guard.
  *
- * PRS_P3_ADMIN_POSTGRES_INTEGRATION=1 \
- * DATABASE_URL=postgresql://synqdrive:synqdrive@127.0.0.1:5432/prs_p3_u010_local?schema=public \
- * npx jest prospect-conversion.postgres.integration --runInBand
+ * Opt-in (same gate as other PRS disposable PG specs — not in default `npm test`):
+ *   PRS_P3_ADMIN_POSTGRES_INTEGRATION=1 \
+ *   DATABASE_URL=postgresql://synqdrive:synqdrive@127.0.0.1:5432/prs_p3_u010_local?schema=public \
+ *   npx jest prospect-conversion.postgres.integration --runInBand
+ *
+ * CI: no workflow sets `PRS_P3_ADMIN_POSTGRES_INTEGRATION=1` today (see P7_U001 evidence);
+ * Supervisor race gate runs this spec manually / via future PRS PG workflow admission.
  */
+import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import { BusinessType, PrismaClient, ProspectStatus } from '@prisma/client';
+import { AuditService } from '@modules/activity-log/audit.service';
+import { OrganizationsDuplicateCheckService } from '@modules/organizations/organizations-duplicate-check.service';
 import { PrismaService } from '@shared/database/prisma.service';
 import {
   assertProspectsDisposablePg,
@@ -17,47 +24,58 @@ import {
   type ProspectConversionOrganizationsPort,
 } from './prospect-conversion-organizations.port';
 import { ProspectConversionSagaService } from './prospect-conversion-saga.service';
+import type { ProspectConversionOrganizationCreateHandoff } from './prospect-conversion.types';
 
 const describePg = isProspectsP3PostgresIntegrationEnabled() ? describe : describe.skip;
+
+function pgTestAdminHandoff(): ProspectConversionOrganizationCreateHandoff {
+  return {
+    adminData: {
+      name: 'PRS P7 PG harness admin',
+      email: `prs-p7-pg-${randomUUID()}@prs-p3-test.invalid`,
+      password: randomUUID(),
+    },
+  };
+}
 
 describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL)', () => {
   jest.setTimeout(120_000);
 
   let prisma: PrismaClient;
   let service: ProspectConversionSagaService;
+  let duplicateCheck: OrganizationsDuplicateCheckService;
   let orgPort: ProspectConversionOrganizationsPort;
   let createInvocations = 0;
 
   const prospectIds: string[] = [];
   const orgIds: string[] = [];
+  const sharedVat = 'DEPARALLEL001';
 
   beforeAll(async () => {
     assertProspectsDisposablePg();
     prisma = new PrismaClient();
     await prisma.$connect();
 
+    const audit = { record: jest.fn().mockResolvedValue(undefined) } as unknown as AuditService;
+    duplicateCheck = new OrganizationsDuplicateCheckService(
+      prisma as unknown as PrismaService,
+      audit,
+    );
+
     orgPort = {
-      duplicateCheck: jest.fn().mockResolvedValue({
-        outcome: 'NO_MATCH',
-        checkId: 'pg-dup',
-        normalized: {
-          legalNameNormalized: 'parallel-test',
-          domainNormalized: null,
-          phoneE164Normalized: null,
-          vatIdNormalized: 'DEPARALLEL001',
-          taxIdNormalized: null,
-          addressNormalized: null,
-        },
-        candidates: [],
-      }),
-      createWithAdmin: jest.fn().mockImplementation(async () => {
+      duplicateCheck: (dto, ctx) => duplicateCheck.check(dto, ctx),
+      createWithAdmin: jest.fn().mockImplementation(async (input) => {
         createInvocations += 1;
         await new Promise((resolve) => setTimeout(resolve, 250));
+        const vatId =
+          (input.orgData.vatId as string | undefined) ??
+          (input.orgData.vatIdNormalized as string | undefined) ??
+          sharedVat;
         const org = await prisma.organization.create({
           data: {
-            companyName: `Parallel Org ${Date.now()}-${createInvocations}`,
+            companyName: (input.orgData.companyName as string) ?? `Parallel Org ${createInvocations}`,
             businessType: 'RENTAL',
-            vatId: `DEPARALLEL${createInvocations}`,
+            vatId,
           },
         });
         orgIds.push(org.id);
@@ -92,7 +110,23 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
     }
   });
 
-  it('prevents duplicate organization create under parallel conversion requests', async () => {
+  const runConversion = async (prospectId: string, idempotencyKey: string) => {
+    const handoff = pgTestAdminHandoff();
+    const steps = await service.runSteps1Through4({
+      prospectId,
+      conversionIdempotencyKey: idempotencyKey,
+    });
+    return service.executeRoutedOrganizationResolution(
+      {
+        prospectId,
+        conversionIdempotencyKey: idempotencyKey,
+        organizationCreateHandoff: handoff,
+      },
+      steps,
+    );
+  };
+
+  it('serializes parallel conversion on the same prospect (one create)', async () => {
     const ts = Date.now();
     const prospect = await prisma.prospect.create({
       data: {
@@ -101,7 +135,7 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
         status: ProspectStatus.QUALIFIED,
         companyIdentity: {
           create: {
-            vatIdNormalized: 'DEPARALLEL001',
+            vatIdNormalized: sharedVat,
             legalNameNormalized: 'parallel-test',
           },
         },
@@ -109,27 +143,49 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
     });
     prospectIds.push(prospect.id);
 
-    const run = async (idempotencyKey: string) => {
-      const steps = await service.runSteps1Through4({
-        prospectId: prospect.id,
-        conversionIdempotencyKey: idempotencyKey,
-      });
-      return service.executeRoutedOrganizationResolution(
-        { prospectId: prospect.id, conversionIdempotencyKey: idempotencyKey },
-        steps,
-      );
-    };
-
-    const [first, second] = await Promise.all([run('idem-a'), run('idem-b')]);
+    const [first, second] = await Promise.all([
+      runConversion(prospect.id, 'idem-a'),
+      runConversion(prospect.id, 'idem-b'),
+    ]);
 
     const outcomes = [first, second];
     const created = outcomes.filter((o) => o.kind === 'created');
-    const blocked = outcomes.filter((o) => o.kind === 'blocked');
-    expect(created).toHaveLength(1);
-    expect(blocked).toHaveLength(1);
+    const linked = outcomes.filter((o) => o.kind === 'linked');
+    expect(created.length + linked.length).toBe(2);
     expect(createInvocations).toBe(1);
-    if (blocked[0]?.kind === 'blocked') {
-      expect(blocked[0].reason).toBe('CONVERSION_IN_FLIGHT');
-    }
+    expect(created).toHaveLength(1);
+    expect(linked).toHaveLength(1);
+  });
+
+  it('serializes parallel conversion for two prospects with the same company identity', async () => {
+    const ts = Date.now();
+    const mkProspect = async (suffix: string) =>
+      prisma.prospect.create({
+        data: {
+          companyName: `PG Dup Co ${ts} ${suffix}`,
+          businessType: BusinessType.RENTAL,
+          status: ProspectStatus.QUALIFIED,
+          companyIdentity: {
+            create: {
+              vatIdNormalized: sharedVat,
+              legalNameNormalized: 'parallel-test',
+            },
+          },
+        },
+      });
+
+    const [prospectA, prospectB] = await Promise.all([mkProspect('A'), mkProspect('B')]);
+    prospectIds.push(prospectA.id, prospectB.id);
+
+    const [first, second] = await Promise.all([
+      runConversion(prospectA.id, `idem-a-${ts}`),
+      runConversion(prospectB.id, `idem-b-${ts}`),
+    ]);
+
+    expect(createInvocations).toBe(1);
+    const created = [first, second].filter((o) => o.kind === 'created');
+    const linked = [first, second].filter((o) => o.kind === 'linked');
+    expect(created).toHaveLength(1);
+    expect(linked).toHaveLength(1);
   });
 });
