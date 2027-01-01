@@ -85,6 +85,7 @@ npx jest prospect-conversion.postgres.integration --runInBand --no-coverage
 | 2026-01-01 worker (IR-P7-001-B-001/B-002) | 6/6 × 3/3 (superseded — B-002 open on rr3) |
 | 2026-01-01 worker (B-002 identity patch — superseded) | 6/6 × 4/4 with interim patch |
 | 2026-01-02 worker (Step 2 post-#2963) | `/opt/cursor/artifacts/prs-p7-u001-step2-pg-stability.log` — **6/6 PASS** (unit **12/12** same session) |
+| 2026-01-02 worker (Supervisor P4 PC-57 PG coverage) | `/opt/cursor/artifacts/prs-p7-u001-p4-pg-stability.log` — **9/9 PASS** (unit **12/12** same session) |
 
 Cases covered:
 
@@ -92,9 +93,22 @@ Cases covered:
 2. Two prospects, same VAT + legal identity → **1** create + **1** link.
 3. Same company: prospect **without** VAT identity vs **with** `sharedVat` (would have diverged per-seed lock keys) → **1** create + **1** link under **global** lock.
 4. `afterEach` + post-`Promise.all`: `pg_locks` granted count for `prospectConversionGlobalOrgCreateLockKey()` halves == **0**.
-5. Harness creates orgs with **`status: PENDING`** and producer identity fields on **create** (no post-patch); in-tx recheck uses **`duplicateCheckForConversionInTransaction`**.
-6. **Identity on create** (mock producer parity) + **createWithAdmin failure** rolls back saga txn (no `SUCCEEDED` attempt).
-7. **Real `OrganizationsService` port** — parallel VAT+legal, `createInvocations=1`, identity on row from `orgData` only.
+5. Mock harness creates orgs with **`status: PENDING`**; in-tx recheck uses **`duplicateCheckForConversionInTransaction`**.
+6. **`createWithAdmin` failure before create** rolls back saga txn (no `SUCCEEDED` attempt); **retry same idempotency key** → **1** org, **1** attempt, final **`SUCCEEDED`**.
+7. **Real `ProspectConversionOrganizationsAdapter` + `OrganizationsService.createWithAdmin`** — parallel VAT+legal, **1** create, identity on row.
+8. **Real port identity on create** — asserts **`vatId`**, **`legalCompanyName`**, **`zip`** from `orgData` (no mock-port parity test).
+9. **Idempotent retry after `SUCCEEDED`** — **no second org** (`realCreates` stays **1**); attempt transitions **`SUCCEEDED` → `LINK_PENDING`** on re-run (observed).
+10. **Partial failure (S-P7-004 residual)** — `createWithAdmin` **commits**, simulated later saga failure → **orphan `PENDING` org** remains; attempt **not `SUCCEEDED`** / no `organizationId`; **retry links** to orphan (**0** additional creates, **1** org by VAT). See **OPEN findings** below.
+
+### OPEN findings — Owner (Supervisor P4 partial-failure probe)
+
+| ID | Observation | Enablement impact |
+|----|-------------|-------------------|
+| **F-P7-PG-001** | `OrganizationsService.createWithAdmin` uses a **nested** Prisma transaction on the pool; if the **outer** saga `$transaction` rolls back after create succeeds, a **`PENDING` organization (and admin user) can remain orphaned** with no `SUCCEEDED` conversion attempt. | **OPEN** — compensating saga / outbox or two-phase commit not in P7-001 scope; may block production convert until Owner accepts risk or orders remediation. |
+| **F-P7-PG-002** | Retry after partial failure **does not create a duplicate org** (in-tx recheck + `PENDING` supplement match → **link**). | Mitigates duplicate-org risk; orphan from F-P7-PG-001 may still exist until manual cleanup or P7-006+ finalization. |
+| **F-P7-PG-003** | Re-run with same `conversionIdempotencyKey` after **`SUCCEEDED`** sets attempt to **`LINK_PENDING`** (not idempotent `SUCCEEDED`). | **OPEN** — state machine clarity for operators/automation before enablement. |
+
+**No workaround applied in #2962** per Supervisor instruction.
 
 ### CI / opt-in gate (Supervisor S-P7-001)
 
@@ -119,7 +133,7 @@ Cases covered:
 |-------|---------------------------------------------|
 | `createWithAdmin` → org `PENDING`; AF-004 prefetch only `ACTIVE`/`SUSPENDED` | `duplicateCheckForConversionInTransaction` — AF-004 on tx, then **`PENDING`** prefetch/classify supplement (`prospect-conversion-duplicate-recheck.ts`) |
 | `buildOrganizationCreateInput` omitted identity (historical) | **#2963 merged** — producer persists fields; **Step 2 removed** interim PRS patch |
-| PG harness masked port | Step 2: mock mirrors full `buildOrganizationCreateInput`; real-port + rollback cases |
+| PG harness masked port | P4: real-port identity + retries + partial-failure probe; mock retained for concurrency timing harness only |
 
 ## Remediation (Supervisor HOLD `94d32ac917334d7eba5443845d0d0648` @ `524e5bd2e`)
 
