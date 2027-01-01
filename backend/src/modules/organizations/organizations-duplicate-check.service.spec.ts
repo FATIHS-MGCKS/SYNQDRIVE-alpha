@@ -80,13 +80,120 @@ describe('OrganizationsDuplicateCheckService', () => {
     const result = await service.check({ companyName: 'Muster Autovermietung GmbH' });
     expect(findMany).toHaveBeenCalledWith(
       expect.objectContaining({
+        orderBy: { id: 'asc' },
+        take: 501,
         where: expect.objectContaining({
-          OR: expect.arrayContaining([{ companyName: { not: '' } }]),
+          OR: expect.arrayContaining([
+            expect.objectContaining({
+              companyName: { contains: 'autovermietung', mode: 'insensitive' },
+            }),
+          ]),
         }),
       }),
     );
     expect(result.outcome).not.toBe('NO_MATCH');
     expect(result.candidates.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('finds true duplicate when signal-scoped prefetch returns matching row among decoys', async () => {
+    findMany.mockResolvedValue([
+      {
+        id: 'decoy',
+        companyName: 'Other',
+        legalCompanyName: null,
+        status: OrganizationStatus.ACTIVE,
+        website: null,
+        email: null,
+        phone: null,
+        vatId: 'DE999',
+        taxId: null,
+        taxNumber: null,
+        country: 'DE',
+        address: null,
+        city: null,
+        zip: null,
+      },
+      {
+        id: 'org-match',
+        companyName: 'Target',
+        legalCompanyName: null,
+        status: OrganizationStatus.ACTIVE,
+        website: null,
+        email: null,
+        phone: null,
+        vatId: 'DE111',
+        taxId: null,
+        taxNumber: null,
+        country: 'DE',
+        address: null,
+        city: null,
+        zip: null,
+      },
+    ]);
+    const result = await service.check({ vatId: 'DE111' });
+    expect(result.outcome).toBe('MATCH_UNIQUE');
+    expect(result.prefetchTruncated).toBe(false);
+    expect(result.candidates[0]?.organizationId).toBe('org-match');
+  });
+
+  it('prefetch truncation fail-closed: never NO_MATCH when limit exceeded', async () => {
+    const prev = process.env.ORG_DUPLICATE_CHECK_PREFETCH_LIMIT;
+    process.env.ORG_DUPLICATE_CHECK_PREFETCH_LIMIT = '2';
+    findMany.mockResolvedValue([
+      {
+        id: '1',
+        companyName: 'A',
+        legalCompanyName: null,
+        status: OrganizationStatus.ACTIVE,
+        website: null,
+        email: null,
+        phone: null,
+        vatId: 'DE999',
+        taxId: null,
+        taxNumber: null,
+        country: 'DE',
+        address: null,
+        city: null,
+        zip: null,
+      },
+      {
+        id: '2',
+        companyName: 'B',
+        legalCompanyName: null,
+        status: OrganizationStatus.ACTIVE,
+        website: null,
+        email: null,
+        phone: null,
+        vatId: 'DE998',
+        taxId: null,
+        taxNumber: null,
+        country: 'DE',
+        address: null,
+        city: null,
+        zip: null,
+      },
+      {
+        id: '3',
+        companyName: 'C',
+        legalCompanyName: null,
+        status: OrganizationStatus.ACTIVE,
+        website: null,
+        email: null,
+        phone: null,
+        vatId: 'DE997',
+        taxId: null,
+        taxNumber: null,
+        country: 'DE',
+        address: null,
+        city: null,
+        zip: null,
+      },
+    ]);
+    const result = await service.check({ vatId: 'DEUNIQUE' });
+    expect(result.prefetchTruncated).toBe(true);
+    expect(result.outcome).toBe('MATCH_AMBIGUOUS');
+    if (prev === undefined) delete process.env.ORG_DUPLICATE_CHECK_PREFETCH_LIMIT;
+    else process.env.ORG_DUPLICATE_CHECK_PREFETCH_LIMIT = prev;
   });
 
   it('records structured audit on check', async () => {

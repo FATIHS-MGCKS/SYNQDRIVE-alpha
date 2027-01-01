@@ -10,7 +10,7 @@
 
 | Tier | Paths |
 |------|--------|
-| **T0 `IN_SCOPE_PRIMARY`** | `backend/src/modules/organizations/organizations.controller.ts` (route); `dto/organization-duplicate-check.dto.ts`; `organizations-duplicate-check.service.ts`; `organizations-duplicate-check.match.ts`; `organizations-duplicate-check.types.ts`; `utils/organizations-entity-resolution-normalize.ts`; `organizations-duplicate-check.match.spec.ts`; `organizations-duplicate-check.service.spec.ts`; `organizations-duplicate-check.postgres.integration.spec.ts`; `organizations-duplicate-check.http-security.spec.ts`; `utils/organizations-entity-resolution-normalize.golden-parity.spec.ts`; `testing/org-duplicate-check-disposable-postgres-preflight.ts`; `architecture/organizations/ORGANIZATION_DUPLICATE_CHECK_CONTRACT.md` |
+| **T0 `IN_SCOPE_PRIMARY`** | `backend/src/modules/organizations/organizations.controller.ts` (route); `dto/organization-duplicate-check.dto.ts`; `organizations-duplicate-check.service.ts`; `organizations-duplicate-check.prefetch.ts`; `organizations-duplicate-check.match.ts`; `organizations-duplicate-check.types.ts`; `utils/organizations-entity-resolution-normalize.ts`; `organizations-duplicate-check.match.spec.ts`; `organizations-duplicate-check.prefetch.spec.ts`; `organizations-duplicate-check.service.spec.ts`; `organizations-duplicate-check.postgres.integration.spec.ts`; `organizations-duplicate-check.http-security.spec.ts`; `utils/organizations-entity-resolution-normalize.golden-parity.spec.ts`; `testing/org-duplicate-check-disposable-postgres-preflight.ts`; `architecture/organizations/ORGANIZATION_DUPLICATE_CHECK_CONTRACT.md` |
 | **T1 `SAFE_TECHNICAL_COMPANION`** | `architecture/organizations/CHANGE_RECORD_AF004_2027-01-01.md`; this evidence file; `architecture/organizations/README.md` (pointer); `organizations.module.ts` (provider registration). No `PROGRESS_LEDGER.md` edit — MCE reconcile admission not required. |
 | **T2 `PROTECTED_OR_FUNCTIONAL_EXPANSION`** | None |
 
@@ -22,6 +22,14 @@
 | No `backend/package.json` / `.github/workflows/**` / guard-manifest changes | PASS |
 | `hardcoded-copy-inventory.json` absent from diff | PASS |
 | No org create on duplicate-check path (unit assertion) | PASS |
+
+## Supervisor S-001 prefetch determinism (P4 reservation)
+
+| Item | Value |
+|------|--------|
+| Finding | S-001 false `NO_MATCH` from unbounded non-null prefetch + arbitrary `take` |
+| Fix | Signal-scoped `contains` OR clauses, `orderBy id asc`, `take limit+1`, `prefetchTruncated` fail-closed → `MATCH_AMBIGUOUS` |
+| Owner P4 reservation token (record only) | `10e7b8e9ac6547d49ed058a9245f7bdb` |
 
 ## Grok 4.7 rr1 remediation (HEAD after `1fce66364`)
 

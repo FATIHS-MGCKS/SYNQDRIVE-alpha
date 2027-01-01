@@ -29,4 +29,6 @@ export type OrganizationDuplicateCheckResult = {
   checkId: string;
   normalized: OrganizationDuplicateCheckNormalizedSignals;
   candidates: OrganizationDuplicateCheckCandidateResult[];
+  /** True when signal-scoped prefetch hit the configured row limit — fail-closed to ambiguous. */
+  prefetchTruncated?: boolean;
 };

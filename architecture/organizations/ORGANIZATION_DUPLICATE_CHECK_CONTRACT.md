@@ -79,6 +79,7 @@ interface OrganizationDuplicateCheckResult {
     matchKinds: string[];
     scoreBand: 'strong' | 'weak';
   }>;
+  prefetchTruncated?: boolean;
 }
 ```
 
@@ -86,7 +87,8 @@ interface OrganizationDuplicateCheckResult {
 
 - **Include:** `ACTIVE`, `SUSPENDED`
 - **Exclude:** `ARCHIVED` and `excludeOrganizationId`
-- **Query:** existing columns only; application-layer normalization; bounded prefetch (`take` 500)
+- **Prefetch:** signal-scoped SQL `contains` / identifier matching on incoming normalized values (not column non-null scans); **`orderBy: { id: 'asc' }`**; `take = limit + 1` (default limit 500) to detect truncation
+- **`prefetchTruncated`:** when limit exceeded, response sets `prefetchTruncated: true` and **fail-closed** outcome `MATCH_AMBIGUOUS` (never `NO_MATCH` / never `MATCH_UNIQUE` on truncated prefetch)
 
 ## Audit
 

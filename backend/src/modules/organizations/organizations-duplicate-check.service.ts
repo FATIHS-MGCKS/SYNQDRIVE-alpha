@@ -10,11 +10,14 @@ import {
 } from './organizations-duplicate-check.match';
 import type { OrganizationDuplicateCheckResult } from './organizations-duplicate-check.types';
 import {
+  applyPrefetchTruncationFailClosed,
+  buildSignalScopedPrefetchOrClauses,
+  resolveOrgDuplicateCheckPrefetchLimit,
+} from './organizations-duplicate-check.prefetch';
+import {
   normalizeOrganizationDuplicateCheckSignals,
   type OrganizationDuplicateCheckRawInput,
 } from './utils/organizations-entity-resolution-normalize';
-
-const CANDIDATE_PREFETCH_LIMIT = 500;
 
 const ELIGIBLE_STATUSES: OrganizationStatus[] = [
   OrganizationStatus.ACTIVE,
@@ -38,6 +41,11 @@ type OrgRow = {
   zip: string | null;
 };
 
+export type OrgDuplicateCheckPrefetchResult = {
+  rows: OrgRow[];
+  truncated: boolean;
+};
+
 @Injectable()
 export class OrganizationsDuplicateCheckService {
   constructor(
@@ -56,13 +64,24 @@ export class OrganizationsDuplicateCheckService {
 
     if (!hasAnySignal) {
       const empty = classifyOrganizationDuplicateCheck(rawInput, [], checkId);
-      this.recordAudit(empty, auditCtx);
-      return empty;
+      const finalized = applyPrefetchTruncationFailClosed(
+        { ...empty, prefetchTruncated: false },
+        false,
+      );
+      this.recordAudit(finalized, auditCtx);
+      return finalized;
     }
 
-    const rows = await this.fetchPrefetchRows(dto.excludeOrganizationId, incoming);
+    const { rows, truncated } = await this.fetchPrefetchRows(
+      dto.excludeOrganizationId,
+      incoming,
+    );
     const candidates = rows.map((row) => this.rowToMatchCandidate(row));
-    const result = classifyOrganizationDuplicateCheck(rawInput, candidates, checkId);
+    const classified = classifyOrganizationDuplicateCheck(rawInput, candidates, checkId);
+    const result = applyPrefetchTruncationFailClosed(
+      { ...classified, prefetchTruncated: truncated },
+      truncated,
+    );
     this.recordAudit(result, auditCtx);
     return result;
   }
@@ -114,50 +133,28 @@ export class OrganizationsDuplicateCheckService {
     };
   }
 
-  private async fetchPrefetchRows(
+  async fetchPrefetchRows(
     excludeOrganizationId: string | undefined,
     incoming: ReturnType<typeof normalizeOrganizationDuplicateCheckSignals>,
-  ): Promise<OrgRow[]> {
-    const orClauses: Prisma.OrganizationWhereInput[] = [];
-    if (incoming.vatIdNormalized) {
-      orClauses.push({ vatId: { not: null } });
-    }
-    if (incoming.taxIdNormalized) {
-      orClauses.push({ taxId: { not: null } });
-      orClauses.push({ taxNumber: { not: null } });
-    }
-    if (incoming.domainNormalized) {
-      orClauses.push({ website: { not: null } });
-      orClauses.push({ email: { not: null } });
-    }
-    if (incoming.legalNameNormalized) {
-      // Include rows where legal name matching uses companyName fallback (legalCompanyName null).
-      orClauses.push({ companyName: { not: '' } });
-    }
-    if (incoming.phoneE164Normalized) {
-      orClauses.push({ phone: { not: null } });
-    }
-    if (incoming.addressNormalized) {
-      orClauses.push({ address: { not: null } });
-      orClauses.push({ city: { not: null } });
-      orClauses.push({ zip: { not: null } });
+  ): Promise<OrgDuplicateCheckPrefetchResult> {
+    const limit = resolveOrgDuplicateCheckPrefetchLimit();
+    const orClauses = buildSignalScopedPrefetchOrClauses(incoming);
+    if (orClauses.length === 0) {
+      return { rows: [], truncated: false };
     }
 
     const where: Prisma.OrganizationWhereInput = {
       status: { in: ELIGIBLE_STATUSES },
+      OR: orClauses,
     };
     if (excludeOrganizationId) {
       where.id = { not: excludeOrganizationId };
     }
-    if (orClauses.length > 0) {
-      where.OR = orClauses;
-    } else {
-      return [];
-    }
 
-    return this.prisma.organization.findMany({
+    const rows = await this.prisma.organization.findMany({
       where,
-      take: CANDIDATE_PREFETCH_LIMIT,
+      orderBy: { id: 'asc' },
+      take: limit + 1,
       select: {
         id: true,
         companyName: true,
@@ -175,6 +172,12 @@ export class OrganizationsDuplicateCheckService {
         zip: true,
       },
     });
+
+    const truncated = rows.length > limit;
+    return {
+      rows: truncated ? rows.slice(0, limit) : rows,
+      truncated,
+    };
   }
 
   private recordAudit(
@@ -192,6 +195,7 @@ export class OrganizationsDuplicateCheckService {
         event: 'organization_duplicate_check',
         checkId: result.checkId,
         outcome: result.outcome,
+        prefetchTruncated: result.prefetchTruncated === true,
         candidateOrganizationIds: result.candidates.map((c) => c.organizationId),
         idempotencyKey: auditCtx.idempotencyKey ?? null,
       },
