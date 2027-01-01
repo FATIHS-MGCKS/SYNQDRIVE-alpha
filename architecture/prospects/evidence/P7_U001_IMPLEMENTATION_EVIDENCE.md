@@ -7,7 +7,7 @@
 | Base (Supervisor t57u) | `main` @ `7c841aced01b2cbaaa122f6906e0bfd38e49d4f6` |
 | Owner OD | PRS-OD-007 |
 | Status | **OPEN** — convert HTTP **fail-closed** (`501` / `raceSafetyGate: PENDING_SUPERVISOR_VERIFICATION`) until Supervisor verifies **S-P7-003** PG evidence on latest substance HEAD |
-| Latest substance HEAD (post S-P7-003) | `f655532c4e8f0c8f2e2b8c8f5e8b0e8b0e8b0e8b` → see git after push |
+| Latest substance HEAD (post S-P7-003) | `79a6555159d04993c8c88afdf282bdfdea4cd0bf` |
 
 ## Scope summary
 
