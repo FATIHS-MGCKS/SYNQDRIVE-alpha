@@ -56,7 +56,13 @@ async function countGrantedGlobalConversionLocks(prisma: PrismaClient): Promise<
   return Number(rows[0]?.count ?? 0);
 }
 
-/** Mirrors OrganizationsService.buildOrganizationCreateInput fields only (no vat/legal/zip). */
+function optionalCreateString(value: unknown): string | undefined {
+  if (value == null) return undefined;
+  const trimmed = String(value).trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
+/** Mirrors OrganizationsService.buildOrganizationCreateInput on main (post #2963). */
 async function createOrganizationLikeBuildOrganizationCreateInput(
   prisma: PrismaClient,
   orgData: Record<string, unknown>,
@@ -77,6 +83,9 @@ async function createOrganizationLikeBuildOrganizationCreateInput(
       address: orgData.address ? String(orgData.address) : undefined,
       city: orgData.city ? String(orgData.city) : undefined,
       country: orgData.country ? String(orgData.country) : undefined,
+      legalCompanyName: optionalCreateString(orgData.legalCompanyName),
+      vatId: optionalCreateString(orgData.vatId),
+      zip: optionalCreateString(orgData.zip),
     },
   });
 }
@@ -286,7 +295,93 @@ describePg('ProspectConversionSagaService — concurrency (disposable PostgreSQL
     expect([a, b].filter((o) => o.kind === 'linked')).toHaveLength(1);
   });
 
-  it('real OrganizationsService port: parallel VAT+legal without website (rr3 probe)', async () => {
+  it('persists identity on create via orgData (mock mirrors producer, no post-patch)', async () => {
+    const ts = Date.now();
+    const prospect = await prisma.prospect.create({
+      data: {
+        companyName: `PG Identity On Create ${ts}`,
+        businessType: BusinessType.RENTAL,
+        status: ProspectStatus.QUALIFIED,
+        email: `pg-id-create-${ts}@prs-p3-test.invalid`,
+        companyIdentity: {
+          create: {
+            vatIdNormalized: `DEID${ts}`,
+            legalNameNormalized: `legal-id-${ts}`,
+          },
+        },
+      },
+    });
+    prospectIds.push(prospect.id);
+
+    const steps = await service.runSteps1Through4({
+      prospectId: prospect.id,
+      conversionIdempotencyKey: `idem-id-${ts}`,
+    });
+    const result = await service.executeRoutedOrganizationResolution(
+      {
+        prospectId: prospect.id,
+        conversionIdempotencyKey: `idem-id-${ts}`,
+        organizationCreateHandoff: pgTestAdminHandoff(),
+      },
+      steps,
+    );
+    expect(result.kind).toBe('created');
+    if (result.kind === 'created') {
+      orgIds.push(result.organizationId);
+      const row = await prisma.organization.findUnique({ where: { id: result.organizationId } });
+      expect(row?.vatId).toBe(`DEID${ts}`);
+      expect(row?.legalCompanyName).toBe(`legal-id-${ts}`);
+    }
+  });
+
+  it('rolls back saga transaction when createWithAdmin fails (no succeeded attempt)', async () => {
+    const ts = Date.now();
+    const prospect = await prisma.prospect.create({
+      data: {
+        companyName: `PG Rollback ${ts}`,
+        businessType: BusinessType.RENTAL,
+        status: ProspectStatus.QUALIFIED,
+        email: `pg-rollback-${ts}@prs-p3-test.invalid`,
+        companyIdentity: {
+          create: { vatIdNormalized: `DERB${ts}`, legalNameNormalized: `legal-rb-${ts}` },
+        },
+      },
+    });
+    prospectIds.push(prospect.id);
+
+    const handoff = pgTestAdminHandoff();
+    const steps = await service.runSteps1Through4({
+      prospectId: prospect.id,
+      conversionIdempotencyKey: `idem-rb-${ts}`,
+    });
+    const failingPort: ProspectConversionOrganizationsPort = {
+      ...orgPort,
+      createWithAdmin: jest.fn().mockRejectedValue(new Error('PG harness create failure')),
+    };
+    const failingSaga = new ProspectConversionSagaService(
+      prisma as unknown as PrismaService,
+      failingPort,
+    );
+
+    await expect(
+      failingSaga.executeRoutedOrganizationResolution(
+        {
+          prospectId: prospect.id,
+          conversionIdempotencyKey: `idem-rb-${ts}`,
+          organizationCreateHandoff: handoff,
+        },
+        steps,
+      ),
+    ).rejects.toThrow('PG harness create failure');
+
+    const attempt = await prisma.prospectConversionAttempt.findFirst({
+      where: { prospectId: prospect.id, idempotencyKey: `idem-rb-${ts}` },
+    });
+    expect(attempt?.status).not.toBe('SUCCEEDED');
+    expect(createInvocations).toBe(0);
+  });
+
+  it('real OrganizationsService port: parallel VAT+legal without website (producer on main)', async () => {
     const audit = { record: jest.fn().mockResolvedValue(undefined) } as unknown as AuditService;
     const organizationsService = new OrganizationsService(
       prisma as unknown as PrismaService,

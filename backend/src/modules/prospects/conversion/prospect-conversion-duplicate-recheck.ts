@@ -157,7 +157,8 @@ async function fetchPendingConversionPrefetchRows(
 
 /**
  * PRS-AF-004 duplicate-check plus PENDING org visibility for conversion create races.
- * Organizations duplicate-check scores only ACTIVE/SUSPENDED; createWithAdmin writes PENDING.
+ * Organizations duplicate-check scores only ACTIVE/SUSPENDED; createWithAdmin writes PENDING
+ * (identity fields vat/legal/zip persisted in-org on main per Organizations producer #2963).
  */
 export async function duplicateCheckForConversionInTransaction(
   tx: Prisma.TransactionClient,

@@ -4,20 +4,20 @@
 |-------|-------|
 | Unit | PRS-U-P7-001 |
 | Branch | `cursor/prs-u-p7-001-conversion-saga-6a74` |
-| Base (Supervisor t57u) | `main` @ `7c841aced01b2cbaaa122f6906e0bfd38e49d4f6` |
+| Base (rebased) | `main` @ `be17db50ca3dcaf0853485a3c021ebc028bbd2ab` ([#2963](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2963) merge) |
 | Owner OD | PRS-OD-007 |
-| Status | **HOLD S-P7-004** — do **not** merge at HEAD until Step 2 (remove PRS org patch) after Organizations producer [#2963](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2963) merges. Convert HTTP stays **501**. |
-| Latest substance HEAD | `684a1df67219ba2e4ef9a749fb43c9477809e967` (+ docs pin `892bbc285`; rr4 PASS **superseded** by S-P7-004) |
-| Producer prerequisite | [#2963](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2963) @ `99b8ffae7` — Option A `createWithAdmin` persists `vatId` / `legalCompanyName` / `zip` |
+| Status | **OPEN** — S-P7-004 Step 2 **complete** (no PRS `organization` writes); convert HTTP **501** until Supervisor race gate. Await fresh exact-head CI + Grok §30.7 — **do not merge** without gates. |
+| Latest substance HEAD | *(set on push after Step 2)* |
+| Producer merged | [#2963](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2963) → `main` @ `be17db50` |
 
-## Coordinator HOLD — S-P7-004 (Option A)
+## S-P7-004 Option A — boundary fix (PC-57 Step 2)
 
 | Step | Action | Status |
 |------|--------|--------|
-| 1 | Organizations producer PR — atomic identity on `createWithAdmin` | **OPEN** [#2963](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2963) |
-| 2 | #2962 — remove `applyConversionOrganizationIdentityPatch` + all direct `organization` writes from PRS; rebase `main`; fresh CI + Grok + §30.7 | **BLOCKED** on Step 1 merge |
+| 1 | Organizations producer — `createWithAdmin` persists `vatId` / `legalCompanyName` / `zip` | **MERGED** [#2963](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2963) @ `be17db50` |
+| 2 | Remove `applyConversionOrganizationIdentityPatch` / `prospect-conversion-org-identity-patch.ts`; identity **only** via `orgData` → `createWithAdmin`; rebase `main` | **IMPLEMENTED** (this PR HEAD) |
 
-Interim `applyConversionOrganizationIdentityPatch` on branch `892bbc285` is **out of admitted consumer boundary** — retained only until Step 2.
+**Deleted:** `prospect-conversion-org-identity-patch.ts` — no `prisma.organization.update` from `prospects/**`.
 
 ## Scope summary
 
@@ -44,18 +44,19 @@ Interim `applyConversionOrganizationIdentityPatch` on branch `892bbc285` is **ou
 | **T0** | 12 | `backend/src/modules/prospects/prospects.module.ts` |
 | **T0** | 13 | `backend/src/modules/prospects/prospects.service.ts` |
 | **T0** | 14 | `backend/src/shared/database/pg-advisory-lock.util.ts` |
-| **T1** | 15 | `architecture/prospects/API_CONTRACT.md` |
-| **T1** | 16 | `architecture/prospects/CHANGE_LEDGER.md` |
-| **T1** | 17 | `architecture/prospects/CURRENT_STATE.md` |
-| **T1** | 18 | `architecture/prospects/CUSTOMER_CONVERSION_CONTRACT.md` |
-| **T1** | 19 | `architecture/prospects/DEPENDENCY_MATRIX.md` |
-| **T1** | 20 | `architecture/prospects/FINDINGS_REGISTER.md` |
-| **T1** | 21 | `architecture/prospects/PROGRESS_LEDGER.md` |
-| **T1** | 22 | `architecture/prospects/REQUIREMENTS_TRACEABILITY_MATRIX.md` |
-| **T1** | 23 | `architecture/prospects/evidence/P7_U001_IMPLEMENTATION_EVIDENCE.md` |
-| **T2 (t56u)** | 24 | `backend/src/modules/prospects/prospects-convert-deferred.spec.ts` |
+| **T0** | 15 | `backend/src/modules/prospects/conversion/prospect-conversion-duplicate-recheck.ts` |
+| **T1** | 16 | `architecture/prospects/API_CONTRACT.md` |
+| **T1** | 17 | `architecture/prospects/CHANGE_LEDGER.md` |
+| **T1** | 18 | `architecture/prospects/CURRENT_STATE.md` |
+| **T1** | 19 | `architecture/prospects/CUSTOMER_CONVERSION_CONTRACT.md` |
+| **T1** | 20 | `architecture/prospects/DEPENDENCY_MATRIX.md` |
+| **T1** | 21 | `architecture/prospects/FINDINGS_REGISTER.md` |
+| **T1** | 22 | `architecture/prospects/PROGRESS_LEDGER.md` |
+| **T1** | 23 | `architecture/prospects/REQUIREMENTS_TRACEABILITY_MATRIX.md` |
+| **T1** | 24 | `architecture/prospects/evidence/P7_U001_IMPLEMENTATION_EVIDENCE.md` |
+| **T2 (t56u)** | 25 | `backend/src/modules/prospects/prospects-convert-deferred.spec.ts` |
 
-**T0** = 14 · **T1** = 9 · **T2** = 1 · **Total** = 24
+**T0** = 15 · **T1** = 9 · **T2** = 1 · **Total** = 25 (identity patch file **removed** in Step 2)
 
 ## Tests
 
@@ -82,7 +83,8 @@ npx jest prospect-conversion.postgres.integration --runInBand --no-coverage
 |-----|--------|
 | 2026-01-01 worker (S-P7-003 first pass) | 3/3 PASS — superseded by rr2 FAIL (flake + PENDING blind spot) |
 | 2026-01-01 worker (IR-P7-001-B-001/B-002) | 6/6 × 3/3 (superseded — B-002 open on rr3) |
-| 2026-01-01 worker (B-002 identity patch) | **6/6 consecutive 4/4 PASS** — `/opt/cursor/artifacts/prs-p7-u001-rr4-pg-stability.log` (incl. real `OrganizationsService` VAT+legal probe) |
+| 2026-01-01 worker (B-002 identity patch — superseded) | 6/6 × 4/4 with interim patch |
+| 2026-01-02 worker (Step 2 post-#2963) | `/opt/cursor/artifacts/prs-p7-u001-step2-pg-stability.log` — **6/6 PASS** (unit **12/12** same session) |
 
 Cases covered:
 
@@ -90,7 +92,9 @@ Cases covered:
 2. Two prospects, same VAT + legal identity → **1** create + **1** link.
 3. Same company: prospect **without** VAT identity vs **with** `sharedVat` (would have diverged per-seed lock keys) → **1** create + **1** link under **global** lock.
 4. `afterEach` + post-`Promise.all`: `pg_locks` granted count for `prospectConversionGlobalOrgCreateLockKey()` halves == **0**.
-5. Harness creates orgs with **`status: PENDING`** (matches `OrganizationsService.createWithAdmin`); in-tx recheck uses **`duplicateCheckForConversionInTransaction`** (AF-004 + PENDING supplement).
+5. Harness creates orgs with **`status: PENDING`** and producer identity fields on **create** (no post-patch); in-tx recheck uses **`duplicateCheckForConversionInTransaction`**.
+6. **Identity on create** (mock producer parity) + **createWithAdmin failure** rolls back saga txn (no `SUCCEEDED` attempt).
+7. **Real `OrganizationsService` port** — parallel VAT+legal, `createInvocations=1`, identity on row from `orgData` only.
 
 ### CI / opt-in gate (Supervisor S-P7-001)
 
@@ -114,10 +118,8 @@ Cases covered:
 | Cause | Fix (P7-001, no `organizations/**` edits) |
 |-------|---------------------------------------------|
 | `createWithAdmin` → org `PENDING`; AF-004 prefetch only `ACTIVE`/`SUSPENDED` | `duplicateCheckForConversionInTransaction` — AF-004 on tx, then **`PENDING`** prefetch/classify supplement (`prospect-conversion-duplicate-recheck.ts`) |
-| `buildOrganizationCreateInput` omits `vatId` / `legalCompanyName` / `zip` | After `createWithAdmin`, saga applies **`applyConversionOrganizationIdentityPatch(tx, orgId, organizationCreatePayload)`** on the outer conversion transaction client so waiters score the inserted row |
-| PG harness wrote identity fields mock-only | Mock create persists **`buildOrganizationCreateInput` subset only**; patch mirrors production; **4th case** uses real `OrganizationsService` via `ProspectConversionOrganizationsAdapter` (rr3 VAT+legal parallel probe) |
-
-**Owner / producer follow-up (not implemented):** persist `vatId` / `legalCompanyName` / `zip` in Organizations `buildOrganizationCreateInput` (admitted producer PR) so conversion patch can retire.
+| `buildOrganizationCreateInput` omitted identity (historical) | **#2963 merged** — producer persists fields; **Step 2 removed** interim PRS patch |
+| PG harness masked port | Step 2: mock mirrors full `buildOrganizationCreateInput`; real-port + rollback cases |
 
 ## Remediation (Supervisor HOLD `94d32ac917334d7eba5443845d0d0648` @ `524e5bd2e`)
 

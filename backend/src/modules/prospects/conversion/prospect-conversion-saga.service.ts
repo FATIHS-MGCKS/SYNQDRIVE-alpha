@@ -12,7 +12,6 @@ import {
   acquirePgAdvisoryXactLock64,
   prospectConversionGlobalOrgCreateLockKey,
 } from '@shared/database/pg-advisory-lock.util';
-import { applyConversionOrganizationIdentityPatch } from './prospect-conversion-org-identity-patch';
 import type { ProspectConversionOrganizationCreateHandoff } from './prospect-conversion.types';
 import { mapProspectToConversionOrganizationFields } from './prospect-conversion-field-mapping';
 import {
@@ -318,12 +317,6 @@ export class ProspectConversionSagaService {
           adminData: input.organizationCreateHandoff.adminData,
         },
         { actorUserId: input.initiatedByUserId ?? null },
-      );
-
-      await applyConversionOrganizationIdentityPatch(
-        tx,
-        org.organization.id,
-        fieldMap.organizationCreatePayload,
       );
 
       await tx.prospectConversionAttempt.update({

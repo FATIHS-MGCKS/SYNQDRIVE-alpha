@@ -4,7 +4,8 @@ Append-only. Platform-wide row also added to `architecture/platform-reorientatio
 
 | ID | Date (Europe/Berlin) | Phase | SHA / branch | Status | Deploy | Evidence |
 |----|----------------------|-------|--------------|--------|--------|----------|
-| PRS-P7-U001 | 2027-01-01 | PRS-U-P7-001 conversion saga (fail-closed convert) | branch `cursor/prs-u-p7-001-conversion-saga-6a74` base `7c841aced` | **OPEN** | **NO** | [evidence/P7_U001_IMPLEMENTATION_EVIDENCE.md](evidence/P7_U001_IMPLEMENTATION_EVIDENCE.md) |
+| PRS-P7-U001-STEP2 | 2027-01-02 | S-P7-004 Step 2 — consumer boundary (no PRS org writes); rebase `main` @ `be17db50` | [#2962](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2962) branch `cursor/prs-u-p7-001-conversion-saga-6a74` | **OPEN** | **NO** | [evidence/P7_U001_IMPLEMENTATION_EVIDENCE.md](evidence/P7_U001_IMPLEMENTATION_EVIDENCE.md) |
+| PRS-P7-U001 | 2027-01-01 | PRS-U-P7-001 conversion saga (fail-closed convert) | branch `cursor/prs-u-p7-001-conversion-saga-6a74` base `7c841aced` | **OPEN** _(frozen snapshot — rebase Step 2)_ | **NO** | Superseded by **PRS-P7-U001-STEP2** row |
 | PRS-P0 | 2026-12-10 | P0 audit + final seal | PR #2606 merge `f7eaa7d63` | **MERGED** | **NO** | [evidence/P0_FINAL_SEAL_EVIDENCE.md](evidence/P0_FINAL_SEAL_EVIDENCE.md) |
 | PRS-P1 | 2026-12-11 | P1 target + parameter consolidation (#2618) | branch `cursor/prs-p1-target-architecture-4eb7` | **OPEN** _(frozen snapshot)_ | **NO** | Superseded by **PRS-P1-MERGED** |
 | PRS-P1-MERGED | 2026-12-12 | P1 target architecture + Owner params 4/4 | [#2618](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2618) merge `b8cf17d8ac0ce6a77f48f93006b3359bfc970e89`; PR HEAD `3d2f204e9` | **MERGED** | **NO** | [evidence/P1_OWNER_PARAMETER_CONSOLIDATION.md](evidence/P1_OWNER_PARAMETER_CONSOLIDATION.md) · [evidence/P2_PREDECESSOR_CI_RECONCILIATION.md](evidence/P2_PREDECESSOR_CI_RECONCILIATION.md) |
