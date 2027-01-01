@@ -3,7 +3,7 @@
   "operation": "MCE_LEDGER_RECONCILE",
   "authorized": true,
   "admission_id": "f9a0b1c2-d3e4-4f5a-9b6c-7d8e9f0a1b2c",
-  "target_pull_request": null,
+  "target_pull_request": 2960,
   "ledger_base_sha": "843a783de4a76caa1fd4597b7bf22d2965f7d61a",
   "issued_at": "2027-01-01T01:00:00Z",
   "reason": "PRS-U-P6-011 reconcile: post-#2959 origin/main@843a783d; freeze PRS-P6-U010-MERGED + PRS-P6-U011 IN_PROGRESS",
