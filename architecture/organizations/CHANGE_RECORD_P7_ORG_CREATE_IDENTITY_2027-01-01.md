@@ -19,7 +19,7 @@ Owner-admitted Organizations producer (Option A) so identity persists atomically
 
 - `OrganizationsService.buildOrganizationCreateInput` + `optionalOrgCreateString` persist optional identity fields on `organization.create` inside existing `createWithAdmin` transaction.
 - **Preserved:** default `PENDING` status, advisory email lock, roles provisioning contract, public method signatures.
-- Disposable PG integration: `organizations-create-identity.postgres.integration.spec.ts` (`ORG_CREATE_IDENTITY_PG=1`).
+- Disposable PG integration: `organizations-create-identity.postgres.integration.spec.ts` (7 env-gated cases; conversion PENDING supplement via `testing/organizations-duplicate-check-conversion-pending-supplement.harness.ts`).
 
 ## VALIDATION
 

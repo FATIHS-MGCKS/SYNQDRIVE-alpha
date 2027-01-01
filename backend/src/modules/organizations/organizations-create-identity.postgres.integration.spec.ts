@@ -17,6 +17,7 @@ import {
   assertOrgCreateIdentityDisposablePostgresPreflight,
   isOrgCreateIdentityPostgresIntegrationEnabled,
 } from './testing/org-create-identity-disposable-postgres-preflight';
+import { duplicateCheckForConversionInTransaction } from './testing/organizations-duplicate-check-conversion-pending-supplement.harness';
 
 const describePg = isOrgCreateIdentityPostgresIntegrationEnabled() ? describe : describe.skip;
 
@@ -181,7 +182,7 @@ describePg('OrganizationsService.createWithAdmin identity (disposable PostgreSQL
     expect(await prisma.organization.count({ where: { vatId: `DEP7RACE${ts}` } })).toBe(1);
   });
 
-  it('AF-004 duplicate-check sees persisted vatId, legalCompanyName, and zip on real row', async () => {
+  it('AF-004 sees producer-persisted VAT on ACTIVE row (Phase A eligible statuses)', async () => {
     const ts = Date.now();
     const vat = `DEAF004${ts}`;
     const legal = `AF-004 Legal ${ts}`;
@@ -198,15 +199,93 @@ describePg('OrganizationsService.createWithAdmin identity (disposable PostgreSQL
     );
     orgIds.push(organization.id);
 
-    const byVat = await duplicateCheck.check(
-      { vatId: vat.toLowerCase() },
-      { actorUserId: randomUUID() },
-    );
+    expect(
+      await prisma.organization.findUnique({
+        where: { id: organization.id },
+        select: { status: true, vatId: true, legalCompanyName: true, zip: true },
+      }),
+    ).toMatchObject({
+      status: OrganizationStatus.PENDING,
+      vatId: vat,
+      legalCompanyName: legal,
+      zip,
+    });
+
+    await prisma.organization.update({
+      where: { id: organization.id },
+      data: { status: OrganizationStatus.ACTIVE },
+    });
+
+    const actorUserId = randomUUID();
+    const byVat = await duplicateCheck.check({ vatId: vat.toLowerCase() }, { actorUserId });
     expect(byVat.outcome).toBe('MATCH_UNIQUE');
     expect(byVat.candidates[0]?.organizationId).toBe(organization.id);
+    expect(byVat.candidates[0]?.matchKinds).toContain('vat');
+  });
 
-    const byLegal = await duplicateCheck.check({ legalCompanyName: legal }, { actorUserId: randomUUID() });
-    expect(byLegal.outcome).toBe('MATCH_UNIQUE');
-    expect(byLegal.candidates[0]?.organizationId).toBe(organization.id);
+  it('conversion PENDING supplement sees persisted VAT on createWithAdmin PENDING row', async () => {
+    const ts = Date.now();
+    const vat = `DEP7PEND${ts}`;
+    const { organization } = await service.createWithAdmin(
+      {
+        companyName: `PENDING vis ${ts}`,
+        businessType: BusinessType.RENTAL,
+        vatId: vat,
+        legalCompanyName: `P7 Pending Legal ${ts}`,
+        zip: '10115',
+      },
+      adminHandoff(`pending-${ts}`),
+    );
+    orgIds.push(organization.id);
+
+    const vanilla = await duplicateCheck.check({ vatId: vat }, { actorUserId: randomUUID() });
+    expect(vanilla.outcome).toBe('NO_MATCH');
+
+    const audit = { record: jest.fn().mockResolvedValue(undefined) } as unknown as AuditService;
+    const inTx = await prisma.$transaction((tx) =>
+      duplicateCheckForConversionInTransaction(tx, audit, { vatId: vat.toLowerCase() }, {
+        actorUserId: randomUUID(),
+      }),
+    );
+    expect(inTx.outcome).toBe('MATCH_UNIQUE');
+    expect(inTx.candidates[0]?.organizationId).toBe(organization.id);
+  });
+
+  it('legal-name-only is weak; legal + address.postalCode (zip) is strong after producer persist', async () => {
+    const ts = Date.now();
+    const legal = `AF-004 Weak Legal ${ts}`;
+    const zip = '20095';
+    const { organization } = await service.createWithAdmin(
+      {
+        companyName: `Zip strong ${ts}`,
+        businessType: BusinessType.RENTAL,
+        legalCompanyName: legal,
+        zip,
+      },
+      adminHandoff(`zip-${ts}`),
+    );
+    orgIds.push(organization.id);
+
+    await prisma.organization.update({
+      where: { id: organization.id },
+      data: { status: OrganizationStatus.ACTIVE },
+    });
+
+    const actorUserId = randomUUID();
+    const legalOnly = await duplicateCheck.check({ legalCompanyName: legal }, { actorUserId });
+    expect(legalOnly.outcome).toBe('MATCH_AMBIGUOUS');
+    expect(legalOnly.candidates.some((c) => c.matchKinds.includes('legal_name'))).toBe(true);
+    expect(legalOnly.candidates.every((c) => c.scoreBand === 'weak')).toBe(true);
+
+    const withZip = await duplicateCheck.check(
+      {
+        legalCompanyName: legal,
+        address: { postalCode: zip },
+      },
+      { actorUserId: randomUUID() },
+    );
+    expect(withZip.outcome).toBe('MATCH_UNIQUE');
+    expect(withZip.candidates[0]?.organizationId).toBe(organization.id);
+    expect(withZip.candidates[0]?.matchKinds).toContain('legal_name_with_contact');
   });
 });
