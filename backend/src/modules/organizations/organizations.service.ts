@@ -47,6 +47,22 @@ import {
   mapAdminUpdateToPrisma,
 } from './utils/admin-organization-mutation.mapper';
 
+export type CreateWithAdminAdminHandoff = {
+  id: string;
+  email: string;
+  name: string;
+};
+
+export type CreateWithAdminResult = {
+  organization: { id: string; companyName: string } & Record<string, unknown>;
+  admin: CreateWithAdminAdminHandoff;
+  /**
+   * When `createWithAdmin` runs inside a caller-supplied transaction, invoke only after that
+   * outer transaction commits successfully (no-op on rollback).
+   */
+  emitSuccessAuditAfterCommit?: () => void;
+};
+
 const ORG_STATUS_MAP: Record<string, string> = {
   ACTIVE: 'Active',
   PENDING: 'Trial',
@@ -216,22 +232,25 @@ export class OrganizationsService {
     orgData: Record<string, unknown>,
     adminData: { name: string; email: string; password: string },
     auditCtx?: { actorUserId?: string | null },
-  ) {
+    tx?: Prisma.TransactionClient,
+  ): Promise<CreateWithAdminResult> {
     const passwordHash = await bcrypt.hash(adminData.password, 10);
 
-    const result = await this.prisma.$transaction(async (tx) => {
-      await acquirePgAdvisoryXactLock(tx, userEmailRegistrationLockKey(adminData.email));
+    const runInTransaction = async (
+      txClient: Prisma.TransactionClient,
+    ): Promise<Omit<CreateWithAdminResult, 'emitSuccessAuditAfterCommit'>> => {
+      await acquirePgAdvisoryXactLock(txClient, userEmailRegistrationLockKey(adminData.email));
 
-      const existing = await tx.user.findUnique({ where: { email: adminData.email } });
+      const existing = await txClient.user.findUnique({ where: { email: adminData.email } });
       if (existing) {
         throw new ConflictException(`User with email ${adminData.email} already exists`);
       }
 
-      const org = await tx.organization.create({
+      const org = await txClient.organization.create({
         data: this.buildOrganizationCreateInput(orgData),
       });
 
-      const user = await tx.user.create({
+      const user = await txClient.user.create({
         data: {
           name: adminData.name,
           email: adminData.email,
@@ -240,7 +259,7 @@ export class OrganizationsService {
         },
       });
 
-      await tx.organizationMembership.create({
+      await txClient.organizationMembership.create({
         data: {
           userId: user.id,
           organizationId: org.id,
@@ -249,12 +268,33 @@ export class OrganizationsService {
         },
       });
 
-      await this.organizationRoles.ensureDefaultRoles(org.id, user.id, tx);
-      await this.organizationRoles.assertOrganizationSystemRolesProvisioned(org.id, tx);
+      await this.organizationRoles.ensureDefaultRoles(org.id, user.id, txClient);
+      await this.organizationRoles.assertOrganizationSystemRolesProvisioned(org.id, txClient);
 
-      return { organization: org, admin: { id: user.id, email: user.email, name: user.name } };
-    });
+      return {
+        organization: org,
+        admin: {
+          id: user.id,
+          email: user.email,
+          name: user.name ?? adminData.name,
+        },
+      };
+    };
 
+    if (tx) {
+      const result = await runInTransaction(tx);
+      const emitSuccessAuditAfterCommit = auditCtx?.actorUserId
+        ? () =>
+            this.recordMasterAdminOnboardingSuccessAudit(
+              result.organization.id,
+              result.admin.id,
+              auditCtx,
+            )
+        : undefined;
+      return { ...result, emitSuccessAuditAfterCommit };
+    }
+
+    const result = await this.prisma.$transaction(runInTransaction);
     this.recordMasterAdminOnboardingSuccessAudit(
       result.organization.id,
       result.admin.id,
