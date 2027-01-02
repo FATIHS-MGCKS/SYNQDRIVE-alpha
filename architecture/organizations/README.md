@@ -32,10 +32,16 @@ Recorded in [`CHANGE_RECORD_P6D2_2026-11-22.md`](CHANGE_RECORD_P6D2_2026-11-22.m
 - `createWithAdmin` identity at insert — [`CHANGE_RECORD_P7_ORG_CREATE_IDENTITY_2027-01-01.md`](CHANGE_RECORD_P7_ORG_CREATE_IDENTITY_2027-01-01.md) ([#2963](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2963))
 - Evidence — [`evidence/P7_ORG_CREATE_IDENTITY_IMPLEMENTATION_EVIDENCE.md`](evidence/P7_ORG_CREATE_IDENTITY_IMPLEMENTATION_EVIDENCE.md)
 
+## PRS-P7-001 tx participation (2027-01-02, t59u Step 1)
+
+- Caller transaction participation on `createWithAdmin` — [`CHANGE_RECORD_P7_ORG_TX_PARTICIPATION_2027-01-02.md`](CHANGE_RECORD_P7_ORG_TX_PARTICIPATION_2027-01-02.md)
+- Evidence — [`evidence/P7_ORG_TX_PARTICIPATION_IMPLEMENTATION_EVIDENCE.md`](evidence/P7_ORG_TX_PARTICIPATION_IMPLEMENTATION_EVIDENCE.md)
+
 ## Validation
 
 ```bash
 cd backend && npm test -- --runInBand organization-offboarding
 cd backend && npm test -- --runInBand organizations-duplicate-check
 cd backend && npm test -- --runInBand organizations-onboarding-atomic.spec.ts
+cd backend && npm test -- --runInBand organizations-create-with-admin-tx-participation.postgres
 ```

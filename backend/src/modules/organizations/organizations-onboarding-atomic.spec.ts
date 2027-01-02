@@ -137,6 +137,36 @@ describe('OrganizationsService — atomic MA onboarding', () => {
     });
   });
 
+  it('defers success audit when participating in a caller transaction', async () => {
+    const tx = {
+      $executeRaw: jest.fn(),
+      organization: { create: jest.fn().mockResolvedValue({ id: orgId, companyName: 'Deferred Audit' }) },
+      user: {
+        findUnique: jest.fn().mockResolvedValue(null),
+        create: jest.fn().mockResolvedValue({ id: adminId, email, name: 'Admin' }),
+      },
+      organizationMembership: { create: jest.fn().mockResolvedValue({ id: 'mem-1' }) },
+    };
+
+    const result = await service.createWithAdmin(
+      { companyName: 'Deferred Audit' },
+      { name: 'A', email, password: 'Str0ng!Passw0rd' },
+      { actorUserId: 'ma-defer' },
+      tx as never,
+    );
+
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(audit.record).not.toHaveBeenCalled();
+    expect(result.emitSuccessAuditAfterCommit).toEqual(expect.any(Function));
+    result.emitSuccessAuditAfterCommit?.();
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        actorUserId: 'ma-defer',
+        entityId: orgId,
+      }),
+    );
+  });
+
   it('rejects duplicate admin email inside createWithAdmin transaction', async () => {
     const tx = {
       $executeRaw: jest.fn(),
