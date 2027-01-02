@@ -2,7 +2,7 @@
 
 **Owner:** t59u Step 1 (Option B)  
 **Base:** `main` @ `be17db50ca3dcaf0853485a3c021ebc028bbd2ab` (post-#2963)  
-**PR:** _pending_
+**PR:** [#2964](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2964) @ `3502f0c9ea0679c64a0cd9f7eac4c134cb126da6`
 
 ## Requirement traceability
 

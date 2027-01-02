@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Date | 2027-01-02 |
-| PR | _pending_ (Organizations Step 1 — Owner t59u Option B) |
+| PR | [#2964](https://github.com/FATIHS-MGCKS/SYNQDRIVE-alpha/pull/2964) (Organizations Step 1 — Owner t59u Option B) |
 | Owner | t59u Step 1 — F-P7-PG-001 via caller `Prisma.TransactionClient` participation |
 
 ## BEFORE
